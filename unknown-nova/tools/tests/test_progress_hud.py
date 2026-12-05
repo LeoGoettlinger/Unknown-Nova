@@ -26,6 +26,10 @@ class ProgressHudContracts(unittest.TestCase):
         entry = next(m for m in data['modules'] if m['id'] == 'progress-hud')
         self.assertEqual(len(entry['settings']), 17)
         self.assertIsNone(entry['key'])
+        packaging = (ROOT / 'unknown-nova/tools/verify-release.py').read_text()
+        self.assertIn('len(catalog["modules"]) == 120', packaging)
+        self.assertIn('ProgressCountdown.class', packaging)
+        self.assertIn('/gui/progress/ProgressChecks.class', packaging)
 
     def test_no_start_on_load_or_enable_no_network_or_automatic_discovery(self):
         source = (JAVA / 'net/spectre/client/module/impl/client/ProgressHudModule.java').read_text()

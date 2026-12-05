@@ -38,7 +38,7 @@ def main():
         checks.append("PASS: expected version, project author, and production-only client entrypoint")
         assert not any(any(part in n for part in ["/discord/", "/webhook/", "DiscordPresenceModule", "CommunityPopup"]) for n in names)
         checks.append("PASS: invite popup, Presence module, IPC connector, and webhook classes absent")
-        assert not any(any(part in n for part in ["/client/offline/", "SmokeClient", "OfflineSmokeClient", "SmokeBrandingCapture", "SmokeBuilderCamera", "ShowcaseCapture", "DemoClient", "/fixtures/"]) for n in names)
+        assert not any(any(part in n for part in ["/client/offline/", "SmokeClient", "OfflineSmokeClient", "SmokeBrandingCapture", "SmokeBuilderCamera", "ShowcaseCapture", "DemoClient", "/fixtures/", "/gui/progress/ProgressChecks.class"]) for n in names)
         checks.append("PASS: opt-in smoke/demo initializers, capture mixins, and fixtures absent")
         for name in names:
             if name.endswith(".class"):
@@ -51,6 +51,13 @@ def main():
         checks.append("PASS: detection/protection classes have no webhook references")
         provider = jar.read("net/spectre/client/module/BuiltinModuleProvider.class")
         assert b"DiscordPresenceModule" not in provider
+        assert b"ProgressHudModule" in provider
+        assert all(name in names for name in [
+            "net/spectre/client/module/impl/client/ProgressHudModule.class",
+            "net/spectre/client/gui/progress/ProgressCountdown.class",
+            "net/spectre/client/gui/progress/ProgressHudLayout.class",
+        ])
+        checks.append("PASS: registered Progress HUD and independent countdown/layout helpers packaged")
         session = jar.read("net/spectre/client/account/GameSession.class")
         assert b"getAccessToken" in session and b"createFriendsService" in session
         checks.append("PASS: account-switcher token/friends-service symbols remain inspectable")
@@ -78,10 +85,11 @@ def main():
 
     catalog = json.loads((ROOT / "docs/modules.json").read_text(encoding="utf-8"))
     assert catalog["version"] == version
-    assert len(catalog["modules"]) == 119
+    assert len(catalog["modules"]) == 120
+    assert sum(m["id"] == "progress-hud" for m in catalog["modules"]) == 1
     assert not any(m["id"] == "discord-presence" for m in catalog["modules"])
     assert not any("webhook" in s["label"].lower() or "discord" in s["label"].lower() for m in catalog["modules"] for s in m["settings"])
-    checks.append("PASS: generated reference has 119 modules and no removed controls")
+    checks.append("PASS: generated reference has 120 modules and no removed controls")
 
     source = (ROOT / "Spectre-26.2/src/main/java/net/spectre/client/config/ShareDictionary.java").read_text(encoding="utf-8")
     def strings(name):
