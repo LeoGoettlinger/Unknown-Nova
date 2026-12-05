@@ -123,3 +123,45 @@ tasks.register('workspaceChecks', JavaExec) {
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
 }
 tasks.named('check') { dependsOn 'workspaceChecks' }
+
+// The authorization/lifecycle gate must work without loading a browser or game.
+tasks.register('compileMediaChecks', JavaCompile) {
+    source 'src/main/java/net/spectre/client/media/MediaSessionGate.java'
+    source fileTree('src/mediaTest/java')
+    classpath = files()
+    destinationDirectory = layout.buildDirectory.dir('media-checks')
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register('mediaChecks', JavaExec) {
+    dependsOn 'compileMediaChecks'
+    classpath = files(layout.buildDirectory.dir('media-checks'))
+    mainClass = 'net.spectre.client.media.MediaSessionChecks'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.named('check') { dependsOn 'mediaChecks' }
+
+// Separate, opt-in development harness; never packaged in the production build.
+if (project.hasProperty('offlineSmokeTest')) {
+    if (['smokeTest', 'builderTest', 'susChunkTest', 'vanillaUiTest'].any { project.hasProperty(it) }) {
+        throw new GradleException('offlineSmokeTest must not be combined with other smoke modes')
+    }
+    sourceSets.main.java.srcDir 'src/offlineSmokeTest/java'
+    tasks.processResources.inputs.property('offlineSmokeTest', true)
+    tasks.processResources.doLast {
+        def metadata = destinationDir.toPath().resolve('fabric.mod.json').toFile()
+        def json = new groovy.json.JsonSlurper().parse(metadata)
+        json.entrypoints.client.add('net.spectre.client.offline.OfflineSmokeClient')
+        metadata.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json))
+    }
+    loom.runs.client {
+        runDir 'build/offline-smoke-instance'
+        programArgs '--width', '960', '--height', '640'
+        vmArg '-Dunknownnova.offlineSmoke=true'
+        vmArg '-Dfabric.loader.disableErrorGui=true'
+    }
+    // Run all launch/asset preparation dependencies online, but not the game.
+    // The second run uses the same graph in an external-network-free namespace.
+    tasks.named('runClient') {
+        onlyIf { !project.hasProperty('prepareOfflineSmoke') }
+    }
+}

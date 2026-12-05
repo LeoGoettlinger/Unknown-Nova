@@ -14,7 +14,7 @@ public final class MediaScreen extends Screen {
     private int left,top,viewW,viewH;
     private boolean browserFocus,mouseHeld;
     private String message;
-    public MediaScreen(Screen parent){super(Component.literal("Spectre Media Player"));this.parent=parent;}
+    public MediaScreen(Screen parent){super(Component.literal("Unknown Nova Media Player"));this.parent=parent;}
     @Override protected void init(){
         left=12;top=78;viewW=Math.max(100,width-24);viewH=Math.max(80,height-top-24);
         address=addRenderableWidget(new EditBox(font,12,48,Math.max(80,width-84),20,Component.literal("YouTube or SoundCloud link")));
@@ -33,7 +33,12 @@ public final class MediaScreen extends Screen {
         if(!address.isFocused()&&MediaPlayer.browser()!=null&&!MediaPlayer.url().equals("about:blank"))address.setValue(MediaPlayer.url());
         VanillaUi.rounded(g,left-2,top-2,viewW+4,viewH+4,4,0xFF293C4D);
         g.fill(left,top,left+viewW,top+viewH,0xFF101823);
-        if(MediaPlayer.browser()==null)g.text(font,MediaPlayer.status(),left+12,top+20,0xFFCDD8E5,false);
+        if(MediaPlayer.browser()==null){
+            int textY=top+20;
+            for(var line:font.split(Component.literal(MediaPlayer.status()),Math.max(40,viewW-24))){
+                g.text(font,line,left+12,textY,0xFFCDD8E5,false);textY+=font.lineHeight+2;
+            }
+        }
         else{MediaPlayer.draw(g,left,top,viewW,viewH);if(inside(mx,my))g.requestCursor(MediaPlayer.browser().getCursorType());}
         if(message!=null)g.text(font,message,12,height-14,0xFFFF9C9C,false);
         super.extractRenderState(g,mx,my,tick);

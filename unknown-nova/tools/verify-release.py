@@ -1,6 +1,7 @@
 """Read-only production packaging checks. This is not a malware scanner."""
 import argparse
 import hashlib
+import io
 import json
 from pathlib import Path
 import re
@@ -37,7 +38,7 @@ def main():
         checks.append("PASS: expected version, project author, and production-only client entrypoint")
         assert not any(any(part in n for part in ["/discord/", "/webhook/", "DiscordPresenceModule", "CommunityPopup"]) for n in names)
         checks.append("PASS: invite popup, Presence module, IPC connector, and webhook classes absent")
-        assert not any(any(part in n for part in ["SmokeClient", "SmokeBrandingCapture", "SmokeBuilderCamera", "ShowcaseCapture", "DemoClient", "/fixtures/"]) for n in names)
+        assert not any(any(part in n for part in ["SmokeClient", "OfflineSmokeClient", "SmokeBrandingCapture", "SmokeBuilderCamera", "ShowcaseCapture", "DemoClient", "/fixtures/"]) for n in names)
         checks.append("PASS: opt-in smoke/demo initializers, capture mixins, and fixtures absent")
         for name in names:
             if name.endswith(".class"):
@@ -55,6 +56,25 @@ def main():
         checks.append("PASS: account-switcher token/friends-service symbols remain inspectable")
         assert all(name in names for name in ["LICENSE_spectre", "GONUTS-LICENSE.txt", "LICENSE_meteor", "LICENSE_liquidbounce", "LICENSE_donut"])
         checks.append("PASS: Spectre, GoNuts, Meteor, LiquidBounce and Donut license notices retained")
+
+        # Inspect the actual embedded artifact, not an assumption from upstream master.
+        mcef_jars = []
+        for entry in metadata.get("jars", []):
+            payload = jar.read(entry["file"])
+            with zipfile.ZipFile(io.BytesIO(payload)) as nested:
+                if "fabric.mod.json" not in nested.namelist():
+                    continue
+                dependency = json.loads(nested.read("fabric.mod.json"))
+                if dependency.get("id") != "mcef-modern":
+                    continue
+                mcef_jars.append(entry["file"])
+                assert dependency["version"] == "0.3.3+mc26.2.jcef146.0.10"
+                assert dependency["entrypoints"] == {"client": ["net.dimaskama.mcef.impl.MCEFModern"]}
+                initializer = nested.read("net/dimaskama/mcef/impl/MCEFModern.class")
+                assert b"CefAppBuilder" not in initializer
+                assert b"getInitialization" in initializer
+                checks.append(f"PASS: pinned embedded MCEF metadata has no preLaunch entrypoint; SHA-256 {hashlib.sha256(payload).hexdigest()}")
+        assert len(mcef_jars) == 1, "Expected exactly one pinned embedded MCEF mod"
 
     catalog = json.loads((ROOT / "docs/modules.json").read_text(encoding="utf-8"))
     assert catalog["version"] == version

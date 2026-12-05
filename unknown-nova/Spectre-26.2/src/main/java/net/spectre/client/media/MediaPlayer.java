@@ -12,15 +12,16 @@ import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import org.joml.Matrix3x2f;
 
-/** One browser per client, created only by opening Media Player. */
+/** One browser per client, started only after an explicit online navigation action. */
 public final class MediaPlayer {
     private static VideoBrowser browser;
     private static String requested="https://www.youtube.com/";
-    private static boolean opening,pinned;
+    private static boolean pinned;
+    private static final MediaSessionGate session = new MediaSessionGate();
     private static int pixelWidth,pixelHeight;
     private static String error;
     private MediaPlayer(){}
-    public static void register(){ClientLifecycleEvents.CLIENT_STOPPING.register(mc->{stop();MediaRuntime.shutdown();});}
+    public static void register(){ClientLifecycleEvents.CLIENT_STOPPING.register(mc->{session.shutdown();stop();MediaRuntime.shutdown();});}
     public static void open(){Minecraft.getInstance().gui.setScreen(new MediaScreen(Minecraft.getInstance().gui.screen()));}
     public static String url(){return browser==null?requested:browser.getCefBrowser().getURL();}
     public static String normalize(String input){
@@ -31,24 +32,41 @@ public final class MediaPlayer {
         if(!(host.equals("youtu.be")||host.equals("youtube.com")||host.endsWith(".youtube.com")||host.equals("soundcloud.com")||host.endsWith(".soundcloud.com")))throw new IllegalArgumentException("Use a YouTube or SoundCloud link.");
         return uri.toASCIIString();
     }
-    public static void load(String input){requested=normalize(input);error=null;if(browser!=null)browser.getCefBrowser().loadURL(requested);else ensure();}
+    public static void load(String input){
+        String normalized=normalize(input); // Invalid input must not authorize initialization.
+        requested=normalized;session.allowOnline();error=null;
+        if(browser!=null)browser.getCefBrowser().loadURL(requested);else ensure();
+    }
     static void ensure(){
-        if(browser!=null||opening)return;opening=true;error=null;
+        if(browser!=null)return;
+        var token=session.begin();
+        if(token.isEmpty())return;
+        error=null;
         MediaRuntime.initialize().whenComplete((client,failure)->Minecraft.getInstance().execute(()->{
-            opening=false;
+            // Stop, screen removal and shutdown invalidate callbacks from earlier requests.
+            if(!session.complete(token.getAsLong()))return;
             if(failure!=null){error="Browser failed to start. Restart the client to retry.";return;}
             if(!(Minecraft.getInstance().gui.screen() instanceof MediaScreen)&&!pinned)return;
-            browser=MediaRuntime.create(client,requested);browser.resize(1280,720);pixelWidth=1280;pixelHeight=720;
+            try{
+                browser=MediaRuntime.create(client,requested);browser.resize(1280,720);pixelWidth=1280;pixelHeight=720;
+            }catch(Throwable failed){
+                if(browser!=null){browser.close();browser=null;}
+                error="Browser could not be created. Restart the client to retry.";
+            }
         }));
     }
     static VideoBrowser browser(){return browser;}
-    static String status(){return error==null?MediaRuntime.progress:error;}
+    static String status(){
+        if(!session.allowed())return "Online media is off. Go / YouTube / SoundCloud starts Chromium and may download it.";
+        return error==null?MediaRuntime.progress:error;
+    }
+    public static boolean wasRuntimeRequested(){return session.wasRequested();}
     static int pixelX(double x,int w){return (int)(x*pixelWidth/Math.max(1,w));}
     static int pixelY(double y,int h){return (int)(y*pixelHeight/Math.max(1,h));}
-    public static void pin(){pinned=true;if(browser!=null)browser.setFocus(false);}
-    public static void stop(){pinned=false;if(browser!=null){browser.close();browser=null;}pixelWidth=0;pixelHeight=0;}
+    public static void pin(){pinned=session.allowed();if(browser!=null)browser.setFocus(false);}
+    public static void stop(){session.stop();error=null;pinned=false;if(browser!=null){browser.close();browser=null;}pixelWidth=0;pixelHeight=0;}
     static void screenClosed(){if(browser!=null)browser.setFocus(false);if(!pinned)stop();}
-    static void resume(){pinned=false;ensure();}
+    static void resume(){pinned=false;}
     public static void draw(GuiGraphicsExtractor g,int x,int y,int w,int h){
         if(browser==null)return;
         int pw=Math.min(1280,Math.max(320,w*2)),ph=Math.min(720,Math.max(200,h*2));
