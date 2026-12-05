@@ -89,3 +89,19 @@ tasks.register('atlasGpuChecks', JavaExec) {
     mainClass = 'net.spectre.client.map.AtlasGpuChecks'
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
 }
+
+// Lightweight boundary checks, independent of a graphical Minecraft session.
+tasks.register('compileMovementChecks', JavaCompile) {
+    source 'src/main/java/net/spectre/client/module/impl/movement/AntiVoidRange.java'
+    source fileTree('src/movementTest/java')
+    classpath = files()
+    destinationDirectory = layout.buildDirectory.dir('movement-checks')
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register('movementChecks', JavaExec) {
+    dependsOn 'compileMovementChecks'
+    classpath = files(layout.buildDirectory.dir('movement-checks'))
+    mainClass = 'net.spectre.client.module.impl.movement.AntiVoidRangeChecks'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.named('check') { dependsOn 'movementChecks' }

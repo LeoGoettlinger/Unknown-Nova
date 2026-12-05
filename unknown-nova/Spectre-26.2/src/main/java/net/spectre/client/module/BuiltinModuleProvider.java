@@ -58,6 +58,8 @@ import net.spectre.client.module.impl.misc.TridentUtilModule;
 import net.spectre.client.module.impl.misc.WeatherNotifierModule;
 import net.spectre.client.module.impl.movement.AutoJumpModule;
 import net.spectre.client.module.impl.movement.AirJumpModule;
+import net.spectre.client.module.impl.movement.AntiVoidModule;
+import net.spectre.client.module.impl.movement.FastClimbModule;
 import net.spectre.client.module.impl.movement.AutoWalkModule;
 import net.spectre.client.module.impl.movement.BoatFlyModule;
 import net.spectre.client.module.impl.movement.BoatNoclipModule;
@@ -179,6 +181,8 @@ public final class BuiltinModuleProvider implements ModuleProvider {
          new AutoWalkModule(),
          new AutoJumpModule(),
          new AirJumpModule(),
+         new AntiVoidModule(),
+         new FastClimbModule(),
          new ClickTpModule(),
          new BoatFlyModule(),
          new BoatNoclipModule(),
