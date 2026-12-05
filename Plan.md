@@ -23,6 +23,16 @@ Projektleitung: SampleCraft. Ziel: ein Fabric-Client für Minecraft **26.2** mit
 
 Entscheidungen, Grenzen und nächste Freigabeschritte: [Integrationsstatus](unknown-nova/integration/README.md). **Die großen Abnahmepunkte unten bleiben offen**, auch wenn einzelne Grundlagen umgesetzt sind.
 
+## Zweiter Umsetzungsschritt: Workspace-Teilport
+
+- [x] Donuts Favoriten-/Filterkonzept an die gemeinsame Registry adaptiert; Suchindex für Modul-/Kategorie-/Einstellungsmetadaten statt nur Modulnamen. Keine Einstellungswerte oder Kontendaten im Index.
+- [x] Fixierte Modulauswahl, kompakte Einstellungsseite, scrollbare Kategorien, getrennte Builder-Modulkategorie/Werkzeugansicht und grundlegende native ImGui-Tastaturnavigation ergänzt. Kein vollständiger Donut-Renderer-/HUD-Port und noch keine visuelle Spielabnahme.
+- [x] Lokalen UI-Zustand in `config/unknown-nova/workspace.json` getrennt gespeichert; Format-/Größen-/Typprüfung, Erhalt fremder/kaputter/zukünftiger Dateien und Abbruch bei erkannten externen Änderungen. Das Wiederherstellen der Ansicht aktiviert keine Module.
+- [x] Screen-Cleanup von der Escape-Entbindeaktion getrennt; Schließen verwirft die Tastenerfassung, ohne dabei vorhandene Keybinds absichtlich zu löschen.
+- [x] Java-Helferchecks für Suche, Auswahl, Layoutgrenzen und UI-Persistenz an Gradles `check` angeschlossen; insgesamt 40 Python-Tests, Java-Build, Bewegungs-/Workspace-Checks und Paketprüfung im [CI bestanden](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47524184860). Details siehe Prüfprotokoll.
+
+Bedienung, Datenschutzgrenzen und offene manuelle Tests: [UI-Integrationsstand](unknown-nova/integration/UI.md). Die vollständigen UI-Abnahmepunkte in Abschnitt 2 bleiben offen.
+
 ## 1. Grundlage und Qualität
 
 - [ ] Minecraft 26.2, Java 25, Fabric Loader und Fabric API als verbindliche Zielumgebung dokumentieren und regelmäßig auf Kompatibilität prüfen.

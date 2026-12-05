@@ -1,6 +1,18 @@
 # Prüfprotokoll – 2026-12-05
 
-## Geprüfter Quellstand
+## Aktueller UI-Teilstand
+
+- Build-Commit: `67a1315dda2ee3dd94f9c866b24398d640ebf7f7` auf demselben Arbeitsbranch.
+- [Erfolgreicher CI-Lauf 47524184860](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47524184860).
+- `source-checks`: **BESTANDEN** – 40 Python-Tests sowie Modulreferenz-/Inventarprüfung.
+- `build`: **BESTANDEN** – vollständiger Java-25-Build, bestehende `movementChecks`, neue `workspaceChecks`, Paketprüfung mit zusätzlichem Donut-Lizenztext und Upload des Entwicklungsartefakts.
+- `workspaceChecks` prüft Metadatensuche, fixierte Auswahl, Layoutgrenzen für viele Auflösungen/Skalierungen und das lokale UI-Dateisystemverhalten. Es initialisiert weder Minecraft noch ImGui und benötigt keinen Server.
+- Lokal ebenfalls 40 Python-Tests, Inventar-Aktualitätsprüfung und `git diff --check` bestanden.
+- UI-Anleitung, konkrete Änderungen und offene manuelle Fälle: [UI.md](UI.md).
+
+**Keine visuelle oder In-Game-Freigabe.** Die unten aufgeführten Laufzeit-/Offline-/Plattformprüfungen sind weiterhin nicht ausgeführt. Dokumentationsänderungen nach diesem Build-Commit ändern nicht den oben identifizierten gebauten Quellstand.
+
+## Geprüfter Grundlagenstand (vor dem UI-Teilport)
 
 - Branch: `arena/6cb35b11-unknown-nova`
 - Build-Commit: `72758e6f80826634e8057156130a392b233f7830`
@@ -8,7 +20,7 @@
 - Workflow: `.github/workflows/build.yml`, Linux (`ubuntu-latest`), Temurin JDK 25, Gradle 9.5.1, Python 3.12.
 - Nachfolgende Änderungen an diesem Protokoll und den Statushinweisen sind Dokumentation, nicht Teil des oben gebauten Commit-Hashes.
 
-## Tatsächlich ausgeführt
+## Tatsächlich ausgeführt (Grundlagenstand)
 
 | Prüfung | Ort | Ergebnis |
 |---|---|---|

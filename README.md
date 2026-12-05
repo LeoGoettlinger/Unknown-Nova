@@ -19,7 +19,9 @@ Die Mod ist ausschließlich clientseitig (`environment: client`); ein eigener Un
 - Interne Java-Pakete, Ressourcen, Addon-API und Profilformat behalten vorerst Spectre-Namen. **Nicht parallel mit Spectre installieren**; Fabric blockiert diese Kombination ausdrücklich. Alte Addons sind damit nicht automatisch kompatibel.
 - Statisches [Quelleninventar](unknown-nova/integration/INVENTORY.md) mit Einstellungsdeklarationen, Imports, Quellhashes, möglichen Äquivalenten, Portierungsstatus und Mixin-Zielausdrücken. Namensmatches sind keine Funktionsgleichheit; dynamische/geerbte Einstellungen und transitive Abhängigkeiten sind noch manuell zu prüfen.
 
-Donuts Farbpalette ist angelehnt, aber die Oberfläche ist **noch keine vollständige Donut-Portierung**. Die Bäume unter `upstream/` sind Referenzquellen, keine gleichzeitig geladenen Mods. `launcher/` enthält weiterhin LiquidLauncher und startet LiquidBounce – **nicht als Unknown-Nova-Launcher benutzen oder verteilen**.
+**Neuer Workspace-Teilport:** Favoriten, kombinierbare Filter, Suche über Modul- und Einstellungsbezeichnungen, fixierte Editorauswahl und kompakte Einstellungsseite. Tab/Kategorie/Auswahl/Suchtext/Favoriten werden als reine UI-Daten lokal gespeichert; Wiederherstellen schaltet keine Module ein. Die Kategorie „Base Builder“ und das Builder-Werkzeug sind getrennt erreichbar. Details und noch offene Bedien-/Fenstergrößentests: [UI.md](unknown-nova/integration/UI.md).
+
+Donuts Farbpalette und Interaktionen sind teilweise adaptiert, aber die Oberfläche ist **noch keine vollständige Donut-Portierung**. Die Bäume unter `upstream/` sind Referenzquellen, keine gleichzeitig geladenen Mods. `launcher/` enthält weiterhin LiquidLauncher und startet LiquidBounce – **nicht als Unknown-Nova-Launcher benutzen oder verteilen**.
 
 ## Bauen und prüfen
 
@@ -44,11 +46,13 @@ cd unknown-nova
 gradle :Spectre-26.2:build
 # Optional: nur die isolierten Java-Bewegungschecks (Gradle muss dennoch konfiguriert werden)
 gradle :Spectre-26.2:movementChecks
+# Isolierte Suche-/Layout-/UI-Persistenzchecks ohne Spielfenster:
+gradle :Spectre-26.2:workspaceChecks
 ```
 
 Die JARs liegen unter `unknown-nova/Spectre-26.2/build/libs/`. Windows: alternativ `unknown-nova/build.ps1` mit JDK 25 verwenden; dortige Ausgabe unter `unknown-nova/dist/`. Die `-sources.jar` ist **nicht** die installierbare Mod. Installationsversuche nur mit einer separaten Testinstanz und Wegwerf-Welten durchführen, nicht mit wichtigen Spielständen.
 
-Die GitHub Action prüft Python-Tests und generierte Dateien, baut mit JDK 25, führt die isolierten Java-Bewegungschecks aus und prüft das Produktionspaket. [Lauf 47515979912](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47515979912) ist erfolgreich; Umfang und Grenzen stehen im [Prüfprotokoll](unknown-nova/integration/VALIDATION.md). Ein erfolgreicher Build ist kein Spieltest. Artefakte heißen ausdrücklich **development-client**.
+Die GitHub Action prüft Python-Tests und generierte Dateien, baut mit JDK 25, führt die isolierten Java-Bewegungs- und Workspace-Checks aus und prüft das Produktionspaket. [Lauf 47524184860](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47524184860) ist erfolgreich; Umfang und Grenzen stehen im [Prüfprotokoll](unknown-nova/integration/VALIDATION.md). Ein erfolgreicher Build ist kein Spieltest. Artefakte heißen ausdrücklich **development-client**.
 
 ## Vorhandene Spectre-Konfiguration übernehmen
 
@@ -74,4 +78,4 @@ Das Werkzeug kopiert nur ausgewählte JSON-Einstellungen und Profile, verändert
 - LiquidBounce: GPL-3.0-or-later, Original im versionsgebundenen Verzeichnis unter `upstream/`.
 - LiquidLauncher: GPL, Original unter `launcher/`.
 
-Die Lizenztexte der adaptierten Meteor- und LiquidBounce-Teile liegen auch in den Modressourcen. Eine vollständige Lizenz-/Abhängigkeitsprüfung vor Veröffentlichung steht aus. Der [historische Spectre-Sicherheitsbericht](unknown-nova/SECURITY-REPORT.md) ist **keine Zertifizierung von Unknown Nova**. Insbesondere speichert die übernommene Konten-/Proxyverwaltung Zugangsdaten unverschlüsselt; keine Konfigurationsordner öffentlich teilen.
+Die Lizenztexte der adaptierten Donut-, Meteor- und LiquidBounce-Teile liegen auch in den Modressourcen. Eine vollständige Lizenz-/Abhängigkeitsprüfung vor Veröffentlichung steht aus. Der [historische Spectre-Sicherheitsbericht](unknown-nova/SECURITY-REPORT.md) ist **keine Zertifizierung von Unknown Nova**. Insbesondere speichert die übernommene Konten-/Proxyverwaltung Zugangsdaten unverschlüsselt; keine Konfigurationsordner öffentlich teilen.

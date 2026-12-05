@@ -2,7 +2,7 @@
 
 ## Stand dieser Änderungen
 
-Dies ist ein überprüfbarer erster Umsetzungsschritt, **keine vollständige Umsetzung von Plan.md**. Java-25-Build, Bewegungschecks, Paketprüfung und Python-/Inventarprüfungen sind im CI bestanden; siehe [Prüfprotokoll](VALIDATION.md). Die vollständigen Upstream-Clients werden nicht als zusätzliche JARs eingebettet: Ihre verschiedenen Minecraft-APIs, Registrierungen, Eventbusse und Mixins würden miteinander konkurrieren. Stattdessen bleibt eine Registry mit explizit adaptierten Funktionen das Ziel.
+Dies sind überprüfbare erste Umsetzungsschritte, **keine vollständige Umsetzung von Plan.md**. Java-25-Build, Bewegungschecks, Paketprüfung und Python-/Inventarprüfungen sind im CI bestanden; siehe [Prüfprotokoll](VALIDATION.md). Die vollständigen Upstream-Clients werden nicht als zusätzliche JARs eingebettet: Ihre verschiedenen Minecraft-APIs, Registrierungen, Eventbusse und Mixins würden miteinander konkurrieren. Stattdessen bleibt eine Registry mit explizit adaptierten Funktionen das Ziel.
 
 ### Implementiert, aber nicht im Spiel verifiziert
 
@@ -11,6 +11,12 @@ Dies ist ein überprüfbarer erster Umsetzungsschritt, **keine vollständige Ums
 3. **Ein Air-Jump-Modul:** Meteors angepasste Free-/Height-Hold-Logik und LiquidBounces DoubleJump-Idee teilen Modul-ID, Eingabebehandlung und Sprungbudget. Keine neue Keybind-Vorbelegung. Zusätzliche Guards gegen Fly/Freecam, Reiten, Spectator, Vanilla-Flug, Elytra und Tod. Height Hold nur Free. Welt-/Spielerwechsel und Deaktivierung löschen das Budget. Anders als der Upstream gibt Einschalten in der Luft keinen Extrasprung. GhostBlock bleibt offen.
 4. **Offline-freundlicher Default:** Online-Lyrics sowohl in der Einstellung als auch im Service standardmäßig aus. Kein neues Backend, keine Update-/Lizenzserver-Abfrage hinzugefügt. Dies ist keine Paketmitschnitt- oder Offline-Start-Zertifizierung.
 5. **Statische Bestandsaufnahme und Prüfungen:** [INVENTORY.md](INVENTORY.md), maschinenlesbares `inventory.json`, Python-Tests und CI. Java-Sprungbudgetchecks laufen zusammen mit den bestehenden Anti-Void-Grenzwertchecks über `movementChecks`/`check`. Das Release-Prüfwerkzeug verwendet jetzt Nova-Dateinamen/-Metadaten und prüft auch die übernommenen Lizenztexte.
+
+## Zweiter Umsetzungsschritt: UI-Anbindung
+
+Donut-artige Favoriten-/Filterinteraktionen sind registry-basiert umgesetzt; Suche umfasst nun Modul-/Kategorie-/Einstellungsmetadaten ohne Werte. Auswahl bleibt beim Hover fixiert. Kleine Fenster bekommen eine separate Einstellungsseite; Kategorien sind scrollbar. Ein eigener UI-Store speichert nur Präsentationszustand, nicht die Modulaktivierung. Builder-Werkzeug und Builder-Modulkategorie sind getrennt erreichbar. Native Workspace-Buttons ergänzen grundlegende Tastaturnavigation; das ist keine vollständige Barrierefreiheitsfreigabe.
+
+Die neuen Java-Helferchecks laufen ohne Minecraft-/ImGui-Initialisierung als `workspaceChecks` in `check`/`build`; 40 Python-Tests bestehen lokal und im CI; auch der Java-Build mit Workspace-/Bewegungschecks und Paketprüfung ist bestanden. Tatsächlicher Buildstatus: [Prüfprotokoll](VALIDATION.md). Bedienung, Einschränkungen und ausstehende manuelle Abnahme: [UI.md](UI.md).
 
 ## Sicherheitsgrenzen der Migration
 
@@ -23,7 +29,7 @@ Dies ist ein überprüfbarer erster Umsetzungsschritt, **keine vollständige Ums
 
 ## Offene Arbeit / Freigabesperren
 
-- **Kein vollständiger Donut-UI-Port.** UI-Komponenten und Eingabe-/Skalierungs-/Persistenztests fehlen.
+- **Kein vollständiger Donut-UI-Port.** Weitere UI-Komponenten/HUD, vollständige Tastatur-/Screenreader-Bedienung und echte Eingabe-/Skalierungs-/Persistenztests im Spiel fehlen. Die neuen Helferchecks ersetzen diese nicht.
 - **Keine vollständige Modulfusion.** Das Inventar ist eine statische Startliste. Geerbte und dynamisch erzeugte Einstellungen, indirekte Abhängigkeiten, semantische Äquivalenz, Eventreihenfolge und Mixin-Kollisionen sind noch nicht vollständig analysiert. Hilfsdateien sind nicht nutzbare Module. Keine automatisch abgehakten Portierungen durch Namensgleichheit.
 - **Launcher unverändert.** LiquidLauncher bleibt die vorgesehene Basis. Seine LiquidBounce-Build-API, Konten, Marketplace, Downloads und Datenpfade dürfen nicht als Nova ausgegeben werden. Noch keine vertrauenswürdig veröffentlichte Nova-Quelle, keine implementierte Nova-Installations-/Updatekette, keine MSA-/Java-/Instanz-/Offline-Abnahme.
 - **Kein vollständiges Branding-/Addon-Upgrade.** Spectre-Ressourcen und interne Namen bleiben; parallele Installation gesperrt.
@@ -34,7 +40,7 @@ Dies ist ein überprüfbarer erster Umsetzungsschritt, **keine vollständige Ums
 
 1. Den erfolgreichen CI-Build als Ausgangspunkt nutzen und Fabric-Start in einer frischen 26.2-Instanz prüfen. Metadaten-/Pfadwechsel und MCEF-Verhalten zuerst absichern.
 2. Offline-/Einzelspieler-Abnahme gemäß [OFFLINE.md](OFFLINE.md), danach Air Jump und die bestehenden Teilports mit konkurrierenden Modulen testen. Fehler korrigieren, nicht durch Entfernen von Tests verdecken.
-3. Donut-UI an die **eine** bestehende Registry anbinden; alle 119 Basis-Module und sämtliche registrierten Einstellungen erreichbar machen. Erst danach jeweils kleine Moduleinheiten mitsamt Einstellungen/Abhängigkeiten portieren und testen.
+3. Die partielle Donut-Workspace-Anbindung an die **eine** bestehende Registry im Spiel prüfen und vervollständigen; Erreichbarkeit aller 119 Basis-Module und sämtlicher registrierter Einstellungen manuell nachweisen. Erst danach jeweils kleine Moduleinheiten mitsamt Einstellungen/Abhängigkeiten portieren und testen.
 4. Für jeden Inventareintrag semantischen Vergleich und separate Tests dokumentieren; möglichst Modi statt Duplikate. Serverabhängige Funktionen im Einzelspieler nachvollziehbar deaktivieren/kennzeichnen.
 5. LiquidLauncher auf ein echtes Nova-Verteilungsformat umbauen. Signierte bzw. gegen eine vertrauenswürdige Quelle verifizierte GitHub-Release-Metadaten und lokale Caches können ohne selbst betriebenen Backend-Server auskommen; das ist aktuell ein Entwurf, kein implementierter Mechanismus. Keine erfundenen Download-URLs oder Artefakte.
 6. Erst nach Zielplattformtests, Sicherheits-/Lizenzprüfung und reproduzierbar dokumentierter Abnahme eine Veröffentlichung vorbereiten.
