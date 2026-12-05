@@ -68,3 +68,7 @@ Der nächste Funktionsport ergänzt Meteors sichtbaren Client-Spin im vorhandene
 4. Für jeden Inventareintrag semantischen Vergleich und separate Tests dokumentieren; möglichst Modi statt Duplikate. Serverabhängige Funktionen im Einzelspieler nachvollziehbar deaktivieren/kennzeichnen.
 5. LiquidLauncher auf ein echtes Nova-Verteilungsformat umbauen. Signierte bzw. gegen eine vertrauenswürdige Quelle verifizierte GitHub-Release-Metadaten und lokale Caches können ohne selbst betriebenen Backend-Server auskommen; das ist aktuell ein Entwurf, kein implementierter Mechanismus. Keine erfundenen Download-URLs oder Artefakte.
 6. Erst nach Zielplattformtests, Sicherheits-/Lizenzprüfung und reproduzierbar dokumentierter Abnahme eine Veröffentlichung vorbereiten.
+
+## Fast-Climb-Timer: neuester begrenzt geprüfter Teilport
+
+Geschwindigkeitsmodus bleibt Standard; optionaler Client-Timer (1.436, 1…5) ergänzt. Nur ein gemeinsamer Timer-Hook: zulässiges Fast Climb vor Speed, nie Multiplikation, aktuelle Guards statt gespeicherter Climb-Overrides. Der bisherige Speed-Timer wird bei Stopbedingungen freigegeben. 64 Python-Tests, Java-25-Build/Helferchecks/Paketprüfung und beide netzisolierten Entwicklungs-/Produktions-JAR-Spieljobs bestanden ([CI 47552739750](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47552739750)). Kontrollierte Leiter-/Zustandschecks und isolierter realer Timer-Probe, keine allgemeine Speed-/Fast-Climb-Freigabe. [Details](FAST-CLIMB.md), [exakter Nachweis](VALIDATION.md).

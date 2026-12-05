@@ -1,6 +1,21 @@
 # Prüfprotokoll – 2026-12-05
 
-## Verifizierter Anti-AFK-Client-Spin (aktueller Teilstand)
+## Verifizierter Fast-Climb-Timer und gemeinsame Timerzuständigkeit
+
+- Build-/Spieltest-Commit: **`afa85f2529b09a53988c7d2a9963561df963cfdf`** auf `arena/6cb35b11-unknown-nova`.
+- [CI-Lauf 47552739750: BESTANDEN](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47552739750), alle vier Jobs `source-checks`, `build`, `offline-smoke`, `production-offline-smoke` erfolgreich.
+- **64 Python-Tests**, Referenz-/Inventarprüfung, Java-25-Build, `movementChecks` einschließlich neuer `MovementTimerPolicyChecks`, Workspace-/Medienchecks und Produktionspaketprüfung bestanden. Lokal Python-/Inventar-/Diffprüfungen; Java-/Spielausführung im CI.
+- Fast Climb um optionalen Timer-Modus ergänzt: Default weiter Velocity, bisherige ID/Speed 0.2872 unverändert. `timer-mode` aus, `timer` 1.436 im Bereich 1…5. Keine zusätzliche Mixin-Injektion: bestehender Timer-Hook fragt aktuelle Zuständigkeit ab. Fast Climb hat bei zulässigem Klettern Vorrang, sonst Speed; Faktoren werden nie multipliziert. Speed gibt seinen bisherigen Timer beim Klettern und weiteren Stopbedingungen frei. Kein gespeicherter Climb-Override, der nach Ausschalten/Moduswechsel bestehen bleiben könnte.
+- Gemeinsame Timer-Guards für Menü/Overlay, Pause/Fokus, Spieler/Welt und besondere Bewegungszustände. Fast Climb nutzt die Sicherheitsguards auch im bisherigen Velocity-Modus. Kein eigener Serverdienst, keine neue Netzwerkquelle oder eigenen Bewegungspakete.
+- Beide Linux-Spieljobs bestanden eine auf dem integrierten Server gebaute Leiter mit Client-Empfang/Teleport, kontrollierte Default-/Sichtbarkeits-/Velocity-/Timer-Prüfungen, Speed-Freigabe auf der Leiter, Sneak-/Intent-/Spider-/Fly-/Menü-/simulierte Fokusbedingungen, Moduswechsel/Deaktivieren/Reaktivieren sowie Speed-Rückkehr nach Verlassen der Leiter. Die tatsächliche injizierte Vanilla-Timerklasse wurde zusätzlich als neue isolierte Instanz mit 50 ms vorgerückt und auf den erwarteten Faktor geprüft, ohne den Engine-Timer umzuschreiben.
+- Neuer zwingender Marker `fast-climb-game-pass.txt` in beiden bestehenden Evidenzartefakten. Allgemeiner Passmarker erst nach Fast Climb, Anti AFK und Air Jump; frühere Start-/UI-/Browser-nicht-initialisiert-Prüfungen erneut grün. Produktions-JAR unverändert aus demselben Build, Ursprung/SHA-256 geprüft, separater Treiber, externe Verbindungen im Spieltest blockiert.
+- Quellreferenz jetzt **119 Module, 818 modulbezogene Controls**. Fast Climb bleibt im Inventar als Teilport gekennzeichnet; Speed ist nur hinsichtlich des dokumentierten Timerpfads geprüft.
+
+**Grenzen:** Kontrollierte Spieler-/Keyflags und synthetischer GLFW-Fokuscallback, kein physisches Gerät oder natürliches Langzeitklettern. Leiteraufbau/-teleport und Ortswechsel laufen über den integrierten Server, die Matrix prüft überwiegend lokale Zustände. Vines/Powder Snow/Ausrüstung, sämtliche Welt-/Respawn-/Disconnect-Übergänge, alle Speed-Modi und weitere Konflikte sind nicht vollständig geprüft. Der Client-Timer beschleunigt nicht den Vanilla-Server. Keine Multiplayer-/Anti-Cheat-/Gesamtfreigabe. [Bedienung, Priorität und genaue Grenzen](FAST-CLIMB.md).
+
+Nachfolgende Dokumentationsänderungen verändern den oben getesteten Produktions-/Treiberstand nicht. Kein Release und kein Merge nach `main`.
+
+## Verifizierter Anti-AFK-Client-Spin (vor Fast-Climb-Erweiterung)
 
 - Build-/Spieltest-Commit: **`7922d167808beaf53fe0ea19aecd5f6c77c2b4de`** auf `arena/6cb35b11-unknown-nova`.
 - [CI-Lauf 47550349142: BESTANDEN](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47550349142), alle vier Jobs `source-checks`, `build`, `offline-smoke`, `production-offline-smoke` erfolgreich.

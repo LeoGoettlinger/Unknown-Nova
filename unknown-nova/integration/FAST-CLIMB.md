@@ -1,6 +1,6 @@
 # Fast Climb: velocity and client-timer adaptation
 
-Status: implementation and controlled test fixtures added; new Java/game CI results pending. This is not a complete Meteor certification.
+Status: controlled development and unchanged production-JAR game fixtures passed in [CI 47552739750](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47552739750), exact code `afa85f2529b09a53988c7d2a9963561df963cfdf` (all four jobs successful). 64 Python checks, Java 25 build/helper checks and production packaging checks passed. Java/game execution was in CI, not local. This is not a complete Meteor certification.
 
 ## Behavior
 

@@ -7,7 +7,7 @@ Projektleitung: SampleCraft. Ziel: ein Fabric-Client für Minecraft **26.2** mit
 - [x] Spectre 0.9.1 als Client-Basis importiert; angezeigter Modname und Projektleitung angepasst. Fabric-ID und Datenpfade wurden inzwischen auf `unknown-nova` getrennt (noch nicht im Spiel verifiziert). Java-/Ressourcen-/Profilformatnamen bleiben vorerst `spectre`; parallele Spectre-Installation wird ausdrücklich blockiert.
 - [x] Ursprungsprojekte und Lizenztexte entpackt: Donut, Meteor und LiquidBounce unter `upstream/`, LiquidLauncher unter `launcher/`.
 - [x] Spectres Workspace an Donuts Farbpalette angelehnt; noch keine vollständige Donut-UI.
-- [x] Aus Meteor übernommen bzw. adaptiert: Auto Respawn (ohne Todespunkt-Wegpunkt), Air Jump, Parkour als Auto-Jump-Option, Anti Void (nur Sprungmodus), Fast Climb (nur Geschwindigkeitsmodus) und Anti AFK (Springen/Schwingen und inzwischen optionaler Client-Spin; weitere Upstream-Aktionen offen).
+- [x] Aus Meteor übernommen bzw. adaptiert: Auto Respawn (ohne Todespunkt-Wegpunkt), Air Jump, Parkour als Auto-Jump-Option, Anti Void (nur Sprungmodus), Fast Climb (Geschwindigkeitsmodus und optionaler Client-Timer) und Anti AFK (Springen/Schwingen und inzwischen optionaler Client-Spin; weitere Upstream-Aktionen offen).
 - [x] GitHub-Actions-Build und ein Grenzwerttest für Anti Void eingerichtet. Ein erfolgreicher Build ist kein Nachweis für Funktion im Spiel.
 
 ## Umsetzungsschritt 2026-12-05
@@ -60,6 +60,13 @@ Bedienung, Datenschutzgrenzen und offene manuelle Tests: [UI-Integrationsstand](
 - [x] Gemeinsame Stop-/Resetbedingungen für Menü/Overlay, Pause/Fokusverlust, Angriff/Benutzung, Freecam/Fly und besondere Spielerzustände ergänzt. Volles Jump/Swing-Intervall nach Guard, Reaktivierung, Spieler-/Weltwechsel und Intervalländerung; reine Timerlogik mit Java-Grenzwertchecks. Bestehende IDs/Defaults bleiben, Modulaktivierung weiterhin nicht persistent.
 - [x] Kontrollierte Live-Modulchecks und ein normaler PRE-Tick im Entwicklungs- und Produktions-JAR-Spieltest bestanden; Fokus über simulierten vorhandenen GLFW-Callback statt privaten Minecraft-Setter geprüft. Zusätzlicher Anti-AFK-Passmarker in beiden Jobs zwingend. 60 Python-Tests, Java-Build/Helferchecks/Paketprüfung grün. [CI 47550349142](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47550349142), [Bedienung und genaue Testgrenzen](unknown-nova/integration/ANTI-AFK.md).
 - [ ] Server-Spin, Sneak/Strafe/Hotbar-/Chataktionen und vollständige Konflikt-/Geräte-/Plattformabnahme sind nicht portiert bzw. nicht abgenommen. Kein pauschaler AFK-Bypass und keine vollständige Anti-AFK-Portierung behauptet.
+
+## Siebter Umsetzungsschritt: Fast-Climb-Timer ohne konkurrierende Overrides
+
+- [x] Optionalen Meteor-Timermodus in das vorhandene Fast Climb adaptiert; Velocity bleibt Standard, bestehende Speed-ID/Default erhalten. Neue Einstellungen bedingt sichtbar, Aktivierung weiterhin nicht persistent.
+- [x] Bestehenden Speed-Timer-Hook auf gemeinsame Live-Auswertung umgestellt: Fast Climb hat bei zulässigem Klettern Vorrang, sonst Speed, keine Multiplikation. Speed-Timerreste bei Stopbedingungen beseitigt; gemeinsame Menü-/Fokus-/Bewegungs-Guards, keine zweite Timerinjektion oder eigener Dienst.
+- [x] Reine Zuständigkeits-/Grenzwertchecks und kontrollierte Spieltests mit serverseitig aufgebauter Leiter, Mode-/Disable-/Guardprüfungen, Speed-Rückkehr nach Verlassen und echtem isoliertem Timer-Mixin-Probe bestanden. Beide netzisolierten Entwicklungs-/Produktions-JAR-Jobs grün; 64 Python-Tests, Java-25-Build und Paketprüfung bestanden. [CI 47552739750](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47552739750), [Bedienung/Testgrenzen](unknown-nova/integration/FAST-CLIMB.md).
+- [ ] Natürliches Langzeitklettern, Vines/Powder Snow/Ausrüstung, vollständige Lebenszyklen und alle Speed-/Modulkonflikte separat abnehmen. Keine Garantie für Multiplayer oder serverseitige Beschleunigung.
 
 ## 1. Grundlage und Qualität
 

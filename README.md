@@ -13,7 +13,7 @@ Die Mod ist ausschließlich clientseitig (`environment: client`); ein eigener Un
 ## Was derzeit im Code enthalten ist
 
 - Spectre 0.9.1 als Basis; **119 registrierte Module** laut generierter Quellreferenz. Das ist keine Aussage über fehlerfreie Funktion im Spiel.
-- Meteor-Teilportierungen: Auto Respawn, Air Jump, Parkour als „At Edge“ in Auto Jump, Anti Void (nur Jump), Fast Climb (nur Speed), Anti AFK (Jump/Swing und optionaler sichtbarer Client-Spin).
+- Meteor-Teilportierungen: Auto Respawn, Air Jump, Parkour als „At Edge“ in Auto Jump, Anti Void (nur Jump), Fast Climb (Velocity und optionaler Client-Timer), Anti AFK (Jump/Swing und optionaler sichtbarer Client-Spin).
 - LiquidBounces **Double Jump** als zusätzlicher Modus im vorhandenen **Air Jump**. „Free“ bleibt Standard; „Maintain Level“ gilt nur dort. Double Jump gewährt nach Bodenkontakt einen Zusatzsprung, nicht beim Einschalten in der Luft. GhostBlock ist nicht portiert. Isolierte Logik-/Grenzwerttests und zusätzliche Live-Client-Szenarien sind im CI bestanden: kontrollierte Eingabeereignisse und natürlicher Sprung-/Landebogen. Keine vollständige Geräte-/Server-/Survival-Abnahme. [Testumfang](unknown-nova/integration/MOVEMENT.md).
 - Eigene Fabric-ID **`unknown-nova`**, Entwicklungsartefakt **`unknown-nova-0.1.0-dev+mc26.2.jar`**, Konfiguration unter **`config/unknown-nova/`**, Baupläne unter **`unknown-nova/schematics/`**.
 - Interne Java-Pakete, Ressourcen, Addon-API und Profilformat behalten vorerst Spectre-Namen. **Nicht parallel mit Spectre installieren**; Fabric blockiert diese Kombination ausdrücklich. Alte Addons sind damit nicht automatisch kompatibel.
@@ -83,3 +83,7 @@ Das Werkzeug kopiert nur ausgewählte JSON-Einstellungen und Profile, verändert
 - LiquidLauncher: GPL, Original unter `launcher/`.
 
 Die Lizenztexte der adaptierten Donut-, Meteor- und LiquidBounce-Teile liegen auch in den Modressourcen. Eine vollständige Lizenz-/Abhängigkeitsprüfung vor Veröffentlichung steht aus. Der [historische Spectre-Sicherheitsbericht](unknown-nova/SECURITY-REPORT.md) ist **keine Zertifizierung von Unknown Nova**. Insbesondere speichert die übernommene Konten-/Proxyverwaltung Zugangsdaten unverschlüsselt; keine Konfigurationsordner öffentlich teilen.
+
+### Neuester geprüfter Teilstand: Fast-Climb-Timer
+
+Optionaler Timer-Modus mit gemeinsamer Speed-Zuständigkeit statt gestapelter Faktoren; Velocity bleibt Standard. **64 Python-Tests**, Java-25-Build/Helferchecks/Paketprüfung sowie netzisolierte Entwicklungs- und unveränderte Produktions-JAR-Spieltests bestanden: [CI 47552739750](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47552739750). Kontrollierte Leiter-/Timerprüfungen sind keine vollständige Modul- oder Multiplayerfreigabe. [Bedienung und Grenzen](unknown-nova/integration/FAST-CLIMB.md), [exakter Code-/Testnachweis](unknown-nova/integration/VALIDATION.md).
