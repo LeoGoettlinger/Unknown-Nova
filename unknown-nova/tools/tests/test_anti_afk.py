@@ -47,8 +47,8 @@ class AntiAfkContracts(unittest.TestCase):
 
     def test_live_driver_is_external_and_required_by_both_jobs(self):
         driver = (MODULE / 'src/offlineSmokeTest/java/net/spectre/client/offline/AntiAfkGameChecks.java').read_text()
-        for required in ('ModuleRegistry.get(AntiAfkModule.class)', 'TickEvent.dispatch()', 'mc.setWindowActive(false)',
-                         'registered PRE listener did not rotate', 'module.setEnabled(false)', 'spin.set(oldSpin)'):
+        for required in ('ModuleRegistry.get(AntiAfkModule.class)', 'TickEvent.dispatch()', 'focus(false)',
+                         'registered PRE listener did not rotate', 'GLFW.glfwSetWindowFocusCallback(handle, callback)', 'module.setEnabled(false)', 'spin.set(oldSpin)'):
             self.assertIn(required, driver)
         workflow = (ROOT / '.github/workflows/build.yml').read_text()
         for directory in ('offline-smoke-instance', 'production-offline-instance'):

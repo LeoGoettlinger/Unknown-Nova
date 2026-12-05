@@ -1,6 +1,7 @@
 package net.spectre.client.offline;
 
 import net.minecraft.client.Minecraft;
+import org.lwjgl.glfw.GLFW;
 import net.minecraft.world.phys.Vec3;
 import net.spectre.client.event.impl.TickEvent;
 import net.spectre.client.gui.ImGuiScreen;
@@ -55,7 +56,7 @@ final class AntiAfkGameChecks implements AutoCloseable {
 
     private void matrix() {
         require(!spin.get() && !speed.isVisible(), "new client spin must default off and hide speed");
-        mc.setWindowActive(true);
+        focus(true);
         mc.options.keyAttack.setDown(false); mc.options.keyUse.setDown(false);
         mc.player.getAbilities().flying = false;
         jump.set(false); swing.set(false); interval.set(5);
@@ -68,7 +69,7 @@ final class AntiAfkGameChecks implements AutoCloseable {
         speed.set(0); ticks(1); yaw(90, "zero speed"); speed.set(7);
 
         mc.gui.setScreen(new ImGuiScreen()); ticks(100); yaw(90, "menu guard"); mc.gui.setScreen(null);
-        mc.setWindowActive(false); ticks(100); yaw(90, "focus guard"); mc.setWindowActive(true);
+        focus(false); ticks(100); yaw(90, "focus guard"); focus(true);
         mc.options.keyAttack.setDown(true); ticks(100); yaw(90, "attack guard"); mc.options.keyAttack.setDown(false);
         mc.options.keyUse.setDown(true); ticks(100); yaw(90, "use guard"); mc.options.keyUse.setDown(false);
         mc.player.getAbilities().flying = true; ticks(1); yaw(90, "flying guard"); mc.player.getAbilities().flying = false;
@@ -91,6 +92,21 @@ final class AntiAfkGameChecks implements AutoCloseable {
         mc.player.setDeltaMovement(oldVelocity); mc.player.setOnGround(oldGround);
     }
 
+    private void focus(boolean focused) {
+        long handle = mc.getWindow().handle();
+        // Invoke the existing platform callback, not a version-specific private
+        // Minecraft focus field/setter. Restore registration even if it fails.
+        var callback = GLFW.glfwSetWindowFocusCallback(handle, null);
+        require(callback != null, "missing registered GLFW focus callback");
+        try {
+            callback.invoke(handle, focused);
+        } finally {
+            GLFW.glfwSetWindowFocusCallback(handle, callback);
+        }
+        // The callback belongs to the window; never free it here.
+        require(mc.isWindowActive() == focused, "focus callback did not update client state");
+    }
+
     private BooleanSetting bool(String id) { return (BooleanSetting) module.settings().stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow(); }
     private NumberSetting number(String id) { return (NumberSetting) module.settings().stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow(); }
     private void ticks(int count) { for (int i = 0; i < count; i++) TickEvent.dispatch(); }
@@ -105,7 +121,7 @@ final class AntiAfkGameChecks implements AutoCloseable {
         fly.setEnabled(false); module.setEnabled(false);
         if (mc.gui.screen() != null) mc.gui.setScreen(null);
         jump.set(oldJump); swing.set(oldSwing); spin.set(oldSpin); interval.set(oldInterval); speed.set(oldSpeed);
-        mc.options.keyAttack.setDown(oldAttack); mc.options.keyUse.setDown(oldUse); mc.setWindowActive(oldFocus);
+        mc.options.keyAttack.setDown(oldAttack); mc.options.keyUse.setDown(oldUse); focus(oldFocus);
         if (mc.player != null) {
             mc.player.setYRot(oldYaw); mc.player.setXRot(oldPitch);
             mc.player.setDeltaMovement(oldVelocity); mc.player.setOnGround(oldGround);
