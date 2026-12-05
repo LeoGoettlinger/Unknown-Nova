@@ -2,6 +2,9 @@ package net.spectre.client.offline;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+import net.fabricmc.loader.api.FabricLoader;
 import net.dimaskama.mcef.impl.MCEFApiImpl;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -19,17 +22,44 @@ import net.spectre.client.media.MediaPlayer;
 import net.spectre.client.media.MediaScreen;
 import net.spectre.client.module.ModuleRegistry;
 
-/** Disposable, unauthenticated development session, NOT an account/authentication test. */
+/** Disposable synthetic session, NOT an account/authentication test. External driver in production mode. */
 public final class OfflineSmokeClient implements ClientModInitializer {
     private final long started = System.nanoTime();
     private int phase;
     private int ticks;
+    private String provenance = "development session";
 
     @Override public void onInitializeClient() {
         if (!Boolean.getBoolean("unknownnova.offlineSmoke")) {
             throw new IllegalStateException("Offline smoke harness is not distributable");
         }
+        if (Boolean.getBoolean("unknownnova.productionSmoke")) verifyProductionOrigin();
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+    }
+
+    private void verifyProductionOrigin() {
+        try {
+            var loader = FabricLoader.getInstance();
+            if (loader.isDevelopmentEnvironment()) throw new IllegalStateException("Development mode leaked into production test");
+            Path expected = Path.of(System.getProperty("unknownnova.expectedJar")).toRealPath();
+            var nova = loader.getModContainer("unknown-nova").orElseThrow();
+            var paths = nova.getOrigin().getPaths();
+            if (paths.size() != 1 || !paths.getFirst().toRealPath().equals(expected)) {
+                throw new IllegalStateException("Nova not loaded from expected production jar: " + paths);
+            }
+            var harness = loader.getModContainer("unknown-nova-offline-harness").orElseThrow();
+            if (harness.getOrigin().getPaths().contains(expected)) {
+                throw new IllegalStateException("Test driver must be outside the production jar");
+            }
+            String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(expected)));
+            if (!digest.equals(System.getProperty("unknownnova.expectedSha256"))) {
+                throw new IllegalStateException("Production jar digest changed before initialization");
+            }
+            provenance = "production jar=" + expected.getFileName() + "; SHA-256=" + digest + "; fabric.development=false; external driver";
+            System.out.println("OFFLINE_SMOKE: " + provenance);
+        } catch (Exception failure) {
+            throw new IllegalStateException("Production provenance check failed", failure);
+        }
     }
 
     private void checkBrowserUnused() {
@@ -85,7 +115,7 @@ public final class OfflineSmokeClient implements ClientModInitializer {
                 case 4 -> {
                     checkBrowserUnused();
                     Files.writeString(Path.of("offline-smoke-pass.txt"),
-                            "PASS: network-isolated dev session reached title, local world, workspace and passive player; no browser initialization requested.\n");
+                            "PASS: network-isolated session reached title, local world, workspace and passive player; no browser initialization requested.\n" + provenance + "\n");
                     System.out.println("OFFLINE_SMOKE: PASS"); phase = 5; mc.stop();
                 }
                 default -> { }

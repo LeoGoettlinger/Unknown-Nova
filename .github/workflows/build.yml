@@ -127,3 +127,75 @@ jobs:
             unknown-nova/Spectre-26.2/build/offline-smoke-instance/offline-smoke-pass.txt
             unknown-nova/Spectre-26.2/build/offline-smoke-instance/logs/latest.log
           if-no-files-found: warn
+  production-offline-smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.5.1'
+      - uses: actions/download-artifact@v4
+        with:
+          name: unknown-nova-development-client
+          path: unknown-nova/Spectre-26.2/build/production-input
+      - name: Verify downloaded build-job artifacts
+        working-directory: unknown-nova/Spectre-26.2/build/production-input/Spectre-26.2/build/libs
+        run: sha256sum -c ../../../dist/SHA256SUMS.txt
+      - name: Install virtual display and software renderer
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 libasound2t64
+      - name: Prepare production launch inputs (online, game not executed)
+        working-directory: unknown-nova
+        run: gradle --no-daemon -PproductionOfflineSmoke -PprepareProductionSmoke :Spectre-26.2:productionOfflineSmoke
+      - name: Run disposable game with only loopback networking
+        working-directory: unknown-nova
+        env:
+          LIBGL_ALWAYS_SOFTWARE: 'true'
+        run: |
+          set -euo pipefail
+          # Fresh configuration: preparation may create the run directory, never a game/profile.
+          test ! -e Spectre-26.2/build/production-offline-instance/config || { echo "::error::Preparation unexpectedly created game config"; exit 1; }
+          test ! -e Spectre-26.2/build/production-offline-instance/offline-smoke-pass.txt || { echo "::error::Stale pass marker before launch"; exit 1; }
+          xvfb-run -a bash -euo pipefail -c '
+            sudo env "PATH=$PATH" "JAVA_HOME=$JAVA_HOME" "HOME=$HOME" \
+              "GRADLE_USER_HOME=$HOME/.gradle" "DISPLAY=$DISPLAY" "XAUTHORITY=$XAUTHORITY" \
+              LIBGL_ALWAYS_SOFTWARE=true \
+              unshare --net -- bash -euo pipefail -c '\''
+                ip link set lo up
+                # Query netlink in this namespace, not the host-mounted sysfs view.
+                ip -brief address
+                test "$(ip -o link show | wc -l)" -eq 1 || { echo "Unexpected external interface"; exit 1; }
+                ip link show lo
+                test -z "$(ip route show)" || { echo "Unexpected network route"; exit 1; }
+                echo "OFFLINE_SMOKE: namespace contains loopback only; no routes"
+                exec setpriv --reuid="$1" --regid="$2" --init-groups \
+                  "$3" --offline --no-daemon -PproductionOfflineSmoke :Spectre-26.2:productionOfflineSmoke
+              '\'' -- "$(id -u)" "$(id -g)" "$(command -v gradle)"
+          ' 2>&1 | tee production-offline-smoke.log || {
+            tail -65 production-offline-smoke.log | python3 -c 'import sys; print("::error::" + sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+            exit 1
+          }
+          if ! test -f Spectre-26.2/build/production-offline-instance/offline-smoke-pass.txt; then
+            echo "::error::Game exited without smoke pass marker"
+            for log in production-offline-smoke.log Spectre-26.2/build/production-offline-instance/logs/latest.log; do
+              if test -f "$log"; then
+                tail -65 "$log" | python3 -c 'import sys; print("::error::" + sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+              fi
+            done
+            exit 1
+          fi
+          test ! -e Spectre-26.2/build/production-offline-instance/config/unknown-nova/media/runtime || { echo "::error::Unexpected media runtime directory"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unknown-nova-production-offline-evidence
+          path: |
+            unknown-nova/production-offline-smoke.log
+            unknown-nova/Spectre-26.2/build/production-offline-instance/offline-smoke-pass.txt
+            unknown-nova/Spectre-26.2/build/production-offline-instance/logs/latest.log
+          if-no-files-found: warn

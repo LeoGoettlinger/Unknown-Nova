@@ -174,3 +174,51 @@ if (project.hasProperty('offlineSmokeTest')) {
         onlyIf { !project.hasProperty('prepareOfflineSmoke') }
     }
 }
+
+// Run the unmodified artifact from the build job through Fabric's production
+// launcher. The driver is a separate, test-only mod, never a main source dir.
+if (project.hasProperty('productionOfflineSmoke')) {
+    if (['offlineSmokeTest', 'smokeTest', 'builderTest', 'susChunkTest', 'vanillaUiTest'].any { project.hasProperty(it) }) {
+        throw new GradleException('productionOfflineSmoke must be used alone')
+    }
+    def productionInput = layout.buildDirectory.file("production-input/Spectre-26.2/build/libs/unknown-nova-${version}.jar")
+    configurations { productionSmokeMods }
+    dependencies { productionSmokeMods 'net.fabricmc.fabric-api:fabric-api:0.155.2+26.2' }
+    sourceSets {
+        productionSmoke {
+            java.srcDir 'src/offlineSmokeTest/java'
+            resources.srcDir 'src/productionSmoke/resources'
+            compileClasspath = sourceSets.main.compileClasspath + files(productionInput)
+        }
+    }
+    def harnessJar = tasks.register('productionSmokeHarnessJar', Jar) {
+        archiveFileName = 'unknown-nova-offline-harness.jar'
+        destinationDirectory = layout.buildDirectory.dir('production-smoke-harness')
+        from sourceSets.productionSmoke.output
+    }
+    tasks.register('productionOfflineSmoke', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+        // Replace the default project-jar input: this must be the very artifact
+        // uploaded by the build job, not loose classes or a newly built jar.
+        mods.setFrom(productionInput, harnessJar, configurations.productionSmokeMods)
+        runDir = layout.buildDirectory.dir('production-offline-instance')
+        useXVFB = false // The CI wrapper owns the display and network namespace.
+        jvmArgs.addAll('-Xmx2G', '-Dunknownnova.offlineSmoke=true',
+                '-Dunknownnova.productionSmoke=true', '-Dfabric.development=false',
+                '-Dfabric.loader.disableErrorGui=true')
+        jvmArgs.add(productionInput.map { "-Dunknownnova.expectedJar=${it.asFile.absolutePath}" })
+        jvmArgs.add(providers.provider {
+            def input = productionInput.get().asFile
+            if (!input.isFile()) throw new GradleException("Missing downloaded production jar: ${input}")
+            "-Dunknownnova.expectedSha256=${java.security.MessageDigest.getInstance('SHA-256').digest(input.bytes).encodeHex()}"
+        })
+        programArgs.addAll('--username', 'NovaSmoke', '--accessToken', '0', '--version', '26.2',
+                '--userType', 'msa', '--width', '960', '--height', '640')
+        // Unlike onlyIf, doFirst runs AFTER input resolution. This warms even
+        // lazy launch-only configurations online, but never executes Minecraft.
+        doFirst {
+            if (project.hasProperty('prepareProductionSmoke')) {
+                throw new StopExecutionException('Production launch inputs prepared; game not executed')
+            }
+        }
+    }
+}
