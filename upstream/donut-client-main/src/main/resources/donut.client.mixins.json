@@ -1,0 +1,41 @@
+{
+  "required": true,
+  "package": "dev.donut.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BuilderKeyboardMixin",
+    "CameraMixin",
+    "MouseHandlerMixin",
+    "MinecraftMixin",
+    "KeyMappingAccessor",
+    "GameRendererMixin",
+    "GuiRendererMixin",
+    "HotbarMixin",
+    "HeldItemPrivacyMixin",
+    "AvatarItemPrivacyMixin",
+    "ScreenEffectRendererMixin",
+    "LevelRendererMixin",
+    "EntityRenderDispatcherMixin",
+    "BlockItemAccessor",
+    "BuilderClientLevelAccessor",
+    "BuilderLocalPlayerAccessor",
+    "BuilderPacketMixin",
+    "LightTextureMixin",
+    "TimeChangerClientLevelAccessor",
+    "TimeChangerTimelineMixin",
+    "TimeChangerProbeMixin",
+    "FlyPlayerSaveMixin",
+    "FlyAbilitiesMixin",
+    "SidebarNameHiderMixin",
+    "BaseFinderPacketMixin",
+    "BaseFinderProjectionAccessor",
+    "SoundDetectorPacketMixin",
+    "StaffDetectorPacketMixin",
+    "SoundEntityEventAccessor",
+    "SoundDetectorLocalMixin",
+    "SoundDetectorClientSoundMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
