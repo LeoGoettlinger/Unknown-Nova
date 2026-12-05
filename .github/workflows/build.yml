@@ -94,8 +94,11 @@ jobs:
               LIBGL_ALWAYS_SOFTWARE=true \
               unshare --net -- bash -euo pipefail -c '\''
                 ip link set lo up
-                test "$(ls /sys/class/net)" = lo
-                test -z "$(ip route show)"
+                # Query netlink in this namespace, not the host-mounted sysfs view.
+                ip -brief address
+                test "$(ip -o link show | wc -l)" -eq 1 || { echo "Unexpected external interface"; exit 1; }
+                ip link show lo
+                test -z "$(ip route show)" || { echo "Unexpected network route"; exit 1; }
                 echo "OFFLINE_SMOKE: namespace contains loopback only; no routes"
                 exec setpriv --reuid="$1" --regid="$2" --init-groups \
                   "$3" --offline --no-daemon -PofflineSmokeTest :Spectre-26.2:runClient
