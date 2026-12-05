@@ -21,12 +21,19 @@ jobs:
         working-directory: unknown-nova
         run: |
           set -o pipefail
-          gradle --no-daemon :Spectre-26.2:build 2>&1 | tee build-output.log || {
-            grep -A 5 -B 1 -E 'error:|What went wrong:|Could not|Execution failed' build-output.log | head -60 | while IFS= read -r line; do
-              echo "::error::$line"
-            done
-            exit 1
-          }
+          for attempt in 1 2 3; do
+            if gradle --no-daemon :Spectre-26.2:build 2>&1 | tee build-output.log; then
+              exit 0
+            fi
+            if ! grep -q '429\|Too Many Requests' build-output.log || [ "$attempt" -eq 3 ]; then
+              grep -A 5 -B 1 -E 'error:|What went wrong:|Could not|Execution failed' build-output.log | head -60 | while IFS= read -r line; do
+                echo "::error::$line"
+              done
+              exit 1
+            fi
+            echo "Dependency repository rate limited the build; retrying."
+            sleep 30
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: unknown-nova-client
