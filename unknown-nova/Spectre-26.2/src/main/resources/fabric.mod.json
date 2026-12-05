@@ -5,9 +5,11 @@
   "name": "Unknown Nova",
   "description": "Unknown Nova, based on Spectre for Minecraft 26.2.",
   "authors": [
-    "cody-raves"
+    "SampleCraft"
   ],
   "contributors": [
+    "cody-raves (Spectre)",
+    "Meteor Development (Auto Respawn)",
     "4ldenz (inherited code attribution)"
   ],
   "license": "GPL-3.0-only",

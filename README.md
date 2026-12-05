@@ -1,12 +1,14 @@
 # Unknown Nova
 
+Projektleitung: **SampleCraft**. Die Urheber der übernommenen Projekte bleiben in den jeweiligen Lizenz- und Quelltext-Hinweisen genannt.
+
 Unknown Nova soll ein Minecraft-Fabric-Client mit der Oberfläche von Donut und Funktionen aus den mitgelieferten Clients werden. Zielversion ist **Minecraft 26.2**; ein eigener Launcher ist ebenfalls vorgesehen.
 
 ## Aktueller Stand
 
 Unter [`unknown-nova/`](unknown-nova/) liegt als **erster Ausgangspunkt** der Quellcode von Spectre 0.9.1 für Minecraft 26.2. Der angezeigte Modname wurde in Unknown Nova geändert. Die interne Mod-ID `spectre`, Ressourcenpfade und Konfigurationen bleiben vorerst unverändert, um die Spectre-Basis nicht zu beschädigen. Nicht gleichzeitig mit Spectre installieren.
 
-**Noch nicht integriert:** Donuts Oberfläche und Module, Meteor, LiquidBounce und der LiquidLauncher. Die Spectre-Workspace-Oberfläche wurde an Donuts Farbpalette angelehnt und umbenannt; sie ist noch keine vollständige Portierung der Donut-UI. Der Launcher startet noch kein Unknown Nova. Die ZIP-Dateien sind lediglich die unveränderten Ausgangsprojekte, kein gemeinsamer Client. Die Zusammenführung erfordert die Anpassung an Minecraft 26.2 und die jeweilige Modul- und UI-Architektur; bloßes Zusammenkopieren würde nicht funktionieren.
+**Neu portiert:** Auto Respawn aus Meteor (ohne Meteors Todespunkt-Wegpunkt). Die übrigen Meteor- und LiquidBounce-Module und Donuts Module sind noch nicht systematisch portiert oder zusammengeführt. Die Spectre-Workspace-Oberfläche wurde an Donuts Farbpalette angelehnt und umbenannt; sie ist noch keine vollständige Portierung der Donut-UI. Der Launcher startet noch kein Unknown Nova. Die Ausgangsprojekte wurden unter `upstream/` entpackt; sie sind keine eingebundenen Mods. `launcher/` enthält den unveränderten LiquidLauncher als Ausgangsbasis, startet aber weiterhin LiquidBounce und kommuniziert mit dessen Diensten. Die Zusammenführung erfordert die Anpassung an Minecraft 26.2 und die jeweilige Modul- und UI-Architektur; bloßes Zusammenkopieren würde nicht funktionieren.
 
 ## Basis bauen
 
@@ -27,4 +29,4 @@ Unter Windows kann alternativ das mitgelieferte `build.ps1` verwendet werden. Da
 
 ## Herkunft und Lizenzen
 
-Die Spectre-Basis stammt aus `Spectre-main.zip` und steht unter GPL-3.0-only; ihre Lizenz und ursprünglichen Hinweise liegen in `unknown-nova/`. Die anderen ZIPs enthalten ihre jeweiligen Lizenzen. Beim Portieren müssen Urheber- und Lizenzhinweise erhalten und die Lizenzverträglichkeit geprüft werden.
+Die Spectre-Basis stammt aus `Spectre-main.zip` und steht unter GPL-3.0-only; ihre Lizenz und ursprünglichen Hinweise liegen in `unknown-nova/`. Die Quellen in `upstream/` und `launcher/` enthalten ihre jeweiligen Lizenzen. Meteor Auto Respawn ist unter GPL-3.0 übernommen; die Lizenz liegt auch in den Ressourcen des Clients. Beim Portieren müssen Urheber- und Lizenzhinweise erhalten und die Lizenzverträglichkeit geprüft werden.

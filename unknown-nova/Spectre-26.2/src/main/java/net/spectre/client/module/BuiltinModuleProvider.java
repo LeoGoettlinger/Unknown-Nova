@@ -30,6 +30,7 @@ import net.spectre.client.module.impl.misc.AntiVanishModule;
 import net.spectre.client.module.impl.misc.AutoClickerModule;
 import net.spectre.client.module.impl.misc.AutoEatModule;
 import net.spectre.client.module.impl.misc.AutoReconnectModule;
+import net.spectre.client.module.impl.misc.AutoRespawnModule;
 import net.spectre.client.module.impl.misc.AutoRelogModule;
 import net.spectre.client.module.impl.misc.AutoReplenishModule;
 import net.spectre.client.module.impl.misc.ChatMacroModule;
@@ -147,6 +148,7 @@ public final class BuiltinModuleProvider implements ModuleProvider {
          new AutoEatModule(),
          new AutoReplenishModule(),
          new AutoReconnectModule(),
+         new AutoRespawnModule(),
          new AntiVanishModule(),
          new PlayerDetectionModule(),
          new AutoRelogModule(),

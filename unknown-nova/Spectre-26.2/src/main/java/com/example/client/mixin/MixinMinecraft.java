@@ -29,7 +29,7 @@ public abstract class MixinMinecraft {
    @Inject(method = "createTitle", at = @At("HEAD"), cancellable = true)
    private void spectre$windowTitle(CallbackInfoReturnable<String> cir) {
       if (SpectreTitleScreen.enabled()) {
-         cir.setReturnValue("Minecraft " + SharedConstants.getCurrentVersion().name() + " - Spectre Client");
+         cir.setReturnValue("Minecraft " + SharedConstants.getCurrentVersion().name() + " - Unknown Nova");
       }
    }
 
