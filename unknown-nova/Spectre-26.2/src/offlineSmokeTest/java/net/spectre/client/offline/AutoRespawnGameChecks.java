@@ -33,6 +33,7 @@ final class AutoRespawnGameChecks implements AutoCloseable {
     private CompletableFuture<Integer> respawnServerTick;
     private CompletableFuture<Boolean> secondDeathReady;
     private int phase, ticks, held, validPosts;
+    private int firstRequestPosts = -1, secondRequestPosts = -1;
     private boolean closed;
 
     AutoRespawnGameChecks(Minecraft mc) {
@@ -52,10 +53,19 @@ final class AutoRespawnGameChecks implements AutoCloseable {
                 focus(true); require(delay.get() == 0, "immediate default changed");
                 packets = PacketSendEvent.TYPE.listen(this, EventPriority.HIGHEST, event -> {
                     if (event.packet instanceof ServerboundClientCommandPacket command
-                            && command.getAction() == ServerboundClientCommandPacket.Action.PERFORM_RESPAWN) requests.incrementAndGet();
+                            && command.getAction() == ServerboundClientCommandPacket.Action.PERFORM_RESPAWN) {
+                        require(mc.isSameThread(), "respawn send must be observed synchronously on client thread");
+                        // Freeze the decision boundary NOW, not several ticks later
+                        // while awaiting the server and a possibly reopened death UI.
+                        if (requests.get() == 0) firstRequestPosts = validPosts;
+                        if (requests.get() == 1) secondRequestPosts = validPosts;
+                        int number = requests.incrementAndGet();
+                        System.out.println("AUTO_RESPAWN_GAME: request=" + number + "; eligible POST observations at send=" + validPosts);
+                    }
                 });
                 samples = TickEvent.TYPE.listen(this, Stage.POST, EventPriority.HIGHEST, event -> {
                     if (module.isEnabled() && mc.player != null && mc.player.isDeadOrDying()
+                            && mc.level != null && mc.player.level() == mc.level && mc.getConnection() != null && !mc.player.isSpectator()
                             && mc.gui.screen() instanceof DeathScreen && mc.gui.overlay() == null
                             && !mc.isPaused() && mc.isWindowActive()) validPosts++;
                 });
@@ -95,7 +105,7 @@ final class AutoRespawnGameChecks implements AutoCloseable {
             }
             case 6 -> {
                 if (requests.get() == 0) { require(validPosts <= 20, "delay expired without vanilla request"); return false; }
-                require(requests.get() == 1 && validPosts == 21, "expected exactly 20 skipped POST samples then one request; posts=" + validPosts);
+                require(requests.get() == 1 && firstRequestPosts == 21, "expected exactly 20 skipped POST samples then one request; at send=" + firstRequestPosts + "; now=" + validPosts);
                 phase = 7;
             }
             case 7 -> {
@@ -124,7 +134,7 @@ final class AutoRespawnGameChecks implements AutoCloseable {
             case 8 -> {
                 require(requests.get() <= 2, "duplicate request during second death");
                 if (requests.get() < 2) return false;
-                require(validPosts == 1, "zero delay did not request on first eligible POST");
+                require(secondRequestPosts == 1, "zero delay did not request on first eligible POST; at send=" + secondRequestPosts + "; now=" + validPosts);
                 if (mc.player == secondLife || !mc.player.isAlive() || mc.gui.screen() instanceof DeathScreen) return false;
                 held = 0; phase = 9;
             }

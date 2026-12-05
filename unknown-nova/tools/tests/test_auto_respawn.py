@@ -38,10 +38,11 @@ class AutoRespawnContracts(unittest.TestCase):
 
     def test_real_deaths_observed_and_marker_required_in_both_jobs(self):
         source = (MODULE / 'src/offlineSmokeTest/java/net/spectre/client/offline/AutoRespawnGameChecks.java').read_text()
-        for text in ('false, mc.player)', '"kill " + id', 'server.submit(', 'Action.PERFORM_RESPAWN', 'validPosts == 21',
-                     'validPosts == 1', 'mc.player == firstLife', 'mc.player == secondLife',
+        for text in ('false, mc.player)', '"kill " + id', 'server.submit(', 'Action.PERFORM_RESPAWN', 'firstRequestPosts == 21',
+                     'secondRequestPosts == 1', 'mc.player == firstLife', 'mc.player == secondLife',
                      'samples.unregister()', 'packets.unregister()', 'server.getTickCount() - baseline >= 100',
-                     'vanilla kill did not produce server death'):
+                     'vanilla kill did not produce server death', 'firstRequestPosts = validPosts', 'secondRequestPosts = validPosts',
+                     'respawn send must be observed synchronously on client thread'):
             self.assertIn(text, source)
         self.assertNotIn('.setHealth(', source)
         self.assertNotIn('event.cancel()', source)
