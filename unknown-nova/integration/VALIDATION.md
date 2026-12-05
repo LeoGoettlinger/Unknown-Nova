@@ -1,5 +1,22 @@
 # Prüfprotokoll – 2026-12-05
 
+## Verifizierter Auto-Respawn-Delay mit echten Todes-/Respawn-Lebenszyklen
+
+- Build-/Spieltest-Commit: **`ec685b50d7f8ab33f9318dfeb7d13b8973609f75`** auf `arena/6cb35b11-unknown-nova`.
+- [CI-Lauf 47568505647: BESTANDEN](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47568505647), alle vier Jobs `source-checks`, `build`, `offline-smoke`, `production-offline-smoke` erfolgreich.
+- **72 Python-Tests**, generierte Referenz/Inventar, Java-25-Build, neue reine `RespawnCycleChecks` in `movementChecks` sowie übrige Bewegungs-/Workspace-/Medienchecks und Produktionspaketprüfung bestanden. Lokal Python-/Inventar-/Diffchecks; Java-/Spielausführung im CI.
+- LiquidBounces optionalen Delay in das vorhandene Auto Respawn integriert: stabile Modul-ID, `delay` 0…20 Client-POST-Ticks, Default 0 weiterhin sofort bei zulässigem Todesbildschirm. Vorherige normale Modulaktivierungs-Persistenz erhalten. Kein zweites Modul/Coroutine-System, kein neuer Dienst. Meteors Todeswegpunkt bleibt offen.
+- Identitätsgebundene Wartezeit für Spieler/Welt/Todesbildschirm. Menüwechsel, Guard oder Einstellungsänderung beginnen die Wartezeit neu; Deaktivieren löscht sie. Nur bei tatsächlich totem Spieler, passender Welt/Verbindung, DeathScreen und zulässigem Fokus/Pause-/Overlay-/Spectatorzustand. Eine gesunde Person mit synthetischem DeathScreen löst keinen Respawn aus. Kein asynchron wartender Job und kein Schließen eines inzwischen ersetzten Bildschirms.
+- Reine Checks prüfen alle 0…20 Grenzen, exakt ausgelassene POST-Beobachtungen, Lebens-/Screen-/World-Identitäten, Screenabbruch, Guard/Reset/Edit, lebend→tot sowie Null-/Extremwerte und Wiederholsperre. Innerhalb kontinuierlicher Aktivierung nur eine Anfrage je beobachtetem totem Leben; explizites Disable/Reenable kann bewusst neu scharfstellen.
+- Beide Linux-Spieljobs bestanden **zwei echte `/kill`-/Todesbildschirm-/Serverrespawn-Zyklen** in der Wegwerf-Einzelspielerwelt. Keine künstlichen Gesundheitsflags während dieser Todesfolgen. Passiv gezählte Vanilla-`PERFORM_RESPAWN`-Pakete: beim ersten Tod Abbruch durch Screenwechsel und Disable/Reenable, dann volle 20 zusätzliche zulässige POST-Ticks (Anfrage auf Beobachtung 21); beim zweiten Tod Delay 0 auf Beobachtung 1. Jeweils tatsächlich ersetzter lebender `LocalPlayer`, anschließend zehn weitere lebende Ticks ohne Zusatzanfrage.
+- Vor dem zweiten Kill wartet der Treiber mindestens **100 tatsächliche Server-Ticks**, damit die Vanilla-Respawn-Schutzphase unangetastet bleibt. Jeder Kill muss auch serverseitig einen toten Spieler hinterlassen. Der erste Spielvorlauf scheiterte am zu frühen zweiten Kill (keine zweite Todesfolge); der Test wurde nicht zu einem bloßen Anfragenzähler gelockert. Der frühere Test-Kompiliervorlauf erforderte außerdem den neuen Minecraft-26.2-DeathScreen-Konstruktor mit `LocalPlayer`.
+- Neuer zwingender Marker `auto-respawn-game-pass.txt` in beiden Evidenzartefakten. Allgemeiner Passmarker erst nach dieser Phase; Air Jump, Anti AFK, Fast Climb, Anti Void und Start-/UI-/Browser-nicht-initialisiert-Pfade erneut bestanden. Produktions-JAR unverändert aus demselben Build, Ursprung/SHA-256 geprüft, Testtreiber separat, externe Spielverbindungen blockiert.
+- Quellreferenz nun **119 Module, 819 modulbezogene Controls**. Meteor und LiquidBounce bleiben im Inventar ausdrücklich Teilports mit abweichender POST-/Guardsemantik, keine pauschale Upstream-Freigabe.
+
+**Grenzen:** `/kill` in Creative ist kein natürlicher Combat-/Survival-Tod. Keine vollständige Inventar-/Drop-/Hardcore-/Multiplayer-/Anticheat-Abnahme. Focus/Overlay/Pause/Disconnect/Worldwechsel und fremde Paket-/Screenmanipulationen sind nicht als reale Auto-Respawn-Lebenszyklusfälle geprüft; die reinen Identitätschecks ersetzen dies nicht. Keine echten Geräte, Konten oder weiteren Plattformen. Wird eine Vanilla-Anfrage von anderen Mods blockiert/abgelehnt, erfolgt kein automatischer Wiederholungssturm. [Bedienung, genaue Ticksemantik und Grenzen](AUTO-RESPAWN.md).
+
+Nachfolgende Dokumentationsänderungen verändern den oben getesteten Produktions-/Treiberstand nicht. Kein Release und kein Merge nach `main`.
+
 ## Verifizierter Anti-Void-Sprungmodus mit natürlichem Grenzübertritt
 
 - Build-/Spieltest-Commit: **`94aa3572bb909e1f2a06d39e78e3f31412eb60aa`** auf `arena/6cb35b11-unknown-nova`.

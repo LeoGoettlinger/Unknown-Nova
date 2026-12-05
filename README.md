@@ -2,7 +2,7 @@
 
 Projektleitung: **SampleCraft**. Ziel ist ein Fabric-Client für **Minecraft 26.2**, mit Donut-Oberfläche und zusammengeführten Funktionen aus Spectre, Donut, Meteor und LiquidBounce. Urheber und Lizenzen der Ausgangsprojekte bleiben erhalten.
 
-> **Entwicklungsstand, kein fertiger Gesamtclient.** Die vollständige Donut-UI, die meisten fremden Module und der Unknown-Nova-Launcher sind noch nicht integriert. Der Java-25-Build, 68 Python-Tests sowie netzisolierte Entwicklungs- und Produktions-JAR-Starts mit begrenzten Air-Jump-/Anti-AFK-/Fast-Climb-/Anti-Void-Spielchecks sind in GitHub Actions bestanden. Launcher-/Konto-, Bedienungs- und Plattformabnahmen bleiben offen. [Prüfprotokoll](unknown-nova/integration/VALIDATION.md). Siehe [Plan.md](Plan.md) und [Integrationsstatus](unknown-nova/integration/README.md).
+> **Entwicklungsstand, kein fertiger Gesamtclient.** Die vollständige Donut-UI, die meisten fremden Module und der Unknown-Nova-Launcher sind noch nicht integriert. Der Java-25-Build, 72 Python-Tests sowie netzisolierte Entwicklungs- und Produktions-JAR-Starts mit begrenzten Air-Jump-/Anti-AFK-/Fast-Climb-/Anti-Void-/Auto-Respawn-Spielchecks sind in GitHub Actions bestanden. Launcher-/Konto-, Bedienungs- und Plattformabnahmen bleiben offen. [Prüfprotokoll](unknown-nova/integration/VALIDATION.md). Siehe [Plan.md](Plan.md) und [Integrationsstatus](unknown-nova/integration/README.md).
 
 ## Ohne eigenen Server
 
@@ -13,7 +13,7 @@ Die Mod ist ausschließlich clientseitig (`environment: client`); ein eigener Un
 ## Was derzeit im Code enthalten ist
 
 - Spectre 0.9.1 als Basis; **119 registrierte Module** laut generierter Quellreferenz. Das ist keine Aussage über fehlerfreie Funktion im Spiel.
-- Meteor-Teilportierungen: Auto Respawn, Air Jump, Parkour als „At Edge“ in Auto Jump, Anti Void (abgesicherter Jump-Modus, Flight fehlt), Fast Climb (Velocity und optionaler Client-Timer), Anti AFK (Jump/Swing und optionaler sichtbarer Client-Spin).
+- Meteor-Teilportierungen: Auto Respawn (mit optionalem LiquidBounce-Delay), Air Jump, Parkour als „At Edge“ in Auto Jump, Anti Void (abgesicherter Jump-Modus, Flight fehlt), Fast Climb (Velocity und optionaler Client-Timer), Anti AFK (Jump/Swing und optionaler sichtbarer Client-Spin).
 - LiquidBounces **Double Jump** als zusätzlicher Modus im vorhandenen **Air Jump**. „Free“ bleibt Standard; „Maintain Level“ gilt nur dort. Double Jump gewährt nach Bodenkontakt einen Zusatzsprung, nicht beim Einschalten in der Luft. GhostBlock ist nicht portiert. Isolierte Logik-/Grenzwerttests und zusätzliche Live-Client-Szenarien sind im CI bestanden: kontrollierte Eingabeereignisse und natürlicher Sprung-/Landebogen. Keine vollständige Geräte-/Server-/Survival-Abnahme. [Testumfang](unknown-nova/integration/MOVEMENT.md).
 - Eigene Fabric-ID **`unknown-nova`**, Entwicklungsartefakt **`unknown-nova-0.1.0-dev+mc26.2.jar`**, Konfiguration unter **`config/unknown-nova/`**, Baupläne unter **`unknown-nova/schematics/`**.
 - Interne Java-Pakete, Ressourcen, Addon-API und Profilformat behalten vorerst Spectre-Namen. **Nicht parallel mit Spectre installieren**; Fabric blockiert diese Kombination ausdrücklich. Alte Addons sind damit nicht automatisch kompatibel.
@@ -91,3 +91,7 @@ Optionaler Timer-Modus mit gemeinsamer Speed-Zuständigkeit statt gestapelter Fa
 ### Neuester geprüfter Teilstand: Anti-Void-Jump
 
 Sprung nur beim tatsächlichen Abstieg im bisherigen Höhenfenster, neue Fokus-/Flug-/Spielerzustands-Guards. **68 Python-Tests**, Java-25-Build/Helferchecks/Paketprüfung und beide netzisolierten Spieljobs bestanden: [CI 47566786094](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47566786094). Kontrollierte Grenzwert-/Guardmatrix plus natürlicher Fall mit lokalem Sprungimpuls im Creative-Wegwerf-Schacht; keine Survival-/Rettungsgarantie. Flight-Modus noch offen. [Verhalten und genaue Grenzen](unknown-nova/integration/ANTI-VOID.md), [exakter Nachweis](unknown-nova/integration/VALIDATION.md).
+
+### Neuester geprüfter Teilstand: Auto-Respawn-Verzögerung
+
+LiquidBounces 0…20-Tick-Delay im bestehenden Auto Respawn, Default 0. An Spieler/Welt/Todesbildschirm gebundene Wartezeit statt Hintergrundaufgabe. **72 Python-Tests**, Java-25-Build/Helferchecks/Paketprüfung und beide netzisolierten Spieljobs bestanden: [CI 47568505647](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47568505647). Zwei echte Todes-/Serverrespawn-Zyklen, Screen-/Disable-Abbruch, 0/20-Tick-Grenzen und passiv gezählte Vanilla-Anfragen geprüft. Kein neuer Begleitdienst; Todeswegpunkt und vollständige Hardcore-/Survival-/Modulabnahme offen. [Bedienung und genaue Grenzen](unknown-nova/integration/AUTO-RESPAWN.md), [exakter Nachweis](unknown-nova/integration/VALIDATION.md).

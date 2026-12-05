@@ -1,6 +1,6 @@
 # Auto Respawn: optional LiquidBounce delay in the existing module
 
-Status: implementation/helper/game fixtures added; new Java/game CI result pending. Not a complete Meteor/LiquidBounce certification.
+Status: [CI 47568505647 passed](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47568505647), exact code `ec685b50d7f8ab33f9318dfeb7d13b8973609f75`. All four jobs successful: 72 Python checks, Java 25 build/helper checks and packaging, network-isolated development and unchanged production-JAR game scenarios. Java/game execution was in CI, not local. Not a complete Meteor/LiquidBounce certification.
 
 ## Behavior
 

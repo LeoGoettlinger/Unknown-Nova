@@ -75,6 +75,13 @@ Bedienung, Datenschutzgrenzen und offene manuelle Tests: [UI-Integrationsstand](
 - [x] Beide netzisolierten Entwicklungs-/unveränderten Produktions-JAR-Spieltests samt verpflichtendem neuem Anti-Void-Marker bestanden; 68 Python-Tests, Java-25-Build/Helferchecks und Paketprüfung grün. [CI 47566786094](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47566786094), [Verhalten/Testgrenzen](unknown-nova/integration/ANTI-VOID.md).
 - [ ] Flight-Modus mit sicherer Zuständigkeit für Fly, Survival-Schaden/Rettung, vollständige Lebenszyklus-/Modulkonflikt- und Serverakzeptanzprüfungen bleiben offen. Ein Creative-Clientimpuls ist keine Rettungsgarantie.
 
+## Neunter Umsetzungsschritt: LiquidBounce-Respawn-Delay im gemeinsamen Modul
+
+- [x] Vorhandenes Auto Respawn um 0…20 Client-Ticks Wartezeit erweitert; Default bleibt sofort. Modul-ID und normale Aktivierungs-Persistenz erhalten; kein zweites Respawn-Modul oder asynchroner Job.
+- [x] Wartezeit an Spieler/Welt/Todesbildschirm gebunden; Reset bei Guard/Screenwechsel/Delayedit/Disable. Pro beobachtetem toten Leben und kontinuierlicher Aktivierung eine Vanilla-Anfrage; gesunder Spieler mit DeathScreen wird nicht respawnt.
+- [x] Reine Grenz-/Identitäts-/Abbruchchecks und zwei echte Todes-/Serverrespawn-Folgen mit passiver Paket-/POST-Zählung bestanden: Screen-/Disable-Abbruch, voller Delay 20, zweiter Tod mit Delay 0 und keine Zusatzanfragen. Zweiter Kill erst nach Vanilla-Respawn-Schutzphase; keine Gesundheitsflags gefälscht. Beide netzisolierten Spieljobs samt neuer Pflichtmarker grün; 72 Python-Tests und Java-25-Build/Helfer-/Paketchecks bestanden. [CI 47568505647](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47568505647), [Ticksemantik und Grenzen](unknown-nova/integration/AUTO-RESPAWN.md).
+- [ ] Meteors Todeswegpunkt, natürliche Combat-/Survival-Tode samt Inventar/Hardcore, reale Übergänge während der Wartezeit und sämtliche Modulkonflikte separat prüfen. Keine Gesamtfreigabe.
+
 ## 1. Grundlage und Qualität
 
 - [ ] Minecraft 26.2, Java 25, Fabric Loader und Fabric API als verbindliche Zielumgebung dokumentieren und regelmäßig auf Kompatibilität prüfen.
