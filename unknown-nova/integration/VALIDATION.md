@@ -1,12 +1,18 @@
 # Prüfprotokoll – 2026-12-05
 
-## Neuer Medien-/Offline-Teilstand – Prüfung läuft
+## Verifizierter Medien-/Offline-Teilstand
 
-- Implementierung: `50dc537aa54711c9c041bb30d5e830c52d4d7f2e`.
-- [CI-Lauf 47526962162](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47526962162) gestartet; Ergebnis bei Erstellung dieses Abschnitts **noch nicht bekannt**.
-- Lokal: **44 Python-Tests bestanden**, Inventar aktualisiert und `git diff --check` bestanden. Kein lokaler Java-Compiler/Grafiklauf verfügbar.
-- Neu: ausdrückliche Browserfreigabe, Schutz gegen veraltete asynchrone Rückmeldungen, `mediaChecks`, Prüfung eingebetteter MCEF-Metadaten und separater netzisolierter Minecraft-Entwicklungs-Smoke-Test. [Umfang und Grenzen](OFFLINE.md#browser-abgrenzung-und-automatischer-smoke-test-neuer-teilstand).
-- Die Einrichtung eines Tests ist noch kein bestandener Lauf. Die nachfolgenden Ergebnisse beziehen sich auf ältere, exakt genannte Commits.
+- Build-/Smoke-Commit: **`94ab43e74c2cb8ff879238bcceda96a1bda29ca3`** auf Branch `arena/6cb35b11-unknown-nova`.
+- [CI-Lauf 47528197303: BESTANDEN](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47528197303); alle drei Jobs `source-checks`, `build`, `offline-smoke` erfolgreich.
+- **45 Python-Tests**, Modulreferenz-/Inventarprüfung, Java-25-Produktionsbuild, `movementChecks`, `workspaceChecks`, neue **`mediaChecks`** und Paketprüfung bestanden. Die Paketprüfung untersucht auch Version/Entrypoint der wirklich eingebetteten MCEF-JAR und protokolliert ihren SHA-256.
+- **Tatsächlicher Minecraft-Entwicklungsstart unter Linux ausgeführt:** online vorbereitete Spieldateien/Abhängigkeiten, danach frisches Instanzverzeichnis; Xvfb/Software-Rendering; Gradle mit `--offline` und Spiel in einem eigenen Netzwerk-Namensraum mit ausschließlich Loopback und ohne Routen. Spiel und Gradle liefen als unprivilegierter Runner, nicht als root.
+- Der Harness erreichte Titelmenü, gefüllte Modulregistry, eine neue lokale Creative-Welt, geöffneten Workspace sowie passiv geöffnetes und geschlossenes Player-Fenster. Er prüfte fortlaufend: keine Nova-Browseranfrage, keine MCEF-API-Initialisierung und kein Nova-Browserruntime-Verzeichnis. Der abschließende Marker wurde geschrieben und vom Workflow zwingend geprüft.
+- Nachweisdateien im CI-Artefakt **`unknown-nova-offline-smoke-evidence`**: `offline-smoke.log`, `offline-smoke-pass.txt`, Instanz-`logs/latest.log`. Entwicklungs-JAR/Paketbericht separat als `unknown-nova-development-client`. Aufbewahrung gemäß GitHub-Artifact-Retention; keine realen Konten oder Benutzerspielstände verwendet.
+- Lokal ebenfalls 45 Python-Tests, Inventarprüfung und `git diff --check` bestanden; Java/Grafik nur im genannten CI-Lauf geprüft. Dokumentationsänderungen nach diesem Commit ändern nicht dessen gebauten Code.
+
+**Abgrenzung:** Dies ist ein vorbereiteter, unauthentifizierter **Entwicklungsstart**, kein Test einer installierten Produktions-JAR, einer gültigen Offline-Kontositzung oder des Launchers. Workspace/Player wurden geöffnet, aber nicht visuell gegen Donut abgenommen oder vollständig mit Maus/Tastatur bedient. Creative-Start ist kein Bewegungs-/Survival-/Combat-Test. Windows/macOS, expliziter Online-Browserstart/-Fehlerpfad und sämtliche übrigen manuellen Abnahmen bleiben offen. Ein Netzwerk-Namensraum blockiert externe Verbindungen, protokolliert jedoch nicht sämtliche Verbindungsversuche.
+
+Die ersten Harness-Läufe schlugen korrekt fehl, zunächst bei der Namespace-Prüfung bzw. wegen nicht vorab geladener, erst beim JavaExec-Start aufgelöster Fabric-Entwicklungsbibliotheken. Die Vorbereitung löst deshalb jetzt `runtimeClasspath` explizit online auf; der eigentliche Spieltest bleibt netzisoliert. Ein sauberer Prozess-Exit ohne Passmarker wird ausdrücklich nicht als bestanden gewertet. [Details und Mediengrenzen](OFFLINE.md#browser-abgrenzung-und-automatischer-smoke-test-neuer-teilstand).
 
 ## Verifizierter UI-Teilstand
 
@@ -18,7 +24,7 @@
 - Lokal ebenfalls 40 Python-Tests, Inventar-Aktualitätsprüfung und `git diff --check` bestanden.
 - UI-Anleitung, konkrete Änderungen und offene manuelle Fälle: [UI.md](UI.md).
 
-**Keine visuelle oder In-Game-Freigabe.** Die unten aufgeführten Laufzeit-/Offline-/Plattformprüfungen sind weiterhin nicht ausgeführt. Dokumentationsänderungen nach diesem Build-Commit ändern nicht den oben identifizierten gebauten Quellstand.
+**Keine visuelle oder vollständige In-Game-Freigabe.** Der oben dokumentierte neue Entwicklungs-Smoke-Test ergänzt diesen älteren UI-Stand; die übrigen manuellen Laufzeit-/Plattformprüfungen bleiben offen. Dokumentationsänderungen nach diesem Build-Commit ändern nicht den oben identifizierten gebauten Quellstand.
 
 ## Geprüfter Grundlagenstand (vor dem UI-Teilport)
 
@@ -45,9 +51,9 @@ Das Entwicklungsartefakt kann im oben verlinkten Workflow-Lauf abgerufen werden,
 
 ## Nicht ausgeführt / keine Aussage möglich
 
-- Minecraft/Fabric-Grafikstart, UI-Bedienung und tatsächliche Mixin-Anwendung im Spiel.
+- Installierte Produktions-JAR in einer frischen Fabric-Instanz; vollständige UI-Bedienung und gezielte Abnahme jedes Mixins. Ein grundlegender Entwicklungs-Grafikstart ist inzwischen oben belegt.
 - Bewegung, Inventar, Combat, Netzwerk und konkurrierende Module in einer laufenden Welt.
-- Vollständig netzgetrennter Start und Kontrolle möglicher MCEF-/Bibliotheks-Startdownloads.
+- Start einer installierten Produktionsinstanz mit gültiger lokaler Kontositzung und systematischer Verkehrsaufzeichnung; expliziter Browserdownload/-Fehlerpfad. Der oben belegte netzisolierte Entwicklungsstart deckt nur seinen genannten Umfang ab.
 - Migration mit realen Benutzerkonten oder wichtigen Spielständen; Tests nutzten ausschließlich synthetische Dateien.
 - Windows-/macOS-Ausführung; der Windows-Lock-Fehler ist durch einen Handle-Lebenszyklustest abgedeckt, nicht durch einen echten Windows-Testlauf.
 - Launcher-Installation, Microsoft-Login, Updates und Offline-Abnahme einer Nova-Instanz.

@@ -2,9 +2,9 @@
 
 ## Stand dieser Änderungen
 
-Dies sind überprüfbare erste Umsetzungsschritte, **keine vollständige Umsetzung von Plan.md**. Java-25-Build, Bewegungschecks, Paketprüfung und Python-/Inventarprüfungen sind im CI bestanden; siehe [Prüfprotokoll](VALIDATION.md). Die vollständigen Upstream-Clients werden nicht als zusätzliche JARs eingebettet: Ihre verschiedenen Minecraft-APIs, Registrierungen, Eventbusse und Mixins würden miteinander konkurrieren. Stattdessen bleibt eine Registry mit explizit adaptierten Funktionen das Ziel.
+Dies sind überprüfbare erste Umsetzungsschritte, **keine vollständige Umsetzung von Plan.md**. Java-25-Build, Bewegungs-/Workspace-/Medienchecks, Paketprüfung, 45 Python-Tests und ein erster netzisolierter Minecraft-Entwicklungsstart bis in eine lokale Creative-Welt sind im CI bestanden; siehe [Prüfprotokoll](VALIDATION.md). Die vollständigen Upstream-Clients werden nicht als zusätzliche JARs eingebettet: Ihre verschiedenen Minecraft-APIs, Registrierungen, Eventbusse und Mixins würden miteinander konkurrieren. Stattdessen bleibt eine Registry mit explizit adaptierten Funktionen das Ziel.
 
-### Implementiert, aber nicht im Spiel verifiziert
+### Implementierte Grundlagen (Funktionsabnahme weiterhin offen)
 
 1. **Eigene Installation:** Fabric-ID/Artefakt `unknown-nova`, Entwicklungsversionsnummer `0.1.0-dev+mc26.2`, zentrale Datenpfade über `NovaPaths`. Spectre-Installation ausdrücklich gesperrt. Java-Pakete, Mixin-/Ressourcennamen, Addon-Entrypoints und Profil-Kompressionswörterbuch bleiben erhalten; kein unsicherer globaler String-Ersatz.
 2. **Explizite Migration:** lokales Python-Werkzeug mit Dry-run, engem Datei-Allowlisting, Formatprüfungen, Link-Abweisung, gesondertem Staging und unverändertem Spectre-Quellordner. Übernommen werden `modules.json`, `friends.json`, `hud.json`, `hud_theme.json`, `clickgui.json` und direkte `profiles/*.json`. Die importierten Module starten deaktiviert, Profile laden nicht automatisch beim Serverbeitritt, Online-Lyrics sind deaktiviert. Unbekannte Modul-Einträge bleiben als Daten erhalten, werden aber nicht dadurch registriert.
@@ -17,6 +17,12 @@ Dies sind überprüfbare erste Umsetzungsschritte, **keine vollständige Umsetzu
 Donut-artige Favoriten-/Filterinteraktionen sind registry-basiert umgesetzt; Suche umfasst nun Modul-/Kategorie-/Einstellungsmetadaten ohne Werte. Auswahl bleibt beim Hover fixiert. Kleine Fenster bekommen eine separate Einstellungsseite; Kategorien sind scrollbar. Ein eigener UI-Store speichert nur Präsentationszustand, nicht die Modulaktivierung. Builder-Werkzeug und Builder-Modulkategorie sind getrennt erreichbar. Native Workspace-Buttons ergänzen grundlegende Tastaturnavigation; das ist keine vollständige Barrierefreiheitsfreigabe.
 
 Die neuen Java-Helferchecks laufen ohne Minecraft-/ImGui-Initialisierung als `workspaceChecks` in `check`/`build`; 40 Python-Tests bestehen lokal und im CI; auch der Java-Build mit Workspace-/Bewegungschecks und Paketprüfung ist bestanden. Tatsächlicher Buildstatus: [Prüfprotokoll](VALIDATION.md). Bedienung, Einschränkungen und ausstehende manuelle Abnahme: [UI.md](UI.md).
+
+## Dritter Umsetzungsschritt: optionale Browserlaufzeit / erster Spielstart
+
+Das passive Media-Player-Fenster startet keinen Browser mehr. Erst Go/YouTube/SoundCloud nach URL-Prüfung erlaubt Chromium und einen möglichen Laufzeitdownload. Stop/Schließen/Shutdown invalidieren alte Initialisierungsrückmeldungen; isolierte `mediaChecks` prüfen den Gate. Ein bereits gestarteter Bibliotheksinstaller lässt sich damit nicht zuverlässig abbrechen.
+
+Die tatsächliche eingebettete MCEF-Version/-Entrypoint-Metadaten sind jetzt Paketverträge. Im [CI-Lauf 47528197303](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47528197303) erreichte ein vorbereiteter Entwicklungsstart ohne externe Netzwerkverbindung Titelmenü, lokale Creative-Welt, Workspace und passives Player-Fenster; keine Browserinitialisierung angefragt. Das ersetzt keine Produktions-JAR-/Konto-/Plattform- oder vollständige Bedienabnahme. [Prüfprotokoll](VALIDATION.md), [Offline-Grenzen](OFFLINE.md).
 
 ## Sicherheitsgrenzen der Migration
 
@@ -33,12 +39,12 @@ Die neuen Java-Helferchecks laufen ohne Minecraft-/ImGui-Initialisierung als `wo
 - **Keine vollständige Modulfusion.** Das Inventar ist eine statische Startliste. Geerbte und dynamisch erzeugte Einstellungen, indirekte Abhängigkeiten, semantische Äquivalenz, Eventreihenfolge und Mixin-Kollisionen sind noch nicht vollständig analysiert. Hilfsdateien sind nicht nutzbare Module. Keine automatisch abgehakten Portierungen durch Namensgleichheit.
 - **Launcher unverändert.** LiquidLauncher bleibt die vorgesehene Basis. Seine LiquidBounce-Build-API, Konten, Marketplace, Downloads und Datenpfade dürfen nicht als Nova ausgegeben werden. Noch keine vertrauenswürdig veröffentlichte Nova-Quelle, keine implementierte Nova-Installations-/Updatekette, keine MSA-/Java-/Instanz-/Offline-Abnahme.
 - **Kein vollständiges Branding-/Addon-Upgrade.** Spectre-Ressourcen und interne Namen bleiben; parallele Installation gesperrt.
-- **Spiel- und Offline-Starttests ausstehend.** Der vollständige Java-25-Build einschließlich Bewegungschecks und Paketprüfung ist im CI bestanden. Die Python-Tests prüfen Dateisystemverhalten und Quellverträge, nicht die Minecraft-Runtime. Das grüne CI ist kein Spieltest.
+- **Vollständige Spiel-/Offline-Abnahme ausstehend.** Ein Linux-Entwicklungs-Smoke-Test ist jetzt bestanden, aber Produktions-JAR, echte Offline-Kontositzung, vollständige UI-/Modulbedienung, Bewegung/Combat und weitere Plattformen sind nicht abgenommen. Python- und Java-Helferchecks allein testen weiterhin keine Minecraft-Runtime.
 - **Sicherheit/Lizenzen:** Konten-/Proxygeheimnisse noch unverschlüsselt; Browser-/Native-/transitive Abhängigkeiten nicht vollständig geprüft. Keine pauschale Sicherheits- oder Lizenzfreigabe.
 
 ## Reihenfolge der weiteren Umsetzung
 
-1. Den erfolgreichen CI-Build als Ausgangspunkt nutzen und Fabric-Start in einer frischen 26.2-Instanz prüfen. Metadaten-/Pfadwechsel und MCEF-Verhalten zuerst absichern.
+1. Den bestandenen netzisolierten Entwicklungsstart als Ausgangspunkt nutzen und die gebaute Produktions-JAR in einer frischen 26.2-Instanz mit gültiger lokaler Spielsitzung prüfen. Expliziten Browserstart/-Fehlerpfad und bereits vorhandene Konfigurationen separat testen.
 2. Offline-/Einzelspieler-Abnahme gemäß [OFFLINE.md](OFFLINE.md), danach Air Jump und die bestehenden Teilports mit konkurrierenden Modulen testen. Fehler korrigieren, nicht durch Entfernen von Tests verdecken.
 3. Die partielle Donut-Workspace-Anbindung an die **eine** bestehende Registry im Spiel prüfen und vervollständigen; Erreichbarkeit aller 119 Basis-Module und sämtlicher registrierter Einstellungen manuell nachweisen. Erst danach jeweils kleine Moduleinheiten mitsamt Einstellungen/Abhängigkeiten portieren und testen.
 4. Für jeden Inventareintrag semantischen Vergleich und separate Tests dokumentieren; möglichst Modi statt Duplikate. Serverabhängige Funktionen im Einzelspieler nachvollziehbar deaktivieren/kennzeichnen.

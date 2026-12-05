@@ -2,13 +2,13 @@
 
 Projektleitung: **SampleCraft**. Ziel ist ein Fabric-Client für **Minecraft 26.2**, mit Donut-Oberfläche und zusammengeführten Funktionen aus Spectre, Donut, Meteor und LiquidBounce. Urheber und Lizenzen der Ausgangsprojekte bleiben erhalten.
 
-> **Entwicklungsstand, kein fertiger Gesamtclient.** Die vollständige Donut-UI, die meisten fremden Module und der Unknown-Nova-Launcher sind noch nicht integriert. Der Java-25-Build und die automatisierten Prüfungen bestehen in GitHub Actions; Spiel- und Offline-Starttests stehen aus. [Prüfprotokoll](unknown-nova/integration/VALIDATION.md). Siehe [Plan.md](Plan.md) und [Integrationsstatus](unknown-nova/integration/README.md).
+> **Entwicklungsstand, kein fertiger Gesamtclient.** Die vollständige Donut-UI, die meisten fremden Module und der Unknown-Nova-Launcher sind noch nicht integriert. Der Java-25-Build, 45 Python-Tests und ein erster netzisolierter Minecraft-Entwicklungsstart bis in eine lokale Welt und den Workspace sind in GitHub Actions bestanden. Produktionsinstanz-, Bedienungs- und Plattformabnahmen bleiben offen. [Prüfprotokoll](unknown-nova/integration/VALIDATION.md). Siehe [Plan.md](Plan.md) und [Integrationsstatus](unknown-nova/integration/README.md).
 
 ## Ohne eigenen Server
 
 Die Mod ist ausschließlich clientseitig (`environment: client`); ein eigener Unknown-Nova-Backend- oder dedizierter Minecraft-Server ist nicht vorgesehen. Im Einzelspieler verwendet Minecraft seinen lokalen integrierten Spielserver. Es ist keine serverseitige Installation dieser Mod vorgesehen.
 
-**Ohne eigenen Server bedeutet nicht automatisch ohne Internet:** Minecraft/Fabric/Java müssen zuerst installiert werden; Microsoft-Anmeldung, Skins und optionale Medienfunktionen verwenden externe Dienste. Online-Lyrics sind jetzt standardmäßig **aus**, der eigene Browsercode startet Chromium erst nach Go/YouTube/SoundCloud – nicht schon beim Öffnen des Players. Vollständiger Offline-Start inklusive eingebetteter Drittanbieterbibliotheken ist noch zu testen. Details und Abnahmetests: [OFFLINE.md](unknown-nova/integration/OFFLINE.md).
+**Ohne eigenen Server bedeutet nicht automatisch ohne Internet:** Minecraft/Fabric/Java müssen zuerst installiert werden; Microsoft-Anmeldung, Skins und optionale Medienfunktionen verwenden externe Dienste. Online-Lyrics sind jetzt standardmäßig **aus**, der eigene Browsercode startet Chromium erst nach Go/YouTube/SoundCloud – nicht schon beim Öffnen des Players. Ein vorbereiteter Linux-Entwicklungsstart ohne externe Netzwerkverbindung ist geprüft; die installierte Produktionsinstanz samt gültiger Offline-Kontositzung noch nicht. Details und Abnahmetests: [OFFLINE.md](unknown-nova/integration/OFFLINE.md).
 
 ## Was derzeit im Code enthalten ist
 
@@ -48,11 +48,13 @@ gradle :Spectre-26.2:build
 gradle :Spectre-26.2:movementChecks
 # Isolierte Suche-/Layout-/UI-Persistenzchecks ohne Spielfenster:
 gradle :Spectre-26.2:workspaceChecks
+# Isolierte Freigabe-/Callbackchecks ohne Browser oder Spielfenster:
+gradle :Spectre-26.2:mediaChecks
 ```
 
 Die JARs liegen unter `unknown-nova/Spectre-26.2/build/libs/`. Windows: alternativ `unknown-nova/build.ps1` mit JDK 25 verwenden; dortige Ausgabe unter `unknown-nova/dist/`. Die `-sources.jar` ist **nicht** die installierbare Mod. Installationsversuche nur mit einer separaten Testinstanz und Wegwerf-Welten durchführen, nicht mit wichtigen Spielständen.
 
-Die GitHub Action prüft Python-Tests und generierte Dateien, baut mit JDK 25, führt die isolierten Java-Bewegungs- und Workspace-Checks aus und prüft das Produktionspaket. [Lauf 47524184860](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47524184860) ist erfolgreich; Umfang und Grenzen stehen im [Prüfprotokoll](unknown-nova/integration/VALIDATION.md). Ein erfolgreicher Build ist kein Spieltest. Artefakte heißen ausdrücklich **development-client**.
+Die GitHub Action prüft Python-Tests und generierte Dateien, baut mit JDK 25, führt isolierte Java-Bewegungs-/Workspace-/Medienchecks aus und prüft das Produktionspaket. Ein separater Job startet eine vorbereitete Entwicklungsinstanz in einer extern netzgetrennten Linux-Umgebung bis in die lokale Welt, den Workspace und das passive Player-Fenster. [Lauf 47528197303](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47528197303) ist erfolgreich; Umfang und Grenzen stehen im [Prüfprotokoll](unknown-nova/integration/VALIDATION.md). Build und begrenzter Smoke-Test sind keine vollständige Spielabnahme. Artefakte heißen ausdrücklich **development-client**.
 
 ## Vorhandene Spectre-Konfiguration übernehmen
 

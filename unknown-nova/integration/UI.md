@@ -46,6 +46,8 @@ Die neuen Java-Checks testen **ohne Minecraft-Fenster oder Server**:
 
 `workspaceChecks` ist Teil von Gradles `check`/`build`. Python ergänzt Quellvertragstests für Registry-Anbindung, alle neun Setting-Editoren, Cleanup, Lizenzhinweise und fehlende Netzwerk-/Modulaktivierungsabhängigkeiten der Helfer. **Kein Test davon klickt eine laufende Spieloberfläche oder beweist ihre visuelle Fehlerfreiheit.** Das tatsächliche CI-Ergebnis steht im [Prüfprotokoll](VALIDATION.md).
 
+Ein zusätzlicher netzisolierter Minecraft-Entwicklungs-Smoke-Test hat inzwischen lokale Welt, Workspace- und passives Player-Fenster geöffnet und den Abschlussmarker erreicht. Das ist keine visuelle Donut-Abnahme und klickt keine Einstellungen; exakter Stand und Grenzen siehe [VALIDATION.md](VALIDATION.md).
+
 ## Manuelle Abnahme weiterhin offen
 
 1. Start mit leerer UI-Datei, Modul auswählen, bearbeiten, über andere Kacheln fahren: Editor bleibt fixiert. Esc/Back und danach neue Auswahl prüfen.
