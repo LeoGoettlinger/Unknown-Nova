@@ -47,6 +47,13 @@ Bedienung, Datenschutzgrenzen und offene manuelle Tests: [UI-Integrationsstand](
 - [x] Linux-Spielstart der Produktions-JAR bis Titelmenü, lokale Creative-Welt, Workspace und passives Player-Fenster bestanden; keine Browserinitialisierung. Entwicklungsstart erneut grün, insgesamt 50 Python-Tests sowie Java-Build/Helferchecks/Paketprüfung bestanden. [CI 47543374125](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47543374125), [Prüfprotokoll](unknown-nova/integration/VALIDATION.md).
 - [ ] Endnutzer-Launcher-/`mods/`-Installation, gültige Offline-Kontositzung, vollständige Modul-/Bedienungsabnahme und weitere Plattformen separat prüfen. Produktionsnaher Test mit separatem Treiber ist keine Gesamtfreigabe.
 
+## Fünfter Umsetzungsschritt: Air Jump in einer laufenden Welt
+
+- [x] Beide netzisolierten Spielstarttests um einen separaten Live-Air-Jump-Testtreiber erweitert; normale Nova-JAR bleibt frei von Testcode. Zusätzlicher Bewegungs-Passmarker ist in beiden CI-Jobs zwingend.
+- [x] Kontrollierte Public-Event-Szenarien am echten Spielerobjekt ergänzt: gemeinsames Tastatur-/Mausbudget, Repeat/Release, Menü/Flug/Fly-Guards, Deaktivieren/Reaktivieren, Free-Wiederholung, Moduswechsel und Height-Hold-Abgrenzung. Die hierbei gesetzten Boden-/Geschwindigkeitswerte sind ausdrücklich Testfixtures, keine echten Landungen.
+- [x] Natürlichen Client-Physikbogen in flacher Wegwerf-Welt geprüft: Absprung, erlaubter Extrasprung, keine weiteren Impulse, echte Kollision/Landung und erneut freigegebener Maus-Extrasprung. Im Entwicklungs- und Produktions-JAR-Spieltest bestanden; 55 Python-Tests und Java-Build/Helferchecks/Paketprüfung ebenfalls grün. [CI 47548316493](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47548316493), [Umfang und Grenzen](unknown-nova/integration/MOVEMENT.md).
+- [ ] Echte Eingabegeräte/GLFW, Fokusverlust, Death/Respawn, Welt-/Dimensionswechsel, weitere Bewegungszustände/Modulkonflikte, serverseitige Prüfung und vollständige manuelle Abnahme separat durchführen.
+
 ## 1. Grundlage und Qualität
 
 - [ ] Minecraft 26.2, Java 25, Fabric Loader und Fabric API als verbindliche Zielumgebung dokumentieren und regelmäßig auf Kompatibilität prüfen.

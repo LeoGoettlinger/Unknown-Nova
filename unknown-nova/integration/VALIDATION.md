@@ -1,6 +1,21 @@
 # Prüfprotokoll – 2026-12-05
 
-## Verifizierter Produktions-JAR-Start (aktueller Teilstand)
+## Verifizierte Air-Jump-Szenarien im Spiel (aktueller Teilstand)
+
+- Build-/Spieltest-Commit: **`e49e5e86bfa53f3dcb5e91782d3a70ccb42ab8f9`** auf `arena/6cb35b11-unknown-nova`.
+- [CI-Lauf 47548316493: BESTANDEN](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47548316493), alle vier Jobs `source-checks`, `build`, `offline-smoke`, `production-offline-smoke` erfolgreich.
+- **55 Python-Tests**, Modulreferenz-/Inventarprüfung, Java-25-Build, isolierte Bewegungs-/Workspace-/Medienchecks und Produktionspaketprüfung bestanden. Lokal ebenfalls 55 Tests, Inventarprüfung und `git diff --check`; Java-/Grafiktests im CI, nicht lokal.
+- Die beiden Linux-Spieljobs verlangen nun nach dem bisherigen Titel-/Welt-/Workspace-/Player-Pfad zusätzlich die Live-Air-Jump-Prüfungen. Weltfixture jetzt flach; Flug aus, Clientphysik aktiv, virtuelle Anzeige, externe Netzwerkverbindungen weiterhin nicht verfügbar. Der Produktionsjob verwendet erneut die unveränderte JAR aus dem Build-Job mit separatem Testtreiber, ohne Entwicklungsmodus und mit Ursprungs-/SHA-256-Prüfung.
+- **Kontrollierte Ereignismatrix am echten `LocalPlayer`:** Einschalten in der Luft ohne Budget, erster erlaubter Jump, Repeat/Release, gemeinsames Budget für Tastatur/Maus in beiden Reihenfolgen, Menü-Guard, Vanilla-Flugflag, tatsächlich aktiviertes Fly-Modul, Budgeterhalt durch Guards, Reset bei Deaktivieren/Reaktivieren, Free-Wiederholung, Free → Double ohne geschenktes Budget, Height Hold in Double deaktiviert und keine Sprünge bei ausgeschaltetem Modul.
+- **Natürliche Clientphysik über Spielticks:** stabiler Bodenkontakt, initialer Vanilla-Bodenimpuls, erlaubter Extrasprung beim Fallen, messbare Bewegung im nächsten Tick, keine weiteren Impulse durch Repeat/erneuten Press/Mauswechsel, natürliche Landung am Startpunkt und erneut erlaubter Maus-Extrasprung nach zwei Bodenticks. In dieser Phase keine gefälschten Bodenflags oder manuell zusätzlichen Physikticks.
+- `air-jump-game-pass.txt` wird nur nach allen Checks geschrieben und von **beiden Jobs zwingend verlangt**. Der bisherige `offline-smoke-pass.txt` wird ebenfalls erst danach geschrieben. Beide bestehenden Evidenz-Artefakte enthalten zusätzlich den Bewegungsmarker samt Modus-/Produktions-JAR-Provenienz. Der Paketprüfer verbietet den ganzen Offline-Testtreiber-Paketpfad im normalen Nova-Artefakt.
+- Es wurde kein Produktionsmodul verändert; dieser Schritt erweitert Testtreiber, Paket-/CI-Verträge und Dokumentation. Ergebnisse früherer Spielstarts bleiben unten als Historie erhalten.
+
+**Wichtige Grenze:** Die Eingaben werden über den öffentlichen Nova-Eventbus simuliert; die erste Bodenbewegung wird direkt über Vanillas `jumpFromGround()` ausgelöst. Die kontrollierte Matrix setzt Bodenflag/Geschwindigkeit ausdrücklich synthetisch. Nur der anschließende Physikbogen wartet auf tatsächliche Spielticks und Kollision/Landung. Das ist weder ein Test echter Geräte-/GLFW-Callbacks noch eine unabhängige serverseitige Bewegungsprüfung. `pauseOnLostFocus` ist im Wegwerf-Harness abgeschaltet; Fokusverlust bleibt ungeprüft. Death/Respawn, Welt-/Dimensionswechsel, Freecam/Elytra/Reiten/Spectator, vollständige Modulkonflikte, Survival/Combat und weitere Plattformen bleiben offen. [Szenarien, Cleanup und Grenzen](MOVEMENT.md).
+
+Dokumentationsänderungen nach diesem Commit ändern dessen getesteten Code nicht. Kein Release und kein Merge nach `main` vorgenommen.
+
+## Verifizierter Produktions-JAR-Start (vor Live-Bewegungsszenarien)
 
 - Build-/Smoke-Commit: **`20ab6c9469721a7bb7893b2cb4e88fcdf7695c25`** auf `arena/6cb35b11-unknown-nova`.
 - [CI-Lauf 47543374125: BESTANDEN](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47543374125), alle vier Jobs erfolgreich: `source-checks`, `build`, `offline-smoke`, **`production-offline-smoke`**.
@@ -67,7 +82,7 @@ Das Entwicklungsartefakt kann im oben verlinkten Workflow-Lauf abgerufen werden,
 ## Nicht ausgeführt / keine Aussage möglich
 
 - Installation durch einen Endnutzer-Launcher in einer frischen Fabric-Instanz; vollständige UI-Bedienung und gezielte Abnahme jedes Mixins. Entwicklungs- und produktionsnaher JAR-Start sind inzwischen oben belegt.
-- Bewegung, Inventar, Combat, Netzwerk und konkurrierende Module in einer laufenden Welt.
+- Vollständige Bewegungs-, Inventar-, Combat-, Netzwerk- und Modulkonfliktabnahme in einer laufenden Welt. Die oben genannten begrenzten Air-Jump-Szenarien sind inzwischen ausgeführt, nicht die übrige Testmatrix.
 - Start einer vom Launcher installierten Instanz mit gültiger lokaler Kontositzung und systematischer Verkehrsaufzeichnung; expliziter Browserdownload/-Fehlerpfad. Der oben belegte netzisolierte Entwicklungsstart deckt nur seinen genannten Umfang ab.
 - Migration mit realen Benutzerkonten oder wichtigen Spielständen; Tests nutzten ausschließlich synthetische Dateien.
 - Windows-/macOS-Ausführung; der Windows-Lock-Fehler ist durch einen Handle-Lebenszyklustest abgedeckt, nicht durch einen echten Windows-Testlauf.

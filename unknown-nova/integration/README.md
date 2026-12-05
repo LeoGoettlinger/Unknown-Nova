@@ -2,7 +2,7 @@
 
 ## Stand dieser Änderungen
 
-Dies sind überprüfbare erste Umsetzungsschritte, **keine vollständige Umsetzung von Plan.md**. Java-25-Build, Bewegungs-/Workspace-/Medienchecks, Paketprüfung, 50 Python-Tests und netzisolierte Minecraft-Entwicklungs-/Produktions-JAR-Starts bis in eine lokale Creative-Welt sind im CI bestanden; siehe [Prüfprotokoll](VALIDATION.md). Die vollständigen Upstream-Clients werden nicht als zusätzliche JARs eingebettet: Ihre verschiedenen Minecraft-APIs, Registrierungen, Eventbusse und Mixins würden miteinander konkurrieren. Stattdessen bleibt eine Registry mit explizit adaptierten Funktionen das Ziel.
+Dies sind überprüfbare erste Umsetzungsschritte, **keine vollständige Umsetzung von Plan.md**. Java-25-Build, Bewegungs-/Workspace-/Medienchecks, Paketprüfung, 55 Python-Tests und netzisolierte Minecraft-Entwicklungs-/Produktions-JAR-Starts mit begrenzten Air-Jump-Szenarien bis in eine lokale Creative-Welt sind im CI bestanden; siehe [Prüfprotokoll](VALIDATION.md). Die vollständigen Upstream-Clients werden nicht als zusätzliche JARs eingebettet: Ihre verschiedenen Minecraft-APIs, Registrierungen, Eventbusse und Mixins würden miteinander konkurrieren. Stattdessen bleibt eine Registry mit explizit adaptierten Funktionen das Ziel.
 
 ### Implementierte Grundlagen (Funktionsabnahme weiterhin offen)
 
@@ -30,6 +30,12 @@ Ein weiterer CI-Job lädt das unveränderte Build-Artefakt aus demselben Workflo
 
 [CI 47543374125](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47543374125) ist mit 50 Python-Tests, Build/Helferchecks/Paketprüfung und beiden Spielstartjobs bestanden. Der produktionsnahe JAR-Ladepfad ist damit geprüft; Endnutzer-Launcher, `mods/`-Installation, echte Kontoanmeldung/-caches und vollständige UI-/Modulfunktion sind es nicht. [Exakter Nachweis](VALIDATION.md), [Aufbau/Grenzen](OFFLINE.md#zusätzlicher-test-der-unveränderten-produktions-jar).
 
+## Fünfter Umsetzungsschritt: begrenzte Air-Jump-Spielchecks
+
+Beide Spieljobs prüfen jetzt das registrierte Air-Jump-Modul in einer flachen Wegwerf-Welt: kontrollierte Eventbus-Eingaben am echten Spieler für Budget/Guards/Moduswechsel und separat einen über natürliche Clientticks laufenden Sprung-/Landebogen samt erneutem Zusatzsprung. Kein Testcode in der normalen Nova-JAR. Erst nach den Bewegungsprüfungen dürfen die beiden verpflichtenden Passmarker entstehen.
+
+[CI 47548316493](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47548316493) ist mit 55 Python-Tests, Build/Helferchecks/Paketprüfung und beiden erweiterten Spieljobs bestanden. Dies prüft weder echte Geräte-/GLFW-Callbacks noch alle Bewegungszustände oder die unabhängige Serverphysik. [Konkrete Szenarien und offene Fälle](MOVEMENT.md), [exakter Build-Nachweis](VALIDATION.md).
+
 ## Sicherheitsgrenzen der Migration
 
 - Ausführen **nur bei geschlossenem Spiel**, vor dem ersten Nova-Start, auf einer gesicherten Testinstanz. Der Werkzeug-Lock schützt vor einer zweiten Werkzeug-Instanz, nicht vor Minecraft, fremden Editoren oder einem bösartigen lokalen Prozess.
@@ -45,13 +51,13 @@ Ein weiterer CI-Job lädt das unveränderte Build-Artefakt aus demselben Workflo
 - **Keine vollständige Modulfusion.** Das Inventar ist eine statische Startliste. Geerbte und dynamisch erzeugte Einstellungen, indirekte Abhängigkeiten, semantische Äquivalenz, Eventreihenfolge und Mixin-Kollisionen sind noch nicht vollständig analysiert. Hilfsdateien sind nicht nutzbare Module. Keine automatisch abgehakten Portierungen durch Namensgleichheit.
 - **Launcher unverändert.** LiquidLauncher bleibt die vorgesehene Basis. Seine LiquidBounce-Build-API, Konten, Marketplace, Downloads und Datenpfade dürfen nicht als Nova ausgegeben werden. Noch keine vertrauenswürdig veröffentlichte Nova-Quelle, keine implementierte Nova-Installations-/Updatekette, keine MSA-/Java-/Instanz-/Offline-Abnahme.
 - **Kein vollständiges Branding-/Addon-Upgrade.** Spectre-Ressourcen und interne Namen bleiben; parallele Installation gesperrt.
-- **Vollständige Spiel-/Offline-Abnahme ausstehend.** Linux-Entwicklungs- und Produktions-JAR-Smoke-Tests sind jetzt bestanden, aber Endnutzer-Launcher-/`mods/`-Installation, echte Offline-Kontositzung, vollständige UI-/Modulbedienung, Bewegung/Combat und weitere Plattformen sind nicht abgenommen. Python- und Java-Helferchecks allein testen weiterhin keine Minecraft-Runtime.
+- **Vollständige Spiel-/Offline-Abnahme ausstehend.** Linux-Entwicklungs- und Produktions-JAR-Smoke-Tests sind jetzt bestanden, aber Endnutzer-Launcher-/`mods/`-Installation, echte Offline-Kontositzung, vollständige UI-/Modulbedienung, umfassende Bewegung/Combat und weitere Plattformen sind nicht abgenommen. Die begrenzten Air-Jump-Client-Szenarien oben sind davon ausdrücklich zu unterscheiden. Python- und Java-Helferchecks allein testen weiterhin keine Minecraft-Runtime.
 - **Sicherheit/Lizenzen:** Konten-/Proxygeheimnisse noch unverschlüsselt; Browser-/Native-/transitive Abhängigkeiten nicht vollständig geprüft. Keine pauschale Sicherheits- oder Lizenzfreigabe.
 
 ## Reihenfolge der weiteren Umsetzung
 
 1. Die bestandenen netzisolierten Entwicklungs-/Produktions-JAR-Starts als Ausgangspunkt nutzen und eine echte Endnutzer-Installation in einer frischen 26.2-Instanz mit gültiger lokaler Spielsitzung prüfen. Expliziten Browserstart/-Fehlerpfad und bereits vorhandene Konfigurationen separat testen.
-2. Offline-/Einzelspieler-Abnahme gemäß [OFFLINE.md](OFFLINE.md), danach Air Jump und die bestehenden Teilports mit konkurrierenden Modulen testen. Fehler korrigieren, nicht durch Entfernen von Tests verdecken.
+2. Offline-/Einzelspieler-Abnahme gemäß [OFFLINE.md](OFFLINE.md) und die verbleibenden Fälle aus [MOVEMENT.md](MOVEMENT.md), danach die bestehenden Teilports mit weiteren konkurrierenden Modulen testen. Fehler korrigieren, nicht durch Entfernen von Tests verdecken.
 3. Die partielle Donut-Workspace-Anbindung an die **eine** bestehende Registry im Spiel prüfen und vervollständigen; Erreichbarkeit aller 119 Basis-Module und sämtlicher registrierter Einstellungen manuell nachweisen. Erst danach jeweils kleine Moduleinheiten mitsamt Einstellungen/Abhängigkeiten portieren und testen.
 4. Für jeden Inventareintrag semantischen Vergleich und separate Tests dokumentieren; möglichst Modi statt Duplikate. Serverabhängige Funktionen im Einzelspieler nachvollziehbar deaktivieren/kennzeichnen.
 5. LiquidLauncher auf ein echtes Nova-Verteilungsformat umbauen. Signierte bzw. gegen eine vertrauenswürdige Quelle verifizierte GitHub-Release-Metadaten und lokale Caches können ohne selbst betriebenen Backend-Server auskommen; das ist aktuell ein Entwurf, kein implementierter Mechanismus. Keine erfundenen Download-URLs oder Artefakte.
