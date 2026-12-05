@@ -1,5 +1,23 @@
 # Prüfprotokoll – 2026-12-05
 
+## Verifizierter expliziter Progress-HUD-Positionseditor
+
+- Build-/Spieltest-Commit: **`2d4901186366ca632331ea00bcfd20bc4ebe72b8`** auf `arena/6cb35b11-unknown-nova`.
+- [CI-Lauf 47574807967: BESTANDEN](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47574807967), alle vier Jobs `source-checks`, `build`, `offline-smoke`, `production-offline-smoke` erfolgreich.
+- **82 Python-Tests**, generierte Referenz/Inventar, Java-25-Build einschließlich neuer reiner `ProgressDragChecks` in `progressChecks`, alle bisherigen Clock-/Datei-/Bewegungs-/Workspace-/Medienchecks und Produktionspaketprüfung bestanden. Lokal Python-/Inventar-/Diffchecks; Java-/Spielausführung im CI.
+- Neue Action `edit-position` im bestehenden Donut-Modul öffnet eine nichtpausierende Vanilla-Screen mit gemeinsamem ImGui-Panelrenderer. Vorschau auch bei ausgeschaltetem Modul/normal verstecktem HUD und ohne Welt vorgesehen; kein Enable/Start/Pause/Reset/Save/Restore der Timer beim Editieren. Ein bereits laufender Echtzeittimer läuft weiter. Mausziehen, Greifversatz/Viewport-Clamp, Pfeile 1 und Shift+Pfeile 10 Displaypixel, X/Y-Reset `.5/.12`, Done/Escape zurück zum vorherigen Fenster. Kontrollleisten überdecken absichtlich Randvorschau, nicht das normale HUD.
+- Normale Vanilla-Screen-Eingaberoute statt `ImGuiManager.activate`, damit Keypresses Minecraft erreichen. HUD-Renderer hat explizite frühe `render`-/`hasWork`-Zweige für die Vorschau vor Welt-/Modulguards und ohne gewöhnliche Overlay-/Editorinteraktion. GUI-Mauskoordinaten werden in die ImGui-Displaypixel umgerechnet; keine neue Mixin-Injektion oder Taste.
+- X/Y-IDs, Defaults und 0…1-Grenzen erhalten; bisheriges 1%-Raster bewusst entfernt, um pixelgenaue Schritte und Serialisierung zu erhalten. Bestehender Modul-Konfigurationsstore wird bei Dragrelease/Pfeilen/Reset/Screenentfernung gespeichert, kann dabei auch andere bereits schmutzige Settings sichern. Keine neue Datei, Migration oder Timerpersistenz. Resize/Panelgrößenänderung beendet einen veralteten Grab.
+- Reine Checks bestanden: halboffener Hit-Test, Greifversatz ohne Anfangssprung, Bewegung/Clamping, Release-/Resize-/Skalen-/Nichtendlich-Abbruch, GUI-Pixelumrechnung für mehrere Skalen, Null-Travel-Achsen und 1/10-Pixelschritte bei mehreren Panelgrößen.
+- Beide Linux-Spieljobs bestanden zusätzlich die registrierte Editoraktion mit deaktiviertem Modul, deaktivierter ImGui-Key-Interception und positivem normalen `hasWork`; direkte **synthetische Screen-Key-/Mouse-Events** für 1/10-Pixelschritte, Ziehen/Loslassen und Escape; realen Reset-Buttoncallback; Subprozent-X-Serialisierung/Deserialisierung in eine frische unregistrierte Moduleinstellung; unveränderte pausierte Timer und Parent-Screen-Rückkehr.
+- Ein temporär verketteter Overlaycallback ruft den **normalen HUD-Renderer-Editorzweig** in einem tatsächlichen ImGui-Frame auf und verlangt einen geänderten Vertexindex. Keine Produktionstelemetrie. Callbacks werden wiederhergestellt, Einstellungen nach Test auf Ausgangswerte gesetzt. Derselbe zwingende `progress-hud-game-pass.txt` und danach der allgemeine Marker entstehen erst nach der erweiterten Phase.
+- Alle bisherigen Snapshot-/Auto-Respawn-/Bewegungs-/Startup-/Browser-nicht-initialisiert-Pfade erneut bestanden. Produktions-JAR unverändert aus demselben Build, Ursprung/SHA-256 geprüft, separater Treiber, externe Verbindungen blockiert. Paketprüfer verlangt Editor-/Dragklassen und schließt den neuen Drag-Testentrypoint aus.
+- Referenz aktuell **120 Module / 839 modulbezogene Controls**, Progress HUD jetzt 20. Donut bleibt Teilport; kein Release und kein Merge nach `main`.
+
+**Grenzen:** Die Eingaben sind Methodenaufrufe auf einem echten geöffneten Screen, keine physischen/GLFW-Eingaben. Die Zeichenprobe belegt Geometrie, keine Screenshot-/Lesbarkeits-/Donut-Paritätsabnahme oder vollständige automatische Frame-/Layerinteraktion. F1-/No-world-Vorschau über Guards strukturell vorgesehen, nicht als eigene Live-Matrix geprüft. Keine vollständige Geräte-/Fokusverlust-/Fenster-/Barrierefreiheits-/Plattformabnahme oder tatsächlicher Prozessneustart des Layouts. Aktive Timer im Editor folgen dem unveränderten monotonen Timerpfad; die neue Editorfixture prüft explizit unveränderte **pausierte** Timer. [Bedienung und Grenzen](PROGRESS-HUD.md).
+
+Nachfolgende Dokumentationsänderungen verändern den oben getesteten Produktions-/Treiberstand nicht.
+
 ## Verifizierte explizite Progress-HUD-Restzeit-Snapshots
 
 - Build-/Spieltest-Commit: **`58bec076a4160527b7af224ccbcffc9093346000`** auf `arena/6cb35b11-unknown-nova`.
