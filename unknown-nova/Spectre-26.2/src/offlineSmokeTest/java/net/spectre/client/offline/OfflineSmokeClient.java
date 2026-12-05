@@ -27,6 +27,7 @@ public final class OfflineSmokeClient implements ClientModInitializer {
     private final long started = System.nanoTime();
     private int phase;
     private int ticks;
+    private AirJumpGameChecks movement;
     private String provenance = "development session";
 
     @Override public void onInitializeClient() {
@@ -96,6 +97,15 @@ public final class OfflineSmokeClient implements ClientModInitializer {
                 return;
             }
             if (mc.level == null || mc.player == null) return;
+            if (phase == 5) {
+                if (!movement.tick()) return;
+                checkBrowserUnused();
+                Files.writeString(Path.of("air-jump-game-pass.txt"),
+                        "PASS: live LocalPlayer public-event matrix and natural client-physics takeoff, extra jump, landing and mouse rearm.\n" + provenance + "\n");
+                Files.writeString(Path.of("offline-smoke-pass.txt"),
+                        "PASS: network-isolated title, local world, workspace, passive player and Air Jump scenarios; browser unused.\n" + provenance + "\n");
+                System.out.println("OFFLINE_SMOKE: PASS"); phase = 6; mc.stop(); return;
+            }
             if (++ticks < 80) return;
             ticks = 0;
             switch (phase) {
@@ -114,13 +124,14 @@ public final class OfflineSmokeClient implements ClientModInitializer {
                 }
                 case 4 -> {
                     checkBrowserUnused();
-                    Files.writeString(Path.of("offline-smoke-pass.txt"),
-                            "PASS: network-isolated session reached title, local world, workspace and passive player; no browser initialization requested.\n" + provenance + "\n");
-                    System.out.println("OFFLINE_SMOKE: PASS"); phase = 5; mc.stop();
+                    movement = new AirJumpGameChecks(mc); phase = 5;
                 }
                 default -> { }
             }
         } catch (Throwable failure) {
+            if (movement != null) {
+                try { movement.close(); } catch (Throwable cleanup) { failure.addSuppressed(cleanup); }
+            }
             failure.printStackTrace();
             System.err.println("OFFLINE_SMOKE: FAIL phase " + phase);
             // Opt-in harness only; ensure Gradle/CI cannot report a clean game exit as success.

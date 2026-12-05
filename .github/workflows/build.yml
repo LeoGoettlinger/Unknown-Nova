@@ -117,6 +117,7 @@ jobs:
             done
             exit 1
           fi
+          test -f Spectre-26.2/build/offline-smoke-instance/air-jump-game-pass.txt || { echo "::error::Missing movement pass marker"; exit 1; }
           test ! -e Spectre-26.2/build/offline-smoke-instance/config/unknown-nova/media/runtime || { echo "::error::Unexpected media runtime directory"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
@@ -125,6 +126,7 @@ jobs:
           path: |
             unknown-nova/offline-smoke.log
             unknown-nova/Spectre-26.2/build/offline-smoke-instance/offline-smoke-pass.txt
+            unknown-nova/Spectre-26.2/build/offline-smoke-instance/air-jump-game-pass.txt
             unknown-nova/Spectre-26.2/build/offline-smoke-instance/logs/latest.log
           if-no-files-found: warn
   production-offline-smoke:
@@ -194,6 +196,7 @@ jobs:
             done
             exit 1
           fi
+          test -f Spectre-26.2/build/production-offline-instance/air-jump-game-pass.txt || { echo "::error::Missing movement pass marker"; exit 1; }
           test ! -e Spectre-26.2/build/production-offline-instance/config/unknown-nova/media/runtime || { echo "::error::Unexpected media runtime directory"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
@@ -203,5 +206,6 @@ jobs:
             unknown-nova/production-offline-smoke.log
             unknown-nova/production-prepare.log
             unknown-nova/Spectre-26.2/build/production-offline-instance/offline-smoke-pass.txt
+            unknown-nova/Spectre-26.2/build/production-offline-instance/air-jump-game-pass.txt
             unknown-nova/Spectre-26.2/build/production-offline-instance/logs/latest.log
           if-no-files-found: warn
