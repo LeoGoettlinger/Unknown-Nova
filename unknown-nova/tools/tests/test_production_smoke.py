@@ -25,6 +25,7 @@ class ProductionSmokeContracts(unittest.TestCase):
         self.assertIn("production-input/Spectre-26.2/build/libs/unknown-nova-${version}.jar", build)
         self.assertNotIn("sourceSets.main.java.srcDir", build)
         self.assertNotIn("sourceSets.main.output", build)
+        self.assertIn("resources.setSrcDirs(['src/productionSmoke/resources'])", build)
         self.assertIn("-Dfabric.development=false", build)
         self.assertIn("doFirst {", build)
         self.assertIn("throw new StopExecutionException", build)

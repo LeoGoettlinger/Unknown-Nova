@@ -187,7 +187,7 @@ if (project.hasProperty('productionOfflineSmoke')) {
     sourceSets {
         productionSmoke {
             java.srcDir 'src/offlineSmokeTest/java'
-            resources.srcDir 'src/productionSmoke/resources'
+            resources.setSrcDirs(['src/productionSmoke/resources'])
             compileClasspath = sourceSets.main.compileClasspath + files(productionInput)
         }
     }
