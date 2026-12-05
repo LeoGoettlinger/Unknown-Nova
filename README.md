@@ -2,7 +2,7 @@
 
 Projektleitung: **SampleCraft**. Ziel ist ein Fabric-Client für **Minecraft 26.2**, mit Donut-Oberfläche und zusammengeführten Funktionen aus Spectre, Donut, Meteor und LiquidBounce. Urheber und Lizenzen der Ausgangsprojekte bleiben erhalten.
 
-> **Entwicklungsstand, kein fertiger Gesamtclient.** Die vollständige Donut-UI, die meisten fremden Module und der Unknown-Nova-Launcher sind noch nicht integriert. Der Java-25-Build, 76 Python-Tests sowie netzisolierte Entwicklungs- und Produktions-JAR-Starts mit begrenzten Bewegungs-/Auto-Respawn-/Progress-HUD-Spielchecks sind in GitHub Actions bestanden. Launcher-/Konto-, Bedienungs- und Plattformabnahmen bleiben offen. [Prüfprotokoll](unknown-nova/integration/VALIDATION.md). Siehe [Plan.md](Plan.md) und [Integrationsstatus](unknown-nova/integration/README.md).
+> **Entwicklungsstand, kein fertiger Gesamtclient.** Die vollständige Donut-UI, die meisten fremden Module und der Unknown-Nova-Launcher sind noch nicht integriert. Der Java-25-Build, 80 Python-Tests sowie netzisolierte Entwicklungs- und Produktions-JAR-Starts mit begrenzten Bewegungs-/Auto-Respawn-/Progress-HUD-Spielchecks sind in GitHub Actions bestanden. Launcher-/Konto-, Bedienungs- und Plattformabnahmen bleiben offen. [Prüfprotokoll](unknown-nova/integration/VALIDATION.md). Siehe [Plan.md](Plan.md) und [Integrationsstatus](unknown-nova/integration/README.md).
 
 ## Ohne eigenen Server
 
@@ -99,4 +99,8 @@ LiquidBounces 0…20-Tick-Delay im bestehenden Auto Respawn, Default 0. An Spiel
 
 ### Neuester geprüfter Teilstand: Donut Progress HUD
 
-Unter **Right Shift → Donut → Progress HUD**. Alle drei Timer starten pausiert; beim Ausschalten wird die Restzeit im Speicher gehalten, nach einem Anwendungsneustart dagegen auf volle gespeicherte Dauer zurückgesetzt. Keine automatische Wiederaufnahme. **76 Python-Tests**, Java-25-Build samt Clock-/Layoutchecks/Paketprüfung und beide netzisolierten Spieljobs bestanden: [CI 47570446608](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47570446608). ImGui-Geometrieprobe ist keine visuelle Donut-Abnahme. [Umfang/Grenzen](unknown-nova/integration/PROGRESS-HUD.md), [exakter Nachweis](unknown-nova/integration/VALIDATION.md).
+Unter **Right Shift → Donut → Progress HUD**. Alle drei Timer starten pausiert; beim Ausschalten wird die Restzeit im Speicher gehalten. Nach einem Anwendungsneustart wird volle konfigurierte Dauer angezeigt, bis ein zuvor ausdrücklich gespeicherter Snapshot manuell pausiert wiederhergestellt wird. Keine automatische Wiederaufnahme. **76 Python-Tests**, Java-25-Build samt Clock-/Layoutchecks/Paketprüfung und beide netzisolierten Spieljobs bestanden: [CI 47570446608](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47570446608). ImGui-Geometrieprobe ist keine visuelle Donut-Abnahme. [Umfang/Grenzen](unknown-nova/integration/PROGRESS-HUD.md), [exakter Nachweis](unknown-nova/integration/VALIDATION.md).
+
+### Neuester geprüfter Teilstand: Timer-Snapshots
+
+Im Progress HUD gibt es jetzt **Save timer snapshot (local)** und **Restore timer snapshot (paused)**. Dauer/Restzeit werden nur auf ausdrücklichen Wunsch lokal gespeichert, Restore aktiviert/startet nichts. Beschädigte, unbekannte oder erkannt extern geänderte Dateien werden nicht still ersetzt. **80 Python-Tests**, Java-25-Datei-/Clock-/Layout-/Build-/Paketchecks und beide netzisolierten Spieljobs bestanden: [CI 47571864244](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47571864244). Getestet sind Datei-/Objektrundläufe und registrierte Aktionen, kein tatsächlicher Minecraft-Prozessneustart. [Bedienung und Dateisystemgrenzen](unknown-nova/integration/PROGRESS-SNAPSHOTS.md), [exakter Nachweis](unknown-nova/integration/VALIDATION.md).

@@ -89,6 +89,13 @@ Bedienung, Datenschutzgrenzen und offene manuelle Tests: [UI-Integrationsstand](
 - [x] Neue reine Java-Clock-/Layoutchecks und externe Spielchecks für registrierte Aktionen, echten Zeitablauf, Unabhängigkeit, Pausieren/Edit sowie Geometrie in einem wirklichen ImGui-Frame bestanden. Beide netzisolierten Entwicklungs-/unveränderten Produktions-JAR-Jobs grün, verpflichtender neuer Marker, 76 Python-Tests und Java-25-Build/Paketprüfung bestanden. **120 Module / 836 modulbezogene Controls.** [CI 47570446608](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47570446608), [Bedienung und Grenzen](unknown-nova/integration/PROGRESS-HUD.md).
 - [ ] Donut-Shader/Icons/Drag-Editor, Restzeit-Persistenz/Migration, echte visuelle und Eingabe-/Barrierefreiheitsabnahme, laufende Sessionwechsel und weitere Plattformen separat umsetzen/prüfen. Manuelle Stufen/Basen sind keine automatische Erkennung; keine vollständige Donut-Portierung behauptet.
 
+## Elfter Umsetzungsschritt: explizite lokale Timer-Checkpoints
+
+- [x] Progress HUD um manuelles Save/Restore von drei Dauer-/Restzeitpaaren erweitert. Wiederherstellung immer pausiert und ohne Modulaktivierung; kein versteckter Start, Autoload, Shutdown-/Profil-Autosave oder Begleitdienst. Bestehende Timer-/HUD-IDs/Defaults erhalten.
+- [x] Kleine separate lokale Snapshotdatei mit Schema-/UTF-8-/Größen-/Zahlen-/Duplicate-Key-/Symlinkprüfung, Baselinevergleich vor Restore/Save und atomarem Schreiben ohne nichtatomaren Fallback. Unbekannte/kaputte oder erkannt extern veränderte Daten werden bewahrt statt still überschrieben.
+- [x] Datei-/Modellchecks und erweiterte registrierte Spielaktionen bestanden: Speichern eines laufenden Timers, frische unregistrierte Objektinstanz ohne Autoload, exakte pausierte Wiederherstellung und Schutz bei externem Edit. Beide netzisolierten Entwicklungs-/Produktions-JAR-Jobs grün; 80 Python-Tests, Java-25-Build/Helfer-/Paketchecks bestanden. **120 Module / 838 modulbezogene Controls.** [CI 47571864244](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47571864244), [Bedienung/Dateigrenzen](unknown-nova/integration/PROGRESS-SNAPSHOTS.md).
+- [ ] Echten Prozessneustart/Profilwechsel und sämtliche Dateisystem-/Plattformfehler abnehmen. Automatische Donut-Restzeitpersistenz/Migration, Drag-Editor und visuelle Gesamtfreigabe bleiben offen; lokale Bytevergleiche sind kein adversarialer Dateisystem-Lock.
+
 ## 1. Grundlage und Qualität
 
 - [ ] Minecraft 26.2, Java 25, Fabric Loader und Fabric API als verbindliche Zielumgebung dokumentieren und regelmäßig auf Kompatibilität prüfen.

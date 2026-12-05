@@ -1,6 +1,6 @@
 # Explicit local Progress HUD timer snapshots
 
-Status: implementation and test fixtures added; new Java/game CI result pending. This extends the earlier runtime-only timer adaptation, not the full Donut persistence/editor implementation.
+Status: [CI 47571864244 passed](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47571864244), exact code `58bec076a4160527b7af224ccbcffc9093346000`. All four jobs successful: 80 Python checks, Java 25 build including file/clock/layout checks and packaging, network-isolated development and unchanged production-JAR scenarios. Java/game execution was in CI, not local. This extends the earlier runtime-only timer adaptation, not the full Donut persistence/editor implementation.
 
 ## Use and semantics
 
