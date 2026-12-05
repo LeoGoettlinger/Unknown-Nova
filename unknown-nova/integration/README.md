@@ -2,7 +2,7 @@
 
 ## Stand dieser Änderungen
 
-Dies sind überprüfbare erste Umsetzungsschritte, **keine vollständige Umsetzung von Plan.md**. Java-25-Build, Bewegungs-/Workspace-/Medienchecks, Paketprüfung, 55 Python-Tests und netzisolierte Minecraft-Entwicklungs-/Produktions-JAR-Starts mit begrenzten Air-Jump-Szenarien bis in eine lokale Creative-Welt sind im CI bestanden; siehe [Prüfprotokoll](VALIDATION.md). Die vollständigen Upstream-Clients werden nicht als zusätzliche JARs eingebettet: Ihre verschiedenen Minecraft-APIs, Registrierungen, Eventbusse und Mixins würden miteinander konkurrieren. Stattdessen bleibt eine Registry mit explizit adaptierten Funktionen das Ziel.
+Dies sind überprüfbare erste Umsetzungsschritte, **keine vollständige Umsetzung von Plan.md**. Java-25-Build, Bewegungs-/Workspace-/Medienchecks, Paketprüfung, 60 Python-Tests und netzisolierte Minecraft-Entwicklungs-/Produktions-JAR-Starts mit begrenzten Air-Jump-/Anti-AFK-Szenarien bis in eine lokale Creative-Welt sind im CI bestanden; siehe [Prüfprotokoll](VALIDATION.md). Die vollständigen Upstream-Clients werden nicht als zusätzliche JARs eingebettet: Ihre verschiedenen Minecraft-APIs, Registrierungen, Eventbusse und Mixins würden miteinander konkurrieren. Stattdessen bleibt eine Registry mit explizit adaptierten Funktionen das Ziel.
 
 ### Implementierte Grundlagen (Funktionsabnahme weiterhin offen)
 
@@ -35,6 +35,12 @@ Ein weiterer CI-Job lädt das unveränderte Build-Artefakt aus demselben Workflo
 Beide Spieljobs prüfen jetzt das registrierte Air-Jump-Modul in einer flachen Wegwerf-Welt: kontrollierte Eventbus-Eingaben am echten Spieler für Budget/Guards/Moduswechsel und separat einen über natürliche Clientticks laufenden Sprung-/Landebogen samt erneutem Zusatzsprung. Kein Testcode in der normalen Nova-JAR. Erst nach den Bewegungsprüfungen dürfen die beiden verpflichtenden Passmarker entstehen.
 
 [CI 47548316493](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47548316493) ist mit 55 Python-Tests, Build/Helferchecks/Paketprüfung und beiden erweiterten Spieljobs bestanden. Dies prüft weder echte Geräte-/GLFW-Callbacks noch alle Bewegungszustände oder die unabhängige Serverphysik. [Konkrete Szenarien und offene Fälle](MOVEMENT.md), [exakter Build-Nachweis](VALIDATION.md).
+
+## Sechster Umsetzungsschritt: Anti-AFK-Client-Spin
+
+Der nächste Funktionsport ergänzt Meteors sichtbaren Client-Spin im vorhandenen Anti-AFK-Modul: Default aus, Rotation relativ zum aktuellen Yaw, einstellbare Richtung/Geschwindigkeit, keine Pitch-/Server-Rotationswarteschlange. Menü/Overlay, Pause/Fokusverlust, Angriff/Benutzung und besondere Spieler-/Flugzustände blockieren alle Aktionen und setzen das Jump/Swing-Intervall zurück. Änderungen am Intervall und Spieler-/Weltwechsel setzen ebenfalls zurück. Modulaktivierung bleibt nicht persistent; keine Chat-/Hotbar-/Strafe-Automatik hinzugefügt.
+
+[CI 47550349142](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47550349142) besteht mit 60 Python-Tests, Java-Build/Helferchecks/Paketprüfung und beiden erweiterten Spieljobs. Eine kontrollierte Modulmatrix und ein echter PRE-Tick prüfen den begrenzten Clientpfad; ein zusätzlich zwingender Marker liegt in beiden Evidenzartefakten. Echte OS-Fokuswechsel, alle Konflikte und weitere Upstream-Aktionen bleiben offen. [Details/Defaults/Datengrenzen](ANTI-AFK.md), [exakter Nachweis](VALIDATION.md).
 
 ## Sicherheitsgrenzen der Migration
 

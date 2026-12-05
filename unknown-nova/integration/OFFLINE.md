@@ -19,6 +19,7 @@
 | Online-Lyrics | Track-/Künstlerdaten an `lrclib.net` | Nur nach expliziter Aktivierung; optional. Ausschalten beendet laut Quellpfad Online-Nutzung, noch per Mitschnitt zu verifizieren. |
 | Proxyprüfung | Verbindung durch den gewählten Proxy zu `1.1.1.1:443` | Benutzeraktion/Proxy-Funktion; nicht für Offline-Abnahme aktivieren. Proxy-Passwörter werden nicht migriert. |
 | Module für einen bestimmten Spielserver | In-Game-Befehle/Interaktionen, z. B. serverbezogene Donut-Funktionen | Keine Funktionszusage im Einzelspieler; für UI-Erreichbarkeit von ihrer tatsächlichen Verfügbarkeit unterscheiden. |
+| Anti AFK | Jump/Swing und optional sichtbarer Client-Spin; normale Vanilla-Spielkommunikation, kein neuer Webdienst | Spin Default aus; Aktivierung nicht persistent. Keine Chat-/Hotbar-/Strafe-Aktionen. [Umfang und Tests](ANTI-AFK.md). |
 | Addons | Installierter fremder Fabric-Code | Beliebiger Code; nicht von diesem Testumfang abgedeckt. |
 | Vorhandener LiquidLauncher | LiquidBounce-API, Buildauswahl, Marketplace, Updates, Anmeldung | Noch **kein Nova-Launcher**. Nicht für Nova-Offline-Abnahme verwenden. |
 
@@ -88,3 +89,7 @@ Die Task ist nur mit `-PproductionOfflineSmoke` verfügbar und darf nicht mit de
 ## Erweiterung: Air-Jump-Szenarien im selben Spieltest
 
 Seit Code `e49e5e86bfa53f3dcb5e91782d3a70ccb42ab8f9` verlangen beide Spieljobs nach dem bisherigen Start-/UI-Pfad auch kontrollierte Air-Jump-Eventchecks und einen natürlichen Client-Sprung-/Landebogen in einer flachen Creative-Wegwerf-Welt. `air-jump-game-pass.txt` ist zusätzlich zwingend und liegt in beiden Evidenzartefakten; auch der allgemeine Passmarker entsteht erst nach diesen Checks. [CI 47548316493 bestanden](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47548316493). Die Produktions-JAR bleibt unverändert; die Erweiterung liegt im separaten Testtreiber. Exakter Umfang und wichtige Geräte-/Physikgrenzen: [MOVEMENT.md](MOVEMENT.md), [VALIDATION.md](VALIDATION.md).
+
+## Erweiterung: opt-in Anti-AFK-Client-Rotation
+
+Seit Code `7922d167808beaf53fe0ea19aecd5f6c77c2b4de` verlangen beide Spieljobs außerdem die Anti-AFK-Client-Spin-/Guard-/Timer-Matrix und einen echten PRE-Tick. `anti-afk-game-pass.txt` ist zusätzlich zwingend und liegt in beiden Evidenzartefakten; der allgemeine Passmarker entsteht erst danach. [CI 47550349142 bestanden](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47550349142). Eingaben/Fokuscallbacks und lange Tick-Intervalle sind im Kontrollteil simuliert; keine vollständige Fokus-/Dauerabnahme. Der Funktionsport benötigt keinen eigenen Dienst; der sichtbare Blickwinkel und andere normale Spielaktionen können von Vanilla über eine gewählte Minecraft-Verbindung übertragen werden. [Bedienung und Grenzen](ANTI-AFK.md).

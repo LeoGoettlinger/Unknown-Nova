@@ -2,7 +2,7 @@
 
 Projektleitung: **SampleCraft**. Ziel ist ein Fabric-Client für **Minecraft 26.2**, mit Donut-Oberfläche und zusammengeführten Funktionen aus Spectre, Donut, Meteor und LiquidBounce. Urheber und Lizenzen der Ausgangsprojekte bleiben erhalten.
 
-> **Entwicklungsstand, kein fertiger Gesamtclient.** Die vollständige Donut-UI, die meisten fremden Module und der Unknown-Nova-Launcher sind noch nicht integriert. Der Java-25-Build, 55 Python-Tests sowie netzisolierte Entwicklungs- und Produktions-JAR-Starts mit begrenzten Air-Jump-Spielchecks sind in GitHub Actions bestanden. Launcher-/Konto-, Bedienungs- und Plattformabnahmen bleiben offen. [Prüfprotokoll](unknown-nova/integration/VALIDATION.md). Siehe [Plan.md](Plan.md) und [Integrationsstatus](unknown-nova/integration/README.md).
+> **Entwicklungsstand, kein fertiger Gesamtclient.** Die vollständige Donut-UI, die meisten fremden Module und der Unknown-Nova-Launcher sind noch nicht integriert. Der Java-25-Build, 60 Python-Tests sowie netzisolierte Entwicklungs- und Produktions-JAR-Starts mit begrenzten Air-Jump-/Anti-AFK-Spielchecks sind in GitHub Actions bestanden. Launcher-/Konto-, Bedienungs- und Plattformabnahmen bleiben offen. [Prüfprotokoll](unknown-nova/integration/VALIDATION.md). Siehe [Plan.md](Plan.md) und [Integrationsstatus](unknown-nova/integration/README.md).
 
 ## Ohne eigenen Server
 
@@ -13,11 +13,13 @@ Die Mod ist ausschließlich clientseitig (`environment: client`); ein eigener Un
 ## Was derzeit im Code enthalten ist
 
 - Spectre 0.9.1 als Basis; **119 registrierte Module** laut generierter Quellreferenz. Das ist keine Aussage über fehlerfreie Funktion im Spiel.
-- Meteor-Teilportierungen: Auto Respawn, Air Jump, Parkour als „At Edge“ in Auto Jump, Anti Void (nur Jump), Fast Climb (nur Speed), Anti AFK (nur Jump/Swing).
+- Meteor-Teilportierungen: Auto Respawn, Air Jump, Parkour als „At Edge“ in Auto Jump, Anti Void (nur Jump), Fast Climb (nur Speed), Anti AFK (Jump/Swing und optionaler sichtbarer Client-Spin).
 - LiquidBounces **Double Jump** als zusätzlicher Modus im vorhandenen **Air Jump**. „Free“ bleibt Standard; „Maintain Level“ gilt nur dort. Double Jump gewährt nach Bodenkontakt einen Zusatzsprung, nicht beim Einschalten in der Luft. GhostBlock ist nicht portiert. Isolierte Logik-/Grenzwerttests und zusätzliche Live-Client-Szenarien sind im CI bestanden: kontrollierte Eingabeereignisse und natürlicher Sprung-/Landebogen. Keine vollständige Geräte-/Server-/Survival-Abnahme. [Testumfang](unknown-nova/integration/MOVEMENT.md).
 - Eigene Fabric-ID **`unknown-nova`**, Entwicklungsartefakt **`unknown-nova-0.1.0-dev+mc26.2.jar`**, Konfiguration unter **`config/unknown-nova/`**, Baupläne unter **`unknown-nova/schematics/`**.
 - Interne Java-Pakete, Ressourcen, Addon-API und Profilformat behalten vorerst Spectre-Namen. **Nicht parallel mit Spectre installieren**; Fabric blockiert diese Kombination ausdrücklich. Alte Addons sind damit nicht automatisch kompatibel.
 - Statisches [Quelleninventar](unknown-nova/integration/INVENTORY.md) mit Einstellungsdeklarationen, Imports, Quellhashes, möglichen Äquivalenten, Portierungsstatus und Mixin-Zielausdrücken. Namensmatches sind keine Funktionsgleichheit; dynamische/geerbte Einstellungen und transitive Abhängigkeiten sind noch manuell zu prüfen.
+
+**Anti-AFK-Erweiterung:** „Spin (client)“ ist standardmäßig **aus**; Geschwindigkeit und Drehrichtung sind einstellbar. Menü/Overlay, Pause/Fokusverlust, Angriff/Benutzung und konkurrierender Flug unterbrechen die Aktionen. Jump/Swing warten nach einer Unterbrechung das volle Intervall. Keine neuen Chat-/Hotbar-/Strafe-Aktionen und keine AFK-Bypass-Garantie. [Bedienung, Upstream-Unterschiede und Tests](unknown-nova/integration/ANTI-AFK.md).
 
 **Neuer Workspace-Teilport:** Favoriten, kombinierbare Filter, Suche über Modul- und Einstellungsbezeichnungen, fixierte Editorauswahl und kompakte Einstellungsseite. Tab/Kategorie/Auswahl/Suchtext/Favoriten werden als reine UI-Daten lokal gespeichert; Wiederherstellen schaltet keine Module ein. Die Kategorie „Base Builder“ und das Builder-Werkzeug sind getrennt erreichbar. Details und noch offene Bedien-/Fenstergrößentests: [UI.md](unknown-nova/integration/UI.md).
 
@@ -54,7 +56,7 @@ gradle :Spectre-26.2:mediaChecks
 
 Die JARs liegen unter `unknown-nova/Spectre-26.2/build/libs/`. Windows: alternativ `unknown-nova/build.ps1` mit JDK 25 verwenden; dortige Ausgabe unter `unknown-nova/dist/`. Die `-sources.jar` ist **nicht** die installierbare Mod. Installationsversuche nur mit einer separaten Testinstanz und Wegwerf-Welten durchführen, nicht mit wichtigen Spielständen.
 
-Die GitHub Action prüft Python-Tests und generierte Dateien, baut mit JDK 25, führt isolierte Java-Bewegungs-/Workspace-/Medienchecks aus und prüft das Produktionspaket. Zwei separate Jobs starten vorbereitete Entwicklungs- und Produktions-JAR-Instanzen in extern netzgetrennten Linux-Umgebungen bis in die lokale Welt, den Workspace und das passive Player-Fenster. Beide Jobs verlangen zusätzlich die beschriebenen Air-Jump-Szenarien. Der Produktionstest verwendet die unveränderte JAR aus dem Build-Job, ohne Entwicklungsmodus und mit externem Testtreiber. [Lauf 47548316493](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47548316493) ist erfolgreich; Umfang und Grenzen stehen im [Prüfprotokoll](unknown-nova/integration/VALIDATION.md). Build und begrenzter Smoke-Test sind keine vollständige Spielabnahme. Artefakte heißen ausdrücklich **development-client**.
+Die GitHub Action prüft Python-Tests und generierte Dateien, baut mit JDK 25, führt isolierte Java-Bewegungs-/Workspace-/Medienchecks aus und prüft das Produktionspaket. Zwei separate Jobs starten vorbereitete Entwicklungs- und Produktions-JAR-Instanzen in extern netzgetrennten Linux-Umgebungen bis in die lokale Welt, den Workspace und das passive Player-Fenster. Beide Jobs verlangen zusätzlich die beschriebenen Air-Jump- und Anti-AFK-Szenarien. Der Produktionstest verwendet die unveränderte JAR aus dem Build-Job, ohne Entwicklungsmodus und mit externem Testtreiber. [Lauf 47550349142](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47550349142) ist erfolgreich; Umfang und Grenzen stehen im [Prüfprotokoll](unknown-nova/integration/VALIDATION.md). Build und begrenzter Smoke-Test sind keine vollständige Spielabnahme. Artefakte heißen ausdrücklich **development-client**.
 
 ## Vorhandene Spectre-Konfiguration übernehmen
 

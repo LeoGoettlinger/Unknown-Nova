@@ -7,7 +7,7 @@ Projektleitung: SampleCraft. Ziel: ein Fabric-Client für Minecraft **26.2** mit
 - [x] Spectre 0.9.1 als Client-Basis importiert; angezeigter Modname und Projektleitung angepasst. Fabric-ID und Datenpfade wurden inzwischen auf `unknown-nova` getrennt (noch nicht im Spiel verifiziert). Java-/Ressourcen-/Profilformatnamen bleiben vorerst `spectre`; parallele Spectre-Installation wird ausdrücklich blockiert.
 - [x] Ursprungsprojekte und Lizenztexte entpackt: Donut, Meteor und LiquidBounce unter `upstream/`, LiquidLauncher unter `launcher/`.
 - [x] Spectres Workspace an Donuts Farbpalette angelehnt; noch keine vollständige Donut-UI.
-- [x] Aus Meteor übernommen bzw. adaptiert: Auto Respawn (ohne Todespunkt-Wegpunkt), Air Jump, Parkour als Auto-Jump-Option, Anti Void (nur Sprungmodus), Fast Climb (nur Geschwindigkeitsmodus) und Anti AFK (nur Springen/Schwingen).
+- [x] Aus Meteor übernommen bzw. adaptiert: Auto Respawn (ohne Todespunkt-Wegpunkt), Air Jump, Parkour als Auto-Jump-Option, Anti Void (nur Sprungmodus), Fast Climb (nur Geschwindigkeitsmodus) und Anti AFK (Springen/Schwingen und inzwischen optionaler Client-Spin; weitere Upstream-Aktionen offen).
 - [x] GitHub-Actions-Build und ein Grenzwerttest für Anti Void eingerichtet. Ein erfolgreicher Build ist kein Nachweis für Funktion im Spiel.
 
 ## Umsetzungsschritt 2026-12-05
@@ -53,6 +53,13 @@ Bedienung, Datenschutzgrenzen und offene manuelle Tests: [UI-Integrationsstand](
 - [x] Kontrollierte Public-Event-Szenarien am echten Spielerobjekt ergänzt: gemeinsames Tastatur-/Mausbudget, Repeat/Release, Menü/Flug/Fly-Guards, Deaktivieren/Reaktivieren, Free-Wiederholung, Moduswechsel und Height-Hold-Abgrenzung. Die hierbei gesetzten Boden-/Geschwindigkeitswerte sind ausdrücklich Testfixtures, keine echten Landungen.
 - [x] Natürlichen Client-Physikbogen in flacher Wegwerf-Welt geprüft: Absprung, erlaubter Extrasprung, keine weiteren Impulse, echte Kollision/Landung und erneut freigegebener Maus-Extrasprung. Im Entwicklungs- und Produktions-JAR-Spieltest bestanden; 55 Python-Tests und Java-Build/Helferchecks/Paketprüfung ebenfalls grün. [CI 47548316493](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47548316493), [Umfang und Grenzen](unknown-nova/integration/MOVEMENT.md).
 - [ ] Echte Eingabegeräte/GLFW, Fokusverlust, Death/Respawn, Welt-/Dimensionswechsel, weitere Bewegungszustände/Modulkonflikte, serverseitige Prüfung und vollständige manuelle Abnahme separat durchführen.
+
+## Sechster Umsetzungsschritt: Meteor Anti AFK – Client-Spin
+
+- [x] Meteors sichtbare Client-Rotation in das bestehende Modul `anti-afk` adaptiert; standardmäßig aus, aktuelle Blickrichtung statt gecachtem Aktivierungswinkel, Geschwindigkeit −30…+30 Grad/Tick, keine Pitch-Manipulation. Kein zweiter Eventbus, keine eigenen Rotationspakete oder externen Dienste.
+- [x] Gemeinsame Stop-/Resetbedingungen für Menü/Overlay, Pause/Fokusverlust, Angriff/Benutzung, Freecam/Fly und besondere Spielerzustände ergänzt. Volles Jump/Swing-Intervall nach Guard, Reaktivierung, Spieler-/Weltwechsel und Intervalländerung; reine Timerlogik mit Java-Grenzwertchecks. Bestehende IDs/Defaults bleiben, Modulaktivierung weiterhin nicht persistent.
+- [x] Kontrollierte Live-Modulchecks und ein normaler PRE-Tick im Entwicklungs- und Produktions-JAR-Spieltest bestanden; Fokus über simulierten vorhandenen GLFW-Callback statt privaten Minecraft-Setter geprüft. Zusätzlicher Anti-AFK-Passmarker in beiden Jobs zwingend. 60 Python-Tests, Java-Build/Helferchecks/Paketprüfung grün. [CI 47550349142](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47550349142), [Bedienung und genaue Testgrenzen](unknown-nova/integration/ANTI-AFK.md).
+- [ ] Server-Spin, Sneak/Strafe/Hotbar-/Chataktionen und vollständige Konflikt-/Geräte-/Plattformabnahme sind nicht portiert bzw. nicht abgenommen. Kein pauschaler AFK-Bypass und keine vollständige Anti-AFK-Portierung behauptet.
 
 ## 1. Grundlage und Qualität
 

@@ -1,6 +1,22 @@
 # Prüfprotokoll – 2026-12-05
 
-## Verifizierte Air-Jump-Szenarien im Spiel (aktueller Teilstand)
+## Verifizierter Anti-AFK-Client-Spin (aktueller Teilstand)
+
+- Build-/Spieltest-Commit: **`7922d167808beaf53fe0ea19aecd5f6c77c2b4de`** auf `arena/6cb35b11-unknown-nova`.
+- [CI-Lauf 47550349142: BESTANDEN](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47550349142), alle vier Jobs `source-checks`, `build`, `offline-smoke`, `production-offline-smoke` erfolgreich.
+- **60 Python-Tests**, Referenz-/Inventarprüfung, Java-25-Produktionsbuild, `movementChecks` einschließlich neuem `AntiAfkCycleChecks`, Workspace-/Medienchecks und Paketprüfung bestanden. Lokal ebenfalls 60 Python-Tests, Inventarprüfung und `git diff --check`; Java-/Spieltests im CI, nicht lokal.
+- Meteor-Client-Spin in das vorhandene `anti-afk` adaptiert: **Default aus**, sichtbare Yaw-Rotation vom jeweils aktuellen Winkel, einstellbar −30…+30 Grad pro zulässigem PRE-Tick, Default 7, kein Pitch-/Server-Rotationsspoofing. Jump/Swing und ihre IDs/Defaults bleiben; neue gemeinsame Stop-/Resetbedingungen und Intervalländerungs-Reset ergänzt. Modul weiterhin nicht automatisch aktiviert. [Bedienung und Unterschiede zum Upstream](ANTI-AFK.md).
+- Reine Timerchecks bestanden: exakte 100-/6000-Tick-Grenzen, wiederholte Zyklen, Guard-/Reenable-Reset, Intervalländerung und Begrenzung negativer/überlaufender Dauern. Keine Minecraft-Abhängigkeit im Timerhelper.
+- Beide Linux-Spieljobs bestanden zusätzlich eine kontrollierte Anti-AFK-Matrix am registrierten Modul: Default/Sichtbarkeit, positive/negative/Null-Drehung, geänderter Ausgangs-Yaw, Menü, simulierter bestehender GLFW-Fokuscallback, Angriff/Benutzung, Flug/Fly, volle Jump-Intervalle nach Guard/Änderung/Reaktivierung und deaktivierte Listener. Anschließend wurde die Rotation über **einen echten registrierten PRE-Spiel­tick** mit unverändertem Pitch geprüft. Auch die bisherigen Air-Jump- und Start-/UI-Pfade sind erneut bestanden.
+- Beide Jobs verlangen zusätzlich `anti-afk-game-pass.txt`; er liegt in den bisherigen Entwicklungs-/Produktions-Evidenzartefakten. Der allgemeine Passmarker entsteht erst nach Anti-AFK- und Air-Jump-Checks. Produktions-JAR aus demselben Build unverändert übernommen, Mod-Ursprung und SHA-256 erneut geprüft, Treiber separat, kein Entwicklungsmodus; externe Verbindungen im Spieltest weiterhin blockiert.
+- Quellreferenz neu erzeugt: **119 Module, 816 modulbezogene Controls**. Das Inventar hält Anti AFK weiterhin als Teilport fest und verweist bei den begrenzt geprüften Nova-Modulen auf dieses Protokoll, statt pauschal zu behaupten, es habe noch gar keine Spieltests gegeben.
+- Der erste neue CI-Lauf scheiterte vor dem Spielstart am entfernten Minecraft-Fokussetter im Testtreiber. Der korrigierte Treiber ruft den bereits registrierten GLFW-Callback auf und stellt die Registrierung im `finally` wieder her; die Fokusguard im Produktionsmodul wurde nicht gelockert.
+
+**Grenzen:** Die Matrix nutzt synthetische Boden-/Geschwindigkeits-/Keyzustände und manuell ausgelöste Tick-Events; sie wartet die Intervalle nicht in Echtzeit ab. Der Fokuscallback wird simuliert, kein Betriebssystemfenster tatsächlich unfokussiert. Ein realer PRE-Tick ist keine Langzeitprüfung. Echte Geräte-/Fokusereignisse, weitere komplette Lebenszyklen, automatisierte Combat-/Builder-Konflikte, Swing-Netzwerkmitschnitt und Windows/macOS bleiben offen. Es sind **keine** Chatnachrichten, Sneak-/Strafe-/Hotbaraktionen, Server-Spin oder neuen Webdienste portiert. Keine allgemeine AFK-Bypass-Zusage; normale Vanilla-Blick-/Bewegungsdaten können weiterhin an einen gewählten Minecraft-Server gehen.
+
+Nachfolgende Dokumentation und zusätzliche Quellvertragsassertionen ändern den oben gebauten Produktions-/Spieltestcode nicht. Kein Release und kein Merge nach `main` vorgenommen.
+
+## Verifizierte Air-Jump-Szenarien im Spiel (vor Anti-AFK-Erweiterung)
 
 - Build-/Spieltest-Commit: **`e49e5e86bfa53f3dcb5e91782d3a70ccb42ab8f9`** auf `arena/6cb35b11-unknown-nova`.
 - [CI-Lauf 47548316493: BESTANDEN](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47548316493), alle vier Jobs `source-checks`, `build`, `offline-smoke`, `production-offline-smoke` erfolgreich.

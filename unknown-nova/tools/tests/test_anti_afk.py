@@ -50,6 +50,9 @@ class AntiAfkContracts(unittest.TestCase):
         for required in ('ModuleRegistry.get(AntiAfkModule.class)', 'TickEvent.dispatch()', 'focus(false)',
                          'registered PRE listener did not rotate', 'GLFW.glfwSetWindowFocusCallback(handle, callback)', 'module.setEnabled(false)', 'spin.set(oldSpin)'):
             self.assertIn(required, driver)
+        self.assertIn('finally {', driver)
+        self.assertIn('mc.isWindowActive() == focused', driver)
+        self.assertNotIn('.free()', driver)
         workflow = (ROOT / '.github/workflows/build.yml').read_text()
         for directory in ('offline-smoke-instance', 'production-offline-instance'):
             self.assertIn(f'test -f Spectre-26.2/build/{directory}/anti-afk-game-pass.txt ||', workflow)
