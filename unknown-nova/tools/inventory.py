@@ -95,8 +95,11 @@ def build():
             if project == "liquidbounce" and name == "ModuleAutoRespawn":
                 equivalent, status = "auto-respawn", "partial-port-unverified"
                 difference = "0..20 client-tick delay adapted into existing Auto Respawn. POST polling with life/screen identity and guard cancellation differs; see integration/AUTO-RESPAWN.md."
+            if project == "donut" and name in {"ProgressBarSettings", "ProgressTimerSettings"}:
+                equivalent, status = "progress-hud", "partial-port-unverified"
+                difference = "Milestones/manual bases counter and three monotonic countdowns adapted into Nova Progress HUD. ImGui rendering, action controls and runtime-only remaining state differ; shaders, drag editor and saved remaining times not ported. See integration/PROGRESS-HUD.md."
             units.append({"project": project, "kind": kind, "class": name, "name": display, "path": rel(path), "sha256": sha(path),
-                          "candidate_equivalent": equivalent, "port_status": status, "test_status": "see-VALIDATION.md" if registered_entry and registered_entry["id"] in {"air-jump", "anti-afk", "fast-climb", "speed", "anti-void", "auto-respawn"} else "not-game-tested",
+                          "candidate_equivalent": equivalent, "port_status": status, "test_status": "see-VALIDATION.md" if registered_entry and registered_entry["id"] in {"air-jump", "anti-afk", "fast-climb", "speed", "anti-void", "auto-respawn", "progress-hud"} else "not-game-tested",
                           "differences": difference,
                           "imports": re.findall(r"^import\s+([^;\n]+)", text, re.M),
                           "setting_declarations": declarations(text),

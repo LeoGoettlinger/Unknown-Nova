@@ -6,11 +6,11 @@ Erzeugen: `python3 unknown-nova/tools/inventory.py`; Aktualität: `--check`.
 
 ## Quellenumfang
 
-Unknown Nova registriert 119 Module. Statisch erkannte, aber unregistrierte Quellklassen sind keine zusätzlichen nutzbaren Funktionen.
+Unknown Nova registriert 120 Module. Statisch erkannte, aber unregistrierte Quellklassen sind keine zusätzlichen nutzbaren Funktionen.
 
 | Quelle | MC | Module (statisch erkannt) | Settings-Gruppen | Support-Dateien |
 |---|---|---:|---:|---:|
-| unknown-nova | 26.2 | 120 | 0 | 128 |
+| unknown-nova | 26.2 | 121 | 0 | 128 |
 | donut | 1.21.11 | 0 | 21 | 5 |
 | meteor | 26.3 | 170 | 0 | 26 |
 | liquidbounce | 26.3 | 238 | 0 | 467 |
@@ -25,6 +25,7 @@ Unknown Nova registriert 119 Module. Statisch erkannte, aber unregistrierte Quel
 | unknown-nova | `HotkeysModule` | hotkeys | base-registered-unverified |
 | unknown-nova | `HudModule` | hud | base-registered-unverified |
 | unknown-nova | `PerformanceModule` | performance | base-registered-unverified |
+| unknown-nova | `ProgressHudModule` | progress-hud | base-registered-unverified |
 | unknown-nova | `RadarModule` | radar | base-registered-unverified |
 | unknown-nova | `RegionMapModule` | region-map | base-registered-unverified |
 | unknown-nova | `SpotifyHudModule` | spotify-hud | base-registered-unverified |
@@ -156,8 +157,8 @@ Unknown Nova registriert 119 Module. Statisch erkannte, aber unregistrierte Quel
 | donut | `LightDebugSettings` | light-debug | not-ported |
 | donut | `NameHiderSettings` | — | not-ported |
 | donut | `PlayerEspSettings` | — | not-ported |
-| donut | `ProgressBarSettings` | — | not-ported |
-| donut | `ProgressTimerSettings` | — | not-ported |
+| donut | `ProgressBarSettings` | progress-hud | partial-port-unverified |
+| donut | `ProgressTimerSettings` | progress-hud | partial-port-unverified |
 | donut | `SoundDetectorSettings` | — | not-ported |
 | donut | `StaffDetectorSettings` | — | not-ported |
 | donut | `TimeChangerSettings` | time-changer | not-ported |

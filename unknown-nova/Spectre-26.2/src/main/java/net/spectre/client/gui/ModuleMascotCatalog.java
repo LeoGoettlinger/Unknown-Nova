@@ -113,6 +113,7 @@ public final class ModuleMascotCatalog {
         add("low-health-warning","Low Health Warning","First-aid kit","Opens a medical kit and lifts a bandage");
         add("hud","HUD","HUD monitor","Moves small widgets around a monitor");
         add("spotify-hud","Media Player","Headphones","Nods to a rhythm with a floating music note");
+        add("progress-hud","Progress HUD","Three countdown dials","Checks three local countdown dials beside a milestone flag");
         add("region-map","Region Map","Folded map","Unfolds a map and traces its route");
         add("hive-map","Hive Map","Terrain layers","Rotates a floating chunk and peels back its underground layers");
         add("radar","Radar","Radar dish","Turns a radar dish through a slow sweep");

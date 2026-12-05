@@ -1,0 +1,94 @@
+/* Countdown and milestone concept adapted from Donut Client ProgressBarHud/ProgressTimers.
+ * Copyright (c) 2026 Donut Client contributors. MIT; see LICENSE_donut.
+ * Uses Nova's existing ImGui HUD and settings instead of Donut's shaders/editor. */
+package net.spectre.client.module.impl.client;
+
+import imgui.ImDrawList;
+import imgui.ImGui;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
+import net.spectre.client.event.Stage;
+import net.spectre.client.event.impl.TickEvent;
+import net.spectre.client.gui.GuiPalette;
+import net.spectre.client.gui.progress.ProgressCountdown;
+import net.spectre.client.gui.progress.ProgressHudLayout;
+import net.spectre.client.module.ClientModule;
+import net.spectre.client.module.HudOverlayProvider;
+import net.spectre.client.module.ModuleCategory;
+import net.spectre.client.module.setting.ActionSetting;
+import net.spectre.client.module.setting.NumberSetting;
+
+public final class ProgressHudModule extends ClientModule implements HudOverlayProvider {
+    private final ProgressCountdown[] timers = {
+            new ProgressCountdown(System::nanoTime, 3600), new ProgressCountdown(System::nanoTime, 3600), new ProgressCountdown(System::nanoTime, 3600)
+    };
+    private final NumberSetting stages = addSetting("completed-stages", new NumberSetting("Completed stages", 0, 0, 3).step(1));
+    private final NumberSetting bases = addSetting("bases-found", new NumberSetting("Bases found (manual)", 0, 0, 999999).step(1));
+    private final NumberSetting scale = addSetting("scale", new NumberSetting("Scale", 1, .5F, 2).step(.05F));
+    private final NumberSetting x = addSetting("x", new NumberSetting("X position", .5F, 0, 1).step(.01F));
+    private final NumberSetting y = addSetting("y", new NumberSetting("Y position", .12F, 0, 1).step(.01F));
+    private final NumberSetting duration1 = addSetting("duration-1", new NumberSetting("Overworld seconds", 3600, 1, 359999).step(1));
+    private final NumberSetting duration2 = addSetting("duration-2", new NumberSetting("Nether seconds", 3600, 1, 359999).step(1));
+    private final NumberSetting duration3 = addSetting("duration-3", new NumberSetting("End seconds", 3600, 1, 359999).step(1));
+    private ClientLevel world;
+    private LocalPlayer player;
+
+    public ProgressHudModule() {
+        super("progress-hud", "Progress HUD", "Local Donut-inspired milestones and three manually controlled real-time countdowns.", ModuleCategory.DONUT);
+        duration1.onChange(() -> timers[0].setDuration(duration1.getInt()));
+        duration2.onChange(() -> timers[1].setDuration(duration2.getInt()));
+        duration3.onChange(() -> timers[2].setDuration(duration3.getInt()));
+        addSetting("start-1", new ActionSetting("Start / resume Overworld", () -> start(0)));
+        addSetting("pause-1", new ActionSetting("Pause Overworld", timers[0]::pause));
+        addSetting("reset-1", new ActionSetting("Reset Overworld", timers[0]::reset));
+        addSetting("start-2", new ActionSetting("Start / resume Nether", () -> start(1)));
+        addSetting("pause-2", new ActionSetting("Pause Nether", timers[1]::pause));
+        addSetting("reset-2", new ActionSetting("Reset Nether", timers[1]::reset));
+        addSetting("start-3", new ActionSetting("Start / resume End", () -> start(2)));
+        addSetting("pause-3", new ActionSetting("Pause End", timers[2]::pause));
+        addSetting("reset-3", new ActionSetting("Reset End", timers[2]::reset));
+    }
+
+    @Override protected void onEnable() { observeSession(); on(TickEvent.TYPE, Stage.POST, event -> observeSession()); }
+    @Override protected void onDisable() { pauseAll(); world = null; player = null; }
+    private void pauseAll() { for (var timer : timers) timer.pause(); }
+    private void observeSession() {
+        var mc = Minecraft.getInstance();
+        if (world != mc.level || player != mc.player) { pauseAll(); world = mc.level; player = mc.player; }
+        if (world == null || player == null) pauseAll();
+    }
+    private void start(int index) {
+        if (!isEnabled()) return;
+        observeSession();
+        if (world != null && player != null) timers[index].start();
+    }
+    public long remainingMillis(int index) { return timers[index].remainingMillis(); }
+    public boolean isRunning(int index) { return timers[index].isRunning(); }
+    @Override public boolean isHudOverlayEnabled() { return isEnabled(); }
+
+    @Override public void renderHudOverlay(ImDrawList dl, float width, float height) {
+        var mc = Minecraft.getInstance();
+        if (!isEnabled() || mc.player == null || mc.level == null || mc.gui.hud.isHidden()) return;
+        var b = ProgressHudLayout.fit(width, height, scale.get(), x.get(), y.get());
+        float s = b.scale();
+        if (s <= 0) return;
+        dl.addRectFilled(b.x(), b.y(), b.x() + b.width(), b.y() + b.height(), GuiPalette.abgr(0xE51A1D26), 8 * s);
+        String[] names = {"Overworld", "Nether", "End"};
+        int[] colors = {0xFF9AE6B2, 0xFFFF987F, 0xFFC3ADFF};
+        for (int i = 0; i < 3; i++) {
+            float left = b.x() + (12 + i * 110) * s;
+            int color = GuiPalette.abgr(colors[i]);
+            text(dl, left, b.y() + 10 * s, s, color, (i < stages.getInt() ? "[+] " : "[ ] ") + names[i]);
+            long remaining = timers[i].remainingMillis();
+            text(dl, left, b.y() + 36 * s, s, remaining == 0 ? GuiPalette.abgr(0xFFFF9A9F) : color, timers[i].formattedTime());
+            text(dl, left, b.y() + 57 * s, s * .8F, GuiPalette.abgr(0xFFBBC3D0), remaining == 0 ? "Expired" : timers[i].isRunning() ? "Running" : "Paused");
+            dl.addRectFilled(left, b.y() + 80 * s, left + 98 * s, b.y() + 85 * s, GuiPalette.abgr(0xFF383E4A), 2 * s);
+            dl.addRectFilled(left, b.y() + 80 * s, left + 98 * s * timers[i].fraction(), b.y() + 85 * s, color, 2 * s);
+        }
+        text(dl, b.x() + 12 * s, b.y() + 98 * s, s, GuiPalette.abgr(0xFFE9ECF3), "Bases found (manual): " + bases.getInt());
+    }
+    private static void text(ImDrawList dl, float x, float y, float scale, int color, String text) {
+        dl.addText(ImGui.getFont(), 13 * scale, x, y, color, text);
+    }
+}

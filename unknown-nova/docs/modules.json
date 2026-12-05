@@ -5825,6 +5825,102 @@
       "source": "Spectre-26.2/src/main/java/net/spectre/client/module/impl/client/SpotifyHudModule.java"
     },
     {
+      "id": "progress-hud",
+      "name": "Progress HUD",
+      "description": "Local Donut-inspired milestones and three manually controlled real-time countdowns.",
+      "category": "Donut",
+      "action": false,
+      "hold": false,
+      "key": null,
+      "settings": [
+        {
+          "label": "Completed stages",
+          "type": "Number",
+          "default": "0",
+          "range": "0 to 3"
+        },
+        {
+          "label": "Bases found (manual)",
+          "type": "Number",
+          "default": "0",
+          "range": "0 to 999999"
+        },
+        {
+          "label": "Scale",
+          "type": "Number",
+          "default": "1",
+          "range": ".5 to 2"
+        },
+        {
+          "label": "X position",
+          "type": "Number",
+          "default": ".5",
+          "range": "0 to 1"
+        },
+        {
+          "label": "Y position",
+          "type": "Number",
+          "default": ".12",
+          "range": "0 to 1"
+        },
+        {
+          "label": "Overworld seconds",
+          "type": "Number",
+          "default": "3600",
+          "range": "1 to 359999"
+        },
+        {
+          "label": "Nether seconds",
+          "type": "Number",
+          "default": "3600",
+          "range": "1 to 359999"
+        },
+        {
+          "label": "End seconds",
+          "type": "Number",
+          "default": "3600",
+          "range": "1 to 359999"
+        },
+        {
+          "label": "Start / resume Overworld",
+          "type": "Action"
+        },
+        {
+          "label": "Pause Overworld",
+          "type": "Action"
+        },
+        {
+          "label": "Reset Overworld",
+          "type": "Action"
+        },
+        {
+          "label": "Start / resume Nether",
+          "type": "Action"
+        },
+        {
+          "label": "Pause Nether",
+          "type": "Action"
+        },
+        {
+          "label": "Reset Nether",
+          "type": "Action"
+        },
+        {
+          "label": "Start / resume End",
+          "type": "Action"
+        },
+        {
+          "label": "Pause End",
+          "type": "Action"
+        },
+        {
+          "label": "Reset End",
+          "type": "Action"
+        }
+      ],
+      "source": "Spectre-26.2/src/main/java/net/spectre/client/module/impl/client/ProgressHudModule.java"
+    },
+    {
       "id": "region-map",
       "name": "Region Map",
       "description": "DonutSMP region map with directional indicator.",

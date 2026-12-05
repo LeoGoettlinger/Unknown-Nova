@@ -127,6 +127,22 @@ tasks.register('workspaceChecks', JavaExec) {
 }
 tasks.named('check') { dependsOn 'workspaceChecks' }
 
+// Donut countdown / layout boundary checks without Minecraft or ImGui.
+tasks.register('compileProgressChecks', JavaCompile) {
+    source fileTree('src/main/java/net/spectre/client/gui/progress')
+    source fileTree('src/progressTest/java')
+    classpath = files()
+    destinationDirectory = layout.buildDirectory.dir('progress-checks')
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register('progressChecks', JavaExec) {
+    dependsOn 'compileProgressChecks'
+    classpath = files(layout.buildDirectory.dir('progress-checks'))
+    mainClass = 'net.spectre.client.gui.progress.ProgressChecks'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.named('check') { dependsOn 'progressChecks' }
+
 // The authorization/lifecycle gate must work without loading a browser or game.
 tasks.register('compileMediaChecks', JavaCompile) {
     source 'src/main/java/net/spectre/client/media/MediaSessionGate.java'

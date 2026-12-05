@@ -4,6 +4,7 @@ import java.util.List;
 import net.spectre.client.module.impl.client.HotkeysModule;
 import net.spectre.client.module.impl.client.HudModule;
 import net.spectre.client.module.impl.client.PerformanceModule;
+import net.spectre.client.module.impl.client.ProgressHudModule;
 import net.spectre.client.module.impl.client.RadarModule;
 import net.spectre.client.module.impl.client.RegionMapModule;
 import net.spectre.client.module.impl.client.HiveMapModule;
@@ -244,6 +245,7 @@ public final class BuiltinModuleProvider implements ModuleProvider {
          new LowHealthWarningModule(),
          new HudModule(),
          new SpotifyHudModule(),
+         new ProgressHudModule(),
          new RegionMapModule(),
          new HiveMapModule(),
          new RadarModule(),

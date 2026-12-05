@@ -68,7 +68,7 @@ class IntegrationContracts(unittest.TestCase):
 
     def test_active_module_ids_and_default_keys_are_unique(self):
         data = json.loads((PROJECT / "docs/modules.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(data["modules"]), 119)
+        self.assertEqual(len(data["modules"]), 120)
         self.assertEqual(len({m["id"] for m in data["modules"]}), len(data["modules"]))
         self.assertEqual(len({m["name"] for m in data["modules"]}), len(data["modules"]))
         keys = [m["key"] for m in data["modules"] if m["key"] is not None]
@@ -110,10 +110,10 @@ class IntegrationContracts(unittest.TestCase):
         # a blanket game/platform certification in this syntactic inventory.
         self.assertTrue(all(u["test_status"] in {"not-game-tested", "see-VALIDATION.md"} for u in data["units"]))
         pointed = [u for u in data["units"] if u["test_status"] == "see-VALIDATION.md"]
-        self.assertEqual({u["registered_id"] for u in pointed}, {"air-jump", "anti-afk", "fast-climb", "speed", "anti-void", "auto-respawn"})
+        self.assertEqual({u["registered_id"] for u in pointed}, {"air-jump", "anti-afk", "fast-climb", "speed", "anti-void", "auto-respawn", "progress-hud"})
         self.assertTrue(all(u["project"] == "unknown-nova" and u["kind"] == "module" for u in pointed))
         base_modules = [u for u in data["units"] if u.get("registered_id")]
-        self.assertEqual(len(base_modules), 119)
+        self.assertEqual(len(base_modules), 120)
 
 
 if __name__ == "__main__":

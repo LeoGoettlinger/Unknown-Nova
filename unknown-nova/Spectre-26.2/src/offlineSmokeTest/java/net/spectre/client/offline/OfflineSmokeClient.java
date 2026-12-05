@@ -32,6 +32,7 @@ public final class OfflineSmokeClient implements ClientModInitializer {
     private FastClimbGameChecks fastClimb;
     private AntiVoidGameChecks antiVoid;
     private AutoRespawnGameChecks autoRespawn;
+    private ProgressHudGameChecks progressHud;
     private String provenance = "development session";
 
     @Override public void onInitializeClient() {
@@ -137,9 +138,16 @@ public final class OfflineSmokeClient implements ClientModInitializer {
                 checkBrowserUnused();
                 Files.writeString(Path.of("auto-respawn-game-pass.txt"),
                         "PASS: two actual server deaths/respawns, delay boundaries, screen/disable cancellation and request counting.\n" + provenance + "\n");
+                progressHud = new ProgressHudGameChecks(mc); phase = 10; return;
+            }
+            if (phase == 10) {
+                if (!progressHud.tick()) return;
+                checkBrowserUnused();
+                Files.writeString(Path.of("progress-hud-game-pass.txt"),
+                        "PASS: registered local Progress HUD/actions, monotonic countdown/pause and real ImGui geometry probe, not visual certification.\n" + provenance + "\n");
                 Files.writeString(Path.of("offline-smoke-pass.txt"),
-                        "PASS: network-isolated title, local world, workspace, passive player, Air Jump, Anti AFK, Fast Climb, Anti Void and Auto Respawn scenarios; browser unused.\n" + provenance + "\n");
-                System.out.println("OFFLINE_SMOKE: PASS"); phase = 10; mc.stop(); return;
+                        "PASS: network-isolated title, local world, workspace, passive player, Air Jump, Anti AFK, Fast Climb, Anti Void, Auto Respawn and Progress HUD scenarios; browser unused.\n" + provenance + "\n");
+                System.out.println("OFFLINE_SMOKE: PASS"); phase = 11; mc.stop(); return;
             }
             if (++ticks < 80) return;
             ticks = 0;
@@ -164,6 +172,9 @@ public final class OfflineSmokeClient implements ClientModInitializer {
                 default -> { }
             }
         } catch (Throwable failure) {
+            if (progressHud != null) {
+                try { progressHud.close(); } catch (Throwable cleanup) { failure.addSuppressed(cleanup); }
+            }
             if (autoRespawn != null) {
                 try { autoRespawn.close(); } catch (Throwable cleanup) { failure.addSuppressed(cleanup); }
             }

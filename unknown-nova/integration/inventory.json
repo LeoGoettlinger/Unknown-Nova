@@ -10,7 +10,7 @@
       "dependency_manifests": [
         {
           "path": "unknown-nova/Spectre-26.2/build.gradle",
-          "sha256": "08c7abb4b23f3fb17856aaf429ccb7ddbb3a7248ac2ac03c1ed75a3971b7b599"
+          "sha256": "1e43eca538d7c41a915b5ce54377ad013dfebe04ba4d1ad2e8fda305cfa97eed"
         },
         {
           "path": "unknown-nova/gradle.properties",
@@ -86,7 +86,7 @@
       "class": "BuiltinModuleProvider",
       "name": "BuiltinModuleProvider",
       "path": "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/BuiltinModuleProvider.java",
-      "sha256": "02793ce2f7893977dc64269ff224c525dc5e89d7de68d0d3d826b0f3d4f77df1",
+      "sha256": "8e7fe70e68f40c472dee7f3cf3721de0bd5a424717a1d284bf96aa930263750e",
       "candidate_equivalent": null,
       "port_status": "unregistered-source",
       "test_status": "not-game-tested",
@@ -96,6 +96,7 @@
         "net.spectre.client.module.impl.client.HotkeysModule",
         "net.spectre.client.module.impl.client.HudModule",
         "net.spectre.client.module.impl.client.PerformanceModule",
+        "net.spectre.client.module.impl.client.ProgressHudModule",
         "net.spectre.client.module.impl.client.RadarModule",
         "net.spectre.client.module.impl.client.RegionMapModule",
         "net.spectre.client.module.impl.client.HiveMapModule",
@@ -806,6 +807,194 @@
           "type": "Number",
           "default": "2.0",
           "range": "0.5 to 8.0"
+        }
+      ],
+      "default_key": null
+    },
+    {
+      "project": "unknown-nova",
+      "kind": "module",
+      "class": "ProgressHudModule",
+      "name": "Progress HUD",
+      "path": "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/client/ProgressHudModule.java",
+      "sha256": "3f3f3e9e3797e94ade2d4796c7c0b01c5a7500959d127276330b64980faab4fb",
+      "candidate_equivalent": "progress-hud",
+      "port_status": "base-registered-unverified",
+      "test_status": "see-VALIDATION.md",
+      "differences": "Behavior and settings not compared; name matches are review candidates only.",
+      "imports": [
+        "imgui.ImDrawList",
+        "imgui.ImGui",
+        "net.minecraft.client.Minecraft",
+        "net.minecraft.client.multiplayer.ClientLevel",
+        "net.minecraft.client.player.LocalPlayer",
+        "net.spectre.client.event.Stage",
+        "net.spectre.client.event.impl.TickEvent",
+        "net.spectre.client.gui.GuiPalette",
+        "net.spectre.client.gui.progress.ProgressCountdown",
+        "net.spectre.client.gui.progress.ProgressHudLayout",
+        "net.spectre.client.module.ClientModule",
+        "net.spectre.client.module.HudOverlayProvider",
+        "net.spectre.client.module.ModuleCategory",
+        "net.spectre.client.module.setting.ActionSetting",
+        "net.spectre.client.module.setting.NumberSetting"
+      ],
+      "setting_declarations": [
+        {
+          "line": 26,
+          "declaration": "private final NumberSetting stages = addSetting(\"completed-stages\", new NumberSetting(\"Completed stages\", 0, 0, 3).step(1));"
+        },
+        {
+          "line": 27,
+          "declaration": "private final NumberSetting bases = addSetting(\"bases-found\", new NumberSetting(\"Bases found (manual)\", 0, 0, 999999).step(1));"
+        },
+        {
+          "line": 28,
+          "declaration": "private final NumberSetting scale = addSetting(\"scale\", new NumberSetting(\"Scale\", 1, .5F, 2).step(.05F));"
+        },
+        {
+          "line": 29,
+          "declaration": "private final NumberSetting x = addSetting(\"x\", new NumberSetting(\"X position\", .5F, 0, 1).step(.01F));"
+        },
+        {
+          "line": 30,
+          "declaration": "private final NumberSetting y = addSetting(\"y\", new NumberSetting(\"Y position\", .12F, 0, 1).step(.01F));"
+        },
+        {
+          "line": 31,
+          "declaration": "private final NumberSetting duration1 = addSetting(\"duration-1\", new NumberSetting(\"Overworld seconds\", 3600, 1, 359999).step(1));"
+        },
+        {
+          "line": 32,
+          "declaration": "private final NumberSetting duration2 = addSetting(\"duration-2\", new NumberSetting(\"Nether seconds\", 3600, 1, 359999).step(1));"
+        },
+        {
+          "line": 33,
+          "declaration": "private final NumberSetting duration3 = addSetting(\"duration-3\", new NumberSetting(\"End seconds\", 3600, 1, 359999).step(1));"
+        },
+        {
+          "line": 42,
+          "declaration": "addSetting(\"start-1\", new ActionSetting(\"Start / resume Overworld\", () -> start(0)));"
+        },
+        {
+          "line": 43,
+          "declaration": "addSetting(\"pause-1\", new ActionSetting(\"Pause Overworld\", timers[0]::pause));"
+        },
+        {
+          "line": 44,
+          "declaration": "addSetting(\"reset-1\", new ActionSetting(\"Reset Overworld\", timers[0]::reset));"
+        },
+        {
+          "line": 45,
+          "declaration": "addSetting(\"start-2\", new ActionSetting(\"Start / resume Nether\", () -> start(1)));"
+        },
+        {
+          "line": 46,
+          "declaration": "addSetting(\"pause-2\", new ActionSetting(\"Pause Nether\", timers[1]::pause));"
+        },
+        {
+          "line": 47,
+          "declaration": "addSetting(\"reset-2\", new ActionSetting(\"Reset Nether\", timers[1]::reset));"
+        },
+        {
+          "line": 48,
+          "declaration": "addSetting(\"start-3\", new ActionSetting(\"Start / resume End\", () -> start(2)));"
+        },
+        {
+          "line": 49,
+          "declaration": "addSetting(\"pause-3\", new ActionSetting(\"Pause End\", timers[2]::pause));"
+        },
+        {
+          "line": 50,
+          "declaration": "addSetting(\"reset-3\", new ActionSetting(\"Reset End\", timers[2]::reset));"
+        }
+      ],
+      "keybind_declarations": [],
+      "registered_id": "progress-hud",
+      "registered_settings": [
+        {
+          "label": "Completed stages",
+          "type": "Number",
+          "default": "0",
+          "range": "0 to 3"
+        },
+        {
+          "label": "Bases found (manual)",
+          "type": "Number",
+          "default": "0",
+          "range": "0 to 999999"
+        },
+        {
+          "label": "Scale",
+          "type": "Number",
+          "default": "1",
+          "range": ".5 to 2"
+        },
+        {
+          "label": "X position",
+          "type": "Number",
+          "default": ".5",
+          "range": "0 to 1"
+        },
+        {
+          "label": "Y position",
+          "type": "Number",
+          "default": ".12",
+          "range": "0 to 1"
+        },
+        {
+          "label": "Overworld seconds",
+          "type": "Number",
+          "default": "3600",
+          "range": "1 to 359999"
+        },
+        {
+          "label": "Nether seconds",
+          "type": "Number",
+          "default": "3600",
+          "range": "1 to 359999"
+        },
+        {
+          "label": "End seconds",
+          "type": "Number",
+          "default": "3600",
+          "range": "1 to 359999"
+        },
+        {
+          "label": "Start / resume Overworld",
+          "type": "Action"
+        },
+        {
+          "label": "Pause Overworld",
+          "type": "Action"
+        },
+        {
+          "label": "Reset Overworld",
+          "type": "Action"
+        },
+        {
+          "label": "Start / resume Nether",
+          "type": "Action"
+        },
+        {
+          "label": "Pause Nether",
+          "type": "Action"
+        },
+        {
+          "label": "Reset Nether",
+          "type": "Action"
+        },
+        {
+          "label": "Start / resume End",
+          "type": "Action"
+        },
+        {
+          "label": "Pause End",
+          "type": "Action"
+        },
+        {
+          "label": "Reset End",
+          "type": "Action"
         }
       ],
       "default_key": null
@@ -22065,10 +22254,10 @@
       "name": "ProgressBar",
       "path": "upstream/donut-client-main/src/client/java/dev/donut/client/config/ProgressBarSettings.java",
       "sha256": "506993364128206e7d77e876330f1b9e317608ec4580268a1c7010dbad6a474e",
-      "candidate_equivalent": null,
-      "port_status": "not-ported",
+      "candidate_equivalent": "progress-hud",
+      "port_status": "partial-port-unverified",
       "test_status": "not-game-tested",
-      "differences": "Behavior and settings not compared; name matches are review candidates only.",
+      "differences": "Milestones/manual bases counter and three monotonic countdowns adapted into Nova Progress HUD. ImGui rendering, action controls and runtime-only remaining state differ; shaders, drag editor and saved remaining times not ported. See integration/PROGRESS-HUD.md.",
       "imports": [],
       "setting_declarations": [
         {
@@ -22125,10 +22314,10 @@
       "name": "ProgressTimer",
       "path": "upstream/donut-client-main/src/client/java/dev/donut/client/config/ProgressTimerSettings.java",
       "sha256": "dada36ad620e8cf8c7a822f18be6cd8d6f1b98edccc00bd978985cec4653835a",
-      "candidate_equivalent": null,
-      "port_status": "not-ported",
+      "candidate_equivalent": "progress-hud",
+      "port_status": "partial-port-unverified",
       "test_status": "not-game-tested",
-      "differences": "Behavior and settings not compared; name matches are review candidates only.",
+      "differences": "Milestones/manual bases counter and three monotonic countdowns adapted into Nova Progress HUD. ImGui rendering, action controls and runtime-only remaining state differ; shaders, drag editor and saved remaining times not ported. See integration/PROGRESS-HUD.md.",
       "imports": [],
       "setting_declarations": [
         {
