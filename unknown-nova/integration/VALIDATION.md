@@ -1,6 +1,21 @@
 # Prüfprotokoll – 2026-12-05
 
-## Verifizierter Medien-/Offline-Teilstand
+## Verifizierter Produktions-JAR-Start (aktueller Teilstand)
+
+- Build-/Smoke-Commit: **`20ab6c9469721a7bb7893b2cb4e88fcdf7695c25`** auf `arena/6cb35b11-unknown-nova`.
+- [CI-Lauf 47543374125: BESTANDEN](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47543374125), alle vier Jobs erfolgreich: `source-checks`, `build`, `offline-smoke`, **`production-offline-smoke`**.
+- **50 Python-Tests**, Modulreferenz-/Inventarprüfung, Java-25-Build, Bewegungs-/Workspace-/Medienchecks und Produktionspaketprüfung bestanden. Lokal ebenfalls 50 Tests, Inventarprüfung und `git diff --check` bestanden. Die Java-/Spielausführung erfolgte im CI, nicht lokal.
+- Der neue Job lud das Build-Artefakt aus **demselben Workflow-Lauf** herunter und prüfte die enthaltenen JARs gegen den dortigen SHA-256-Bericht. Nova wurde im Testjob nicht neu gebaut oder um einen Test-Entrypoint ergänzt.
+- Looms `ClientProductionRunTask` startete das unveränderte Nova-Produktionspaket mit Fabric/KnotClient, gepinnter Fabric API und separater Test-Mod. Der Testtreiber prüfte vor den Spielschritten: **kein Entwicklungsmodus**, Nova-Ursprung genau auf der erwarteten heruntergeladenen JAR, deren SHA-256 unverändert und Test-Mod separat.
+- Nach Online-Vorbereitung: frische Produktions-Testinstanz, Linux/Xvfb/Software-Renderer, nur Loopback ohne Routen, Gradle/Spiel als normaler Runner. **Titelmenü, lokale Creative-Welt, Workspace und passives Player-Fenster erreicht**, ohne angefragte Browser-/MCEF-Initialisierung oder Nova-Browserruntime-Verzeichnis. Passmarker zwingend geprüft. Der bestehende Entwicklungs-Smoke-Test bestand im selben Lauf erneut.
+- Neues Nachweisartefakt **`unknown-nova-production-offline-evidence`**: `production-prepare.log`, `production-offline-smoke.log`, `offline-smoke-pass.txt` mit Artefaktnamen/SHA-256/Modus sowie Instanz-`logs/latest.log`. Die bisherige Entwicklungs-Evidenz und das installierbare Entwicklungsartefakt bleiben separat. Verfügbarkeit gemäß GitHub-Aufbewahrungsdauer.
+- Vorläufe scheiterten korrekt am doppelt eingetragenen Ressourcenordner bzw. daran, dass Gradle nach der Vorbereitung den eigentlichen Start als `UP-TO-DATE` übersprang. Ein fehlender Passmarker ließ den Job trotzdem fehlschlagen. Der Ressourcenpfad ist jetzt eindeutig und die Starttask explizit nie up-to-date; die Prüfanforderungen wurden nicht gelockert.
+
+**Grenzen:** Nachweis eines produktionsnahen **JAR-/Fabric-Ladepfads**, kein Endnutzer-Launcher-/Installations- oder Kontentest. Fabric erhält die Mods über `fabric.addMods`, nicht über eine geprüfte Launcher-Installation im `mods/`-Ordner. Ein externer Treiber und eine synthetische, nicht authentifizierte Sitzung steuern die Welt. Kein Nachweis einer gültigen Microsoft-/Offline-Kontositzung, vollständiger Modul-/Bewegungs-/Combat-/Survival-Funktion, visueller Donut-Gleichheit oder Windows/macOS. Externe Verbindungsversuche werden blockiert, aber nicht vollständig aufgezeichnet. [Aufbau und Reproduktion im Workflow](OFFLINE.md#zusätzlicher-test-der-unveränderten-produktions-jar).
+
+Dokumentationsänderungen nach diesem Commit ändern dessen getesteten Code nicht. Kein Release und kein Merge nach `main` vorgenommen.
+
+## Verifizierter Medien-/Offline-Teilstand (vor Produktions-JAR-Test)
 
 - Build-/Smoke-Commit: **`94ab43e74c2cb8ff879238bcceda96a1bda29ca3`** auf Branch `arena/6cb35b11-unknown-nova`.
 - [CI-Lauf 47528197303: BESTANDEN](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47528197303); alle drei Jobs `source-checks`, `build`, `offline-smoke` erfolgreich.
@@ -51,9 +66,9 @@ Das Entwicklungsartefakt kann im oben verlinkten Workflow-Lauf abgerufen werden,
 
 ## Nicht ausgeführt / keine Aussage möglich
 
-- Installierte Produktions-JAR in einer frischen Fabric-Instanz; vollständige UI-Bedienung und gezielte Abnahme jedes Mixins. Ein grundlegender Entwicklungs-Grafikstart ist inzwischen oben belegt.
+- Installation durch einen Endnutzer-Launcher in einer frischen Fabric-Instanz; vollständige UI-Bedienung und gezielte Abnahme jedes Mixins. Entwicklungs- und produktionsnaher JAR-Start sind inzwischen oben belegt.
 - Bewegung, Inventar, Combat, Netzwerk und konkurrierende Module in einer laufenden Welt.
-- Start einer installierten Produktionsinstanz mit gültiger lokaler Kontositzung und systematischer Verkehrsaufzeichnung; expliziter Browserdownload/-Fehlerpfad. Der oben belegte netzisolierte Entwicklungsstart deckt nur seinen genannten Umfang ab.
+- Start einer vom Launcher installierten Instanz mit gültiger lokaler Kontositzung und systematischer Verkehrsaufzeichnung; expliziter Browserdownload/-Fehlerpfad. Der oben belegte netzisolierte Entwicklungsstart deckt nur seinen genannten Umfang ab.
 - Migration mit realen Benutzerkonten oder wichtigen Spielständen; Tests nutzten ausschließlich synthetische Dateien.
 - Windows-/macOS-Ausführung; der Windows-Lock-Fehler ist durch einen Handle-Lebenszyklustest abgedeckt, nicht durch einen echten Windows-Testlauf.
 - Launcher-Installation, Microsoft-Login, Updates und Offline-Abnahme einer Nova-Instanz.

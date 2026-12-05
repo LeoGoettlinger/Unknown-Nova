@@ -40,6 +40,13 @@ Bedienung, Datenschutzgrenzen und offene manuelle Tests: [UI-Integrationsstand](
 - [x] Isolierte Java-`mediaChecks` und zusätzliche Python-Quell-/Shellverträge ergänzt; neuer opt-in Entwicklungs-Smoke-Test und CI-Job für Titelmenü, lokale Welt, Workspace und passives Player-Fenster in einem extern netzgetrennten Linux-Namensraum eingerichtet.
 - [x] Neuer Build und netzisolierter Linux-Entwicklungs-Smoke-Test bestanden: Titelmenü, lokale Creative-Welt, Workspace und passives Player-Fenster ohne Browserinitialisierung; 45 Python-Tests und Java-Medienchecks grün. Produktions-JAR-/Konto-/Plattformabnahme bleibt separat offen. Aktueller Nachweis: [VALIDATION.md](unknown-nova/integration/VALIDATION.md); kein fertiger Offline-Gesamtclient.
 
+## Vierter Umsetzungsschritt: Produktions-JAR ohne Entwicklungsmodus
+
+- [x] Eigenen CI-Job für die unveränderte Nova-JAR aus dem Build-Artefakt ergänzt; SHA-256-Bericht geprüft, separater Testtreiber statt Testcode/zusätzlichem Entrypoint im Nova-Paket.
+- [x] Produktionsnahen Fabric/KnotClient-Ladepfad mit `fabric.development=false`, geprüftem Mod-Ursprungspfad und erneutem SHA-256-Abgleich umgesetzt. Vorbereitung lädt Assets/Launch-Inputs online, der eigentliche Start bleibt netzisoliert und darf nie als up-to-date übersprungen werden.
+- [x] Linux-Spielstart der Produktions-JAR bis Titelmenü, lokale Creative-Welt, Workspace und passives Player-Fenster bestanden; keine Browserinitialisierung. Entwicklungsstart erneut grün, insgesamt 50 Python-Tests sowie Java-Build/Helferchecks/Paketprüfung bestanden. [CI 47543374125](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47543374125), [Prüfprotokoll](unknown-nova/integration/VALIDATION.md).
+- [ ] Endnutzer-Launcher-/`mods/`-Installation, gültige Offline-Kontositzung, vollständige Modul-/Bedienungsabnahme und weitere Plattformen separat prüfen. Produktionsnaher Test mit separatem Treiber ist keine Gesamtfreigabe.
+
 ## 1. Grundlage und Qualität
 
 - [ ] Minecraft 26.2, Java 25, Fabric Loader und Fabric API als verbindliche Zielumgebung dokumentieren und regelmäßig auf Kompatibilität prüfen.

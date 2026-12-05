@@ -2,7 +2,7 @@
 
 ## Stand dieser Änderungen
 
-Dies sind überprüfbare erste Umsetzungsschritte, **keine vollständige Umsetzung von Plan.md**. Java-25-Build, Bewegungs-/Workspace-/Medienchecks, Paketprüfung, 45 Python-Tests und ein erster netzisolierter Minecraft-Entwicklungsstart bis in eine lokale Creative-Welt sind im CI bestanden; siehe [Prüfprotokoll](VALIDATION.md). Die vollständigen Upstream-Clients werden nicht als zusätzliche JARs eingebettet: Ihre verschiedenen Minecraft-APIs, Registrierungen, Eventbusse und Mixins würden miteinander konkurrieren. Stattdessen bleibt eine Registry mit explizit adaptierten Funktionen das Ziel.
+Dies sind überprüfbare erste Umsetzungsschritte, **keine vollständige Umsetzung von Plan.md**. Java-25-Build, Bewegungs-/Workspace-/Medienchecks, Paketprüfung, 50 Python-Tests und netzisolierte Minecraft-Entwicklungs-/Produktions-JAR-Starts bis in eine lokale Creative-Welt sind im CI bestanden; siehe [Prüfprotokoll](VALIDATION.md). Die vollständigen Upstream-Clients werden nicht als zusätzliche JARs eingebettet: Ihre verschiedenen Minecraft-APIs, Registrierungen, Eventbusse und Mixins würden miteinander konkurrieren. Stattdessen bleibt eine Registry mit explizit adaptierten Funktionen das Ziel.
 
 ### Implementierte Grundlagen (Funktionsabnahme weiterhin offen)
 
@@ -24,6 +24,12 @@ Das passive Media-Player-Fenster startet keinen Browser mehr. Erst Go/YouTube/So
 
 Die tatsächliche eingebettete MCEF-Version/-Entrypoint-Metadaten sind jetzt Paketverträge. Im [CI-Lauf 47528197303](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47528197303) erreichte ein vorbereiteter Entwicklungsstart ohne externe Netzwerkverbindung Titelmenü, lokale Creative-Welt, Workspace und passives Player-Fenster; keine Browserinitialisierung angefragt. Das ersetzt keine Produktions-JAR-/Konto-/Plattform- oder vollständige Bedienabnahme. [Prüfprotokoll](VALIDATION.md), [Offline-Grenzen](OFFLINE.md).
 
+## Vierter Umsetzungsschritt: Produktions-JAR-Ladepfad
+
+Ein weiterer CI-Job lädt das unveränderte Build-Artefakt aus demselben Workflow, prüft die JAR-Prüfsummen und startet Fabric/KnotClient ohne Entwicklungsmodus mit einer separaten Test-Mod. Der Treiber prüft Nova-Ursprungspfad und SHA-256, bevor er Titelmenü, lokale Welt, Workspace und passives Player-Fenster durchläuft. Testcode und Entrypoint bleiben außerhalb der Nova-JAR. Auch dieser Start läuft erst nach Online-Vorbereitung ohne externe Netzwerkverbindung.
+
+[CI 47543374125](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47543374125) ist mit 50 Python-Tests, Build/Helferchecks/Paketprüfung und beiden Spielstartjobs bestanden. Der produktionsnahe JAR-Ladepfad ist damit geprüft; Endnutzer-Launcher, `mods/`-Installation, echte Kontoanmeldung/-caches und vollständige UI-/Modulfunktion sind es nicht. [Exakter Nachweis](VALIDATION.md), [Aufbau/Grenzen](OFFLINE.md#zusätzlicher-test-der-unveränderten-produktions-jar).
+
 ## Sicherheitsgrenzen der Migration
 
 - Ausführen **nur bei geschlossenem Spiel**, vor dem ersten Nova-Start, auf einer gesicherten Testinstanz. Der Werkzeug-Lock schützt vor einer zweiten Werkzeug-Instanz, nicht vor Minecraft, fremden Editoren oder einem bösartigen lokalen Prozess.
@@ -39,12 +45,12 @@ Die tatsächliche eingebettete MCEF-Version/-Entrypoint-Metadaten sind jetzt Pak
 - **Keine vollständige Modulfusion.** Das Inventar ist eine statische Startliste. Geerbte und dynamisch erzeugte Einstellungen, indirekte Abhängigkeiten, semantische Äquivalenz, Eventreihenfolge und Mixin-Kollisionen sind noch nicht vollständig analysiert. Hilfsdateien sind nicht nutzbare Module. Keine automatisch abgehakten Portierungen durch Namensgleichheit.
 - **Launcher unverändert.** LiquidLauncher bleibt die vorgesehene Basis. Seine LiquidBounce-Build-API, Konten, Marketplace, Downloads und Datenpfade dürfen nicht als Nova ausgegeben werden. Noch keine vertrauenswürdig veröffentlichte Nova-Quelle, keine implementierte Nova-Installations-/Updatekette, keine MSA-/Java-/Instanz-/Offline-Abnahme.
 - **Kein vollständiges Branding-/Addon-Upgrade.** Spectre-Ressourcen und interne Namen bleiben; parallele Installation gesperrt.
-- **Vollständige Spiel-/Offline-Abnahme ausstehend.** Ein Linux-Entwicklungs-Smoke-Test ist jetzt bestanden, aber Produktions-JAR, echte Offline-Kontositzung, vollständige UI-/Modulbedienung, Bewegung/Combat und weitere Plattformen sind nicht abgenommen. Python- und Java-Helferchecks allein testen weiterhin keine Minecraft-Runtime.
+- **Vollständige Spiel-/Offline-Abnahme ausstehend.** Linux-Entwicklungs- und Produktions-JAR-Smoke-Tests sind jetzt bestanden, aber Endnutzer-Launcher-/`mods/`-Installation, echte Offline-Kontositzung, vollständige UI-/Modulbedienung, Bewegung/Combat und weitere Plattformen sind nicht abgenommen. Python- und Java-Helferchecks allein testen weiterhin keine Minecraft-Runtime.
 - **Sicherheit/Lizenzen:** Konten-/Proxygeheimnisse noch unverschlüsselt; Browser-/Native-/transitive Abhängigkeiten nicht vollständig geprüft. Keine pauschale Sicherheits- oder Lizenzfreigabe.
 
 ## Reihenfolge der weiteren Umsetzung
 
-1. Den bestandenen netzisolierten Entwicklungsstart als Ausgangspunkt nutzen und die gebaute Produktions-JAR in einer frischen 26.2-Instanz mit gültiger lokaler Spielsitzung prüfen. Expliziten Browserstart/-Fehlerpfad und bereits vorhandene Konfigurationen separat testen.
+1. Die bestandenen netzisolierten Entwicklungs-/Produktions-JAR-Starts als Ausgangspunkt nutzen und eine echte Endnutzer-Installation in einer frischen 26.2-Instanz mit gültiger lokaler Spielsitzung prüfen. Expliziten Browserstart/-Fehlerpfad und bereits vorhandene Konfigurationen separat testen.
 2. Offline-/Einzelspieler-Abnahme gemäß [OFFLINE.md](OFFLINE.md), danach Air Jump und die bestehenden Teilports mit konkurrierenden Modulen testen. Fehler korrigieren, nicht durch Entfernen von Tests verdecken.
 3. Die partielle Donut-Workspace-Anbindung an die **eine** bestehende Registry im Spiel prüfen und vervollständigen; Erreichbarkeit aller 119 Basis-Module und sämtlicher registrierter Einstellungen manuell nachweisen. Erst danach jeweils kleine Moduleinheiten mitsamt Einstellungen/Abhängigkeiten portieren und testen.
 4. Für jeden Inventareintrag semantischen Vergleich und separate Tests dokumentieren; möglichst Modi statt Duplikate. Serverabhängige Funktionen im Einzelspieler nachvollziehbar deaktivieren/kennzeichnen.
