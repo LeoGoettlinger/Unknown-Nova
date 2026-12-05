@@ -817,7 +817,7 @@
       "class": "ProgressHudModule",
       "name": "Progress HUD",
       "path": "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/client/ProgressHudModule.java",
-      "sha256": "3f3f3e9e3797e94ade2d4796c7c0b01c5a7500959d127276330b64980faab4fb",
+      "sha256": "2bc0dcb5ae25fbc1950d12857c204359a58945f886a2f89cb07f512272253e15",
       "candidate_equivalent": "progress-hud",
       "port_status": "base-registered-unverified",
       "test_status": "see-VALIDATION.md",

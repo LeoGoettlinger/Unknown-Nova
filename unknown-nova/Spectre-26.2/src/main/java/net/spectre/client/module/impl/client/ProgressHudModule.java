@@ -73,22 +73,25 @@ public final class ProgressHudModule extends ClientModule implements HudOverlayP
         var b = ProgressHudLayout.fit(width, height, scale.get(), x.get(), y.get());
         float s = b.scale();
         if (s <= 0) return;
-        dl.addRectFilled(b.x(), b.y(), b.x() + b.width(), b.y() + b.height(), GuiPalette.abgr(0xE51A1D26), 8 * s);
-        String[] names = {"Overworld", "Nether", "End"};
-        int[] colors = {0xFF9AE6B2, 0xFFFF987F, 0xFFC3ADFF};
-        for (int i = 0; i < 3; i++) {
-            float left = b.x() + (12 + i * 110) * s;
-            int color = GuiPalette.abgr(colors[i]);
-            text(dl, left, b.y() + 10 * s, s, color, (i < stages.getInt() ? "[+] " : "[ ] ") + names[i]);
-            long remaining = timers[i].remainingMillis();
-            text(dl, left, b.y() + 36 * s, s, remaining == 0 ? GuiPalette.abgr(0xFFFF9A9F) : color, timers[i].formattedTime());
-            text(dl, left, b.y() + 57 * s, s * .8F, GuiPalette.abgr(0xFFBBC3D0), remaining == 0 ? "Expired" : timers[i].isRunning() ? "Running" : "Paused");
-            dl.addRectFilled(left, b.y() + 80 * s, left + 98 * s, b.y() + 85 * s, GuiPalette.abgr(0xFF383E4A), 2 * s);
-            dl.addRectFilled(left, b.y() + 80 * s, left + 98 * s * timers[i].fraction(), b.y() + 85 * s, color, 2 * s);
-        }
-        text(dl, b.x() + 12 * s, b.y() + 98 * s, s, GuiPalette.abgr(0xFFE9ECF3), "Bases found (manual): " + bases.getInt());
+        dl.pushClipRect(b.x(), b.y(), b.x() + b.width(), b.y() + b.height(), true);
+        try {
+            dl.addRectFilled(b.x(), b.y(), b.x() + b.width(), b.y() + b.height(), GuiPalette.abgr(0xE51A1D26), 8 * s);
+            String[] names = {"Overworld", "Nether", "End"};
+            int[] colors = {0xFF9AE6B2, 0xFFFF987F, 0xFFC3ADFF};
+            for (int i = 0; i < 3; i++) {
+                float left = b.x() + (12 + i * 110) * s;
+                int color = GuiPalette.abgr(colors[i]);
+                text(dl, left, b.y() + 10 * s, s, color, (i < stages.getInt() ? "[+] " : "[ ] ") + names[i]);
+                long remaining = timers[i].remainingMillis();
+                text(dl, left, b.y() + 36 * s, s, remaining == 0 ? GuiPalette.abgr(0xFFFF9A9F) : color, timers[i].formattedTime());
+                text(dl, left, b.y() + 57 * s, s * .8F, GuiPalette.abgr(0xFFBBC3D0), remaining == 0 ? "Expired" : timers[i].isRunning() ? "Running" : "Paused");
+                dl.addRectFilled(left, b.y() + 80 * s, left + 98 * s, b.y() + 85 * s, GuiPalette.abgr(0xFF383E4A), 2 * s);
+                dl.addRectFilled(left, b.y() + 80 * s, left + 98 * s * timers[i].fraction(), b.y() + 85 * s, color, 2 * s);
+            }
+            text(dl, b.x() + 12 * s, b.y() + 98 * s, s, GuiPalette.abgr(0xFFE9ECF3), "Bases found (manual): " + bases.getInt());
+        } finally { dl.popClipRect(); }
     }
     private static void text(ImDrawList dl, float x, float y, float scale, int color, String text) {
-        dl.addText(ImGui.getFont(), 13 * scale, x, y, color, text);
+        dl.addText(ImGui.getFont(), Math.max(1, Math.round(13 * scale)), x, y, color, text);
     }
 }
