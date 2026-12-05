@@ -159,6 +159,15 @@ if (project.hasProperty('offlineSmokeTest')) {
         vmArg '-Dunknownnova.offlineSmoke=true'
         vmArg '-Dfabric.loader.disableErrorGui=true'
     }
+    // JavaExec resolves some launch-only libraries lazily, after onlyIf. Resolve
+    // them explicitly during online preparation even though the game is skipped.
+    tasks.register('prepareOfflineSmokeRuntime') {
+        doLast {
+            configurations.runtimeClasspath.files.each { dependency ->
+                if (!dependency.exists()) throw new GradleException("Missing launch dependency: ${dependency}")
+            }
+        }
+    }
     // Run all launch/asset preparation dependencies online, but not the game.
     // The second run uses the same graph in an external-network-free namespace.
     tasks.named('runClient') {

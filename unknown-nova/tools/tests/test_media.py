@@ -58,6 +58,8 @@ class MediaContracts(unittest.TestCase):
         build = (MODULE / "build.gradle").read_text()
         self.assertIn("if (project.hasProperty('offlineSmokeTest'))", build)
         self.assertIn("onlyIf { !project.hasProperty('prepareOfflineSmoke') }", build)
+        self.assertIn("tasks.register('prepareOfflineSmokeRuntime')", build)
+        self.assertIn("configurations.runtimeClasspath.files.each", build)
         verifier = (ROOT / "unknown-nova/tools/verify-release.py").read_text()
         self.assertIn('"OfflineSmokeClient"', verifier)
         self.assertIn('dependency["entrypoints"] == {"client": ["net.dimaskama.mcef.impl.MCEFModern"]}', verifier)
