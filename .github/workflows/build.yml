@@ -35,7 +35,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Build Unknown Nova development client and run movement checks
+      - name: Build Unknown Nova and run movement / workspace checks
         working-directory: unknown-nova
         run: |
           set -o pipefail

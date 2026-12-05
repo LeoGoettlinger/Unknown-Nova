@@ -5,6 +5,7 @@ import imgui.ImFont;
 import imgui.ImGui;
 import imgui.flag.ImGuiWindowFlags;
 import imgui.flag.ImGuiColorEditFlags;
+import imgui.flag.ImGuiCol;
 import imgui.type.ImBoolean;
 import imgui.type.ImString;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -15,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -28,6 +30,9 @@ import net.spectre.client.config.ProfileException;
 import net.spectre.client.config.Surface;
 import net.spectre.client.config.ThemeStore;
 import net.spectre.client.imgui.ImGuiManager;
+import net.spectre.client.gui.workspace.ModuleSearch;
+import net.spectre.client.gui.workspace.WorkspaceLayout;
+import net.spectre.client.gui.workspace.WorkspaceStateStore;
 import net.spectre.client.module.ClientModule;
 import net.spectre.client.module.ModuleCategory;
 import net.spectre.client.module.ModuleRegistry;
@@ -147,7 +152,7 @@ public final class ClickGuiRenderer {
    private final ImBoolean colorPickerOpen = new ImBoolean(false);
    private ClientModule activeColorModule = null;
    private ColorSetting activeColorSetting = null;
-   private final ImString globalSearch = new ImString(128);
+   private final ImString globalSearch = new ImString(1024);
    private boolean focusSearch;
    private float searchBodyH;
    private final Map<String, float[]> panelSpots = new HashMap<>();
@@ -157,6 +162,8 @@ public final class ClickGuiRenderer {
    private final Map<String, Motion.Rows> rowMotion = new HashMap<>();
    private final Int2ObjectOpenHashMap<String> keyLabels = new Int2ObjectOpenHashMap();
    private int cachedRegistryRevision = -1;
+   private int cachedSettingCount = -1;
+   private ModuleSearch workspaceSearch = new ModuleSearch(List.of());
    private String cachedGlobalSearch;
    private List<ClientModule> cachedGlobalResults = List.of();
    private final ImString friendInput = new ImString(32);
@@ -200,16 +207,91 @@ public final class ClickGuiRenderer {
    private final HashMap<ItemColorListSetting.ItemEntry, Float> itemEntryTogAnim = new HashMap<>();
    private final ImBoolean itemColorPickerOpen = new ImBoolean(false);
 
-   // Professional workspace. The existing setting editors are reused so every
+   // Donut-style favorites, enabled filter and workspace interactions are adapted
+   // to our ONE registry, not Donut's hardcoded module indices. Donut contributors:
+   // see LICENSE_donut. The existing setting editors are reused so every
    // module retains its specialized controls, persistence and key bindings.
    private ModuleCategory workspaceCategory;
    private ClientModule workspaceSelected;
-   public boolean builderWorkspaceOpen(){return workspaceCategory==ModuleCategory.BASE_BUILDER;}
+   private boolean workspaceBuilderTool;
+   public boolean builderWorkspaceOpen(){return tab == Tab.MODULES && workspaceCategory == ModuleCategory.BASE_BUILDER && workspaceBuilderTool;}
    private ClientModule workspaceHovered;
    private ClientModule workspaceDetails;
    private long workspaceDetailsAt = System.nanoTime();
    private long workspaceGridAt = System.nanoTime();
    private boolean workspaceEnabledOnly;
+   private boolean workspaceFavoritesOnly;
+   private final Set<String> workspaceFavorites = new LinkedHashSet<>();
+   private final WorkspaceStateStore workspaceState = new WorkspaceStateStore(
+      net.spectre.client.config.NovaPaths.config().resolve("workspace.json"));
+   private WorkspaceLayout workspaceLayout;
+
+   public ClickGuiRenderer() {
+      WorkspaceStateStore.State state = workspaceState.load();
+      tab = Tab.valueOf(state.tab());
+      workspaceCategory = ModuleCategory.values().stream().filter(c -> c.name().equals(state.category())).findFirst().orElse(null);
+      workspaceSelected = state.selected() == null ? null : ModuleRegistry.resolve(state.selected());
+      workspaceDetails = workspaceSelected;
+      globalSearch.set(state.query());
+      workspaceEnabledOnly = state.enabledOnly();
+      workspaceFavoritesOnly = state.favoritesOnly();
+      workspaceFavorites.addAll(state.favorites());
+      if (workspaceState.warning() != null) net.spectre.client.SpectreClientMod.LOGGER.warn(workspaceState.warning());
+   }
+
+   /** Closing a screen cancels capture; it must not erase an existing keybind. */
+   public void closed() {
+      cancelWorkspaceEditors();
+      try {
+         WorkspaceStateStore.State state = new WorkspaceStateStore.State(tab.name(),
+            workspaceCategory == null ? null : workspaceCategory.name(),
+            workspaceSelected == null ? null : workspaceSelected.id(), globalSearch.get(),
+            workspaceEnabledOnly, workspaceFavoritesOnly, List.copyOf(workspaceFavorites));
+         if (!workspaceState.save(state) && workspaceState.warning() != null) {
+            net.spectre.client.SpectreClientMod.LOGGER.warn(workspaceState.warning());
+         }
+      } catch (RuntimeException error) {
+         // Addon-provided IDs outside the preference schema must not break screen cleanup.
+         net.spectre.client.SpectreClientMod.LOGGER.warn("Could not save workspace presentation state; preferences preserved.", error);
+      }
+   }
+
+   private void cancelWorkspaceEditors() {
+      listeningModule = null;
+      listeningFirstFrame = false;
+      listeningKeySetting = null;
+      listeningKeyFirstFrame = false;
+      colorPickerOpen.set(false);
+      activeColorModule = null;
+      activeColorSetting = null;
+      itemColorWindowOpen = false;
+      activeItemColorPalette = null;
+      blockLists.closePicker();
+   }
+
+   private void selectWorkspaceModule(ClientModule module) {
+      if (workspaceSelected != module) cancelWorkspaceEditors();
+      workspaceSelected = module;
+      settingsModule = null;
+      workspaceDetails = module;
+      workspaceDetailsAt = System.nanoTime();
+   }
+
+   /** Native buttons preserve Tab/Enter navigation while custom workspace artwork is drawn. */
+   private static boolean workspaceButton(String id, String label, float width, float height) {
+      ImGui.pushStyleColor(ImGuiCol.Text, 0);
+      ImGui.pushStyleColor(ImGuiCol.Button, 0);
+      ImGui.pushStyleColor(ImGuiCol.ButtonHovered, 0);
+      ImGui.pushStyleColor(ImGuiCol.ButtonActive, 0);
+      boolean pressed = ImGui.button(label + "###" + id, Math.max(1, width), Math.max(1, height));
+      ImGui.popStyleColor(4);
+      return pressed;
+   }
+
+   private void toggleWorkspaceFavorite(ClientModule module) {
+      if (!workspaceFavorites.remove(module.id()) && workspaceFavorites.size() < 512) workspaceFavorites.add(module.id());
+   }
+
    private float workspaceX, workspaceY, workspaceW, workspaceH;
    private final Motion.Store workspaceMotion = new Motion.Store();
 
@@ -222,11 +304,11 @@ public final class ClickGuiRenderer {
    }
 
    private void renderWorkspaceFrame(float open, float dt) {
-      float scale = Math.min(SpectreWidgets.s(1), Math.min(ImGui.getIO().getDisplaySizeX() / 1000F, ImGui.getIO().getDisplaySizeY() / 620F));
-      workspaceW = Math.min(ImGui.getIO().getDisplaySizeX() - 32F, 1320F * scale);
-      workspaceH = Math.min(ImGui.getIO().getDisplaySizeY() - 32F, 830F * scale);
-      workspaceX = (ImGui.getIO().getDisplaySizeX() - workspaceW) / 2;
-      workspaceY = (ImGui.getIO().getDisplaySizeY() - workspaceH) / 2 + 12F * (1 - open);
+      workspaceLayout = WorkspaceLayout.fit(ImGui.getIO().getDisplaySizeX(), ImGui.getIO().getDisplaySizeY(), SpectreWidgets.s(1));
+      workspaceW = workspaceLayout.width();
+      workspaceH = workspaceLayout.height();
+      workspaceX = workspaceLayout.x();
+      workspaceY = workspaceLayout.y();
       ImDrawList bg = ImGui.getBackgroundDrawList();
       drawShadow(workspaceX, workspaceY, workspaceW, workspaceH, 18, 8);
       bg.addRectFilled(workspaceX, workspaceY, workspaceX + workspaceW, workspaceY + workspaceH, studioColor(0x191B24, open), 18);
@@ -254,27 +336,30 @@ public final class ClickGuiRenderer {
          ClickGuiRenderer.Tab item = tabs[i];
          String label = switch (item) { case MODULES -> "Modules"; case HUD -> "HUD"; case FRIENDS -> "Friends"; case THEME -> "Appearance"; case CONFIG -> "Profiles"; };
          ImGui.setCursorPos(navX + i * navW, 5);
-         if (ImGui.invisibleButton("##studio_nav_" + item.name(), navW - 4, 42)) switchTab(item);
-         float h = SpectreWidgets.animate(ImGui.getItemID(), tab == item || ImGui.isItemHovered(), 16);
+         if (workspaceButton("studio_nav_" + item.name(), label, navW - 4, 42)) switchTab(item);
+         float h = SpectreWidgets.animate(ImGui.getItemID(), tab == item || ImGui.isItemHovered() || ImGui.isItemFocused(), 16);
          if (h > 0.01F) dl.addRectFilled(x + navX + i * navW, y + 5, x + navX + i * navW + navW - 4, y + 47, studioColor(0xCBDC56, h * 0.09F), 9);
-         float tw = ImGui.calcTextSize(label).x;
-         studioText(dl, x + navX + i * navW + (navW - 4 - tw) / 2, y + 18, label, tab == item ? 0xE7EEF0 : 0xC4C7D3);
+         String visible = SpectreWidgets.ellipsize(ImGui.getFont(), label, navW - 10);
+         float tw = ImGui.calcTextSize(visible).x;
+         studioText(dl, x + navX + i * navW + (navW - 4 - tw) / 2, y + 18, visible, tab == item ? 0xE7EEF0 : 0xC4C7D3);
 
       }
       float indicator = GuiPalette.animationSpeed() <= 0 ? tab.ordinal() : workspaceMotion.ease(1, tab.ordinal(), dt, 18);
       dl.addRectFilled(x + navX + indicator * navW + 20, y + 48,
          x + navX + indicator * navW + navW - 24, y + 50, studioColor(0xCBDC56, open), 2);
       ImGui.setCursorPos(workspaceW - 56, 12);
-      if (ImGui.invisibleButton("##studio_close", 22, 26)) Minecraft.getInstance().gui.setScreen(null);
+      if (workspaceButton("studio_close", "Close Unknown Nova", 22, 26)) Minecraft.getInstance().gui.setScreen(null);
       studioText(dl, x + workspaceW - 52, y + 17, "x", 0xC4C7D3);
       ImGui.end();
       ImGui.popStyleVar(2);
    }
 
    private void renderProfessionalWorkspace(float dt, float alpha, float view) {
-      if (BuilderPanel.takeOpenRequest()) workspaceCategory = ModuleCategory.BASE_BUILDER;
-      float rail = Math.min(178, workspaceW * 0.17F);
-      float detailsW = Math.min(350, workspaceW * 0.32F);
+      if (BuilderPanel.takeOpenRequest()) { workspaceCategory = ModuleCategory.BASE_BUILDER; workspaceBuilderTool = true; }
+      if (workspaceSelected != null && ModuleRegistry.resolve(workspaceSelected.id()) != workspaceSelected) selectWorkspaceModule(null);
+      if (workspaceDetails != null && ModuleRegistry.resolve(workspaceDetails.id()) != workspaceDetails) workspaceDetails = null;
+      float rail = workspaceLayout.railWidth();
+      float detailsW = workspaceLayout.detailsWidth();
       float contentH = workspaceH - 114;
       workspaceHovered = null;
       ImGui.setNextWindowPos(workspaceX + 12, workspaceY + 86, 1);
@@ -284,23 +369,29 @@ public final class ClickGuiRenderer {
       ImDrawList dl = ImGui.getWindowDrawList();
       dl.addRectFilled(ImGui.getWindowPosX(), ImGui.getWindowPosY(), ImGui.getWindowPosX() + rail, ImGui.getWindowPosY() + contentH - 8, studioColor(0x1C1F29, 1), 9);
       studioText(dl, ImGui.getWindowPosX() + 14, ImGui.getWindowPosY() + 13, "WORKSPACE", 0x7ACDF4);
-      renderWorkspaceCategory(null, "All modules", 42, rail, dt);
-      float rowY = 92;
-      for (ModuleCategory category : ModuleCategory.values()) {
-         renderWorkspaceCategory(category, category.displayName(), rowY, rail, dt);
-         rowY += 43;
+      ImGui.setCursorPos(0, 38);
+      if (ImGui.beginChild("##studio_category_list", rail, Math.max(1, contentH - 152), false, 24)) {
+         renderWorkspaceCategory(null, "All modules", 0, rail, dt);
+         float rowY = 43;
+         for (ModuleCategory category : ModuleCategory.values()) {
+            renderWorkspaceCategory(category, category.displayName(), rowY, rail, dt);
+            rowY += 43;
+         }
+         ImGui.setCursorPos(0, rowY);
+         ImGui.dummy(1, 1);
+         applySmoothScroll("studio_categories", dt);
       }
-      ImGui.setCursorPos(12, Math.max(rowY + 20, contentH - 90));
-      if (ImGui.invisibleButton("##studio_enabled", rail - 24, 34)) {
-         workspaceEnabledOnly = !workspaceEnabledOnly;
-         workspaceGridAt = System.nanoTime();
-      }
-      float checkX = ImGui.getItemRectMinX(), checkY = ImGui.getItemRectMinY();
-      dl.addCircleFilled(checkX + 8, checkY + 17, 3, studioColor(workspaceEnabledOnly ? 0xB0DE77 : 0x424655, 1), 12);
-      studioText(dl, checkX + 22, checkY + 10, "Enabled only", workspaceEnabledOnly ? 0xD9F3C8 : 0xC4C7D3);
+      ImGui.endChild();
+      renderWorkspaceFilter("studio_favorites", "Favorites", contentH - 104, rail, workspaceFavoritesOnly, () -> workspaceFavoritesOnly = !workspaceFavoritesOnly);
+      renderWorkspaceFilter("studio_enabled", "Enabled only", contentH - 72, rail, workspaceEnabledOnly, () -> workspaceEnabledOnly = !workspaceEnabledOnly);
+      renderWorkspaceFilter("studio_builder_tool", "Builder tool", contentH - 40, rail, workspaceBuilderTool, () -> {
+         selectWorkspaceModule(null);
+         workspaceCategory = ModuleCategory.BASE_BUILDER;
+         workspaceBuilderTool = !workspaceBuilderTool;
+      });
       ImGui.end();
-      float bodyX = workspaceX + rail + 28;
-      if (workspaceCategory == ModuleCategory.BASE_BUILDER) {
+      float bodyX = workspaceLayout.bodyX();
+      if (workspaceBuilderTool && workspaceCategory == ModuleCategory.BASE_BUILDER) {
          ImGui.setNextWindowPos(bodyX, workspaceY + 88, 1);
          ImGui.setNextWindowSize(workspaceW - rail - 44, contentH - 8, 1);
          ImGui.begin("##studio_builder", 8511 | 128);
@@ -309,7 +400,13 @@ public final class ClickGuiRenderer {
          ImGui.popStyleVar();
          return;
       }
-      float bodyW = workspaceW - rail - detailsW - 56;
+      if (workspaceLayout.compact() && workspaceSelected != null) {
+         workspaceDetails = workspaceSelected;
+         renderWorkspaceDetails(bodyX, workspaceY + 88, detailsW, contentH - 8, dt);
+         ImGui.popStyleVar();
+         return;
+      }
+      float bodyW = workspaceLayout.bodyWidth();
       ImGui.setNextWindowPos(bodyX, workspaceY + 88, 1);
       ImGui.setNextWindowSize(bodyW, contentH - 8, 1);
       ImGui.begin("##studio_library", 8511 | 128);
@@ -320,26 +417,31 @@ public final class ClickGuiRenderer {
       dl.addRect(bx + 4, by + 4, bx + bodyW - 4, by + 114, studioColor(0x424655, 1), 10, 0, 1);
       studioText(dl, bx + 20, by + 19, "YOUR MODULE DESK", 0xCBDC56);
       SpectreWidgets.text(dl, ImGuiManager.getInstance().titleFont(), bx + 20, by + 42, 0xFFE7EEF0, title);
-      studioText(dl, bx + 20, by + 72, "Hover to explore. Select to configure.", 0xC4C7D3);
-      WorkspaceMascot.draw(dl, bx + bodyW - 108, by + 7, 100,
+      studioText(dl, bx + 20, by + 72, "Select to configure.  * = favorite", 0xC4C7D3);
+      if (bodyW > 420) WorkspaceMascot.draw(dl, bx + bodyW - 108, by + 7, 100,
          workspaceSelected != null ? MascotAnimation.Mood.WORK : workspaceDetails != null ? MascotAnimation.Mood.WATCH : MascotAnimation.Mood.IDLE);
       ImGui.setCursorPos(4, 132);
       ImGui.setNextItemWidth(bodyW - 8);
       if (focusSearch) { ImGui.setKeyboardFocusHere(); focusSearch = false; }
-      if (ImGui.inputTextWithHint("##studio_search", "Search modules...", globalSearch)) workspaceGridAt = System.nanoTime();
+      if (ImGui.inputTextWithHint("##studio_search", "Search modules / settings...", globalSearch)) {
+         String query = globalSearch.get();
+         if (query.codePointCount(0, query.length()) > 128) globalSearch.set(query.substring(0, query.offsetByCodePoints(0, 128)));
+         workspaceGridAt = System.nanoTime();
+      }
       ImGui.setCursorPos(0, 181);
       List<ClientModule> modules = searchModules(globalSearch.get()).stream()
          .filter(m -> workspaceCategory == null || m.category() == workspaceCategory)
-         .filter(m -> !workspaceEnabledOnly || m.isEnabled()).toList();
+         .filter(m -> !workspaceEnabledOnly || m.isEnabled())
+         .filter(m -> !workspaceFavoritesOnly || workspaceFavorites.contains(m.id())).toList();
       int cols = bodyW >= 500 ? 2 : 1;
       float gap = 12, cardW = (bodyW - 8 - gap * (cols - 1)) / cols;
       float phase = easeOut(elapsed(workspaceGridAt, 280));
-      if (ImGui.beginChild("##studio_grid", bodyW, contentH - 200, false, 24)) {
+      if (ImGui.beginChild("##studio_grid", bodyW, Math.max(1, contentH - 200), false, 24)) {
          if (modules.isEmpty()) {
             ImGui.setCursorPos(14, 30);
             ImGui.textUnformatted("No modules found");
             ImGui.setCursorPos(14, 57);
-            ImGui.textDisabled("Try another name or category.");
+            ImGui.textDisabled("Clear search or turn off the filters.");
          }
          for (int i = 0; i < modules.size(); i++) {
             float cardPhase = GuiPalette.animationSpeed() <= 0 ? 1 : easeOut(Math.max(0, (phase - Math.min(i, 8) * 0.025F) / 0.8F));
@@ -353,56 +455,75 @@ public final class ClickGuiRenderer {
       }
       ImGui.endChild();
       ImGui.end();
-      ClientModule next = workspaceHovered != null ? workspaceHovered : (workspaceDetails != null ? workspaceDetails : workspaceSelected);
+      ClientModule next = WorkspaceLayout.displayed(workspaceSelected, workspaceHovered, workspaceDetails);
       if (next != workspaceDetails) { workspaceDetails = next; workspaceDetailsAt = System.nanoTime(); }
-      renderWorkspaceDetails(workspaceX + workspaceW - detailsW - 16, workspaceY + 88, detailsW, contentH - 8, dt);
+      if (!workspaceLayout.compact()) renderWorkspaceDetails(workspaceLayout.detailsX(), workspaceY + 88, detailsW, contentH - 8, dt);
       ImGui.popStyleVar();
+   }
+
+   private void renderWorkspaceFilter(String id, String label, float y, float width, boolean active, Runnable action) {
+      ImGui.setCursorPos(12, y);
+      if (workspaceButton(id, label, width - 24, 28)) { action.run(); workspaceGridAt = System.nanoTime(); }
+      float x = ImGui.getItemRectMinX(), top = ImGui.getItemRectMinY();
+      ImDrawList draw = ImGui.getWindowDrawList();
+      if (ImGui.isItemFocused()) draw.addRect(x, top, x + width - 24, top + 28, studioColor(0xCBDC56, 1), 4);
+      draw.addCircleFilled(x + 6, top + 14, 3, studioColor(active ? 0xB0DE77 : 0x424655, 1), 12);
+      studioText(draw, x + 16, top + 7, SpectreWidgets.ellipsize(ImGui.getFont(), label, width - 44), active ? 0xD9F3C8 : 0xC4C7D3);
+      if (ImGui.isItemHovered()) showTooltip(label);
    }
 
    private void renderWorkspaceCategory(ModuleCategory category, String title, float y, float w, float dt) {
       ImGui.setCursorPos(6, y);
-      if (ImGui.invisibleButton("##studio_category_" + title, w - 12, 38)) {
+      if (workspaceButton("studio_category_" + (category == null ? "all" : category.name()), title, w - 12, 38)) {
+         selectWorkspaceModule(null);
+         workspaceBuilderTool = false;
          workspaceCategory = category;
          workspaceGridAt = System.nanoTime();
       }
       boolean chosen = workspaceCategory == category;
-      float hover = SpectreWidgets.animate(ImGui.getItemID(), chosen || ImGui.isItemHovered(), 16);
+      float hover = SpectreWidgets.animate(ImGui.getItemID(), chosen || ImGui.isItemHovered() || ImGui.isItemFocused(), 16);
       float x = ImGui.getItemRectMinX(), sy = ImGui.getItemRectMinY();
       ImDrawList dl = ImGui.getWindowDrawList();
       dl.addRectFilled(x, sy, x + w - 12, sy + 38, studioColor(0xCBDC56, hover * 0.08F), 8);
-      if (chosen) dl.addRectFilled(x, sy + 10, x + 3, sy + 28, studioColor(0xCBDC56, 1), 2);
+      if (chosen || ImGui.isItemFocused()) dl.addRectFilled(x, sy + 10, x + 3, sy + 28, studioColor(0xCBDC56, 1), 2);
       if (category != null) drawCategoryIcon(dl, category, x + 20, sy + 19, 7, chosen ? GuiPalette.accent() : 0xFF959BAD);
       else { dl.addRect(x + 14, sy + 13, x + 25, sy + 24, studioColor(0xC4C7D3, 1), 3, 0, 1); }
-      studioText(dl, x + 36, sy + 12, title, chosen ? 0xE7EEF0 : 0xC4C7D3);
+      studioText(dl, x + 36, sy + 12, SpectreWidgets.ellipsize(ImGui.getFont(), title, w - 52), chosen ? 0xE7EEF0 : 0xC4C7D3);
    }
 
    private void renderWorkspaceTile(ClientModule module, float x, float y, float w, float phase) {
       ImGui.pushID(module.id());
       ImGui.setCursorPos(x, y);
-      if (ImGui.invisibleButton("##studio_module", w - 48, 78) || ImGui.isItemClicked(1)) {
-         workspaceSelected = module;
-         workspaceDetailsAt = System.nanoTime();
+      if (workspaceButton("studio_module", "Configure " + module.name(), w - 48, 78) || ImGui.isItemClicked(1)) {
+         selectWorkspaceModule(module);
       }
-      boolean hovered = ImGui.isItemHovered();
+      boolean focused = ImGui.isItemFocused();
+      boolean hovered = ImGui.isItemHovered() || focused;
       if (hovered) workspaceHovered = module;
       float h = SpectreWidgets.animate(ImGui.getItemID(), hovered || workspaceSelected == module, 18);
       float sx = ImGui.getItemRectMinX(), sy = ImGui.getItemRectMinY();
       ImDrawList dl = ImGui.getWindowDrawList();
       dl.addRectFilled(sx, sy, sx + w, sy + 78, studioColor(0x252833, phase), 11);
       dl.addRectFilled(sx, sy, sx + w, sy + 78, studioColor(0xCBDC56, h * 0.055F * phase), 11);
-      dl.addRect(sx, sy, sx + w, sy + 78, studioColor(workspaceSelected == module ? 0xCBDC56 : 0x424655, phase), 11, 0, 1);
+      dl.addRect(sx, sy, sx + w, sy + 78, studioColor(workspaceSelected == module || focused ? 0xCBDC56 : 0x424655, phase), 11, 0, 1);
       if (module.isEnabled()) dl.addRectFilled(sx + 1, sy + 16, sx + 3, sy + 62, studioColor(0xCBDC56, phase), 2);
       String label = SpectreWidgets.ellipsize(ImGui.getFont(), module.name(), w - 70);
       studioText(dl, sx + 14, sy + 16, label, 0xE7EEF0);
       studioText(dl, sx + 14, sy + 46, module.isAction() ? "ACTION" : module.isEnabled() ? "ACTIVE" : "INACTIVE", module.isEnabled() ? 0xB0DE77 : 0x959BAD);
-      ImGui.setCursorPos(x + w - 42, y + 13);
-      if (ImGui.invisibleButton("##studio_toggle", 32, 52)) { if (module.isAction()) module.runAction(); else module.toggle(); }
-      if (ImGui.isItemHovered()) workspaceHovered = module;
+      ImGui.setCursorPos(x + w - 42, y + 3);
+      if (workspaceButton("studio_favorite", "Favorite " + module.name(), 32, 28)) toggleWorkspaceFavorite(module);
+      studioText(dl, sx + w - 27, sy + 10, "*", workspaceFavorites.contains(module.id()) ? 0xCBDC56 : 0x959BAD);
+      if (ImGui.isItemFocused()) dl.addRect(sx + w - 42, sy + 3, sx + w - 10, sy + 31, studioColor(0xCBDC56, 1), 4);
+      if (ImGui.isItemHovered()) showTooltip(workspaceFavorites.contains(module.id()) ? "Remove favorite" : "Add favorite (up to 512)");
+      ImGui.setCursorPos(x + w - 42, y + 38);
+      if (workspaceButton("studio_toggle", (module.isAction() ? "Run " : "Toggle ") + module.name(), 32, 32)) { if (module.isAction()) module.runAction(); else module.toggle(); }
+      if (ImGui.isItemHovered() || ImGui.isItemFocused()) workspaceHovered = module;
+      if (ImGui.isItemFocused()) dl.addRect(sx + w - 42, sy + 38, sx + w - 10, sy + 70, studioColor(0xCBDC56, 1), 4);
       float on = SpectreWidgets.animate(ImGui.getItemID(), module.isEnabled(), 16);
-      if (module.isAction()) studioText(dl, sx + w - 27, sy + 29, "+", 0xCBDC56);
+      if (module.isAction()) studioText(dl, sx + w - 27, sy + 51, "+", 0xCBDC56);
       else {
-         dl.addRectFilled(sx + w - 39, sy + 25, sx + w - 9, sy + 42, studioColor(on > 0.5F ? 0xB0DE77 : 0x424655, phase), 9);
-         dl.addCircleFilled(sx + w - 31 + on * 13, sy + 33.5F, 5.5F, studioColor(0xE7EEF0, phase), 24);
+         dl.addRectFilled(sx + w - 39, sy + 50, sx + w - 9, sy + 67, studioColor(on > 0.5F ? 0xB0DE77 : 0x424655, phase), 9);
+         dl.addCircleFilled(sx + w - 31 + on * 13, sy + 58.5F, 5.5F, studioColor(0xE7EEF0, phase), 24);
       }
       ImGui.popID();
    }
@@ -414,7 +535,14 @@ public final class ClickGuiRenderer {
       ImDrawList dl = ImGui.getWindowDrawList();
       dl.addRectFilled(x, y, x + w, y + h, studioColor(0x1C1F29, 1), 12);
       dl.addRect(x, y, x + w, y + h, studioColor(0x424655, 1), 12, 0, 1);
-      studioText(dl, x + 20, y + 20, workspaceDetails == workspaceSelected && workspaceDetails != null ? "MODULE SETTINGS" : "MODULE PREVIEW", 0x959BAD);
+      if (workspaceLayout.compact()) {
+         ImGui.setCursorPos(16, 10);
+         if (ImGui.button("< Back to modules", w - 32, 28)) {
+            selectWorkspaceModule(null);
+            ImGui.end();
+            return;
+         }
+      } else studioText(dl, x + 20, y + 20, workspaceDetails == workspaceSelected && workspaceDetails != null ? "MODULE SETTINGS" : "MODULE PREVIEW", 0x959BAD);
       if (workspaceDetails == null) {
          studioText(dl, x + 20, y + 76, "Explore your modules", 0xE7EEF0);
          ImGui.setCursorPos(20, 108);
@@ -438,7 +566,7 @@ public final class ClickGuiRenderer {
       dl.addLine(x + 20, y + top - 10, x + w - 20, y + top - 10, studioColor(0x424655, fade), 1);
       ImGui.setCursorPos(20, top);
       if (m != workspaceSelected) {
-         if (ImGui.button("Configure module", w - 40, 34)) { workspaceSelected = m; workspaceDetailsAt = System.nanoTime(); }
+         if (ImGui.button("Configure module", w - 40, 34)) selectWorkspaceModule(m);
       } else {
          ImGui.setCursorPos(0, top);
          if (ImGui.beginChild("##studio_setting_body_" + m.id(), w, Math.max(1, h - top - 12), false, 24)) {
@@ -490,6 +618,15 @@ public final class ClickGuiRenderer {
             this.importHeaderImage(picked);
          }
 
+         if (!WorkspaceLayout.usable(sw, sh)) {
+            ImGui.setNextWindowPos(8, 8, 1);
+            ImGui.setNextWindowSize(Math.max(1, sw - 16), Math.max(1, sh - 16), 1);
+            ImGui.begin("Unknown Nova workspace", 3);
+            ImGui.textWrapped("Enlarge the window to at least 640 x 400 pixels to open the workspace.");
+            if (ImGui.button("Close workspace")) Minecraft.getInstance().gui.setScreen(null);
+            ImGui.end();
+            return;
+         }
          this.handleShortcuts();
          this.renderWorkspaceFrame(open, dt);
          switch (this.tab) {
@@ -525,6 +662,8 @@ public final class ClickGuiRenderer {
 
    private void handleShortcuts() {
       if (this.tab == ClickGuiRenderer.Tab.MODULES && this.settingsModule == null && ImGui.getIO().getKeyCtrl() && ImGui.isKeyPressed(551)) {
+         if (workspaceLayout == null || workspaceLayout.compact()) selectWorkspaceModule(null);
+         workspaceBuilderTool = false;
          this.focusSearch = true;
       }
    }
@@ -1094,32 +1233,23 @@ public final class ClickGuiRenderer {
    private List<ClientModule> searchModules(String query) {
       query = normalizeSearch(query);
       int revision = ModuleRegistry.revision();
-      if (revision != this.cachedRegistryRevision) {
-         this.cachedRegistryRevision = revision;
-         this.cachedGlobalSearch = null;
-         this.cachedGlobalResults = List.of();
+      int settings = ModuleRegistry.all().stream().mapToInt(module -> module.settings().size()).sum();
+      if (revision != cachedRegistryRevision || settings != cachedSettingCount) {
+         cachedRegistryRevision = revision;
+         cachedSettingCount = settings;
+         workspaceSearch = new ModuleSearch(ModuleRegistry.all().stream().map(module -> new ModuleSearch.Document(
+            module.id(), module.name(), module.description(), module.category().name(), module.category().displayName(),
+            module.settings().stream().flatMap(setting -> java.util.stream.Stream.of(setting.id(), setting.name())).toList())).toList());
+         cachedGlobalSearch = null;
       }
-
-      if (query.equals(this.cachedGlobalSearch)) {
-         return this.cachedGlobalResults;
-      } else {
-         List<ClientModule> matches = new ArrayList<>();
-
-         for (ClientModule module : ModuleRegistry.all()) {
-            if (module.name().toLowerCase(Locale.ROOT).contains(query)) {
-               matches.add(module);
-            }
-         }
-
-         this.cachedGlobalSearch = query;
-         this.cachedGlobalResults = List.copyOf(matches);
-         return this.cachedGlobalResults;
+      if (!query.equals(cachedGlobalSearch)) {
+         cachedGlobalSearch = query;
+         cachedGlobalResults = workspaceSearch.search(query).stream().map(ModuleRegistry::resolve).filter(Objects::nonNull).toList();
       }
+      return cachedGlobalResults;
    }
 
-   private static String normalizeSearch(String value) {
-      return value == null ? "" : value.toLowerCase(Locale.ROOT).trim();
-   }
+   private static String normalizeSearch(String value) { return ModuleSearch.normalize(value); }
 
    private void renderTabBar(float dt, float open) {
       ClickGuiRenderer.Tab[] tabs = ClickGuiRenderer.Tab.values();
@@ -1472,9 +1602,7 @@ public final class ClickGuiRenderer {
    }
 
    private void openSettings(ClientModule module) {
-      this.workspaceSelected = module;
-      this.workspaceDetails = module;
-      this.workspaceDetailsAt = System.nanoTime();
+      this.selectWorkspaceModule(module);
       this.settingsModule = module;
       this.viewChangedAt = System.nanoTime();
       this.cardJustOpened = true;
@@ -2584,6 +2712,21 @@ public final class ClickGuiRenderer {
       } else if (this.settingsModule != null) {
          this.closeSettings();
          return true;
+      } else if (this.colorPickerOpen.get()) {
+         this.colorPickerOpen.set(false);
+         this.activeColorSetting = null;
+         this.activeColorModule = null;
+         return true;
+      } else if (this.itemColorWindowOpen) {
+         this.itemColorWindowOpen = false;
+         return true;
+      } else if (this.tab == Tab.MODULES && this.workspaceSelected != null) {
+         this.selectWorkspaceModule(null);
+         return true;
+      } else if (this.tab == Tab.MODULES && !this.globalSearch.get().isEmpty()) {
+         this.globalSearch.set("");
+         this.workspaceGridAt = System.nanoTime();
+         return true;
       } else {
          return false;
       }
@@ -3414,6 +3557,12 @@ public final class ClickGuiRenderer {
             this.activeItemColorEntry = null;
             this.editingItemDefaultColor = false;
          }
+      } else {
+         ImGui.setCursorPos(pad, startY + SpectreWidgets.s(8));
+         ImGui.textUnformatted(setting.name());
+         ImGui.setCursorPos(pad, startY + SpectreWidgets.s(30));
+         ImGui.textDisabled("No editor for " + setting.getClass().getSimpleName());
+         rowH = SpectreWidgets.s(64);
       }
 
       if (!(setting instanceof ActionSetting)) {

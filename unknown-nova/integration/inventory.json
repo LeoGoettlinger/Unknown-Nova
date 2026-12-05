@@ -10,7 +10,7 @@
       "dependency_manifests": [
         {
           "path": "unknown-nova/Spectre-26.2/build.gradle",
-          "sha256": "6ccb8a36c9df77a6e4dc7ea9a802753b31751006c068a3a3061dc2611bdd03e3"
+          "sha256": "88479d34783ff6b1d5b8a03bc11012fbb62393ca5e1084899b5040058dee3b81"
         },
         {
           "path": "unknown-nova/gradle.properties",
@@ -324,7 +324,7 @@
       "class": "ModuleCategory",
       "name": "Category",
       "path": "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/ModuleCategory.java",
-      "sha256": "2a94752615c8da9170b2640556bd5ad9e8c82b17c81082190fb3684a5e130b31",
+      "sha256": "2ccc3324cfc634a5cabd0786fd90f5829aa910cc8cb24914ea72f06d60478526",
       "candidate_equivalent": null,
       "port_status": "unregistered-source",
       "test_status": "not-game-tested",

@@ -53,8 +53,8 @@ def main():
         session = jar.read("net/spectre/client/account/GameSession.class")
         assert b"getAccessToken" in session and b"createFriendsService" in session
         checks.append("PASS: account-switcher token/friends-service symbols remain inspectable")
-        assert all(name in names for name in ["LICENSE_spectre", "GONUTS-LICENSE.txt", "LICENSE_meteor", "LICENSE_liquidbounce"])
-        checks.append("PASS: Spectre, GoNuts, Meteor and LiquidBounce license notices retained")
+        assert all(name in names for name in ["LICENSE_spectre", "GONUTS-LICENSE.txt", "LICENSE_meteor", "LICENSE_liquidbounce", "LICENSE_donut"])
+        checks.append("PASS: Spectre, GoNuts, Meteor, LiquidBounce and Donut license notices retained")
 
     catalog = json.loads((ROOT / "docs/modules.json").read_text(encoding="utf-8"))
     assert catalog["version"] == version

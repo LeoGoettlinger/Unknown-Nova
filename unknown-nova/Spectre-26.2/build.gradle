@@ -106,3 +106,20 @@ tasks.register('movementChecks', JavaExec) {
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
 }
 tasks.named('check') { dependsOn 'movementChecks' }
+
+// Metadata search, responsive geometry and local presentation-state checks.
+// These helpers do not initialize Minecraft, ImGui, a world, or a server.
+tasks.register('compileWorkspaceChecks', JavaCompile) {
+    source fileTree('src/main/java/net/spectre/client/gui/workspace')
+    source fileTree('src/workspaceTest/java')
+    classpath = sourceSets.main.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('workspace-checks')
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register('workspaceChecks', JavaExec) {
+    dependsOn 'compileWorkspaceChecks'
+    classpath = files(layout.buildDirectory.dir('workspace-checks')) + configurations.runtimeClasspath
+    mainClass = 'net.spectre.client.gui.workspace.WorkspaceChecks'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.named('check') { dependsOn 'workspaceChecks' }

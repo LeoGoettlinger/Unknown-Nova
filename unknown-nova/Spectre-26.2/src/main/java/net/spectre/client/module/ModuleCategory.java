@@ -14,7 +14,7 @@ public final class ModuleCategory {
    public static final ModuleCategory MISC = register("MISC", "Misc", ModuleCategory.Icon.GRID);
    public static final ModuleCategory DONUT = register("DONUT", "Donut", ModuleCategory.Icon.RING);
    public static final ModuleCategory RENDER = register("RENDER", "Render", ModuleCategory.Icon.EYE);
-   public static final ModuleCategory CLIENT = register("CLIENT", "Spectre Client", ModuleCategory.Icon.GHOST);
+   public static final ModuleCategory CLIENT = register("CLIENT", "Unknown Nova", ModuleCategory.Icon.GHOST);
    public static final ModuleCategory MOVEMENT = register("MOVEMENT", "Movement", ModuleCategory.Icon.CHEVRON);
    public static final ModuleCategory BASE_RAID = register("BASE_RAID", "Base Raid", ModuleCategory.Icon.HOUSE);
    public static final ModuleCategory BASE_BUILDER = register("BASE_BUILDER", "Base Builder", ModuleCategory.Icon.PAPYRUS);
