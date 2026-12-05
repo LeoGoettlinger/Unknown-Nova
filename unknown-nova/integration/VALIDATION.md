@@ -1,6 +1,14 @@
 # Prüfprotokoll – 2026-12-05
 
-## Aktueller UI-Teilstand
+## Neuer Medien-/Offline-Teilstand – Prüfung läuft
+
+- Implementierung: `50dc537aa54711c9c041bb30d5e830c52d4d7f2e`.
+- [CI-Lauf 47526962162](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47526962162) gestartet; Ergebnis bei Erstellung dieses Abschnitts **noch nicht bekannt**.
+- Lokal: **44 Python-Tests bestanden**, Inventar aktualisiert und `git diff --check` bestanden. Kein lokaler Java-Compiler/Grafiklauf verfügbar.
+- Neu: ausdrückliche Browserfreigabe, Schutz gegen veraltete asynchrone Rückmeldungen, `mediaChecks`, Prüfung eingebetteter MCEF-Metadaten und separater netzisolierter Minecraft-Entwicklungs-Smoke-Test. [Umfang und Grenzen](OFFLINE.md#browser-abgrenzung-und-automatischer-smoke-test-neuer-teilstand).
+- Die Einrichtung eines Tests ist noch kein bestandener Lauf. Die nachfolgenden Ergebnisse beziehen sich auf ältere, exakt genannte Commits.
+
+## Verifizierter UI-Teilstand
 
 - Build-Commit: `67a1315dda2ee3dd94f9c866b24398d640ebf7f7` auf demselben Arbeitsbranch.
 - [Erfolgreicher CI-Lauf 47524184860](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47524184860).

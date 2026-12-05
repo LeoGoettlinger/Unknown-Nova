@@ -8,7 +8,7 @@ Projektleitung: **SampleCraft**. Ziel ist ein Fabric-Client für **Minecraft 26.
 
 Die Mod ist ausschließlich clientseitig (`environment: client`); ein eigener Unknown-Nova-Backend- oder dedizierter Minecraft-Server ist nicht vorgesehen. Im Einzelspieler verwendet Minecraft seinen lokalen integrierten Spielserver. Es ist keine serverseitige Installation dieser Mod vorgesehen.
 
-**Ohne eigenen Server bedeutet nicht automatisch ohne Internet:** Minecraft/Fabric/Java müssen zuerst installiert werden; Microsoft-Anmeldung, Skins und optionale Medienfunktionen verwenden externe Dienste. Online-Lyrics sind jetzt standardmäßig **aus**, der eigene Browsercode startet den Browser erst beim Öffnen des Players. Vollständiger Offline-Start inklusive eingebetteter Drittanbieterbibliotheken ist noch zu testen. Details und Abnahmetests: [OFFLINE.md](unknown-nova/integration/OFFLINE.md).
+**Ohne eigenen Server bedeutet nicht automatisch ohne Internet:** Minecraft/Fabric/Java müssen zuerst installiert werden; Microsoft-Anmeldung, Skins und optionale Medienfunktionen verwenden externe Dienste. Online-Lyrics sind jetzt standardmäßig **aus**, der eigene Browsercode startet Chromium erst nach Go/YouTube/SoundCloud – nicht schon beim Öffnen des Players. Vollständiger Offline-Start inklusive eingebetteter Drittanbieterbibliotheken ist noch zu testen. Details und Abnahmetests: [OFFLINE.md](unknown-nova/integration/OFFLINE.md).
 
 ## Was derzeit im Code enthalten ist
 

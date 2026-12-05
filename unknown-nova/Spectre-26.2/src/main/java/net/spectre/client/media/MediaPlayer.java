@@ -49,7 +49,7 @@ public final class MediaPlayer {
             if(!(Minecraft.getInstance().gui.screen() instanceof MediaScreen)&&!pinned)return;
             try{
                 browser=MediaRuntime.create(client,requested);browser.resize(1280,720);pixelWidth=1280;pixelHeight=720;
-            }catch(Throwable failed){
+            }catch(RuntimeException | LinkageError failed){
                 if(browser!=null){browser.close();browser=null;}
                 error="Browser could not be created. Restart the client to retry.";
             }

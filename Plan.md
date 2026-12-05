@@ -33,6 +33,13 @@ Entscheidungen, Grenzen und nächste Freigabeschritte: [Integrationsstatus](unkn
 
 Bedienung, Datenschutzgrenzen und offene manuelle Tests: [UI-Integrationsstand](unknown-nova/integration/UI.md). Die vollständigen UI-Abnahmepunkte in Abschnitt 2 bleiben offen.
 
+## Dritter Umsetzungsschritt: optionale Medien und Offline-Testpfad
+
+- [x] Media-Player-Fenster vom Browserstart getrennt: Chromium und möglicher Download erst nach ausdrücklicher Navigationsaktion; Stop/Schließen invalidieren verspätete Rückmeldungen. Bereits laufender Installer ist nicht zuverlässig abbrechbar.
+- [x] Gepinnte MCEF-26.2-Quellversion statt nur Upstream-`master` geprüft; Paketprüfung um die tatsächlich eingebettete Version, Client-Entrypoint und Abwesenheit eines PreLaunch-Entrypoints erweitert.
+- [x] Isolierte Java-`mediaChecks` und vier zusätzliche Python-Quellverträge ergänzt; neuer opt-in Entwicklungs-Smoke-Test und CI-Job für Titelmenü, lokale Welt, Workspace und passives Player-Fenster in einem extern netzgetrennten Linux-Namensraum eingerichtet.
+- [ ] Neuen Build-/Smoke-Lauf auswerten und Produktions-JAR-/Konto-/Plattformabnahme separat durchführen. Aktueller Nachweis: [VALIDATION.md](unknown-nova/integration/VALIDATION.md); kein fertiger Offline-Gesamtclient.
+
 ## 1. Grundlage und Qualität
 
 - [ ] Minecraft 26.2, Java 25, Fabric Loader und Fabric API als verbindliche Zielumgebung dokumentieren und regelmäßig auf Kompatibilität prüfen.

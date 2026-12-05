@@ -40,7 +40,7 @@ final class MediaRuntime {
         var browser=new VideoBrowser(client,url,CefRequestContext.getGlobalContext());
         try{
             browser.setCloseAllowed();browser.createImmediately();return browser;
-        }catch(Throwable failure){browser.close();throw failure;}
+        }catch(RuntimeException | LinkageError failure){browser.close();throw failure;}
     }
     static synchronized void shutdown(){
         stopped=true;

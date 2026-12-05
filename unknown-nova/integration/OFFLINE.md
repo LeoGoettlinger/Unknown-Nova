@@ -14,7 +14,7 @@
 | Client-Entrypoint | Fabric-Clientinitialisierung, Module, UI, lokale Konfiguration | Kein Nova-Backend-Endpunkt hinzugefügt; kein Server-Entrypoint. Keine Laufzeit-Netzwerkaufzeichnung durchgeführt. |
 | Microsoft-/Session-Anmeldung | Microsoft Live, Xbox, Minecraft Services zur ausdrücklich gestarteten Anmeldung/Profilvalidierung | Online-Funktion. Übernommene lokale Tokenablage unverschlüsselt; wird nicht migriert. |
 | Skin Change | Mojang-Profil-/Sessiondienste und zurückgelieferte Skin-URLs | Nur bei entsprechender Nutzung. Nicht für Offline-Abnahme aktivieren. |
-| Media Player | YouTube/SoundCloud; JCEF/Chromium kann beim ersten Start seine Laufzeit herunterladen | Eigener `MediaRuntime.initialize()`-Pfad lazy. Das ebenfalls eingebettete MCEF-Mod und seine Initializer/Abhängigkeiten müssen separat auf Startdownloads geprüft werden. Vollständiger Offline-Start ist daher **noch nicht belegt**. |
+| Media Player | YouTube/SoundCloud; JCEF/Chromium kann beim ersten Start seine Laufzeit herunterladen | Fensteröffnen bleibt lokal; explizites Go/YouTube/SoundCloud erlaubt Chromium samt möglichem Download. Gepinnter MCEF-Entrypoint im Quelltext geprüft; Paketvertrag und netzisolierter Entwicklungs-Smoke-Test ergänzt (Details unten). Produktions-/Plattformabnahme weiterhin offen. |
 | Desktop-Medien-HUD | Lokale System-Mediensitzung und optional Lyrics-Suche | `Lyrics Online` ist in Modul und Service jetzt standardmäßig aus. Bereits vorhandene Nova-Konfigurationen werden nicht heimlich umgeschrieben; Import aus Spectre setzt den Wert aus. |
 | Online-Lyrics | Track-/Künstlerdaten an `lrclib.net` | Nur nach expliziter Aktivierung; optional. Ausschalten beendet laut Quellpfad Online-Nutzung, noch per Mitschnitt zu verifizieren. |
 | Proxyprüfung | Verbindung durch den gewählten Proxy zu `1.1.1.1:443` | Benutzeraktion/Proxy-Funktion; nicht für Offline-Abnahme aktivieren. Proxy-Passwörter werden nicht migriert. |
@@ -46,3 +46,27 @@ Für jeden Durchlauf OS, CPU-Architektur, JDK-/Minecraft-/Loader-/API-Version, G
 | Betriebssysteme | Unterstützte Windows-/Linux-/macOS-Architekturen einzeln starten | UI, Eingabe, natives ImGui/MCEF und Speicherpfade geprüft; keine pauschale Plattformzusage | OFFEN |
 
 **Keine Veröffentlichung als fertiger Offline-Gesamtclient, solange diese Abnahme und die übrigen Planpunkte offen sind.**
+
+## Browser-Abgrenzung und automatischer Smoke-Test (neuer Teilstand)
+
+### Bewusste Online-Aktion statt Download beim Fensteröffnen
+
+- Das Öffnen des Media-Player-Fensters ist jetzt eine passive lokale Aktion. Erst **Go**, **YouTube** oder **SoundCloud** nach erfolgreicher URL-Prüfung erlaubt das Starten von Chromium. Der Fensterhinweis nennt den möglichen Laufzeitdownload.
+- **Close**, normales Schließen ohne Pin und **Stop player** widerrufen die Freigabe. Ein später erneut geöffnetes, gestopptes Fenster benötigt wieder eine Navigationsaktion. Ein bereits bewusst gepinnter Player bleibt bis Stop/Schließen online.
+- Ein generationsbasierter Gate verwirft verspätete Initialisierungs-Callbacks nach Stop, Schließen oder Spielende. Das verhindert, dass eine alte Anfrage in einem später geöffneten Fenster einen Browser erzeugt.
+- **Grenze:** Ein ausdrücklich gestarteter `CefAppBuilder.build()`-Download lässt sich mit der aktuellen Bibliothek nicht zuverlässig abbrechen. Stop unterdrückt den Browser/Seitenstart, garantiert aber keinen sofortigen Netzwerkabbruch eines bereits laufenden Installers. Der Runtime-/Profilcache bleibt erhalten. Kein nachträgliches Löschen fremder Daten.
+- `mediaChecks` prüft die echte Gate-Logik isoliert (Default aus, einmalige Anfrage, Stop, veraltete Rückmeldung, neue Generation und endgültiges Shutdown). Diese Helfertests laden weder Minecraft noch Chromium.
+
+### MCEF-Quellprüfung und Prüfung des tatsächlichen Pakets
+
+Geprüfte Referenz: [MCEF Modern, MC-26.2-Commit `df61843bfee919c218192335906cc15aff2a9f7d`](https://github.com/DimasKama/mcef-modern/tree/df61843bfee919c218192335906cc15aff2a9f7d), dessen `gradle.properties` zur eingebetteten Version `0.3.3+mc26.2.jcef146.0.10` passt. Die dortige `fabric.mod.json` registriert nur den Client-Entrypoint `MCEFModern`; dieser registriert einen Shutdown-Handler, startet aber keinen Browser. Die ebenfalls vorhandene Klasse `MCEFModernPreLaunch` ist dort **nicht** als Entrypoint registriert. Eine vorhandene Klasse ist kein Beleg dafür, dass sie ausgeführt wird.
+
+Zusätzlich prüft `verify-release.py` die **wirklich eingebettete JAR** auf genau diese Version und Entrypoint-Metadaten und protokolliert ihren SHA-256. Das schützt vor einer bloßen Annahme über Upstream `master`, ersetzt aber weder einen vollständigen Bytecode-/Native-Audit noch einen Laufzeittest. Die MCEF-Abhängigkeit bleibt enthalten, weil `VideoBrowser` deren Renderer erbt; sie wird nicht blind entfernt oder umgeschrieben.
+
+### Automatischer netzisolierter Entwicklungsstart
+
+Der neue CI-Job `offline-smoke` bereitet Abhängigkeiten/Spieldateien online vor, **ohne das Spiel auszuführen**. Erst danach startet er eine frische Wegwerf-Instanz mit Software-Rendering/Xvfb und `--offline` in einem Linux-Netzwerk-Namensraum, der nur Loopback und keine Routen enthält. Gradle und Spiel laufen darin wieder als normaler Runner-Benutzer. Loopback bleibt für Gradle und Minecrafts integrierten Einzelspieler-Server verfügbar; externe Verbindungen sind nicht verfügbar.
+
+Der opt-in Harness (`-PofflineSmokeTest`, getrennt unter `src/offlineSmokeTest`) verlangt: Titelmenü, gefüllte Modulregistry, neue lokale Creative-Welt, gerenderter Workspace, passiv geöffnetes/geschlossenes Player-Fenster und keine angefragte Browserinitialisierung. Nur nach allen Schritten schreibt er `offline-smoke-pass.txt`; Timeout, Fehler und fehlender Marker schlagen fehl. Keine Authentifizierung, Kontendaten, Multiplayer-Verbindung oder Benutzerspielstände sind Bestandteil dieses Tests. Produktionsmetadaten und Paketprüfung verbieten den Test-Entrypoint im normalen Artefakt.
+
+**Status und exakter geprüfter Commit:** [VALIDATION.md](VALIDATION.md). Ein vorbereiteter Entwicklungsstart ist keine Abnahme eines installierten Produktions-JARs, einer gültigen Offline-Kontositzung, des Launchers, sämtlicher Module oder aller Betriebssysteme. Auch ein grüner Smoke-Test würde diese Freigaben nicht ersetzen.

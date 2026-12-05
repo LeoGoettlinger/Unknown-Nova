@@ -86,8 +86,8 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: 'true'
         run: |
           # Fresh configuration: preparation may create the run directory, never a game/profile.
-          test ! -e Spectre-26.2/build/offline-smoke-instance/config
-          test ! -e Spectre-26.2/build/offline-smoke-instance/offline-smoke-pass.txt
+          test ! -e Spectre-26.2/build/offline-smoke-instance/config || { echo "::error::Preparation unexpectedly created game config"; exit 1; }
+          test ! -e Spectre-26.2/build/offline-smoke-instance/offline-smoke-pass.txt || { echo "::error::Stale pass marker before launch"; exit 1; }
           xvfb-run -a bash -euo pipefail -c '
             sudo env "PATH=$PATH" "JAVA_HOME=$JAVA_HOME" "HOME=$HOME" \
               "GRADLE_USER_HOME=$HOME/.gradle" "DISPLAY=$DISPLAY" "XAUTHORITY=$XAUTHORITY" \
@@ -100,9 +100,14 @@ jobs:
                 exec setpriv --reuid="$1" --regid="$2" --init-groups \
                   "$3" --offline --no-daemon -PofflineSmokeTest :Spectre-26.2:runClient
               '\'' -- "$(id -u)" "$(id -g)" "$(command -v gradle)"
-          ' 2>&1 | tee offline-smoke.log
-          test -f Spectre-26.2/build/offline-smoke-instance/offline-smoke-pass.txt
-          test ! -e Spectre-26.2/build/offline-smoke-instance/config/unknown-nova/media/runtime
+          ' 2>&1 | tee offline-smoke.log || {
+            tail -65 offline-smoke.log | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit 1
+          }
+          test -f Spectre-26.2/build/offline-smoke-instance/offline-smoke-pass.txt || { echo "::error::Game exited without smoke pass marker"; exit 1; }
+          test ! -e Spectre-26.2/build/offline-smoke-instance/config || { echo "::error::Preparation unexpectedly created game config"; exit 1; }/unknown-nova/media/runtime
       - uses: actions/upload-artifact@v4
         if: always()
         with:
