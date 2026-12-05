@@ -1,5 +1,22 @@
 # Prüfprotokoll – 2026-12-05
 
+## Verifiziertes Donut-Progress-HUD: lokaler Countdown-/Meilenstein-Teilport
+
+- Build-/Spieltest-Commit: **`acf8712ce0221840d6976cf9a7426f5bddf645fe`** auf `arena/6cb35b11-unknown-nova`.
+- [CI-Lauf 47570446608: BESTANDEN](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47570446608), alle vier Jobs `source-checks`, `build`, `offline-smoke`, `production-offline-smoke` erfolgreich.
+- **76 Python-Tests**, generierte Referenz/Inventar, Java-25-Build mit neuen reinen `progressChecks`, bisherigen Bewegungs-/Workspace-/Medienchecks und Produktionspaketprüfung bestanden. Lokal Python-/Inventar-/Diffprüfungen; Java-/Spielausführung im CI.
+- Neues einziges Modul `progress-hud` in Kategorie Donut an vorhandene Registry, ActionSetting-Editor, HUD-Provider und Mascotkatalog angebunden. Keine neue Taste, Mixin-Injektion, Config-Registry oder Netzwerkfunktion. Donuts Konzept von drei unabhängigen Countdowns und manuellen Meilenstein-/Basiszählern adaptiert; MIT-Hinweise und eingebettetes `LICENSE_donut` erhalten.
+- Drei explizit gestartete monotone Echtzeittimer, Default je eine Stunde pausiert, Dauer 1…359999 Sekunden. Start/Resume, Pause, Reset, Daueredit-Reset; Disable erfasst/pausiert, Enable startet nicht. Player-/Worldwechsel/Disconnect pausieren bei POST-Beobachtung. Menü/Fokusverlust/Pause/HUD-Verbergen halten einen bewusst laufenden Echtzeittimer dagegen nicht an. Kein Hintergrundthread oder Scheduler. Position/Skalierung und manuelle Zähler laufen über bestehende Settings; verbleibende Zeit und Laufzustand werden nicht gespeichert.
+- Reine Clock-/Layoutchecks bestanden: unabhängige Timer, wiederholtes Start, Pause/Resume/Reset/Edit, exakter Ablauf, Rundung auf angebrochene Sekunden, Begrenzung bis 99:59:59, rückwärts gesetzte Testclock und nanoTime-Wrap. Viewportmatrix für kleine/leere/nichtendliche Größen, Skalen und Normalpositionen; Panelinhalt zusätzlich geclippt.
+- Beide Linux-Spieljobs bestanden Registry-/Provider-Mitgliedschaft und alle neun ActionSetting-Aufrufe, pausierte Defaults, Start bei deaktiviertem Modul, echten monotonen Zeitablauf eines Timers bei zwei pausierten, Reset, Disable-Capture, kein Auto-Resume und Edit-Reset. Nach dem bisherigen Auto-Respawn-Test öffnet der Treiber den Workspace erneut und ruft das HUD über einen temporär verketteten ImGui-Overlaycallback in einem tatsächlichen Frame auf; der Vertex-Index muss sich ändern. Bestehender Callback und Work-Supplier werden danach wiederhergestellt; keine Produktionstelemetrie.
+- Neuer zwingender Marker `progress-hud-game-pass.txt` in beiden bisherigen Evidenzartefakten, allgemeiner Passmarker erst danach. Frühere Modul-/Start-/UI-/Browser-nicht-initialisiert-Pfade erneut bestanden. Produktions-JAR unverändert aus demselben Build, Ursprung/SHA-256 geprüft, separater Treiber, externe Spielverbindungen weiterhin blockiert.
+- Referenz jetzt **120 Module, 836 modulbezogene Controls**. Paketprüfer zählt den neuen Stand, verlangt registrierte HUD-/Helperklassen und verbietet zusätzlich den neuen Helpertest-Entrypoint. Bestehende Sicherheits-/Lizenz-/Wörterbuchprüfungen unverändert erhalten. Donut-Einträge bleiben im Inventar ausdrücklich Teilport.
+- Vorläufe fanden einen falschen Schriftgrößentyp im Renderer, die noch auf 119 fixierte Paketanzahl und einen in imgui-java 1.90.0 nicht vorhandenen Testgetter. Korrigiert: Integer-Schriftgröße/Clipping, explizite Paketprüfung für Modul 120 und der im gepinnten Upstream vorhandene `getVtxCurrentIdx` statt einer angenommenen Puffergrößen-API. Die Geometrieassertion wurde nicht entfernt.
+
+**Grenzen:** Der gezielte ImGui-Aufruf belegt Zeichenbefehle, **keine** Screenshot-/Lesbarkeits-/Donut-Paritätsabnahme oder vollständige Prüfung der normalen Provider-Zeichenreihenfolge. Aktionen werden direkt, nicht durch echte Maus-/Tastaturbedienung ausgeführt. Disconnect/Worldwechsel/Respawn während laufender Timer, Langzeitdrift und alle Fonts/Geräte/Plattformen nicht vollständig im Spiel geprüft. Donut-Shader, Hexagone/Blockicons, Drag-Editor, Restzeit-Persistenz/-Migration fehlen; Basis-/Stufenzähler sind rein manuell, keine Discovery-Automatik. [Bedienung und Grenzen](PROGRESS-HUD.md).
+
+Nachfolgende Dokumentationsänderungen verändern den oben getesteten Produktions-/Treiberstand nicht. Kein Release und kein Merge nach `main`.
+
 ## Verifizierter Auto-Respawn-Delay mit echten Todes-/Respawn-Lebenszyklen
 
 - Build-/Spieltest-Commit: **`ec685b50d7f8ab33f9318dfeb7d13b8973609f75`** auf `arena/6cb35b11-unknown-nova`.

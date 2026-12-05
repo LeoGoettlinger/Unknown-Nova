@@ -2,7 +2,7 @@
 
 ## Stand dieser Änderungen
 
-Dies sind überprüfbare erste Umsetzungsschritte, **keine vollständige Umsetzung von Plan.md**. Java-25-Build, Bewegungs-/Workspace-/Medienchecks, Paketprüfung, 72 Python-Tests und netzisolierte Minecraft-Entwicklungs-/Produktions-JAR-Starts mit begrenzten Air-Jump-/Anti-AFK-/Fast-Climb-/Anti-Void-/Auto-Respawn-Szenarien bis in eine lokale Creative-Welt sind im CI bestanden; siehe [Prüfprotokoll](VALIDATION.md). Die vollständigen Upstream-Clients werden nicht als zusätzliche JARs eingebettet: Ihre verschiedenen Minecraft-APIs, Registrierungen, Eventbusse und Mixins würden miteinander konkurrieren. Stattdessen bleibt eine Registry mit explizit adaptierten Funktionen das Ziel.
+Dies sind überprüfbare erste Umsetzungsschritte, **keine vollständige Umsetzung von Plan.md**. Java-25-Build, Bewegungs-/Workspace-/Medienchecks, Paketprüfung, 76 Python-Tests und netzisolierte Minecraft-Entwicklungs-/Produktions-JAR-Starts mit begrenzten Bewegungs-/Auto-Respawn-/Progress-HUD-Szenarien bis in eine lokale Creative-Welt sind im CI bestanden; siehe [Prüfprotokoll](VALIDATION.md). Die vollständigen Upstream-Clients werden nicht als zusätzliche JARs eingebettet: Ihre verschiedenen Minecraft-APIs, Registrierungen, Eventbusse und Mixins würden miteinander konkurrieren. Stattdessen bleibt eine Registry mit explizit adaptierten Funktionen das Ziel.
 
 ### Implementierte Grundlagen (Funktionsabnahme weiterhin offen)
 
@@ -80,3 +80,7 @@ Nur bei negativem Y-Tempo ohne Bodenkontakt im bestehenden inklusiven 15-Block-F
 ## Auto Respawn: gemeinsamer optionaler LiquidBounce-Delay
 
 Delay 0…20 Client-POST-Ticks im bestehenden Modul, Default 0. Spieler-/Welt-/Screenbindung statt wartender Hintergrundaufgabe, Reset bei Abbruch und Wiederholsperre pro totem Leben/kontinuierlicher Aktivierung. Reine Grenz-/Identitätschecks und beide netzisolierten Entwicklungs-/Produktions-JAR-Spieljobs bestanden: zwei echte Todes-/Respawn-Folgen, Screen-/Disable-Abbruch, exakte 0/20-Grenzen und passive Vanilla-Anfragenzählung; 72 Python-Tests, Java-25-Build/Helferchecks/Paketprüfung grün ([CI 47568505647](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47568505647)). Kein neuer Serverdienst; Todeswegpunkt und vollständige Lebenszyklus-/Survival-/Hardcore-/Konfliktprüfung bleiben offen. [Details](AUTO-RESPAWN.md), [exakter Nachweis](VALIDATION.md).
+
+## Donut Progress HUD: neuer lokaler Utility-Teilport
+
+Neues Modul in der gemeinsamen Donut-Kategorie: drei explizit gestartete Echtzeit-Countdowns, manuelle Meilenstein-/Basiszähler und viewportgebundene Position/Skalierung. Bestehende ActionSettings und HUD-Provider statt zusätzlicher Registry/Entrypoints, keine neue Taste oder Netzwerkfunktion. Disable pausiert; Aktivieren/Laden startet nichts. Restzeit und Laufzustand bleiben bewusst nur im Speicher. Reine Java-Clock-/Layoutchecks, registrierte Aktionen und gezielte tatsächliche ImGui-Geometrieprobe in beiden Spieljobs bestanden; 76 Python-Tests und Paketprüfung grün ([CI 47570446608](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47570446608)). Jetzt 120 registrierte Module / 836 modulbezogene Controls. Keine visuelle Donut-Parität, Drag-Editor-/Restzeit-Persistenz- oder vollständige Lebenszyklus-/Plattformfreigabe. [Bedienung/Unterschiede](PROGRESS-HUD.md), [exakter Nachweis](VALIDATION.md).

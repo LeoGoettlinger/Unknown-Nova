@@ -1,6 +1,6 @@
 # Donut Progress HUD: local milestone/countdown adaptation
 
-Status: implementation and test fixtures added; new Java/game CI result pending. Partial adaptation, not Donut visual parity or a complete Donut UI port.
+Status: [CI 47570446608 passed](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47570446608), exact code `acf8712ce0221840d6976cf9a7426f5bddf645fe`. All four jobs successful: 76 Python checks, Java 25 build including new progressChecks and packaging, network-isolated development and unchanged production-JAR scenarios. Java/game execution was in CI, not local. Partial adaptation, not Donut visual parity or a complete Donut UI port.
 
 ## Use
 

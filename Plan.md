@@ -6,7 +6,7 @@ Projektleitung: SampleCraft. Ziel: ein Fabric-Client für Minecraft **26.2** mit
 
 - [x] Spectre 0.9.1 als Client-Basis importiert; angezeigter Modname und Projektleitung angepasst. Fabric-ID und Datenpfade wurden inzwischen auf `unknown-nova` getrennt (noch nicht im Spiel verifiziert). Java-/Ressourcen-/Profilformatnamen bleiben vorerst `spectre`; parallele Spectre-Installation wird ausdrücklich blockiert.
 - [x] Ursprungsprojekte und Lizenztexte entpackt: Donut, Meteor und LiquidBounce unter `upstream/`, LiquidLauncher unter `launcher/`.
-- [x] Spectres Workspace an Donuts Farbpalette angelehnt; noch keine vollständige Donut-UI.
+- [x] Spectres Workspace an Donuts Farbpalette angelehnt; inzwischen lokales Progress HUD mit drei Countdowns adaptiert, weiterhin keine vollständige Donut-UI.
 - [x] Aus Meteor übernommen bzw. adaptiert: Auto Respawn (ohne Todespunkt-Wegpunkt), Air Jump, Parkour als Auto-Jump-Option, Anti Void (abgesicherter Sprungmodus; Flight fehlt), Fast Climb (Geschwindigkeitsmodus und optionaler Client-Timer) und Anti AFK (Springen/Schwingen und inzwischen optionaler Client-Spin; weitere Upstream-Aktionen offen).
 - [x] GitHub-Actions-Build und ein Grenzwerttest für Anti Void eingerichtet. Ein erfolgreicher Build ist kein Nachweis für Funktion im Spiel.
 
@@ -81,6 +81,13 @@ Bedienung, Datenschutzgrenzen und offene manuelle Tests: [UI-Integrationsstand](
 - [x] Wartezeit an Spieler/Welt/Todesbildschirm gebunden; Reset bei Guard/Screenwechsel/Delayedit/Disable. Pro beobachtetem toten Leben und kontinuierlicher Aktivierung eine Vanilla-Anfrage; gesunder Spieler mit DeathScreen wird nicht respawnt.
 - [x] Reine Grenz-/Identitäts-/Abbruchchecks und zwei echte Todes-/Serverrespawn-Folgen mit passiver Paket-/POST-Zählung bestanden: Screen-/Disable-Abbruch, voller Delay 20, zweiter Tod mit Delay 0 und keine Zusatzanfragen. Zweiter Kill erst nach Vanilla-Respawn-Schutzphase; keine Gesundheitsflags gefälscht. Beide netzisolierten Spieljobs samt neuer Pflichtmarker grün; 72 Python-Tests und Java-25-Build/Helfer-/Paketchecks bestanden. [CI 47568505647](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47568505647), [Ticksemantik und Grenzen](unknown-nova/integration/AUTO-RESPAWN.md).
 - [ ] Meteors Todeswegpunkt, natürliche Combat-/Survival-Tode samt Inventar/Hardcore, reale Übergänge während der Wartezeit und sämtliche Modulkonflikte separat prüfen. Keine Gesamtfreigabe.
+
+## Zehnter Umsetzungsschritt: Donut-Progress-HUD als lokales Modul
+
+- [x] Donuts drei Countdowns, manuelle Meilenstein-/Basiszähler und normalisierte Position/Skalierung in ein neues `progress-hud` der gemeinsamen Donut-Kategorie adaptiert. Vorhandene ActionSettings und HUD-Provider statt zweitem UI-/Modsystem, keine zusätzliche Taste oder Netzwerkquelle.
+- [x] Explizite Start-/Pause-/Reset-Aktionen je Timer, monotone Echtzeit unabhängig vom Spieltimer, Default pausiert. Kein Autostart beim Konfigurationsladen/Einschalten. Disable und beobachtete Sessionwechsel pausieren; Daueredit setzt den betreffenden Timer zurück. Laufzustand/Restzeit nur im Speicher, keine neue Datei und keine stillen Serveraktionen.
+- [x] Neue reine Java-Clock-/Layoutchecks und externe Spielchecks für registrierte Aktionen, echten Zeitablauf, Unabhängigkeit, Pausieren/Edit sowie Geometrie in einem wirklichen ImGui-Frame bestanden. Beide netzisolierten Entwicklungs-/unveränderten Produktions-JAR-Jobs grün, verpflichtender neuer Marker, 76 Python-Tests und Java-25-Build/Paketprüfung bestanden. **120 Module / 836 modulbezogene Controls.** [CI 47570446608](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47570446608), [Bedienung und Grenzen](unknown-nova/integration/PROGRESS-HUD.md).
+- [ ] Donut-Shader/Icons/Drag-Editor, Restzeit-Persistenz/Migration, echte visuelle und Eingabe-/Barrierefreiheitsabnahme, laufende Sessionwechsel und weitere Plattformen separat umsetzen/prüfen. Manuelle Stufen/Basen sind keine automatische Erkennung; keine vollständige Donut-Portierung behauptet.
 
 ## 1. Grundlage und Qualität
 
