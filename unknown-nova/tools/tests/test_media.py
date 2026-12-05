@@ -1,6 +1,8 @@
 """Source wiring only; mediaChecks executes the real Java authorization gate."""
 from pathlib import Path
 import unittest
+import subprocess
+import shutil
 
 ROOT = Path(__file__).resolve().parents[3]
 MODULE = ROOT / "unknown-nova/Spectre-26.2"
@@ -38,6 +40,19 @@ class MediaContracts(unittest.TestCase):
         build = (MODULE / "build.gradle").read_text()
         self.assertIn("tasks.named('check') { dependsOn 'mediaChecks' }", build)
         self.assertIn("src/mediaTest/java", build)
+
+    def test_isolation_shell_syntax_and_no_network_escape(self):
+        workflow = (ROOT / ".github/workflows/build.yml").read_text()
+        script = "          # Fresh configuration:" + workflow.split("          # Fresh configuration:", 1)[1].split("      - uses:", 1)[0]
+        if shutil.which("bash"):
+            checked = subprocess.run(["bash", "-n"], input=script, text=True, capture_output=True)
+            self.assertEqual(checked.returncode, 0, checked.stderr)
+        self.assertIn("unshare --net", script)
+        self.assertIn("ip -o link show", script)
+        self.assertIn('test -z "$(ip route show)"', script)
+        self.assertIn('exec setpriv --reuid="$1"', script)
+        self.assertIn('--offline --no-daemon -PofflineSmokeTest', script)
+        self.assertIn('test ! -e Spectre-26.2/build/offline-smoke-instance/config/unknown-nova/media/runtime ||', script)
 
     def test_smoke_is_opt_in_and_packaging_rejects_harness(self):
         build = (MODULE / "build.gradle").read_text()

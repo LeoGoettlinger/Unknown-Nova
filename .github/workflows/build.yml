@@ -104,21 +104,19 @@ jobs:
                   "$3" --offline --no-daemon -PofflineSmokeTest :Spectre-26.2:runClient
               '\'' -- "$(id -u)" "$(id -g)" "$(command -v gradle)"
           ' 2>&1 | tee offline-smoke.log || {
-            tail -65 offline-smoke.log | while IFS= read -r line; do
-              echo "::error::$line"
-            done
+            tail -65 offline-smoke.log | python3 -c 'import sys; print("::error::" + sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
             exit 1
           }
           if ! test -f Spectre-26.2/build/offline-smoke-instance/offline-smoke-pass.txt; then
             echo "::error::Game exited without smoke pass marker"
             for log in offline-smoke.log Spectre-26.2/build/offline-smoke-instance/logs/latest.log; do
               if test -f "$log"; then
-                tail -45 "$log" | while IFS= read -r line; do echo "::error::$line"; done
+                tail -65 "$log" | python3 -c 'import sys; print("::error::" + sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
               fi
             done
             exit 1
           fi
-          test ! -e Spectre-26.2/build/offline-smoke-instance/config || { echo "::error::Preparation unexpectedly created game config"; exit 1; }/unknown-nova/media/runtime
+          test ! -e Spectre-26.2/build/offline-smoke-instance/config/unknown-nova/media/runtime || { echo "::error::Unexpected media runtime directory"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -37,7 +37,7 @@ Bedienung, Datenschutzgrenzen und offene manuelle Tests: [UI-Integrationsstand](
 
 - [x] Media-Player-Fenster vom Browserstart getrennt: Chromium und möglicher Download erst nach ausdrücklicher Navigationsaktion; Stop/Schließen invalidieren verspätete Rückmeldungen. Bereits laufender Installer ist nicht zuverlässig abbrechbar.
 - [x] Gepinnte MCEF-26.2-Quellversion statt nur Upstream-`master` geprüft; Paketprüfung um die tatsächlich eingebettete Version, Client-Entrypoint und Abwesenheit eines PreLaunch-Entrypoints erweitert.
-- [x] Isolierte Java-`mediaChecks` und vier zusätzliche Python-Quellverträge ergänzt; neuer opt-in Entwicklungs-Smoke-Test und CI-Job für Titelmenü, lokale Welt, Workspace und passives Player-Fenster in einem extern netzgetrennten Linux-Namensraum eingerichtet.
+- [x] Isolierte Java-`mediaChecks` und zusätzliche Python-Quell-/Shellverträge ergänzt; neuer opt-in Entwicklungs-Smoke-Test und CI-Job für Titelmenü, lokale Welt, Workspace und passives Player-Fenster in einem extern netzgetrennten Linux-Namensraum eingerichtet.
 - [ ] Neuen Build-/Smoke-Lauf auswerten und Produktions-JAR-/Konto-/Plattformabnahme separat durchführen. Aktueller Nachweis: [VALIDATION.md](unknown-nova/integration/VALIDATION.md); kein fertiger Offline-Gesamtclient.
 
 ## 1. Grundlage und Qualität
