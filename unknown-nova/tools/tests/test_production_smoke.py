@@ -27,6 +27,7 @@ class ProductionSmokeContracts(unittest.TestCase):
         self.assertNotIn("sourceSets.main.output", build)
         self.assertIn("resources.setSrcDirs(['src/productionSmoke/resources'])", build)
         self.assertIn("-Dfabric.development=false", build)
+        self.assertIn("outputs.upToDateWhen { false }", build)
         self.assertIn("doFirst {", build)
         self.assertIn("throw new StopExecutionException", build)
 

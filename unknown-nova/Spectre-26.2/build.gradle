@@ -197,6 +197,8 @@ if (project.hasProperty('productionOfflineSmoke')) {
         from sourceSets.productionSmoke.output
     }
     tasks.register('productionOfflineSmoke', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+        // The preparation action must never make the real game run UP-TO-DATE.
+        outputs.upToDateWhen { false }
         // Replace the default project-jar input: this must be the very artifact
         // uploaded by the build job, not loose classes or a newly built jar.
         mods.setFrom(productionInput, harnessJar, configurations.productionSmokeMods)
