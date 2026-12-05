@@ -151,7 +151,12 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 libasound2t64
       - name: Prepare production launch inputs (online, game not executed)
         working-directory: unknown-nova
-        run: gradle --no-daemon -PproductionOfflineSmoke -PprepareProductionSmoke :Spectre-26.2:productionOfflineSmoke
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -PproductionOfflineSmoke -PprepareProductionSmoke :Spectre-26.2:productionOfflineSmoke 2>&1 | tee production-prepare.log || {
+            tail -70 production-prepare.log | python3 -c 'import sys; print("::error::" + sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+            exit 1
+          }
       - name: Run disposable game with only loopback networking
         working-directory: unknown-nova
         env:
@@ -196,6 +201,7 @@ jobs:
           name: unknown-nova-production-offline-evidence
           path: |
             unknown-nova/production-offline-smoke.log
+            unknown-nova/production-prepare.log
             unknown-nova/Spectre-26.2/build/production-offline-instance/offline-smoke-pass.txt
             unknown-nova/Spectre-26.2/build/production-offline-instance/logs/latest.log
           if-no-files-found: warn
