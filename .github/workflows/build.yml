@@ -109,7 +109,15 @@ jobs:
             done
             exit 1
           }
-          test -f Spectre-26.2/build/offline-smoke-instance/offline-smoke-pass.txt || { echo "::error::Game exited without smoke pass marker"; exit 1; }
+          if ! test -f Spectre-26.2/build/offline-smoke-instance/offline-smoke-pass.txt; then
+            echo "::error::Game exited without smoke pass marker"
+            for log in offline-smoke.log Spectre-26.2/build/offline-smoke-instance/logs/latest.log; do
+              if test -f "$log"; then
+                tail -45 "$log" | while IFS= read -r line; do echo "::error::$line"; done
+              fi
+            done
+            exit 1
+          fi
           test ! -e Spectre-26.2/build/offline-smoke-instance/config || { echo "::error::Preparation unexpectedly created game config"; exit 1; }/unknown-nova/media/runtime
       - uses: actions/upload-artifact@v4
         if: always()
