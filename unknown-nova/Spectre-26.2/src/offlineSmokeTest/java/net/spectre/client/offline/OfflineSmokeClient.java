@@ -85,6 +85,9 @@ public final class OfflineSmokeClient implements ClientModInitializer {
                 if (!(mc.gui.screen() instanceof TitleScreen) || ++ticks < 60) return;
                 if (ModuleRegistry.all().isEmpty()) throw new IllegalStateException("No modules");
                 System.out.println("OFFLINE_SMOKE: title reached; registry populated");
+                // Xvfb has no desktop window manager. Keep the disposable
+                // physics fixture ticking; this is not a focus-loss test.
+                mc.options.pauseOnLostFocus = false;
                 mc.options.renderDistance().set(4);
                 mc.options.simulationDistance().set(5);
                 phase = 1; ticks = 0;
