@@ -93,7 +93,7 @@ public final class OfflineSmokeClient implements ClientModInitializer {
                                 LevelSettings.DifficultySettings.DEFAULT, true, WorldDataConfiguration.DEFAULT),
                         new WorldOptions(2612262L, false, false),
                         registry -> registry.lookupOrThrow(Registries.WORLD_PRESET)
-                                .getOrThrow(WorldPresets.NORMAL).value().createWorldDimensions(), mc.gui.screen());
+                                .getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), mc.gui.screen());
                 return;
             }
             if (mc.level == null || mc.player == null) return;
