@@ -39,6 +39,8 @@ class WorkspaceContracts(unittest.TestCase):
         cleanup = renderer.split("private void cancelWorkspaceEditors()", 1)[1].split("private void selectWorkspaceModule", 1)[0]
         self.assertNotIn("setKeybind", cleanup)
         self.assertNotIn("setValue", cleanup)
+        self.assertIn("blockLists.close()", cleanup)
+        self.assertIn("itemColorPickerOpen.set(false)", cleanup)
 
     def test_workspace_helpers_cannot_enable_modules_or_contact_a_backend(self):
         for path in (JAVA / "gui/workspace").glob("*.java"):

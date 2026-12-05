@@ -265,8 +265,11 @@ public final class ClickGuiRenderer {
       activeColorModule = null;
       activeColorSetting = null;
       itemColorWindowOpen = false;
+      itemColorPickerOpen.set(false);
       activeItemColorPalette = null;
-      blockLists.closePicker();
+      activeItemColorEntry = null;
+      editingItemDefaultColor = false;
+      blockLists.close();
    }
 
    private void selectWorkspaceModule(ClientModule module) {
