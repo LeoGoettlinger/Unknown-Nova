@@ -2170,7 +2170,7 @@
     {
       "id": "anti-void",
       "name": "Anti Void",
-      "description": "Attempts a jump near the bottom of the world; survival is not guaranteed.",
+      "description": "Attempts a jump while falling near the bottom of the world; survival is not guaranteed.",
       "category": "Movement",
       "action": false,
       "hold": false,

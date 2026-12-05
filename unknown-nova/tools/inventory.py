@@ -88,12 +88,12 @@ def build():
             if project == "meteor" and name in PARTIAL_METEOR:
                 equivalent = PARTIAL_METEOR[name]
                 status = "partial-port-unverified"
-                difference = {"AutoRespawn": "No death waypoint.", "AirJump": "Free mode and Maintain Level adapted; safety guards differ.", "Parkour": "At Edge option in Auto Jump; not a separate module.", "AntiVoid": "Jump only; Flight missing; no guaranteed protection.", "FastClimb": "Velocity and timer modes adapted; one shared Speed/Fast Climb timer hook, climb takes priority without stacking. Guard/range behavior differs; see integration/FAST-CLIMB.md.", "AntiAFK": "Jump/swing and opt-in client spin adapted; guard/timing behavior differs. Server-only rotation, sneak, strafe, hotbar switching and messages not ported. See integration/ANTI-AFK.md for scope/tests."}[name]
+                difference = {"AutoRespawn": "No death waypoint.", "AirJump": "Free mode and Maintain Level adapted; safety guards differ.", "Parkour": "At Edge option in Auto Jump; not a separate module.", "AntiVoid": "Jump only, now descending/airborne and guarded; Flight missing; no guaranteed protection. See integration/ANTI-VOID.md for bounded tests.", "FastClimb": "Velocity and timer modes adapted; one shared Speed/Fast Climb timer hook, climb takes priority without stacking. Guard/range behavior differs; see integration/FAST-CLIMB.md.", "AntiAFK": "Jump/swing and opt-in client spin adapted; guard/timing behavior differs. Server-only rotation, sneak, strafe, hotbar switching and messages not ported. See integration/ANTI-AFK.md for scope/tests."}[name]
             if project == "liquidbounce" and name == "ModuleAirJump":
                 equivalent, status = "air-jump", "partial-port-unverified"
                 difference = "DoubleJump adapted into existing module. Mid-air enabling grants no jump; GhostBlock missing."
             units.append({"project": project, "kind": kind, "class": name, "name": display, "path": rel(path), "sha256": sha(path),
-                          "candidate_equivalent": equivalent, "port_status": status, "test_status": "see-VALIDATION.md" if registered_entry and registered_entry["id"] in {"air-jump", "anti-afk", "fast-climb", "speed"} else "not-game-tested",
+                          "candidate_equivalent": equivalent, "port_status": status, "test_status": "see-VALIDATION.md" if registered_entry and registered_entry["id"] in {"air-jump", "anti-afk", "fast-climb", "speed", "anti-void"} else "not-game-tested",
                           "differences": difference,
                           "imports": re.findall(r"^import\s+([^;\n]+)", text, re.M),
                           "setting_declarations": declarations(text),

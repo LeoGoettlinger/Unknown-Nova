@@ -30,6 +30,7 @@ public final class OfflineSmokeClient implements ClientModInitializer {
     private AirJumpGameChecks movement;
     private AntiAfkGameChecks antiAfk;
     private FastClimbGameChecks fastClimb;
+    private AntiVoidGameChecks antiVoid;
     private String provenance = "development session";
 
     @Override public void onInitializeClient() {
@@ -121,9 +122,16 @@ public final class OfflineSmokeClient implements ClientModInitializer {
                 checkBrowserUnused();
                 Files.writeString(Path.of("fast-climb-game-pass.txt"),
                         "PASS: server-built ladder fixture, controlled climb/Speed timer matrix and isolated real timer-mixin probe.\n" + provenance + "\n");
+                antiVoid = new AntiVoidGameChecks(mc); phase = 8; return;
+            }
+            if (phase == 8) {
+                if (!antiVoid.tick()) return;
+                checkBrowserUnused();
+                Files.writeString(Path.of("anti-void-game-pass.txt"),
+                        "PASS: controlled Anti Void jump range/guard/lifecycle matrix and natural fall/impulse at the world minimum.\n" + provenance + "\n");
                 Files.writeString(Path.of("offline-smoke-pass.txt"),
-                        "PASS: network-isolated title, local world, workspace, passive player, Air Jump, Anti AFK and Fast Climb scenarios; browser unused.\n" + provenance + "\n");
-                System.out.println("OFFLINE_SMOKE: PASS"); phase = 8; mc.stop(); return;
+                        "PASS: network-isolated title, local world, workspace, passive player, Air Jump, Anti AFK, Fast Climb and Anti Void scenarios; browser unused.\n" + provenance + "\n");
+                System.out.println("OFFLINE_SMOKE: PASS"); phase = 9; mc.stop(); return;
             }
             if (++ticks < 80) return;
             ticks = 0;
@@ -148,6 +156,9 @@ public final class OfflineSmokeClient implements ClientModInitializer {
                 default -> { }
             }
         } catch (Throwable failure) {
+            if (antiVoid != null) {
+                try { antiVoid.close(); } catch (Throwable cleanup) { failure.addSuppressed(cleanup); }
+            }
             if (fastClimb != null) {
                 try { fastClimb.close(); } catch (Throwable cleanup) { failure.addSuppressed(cleanup); }
             }

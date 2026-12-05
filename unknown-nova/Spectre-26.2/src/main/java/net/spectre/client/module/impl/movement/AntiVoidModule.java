@@ -17,7 +17,7 @@ import net.spectre.client.module.impl.misc.FreecamModule;
 @Environment(EnvType.CLIENT)
 public final class AntiVoidModule extends ClientModule {
    public AntiVoidModule() {
-      super("anti-void", "Anti Void", "Attempts a jump near the bottom of the world; survival is not guaranteed.", ModuleCategory.MOVEMENT);
+      super("anti-void", "Anti Void", "Attempts a jump while falling near the bottom of the world; survival is not guaranteed.", ModuleCategory.MOVEMENT);
    }
 
    @Override
@@ -29,7 +29,11 @@ public final class AntiVoidModule extends ClientModule {
    private void onTick(TickEvent event) {
       Minecraft mc = Minecraft.getInstance();
       LocalPlayer player = mc.player;
-      if (player == null || mc.level == null || mc.gui.screen() != null || FreecamModule.active != null || player.isPassenger()) return;
-      if (AntiVoidRange.contains(player.getY(), mc.level.getMinY())) player.jumpFromGround();
+      if (player == null || mc.level == null || player.level() != mc.level || mc.gui.screen() != null
+            || mc.gui.overlay() != null || mc.isPaused() || !mc.isWindowActive()
+            || FreecamModule.active != null || FlyModule.active != null || !player.isAlive()
+            || player.isPassenger() || player.isSpectator() || player.getAbilities().flying
+            || player.isFallFlying() || player.onGround()) return;
+      if (AntiVoidRange.shouldJump(player.getY(), mc.level.getMinY(), player.getDeltaMovement().y)) player.jumpFromGround();
    }
 }
