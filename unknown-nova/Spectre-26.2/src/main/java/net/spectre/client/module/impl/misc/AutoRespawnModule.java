@@ -26,7 +26,7 @@ public final class AutoRespawnModule extends ClientModule {
 
    private void onTick(TickEvent event) {
       Minecraft client = Minecraft.getInstance();
-      if (client.player != null && client.screen instanceof DeathScreen) {
+      if (client.player != null && client.gui.screen() instanceof DeathScreen) {
          client.player.respawn();
          client.gui.setScreen(null);
       }
