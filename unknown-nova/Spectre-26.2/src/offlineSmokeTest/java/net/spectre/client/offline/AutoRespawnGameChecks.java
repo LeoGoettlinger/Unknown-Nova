@@ -59,7 +59,7 @@ final class AutoRespawnGameChecks implements AutoCloseable {
                 });
                 // A real DeathScreen object alone must not respawn a healthy player.
                 module.setEnabled(true);
-                var fake = new DeathScreen(Component.literal("Disposable Nova healthy-player fixture"), false);
+                var fake = new DeathScreen(Component.literal("Disposable Nova healthy-player fixture"), false, mc.player);
                 mc.gui.setScreen(fake); TickEvent.dispatchPost();
                 require(requests.get() == 0 && mc.gui.screen() == fake && mc.player.isAlive(), "healthy fake death screen triggered respawn");
                 mc.gui.setScreen(null); module.setEnabled(false); delay.set(20);
