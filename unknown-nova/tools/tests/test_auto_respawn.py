@@ -40,7 +40,8 @@ class AutoRespawnContracts(unittest.TestCase):
         source = (MODULE / 'src/offlineSmokeTest/java/net/spectre/client/offline/AutoRespawnGameChecks.java').read_text()
         for text in ('false, mc.player)', '"kill " + id', 'server.submit(', 'Action.PERFORM_RESPAWN', 'validPosts == 21',
                      'validPosts == 1', 'mc.player == firstLife', 'mc.player == secondLife',
-                     'samples.unregister()', 'packets.unregister()'):
+                     'samples.unregister()', 'packets.unregister()', 'server.getTickCount() - baseline >= 100',
+                     'vanilla kill did not produce server death'):
             self.assertIn(text, source)
         self.assertNotIn('.setHealth(', source)
         self.assertNotIn('event.cancel()', source)

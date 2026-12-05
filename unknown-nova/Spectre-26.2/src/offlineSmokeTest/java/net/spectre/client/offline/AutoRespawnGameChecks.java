@@ -30,6 +30,8 @@ final class AutoRespawnGameChecks implements AutoCloseable {
     private LocalPlayer firstLife, secondLife;
     private DeathScreen deathScreen;
     private CompletableFuture<?> operation;
+    private CompletableFuture<Integer> respawnServerTick;
+    private CompletableFuture<Boolean> secondDeathReady;
     private int phase, ticks, held, validPosts;
     private boolean closed;
 
@@ -43,7 +45,7 @@ final class AutoRespawnGameChecks implements AutoCloseable {
     }
 
     boolean tick() {
-        require(++ticks < 360, "timeout phase=" + phase + "; requests=" + requests.get() + "; posts=" + validPosts);
+        require(++ticks < 600, "timeout phase=" + phase + "; requests=" + requests.get() + "; posts=" + validPosts);
         if (operation != null && operation.isDone()) operation.join();
         switch (phase) {
             case 0 -> {
@@ -99,8 +101,25 @@ final class AutoRespawnGameChecks implements AutoCloseable {
             case 7 -> {
                 require(requests.get() == 1, "duplicate request while awaiting first server respawn");
                 if (mc.player == firstLife || !mc.player.isAlive() || mc.gui.screen() instanceof DeathScreen) return false;
-                secondLife = mc.player; delay.set(0); validPosts = 0;
-                kill(); phase = 8;
+                var server = mc.getSingleplayerServer();
+                if (respawnServerTick == null) {
+                    secondLife = mc.player;
+                    respawnServerTick = server.submit(server::getTickCount);
+                    return false;
+                }
+                if (!respawnServerTick.isDone()) return false;
+                int baseline = respawnServerTick.join();
+                if (secondDeathReady == null) {
+                    var id = mc.player.getUUID();
+                    secondDeathReady = server.submit(() -> server.getTickCount() - baseline >= 100
+                            && server.getPlayerList().getPlayer(id).isAlive());
+                    return false;
+                }
+                if (!secondDeathReady.isDone()) return false;
+                if (!secondDeathReady.join()) { secondDeathReady = null; return false; }
+                // Vanilla respawn protection can ignore an immediate second /kill.
+                // Wait for actual SERVER ticks rather than assuming client frame time.
+                delay.set(0); validPosts = 0; kill(); phase = 8;
             }
             case 8 -> {
                 require(requests.get() <= 2, "duplicate request during second death");
@@ -126,6 +145,7 @@ final class AutoRespawnGameChecks implements AutoCloseable {
         operation = server.submit(() -> {
             // Vanilla kill bypasses Creative invulnerability. Only the disposable player's UUID is targeted.
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "kill " + id);
+            require(!server.getPlayerList().getPlayer(id).isAlive(), "vanilla kill did not produce server death");
             return true;
         });
     }
