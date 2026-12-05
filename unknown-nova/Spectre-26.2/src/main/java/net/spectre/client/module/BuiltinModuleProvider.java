@@ -24,6 +24,7 @@ import net.spectre.client.module.impl.combat.SpearLungeModule;
 import net.spectre.client.module.impl.combat.TriggerbotModule;
 import net.spectre.client.module.impl.combat.WTapRecodeModule;
 import net.spectre.client.module.impl.misc.AirStuckModule;
+import net.spectre.client.module.impl.misc.AntiAfkModule;
 import net.spectre.client.module.impl.misc.AmethystBypassModule;
 import net.spectre.client.module.impl.misc.AntiTrapModule;
 import net.spectre.client.module.impl.misc.AntiVanishModule;
@@ -150,6 +151,7 @@ public final class BuiltinModuleProvider implements ModuleProvider {
          new AutoClickerModule(),
          new AutoEatModule(),
          new AutoReplenishModule(),
+         new AntiAfkModule(),
          new AutoReconnectModule(),
          new AutoRespawnModule(),
          new AntiVanishModule(),

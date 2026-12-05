@@ -8,7 +8,7 @@ Unknown Nova soll ein Minecraft-Fabric-Client mit der Oberfläche von Donut und 
 
 Unter [`unknown-nova/`](unknown-nova/) liegt als **erster Ausgangspunkt** der Quellcode von Spectre 0.9.1 für Minecraft 26.2. Der angezeigte Modname wurde in Unknown Nova geändert. Die interne Mod-ID `spectre`, Ressourcenpfade und Konfigurationen bleiben vorerst unverändert, um die Spectre-Basis nicht zu beschädigen. Nicht gleichzeitig mit Spectre installieren.
 
-**Neu portiert:** Auto Respawn aus Meteor (ohne Meteors Todespunkt-Wegpunkt), Air Jump mit optionaler Höhenhaltung und Meteors Parkour-Kantensprung als „At Edge“-Option im bestehenden Auto Jump statt als doppeltes Modul. Hinzu kommen Fast Climb (Geschwindigkeitsmodus) und Anti Void (Sprungmodus; kein garantierter Schutz). Die übrigen Meteor- und LiquidBounce-Module und Donuts Module sind noch nicht systematisch portiert oder zusammengeführt. Die Spectre-Workspace-Oberfläche wurde an Donuts Farbpalette angelehnt und umbenannt; sie ist noch keine vollständige Portierung der Donut-UI. Der Launcher startet noch kein Unknown Nova. Die Ausgangsprojekte wurden unter `upstream/` entpackt; sie sind keine eingebundenen Mods. `launcher/` enthält den unveränderten LiquidLauncher als Ausgangsbasis, startet aber weiterhin LiquidBounce und kommuniziert mit dessen Diensten. Die Zusammenführung erfordert die Anpassung an Minecraft 26.2 und die jeweilige Modul- und UI-Architektur; bloßes Zusammenkopieren würde nicht funktionieren.
+**Neu portiert:** Auto Respawn aus Meteor (ohne Meteors Todespunkt-Wegpunkt), Air Jump mit optionaler Höhenhaltung und Meteors Parkour-Kantensprung als „At Edge“-Option im bestehenden Auto Jump statt als doppeltes Modul. Hinzu kommen Fast Climb (Geschwindigkeitsmodus), Anti Void (Sprungmodus; kein garantierter Schutz) und ein eingeschränktes Anti AFK (Springen/Schwingen, keine Nachrichten oder Drehung). Die übrigen Meteor- und LiquidBounce-Module und Donuts Module sind noch nicht systematisch portiert oder zusammengeführt. Die Spectre-Workspace-Oberfläche wurde an Donuts Farbpalette angelehnt und umbenannt; sie ist noch keine vollständige Portierung der Donut-UI. Der Launcher startet noch kein Unknown Nova. Die Ausgangsprojekte wurden unter `upstream/` entpackt; sie sind keine eingebundenen Mods. `launcher/` enthält den unveränderten LiquidLauncher als Ausgangsbasis, startet aber weiterhin LiquidBounce und kommuniziert mit dessen Diensten. Die Zusammenführung erfordert die Anpassung an Minecraft 26.2 und die jeweilige Modul- und UI-Architektur; bloßes Zusammenkopieren würde nicht funktionieren.
 
 ## Basis bauen
 
@@ -19,6 +19,8 @@ gradle :Spectre-26.2:build
 ```
 
 Unter Windows kann alternativ das mitgelieferte `build.ps1` verwendet werden. Das Build-Ergebnis liegt unter `unknown-nova/Spectre-26.2/build/libs/`; wegen der beibehaltenen internen Identität heißt die Datei derzeit noch `spectre-...jar`. Für die Installation werden Fabric Loader 0.19.3 oder neuer und Fabric API 0.155.2+26.2 benötigt. Die GitHub Action „Build Unknown Nova“ baut die Basis und stellt die JAR-Dateien als Artefakt bereit. Ein Build ersetzt keinen Spieltest.
+
+Der detaillierte Arbeitsstand und die nächsten Schritte stehen in [Plan.md](Plan.md).
 
 ## Nächste Schritte
 
