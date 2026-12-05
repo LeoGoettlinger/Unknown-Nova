@@ -2,7 +2,7 @@
 
 ## Stand dieser Änderungen
 
-Dies sind überprüfbare erste Umsetzungsschritte, **keine vollständige Umsetzung von Plan.md**. Java-25-Build, Bewegungs-/Workspace-/Medienchecks, Paketprüfung, 60 Python-Tests und netzisolierte Minecraft-Entwicklungs-/Produktions-JAR-Starts mit begrenzten Air-Jump-/Anti-AFK-Szenarien bis in eine lokale Creative-Welt sind im CI bestanden; siehe [Prüfprotokoll](VALIDATION.md). Die vollständigen Upstream-Clients werden nicht als zusätzliche JARs eingebettet: Ihre verschiedenen Minecraft-APIs, Registrierungen, Eventbusse und Mixins würden miteinander konkurrieren. Stattdessen bleibt eine Registry mit explizit adaptierten Funktionen das Ziel.
+Dies sind überprüfbare erste Umsetzungsschritte, **keine vollständige Umsetzung von Plan.md**. Java-25-Build, Bewegungs-/Workspace-/Medienchecks, Paketprüfung, 68 Python-Tests und netzisolierte Minecraft-Entwicklungs-/Produktions-JAR-Starts mit begrenzten Air-Jump-/Anti-AFK-/Fast-Climb-/Anti-Void-Szenarien bis in eine lokale Creative-Welt sind im CI bestanden; siehe [Prüfprotokoll](VALIDATION.md). Die vollständigen Upstream-Clients werden nicht als zusätzliche JARs eingebettet: Ihre verschiedenen Minecraft-APIs, Registrierungen, Eventbusse und Mixins würden miteinander konkurrieren. Stattdessen bleibt eine Registry mit explizit adaptierten Funktionen das Ziel.
 
 ### Implementierte Grundlagen (Funktionsabnahme weiterhin offen)
 
@@ -72,3 +72,7 @@ Der nächste Funktionsport ergänzt Meteors sichtbaren Client-Spin im vorhandene
 ## Fast-Climb-Timer: neuester begrenzt geprüfter Teilport
 
 Geschwindigkeitsmodus bleibt Standard; optionaler Client-Timer (1.436, 1…5) ergänzt. Nur ein gemeinsamer Timer-Hook: zulässiges Fast Climb vor Speed, nie Multiplikation, aktuelle Guards statt gespeicherter Climb-Overrides. Der bisherige Speed-Timer wird bei Stopbedingungen freigegeben. 64 Python-Tests, Java-25-Build/Helferchecks/Paketprüfung und beide netzisolierten Entwicklungs-/Produktions-JAR-Spieljobs bestanden ([CI 47552739750](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47552739750)). Kontrollierte Leiter-/Zustandschecks und isolierter realer Timer-Probe, keine allgemeine Speed-/Fast-Climb-Freigabe. [Details](FAST-CLIMB.md), [exakter Nachweis](VALIDATION.md).
+
+## Anti Void: begrenzt geprüfter Jump-Modus
+
+Nur bei negativem Y-Tempo ohne Bodenkontakt im bestehenden inklusiven 15-Block-Fenster; keine wiederholten Impulse während Aufstieg/Stillstand. Zusätzliche Menü-/Overlay-/Pause-/Fokus-/Welt-/Flugzustands-Guards, weiterhin keine persistent aktivierte Bewegung und kein neuer Dienst. Reine Randwertchecks, kontrollierte Modultests und natürlicher Fall/Clientimpuls in einem serverseitig freigeräumten Creative-Schacht in beiden Spieljobs bestanden; 68 Python-Tests, Java-25-Build/Helferchecks/Paketprüfung grün ([CI 47566786094](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47566786094)). Kein Survival-/Serverrettungsnachweis; Flight bleibt offen. [Details](ANTI-VOID.md), [exakter Nachweis](VALIDATION.md).

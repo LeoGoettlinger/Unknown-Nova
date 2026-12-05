@@ -1,5 +1,21 @@
 # Prüfprotokoll – 2026-12-05
 
+## Verifizierter Anti-Void-Sprungmodus mit natürlichem Grenzübertritt
+
+- Build-/Spieltest-Commit: **`94aa3572bb909e1f2a06d39e78e3f31412eb60aa`** auf `arena/6cb35b11-unknown-nova`.
+- [CI-Lauf 47566786094: BESTANDEN](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47566786094), alle vier Jobs `source-checks`, `build`, `offline-smoke`, `production-offline-smoke` erfolgreich.
+- **68 Python-Tests**, Referenz-/Inventarprüfung, Java-25-Build, erweiterte `AntiVoidRangeChecks`/übrige Bewegungs-, Workspace-/Medienchecks und Produktionspaketprüfung bestanden. Lokal Python-/Inventar-/Diffprüfung; Java-/Spielausführung im CI.
+- Bestehender Jump-Modus jetzt nur bei endlichem, negativem Y-Tempo und ohne Bodenkontakt im bisherigen inklusiven Fenster Minimum-Y bis Minimum-Y−15. Kein wiederholter Impuls während Aufstieg/Stillstand. Zusätzliche Guards für Overlay/Pause/Fokus, Weltzuordnung, Fly/Tod/Spectator/Flug/Gleiten. Kein neues Setting, keine persistierte Aktivierung, keine Fly-Übernahme, Teleport-/Fall-Distance-Manipulation oder neuen Dienste im Produktionsmodul.
+- Reine Grenzwertchecks einschließlich negativer/positiver/extremer Dimensionsminima, beider Höhenränder, Stillstand/signierter Null/Aufstieg und NaN/Unendlichkeit bestanden.
+- Beide Spieljobs bestanden eine kontrollierte Public-Event-Matrix: Höhenränder, außerhalb des Fensters, Aufstieg/Stillstand/Boden, Menü, simulierter vorhandener GLFW-Fokuscallback, synthetischer Todes-/Flugzustand, tatsächliches Fly-Modul, synthetischer Freecam-Aktivzeiger, Deaktivieren/Reaktivieren. Die kontrollierte Matrix setzt Position/Geschwindigkeit/Gesundheit ausdrücklich synthetisch, testet aber das registrierte Modul.
+- Anschließend auf dem integrierten Vanilla-Server einen Schacht freigeräumt und sieben Blöcke über der unteren Weltgrenze teleportiert. Nach Client-Empfang beobachten ausschließlich passive PRE-Listener den natürlichen Fall über der Grenze und den echten Anti-Void-Sprungimpuls beim Grenzübertritt. Kein manuelles Tick-Dispatch, Positions-/Boden-/Geschwindigkeitsschreiben oder Jump-Aufruf während dieses Fallabschnitts durch den Treiber. Der Aufwärtsimpuls muss den anschließenden Vanilla-Physikschritt überstehen. Danach Listener entfernt und serverseitig zurückteleportiert.
+- Beide Jobs verlangen `anti-void-game-pass.txt` zusätzlich zu den bisherigen drei Modulmarkern; allgemeiner Passmarker erst nach dieser Phase. In beiden bisherigen Evidenzartefakten enthalten. Produktions-JAR erneut unverändert aus demselben Build mit Ursprungs-/SHA-256-Prüfung und separatem Testtreiber, Spieltests ohne externe Netzwerkverbindung. Air Jump/Anti AFK/Fast Climb und Start-/UI-/Browser-nicht-initialisiert-Prüfungen erneut bestanden.
+- Weiterhin **119 Module, 818 modulbezogene Controls**. Anti Void bleibt Teilport: **Flight fehlt**, keine Übernahme konkurrierender Fly-Aktivierungen.
+
+**Grenzen:** Natürlicher Fall in Creative prüft einen lokalen Clientimpuls, nicht Survival-Schaden/Rettung oder unabhängige Serverakzeptanz. Kein echtes Sterben/Respawn, keine echte Freecam-/Reit-/Spectator-/Elytra-Bedienung, keine vollständigen Welt-/Disconnect-/Effekt-/Modulkonfliktszenarien. Fokus ist simuliert, Overlay/Pause nur Quellguard, andere Plattformen offen. `jumpFromGround()` behält Vanilla-Sprint-/Effektsemantik; die X/Z-Assertions gelten mit Sprint aus. Kein Zurücksetzen der Fallhöhe oder garantierter Weg auf sicheren Boden. [Verhalten und genaue Grenzen](ANTI-VOID.md).
+
+Nachfolgende Dokumentationsänderungen verändern den oben getesteten Produktions-/Treiberstand nicht. Kein Release und kein Merge nach `main`.
+
 ## Verifizierter Fast-Climb-Timer und gemeinsame Timerzuständigkeit
 
 - Build-/Spieltest-Commit: **`afa85f2529b09a53988c7d2a9963561df963cfdf`** auf `arena/6cb35b11-unknown-nova`.

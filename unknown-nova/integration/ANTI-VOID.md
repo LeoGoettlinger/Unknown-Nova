@@ -1,6 +1,6 @@
 # Anti Void: guarded Jump mode
 
-Status: implementation and test fixtures added; new Java/game CI result pending. Flight mode is still not ported. No guarantee of survival or server acceptance.
+Status: controlled matrix and natural Creative fall/impulse passed in [CI 47566786094](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47566786094), exact code `94aa3572bb909e1f2a06d39e78e3f31412eb60aa`; all four jobs successful. 68 Python checks, Java 25 build/helper checks and production packaging passed. Java/game execution was in CI, not local. Flight mode is still not ported. No guarantee of survival or server acceptance.
 
 ## Behavior and upstream differences
 

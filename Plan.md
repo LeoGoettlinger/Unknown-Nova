@@ -7,7 +7,7 @@ Projektleitung: SampleCraft. Ziel: ein Fabric-Client für Minecraft **26.2** mit
 - [x] Spectre 0.9.1 als Client-Basis importiert; angezeigter Modname und Projektleitung angepasst. Fabric-ID und Datenpfade wurden inzwischen auf `unknown-nova` getrennt (noch nicht im Spiel verifiziert). Java-/Ressourcen-/Profilformatnamen bleiben vorerst `spectre`; parallele Spectre-Installation wird ausdrücklich blockiert.
 - [x] Ursprungsprojekte und Lizenztexte entpackt: Donut, Meteor und LiquidBounce unter `upstream/`, LiquidLauncher unter `launcher/`.
 - [x] Spectres Workspace an Donuts Farbpalette angelehnt; noch keine vollständige Donut-UI.
-- [x] Aus Meteor übernommen bzw. adaptiert: Auto Respawn (ohne Todespunkt-Wegpunkt), Air Jump, Parkour als Auto-Jump-Option, Anti Void (nur Sprungmodus), Fast Climb (Geschwindigkeitsmodus und optionaler Client-Timer) und Anti AFK (Springen/Schwingen und inzwischen optionaler Client-Spin; weitere Upstream-Aktionen offen).
+- [x] Aus Meteor übernommen bzw. adaptiert: Auto Respawn (ohne Todespunkt-Wegpunkt), Air Jump, Parkour als Auto-Jump-Option, Anti Void (abgesicherter Sprungmodus; Flight fehlt), Fast Climb (Geschwindigkeitsmodus und optionaler Client-Timer) und Anti AFK (Springen/Schwingen und inzwischen optionaler Client-Spin; weitere Upstream-Aktionen offen).
 - [x] GitHub-Actions-Build und ein Grenzwerttest für Anti Void eingerichtet. Ein erfolgreicher Build ist kein Nachweis für Funktion im Spiel.
 
 ## Umsetzungsschritt 2026-12-05
@@ -67,6 +67,13 @@ Bedienung, Datenschutzgrenzen und offene manuelle Tests: [UI-Integrationsstand](
 - [x] Bestehenden Speed-Timer-Hook auf gemeinsame Live-Auswertung umgestellt: Fast Climb hat bei zulässigem Klettern Vorrang, sonst Speed, keine Multiplikation. Speed-Timerreste bei Stopbedingungen beseitigt; gemeinsame Menü-/Fokus-/Bewegungs-Guards, keine zweite Timerinjektion oder eigener Dienst.
 - [x] Reine Zuständigkeits-/Grenzwertchecks und kontrollierte Spieltests mit serverseitig aufgebauter Leiter, Mode-/Disable-/Guardprüfungen, Speed-Rückkehr nach Verlassen und echtem isoliertem Timer-Mixin-Probe bestanden. Beide netzisolierten Entwicklungs-/Produktions-JAR-Jobs grün; 64 Python-Tests, Java-25-Build und Paketprüfung bestanden. [CI 47552739750](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47552739750), [Bedienung/Testgrenzen](unknown-nova/integration/FAST-CLIMB.md).
 - [ ] Natürliches Langzeitklettern, Vines/Powder Snow/Ausrüstung, vollständige Lebenszyklen und alle Speed-/Modulkonflikte separat abnehmen. Keine Garantie für Multiplayer oder serverseitige Beschleunigung.
+
+## Achter Umsetzungsschritt: Anti-Void-Sprungmodus absichern und im Spiel prüfen
+
+- [x] Bisheriges Höhenfenster/Modul-ID beibehalten; Impuls nur bei tatsächlichem Abstieg ohne Bodenkontakt. Kein wiederholter Jump-/Sprintimpuls während Aufstieg/Stillstand. Zusätzliche Menü-/Overlay-/Pause-/Fokus-/Spieler-/Flugzustands-Guards; kein Warteschlangen- oder Fly-Aktivierungszustand.
+- [x] Reine Randwertchecks und kontrollierte Live-Modulmatrix ergänzt; natürlicher Fall durch die untere Weltgrenze in einem serverseitig freigeräumten Wegwerf-Schacht mit passiv beobachtetem registriertem PRE-Sprungimpuls geprüft. Keine künstlichen Physikimpulse oder Positionsschreibzugriffe während dieses Fallabschnitts durch den Treiber.
+- [x] Beide netzisolierten Entwicklungs-/unveränderten Produktions-JAR-Spieltests samt verpflichtendem neuem Anti-Void-Marker bestanden; 68 Python-Tests, Java-25-Build/Helferchecks und Paketprüfung grün. [CI 47566786094](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47566786094), [Verhalten/Testgrenzen](unknown-nova/integration/ANTI-VOID.md).
+- [ ] Flight-Modus mit sicherer Zuständigkeit für Fly, Survival-Schaden/Rettung, vollständige Lebenszyklus-/Modulkonflikt- und Serverakzeptanzprüfungen bleiben offen. Ein Creative-Clientimpuls ist keine Rettungsgarantie.
 
 ## 1. Grundlage und Qualität
 
