@@ -1052,7 +1052,7 @@
     {
       "id": "anti-afk",
       "name": "Anti AFK",
-      "description": "Periodically jumps or swings while in game; does not guarantee an AFK bypass.",
+      "description": "Periodic jump/swing and optional client spin; does not guarantee an AFK bypass.",
       "category": "Misc",
       "action": false,
       "hold": false,
@@ -1073,6 +1073,17 @@
           "type": "Number",
           "default": "30",
           "range": "5 to 300"
+        },
+        {
+          "label": "Spin (client)",
+          "type": "Boolean",
+          "default": "Off"
+        },
+        {
+          "label": "Spin speed (degrees/tick)",
+          "type": "Number",
+          "default": "7",
+          "range": "-30 to 30"
         }
       ],
       "source": "Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/AntiAfkModule.java"

@@ -10,7 +10,7 @@
       "dependency_manifests": [
         {
           "path": "unknown-nova/Spectre-26.2/build.gradle",
-          "sha256": "4cadfe693ac8042ad1f8a8202c9d5984530f2c20458c48e657ab9b0a8156324a"
+          "sha256": "21ccca15e64b7f3af9d63c3a5e18af93863df48003b1c669a09a81929bfe64a5"
         },
         {
           "path": "unknown-nova/gradle.properties",
@@ -4052,40 +4052,74 @@
     },
     {
       "project": "unknown-nova",
+      "kind": "support",
+      "class": "AntiAfkCycle",
+      "name": "AntiAfkCycle",
+      "path": "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/AntiAfkCycle.java",
+      "sha256": "2033ee1189015f35080c2784cf043615486cf3340e624db4924a407d186a015e",
+      "candidate_equivalent": null,
+      "port_status": "unregistered-source",
+      "test_status": "not-game-tested",
+      "differences": "Behavior and settings not compared; name matches are review candidates only.",
+      "imports": [],
+      "setting_declarations": [
+        {
+          "line": 5,
+          "declaration": "private int period = 600;"
+        },
+        {
+          "line": 6,
+          "declaration": "private int remaining = period;"
+        }
+      ],
+      "keybind_declarations": []
+    },
+    {
+      "project": "unknown-nova",
       "kind": "module",
       "class": "AntiAfkModule",
       "name": "Anti AFK",
       "path": "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/AntiAfkModule.java",
-      "sha256": "f72a8ef808a61730c7954cab75447b00c1e6bc34f311aa5388342e7b47eb352f",
+      "sha256": "b1f34298f1ec9c7ed860a13c830b4c20d44c9b6859884ecd1a0562967417868e",
       "candidate_equivalent": "anti-afk",
       "port_status": "base-registered-unverified",
-      "test_status": "not-game-tested",
+      "test_status": "see-VALIDATION.md",
       "differences": "Behavior and settings not compared; name matches are review candidates only.",
       "imports": [
         "net.fabricmc.api.EnvType",
         "net.fabricmc.api.Environment",
         "net.minecraft.client.Minecraft",
+        "net.minecraft.client.multiplayer.ClientLevel",
         "net.minecraft.client.player.LocalPlayer",
         "net.minecraft.world.InteractionHand",
         "net.spectre.client.event.Stage",
         "net.spectre.client.event.impl.TickEvent",
         "net.spectre.client.module.ClientModule",
         "net.spectre.client.module.ModuleCategory",
+        "net.spectre.client.module.impl.movement.FlyModule",
         "net.spectre.client.module.setting.BooleanSetting",
         "net.spectre.client.module.setting.NumberSetting"
       ],
       "setting_declarations": [
         {
-          "line": 22,
+          "line": 24,
           "declaration": "private final BooleanSetting jump = this.addSetting(\"jump\", new BooleanSetting(\"Jump\", true));"
         },
         {
-          "line": 23,
+          "line": 25,
           "declaration": "private final BooleanSetting swing = this.addSetting(\"swing\", new BooleanSetting(\"Swing\", false));"
         },
         {
-          "line": 24,
+          "line": 26,
           "declaration": "private final NumberSetting interval = this.addSetting(\"interval\", new NumberSetting(\"Interval (seconds)\", 30, 5, 300).step(1));"
+        },
+        {
+          "line": 27,
+          "declaration": "private final BooleanSetting spin = this.addSetting(\"spin\", new BooleanSetting(\"Spin (client)\", false));"
+        },
+        {
+          "line": 28,
+          "declaration": "private final NumberSetting spinSpeed = this.addSetting(\"spin-speed\", new NumberSetting(\"Spin speed (degrees/tick)\", 7, -30, 30).step(1));"
         }
       ],
       "keybind_declarations": [],
@@ -4106,6 +4140,17 @@
           "type": "Number",
           "default": "30",
           "range": "5 to 300"
+        },
+        {
+          "label": "Spin (client)",
+          "type": "Boolean",
+          "default": "Off"
+        },
+        {
+          "label": "Spin speed (degrees/tick)",
+          "type": "Number",
+          "default": "7",
+          "range": "-30 to 30"
         }
       ],
       "default_key": null
@@ -7844,7 +7889,7 @@
       "sha256": "35847e3fdeca04ab3981d68bc771f063d47fe57405cb18ce0e733f2605f83c2f",
       "candidate_equivalent": "air-jump",
       "port_status": "base-registered-unverified",
-      "test_status": "not-game-tested",
+      "test_status": "see-VALIDATION.md",
       "differences": "Behavior and settings not compared; name matches are review candidates only.",
       "imports": [
         "net.fabricmc.api.EnvType",
@@ -28690,7 +28735,7 @@
       "candidate_equivalent": "anti-afk",
       "port_status": "partial-port-unverified",
       "test_status": "not-game-tested",
-      "differences": "Jump/swing only; rotation, messages and other behavior missing.",
+      "differences": "Jump/swing and opt-in client spin adapted; guard/timing behavior differs. Server-only rotation, sneak, strafe, hotbar switching and messages not ported. See integration/ANTI-AFK.md for scope/tests.",
       "imports": [
         "meteordevelopment.meteorclient.events.world.TickEvent",
         "meteordevelopment.meteorclient.settings.*",

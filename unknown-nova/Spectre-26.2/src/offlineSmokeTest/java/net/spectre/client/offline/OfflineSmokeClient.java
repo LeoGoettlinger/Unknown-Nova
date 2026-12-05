@@ -28,6 +28,7 @@ public final class OfflineSmokeClient implements ClientModInitializer {
     private int phase;
     private int ticks;
     private AirJumpGameChecks movement;
+    private AntiAfkGameChecks antiAfk;
     private String provenance = "development session";
 
     @Override public void onInitializeClient() {
@@ -105,9 +106,16 @@ public final class OfflineSmokeClient implements ClientModInitializer {
                 checkBrowserUnused();
                 Files.writeString(Path.of("air-jump-game-pass.txt"),
                         "PASS: live LocalPlayer public-event matrix and natural client-physics takeoff, extra jump, landing and mouse rearm.\n" + provenance + "\n");
+                antiAfk = new AntiAfkGameChecks(mc); phase = 6; return;
+            }
+            if (phase == 6) {
+                if (!antiAfk.tick()) return;
+                checkBrowserUnused();
+                Files.writeString(Path.of("anti-afk-game-pass.txt"),
+                        "PASS: controlled Anti AFK spin/guard/timer fixtures plus one real registered PRE tick.\n" + provenance + "\n");
                 Files.writeString(Path.of("offline-smoke-pass.txt"),
-                        "PASS: network-isolated title, local world, workspace, passive player and Air Jump scenarios; browser unused.\n" + provenance + "\n");
-                System.out.println("OFFLINE_SMOKE: PASS"); phase = 6; mc.stop(); return;
+                        "PASS: network-isolated title, local world, workspace, passive player, Air Jump and Anti AFK scenarios; browser unused.\n" + provenance + "\n");
+                System.out.println("OFFLINE_SMOKE: PASS"); phase = 7; mc.stop(); return;
             }
             if (++ticks < 80) return;
             ticks = 0;
@@ -132,6 +140,9 @@ public final class OfflineSmokeClient implements ClientModInitializer {
                 default -> { }
             }
         } catch (Throwable failure) {
+            if (antiAfk != null) {
+                try { antiAfk.close(); } catch (Throwable cleanup) { failure.addSuppressed(cleanup); }
+            }
             if (movement != null) {
                 try { movement.close(); } catch (Throwable cleanup) { failure.addSuppressed(cleanup); }
             }

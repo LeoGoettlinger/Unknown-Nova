@@ -106,7 +106,12 @@ class IntegrationContracts(unittest.TestCase):
         lb = next(u for u in data["units"] if u["project"] == "liquidbounce" and u["class"] == "ModuleAirJump")
         self.assertEqual(lb["port_status"], "partial-port-unverified")
         self.assertEqual(lb["candidate_equivalent"], "air-jump")
-        self.assertTrue(all(u["test_status"] == "not-game-tested" for u in data["units"]))
+        # Bounded client scenarios are documented separately, never upgraded to
+        # a blanket game/platform certification in this syntactic inventory.
+        self.assertTrue(all(u["test_status"] in {"not-game-tested", "see-VALIDATION.md"} for u in data["units"]))
+        pointed = [u for u in data["units"] if u["test_status"] == "see-VALIDATION.md"]
+        self.assertEqual({u["registered_id"] for u in pointed}, {"air-jump", "anti-afk"})
+        self.assertTrue(all(u["project"] == "unknown-nova" and u["kind"] == "module" for u in pointed))
         base_modules = [u for u in data["units"] if u.get("registered_id")]
         self.assertEqual(len(base_modules), 119)
 
