@@ -2,7 +2,7 @@
 
 ## Stand dieser Änderungen
 
-Dies ist ein überprüfbarer erster Umsetzungsschritt, **keine vollständige Umsetzung von Plan.md**. Die vollständigen Upstream-Clients werden nicht als zusätzliche JARs eingebettet: Ihre verschiedenen Minecraft-APIs, Registrierungen, Eventbusse und Mixins würden miteinander konkurrieren. Stattdessen bleibt eine Registry mit explizit adaptierten Funktionen das Ziel.
+Dies ist ein überprüfbarer erster Umsetzungsschritt, **keine vollständige Umsetzung von Plan.md**. Java-25-Build, Bewegungschecks, Paketprüfung und Python-/Inventarprüfungen sind im CI bestanden; siehe [Prüfprotokoll](VALIDATION.md). Die vollständigen Upstream-Clients werden nicht als zusätzliche JARs eingebettet: Ihre verschiedenen Minecraft-APIs, Registrierungen, Eventbusse und Mixins würden miteinander konkurrieren. Stattdessen bleibt eine Registry mit explizit adaptierten Funktionen das Ziel.
 
 ### Implementiert, aber nicht im Spiel verifiziert
 
@@ -27,12 +27,12 @@ Dies ist ein überprüfbarer erster Umsetzungsschritt, **keine vollständige Ums
 - **Keine vollständige Modulfusion.** Das Inventar ist eine statische Startliste. Geerbte und dynamisch erzeugte Einstellungen, indirekte Abhängigkeiten, semantische Äquivalenz, Eventreihenfolge und Mixin-Kollisionen sind noch nicht vollständig analysiert. Hilfsdateien sind nicht nutzbare Module. Keine automatisch abgehakten Portierungen durch Namensgleichheit.
 - **Launcher unverändert.** LiquidLauncher bleibt die vorgesehene Basis. Seine LiquidBounce-Build-API, Konten, Marketplace, Downloads und Datenpfade dürfen nicht als Nova ausgegeben werden. Noch keine vertrauenswürdig veröffentlichte Nova-Quelle, keine implementierte Nova-Installations-/Updatekette, keine MSA-/Java-/Instanz-/Offline-Abnahme.
 - **Kein vollständiges Branding-/Addon-Upgrade.** Spectre-Ressourcen und interne Namen bleiben; parallele Installation gesperrt.
-- **Vollständiger Java-Build und Spieltests ausstehend.** Die Python-Tests prüfen Dateisystemverhalten und Quellverträge, nicht die Minecraft-API oder Runtime. Auch ein grünes CI wäre kein Spieltest.
+- **Spiel- und Offline-Starttests ausstehend.** Der vollständige Java-25-Build einschließlich Bewegungschecks und Paketprüfung ist im CI bestanden. Die Python-Tests prüfen Dateisystemverhalten und Quellverträge, nicht die Minecraft-Runtime. Das grüne CI ist kein Spieltest.
 - **Sicherheit/Lizenzen:** Konten-/Proxygeheimnisse noch unverschlüsselt; Browser-/Native-/transitive Abhängigkeiten nicht vollständig geprüft. Keine pauschale Sicherheits- oder Lizenzfreigabe.
 
 ## Reihenfolge der weiteren Umsetzung
 
-1. Java-Build in erreichbarer Zielumgebung ausführen, Fabric-Start in einer frischen 26.2-Instanz prüfen. Metadaten-/Pfadwechsel und MCEF-Verhalten zuerst absichern.
+1. Den erfolgreichen CI-Build als Ausgangspunkt nutzen und Fabric-Start in einer frischen 26.2-Instanz prüfen. Metadaten-/Pfadwechsel und MCEF-Verhalten zuerst absichern.
 2. Offline-/Einzelspieler-Abnahme gemäß [OFFLINE.md](OFFLINE.md), danach Air Jump und die bestehenden Teilports mit konkurrierenden Modulen testen. Fehler korrigieren, nicht durch Entfernen von Tests verdecken.
 3. Donut-UI an die **eine** bestehende Registry anbinden; alle 119 Basis-Module und sämtliche registrierten Einstellungen erreichbar machen. Erst danach jeweils kleine Moduleinheiten mitsamt Einstellungen/Abhängigkeiten portieren und testen.
 4. Für jeden Inventareintrag semantischen Vergleich und separate Tests dokumentieren; möglichst Modi statt Duplikate. Serverabhängige Funktionen im Einzelspieler nachvollziehbar deaktivieren/kennzeichnen.

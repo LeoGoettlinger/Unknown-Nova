@@ -2,7 +2,7 @@
 
 Projektleitung: **SampleCraft**. Ziel ist ein Fabric-Client für **Minecraft 26.2**, mit Donut-Oberfläche und zusammengeführten Funktionen aus Spectre, Donut, Meteor und LiquidBounce. Urheber und Lizenzen der Ausgangsprojekte bleiben erhalten.
 
-> **Entwicklungsstand, kein fertiger Gesamtclient.** Die vollständige Donut-UI, die meisten fremden Module und der Unknown-Nova-Launcher sind noch nicht integriert. Die aktuellen Änderungen sind noch nicht im Spiel oder als vollständiger Java-Build verifiziert. Siehe [Plan.md](Plan.md) und [Integrationsstatus](unknown-nova/integration/README.md).
+> **Entwicklungsstand, kein fertiger Gesamtclient.** Die vollständige Donut-UI, die meisten fremden Module und der Unknown-Nova-Launcher sind noch nicht integriert. Der Java-25-Build und die automatisierten Prüfungen bestehen in GitHub Actions; Spiel- und Offline-Starttests stehen aus. [Prüfprotokoll](unknown-nova/integration/VALIDATION.md). Siehe [Plan.md](Plan.md) und [Integrationsstatus](unknown-nova/integration/README.md).
 
 ## Ohne eigenen Server
 
@@ -14,7 +14,7 @@ Die Mod ist ausschließlich clientseitig (`environment: client`); ein eigener Un
 
 - Spectre 0.9.1 als Basis; **119 registrierte Module** laut generierter Quellreferenz. Das ist keine Aussage über fehlerfreie Funktion im Spiel.
 - Meteor-Teilportierungen: Auto Respawn, Air Jump, Parkour als „At Edge“ in Auto Jump, Anti Void (nur Jump), Fast Climb (nur Speed), Anti AFK (nur Jump/Swing).
-- LiquidBounces **Double Jump** als zusätzlicher Modus im vorhandenen **Air Jump**. „Free“ bleibt Standard; „Maintain Level“ gilt nur dort. Double Jump gewährt nach Bodenkontakt einen Zusatzsprung, nicht beim Einschalten in der Luft. GhostBlock ist nicht portiert. Neue Logik-/Grenzwerttests sind an Gradles `check` angeschlossen, hier aber noch nicht mit einem JDK ausgeführt.
+- LiquidBounces **Double Jump** als zusätzlicher Modus im vorhandenen **Air Jump**. „Free“ bleibt Standard; „Maintain Level“ gilt nur dort. Double Jump gewährt nach Bodenkontakt einen Zusatzsprung, nicht beim Einschalten in der Luft. GhostBlock ist nicht portiert. Die neuen Logik-/Grenzwerttests sind an Gradles `check` angeschlossen und im CI bestanden.
 - Eigene Fabric-ID **`unknown-nova`**, Entwicklungsartefakt **`unknown-nova-0.1.0-dev+mc26.2.jar`**, Konfiguration unter **`config/unknown-nova/`**, Baupläne unter **`unknown-nova/schematics/`**.
 - Interne Java-Pakete, Ressourcen, Addon-API und Profilformat behalten vorerst Spectre-Namen. **Nicht parallel mit Spectre installieren**; Fabric blockiert diese Kombination ausdrücklich. Alte Addons sind damit nicht automatisch kompatibel.
 - Statisches [Quelleninventar](unknown-nova/integration/INVENTORY.md) mit Einstellungsdeklarationen, Imports, Quellhashes, möglichen Äquivalenten, Portierungsstatus und Mixin-Zielausdrücken. Namensmatches sind keine Funktionsgleichheit; dynamische/geerbte Einstellungen und transitive Abhängigkeiten sind noch manuell zu prüfen.
@@ -48,7 +48,7 @@ gradle :Spectre-26.2:movementChecks
 
 Die JARs liegen unter `unknown-nova/Spectre-26.2/build/libs/`. Windows: alternativ `unknown-nova/build.ps1` mit JDK 25 verwenden; dortige Ausgabe unter `unknown-nova/dist/`. Die `-sources.jar` ist **nicht** die installierbare Mod. Installationsversuche nur mit einer separaten Testinstanz und Wegwerf-Welten durchführen, nicht mit wichtigen Spielständen.
 
-Die GitHub Action prüft Python-Tests und generierte Dateien, baut mit JDK 25, führt die isolierten Java-Bewegungschecks aus und prüft das Produktionspaket. Ihr tatsächliches Ergebnis muss separat geprüft werden; eine Workflow-Datei ist kein erfolgreicher Build und ein erfolgreicher Build kein Spieltest. Artefakte heißen ausdrücklich **development-client**.
+Die GitHub Action prüft Python-Tests und generierte Dateien, baut mit JDK 25, führt die isolierten Java-Bewegungschecks aus und prüft das Produktionspaket. [Lauf 47515979912](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47515979912) ist erfolgreich; Umfang und Grenzen stehen im [Prüfprotokoll](unknown-nova/integration/VALIDATION.md). Ein erfolgreicher Build ist kein Spieltest. Artefakte heißen ausdrücklich **development-client**.
 
 ## Vorhandene Spectre-Konfiguration übernehmen
 
