@@ -131,13 +131,13 @@ tasks.named('check') { dependsOn 'workspaceChecks' }
 tasks.register('compileProgressChecks', JavaCompile) {
     source fileTree('src/main/java/net/spectre/client/gui/progress')
     source fileTree('src/progressTest/java')
-    classpath = files()
+    classpath = sourceSets.main.compileClasspath
     destinationDirectory = layout.buildDirectory.dir('progress-checks')
     javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
 }
 tasks.register('progressChecks', JavaExec) {
     dependsOn 'compileProgressChecks'
-    classpath = files(layout.buildDirectory.dir('progress-checks'))
+    classpath = files(layout.buildDirectory.dir('progress-checks')) + configurations.runtimeClasspath
     mainClass = 'net.spectre.client.gui.progress.ProgressChecks'
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
 }

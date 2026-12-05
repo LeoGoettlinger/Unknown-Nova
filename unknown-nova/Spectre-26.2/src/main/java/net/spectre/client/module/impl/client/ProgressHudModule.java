@@ -5,6 +5,9 @@ package net.spectre.client.module.impl.client;
 
 import imgui.ImDrawList;
 import imgui.ImGui;
+import java.util.List;
+import net.spectre.client.chat.ModuleChat;
+import net.spectre.client.config.NovaPaths;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -13,6 +16,7 @@ import net.spectre.client.event.impl.TickEvent;
 import net.spectre.client.gui.GuiPalette;
 import net.spectre.client.gui.progress.ProgressCountdown;
 import net.spectre.client.gui.progress.ProgressHudLayout;
+import net.spectre.client.gui.progress.ProgressSnapshotStore;
 import net.spectre.client.module.ClientModule;
 import net.spectre.client.module.HudOverlayProvider;
 import net.spectre.client.module.ModuleCategory;
@@ -31,6 +35,8 @@ public final class ProgressHudModule extends ClientModule implements HudOverlayP
     private final NumberSetting duration1 = addSetting("duration-1", new NumberSetting("Overworld seconds", 3600, 1, 359999).step(1));
     private final NumberSetting duration2 = addSetting("duration-2", new NumberSetting("Nether seconds", 3600, 1, 359999).step(1));
     private final NumberSetting duration3 = addSetting("duration-3", new NumberSetting("End seconds", 3600, 1, 359999).step(1));
+    private ProgressSnapshotStore snapshots;
+    private String snapshotStatus = "No snapshot action yet.";
     private ClientLevel world;
     private LocalPlayer player;
 
@@ -48,6 +54,8 @@ public final class ProgressHudModule extends ClientModule implements HudOverlayP
         addSetting("start-3", new ActionSetting("Start / resume End", () -> start(2)));
         addSetting("pause-3", new ActionSetting("Pause End", timers[2]::pause));
         addSetting("reset-3", new ActionSetting("Reset End", timers[2]::reset));
+        addSetting("save-timers", new ActionSetting("Save timer snapshot (local)", this::saveTimers));
+        addSetting("restore-timers", new ActionSetting("Restore timer snapshot (paused)", this::restoreTimers));
     }
 
     @Override protected void onEnable() { observeSession(); on(TickEvent.TYPE, Stage.POST, event -> observeSession()); }
@@ -63,6 +71,39 @@ public final class ProgressHudModule extends ClientModule implements HudOverlayP
         observeSession();
         if (world != null && player != null) timers[index].start();
     }
+    private ProgressSnapshotStore snapshotStore() {
+        if (snapshots == null) snapshots = new ProgressSnapshotStore(NovaPaths.config().resolve("progress-timers.json"));
+        return snapshots;
+    }
+    private void saveTimers() {
+        var state = new ProgressSnapshotStore.Snapshot(List.of(
+                new ProgressSnapshotStore.Timer(duration1.getInt(), timers[0].remainingMillis()),
+                new ProgressSnapshotStore.Timer(duration2.getInt(), timers[1].remainingMillis()),
+                new ProgressSnapshotStore.Timer(duration3.getInt(), timers[2].remainingMillis())));
+        boolean saved = snapshotStore().save(state);
+        snapshotStatus = saved ? "Timer snapshot saved locally. Restore will leave all timers paused."
+                : "Snapshot not saved. " + snapshotStore().warning();
+        ModuleChat.send(this, snapshotStatus); // Local client chat only, never a server message.
+    }
+    private void restoreTimers() {
+        var loaded = snapshotStore().load();
+        if (loaded.isEmpty()) {
+            snapshotStatus = snapshotStore().warning() == null ? "No timer snapshot saved yet; timers unchanged."
+                    : "Snapshot not restored. " + snapshotStore().warning();
+        } else {
+            // The complete file/schema/bounds are validated before changing any timer.
+            var state = loaded.orElseThrow();
+            pauseAll();
+            duration1.set(state.timers().get(0).durationSeconds());
+            duration2.set(state.timers().get(1).durationSeconds());
+            duration3.set(state.timers().get(2).durationSeconds());
+            for (int i = 0; i < 3; i++) timers[i].restoreRemaining(state.timers().get(i).remainingMillis());
+            snapshotStatus = "Timer snapshot restored. All timers are paused; use Start to resume.";
+        }
+        ModuleChat.send(this, snapshotStatus);
+    }
+    public String snapshotStatus() { return snapshotStatus; }
+
     public long remainingMillis(int index) { return timers[index].remainingMillis(); }
     public boolean isRunning(int index) { return timers[index].isRunning(); }
     @Override public boolean isHudOverlayEnabled() { return isEnabled(); }

@@ -5916,6 +5916,14 @@
         {
           "label": "Reset End",
           "type": "Action"
+        },
+        {
+          "label": "Save timer snapshot (local)",
+          "type": "Action"
+        },
+        {
+          "label": "Restore timer snapshot (paused)",
+          "type": "Action"
         }
       ],
       "source": "Spectre-26.2/src/main/java/net/spectre/client/module/impl/client/ProgressHudModule.java"

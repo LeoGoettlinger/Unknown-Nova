@@ -19,6 +19,11 @@ public final class ProgressCountdown {
     }
 
     public void setDuration(int value) { seconds = Math.max(1, Math.min(359999, value)); reset(); }
+    /** Restored snapshots are always paused; invalid input leaves this timer untouched. */
+    public void restoreRemaining(long value) {
+        if (value < 0 || value > seconds * 1000L) throw new IllegalArgumentException("Invalid remaining time");
+        remaining = value; running = false;
+    }
     public void reset() { running = false; remaining = seconds * 1000L; }
     public void start() {
         remainingMillis();

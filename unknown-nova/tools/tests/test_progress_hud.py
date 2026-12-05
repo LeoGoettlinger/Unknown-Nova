@@ -24,7 +24,7 @@ class ProgressHudContracts(unittest.TestCase):
         self.assertIn('add("progress-hud",', catalog)
         data = json.loads((ROOT / 'unknown-nova/docs/modules.json').read_text())
         entry = next(m for m in data['modules'] if m['id'] == 'progress-hud')
-        self.assertEqual(len(entry['settings']), 17)
+        self.assertEqual(len(entry['settings']), 19)
         self.assertIsNone(entry['key'])
         packaging = (ROOT / 'unknown-nova/tools/verify-release.py').read_text()
         self.assertIn('len(catalog["modules"]) == 120', packaging)

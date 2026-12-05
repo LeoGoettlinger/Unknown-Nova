@@ -10,7 +10,7 @@
       "dependency_manifests": [
         {
           "path": "unknown-nova/Spectre-26.2/build.gradle",
-          "sha256": "1e43eca538d7c41a915b5ce54377ad013dfebe04ba4d1ad2e8fda305cfa97eed"
+          "sha256": "d9a794fa505d8f9fc620edc123e0b4cd54760a5ecd8ba2e9292ad4601424c4c3"
         },
         {
           "path": "unknown-nova/gradle.properties",
@@ -817,7 +817,7 @@
       "class": "ProgressHudModule",
       "name": "Progress HUD",
       "path": "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/client/ProgressHudModule.java",
-      "sha256": "2bc0dcb5ae25fbc1950d12857c204359a58945f886a2f89cb07f512272253e15",
+      "sha256": "7e30c8179626036675ef12fc9abee55c5af450f450f58cefd40ea1d8cce58720",
       "candidate_equivalent": "progress-hud",
       "port_status": "base-registered-unverified",
       "test_status": "see-VALIDATION.md",
@@ -825,6 +825,9 @@
       "imports": [
         "imgui.ImDrawList",
         "imgui.ImGui",
+        "java.util.List",
+        "net.spectre.client.chat.ModuleChat",
+        "net.spectre.client.config.NovaPaths",
         "net.minecraft.client.Minecraft",
         "net.minecraft.client.multiplayer.ClientLevel",
         "net.minecraft.client.player.LocalPlayer",
@@ -833,6 +836,7 @@
         "net.spectre.client.gui.GuiPalette",
         "net.spectre.client.gui.progress.ProgressCountdown",
         "net.spectre.client.gui.progress.ProgressHudLayout",
+        "net.spectre.client.gui.progress.ProgressSnapshotStore",
         "net.spectre.client.module.ClientModule",
         "net.spectre.client.module.HudOverlayProvider",
         "net.spectre.client.module.ModuleCategory",
@@ -841,72 +845,84 @@
       ],
       "setting_declarations": [
         {
-          "line": 26,
+          "line": 30,
           "declaration": "private final NumberSetting stages = addSetting(\"completed-stages\", new NumberSetting(\"Completed stages\", 0, 0, 3).step(1));"
         },
         {
-          "line": 27,
+          "line": 31,
           "declaration": "private final NumberSetting bases = addSetting(\"bases-found\", new NumberSetting(\"Bases found (manual)\", 0, 0, 999999).step(1));"
         },
         {
-          "line": 28,
+          "line": 32,
           "declaration": "private final NumberSetting scale = addSetting(\"scale\", new NumberSetting(\"Scale\", 1, .5F, 2).step(.05F));"
         },
         {
-          "line": 29,
+          "line": 33,
           "declaration": "private final NumberSetting x = addSetting(\"x\", new NumberSetting(\"X position\", .5F, 0, 1).step(.01F));"
         },
         {
-          "line": 30,
+          "line": 34,
           "declaration": "private final NumberSetting y = addSetting(\"y\", new NumberSetting(\"Y position\", .12F, 0, 1).step(.01F));"
         },
         {
-          "line": 31,
+          "line": 35,
           "declaration": "private final NumberSetting duration1 = addSetting(\"duration-1\", new NumberSetting(\"Overworld seconds\", 3600, 1, 359999).step(1));"
         },
         {
-          "line": 32,
+          "line": 36,
           "declaration": "private final NumberSetting duration2 = addSetting(\"duration-2\", new NumberSetting(\"Nether seconds\", 3600, 1, 359999).step(1));"
         },
         {
-          "line": 33,
+          "line": 37,
           "declaration": "private final NumberSetting duration3 = addSetting(\"duration-3\", new NumberSetting(\"End seconds\", 3600, 1, 359999).step(1));"
         },
         {
-          "line": 42,
-          "declaration": "addSetting(\"start-1\", new ActionSetting(\"Start / resume Overworld\", () -> start(0)));"
-        },
-        {
-          "line": 43,
-          "declaration": "addSetting(\"pause-1\", new ActionSetting(\"Pause Overworld\", timers[0]::pause));"
-        },
-        {
-          "line": 44,
-          "declaration": "addSetting(\"reset-1\", new ActionSetting(\"Reset Overworld\", timers[0]::reset));"
-        },
-        {
-          "line": 45,
-          "declaration": "addSetting(\"start-2\", new ActionSetting(\"Start / resume Nether\", () -> start(1)));"
-        },
-        {
-          "line": 46,
-          "declaration": "addSetting(\"pause-2\", new ActionSetting(\"Pause Nether\", timers[1]::pause));"
-        },
-        {
-          "line": 47,
-          "declaration": "addSetting(\"reset-2\", new ActionSetting(\"Reset Nether\", timers[1]::reset));"
+          "line": 39,
+          "declaration": "private String snapshotStatus = \"No snapshot action yet.\";"
         },
         {
           "line": 48,
-          "declaration": "addSetting(\"start-3\", new ActionSetting(\"Start / resume End\", () -> start(2)));"
+          "declaration": "addSetting(\"start-1\", new ActionSetting(\"Start / resume Overworld\", () -> start(0)));"
         },
         {
           "line": 49,
-          "declaration": "addSetting(\"pause-3\", new ActionSetting(\"Pause End\", timers[2]::pause));"
+          "declaration": "addSetting(\"pause-1\", new ActionSetting(\"Pause Overworld\", timers[0]::pause));"
         },
         {
           "line": 50,
+          "declaration": "addSetting(\"reset-1\", new ActionSetting(\"Reset Overworld\", timers[0]::reset));"
+        },
+        {
+          "line": 51,
+          "declaration": "addSetting(\"start-2\", new ActionSetting(\"Start / resume Nether\", () -> start(1)));"
+        },
+        {
+          "line": 52,
+          "declaration": "addSetting(\"pause-2\", new ActionSetting(\"Pause Nether\", timers[1]::pause));"
+        },
+        {
+          "line": 53,
+          "declaration": "addSetting(\"reset-2\", new ActionSetting(\"Reset Nether\", timers[1]::reset));"
+        },
+        {
+          "line": 54,
+          "declaration": "addSetting(\"start-3\", new ActionSetting(\"Start / resume End\", () -> start(2)));"
+        },
+        {
+          "line": 55,
+          "declaration": "addSetting(\"pause-3\", new ActionSetting(\"Pause End\", timers[2]::pause));"
+        },
+        {
+          "line": 56,
           "declaration": "addSetting(\"reset-3\", new ActionSetting(\"Reset End\", timers[2]::reset));"
+        },
+        {
+          "line": 57,
+          "declaration": "addSetting(\"save-timers\", new ActionSetting(\"Save timer snapshot (local)\", this::saveTimers));"
+        },
+        {
+          "line": 58,
+          "declaration": "addSetting(\"restore-timers\", new ActionSetting(\"Restore timer snapshot (paused)\", this::restoreTimers));"
         }
       ],
       "keybind_declarations": [],
@@ -994,6 +1010,14 @@
         },
         {
           "label": "Reset End",
+          "type": "Action"
+        },
+        {
+          "label": "Save timer snapshot (local)",
+          "type": "Action"
+        },
+        {
+          "label": "Restore timer snapshot (paused)",
           "type": "Action"
         }
       ],
@@ -22257,7 +22281,7 @@
       "candidate_equivalent": "progress-hud",
       "port_status": "partial-port-unverified",
       "test_status": "not-game-tested",
-      "differences": "Milestones/manual bases counter and three monotonic countdowns adapted into Nova Progress HUD. ImGui rendering, action controls and runtime-only remaining state differ; shaders, drag editor and saved remaining times not ported. See integration/PROGRESS-HUD.md.",
+      "differences": "Milestones/manual bases counter and three monotonic countdowns adapted into Nova Progress HUD. ImGui rendering and action controls differ; explicit local paused snapshots added, not automatic remaining-time persistence. Shaders and drag editor not ported. See integration/PROGRESS-HUD.md.",
       "imports": [],
       "setting_declarations": [
         {
@@ -22317,7 +22341,7 @@
       "candidate_equivalent": "progress-hud",
       "port_status": "partial-port-unverified",
       "test_status": "not-game-tested",
-      "differences": "Milestones/manual bases counter and three monotonic countdowns adapted into Nova Progress HUD. ImGui rendering, action controls and runtime-only remaining state differ; shaders, drag editor and saved remaining times not ported. See integration/PROGRESS-HUD.md.",
+      "differences": "Milestones/manual bases counter and three monotonic countdowns adapted into Nova Progress HUD. ImGui rendering and action controls differ; explicit local paused snapshots added, not automatic remaining-time persistence. Shaders and drag editor not ported. See integration/PROGRESS-HUD.md.",
       "imports": [],
       "setting_declarations": [
         {

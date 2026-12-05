@@ -1,6 +1,9 @@
 package net.spectre.client.offline;
 
 import java.util.HashMap;
+import java.nio.file.Files;
+import net.spectre.client.config.NovaPaths;
+import net.spectre.client.gui.progress.ProgressSnapshotStore;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import imgui.ImGui;
@@ -47,6 +50,24 @@ final class ProgressHudGameChecks implements AutoCloseable {
                 if (System.nanoTime() - started < 200_000_000L) return false;
                 require(module.remainingMillis(0) < 30000 && module.isRunning(0), "real monotonic countdown did not advance");
                 require(module.remainingMillis(1) == 40000 && module.remainingMillis(2) == 50000, "independent paused timers advanced");
+                var snapshotFile = NovaPaths.config().resolve("progress-timers.json");
+                require(!Files.exists(snapshotFile), "snapshot fixture must start fresh");
+                require(module.isRunning(0), "save fixture expected running timer");
+                action("save-timers");
+                var saved = new ProgressSnapshotStore(snapshotFile).load().orElseThrow();
+                require(module.isRunning(0) && saved.timers().get(0).remainingMillis() < 30000, "save should capture without pausing live timer");
+                var fresh = new ProgressHudModule();
+                require(!fresh.isEnabled() && fresh.remainingMillis(0) == 3600000, "fresh module must not auto-load/start");
+                ((ActionSetting) fresh.settings().stream().filter(s -> s.id().equals("restore-timers")).findFirst().orElseThrow()).run();
+                require(!fresh.isEnabled(), "restore enabled a fresh module");
+                for (int i = 0; i < 3; i++) require(!fresh.isRunning(i) && fresh.remainingMillis(i) == saved.timers().get(i).remainingMillis(), "fresh module paused disk restore");
+                number("duration-1").set(60); action("restore-timers");
+                require(number("duration-1").getInt() == 30 && module.remainingMillis(0) == saved.timers().get(0).remainingMillis() && !module.isRunning(0), "restore must restore duration and exact paused remaining time");
+                // An out-of-band edit must refuse BOTH cached restore and later overwrite.
+                String external = Files.readString(snapshotFile) + " "; Files.writeString(snapshotFile, external);
+                long beforeRefusal = module.remainingMillis(0); action("restore-timers"); action("save-timers");
+                require(module.snapshotStatus().startsWith("Snapshot not saved") && module.remainingMillis(0) == beforeRefusal
+                        && Files.readString(snapshotFile).equals(external), "external snapshot edit was not preserved");
                 action("reset-1"); require(module.remainingMillis(0) == 30000 && !module.isRunning(0), "Reset action");
                 action("start-3"); module.setEnabled(false); paused = module.remainingMillis(2);
                 module.renderHudOverlay(null, 1920, 1080); // Disabled guard must not access a draw list.
@@ -77,7 +98,7 @@ final class ProgressHudGameChecks implements AutoCloseable {
             case 3 -> {
                 if (!drawn) return false;
                 close();
-                System.out.println("PROGRESS_HUD_GAME: PASS registry/actions, real countdown, disable/edit pause and actual ImGui draw-command probe (not visual certification)");
+                System.out.println("PROGRESS_HUD_GAME: PASS registry/actions, real countdown, disk snapshot/fresh paused restore/external edit refusal, disable/edit pause and actual ImGui draw-command probe (not visual certification)");
                 return true;
             }
             default -> throw new AssertionError("Unexpected progress HUD phase");

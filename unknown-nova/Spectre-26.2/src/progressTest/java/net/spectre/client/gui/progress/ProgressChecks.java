@@ -3,7 +3,8 @@ package net.spectre.client.gui.progress;
 import java.util.concurrent.atomic.AtomicLong;
 
 public final class ProgressChecks {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
+        ProgressSnapshotChecks.run();
         AtomicLong now = new AtomicLong();
         var a = new ProgressCountdown(now::get, 10);
         var b = new ProgressCountdown(now::get, 2);
