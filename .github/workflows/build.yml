@@ -6,7 +6,22 @@ on:
 permissions:
   contents: read
 jobs:
+  source-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Migration and integration contracts (no network or game required)
+        run: python3 -m unittest discover -s unknown-nova/tools/tests -v
+      - name: Check generated module reference and integration inventory
+        run: |
+          python3 unknown-nova/tools/generate-docs.py
+          git diff --exit-code -- unknown-nova/docs/modules.json
+          python3 unknown-nova/tools/inventory.py --check
   build:
+    needs: source-checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,7 +32,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.5.1'
-      - name: Build Spectre-based client
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build Unknown Nova development client and run movement checks
         working-directory: unknown-nova
         run: |
           set -o pipefail
@@ -34,8 +52,13 @@ jobs:
             echo "Dependency repository rate limited the build; retrying."
             sleep 30
           done
+      - name: Verify production packaging (not an in-game test)
+        run: python3 unknown-nova/tools/verify-release.py --observed-date "$(date -u +%F)"
       - uses: actions/upload-artifact@v4
         with:
-          name: unknown-nova-client
-          path: unknown-nova/Spectre-26.2/build/libs/*.jar
+          name: unknown-nova-development-client
+          path: |
+            unknown-nova/Spectre-26.2/build/libs/*.jar
+            unknown-nova/dist/RELEASE-VERIFICATION.txt
+            unknown-nova/dist/SHA256SUMS.txt
           if-no-files-found: error

@@ -125,6 +125,6 @@ public final class PanelStateStore {
    }
 
    private Path configPath() {
-      return FabricLoader.getInstance().getConfigDir().resolve("spectre").resolve("clickgui.json");
+      return net.spectre.client.config.NovaPaths.config().resolve("clickgui.json");
    }
 }

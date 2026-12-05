@@ -19,7 +19,7 @@ final class MediaRuntime {
         future=CompletableFuture.supplyAsync(()->{
             try{
                 System.setProperty("java.awt.headless","false");
-                var directory=FabricLoader.getInstance().getConfigDir().resolve("spectre/media").toAbsolutePath();
+                var directory=net.spectre.client.config.NovaPaths.config().resolve("media").toAbsolutePath();
                 Files.createDirectories(directory);
                 var builder=new CefAppBuilder();
                 builder.setInstallDir(directory.resolve("runtime").toFile());

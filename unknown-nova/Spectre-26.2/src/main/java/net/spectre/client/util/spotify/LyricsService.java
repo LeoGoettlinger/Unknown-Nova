@@ -46,7 +46,7 @@ import org.slf4j.LoggerFactory;
 @Environment(EnvType.CLIENT)
 public final class LyricsService implements AutoCloseable {
    private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
-   private static final String MOD_ID = "spectre";
+   private static final String MOD_ID = net.spectre.client.config.NovaPaths.MOD_ID;
    private static final URI LRCLIB = URI.create("https://lrclib.net/");
    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(8L);
    private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(12L);
@@ -80,7 +80,7 @@ public final class LyricsService implements AutoCloseable {
    private volatile String wanted;
    private volatile LyricsService.KeyMemo lastKey;
    private volatile boolean closed;
-   private volatile boolean online = true;
+   private volatile boolean online = false;
    private volatile int mode;
    private volatile long busyUntil;
    private volatile HttpClient http;
@@ -450,7 +450,7 @@ public final class LyricsService implements AutoCloseable {
 
    private static Path defaultCacheDir() {
       try {
-         return FabricLoader.getInstance().getConfigDir().resolve("spectre").resolve("lyrics-cache");
+         return net.spectre.client.config.NovaPaths.config().resolve("lyrics-cache");
       } catch (LinkageError | RuntimeException var1) {
          return null;
       }
@@ -460,7 +460,7 @@ public final class LyricsService implements AutoCloseable {
       String version;
       try {
          version = FabricLoader.getInstance()
-            .getModContainer("spectre")
+            .getModContainer(net.spectre.client.config.NovaPaths.MOD_ID)
             .map(container -> container.getMetadata().getVersion().getFriendlyString())
             .orElse("dev");
       } catch (LinkageError | RuntimeException var2) {
@@ -472,7 +472,7 @@ public final class LyricsService implements AutoCloseable {
          version = version.substring(0, build);
       }
 
-      return "Spectre Client/" + version;
+      return "Unknown Nova/" + version;
    }
 
    @Environment(EnvType.CLIENT)

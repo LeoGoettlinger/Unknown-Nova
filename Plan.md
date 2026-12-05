@@ -4,11 +4,24 @@ Projektleitung: SampleCraft. Ziel: ein Fabric-Client für Minecraft **26.2** mit
 
 ## Bereits vorhanden
 
-- [x] Spectre 0.9.1 als Client-Basis importiert; angezeigter Modname und Projektleitung angepasst. Interne Mod-ID und Konfigurationen heißen weiterhin `spectre`.
+- [x] Spectre 0.9.1 als Client-Basis importiert; angezeigter Modname und Projektleitung angepasst. Fabric-ID und Datenpfade wurden inzwischen auf `unknown-nova` getrennt (noch nicht im Spiel verifiziert). Java-/Ressourcen-/Profilformatnamen bleiben vorerst `spectre`; parallele Spectre-Installation wird ausdrücklich blockiert.
 - [x] Ursprungsprojekte und Lizenztexte entpackt: Donut, Meteor und LiquidBounce unter `upstream/`, LiquidLauncher unter `launcher/`.
 - [x] Spectres Workspace an Donuts Farbpalette angelehnt; noch keine vollständige Donut-UI.
 - [x] Aus Meteor übernommen bzw. adaptiert: Auto Respawn (ohne Todespunkt-Wegpunkt), Air Jump, Parkour als Auto-Jump-Option, Anti Void (nur Sprungmodus), Fast Climb (nur Geschwindigkeitsmodus) und Anti AFK (nur Springen/Schwingen).
 - [x] GitHub-Actions-Build und ein Grenzwerttest für Anti Void eingerichtet. Ein erfolgreicher Build ist kein Nachweis für Funktion im Spiel.
+
+## Umsetzungsschritt 2026-12-05
+
+**Teilumsetzung, keine Fertigmeldung:** Die folgenden Änderungen liegen im Quellcode. Ein vollständiger Java-Build, Offline-Start und Spieltests dieser Änderungen stehen noch aus. Der Launcher und der vollständige Donut-UI-/Modulport sind weiterhin offen.
+
+- [x] Verbindliche Zielversionen und Bedeutung von „ohne eigenen Server“ dokumentiert: [README](README.md), [Offline-Abnahme](unknown-nova/integration/OFFLINE.md). Kein eigener Backend-Dienst hinzugefügt.
+- [x] Reproduzierbares **statisches** Inventar der Modul-/Settings-Quellen samt Imports, Quellhashes, Vergleichskandidaten, Teilportstatus und Mixin-Zielausdrücken erstellt. [Inventar](unknown-nova/integration/INVENTORY.md); dynamische/geerbte Einstellungen und semantische Konfliktanalyse noch offen.
+- [x] Fabric-ID, Artefaktnamen und Datenpfade getrennt; explizites lokales Migrationswerkzeug mit Dry-run/Allowlist/Formatprüfung und verlustfreiem Rollback für unveränderte Importe ergänzt. Keine Konten-/Proxy-/Browserdatenübernahme. Spieltest und vollständiges Branding-/Addon-Upgrade bleiben offen.
+- [x] LiquidBounce DoubleJump in bestehendes Air Jump integriert; Free bleibt Standard, Height Hold nur Free, kein GhostBlock-Port. Gemeinsames Sprungbudget und zusätzliche Bewegungs-Guards. Isolierte Java-Logiktests ergänzt, hier noch nicht mit JDK ausgeführt.
+- [x] Online-Lyrics in Modul und Service standardmäßig deaktiviert. Vollständige Netzwerk-/MCEF-Startprüfung bleibt offen.
+- [x] Python-Dateisystem-/Quellvertragstests und CI-Prüfungen für generierte Dateien ergänzt; Paketprüfung auf Nova-Metadaten/Lizenztexte umgestellt. Diese Tests sind kein Nachweis für Kompilierbarkeit oder Funktion im Spiel.
+
+Entscheidungen, Grenzen und nächste Freigabeschritte: [Integrationsstatus](unknown-nova/integration/README.md). **Die großen Abnahmepunkte unten bleiben offen**, auch wenn einzelne Grundlagen umgesetzt sind.
 
 ## 1. Grundlage und Qualität
 

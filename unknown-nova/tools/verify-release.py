@@ -11,19 +11,28 @@ FROZEN_DICTIONARY_SHA256 = "e7cbdd41e8bb1cdf3cc23389f7aa7af0baa0dfe4f50172520b6c
 
 
 def main():
+    if not __debug__:
+        raise RuntimeError("Packaging checks must not run with Python -O")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--observed-date", required=True, help="Report date, YYYY-MM-DD")
+    parser.add_argument("--artifact-dir", type=Path, default=ROOT / "Spectre-26.2/build/libs")
+    parser.add_argument("--report-dir", type=Path, default=ROOT / "dist")
     args = parser.parse_args()
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.observed_date)
     version = re.search(r"version = '([^']+)'", (ROOT / "Spectre-26.2/build.gradle").read_text())[1]
-    artifacts = [ROOT / f"dist/spectre-{version}.jar", ROOT / f"dist/spectre-{version}-sources.jar"]
+    artifacts = [args.artifact_dir / f"unknown-nova-{version}.jar", args.artifact_dir / f"unknown-nova-{version}-sources.jar"]
     checks = []
 
     with zipfile.ZipFile(artifacts[0]) as jar:
         names = jar.namelist()
         metadata = json.loads(jar.read("fabric.mod.json"))
         assert metadata["version"] == version
-        assert metadata["authors"] == ["cody-raves"]
+        assert metadata["authors"] == ["SampleCraft"]
+        assert metadata["id"] == "unknown-nova"
+        assert metadata["environment"] == "client"
+        assert set(metadata["entrypoints"]) == {"client"}
+        assert metadata["breaks"]["spectre"] == "*"
+        assert metadata["depends"]["minecraft"] == "~26.2"
         assert metadata["entrypoints"]["client"] == ["net.spectre.client.SpectreClientMod"]
         checks.append("PASS: expected version, project author, and production-only client entrypoint")
         assert not any(any(part in n for part in ["/discord/", "/webhook/", "DiscordPresenceModule", "CommunityPopup"]) for n in names)
@@ -44,15 +53,15 @@ def main():
         session = jar.read("net/spectre/client/account/GameSession.class")
         assert b"getAccessToken" in session and b"createFriendsService" in session
         checks.append("PASS: account-switcher token/friends-service symbols remain inspectable")
-        assert "LICENSE_spectre" in names and "GONUTS-LICENSE.txt" in names
-        checks.append("PASS: existing project and GoNuts license notices retained")
+        assert all(name in names for name in ["LICENSE_spectre", "GONUTS-LICENSE.txt", "LICENSE_meteor", "LICENSE_liquidbounce"])
+        checks.append("PASS: Spectre, GoNuts, Meteor and LiquidBounce license notices retained")
 
     catalog = json.loads((ROOT / "docs/modules.json").read_text(encoding="utf-8"))
     assert catalog["version"] == version
-    assert len(catalog["modules"]) == 114
+    assert len(catalog["modules"]) == 119
     assert not any(m["id"] == "discord-presence" for m in catalog["modules"])
     assert not any("webhook" in s["label"].lower() or "discord" in s["label"].lower() for m in catalog["modules"] for s in m["settings"])
-    checks.append("PASS: generated reference has 114 modules and no removed controls")
+    checks.append("PASS: generated reference has 119 modules and no removed controls")
 
     source = (ROOT / "Spectre-26.2/src/main/java/net/spectre/client/config/ShareDictionary.java").read_text(encoding="utf-8")
     def strings(name):
@@ -67,13 +76,14 @@ def main():
     digests = []
     for artifact in artifacts:
         digests.append(f"{hashlib.sha256(artifact.read_bytes()).hexdigest()}  {artifact.name}")
-    report = [f"Spectre {version} release packaging verification", f"Observed: {args.observed_date}", "", *checks, "", "SHA-256", *digests, "",
+    report = [f"Unknown Nova {version} development packaging verification", f"Observed: {args.observed_date}", "", *checks, "", "SHA-256", *digests, "",
               "Scope: automated static packaging and metadata checks only.",
               "No authenticated runtime traffic capture or third-party/native-code audit.",
-              "These checks are not proof that software is malware-free.",
+              "These checks prove neither in-game functionality, offline startup nor that software is malware-free.",
               "See SECURITY-REPORT.md for behavior, source-review findings, and known local-storage weaknesses.", ""]
-    (ROOT / "dist/RELEASE-VERIFICATION.txt").write_text("\n".join(report), encoding="utf-8")
-    (ROOT / "dist/SHA256SUMS.txt").write_text("\n".join(digests) + "\n", encoding="utf-8")
+    args.report_dir.mkdir(parents=True, exist_ok=True)
+    (args.report_dir / "RELEASE-VERIFICATION.txt").write_text("\n".join(report), encoding="utf-8")
+    (args.report_dir / "SHA256SUMS.txt").write_text("\n".join(digests) + "\n", encoding="utf-8")
     print("\n".join(report))
 
 

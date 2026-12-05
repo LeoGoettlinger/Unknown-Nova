@@ -1,5 +1,5 @@
 pluginManagement {
     repositories { maven { url = 'https://maven.fabricmc.net/' }; maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }; gradlePluginPortal(); mavenCentral() }
 }
-rootProject.name = 'spectre'
+rootProject.name = 'unknown-nova'
 include 'Spectre-26.2'

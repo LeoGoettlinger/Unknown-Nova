@@ -1,16 +1,17 @@
 {
   "schemaVersion": 1,
-  "id": "spectre",
-  "version": "0.9.1+mc26.2",
+  "id": "unknown-nova",
+  "version": "0.1.0-dev+mc26.2",
   "name": "Unknown Nova",
-  "description": "Unknown Nova, based on Spectre for Minecraft 26.2.",
+  "description": "Unknown Nova development client for Minecraft 26.2. No companion server required.",
   "authors": [
     "SampleCraft"
   ],
   "contributors": [
     "cody-raves (Spectre)",
     "Meteor Development (Auto Respawn, Air Jump, Parkour, Anti Void, Fast Climb and Anti AFK)",
-    "4ldenz (inherited code attribution)"
+    "4ldenz (inherited code attribution)",
+    "CCBlueX (LiquidBounce AirJump DoubleJump mode)"
   ],
   "license": "GPL-3.0-only",
   "icon": "assets/spectre/icons/icon_128.png",
@@ -68,7 +69,8 @@
     "moreculling": "<1.6.0-beta.2",
     "simply-no-shading": "<7.6.2",
     "betterend": "<=21.0.11",
-    "enchanteds_sodium_options": "<1.0.1"
+    "enchanteds_sodium_options": "<1.0.1",
+    "spectre": "*"
   },
   "accessWidener": "spectre.accesswidener"
 }

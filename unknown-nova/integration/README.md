@@ -1,0 +1,40 @@
+# Unknown Nova – Integrationsstand und Entscheidungen
+
+## Stand dieser Änderungen
+
+Dies ist ein überprüfbarer erster Umsetzungsschritt, **keine vollständige Umsetzung von Plan.md**. Die vollständigen Upstream-Clients werden nicht als zusätzliche JARs eingebettet: Ihre verschiedenen Minecraft-APIs, Registrierungen, Eventbusse und Mixins würden miteinander konkurrieren. Stattdessen bleibt eine Registry mit explizit adaptierten Funktionen das Ziel.
+
+### Implementiert, aber nicht im Spiel verifiziert
+
+1. **Eigene Installation:** Fabric-ID/Artefakt `unknown-nova`, Entwicklungsversionsnummer `0.1.0-dev+mc26.2`, zentrale Datenpfade über `NovaPaths`. Spectre-Installation ausdrücklich gesperrt. Java-Pakete, Mixin-/Ressourcennamen, Addon-Entrypoints und Profil-Kompressionswörterbuch bleiben erhalten; kein unsicherer globaler String-Ersatz.
+2. **Explizite Migration:** lokales Python-Werkzeug mit Dry-run, engem Datei-Allowlisting, Formatprüfungen, Link-Abweisung, gesondertem Staging und unverändertem Spectre-Quellordner. Übernommen werden `modules.json`, `friends.json`, `hud.json`, `hud_theme.json`, `clickgui.json` und direkte `profiles/*.json`. Die importierten Module starten deaktiviert, Profile laden nicht automatisch beim Serverbeitritt, Online-Lyrics sind deaktiviert. Unbekannte Modul-Einträge bleiben als Daten erhalten, werden aber nicht dadurch registriert.
+3. **Ein Air-Jump-Modul:** Meteors angepasste Free-/Height-Hold-Logik und LiquidBounces DoubleJump-Idee teilen Modul-ID, Eingabebehandlung und Sprungbudget. Keine neue Keybind-Vorbelegung. Zusätzliche Guards gegen Fly/Freecam, Reiten, Spectator, Vanilla-Flug, Elytra und Tod. Height Hold nur Free. Welt-/Spielerwechsel und Deaktivierung löschen das Budget. Anders als der Upstream gibt Einschalten in der Luft keinen Extrasprung. GhostBlock bleibt offen.
+4. **Offline-freundlicher Default:** Online-Lyrics sowohl in der Einstellung als auch im Service standardmäßig aus. Kein neues Backend, keine Update-/Lizenzserver-Abfrage hinzugefügt. Dies ist keine Paketmitschnitt- oder Offline-Start-Zertifizierung.
+5. **Statische Bestandsaufnahme und Prüfungen:** [INVENTORY.md](INVENTORY.md), maschinenlesbares `inventory.json`, Python-Tests und CI. Java-Sprungbudgetchecks laufen zusammen mit den bestehenden Anti-Void-Grenzwertchecks über `movementChecks`/`check`. Das Release-Prüfwerkzeug verwendet jetzt Nova-Dateinamen/-Metadaten und prüft auch die übernommenen Lizenztexte.
+
+## Sicherheitsgrenzen der Migration
+
+- Ausführen **nur bei geschlossenem Spiel**, vor dem ersten Nova-Start, auf einer gesicherten Testinstanz. Der Werkzeug-Lock schützt vor einer zweiten Werkzeug-Instanz, nicht vor Minecraft, fremden Editoren oder einem bösartigen lokalen Prozess.
+- Vorhandene Ziele werden nie zusammengeführt oder überschrieben. Die Veröffentlichung des vollständig vorbereiteten Verzeichnisses erfolgt auf demselben Dateisystem durch Umbenennen. Ein Stromausfall kann einen versteckten Staging-/Lock-Ordner zurücklassen; der nächste Lauf verweigert im Zweifel die Änderung. Kein automatisches Löschen fremder Locks.
+- Konten, Proxy-Passwörter, Browsercookies/-laufzeit, Themes/Hintergrundbilder, Lyrics-Caches, Characters, Protected-Chunk-Daten, Baupläne und Builder-Jobs werden nicht kopiert. Einstellungen/Profile können trotzdem private Namen, Chattexte oder Dateipfade enthalten und gehören nicht in öffentliche Testberichte.
+- Das Modulformat bleibt Version 1–3; das Profilformat `spectreProfile: 1` bleibt kompatibel. Für Donut-/Meteor-/LiquidBounce-Konfigurationsdateien gibt es **keinen** Importer.
+- Rücknahme verschiebt nur einen unveränderten Import nach `config/unknown-nova.rollback-<zufällige ID>/`. Nichts wird gelöscht. Bei neuen/veränderten Dateien wird abgebrochen; dann manuell sichern und umbenennen. Spectre-Konfigurationen bleiben unverändert, ein Rückwechsel zu Spectre erfordert außerdem das Entfernen der Nova-JAR aus der Testinstanz.
+- Windows-Junctions werden mit Python 3.12+ erkannt; unter Python 3.11 ist diese zusätzliche Junction-Erkennung nicht verfügbar. Gewöhnliche Symlinks werden in beiden Versionen abgewiesen. Unter Windows verweigert das Werkzeug deshalb die Ausführung mit Python 3.11; **Python 3.12+** verwenden.
+
+## Offene Arbeit / Freigabesperren
+
+- **Kein vollständiger Donut-UI-Port.** UI-Komponenten und Eingabe-/Skalierungs-/Persistenztests fehlen.
+- **Keine vollständige Modulfusion.** Das Inventar ist eine statische Startliste. Geerbte und dynamisch erzeugte Einstellungen, indirekte Abhängigkeiten, semantische Äquivalenz, Eventreihenfolge und Mixin-Kollisionen sind noch nicht vollständig analysiert. Hilfsdateien sind nicht nutzbare Module. Keine automatisch abgehakten Portierungen durch Namensgleichheit.
+- **Launcher unverändert.** LiquidLauncher bleibt die vorgesehene Basis. Seine LiquidBounce-Build-API, Konten, Marketplace, Downloads und Datenpfade dürfen nicht als Nova ausgegeben werden. Noch keine vertrauenswürdig veröffentlichte Nova-Quelle, keine implementierte Nova-Installations-/Updatekette, keine MSA-/Java-/Instanz-/Offline-Abnahme.
+- **Kein vollständiges Branding-/Addon-Upgrade.** Spectre-Ressourcen und interne Namen bleiben; parallele Installation gesperrt.
+- **Vollständiger Java-Build und Spieltests ausstehend.** Die Python-Tests prüfen Dateisystemverhalten und Quellverträge, nicht die Minecraft-API oder Runtime. Auch ein grünes CI wäre kein Spieltest.
+- **Sicherheit/Lizenzen:** Konten-/Proxygeheimnisse noch unverschlüsselt; Browser-/Native-/transitive Abhängigkeiten nicht vollständig geprüft. Keine pauschale Sicherheits- oder Lizenzfreigabe.
+
+## Reihenfolge der weiteren Umsetzung
+
+1. Java-Build in erreichbarer Zielumgebung ausführen, Fabric-Start in einer frischen 26.2-Instanz prüfen. Metadaten-/Pfadwechsel und MCEF-Verhalten zuerst absichern.
+2. Offline-/Einzelspieler-Abnahme gemäß [OFFLINE.md](OFFLINE.md), danach Air Jump und die bestehenden Teilports mit konkurrierenden Modulen testen. Fehler korrigieren, nicht durch Entfernen von Tests verdecken.
+3. Donut-UI an die **eine** bestehende Registry anbinden; alle 119 Basis-Module und sämtliche registrierten Einstellungen erreichbar machen. Erst danach jeweils kleine Moduleinheiten mitsamt Einstellungen/Abhängigkeiten portieren und testen.
+4. Für jeden Inventareintrag semantischen Vergleich und separate Tests dokumentieren; möglichst Modi statt Duplikate. Serverabhängige Funktionen im Einzelspieler nachvollziehbar deaktivieren/kennzeichnen.
+5. LiquidLauncher auf ein echtes Nova-Verteilungsformat umbauen. Signierte bzw. gegen eine vertrauenswürdige Quelle verifizierte GitHub-Release-Metadaten und lokale Caches können ohne selbst betriebenen Backend-Server auskommen; das ist aktuell ein Entwurf, kein implementierter Mechanismus. Keine erfundenen Download-URLs oder Artefakte.
+6. Erst nach Zielplattformtests, Sicherheits-/Lizenzprüfung und reproduzierbar dokumentierter Abnahme eine Veröffentlichung vorbereiten.

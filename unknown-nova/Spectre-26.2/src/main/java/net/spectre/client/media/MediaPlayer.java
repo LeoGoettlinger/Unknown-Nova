@@ -67,6 +67,6 @@ public final class MediaPlayer {
         if(sw<380||sh<270)return;
         int w=Math.min(420,sw-24),h=Math.max(200,w*9/16),x=sw-w-12,y=sh-h-38;
         g.nextStratum();g.fill(x-2,y-17,x+w+2,y+h+2,0xFF101823);
-        g.text(mc.font,"Media Player · reopen from Spectre",x+5,y-12,0xFF56DCCB,false);draw(g,x,y,w,h);
+        g.text(mc.font,"Media Player · reopen from Unknown Nova",x+5,y-12,0xFF56DCCB,false);draw(g,x,y,w,h);
     }
 }

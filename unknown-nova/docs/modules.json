@@ -1,5 +1,5 @@
 {
-  "version": "0.9.1+mc26.2",
+  "version": "0.1.0-dev+mc26.2",
   "modules": [
     {
       "id": "aim-assist",
@@ -1050,6 +1050,34 @@
       "source": "Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/AutoReplenishModule.java"
     },
     {
+      "id": "anti-afk",
+      "name": "Anti AFK",
+      "description": "Periodically jumps or swings while in game; does not guarantee an AFK bypass.",
+      "category": "Misc",
+      "action": false,
+      "hold": false,
+      "key": null,
+      "settings": [
+        {
+          "label": "Jump",
+          "type": "Boolean",
+          "default": "On"
+        },
+        {
+          "label": "Swing",
+          "type": "Boolean",
+          "default": "Off"
+        },
+        {
+          "label": "Interval (seconds)",
+          "type": "Number",
+          "default": "30",
+          "range": "5 to 300"
+        }
+      ],
+      "source": "Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/AntiAfkModule.java"
+    },
+    {
       "id": "auto-reconnect",
       "name": "Auto Reconnect",
       "description": "Reconnects to the last server after an unexpected disconnect.",
@@ -1066,6 +1094,17 @@
         }
       ],
       "source": "Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/AutoReconnectModule.java"
+    },
+    {
+      "id": "auto-respawn",
+      "name": "Auto Respawn",
+      "description": "Automatically respawns after death.",
+      "category": "Misc",
+      "action": false,
+      "hold": false,
+      "key": null,
+      "settings": [],
+      "source": "Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/AutoRespawnModule.java"
     },
     {
       "id": "anti-vanish",
@@ -2050,7 +2089,7 @@
     {
       "id": "auto-jump",
       "name": "Auto Jump",
-      "description": "Automatically jumps.",
+      "description": "Automatically jumps, including at block edges.",
       "category": "Movement",
       "action": false,
       "hold": false,
@@ -2072,7 +2111,8 @@
           "options": [
             "Sprinting",
             "Walking",
-            "Always"
+            "Always",
+            "At Edge"
           ]
         },
         {
@@ -2080,9 +2120,70 @@
           "type": "Number",
           "default": "0.25",
           "range": "0.0 to 2.0"
+        },
+        {
+          "label": "Edge Distance",
+          "type": "Number",
+          "default": "0.001",
+          "range": "0.001 to 0.1"
         }
       ],
       "source": "Spectre-26.2/src/main/java/net/spectre/client/module/impl/movement/AutoJumpModule.java"
+    },
+    {
+      "id": "air-jump",
+      "name": "Air Jump",
+      "description": "Free air jumps or one extra jump per landing; optional height hold in Free mode.",
+      "category": "Movement",
+      "action": false,
+      "hold": false,
+      "key": null,
+      "settings": [
+        {
+          "label": "Mode",
+          "type": "Mode",
+          "default": "Free",
+          "options": [
+            "Free",
+            "Double Jump"
+          ]
+        },
+        {
+          "label": "Maintain Level",
+          "type": "Boolean",
+          "default": "Off"
+        }
+      ],
+      "source": "Spectre-26.2/src/main/java/net/spectre/client/module/impl/movement/AirJumpModule.java"
+    },
+    {
+      "id": "anti-void",
+      "name": "Anti Void",
+      "description": "Attempts a jump near the bottom of the world; survival is not guaranteed.",
+      "category": "Movement",
+      "action": false,
+      "hold": false,
+      "key": null,
+      "settings": [],
+      "source": "Spectre-26.2/src/main/java/net/spectre/client/module/impl/movement/AntiVoidModule.java"
+    },
+    {
+      "id": "fast-climb",
+      "name": "Fast Climb",
+      "description": "Climb ladders, vines and walkable powder snow faster.",
+      "category": "Movement",
+      "action": false,
+      "hold": false,
+      "key": null,
+      "settings": [
+        {
+          "label": "Climb Speed",
+          "type": "Number",
+          "default": "0.2872",
+          "range": "0.0 to 2.0"
+        }
+      ],
+      "source": "Spectre-26.2/src/main/java/net/spectre/client/module/impl/movement/FastClimbModule.java"
     },
     {
       "id": "click-tp",
@@ -5633,7 +5734,7 @@
         {
           "label": "Lyrics Online",
           "type": "Boolean",
-          "default": "On"
+          "default": "Off"
         },
         {
           "label": "Card Width",

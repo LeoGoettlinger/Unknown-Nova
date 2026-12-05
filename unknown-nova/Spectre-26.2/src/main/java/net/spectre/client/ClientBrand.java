@@ -5,9 +5,9 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public final class ClientBrand {
-   public static final String NAME = "Spectre";
-   public static final String WINDOW_TITLE = "Spectre Client";
-   public static final String LOGGER_NAME = "Spectre";
+   public static final String NAME = "Unknown Nova";
+   public static final String WINDOW_TITLE = "Unknown Nova Client";
+   public static final String LOGGER_NAME = "Unknown Nova";
 
    private ClientBrand() {
    }

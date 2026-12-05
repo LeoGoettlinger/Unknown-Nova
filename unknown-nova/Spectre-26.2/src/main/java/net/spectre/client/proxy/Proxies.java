@@ -399,6 +399,6 @@ public final class Proxies {
    }
 
    private static Path configPath() {
-      return FabricLoader.getInstance().getConfigDir().resolve("spectre").resolve("proxies.json");
+      return net.spectre.client.config.NovaPaths.config().resolve("proxies.json");
    }
 }

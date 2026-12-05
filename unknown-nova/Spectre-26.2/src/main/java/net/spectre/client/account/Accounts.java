@@ -442,7 +442,7 @@ public final class Accounts {
    }
 
    private static Path configPath() {
-      return FabricLoader.getInstance().getConfigDir().resolve("spectre").resolve("accounts.json");
+      return net.spectre.client.config.NovaPaths.config().resolve("accounts.json");
    }
 
    @Environment(EnvType.CLIENT)

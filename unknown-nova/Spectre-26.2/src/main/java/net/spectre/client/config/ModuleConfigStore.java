@@ -455,7 +455,7 @@ public final class ModuleConfigStore {
    }
 
    private Path configPath() {
-      return FabricLoader.getInstance().getConfigDir().resolve("spectre").resolve("modules.json");
+      return net.spectre.client.config.NovaPaths.config().resolve("modules.json");
    }
 
    private static void applyModuleEntry(ClientModule module, JsonObject entry, Map<String, Boolean> pendingEnabled) {

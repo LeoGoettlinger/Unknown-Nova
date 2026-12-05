@@ -36,7 +36,7 @@ final class CustomCharacters {
    }
 
    static Path folder() {
-      return FabricLoader.getInstance().getConfigDir().resolve("spectre").resolve("characters");
+      return net.spectre.client.config.NovaPaths.config().resolve("characters");
    }
 
    private static Path cache() {

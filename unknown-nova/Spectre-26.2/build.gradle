@@ -1,9 +1,9 @@
 plugins {
     id 'net.fabricmc.fabric-loom' version '1.17.21'
 }
-version = '0.9.1+mc26.2'
-group = 'net.spectre'
-base { archivesName = 'spectre' }
+version = '0.1.0-dev+mc26.2'
+group = 'dev.unknownnova'
+base { archivesName = 'unknown-nova' }
 repositories {
     maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2/') }
     mavenCentral()
@@ -93,6 +93,7 @@ tasks.register('atlasGpuChecks', JavaExec) {
 // Lightweight boundary checks, independent of a graphical Minecraft session.
 tasks.register('compileMovementChecks', JavaCompile) {
     source 'src/main/java/net/spectre/client/module/impl/movement/AntiVoidRange.java'
+    source 'src/main/java/net/spectre/client/module/impl/movement/AirJumpBudget.java'
     source fileTree('src/movementTest/java')
     classpath = files()
     destinationDirectory = layout.buildDirectory.dir('movement-checks')

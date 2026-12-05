@@ -42,7 +42,7 @@ if (!$JavaHome -or !(Test-Path -LiteralPath (Join-Path $JavaHome 'bin\javac.exe'
 $env:JAVA_HOME = $JavaHome
 & (Join-Path $JavaHome 'bin\java.exe') -version
 if ($LASTEXITCODE -ne 0) { throw 'Java could not start.' }
-$cache = Join-Path $env:LOCALAPPDATA 'Spectre'
+$cache = Join-Path $env:LOCALAPPDATA 'UnknownNova'
 New-Item -ItemType Directory -Force -Path $cache | Out-Null
 if (!$GradleHome) {
     $GradleHome = Join-Path $cache 'tools\gradle-9.5.1'

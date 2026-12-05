@@ -356,7 +356,7 @@ public final class ProtectedChunkStore {
    }
 
    private Path directory() {
-      return FabricLoader.getInstance().getConfigDir().resolve("spectre").resolve("playerbypass-protected");
+      return net.spectre.client.config.NovaPaths.config().resolve("playerbypass-protected");
    }
 
    @Environment(EnvType.CLIENT)

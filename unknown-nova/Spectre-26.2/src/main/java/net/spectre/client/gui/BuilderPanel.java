@@ -24,8 +24,8 @@ public final class BuilderPanel {
     private static final int[] origin={0,0,0};
     private static float previewAngle=0.65F;
     private BuilderPanel(){ }
-    public static Path folder(){return FabricLoader.getInstance().getGameDir().resolve("spectre/schematics");}
-    private static Path jobs(){return FabricLoader.getInstance().getConfigDir().resolve("spectre/builder/jobs");}
+    public static Path folder(){return net.spectre.client.config.NovaPaths.schematics();}
+    private static Path jobs(){return net.spectre.client.config.NovaPaths.config().resolve("builder/jobs");}
     public static void open(){openRequested=true;refresh();initialized=true;}
     public static boolean takeOpenRequest(){boolean requested=openRequested;openRequested=false;return requested;}
     private static void refresh(){try{Files.createDirectories(folder());try(var s=Files.list(folder())){files=s.filter(Files::isRegularFile).filter(p->{String n=p.getFileName().toString().toLowerCase(Locale.ROOT);return n.endsWith(".schem")||n.endsWith(".litematic");}).sorted().toList();}}catch(IOException e){status=e.getMessage();}}
@@ -67,7 +67,7 @@ public final class BuilderPanel {
         }
             ImGui.textColored(0.34F,0.86F,0.8F,1,"BASE BUILDER / SCHEMATIC WORKSPACE");
             ImGui.textWrapped(status);ImGui.separator();
-            if(ImGui.button("Refresh schematics"))refresh();ImGui.sameLine();ImGui.textDisabled("spectre/schematics | .litematic / .schem");
+            if(ImGui.button("Refresh schematics"))refresh();ImGui.sameLine();ImGui.textDisabled("unknown-nova/schematics | .litematic / .schem");
             float available=ImGui.getContentRegionAvailX();
             if(ImGui.beginChild("##builder_files",Math.min(240,available*.26F),0,true)){
                 ImGui.textUnformatted("Schematics");

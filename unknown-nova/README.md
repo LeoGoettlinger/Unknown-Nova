@@ -1,3 +1,5 @@
+> UNKNOWN-NOVA-ENTWICKLUNGSSTAND: Der folgende Text ist die historische Spectre-Dokumentation, keine aktuelle Nova-Installations- oder Testzusage. Aktueller Stand, Artefaktnamen und Bauanleitung: ../README.md; Integration: integration/README.md. Spectre-Downloads installieren nicht Unknown Nova.
+
 # Spectre
 
 A fully open-source Fabric client for **Minecraft 26.2**, with a custom interface, 114 built-in modules, schematic previews and building, world inspection, media playback, and theme-matched skies.

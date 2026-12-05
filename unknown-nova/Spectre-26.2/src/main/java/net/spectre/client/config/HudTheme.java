@@ -272,6 +272,6 @@ public final class HudTheme {
    }
 
    private Path configPath() {
-      return FabricLoader.getInstance().getConfigDir().resolve("spectre").resolve("hud_theme.json");
+      return net.spectre.client.config.NovaPaths.config().resolve("hud_theme.json");
    }
 }

@@ -47,10 +47,10 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class SpectreClientMod implements ClientModInitializer {
-   public static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   public static final Logger LOGGER = LoggerFactory.getLogger(ClientBrand.LOGGER_NAME);
    public static final Identifier SPAWNER_NOTIFY_SOUND_ID = Identifier.fromNamespaceAndPath("spectre", "spawner_notify");
    public static final SoundEvent SPAWNER_NOTIFY_SOUND = SoundEvent.createVariableRangeEvent(SPAWNER_NOTIFY_SOUND_ID);
-   public static final Category KEY_CATEGORY = Category.register(Identifier.fromNamespaceAndPath("spectre", "controls"));
+   public static final Category KEY_CATEGORY = Category.register(Identifier.fromNamespaceAndPath("unknown-nova", "controls"));
    private static KeyMapping openGuiKey;
    private final ModuleKeybinds keybinds = new ModuleKeybinds();
    private static final Object LEAK_TRACKER_OWNER = new Object();
@@ -59,7 +59,7 @@ public final class SpectreClientMod implements ClientModInitializer {
 
    public void onInitializeClient() {
       net.spectre.client.media.MediaPlayer.register();
-      LOGGER.info("[Spectre] Initialising");
+      LOGGER.info("[Unknown Nova] Initialising");
       net.spectre.client.map.AtlasResources.install();
       net.spectre.client.builder.SchematicPreview.INSTANCE.install();
       ClientTickEvents.END_CLIENT_TICK.register(net.spectre.client.builder.CreativeBuilder.INSTANCE::tick);
@@ -87,7 +87,7 @@ public final class SpectreClientMod implements ClientModInitializer {
          ProtectedChunkStore.get().flushAndWait();
          StreamOverlay.stop();
       });
-      openGuiKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.spectre.open_gui", Type.KEYSYM, 344, KEY_CATEGORY));
+      openGuiKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.unknown-nova.open_gui", Type.KEYSYM, 344, KEY_CATEGORY));
       ModuleConfigStore.getInstance().load();
       AddonManager.configLoaded();
       ClientTickEvents.END_CLIENT_TICK.register((EndTick)client -> {

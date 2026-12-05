@@ -1,3 +1,5 @@
+> **Historischer Spectre-Bericht, keine Unknown-Nova-Sicherheitsfreigabe.** Die unten genannten Versionen, Hashes und `config/spectre`-Pfade beschreiben ausschließlich den ursprünglichen Stand. Nova verwendet nun `config/unknown-nova`; Online-Lyrics sind standardmäßig aus. Die weiterhin unverschlüsselte Konten-/Proxyablage bleibt ein offener Mangel. Aktuelle Integrations-/Netzwerkgrenzen: [integration/README.md](integration/README.md) und [integration/OFFLINE.md](integration/OFFLINE.md).
+
 # Spectre 0.9.1 — behavior and security review
 
 Reviewed: **2026-10-26**. Release: **0.9.1+mc26.2**, tag **v0.9.1-mc26.2**.

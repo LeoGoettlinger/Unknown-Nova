@@ -1,34 +1,77 @@
 # Unknown Nova
 
-Projektleitung: **SampleCraft**. Die Urheber der übernommenen Projekte bleiben in den jeweiligen Lizenz- und Quelltext-Hinweisen genannt.
+Projektleitung: **SampleCraft**. Ziel ist ein Fabric-Client für **Minecraft 26.2**, mit Donut-Oberfläche und zusammengeführten Funktionen aus Spectre, Donut, Meteor und LiquidBounce. Urheber und Lizenzen der Ausgangsprojekte bleiben erhalten.
 
-Unknown Nova soll ein Minecraft-Fabric-Client mit der Oberfläche von Donut und Funktionen aus den mitgelieferten Clients werden. Zielversion ist **Minecraft 26.2**; ein eigener Launcher ist ebenfalls vorgesehen.
+> **Entwicklungsstand, kein fertiger Gesamtclient.** Die vollständige Donut-UI, die meisten fremden Module und der Unknown-Nova-Launcher sind noch nicht integriert. Die aktuellen Änderungen sind noch nicht im Spiel oder als vollständiger Java-Build verifiziert. Siehe [Plan.md](Plan.md) und [Integrationsstatus](unknown-nova/integration/README.md).
 
-## Aktueller Stand
+## Ohne eigenen Server
 
-Unter [`unknown-nova/`](unknown-nova/) liegt als **erster Ausgangspunkt** der Quellcode von Spectre 0.9.1 für Minecraft 26.2. Der angezeigte Modname wurde in Unknown Nova geändert. Die interne Mod-ID `spectre`, Ressourcenpfade und Konfigurationen bleiben vorerst unverändert, um die Spectre-Basis nicht zu beschädigen. Nicht gleichzeitig mit Spectre installieren.
+Die Mod ist ausschließlich clientseitig (`environment: client`); ein eigener Unknown-Nova-Backend- oder dedizierter Minecraft-Server ist nicht vorgesehen. Im Einzelspieler verwendet Minecraft seinen lokalen integrierten Spielserver. Es ist keine serverseitige Installation dieser Mod vorgesehen.
 
-**Neu portiert:** Auto Respawn aus Meteor (ohne Meteors Todespunkt-Wegpunkt), Air Jump mit optionaler Höhenhaltung und Meteors Parkour-Kantensprung als „At Edge“-Option im bestehenden Auto Jump statt als doppeltes Modul. Hinzu kommen Fast Climb (Geschwindigkeitsmodus), Anti Void (Sprungmodus; kein garantierter Schutz) und ein eingeschränktes Anti AFK (Springen/Schwingen, keine Nachrichten oder Drehung). Die übrigen Meteor- und LiquidBounce-Module und Donuts Module sind noch nicht systematisch portiert oder zusammengeführt. Die Spectre-Workspace-Oberfläche wurde an Donuts Farbpalette angelehnt und umbenannt; sie ist noch keine vollständige Portierung der Donut-UI. Der Launcher startet noch kein Unknown Nova. Die Ausgangsprojekte wurden unter `upstream/` entpackt; sie sind keine eingebundenen Mods. `launcher/` enthält den unveränderten LiquidLauncher als Ausgangsbasis, startet aber weiterhin LiquidBounce und kommuniziert mit dessen Diensten. Die Zusammenführung erfordert die Anpassung an Minecraft 26.2 und die jeweilige Modul- und UI-Architektur; bloßes Zusammenkopieren würde nicht funktionieren.
+**Ohne eigenen Server bedeutet nicht automatisch ohne Internet:** Minecraft/Fabric/Java müssen zuerst installiert werden; Microsoft-Anmeldung, Skins und optionale Medienfunktionen verwenden externe Dienste. Online-Lyrics sind jetzt standardmäßig **aus**, der eigene Browsercode startet den Browser erst beim Öffnen des Players. Vollständiger Offline-Start inklusive eingebetteter Drittanbieterbibliotheken ist noch zu testen. Details und Abnahmetests: [OFFLINE.md](unknown-nova/integration/OFFLINE.md).
 
-## Basis bauen
+## Was derzeit im Code enthalten ist
 
-Voraussetzungen: JDK 25, Gradle 9.5.1 und Zugriff auf die in `unknown-nova/settings.gradle` und `unknown-nova/Spectre-26.2/build.gradle` angegebenen Repositories. Im Verzeichnis `unknown-nova` ausführen:
+- Spectre 0.9.1 als Basis; **119 registrierte Module** laut generierter Quellreferenz. Das ist keine Aussage über fehlerfreie Funktion im Spiel.
+- Meteor-Teilportierungen: Auto Respawn, Air Jump, Parkour als „At Edge“ in Auto Jump, Anti Void (nur Jump), Fast Climb (nur Speed), Anti AFK (nur Jump/Swing).
+- LiquidBounces **Double Jump** als zusätzlicher Modus im vorhandenen **Air Jump**. „Free“ bleibt Standard; „Maintain Level“ gilt nur dort. Double Jump gewährt nach Bodenkontakt einen Zusatzsprung, nicht beim Einschalten in der Luft. GhostBlock ist nicht portiert. Neue Logik-/Grenzwerttests sind an Gradles `check` angeschlossen, hier aber noch nicht mit einem JDK ausgeführt.
+- Eigene Fabric-ID **`unknown-nova`**, Entwicklungsartefakt **`unknown-nova-0.1.0-dev+mc26.2.jar`**, Konfiguration unter **`config/unknown-nova/`**, Baupläne unter **`unknown-nova/schematics/`**.
+- Interne Java-Pakete, Ressourcen, Addon-API und Profilformat behalten vorerst Spectre-Namen. **Nicht parallel mit Spectre installieren**; Fabric blockiert diese Kombination ausdrücklich. Alte Addons sind damit nicht automatisch kompatibel.
+- Statisches [Quelleninventar](unknown-nova/integration/INVENTORY.md) mit Einstellungsdeklarationen, Imports, Quellhashes, möglichen Äquivalenten, Portierungsstatus und Mixin-Zielausdrücken. Namensmatches sind keine Funktionsgleichheit; dynamische/geerbte Einstellungen und transitive Abhängigkeiten sind noch manuell zu prüfen.
+
+Donuts Farbpalette ist angelehnt, aber die Oberfläche ist **noch keine vollständige Donut-Portierung**. Die Bäume unter `upstream/` sind Referenzquellen, keine gleichzeitig geladenen Mods. `launcher/` enthält weiterhin LiquidLauncher und startet LiquidBounce – **nicht als Unknown-Nova-Launcher benutzen oder verteilen**.
+
+## Bauen und prüfen
+
+Zielumgebung:
+
+| Komponente | Vorgabe |
+|---|---|
+| Minecraft | 26.2 |
+| Java | JDK 25 |
+| Gradle | 9.5.1 |
+| Fabric Loader | mindestens 0.19.3 |
+| Fabric API | 0.155.2+26.2; spätere Versionen nur nach Kompatibilitätsprüfung |
 
 ```sh
+# Aus dem Repository-Hauptverzeichnis; Python 3.11+, nur Standardbibliothek:
+python3 -m unittest discover -s unknown-nova/tools/tests -v
+python3 unknown-nova/tools/generate-docs.py
+python3 unknown-nova/tools/inventory.py --check
+
+# Mit JDK 25 und Gradle 9.5.1; benötigt Zugriff auf Maven/Minecraft-Repositories:
+cd unknown-nova
 gradle :Spectre-26.2:build
+# Optional: nur die isolierten Java-Bewegungschecks (Gradle muss dennoch konfiguriert werden)
+gradle :Spectre-26.2:movementChecks
 ```
 
-Unter Windows kann alternativ das mitgelieferte `build.ps1` verwendet werden. Das Build-Ergebnis liegt unter `unknown-nova/Spectre-26.2/build/libs/`; wegen der beibehaltenen internen Identität heißt die Datei derzeit noch `spectre-...jar`. Für die Installation werden Fabric Loader 0.19.3 oder neuer und Fabric API 0.155.2+26.2 benötigt. Die GitHub Action „Build Unknown Nova“ baut die Basis und stellt die JAR-Dateien als Artefakt bereit. Ein Build ersetzt keinen Spieltest.
+Die JARs liegen unter `unknown-nova/Spectre-26.2/build/libs/`. Windows: alternativ `unknown-nova/build.ps1` mit JDK 25 verwenden; dortige Ausgabe unter `unknown-nova/dist/`. Die `-sources.jar` ist **nicht** die installierbare Mod. Installationsversuche nur mit einer separaten Testinstanz und Wegwerf-Welten durchführen, nicht mit wichtigen Spielständen.
 
-Der detaillierte Arbeitsstand und die nächsten Schritte stehen in [Plan.md](Plan.md).
+Die GitHub Action prüft Python-Tests und generierte Dateien, baut mit JDK 25, führt die isolierten Java-Bewegungschecks aus und prüft das Produktionspaket. Ihr tatsächliches Ergebnis muss separat geprüft werden; eine Workflow-Datei ist kein erfolgreicher Build und ein erfolgreicher Build kein Spieltest. Artefakte heißen ausdrücklich **development-client**.
 
-## Nächste Schritte
+## Vorhandene Spectre-Konfiguration übernehmen
 
-1. Donuts Click-GUI für Minecraft 26.2 auf Spectres Modul- und Einstellungssystem portieren und im Spiel testen.
-2. Funktionen aus Donut, Meteor und LiquidBounce einzeln portieren, auf Überschneidungen und Kompatibilität prüfen und in der GUI verfügbar machen.
-3. LiquidLauncher so anpassen, dass er die tatsächliche Unknown-Nova-Version installiert und startet; Installation und Aktualisierung testen.
-4. Interne Identität, Konfigurationsmigration, Branding und Lizenzhinweise vor einer Veröffentlichung vervollständigen.
+Minecraft und alle Konfigurationseditoren schließen. **Vor dem ersten Nova-Start** ausführen, solange `config/unknown-nova/` noch nicht existiert. Vorher ein eigenes Backup erstellen.
 
-## Herkunft und Lizenzen
+```sh
+# Nur prüfen/auflisten, keine Änderung:
+python3 unknown-nova/tools/migrate-config.py --game-dir "/Pfad/zur/Testinstanz"
+# Nach Prüfung ausdrücklich anwenden:
+python3 unknown-nova/tools/migrate-config.py --game-dir "/Pfad/zur/Testinstanz" --apply
+# Unveränderten Import prüfen, danach bei Bedarf verlustfrei zur Seite verschieben:
+python3 unknown-nova/tools/migrate-config.py --game-dir "/Pfad/zur/Testinstanz" --rollback
+python3 unknown-nova/tools/migrate-config.py --game-dir "/Pfad/zur/Testinstanz" --rollback --apply
+```
 
-Die Spectre-Basis stammt aus `Spectre-main.zip` und steht unter GPL-3.0-only; ihre Lizenz und ursprünglichen Hinweise liegen in `unknown-nova/`. Die Quellen in `upstream/` und `launcher/` enthalten ihre jeweiligen Lizenzen. Die genannten Meteor-Funktionen sind unter GPL-3.0 übernommen; die Lizenz liegt auch in den Ressourcen des Clients. Beim Portieren müssen Urheber- und Lizenzhinweise erhalten und die Lizenzverträglichkeit geprüft werden.
+Das Werkzeug kopiert nur ausgewählte JSON-Einstellungen und Profile, verändert das Original nicht und verweigert vorhandene Ziele, Links, unbekannte Modul-/Profilversionen oder beschädigte Eingaben. Importierte Module sind zunächst deaktiviert; Profil-Autoload und Online-Lyrics werden beim Import ausgeschaltet. **Keine Übernahme von `accounts.json`, `proxies.json`, Browserprofilen, Theme-Dateien, Caches, Builder-Jobs oder ausführbaren Dateien.** Baupläne nach Sichtprüfung manuell in den neuen Ordner kopieren. Nach einem Nova-Start können Dateien bereits verändert sein; dann verweigert der automatische Rollback die Änderung, statt neue Einstellungen zu verlieren. Weitere Grenzen stehen im [Integrationsstatus](unknown-nova/integration/README.md).
+
+## Herkunft und Sicherheit
+
+- Spectre: GPL-3.0-only, ursprünglicher Quellbaum und Hinweise unter `unknown-nova/`.
+- Donut: MIT, Original unter `upstream/donut-client-main/`.
+- Meteor: GPL-3.0, Original unter `upstream/meteor-client-master/`.
+- LiquidBounce: GPL-3.0-or-later, Original im versionsgebundenen Verzeichnis unter `upstream/`.
+- LiquidLauncher: GPL, Original unter `launcher/`.
+
+Die Lizenztexte der adaptierten Meteor- und LiquidBounce-Teile liegen auch in den Modressourcen. Eine vollständige Lizenz-/Abhängigkeitsprüfung vor Veröffentlichung steht aus. Der [historische Spectre-Sicherheitsbericht](unknown-nova/SECURITY-REPORT.md) ist **keine Zertifizierung von Unknown Nova**. Insbesondere speichert die übernommene Konten-/Proxyverwaltung Zugangsdaten unverschlüsselt; keine Konfigurationsordner öffentlich teilen.

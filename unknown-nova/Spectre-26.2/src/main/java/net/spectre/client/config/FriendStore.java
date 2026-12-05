@@ -170,6 +170,6 @@ public final class FriendStore {
    }
 
    private Path configPath() {
-      return FabricLoader.getInstance().getConfigDir().resolve("spectre").resolve("friends.json");
+      return net.spectre.client.config.NovaPaths.config().resolve("friends.json");
    }
 }

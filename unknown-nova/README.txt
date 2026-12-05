@@ -1,3 +1,5 @@
+> UNKNOWN-NOVA-ENTWICKLUNGSSTAND: Der folgende Text ist die historische Spectre-Dokumentation, keine aktuelle Nova-Installations- oder Testzusage. Aktueller Stand, Artefaktnamen und Bauanleitung: ../README.md; Integration: integration/README.md. Spectre-Downloads installieren nicht Unknown Nova.
+
 Spectre for Minecraft 26.2
 
 The active Gradle project is exclusively Spectre-26.2. It targets Java 25,
