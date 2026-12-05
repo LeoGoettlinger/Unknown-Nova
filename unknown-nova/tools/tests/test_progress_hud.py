@@ -24,7 +24,7 @@ class ProgressHudContracts(unittest.TestCase):
         self.assertIn('add("progress-hud",', catalog)
         data = json.loads((ROOT / 'unknown-nova/docs/modules.json').read_text())
         entry = next(m for m in data['modules'] if m['id'] == 'progress-hud')
-        self.assertEqual(len(entry['settings']), 19)
+        self.assertEqual(len(entry['settings']), 20)
         self.assertIsNone(entry['key'])
         packaging = (ROOT / 'unknown-nova/tools/verify-release.py').read_text()
         self.assertIn('len(catalog["modules"]) == 120', packaging)
@@ -66,6 +66,33 @@ class ProgressHudContracts(unittest.TestCase):
             self.assertIn(f'test -f Spectre-26.2/build/{directory}/progress-hud-game-pass.txt ||', workflow)
         harness = (MODULE / 'src/offlineSmokeTest/java/net/spectre/client/offline/OfflineSmokeClient.java').read_text()
         self.assertLess(harness.index('if (!progressHud.tick()) return;'), harness.index('Path.of("offline-smoke-pass.txt")'))
+
+
+    def test_editor_uses_vanilla_input_and_shared_preview_without_activation(self):
+        screen = (JAVA / 'net/spectre/client/gui/ProgressHudEditorScreen.java').read_text()
+        self.assertNotIn('ImGuiManager', screen)
+        for forbidden in ('setEnabled(', '.start(', 'saveTimers(', 'restoreTimers('):
+            self.assertNotIn(forbidden, screen)
+        for text in ('super.mouseClicked(event, doubled)', 'event.modifiers() & 1',
+                     'drag.cancel()', 'ModuleConfigStore.getInstance().save()',
+                     'minecraft.gui.setScreen(parent)', 'module.renderEditorPreview(dl, w, h)',
+                     'ProgressHudDrag.toPixels', 'addRenderableWidget(Button.builder'):
+            self.assertIn(text, screen)
+        renderer = (JAVA / 'net/spectre/client/gui/HudRenderer.java').read_text()
+        self.assertIn('instanceof ProgressHudEditorScreen editor) { editor.renderPreview(); return; }', renderer)
+        self.assertIn('instanceof ProgressHudEditorScreen) return true;', renderer)
+        module = (JAVA / 'net/spectre/client/module/impl/client/ProgressHudModule.java').read_text()
+        self.assertIn('addSetting("edit-position", new ActionSetting(', module)
+        self.assertIn('new NumberSetting("X position", .5F, 0, 1));', module)
+        self.assertIn('new NumberSetting("Y position", .12F, 0, 1));', module)
+
+    def test_editor_pure_checks_and_game_fixture_are_required(self):
+        checks = (MODULE / 'src/progressTest/java/net/spectre/client/gui/progress/ProgressChecks.java').read_text()
+        self.assertIn('ProgressDragChecks.run();', checks)
+        game = (MODULE / 'src/offlineSmokeTest/java/net/spectre/client/offline/ProgressHudGameChecks.java').read_text()
+        for text in ('checkEditorInput()', 'HudRenderer.getInstance().hasWork()',
+                     'HudRenderer.getInstance().render()', 'new KeyEvent(', 'new MouseButtonEvent('):
+            self.assertIn(text, game)
 
 
 if __name__ == '__main__':

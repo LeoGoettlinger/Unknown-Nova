@@ -1,6 +1,6 @@
 /* Countdown and milestone concept adapted from Donut Client ProgressBarHud/ProgressTimers.
  * Copyright (c) 2026 Donut Client contributors. MIT; see LICENSE_donut.
- * Uses Nova's existing ImGui HUD and settings instead of Donut's shaders/editor. */
+ * Uses Nova's existing ImGui HUD and settings instead of Donut's shaders. */
 package net.spectre.client.module.impl.client;
 
 import imgui.ImDrawList;
@@ -30,8 +30,8 @@ public final class ProgressHudModule extends ClientModule implements HudOverlayP
     private final NumberSetting stages = addSetting("completed-stages", new NumberSetting("Completed stages", 0, 0, 3).step(1));
     private final NumberSetting bases = addSetting("bases-found", new NumberSetting("Bases found (manual)", 0, 0, 999999).step(1));
     private final NumberSetting scale = addSetting("scale", new NumberSetting("Scale", 1, .5F, 2).step(.05F));
-    private final NumberSetting x = addSetting("x", new NumberSetting("X position", .5F, 0, 1).step(.01F));
-    private final NumberSetting y = addSetting("y", new NumberSetting("Y position", .12F, 0, 1).step(.01F));
+    private final NumberSetting x = addSetting("x", new NumberSetting("X position", .5F, 0, 1));
+    private final NumberSetting y = addSetting("y", new NumberSetting("Y position", .12F, 0, 1));
     private final NumberSetting duration1 = addSetting("duration-1", new NumberSetting("Overworld seconds", 3600, 1, 359999).step(1));
     private final NumberSetting duration2 = addSetting("duration-2", new NumberSetting("Nether seconds", 3600, 1, 359999).step(1));
     private final NumberSetting duration3 = addSetting("duration-3", new NumberSetting("End seconds", 3600, 1, 359999).step(1));
@@ -54,6 +54,10 @@ public final class ProgressHudModule extends ClientModule implements HudOverlayP
         addSetting("start-3", new ActionSetting("Start / resume End", () -> start(2)));
         addSetting("pause-3", new ActionSetting("Pause End", timers[2]::pause));
         addSetting("reset-3", new ActionSetting("Reset End", timers[2]::reset));
+        addSetting("edit-position", new ActionSetting("Edit HUD position", () -> {
+            var mc = Minecraft.getInstance();
+            mc.gui.setScreen(new net.spectre.client.gui.ProgressHudEditorScreen(mc.gui.screen(), this));
+        }));
         addSetting("save-timers", new ActionSetting("Save timer snapshot (local)", this::saveTimers));
         addSetting("restore-timers", new ActionSetting("Restore timer snapshot (paused)", this::restoreTimers));
     }
@@ -111,7 +115,18 @@ public final class ProgressHudModule extends ClientModule implements HudOverlayP
     @Override public void renderHudOverlay(ImDrawList dl, float width, float height) {
         var mc = Minecraft.getInstance();
         if (!isEnabled() || mc.player == null || mc.level == null || mc.gui.hud.isHidden()) return;
-        var b = ProgressHudLayout.fit(width, height, scale.get(), x.get(), y.get());
+        renderEditorPreview(dl, width, height);
+    }
+    public ProgressHudLayout.Bounds editorBounds(float width, float height) {
+        return ProgressHudLayout.fit(width, height, scale.get(), x.get(), y.get());
+    }
+    public float editorX() { return x.get(); }
+    public float editorY() { return y.get(); }
+    public void setEditorPosition(float nextX, float nextY) { x.set(nextX); y.set(nextY); }
+
+    /** Rendering only: no enable/start/load/save side effects. */
+    public void renderEditorPreview(ImDrawList dl, float width, float height) {
+        var b = editorBounds(width, height);
         float s = b.scale();
         if (s <= 0) return;
         dl.pushClipRect(b.x(), b.y(), b.x() + b.width(), b.y() + b.height(), true);

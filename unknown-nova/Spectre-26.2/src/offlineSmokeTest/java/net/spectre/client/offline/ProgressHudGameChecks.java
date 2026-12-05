@@ -9,6 +9,12 @@ import java.util.function.BooleanSupplier;
 import imgui.ImGui;
 import net.minecraft.client.Minecraft;
 import net.spectre.client.gui.ImGuiScreen;
+import net.spectre.client.gui.HudRenderer;
+import net.spectre.client.gui.ProgressHudEditorScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.client.gui.components.Button;
 import net.spectre.client.imgui.ImGuiManager;
 import net.spectre.client.module.HudOverlayProvider;
 import net.spectre.client.module.ModuleRegistry;
@@ -23,7 +29,7 @@ final class ProgressHudGameChecks implements AutoCloseable {
     private final Map<NumberSetting, Float> original = new HashMap<>();
     private Runnable previousOverlay;
     private BooleanSupplier previousWork;
-    private boolean installed, drawn, closed;
+    private boolean installed, drawn, editorDrawn, closed;
     private int phase, ticks;
     private long started, paused;
 
@@ -97,14 +103,76 @@ final class ProgressHudGameChecks implements AutoCloseable {
             }
             case 3 -> {
                 if (!drawn) return false;
+                checkEditorInput();
+                managerEditorProbe();
+                phase = 4;
+            }
+            case 4 -> {
+                if (!editorDrawn) return false;
+                var editor = (ProgressHudEditorScreen) mc.gui.screen();
+                require(editor.keyPressed(new KeyEvent(256, 0, 0)), "Escape was not handled");
+                require(mc.gui.screen() instanceof ImGuiScreen, "editor did not restore parent");
+                require(!module.isEnabled(), "editor close enabled module");
                 close();
-                System.out.println("PROGRESS_HUD_GAME: PASS registry/actions, real countdown, disk snapshot/fresh paused restore/external edit refusal, disable/edit pause and actual ImGui draw-command probe (not visual certification)");
+                System.out.println("PROGRESS_HUD_GAME: PASS registry/actions, real countdown, disk snapshot/fresh paused restore/external edit refusal, disable/edit pause, editor synthetic key/mouse/reset/parent checks and actual ImGui HUD/editor draw-command probes (not visual certification)");
                 return true;
             }
             default -> throw new AssertionError("Unexpected progress HUD phase");
         }
         return false;
     }
+    private void checkEditorInput() throws Exception {
+        module.setEnabled(false);
+        long[] remaining = {module.remainingMillis(0), module.remainingMillis(1), module.remainingMillis(2)};
+        action("edit-position");
+        require(mc.gui.screen() instanceof ProgressHudEditorScreen, "registered editor action did not open screen");
+        var editor = (ProgressHudEditorScreen) mc.gui.screen();
+        var active = ImGuiManager.class.getDeclaredField("activeRenderer"); active.setAccessible(true);
+        require(active.get(ImGuiManager.getInstance()) == null, "editor would swallow vanilla key input");
+        require(HudRenderer.getInstance().hasWork(), "disabled editor preview not scheduled");
+        float w = mc.getWindow().getWidth(), h = mc.getWindow().getHeight();
+        module.setEditorPosition(.5F, .5F);
+        var before = module.editorBounds(w, h);
+        require(editor.keyPressed(new KeyEvent(262, 0, 0)), "right arrow not consumed");
+        near(module.editorBounds(w, h).x(), before.x() + 1, "one physical pixel arrow");
+        editor.keyPressed(new KeyEvent(264, 0, 1));
+        near(module.editorBounds(w, h).y(), before.y() + 10, "ten physical pixel Shift arrow");
+        // Continuous normalized coordinates must survive normal setting serialization, not snap to 1%.
+        var fresh = new ProgressHudModule();
+        var freshX = (NumberSetting) fresh.settings().stream().filter(n -> n.id().equals("x")).findFirst().orElseThrow();
+        freshX.deserialize(number("x").serialize());
+        near(fresh.editorBounds(w, h).x(), module.editorBounds(w, h).x(), "serialized sub-percent position");
+        var b = module.editorBounds(w, h);
+        double gx = (b.x() + b.width() / 2) / w * editor.width;
+        double gy = (b.y() + b.height() / 2) / h * editor.height;
+        var press = new MouseButtonEvent(gx, gy, new MouseButtonInfo(0, 0));
+        require(editor.mouseClicked(press, false), "panel did not grab");
+        var move = new MouseButtonEvent(gx + 20 / w * editor.width, gy + 10 / h * editor.height, press.buttonInfo());
+        require(editor.mouseDragged(move, 20 / w * editor.width, 10 / h * editor.height), "drag not consumed");
+        near(module.editorBounds(w, h).x(), b.x() + 20, "drag X / grab offset / GUI conversion");
+        near(module.editorBounds(w, h).y(), b.y() + 10, "drag Y / grab offset / GUI conversion");
+        editor.mouseReleased(move);
+        float released = module.editorX();
+        editor.mouseDragged(press, -20, -10);
+        near(module.editorX(), released, "release must stop dragging");
+        ((Button) editor.children().stream().filter(child -> child instanceof Button button
+                && button.getMessage().getString().equals("Reset position")).findFirst().orElseThrow()).onPress(new KeyEvent(257, 0, 0));
+        near(module.editorX(), .5F, "Reset X"); near(module.editorY(), .12F, "Reset Y");
+        for (int i = 0; i < 3; i++) require(!module.isRunning(i) && module.remainingMillis(i) == remaining[i], "editor altered paused timer");
+        require(!module.isEnabled(), "editor enabled module");
+    }
+    private void managerEditorProbe() {
+        ImGuiManager.getInstance().setOverlayRenderer(() -> {
+            if (previousOverlay != null) previousOverlay.run();
+            if (editorDrawn) return;
+            require(mc.gui.screen() instanceof ProgressHudEditorScreen, "preview screen lost");
+            var dl = ImGui.getBackgroundDrawList(); int before = dl.getVtxCurrentIdx();
+            HudRenderer.getInstance().render();
+            require(dl.getVtxCurrentIdx() != before, "normal renderer emitted no disabled-editor geometry");
+            editorDrawn = true;
+        }, () -> true);
+    }
+    private static void near(float a, float b, String message) { require(Math.abs(a - b) < .002F, message + ": " + a + " != " + b); }
     private NumberSetting number(String id) { return (NumberSetting) module.settings().stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow(); }
     private void action(String id) { ((ActionSetting) module.settings().stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow()).run(); }
     private static void require(boolean ok, String message) { if (!ok) throw new AssertionError("PROGRESS_HUD_GAME: " + message); }

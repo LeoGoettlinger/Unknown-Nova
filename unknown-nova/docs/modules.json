@@ -5918,6 +5918,10 @@
           "type": "Action"
         },
         {
+          "label": "Edit HUD position",
+          "type": "Action"
+        },
+        {
           "label": "Save timer snapshot (local)",
           "type": "Action"
         },

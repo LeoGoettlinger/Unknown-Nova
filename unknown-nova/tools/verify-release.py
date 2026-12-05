@@ -38,7 +38,7 @@ def main():
         checks.append("PASS: expected version, project author, and production-only client entrypoint")
         assert not any(any(part in n for part in ["/discord/", "/webhook/", "DiscordPresenceModule", "CommunityPopup"]) for n in names)
         checks.append("PASS: invite popup, Presence module, IPC connector, and webhook classes absent")
-        assert not any(any(part in n for part in ["/client/offline/", "SmokeClient", "OfflineSmokeClient", "SmokeBrandingCapture", "SmokeBuilderCamera", "ShowcaseCapture", "DemoClient", "/fixtures/", "/gui/progress/ProgressChecks.class", "/gui/progress/ProgressSnapshotChecks.class"]) for n in names)
+        assert not any(any(part in n for part in ["/client/offline/", "SmokeClient", "OfflineSmokeClient", "SmokeBrandingCapture", "SmokeBuilderCamera", "ShowcaseCapture", "DemoClient", "/fixtures/", "/gui/progress/ProgressChecks.class", "/gui/progress/ProgressSnapshotChecks.class", "/gui/progress/ProgressDragChecks.class"]) for n in names)
         checks.append("PASS: opt-in smoke/demo initializers, capture mixins, and fixtures absent")
         for name in names:
             if name.endswith(".class"):
@@ -56,6 +56,8 @@ def main():
             "net/spectre/client/module/impl/client/ProgressHudModule.class",
             "net/spectre/client/gui/progress/ProgressCountdown.class",
             "net/spectre/client/gui/progress/ProgressHudLayout.class",
+            "net/spectre/client/gui/progress/ProgressHudDrag.class",
+            "net/spectre/client/gui/ProgressHudEditorScreen.class",
             "net/spectre/client/gui/progress/ProgressSnapshotStore.class",
         ])
         checks.append("PASS: registered Progress HUD and independent countdown/layout helpers packaged")

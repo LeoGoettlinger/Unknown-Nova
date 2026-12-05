@@ -817,7 +817,7 @@
       "class": "ProgressHudModule",
       "name": "Progress HUD",
       "path": "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/client/ProgressHudModule.java",
-      "sha256": "7e30c8179626036675ef12fc9abee55c5af450f450f58cefd40ea1d8cce58720",
+      "sha256": "4c58b058eaf7260fa342ba9712c4cbf9cbab90de0721a568e37f11046bed1880",
       "candidate_equivalent": "progress-hud",
       "port_status": "base-registered-unverified",
       "test_status": "see-VALIDATION.md",
@@ -858,11 +858,11 @@
         },
         {
           "line": 33,
-          "declaration": "private final NumberSetting x = addSetting(\"x\", new NumberSetting(\"X position\", .5F, 0, 1).step(.01F));"
+          "declaration": "private final NumberSetting x = addSetting(\"x\", new NumberSetting(\"X position\", .5F, 0, 1));"
         },
         {
           "line": 34,
-          "declaration": "private final NumberSetting y = addSetting(\"y\", new NumberSetting(\"Y position\", .12F, 0, 1).step(.01F));"
+          "declaration": "private final NumberSetting y = addSetting(\"y\", new NumberSetting(\"Y position\", .12F, 0, 1));"
         },
         {
           "line": 35,
@@ -918,10 +918,14 @@
         },
         {
           "line": 57,
+          "declaration": "addSetting(\"edit-position\", new ActionSetting(\"Edit HUD position\", () -> {"
+        },
+        {
+          "line": 61,
           "declaration": "addSetting(\"save-timers\", new ActionSetting(\"Save timer snapshot (local)\", this::saveTimers));"
         },
         {
-          "line": 58,
+          "line": 62,
           "declaration": "addSetting(\"restore-timers\", new ActionSetting(\"Restore timer snapshot (paused)\", this::restoreTimers));"
         }
       ],
@@ -1010,6 +1014,10 @@
         },
         {
           "label": "Reset End",
+          "type": "Action"
+        },
+        {
+          "label": "Edit HUD position",
           "type": "Action"
         },
         {

@@ -331,6 +331,7 @@ public final class HudRenderer {
 
    public void render() {
       Minecraft client = Minecraft.getInstance();
+      if (client.gui.screen() instanceof ProgressHudEditorScreen editor) { editor.renderPreview(); return; }
       if(client.gui.screen() instanceof net.spectre.client.media.MediaScreen)return;
       if (client.level == null) {
          this.releaseSpotifyArt();
@@ -619,6 +620,7 @@ public final class HudRenderer {
 
    public boolean hasWork() {
       Minecraft client = Minecraft.getInstance();
+      if (client.gui.screen() instanceof ProgressHudEditorScreen) return true;
       if(client.gui.screen() instanceof net.spectre.client.media.MediaScreen)return false;
       if (client.level == null) {
          this.resetCombatElements();

@@ -5,6 +5,7 @@ import java.util.concurrent.atomic.AtomicLong;
 public final class ProgressChecks {
     public static void main(String[] args) throws Exception {
         ProgressSnapshotChecks.run();
+        ProgressDragChecks.run();
         AtomicLong now = new AtomicLong();
         var a = new ProgressCountdown(now::get, 10);
         var b = new ProgressCountdown(now::get, 2);
