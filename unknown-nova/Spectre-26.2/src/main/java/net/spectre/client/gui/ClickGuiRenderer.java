@@ -229,6 +229,7 @@ public final class ClickGuiRenderer {
    public ClickGuiRenderer() {
       WorkspaceStateStore.State state = workspaceState.load();
       tab = Tab.valueOf(state.tab());
+      if (tab == Tab.CONFIG) ConfigProfiles.getInstance().refresh();
       workspaceCategory = ModuleCategory.values().stream().filter(c -> c.name().equals(state.category())).findFirst().orElse(null);
       workspaceSelected = state.selected() == null ? null : ModuleRegistry.resolve(state.selected());
       workspaceDetails = workspaceSelected;

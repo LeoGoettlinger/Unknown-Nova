@@ -64,6 +64,7 @@ class WorkspaceContracts(unittest.TestCase):
         self.assertIn("workspaceFavoritesOnly", renderer)
         self.assertIn("workspaceBuilderTool && workspaceCategory", renderer)
         self.assertIn('resolve("workspace.json")', renderer)
+        self.assertIn("if (tab == Tab.CONFIG) ConfigProfiles.getInstance().refresh()", renderer)
 
 
 if __name__ == "__main__":
