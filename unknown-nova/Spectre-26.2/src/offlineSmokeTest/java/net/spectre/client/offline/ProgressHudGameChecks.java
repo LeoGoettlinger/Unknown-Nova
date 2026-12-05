@@ -67,9 +67,9 @@ final class ProgressHudGameChecks implements AutoCloseable {
                 manager.setOverlayRenderer(() -> {
                     if (previousOverlay != null) previousOverlay.run();
                     if (drawn) return;
-                    var dl = ImGui.getBackgroundDrawList(); int before = dl.getVtxBufferSize();
+                    var dl = ImGui.getBackgroundDrawList(); int before = dl.getVtxCurrentIdx();
                     module.renderHudOverlay(dl, ImGui.getIO().getDisplaySizeX(), ImGui.getIO().getDisplaySizeY());
-                    require(dl.getVtxBufferSize() > before, "enabled HUD emitted no geometry in actual ImGui frame");
+                    require(dl.getVtxCurrentIdx() != before, "enabled HUD emitted no geometry in actual ImGui frame");
                     drawn = true;
                 }, () -> true);
                 mc.gui.setScreen(new ImGuiScreen()); phase = 3;

@@ -57,7 +57,7 @@ class ProgressHudContracts(unittest.TestCase):
     def test_external_frame_probe_restores_callbacks_and_required_markers(self):
         source = (MODULE / 'src/offlineSmokeTest/java/net/spectre/client/offline/ProgressHudGameChecks.java').read_text()
         for text in ('ModuleRegistry.instancesOf(HudOverlayProvider.class).contains(module)',
-                     'System.nanoTime() - started < 200_000_000L', 'getVtxBufferSize() > before',
+                     'System.nanoTime() - started < 200_000_000L', 'getVtxCurrentIdx() != before',
                      'setOverlayRenderer(previousOverlay, previousWork)', 'if (previousOverlay != null) previousOverlay.run()',
                      'module.setEnabled(false)', 'entry.getKey().set(entry.getValue())'):
             self.assertIn(text, source)
