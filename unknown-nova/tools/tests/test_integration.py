@@ -110,7 +110,7 @@ class IntegrationContracts(unittest.TestCase):
         # a blanket game/platform certification in this syntactic inventory.
         self.assertTrue(all(u["test_status"] in {"not-game-tested", "see-VALIDATION.md"} for u in data["units"]))
         pointed = [u for u in data["units"] if u["test_status"] == "see-VALIDATION.md"]
-        self.assertEqual({u["registered_id"] for u in pointed}, {"air-jump", "anti-afk"})
+        self.assertEqual({u["registered_id"] for u in pointed}, {"air-jump", "anti-afk", "fast-climb", "speed"})
         self.assertTrue(all(u["project"] == "unknown-nova" and u["kind"] == "module" for u in pointed))
         base_modules = [u for u in data["units"] if u.get("registered_id")]
         self.assertEqual(len(base_modules), 119)

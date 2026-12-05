@@ -1,6 +1,6 @@
 package com.example.client.mixin;
 
-import net.spectre.client.module.impl.movement.SpeedModule;
+import net.spectre.client.module.impl.movement.MovementTimer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.DeltaTracker.Timer;
@@ -18,7 +18,7 @@ public abstract class MixinSpeedDeltaTrackerTimer {
 
    @Inject(method = "advanceGameTime", at = @At(value = "FIELD", target = "Lnet/minecraft/client/DeltaTracker$Timer;lastMs:J", opcode = 181))
    private void spectre$speedTimer(long time, CallbackInfoReturnable<Integer> cir) {
-      float multiplier = SpeedModule.timerMultiplier;
+      float multiplier = MovementTimer.multiplier();
       if (multiplier != 1.0F) {
          this.deltaTicks *= multiplier;
       }

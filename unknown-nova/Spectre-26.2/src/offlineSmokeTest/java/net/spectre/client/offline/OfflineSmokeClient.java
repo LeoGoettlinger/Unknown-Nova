@@ -29,6 +29,7 @@ public final class OfflineSmokeClient implements ClientModInitializer {
     private int ticks;
     private AirJumpGameChecks movement;
     private AntiAfkGameChecks antiAfk;
+    private FastClimbGameChecks fastClimb;
     private String provenance = "development session";
 
     @Override public void onInitializeClient() {
@@ -113,9 +114,16 @@ public final class OfflineSmokeClient implements ClientModInitializer {
                 checkBrowserUnused();
                 Files.writeString(Path.of("anti-afk-game-pass.txt"),
                         "PASS: controlled Anti AFK spin/guard/timer fixtures plus one real registered PRE tick.\n" + provenance + "\n");
+                fastClimb = new FastClimbGameChecks(mc); phase = 7; return;
+            }
+            if (phase == 7) {
+                if (!fastClimb.tick()) return;
+                checkBrowserUnused();
+                Files.writeString(Path.of("fast-climb-game-pass.txt"),
+                        "PASS: server-built ladder fixture, controlled climb/Speed timer matrix and isolated real timer-mixin probe.\n" + provenance + "\n");
                 Files.writeString(Path.of("offline-smoke-pass.txt"),
-                        "PASS: network-isolated title, local world, workspace, passive player, Air Jump and Anti AFK scenarios; browser unused.\n" + provenance + "\n");
-                System.out.println("OFFLINE_SMOKE: PASS"); phase = 7; mc.stop(); return;
+                        "PASS: network-isolated title, local world, workspace, passive player, Air Jump, Anti AFK and Fast Climb scenarios; browser unused.\n" + provenance + "\n");
+                System.out.println("OFFLINE_SMOKE: PASS"); phase = 8; mc.stop(); return;
             }
             if (++ticks < 80) return;
             ticks = 0;
@@ -140,6 +148,9 @@ public final class OfflineSmokeClient implements ClientModInitializer {
                 default -> { }
             }
         } catch (Throwable failure) {
+            if (fastClimb != null) {
+                try { fastClimb.close(); } catch (Throwable cleanup) { failure.addSuppressed(cleanup); }
+            }
             if (antiAfk != null) {
                 try { antiAfk.close(); } catch (Throwable cleanup) { failure.addSuppressed(cleanup); }
             }

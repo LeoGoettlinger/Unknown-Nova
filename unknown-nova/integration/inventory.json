@@ -10,7 +10,7 @@
       "dependency_manifests": [
         {
           "path": "unknown-nova/Spectre-26.2/build.gradle",
-          "sha256": "21ccca15e64b7f3af9d63c3a5e18af93863df48003b1c669a09a81929bfe64a5"
+          "sha256": "f90f3056ae5f23137be756a1aed1b56418cf85dd1d8cdf43602eee414bede037"
         },
         {
           "path": "unknown-nova/gradle.properties",
@@ -9150,10 +9150,10 @@
       "class": "FastClimbModule",
       "name": "Fast Climb",
       "path": "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/movement/FastClimbModule.java",
-      "sha256": "7c398b47b2ebc7d236f27e5faa2981b105ceefc38dfe87842b7c0b8da2dd0ebc",
+      "sha256": "9400edfb1f44e98c89e37b3f74b2ffba862debf4ea3adf6de53aa30615e4c0a8",
       "candidate_equivalent": "fast-climb",
       "port_status": "base-registered-unverified",
-      "test_status": "not-game-tested",
+      "test_status": "see-VALIDATION.md",
       "differences": "Behavior and settings not compared; name matches are review candidates only.",
       "imports": [
         "net.fabricmc.api.EnvType",
@@ -9168,18 +9168,37 @@
         "net.spectre.client.module.ClientModule",
         "net.spectre.client.module.ModuleCategory",
         "net.spectre.client.module.ModuleRegistry",
-        "net.spectre.client.module.impl.misc.FreecamModule",
+        "net.spectre.client.module.setting.BooleanSetting",
         "net.spectre.client.module.setting.NumberSetting"
       ],
       "setting_declarations": [
         {
-          "line": 24,
+          "line": 25,
+          "declaration": "private final BooleanSetting timerMode = this.addSetting(\"timer-mode\", new BooleanSetting(\"Timer Mode\", false));"
+        },
+        {
+          "line": 26,
+          "declaration": "private final NumberSetting timer = this.addSetting(\"timer\", new NumberSetting(\"Timer\", 1.436F, 1.0F, 5.0F).step(0.001F));"
+        },
+        {
+          "line": 27,
           "declaration": "private final NumberSetting speed = this.addSetting(\"climb-speed\", new NumberSetting(\"Climb Speed\", 0.2872F, 0.0F, 2.0F).step(0.0001F));"
         }
       ],
       "keybind_declarations": [],
       "registered_id": "fast-climb",
       "registered_settings": [
+        {
+          "label": "Timer Mode",
+          "type": "Boolean",
+          "default": "Off"
+        },
+        {
+          "label": "Timer",
+          "type": "Number",
+          "default": "1.436",
+          "range": "1.0 to 5.0"
+        },
         {
           "label": "Climb Speed",
           "type": "Number",
@@ -9579,6 +9598,40 @@
     },
     {
       "project": "unknown-nova",
+      "kind": "support",
+      "class": "MovementTimer",
+      "name": "MovementTimer",
+      "path": "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/movement/MovementTimer.java",
+      "sha256": "8505e9c145024fe435368e0d8da2aab5ad1326818e1e27ccc384c6bbee390147",
+      "candidate_equivalent": null,
+      "port_status": "unregistered-source",
+      "test_status": "not-game-tested",
+      "differences": "Behavior and settings not compared; name matches are review candidates only.",
+      "imports": [
+        "net.minecraft.client.Minecraft",
+        "net.minecraft.client.player.LocalPlayer",
+        "net.spectre.client.module.impl.misc.FreecamModule"
+      ],
+      "setting_declarations": [],
+      "keybind_declarations": []
+    },
+    {
+      "project": "unknown-nova",
+      "kind": "support",
+      "class": "MovementTimerPolicy",
+      "name": "MovementTimerPolicy",
+      "path": "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/movement/MovementTimerPolicy.java",
+      "sha256": "4dab3adb85aa41f87ab37734714dfc78fa555525f43a7163a9e5ea8531427091",
+      "candidate_equivalent": null,
+      "port_status": "unregistered-source",
+      "test_status": "not-game-tested",
+      "differences": "Behavior and settings not compared; name matches are review candidates only.",
+      "imports": [],
+      "setting_declarations": [],
+      "keybind_declarations": []
+    },
+    {
+      "project": "unknown-nova",
       "kind": "module",
       "class": "NoJumpDelayModule",
       "name": "No Jump Delay",
@@ -9671,10 +9724,10 @@
       "class": "SpeedModule",
       "name": "Speed",
       "path": "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/movement/SpeedModule.java",
-      "sha256": "5e4b0583f183c5d4b98f923d3204eedfcbab6c59c1a393fa2c2a76696dc68003",
+      "sha256": "27194d0883d6c317ab3c543e3053b381546350762f710cdacadc1a6869295043",
       "candidate_equivalent": "speed",
       "port_status": "base-registered-unverified",
-      "test_status": "not-game-tested",
+      "test_status": "see-VALIDATION.md",
       "differences": "Behavior and settings not compared; name matches are review candidates only.",
       "imports": [
         "net.spectre.client.event.Stage",
@@ -27057,7 +27110,7 @@
       "candidate_equivalent": "fast-climb",
       "port_status": "partial-port-unverified",
       "test_status": "not-game-tested",
-      "differences": "Speed only; other modes missing.",
+      "differences": "Velocity and timer modes adapted; one shared Speed/Fast Climb timer hook, climb takes priority without stacking. Guard/range behavior differs; see integration/FAST-CLIMB.md.",
       "imports": [
         "meteordevelopment.meteorclient.events.world.TickEvent",
         "meteordevelopment.meteorclient.mixin.LivingEntityAccessor",

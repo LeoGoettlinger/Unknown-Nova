@@ -94,6 +94,7 @@ tasks.register('atlasGpuChecks', JavaExec) {
 tasks.register('compileMovementChecks', JavaCompile) {
     source 'src/main/java/net/spectre/client/module/impl/movement/AntiVoidRange.java'
     source 'src/main/java/net/spectre/client/module/impl/movement/AirJumpBudget.java'
+    source 'src/main/java/net/spectre/client/module/impl/movement/MovementTimerPolicy.java'
     source 'src/main/java/net/spectre/client/module/impl/misc/AntiAfkCycle.java'
     source fileTree('src/movementTest/java')
     classpath = files()

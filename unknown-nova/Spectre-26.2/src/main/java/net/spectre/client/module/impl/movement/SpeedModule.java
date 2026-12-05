@@ -50,6 +50,7 @@ public final class SpeedModule extends ClientModule {
       this.currentMode = this.createMode();
       this.rubberband = false;
       active = this;
+      timerMultiplier = 1.0F;
       this.currentMode.onActivate();
       this.on(TickEvent.TYPE, Stage.PRE, this::onPreTick);
       this.on(PacketReceiveNettyEvent.TYPE, this::onPacketReceive);
@@ -73,9 +74,9 @@ public final class SpeedModule extends ClientModule {
       }
 
       LocalPlayer player = Minecraft.getInstance().player;
-      if (player == null) {
+      if (player == null || this.stopSpeed(player)) {
          timerMultiplier = 1.0F;
-      } else if (!this.stopSpeed(player)) {
+      } else {
          this.currentMode.onTick(player);
       }
    }
@@ -95,8 +96,7 @@ public final class SpeedModule extends ClientModule {
 
    public Vec3 onSelfMove(LocalPlayer player, Vec3 movement) {
       if (player == Minecraft.getInstance().player && !this.stopSpeed(player)) {
-         float timerValue = this.timer.get();
-         timerMultiplier = timerValue != 1.0F && isMoving(player) ? timerValue : 1.0F;
+         timerMultiplier = requestedTimer(player);
          Vec3 result = this.currentMode.onMove(player, movement);
          if (result != movement && movement == player.getDeltaMovement()) {
             player.setDeltaMovement(result);
@@ -104,8 +104,13 @@ public final class SpeedModule extends ClientModule {
 
          return result;
       } else {
+         if (player == Minecraft.getInstance().player) timerMultiplier = 1.0F;
          return movement;
       }
+   }
+
+   float requestedTimer(LocalPlayer player) {
+      return isEnabled() && !stopSpeed(player) && isMoving(player) ? this.timer.get() : 1.0F;
    }
 
    private boolean stopSpeed(LocalPlayer player) {

@@ -2181,12 +2181,23 @@
     {
       "id": "fast-climb",
       "name": "Fast Climb",
-      "description": "Climb ladders, vines and walkable powder snow faster.",
+      "description": "Climb ladders, vines and walkable powder snow using velocity or a client timer.",
       "category": "Movement",
       "action": false,
       "hold": false,
       "key": null,
       "settings": [
+        {
+          "label": "Timer Mode",
+          "type": "Boolean",
+          "default": "Off"
+        },
+        {
+          "label": "Timer",
+          "type": "Number",
+          "default": "1.436",
+          "range": "1.0 to 5.0"
+        },
         {
           "label": "Climb Speed",
           "type": "Number",
