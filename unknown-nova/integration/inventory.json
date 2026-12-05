@@ -10,7 +10,7 @@
       "dependency_manifests": [
         {
           "path": "unknown-nova/Spectre-26.2/build.gradle",
-          "sha256": "f90f3056ae5f23137be756a1aed1b56418cf85dd1d8cdf43602eee414bede037"
+          "sha256": "08c7abb4b23f3fb17856aaf429ccb7ddbb3a7248ac2ac03c1ed75a3971b7b599"
         },
         {
           "path": "unknown-nova/gradle.properties",
@@ -4860,10 +4860,10 @@
       "class": "AutoRespawnModule",
       "name": "Auto Respawn",
       "path": "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/AutoRespawnModule.java",
-      "sha256": "71274df403ab24cab84422e522253289d77695ab35aa4d33c5b4a644d9b8b8af",
+      "sha256": "10735621deab58f44df890fb1e045046d92a8318512d0e4af8f728b30b6a9a9e",
       "candidate_equivalent": "auto-respawn",
       "port_status": "base-registered-unverified",
-      "test_status": "not-game-tested",
+      "test_status": "see-VALIDATION.md",
       "differences": "Behavior and settings not compared; name matches are review candidates only.",
       "imports": [
         "net.fabricmc.api.EnvType",
@@ -4873,12 +4873,25 @@
         "net.spectre.client.event.Stage",
         "net.spectre.client.event.impl.TickEvent",
         "net.spectre.client.module.ClientModule",
-        "net.spectre.client.module.ModuleCategory"
+        "net.spectre.client.module.ModuleCategory",
+        "net.spectre.client.module.setting.NumberSetting"
       ],
-      "setting_declarations": [],
+      "setting_declarations": [
+        {
+          "line": 21,
+          "declaration": "private final NumberSetting delay = this.addSetting(\"delay\", new NumberSetting(\"Delay (ticks)\", 0, 0, 20).step(1));"
+        }
+      ],
       "keybind_declarations": [],
       "registered_id": "auto-respawn",
-      "registered_settings": [],
+      "registered_settings": [
+        {
+          "label": "Delay (ticks)",
+          "type": "Number",
+          "default": "0",
+          "range": "0 to 20"
+        }
+      ],
       "default_key": null
     },
     {
@@ -6677,6 +6690,26 @@
         }
       ],
       "default_key": null
+    },
+    {
+      "project": "unknown-nova",
+      "kind": "support",
+      "class": "RespawnCycle",
+      "name": "RespawnCycle",
+      "path": "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/RespawnCycle.java",
+      "sha256": "e3eeab5a3a181beb7ba8671e1c68f55f5b0811bba0d32a02e224be1924b6b09a",
+      "candidate_equivalent": null,
+      "port_status": "unregistered-source",
+      "test_status": "not-game-tested",
+      "differences": "Behavior and settings not compared; name matches are review candidates only.",
+      "imports": [],
+      "setting_declarations": [
+        {
+          "line": 6,
+          "declaration": "private int delay = -1, remaining;"
+        }
+      ],
+      "keybind_declarations": []
     },
     {
       "project": "unknown-nova",
@@ -29323,7 +29356,7 @@
       "candidate_equivalent": "auto-respawn",
       "port_status": "partial-port-unverified",
       "test_status": "not-game-tested",
-      "differences": "No death waypoint.",
+      "differences": "No death waypoint. Optional LiquidBounce tick delay and guarded one-shot request adapted; see integration/AUTO-RESPAWN.md.",
       "imports": [
         "meteordevelopment.meteorclient.events.game.OpenScreenEvent",
         "meteordevelopment.meteorclient.systems.modules.Categories",
@@ -50041,9 +50074,9 @@
       "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleAutoRespawn.kt",
       "sha256": "d18674a230b157b448c42f9a615d8bc6c8233b712a9b37d2fc41f40d308b73a8",
       "candidate_equivalent": "auto-respawn",
-      "port_status": "not-ported",
+      "port_status": "partial-port-unverified",
       "test_status": "not-game-tested",
-      "differences": "Behavior and settings not compared; name matches are review candidates only.",
+      "differences": "0..20 client-tick delay adapted into existing Auto Respawn. POST polling with life/screen identity and guard cancellation differs; see integration/AUTO-RESPAWN.md.",
       "imports": [
         "net.ccbluex.liquidbounce.event.events.ScreenEvent",
         "net.ccbluex.liquidbounce.event.sequenceHandler",

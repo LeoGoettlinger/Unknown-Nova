@@ -31,6 +31,7 @@ public final class OfflineSmokeClient implements ClientModInitializer {
     private AntiAfkGameChecks antiAfk;
     private FastClimbGameChecks fastClimb;
     private AntiVoidGameChecks antiVoid;
+    private AutoRespawnGameChecks autoRespawn;
     private String provenance = "development session";
 
     @Override public void onInitializeClient() {
@@ -129,9 +130,16 @@ public final class OfflineSmokeClient implements ClientModInitializer {
                 checkBrowserUnused();
                 Files.writeString(Path.of("anti-void-game-pass.txt"),
                         "PASS: controlled Anti Void jump range/guard/lifecycle matrix and natural fall/impulse at the world minimum.\n" + provenance + "\n");
+                autoRespawn = new AutoRespawnGameChecks(mc); phase = 9; return;
+            }
+            if (phase == 9) {
+                if (!autoRespawn.tick()) return;
+                checkBrowserUnused();
+                Files.writeString(Path.of("auto-respawn-game-pass.txt"),
+                        "PASS: two actual server deaths/respawns, delay boundaries, screen/disable cancellation and request counting.\n" + provenance + "\n");
                 Files.writeString(Path.of("offline-smoke-pass.txt"),
-                        "PASS: network-isolated title, local world, workspace, passive player, Air Jump, Anti AFK, Fast Climb and Anti Void scenarios; browser unused.\n" + provenance + "\n");
-                System.out.println("OFFLINE_SMOKE: PASS"); phase = 9; mc.stop(); return;
+                        "PASS: network-isolated title, local world, workspace, passive player, Air Jump, Anti AFK, Fast Climb, Anti Void and Auto Respawn scenarios; browser unused.\n" + provenance + "\n");
+                System.out.println("OFFLINE_SMOKE: PASS"); phase = 10; mc.stop(); return;
             }
             if (++ticks < 80) return;
             ticks = 0;
@@ -156,6 +164,9 @@ public final class OfflineSmokeClient implements ClientModInitializer {
                 default -> { }
             }
         } catch (Throwable failure) {
+            if (autoRespawn != null) {
+                try { autoRespawn.close(); } catch (Throwable cleanup) { failure.addSuppressed(cleanup); }
+            }
             if (antiVoid != null) {
                 try { antiVoid.close(); } catch (Throwable cleanup) { failure.addSuppressed(cleanup); }
             }

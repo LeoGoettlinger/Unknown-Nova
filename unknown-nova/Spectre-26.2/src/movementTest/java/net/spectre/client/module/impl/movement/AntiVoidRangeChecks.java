@@ -5,6 +5,7 @@ public final class AntiVoidRangeChecks {
       AirJumpBudgetChecks.run();
       MovementTimerPolicyChecks.run();
       net.spectre.client.module.impl.misc.AntiAfkCycleChecks.run();
+      net.spectre.client.module.impl.misc.RespawnCycleChecks.run();
       check(AntiVoidRange.contains(-64, -64), "world minimum included");
       check(AntiVoidRange.contains(-79, -64), "lower boundary included");
       check(!AntiVoidRange.contains(-63.99, -64), "above world minimum excluded");

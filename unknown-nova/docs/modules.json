@@ -1109,12 +1109,19 @@
     {
       "id": "auto-respawn",
       "name": "Auto Respawn",
-      "description": "Automatically respawns after death.",
+      "description": "Automatically requests respawn after death, optionally delayed by up to 20 client ticks.",
       "category": "Misc",
       "action": false,
       "hold": false,
       "key": null,
-      "settings": [],
+      "settings": [
+        {
+          "label": "Delay (ticks)",
+          "type": "Number",
+          "default": "0",
+          "range": "0 to 20"
+        }
+      ],
       "source": "Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/AutoRespawnModule.java"
     },
     {
