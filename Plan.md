@@ -2,7 +2,14 @@
 
 Projektleitung: SampleCraft. Ziel: ein Fabric-Client für Minecraft **26.2** mit Donuts UI, zusammengeführten Funktionen und einem auf LiquidLauncher basierenden Launcher. Der aktuelle Stand ist ein **unfertiger Entwicklungsstand**, kein fertiger gemeinsamer Client.
 
-## Aktueller Teilschritt: Donut-Fullbright im gemeinsamen Modul
+## Aktueller Teilschritt: optionale Meteor-Zoom-Scrollempfindlichkeit
+
+- [x] Bestehendes Zoom um Scroll response Legacy (Default, altes sign-only Raster exakt erhalten) / Scaled und bedingte Sensitivität 0…3 erweitert. Scaled wertet Rad-/Touchpad-Deltas exponentiell aus; 0 gibt Zooms Scrollbesitz frei. Keine neue Taste/Registry, alte Zoom-/Smoothness-/Holddefaults erhalten.
+- [x] Nur aktiver Spieler/Welt ohne Menü/Overlay/Pause/Fokusverlust darf Scrollziele verändern. Bestehender Mousehook zwingend, Zoom-vor-Freecam-Reihenfolge und 1.1…50-Grenzen erhalten; am Limit kein Hotbar-Leak.
+- [x] Reine Grenz-/Kompatibilitätschecks und registrierte GLFW-Scroll-/echte Kamera-FOV-/Hotbar-Spielchecks ergänzt. **Java-/Spiel-CI ausstehend.** [Details](unknown-nova/integration/ZOOM-SCROLL.md).
+- [ ] Vollständiges Meteor-Zoom, physische Geräte-/Smoothing-/Kamera-/Weltwechsel-/Plattformabnahme und Launcher bleiben offen.
+
+## Verifizierter Teilschritt: Donut-Fullbright im gemeinsamen Modul
 
 - [x] Bestehendes Fullbright um Modus **Custom** (alter Default Gamma 8 / 1…16 / .5) und **Donut** (Lightmap-Gamma 1000) erweitert. Gamma nur Custom sichtbar und erhalten; keine zweite Registry/Taste oder automatische Aktivierung.
 - [x] Vorhandenen Lightmap-Tailhook behalten, Xray-Vorrang/No-Render-Koexistenz erhalten. Aktive und erste freigegebene vollständige Vanilla-Extraktion zum Update markiert; kein Umgehen des Clean-Early-Return, Rückkehr im normalen Tick-/Extraktionsablauf. Keine Option-/Potion-/Serverlichtwrites durch Produktionscode.

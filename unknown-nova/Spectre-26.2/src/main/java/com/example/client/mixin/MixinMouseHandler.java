@@ -28,7 +28,7 @@ public abstract class MixinMouseHandler {
       }
    }
 
-   @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
+   @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true, require = 1)
    private void spectre$wheel(long window, double horizontal, double vertical, CallbackInfo ci) {
       Minecraft mc = Minecraft.getInstance();
       if (vertical != 0.0 && window == mc.getWindow().handle() && mc.gui.screen() == null && mc.gui.overlay() == null) {

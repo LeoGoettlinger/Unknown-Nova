@@ -4445,6 +4445,21 @@
           "default": "On"
         },
         {
+          "label": "Scroll response",
+          "type": "Mode",
+          "default": "Legacy",
+          "options": [
+            "Legacy",
+            "Scaled"
+          ]
+        },
+        {
+          "label": "Scroll sensitivity",
+          "type": "Number",
+          "default": "1",
+          "range": "0 to 3"
+        },
+        {
           "label": "Lower Sensitivity",
           "type": "Boolean",
           "default": "On"

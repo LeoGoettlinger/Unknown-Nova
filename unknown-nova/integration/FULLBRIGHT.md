@@ -4,7 +4,7 @@ Status: code `88d1d7b984f61f14b4124f4b45dd1f26edbbad16` verified by [CI 47653689
 
 ## Use
 
-Right Shift → **Visuals → Fullbright** (`fullbright`) → **Mode**:
+Right Shift → **Render → Fullbright** (`fullbright`) → **Mode**:
 
 - **Custom** (default): existing Gamma control, default 8, range 1…16, step .5. Existing `gamma` setting ID and accessor retained; old configurations need no migration.
 - **Donut**: Donut's exact lightmap-gamma preset **1000**. Custom Gamma is hidden, not overwritten; returning to Custom restores the chosen value. No second module/keybind or automatic activation.

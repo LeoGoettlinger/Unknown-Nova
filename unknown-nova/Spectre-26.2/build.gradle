@@ -136,6 +136,7 @@ tasks.register('compileRenderPolicyChecks', JavaCompile) {
     source 'src/main/java/net/spectre/client/module/impl/render/TimeChangerPolicy.java'
     source 'src/main/java/net/spectre/client/module/impl/render/PrecipitationPolicy.java'
     source 'src/main/java/net/spectre/client/module/impl/render/FullbrightPolicy.java'
+    source 'src/main/java/net/spectre/client/module/impl/render/ZoomScrollPolicy.java'
     source fileTree('src/renderTest/java')
     classpath = files()
     destinationDirectory = layout.buildDirectory.dir('render-policy-checks')

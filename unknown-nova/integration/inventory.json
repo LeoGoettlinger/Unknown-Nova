@@ -10,7 +10,7 @@
       "dependency_manifests": [
         {
           "path": "unknown-nova/Spectre-26.2/build.gradle",
-          "sha256": "2477358b1069a59214f0ec44a54bca57f3737932ae2fe19779d4e2ac621c9e98"
+          "sha256": "a4a28c9e4459aaa76a1e25026cc5774a23a2b347745a067471206b9d441ffacb"
         },
         {
           "path": "unknown-nova/gradle.properties",
@@ -18456,33 +18456,22 @@
       "class": "ZoomModule",
       "name": "Zoom",
       "path": "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ZoomModule.java",
-      "sha256": "b77d18930448a556781cbc2c9a99c5f199f86bf3e4494720dccdf5d637eded25",
+      "sha256": "5a9d3438723a8aa22a7ac42f8fefad93993d5a042a11837b52d33868cd90a6c0",
       "candidate_equivalent": "zoom",
       "port_status": "base-registered-unverified",
-      "test_status": "not-game-tested",
+      "test_status": "see-VALIDATION.md",
       "differences": "Behavior and settings not compared; name matches are review candidates only.",
       "imports": [
         "net.spectre.client.module.ClientModule",
         "net.spectre.client.module.ModuleCategory",
         "net.spectre.client.module.setting.BooleanSetting",
         "net.spectre.client.module.setting.NumberSetting",
+        "net.spectre.client.module.setting.ModeSetting",
         "net.fabricmc.api.EnvType",
         "net.fabricmc.api.Environment",
         "net.minecraft.client.Minecraft"
       ],
       "setting_declarations": [
-        {
-          "line": 13,
-          "declaration": "private static final float MIN_ZOOM = 1.1F;"
-        },
-        {
-          "line": 14,
-          "declaration": "private static final float MAX_ZOOM = 50.0F;"
-        },
-        {
-          "line": 15,
-          "declaration": "private static final float SCROLL_STEP = 1.2F;"
-        },
         {
           "line": 16,
           "declaration": "private static final float FAST_RATE = 30.0F;"
@@ -18517,16 +18506,24 @@
         },
         {
           "line": 26,
-          "declaration": "private final BooleanSetting lowerSensitivity = this.addSetting(\"lower-sensitivity\", new BooleanSetting(\"Lower Sensitivity\", true));"
+          "declaration": "private final ModeSetting scrollResponse = this.addSetting(\"scroll-response\", new ModeSetting(\"Scroll response\", \"Legacy\", \"Legacy\", \"Scaled\"));"
         },
         {
           "line": 27,
+          "declaration": "private final NumberSetting scrollSensitivity = this.addSetting(\"scroll-sensitivity\", new NumberSetting(\"Scroll sensitivity\", 1, 0, 3).step(.1F));"
+        },
+        {
+          "line": 28,
+          "declaration": "private final BooleanSetting lowerSensitivity = this.addSetting(\"lower-sensitivity\", new BooleanSetting(\"Lower Sensitivity\", true));"
+        },
+        {
+          "line": 29,
           "declaration": "private final BooleanSetting cinematic = this.addSetting(\"cinematic\", new BooleanSetting(\"Cinematic Camera\", false));"
         }
       ],
       "keybind_declarations": [
         {
-          "line": 33,
+          "line": 35,
           "source": "this.setKeybind(67);"
         }
       ],
@@ -18550,6 +18547,21 @@
           "default": "On"
         },
         {
+          "label": "Scroll response",
+          "type": "Mode",
+          "default": "Legacy",
+          "options": [
+            "Legacy",
+            "Scaled"
+          ]
+        },
+        {
+          "label": "Scroll sensitivity",
+          "type": "Number",
+          "default": "1",
+          "range": "0 to 3"
+        },
+        {
           "label": "Lower Sensitivity",
           "type": "Boolean",
           "default": "On"
@@ -18561,6 +18573,21 @@
         }
       ],
       "default_key": "C"
+    },
+    {
+      "project": "unknown-nova",
+      "kind": "support",
+      "class": "ZoomScrollPolicy",
+      "name": "ZoomScrollPolicy",
+      "path": "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ZoomScrollPolicy.java",
+      "sha256": "70bc19e2da5345d0cbb995f79a2961395e4b4c7fb694e0dd6d1ae0bad12b226b",
+      "candidate_equivalent": null,
+      "port_status": "unregistered-source",
+      "test_status": "not-game-tested",
+      "differences": "Behavior and settings not compared; name matches are review candidates only.",
+      "imports": [],
+      "setting_declarations": [],
+      "keybind_declarations": []
     },
     {
       "project": "unknown-nova",
@@ -33252,9 +33279,9 @@
       "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/Zoom.java",
       "sha256": "a85675b9d6d8510636a60927270a78c41e1774eafaf287ad804abf135d3c350f",
       "candidate_equivalent": "zoom",
-      "port_status": "not-ported",
+      "port_status": "partial-port-unverified",
       "test_status": "not-game-tested",
-      "differences": "Behavior and settings not compared; name matches are review candidates only.",
+      "differences": "Configurable scroll-sensitivity concept adapted into existing Zoom: Legacy default preserves sign-only steps, optional Scaled uses exponential wheel magnitude, sensitivity 0 releases input. Existing FOV/smoothing/cinematic/hold defaults retained. No hide-HUD/show-hands or full camera/lifecycle port. See integration/ZOOM-SCROLL.md.",
       "imports": [
         "meteordevelopment.meteorclient.MeteorClient",
         "meteordevelopment.meteorclient.events.meteor.MouseScrollEvent",

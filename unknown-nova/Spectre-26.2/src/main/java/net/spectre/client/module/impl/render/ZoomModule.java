@@ -1,18 +1,18 @@
+/* Configurable scroll sensitivity adapted from Meteor Client Zoom.
+ * Copyright Meteor Development. GPL-3.0; see LICENSE_meteor. */
 package net.spectre.client.module.impl.render;
 
 import net.spectre.client.module.ClientModule;
 import net.spectre.client.module.ModuleCategory;
 import net.spectre.client.module.setting.BooleanSetting;
 import net.spectre.client.module.setting.NumberSetting;
+import net.spectre.client.module.setting.ModeSetting;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 
 @Environment(EnvType.CLIENT)
 public final class ZoomModule extends ClientModule {
-   private static final float MIN_ZOOM = 1.1F;
-   private static final float MAX_ZOOM = 50.0F;
-   private static final float SCROLL_STEP = 1.2F;
    private static final float FAST_RATE = 30.0F;
    private static final float SLOW_RATE = 5.0F;
    private static final float MAX_FRAME_SECONDS = 0.1F;
@@ -23,6 +23,8 @@ public final class ZoomModule extends ClientModule {
    private final NumberSetting zoom = this.addSetting("zoom", new NumberSetting("Zoom", 4.0F, 1.5F, 20.0F).step(0.5F));
    private final NumberSetting smoothness = this.addSetting("smoothness", new NumberSetting("Smoothness", 60.0F, 0.0F, 100.0F).step(5.0F));
    private final BooleanSetting scroll = this.addSetting("scroll", new BooleanSetting("Scroll", true));
+   private final ModeSetting scrollResponse = this.addSetting("scroll-response", new ModeSetting("Scroll response", "Legacy", "Legacy", "Scaled"));
+   private final NumberSetting scrollSensitivity = this.addSetting("scroll-sensitivity", new NumberSetting("Scroll sensitivity", 1, 0, 3).step(.1F));
    private final BooleanSetting lowerSensitivity = this.addSetting("lower-sensitivity", new BooleanSetting("Lower Sensitivity", true));
    private final BooleanSetting cinematic = this.addSetting("cinematic", new BooleanSetting("Cinematic Camera", false));
    private boolean smoothBefore;
@@ -32,6 +34,8 @@ public final class ZoomModule extends ClientModule {
       super("zoom", "Zoom", "Hold the key to zoom in.", ModuleCategory.VISUALS);
       this.setKeybind(67);
       this.setHoldMode(true);
+      this.scrollResponse.visibleWhen(this.scroll::get);
+      this.scrollSensitivity.visibleWhen(() -> this.scroll.get() && this.scrollResponse.is("Scaled"));
       instance = this;
    }
 
@@ -67,13 +71,13 @@ public final class ZoomModule extends ClientModule {
 
    public static boolean scroll(double amount) {
       ZoomModule module = instance;
-      if (module != null && module.isEnabled() && module.scroll.get() && amount != 0.0) {
-         float next = target * (amount > 0.0 ? 1.2F : 0.8333333F);
-         target = Math.max(1.1F, Math.min(50.0F, next));
-         return true;
-      } else {
-         return false;
-      }
+      Minecraft mc = Minecraft.getInstance();
+      if (module == null || !module.isEnabled() || !module.scroll.get()
+            || mc.player == null || mc.level == null || mc.gui.screen() != null || mc.gui.overlay() != null
+            || mc.isPaused() || !mc.isWindowActive()) return false;
+      var step = ZoomScrollPolicy.apply(target, amount, module.scrollResponse.get(), module.scrollSensitivity.get());
+      if (step.consumed()) target = step.target();
+      return step.consumed();
    }
 
    private static float advance() {

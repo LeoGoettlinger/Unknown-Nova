@@ -36,6 +36,7 @@ public final class OfflineSmokeClient implements ClientModInitializer {
     private TimeChangerGameChecks timeChanger;
     private PrecipitationGameChecks precipitation;
     private FullbrightGameChecks fullbright;
+    private ZoomScrollGameChecks zoomScroll;
     private String provenance = "development session";
 
     @Override public void onInitializeClient() {
@@ -169,9 +170,16 @@ public final class OfflineSmokeClient implements ClientModInitializer {
                 checkBrowserUnused();
                 Files.writeString(Path.of("fullbright-game-pass.txt"),
                         "PASS: actual lightmap extraction Custom/Donut/release uploads/Xray priority, unchanged saved gamma and no potion effects; not pixel certification.\n" + provenance + "\n");
+                zoomScroll = new ZoomScrollGameChecks(mc); phase = 14; return;
+            }
+            if (phase == 14) {
+                if (!zoomScroll.tick()) return;
+                checkBrowserUnused();
+                Files.writeString(Path.of("zoom-scroll-game-pass.txt"),
+                        "PASS: synthetic registered GLFW Zoom wheel route, Legacy/Scaled/sensitivity/guards/hotbar release and actual Custom FOV composition; not physical input/pixel certification.\n" + provenance + "\n");
                 Files.writeString(Path.of("offline-smoke-pass.txt"),
-                        "PASS: network-isolated title, local world, workspace, passive player, Air Jump, Anti AFK, Fast Climb, Anti Void, Auto Respawn, Progress HUD, Time Changer, precipitation and Fullbright scenarios; browser unused.\n" + provenance + "\n");
-                System.out.println("OFFLINE_SMOKE: PASS"); phase = 14; mc.stop(); return;
+                        "PASS: network-isolated title, local world, workspace, passive player, Air Jump, Anti AFK, Fast Climb, Anti Void, Auto Respawn, Progress HUD, Time Changer, precipitation, Fullbright and Zoom scroll scenarios; browser unused.\n" + provenance + "\n");
+                System.out.println("OFFLINE_SMOKE: PASS"); phase = 15; mc.stop(); return;
             }
             if (++ticks < 80) return;
             ticks = 0;
@@ -196,6 +204,9 @@ public final class OfflineSmokeClient implements ClientModInitializer {
                 default -> { }
             }
         } catch (Throwable failure) {
+            if (zoomScroll != null) {
+                try { zoomScroll.close(); } catch (Throwable cleanup) { failure.addSuppressed(cleanup); }
+            }
             if (fullbright != null) {
                 try { fullbright.close(); } catch (Throwable cleanup) { failure.addSuppressed(cleanup); }
             }

@@ -9,7 +9,7 @@
   ],
   "contributors": [
     "cody-raves (Spectre)",
-    "Meteor Development (Auto Respawn, Air Jump, Parkour, Anti Void, Fast Climb and Anti AFK)",
+    "Meteor Development (Auto Respawn, Air Jump, Parkour, Anti Void, Fast Climb, Anti AFK and Zoom scroll sensitivity)",
     "4ldenz (inherited code attribution)",
     "CCBlueX (LiquidBounce DoubleJump, respawn delay and CustomAmbience time/precipitation controls)",
     "Donut Client contributors (workspace interaction and Fullbright preset adaptation)"

@@ -89,6 +89,9 @@ def build():
                 equivalent = PARTIAL_METEOR[name]
                 status = "partial-port-unverified"
                 difference = {"AutoRespawn": "No death waypoint. Optional LiquidBounce tick delay and guarded one-shot request adapted; see integration/AUTO-RESPAWN.md.", "AirJump": "Free mode and Maintain Level adapted; safety guards differ.", "Parkour": "At Edge option in Auto Jump; not a separate module.", "AntiVoid": "Jump only, now descending/airborne and guarded; Flight missing; no guaranteed protection. See integration/ANTI-VOID.md for bounded tests.", "FastClimb": "Velocity and timer modes adapted; one shared Speed/Fast Climb timer hook, climb takes priority without stacking. Guard/range behavior differs; see integration/FAST-CLIMB.md.", "AntiAFK": "Jump/swing and opt-in client spin adapted; guard/timing behavior differs. Server-only rotation, sneak, strafe, hotbar switching and messages not ported. See integration/ANTI-AFK.md for scope/tests."}[name]
+            if project == "meteor" and name == "Zoom":
+                equivalent, status = "zoom", "partial-port-unverified"
+                difference = "Configurable scroll-sensitivity concept adapted into existing Zoom: Legacy default preserves sign-only steps, optional Scaled uses exponential wheel magnitude, sensitivity 0 releases input. Existing FOV/smoothing/cinematic/hold defaults retained. No hide-HUD/show-hands or full camera/lifecycle port. See integration/ZOOM-SCROLL.md."
             if project == "liquidbounce" and name == "ModuleAirJump":
                 equivalent, status = "air-jump", "partial-port-unverified"
                 difference = "DoubleJump adapted into existing module. Mid-air enabling grants no jump; GhostBlock missing."
@@ -105,7 +108,7 @@ def build():
                 equivalent, status = "progress-hud", "partial-port-unverified"
                 difference = "Milestones/manual bases counter and three monotonic countdowns adapted into Nova Progress HUD. ImGui rendering and action controls differ; explicit local paused snapshots added, not automatic remaining-time persistence. Shaders and drag editor not ported. See integration/PROGRESS-HUD.md."
             units.append({"project": project, "kind": kind, "class": name, "name": display, "path": rel(path), "sha256": sha(path),
-                          "candidate_equivalent": equivalent, "port_status": status, "test_status": "see-VALIDATION.md" if registered_entry and registered_entry["id"] in {"air-jump", "anti-afk", "fast-climb", "speed", "anti-void", "auto-respawn", "progress-hud", "fullbright"} else "not-game-tested",
+                          "candidate_equivalent": equivalent, "port_status": status, "test_status": "see-VALIDATION.md" if registered_entry and registered_entry["id"] in {"air-jump", "anti-afk", "fast-climb", "speed", "anti-void", "auto-respawn", "progress-hud", "fullbright", "zoom"} else "not-game-tested",
                           "differences": difference,
                           "imports": re.findall(r"^import\s+([^;\n]+)", text, re.M),
                           "setting_declarations": declarations(text),
