@@ -1,3 +1,6 @@
+/* Precipitation extension adapted from LiquidBounce CustomAmbience.
+ * Copyright (c) 2015 - 2026 CCBlueX. GPL-3.0-or-later; see LICENSE_liquidbounce.
+ * Existing Spectre sky renderer retained. */
 package net.spectre.client.module.impl.render;
 
 import com.example.client.mixin.AccessorAtmosphereClientLevel;
@@ -21,6 +24,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import org.joml.Vector3fc;
 import org.joml.Vector4f;
 
@@ -50,6 +54,10 @@ public final class AtmosphereModule extends ClientModule {
    private final NumberSetting sunGlow=this.addSetting("sun-glow",new NumberSetting("Sun corona",.8F,0,1).step(.05F));
    private final NumberSetting ghostMoonGlow=this.addSetting("ghost-moon-glow",new NumberSetting("Ghost moon glow",.6F,0,1).step(.05F));
    private final BooleanSetting nightSky=this.addSetting("night-sky",new BooleanSetting("Always night sky",false));
+   private final ModeSetting precipitationMode = this.addSetting("precipitation-mode",
+      new ModeSetting("Precipitation mode", "Server", "Server", "Clear", "Rain", "Snow"));
+   private final NumberSetting precipitationStrength = this.addSetting("precipitation-strength",
+      new NumberSetting("Precipitation strength", .7F, 0, 1).step(.05F));
    private final SkyScenery scenery=new SkyScenery();
    private final ColorSetting nightColor = this.addSetting("night-color", new ColorSetting("Night Sky Color", -16047568));
    private final ColorSetting sunsetColor = this.addSetting("sunset-color", new ColorSetting("Sunset Color", -3703914));
@@ -83,6 +91,7 @@ public final class AtmosphereModule extends ClientModule {
 
    public AtmosphereModule() {
       super("atmosphere", "Spectre Sky", "GUI-matched nebulae and auroras, a ghost moon, shooting stars, satellites and UFO sightings.", ModuleCategory.VISUALS);
+      this.precipitationStrength.visibleWhen(() -> PrecipitationPolicy.forced(this.precipitationMode.get()));
       this.ghostMoonGlow.visibleWhen(this.ghostMoon::get);
       this.sunGlow.visibleWhen(this.spectralSun::get);
       this.spaceDensity.visibleWhen(()->this.satellites.get()||this.ufos.get());
@@ -99,6 +108,26 @@ public final class AtmosphereModule extends ClientModule {
    public static AtmosphereModule get() {
       AtmosphereModule module = ModuleRegistry.get(AtmosphereModule.class);
       return module != null && module.isEnabled() ? module : null;
+   }
+
+   private static boolean currentOverworld(ClientLevel level) {
+      return level != null && Minecraft.getInstance().level == level && level.dimension().equals(Level.OVERWORLD);
+   }
+
+   /** Used only around renderer reads, not by ClientLevel's actual weather accessors. */
+   public static float precipitationIntensity(ClientLevel level, float original) {
+      if (!currentOverworld(level)) return original;
+      boolean hidden = NoRenderModule.hideWeather();
+      AtmosphereModule module = get();
+      return PrecipitationPolicy.intensity(module == null ? "Server" : module.precipitationMode.get(), original,
+         module == null ? .7F : module.precipitationStrength.get(), hidden);
+   }
+
+   public static Biome.Precipitation precipitationType(ClientLevel level, Biome.Precipitation original) {
+      if (!currentOverworld(level) || NoRenderModule.hideWeather()) return original;
+      AtmosphereModule module = get();
+      return module == null ? original : PrecipitationPolicy.type(module.precipitationMode.get(), original,
+         Biome.Precipitation.RAIN, Biome.Precipitation.SNOW);
    }
 
    @Override

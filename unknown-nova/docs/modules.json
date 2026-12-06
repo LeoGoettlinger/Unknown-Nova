@@ -5081,6 +5081,23 @@
           "default": "Off"
         },
         {
+          "label": "Precipitation mode",
+          "type": "Mode",
+          "default": "Server",
+          "options": [
+            "Server",
+            "Clear",
+            "Rain",
+            "Snow"
+          ]
+        },
+        {
+          "label": "Precipitation strength",
+          "type": "Number",
+          "default": ".7",
+          "range": "0 to 1"
+        },
+        {
           "label": "Night Sky Color",
           "type": "Color"
         },

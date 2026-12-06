@@ -11,7 +11,7 @@
     "cody-raves (Spectre)",
     "Meteor Development (Auto Respawn, Air Jump, Parkour, Anti Void, Fast Climb and Anti AFK)",
     "4ldenz (inherited code attribution)",
-    "CCBlueX (LiquidBounce DoubleJump, respawn delay and CustomAmbience time presets)",
+    "CCBlueX (LiquidBounce DoubleJump, respawn delay and CustomAmbience time/precipitation controls)",
     "Donut Client contributors (workspace interaction adaptation)"
   ],
   "license": "GPL-3.0-only",

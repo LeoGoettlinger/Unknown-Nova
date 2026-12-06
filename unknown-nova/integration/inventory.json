@@ -10,7 +10,7 @@
       "dependency_manifests": [
         {
           "path": "unknown-nova/Spectre-26.2/build.gradle",
-          "sha256": "3dad2f1519c9cc69cabb860b8791cadcaa03c5b5ed1bcf41c812247605f7eee6"
+          "sha256": "00fcda8da9f50e988edc871b3a4f0dbba9c73bfa30131ebd8a3a0a1492055259"
         },
         {
           "path": "unknown-nova/gradle.properties",
@@ -10684,7 +10684,7 @@
       "class": "AtmosphereModule",
       "name": "Spectre Sky",
       "path": "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/AtmosphereModule.java",
-      "sha256": "02fd2250fb2cb6dd1e6d97db7deaa7ae2c86469ec84c09f2cd68090cdca7febf",
+      "sha256": "1a80c6d2f04661536580308f4a8a40bf1d2bdb48d6225e1c2f169a6b37a23aba",
       "candidate_equivalent": "atmosphere",
       "port_status": "base-registered-unverified",
       "test_status": "not-game-tested",
@@ -10711,144 +10711,153 @@
         "net.minecraft.util.ARGB",
         "net.minecraft.util.Mth",
         "net.minecraft.world.level.Level",
+        "net.minecraft.world.level.biome.Biome",
         "org.joml.Vector3fc",
         "org.joml.Vector4f"
       ],
       "setting_declarations": [
         {
-          "line": 29,
+          "line": 33,
           "declaration": "private static final String CUSTOM = \"Custom\";"
         },
         {
-          "line": 30,
+          "line": 34,
           "declaration": "private static final String AURORA_ALWAYS = \"Always\";"
         },
         {
-          "line": 31,
+          "line": 35,
           "declaration": "private static final String AURORA_COLD = \"Cold Biomes\";"
         },
         {
-          "line": 32,
+          "line": 36,
           "declaration": "private static final String AURORA_OFF = \"Off\";"
         },
         {
-          "line": 33,
+          "line": 37,
           "declaration": "private static final float MOON_SCALE = 1.4F;"
         },
         {
-          "line": 42,
+          "line": 46,
           "declaration": "\"theme\", new ModeSetting(\"Sky palette\", \"Follow GUI\", \"Follow GUI\", \"Default\", \"Midnight\", \"Rose\", \"Mint\", \"Amber\", \"Mono\", \"Teal Nebula\", \"Violet Aurora\", \"Borealis\", \"Nebula\", \"Spectre\", \"Frost\", \"Crimson\", \"Custom\")"
         },
         {
-          "line": 44,
+          "line": 48,
           "declaration": "private final ModeSetting skyStyle=this.addSetting(\"sky-style\",new ModeSetting(\"Sky style\",\"Nebula\",\"Nebula\",\"Aurora\",\"Both\"));"
         },
         {
-          "line": 45,
+          "line": 49,
           "declaration": "private final BooleanSetting satellites=this.addSetting(\"satellites\",new BooleanSetting(\"Satellites\",true));"
         },
         {
-          "line": 46,
+          "line": 50,
           "declaration": "private final BooleanSetting ufos=this.addSetting(\"ufos\",new BooleanSetting(\"UFO sightings\",true));"
         },
         {
-          "line": 47,
+          "line": 51,
           "declaration": "private final NumberSetting spaceDensity=this.addSetting(\"space-density\",new NumberSetting(\"Sky object density\",1,1,4).step(1));"
         },
         {
-          "line": 48,
+          "line": 52,
           "declaration": "private final BooleanSetting ghostMoon=this.addSetting(\"ghost-moon\",new BooleanSetting(\"Ghost moon\",true));"
         },
         {
-          "line": 49,
+          "line": 53,
           "declaration": "private final BooleanSetting spectralSun=this.addSetting(\"spectral-sun\",new BooleanSetting(\"Spectral sun\",true));"
         },
         {
-          "line": 50,
+          "line": 54,
           "declaration": "private final NumberSetting sunGlow=this.addSetting(\"sun-glow\",new NumberSetting(\"Sun corona\",.8F,0,1).step(.05F));"
         },
         {
-          "line": 51,
+          "line": 55,
           "declaration": "private final NumberSetting ghostMoonGlow=this.addSetting(\"ghost-moon-glow\",new NumberSetting(\"Ghost moon glow\",.6F,0,1).step(.05F));"
         },
         {
-          "line": 52,
+          "line": 56,
           "declaration": "private final BooleanSetting nightSky=this.addSetting(\"night-sky\",new BooleanSetting(\"Always night sky\",false));"
         },
         {
-          "line": 54,
-          "declaration": "private final ColorSetting nightColor = this.addSetting(\"night-color\", new ColorSetting(\"Night Sky Color\", -16047568));"
-        },
-        {
-          "line": 55,
-          "declaration": "private final ColorSetting sunsetColor = this.addSetting(\"sunset-color\", new ColorSetting(\"Sunset Color\", -3703914));"
-        },
-        {
-          "line": 56,
-          "declaration": "private final ColorSetting auroraColor = this.addSetting(\"aurora-color\", new ColorSetting(\"Aurora Color\", -13697126));"
-        },
-        {
-          "line": 57,
-          "declaration": "private final ColorSetting auroraTopColor = this.addSetting(\"aurora-top-color\", new ColorSetting(\"Aurora Top Color\", -7713281));"
-        },
-        {
           "line": 58,
-          "declaration": "private final BooleanSetting gradientSky = this.addSetting(\"gradient-sky\", new BooleanSetting(\"Gradient Sky\", true));"
-        },
-        {
-          "line": 59,
-          "declaration": "private final BooleanSetting keepInRain = this.addSetting(\"keep-in-rain\", new BooleanSetting(\"Keep In Rain\", true));"
+          "declaration": "new ModeSetting(\"Precipitation mode\", \"Server\", \"Server\", \"Clear\", \"Rain\", \"Snow\"));"
         },
         {
           "line": 60,
-          "declaration": "private final BooleanSetting celestialGlow = this.addSetting(\"sun-moon-glow\", new BooleanSetting(\"Sun & Moon Glow\", true));"
-        },
-        {
-          "line": 61,
-          "declaration": "private final BooleanSetting stars = this.addSetting(\"stars\", new BooleanSetting(\"Stars\", true));"
+          "declaration": "new NumberSetting(\"Precipitation strength\", .7F, 0, 1).step(.05F));"
         },
         {
           "line": 62,
-          "declaration": "private final NumberSetting starBrightness = this.addSetting(\"star-brightness\", new NumberSetting(\"Star Brightness\", 1.3F, 0.5F, 2.0F).step(0.1F));"
+          "declaration": "private final ColorSetting nightColor = this.addSetting(\"night-color\", new ColorSetting(\"Night Sky Color\", -16047568));"
         },
         {
           "line": 63,
-          "declaration": "private final BooleanSetting milkyWay = this.addSetting(\"milky-way\", new BooleanSetting(\"Milky Way\", true));"
+          "declaration": "private final ColorSetting sunsetColor = this.addSetting(\"sunset-color\", new ColorSetting(\"Sunset Color\", -3703914));"
+        },
+        {
+          "line": 64,
+          "declaration": "private final ColorSetting auroraColor = this.addSetting(\"aurora-color\", new ColorSetting(\"Aurora Color\", -13697126));"
         },
         {
           "line": 65,
-          "declaration": "\"milky-way-brightness\", new NumberSetting(\"Milky Way Brightness\", 1.0F, 0.2F, 2.0F).step(0.1F)"
+          "declaration": "private final ColorSetting auroraTopColor = this.addSetting(\"aurora-top-color\", new ColorSetting(\"Aurora Top Color\", -7713281));"
+        },
+        {
+          "line": 66,
+          "declaration": "private final BooleanSetting gradientSky = this.addSetting(\"gradient-sky\", new BooleanSetting(\"Gradient Sky\", true));"
         },
         {
           "line": 67,
-          "declaration": "private final BooleanSetting shootingStars = this.addSetting(\"shooting-stars\", new BooleanSetting(\"Shooting Stars\", true));"
+          "declaration": "private final BooleanSetting keepInRain = this.addSetting(\"keep-in-rain\", new BooleanSetting(\"Keep In Rain\", true));"
         },
         {
           "line": 68,
-          "declaration": "private final ModeSetting aurora = this.addSetting(\"aurora\", new ModeSetting(\"Aurora\", \"Always\", \"Always\", \"Cold Biomes\", \"Off\"));"
+          "declaration": "private final BooleanSetting celestialGlow = this.addSetting(\"sun-moon-glow\", new BooleanSetting(\"Sun & Moon Glow\", true));"
         },
         {
           "line": 69,
-          "declaration": "private final NumberSetting auroraBrightness = this.addSetting(\"aurora-brightness\", new NumberSetting(\"Aurora Brightness\", 1.0F, 0.2F, 2.0F).step(0.1F));"
+          "declaration": "private final BooleanSetting stars = this.addSetting(\"stars\", new BooleanSetting(\"Stars\", true));"
         },
         {
           "line": 70,
-          "declaration": "private final NumberSetting auroraSpeed = this.addSetting(\"aurora-speed\", new NumberSetting(\"Aurora Speed\", 1.0F, 0.2F, 3.0F).step(0.1F));"
+          "declaration": "private final NumberSetting starBrightness = this.addSetting(\"star-brightness\", new NumberSetting(\"Star Brightness\", 1.3F, 0.5F, 2.0F).step(0.1F));"
         },
         {
           "line": 71,
-          "declaration": "private final BooleanSetting cloudColors = this.addSetting(\"cloud-colors\", new BooleanSetting(\"Cloud Colors\", true));"
-        },
-        {
-          "line": 72,
-          "declaration": "private final BooleanSetting endSky = this.addSetting(\"end-sky\", new BooleanSetting(\"End Sky\", true));"
+          "declaration": "private final BooleanSetting milkyWay = this.addSetting(\"milky-way\", new BooleanSetting(\"Milky Way\", true));"
         },
         {
           "line": 73,
-          "declaration": "private final BooleanSetting netherColors = this.addSetting(\"nether-colors\", new BooleanSetting(\"Nether Colors\", true));"
+          "declaration": "\"milky-way-brightness\", new NumberSetting(\"Milky Way Brightness\", 1.0F, 0.2F, 2.0F).step(0.1F)"
+        },
+        {
+          "line": 75,
+          "declaration": "private final BooleanSetting shootingStars = this.addSetting(\"shooting-stars\", new BooleanSetting(\"Shooting Stars\", true));"
+        },
+        {
+          "line": 76,
+          "declaration": "private final ModeSetting aurora = this.addSetting(\"aurora\", new ModeSetting(\"Aurora\", \"Always\", \"Always\", \"Cold Biomes\", \"Off\"));"
+        },
+        {
+          "line": 77,
+          "declaration": "private final NumberSetting auroraBrightness = this.addSetting(\"aurora-brightness\", new NumberSetting(\"Aurora Brightness\", 1.0F, 0.2F, 2.0F).step(0.1F));"
+        },
+        {
+          "line": 78,
+          "declaration": "private final NumberSetting auroraSpeed = this.addSetting(\"aurora-speed\", new NumberSetting(\"Aurora Speed\", 1.0F, 0.2F, 3.0F).step(0.1F));"
         },
         {
           "line": 79,
+          "declaration": "private final BooleanSetting cloudColors = this.addSetting(\"cloud-colors\", new BooleanSetting(\"Cloud Colors\", true));"
+        },
+        {
+          "line": 80,
+          "declaration": "private final BooleanSetting endSky = this.addSetting(\"end-sky\", new BooleanSetting(\"End Sky\", true));"
+        },
+        {
+          "line": 81,
+          "declaration": "private final BooleanSetting netherColors = this.addSetting(\"nether-colors\", new BooleanSetting(\"Nether Colors\", true));"
+        },
+        {
+          "line": 87,
           "declaration": "private float rainBrightness = 1.0F;"
         }
       ],
@@ -10929,6 +10938,23 @@
           "label": "Always night sky",
           "type": "Boolean",
           "default": "Off"
+        },
+        {
+          "label": "Precipitation mode",
+          "type": "Mode",
+          "default": "Server",
+          "options": [
+            "Server",
+            "Clear",
+            "Rain",
+            "Snow"
+          ]
+        },
+        {
+          "label": "Precipitation strength",
+          "type": "Number",
+          "default": ".7",
+          "range": "0 to 1"
         },
         {
           "label": "Night Sky Color",
@@ -15214,6 +15240,21 @@
         }
       ],
       "default_key": null
+    },
+    {
+      "project": "unknown-nova",
+      "kind": "support",
+      "class": "PrecipitationPolicy",
+      "name": "PrecipitationPolicy",
+      "path": "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/PrecipitationPolicy.java",
+      "sha256": "def68cb460e5cb39ea4b62876a77819796d82c4ac10fb4bfabceff6e0ce03605",
+      "candidate_equivalent": null,
+      "port_status": "unregistered-source",
+      "test_status": "not-game-tested",
+      "differences": "Behavior and settings not compared; name matches are review candidates only.",
+      "imports": [],
+      "setting_declarations": [],
+      "keybind_declarations": []
     },
     {
       "project": "unknown-nova",
@@ -57218,7 +57259,7 @@
       "candidate_equivalent": "time-changer",
       "port_status": "partial-port-unverified",
       "test_status": "not-game-tested",
-      "differences": "Six fixed time presets and live Server passthrough adapted into existing Time Changer; legacy Custom default/range retained. No weather/fog/lightmap/particle port; see integration/TIME-CHANGER.md.",
+      "differences": "Six time presets/Server passthrough in Time Changer and visual-only Server/Clear/Rain/Snow precipitation in existing Spectre Sky; No Render wins, Overworld/current-level scope. No global weather/thunder/fog/lightmap/particle port. See integration/TIME-CHANGER.md and PRECIPITATION.md.",
       "imports": [
         "com.mojang.renderpearl.api.textures.GpuTexture",
         "net.ccbluex.liquidbounce.config.types.group.Mode",
@@ -64166,7 +64207,7 @@
     {
       "project": "unknown-nova",
       "path": "unknown-nova/Spectre-26.2/src/main/java/com/example/client/mixin/MixinNoRenderWeather.java",
-      "line": 19,
+      "line": 23,
       "target_expression": "WeatherEffectRenderer.class"
     },
     {

@@ -134,6 +134,7 @@ tasks.named('check') { dependsOn 'workspaceChecks' }
 // Render policy checks without Minecraft, a display, or native libraries.
 tasks.register('compileRenderPolicyChecks', JavaCompile) {
     source 'src/main/java/net/spectre/client/module/impl/render/TimeChangerPolicy.java'
+    source 'src/main/java/net/spectre/client/module/impl/render/PrecipitationPolicy.java'
     source fileTree('src/renderTest/java')
     classpath = files()
     destinationDirectory = layout.buildDirectory.dir('render-policy-checks')
