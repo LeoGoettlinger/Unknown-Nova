@@ -12,8 +12,8 @@ const CREDENTIAL_SERVICE: &str = "net.unknownnova.launcher";
 fn root() -> Result<PathBuf> {
     Ok(dirs::data_local_dir().context("Kein Benutzerdatenverzeichnis")?.join("UnknownNovaLauncher"))
 }
-struct NovaState { busy: AtomicBool, account: Mutex<Option<MinecraftAccount>>, stop: Mutex<Option<oneshot::Sender<()>>> }
-impl Default for NovaState { fn default() -> Self { Self { busy: AtomicBool::new(false), account: Mutex::new(None), stop: Mutex::new(None) } } }
+struct NovaState { busy: AtomicBool, account: Mutex<Option<MinecraftAccount>>, remember: AtomicBool, cancel_login: Mutex<Option<oneshot::Sender<()>>>, stop: Mutex<Option<oneshot::Sender<()>>> }
+impl Default for NovaState { fn default() -> Self { Self { busy: AtomicBool::new(false), account: Mutex::new(None), remember: AtomicBool::new(false), cancel_login: Mutex::new(None), stop: Mutex::new(None) } } }
 struct Busy<'a>(&'a AtomicBool);
 impl<'a> Busy<'a> {
     fn enter(state: &'a NovaState) -> Result<Self> {
@@ -68,7 +68,7 @@ async fn nova_restore_account(state: State<'_, NovaState>) -> Result<Option<Summ
     }).await.map_err(|_| "Kontospeicher nicht erreichbar".to_owned())?.map_err(|_| "OS-Kontospeicher nicht verfügbar. Anmeldung funktioniert für diese Sitzung; nichts wird unverschlüsselt gespeichert.".to_owned())?;
     if let Some(value) = value {
         let account: MinecraftAccount = serde_json::from_str(&value).map_err(|_| "Gespeichertes Konto ungültig; bitte erneut anmelden".to_owned())?;
-        let result = summary(&account); *state.account.lock().unwrap() = Some(account); return Ok(Some(result));
+        let result = summary(&account); *state.account.lock().unwrap() = Some(account); state.remember.store(true, Ordering::SeqCst); return Ok(Some(result));
     }
     Ok(None)
 }
@@ -80,19 +80,30 @@ async fn save_account(account: &MinecraftAccount) -> Result<()> {
 #[tauri::command]
 async fn nova_login(window: Window, state: State<'_, NovaState>, remember: bool) -> Result<Summary, String> {
     let _busy = Busy::enter(&state).map_err(error)?;
-    let account = MinecraftAccount::auth_msa_device_code(move |code| {
+    let (cancel, cancelled) = oneshot::channel(); *state.cancel_login.lock().unwrap() = Some(cancel);
+    let login = MinecraftAccount::auth_msa_device_code(move |code| {
         let _ = window.emit("nova-device-code", serde_json::json!({ "code": code.user_code, "url": code.verification_uri }));
-    }).await.map_err(|_| "Microsoft-Anmeldung fehlgeschlagen oder abgelaufen. Bitte erneut versuchen; keine Passwörter im Launcher eingeben.".to_owned())?;
+    });
+    let result = tokio::select! { value = login => value.map_err(|_| "Microsoft-Anmeldung fehlgeschlagen oder abgelaufen. Bitte erneut versuchen; keine Passwörter im Launcher eingeben.".to_owned()), _ = cancelled => Err("Anmeldung abgebrochen".to_owned()) };
+    *state.cancel_login.lock().unwrap() = None;
+    let account = result?;
     let result = summary(&account);
     let saved = if remember { save_account(&account).await.is_ok() } else { true };
     *state.account.lock().unwrap() = Some(account);
+    state.remember.store(remember && saved, Ordering::SeqCst);
+    if !remember {
+        let _ = tokio::task::spawn_blocking(|| { if let Ok(entry) = keyring::Entry::new(CREDENTIAL_SERVICE, "minecraft") { let _ = entry.delete_credential(); } }).await;
+    }
     if !saved { return Err("Angemeldet, aber OS-Kontospeicher konnte nicht schreiben. Das Konto gilt nur für diese Sitzung.".into()); }
     Ok(result)
 }
 #[tauri::command]
+fn nova_cancel_login(state: State<NovaState>) { if let Some(cancel) = state.cancel_login.lock().unwrap().take() { let _ = cancel.send(()); } }
+#[tauri::command]
 async fn nova_logout(state: State<'_, NovaState>) -> Result<(), String> {
     let _busy = Busy::enter(&state).map_err(error)?;
     *state.account.lock().unwrap() = None;
+    state.remember.store(false, Ordering::SeqCst);
     tokio::task::spawn_blocking(|| -> Result<()> {
         match keyring::Entry::new(CREDENTIAL_SERVICE, "minecraft")?.delete_credential() { Ok(()) | Err(keyring::Error::NoEntry) => Ok(()), Err(e) => Err(e.into()) }
     }).await.map_err(|_| "OS-Kontospeicherfehler".to_owned())?.map_err(|_| "Sitzung beendet. OS-Kontospeicher konnte nicht bereinigt werden; bitte dort den Minecraft-Eintrag entfernen.".to_owned())
@@ -140,7 +151,9 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
                 let manager = JavaAuthManager::from_json(HTTP_CLIENT.clone(), &state).map_err(|_| anyhow::anyhow!("Kontositzung ungültig; bitte neu anmelden"))?;
                 let token = manager.minecraft_token().await.map_err(|_| anyhow::anyhow!("Minecraft-Sitzung konnte nicht erneuert werden; bitte neu anmelden"))?;
                 let updated = MinecraftAccount::MsaAccount { state: manager.to_json().await?, name: name.clone(), id };
-                // Refresh memory; persist only when the OS store already contains an opted-in account.
+                if state.remember.load(Ordering::SeqCst) && save_account(&updated).await.is_err() {
+                    let _ = window.emit("nova-log", "Erneuerte Sitzung nur im Arbeitsspeicher: OS-Kontospeicher konnte nicht aktualisiert werden.");
+                }
                 *state.account.lock().unwrap() = Some(updated);
                 (name, id.to_string(), token.access_token)
             }
@@ -201,5 +214,5 @@ pub fn run() {
         if let tauri::WindowEvent::CloseRequested { api, .. } = event {
             if window.state::<NovaState>().busy.load(Ordering::SeqCst) { api.prevent_close(); let _ = window.emit("nova-log", "Bitte den laufenden Vorgang abschließen bzw. das Spiel beenden, bevor der Launcher geschlossen wird."); }
         }
-    }).invoke_handler(tauri::generate_handler![nova_status, nova_settings, nova_restore_account, nova_login, nova_logout, nova_latest, nova_install, nova_play, nova_stop, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
+    }).invoke_handler(tauri::generate_handler![nova_status, nova_settings, nova_restore_account, nova_login, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_stop, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
 }

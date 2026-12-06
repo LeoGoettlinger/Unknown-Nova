@@ -1,0 +1,38 @@
+name: Prepare verified Nova client release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Distribution version, e.g. 0.1.0 (creates a DRAFT, never auto-publishes)'
+        required: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    uses: ./.github/workflows/build.yml
+  prepare:
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: unknown-nova-development-client
+          path: verified-client
+      - name: Build pinned release descriptor
+        env:
+          NOVA_VERSION: ${{ inputs.version }}
+        run: |
+          python3 launcher/tools/build-release.py --client "$(find verified-client -name 'unknown-nova-0.1.0-dev+mc26.2.jar' -print -quit)" --out nova-release --version "$NOVA_VERSION" --sequence "$GITHUB_RUN_ID"
+      - name: Include corresponding source and licenses
+        run: |
+          git archive --format=tar.gz --output=nova-release/unknown-nova-source.tar.gz HEAD
+          cp launcher/LICENSE nova-release/LAUNCHER-LICENSE.txt
+      - name: Create draft (explicit publication required)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOVA_VERSION: ${{ inputs.version }}
+        run: |
+          gh release create "client-v$NOVA_VERSION" --target "$GITHUB_SHA" --draft --title "Unknown Nova $NOVA_VERSION" --notes "Verified client distribution for Minecraft 26.2. This is still a partial upstream integration. Review the matching CI, launcher compatibility, licenses and release files before publishing." nova-release/*

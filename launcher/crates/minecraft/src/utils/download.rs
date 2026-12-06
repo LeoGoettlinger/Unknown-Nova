@@ -34,7 +34,7 @@ impl OfflineGuard {
     pub fn new() -> Self { OFFLINE.store(true, Ordering::SeqCst); Self }
 }
 impl Drop for OfflineGuard { fn drop(&mut self) { OFFLINE.store(false, Ordering::SeqCst); } }
-fn require_online() -> Result<()> { anyhow::ensure!(!OFFLINE.load(Ordering::SeqCst), "Offline: required file missing or corrupt; prepare this installation online first"); Ok(()) }
+pub(crate) fn require_online() -> Result<()> { anyhow::ensure!(!OFFLINE.load(Ordering::SeqCst), "Offline: required file missing or corrupt; prepare this installation online first"); Ok(()) }
 
 static DOWNLOADED_BYTES: AtomicU64 = AtomicU64::new(0);
 

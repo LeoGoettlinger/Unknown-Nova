@@ -52,6 +52,7 @@ pub struct VersionManifest {
 
 impl VersionManifest {
     pub async fn fetch() -> Result<Self> {
+        crate::utils::require_online()?;
         let response = HTTP_CLIENT.get("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json")
             .send()
             .await
@@ -655,6 +656,7 @@ impl From<&LibraryArtifact> for LibraryDownloadInfo {
 
 impl LibraryDownloadInfo {
     async fn fetch_sha1(&self) -> Result<String> {
+        crate::utils::require_online()?;
         HTTP_CLIENT
             .get(&format!("{}{}", &self.url, ".sha1"))
             .send()
