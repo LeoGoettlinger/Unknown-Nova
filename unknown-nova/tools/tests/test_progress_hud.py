@@ -119,6 +119,12 @@ class ProgressHudContracts(unittest.TestCase):
             self.assertIn(text, helper)
         self.assertNotIn('editor.keyPressed(', helper)
         self.assertNotIn('.free()', helper)
+        workflow = (ROOT / '.github/workflows/build.yml').read_text()
+        self.assertEqual(workflow.count('head -90 "$report"'), 2)
+        for directory in ('offline-smoke-instance', 'production-offline-instance'):
+            self.assertIn(f'{directory}/crash-reports/*-client.txt', workflow)
+            self.assertIn(f'{directory}/crash-reports/*.txt', workflow)
+
 
 
 if __name__ == '__main__':

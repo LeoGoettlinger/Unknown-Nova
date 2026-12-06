@@ -105,6 +105,12 @@ jobs:
                   "$3" --offline --no-daemon -PofflineSmokeTest :Spectre-26.2:runClient
               '\'' -- "$(id -u)" "$(id -g)" "$(command -v gradle)"
           ' 2>&1 | tee offline-smoke.log || {
+            # The log tail contains environment details, not necessarily the exception.
+            for report in Spectre-26.2/build/offline-smoke-instance/crash-reports/*-client.txt; do
+              if test -f "$report"; then
+                head -90 "$report" | python3 -c 'import sys; print("::error::Crash report head: " + sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+              fi
+            done
             tail -65 offline-smoke.log | python3 -c 'import sys; print("::error::" + sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
             exit 1
           }
@@ -138,6 +144,7 @@ jobs:
             unknown-nova/Spectre-26.2/build/offline-smoke-instance/auto-respawn-game-pass.txt
             unknown-nova/Spectre-26.2/build/offline-smoke-instance/progress-hud-game-pass.txt
             unknown-nova/Spectre-26.2/build/offline-smoke-instance/logs/latest.log
+            unknown-nova/Spectre-26.2/build/offline-smoke-instance/crash-reports/*.txt
           if-no-files-found: warn
   production-offline-smoke:
     needs: build
@@ -194,6 +201,12 @@ jobs:
                   "$3" --offline --no-daemon -PproductionOfflineSmoke :Spectre-26.2:productionOfflineSmoke
               '\'' -- "$(id -u)" "$(id -g)" "$(command -v gradle)"
           ' 2>&1 | tee production-offline-smoke.log || {
+            # The log tail contains environment details, not necessarily the exception.
+            for report in Spectre-26.2/build/production-offline-instance/crash-reports/*-client.txt; do
+              if test -f "$report"; then
+                head -90 "$report" | python3 -c 'import sys; print("::error::Crash report head: " + sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+              fi
+            done
             tail -65 production-offline-smoke.log | python3 -c 'import sys; print("::error::" + sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
             exit 1
           }
@@ -228,4 +241,5 @@ jobs:
             unknown-nova/Spectre-26.2/build/production-offline-instance/auto-respawn-game-pass.txt
             unknown-nova/Spectre-26.2/build/production-offline-instance/progress-hud-game-pass.txt
             unknown-nova/Spectre-26.2/build/production-offline-instance/logs/latest.log
+            unknown-nova/Spectre-26.2/build/production-offline-instance/crash-reports/*.txt
           if-no-files-found: warn
