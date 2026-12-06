@@ -51,7 +51,7 @@ pub async fn setup_assets<'a, D: Send + Sync>(
         asset_max,
     ));
 
-    let _: Vec<Result<()>> =
+    let results: Vec<Result<()>> =
         stream::iter(asset_objects_to_download.into_iter().map(|asset_object| {
             let download_count = assets_downloaded.clone();
             let folder_clone = objects_folder.clone();
@@ -83,7 +83,8 @@ pub async fn setup_assets<'a, D: Send + Sync>(
                     }
                     Err(err) => {
                         // We hope the asset was not important
-                        error!("Unable to download asset {}: {:?}", hash, err)
+                        error!("Unable to download asset {}: {:?}", hash, err);
+                        return Err(err);
                     },
                 }
 
@@ -93,6 +94,7 @@ pub async fn setup_assets<'a, D: Send + Sync>(
         .buffer_unordered(launching_parameter.concurrent_downloads as usize)
         .collect()
         .await;
+    for result in results { result?; }
 
     launcher_data.progress_update(ProgressUpdate::set_for_step(
         ProgressUpdateSteps::DownloadAssets,

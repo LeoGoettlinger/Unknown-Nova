@@ -1,0 +1,205 @@
+//! Unknown Nova shell. Reuses LiquidLauncher's Minecraft installer, not its LiquidBounce API.
+use anyhow::{ensure, Context, Result};
+use liquidlauncher_minecraft::{auth::MinecraftAccount, java::{DistributionSelection, JavaPackage, JavaVersion}, launcher::{self, JavaRequirement, LauncherData, MinecraftInstallationOptions, StartParameter}, version::VersionProfile, HTTP_CLIENT};
+use minecraft_auth::{java::JavaAuthManager, msa::constants::JAVA_TITLE_ID};
+use serde::{Deserialize, Serialize};
+use std::{fs, path::PathBuf, sync::{atomic::{AtomicBool, Ordering}, Mutex}, io::Write};
+use tauri::{Emitter, Manager, State, Window};
+use tokio::sync::oneshot;
+use unknown_nova_core as core;
+
+const CREDENTIAL_SERVICE: &str = "net.unknownnova.launcher";
+fn root() -> Result<PathBuf> {
+    Ok(dirs::data_local_dir().context("Kein Benutzerdatenverzeichnis")?.join("UnknownNovaLauncher"))
+}
+struct NovaState { busy: AtomicBool, account: Mutex<Option<MinecraftAccount>>, stop: Mutex<Option<oneshot::Sender<()>>> }
+impl Default for NovaState { fn default() -> Self { Self { busy: AtomicBool::new(false), account: Mutex::new(None), stop: Mutex::new(None) } } }
+struct Busy<'a>(&'a AtomicBool);
+impl<'a> Busy<'a> {
+    fn enter(state: &'a NovaState) -> Result<Self> {
+        ensure!(state.busy.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_ok(), "Ein Vorgang läuft bereits"); Ok(Self(&state.busy))
+    }
+}
+impl Drop for Busy<'_> { fn drop(&mut self) { self.0.store(false, Ordering::SeqCst); } }
+fn error(e: anyhow::Error) -> String { format!("{e:#}") }
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+struct Settings { memory_mb: u64, java_path: String, auto_update: bool }
+impl Default for Settings { fn default() -> Self { Self { memory_mb: 4096, java_path: String::new(), auto_update: true } } }
+fn settings() -> Result<Settings> {
+    let path = root()?.join("settings.json"); core::regular_path(&path)?;
+    if !path.try_exists()? { return Ok(Settings::default()); }
+    ensure!(fs::metadata(&path)?.len() < 16384, "Einstellungsdatei zu groß");
+    Ok(serde_json::from_slice(&fs::read(path)?)?)
+}
+#[derive(Serialize)]
+struct Summary { name: String, microsoft: bool }
+fn summary(account: &MinecraftAccount) -> Summary {
+    Summary { name: account.get_username().to_owned(), microsoft: matches!(account, MinecraftAccount::MsaAccount { .. }) }
+}
+#[derive(Serialize)]
+struct Status { launcher_version: String, data_path: String, installed: Option<core::Installed>, account: Option<Summary>, settings: Settings, self_update_configured: bool }
+#[tauri::command]
+fn nova_status(state: State<NovaState>) -> Result<Status, String> {
+    (|| -> Result<_> {
+        let path = root()?;
+        Ok(Status { launcher_version: crate::LAUNCHER_VERSION.into(), data_path: path.display().to_string(), installed: core::read_installed(&path)?, account: state.account.lock().unwrap().as_ref().map(summary), settings: settings()?, self_update_configured: option_env!("NOVA_UPDATER_PUBLIC_KEY").is_some_and(|s| !s.is_empty()) })
+    })().map_err(error)
+}
+#[tauri::command]
+fn nova_settings(value: Settings, state: State<NovaState>) -> Result<(), String> {
+    (|| -> Result<()> {
+        let _busy = Busy::enter(&state)?; let path = root()?; let _lock = core::acquire(&path)?;
+        ensure!((2048..=32768).contains(&value.memory_mb), "RAM muss zwischen 2048 und 32768 MiB liegen");
+        ensure!(value.java_path.len() <= 4096 && !value.java_path.contains(['\0', '\n', '\r']), "Ungültiger Java-Pfad");
+        let target = path.join("settings.json"); core::regular_path(&target)?;
+        let mut temp = tempfile::NamedTempFile::new_in(&path)?;
+        serde_json::to_writer(&mut temp, &value)?; temp.flush()?; temp.as_file().sync_all()?;
+        temp.persist(target).map_err(|e| e.error)?; Ok(())
+    })().map_err(error)
+}
+#[tauri::command]
+async fn nova_restore_account(state: State<'_, NovaState>) -> Result<Option<Summary>, String> {
+    let _busy = Busy::enter(&state).map_err(error)?;
+    let value = tokio::task::spawn_blocking(|| -> Result<Option<String>> {
+        match keyring::Entry::new(CREDENTIAL_SERVICE, "minecraft")?.get_password() {
+            Ok(value) => Ok(Some(value)), Err(keyring::Error::NoEntry) => Ok(None), Err(e) => Err(e.into()),
+        }
+    }).await.map_err(|_| "Kontospeicher nicht erreichbar".to_owned())?.map_err(|_| "OS-Kontospeicher nicht verfügbar. Anmeldung funktioniert für diese Sitzung; nichts wird unverschlüsselt gespeichert.".to_owned())?;
+    if let Some(value) = value {
+        let account: MinecraftAccount = serde_json::from_str(&value).map_err(|_| "Gespeichertes Konto ungültig; bitte erneut anmelden".to_owned())?;
+        let result = summary(&account); *state.account.lock().unwrap() = Some(account); return Ok(Some(result));
+    }
+    Ok(None)
+}
+async fn save_account(account: &MinecraftAccount) -> Result<()> {
+    let value = serde_json::to_string(account)?;
+    tokio::task::spawn_blocking(move || -> Result<()> { keyring::Entry::new(CREDENTIAL_SERVICE, "minecraft")?.set_password(&value)?; Ok(()) }).await??;
+    Ok(())
+}
+#[tauri::command]
+async fn nova_login(window: Window, state: State<'_, NovaState>, remember: bool) -> Result<Summary, String> {
+    let _busy = Busy::enter(&state).map_err(error)?;
+    let account = MinecraftAccount::auth_msa_device_code(move |code| {
+        let _ = window.emit("nova-device-code", serde_json::json!({ "code": code.user_code, "url": code.verification_uri }));
+    }).await.map_err(|_| "Microsoft-Anmeldung fehlgeschlagen oder abgelaufen. Bitte erneut versuchen; keine Passwörter im Launcher eingeben.".to_owned())?;
+    let result = summary(&account);
+    let saved = if remember { save_account(&account).await.is_ok() } else { true };
+    *state.account.lock().unwrap() = Some(account);
+    if !saved { return Err("Angemeldet, aber OS-Kontospeicher konnte nicht schreiben. Das Konto gilt nur für diese Sitzung.".into()); }
+    Ok(result)
+}
+#[tauri::command]
+async fn nova_logout(state: State<'_, NovaState>) -> Result<(), String> {
+    let _busy = Busy::enter(&state).map_err(error)?;
+    *state.account.lock().unwrap() = None;
+    tokio::task::spawn_blocking(|| -> Result<()> {
+        match keyring::Entry::new(CREDENTIAL_SERVICE, "minecraft")?.delete_credential() { Ok(()) | Err(keyring::Error::NoEntry) => Ok(()), Err(e) => Err(e.into()) }
+    }).await.map_err(|_| "OS-Kontospeicherfehler".to_owned())?.map_err(|_| "Sitzung beendet. OS-Kontospeicher konnte nicht bereinigt werden; bitte dort den Minecraft-Eintrag entfernen.".to_owned())
+}
+#[tauri::command]
+async fn nova_latest() -> Result<core::Manifest, String> { core::latest(&core::http().map_err(error)?).await.map_err(error) }
+#[tauri::command]
+async fn nova_install(window: Window, state: State<'_, NovaState>) -> Result<core::Installed, String> {
+    let _busy = Busy::enter(&state).map_err(error)?;
+    let path = root().map_err(error)?; let _lock = core::acquire(&path).map_err(error)?;
+    let http = core::http().map_err(error)?; let manifest = core::latest(&http).await.map_err(error)?;
+    core::install(&path, manifest, &http, |s| { let _ = window.emit("nova-log", s); }).await.map_err(error)
+}
+#[derive(Clone)]
+struct Output { window: Window, token: String }
+impl Output {
+    fn log(&self, value: &str) {
+        let value = if self.token.len() > 4 { value.replace(&self.token, "[REDACTED]") } else { value.to_owned() };
+        let line: String = value.chars().take(8192).collect();
+        let _ = self.window.emit("nova-log", line);
+    }
+}
+async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
+    let path = root()?; let _lock = core::acquire(&path)?; let preferences = settings()?;
+    ensure!((2048..=32768).contains(&preferences.memory_mb), "Ungültige RAM-Einstellung");
+    let http = core::http()?;
+    let installed = if !offline && preferences.auto_update {
+        let latest = core::latest(&http).await.context("Updateprüfung fehlgeschlagen. Für die installierte Version ausdrücklich Offline-Start wählen.")?;
+        core::install(&path, latest, &http, |s| { let _ = window.emit("nova-log", s); }).await?
+    } else { core::read_installed(&path)?.context("Noch keine Version installiert")? };
+    core::verify(&path, &installed)?;
+    let release = core::release_dir(&path, &installed)?;
+    let mut profile: VersionProfile = serde_json::from_slice(&fs::read(release.join("fabric-profile.json"))?)?;
+    ensure!(profile.inherits_from.as_deref() == Some("26.2") && profile.main_class.as_deref() == Some("net.fabricmc.loader.impl.launch.knot.KnotClient"), "Ungültiges Fabric-Startprofil");
+    let parent: VersionProfile = serde_json::from_slice(&fs::read(release.join("minecraft-profile.json"))?)?;
+    ensure!(parent.id == "26.2", "Ungültiges Minecraft-Startprofil"); profile.merge(parent)?;
+    let account: MinecraftAccount = {
+        let guard = state.account.lock().unwrap();
+        serde_json::from_value(serde_json::to_value(guard.as_ref().context("Bitte mit einem Minecraft-Java-Konto anmelden")?)?)?
+    };
+    let (name, uuid, access_token) = match account {
+        MinecraftAccount::MsaAccount { state, name, id } => {
+            if offline { (name, id.to_string(), "-".to_owned()) }
+            else {
+                let manager = JavaAuthManager::from_json(HTTP_CLIENT.clone(), &state).map_err(|_| anyhow::anyhow!("Kontositzung ungültig; bitte neu anmelden"))?;
+                let token = manager.minecraft_token().await.map_err(|_| anyhow::anyhow!("Minecraft-Sitzung konnte nicht erneuert werden; bitte neu anmelden"))?;
+                let updated = MinecraftAccount::MsaAccount { state: manager.to_json().await?, name: name.clone(), id };
+                // Refresh memory; persist only when the OS store already contains an opted-in account.
+                *state.account.lock().unwrap() = Some(updated);
+                (name, id.to_string(), token.access_token)
+            }
+        },
+        _ => anyhow::bail!("Offline-Start erfordert ein zuvor gültig angemeldetes Minecraft-Java-Konto"),
+    };
+    let java_distribution = if preferences.java_path.trim().is_empty() { DistributionSelection::default() } else {
+        let output = tokio::time::timeout(std::time::Duration::from_secs(10), tokio::process::Command::new(&preferences.java_path).arg("-version").output()).await??;
+        let version = String::from_utf8_lossy(&output.stderr).split('"').nth(1).and_then(JavaVersion::parse).context("Java-Version nicht erkannt")?;
+        ensure!(output.status.success() && version.major() == 25, "Minecraft 26.2 benötigt Java 25");
+        DistributionSelection::Custom(preferences.java_path.clone())
+    };
+    let java_distribution = if offline && preferences.java_path.trim().is_empty() {
+        let java = liquidlauncher_minecraft::java::find_any_java(&path.join("minecraft-cache/runtimes"), 25).await.context("Offline: Java 25 noch nicht installiert")?;
+        DistributionSelection::Custom(java.path().to_string_lossy().to_string())
+    } else { java_distribution };
+    let _offline_guard = offline.then(liquidlauncher_minecraft::utils::OfflineGuard::new);
+    let packages: Vec<JavaPackage> = serde_json::from_value(serde_json::to_value(&installed.manifest.java_packages)?)?;
+    let separator = if cfg!(windows) { ";" } else { ":" };
+    let mods = [release.join("unknown-nova.jar"), release.join("fabric-api.jar")].iter().map(|p| p.to_string_lossy().to_string()).collect::<Vec<_>>().join(separator);
+    let (sender, receiver) = oneshot::channel(); *state.stop.lock().unwrap() = Some(sender);
+    let output = Output { window, token: access_token.clone() };
+    let parameters = StartParameter { launcher_name: "UnknownNovaLauncher", launcher_version: crate::LAUNCHER_VERSION, java_distribution, jvm_args: vec![format!("-Dfabric.addMods={mods}")], memory: preferences.memory_mb, auth_player_name: name, auth_uuid: uuid, auth_access_token: access_token, auth_xuid: String::new(), clientid: JAVA_TITLE_ID.to_string(), user_type: "msa".into(), keep_launcher_open: true, concurrent_downloads: 8, vanilla_integration: MinecraftInstallationOptions::default(), language: "de_de".into() };
+    let data = LauncherData { on_stdout: |o: &Output, bytes| { o.log(&String::from_utf8_lossy(bytes)); Ok(()) }, on_stderr: |o: &Output, bytes| { o.log(&String::from_utf8_lossy(bytes)); Ok(()) }, on_log: |o: &Output, text| { o.log(text); Ok(()) }, on_progress: |o: &Output, update| { let _ = o.window.emit("nova-progress", update); Ok(()) }, on_start: |o: &Output, pid| { let _ = o.window.emit("nova-running", pid); }, hide_window: |_| {}, data: Box::new(output), terminator: receiver };
+    let game = path.join("instances").join("default"); core::regular_path(&game)?;
+    launcher::launch(&path.join("minecraft-cache"), &game, JavaRequirement { major: 25, preferred: None, packages: &packages }, profile, parameters, data).await
+}
+#[tauri::command]
+async fn nova_play(window: Window, state: State<'_, NovaState>, offline: bool) -> Result<(), String> {
+    let _busy = Busy::enter(&state).map_err(error)?;
+    let result = play(window, &state, offline).await.map_err(error);
+    *state.stop.lock().unwrap() = None; result
+}
+#[tauri::command]
+fn nova_stop(state: State<NovaState>) { if let Some(stop) = state.stop.lock().unwrap().take() { let _ = stop.send(()); } }
+#[tauri::command]
+fn nova_open_microsoft(url: String) -> Result<(), String> {
+    let parsed = reqwest::Url::parse(&url).map_err(|_| "Ungültige Microsoft-URL".to_owned())?;
+    if parsed.scheme() != "https" || ![Some("www.microsoft.com"), Some("microsoft.com"), Some("login.live.com"), Some("microsoft.com")].contains(&parsed.host_str()) { return Err("Nur offizielle Microsoft-Anmelde-URLs erlaubt".into()); }
+    tauri_plugin_opener::open_url(url, None::<&str>).map_err(|_| "Browser konnte nicht geöffnet werden".into())
+}
+#[tauri::command]
+async fn nova_update_launcher(app: tauri::AppHandle, state: State<'_, NovaState>) -> Result<String, String> {
+    use tauri_plugin_updater::UpdaterExt;
+    let _busy = Busy::enter(&state).map_err(error)?;
+    if !option_env!("NOVA_UPDATER_PUBLIC_KEY").is_some_and(|s| !s.is_empty()) { return Err("Launcher-Selbstupdate ist in diesem Build nicht signiert konfiguriert. Kein unsicheres Update wird installiert.".into()); }
+    let update = app.updater().map_err(|e| e.to_string())?.check().await.map_err(|e| e.to_string())?;
+    let Some(update) = update else { return Ok("Launcher ist aktuell".into()); };
+    update.download_and_install(|_, _| {}, || {}).await.map_err(|e| e.to_string())?;
+    app.restart()
+}
+pub fn run() {
+    let mut builder = tauri::Builder::default().plugin(tauri_plugin_opener::init()).manage(NovaState::default());
+    if let Some(key) = option_env!("NOVA_UPDATER_PUBLIC_KEY").filter(|s| !s.is_empty()) {
+        builder = builder.plugin(tauri_plugin_updater::Builder::new().pubkey(key).build());
+    }
+    builder.on_window_event(|window, event| {
+        if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+            if window.state::<NovaState>().busy.load(Ordering::SeqCst) { api.prevent_close(); let _ = window.emit("nova-log", "Bitte den laufenden Vorgang abschließen bzw. das Spiel beenden, bevor der Launcher geschlossen wird."); }
+        }
+    }).invoke_handler(tauri::generate_handler![nova_status, nova_settings, nova_restore_account, nova_login, nova_logout, nova_latest, nova_install, nova_play, nova_stop, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
+}

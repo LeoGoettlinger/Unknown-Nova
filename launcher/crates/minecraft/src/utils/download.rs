@@ -27,6 +27,15 @@ use backon::{ExponentialBuilder, Retryable};
 use tokio::fs;
 use tracing::{debug, warn};
 
+static OFFLINE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// Serialized Nova launches use this guard to prohibit missing-file downloads offline.
+pub struct OfflineGuard;
+impl OfflineGuard {
+    pub fn new() -> Self { OFFLINE.store(true, Ordering::SeqCst); Self }
+}
+impl Drop for OfflineGuard { fn drop(&mut self) { OFFLINE.store(false, Ordering::SeqCst); } }
+fn require_online() -> Result<()> { anyhow::ensure!(!OFFLINE.load(Ordering::SeqCst), "Offline: required file missing or corrupt; prepare this installation online first"); Ok(()) }
+
 static DOWNLOADED_BYTES: AtomicU64 = AtomicU64::new(0);
 
 pub fn downloaded_bytes() -> u64 {
@@ -35,6 +44,7 @@ pub fn downloaded_bytes() -> u64 {
 
 /// Download a file using HTTP_CLIENT without any progress tracking
 pub async fn download_file_untracked(url: &str, path: impl AsRef<Path>) -> Result<()> {
+    require_online()?;
     let path = path.as_ref().to_owned();
     let mut response = HTTP_CLIENT.get(url).send().await?.error_for_status()?;
 
@@ -59,6 +69,7 @@ where
 pub async fn download_request(
     request: impl Fn() -> Result<reqwest::RequestBuilder>, on_progress: impl Fn(u64, u64),
 ) -> Result<Vec<u8>> {
+    require_online()?;
     let mut response = (|| async {
         Ok::<_, anyhow::Error>(request()?
             .send()

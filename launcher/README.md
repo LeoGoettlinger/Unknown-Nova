@@ -1,40 +1,19 @@
-> **Unknown-Nova-Hinweis:** Dies ist die unveränderte LiquidLauncher-Ausgangsbasis. Sie startet weiterhin LiquidBounce und nutzt dessen Konten und Dienste; sie ist noch kein Unknown-Nova-Launcher.
+# Unknown Nova Launcher
 
-# LiquidLauncher
+**In aktiver Umsetzung, noch nicht als fertiger Launcher abgenommen.** Native Tauri-Oberfläche und Minecraft-Startkern basieren auf LiquidLauncher (CCBlueX, GPL-3.0). Der aktive Nova-Einstieg ist `crates/launcher/src/nova.rs`; die alten LiquidBounce-Kommandos/UI-Teile bleiben vorerst nur als nicht eingebundene Referenz im Quellbaum.
 
-A custom Minecraft launcher for LiquidBounce.
+- Eigene App-ID `net.unknownnova.launcher`, getrennte Daten unter `UnknownNovaLauncher`.
+- Eigener GitHub-Releasekanal `LeoGoettlinger/Unknown-Nova`, keine LiquidBounce-Build-/Premium-/Marketplace-/Update-API im aktiven Pfad.
+- Verwaltete, gehashte Nova-/Fabric-Dateien getrennt von `instances/default`; fremde Mods und Saves werden nicht gelöscht.
+- Microsoft-Gerätecode-Anmeldung; optionale Tokens nur im OS-Kontospeicher, kein Klartext-Fallback.
+- Clientupdates vor dem Start, expliziter Offline-Start für vorbereitete Instanzen, Prozessprotokoll und Stop-Aktion.
+- Launcher-Selbstupdate nur bei eingebautem eigenem `NOVA_UPDATER_PUBLIC_KEY`, niemals mit dem LiquidLauncher-Schlüssel. Öffentliche Releases/Signierung/Live-Anmeldung/Plattformabnahmen noch offen.
 
-[![Website](https://img.shields.io/badge/Website-liquidbounce.net-4677FF?style=for-the-badge)](https://liquidbounce.net)
-[![Forum](https://img.shields.io/badge/Forum-forums.ccbluex.net-4677FF?style=for-the-badge)](https://forums.ccbluex.net)
-[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://liquidbounce.net/discord)
-[![YouTube](https://img.shields.io/badge/YouTube-CCBlueX-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtube.com/CCBlueX)
+## Entwicklung
 
-## Installation
+Node 22+, Rust 1.95+, Tauri-2-Systemabhängigkeiten. `cd ui && npm ci && npm run launcher -- dev`. UI separat: `npm run dev -- --host 0.0.0.0`; Browseransicht ist ausdrücklich nur Vorschau, keine simulierte Installation/Anmeldung.
 
-Download the launcher for Windows, macOS or Linux from [liquidbounce.net](https://liquidbounce.net/download) or the [releases](https://github.com/CCBlueX/LiquidLauncher/releases).
-
-- **Arch Linux:** `liquidlauncher-bin` or `liquidlauncher-appimage` from the AUR
-- **NixOS:** `nix run github:CCBlueX/LiquidLauncher`, or add the flake's `packages.${pkgs.system}.default` to `environment.systemPackages`
-
-## Screenshots
-
-<table>
-  <tr>
-    <td><img src="gh_assets/screenshot-1.png" alt="Login screen"></td>
-    <td><img src="gh_assets/screenshot-2.png" alt="Home screen"></td>
-  </tr>
-  <tr>
-    <td><img src="gh_assets/screenshot-3.png" alt="Build and mod selection"></td>
-    <td><img src="gh_assets/screenshot-4.png" alt="Settings"></td>
-  </tr>
-  <tr>
-    <td><img src="gh_assets/screenshot-5.png" alt="Client log"></td>
-  </tr>
-</table>
-
-## Issues
-
-If you notice any bugs or missing features, let us know by opening an [issue](https://github.com/CCBlueX/LiquidLauncher/issues). For support, [contact us](https://ccbluex.net/contact). The imprint is at [ccbluex.net/imprint](https://ccbluex.net/imprint).
+Prüfungen: `cargo test -p unknown-nova-core -p liquidlauncher-minecraft --features liquidlauncher-minecraft/auth`, `cargo check -p unknown-nova-launcher`, `npm run build --prefix ui`. Native CI für Linux, Windows und macOS eingerichtet, erste Ausführung noch ausstehend. Kein Release publiziert.
 
 ## License
 

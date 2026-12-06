@@ -452,12 +452,13 @@ impl AssetIndexLocation {
     pub async fn load_asset_index(&self, assets_root: &PathBuf) -> Result<AssetIndex> {
         let asset_index = assets_root.join(format!("{}.json", &self.id));
 
-        if !asset_index.exists() {
+        if !asset_index.exists() || sha1sum(&asset_index)? != self.sha1 {
             info!("Downloading assets index of {}", self.id);
             download_file_untracked(&self.url, &asset_index).await?;
             info!("Downloaded {}", self.url);
         }
 
+        anyhow::ensure!(sha1sum(&asset_index)? == self.sha1, "Asset index integrity check failed");
         let content = &*fs::read(&asset_index).await?;
         Ok(serde_json::from_slice::<AssetIndex>(content)?)
     }
@@ -480,6 +481,7 @@ impl AssetObject {
         assets_objects_folder: impl AsRef<Path>,
         progress: &impl ProgressReceiver,
     ) -> Result<bool> {
+        anyhow::ensure!(self.hash.len() == 40 && self.hash.bytes().all(|b| b.is_ascii_hexdigit()), "Invalid asset hash");
         let assets_objects_folder = assets_objects_folder.as_ref().to_owned();
         let asset_folder = assets_objects_folder.join(&self.hash[0..2]);
 
@@ -489,7 +491,7 @@ impl AssetObject {
 
         let asset_path = asset_folder.join(&self.hash);
 
-        if !asset_path.exists() {
+        if !asset_path.exists() || sha1sum(&asset_path)? != self.hash {
             progress.progress_update(ProgressUpdate::SetLabel(Label::DownloadingAsset {
                 hash: self.hash.clone(),
             }));
@@ -501,9 +503,10 @@ impl AssetObject {
                     &self.hash[0..2],
                     &self.hash
                 ),
-                asset_path,
+                &asset_path,
             )
             .await?;
+            anyhow::ensure!(sha1sum(&asset_path)? == self.hash, "Asset integrity check failed");
             info!("Downloaded {}", self.hash);
 
             Ok(true)

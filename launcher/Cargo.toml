@@ -1,9 +1,9 @@
 [workspace]
-members = ["crates/minecraft", "crates/liquidbounce", "crates/gui", "crates/launcher"]
+members = ["crates/nova-core", "crates/minecraft", "crates/liquidbounce", "crates/gui", "crates/launcher"]
 resolver = "2"
 
 [workspace.package]
-version = "0.7.1"
+version = "0.1.0"
 authors = ["Izuna <izuna.seikatsu@ccbluex.net>", "superblaubeere27"]
 license = "GNU General Public License v3.0"
 homepage = "https://liquidbounce.net/"

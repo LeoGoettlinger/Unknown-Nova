@@ -1,7 +1,90 @@
 <script>
-    import Window from "./lib/Window.svelte";
+  import { onMount } from 'svelte';
+  import { invoke, isTauri } from '@tauri-apps/api/core';
+  import { listen } from '@tauri-apps/api/event';
+  let native = isTauri(), page = 'home', busy = false, running = false, message = '', failure = '';
+  let status = null, latest = null, code = null, remember = false, logs = [], label = 'Bereit', progress = 0, max = 1;
+  let preferences = { memory_mb: 4096, java_path: '', auto_update: true };
+  const addLog = text => logs = [...logs.slice(-499), `${new Date().toLocaleTimeString('de-DE')}  ${text}`];
+  async function refresh() { status = await invoke('nova_status'); preferences = { ...status.settings }; }
+  async function action(task) {
+    if (!native || busy) return;
+    busy = true; failure = ''; message = '';
+    try { await task(); } catch (e) { failure = String(e); addLog(failure); }
+    finally { busy = false; running = false; code = null; try { await refresh(); } catch (e) { failure ||= String(e); } }
+  }
+  async function check() { latest = await invoke('nova_latest'); message = `Veröffentlicht: ${latest.version}`; }
+  const login = () => action(async () => { await invoke('nova_login', { remember }); message = 'Microsoft-Konto angemeldet'; });
+  const install = () => action(async () => { await invoke('nova_install'); message = 'Client geprüft und installiert. Beim ersten Spielstart werden Minecraft, Fabric und Java vorbereitet.'; });
+  const play = offline => action(async () => { page = 'logs'; label = offline ? 'Installierten Client vorbereiten (offline)' : 'Updates prüfen und Spiel vorbereiten'; await invoke('nova_play', { offline }); label = 'Spiel beendet'; });
+  onMount(() => {
+    if (!native) return;
+    const listeners = [];
+    let disposed = false;
+    const subscribe = async (name, handler) => { const unlisten = await listen(name, handler); if (disposed) unlisten(); else listeners.push(unlisten); };
+    (async () => {
+      await subscribe('nova-log', e => addLog(e.payload));
+      await subscribe('nova-device-code', e => code = e.payload);
+      await subscribe('nova-running', () => { running = true; label = 'Minecraft läuft'; });
+      await subscribe('nova-progress', e => {
+        const p = e.payload;
+        if (p.type === 'label') { label = p.value.key; addLog(label); }
+        if (p.type === 'max') max = Math.max(1, p.value);
+        if (p.type === 'progress') progress = p.value;
+      });
+      await refresh();
+      await action(async () => {
+        try { await invoke('nova_restore_account'); } catch (e) { addLog(String(e)); }
+        await refresh();
+        try { await check(); } catch (e) { addLog(`Releaseprüfung: ${e}`); message = 'Kein aktueller Release abrufbar. Ein installierter Client bleibt verfügbar.'; }
+        if (status.self_update_configured && preferences.auto_update) { await invoke('nova_update_launcher'); }
+      });
+    })().catch(e => failure = String(e));
+    return () => { disposed = true; listeners.forEach(fn => fn()); };
+  });
 </script>
 
-<main>
-    <Window />
-</main>
+<svelte:head><title>Unknown Nova Launcher</title></svelte:head>
+<div class="shell">
+  <aside>
+    <a class="brand" href="#home" on:click={() => page = 'home'} aria-label="Unknown Nova Startseite"><span class="mark">N<span>✦</span></span><span>UNKNOWN<br/><strong>NOVA</strong></span></a>
+    <div class="eyebrow">LAUNCHER · 26.2</div>
+    <nav aria-label="Hauptnavigation">
+      {#each [['home', '◈', 'Spielen'], ['account', '◎', 'Microsoft-Konto'], ['settings', '⚙', 'Einstellungen'], ['logs', '≡', 'Startprotokoll'], ['about', '↗', 'Über & Lizenzen']] as [id, icon, title]}
+        <button class:active={page === id} on:click={() => page = id}><span>{icon}</span>{title}</button>
+      {/each}
+    </nav>
+    <div class="sidebar-bottom"><span class="status-dot"></span> {native ? 'Native Anwendung' : 'Browser-Vorschau'}<small>v{status?.launcher_version || '0.1.0-dev'} · Fabric / Java 25</small></div>
+  </aside>
+  <main>
+    <header><div><span class="eyebrow">DEIN CLIENT. DEINE INSTANZ.</span><p>Willkommen bei Unknown Nova</p></div><button class="account-badge" on:click={() => page = 'account'}><span class="avatar">{status?.account?.name?.[0]?.toUpperCase() || 'N'}</span>{status?.account?.name || 'Nicht angemeldet'}</button></header>
+    {#if !native}<div class="notice">Design-Vorschau im Browser. Installation, Anmeldung und Spielstart sind nur in der nativen Anwendung verfügbar; hier werden keine Aktionen simuliert.</div>{/if}
+    {#if failure}<div class="notice error" role="alert"><strong>Vorgang nicht abgeschlossen</strong><p>{failure}</p></div>{/if}
+    {#if message}<div class="notice" role="status">{message}</div>{/if}
+    {#if code}
+      <section class="device" role="status"><span class="eyebrow">SICHERE MICROSOFT-ANMELDUNG</span><h2>Bestätige die Anmeldung im Browser</h2><p>Code nur auf der offiziellen Microsoft-Seite eingeben. Keine Passwörter im Launcher.</p><strong class="code">{code.code}</strong><button class="primary" on:click={() => invoke('nova_open_microsoft', { url: code.url }).catch(e => failure = String(e))}>Microsoft-Seite öffnen ↗</button><p class="muted">{code.url} · Warte auf Bestätigung …</p></section>
+    {/if}
+    {#if page === 'home'}
+      <section class="hero"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="hero-content"><span class="pill">UNKNOWN NOVA CLIENT</span><h1>Ein neuer<br/>Horizont<span>.</span></h1><p>Spectre als Basis. Ausgewählte Funktionen aus<br class="desktop"/> Donut, Meteor und LiquidBounce. Gemeinsam weiterentwickelt.</p><div class="hero-meta"><span>✦ Minecraft 26.2</span><span>Fabric Loader</span><span>Java 25</span></div></div><div class="nova-art" aria-hidden="true">N<span>✧</span></div></section>
+      <div class="section-title"><h2>Bereit für die nächste Session</h2><span class="muted">STABILER RELEASEKANAL</span></div>
+      <section class="launch-card"><div class="client-icon">N</div><div class="client-info"><h3>Unknown Nova <span class="tag">FABRIC</span></h3><p>{status?.installed ? `Installiert: ${status.installed.manifest.version}` : 'Noch kein Client installiert'}{latest ? ` · Verfügbar: ${latest.version}` : ''}</p><small>SHA-256-geprüfte Nova-Dateien · getrennte Instanzdaten</small></div><button class="primary launch" disabled={!native || busy || !status?.account} on:click={() => play(false)}>{busy ? 'Vorgang läuft …' : 'Spielen'} <span>→</span></button></section>
+      <div class="secondary-actions"><button disabled={!native || busy} on:click={() => action(check)}>Nach Releases suchen</button><button disabled={!native || busy} on:click={install}>Client installieren / aktualisieren</button><button disabled={!native || busy || !status?.installed || !status?.account} on:click={() => play(true)}>Installierten Client offline starten</button></div>
+      {#if !status?.account}<p class="hint">Zum Spielen zuerst unter „Microsoft-Konto“ mit einem gültigen Minecraft-Java-Konto anmelden.</p>{/if}
+      <div class="info-grid"><article><span class="mini-icon">↻</span><h3>Updates vor dem Start</h3><p>Standardmäßig wird der neueste veröffentlichte Client geprüft. Bei Fehlern wird kein angeblich aktueller Stand vorgetäuscht.</p></article><article><span class="mini-icon">◇</span><h3>Deine Daten bleiben deine</h3><p>Eigene Instanz, keine automatische Übernahme oder Löschung deiner anderen Mods, Welten oder Profile.</p></article><article><span class="mini-icon">⌁</span><h3>Kein Nova-Backend</h3><p>Releases über GitHub. Microsoft und Mojang für Anmeldung und Spieldateien. Einzelspieler ohne zusätzliche Servermod.</p></article></div>
+      <p class="footnote">Entwicklungsstand: ausgewählte Integrationen, kein vollständiger Zusammenschluss aller Upstream-Funktionen.</p>
+    {:else if page === 'account'}
+      <div class="page-heading"><span class="eyebrow">IDENTITÄT & DATENSCHUTZ</span><h1>Dein Minecraft-Konto</h1><p>Die Anmeldung erfolgt direkt bei Microsoft über den Device-Code-Ablauf.</p></div>
+      <section class="panel"><h2>{status?.account ? `Angemeldet als ${status.account.name}` : 'Microsoft Java Edition'}</h2><p>Ein gültiges Minecraft-Java-Profil ist erforderlich. Es gibt kein zusätzliches Nova- oder LiquidBounce-Premiumkonto.</p><label class="check"><input type="checkbox" bind:checked={remember} disabled={busy}/> Anmeldung im Betriebssystem-Kontospeicher merken</label><p class="muted">Ohne diese Auswahl bleiben Tokens nur in dieser Sitzung. Ist kein sicherer Kontospeicher verfügbar, gibt es keinen Klartext-Fallback.</p><div class="row"><button class="primary" disabled={!native || busy} on:click={login}>Mit Microsoft anmelden ↗</button><button disabled={!native || busy || !status?.account} on:click={() => action(() => invoke('nova_logout'))}>Konto lokal abmelden</button></div></section>
+      <section class="panel"><h3>Offline starten</h3><p>Nach vorheriger gültiger Anmeldung und vollständiger Online-Vorbereitung kann der installierte Client im Einzelspieler offline gestartet werden. Kein Ersatz für Spielbesitz; Online-Multiplayer und externe Medien benötigen weiterhin Internet.</p></section>
+    {:else if page === 'settings'}
+      <div class="page-heading"><span class="eyebrow">KONTROLLE STATT ÜBERRASCHUNGEN</span><h1>Deine Startumgebung</h1><p>Einstellungen gelten nur für diese Launcher-Installation.</p></div>
+      <section class="panel"><label class="field">Arbeitsspeicher <span>{preferences.memory_mb} MiB</span><input type="range" min="2048" max="32768" step="512" bind:value={preferences.memory_mb} disabled={busy}/></label><label class="field">Eigener Java-25-Pfad <input placeholder="Leer lassen: Temurin 25 automatisch installieren" bind:value={preferences.java_path} disabled={busy}/></label><p class="muted">Vollständiger Pfad zur java-/javaw-Programmdatei. Nur vertrauenswürdige Programme auswählen.</p><label class="check"><input type="checkbox" bind:checked={preferences.auto_update} disabled={busy}/> Client vor jedem Online-Start automatisch aktualisieren</label><div class="row"><button class="primary" disabled={!native || busy} on:click={() => action(async () => { await invoke('nova_settings', { value: { ...preferences, memory_mb: Number(preferences.memory_mb) } }); message = 'Einstellungen gespeichert'; })}>Einstellungen speichern</button><button disabled={!native || busy || !status?.self_update_configured} on:click={() => action(async () => { message = await invoke('nova_update_launcher'); })}>Signiertes Launcher-Update prüfen</button></div><p class="muted">Launcher-Selbstupdate: {status?.self_update_configured ? 'Signaturprüfung konfiguriert' : 'In diesem Entwicklungsbuild nicht freigeschaltet; kein fremder Updater.'}</p></section>
+      <section class="panel"><h3>Isoliertes Datenverzeichnis</h3><code>{status?.data_path || 'Wird in der nativen Anwendung bestimmt'}</code><p>Welten und Konfiguration: instances/default · geprüfte Nova-Releases: releases · Minecraft/Java: minecraft-cache. Keine Verknüpfung mit deiner normalen Minecraft-Installation.</p></section>
+    {:else if page === 'logs'}
+      <div class="page-heading"><span class="eyebrow">TRANSPARENTER STARTABLAUF</span><h1>Startprotokoll</h1><p aria-live="polite">{label}</p></div>
+      <section class="panel"><progress value={progress} max={max} aria-label="Downloadfortschritt"></progress><div class="row"><span>{busy ? 'Vorgang aktiv' : 'Bereit'}</span><button class="danger" disabled={!native || !running} on:click={() => invoke('nova_stop').catch(e => failure = String(e))}>Spiel beenden</button><button on:click={() => logs = []}>Anzeige leeren</button></div><pre class="logs" role="log" tabindex="0" aria-label="Letzte 500 Protokollzeilen">{logs.join('\n') || 'Noch keine Meldungen.'}</pre></section>
+    {:else}
+      <div class="page-heading"><span class="eyebrow">OFFEN ENTWICKELT</span><h1>Unknown Nova</h1><p>Projektleitung: SampleCraft · Minecraft 26.2 / Fabric / Java 25</p></div><section class="panel"><h2>Herkunft & Lizenzen</h2><p>Launcher auf Basis von LiquidLauncher, Copyright CCBlueX und Mitwirkende, GPL-3.0. Der Minecraft-Startkern bleibt erhalten. LiquidBounces Build-API, Marketplace, Premiumkonto und Updater sind nicht Teil des aktiven Nova-Startpfads.</p><p>Der Client basiert auf Spectre und enthält ausgewählte Adaptionen aus Donut, Meteor und LiquidBounce. Die jeweiligen Urheber- und Lizenzhinweise bleiben erhalten. Nicht von Mojang oder Microsoft herausgegeben oder unterstützt.</p><p>Quellcode, genaue Prüfergebnisse und Lizenztexte liegen im Repository LeoGoettlinger/Unknown-Nova und den verteilten Quellarchiven. Keine Gesamtparität aller Clients versprochen.</p></section>
+    {/if}
+  </main>
+</div>
