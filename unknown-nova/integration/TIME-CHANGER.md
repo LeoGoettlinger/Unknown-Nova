@@ -1,6 +1,6 @@
 # Time Changer: LiquidBounce daylight presets in the existing clock projection
 
-Status: implemented; CI build/game verification pending. This is a bounded CustomAmbience time-preset adaptation, not the full ambience module or Donut's camera-only environment sampler.
+Status: [CI 47641743884 passed](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47641743884), exact code `3087df50c25a0736969750c7efe5944ef20681d8`. All four jobs successful: 89 Python tests, Java 25 build/policy/helper/packaging checks, network-isolated development and unchanged production-JAR game scenarios. Java/game execution was in CI, not local. This is a bounded CustomAmbience time-preset adaptation, not the full ambience module or Donut's camera-only environment sampler.
 
 ## Use
 
@@ -19,12 +19,14 @@ This hook affects consumers of that client clock, not exclusively camera visuals
 
 No new mixin, registry, settings file, scheduler or network endpoint. Weather, precipitation, fog, particles, sky/lightmap customization and Donut's separate camera environment have **not** been ported. The setting does not grant server daylight, change spawning/sleeping/farming rules or prove multiplayer acceptance.
 
-## Verification design and limits
+## Verification and limits
 
 - Pure Java `renderPolicyChecks`: all six constants, legacy signed custom values, exact live passthrough across long extremes, null/unknown modes and no cached time.
 - Python checks cover wiring/registration/conditional visibility, existing mixin scope, absence of packet/clock writes, mandatory Java task/packaging and game markers. They do not compile Java or prove runtime behavior.
-- External `TimeChangerGameChecks`: actual registered client clock getter, defaults, all modes, mode/custom edits and retained custom values; at least two naturally incoming vanilla time updates while fixed to Night; Server/disable release without old-clock restoration and natural advancement; read-only integrated-server game/day clock samples. No server command or clock write in this fixture. Settings and packet observer are restored/removed. Both development and unchanged production-JAR jobs require `time-changer-game-pass.txt` before the general pass marker.
+- External `TimeChangerGameChecks`: actual registered client clock getter, defaults, all modes, mode/custom edits and retained custom values; at least two naturally incoming vanilla time packets with strictly advancing gameTime while fixed to Night (including bundled packets); the unprojected client clock must advance by exactly the same delta as client gameTime; Server/disable release without old-clock restoration and natural advancement; read-only integrated-server game/day clock samples. No server command or clock write in this fixture. Settings and packet observer are restored/removed. Both development and unchanged production-JAR jobs require `time-changer-game-pass.txt` before the general pass marker.
 
-Game/API compilation and scenario results are still pending for this change. Even a passed clock projection scenario is not screenshot/readability/sky/lightmap/environment-cache visual certification, a real disconnect/world-switch/dimension matrix, every custom server clock, physical UI interaction, Windows/macOS or a full CustomAmbience port. [Exact results/history](VALIDATION.md).
+The initial three runs built successfully but failed their game jobs; the readable production annotations showed timeouts waiting for two matching **full Overworld clock-state entries**. One observed ten actual time packets without such a matching entry. Matching by stable clock key instead of Holder identity and unpacking bundles is retained for robustness, but neither makes every time packet contain a full state. The corrected fixture requires two distinct, increasing packet gameTimes and waits for vanilla application; it additionally requires exact client-clock/gameTime and server-clock/gameTime deltas. It does not inject or alter packets, clocks or server commands to force a result. Optional full clock states are observed by key, not required to be resent periodically. All mode/custom/disable assertions remain. [Exact failed runs and corrected evidence](VALIDATION.md).
+
+A passed clock projection scenario is not screenshot/readability/sky/lightmap/environment-cache visual certification, a real disconnect/world-switch/dimension matrix, every custom server clock, physical UI interaction, Windows/macOS or a full CustomAmbience port. [Exact results/history](VALIDATION.md).
 
 Adapted preset values from LiquidBounce `ModuleCustomAmbience.kt`; Copyright (c) 2015 - 2026 CCBlueX, GPL-3.0-or-later. Notice retained in source and the packaged `LICENSE_liquidbounce`. No upstream module/event/config system is loaded in parallel.
