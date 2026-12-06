@@ -1,5 +1,9 @@
 # Ohne eigenen Server / Offline-Abnahme
 
+## Verifizierter begrenzter Zoom-Scroll-Teilschritt
+
+Nur vorhandenes Zoom/Input-/Kamera-System erweitert, kein neuer Netzwerkpfad/Companion-Server. Beide netzisolierten Spieljobs verlangen zusätzlich `zoom-scroll-game-pass.txt` nach synthetischen registrierten GLFW-Scrollcallbacks, tatsächlicher Kamera-FOV-Komposition und Hotbar-/Guardprüfungen. [CI 47655331372](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47655331372) alle vier Jobs auf `1d59425` bestanden. Produktions-JAR unverändert aus demselben Build, externer Treiber; keine physische Geräte-/Offline-Gesamtzertifizierung. [Details](ZOOM-SCROLL.md).
+
 ## Verifizierter begrenzter Fullbright-Teilschritt
 
 Donut-Preset im bestehenden Fullbright ohne neue Netznutzung/Backend-/Servermodpflicht. Beide netzisolierten Spieljobs verlangen zusätzlich `fullbright-game-pass.txt` nach tatsächlichem Lightmap-Extractor-Tick/Extract, Custom/Donut-/Xray-/Updateflagprüfungen, unveränderten gespeicherten Gammawerten und leeren lesenden Client-/Servereffektsamples. [CI 47653689745](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47653689745) alle vier Jobs auf `88d1d7b` bestanden. Originaloption/Settings werden durch Testcleanup wiederhergestellt; dies ist kein Effekt-/Pixel-/Offline-Gesamtzertifikat. [Details](FULLBRIGHT.md).

@@ -6,7 +6,7 @@ Projektleitung: SampleCraft. Ziel: ein Fabric-Client für Minecraft **26.2** mit
 
 - [x] Bestehendes Zoom um Scroll response Legacy (Default, altes sign-only Raster exakt erhalten) / Scaled und bedingte Sensitivität 0…3 erweitert. Scaled wertet Rad-/Touchpad-Deltas exponentiell aus; 0 gibt Zooms Scrollbesitz frei. Keine neue Taste/Registry, alte Zoom-/Smoothness-/Holddefaults erhalten.
 - [x] Nur aktiver Spieler/Welt ohne Menü/Overlay/Pause/Fokusverlust darf Scrollziele verändern. Bestehender Mousehook zwingend, Zoom-vor-Freecam-Reihenfolge und 1.1…50-Grenzen erhalten; am Limit kein Hotbar-Leak.
-- [x] Reine Grenz-/Kompatibilitätschecks und registrierte GLFW-Scroll-/echte Kamera-FOV-/Hotbar-Spielchecks ergänzt. **Java-/Spiel-CI ausstehend.** [Details](unknown-nova/integration/ZOOM-SCROLL.md).
+- [x] Reine Grenz-/Kompatibilitätschecks und registrierte GLFW-Scroll-/echte Kamera-FOV-/Hotbar-Spielchecks ergänzt. **101 Python-Tests**, Java-25-Build/Helfer-/Paketchecks und beide netzisolierten Spieljobs im [CI 47655331372 bestanden](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47655331372) (Code `1d59425`, **120 Module / 845 Controls**). [Details](unknown-nova/integration/ZOOM-SCROLL.md).
 - [ ] Vollständiges Meteor-Zoom, physische Geräte-/Smoothing-/Kamera-/Weltwechsel-/Plattformabnahme und Launcher bleiben offen.
 
 ## Verifizierter Teilschritt: Donut-Fullbright im gemeinsamen Modul
