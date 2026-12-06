@@ -131,6 +131,22 @@ tasks.register('workspaceChecks', JavaExec) {
 }
 tasks.named('check') { dependsOn 'workspaceChecks' }
 
+// Render policy checks without Minecraft, a display, or native libraries.
+tasks.register('compileRenderPolicyChecks', JavaCompile) {
+    source 'src/main/java/net/spectre/client/module/impl/render/TimeChangerPolicy.java'
+    source fileTree('src/renderTest/java')
+    classpath = files()
+    destinationDirectory = layout.buildDirectory.dir('render-policy-checks')
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.register('renderPolicyChecks', JavaExec) {
+    dependsOn 'compileRenderPolicyChecks'
+    classpath = files(layout.buildDirectory.dir('render-policy-checks'))
+    mainClass = 'net.spectre.client.module.impl.render.TimeChangerChecks'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+tasks.named('check') { dependsOn 'renderPolicyChecks' }
+
 // Donut countdown / layout boundary checks without Minecraft or ImGui.
 tasks.register('compileProgressChecks', JavaCompile) {
     source fileTree('src/main/java/net/spectre/client/gui/progress')

@@ -5470,7 +5470,7 @@
     {
       "id": "time-changer",
       "name": "Time Changer",
-      "description": "Makes you able to set a custom time.",
+      "description": "Local clock view: custom ticks, server time or fixed daylight presets. Does not change server time.",
       "category": "Render",
       "action": false,
       "hold": false,
@@ -5481,6 +5481,21 @@
           "type": "Number",
           "default": "0",
           "range": "-20000 to 20000"
+        },
+        {
+          "label": "Time mode",
+          "type": "Mode",
+          "default": "Custom",
+          "options": [
+            "Custom",
+            "Server",
+            "Dawn",
+            "Day",
+            "Noon",
+            "Dusk",
+            "Night",
+            "Midnight"
+          ]
         }
       ],
       "source": "Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/TimeChangerModule.java"

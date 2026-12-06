@@ -10,7 +10,7 @@ Unknown Nova registriert 120 Module. Statisch erkannte, aber unregistrierte Quel
 
 | Quelle | MC | Module (statisch erkannt) | Settings-Gruppen | Support-Dateien |
 |---|---|---:|---:|---:|
-| unknown-nova | 26.2 | 121 | 0 | 128 |
+| unknown-nova | 26.2 | 121 | 0 | 129 |
 | donut | 1.21.11 | 0 | 21 | 5 |
 | meteor | 26.3 | 170 | 0 | 26 |
 | liquidbounce | 26.3 | 238 | 0 | 467 |
@@ -533,7 +533,7 @@ Unknown Nova registriert 120 Module. Statisch erkannte, aber unregistrierte Quel
 | liquidbounce | `ModuleZoom` | zoom | not-ported |
 | liquidbounce | `ModuleCameraClip` | — | not-ported |
 | liquidbounce | `ModuleCrosshair` | — | not-ported |
-| liquidbounce | `ModuleCustomAmbience` | — | not-ported |
+| liquidbounce | `ModuleCustomAmbience` | time-changer | partial-port-unverified |
 | liquidbounce | `ModuleDebug` | — | not-ported |
 | liquidbounce | `ModuleESP` | esp | not-ported |
 | liquidbounce | `ModuleHats` | — | not-ported |

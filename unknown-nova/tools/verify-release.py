@@ -38,7 +38,7 @@ def main():
         checks.append("PASS: expected version, project author, and production-only client entrypoint")
         assert not any(any(part in n for part in ["/discord/", "/webhook/", "DiscordPresenceModule", "CommunityPopup"]) for n in names)
         checks.append("PASS: invite popup, Presence module, IPC connector, and webhook classes absent")
-        assert not any(any(part in n for part in ["/client/offline/", "SmokeClient", "OfflineSmokeClient", "SmokeBrandingCapture", "SmokeBuilderCamera", "ShowcaseCapture", "DemoClient", "/fixtures/", "/gui/progress/ProgressChecks.class", "/gui/progress/ProgressSnapshotChecks.class", "/gui/progress/ProgressDragChecks.class", "/gui/workspace/MascotChecks"]) for n in names)
+        assert not any(any(part in n for part in ["/client/offline/", "SmokeClient", "OfflineSmokeClient", "SmokeBrandingCapture", "SmokeBuilderCamera", "ShowcaseCapture", "DemoClient", "/fixtures/", "/gui/progress/ProgressChecks.class", "/gui/progress/ProgressSnapshotChecks.class", "/gui/progress/ProgressDragChecks.class", "/gui/workspace/MascotChecks", "/module/impl/render/TimeChangerChecks"]) for n in names)
         checks.append("PASS: opt-in smoke/demo initializers, capture mixins, and fixtures absent")
         for name in names:
             if name.endswith(".class"):
@@ -61,6 +61,10 @@ def main():
             "net/spectre/client/gui/progress/ProgressSnapshotStore.class",
         ])
         checks.append("PASS: registered Progress HUD and independent countdown/layout helpers packaged")
+        assert "net/spectre/client/module/impl/render/TimeChangerPolicy.class" in names
+        assert "net/spectre/client/module/impl/render/TimeChangerModule.class" in names
+        assert "com/example/client/mixin/MixinTimeChangerClientLevel.class" in names
+        checks.append("PASS: shared Time Changer module, projection policy and existing clock mixin packaged")
         session = jar.read("net/spectre/client/account/GameSession.class")
         assert b"getAccessToken" in session and b"createFriendsService" in session
         checks.append("PASS: account-switcher token/friends-service symbols remain inspectable")

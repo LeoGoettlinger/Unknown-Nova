@@ -33,6 +33,7 @@ public final class OfflineSmokeClient implements ClientModInitializer {
     private AntiVoidGameChecks antiVoid;
     private AutoRespawnGameChecks autoRespawn;
     private ProgressHudGameChecks progressHud;
+    private TimeChangerGameChecks timeChanger;
     private String provenance = "development session";
 
     @Override public void onInitializeClient() {
@@ -145,9 +146,16 @@ public final class OfflineSmokeClient implements ClientModInitializer {
                 checkBrowserUnused();
                 Files.writeString(Path.of("progress-hud-game-pass.txt"),
                         "PASS: registered local Progress HUD/actions, monotonic countdown/pause and real ImGui geometry probe, not visual certification.\n" + provenance + "\n");
+                timeChanger = new TimeChangerGameChecks(mc); phase = 11; return;
+            }
+            if (phase == 11) {
+                if (!timeChanger.tick()) return;
+                checkBrowserUnused();
+                Files.writeString(Path.of("time-changer-game-pass.txt"),
+                        "PASS: registered Time Changer clock projection, presets/live passthrough, incoming time updates, disable without rewind and read-only server clock samples.\n" + provenance + "\n");
                 Files.writeString(Path.of("offline-smoke-pass.txt"),
-                        "PASS: network-isolated title, local world, workspace, passive player, Air Jump, Anti AFK, Fast Climb, Anti Void, Auto Respawn and Progress HUD scenarios; browser unused.\n" + provenance + "\n");
-                System.out.println("OFFLINE_SMOKE: PASS"); phase = 11; mc.stop(); return;
+                        "PASS: network-isolated title, local world, workspace, passive player, Air Jump, Anti AFK, Fast Climb, Anti Void, Auto Respawn, Progress HUD and Time Changer scenarios; browser unused.\n" + provenance + "\n");
+                System.out.println("OFFLINE_SMOKE: PASS"); phase = 12; mc.stop(); return;
             }
             if (++ticks < 80) return;
             ticks = 0;
@@ -172,6 +180,9 @@ public final class OfflineSmokeClient implements ClientModInitializer {
                 default -> { }
             }
         } catch (Throwable failure) {
+            if (timeChanger != null) {
+                try { timeChanger.close(); } catch (Throwable cleanup) { failure.addSuppressed(cleanup); }
+            }
             if (progressHud != null) {
                 try { progressHud.close(); } catch (Throwable cleanup) { failure.addSuppressed(cleanup); }
             }

@@ -10,7 +10,7 @@
       "dependency_manifests": [
         {
           "path": "unknown-nova/Spectre-26.2/build.gradle",
-          "sha256": "2e9382de9a2c84e78ddd7aaa0cb1a3b1ecd8dc3344c0805e93edf9014c808a27"
+          "sha256": "3dad2f1519c9cc69cabb860b8791cadcaa03c5b5ed1bcf41c812247605f7eee6"
         },
         {
           "path": "unknown-nova/gradle.properties",
@@ -17148,7 +17148,7 @@
       "class": "TimeChangerModule",
       "name": "Time Changer",
       "path": "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/TimeChangerModule.java",
-      "sha256": "378be4286d479b76a4dc04e6bdffb938f85b9ae9fd2014989a0dded46051af39",
+      "sha256": "b9be0765a5cd53091122b0b9c589012247bf8cb32da0c40d3c61629f340e01c2",
       "candidate_equivalent": "time-changer",
       "port_status": "base-registered-unverified",
       "test_status": "not-game-tested",
@@ -17159,12 +17159,17 @@
         "net.spectre.client.event.impl.TickEvent",
         "net.spectre.client.module.ClientModule",
         "net.spectre.client.module.ModuleCategory",
+        "net.spectre.client.module.setting.ModeSetting",
         "net.spectre.client.module.setting.NumberSetting"
       ],
       "setting_declarations": [
         {
-          "line": 10,
-          "declaration": "private final NumberSetting time=addSetting(\"time\",new NumberSetting(\"Time\",0,-20000,20000).step(1));"
+          "line": 15,
+          "declaration": "private final NumberSetting time = addSetting(\"time\", new NumberSetting(\"Time\", 0, -20000, 20000).step(1));"
+        },
+        {
+          "line": 16,
+          "declaration": "private final ModeSetting mode = addSetting(\"time-mode\", new ModeSetting(\"Time mode\", \"Custom\","
         }
       ],
       "keybind_declarations": [],
@@ -17175,9 +17180,39 @@
           "type": "Number",
           "default": "0",
           "range": "-20000 to 20000"
+        },
+        {
+          "label": "Time mode",
+          "type": "Mode",
+          "default": "Custom",
+          "options": [
+            "Custom",
+            "Server",
+            "Dawn",
+            "Day",
+            "Noon",
+            "Dusk",
+            "Night",
+            "Midnight"
+          ]
         }
       ],
       "default_key": null
+    },
+    {
+      "project": "unknown-nova",
+      "kind": "support",
+      "class": "TimeChangerPolicy",
+      "name": "TimeChangerPolicy",
+      "path": "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/TimeChangerPolicy.java",
+      "sha256": "0bc8e425458d794d7e24447bfe54b8f0ae5747af7426a9221c45eace89877406",
+      "candidate_equivalent": null,
+      "port_status": "unregistered-source",
+      "test_status": "not-game-tested",
+      "differences": "Behavior and settings not compared; name matches are review candidates only.",
+      "imports": [],
+      "setting_declarations": [],
+      "keybind_declarations": []
     },
     {
       "project": "unknown-nova",
@@ -57180,10 +57215,10 @@
       "name": "CustomAmbience",
       "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/customambience/ModuleCustomAmbience.kt",
       "sha256": "e4d0adc150c0b30e38ea334de6bec12e2f663f96fef288ab89a676eeb0469f63",
-      "candidate_equivalent": null,
-      "port_status": "not-ported",
+      "candidate_equivalent": "time-changer",
+      "port_status": "partial-port-unverified",
       "test_status": "not-game-tested",
-      "differences": "Behavior and settings not compared; name matches are review candidates only.",
+      "differences": "Six fixed time presets and live Server passthrough adapted into existing Time Changer; legacy Custom default/range retained. No weather/fog/lightmap/particle port; see integration/TIME-CHANGER.md.",
       "imports": [
         "com.mojang.renderpearl.api.textures.GpuTexture",
         "net.ccbluex.liquidbounce.config.types.group.Mode",
@@ -64311,7 +64346,7 @@
     {
       "project": "unknown-nova",
       "path": "unknown-nova/Spectre-26.2/src/main/java/com/example/client/mixin/MixinTimeChangerClientLevel.java",
-      "line": 12,
+      "line": 15,
       "target_expression": "ClientClockManager.class"
     },
     {

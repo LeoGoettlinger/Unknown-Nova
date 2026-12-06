@@ -95,6 +95,9 @@ def build():
             if project == "liquidbounce" and name == "ModuleAutoRespawn":
                 equivalent, status = "auto-respawn", "partial-port-unverified"
                 difference = "0..20 client-tick delay adapted into existing Auto Respawn. POST polling with life/screen identity and guard cancellation differs; see integration/AUTO-RESPAWN.md."
+            if project == "liquidbounce" and name == "ModuleCustomAmbience":
+                equivalent, status = "time-changer", "partial-port-unverified"
+                difference = "Six fixed time presets and live Server passthrough adapted into existing Time Changer; legacy Custom default/range retained. No weather/fog/lightmap/particle port; see integration/TIME-CHANGER.md."
             if project == "donut" and name in {"ProgressBarSettings", "ProgressTimerSettings"}:
                 equivalent, status = "progress-hud", "partial-port-unverified"
                 difference = "Milestones/manual bases counter and three monotonic countdowns adapted into Nova Progress HUD. ImGui rendering and action controls differ; explicit local paused snapshots added, not automatic remaining-time persistence. Shaders and drag editor not ported. See integration/PROGRESS-HUD.md."
