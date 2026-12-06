@@ -14,6 +14,7 @@ public final class WorkspaceChecks {
     private static int checks;
 
     public static void main(String[] args) throws Exception {
+        MascotChecks.run();
         search();
         layout();
         state();

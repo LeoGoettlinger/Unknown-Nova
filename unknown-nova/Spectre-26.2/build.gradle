@@ -114,6 +114,10 @@ tasks.named('check') { dependsOn 'movementChecks' }
 // These helpers do not initialize Minecraft, ImGui, a world, or a server.
 tasks.register('compileWorkspaceChecks', JavaCompile) {
     source fileTree('src/main/java/net/spectre/client/gui/workspace')
+    source files('src/main/java/net/spectre/client/gui/GhostRig.java',
+            'src/main/java/net/spectre/client/gui/GhostCloth.java',
+            'src/main/java/net/spectre/client/gui/ModuleMascotCatalog.java',
+            'src/main/java/net/spectre/client/gui/ModuleMascotArt.java')
     source fileTree('src/workspaceTest/java')
     classpath = sourceSets.main.compileClasspath
     destinationDirectory = layout.buildDirectory.dir('workspace-checks')

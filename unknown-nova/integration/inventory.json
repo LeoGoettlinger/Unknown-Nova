@@ -10,7 +10,7 @@
       "dependency_manifests": [
         {
           "path": "unknown-nova/Spectre-26.2/build.gradle",
-          "sha256": "d9a794fa505d8f9fc620edc123e0b4cd54760a5ecd8ba2e9292ad4601424c4c3"
+          "sha256": "2e9382de9a2c84e78ddd7aaa0cb1a3b1ecd8dc3344c0805e93edf9014c808a27"
         },
         {
           "path": "unknown-nova/gradle.properties",

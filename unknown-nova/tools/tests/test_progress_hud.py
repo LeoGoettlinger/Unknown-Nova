@@ -127,5 +127,27 @@ class ProgressHudContracts(unittest.TestCase):
 
 
 
+    def test_all_catalogued_mascot_identities_have_executable_geometry_checks(self):
+        import re
+        catalog = (JAVA / 'net/spectre/client/gui/ModuleMascotCatalog.java').read_text()
+        data = json.loads((ROOT / 'unknown-nova/docs/modules.json').read_text())
+        catalog_ids = set(re.findall(r'add\("([^\"]+)"', catalog))
+        self.assertTrue(catalog_ids <= {m['id'] for m in data['modules']})
+        self.assertIn('progress-hud', catalog_ids)
+        art = (JAVA / 'net/spectre/client/gui/ModuleMascotArt.java').read_text()
+        self.assertIn('case "progress-hud"->', art)
+        self.assertIn('default->throw new IllegalArgumentException', art)
+        checks = (MODULE / 'src/workspaceTest/java/net/spectre/client/gui/workspace/MascotChecks.java').read_text()
+        for text in ('ModuleMascotCatalog.all()', 'ModuleMascotArt.draw(canvas, entry.id()',
+                     'rig.draw(canvas, entry.id()', 'Float.isFinite(value)', 'new boolean[]{false, true}'):
+            self.assertIn(text, checks)
+        entrypoint = (MODULE / 'src/workspaceTest/java/net/spectre/client/gui/workspace/WorkspaceChecks.java').read_text()
+        self.assertIn('MascotChecks.run();', entrypoint)
+        build = (MODULE / 'build.gradle').read_text()
+        for name in ('GhostRig.java', 'GhostCloth.java', 'ModuleMascotCatalog.java', 'ModuleMascotArt.java'):
+            self.assertIn("source files('src/main/java/net/spectre/client/gui/" + name if name == 'GhostRig.java'
+                          else "'src/main/java/net/spectre/client/gui/" + name + "'", build)
+
+
 if __name__ == '__main__':
     unittest.main()

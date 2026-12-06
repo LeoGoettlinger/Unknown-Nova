@@ -110,6 +110,14 @@ public final class ModuleMascotArt {
             case "floating-relics"->{for(int i=0;i<3;i++){float a=t*.7f+i*2.094f;P g=p.at(cos(a)*19,sin(a)*16,0);if(i==0){g.poly(WHITE,-7,7,-7,-3,-3,-8,3,-8,7,-3,7,7,3,4,0,7,-3,4);g.rect(-4,-3,2,4,INK);g.rect(2,-3,2,4,INK);}else if(i==1)diamond(g,0,0,6,BLUE);else star(g,0,0,7,PURPLE);}p.circle(0,0,2,WHITE);}
             case "time-changer"->{watch(p,0,4,20,t*.8f);ring(p,0,-22,5,GOLD);p.arc(-22,-7,10,1.8f,4.5f,GOLD,2);}
             case "low-health-warning"->{p.rect(-22,-13,44,33,INK);p.rect(-18,-10,36,26,WHITE);p.line(RED,5,0,-5,0,9);p.line(RED,5,-7,2,7,2);p.rect(-9,-19,18,6,INK);p.rect(13,-20-q*7,11,7,GOLD);}
+            case "progress-hud"->{
+                p.rect(-28,-18,56,38,INK);p.rect(-25,-15,50,32,BLUE);
+                for(int i=0;i<3;i++){
+                    float cx=-17+i*17;watch(p,cx,-3,6,t*(.5f+i*.3f));
+                    p.rect(cx-6,9,12,3,INK);p.rect(cx-6,9,3+q*9,3,i==0?GREEN:i==1?RED:PURPLE);
+                }
+                p.line(GOLD,2,29,-25,29,14);p.poly(GREEN,30,-25,43,-21,30,-17);
+            }
             case "hud"->{card(p,0,-4,23,18,BLUE);p.line(INK,5,0,14,0,24);p.line(INK,3,-13,24,13,24);p.rect(-16,-15,13,8,WHITE);p.rect(2,-15,13,14,INK);p.line(GREEN,2,-15,6,-4+q*8,6);}
             case "region-map"->{map(p,0,0,23);p.line(RED,2,-14,-9,-3,5,9,-5,16,8);p.circle(-14+q*30,-9+q*17,2,RED);}
             case "hive-map"->{for(int layer=0;layer<3;layer++){float y=-10+layer*10+q*layer*3;p.line(layer==0?GREEN:BLUE,2,-20,y,0,y-9,20,y,0,y+9,-20,y);}p.line(WHITE,2,0,-22,0,-12);p.circle(0,-23,3,RED);}
