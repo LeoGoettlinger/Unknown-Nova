@@ -13,7 +13,7 @@
 
 Node 22+, Rust 1.95+, Tauri-2-Systemabhängigkeiten. `cd ui && npm ci && npm run launcher -- dev`. UI separat: `npm run dev -- --host 0.0.0.0`; Browseransicht ist ausdrücklich nur Vorschau, keine simulierte Installation/Anmeldung.
 
-Prüfungen: `cargo test -p unknown-nova-core -p liquidlauncher-minecraft --features liquidlauncher-minecraft/auth`, `cargo check -p unknown-nova-launcher`, `npm run build --prefix ui`. Native CI für Linux, Windows und macOS eingerichtet, erste Ausführung noch ausstehend. Kein Release publiziert.
+Prüfungen: `cargo test -p unknown-nova-core -p liquidlauncher-minecraft --features liquidlauncher-minecraft/auth`, `cargo check -p unknown-nova-launcher`, `npm run build --prefix ui`. Native CI für Linux, Windows und macOS aktiv. Auf Commit `4cb697f` wurden Linux-Coretests und nativer Debugbuild erfolgreich geprüft; macOS hat ebenfalls Coretests, native Prüfung und Debugbuild bestanden. Windows und neuere Änderungen sind noch nicht vollständig abgenommen. Die neu ergänzte echte Linux-Fenster-/IPC-Probe ist noch nicht bestätigt. Kein Release publiziert. Siehe [Freigabeweg und offene Abnahme](RELEASING.md).
 
 ## License
 

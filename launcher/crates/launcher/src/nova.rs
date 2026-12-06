@@ -26,8 +26,10 @@ impl Drop for Busy<'_> { fn drop(&mut self) { self.0.store(false, Ordering::SeqC
 fn error(e: anyhow::Error) -> String { format!("{e:#}") }
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
-struct Settings { memory_mb: u64, java_path: String, auto_update: bool }
-impl Default for Settings { fn default() -> Self { Self { memory_mb: 4096, java_path: String::new(), auto_update: true } } }
+struct Settings { memory_mb: u64, java_path: String, auto_update: bool, offline_mode: bool }
+impl Default for Settings { fn default() -> Self { Self { memory_mb: 4096, java_path: String::new(), auto_update: true, offline_mode: false } } }
+fn offline_mode() -> Result<bool> { Ok(settings()?.offline_mode || std::env::args().any(|a| a == "--offline")) }
+fn require_network() -> Result<()> { ensure!(!offline_mode()?, "Offline-Modus aktiv: Online-Aktionen in den Einstellungen wieder freigeben (ohne --offline starten)."); Ok(()) }
 fn settings() -> Result<Settings> {
     let path = root()?.join("settings.json"); core::regular_path(&path)?;
     if !path.try_exists()? { return Ok(Settings::default()); }
@@ -45,7 +47,9 @@ struct Status { launcher_version: String, data_path: String, installed: Option<c
 fn nova_status(state: State<NovaState>) -> Result<Status, String> {
     (|| -> Result<_> {
         let path = root()?;
-        Ok(Status { launcher_version: crate::LAUNCHER_VERSION.into(), data_path: path.display().to_string(), installed: core::read_installed(&path)?, account: state.account.lock().unwrap().as_ref().map(summary), settings: settings()?, self_update_configured: option_env!("NOVA_UPDATER_PUBLIC_KEY").is_some_and(|s| !s.is_empty()) })
+        let mut current_settings = settings()?;
+        current_settings.offline_mode = offline_mode()?;
+        Ok(Status { launcher_version: crate::LAUNCHER_VERSION.into(), data_path: path.display().to_string(), installed: core::read_installed(&path)?, account: state.account.lock().unwrap().as_ref().map(summary), settings: current_settings, self_update_configured: option_env!("NOVA_UPDATER_PUBLIC_KEY").is_some_and(|s| !s.is_empty()) })
     })().map_err(error)
 }
 #[tauri::command]
@@ -83,6 +87,7 @@ async fn save_account(account: &MinecraftAccount) -> Result<()> {
 }
 #[tauri::command]
 async fn nova_login(window: Window, state: State<'_, NovaState>, remember: bool) -> Result<Summary, String> {
+    require_network().map_err(error)?;
     let _busy = Busy::enter(&state).map_err(error)?;
     let (cancel, cancelled) = oneshot::channel(); *state.cancel_login.lock().unwrap() = Some(cancel);
     let login = MinecraftAccount::auth_msa_device_code(move |code| {
@@ -116,10 +121,12 @@ async fn nova_logout(state: State<'_, NovaState>) -> Result<(), String> {
 async fn nova_latest() -> Result<core::Manifest, String> {
     #[cfg(debug_assertions)]
     if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some() { return Err("Native smoke test: release network disabled".into()); }
+    require_network().map_err(error)?;
     core::latest(&core::http().map_err(error)?).await.map_err(error)
 }
 #[tauri::command]
 async fn nova_install(window: Window, state: State<'_, NovaState>) -> Result<core::Installed, String> {
+    require_network().map_err(error)?;
     let _busy = Busy::enter(&state).map_err(error)?;
     let path = root().map_err(error)?; let _lock = core::acquire(&path).map_err(error)?;
     let http = core::http().map_err(error)?; let manifest = core::latest(&http).await.map_err(error)?;
@@ -136,6 +143,7 @@ impl Output {
 }
 async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
     let path = root()?; let _lock = core::acquire(&path)?; let preferences = settings()?;
+    let offline = offline || offline_mode()?;
     ensure!((2048..=32768).contains(&preferences.memory_mb), "Ungültige RAM-Einstellung");
     let http = core::http()?;
     let installed = if !offline && preferences.auto_update {
@@ -210,6 +218,7 @@ fn nova_open_microsoft(url: String) -> Result<(), String> {
 }
 #[tauri::command]
 async fn nova_update_launcher(app: tauri::AppHandle, state: State<'_, NovaState>) -> Result<String, String> {
+    require_network().map_err(error)?;
     use tauri_plugin_updater::UpdaterExt;
     let _busy = Busy::enter(&state).map_err(error)?;
     if !option_env!("NOVA_UPDATER_PUBLIC_KEY").is_some_and(|s| !s.is_empty()) { return Err("Launcher-Selbstupdate ist in diesem Build nicht signiert konfiguriert. Kein unsicheres Update wird installiert.".into()); }
