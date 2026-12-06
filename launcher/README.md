@@ -15,7 +15,9 @@ Node 22.12+, Rust 1.95+, Tauri-2-Systemabhängigkeiten. `cd ui && npm ci && npm 
 
 Aktive UI: Svelte 5 / Vite 8; npm-, Bun- und Yarn-Lockdateien erneuert. Nicht verwendete Abhängigkeiten der alten GUI sind nicht mehr Bestandteil des aktiven Frontend-Builds. `npm audit` meldet für diesen Lockstand keine bekannten Advisories; dies ersetzt keine Sicherheitsprüfung.
 
-Prüfungen: `cargo test -p unknown-nova-core -p liquidlauncher-minecraft --features liquidlauncher-minecraft/auth`, `cargo check -p unknown-nova-launcher`, `npm run build --prefix ui`. Native CI für Linux, Windows und macOS aktiv. Auf Commit `4cb697f` wurden Linux-Coretests und nativer Debugbuild erfolgreich geprüft; macOS hat ebenfalls Coretests, native Prüfung und Debugbuild bestanden. Windows und neuere Änderungen sind noch nicht vollständig abgenommen. Auf Commit `720df82` hat zusätzlich die echte Linux-Fenster-/IPC-Probe bestanden (eingebettete UI, echter nativer Statusaufruf und Ereignisrückweg unter Xvfb, frisches Testdatenverzeichnis ohne Anmeldung/Netzwerk). Dies ist kein Spielstart. Ein neuer Linux-Debian-Installations-/Deinstallationstest ist noch offen. Kein Release publiziert. Siehe [Freigabeweg und offene Abnahme](RELEASING.md).
+Prüfungen: `cargo test --locked -p unknown-nova-core -p liquidlauncher-minecraft --features liquidlauncher-minecraft/auth`, `cargo check --locked -p unknown-nova-launcher`, `npm test --prefix ui`, `npm run build --prefix ui`, `python3 -m unittest discover -s tools/tests -v`.
+
+**Codecommit `498f24e`: alle drei nativen Plattformjobs und alle fünf Client-/Distributionsjobs erfolgreich.** Linux hat zusätzlich die echte Fenster-/IPC-Probe und Debian-Debuginstallation/-deinstallation mit erhaltener Testwelt bestanden. Windows/macOS-Builds sind keine dortigen Installer-/Konto-/Spielstartabnahmen. Kein Release publiziert. [Genaue Nachweise und Grenzen](VALIDATION.md), [Freigabeweg und Eigentümerschritte](RELEASING.md).
 
 ## License
 

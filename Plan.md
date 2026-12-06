@@ -9,7 +9,8 @@ Projektleitung: SampleCraft. Ziel: ein Fabric-Client für Minecraft **26.2** mit
 - [x] Aktiven LiquidBounce-GUI-/API-Pfad durch eigene Nova-Oberfläche/-Kommandos ersetzt; Minecraft-/Fabric-/Java-Kern von LiquidLauncher weiterverwendet. Eigene App-ID, Icons, isolierte Instanz-/Release-/Cachepfade.
 - [x] Repositorygebundener Client-Releasekanal, Manifest-/Dateiprüfungen, Staging/atomarer aktiver Zeiger und Downgrade-/Sequenzschutz implementiert. Keine fremden Mods/Saves gelöscht; kein Nova-Backend.
 - [x] Microsoft-Device-Code, optionale OS-Tokenablage ohne Klartext-Fallback, Einstellungen, Start-/Stop-/Protokollpfade und explizite Offline-Vorbereitung implementiert. **Live-Abnahme noch offen.**
-- [x] Getrennte manuelle Workflows für verifizierte Client-Releaseentwürfe und native Launcherpakete, eigener signaturpflichtiger Selbstupdatepfad, erste UI-/Releasebuilder-/Rust-Coretests und Linux-/Windows-/macOS-CI ergänzt. **Native Gesamtprüfung noch laufend, keine Freigabe.**
+- [x] Getrennte manuelle Workflows für verifizierte Client-Releaseentwürfe und native Launcherpakete, eigener signaturpflichtiger Selbstupdatepfad, erste UI-/Releasebuilder-/Rust-Coretests und Linux-/Windows-/macOS-CI ergänzt. **Codecommit `498f24e`: alle drei nativen CI-Jobs grün, einschließlich Linux-Fenster-/IPC- und Debian-Installations-/Deinstallationsprobe. Keine Produktfreigabe.**
+- [x] Client-Regression und echte Distributionsvorbereitung auf `498f24e`: alle fünf CI-Jobs grün; keine Veröffentlichung. [Detaillierte Nachweise und verbleibende Grenzen](launcher/VALIDATION.md).
 - [ ] Eigene Signierschlüssel/Releasekanäle durch Eigentümer konfigurieren; Agent-Verbindung darf Actions-Secrets nicht verwalten (403). Keine fremden Schlüssel wiederverwenden oder private Schlüssel im Chat abfragen.
 - [ ] Installer, reale Konto-/OS-Speicher-/Updatefolgen und Launcher→Minecraft→Offline-Neustart abnehmen. [Verbindlicher Freigabeweg und offene Punkte](launcher/RELEASING.md).
 
