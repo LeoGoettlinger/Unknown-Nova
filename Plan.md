@@ -2,7 +2,18 @@
 
 Projektleitung: SampleCraft. Ziel: ein Fabric-Client für Minecraft **26.2** mit Donuts UI, zusammengeführten Funktionen und einem auf LiquidLauncher basierenden Launcher. Der aktuelle Stand ist ein **unfertiger Entwicklungsstand**, kein fertiger gemeinsamer Client.
 
-## Aktueller Teilschritt: optionale Meteor-Zoom-Scrollempfindlichkeit
+## Aktuelle Priorität: Launcher vollständig vor weiteren Modulports
+
+**Nutzerentscheidung:** Launcher zuerst komplett fertigstellen; weitere Modul-Erweiterungen pausieren.
+
+- [x] Aktiven LiquidBounce-GUI-/API-Pfad durch eigene Nova-Oberfläche/-Kommandos ersetzt; Minecraft-/Fabric-/Java-Kern von LiquidLauncher weiterverwendet. Eigene App-ID, Icons, isolierte Instanz-/Release-/Cachepfade.
+- [x] Repositorygebundener Client-Releasekanal, Manifest-/Dateiprüfungen, Staging/atomarer aktiver Zeiger und Downgrade-/Sequenzschutz implementiert. Keine fremden Mods/Saves gelöscht; kein Nova-Backend.
+- [x] Microsoft-Device-Code, optionale OS-Tokenablage ohne Klartext-Fallback, Einstellungen, Start-/Stop-/Protokollpfade und explizite Offline-Vorbereitung implementiert. **Live-Abnahme noch offen.**
+- [x] Getrennte manuelle Workflows für verifizierte Client-Releaseentwürfe und native Launcherpakete, eigener signaturpflichtiger Selbstupdatepfad, erste UI-/Releasebuilder-/Rust-Coretests und Linux-/Windows-/macOS-CI ergänzt. **Native Gesamtprüfung noch laufend, keine Freigabe.**
+- [ ] Eigene Signierschlüssel/Releasekanäle durch Eigentümer konfigurieren; Agent-Verbindung darf Actions-Secrets nicht verwalten (403). Keine fremden Schlüssel wiederverwenden oder private Schlüssel im Chat abfragen.
+- [ ] Installer, reale Konto-/OS-Speicher-/Updatefolgen und Launcher→Minecraft→Offline-Neustart abnehmen. [Verbindlicher Freigabeweg und offene Punkte](launcher/RELEASING.md).
+
+## Verifizierter Teilschritt: optionale Meteor-Zoom-Scrollempfindlichkeit
 
 - [x] Bestehendes Zoom um Scroll response Legacy (Default, altes sign-only Raster exakt erhalten) / Scaled und bedingte Sensitivität 0…3 erweitert. Scaled wertet Rad-/Touchpad-Deltas exponentiell aus; 0 gibt Zooms Scrollbesitz frei. Keine neue Taste/Registry, alte Zoom-/Smoothness-/Holddefaults erhalten.
 - [x] Nur aktiver Spieler/Welt ohne Menü/Overlay/Pause/Fokusverlust darf Scrollziele verändern. Bestehender Mousehook zwingend, Zoom-vor-Freecam-Reihenfolge und 1.1…50-Grenzen erhalten; am Limit kein Hotbar-Leak.
@@ -166,7 +177,7 @@ Bedienung, Datenschutzgrenzen und offene manuelle Tests: [UI-Integrationsstand](
 - [ ] LiquidLauncher als Basis behalten, aber LiquidBounce-spezifische Build-Auswahl, API, Marketplace und Updates nicht als Unknown Nova ausgeben.
 - [ ] Ein echtes Unknown-Nova-Verteilungsformat und vertrauenswürdige Downloadquelle definieren; Client, Fabric Loader und Fabric API passend zu Minecraft 26.2 installieren und aktualisieren.
 - [ ] Microsoft-Anmeldung, Instanzen, Java, Fortschritt, Fehlermeldungen und Offline-Verhalten testen. Bestehende Nutzerdaten und fremde Mods dürfen nicht unbeabsichtigt überschrieben oder gelöscht werden.
-- [ ] Eigenes Branding, isolierte Datenpfade, Build und Tests für unterstützte Betriebssysteme ergänzen. Der derzeitige `launcher/` startet weiterhin LiquidBounce und ist **kein** Unknown-Nova-Launcher.
+- [ ] Eigenes Branding, isolierte Datenpfade, Build und Tests für unterstützte Betriebssysteme ergänzen. Der aktive `launcher/`-Einstieg wurde auf Nova umgestellt; signierte Distribution sowie native Konto-/Installations-/Update-/Spiel-Gesamtabnahme bleiben offen.
 
 ## 5. Veröffentlichung
 

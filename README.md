@@ -2,13 +2,17 @@
 
 Projektleitung: **SampleCraft**. Ziel ist ein Fabric-Client für **Minecraft 26.2**, mit Donut-Oberfläche und zusammengeführten Funktionen aus Spectre, Donut, Meteor und LiquidBounce. Urheber und Lizenzen der Ausgangsprojekte bleiben erhalten.
 
-> **Entwicklungsstand, kein fertiger Gesamtclient.** Die vollständige Donut-UI, die meisten fremden Module und der Unknown-Nova-Launcher sind noch nicht integriert. Der Java-25-Build, 101 Python-Tests sowie netzisolierte Entwicklungs- und Produktions-JAR-Starts mit begrenzten Bewegungs-/Auto-Respawn-/Progress-HUD-/Tageszeit-/Niederschlags-/Fullbright-/Zoom-Scroll-Spielchecks sind in GitHub Actions bestanden. Launcher-/Konto-, Bedienungs- und Plattformabnahmen bleiben offen. [Prüfprotokoll](unknown-nova/integration/VALIDATION.md). Siehe [Plan.md](Plan.md) und [Integrationsstatus](unknown-nova/integration/README.md).
+> **Entwicklungsstand, kein fertiger Gesamtclient.** Die vollständige Donut-UI, die meisten fremden Module sind noch nicht vollständig integriert; der native Unknown-Nova-Launcher ist jetzt in aktiver Umsetzung, noch nicht abgenommen. Der Java-25-Build, 101 Python-Tests sowie netzisolierte Entwicklungs- und Produktions-JAR-Starts mit begrenzten Bewegungs-/Auto-Respawn-/Progress-HUD-/Tageszeit-/Niederschlags-/Fullbright-/Zoom-Scroll-Spielchecks sind in GitHub Actions bestanden. Launcher-/Konto-, Bedienungs- und Plattformabnahmen bleiben offen. [Prüfprotokoll](unknown-nova/integration/VALIDATION.md). Siehe [Plan.md](Plan.md) und [Integrationsstatus](unknown-nova/integration/README.md).
 
 **Neuer verifizierter Teilschritt:** optionale Meteor-inspirierte Scroll-Empfindlichkeit im bestehenden **Visuals → Zoom**: Legacy bleibt Standard, Scaled berücksichtigt Delta-Größe und Empfindlichkeit, 0 gibt Zooms Scrollbesitz frei. 101 Python-Tests, Java-25-Build/Paketprüfung und beide netzisolierten Spieljobs im [CI 47655331372 bestanden](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47655331372) (Code `1d59425`, 120 Module / 845 Controls). [Bedienung und Prüfgrenzen](unknown-nova/integration/ZOOM-SCROLL.md).
 
 **Vorheriger verifizierter Teilschritt:** Donut-Lightmap-Gamma 1000 im bestehenden Fullbright; Custom bleibt Default mit altem Gammawert. Gespeicherte Minecraft-Helligkeit und Spielereffekte werden nicht überschrieben, Xray hat weiter Vorrang. 97 Python-Tests, Java-25-Build/Paketprüfung und beide netzisolierten Spieljobs im [CI 47653689745 bestanden](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47653689745) (Code `88d1d7b`, 120 Module / 843 Controls). [Bedienung und Grenzen](unknown-nova/integration/FULLBRIGHT.md).
 
 **Verifizierter Teilschritt:** rein visuelle Niederschlagsspalten in Spectre Sky (Server/Clear/Rain/Snow, Stärke, No-Render-Vorrang), ohne Weltwetteränderung. 93 Python-Tests, Java-25-Build/Paketprüfung und beide netzisolierten Spieljobs im [CI 47651119462 bestanden](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47651119462) (Code `a68dc3f`, 120 Module / 842 Controls). [Umfang und Grenzen](unknown-nova/integration/PRECIPITATION.md).
+
+## Launcher hat jetzt Vorrang
+
+Aktiver Nova-Einstieg statt LiquidBounce-API: eigene native Oberfläche/Icons, getrennte Instanzen, verwalteter GitHub-Releasekanal, Microsoft-Gerätecode und optionaler OS-Kontospeicher, Start/Stop/Protokoll sowie vorbereiteter Offlinepfad. **Noch keine Fertigmeldung:** Native CI läuft; echte Installation/Anmeldung/Update-/Launcher-zu-Spiel-Abnahme fehlen. Öffentliche Releases und Eigentümersignierung noch nicht eingerichtet. [Launcher](launcher/README.md), [verbindliche Freigabeschritte](launcher/RELEASING.md). Weitere Modulports sind bis dahin pausiert.
 
 ## Ohne eigenen Server
 

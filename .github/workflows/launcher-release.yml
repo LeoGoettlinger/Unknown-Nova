@@ -34,7 +34,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdbus-1-dev
       - run: npm ci --prefix ui --ignore-scripts --no-audit --no-fund
       - run: npm test --prefix ui
-      - run: cargo test -p unknown-nova-core -p liquidlauncher-minecraft --features liquidlauncher-minecraft/auth
+      - run: cargo test --locked -p unknown-nova-core -p liquidlauncher-minecraft --features liquidlauncher-minecraft/auth
       - name: Package installers
         shell: bash
         env:
