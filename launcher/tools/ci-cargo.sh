@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -uo pipefail
+export CARGO_TERM_COLOR=never
 cargo "$@" 2>&1 | tee cargo-output.log
 code=${PIPESTATUS[0]}
 if [ "$code" -ne 0 ]; then

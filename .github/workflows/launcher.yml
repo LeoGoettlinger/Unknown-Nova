@@ -28,6 +28,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: launcher
+          cache-on-failure: true
       - name: Linux native prerequisites
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdbus-1-dev
@@ -45,7 +46,15 @@ jobs:
       - name: Export dependency lock for review
         if: always()
         shell: bash
-        run: python3 tools/export-lock.py
+        run: python3 tools/export-lock.py 0
+      - name: Export dependency lock part 2
+        if: always()
+        shell: bash
+        run: python3 tools/export-lock.py 1
+      - name: Export dependency lock part 3
+        if: always()
+        shell: bash
+        run: python3 tools/export-lock.py 2
       - name: Check native launcher
         shell: bash
         run: bash tools/ci-cargo.sh check -p unknown-nova-launcher

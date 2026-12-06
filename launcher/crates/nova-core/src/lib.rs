@@ -1,6 +1,6 @@
 //! Unknown Nova distribution and transactional managed installation.
 //! GPL-3.0-only. Minecraft execution is provided by the retained LiquidLauncher core.
-use anyhow::{bail, ensure, Context, Result};
+use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{collections::HashSet, fs::{self, File, OpenOptions}, io::Write, path::{Path, PathBuf}, time::Duration};
@@ -149,6 +149,14 @@ pub fn verify(root: &Path, installed: &Installed) -> Result<()> {
 }
 /// Caller must retain `acquire(root)` through installation/launch. No foreign mods are removed.
 pub async fn install(root: &Path, manifest: Manifest, client: &reqwest::Client, log: impl Fn(&str)) -> Result<Installed> {
+    let log = &log;
+    install_from(root, manifest, |artifact| {
+        let client = client.clone(); let artifact = artifact.clone();
+        async move { log(&format!("Download und Prüfung: {}", artifact.name)); bounded(&client, &artifact.url, artifact.size as usize).await }
+    }).await
+}
+async fn install_from<F, Fut>(root: &Path, manifest: Manifest, fetch: F) -> Result<Installed>
+where F: Fn(&Artifact) -> Fut, Fut: std::future::Future<Output = Result<Vec<u8>>> {
     manifest.validate()?;
     if let Some(old) = read_installed(root)? {
         ensure!(manifest.sequence >= old.manifest.sequence, "Refusing automatic downgrade");
@@ -160,8 +168,7 @@ pub async fn install(root: &Path, manifest: Manifest, client: &reqwest::Client, 
         let parent = root.join("releases"); regular_path(&parent)?; fs::create_dir_all(&parent)?;
         let stage = tempfile::tempdir_in(&parent)?;
         for artifact in &installed.manifest.files {
-            log(&format!("Download und Prüfung: {}", artifact.name));
-            let bytes = bounded(client, &artifact.url, artifact.size as usize).await?;
+            let bytes = fetch(artifact).await?;
             ensure!(bytes.len() as u64 == artifact.size && sha256(&bytes) == artifact.sha256, "Integrity check failed: {}", artifact.name);
             let path = stage.path().join(&artifact.name);
             let mut file = File::create(path)?; file.write_all(&bytes)?; file.sync_all()?;
@@ -190,7 +197,7 @@ mod tests {
         let mut m = valid.clone(); m.java_packages[0].url = "https://github.com.evil.test/adoptium/temurin25-binaries/releases/download/a".into(); assert!(m.validate().is_err());
     }
     #[test] fn lock_and_integrity_and_pointer() {
-        let root = tempfile::tempdir().unwrap(); let _lock = acquire(root.path()).unwrap(); assert!(acquire(root.path()).is_err());
+        let root = tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap(); let _lock = acquire(root.path()).unwrap(); assert!(acquire(root.path()).is_err());
         assert!(read_installed(root.path()).unwrap().is_none());
         let m = manifest(); let installed = Installed { manifest_sha256: m.digest().unwrap(), manifest: m };
         let dir = release_dir(root.path(), &installed).unwrap(); fs::create_dir_all(&dir).unwrap();
@@ -200,8 +207,28 @@ mod tests {
         fs::write(dir.join(NAMES[0]), b"b").unwrap(); assert!(verify(root.path(), &installed).is_err());
         fs::write(root.path().join("installed.json"), b"{}").unwrap(); assert!(read_installed(root.path()).is_err());
     }
+    #[tokio::test] async fn staged_failure_and_success_never_touch_foreign_data() {
+        let root = tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap(); let _lock = acquire(root.path()).unwrap();
+        let foreign = root.path().join("instances/default/mods/foreign.jar"); fs::create_dir_all(foreign.parent().unwrap()).unwrap(); fs::write(&foreign, b"foreign").unwrap();
+        let failed = install_from(root.path(), manifest(), |_| async { Ok(b"wrong".to_vec()) }).await;
+        assert!(failed.is_err()); assert!(read_installed(root.path()).unwrap().is_none());
+        assert_eq!(fs::read(&foreign).unwrap(), b"foreign");
+        let first = install_from(root.path(), manifest(), |_| async { Ok(b"a".to_vec()) }).await.unwrap();
+        verify(root.path(), &first).unwrap();
+        let pointer = fs::read(root.path().join("installed.json")).unwrap();
+        let mut next = manifest(); next.sequence = 2;
+        assert!(install_from(root.path(), next.clone(), |_| async { anyhow::bail!("simulated interruption") }).await.is_err());
+        assert_eq!(fs::read(root.path().join("installed.json")).unwrap(), pointer);
+        verify(root.path(), &first).unwrap();
+        let second = install_from(root.path(), next, |_| async { Ok(b"a".to_vec()) }).await.unwrap();
+        assert_eq!(second.manifest.sequence, 2);
+        assert!(install_from(root.path(), manifest(), |_| async { Ok(b"a".to_vec()) }).await.is_err());
+        assert_eq!(fs::read(&foreign).unwrap(), b"foreign");
+        let mut conflict = second.manifest.clone(); conflict.files[0].sha256 = sha256(b"b");
+        assert!(install_from(root.path(), conflict, |_| async { Ok(b"b".to_vec()) }).await.is_err());
+    }
     #[cfg(unix)] #[test] fn symlinks_rejected() {
-        let root = tempfile::tempdir().unwrap(); let foreign = tempfile::tempdir().unwrap();
+        let root = tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap(); let foreign = tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap();
         std::os::unix::fs::symlink(foreign.path(), root.path().join("linked")).unwrap();
         assert!(acquire(&root.path().join("linked")).is_err());
         assert!(foreign.path().read_dir().unwrap().next().is_none());
