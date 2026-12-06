@@ -260,3 +260,23 @@ jobs:
             unknown-nova/Spectre-26.2/build/production-offline-instance/logs/latest.log
             unknown-nova/Spectre-26.2/build/production-offline-instance/crash-reports/*.txt
           if-no-files-found: warn
+
+  launcher-distribution-smoke:
+    needs: [build, offline-smoke, production-offline-smoke]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: unknown-nova-development-client
+          path: verified-client
+      - name: Exercise real launcher release preparation (no publication)
+        run: |
+          set -euo pipefail
+          python3 launcher/tools/build-release.py --client "$(find verified-client -name 'unknown-nova-0.1.0-dev+mc26.2.jar' -print -quit)" --out nova-release-ci --version "0.1.0-ci.$GITHUB_RUN_ID" --sequence "$GITHUB_RUN_ID"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nova-distribution-smoke-NOT-A-RELEASE
+          path: nova-release-ci/
+          if-no-files-found: error

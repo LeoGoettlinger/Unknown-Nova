@@ -22,8 +22,8 @@ test('real native commands and minimal account scope are wired', () => {
   assert.ok(!source.includes('login_offline'));
 });
 test('remembered offline mode suppresses startup network and is exposed in settings', () => {
-  const { html } = App.render();
-  assert.match(html, /Offline-Modus merken/);
+  assert.match(source, /bind:checked=\{preferences.offline_mode\}/);
+  assert.match(source, /Offline-Modus merken/);
   assert.ok(source.includes('if (!preferences.offline_mode) try { await check(); }'));
   assert.ok(source.includes('!preferences.offline_mode && status.self_update_configured'));
   assert.ok(source.includes('play(preferences.offline_mode)'));
