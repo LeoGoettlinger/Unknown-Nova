@@ -89,6 +89,15 @@ final class FullbrightGameChecks implements AutoCloseable {
         require(mc.player.getActiveEffects().isEmpty(), "no client effects");
     }
     private LightmapRenderState extract() throws Exception {
+        // A fresh extractor has no scheduled update. Follow the normal tick -> extract
+        // lifecycle so vanilla fills the state rather than taking its clean early return.
+        try {
+            var tick = LightmapRenderStateExtractor.class.getDeclaredMethod("tick");
+            tick.setAccessible(true); tick.invoke(extractor);
+        } catch (NoSuchMethodException missing) {
+            throw new AssertionError("FULLBRIGHT_GAME: missing extractor tick: "
+                    + java.util.Arrays.toString(LightmapRenderStateExtractor.class.getDeclaredMethods()), missing);
+        }
         var state = LightmapRenderState.class.getDeclaredConstructor().newInstance();
         extractor.extract(state, .5F);
         return state;
