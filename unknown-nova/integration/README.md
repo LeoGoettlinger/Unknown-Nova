@@ -1,10 +1,12 @@
 # Unknown Nova – Integrationsstand und Entscheidungen
 
+**Neuer verifizierter Teilschritt:** Donut-Lightmap-Gamma 1000 im bestehenden Fullbright; Custom bleibt Default mit altem Gammawert. Gespeicherte Minecraft-Helligkeit und Spielereffekte werden nicht überschrieben, Xray hat weiter Vorrang. 97 Python-Tests, Java-25-Build/Paketprüfung und beide netzisolierten Spieljobs im [CI 47653689745 bestanden](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47653689745) (Code `88d1d7b`, 120 Module / 843 Controls). [Bedienung und Grenzen](FULLBRIGHT.md).
+
 **Verifizierter Teilschritt:** rein visuelle Niederschlagsspalten in Spectre Sky (Server/Clear/Rain/Snow, Stärke, No-Render-Vorrang), ohne Weltwetteränderung. 93 Python-Tests, Java-25-Build/Paketprüfung und beide netzisolierten Spieljobs im [CI 47651119462 bestanden](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47651119462) (Code `a68dc3f`, 120 Module / 842 Controls). [Umfang und Grenzen](PRECIPITATION.md).
 
 ## Stand dieser Änderungen
 
-Dies sind überprüfbare erste Umsetzungsschritte, **keine vollständige Umsetzung von Plan.md**. Java-25-Build, Bewegungs-/Workspace-/Medienchecks, Paketprüfung, 93 Python-Tests und netzisolierte Minecraft-Entwicklungs-/Produktions-JAR-Starts mit begrenzten Bewegungs-/Auto-Respawn-/Progress-HUD-/Tageszeit-/Niederschlags-Szenarien bis in eine lokale Creative-Welt sind im CI bestanden; siehe [Prüfprotokoll](VALIDATION.md). Die vollständigen Upstream-Clients werden nicht als zusätzliche JARs eingebettet: Ihre verschiedenen Minecraft-APIs, Registrierungen, Eventbusse und Mixins würden miteinander konkurrieren. Stattdessen bleibt eine Registry mit explizit adaptierten Funktionen das Ziel.
+Dies sind überprüfbare erste Umsetzungsschritte, **keine vollständige Umsetzung von Plan.md**. Java-25-Build, Bewegungs-/Workspace-/Medienchecks, Paketprüfung, 97 Python-Tests und netzisolierte Minecraft-Entwicklungs-/Produktions-JAR-Starts mit begrenzten Bewegungs-/Auto-Respawn-/Progress-HUD-/Tageszeit-/Niederschlags-/Fullbright-Szenarien bis in eine lokale Creative-Welt sind im CI bestanden; siehe [Prüfprotokoll](VALIDATION.md). Die vollständigen Upstream-Clients werden nicht als zusätzliche JARs eingebettet: Ihre verschiedenen Minecraft-APIs, Registrierungen, Eventbusse und Mixins würden miteinander konkurrieren. Stattdessen bleibt eine Registry mit explizit adaptierten Funktionen das Ziel.
 
 ### Implementierte Grundlagen (Funktionsabnahme weiterhin offen)
 

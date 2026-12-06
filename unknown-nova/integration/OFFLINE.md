@@ -1,5 +1,9 @@
 # Ohne eigenen Server / Offline-Abnahme
 
+## Verifizierter begrenzter Fullbright-Teilschritt
+
+Donut-Preset im bestehenden Fullbright ohne neue Netznutzung/Backend-/Servermodpflicht. Beide netzisolierten Spieljobs verlangen zusätzlich `fullbright-game-pass.txt` nach tatsächlichem Lightmap-Extractor-Tick/Extract, Custom/Donut-/Xray-/Updateflagprüfungen, unveränderten gespeicherten Gammawerten und leeren lesenden Client-/Servereffektsamples. [CI 47653689745](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47653689745) alle vier Jobs auf `88d1d7b` bestanden. Originaloption/Settings werden durch Testcleanup wiederhergestellt; dies ist kein Effekt-/Pixel-/Offline-Gesamtzertifikat. [Details](FULLBRIGHT.md).
+
 ## Verifizierter begrenzter Niederschlags-Teilschritt
 
 Spectre Sky bekommt rein visuelle Server/Clear/Rain/Snow-Spalten mit Stärke und No-Render-Vorrang. Kein neuer Netzwerkpfad oder Companion-Server; Client-/Server-Wettergetter und Spielregeln bleiben unverändert. Beide netzisolierten Spieljobs verlangen jetzt zusätzlich `precipitation-game-pass.txt` nach tatsächlicher Rendererextraktion und lesenden Client-/Serverwetterprüfungen. [CI 47651119462](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47651119462) hat alle vier Jobs auf Code `a68dc3f` bestanden; keine neue Offline-Gesamtzertifizierung. [Umfang und Prüfgrenzen](PRECIPITATION.md).

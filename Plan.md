@@ -5,8 +5,8 @@ Projektleitung: SampleCraft. Ziel: ein Fabric-Client für Minecraft **26.2** mit
 ## Aktueller Teilschritt: Donut-Fullbright im gemeinsamen Modul
 
 - [x] Bestehendes Fullbright um Modus **Custom** (alter Default Gamma 8 / 1…16 / .5) und **Donut** (Lightmap-Gamma 1000) erweitert. Gamma nur Custom sichtbar und erhalten; keine zweite Registry/Taste oder automatische Aktivierung.
-- [x] Vorhandenen Lightmap-Tailhook behalten, Xray-Vorrang/No-Render-Koexistenz erhalten. Aktive und erste freigegebene Extraktion zum Upload markiert, damit Vanilla nach Disable auch bei unverändertem internem Gamma-Cache neu hochladen kann. Keine Option-/Potion-/Serverlichtwrites durch Produktionscode.
-- [x] Reine Policy-/Quellverträge und echte Extraktions-/Optionsdatei-/Xray-/Effektprüfungen ergänzt. **Java-/Spiel-CI noch ausstehend.** [Bedienung und Prüfgrenzen](unknown-nova/integration/FULLBRIGHT.md).
+- [x] Vorhandenen Lightmap-Tailhook behalten, Xray-Vorrang/No-Render-Koexistenz erhalten. Aktive und erste freigegebene vollständige Vanilla-Extraktion zum Update markiert; kein Umgehen des Clean-Early-Return, Rückkehr im normalen Tick-/Extraktionsablauf. Keine Option-/Potion-/Serverlichtwrites durch Produktionscode.
+- [x] Reine Policy-/Quellverträge und echte Extraktions-/Optionsdatei-/Xray-/Effektprüfungen ergänzt. **97 Python-Tests**, Java-25-Build/Helfer-/Paketchecks und beide netzisolierten Spieljobs im [CI 47653689745 bestanden](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47653689745) (Code `88d1d7b`, **120 Module / 843 Controls**). [Bedienung und Prüfgrenzen](unknown-nova/integration/FULLBRIGHT.md).
 - [ ] Donut-Darkroom-/Pixel-/UI-/Plattformabnahme, vollständiges Xray-/Effekt-/Rendererverhalten und Launcher bleiben offen; keine Gesamtfertigmeldung.
 
 ## Verifizierter Teilschritt: visuelle Niederschlagsspalten
