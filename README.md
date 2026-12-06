@@ -2,7 +2,7 @@
 
 Projektleitung: **SampleCraft**. Ziel ist ein Fabric-Client für **Minecraft 26.2**, mit Donut-Oberfläche und zusammengeführten Funktionen aus Spectre, Donut, Meteor und LiquidBounce. Urheber und Lizenzen der Ausgangsprojekte bleiben erhalten.
 
-> **Entwicklungsstand, kein fertiger Gesamtclient.** Die vollständige Donut-UI, die meisten fremden Module und der Unknown-Nova-Launcher sind noch nicht integriert. Der Java-25-Build, 82 Python-Tests sowie netzisolierte Entwicklungs- und Produktions-JAR-Starts mit begrenzten Bewegungs-/Auto-Respawn-/Progress-HUD-Spielchecks sind in GitHub Actions bestanden. Launcher-/Konto-, Bedienungs- und Plattformabnahmen bleiben offen. [Prüfprotokoll](unknown-nova/integration/VALIDATION.md). Siehe [Plan.md](Plan.md) und [Integrationsstatus](unknown-nova/integration/README.md).
+> **Entwicklungsstand, kein fertiger Gesamtclient.** Die vollständige Donut-UI, die meisten fremden Module und der Unknown-Nova-Launcher sind noch nicht integriert. Der Java-25-Build, 85 Python-Tests sowie netzisolierte Entwicklungs- und Produktions-JAR-Starts mit begrenzten Bewegungs-/Auto-Respawn-/Progress-HUD-Spielchecks sind in GitHub Actions bestanden. Launcher-/Konto-, Bedienungs- und Plattformabnahmen bleiben offen. [Prüfprotokoll](unknown-nova/integration/VALIDATION.md). Siehe [Plan.md](Plan.md) und [Integrationsstatus](unknown-nova/integration/README.md).
 
 ## Ohne eigenen Server
 
@@ -13,7 +13,7 @@ Die Mod ist ausschließlich clientseitig (`environment: client`); ein eigener Un
 ## Was derzeit im Code enthalten ist
 
 - Spectre 0.9.1 als Basis; **120 registrierte Module** laut generierter Quellreferenz. Das ist keine Aussage über fehlerfreie Funktion im Spiel.
-- Donut-Teilport **Progress HUD**: drei unabhängige lokale Echtzeit-Countdowns, explizite Start/Pause/Reset-Aktionen, manuelle Fortschritts-/Basiszähler, Position/Skalierung sowie expliziter Maus-/Pfeiltasten-Positionseditor mit Vorschau auch bei deaktiviertem Modul. Kein Autostart und keine Discovery-/Serverfunktion. [Bedienung, Speichergrenzen und Tests](unknown-nova/integration/PROGRESS-HUD.md).
+- Donut-Teilport **Progress HUD**: drei unabhängige lokale Echtzeit-Countdowns, explizite Start/Pause/Reset-Aktionen, manuelle Fortschritts-/Basiszähler, Position/Skalierung sowie expliziter Maus-/Pfeiltasten-Positionseditor mit Vorschau auch bei deaktiviertem Modul. Beobachteter Fokusverlust beendet Ziehen; kein Autostart und keine Discovery-/Serverfunktion. [Bedienung, Speichergrenzen und Tests](unknown-nova/integration/PROGRESS-HUD.md).
 - Meteor-Teilportierungen: Auto Respawn (mit optionalem LiquidBounce-Delay), Air Jump, Parkour als „At Edge“ in Auto Jump, Anti Void (abgesicherter Jump-Modus, Flight fehlt), Fast Climb (Velocity und optionaler Client-Timer), Anti AFK (Jump/Swing und optionaler sichtbarer Client-Spin).
 - LiquidBounces **Double Jump** als zusätzlicher Modus im vorhandenen **Air Jump**. „Free“ bleibt Standard; „Maintain Level“ gilt nur dort. Double Jump gewährt nach Bodenkontakt einen Zusatzsprung, nicht beim Einschalten in der Luft. GhostBlock ist nicht portiert. Isolierte Logik-/Grenzwerttests und zusätzliche Live-Client-Szenarien sind im CI bestanden: kontrollierte Eingabeereignisse und natürlicher Sprung-/Landebogen. Keine vollständige Geräte-/Server-/Survival-Abnahme. [Testumfang](unknown-nova/integration/MOVEMENT.md).
 - Eigene Fabric-ID **`unknown-nova`**, Entwicklungsartefakt **`unknown-nova-0.1.0-dev+mc26.2.jar`**, Konfiguration unter **`config/unknown-nova/`**, Baupläne unter **`unknown-nova/schematics/`**.

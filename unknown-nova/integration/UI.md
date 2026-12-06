@@ -48,10 +48,14 @@ Die neuen Java-Checks testen **ohne Minecraft-Fenster oder Server**:
 
 Zusätzliche netzisolierte Minecraft-Smoke-Tests im Entwicklungsmodus und mit unveränderter Produktions-JAR/separatem Testtreiber haben inzwischen lokale Welt, Workspace- und passives Player-Fenster geöffnet und den Abschlussmarker erreicht. Das ist keine visuelle Donut-Abnahme und klickt keine Einstellungen; exakter Stand und Grenzen siehe [VALIDATION.md](VALIDATION.md).
 
+## Ergänzende Editor-/Maskottchen-Regression
+
+Der separate Progress-HUD-Positionseditor hat inzwischen direkte Screen- sowie synthetische **registrierte GLFW-Keycallback**-Checks für Pfeile/Shift/Tab/Enter/Escape, Fokusverlust über einen tatsächlichen Screen-Tick und native Fensteränderung mit Wiederherstellung bestanden. Dieser Test gilt nicht pauschal für alle Spezialeditoren oder physische Geräte. Die Rückkehr in den Workspace deckte fehlende `progress-hud`-Zeichen-Art auf; die drei Timerdials/Balken mit Meilensteinflagge sind ergänzt. Reine `workspaceChecks` führen zusätzlich die 115 katalogisierten Maskottchenidentitäten mit endlicher Geometrieprüfung und reduziertem/animiertem Modus aus. Keine Aussage vollständiger visueller Parität oder eigener Props für alle 120 Module. Beide Spieljobs und Java-Checks bestanden ([CI 47631402832](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47631402832)); [genauer Nachweis und Vorläufe](VALIDATION.md), [Bedienung](PROGRESS-HUD.md).
+
 ## Manuelle Abnahme weiterhin offen
 
 1. Start mit leerer UI-Datei, Modul auswählen, bearbeiten, über andere Kacheln fahren: Editor bleibt fixiert. Esc/Back und danach neue Auswahl prüfen.
-2. Alle 119 Module über „All modules“ und die Kategorien erreichen; alle sichtbaren Einstellungen einschließlich Block-/Itemlisten, Farbe, Keybinds und Aktionen bedienen. „Base Builder“ und „Builder tool“ gesondert prüfen.
+2. Alle 120 Module über „All modules“ und die Kategorien erreichen; alle sichtbaren Einstellungen einschließlich Block-/Itemlisten, Farbe, Keybinds und Aktionen bedienen. „Base Builder“ und „Builder tool“ gesondert prüfen.
 3. Favoriten/Enabled/Kategorie/Suche kombinieren, keine Treffer, deaktiviertes oder entferntes Modul, fehlende Addons und Wiederherstellung nach Neustart prüfen.
 4. Tab/Shift+Tab/Enter/Space, Ctrl+F, Esc und Mausbindungen prüfen. Insbesondere Schließen mit aktiver Tastenerfassung, Fokusverlust, Dropdowns und Farbfenstern.
 5. Auflösungen 640×400, 854×480, 1280×720, 1920×1080 und HiDPI mit verschiedenen UI-/Minecraft-Skalierungen testen; lange Labels, viele Addon-Kategorien, Scrollbars und Fensterwechsel prüfen.
