@@ -5,6 +5,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.clock.WorldClocks;
@@ -53,20 +55,7 @@ final class TimeChangerGameChecks implements AutoCloseable {
         switch (phase) {
             case 0 -> {
                 require(mode.is("Custom") && time.get() == 0 && time.min() == -20000 && time.max() == 20000, "legacy defaults/range changed");
-                observer = PacketReceiveEvent.TYPE.listen(this, Stage.POST, EventPriority.LOWEST, event -> {
-                    if (watching && event.packet instanceof ClientboundSetTimePacket update) {
-                        timePackets.incrementAndGet();
-                        // Integrated connections can retain server-registry Holder instances.
-                        // Match the stable clock key, not client/server Holder object identity.
-                        for (var entry : update.clockUpdates().entrySet()) {
-                            if (entry.getKey().is(WorldClocks.OVERWORLD)) {
-                                latestPacketClock.set(entry.getValue().totalTicks());
-                                int count = packets.incrementAndGet();
-                                System.out.println("TIME_CHANGER_GAME: incoming Overworld clock=" + latestPacketClock.get() + "; observation=" + count);
-                            }
-                        }
-                    }
-                });
+                observer = PacketReceiveEvent.TYPE.listen(this, Stage.POST, EventPriority.LOWEST, event -> observe(event.packet));
                 sample = sampleServer(); phase = 1;
             }
             case 1 -> {
@@ -119,6 +108,23 @@ final class TimeChangerGameChecks implements AutoCloseable {
             default -> throw new AssertionError("Unexpected Time Changer phase " + phase);
         }
         return false;
+    }
+    private void observe(Packet<?> packet) {
+        if (!watching) return;
+        if (packet instanceof ClientboundBundlePacket bundle) {
+            for (Packet<?> inner : bundle.subPackets()) observe(inner);
+        } else if (packet instanceof ClientboundSetTimePacket update) {
+            timePackets.incrementAndGet();
+            // Integrated connections can retain server-registry Holder instances.
+            // Match the stable clock key, not client/server Holder object identity.
+            for (var entry : update.clockUpdates().entrySet()) {
+                if (entry.getKey().is(WorldClocks.OVERWORLD)) {
+                    latestPacketClock.set(entry.getValue().totalTicks());
+                    int count = packets.incrementAndGet();
+                    System.out.println("TIME_CHANGER_GAME: incoming Overworld clock=" + latestPacketClock.get() + "; observation=" + count);
+                }
+            }
+        }
     }
     private long shown() { return mc.level.clockManager().getTotalTicks(clock); }
     private CompletableFuture<ServerSample> sampleServer() {
