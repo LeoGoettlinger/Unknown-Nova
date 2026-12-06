@@ -174,8 +174,11 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
         ensure!(output.status.success() && version.major() == 25, "Minecraft 26.2 benötigt Java 25");
         DistributionSelection::Custom(preferences.java_path.clone())
     };
-    let java_distribution = if offline && preferences.java_path.trim().is_empty() {
-        let java = liquidlauncher_minecraft::java::find_any_java(&path.join("minecraft-cache/runtimes"), 25).await.context("Offline: Java 25 noch nicht installiert")?;
+    // Keep the cached runtime's lease alive, even when offline bypasses background JRE updates.
+    let offline_java = if offline && preferences.java_path.trim().is_empty() {
+        Some(liquidlauncher_minecraft::java::find_any_java(&path.join("minecraft-cache/runtimes"), 25).await.context("Offline: Java 25 noch nicht installiert")?)
+    } else { None };
+    let java_distribution = if let Some(java) = &offline_java {
         DistributionSelection::Custom(java.path().to_string_lossy().to_string())
     } else { java_distribution };
     let _offline_guard = offline.then(liquidlauncher_minecraft::utils::OfflineGuard::new);
@@ -187,7 +190,9 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
     let parameters = StartParameter { launcher_name: "UnknownNovaLauncher", launcher_version: crate::LAUNCHER_VERSION, java_distribution, jvm_args: vec![format!("-Dfabric.addMods={mods}")], memory: preferences.memory_mb, auth_player_name: name, auth_uuid: uuid, auth_access_token: access_token, auth_xuid: String::new(), clientid: JAVA_TITLE_ID.to_string(), user_type: "msa".into(), keep_launcher_open: true, concurrent_downloads: 8, vanilla_integration: MinecraftInstallationOptions::default(), language: "de_de".into() };
     let data = LauncherData { on_stdout: |o: &Output, bytes| { o.log(&String::from_utf8_lossy(bytes)); Ok(()) }, on_stderr: |o: &Output, bytes| { o.log(&String::from_utf8_lossy(bytes)); Ok(()) }, on_log: |o: &Output, text| { o.log(text); Ok(()) }, on_progress: |o: &Output, update| { let _ = o.window.emit("nova-progress", update); Ok(()) }, on_start: |o: &Output, pid| { let _ = o.window.emit("nova-running", pid); }, hide_window: |_| {}, data: Box::new(output), terminator: receiver };
     let game = path.join("instances").join("default"); core::regular_path(&game)?;
-    launcher::launch(&path.join("minecraft-cache"), &game, JavaRequirement { major: 25, preferred: None, packages: &packages }, profile, parameters, data).await
+    let result = launcher::launch(&path.join("minecraft-cache"), &game, JavaRequirement { major: 25, preferred: None, packages: &packages }, profile, parameters, data).await;
+    drop(offline_java);
+    result
 }
 #[tauri::command]
 async fn nova_play(window: Window, state: State<'_, NovaState>, offline: bool) -> Result<(), String> {

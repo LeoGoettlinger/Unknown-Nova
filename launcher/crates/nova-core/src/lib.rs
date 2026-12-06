@@ -164,7 +164,7 @@ where F: Fn(&Artifact) -> Fut, Fut: std::future::Future<Output = Result<Vec<u8>>
     }
     let installed = Installed { manifest_sha256: manifest.digest()?, manifest };
     let dir = release_dir(root, &installed)?; regular_path(&dir)?;
-    if !dir.try_exists()? {
+    if verify(root, &installed).is_err() {
         let parent = root.join("releases"); regular_path(&parent)?; fs::create_dir_all(&parent)?;
         let stage = tempfile::tempdir_in(&parent)?;
         for artifact in &installed.manifest.files {
@@ -173,7 +173,20 @@ where F: Fn(&Artifact) -> Fut, Fut: std::future::Future<Output = Result<Vec<u8>>
             let path = stage.path().join(&artifact.name);
             let mut file = File::create(path)?; file.write_all(&bytes)?; file.sync_all()?;
         }
-        fs::rename(stage.path(), &dir)?;
+        if dir.try_exists()? {
+            // Preserve the entire damaged managed release, including any unexpected user files.
+            regular_path(&dir)?;
+            ensure!(fs::metadata(&dir)?.is_dir(), "Managed release path is not a directory");
+            let recovery = root.join("recovery"); regular_path(&recovery)?; fs::create_dir_all(&recovery)?;
+            let backup = tempfile::tempdir_in(&recovery)?.keep().join("release");
+            fs::rename(&dir, &backup)?;
+            if let Err(error) = fs::rename(stage.path(), &dir) {
+                fs::rename(&backup, &dir).context("Repair failed; original retained in recovery but could not be restored")?;
+                return Err(error.into());
+            }
+        } else {
+            fs::rename(stage.path(), &dir)?;
+        }
     }
     verify(root, &installed)?;
     atomic_json(&root.join("installed.json"), &installed)?;
@@ -226,6 +239,22 @@ mod tests {
         assert_eq!(fs::read(&foreign).unwrap(), b"foreign");
         let mut conflict = second.manifest.clone(); conflict.files[0].sha256 = sha256(b"b");
         assert!(install_from(root.path(), conflict, |_| async { Ok(b"b".to_vec()) }).await.is_err());
+    }
+    #[tokio::test] async fn repair_preserves_corruption_and_unknown_files_until_verified() {
+        let root = tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap();
+        let _lock = acquire(root.path()).unwrap();
+        let installed = install_from(root.path(), manifest(), |_| async { Ok(b"a".to_vec()) }).await.unwrap();
+        let dir = release_dir(root.path(), &installed).unwrap();
+        fs::write(dir.join("unknown-nova.jar"), b"corrupt").unwrap();
+        fs::write(dir.join("user-notes.txt"), b"retain me").unwrap();
+        assert!(install_from(root.path(), manifest(), |_| async { anyhow::bail!("offline") }).await.is_err());
+        assert_eq!(fs::read(dir.join("unknown-nova.jar")).unwrap(), b"corrupt");
+        let repaired = install_from(root.path(), manifest(), |_| async { Ok(b"a".to_vec()) }).await.unwrap();
+        verify(root.path(), &repaired).unwrap();
+        let backup = fs::read_dir(root.path().join("recovery")).unwrap().next().unwrap().unwrap().path().join("release");
+        assert_eq!(fs::read(backup.join("unknown-nova.jar")).unwrap(), b"corrupt");
+        assert_eq!(fs::read(backup.join("user-notes.txt")).unwrap(), b"retain me");
+        assert_eq!(read_installed(root.path()).unwrap().unwrap().manifest_sha256, installed.manifest_sha256);
     }
     #[cfg(unix)] #[test] fn symlinks_rejected() {
         let root = tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap(); let foreign = tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap();

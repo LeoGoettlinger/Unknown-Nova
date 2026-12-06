@@ -87,17 +87,23 @@ impl JavaRuntime {
         let mut stderr_line = Vec::new();
 
         pin!(terminator);
+        let mut stdout_open = true;
+        let mut stderr_open = true;
 
         loop {
             select! {
-                read_len = stdout.read_until(b'\n', &mut stdout_line) => {
-                    if read_len? > 0 {
+                read_len = stdout.read_until(b'\n', &mut stdout_line), if stdout_open => {
+                    let read_len = read_len?;
+                    stdout_open = read_len > 0;
+                    if stdout_open {
                         let _ = on_stdout(&data, &stdout_line);
                     }
                     stdout_line.clear();
                 },
-                read_len = stderr.read_until(b'\n', &mut stderr_line) => {
-                    if read_len? > 0 {
+                read_len = stderr.read_until(b'\n', &mut stderr_line), if stderr_open => {
+                    let read_len = read_len?;
+                    stderr_open = read_len > 0;
+                    if stderr_open {
                         let _ = on_stderr(&data, &stderr_line);
                     }
                     stderr_line.clear();
@@ -118,5 +124,44 @@ impl JavaRuntime {
             }
         }
         Ok(())
+    }
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+    use std::time::Duration;
+
+    fn ignore(_: &(), _: &[u8]) -> Result<()> { Ok(()) }
+    fn child(script: &str) -> Child {
+        Command::new("sh").args(["-c", script]).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap()
+    }
+
+    #[tokio::test]
+    async fn closed_pipes_still_wait_for_process_exit() {
+        let runtime = JavaRuntime::new("unused".into());
+        let mut process = child("exec 1>&- 2>&-; sleep 0.2; exit 0");
+        let (_sender, receiver) = tokio::sync::oneshot::channel();
+        tokio::time::timeout(Duration::from_secs(5), runtime.handle_io(&mut process, ignore, ignore, receiver, &())).await.unwrap().unwrap();
+        assert!(process.try_wait().unwrap().unwrap().success());
+    }
+
+    #[tokio::test]
+    async fn nonzero_game_exit_is_reported() {
+        let runtime = JavaRuntime::new("unused".into());
+        let mut process = child("printf 'game error\\n' >&2; exit 7");
+        let (_sender, receiver) = tokio::sync::oneshot::channel();
+        let result = tokio::time::timeout(Duration::from_secs(5), runtime.handle_io(&mut process, ignore, ignore, receiver, &())).await.unwrap();
+        assert!(result.unwrap_err().to_string().contains('7'));
+    }
+
+    #[tokio::test]
+    async fn stop_kills_and_reaps_child() {
+        let runtime = JavaRuntime::new("unused".into());
+        let mut process = child("exec sleep 30");
+        let (sender, receiver) = tokio::sync::oneshot::channel();
+        sender.send(()).unwrap();
+        tokio::time::timeout(Duration::from_secs(5), runtime.handle_io(&mut process, ignore, ignore, receiver, &())).await.unwrap().unwrap();
+        assert!(process.try_wait().unwrap().is_some());
     }
 }
