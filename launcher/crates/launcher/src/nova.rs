@@ -14,8 +14,8 @@ fn root() -> Result<PathBuf> {
     if let Some(path) = std::env::var_os("NOVA_NATIVE_SMOKE_DIR") { return Ok(PathBuf::from(path)); }
     Ok(dirs::data_local_dir().context("Kein Benutzerdatenverzeichnis")?.join("UnknownNovaLauncher"))
 }
-struct NovaState { busy: AtomicBool, account: Mutex<Option<MinecraftAccount>>, remember: AtomicBool, cancel_login: Mutex<Option<oneshot::Sender<()>>>, stop: Mutex<Option<oneshot::Sender<()>>> }
-impl Default for NovaState { fn default() -> Self { Self { busy: AtomicBool::new(false), account: Mutex::new(None), remember: AtomicBool::new(false), cancel_login: Mutex::new(None), stop: Mutex::new(None) } } }
+struct NovaState { busy: AtomicBool, account: Mutex<Option<MinecraftAccount>>, remember: AtomicBool, cancel_login: Mutex<Option<oneshot::Sender<()>>>, cancel_work: Mutex<Option<oneshot::Sender<()>>>, stop: Mutex<Option<oneshot::Sender<()>>> }
+impl Default for NovaState { fn default() -> Self { Self { busy: AtomicBool::new(false), account: Mutex::new(None), remember: AtomicBool::new(false), cancel_login: Mutex::new(None), cancel_work: Mutex::new(None), stop: Mutex::new(None) } } }
 struct Busy<'a>(&'a AtomicBool);
 impl<'a> Busy<'a> {
     fn enter(state: &'a NovaState) -> Result<Self> {
@@ -101,9 +101,12 @@ async fn nova_login(window: Window, state: State<'_, NovaState>, remember: bool)
     *state.account.lock().unwrap() = Some(account);
     state.remember.store(remember && saved, Ordering::SeqCst);
     if !remember {
-        let _ = tokio::task::spawn_blocking(|| { if let Ok(entry) = keyring::Entry::new(CREDENTIAL_SERVICE, "minecraft") { let _ = entry.delete_credential(); } }).await;
+        let cleared = tokio::task::spawn_blocking(|| -> Result<()> {
+            match keyring::Entry::new(CREDENTIAL_SERVICE, "minecraft")?.delete_credential() { Ok(()) | Err(keyring::Error::NoEntry) => Ok(()), Err(e) => Err(e.into()) }
+        }).await;
+        if !matches!(cleared, Ok(Ok(()))) { return Err("Angemeldet nur für diese Sitzung. Ein früherer Eintrag im OS-Kontospeicher konnte nicht gelöscht werden; bitte dort entfernen, sonst kann beim nächsten Start das frühere Konto wiederhergestellt werden.".into()); }
     }
-    if !saved { return Err("Angemeldet, aber OS-Kontospeicher konnte nicht schreiben. Das Konto gilt nur für diese Sitzung.".into()); }
+    if !saved { return Err("Angemeldet, aber OS-Kontospeicher konnte nicht schreiben. Das Konto gilt nur für diese Sitzung; ein früherer gespeicherter Eintrag kann noch vorhanden sein.".into()); }
     Ok(result)
 }
 #[tauri::command]
@@ -129,8 +132,17 @@ async fn nova_install(window: Window, state: State<'_, NovaState>) -> Result<cor
     require_network().map_err(error)?;
     let _busy = Busy::enter(&state).map_err(error)?;
     let path = root().map_err(error)?; let _lock = core::acquire(&path).map_err(error)?;
-    let http = core::http().map_err(error)?; let manifest = core::latest(&http).await.map_err(error)?;
-    core::install(&path, manifest, &http, |s| { let _ = window.emit("nova-log", s); }).await.map_err(error)
+    let http = core::http().map_err(error)?;
+    let (sender, cancelled) = oneshot::channel(); *state.cancel_work.lock().unwrap() = Some(sender);
+    let result = tokio::select! {
+        result = async {
+            let manifest = core::latest(&http).await?;
+            core::install(&path, manifest, &http, |s| { let _ = window.emit("nova-log", s); }).await
+        } => result.map_err(error),
+        _ = cancelled => Err("Installation abgebrochen. Vorheriger aktiver Stand bleibt erhalten.".into()),
+    };
+    *state.cancel_work.lock().unwrap() = None;
+    result
 }
 #[derive(Clone)]
 struct Output { window: Window, token: String }
@@ -202,9 +214,16 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
 #[tauri::command]
 async fn nova_play(window: Window, state: State<'_, NovaState>, offline: bool) -> Result<(), String> {
     let _busy = Busy::enter(&state).map_err(error)?;
-    let result = play(window, &state, offline).await.map_err(error);
+    let (sender, cancelled) = oneshot::channel(); *state.cancel_work.lock().unwrap() = Some(sender);
+    let result = tokio::select! {
+        result = play(window, &state, offline) => result.map_err(error),
+        _ = cancelled => Err("Spielvorbereitung abgebrochen; bei bereits gestartetem Spiel wird der Kindprozess beendet.".into()),
+    };
+    *state.cancel_work.lock().unwrap() = None;
     *state.stop.lock().unwrap() = None; result
 }
+#[tauri::command]
+fn nova_cancel_work(state: State<NovaState>) { if let Some(cancel) = state.cancel_work.lock().unwrap().take() { let _ = cancel.send(()); } }
 #[tauri::command]
 fn nova_stop(state: State<NovaState>) { if let Some(stop) = state.stop.lock().unwrap().take() { let _ = stop.send(()); } }
 #[tauri::command]
@@ -261,5 +280,5 @@ pub fn run() {
         if let tauri::WindowEvent::CloseRequested { api, .. } = event {
             if window.state::<NovaState>().busy.load(Ordering::SeqCst) { api.prevent_close(); let _ = window.emit("nova-log", "Bitte den laufenden Vorgang abschließen bzw. das Spiel beenden, bevor der Launcher geschlossen wird."); }
         }
-    }).invoke_handler(tauri::generate_handler![nova_status, nova_settings, nova_restore_account, nova_login, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_stop, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
+    }).invoke_handler(tauri::generate_handler![nova_status, nova_settings, nova_restore_account, nova_login, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
 }

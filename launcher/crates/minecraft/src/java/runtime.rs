@@ -72,6 +72,7 @@ impl JavaRuntime {
         debug!("Executing Java runtime: {}", self.path.display());
 
         let mut command = Command::new(&self.path);
+        command.kill_on_drop(true); // Cancelled launch futures must not leave an orphan game.
         if let Some(lease) = &self.lease {
             // As its standard input the game inherits the lease, and holds it after the launcher quits.
             command.stdin(Stdio::from(lease.try_clone()?));
