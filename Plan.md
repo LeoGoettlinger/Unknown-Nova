@@ -2,6 +2,13 @@
 
 Projektleitung: SampleCraft. Ziel: ein Fabric-Client für Minecraft **26.2** mit Donuts UI, zusammengeführten Funktionen und einem auf LiquidLauncher basierenden Launcher. Der aktuelle Stand ist ein **unfertiger Entwicklungsstand**, kein fertiger gemeinsamer Client.
 
+## Aktueller Teilschritt: visuelle Niederschlagsspalten
+
+- [x] LiquidBounce-CustomAmbience-Konzepte in bestehendes **Visuals → Spectre Sky** adaptiert: Server (Default), Clear, Rain, Snow; Stärke 0…1 (Default .7) nur für Rain/Snow sichtbar und bei Moduswechsel erhalten. Kein zusätzliches Modul/Keybind und kein globaler Wetteroverride.
+- [x] Nur Extraktion der aktuellen Client-Overworld: originale Getter werden einmal gelesen, No Render Weather hat Vorrang. Keine Wetter-/Paket-/Serverzustandswrites, keine Backendpflicht. Logische Nässe, Gewitter, Geräusche/Partikel und andere Wetterverbraucher bleiben unverändert; bestehende Sky-Funktionen bleiben Teil desselben Moduls.
+- [x] 93 lokale Python-Tests und generierte Referenz/Inventar (120 Module / 842 Controls) bestanden; Java-25-Build, reine Renderpolicy-/Paketchecks und beide netzisolierten Spielextraktionsprüfungen im [CI 47651119462 bestanden](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47651119462) (Code `a68dc3f`). [Bedienung/Prüfgrenzen](unknown-nova/integration/PRECIPITATION.md).
+- [ ] Vollständiger CustomAmbience-Port, natürliche Wetterwechsel-/Dimensions-/Pixel-/Plattformmatrix, Donut-Gesamtoberfläche und Launcher bleiben offen. Dies ist keine Fertigmeldung.
+
 ## Bereits vorhanden
 
 - [x] Spectre 0.9.1 als Client-Basis importiert; angezeigter Modname und Projektleitung angepasst. Fabric-ID und Datenpfade wurden inzwischen auf `unknown-nova` getrennt (noch nicht im Spiel verifiziert). Java-/Ressourcen-/Profilformatnamen bleiben vorerst `spectre`; parallele Spectre-Installation wird ausdrücklich blockiert.

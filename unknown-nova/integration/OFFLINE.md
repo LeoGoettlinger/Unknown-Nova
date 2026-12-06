@@ -1,5 +1,9 @@
 # Ohne eigenen Server / Offline-Abnahme
 
+## Verifizierter begrenzter Niederschlags-Teilschritt
+
+Spectre Sky bekommt rein visuelle Server/Clear/Rain/Snow-Spalten mit Stärke und No-Render-Vorrang. Kein neuer Netzwerkpfad oder Companion-Server; Client-/Server-Wettergetter und Spielregeln bleiben unverändert. Beide netzisolierten Spieljobs verlangen jetzt zusätzlich `precipitation-game-pass.txt` nach tatsächlicher Rendererextraktion und lesenden Client-/Serverwetterprüfungen. [CI 47651119462](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47651119462) hat alle vier Jobs auf Code `a68dc3f` bestanden; keine neue Offline-Gesamtzertifizierung. [Umfang und Prüfgrenzen](PRECIPITATION.md).
+
 ## Verbindliche Bedeutung
 
 - Unknown Nova soll als Fabric-**Client-Mod** in Minecraft **26.2 / Java 25** laufen, ohne eigenen Webservice, Lizenzserver, Mod-Server oder verpflichtenden Launcher-Backend-Dienst.
