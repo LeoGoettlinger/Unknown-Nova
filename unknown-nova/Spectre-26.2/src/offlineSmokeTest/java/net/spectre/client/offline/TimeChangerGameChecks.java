@@ -31,14 +31,15 @@ final class TimeChangerGameChecks implements AutoCloseable {
     private final Holder<WorldClock> clock;
     private final AtomicInteger packets = new AtomicInteger();
     private final AtomicInteger timePackets = new AtomicInteger();
-    private final AtomicLong latestPacketClock = new AtomicLong(Long.MIN_VALUE);
+    private final AtomicLong latestPacketGameTime = new AtomicLong(Long.MIN_VALUE);
+    private final AtomicInteger clockStates = new AtomicInteger();
     private ListenerHandle<?> observer;
     private CompletableFuture<ServerSample> sample;
     private ServerSample first;
     private volatile boolean watching;
     private boolean closed;
     private int phase, ticks, waitTicks;
-    private long releasedClock;
+    private long releasedClock, firstClientClock, firstClientGame;
 
     TimeChangerGameChecks(Minecraft mc) {
         this.mc = mc;
@@ -61,7 +62,7 @@ final class TimeChangerGameChecks implements AutoCloseable {
             case 1 -> {
                 if (!sample.isDone()) return false;
                 first = sample.join();
-                long original = shown();
+                long original = shown(); firstClientClock = original; firstClientGame = mc.level.getGameTime();
                 module.setEnabled(true); require(shown() == 0, "registered legacy custom mixin");
                 time.set(-12345); require(shown() == -12345 && time.isVisible(), "signed custom or visibility");
                 mode.set("Server"); require(shown() == original && !time.isVisible(), "live passthrough changed clock");
@@ -83,7 +84,9 @@ final class TimeChangerGameChecks implements AutoCloseable {
             case 3 -> {
                 long live = shown();
                 // Packet observation can precede vanilla application on the client queue. Wait, do not alter it.
-                if (live < latestPacketClock.get()) return false;
+                if (mc.level.getGameTime() < latestPacketGameTime.get()) return false;
+                require(live - firstClientClock == mc.level.getGameTime() - firstClientGame,
+                        "underlying client clock did not retain natural rate across synchronized game-time updates");
                 require(live != 13000 && live != -12345, "incoming clock state lost under fixed projection");
                 module.setEnabled(false); require(shown() == live, "disable rewound cached server time");
                 require(TimeChangerModule.active == null, "disable retained active projection");
@@ -102,6 +105,7 @@ final class TimeChangerGameChecks implements AutoCloseable {
                 var last = sample.join();
                 require(last.game() > first.game() && last.clock() - first.clock() == last.game() - first.game(), "integrated server daylight clock did not advance naturally with game time");
                 close();
+                System.out.println("TIME_CHANGER_GAME: distinct incoming game-time updates=" + packets.get() + "; optional matching clock-state entries=" + clockStates.get());
                 System.out.println("TIME_CHANGER_GAME: PASS legacy/custom and six presets through registered clock mixin, live passthrough, incoming vanilla updates, no disable rewind and read-only integrated-server clock samples; not visual certification");
                 return true;
             }
@@ -115,14 +119,12 @@ final class TimeChangerGameChecks implements AutoCloseable {
             for (Packet<?> inner : bundle.subPackets()) observe(inner);
         } else if (packet instanceof ClientboundSetTimePacket update) {
             timePackets.incrementAndGet();
-            // Integrated connections can retain server-registry Holder instances.
-            // Match the stable clock key, not client/server Holder object identity.
+            long previous = latestPacketGameTime.getAndSet(update.gameTime());
+            if (update.gameTime() > previous) packets.incrementAndGet();
+            // Periodic time packets may contain only gameTime, with no changed clock states.
+            // Count actual advancing synchronization, not an assumed full clock-state resend.
             for (var entry : update.clockUpdates().entrySet()) {
-                if (entry.getKey().is(WorldClocks.OVERWORLD)) {
-                    latestPacketClock.set(entry.getValue().totalTicks());
-                    int count = packets.incrementAndGet();
-                    System.out.println("TIME_CHANGER_GAME: incoming Overworld clock=" + latestPacketClock.get() + "; observation=" + count);
-                }
+                if (entry.getKey().is(WorldClocks.OVERWORLD)) clockStates.incrementAndGet();
             }
         }
     }

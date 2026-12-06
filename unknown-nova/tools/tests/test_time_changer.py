@@ -60,7 +60,9 @@ class TimeChangerContracts(unittest.TestCase):
         source = (MODULE / 'src/offlineSmokeTest/java/net/spectre/client/offline/TimeChangerGameChecks.java').read_text()
         for text in ('mc.level.clockManager().getTotalTicks(clock)', 'ClientboundSetTimePacket update',
                      'entry.getKey().is(WorldClocks.OVERWORLD)', 'bundle.subPackets()', 'observe(inner)', 'packets.get() < 2',
-                     'if (live < latestPacketClock.get()) return false;', 'server.submit(',
+                     'if (mc.level.getGameTime() < latestPacketGameTime.get()) return false;',
+                     'live - firstClientClock == mc.level.getGameTime() - firstClientGame',
+                     'if (update.gameTime() > previous) packets.incrementAndGet();', 'server.submit(',
                      'server.overworld().getDefaultClockTime()', 'last.clock() - first.clock() == last.game() - first.game()',
                      'observer.unregister()', 'mode.set(oldMode); time.set(oldTime)'):
             self.assertIn(text, source)
