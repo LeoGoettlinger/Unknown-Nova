@@ -59,7 +59,7 @@ class TimeChangerContracts(unittest.TestCase):
     def test_game_uses_actual_clock_packets_and_read_only_server_samples(self):
         source = (MODULE / 'src/offlineSmokeTest/java/net/spectre/client/offline/TimeChangerGameChecks.java').read_text()
         for text in ('mc.level.clockManager().getTotalTicks(clock)', 'ClientboundSetTimePacket update',
-                     'update.clockUpdates().get(clock)', 'packets.get() < 2',
+                     'entry.getKey().is(WorldClocks.OVERWORLD)', 'packets.get() < 2',
                      'if (live < latestPacketClock.get()) return false;', 'server.submit(',
                      'server.overworld().getDefaultClockTime()', 'last.clock() - first.clock() == last.game() - first.game()',
                      'observer.unregister()', 'mode.set(oldMode); time.set(oldTime)'):

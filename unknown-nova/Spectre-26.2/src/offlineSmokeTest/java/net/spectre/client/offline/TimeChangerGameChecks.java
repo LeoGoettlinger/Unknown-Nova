@@ -28,6 +28,7 @@ final class TimeChangerGameChecks implements AutoCloseable {
     private final String oldMode;
     private final Holder<WorldClock> clock;
     private final AtomicInteger packets = new AtomicInteger();
+    private final AtomicInteger timePackets = new AtomicInteger();
     private final AtomicLong latestPacketClock = new AtomicLong(Long.MIN_VALUE);
     private ListenerHandle<?> observer;
     private CompletableFuture<ServerSample> sample;
@@ -48,14 +49,22 @@ final class TimeChangerGameChecks implements AutoCloseable {
         require(clock.is(WorldClocks.OVERWORLD), "Overworld clock fixture");
     }
     boolean tick() {
-        require(++ticks < 200, "timeout phase=" + phase + "; packets=" + packets.get());
+        require(++ticks < 200, "timeout phase=" + phase + "; matching packets=" + packets.get() + "; all time packets=" + timePackets.get());
         switch (phase) {
             case 0 -> {
                 require(mode.is("Custom") && time.get() == 0 && time.min() == -20000 && time.max() == 20000, "legacy defaults/range changed");
                 observer = PacketReceiveEvent.TYPE.listen(this, Stage.POST, EventPriority.LOWEST, event -> {
                     if (watching && event.packet instanceof ClientboundSetTimePacket update) {
-                        var state = update.clockUpdates().get(clock);
-                        if (state != null) { latestPacketClock.set(state.totalTicks()); packets.incrementAndGet(); }
+                        timePackets.incrementAndGet();
+                        // Integrated connections can retain server-registry Holder instances.
+                        // Match the stable clock key, not client/server Holder object identity.
+                        for (var entry : update.clockUpdates().entrySet()) {
+                            if (entry.getKey().is(WorldClocks.OVERWORLD)) {
+                                latestPacketClock.set(entry.getValue().totalTicks());
+                                int count = packets.incrementAndGet();
+                                System.out.println("TIME_CHANGER_GAME: incoming Overworld clock=" + latestPacketClock.get() + "; observation=" + count);
+                            }
+                        }
                     }
                 });
                 sample = sampleServer(); phase = 1;
