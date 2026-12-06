@@ -36,6 +36,7 @@ jobs:
         run: npm ci --prefix ui --ignore-scripts --no-audit --no-fund
       - name: UI and release builder tests
         run: |
+          npm audit --prefix ui --audit-level=moderate
           npm test --prefix ui
           python3 -m unittest discover -s tools/tests -v
       - name: Build UI

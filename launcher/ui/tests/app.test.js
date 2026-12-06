@@ -2,13 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, writeFile, unlink } from 'node:fs/promises';
 import { compile } from 'svelte/compiler';
+import { render } from 'svelte/server';
 const source = await readFile(new URL('../src/App.svelte', import.meta.url), 'utf8');
 const target = new URL('../src/.app-test.mjs', import.meta.url);
-await writeFile(target, compile(source, { generate: 'ssr' }).js.code);
+await writeFile(target, compile(source, { generate: 'server' }).js.code);
 const App = (await import(target.href + '?test')).default;
 await unlink(target);
 test('browser preview is explicit and never simulates native actions', () => {
-  const { html } = App.render();
+  const { body: html } = render(App);
   assert.match(html, /Design-Vorschau im Browser/);
   assert.match(html, /hier werden keine Aktionen simuliert/);
   assert.match(html, /disabled[^>]*>Spielen/);

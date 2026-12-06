@@ -11,7 +11,9 @@
 
 ## Entwicklung
 
-Node 22+, Rust 1.95+, Tauri-2-Systemabhängigkeiten. `cd ui && npm ci && npm run launcher -- dev`. UI separat: `npm run dev -- --host 0.0.0.0`; Browseransicht ist ausdrücklich nur Vorschau, keine simulierte Installation/Anmeldung.
+Node 22.12+, Rust 1.95+, Tauri-2-Systemabhängigkeiten. `cd ui && npm ci && npm run launcher -- dev`. UI separat: `npm run dev -- --host 0.0.0.0`; Browseransicht ist ausdrücklich nur Vorschau, keine simulierte Installation/Anmeldung.
+
+Aktive UI: Svelte 5 / Vite 8; npm-, Bun- und Yarn-Lockdateien erneuert. Nicht verwendete Abhängigkeiten der alten GUI sind nicht mehr Bestandteil des aktiven Frontend-Builds. `npm audit` meldet für diesen Lockstand keine bekannten Advisories; dies ersetzt keine Sicherheitsprüfung.
 
 Prüfungen: `cargo test -p unknown-nova-core -p liquidlauncher-minecraft --features liquidlauncher-minecraft/auth`, `cargo check -p unknown-nova-launcher`, `npm run build --prefix ui`. Native CI für Linux, Windows und macOS aktiv. Auf Commit `4cb697f` wurden Linux-Coretests und nativer Debugbuild erfolgreich geprüft; macOS hat ebenfalls Coretests, native Prüfung und Debugbuild bestanden. Windows und neuere Änderungen sind noch nicht vollständig abgenommen. Auf Commit `720df82` hat zusätzlich die echte Linux-Fenster-/IPC-Probe bestanden (eingebettete UI, echter nativer Statusaufruf und Ereignisrückweg unter Xvfb, frisches Testdatenverzeichnis ohne Anmeldung/Netzwerk). Dies ist kein Spielstart. Ein neuer Linux-Debian-Installations-/Deinstallationstest ist noch offen. Kein Release publiziert. Siehe [Freigabeweg und offene Abnahme](RELEASING.md).
 
