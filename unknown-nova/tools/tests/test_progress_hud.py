@@ -95,5 +95,31 @@ class ProgressHudContracts(unittest.TestCase):
             self.assertIn(text, game)
 
 
+    def test_editor_cancels_drag_on_observed_focus_loss_and_blocks_inactive_input(self):
+        screen = (JAVA / 'net/spectre/client/gui/ProgressHudEditorScreen.java').read_text()
+        self.assertIn('if (!minecraft.isWindowActive()) finishDrag();', screen)
+        self.assertEqual(screen.count('if (!minecraft.isWindowActive()) { finishDrag(); return false; }'), 3)
+        self.assertIn('drag.cancel(); setDragging(false);', screen)
+        self.assertIn('if (wasDragging) save();', screen)
+        self.assertIn('if (grabbed) setDragging(true);', screen)
+        self.assertIn('if (!drag.dragging()) setDragging(false);', screen)
+
+    def test_registered_glfw_route_and_native_resize_gate_existing_game_marker(self):
+        game = (MODULE / 'src/offlineSmokeTest/java/net/spectre/client/offline/ProgressHudGameChecks.java').read_text()
+        self.assertIn('new ProgressEditorGameChecks(mc, module)', game)
+        self.assertLess(game.index('if (!editorInput.tick()) return false;'), game.index('System.out.println("PROGRESS_HUD_GAME: PASS'))
+        self.assertIn('if (editorInput != null) editorInput.close();', game)
+        helper = (MODULE / 'src/offlineSmokeTest/java/net/spectre/client/offline/ProgressEditorGameChecks.java').read_text()
+        for text in ('GLFW.glfwSetKeyCallback(handle, null)', 'GLFW.glfwSetKeyCallback(handle, callback)',
+                     'GLFW.GLFW_PRESS', 'GLFW.GLFW_RELEASE', 'GLFW.GLFW_MOD_SHIFT',
+                     'GLFW.GLFW_KEY_TAB', 'GLFW.GLFW_KEY_ENTER', 'GLFW.GLFW_KEY_ESCAPE',
+                     'GLFW.glfwSetWindowSize', 'focus(false)', 'focus(oldFocus)',
+                     '!editor.isDragging()', 'module.remainingMillis(i) == paused[i]',
+                     'editor.width == mc.getWindow().getGuiScaledWidth()', 'PROGRESS_EDITOR_INPUT: PASS'):
+            self.assertIn(text, helper)
+        self.assertNotIn('editor.keyPressed(', helper)
+        self.assertNotIn('.free()', helper)
+
+
 if __name__ == '__main__':
     unittest.main()

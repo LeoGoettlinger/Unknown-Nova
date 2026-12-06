@@ -27,6 +27,7 @@ final class ProgressHudGameChecks implements AutoCloseable {
     private final Minecraft mc;
     private final ProgressHudModule module;
     private final Map<NumberSetting, Float> original = new HashMap<>();
+    private ProgressEditorGameChecks editorInput;
     private Runnable previousOverlay;
     private BooleanSupplier previousWork;
     private boolean installed, drawn, editorDrawn, closed;
@@ -113,8 +114,13 @@ final class ProgressHudGameChecks implements AutoCloseable {
                 require(editor.keyPressed(new KeyEvent(256, 0, 0)), "Escape was not handled");
                 require(mc.gui.screen() instanceof ImGuiScreen, "editor did not restore parent");
                 require(!module.isEnabled(), "editor close enabled module");
+                action("edit-position");
+                editorInput = new ProgressEditorGameChecks(mc, module); phase = 5;
+            }
+            case 5 -> {
+                if (!editorInput.tick()) return false;
                 close();
-                System.out.println("PROGRESS_HUD_GAME: PASS registry/actions, real countdown, disk snapshot/fresh paused restore/external edit refusal, disable/edit pause, editor synthetic key/mouse/reset/parent checks and actual ImGui HUD/editor draw-command probes (not visual certification)");
+                System.out.println("PROGRESS_HUD_GAME: PASS registry/actions, real countdown, disk snapshot/fresh paused restore/external edit refusal, disable/edit pause, editor synthetic Screen/registered GLFW key/focus/native-resize checks and actual ImGui HUD/editor draw-command probes (not visual certification)");
                 return true;
             }
             default -> throw new AssertionError("Unexpected progress HUD phase");
@@ -178,6 +184,7 @@ final class ProgressHudGameChecks implements AutoCloseable {
     private static void require(boolean ok, String message) { if (!ok) throw new AssertionError("PROGRESS_HUD_GAME: " + message); }
     @Override public void close() {
         if (closed) return; closed = true;
+        if (editorInput != null) editorInput.close();
         if (installed) { ImGuiManager.getInstance().setOverlayRenderer(previousOverlay, previousWork); installed = false; }
         module.setEnabled(false);
         if (mc.gui.screen() != null) mc.gui.setScreen(null);

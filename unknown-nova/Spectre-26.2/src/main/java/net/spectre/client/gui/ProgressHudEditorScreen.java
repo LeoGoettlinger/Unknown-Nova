@@ -25,7 +25,7 @@ public final class ProgressHudEditorScreen extends Screen {
         super(Component.literal("Progress HUD position")); this.parent = parent; this.module = module;
     }
     @Override protected void init() {
-        drag.cancel();
+        finishDrag();
         int buttonWidth = Math.max(1, Math.min(100, (width - 12) / 2));
         int left = Math.max(0, (width - buttonWidth * 2 - 4) / 2);
         int top = Math.max(0, height - 26);
@@ -36,27 +36,42 @@ public final class ProgressHudEditorScreen extends Screen {
     private float pixelHeight() { return minecraft.getWindow().getHeight(); }
     private float px(double value) { return ProgressHudDrag.toPixels(value, width, pixelWidth()); }
     private float py(double value) { return ProgressHudDrag.toPixels(value, height, pixelHeight()); }
-    private void resetPosition() { drag.cancel(); module.setEditorPosition(.5F, .12F); save(); }
+    private void finishDrag() {
+        boolean wasDragging = drag.dragging();
+        drag.cancel(); setDragging(false);
+        if (wasDragging) save();
+    }
+    @Override public void tick() {
+        super.tick();
+        if (!minecraft.isWindowActive()) finishDrag();
+    }
+    private void resetPosition() { finishDrag(); module.setEditorPosition(.5F, .12F); save(); }
     private void save() { ModuleConfigStore.getInstance().save(); }
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
+        if (!minecraft.isWindowActive()) { finishDrag(); return false; }
         if (super.mouseClicked(event, doubled)) return true; // Buttons always win over an overlapping panel.
         if (event.button() != 0 || event.y() < 38 || event.y() >= height - 32) return false;
-        return drag.begin(module.editorBounds(pixelWidth(), pixelHeight()), px(event.x()), py(event.y()), pixelWidth(), pixelHeight());
+        boolean grabbed = drag.begin(module.editorBounds(pixelWidth(), pixelHeight()), px(event.x()), py(event.y()), pixelWidth(), pixelHeight());
+        if (grabbed) setDragging(true);
+        return grabbed;
     }
     @Override public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        if (!minecraft.isWindowActive()) { finishDrag(); return false; }
         if (event.button() != 0 || !drag.dragging()) return super.mouseDragged(event, dx, dy);
         drag.move(module.editorBounds(pixelWidth(), pixelHeight()), px(event.x()), py(event.y()), pixelWidth(), pixelHeight(), module.editorX(), module.editorY())
                 .ifPresent(p -> module.setEditorPosition(p.x(), p.y()));
+        if (!drag.dragging()) setDragging(false);
         return true;
     }
     @Override public boolean mouseReleased(MouseButtonEvent event) {
-        if (event.button() == 0 && drag.dragging()) { drag.cancel(); save(); return true; }
+        if (event.button() == 0 && drag.dragging()) { finishDrag(); return true; }
         return super.mouseReleased(event);
     }
     @Override public boolean keyPressed(KeyEvent event) {
+        if (!minecraft.isWindowActive()) { finishDrag(); return false; }
         int key = event.key();
         if (key >= 262 && key <= 265) {
-            drag.cancel();
+            finishDrag();
             float step = (event.modifiers() & 1) != 0 ? 10 : 1;
             var bounds = module.editorBounds(pixelWidth(), pixelHeight());
             var p = ProgressHudDrag.at(bounds, bounds.x() + (key == 262 ? step : key == 263 ? -step : 0),
@@ -65,8 +80,8 @@ public final class ProgressHudEditorScreen extends Screen {
         }
         return super.keyPressed(event); // Escape closes, Tab/Enter operate real vanilla buttons.
     }
-    @Override public void onClose() { drag.cancel(); save(); minecraft.gui.setScreen(parent); }
-    @Override public void removed() { drag.cancel(); save(); super.removed(); }
+    @Override public void onClose() { finishDrag(); save(); minecraft.gui.setScreen(parent); }
+    @Override public void removed() { finishDrag(); save(); super.removed(); }
     @Override public boolean isPauseScreen() { return false; }
     @Override public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float tick) { }
     @Override public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float tick) { }
