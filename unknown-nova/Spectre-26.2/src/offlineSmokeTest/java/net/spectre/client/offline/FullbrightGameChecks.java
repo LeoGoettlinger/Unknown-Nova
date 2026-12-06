@@ -1,9 +1,6 @@
 package net.spectre.client.offline;
 
-import java.lang.reflect.Constructor;
 import java.nio.file.Files;
-import java.util.Arrays;
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightmapRenderStateExtractor;
@@ -63,7 +60,7 @@ final class FullbrightGameChecks implements AutoCloseable {
     }
     private void checkExtraction() throws Exception {
         require(mode.is("Custom") && gamma.get() == 8 && gamma.isVisible(), "legacy defaults/visibility");
-        extractor = createExtractor();
+        extractor = new LightmapRenderStateExtractor(mc.gameRenderer, mc);
         mc.options.gamma().set(.35); mc.options.save(); assertSaved(.35);
         float ordinary = extract().brightness;
         fullbright.setEnabled(true); bright(8, "default Custom"); assertOption(.35);
@@ -90,16 +87,6 @@ final class FullbrightGameChecks implements AutoCloseable {
         xray.setEnabled(true); bright(1, "Xray without Fullbright"); xray.setEnabled(false);
         var xrRelease = extract(); require(xrRelease.needsUpdate && Math.abs(xrRelease.brightness - ordinary) < .00001F, "Xray-only release upload");
         require(mc.player.getActiveEffects().isEmpty(), "no client effects");
-    }
-    private LightmapRenderStateExtractor createExtractor() throws Exception {
-        // Prefer the constructor with the explicit Minecraft context; fail loudly on unknown APIs.
-        List<Constructor<?>> constructors = Arrays.asList(LightmapRenderStateExtractor.class.getDeclaredConstructors());
-        for (var ctor : constructors) {
-            if (Arrays.equals(ctor.getParameterTypes(), new Class<?>[]{Minecraft.class})) {
-                ctor.setAccessible(true); return (LightmapRenderStateExtractor) ctor.newInstance(mc);
-            }
-        }
-        throw new AssertionError("FULLBRIGHT_GAME: unsupported extractor constructors " + constructors);
     }
     private LightmapRenderState extract() throws Exception {
         var state = LightmapRenderState.class.getDeclaredConstructor().newInstance();
