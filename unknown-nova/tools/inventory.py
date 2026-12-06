@@ -98,11 +98,14 @@ def build():
             if project == "liquidbounce" and name == "ModuleCustomAmbience":
                 equivalent, status = "time-changer", "partial-port-unverified"
                 difference = "Six time presets/Server passthrough in Time Changer and visual-only Server/Clear/Rain/Snow precipitation in existing Spectre Sky; No Render wins, Overworld/current-level scope. No global weather/thunder/fog/lightmap/particle port. See integration/TIME-CHANGER.md and PRECIPITATION.md."
+            if project == "donut" and name == "FullbrightSettings":
+                equivalent, status = "fullbright", "partial-port-unverified"
+                difference = "Donut gamma 1000 preset adapted into existing Fullbright, Custom 8 default retained. Lightmap-only, saved brightness/player effects untouched; existing Xray priority and explicit release upload. No complete Donut UI/pixel/platform parity. See integration/FULLBRIGHT.md."
             if project == "donut" and name in {"ProgressBarSettings", "ProgressTimerSettings"}:
                 equivalent, status = "progress-hud", "partial-port-unverified"
                 difference = "Milestones/manual bases counter and three monotonic countdowns adapted into Nova Progress HUD. ImGui rendering and action controls differ; explicit local paused snapshots added, not automatic remaining-time persistence. Shaders and drag editor not ported. See integration/PROGRESS-HUD.md."
             units.append({"project": project, "kind": kind, "class": name, "name": display, "path": rel(path), "sha256": sha(path),
-                          "candidate_equivalent": equivalent, "port_status": status, "test_status": "see-VALIDATION.md" if registered_entry and registered_entry["id"] in {"air-jump", "anti-afk", "fast-climb", "speed", "anti-void", "auto-respawn", "progress-hud"} else "not-game-tested",
+                          "candidate_equivalent": equivalent, "port_status": status, "test_status": "see-VALIDATION.md" if registered_entry and registered_entry["id"] in {"air-jump", "anti-afk", "fast-climb", "speed", "anti-void", "auto-respawn", "progress-hud", "fullbright"} else "not-game-tested",
                           "differences": difference,
                           "imports": re.findall(r"^import\s+([^;\n]+)", text, re.M),
                           "setting_declarations": declarations(text),

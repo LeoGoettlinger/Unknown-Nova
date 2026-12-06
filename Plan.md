@@ -2,7 +2,14 @@
 
 Projektleitung: SampleCraft. Ziel: ein Fabric-Client für Minecraft **26.2** mit Donuts UI, zusammengeführten Funktionen und einem auf LiquidLauncher basierenden Launcher. Der aktuelle Stand ist ein **unfertiger Entwicklungsstand**, kein fertiger gemeinsamer Client.
 
-## Aktueller Teilschritt: visuelle Niederschlagsspalten
+## Aktueller Teilschritt: Donut-Fullbright im gemeinsamen Modul
+
+- [x] Bestehendes Fullbright um Modus **Custom** (alter Default Gamma 8 / 1…16 / .5) und **Donut** (Lightmap-Gamma 1000) erweitert. Gamma nur Custom sichtbar und erhalten; keine zweite Registry/Taste oder automatische Aktivierung.
+- [x] Vorhandenen Lightmap-Tailhook behalten, Xray-Vorrang/No-Render-Koexistenz erhalten. Aktive und erste freigegebene Extraktion zum Upload markiert, damit Vanilla nach Disable auch bei unverändertem internem Gamma-Cache neu hochladen kann. Keine Option-/Potion-/Serverlichtwrites durch Produktionscode.
+- [x] Reine Policy-/Quellverträge und echte Extraktions-/Optionsdatei-/Xray-/Effektprüfungen ergänzt. **Java-/Spiel-CI noch ausstehend.** [Bedienung und Prüfgrenzen](unknown-nova/integration/FULLBRIGHT.md).
+- [ ] Donut-Darkroom-/Pixel-/UI-/Plattformabnahme, vollständiges Xray-/Effekt-/Rendererverhalten und Launcher bleiben offen; keine Gesamtfertigmeldung.
+
+## Verifizierter Teilschritt: visuelle Niederschlagsspalten
 
 - [x] LiquidBounce-CustomAmbience-Konzepte in bestehendes **Visuals → Spectre Sky** adaptiert: Server (Default), Clear, Rain, Snow; Stärke 0…1 (Default .7) nur für Rain/Snow sichtbar und bei Moduswechsel erhalten. Kein zusätzliches Modul/Keybind und kein globaler Wetteroverride.
 - [x] Nur Extraktion der aktuellen Client-Overworld: originale Getter werden einmal gelesen, No Render Weather hat Vorrang. Keine Wetter-/Paket-/Serverzustandswrites, keine Backendpflicht. Logische Nässe, Gewitter, Geräusche/Partikel und andere Wetterverbraucher bleiben unverändert; bestehende Sky-Funktionen bleiben Teil desselben Moduls.

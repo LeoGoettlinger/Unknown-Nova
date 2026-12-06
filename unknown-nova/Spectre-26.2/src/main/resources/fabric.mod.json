@@ -12,7 +12,7 @@
     "Meteor Development (Auto Respawn, Air Jump, Parkour, Anti Void, Fast Climb and Anti AFK)",
     "4ldenz (inherited code attribution)",
     "CCBlueX (LiquidBounce DoubleJump, respawn delay and CustomAmbience time/precipitation controls)",
-    "Donut Client contributors (workspace interaction adaptation)"
+    "Donut Client contributors (workspace interaction and Fullbright preset adaptation)"
   ],
   "license": "GPL-3.0-only",
   "icon": "assets/spectre/icons/icon_128.png",

@@ -3,6 +3,7 @@ package net.spectre.client.module.impl.render;
 public final class TimeChangerChecks {
     public static void main(String[] args) {
         PrecipitationChecks.run();
+        FullbrightChecks.run();
         String[] modes = {"Dawn", "Day", "Noon", "Dusk", "Night", "Midnight"};
         long[] expected = {23041, 1000, 6000, 12610, 13000, 18000};
         for (long original : new long[]{Long.MIN_VALUE, -24001, -1, 0, 6000, 9876543210L, Long.MAX_VALUE}) {

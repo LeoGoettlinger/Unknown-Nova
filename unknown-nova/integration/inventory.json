@@ -10,7 +10,7 @@
       "dependency_manifests": [
         {
           "path": "unknown-nova/Spectre-26.2/build.gradle",
-          "sha256": "00fcda8da9f50e988edc871b3a4f0dbba9c73bfa30131ebd8a3a0a1492055259"
+          "sha256": "2477358b1069a59214f0ec44a54bca57f3737932ae2fe19779d4e2ac621c9e98"
         },
         {
           "path": "unknown-nova/gradle.properties",
@@ -13025,27 +13025,41 @@
       "class": "FullbrightModule",
       "name": "Fullbright",
       "path": "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/FullbrightModule.java",
-      "sha256": "0cd84e5b21474582f2a1f20b133916eadc0591e028352ad9babeae1efc6a5855",
+      "sha256": "b1ec620fe3bc95e59cb1d7a57262d9bcbc9fede26ac8de2924795e0814a577c4",
       "candidate_equivalent": "fullbright",
       "port_status": "base-registered-unverified",
-      "test_status": "not-game-tested",
+      "test_status": "see-VALIDATION.md",
       "differences": "Behavior and settings not compared; name matches are review candidates only.",
       "imports": [
         "net.spectre.client.module.ClientModule",
         "net.spectre.client.module.ModuleCategory",
+        "net.spectre.client.module.setting.ModeSetting",
         "net.spectre.client.module.setting.NumberSetting",
         "net.fabricmc.api.EnvType",
         "net.fabricmc.api.Environment"
       ],
       "setting_declarations": [
         {
-          "line": 11,
+          "line": 14,
+          "declaration": "private final ModeSetting mode = this.addSetting(\"mode\", new ModeSetting(\"Mode\", \"Custom\", \"Custom\", \"Donut\"));"
+        },
+        {
+          "line": 15,
           "declaration": "private final NumberSetting gamma = this.addSetting(\"gamma\", new NumberSetting(\"Gamma\", 8.0F, 1.0F, 16.0F).step(0.5F));"
         }
       ],
       "keybind_declarations": [],
       "registered_id": "fullbright",
       "registered_settings": [
+        {
+          "label": "Mode",
+          "type": "Mode",
+          "default": "Custom",
+          "options": [
+            "Custom",
+            "Donut"
+          ]
+        },
         {
           "label": "Gamma",
           "type": "Number",
@@ -13054,6 +13068,21 @@
         }
       ],
       "default_key": null
+    },
+    {
+      "project": "unknown-nova",
+      "kind": "support",
+      "class": "FullbrightPolicy",
+      "name": "FullbrightPolicy",
+      "path": "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/FullbrightPolicy.java",
+      "sha256": "e71b0243ee3430c609eca95d163cedcc1cf17523b47bdce94e2a12e28fa3aab7",
+      "candidate_equivalent": null,
+      "port_status": "unregistered-source",
+      "test_status": "not-game-tested",
+      "differences": "Behavior and settings not compared; name matches are review candidates only.",
+      "imports": [],
+      "setting_declarations": [],
+      "keybind_declarations": []
     },
     {
       "project": "unknown-nova",
@@ -22211,9 +22240,9 @@
       "path": "upstream/donut-client-main/src/client/java/dev/donut/client/config/FullbrightSettings.java",
       "sha256": "cd775177f4760dd7b939e54b7c9584c62551490920259fff52fc20520a790b7f",
       "candidate_equivalent": "fullbright",
-      "port_status": "not-ported",
+      "port_status": "partial-port-unverified",
       "test_status": "not-game-tested",
-      "differences": "Behavior and settings not compared; name matches are review candidates only.",
+      "differences": "Donut gamma 1000 preset adapted into existing Fullbright, Custom 8 default retained. Lightmap-only, saved brightness/player effects untouched; existing Xray priority and explicit release upload. No complete Donut UI/pixel/platform parity. See integration/FULLBRIGHT.md.",
       "imports": [],
       "setting_declarations": [
         {
@@ -64039,7 +64068,7 @@
     {
       "project": "unknown-nova",
       "path": "unknown-nova/Spectre-26.2/src/main/java/com/example/client/mixin/MixinLightTexture.java",
-      "line": 10,
+      "line": 16,
       "target_expression": "LightmapRenderStateExtractor.class"
     },
     {

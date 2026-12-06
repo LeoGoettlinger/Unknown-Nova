@@ -3417,12 +3417,21 @@
     {
       "id": "fullbright",
       "name": "Fullbright",
-      "description": "Brighten dark areas by overriding the client lightmap gamma.",
+      "description": "Brighten the client lightmap without changing saved brightness or player effects.",
       "category": "Render",
       "action": false,
       "hold": false,
       "key": null,
       "settings": [
+        {
+          "label": "Mode",
+          "type": "Mode",
+          "default": "Custom",
+          "options": [
+            "Custom",
+            "Donut"
+          ]
+        },
         {
           "label": "Gamma",
           "type": "Number",
