@@ -1,6 +1,6 @@
 //! Unknown Nova shell. Reuses LiquidLauncher's Minecraft installer, not its LiquidBounce API.
 use anyhow::{ensure, Context, Result};
-use liquidlauncher_minecraft::{auth::MinecraftAccount, java::{DistributionSelection, JavaPackage, JavaVersion}, launcher::{self, JavaRequirement, LauncherData, MinecraftInstallationOptions, StartParameter}, version::VersionProfile, HTTP_CLIENT};
+use liquidlauncher_minecraft::{auth::MinecraftAccount, java::{DistributionSelection, JavaPackage}, launcher::{self, JavaRequirement, LauncherData, MinecraftInstallationOptions, StartParameter}, version::VersionProfile, HTTP_CLIENT};
 use minecraft_auth::{java::JavaAuthManager, msa::constants::JAVA_TITLE_ID};
 use serde::{Deserialize, Serialize};
 use std::{fs, path::PathBuf, sync::{atomic::{AtomicBool, Ordering}, Mutex}, io::Write};
@@ -177,9 +177,6 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
         _ => anyhow::bail!("Offline-Start erfordert ein zuvor gültig angemeldetes Minecraft-Java-Konto"),
     };
     let java_distribution = if preferences.java_path.trim().is_empty() { DistributionSelection::default() } else {
-        let output = tokio::time::timeout(std::time::Duration::from_secs(10), tokio::process::Command::new(&preferences.java_path).arg("-version").output()).await??;
-        let version = String::from_utf8_lossy(&output.stderr).split('"').nth(1).and_then(JavaVersion::parse).context("Java-Version nicht erkannt")?;
-        ensure!(output.status.success() && version.major() == 25, "Minecraft 26.2 benötigt Java 25");
         DistributionSelection::Custom(preferences.java_path.clone())
     };
     // Keep the cached runtime's lease alive, even when offline bypasses background JRE updates.

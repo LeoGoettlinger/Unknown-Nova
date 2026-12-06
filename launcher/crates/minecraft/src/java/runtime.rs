@@ -17,7 +17,7 @@
  * along with LiquidLauncher. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use anyhow::{bail, Result};
+use anyhow::{bail, ensure, Context, Result};
 use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
@@ -48,6 +48,20 @@ impl JavaRuntime {
 
     pub fn path(&self) -> &Path {
         &self.path
+    }
+
+    /// Verify the executable itself; a cache directory name is not a Java version check.
+    pub async fn verify_major(&self, expected: u32) -> Result<()> {
+        let executable = if cfg!(windows) && self.path.file_name().is_some_and(|name| name.to_string_lossy().eq_ignore_ascii_case("javaw.exe")) {
+            self.path.with_file_name("java.exe")
+        } else { self.path.clone() };
+        let output = tokio::time::timeout(std::time::Duration::from_secs(10),
+            Command::new(executable).arg("-version").kill_on_drop(true).output()).await
+            .context("Java version check timed out")??;
+        let text = format!("{}\n{}", String::from_utf8_lossy(&output.stderr), String::from_utf8_lossy(&output.stdout));
+        let version = text.split('"').nth(1).and_then(super::JavaVersion::parse).context("Java version not recognized")?;
+        ensure!(output.status.success() && version.major() == expected, "This Minecraft installation requires Java {expected}; selected Java is {}", version.major());
+        Ok(())
     }
 
     pub async fn execute(&self, arguments: Vec<String>, game_dir: &Path) -> Result<Child> {
@@ -135,6 +149,17 @@ mod tests {
     fn ignore(_: &(), _: &[u8]) -> Result<()> { Ok(()) }
     fn child(script: &str) -> Child {
         Command::new("sh").args(["-c", script]).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap()
+    }
+
+    #[tokio::test]
+    async fn executable_major_is_verified_not_its_cache_name() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap(); let path = dir.path().join("java");
+        for (version, valid) in [("25.0.1", true), ("21.0.9", false), ("invalid", false)] {
+            std::fs::write(&path, format!("#!/bin/sh\nprintf 'openjdk version \"{version}\"\\n' >&2\n")).unwrap();
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+            assert_eq!(JavaRuntime::new(path.clone()).verify_major(25).await.is_ok(), valid);
+        }
     }
 
     #[tokio::test]

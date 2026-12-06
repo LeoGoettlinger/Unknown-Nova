@@ -62,6 +62,7 @@ pub async fn setup_libraries<D: Send + Sync>(
                             {
                                 let path = (|| async { artifact.download(&library.name, folder_clone.clone(), launcher_data).await })
                                     .retry(ExponentialBuilder::default())
+                                    .when(|_| !crate::utils::is_offline())
                                     .notify(|err, dur| {
                                         launcher_data.log(&format!(
                                             "Failed to download native library: {}. Retrying in {:?}. Error: {}",
@@ -104,6 +105,7 @@ pub async fn setup_libraries<D: Send + Sync>(
 
                 let path = (|| async {  artifact.download(&library.name, folder_clone.clone(), launcher_data).await })
                     .retry(ExponentialBuilder::default())
+                                    .when(|_| !crate::utils::is_offline())
                     .notify(|err, dur| {
                         launcher_data.log(&format!(
                             "Failed to download library: {}. Retrying in {:?}. Error: {}",

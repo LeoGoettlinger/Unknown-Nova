@@ -28,11 +28,14 @@ pub async fn load_jre(
     launcher_data: &impl ProgressReceiver,
 ) -> Result<JavaRuntime> {
     let chosen = match selection {
-        DistributionSelection::Custom(path) => return Ok(JavaRuntime::new(path.into())),
+        DistributionSelection::Custom(path) => {
+            let runtime = JavaRuntime::new(path.into()); runtime.verify_major(java.major).await?; return Ok(runtime);
+        },
         DistributionSelection::Manual(vendor) => Some(vendor),
         DistributionSelection::Automatic(_) => None,
     };
     let runtime = managed_jre(runtimes_folder, java, chosen, launcher_data).await?;
+    runtime.verify_major(java.major).await?;
 
     let root = runtimes_folder.to_owned();
     spawn(async move {
