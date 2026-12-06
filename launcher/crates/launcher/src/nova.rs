@@ -145,10 +145,10 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
         serde_json::from_value(serde_json::to_value(guard.as_ref().context("Bitte mit einem Minecraft-Java-Konto anmelden")?)?)?
     };
     let (name, uuid, access_token) = match account {
-        MinecraftAccount::MsaAccount { state, name, id } => {
+        MinecraftAccount::MsaAccount { state: auth_state, name, id } => {
             if offline { (name, id.to_string(), "-".to_owned()) }
             else {
-                let manager = JavaAuthManager::from_json(HTTP_CLIENT.clone(), &state).map_err(|_| anyhow::anyhow!("Kontositzung ungültig; bitte neu anmelden"))?;
+                let manager = JavaAuthManager::from_json(HTTP_CLIENT.clone(), &auth_state).map_err(|_| anyhow::anyhow!("Kontositzung ungültig; bitte neu anmelden"))?;
                 let token = manager.minecraft_token().await.map_err(|_| anyhow::anyhow!("Minecraft-Sitzung konnte nicht erneuert werden; bitte neu anmelden"))?;
                 let updated = MinecraftAccount::MsaAccount { state: manager.to_json().await?, name: name.clone(), id };
                 if state.remember.load(Ordering::SeqCst) && save_account(&updated).await.is_err() {
