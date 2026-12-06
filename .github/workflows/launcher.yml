@@ -57,10 +57,29 @@ jobs:
           test ! -e "$NOVA_NATIVE_SMOKE_DIR" || exit 1
           xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 timeout 90s target/debug/unknown-nova-launcher
           test -f "$NOVA_NATIVE_SMOKE_DIR/native-smoke-pass.json"
+      - name: Build and exercise Linux debug installer (not a release)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd crates/launcher && ../../ui/node_modules/.bin/tauri build --debug --ci --no-sign --bundles deb --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked)
+          package=$(find target/debug/bundle/deb -name '*.deb' -print -quit)
+          test -n "$package"
+          package_name=$(dpkg-deb -f "$package" Package)
+          sudo dpkg --install "$package"
+          export NOVA_NATIVE_SMOKE_DIR="$RUNNER_TEMP/nova-installed-smoke"
+          test ! -e "$NOVA_NATIVE_SMOKE_DIR"
+          mkdir -p "$NOVA_NATIVE_SMOKE_DIR/instances/default/saves/foreign-world"
+          echo 'retain-user-data' > "$NOVA_NATIVE_SMOKE_DIR/instances/default/saves/foreign-world/sentinel.txt"
+          xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 timeout 90s /usr/bin/unknown-nova-launcher
+          test -f "$NOVA_NATIVE_SMOKE_DIR/native-smoke-pass.json"
+          sudo dpkg --remove "$package_name"
+          test "$(cat "$NOVA_NATIVE_SMOKE_DIR/instances/default/saves/foreign-world/sentinel.txt")" = retain-user-data
       - uses: actions/upload-artifact@v4
         with:
           name: nova-launcher-debug-${{ runner.os }}
           path: |
             launcher/target/debug/unknown-nova-launcher
             launcher/target/debug/unknown-nova-launcher.exe
+            launcher/target/debug/bundle/deb/*.deb
           if-no-files-found: error
