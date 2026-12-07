@@ -9,6 +9,12 @@
 - Clientupdates vor dem Start, expliziter Offline-Start für vorbereitete Instanzen, Prozessprotokoll und Stop-Aktion.
 - Launcher-Selbstupdate nur bei eingebautem eigenem `NOVA_UPDATER_PUBLIC_KEY`, niemals mit dem LiquidLauncher-Schlüssel. Öffentliche Releases/Signierung/Live-Anmeldung/Plattformabnahmen noch offen.
 
+## Downloads: 0.1.0-preview.1
+
+- **[Launcher herunterladen](https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/launcher-v0.1.0-preview.1):** Windows x86_64 (NSIS), Linux x86_64 (Debian/AppImage), macOS Apple Silicon und Intel (jeweils DMG).
+- **[Standalone-Mod für Minecraft 26.2](https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/client-v0.1.0-preview.1):** `unknown-nova.jar` zusammen mit `fabric-api.jar`; Java 25 / Fabric Loader 0.19.3. Keine Nova-Servermod.
+- Native Releasebuilds, aber **unsigniert/nicht notarisiert**, kein automatisches Launcher-Selbstupdate. Preview-Kanal ausdrücklich sichtbar; kein 26.3-Support, keine echte Live-Injection. Vorabversion nur mit gesicherten Welten verwenden. [Installationsanleitung und bekannte Grenzen](releases/PREVIEW-INSTALLATION-DE.md).
+
 ## Entwicklung
 
 Node 22.12+, Rust 1.95+, Tauri-2-Systemabhängigkeiten. `cd ui && npm ci && npm run launcher -- dev`. UI separat: `npm run dev -- --host 0.0.0.0`; Browseransicht ist ausdrücklich nur Vorschau, keine simulierte Installation/Anmeldung.
@@ -57,7 +63,7 @@ git clone https://github.com/LeoGoettlinger/Unknown-Nova.git
 cd Unknown-Nova/launcher/ui
 npm ci
 npm run launcher -- dev    # native development app
-npm run launcher -- build  # production build; not a signed/published release by itself
+npm run launcher -- build --config '{"bundle":{"createUpdaterArtifacts":false}}'  # unsigned local production build
 ```
 
 ## Contributing

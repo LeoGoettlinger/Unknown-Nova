@@ -18,3 +18,7 @@ Automatische **Launcher-Selbstupdates sind ohne eigene Signierschlüssel deaktiv
 Ein echter Linux-Launcher-zu-Welt-Start und der Wiederstart derselben Welt mit `--offline` ohne externe Netzwerkverbindung werden in CI geprüft. Keine abgeschlossene Microsoft-Konto-, Windows-/macOS-Spiel-, manuelle UI- oder Produktionssignierungsabnahme. Deshalb ausdrücklich **Prerelease**, nicht „komplett fertig“. Vor Benutzung Welten sichern.
 
 **INSTALLATION-DE.md**, **SHA256SUMS.txt** und entsprechende **Quellen** sind beigefügt. Kein eigener Nova-Backendserver; eigene Releases/Updates ausschließlich GitHub. Upstream-Urheber-/Lizenzhinweise bleiben erhalten.
+
+### Build- und Veröffentlichungsnachweis
+
+Release-Code: `2b2da44c94748779b84e22ec1f3e52fe34f7f521`. Im [Releaseworkflow](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47888337734) bestanden alle **vier Paketbuilds und sechs Verifikationsjobs**. Der Publishjob hielt an GitHubs temporären Draft-URLs an; nach Korrektur der reinen Veröffentlichungsprüfung wurden beide vollständigen Entwürfe erneut geprüft, bewusst veröffentlicht und die öffentlichen Tags, endgültigen URLs sowie GitHub-SHA-256-Digests erfolgreich verifiziert. Die Binärdateien blieben unverändert. Deshalb ist der ursprüngliche Publishjob rot, nicht die Build-/Spielprüfung. Apple Silicon wurde mit dem aarch64-Target auf Intel-macOS crosskompiliert, nicht auf Apple Silicon laufzeitgeprüft.

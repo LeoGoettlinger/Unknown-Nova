@@ -23,7 +23,15 @@ def validate(release, tag, commit, draft, expected):
     for asset in assets:
         if asset.get('size', 0) <= 0 or asset.get('state') != 'uploaded':
             raise ValueError('Incomplete release asset')
-        if asset.get('browser_download_url') != f'https://github.com/{REPO}/releases/download/{tag}/{asset["name"]}':
+        url = asset.get('browser_download_url', '')
+        expected_url = f'https://github.com/{REPO}/releases/download/{tag}/{asset["name"]}'
+        # GitHub gives an untagged-* URL to drafts whose real tag is not created yet.
+        # Accept ONLY that repository-local temporary URL during draft validation;
+        # the public check below still requires the exact final release tag.
+        temporary = re.fullmatch(
+            re.escape(f'https://github.com/{REPO}/releases/download/')
+            + r'untagged-[0-9a-f]+/' + re.escape(asset['name']), url)
+        if url != expected_url and not (draft and temporary):
             raise ValueError('Unexpected release asset origin')
         if not re.fullmatch(r'sha256:[0-9a-f]{64}', asset.get('digest') or ''):
             raise ValueError('Missing GitHub SHA-256 for release asset')
@@ -40,7 +48,13 @@ def verify(version, commit, draft=False):
     }
     for kind, files in expected.items():
         tag = f'{kind}-v{version}'
-        validate(api(f'releases/tags/{tag}'), tag, commit, draft, files + common)
+        if draft:
+            matches = [r for r in api('releases?per_page=100') if r.get('tag_name') == tag]
+            if len(matches) != 1: raise ValueError('Missing or duplicate release draft')
+            release = matches[0]
+        else:
+            release = api(f'releases/tags/{tag}')
+        validate(release, tag, commit, draft, files + common)
         if not draft:
             reference = api(f'git/ref/tags/{tag}')['object']
             if reference['type'] != 'commit' or reference['sha'] != commit:

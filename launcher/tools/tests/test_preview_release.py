@@ -57,6 +57,17 @@ class PreviewReleaseTests(unittest.TestCase):
         for change in [{'digest': None}, {'state': 'new'}, {'size': 0}, {'browser_download_url': 'https://example.org/file'}]:
             with self.assertRaises(ValueError): publication.validate({**release, 'assets': [{**asset, **change}]}, tag, commit, True, [asset['name']])
 
+    def test_temporary_github_draft_urls_are_allowed_only_before_publication(self):
+        commit, tag = 'a'*40, 'client-v0.1.0-preview.1'
+        asset = {'name': 'file.jar', 'size': 10, 'state': 'uploaded', 'digest': 'sha256:'+'a'*64,
+                 'browser_download_url': f'https://github.com/{publication.REPO}/releases/download/untagged-123abc/file.jar'}
+        release = {'tag_name': tag, 'target_commitish': commit, 'draft': True, 'prerelease': True, 'assets': [asset]}
+        publication.validate(release, tag, commit, True, ['file.jar'])
+        with self.assertRaises(ValueError): publication.validate({**release, 'draft': False}, tag, commit, False, ['file.jar'])
+        for url in ['https://example.org/file.jar', f'https://github.com/{publication.REPO}/releases/download/another-tag/file.jar',
+                    f'https://github.com/{publication.REPO}/releases/download/untagged-123abc/wrong.jar']:
+            with self.assertRaises(ValueError): publication.validate({**release, 'assets': [{**asset, 'browser_download_url': url}]}, tag, commit, True, ['file.jar'])
+
     def test_preview_channel_is_explicit_and_release_builds_never_use_debug(self):
         nova = (TOOLS.parent/'crates/launcher/src/nova.rs').read_text()
         self.assertIn('option_env!("NOVA_RELEASE_CHANNEL") == Some("preview")', nova)
