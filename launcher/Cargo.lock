@@ -2672,7 +2672,7 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 
 [[package]]
 name = "liquidbounce"
-version = "0.1.0"
+version = "0.1.0-preview.1"
 dependencies = [
  "anyhow",
  "async_zip",
@@ -2692,7 +2692,7 @@ dependencies = [
 
 [[package]]
 name = "liquidlauncher-gui"
-version = "0.1.0"
+version = "0.1.0-preview.1"
 dependencies = [
  "anyhow",
  "directories",
@@ -2711,7 +2711,7 @@ dependencies = [
 
 [[package]]
 name = "liquidlauncher-minecraft"
-version = "0.1.0"
+version = "0.1.0-preview.1"
 dependencies = [
  "anyhow",
  "async-compression",
@@ -5918,7 +5918,7 @@ dependencies = [
 
 [[package]]
 name = "unknown-nova-launcher"
-version = "0.1.0"
+version = "0.1.0-preview.1"
 dependencies = [
  "anyhow",
  "backon",

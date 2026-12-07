@@ -1,0 +1,141 @@
+name: Publish Unknown Nova preview
+on:
+  push:
+    paths: ['.github/workflows/preview-release.yml']
+    branches: ['arena/6cb35b11-unknown-nova']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nova-preview-publication
+  cancel-in-progress: false
+env:
+  NOVA_VERSION: 0.1.0-preview.1
+jobs:
+  verify:
+    uses: ./.github/workflows/build.yml
+  installers:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            rust: x86_64-unknown-linux-gnu
+            platform: linux-x86_64
+            bundles: deb,appimage
+          - os: windows-latest
+            rust: x86_64-pc-windows-msvc
+            platform: windows-x86_64
+            bundles: nsis
+          - os: macos-15
+            rust: aarch64-apple-darwin
+            platform: macos-aarch64
+            bundles: dmg
+          - os: macos-15-intel
+            rust: x86_64-apple-darwin
+            platform: macos-x86_64
+            bundles: dmg
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: launcher
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.95.0'
+          targets: ${{ matrix.rust }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: launcher
+          key: preview-${{ matrix.rust }}
+          cache-on-failure: true
+      - name: Linux prerequisites
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdbus-1-dev
+      - name: Test and build frontend
+        run: |
+          npm ci --prefix ui --ignore-scripts --no-audit --no-fund
+          npm audit --prefix ui --audit-level=moderate
+          npm test --prefix ui
+          python3 -m unittest discover -s tools/tests -v
+      - name: Locked Rust tests
+        shell: bash
+        run: bash tools/ci-cargo.sh test --locked -p unknown-nova-core -p liquidlauncher-minecraft --features liquidlauncher-minecraft/auth
+      - name: Build native UNSIGNED production preview (not a debug binary)
+        shell: bash
+        env:
+          NOVA_RELEASE_CHANNEL: preview
+          CARGO_BUILD_JOBS: '2'
+          NO_STRIP: 'true'
+        run: |
+          set -euo pipefail
+          unset NOVA_UPDATER_PUBLIC_KEY TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+          cd crates/launcher
+          python3 ../../tools/ci-run.py node ../../ui/node_modules/@tauri-apps/cli/tauri.js build --ci --no-sign --target '${{ matrix.rust }}' --bundles '${{ matrix.bundles }}' --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked
+      - name: Stage architecture-labelled installers with checksums
+        shell: bash
+        run: python3 tools/stage-preview.py --bundle 'target/${{ matrix.rust }}/release/bundle' --target '${{ matrix.platform }}' --version "$NOVA_VERSION" --out preview-assets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nova-preview-installers-${{ matrix.platform }}
+          path: launcher/preview-assets/*
+          if-no-files-found: error
+  publish:
+    needs: [verify, installers]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: unknown-nova-development-client
+          path: verified-client
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nova-preview-installers-*
+          path: launcher-preview
+          merge-multiple: true
+      - name: Prepare matching client distribution and source
+        run: |
+          set -euo pipefail
+          python3 launcher/tools/build-release.py --client "$(find verified-client -name 'unknown-nova-0.1.0-dev+mc26.2.jar' -print -quit)" --out client-preview --version "$NOVA_VERSION" --sequence "$GITHUB_RUN_ID"
+          git archive --format=tar.gz --output=client-preview/unknown-nova-source.tar.gz HEAD
+          cp client-preview/unknown-nova-source.tar.gz launcher-preview/unknown-nova-source.tar.gz
+          cp launcher/LICENSE client-preview/LAUNCHER-LICENSE.txt
+          cp launcher/LICENSE launcher-preview/LAUNCHER-LICENSE.txt
+          cp launcher/releases/PREVIEW-INSTALLATION-DE.md client-preview/INSTALLATION-DE.md
+          cp launcher/releases/PREVIEW-INSTALLATION-DE.md launcher-preview/INSTALLATION-DE.md
+          python3 - <<'PY'
+          import importlib.util, pathlib
+          spec = importlib.util.spec_from_file_location('stage', 'launcher/tools/stage-preview.py')
+          stage = importlib.util.module_from_spec(spec); spec.loader.exec_module(stage)
+          stage.checksums(pathlib.Path('client-preview'))
+          stage.checksums(pathlib.Path('launcher-preview'))
+          # All advertised native targets must be present before ANY publication.
+          folder = pathlib.Path('launcher-preview')
+          expected = ['linux-x86_64.deb', 'linux-x86_64.AppImage', 'windows-x86_64-setup.exe', 'macos-aarch64.dmg', 'macos-x86_64.dmg']
+          for suffix in expected:
+              assert len(list(folder.glob('*-' + suffix))) == 1, suffix
+          PY
+      - name: Create complete drafts, then explicitly publish both as PRERELEASES
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "client-v$NOVA_VERSION" --target "$GITHUB_SHA" --draft --prerelease --title "Unknown Nova Mod $NOVA_VERSION — Minecraft 26.2" --notes-file launcher/releases/CLIENT-PREVIEW-NOTES.md client-preview/*
+          gh release create "launcher-v$NOVA_VERSION" --target "$GITHUB_SHA" --draft --prerelease --title "Unknown Nova Launcher $NOVA_VERSION — Windows, Linux, macOS" --notes-file launcher/releases/LAUNCHER-PREVIEW-NOTES.md launcher-preview/*
+          python3 launcher/tools/verify-preview-publication.py --version "$NOVA_VERSION" --commit "$GITHUB_SHA" --draft
+          gh release edit "client-v$NOVA_VERSION" --draft=false --prerelease
+          gh release edit "launcher-v$NOVA_VERSION" --draft=false --prerelease
+      - name: Verify public release assets and GitHub manifest digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 launcher/tools/verify-preview-publication.py --version "$NOVA_VERSION" --commit "$GITHUB_SHA"

@@ -14,6 +14,8 @@ mod native_smoke;
 #[cfg(debug_assertions)]
 mod launch_smoke;
 
+fn preview_channel() -> bool { option_env!("NOVA_RELEASE_CHANNEL") == Some("preview") }
+async fn latest_client(client: &reqwest::Client) -> Result<core::Manifest> { core::latest_in_channel(client, preview_channel()).await }
 const CREDENTIAL_SERVICE: &str = "net.unknownnova.launcher";
 fn root() -> Result<PathBuf> {
     #[cfg(debug_assertions)]
@@ -48,14 +50,14 @@ fn summary(account: &MinecraftAccount) -> Summary {
     Summary { name: account.get_username().to_owned(), microsoft: matches!(account, MinecraftAccount::MsaAccount { .. }) }
 }
 #[derive(Serialize)]
-struct Status { launcher_version: String, data_path: String, installed: Option<core::Installed>, account: Option<Summary>, settings: Settings, self_update_configured: bool }
+struct Status { launcher_version: String, data_path: String, installed: Option<core::Installed>, account: Option<Summary>, settings: Settings, self_update_configured: bool, preview_channel: bool }
 #[tauri::command]
 fn nova_status(state: State<NovaState>) -> Result<Status, String> {
     (|| -> Result<_> {
         let path = root()?;
         let mut current_settings = settings()?;
         current_settings.offline_mode = offline_mode()?;
-        Ok(Status { launcher_version: crate::LAUNCHER_VERSION.into(), data_path: path.display().to_string(), installed: core::read_installed(&path)?, account: state.account.lock().unwrap().as_ref().map(summary), settings: current_settings, self_update_configured: option_env!("NOVA_UPDATER_PUBLIC_KEY").is_some_and(|s| !s.is_empty()) })
+        Ok(Status { preview_channel: preview_channel(), launcher_version: crate::LAUNCHER_VERSION.into(), data_path: path.display().to_string(), installed: core::read_installed(&path)?, account: state.account.lock().unwrap().as_ref().map(summary), settings: current_settings, self_update_configured: option_env!("NOVA_UPDATER_PUBLIC_KEY").is_some_and(|s| !s.is_empty()) })
     })().map_err(error)
 }
 #[tauri::command]
@@ -165,7 +167,7 @@ async fn nova_latest() -> Result<core::Manifest, String> {
     require_network().map_err(error)?;
     #[cfg(debug_assertions)]
     if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some() { return Err("Native smoke test: release network disabled".into()); }
-    core::latest(&core::http().map_err(error)?).await.map_err(error)
+    latest_client(&core::http().map_err(error)?).await.map_err(error)
 }
 #[tauri::command]
 async fn nova_install(window: Window, state: State<'_, NovaState>) -> Result<core::Installed, String> {
@@ -176,7 +178,7 @@ async fn nova_install(window: Window, state: State<'_, NovaState>) -> Result<cor
     let (sender, cancelled) = oneshot::channel(); *state.cancel_work.lock().unwrap() = Some(sender);
     let result = tokio::select! {
         result = async {
-            let manifest = core::latest(&http).await?;
+            let manifest = latest_client(&http).await?;
             core::install(&path, manifest, &http, |s| { let _ = window.emit("nova-log", s); }).await
         } => result.map_err(error),
         _ = cancelled => Err("Installation abgebrochen. Vorheriger aktiver Stand bleibt erhalten.".into()),
@@ -199,7 +201,7 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
     ensure!((2048..=32768).contains(&preferences.memory_mb), "Ungültige RAM-Einstellung");
     let http = core::http()?;
     let installed = if !offline && preferences.auto_update {
-        let latest = core::latest(&http).await.context("Updateprüfung fehlgeschlagen. Für die installierte Version ausdrücklich Offline-Start wählen.")?;
+        let latest = latest_client(&http).await.context("Updateprüfung fehlgeschlagen. Für die installierte Version ausdrücklich Offline-Start wählen.")?;
         core::install(&path, latest, &http, |s| { let _ = window.emit("nova-log", s); }).await?
     } else { core::read_installed(&path)?.context("Noch keine Version installiert")? };
     core::verify(&path, &installed)?;

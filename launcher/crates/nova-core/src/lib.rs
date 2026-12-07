@@ -84,9 +84,13 @@ struct Release { tag_name: String, draft: bool, prerelease: bool, assets: Vec<Re
 struct ReleaseAsset { name: String, browser_download_url: String, digest: Option<String>, size: u64 }
 /// The highest sequence among published stable client releases in the bounded GitHub catalog.
 pub async fn latest(client: &reqwest::Client) -> Result<Manifest> {
+    latest_in_channel(client, false).await
+}
+/// Preview inclusion is explicit; stable launchers never silently opt into previews.
+pub async fn latest_in_channel(client: &reqwest::Client, include_previews: bool) -> Result<Manifest> {
     let releases: Vec<Release> = serde_json::from_slice(&bounded(client, CATALOG, 4 * 1024 * 1024).await?)?;
     let mut latest: Option<Manifest> = None;
-    for release in releases.into_iter().filter(|r| !r.draft && !r.prerelease && r.tag_name.starts_with("client-v")) {
+    for release in releases.into_iter().filter(|r| eligible_release(r, include_previews)) {
         if let Some(asset) = release.assets.iter().find(|a| a.name == MANIFEST_NAME) {
             ensure!(asset.size > 0 && asset.size <= MAX_MANIFEST as u64, "Invalid release manifest size");
             let url = format!("https://github.com/{REPOSITORY}/releases/download/{}/{MANIFEST_NAME}", release.tag_name);
@@ -100,7 +104,28 @@ pub async fn latest(client: &reqwest::Client) -> Result<Manifest> {
             if latest.as_ref().is_none_or(|old| manifest.sequence > old.sequence) { latest = Some(manifest); }
         }
     }
-    latest.context("No published stable Unknown Nova client release. CI artifacts are not releases.")
+    latest.context(if include_previews { "No published Unknown Nova client release in the preview channel. CI artifacts are not releases." } else { "No published stable Unknown Nova client release. CI artifacts are not releases." })
+}
+fn eligible_release(release: &Release, include_previews: bool) -> bool {
+    !release.draft && (!release.prerelease || include_previews) && release.tag_name.starts_with("client-v")
+}
+#[cfg(test)]
+mod channel_tests {
+    use super::*;
+    #[test]
+    fn stable_never_takes_preview_and_no_channel_takes_drafts_or_launcher_releases() {
+        for (tag, draft, prerelease, stable, preview) in [
+            ("client-v0.1.0", false, false, true, true),
+            ("client-v0.1.0-preview.1", false, true, false, true),
+            ("client-v0.1.0", true, false, false, false),
+            ("client-v0.1.0-preview.1", true, true, false, false),
+            ("launcher-v0.1.0", false, false, false, false),
+        ] {
+            let release = Release { tag_name: tag.into(), draft, prerelease, assets: vec![] };
+            assert_eq!(eligible_release(&release, false), stable);
+            assert_eq!(eligible_release(&release, true), preview);
+        }
+    }
 }
 /// Reject symlinks on existing path components. Not an adversarial filesystem sandbox.
 pub fn regular_path(path: &Path) -> Result<()> {

@@ -70,6 +70,7 @@
   <main>
     <header><div><span class="eyebrow">DEIN CLIENT. DEINE INSTANZ.</span><p>Willkommen bei Unknown Nova</p></div><button class="account-badge" on:click={() => page = 'account'}><span class="avatar">{status?.account?.name?.[0]?.toUpperCase() || 'N'}</span>{status?.account?.name || 'Nicht angemeldet'}</button></header>
     {#if !native}<div class="notice">Design-Vorschau im Browser. Installation, Anmeldung und Spielstart sind nur in der nativen Anwendung verfügbar; hier werden keine Aktionen simuliert.</div>{/if}
+    {#if status?.preview_channel}<div class="notice" role="status"><strong>Vorabversion · Preview-Kanal</strong><p>Dieser Launcher kann ausdrücklich auch veröffentlichte Nova-Vorabversionen installieren. Minecraft 26.2; 26.3 und Live-Injection nicht freigegeben. Unsignierte Pakete haben kein automatisches Launcher-Selbstupdate.</p></div>{/if}
     {#if preferences.offline_mode}<div class="notice" role="status">Offline-Modus aktiv. Nur vorbereitete Spieldateien verwenden; ein lokales Profil oder zuvor gemerktes Microsoft-Konto ist erforderlich.</div>{/if}
     {#if failure}<div class="notice error" role="alert"><strong>Vorgang nicht abgeschlossen</strong><p>{failure}</p></div>{/if}
     {#if message}<div class="notice" role="status">{message}</div>{/if}
