@@ -34,11 +34,17 @@ def run(package, install, data):
     if sys.platform == 'win32':
         if any(c.isspace() for c in str(install)): raise ValueError('NSIS /D requires an unquoted path without spaces')
         uninstaller = install / 'uninstall.exe'
+        temporary_uninstaller = disposable(Path(os.environ['RUNNER_TEMP'])/'nova-smoke-uninstall.exe')
         try:
             command([package, '/S', f'/D={install}'])
             native.run(install/'unknown-nova-launcher.exe', data)
         finally:
-            if uninstaller.is_file(): command([uninstaller, '/S', f'_?={install}'])
+            if uninstaller.is_file():
+                # _?= disables NSIS's asynchronous self-copy. Run an exact copy outside the
+                # installation so Windows does not lock the installed uninstaller against deletion.
+                shutil.copy2(uninstaller, temporary_uninstaller)
+                try: command([temporary_uninstaller, '/S', f'_?={install}'])
+                finally: temporary_uninstaller.unlink()
         if (install/'unknown-nova-launcher.exe').exists() or uninstaller.exists():
             raise ValueError('NSIS uninstaller left application executables behind')
     elif sys.platform == 'darwin':
