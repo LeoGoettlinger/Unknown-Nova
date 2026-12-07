@@ -29,3 +29,6 @@ validation/*
 !validation/builder-redstone/
 validation/builder-redstone/*
 !validation/builder-redstone/builder-demo-pass.txt
+
+# Isolated, unapproved 26.3 experiment output (never source or release evidence).
+**/build-26.3/

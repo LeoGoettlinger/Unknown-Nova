@@ -1,7 +1,15 @@
 plugins {
     id 'net.fabricmc.fabric-loom' version '1.17.21'
 }
+// The default remains the verified 26.2 target. 26.3 is an isolated experimental gate,
+// not a widened compatibility range or an automatically published launcher release.
+def novaTarget = providers.gradleProperty('novaTarget').getOrElse('26.2')
+if (!(novaTarget in ['26.2', '26.3'])) throw new GradleException('novaTarget must be 26.2 or 26.3')
 version = '0.1.0-dev+mc26.2'
+if (novaTarget == '26.3') {
+    version = '0.1.0-experimental+mc26.3'
+    layout.buildDirectory = layout.projectDirectory.dir('build-26.3')
+}
 group = 'dev.unknownnova'
 base { archivesName = 'unknown-nova' }
 repositories {
@@ -10,15 +18,25 @@ repositories {
     maven { url = uri('https://maven.dimaskama.net/releases'); content { includeGroup 'net.dimaskama' } }
 }
 dependencies {
-    minecraft 'com.mojang:minecraft:26.2'
-    implementation 'net.fabricmc:fabric-loader:0.19.3'
-    implementation 'net.fabricmc.fabric-api:fabric-api:0.155.2+26.2'
+    if (novaTarget == '26.2') {
+        minecraft 'com.mojang:minecraft:26.2'
+        implementation 'net.fabricmc:fabric-loader:0.19.3'
+        implementation 'net.fabricmc.fabric-api:fabric-api:0.155.2+26.2'
+    } else {
+        minecraft 'com.mojang:minecraft:26.3'
+        implementation 'net.fabricmc:fabric-loader:0.20.1'
+        implementation 'net.fabricmc.fabric-api:fabric-api:0.169.0+26.3'
+    }
     for (artifact in ['imgui-java-binding', 'imgui-java-lwjgl3', 'imgui-java-natives-windows', 'imgui-java-natives-linux', 'imgui-java-natives-macos']) {
         implementation include("io.github.spair:${artifact}:1.90.0")
     }
     implementation include('io.netty:netty-codec-socks:4.2.15.Final')
     implementation include('io.netty:netty-handler-proxy:4.2.15.Final')
-    implementation include('net.dimaskama:mcef-modern:0.3.3+mc26.2.jcef146.0.10')
+    if (novaTarget == '26.2') {
+        implementation include('net.dimaskama:mcef-modern:0.3.3+mc26.2.jcef146.0.10')
+    } else {
+        implementation include('net.dimaskama:mcef-modern:0.3.3+mc26.3.jcef146.0.10')
+    }
     implementation 'me.friwi:jcef-api:jcef-d3de827+cef-146.0.10+g8219561+chromium-146.0.7680.179'
     implementation 'me.friwi:jcefmaven:146.0.10'
 }
@@ -29,6 +47,20 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ['-Xmaxerrs', '1000']
 }
 java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
+
+tasks.processResources.inputs.property('novaTarget', novaTarget)
+if (novaTarget == '26.3') {
+    tasks.processResources.doLast {
+        def metadata = destinationDir.toPath().resolve('fabric.mod.json').toFile()
+        def json = new groovy.json.JsonSlurper().parse(metadata)
+        json.version = project.version.toString()
+        json.description = 'Unknown Nova experimental Minecraft 26.3 build. Not released or runtime-approved.'
+        json.depends.minecraft = '~26.3'
+        json.depends.fabricloader = '>=0.20.1'
+        json.depends['fabric-api'] = '>=0.169.0+26.3'
+        metadata.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json))
+    }
+}
 
 // Opt-in disposable-world test. Never included in the normal distribution.
 if (project.hasProperty('smokeTest') || project.hasProperty('builderTest') || project.hasProperty('susChunkTest') || project.hasProperty('vanillaUiTest')) {

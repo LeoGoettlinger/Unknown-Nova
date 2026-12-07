@@ -1,0 +1,49 @@
+name: Experimental Minecraft 26.3 compatibility (NOT a release)
+on:
+  push:
+    paths: ['unknown-nova/Spectre-26.2/**', '.github/workflows/compatibility-26.3.yml']
+  pull_request:
+    paths: ['unknown-nova/Spectre-26.2/**', '.github/workflows/compatibility-26.3.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nova-experimental-26-3-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compile-and-unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.5.1'
+      - name: Isolated experimental target build and existing unit checks
+        working-directory: unknown-nova
+        run: python3 ../launcher/tools/ci-run.py gradle --no-daemon -PnovaTarget=26.3 :Spectre-26.2:build
+      - name: Check target metadata is isolated (NOT runtime compatibility)
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, zipfile
+          jars = list(pathlib.Path('unknown-nova/Spectre-26.2/build-26.3/libs').glob('unknown-nova-0.1.0-experimental+mc26.3.jar'))
+          assert len(jars) == 1, 'Missing isolated experimental artifact'
+          with zipfile.ZipFile(jars[0]) as jar:
+              value = json.loads(jar.read('fabric.mod.json'))
+              assert value['id'] == 'unknown-nova' and value['depends']['minecraft'] == '~26.3'
+              assert value['depends']['fabricloader'] == '>=0.20.1'
+              assert value['depends']['fabric-api'] == '>=0.169.0+26.3'
+          source = json.loads(pathlib.Path('unknown-nova/Spectre-26.2/src/main/resources/fabric.mod.json').read_text())
+          assert source['depends']['minecraft'] == '~26.2', 'Default support must not silently widen'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nova-26.3-experimental-diagnostics-NOT-A-RELEASE
+          path: |
+            unknown-nova/Spectre-26.2/build-26.3/reports/
+          if-no-files-found: ignore
