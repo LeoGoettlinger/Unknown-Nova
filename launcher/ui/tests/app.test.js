@@ -29,3 +29,9 @@ test('remembered offline mode suppresses startup network and is exposed in setti
   assert.ok(source.includes('!preferences.offline_mode && status.self_update_configured'));
   assert.ok(source.includes('play(preferences.offline_mode)'));
 });
+test('user actions wait for initialization while startup may acquire the action gate', () => {
+  assert.ok(source.includes('if (!native || busy || (!initialized && !startup)) return;'));
+  assert.ok(source.includes('}, true);'));
+  assert.ok(source.includes('disabled={!native || !initialized || busy'));
+  assert.ok(source.includes('data-ready={initialized}'));
+});
