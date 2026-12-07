@@ -22,7 +22,7 @@ jobs:
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.5.1'
+          gradle-version: '9.8.0'
       - name: Isolated experimental target build and existing unit checks
         working-directory: unknown-nova
         run: python3 ../launcher/tools/ci-run.py gradle --no-daemon -PnovaTarget=26.3 :Spectre-26.2:build

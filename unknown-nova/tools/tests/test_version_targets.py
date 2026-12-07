@@ -25,4 +25,5 @@ class VersionTargetContracts(unittest.TestCase):
         workflow = (ROOT/'.github/workflows/compatibility-26.3.yml').read_text()
         self.assertIn('unknown-nova/settings.gradle', workflow)
         self.assertIn('-PnovaTarget=26.3', workflow)
+        self.assertIn("gradle-version: '9.8.0'", workflow)
         self.assertNotIn('continue-on-error: true', workflow)
