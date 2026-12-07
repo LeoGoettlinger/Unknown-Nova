@@ -21,10 +21,10 @@ def disposable(path):
     return path
 
 
-def command(args):
-    result = subprocess.run([str(a) for a in args], capture_output=True, text=True, errors='replace', timeout=180)
+def command(args, *, input_text=None):
+    result = subprocess.run([str(a) for a in args], capture_output=True, text=True, errors='replace', timeout=180, input=input_text)
     if result.returncode:
-        raise RuntimeError(f'Installer command failed ({result.returncode}): {result.stdout[-6000:]}\n{result.stderr[-6000:]}')
+        raise RuntimeError(f'{Path(str(args[0])).name} command failed ({result.returncode}): {result.stdout[-6000:]}\n{result.stderr[-6000:]}')
 
 
 def run(package, install, data):
@@ -51,7 +51,8 @@ def run(package, install, data):
         mount = disposable(Path(os.environ['RUNNER_TEMP'])/'nova-smoke-dmg-mount')
         mount.mkdir(); attached = False
         try:
-            command(['hdiutil', 'attach', '-readonly', '-nobrowse', '-mountpoint', mount, package]); attached = True
+            # The DMG embeds the retained GPL license; explicitly accept it for this CI installation.
+            command(['hdiutil', 'attach', '-readonly', '-nobrowse', '-mountpoint', mount, package], input_text='Y\n'); attached = True
             apps = list(mount.glob('*.app'))
             if len(apps) != 1: raise ValueError('Expected exactly one app in DMG')
             install.mkdir()

@@ -67,6 +67,33 @@ class PackageSafetyChecks(unittest.TestCase):
             self.assertFalse((root/'nova-smoke-uninstall.exe').exists())
             self.assertTrue((data/package.native.SENTINEL).is_file())
 
+    def test_mac_dmg_explicitly_accepts_license_mounts_copies_and_removes_only_app(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve(); dmg = root/'Nova.dmg'; dmg.write_bytes(b'fixture')
+            install, data = root/'install', root/'data'; calls = []
+            def execute(args, *, input_text=None):
+                calls.append((args, input_text))
+                mount = root/'nova-smoke-dmg-mount'
+                if args[1] == 'attach':
+                    self.assertEqual(input_text, 'Y\n')
+                    binary = mount/'Unknown Nova Launcher.app/Contents/MacOS/unknown-nova-launcher'
+                    binary.parent.mkdir(parents=True); binary.write_bytes(b'app')
+                elif args[1] == 'detach': shutil.rmtree(mount/'Unknown Nova Launcher.app')
+                else: self.fail('unexpected command')
+            def native_run(binary, target):
+                self.assertEqual(binary.read_bytes(), b'app')
+                self.assertTrue(binary.is_relative_to(install))
+                target.mkdir(); sentinel = target/package.native.SENTINEL; sentinel.parent.mkdir(parents=True)
+                sentinel.write_text('retain-user-data'); (target/'settings.json').write_text('{"memory_mb":7168}')
+            with patch.dict(os.environ, RUNNER_TEMP=str(root)), patch.object(package.sys, 'platform', 'darwin'), \
+                 patch.object(package, 'command', side_effect=execute), patch.object(package.native, 'run', side_effect=native_run):
+                package.run(dmg, install, data)
+            self.assertEqual(len(calls), 2)
+            self.assertFalse(install.exists())
+            self.assertFalse((root/'nova-smoke-dmg-mount').exists())
+            self.assertTrue((data/package.native.SENTINEL).is_file())
+
 
 class CommandDiagnosticsChecks(unittest.TestCase):
     def test_preserves_failure_status_and_emits_annotation(self):
