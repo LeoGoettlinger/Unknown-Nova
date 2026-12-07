@@ -7,6 +7,7 @@ use std::{fs, path::PathBuf, sync::{atomic::{AtomicBool, Ordering}, Mutex}, io::
 use tauri::{Emitter, Manager, State, Window};
 use tokio::sync::oneshot;
 use unknown_nova_core as core;
+use core::profiles::Selection;
 
 #[cfg(debug_assertions)]
 mod native_smoke;
@@ -70,6 +71,19 @@ fn nova_settings(value: Settings, state: State<NovaState>) -> Result<(), String>
 #[tauri::command]
 async fn nova_restore_account(state: State<'_, NovaState>) -> Result<Option<Summary>, String> {
     let _busy = Busy::enter(&state).map_err(error)?;
+    let selection = core::profiles::read(&root().map_err(error)?).map_err(error)?;
+    *state.account.lock().unwrap() = None; state.remember.store(false, Ordering::SeqCst);
+    match selection {
+        Some(Selection::None) => return Ok(None),
+        Some(Selection::Offline { name }) => {
+            let account = MinecraftAccount::auth_offline(name).await;
+            let value = summary(&account);
+            *state.account.lock().unwrap() = Some(account);
+            state.remember.store(false, Ordering::SeqCst);
+            return Ok(Some(value));
+        },
+        Some(Selection::Microsoft) | None => {},
+    }
     #[cfg(debug_assertions)]
     if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some() { return Ok(None); }
     let value = tokio::task::spawn_blocking(|| -> Result<Option<String>> {
@@ -82,6 +96,20 @@ async fn nova_restore_account(state: State<'_, NovaState>) -> Result<Option<Summ
         let result = summary(&account); *state.account.lock().unwrap() = Some(account); state.remember.store(true, Ordering::SeqCst); return Ok(Some(result));
     }
     Ok(None)
+}
+#[tauri::command]
+async fn nova_offline_profile(state: State<'_, NovaState>, name: String, remember: bool) -> Result<Summary, String> {
+    let _busy = Busy::enter(&state).map_err(error)?;
+    core::profiles::validate_name(&name).map_err(error)?;
+    let path = root().map_err(error)?; let _lock = core::acquire(&path).map_err(error)?;
+    // An explicit None preference prevents an older Microsoft session unexpectedly restoring
+    // after a deliberately ephemeral local profile. It contains no name or tokens.
+    let selection = if remember { Selection::Offline { name: name.clone() } } else { Selection::None };
+    core::profiles::select(&path, selection).map_err(error)?;
+    let account = MinecraftAccount::auth_offline(name).await;
+    let value = summary(&account); *state.account.lock().unwrap() = Some(account);
+    state.remember.store(false, Ordering::SeqCst);
+    Ok(value)
 }
 async fn save_account(account: &MinecraftAccount) -> Result<()> {
     let value = serde_json::to_string(account)?;
@@ -99,6 +127,8 @@ async fn nova_login(window: Window, state: State<'_, NovaState>, remember: bool)
     let result = tokio::select! { value = login => value.map_err(|_| "Microsoft-Anmeldung fehlgeschlagen oder abgelaufen. Bitte erneut versuchen; keine Passwörter im Launcher eingeben.".to_owned()), _ = cancelled => Err("Anmeldung abgebrochen".to_owned()) };
     *state.cancel_login.lock().unwrap() = None;
     let account = result?;
+    let path = root().map_err(error)?; let _lock = core::acquire(&path).map_err(error)?;
+    core::profiles::select(&path, Selection::None).map_err(error)?;
     let result = summary(&account);
     let saved = if remember { save_account(&account).await.is_ok() } else { true };
     *state.account.lock().unwrap() = Some(account);
@@ -107,8 +137,9 @@ async fn nova_login(window: Window, state: State<'_, NovaState>, remember: bool)
         let cleared = tokio::task::spawn_blocking(|| -> Result<()> {
             match keyring::Entry::new(CREDENTIAL_SERVICE, "minecraft")?.delete_credential() { Ok(()) | Err(keyring::Error::NoEntry) => Ok(()), Err(e) => Err(e.into()) }
         }).await;
-        if !matches!(cleared, Ok(Ok(()))) { return Err("Angemeldet nur für diese Sitzung. Ein früherer Eintrag im OS-Kontospeicher konnte nicht gelöscht werden; bitte dort entfernen, sonst kann beim nächsten Start das frühere Konto wiederhergestellt werden.".into()); }
+        if !matches!(cleared, Ok(Ok(()))) { return Err("Angemeldet nur für diese Sitzung. Ein früherer Eintrag im OS-Kontospeicher konnte nicht gelöscht werden; bitte dort entfernen. Die automatische Wiederherstellung ist deaktiviert.".into()); }
     }
+    if remember && saved { core::profiles::select(&path, Selection::Microsoft).map_err(error)?; }
     if !saved { return Err("Angemeldet, aber OS-Kontospeicher konnte nicht schreiben. Das Konto gilt nur für diese Sitzung; ein früherer gespeicherter Eintrag kann noch vorhanden sein.".into()); }
     Ok(result)
 }
@@ -117,8 +148,12 @@ fn nova_cancel_login(state: State<NovaState>) { if let Some(cancel) = state.canc
 #[tauri::command]
 async fn nova_logout(state: State<'_, NovaState>) -> Result<(), String> {
     let _busy = Busy::enter(&state).map_err(error)?;
+    let path = root().map_err(error)?; let _lock = core::acquire(&path).map_err(error)?;
+    core::profiles::select(&path, Selection::None).map_err(error)?;
     *state.account.lock().unwrap() = None;
     state.remember.store(false, Ordering::SeqCst);
+    #[cfg(debug_assertions)]
+    if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some() { return Ok(()); }
     tokio::task::spawn_blocking(|| -> Result<()> {
         match keyring::Entry::new(CREDENTIAL_SERVICE, "minecraft")?.delete_credential() { Ok(()) | Err(keyring::Error::NoEntry) => Ok(()), Err(e) => Err(e.into()) }
     }).await.map_err(|_| "OS-Kontospeicherfehler".to_owned())?.map_err(|_| "Sitzung beendet. OS-Kontospeicher konnte nicht bereinigt werden; bitte dort den Minecraft-Eintrag entfernen.".to_owned())
@@ -173,8 +208,9 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
     ensure!(parent.id == "26.2", "Ungültiges Minecraft-Startprofil"); profile.merge(parent)?;
     let account: MinecraftAccount = {
         let guard = state.account.lock().unwrap();
-        serde_json::from_value(serde_json::to_value(guard.as_ref().context("Bitte mit einem Minecraft-Java-Konto anmelden")?)?)?
+        serde_json::from_value(serde_json::to_value(guard.as_ref().context("Bitte ein Microsoft-Konto oder lokales Offline-Profil auswählen")?)?)?
     };
+    let user_type = if matches!(&account, MinecraftAccount::OfflineAccount { .. }) { "legacy" } else { "msa" };
     let (name, uuid, access_token) = match account {
         MinecraftAccount::MsaAccount { state: auth_state, name, id } => {
             if offline { (name, id.to_string(), "-".to_owned()) }
@@ -189,7 +225,10 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
                 (name, id.to_string(), token.access_token)
             }
         },
-        _ => anyhow::bail!("Offline-Start erfordert ein zuvor gültig angemeldetes Minecraft-Java-Konto"),
+        MinecraftAccount::OfflineAccount { name, id } => {
+            core::profiles::validate_name(&name)?;
+            (name, id.to_string(), "-".to_owned())
+        },
     };
     let java_distribution = if preferences.java_path.trim().is_empty() { DistributionSelection::default() } else {
         DistributionSelection::Custom(preferences.java_path.clone())
@@ -207,7 +246,7 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
     let mods = [release.join("unknown-nova.jar"), release.join("fabric-api.jar")].iter().map(|p| p.to_string_lossy().to_string()).collect::<Vec<_>>().join(separator);
     let (sender, receiver) = oneshot::channel(); *state.stop.lock().unwrap() = Some(sender);
     let output = Output { window, token: access_token.clone() };
-    let parameters = StartParameter { launcher_name: "UnknownNovaLauncher", launcher_version: crate::LAUNCHER_VERSION, java_distribution, jvm_args: vec![format!("-Dfabric.addMods={mods}")], memory: preferences.memory_mb, auth_player_name: name, auth_uuid: uuid, auth_access_token: access_token, auth_xuid: String::new(), clientid: JAVA_TITLE_ID.to_string(), user_type: "msa".into(), keep_launcher_open: true, concurrent_downloads: 8, vanilla_integration: MinecraftInstallationOptions::default(), language: "de_de".into() };
+    let parameters = StartParameter { launcher_name: "UnknownNovaLauncher", launcher_version: crate::LAUNCHER_VERSION, java_distribution, jvm_args: vec![format!("-Dfabric.addMods={mods}")], memory: preferences.memory_mb, auth_player_name: name, auth_uuid: uuid, auth_access_token: access_token, auth_xuid: String::new(), clientid: JAVA_TITLE_ID.to_string(), user_type: user_type.into(), keep_launcher_open: true, concurrent_downloads: 8, vanilla_integration: MinecraftInstallationOptions::default(), language: "de_de".into() };
     let data = LauncherData { on_stdout: |o: &Output, bytes| { o.log(&String::from_utf8_lossy(bytes)); Ok(()) }, on_stderr: |o: &Output, bytes| { o.log(&String::from_utf8_lossy(bytes)); Ok(()) }, on_log: |o: &Output, text| { o.log(text); Ok(()) }, on_progress: |o: &Output, update| { let _ = o.window.emit("nova-progress", update); Ok(()) }, on_start: |o: &Output, pid| { let _ = o.window.emit("nova-running", pid); }, hide_window: |_| {}, data: Box::new(output), terminator: receiver };
     let game = path.join("instances").join("default"); core::regular_path(&game)?;
     let result = launcher::launch(&path.join("minecraft-cache"), &game, JavaRequirement { major: 25, preferred: None, packages: &packages }, profile, parameters, data).await;
@@ -229,6 +268,23 @@ async fn nova_play(window: Window, state: State<'_, NovaState>, offline: bool) -
 fn nova_cancel_work(state: State<NovaState>) { if let Some(cancel) = state.cancel_work.lock().unwrap().take() { let _ = cancel.send(()); } }
 #[tauri::command]
 fn nova_stop(state: State<NovaState>) { if let Some(stop) = state.stop.lock().unwrap().take() { let _ = stop.send(()); } }
+#[tauri::command]
+async fn nova_minecraft_processes() -> Result<Vec<core::injection::Candidate>, String> {
+    tokio::task::spawn_blocking(|| -> Result<Vec<core::injection::Candidate>> {
+        use sysinfo::{System, ProcessesToUpdate, ProcessRefreshKind, UpdateKind};
+        let mut system = System::new()?;
+        system.refresh_processes_specifics(ProcessesToUpdate::All, true,
+            ProcessRefreshKind::nothing().with_cmd(UpdateKind::Always).with_exe(UpdateKind::OnlyIfNotSet));
+        let mut result = Vec::new();
+        for (pid, process) in system.processes() {
+            let executable = process.exe().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| process.name().to_string_lossy().to_string());
+            let args = process.cmd().iter().map(|a| a.to_string_lossy().to_string()).collect::<Vec<_>>();
+            // Never return/log command lines, paths, usernames, access tokens or environment.
+            if let Some(candidate) = core::injection::classify(pid.as_u32(), &executable, &args) { result.push(candidate); }
+        }
+        result.sort_by_key(|p| p.pid); result.truncate(32); Ok(result)
+    }).await.map_err(|_| "Lokale Prozessabfrage fehlgeschlagen".to_owned())?.map_err(error)
+}
 #[tauri::command]
 fn nova_open_microsoft(url: String) -> Result<(), String> {
     let parsed = reqwest::Url::parse(&url).map_err(|_| "Ungültige Microsoft-URL".to_owned())?;
@@ -259,5 +315,5 @@ pub fn run() {
         if let tauri::WindowEvent::CloseRequested { api, .. } = event {
             if window.state::<NovaState>().busy.load(Ordering::SeqCst) { api.prevent_close(); let _ = window.emit("nova-log", "Bitte den laufenden Vorgang abschließen bzw. das Spiel beenden, bevor der Launcher geschlossen wird."); }
         }
-    }).invoke_handler(tauri::generate_handler![nova_status, nova_settings, nova_restore_account, nova_login, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
+    }).invoke_handler(tauri::generate_handler![nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
 }

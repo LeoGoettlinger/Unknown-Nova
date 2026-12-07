@@ -103,3 +103,15 @@ jobs:
             launcher/target/debug/bundle/nsis/*-setup.exe
             launcher/target/debug/bundle/dmg/*.dmg
           if-no-files-found: error
+  target-feasibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read-only Minecraft 26.2 / 26.3 upstream availability (NOT compatibility)
+        run: python3 launcher/tools/check-targets.py --out target-availability.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nova-target-availability-NOT-A-COMPATIBILITY-PROOF
+          path: target-availability.json
+          if-no-files-found: error

@@ -17,8 +17,11 @@ class NativeSmokeDriverChecks(unittest.TestCase):
         def status(ram, offline):
             return {'data_path': str(data), 'account': None, 'installed': None,
                     'settings': {'memory_mb': ram, 'offline_mode': offline, 'java_path': ''}}
-        return {'phase': phase, 'offline_commands_blocked': 4, 'invalid_settings_rejected': 2 if phase == 'fresh' else 0,
+        value = {'phase': phase, 'local_profile_checked': True, 'offline_commands_blocked': 4, 'invalid_settings_rejected': 2 if phase == 'fresh' else 0,
                 'initial': status(before_ram, before_offline), 'status': status(after_ram, after_offline)}
+        if phase == 'restore': value['initial']['account'] = {'name': 'Local_Nova', 'microsoft': False}
+        if phase != 'cli': value['status']['account'] = {'name': 'Local_Nova' if phase == 'fresh' else 'SessionOnly', 'microsoft': False}
+        return value
 
     def test_accepts_only_expected_fresh_restore_and_cli_status(self):
         with tempfile.TemporaryDirectory() as d:

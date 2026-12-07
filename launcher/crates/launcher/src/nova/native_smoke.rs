@@ -22,8 +22,15 @@ pub fn setup(app: &mut tauri::App) -> Result<()> {
                 let _ = std::fs::write(expected.join("native-smoke-error.json"), event.payload());
                 handle.exit(3); return;
             }
+            let account = &value["status"]["account"];
+            let profile_ok = match expected_phase.as_str() {
+                "fresh" => account["name"] == "Local_Nova" && account["microsoft"] == false,
+                "restore" => account["name"] == "SessionOnly" && account["microsoft"] == false,
+                "cli" => account.is_null(),
+                _ => false,
+            };
             if value["status"]["data_path"].as_str() == Some(expected.to_string_lossy().as_ref())
-                && value["status"]["account"].is_null() && value["status"]["installed"].is_null() {
+                && profile_ok && value["status"]["installed"].is_null() {
                 if std::fs::write(&result_path, event.payload()).is_ok() { handle.exit(0); }
             }
         }

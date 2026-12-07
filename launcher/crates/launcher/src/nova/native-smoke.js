@@ -7,7 +7,9 @@ async function (phase) {
   const report = payload => invoke('plugin:event|emit', {event: 'nova-native-smoke', payload: {phase, ...payload}});
   try {
     const initial = await invoke('nova_status');
-    assert(!initial.account && !initial.installed, 'Expected isolated, unauthenticated test data');
+    assert(!initial.installed, 'Expected isolated test data without a game installation');
+    const restoredName = phase === 'restore' ? 'Local_Nova' : null;
+    assert((initial.account?.name ?? null) === restoredName && (!initial.account || initial.account.microsoft === false), 'Unexpected restored local profile');
     const expected = {fresh: [4096, false], restore: [6144, true], cli: [7168, true]}[phase];
     assert(initial.settings.memory_mb === expected[0] && initial.settings.offline_mode === expected[1], 'Initial persisted/CLI settings mismatch');
     if (phase === 'fresh') {
@@ -32,7 +34,26 @@ async function (phase) {
     if (phase === 'restore') {
       await invoke('nova_settings', {value: {...offline.settings, memory_mb: 7168, offline_mode: false}});
     }
-    await report({initial, status: await invoke('nova_status'), offline_commands_blocked: 4, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
+    if (phase === 'fresh') {
+      const local = await invoke('nova_offline_profile', {name: 'Local_Nova', remember: true});
+      assert(local.name === 'Local_Nova' && local.microsoft === false, 'Local profile misrepresented as Microsoft');
+      for (const name of ['../bad', 'ab', 'bad\nname']) {
+        let rejected = false;
+        try { await invoke('nova_offline_profile', {name, remember: true}); } catch { rejected = true; }
+        assert(rejected, 'Invalid local profile accepted');
+      }
+      assert((await invoke('nova_status')).account.name === 'Local_Nova', 'Rejected name changed active profile');
+    }
+    if (phase === 'restore') {
+      await invoke('nova_offline_profile', {name: 'SessionOnly', remember: false});
+      assert((await invoke('nova_status')).account.name === 'SessionOnly', 'Ephemeral profile not active');
+    }
+    if (phase === 'cli') {
+      const candidates = await invoke('nova_minecraft_processes');
+      assert(Array.isArray(candidates) && candidates.every(p => p.live_injection_available === false && !('cmd' in p) && !('args' in p)), 'Process scan leaked arguments or claimed injection');
+      await invoke('nova_logout');
+    }
+    await report({initial, status: await invoke('nova_status'), offline_commands_blocked: 4, local_profile_checked: true, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
   } catch (e) {
     await report({error: String(e)});
   }

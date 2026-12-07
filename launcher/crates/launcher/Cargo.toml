@@ -25,6 +25,7 @@ tracing-appender = "^0.2"
 
 tokio.workspace = true
 sys-locale = "0.3"
+sysinfo = "0.40.5"
 anyhow.workspace = true
 backon.workspace = true
 dirs.workspace = true

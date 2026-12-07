@@ -12,11 +12,13 @@ SENTINEL = Path('instances/default/saves/foreign-world/sentinel.txt')
 
 def validate(value, phase, data):
     before_ram, before_offline, after_ram, after_offline = PHASES[phase]
-    if value.get('phase') != phase or value.get('offline_commands_blocked') != 4:
+    if value.get('phase') != phase or value.get('offline_commands_blocked') != 4 or value.get('local_profile_checked') is not True:
         raise ValueError('Missing native offline gate checks')
     for name, ram, offline in [('initial', before_ram, before_offline), ('status', after_ram, after_offline)]:
         status = value[name]
-        if Path(status['data_path']).resolve() != data or status['account'] is not None or status['installed'] is not None:
+        expected_name = ('Local_Nova' if phase == 'restore' else None) if name == 'initial' else {'fresh': 'Local_Nova', 'restore': 'SessionOnly', 'cli': None}[phase]
+        expected_account = {'name': expected_name, 'microsoft': False} if expected_name else None
+        if Path(status['data_path']).resolve() != data or status['account'] != expected_account or status['installed'] is not None:
             raise ValueError('Unexpected data/account/installation in native smoke')
         settings = status['settings']
         if settings['memory_mb'] != ram or settings['offline_mode'] is not offline or settings['java_path']:
@@ -47,8 +49,11 @@ def run(binary, data):
         persisted = json.loads((data / 'settings.json').read_text(encoding='utf-8'))
         if persisted['memory_mb'] != (6144 if phase == 'fresh' else 7168) or persisted['offline_mode'] is not (phase == 'fresh'):
             raise ValueError('CLI override leaked into disk settings / settings not persisted')
+        selection = json.loads((data/'profile-selection.json').read_text(encoding='utf-8'))
+        expected_selection = {'kind': 'offline', 'name': 'Local_Nova'} if phase == 'fresh' else {'kind': 'none'}
+        if selection != {'schema': 1, 'profile': expected_selection}: raise ValueError('Local profile persistence/ephemeral selection mismatch')
         if sentinel.read_text(encoding='utf-8') != 'retain-user-data': raise ValueError('Foreign world changed')
-        print(f'PASS real native UI/IPC: {phase}, persistent settings and four offline gates', flush=True)
+        print(f'PASS real native UI/IPC: {phase}, persistent settings, local profiles and four offline gates', flush=True)
 
 
 if __name__ == '__main__':

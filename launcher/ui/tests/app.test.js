@@ -35,3 +35,13 @@ test('user actions wait for initialization while startup may acquire the action 
   assert.ok(source.includes('disabled={!native || !initialized || busy'));
   assert.ok(source.includes('data-ready={initialized}'));
 });
+test('local profiles and read-only Inject workspace are explicit, not a fake successful injection', () => {
+  assert.match(source, /Konten & Profile/);
+  assert.match(source, /nova_offline_profile/);
+  assert.match(source, /Lokales Offline-Profil/);
+  assert.match(source, /rememberLocal = false/);
+  assert.match(source, /nova_minecraft_processes/);
+  assert.match(source, /Live-Injection nicht verfügbar/);
+  assert.match(source, /Portierung noch offen/);
+  assert.doesNotMatch(source, /invoke\(['"](?:inject|attach_agent|kill_process)/);
+});

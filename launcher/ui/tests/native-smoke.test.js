@@ -7,15 +7,25 @@ const exercise = new Function('window', 'document', 'phase', `return (${source})
 
 function environment(settings, options = {}) {
   const calls = [], reports = [];
+  const profile = options.profile || {selection: {kind: 'none'}};
+  let account = profile.selection.kind === 'offline' ? {name: profile.selection.name, microsoft: false} : null;
   const window = {__TAURI_INTERNALS__: {invoke: async (command, args) => {
     calls.push(command);
-    if (command === 'nova_status') return {data_path: '/isolated-test', account: null, installed: null,
+    if (command === 'nova_status') return {data_path: '/isolated-test', account, installed: null,
       settings: {...settings, offline_mode: options.cli || settings.offline_mode}};
     if (command === 'nova_settings') {
       const value = args.value;
       if (value.memory_mb < 2048 || /[\n\r\0]/.test(value.java_path)) throw 'Invalid settings';
       Object.assign(settings, value); return;
     }
+    if (command === 'nova_offline_profile') {
+      if (!/^[A-Za-z0-9_]{3,16}$/.test(args.name)) throw 'Invalid name';
+      account = {name: args.name, microsoft: false};
+      profile.selection = args.remember ? {kind: 'offline', name: args.name} : {kind: 'none'};
+      return account;
+    }
+    if (command === 'nova_logout') { profile.selection = {kind: 'none'}; account = null; return; }
+    if (command === 'nova_minecraft_processes') return [];
     if (command === 'plugin:event|emit') { reports.push(args.payload); return; }
     if (!options.allowNetworkCommand && (options.cli || settings.offline_mode)) throw 'Offline-Modus aktiv';
     return null;
@@ -27,8 +37,9 @@ function environment(settings, options = {}) {
 
 test('smoke script verifies fresh writes, restart restoration and non-persistent CLI override', async () => {
   const settings = {memory_mb: 4096, java_path: '', auto_update: true, offline_mode: false};
+  const profile = {selection: {kind: 'none'}};
   for (const phase of ['fresh', 'restore', 'cli']) {
-    const env = environment(settings, {cli: phase === 'cli'});
+    const env = environment(settings, {cli: phase === 'cli', profile});
     await exercise(env.window, env.document, phase);
     assert.equal(env.reports.length, 1);
     assert.equal(env.reports[0].error, undefined);
