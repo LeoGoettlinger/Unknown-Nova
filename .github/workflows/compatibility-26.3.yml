@@ -1,9 +1,9 @@
 name: Experimental Minecraft 26.3 compatibility (NOT a release)
 on:
   push:
-    paths: ['unknown-nova/Spectre-26.2/**', '.github/workflows/compatibility-26.3.yml']
+    paths: ['unknown-nova/Spectre-26.2/**', 'unknown-nova/settings.gradle', 'unknown-nova/gradle.properties', '.github/workflows/compatibility-26.3.yml']
   pull_request:
-    paths: ['unknown-nova/Spectre-26.2/**', '.github/workflows/compatibility-26.3.yml']
+    paths: ['unknown-nova/Spectre-26.2/**', 'unknown-nova/settings.gradle', 'unknown-nova/gradle.properties', '.github/workflows/compatibility-26.3.yml']
   workflow_dispatch:
 permissions:
   contents: read
