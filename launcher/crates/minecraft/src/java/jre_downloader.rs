@@ -249,7 +249,7 @@ async fn running_version(java: &Path) -> Result<JavaVersion> {
     #[cfg(windows)]
     command.creation_flags(0x0800_0000);
 
-    let output = timeout(Duration::from_secs(15), command.output()).await??;
+    let output = timeout(Duration::from_secs(15), super::runtime::executable_output(&mut command)).await??;
     let report = String::from_utf8_lossy(&output.stderr);
     ensure!(
         output.status.success(),

@@ -8,7 +8,7 @@ permissions:
   contents: read
 concurrency:
   group: nova-preview-publication
-  cancel-in-progress: false
+  cancel-in-progress: true
 env:
   NOVA_VERSION: 0.1.0-preview.1
 jobs:
@@ -27,7 +27,8 @@ jobs:
             rust: x86_64-pc-windows-msvc
             platform: windows-x86_64
             bundles: nsis
-          - os: macos-15
+          # Build the arm64 native target with the same Xcode SDK on an available Intel host.
+          - os: macos-15-intel
             rust: aarch64-apple-darwin
             platform: macos-aarch64
             bundles: dmg
@@ -42,6 +43,9 @@ jobs:
         working-directory: launcher
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

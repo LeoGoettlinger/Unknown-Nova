@@ -28,6 +28,23 @@ use tokio::sync::oneshot::Receiver;
 use tokio::{pin, select};
 use tracing::debug;
 
+/// Linux can briefly retain an unpacker's writable descriptor after asynchronous
+/// extraction/fork. Retry only ETXTBSY (before successful exec), never a JVM exit.
+pub(super) async fn executable_output(command: &mut Command) -> std::io::Result<std::process::Output> {
+    for attempt in 0..10 {
+        let result = command.output().await;
+        #[cfg(target_os = "linux")]
+        if result.as_ref().is_err_and(|error| error.raw_os_error() == Some(26)) && attempt < 9 {
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+            continue;
+        }
+        #[cfg(not(target_os = "linux"))]
+        let _ = attempt;
+        return result;
+    }
+    unreachable!("the final exec attempt always returns")
+}
+
 pub struct JavaRuntime {
     path: PathBuf,
     /// Kept open by the game, see `lease` in `jre_downloader`.
@@ -55,8 +72,10 @@ impl JavaRuntime {
         let executable = if cfg!(windows) && self.path.file_name().is_some_and(|name| name.to_string_lossy().eq_ignore_ascii_case("javaw.exe")) {
             self.path.with_file_name("java.exe")
         } else { self.path.clone() };
+        let mut command = Command::new(executable);
+        command.arg("-version").kill_on_drop(true);
         let output = tokio::time::timeout(std::time::Duration::from_secs(10),
-            Command::new(executable).arg("-version").kill_on_drop(true).output()).await
+            executable_output(&mut command)).await
             .context("Java version check timed out")??;
         let text = format!("{}\n{}", String::from_utf8_lossy(&output.stderr), String::from_utf8_lossy(&output.stdout));
         let version = text.split('"').nth(1).and_then(super::JavaVersion::parse).context("Java version not recognized")?;
@@ -150,6 +169,28 @@ mod tests {
     fn ignore(_: &(), _: &[u8]) -> Result<()> { Ok(()) }
     fn child(script: &str) -> Child {
         Command::new("sh").args(["-c", script]).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap()
+    }
+
+    #[cfg(target_os = "linux")]
+    #[tokio::test]
+    async fn temporary_unpack_writer_is_retried_but_persistent_busy_file_fails() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("java");
+        std::fs::write(&path, "#!/bin/sh\nprintf 'openjdk version \"25.0.1\"\\n' >&2\n").unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let writer = std::fs::OpenOptions::new().write(true).open(&path).unwrap();
+        assert_eq!(Command::new(&path).output().await.unwrap_err().raw_os_error(), Some(26));
+        let release = tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_millis(60)).await;
+            drop(writer);
+        });
+        JavaRuntime::new(path.clone()).verify_major(25).await.unwrap();
+        release.await.unwrap();
+        let _writer = std::fs::OpenOptions::new().write(true).open(&path).unwrap();
+        let error = tokio::time::timeout(Duration::from_secs(2),
+            executable_output(&mut Command::new(&path))).await.unwrap().unwrap_err();
+        assert_eq!(error.raw_os_error(), Some(26));
     }
 
     #[tokio::test]
