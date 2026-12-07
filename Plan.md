@@ -186,3 +186,10 @@ Bedienung, Datenschutzgrenzen und offene manuelle Tests: [UI-Integrationsstand](
 - [ ] Upstream-Copyright, Lizenzen und erforderliche Quellenangebote für alle übernommenen Teile beibehalten; Lizenzverträglichkeit und Drittanbieter-Abhängigkeiten prüfen.
 - [ ] Saubere Builds, automatisierte Tests und dokumentierte Spieltests auf Zielplattformen bestehen lassen.
 - [ ] Erst nach funktionsfähiger Client- und Launcher-Integration versionierte Artefakte und Installationsanleitung veröffentlichen.
+
+## Aktualisierter Launcher-Nachweis und getrennte 26.3-Prüfung
+
+- [x] Lokale Offline-Profile, gespeicherte/ephemere Auswahl und read-only Inject-Scan in echter nativer UI auf Windows, macOS und Linux automatisiert geprüft; auch NSIS-, DMG- und Debian-Debuginstallationszyklen bestanden. [CI 47868902289 / Code cdfcc76](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47868902289). Keine echte Live-Injection, Microsoft-Anmeldung oder Launcher-zu-Offlinewelt-Abnahme daraus ableiten.
+- [x] Gemeinsame sichtbare Unknown-Nova-Wortmarken, Start-/Menüsymbol und Fenstericons: Client-Build und beide bisherigen isolierten Spielharnesses bestanden. [CI 47869426781 / Code 724239d](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47869426781). Bestehende Namespaces/Lizenzen bleiben erhalten; keine vollständige visuelle Abnahme behauptet.
+- [ ] Getrennte experimentelle 26.3-Buildprüfung erfolgreich bekommen und danach API-/Mixin-/Spielkompatibilität abnehmen. Erster Lauf 47869674663 fehlgeschlagen; isolierte Loom-1.19.7-Toolchain als nächster Prüfschritt. 26.2-Standard und Releaseformat bleiben unverändert; Verfügbarkeit offizieller Abhängigkeiten ist kein Portierungsnachweis.
+- [ ] Launcherpriorität unverändert: reale Konto-/Spiel-/Offlineabläufe, Produktionssignierung und UI-Gesamtabnahme abschließen, bevor weitere Modulinkremente fortgesetzt werden. Siehe [präzise Nachweise und Grenzen](launcher/VALIDATION.md).

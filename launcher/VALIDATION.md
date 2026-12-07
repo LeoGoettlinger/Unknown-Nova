@@ -53,3 +53,18 @@ Auch ein echter Bedienungsfehler wurde verhindert: Benutzeraktionen bleiben wäh
 - Vollständige Fehlerabnahme für Stromausfall, Datenträger voll, OS-Rechtefehler, adversariales Dateisystem sowie alle Abbruch-/Crashzeitpunkte. Die Unit-/Smokeprüfungen sind begrenzte Nachweise.
 
 **Fazit: technisch deutlich weiter und CI-grün, aber nicht „komplett fertig“.** Ein sicherer Release lässt sich nicht durch Browserdesign oder grüne Compilerchecks ersetzen. Eigentümerschritte und verbindliche weitere Abnahme: [RELEASING.md](RELEASING.md). Kein Release wurde durch diese Arbeit veröffentlicht; keine privaten Signierschlüssel erzeugt, im Repository abgelegt oder im Chat angefordert. Zugriff auf Actions-Secretverwaltung wurde mit HTTP 403 abgewiesen.
+
+## Neue bestätigte Desktop-Abnahme: `cdfcc76`
+
+[Launcher-CI 47868902289](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47868902289) ist **vollständig erfolgreich**: Windows, macOS und Linux sowie die separate Versions-Verfügbarkeitsprüfung. Dies ersetzt die oben noch offene macOS-DMG-Bestätigung, nicht die weiterhin offenen Produktions-/Kontonachweise.
+
+- Auf allen drei Plattformen: UI-/Tooltests, Rust-Coretests, native Compilerprüfung und Debugbuild, native Drei-Phasen-Prüfung sowie Wiederholung mit der installierten Anwendung erfolgreich.
+- Windows: NSIS; Linux: Debian; macOS: DMG mit GPL-Zustimmung, schreibgeschütztem Mount, kopierter App, nativen IPC-Phasen und Bereinigung. Eigene Testwelt und Nutzereinstellungen bleiben erhalten.
+- Neue Phasen prüfen außerdem das gespeicherte lokale Profil `Local_Nova`, den nur für die Sitzung gewählten Namen `SessionOnly` und den anschließenden Start ohne wiederhergestelltes Profil. Ungültige Namen werden abgelehnt; Prozessscan liefert ausschließlich freigegebene Felder und keine behauptete Live-Injection.
+- **Dies sind Debugpakete und native IPC-Nachweise, keine signierten Produktionsinstaller, kein realer Microsoft-Login und kein Launcher-zu-Spiel-Offlinewelttest.** Der Prozessscan muss auf einem leeren Runner keine laufende Minecraft-Instanz finden; die Klassifikationsfälle sind zusätzlich Unit-getestet.
+
+Client-Branding-Code `724239d`: [Client-CI 47869426781](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47869426781) vollständig erfolgreich, einschließlich netzisoliertem Entwicklungs- und Produktionsspiel. Dies bestätigt die vorhandenen Spielharnesses, nicht eine manuelle visuelle Gesamtabnahme aller Menüs.
+
+### Stand des getrennten 26.3-Experiments
+
+Der erste Lauf [47869674663](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47869674663) ist **fehlgeschlagen**, unter anderem wegen fehlender GLFW-/Blaze3D-/Authlib-Klassen im Compilerpfad (657 Compilerfehler). Das ist kein bestandener Port und wurde nicht als Erfolg verborgen. Der isolierte Targetpfad verwendet nun fest Loom `1.19.7` statt der unveränderten Default-Toolchain. Der Folgelauf muss erst seine tatsächliche Build- und später Laufzeitkompatibilität belegen. Default-Metadaten bleiben `~26.2`; keine 26.3-Freigabe oder Veröffentlichungsartefakte aus diesem Experiment.
