@@ -17,11 +17,11 @@ Aktive UI: Svelte 5 / Vite 8; npm-, Bun- und Yarn-Lockdateien erneuert. Nicht ve
 
 Prüfungen: `cargo test --locked -p unknown-nova-core -p liquidlauncher-minecraft --features liquidlauncher-minecraft/auth`, `cargo check --locked -p unknown-nova-launcher`, `npm test --prefix ui`, `npm run build --prefix ui`, `python3 -m unittest discover -s tools/tests -v`.
 
-**Codecommit `498f24e`: alle drei nativen Plattformjobs und alle fünf Client-/Distributionsjobs erfolgreich.** Linux hat zusätzlich die echte Fenster-/IPC-Probe und Debian-Debuginstallation/-deinstallation mit erhaltener Testwelt bestanden. Windows/macOS-Builds sind keine dortigen Installer-/Konto-/Spielstartabnahmen. Kein Release publiziert. [Genaue Nachweise und Grenzen](VALIDATION.md), [Freigabeweg und Eigentümerschritte](RELEASING.md).
+**Codecommit `cdfcc76`: alle drei nativen Plattformjobs einschließlich installierter Debugpakete erfolgreich.** NSIS (Windows), DMG (macOS) und Debian (Linux) haben echte Fenster-/IPC-Phasen, lokale Profile, Einstellungen, Offline-Gates und Datenbewahrung bestanden. Dies sind keine signierten Produktionspakete und keine Microsoft-Kontoabnahmen. Kein Release publiziert. [Genaue Nachweise und Grenzen](VALIDATION.md), [Freigabeweg und Eigentümerschritte](RELEASING.md).
 
 ### Erweiterte native Prüfungen
 
-Auf `e419e8e` sind Windows-NSIS- und Linux-Debian-Debugzyklen einschließlich dreier echter Prozessstarts vor/nach der Installation, Einstellungsvalidierung/-wiederherstellung, nativer Offline-Gates und erhaltener Testwelt nach Deinstallation erfolgreich. Die entsprechende macOS-DMG-Probe ist noch nicht abschließend bestätigt; der native macOS-Drei-Phasen-Test bestand im Vorlauf. [Aktuelle Ergebnisse und Einschränkungen](VALIDATION.md).
+Auf `cdfcc76` sind Windows-NSIS-, Linux-Debian- und macOS-DMG-Debugzyklen einschließlich dreier echter Prozessstarts vor/nach der Installation, Einstellungsvalidierung/-wiederherstellung, lokaler Profile, nativer Offline-Gates und erhaltener Testwelt nach Deinstallation erfolgreich. [Aktuelle Ergebnisse und Einschränkungen](VALIDATION.md).
 
 Das Testwerkzeug `python3 tools/native-smoke.py --binary /absoluter/pfad/zum/debug-launcher --data /neues/testverzeichnis` benutzt ausschließlich neue Testdaten, meldet sich nicht an und braucht eine native Desktop-/WebView-Sitzung (Linux in CI: Xvfb). Es führt drei Prozesse aus; Tests mit einem bestehenden Datenverzeichnis werden verweigert. Nicht gegen normale Benutzerdaten richten. In Releasebuilds ist der Debughook nicht enthalten. Windows-/macOS-Paketprüfung: `tools/package-smoke.py`, ausschließlich neue direkte Unterpfade von `RUNNER_TEMP`.
 
@@ -50,19 +50,19 @@ We use [Clarity Line Icons](https://www.svgrepo.com/collection/clarity-line-icon
 
 ## Compile it yourself!
 
-LiquidLauncher is using Tauri and is written in the programming language Rust, so make sure that it is installed properly. Instructions can be found on [Rust's website](https://www.rust-lang.org/learn/get-started). It also requires NodeJS and bun.
+Unknown Nova uses Tauri and Rust, based on LiquidLauncher. Install Rust and the platform's Tauri prerequisites; the active frontend uses Node.js/npm. See the development requirements above.
 
 ```sh
-git clone --recurse-submodules https://github.com/CCBlueX/LiquidLauncher
-cd LiquidLauncher/ui
-bun install && bun run build
-bun run launcher dev    # start the launcher
-bun run launcher build  # or build it
+git clone https://github.com/LeoGoettlinger/Unknown-Nova.git
+cd Unknown-Nova/launcher/ui
+npm ci
+npm run launcher -- dev    # native development app
+npm run launcher -- build  # production build; not a signed/published release by itself
 ```
 
 ## Contributing
 
-We appreciate contributions. So if you want to support us, feel free to make changes to LiquidLauncher's source code and submit a pull request.
+Contributions to Unknown Nova belong in LeoGoettlinger/Unknown-Nova. Preserve the LiquidLauncher and other upstream copyright and license notices.
 
 ## Commits
 
@@ -71,3 +71,11 @@ We appreciate contributions. So if you want to support us, feel free to make cha
 `feat` `fix` `refactor` `chore` `docs`
 
 Add a short body when the subject alone leaves the next reader guessing.
+
+## Echte Launcher-zu-Welt-Prüfung (Linux erfolgreich)
+
+Der zusätzliche Job `launcher-game-smoke` geht über den Fenster-/IPC-Test hinaus: Er ruft den echten nativen `nova_play` auf, lässt den normalen Minecraft-Installer Bibliotheken/Assets herunterladen, erstellt eine Einwegwelt und startet danach den Launcher als neuen Prozess mit `--offline` in einem Netzwerk-Namespace ohne externe Schnittstellen neu. Ein separater Testmod öffnet **dieselbe** Welt und prüft einen zuvor serverseitig gesetzten Goldblock sowie die stabile UUID des wiederhergestellten lokalen Profils. Die fremde Sentinel-Welt und die verwalteten Clientdateien müssen unverändert bleiben.
+
+Die Inputs stammen aus dem normalen, vorher geprüften Client-/Distributionslauf. Weil noch kein echter Nova-Releasekanal veröffentlicht ist, setzt ein **nur in Debugbuilds vorhandener Hook** diese geprüften vier Distributionsdateien ins isolierte Testverzeichnis; er ersetzt nicht den Spielstarter. Microsoft-Login, GitHub-Release-Download und automatische Java-Installation werden damit nicht nachgewiesen (der Test verwendet das explizite Java 25 des Runners). Der Testmod wird nicht in den normalen Client gepackt.
+
+`tools/launch-smoke.py` ist kein Benutzer-Startskript. Die Create-Phase verweigert bestehende Datenverzeichnisse; Restore verlangt eigene Create-Nachweise und prüft den echten loopback-only Netzwerknamespace. Niemals gegen normale Spieldaten richten. [CI 47881935008 / Code d4974e3](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47881935008) hat beide tatsächlichen Spielstarts und alle übrigen fünf Client-/Distributionsjobs bestanden. Lokale Python-/Node-Vertragstests zählen dafür ausdrücklich nicht. Dieser neue Spielablauf ist nur für Linux automatisiert nachgewiesen; echte Microsoft-Konten und Windows/macOS-Spielstarts bleiben offen.
