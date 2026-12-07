@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Exercise a real DEBUG launcher in fresh isolated data, then restart twice. Never logs in."""
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+
+PHASES = {'fresh': (4096, False, 6144, True), 'restore': (6144, True, 7168, False), 'cli': (7168, True, 7168, True)}
+SENTINEL = Path('instances/default/saves/foreign-world/sentinel.txt')
+
+
+def validate(value, phase, data):
+    before_ram, before_offline, after_ram, after_offline = PHASES[phase]
+    if value.get('phase') != phase or value.get('offline_commands_blocked') != 4:
+        raise ValueError('Missing native offline gate checks')
+    for name, ram, offline in [('initial', before_ram, before_offline), ('status', after_ram, after_offline)]:
+        status = value[name]
+        if Path(status['data_path']).resolve() != data or status['account'] is not None or status['installed'] is not None:
+            raise ValueError('Unexpected data/account/installation in native smoke')
+        settings = status['settings']
+        if settings['memory_mb'] != ram or settings['offline_mode'] is not offline or settings['java_path']:
+            raise ValueError('Persisted native settings mismatch')
+    if phase == 'fresh' and value.get('invalid_settings_rejected') != 2:
+        raise ValueError('Missing invalid-settings rejection checks')
+
+
+def run(binary, data):
+    binary = binary.resolve(strict=True)
+    data = data.resolve()
+    # Never run these mutation checks against an existing user's data.
+    data.mkdir(parents=True, exist_ok=False)
+    sentinel = data / SENTINEL
+    sentinel.parent.mkdir(parents=True)
+    sentinel.write_text('retain-user-data', encoding='utf-8')
+    for phase in PHASES:
+        env = dict(os.environ, NOVA_NATIVE_SMOKE_DIR=str(data), NOVA_NATIVE_SMOKE_PHASE=phase)
+        command = [str(binary)] + (['--offline'] if phase == 'cli' else [])
+        completed = subprocess.run(command, env=env, capture_output=True, text=True, errors='replace', timeout=90)
+        if completed.returncode:
+            detail = (completed.stdout + '\n' + completed.stderr)[-12000:]
+            error = data / 'native-smoke-error.json'
+            if error.is_file(): detail += '\n' + error.read_text(encoding='utf-8')
+            raise RuntimeError(f'Native phase {phase} exited {completed.returncode}: {detail}')
+        value = json.loads((data / f'native-smoke-{phase}.json').read_text(encoding='utf-8'))
+        validate(value, phase, data)
+        persisted = json.loads((data / 'settings.json').read_text(encoding='utf-8'))
+        if persisted['memory_mb'] != (6144 if phase == 'fresh' else 7168) or persisted['offline_mode'] is not (phase == 'fresh'):
+            raise ValueError('CLI override leaked into disk settings / settings not persisted')
+        if sentinel.read_text(encoding='utf-8') != 'retain-user-data': raise ValueError('Foreign world changed')
+        print(f'PASS real native UI/IPC: {phase}, persistent settings and four offline gates', flush=True)
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--binary', type=Path, required=True)
+    p.add_argument('--data', type=Path, required=True)
+    a = p.parse_args()
+    try:
+        run(a.binary, a.data)
+    except Exception as error:
+        text = str(error)
+        for i in range(0, len(text), 3000):
+            print('::error::' + text[i:i+3000].replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+        raise SystemExit(1)

@@ -50,14 +50,14 @@ jobs:
       - name: Native debug build
         shell: bash
         run: bash tools/ci-cargo.sh build --locked -p unknown-nova-launcher
-      - name: Native window / real UI IPC smoke (Linux only)
+      - name: Native UI / persistent settings / offline gates (Linux)
         if: runner.os == 'Linux'
         shell: bash
-        run: |
-          export NOVA_NATIVE_SMOKE_DIR="$RUNNER_TEMP/nova-native-smoke"
-          test ! -e "$NOVA_NATIVE_SMOKE_DIR" || exit 1
-          xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 timeout 90s target/debug/unknown-nova-launcher
-          test -f "$NOVA_NATIVE_SMOKE_DIR/native-smoke-pass.json"
+        run: xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 python3 tools/native-smoke.py --binary target/debug/unknown-nova-launcher --data "$RUNNER_TEMP/nova-native-smoke"
+      - name: Native UI / persistent settings / offline gates (Windows and macOS)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: python3 tools/native-smoke.py --binary "target/debug/unknown-nova-launcher${{ runner.os == 'Windows' && '.exe' || '' }}" --data "$RUNNER_TEMP/nova-native-smoke"
       - name: Build and exercise Linux debug installer (not a release)
         if: runner.os == 'Linux'
         shell: bash
@@ -68,14 +68,9 @@ jobs:
           test -n "$package"
           package_name=$(dpkg-deb -f "$package" Package)
           sudo dpkg --install "$package"
-          export NOVA_NATIVE_SMOKE_DIR="$RUNNER_TEMP/nova-installed-smoke"
-          test ! -e "$NOVA_NATIVE_SMOKE_DIR"
-          mkdir -p "$NOVA_NATIVE_SMOKE_DIR/instances/default/saves/foreign-world"
-          echo 'retain-user-data' > "$NOVA_NATIVE_SMOKE_DIR/instances/default/saves/foreign-world/sentinel.txt"
-          xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 timeout 90s /usr/bin/unknown-nova-launcher
-          test -f "$NOVA_NATIVE_SMOKE_DIR/native-smoke-pass.json"
+          xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 python3 tools/native-smoke.py --binary /usr/bin/unknown-nova-launcher --data "$RUNNER_TEMP/nova-installed-smoke"
           sudo dpkg --remove "$package_name"
-          test "$(cat "$NOVA_NATIVE_SMOKE_DIR/instances/default/saves/foreign-world/sentinel.txt")" = retain-user-data
+          test "$(cat "$RUNNER_TEMP/nova-installed-smoke/instances/default/saves/foreign-world/sentinel.txt")" = retain-user-data
       - uses: actions/upload-artifact@v4
         with:
           name: nova-launcher-debug-${{ runner.os }}

@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { invoke, isTauri } from '@tauri-apps/api/core';
   import { listen } from '@tauri-apps/api/event';
+  let initialized = false;
   let native = isTauri(), page = 'home', busy = false, running = false, message = '', failure = '';
   let status = null, latest = null, code = null, remember = false, logs = [], label = 'Bereit', progress = 0, max = 1;
   let preferences = { memory_mb: 4096, java_path: '', auto_update: true, offline_mode: false };
@@ -39,13 +40,13 @@
         if (!preferences.offline_mode) try { await check(); } catch (e) { addLog(`Releaseprüfung: ${e}`); message = 'Kein aktueller Release abrufbar. Ein installierter Client bleibt verfügbar.'; }
         if (!preferences.offline_mode && status.self_update_configured && preferences.auto_update) { await invoke('nova_update_launcher'); }
       });
-    })().catch(e => failure = String(e));
+    })().catch(e => failure = String(e)).finally(() => initialized = true);
     return () => { disposed = true; listeners.forEach(fn => fn()); };
   });
 </script>
 
 <svelte:head><title>Unknown Nova Launcher</title></svelte:head>
-<div class="shell">
+<div class="shell" data-ready={initialized} aria-busy={busy || (native && !initialized)}>
   <aside>
     <a class="brand" href="#home" on:click={() => page = 'home'} aria-label="Unknown Nova Startseite"><span class="mark">N<span>✦</span></span><span>UNKNOWN<br/><strong>NOVA</strong></span></a>
     <div class="eyebrow">LAUNCHER · 26.2</div>

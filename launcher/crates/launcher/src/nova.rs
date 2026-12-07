@@ -8,6 +8,9 @@ use tauri::{Emitter, Manager, State, Window};
 use tokio::sync::oneshot;
 use unknown_nova_core as core;
 
+#[cfg(debug_assertions)]
+mod native_smoke;
+
 const CREDENTIAL_SERVICE: &str = "net.unknownnova.launcher";
 fn root() -> Result<PathBuf> {
     #[cfg(debug_assertions)]
@@ -122,9 +125,9 @@ async fn nova_logout(state: State<'_, NovaState>) -> Result<(), String> {
 }
 #[tauri::command]
 async fn nova_latest() -> Result<core::Manifest, String> {
+    require_network().map_err(error)?;
     #[cfg(debug_assertions)]
     if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some() { return Err("Native smoke test: release network disabled".into()); }
-    require_network().map_err(error)?;
     core::latest(&core::http().map_err(error)?).await.map_err(error)
 }
 #[tauri::command]
@@ -250,31 +253,7 @@ pub fn run() {
     }
     builder.setup(|app| {
         #[cfg(debug_assertions)]
-        if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some() {
-            use tauri::Listener;
-            let base = root()?; std::fs::create_dir_all(&base)?;
-            let handle = app.handle().clone(); let expected = base.clone();
-            app.listen("nova-native-smoke", move |event| {
-                if let Ok(value) = serde_json::from_str::<serde_json::Value>(event.payload()) {
-                    if value["data_path"].as_str() == Some(expected.to_string_lossy().as_ref())
-                        && value["account"].is_null() && value["installed"].is_null()
-                        && value["settings"]["memory_mb"] == 4096 {
-                        if std::fs::write(expected.join("native-smoke-pass.json"), event.payload()).is_ok() { handle.exit(0); }
-                    }
-                }
-            });
-            let handle = app.handle().clone();
-            std::thread::spawn(move || {
-                for _ in 0..40 {
-                    std::thread::sleep(std::time::Duration::from_millis(500));
-                    if base.join("native-smoke-pass.json").exists() { return; }
-                    if let Some(window) = handle.get_webview_window("main") {
-                        let _ = window.eval("if(document.body.innerText.includes('DEIN CLIENT. DEINE INSTANZ.') && !document.body.innerText.includes('Design-Vorschau im Browser')) { window.__TAURI_INTERNALS__.invoke('nova_status').then(s => window.__TAURI_INTERNALS__.invoke('plugin:event|emit', {event:'nova-native-smoke',payload:s})); }");
-                    }
-                }
-                handle.exit(2);
-            });
-        }
+        native_smoke::setup(app)?;
         Ok(())
     }).on_window_event(|window, event| {
         if let tauri::WindowEvent::CloseRequested { api, .. } = event {

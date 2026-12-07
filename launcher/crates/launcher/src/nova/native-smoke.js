@@ -1,0 +1,39 @@
+async function (phase) {
+  if (window.__novaSmokeStarted || document.querySelector('.shell')?.dataset.ready !== 'true' || !document.body.innerText.includes('DEIN CLIENT. DEINE INSTANZ.') ||
+      document.body.innerText.includes('Design-Vorschau im Browser') || document.body.innerText.includes('Vorgang läuft')) return;
+  window.__novaSmokeStarted = true;
+  const invoke = window.__TAURI_INTERNALS__.invoke;
+  const assert = (test, message) => { if (!test) throw new Error(message); };
+  const report = payload => invoke('plugin:event|emit', {event: 'nova-native-smoke', payload: {phase, ...payload}});
+  try {
+    const initial = await invoke('nova_status');
+    assert(!initial.account && !initial.installed, 'Expected isolated, unauthenticated test data');
+    const expected = {fresh: [4096, false], restore: [6144, true], cli: [7168, true]}[phase];
+    assert(initial.settings.memory_mb === expected[0] && initial.settings.offline_mode === expected[1], 'Initial persisted/CLI settings mismatch');
+    if (phase === 'fresh') {
+      await invoke('nova_settings', {value: {...initial.settings, memory_mb: 6144, auto_update: false, offline_mode: true}});
+    }
+    const offline = await invoke('nova_status');
+    assert(offline.settings.offline_mode, 'Offline setting not effective');
+    for (const [command, args] of [['nova_latest', {}], ['nova_login', {remember: false}], ['nova_install', {}], ['nova_update_launcher', {}]]) {
+      let blocked = false;
+      try { await invoke(command, args); } catch (e) { blocked = String(e).includes('Offline-Modus aktiv'); }
+      assert(blocked, `Online command not rejected by native offline gate: ${command}`);
+    }
+    if (phase === 'fresh') {
+      for (const invalid of [{memory_mb: 1024}, {java_path: 'invalid\npath'}]) {
+        let rejected = false;
+        try { await invoke('nova_settings', {value: {...offline.settings, ...invalid}}); } catch { rejected = true; }
+        assert(rejected, 'Invalid settings accepted');
+      }
+      const after = await invoke('nova_status');
+      assert(after.settings.memory_mb === 6144 && after.settings.java_path === '', 'Rejected settings changed persisted values');
+    }
+    if (phase === 'restore') {
+      await invoke('nova_settings', {value: {...offline.settings, memory_mb: 7168, offline_mode: false}});
+    }
+    await report({initial, status: await invoke('nova_status'), offline_commands_blocked: 4, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
+  } catch (e) {
+    await report({error: String(e)});
+  }
+}
