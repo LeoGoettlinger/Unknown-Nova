@@ -1,6 +1,7 @@
 """Driver safety and result validation only; not real launcher/game execution."""
 import copy
 import importlib.util
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -16,8 +17,10 @@ class LauncherWorldDriverTests(unittest.TestCase):
     def result(self, data, phase):
         status = {'data_path': str(data), 'account': {'name': 'Local_Nova', 'microsoft': False},
                   'installed': {'manifest': {'version': 'ci'}},
-                  'settings': {'offline_mode': phase == 'restore', 'auto_update': False}}
-        return {'phase': f'game-{phase}', 'launched': True, 'initial': copy.deepcopy(status), 'status': status}
+                  'settings': {'offline_mode': phase == 'restore', 'auto_update': False, 'java_path': ''}}
+        initial = copy.deepcopy(status)
+        if phase == 'create': initial['account'] = None
+        return {'phase': f'game-{phase}', 'launched': True, 'initial': initial, 'status': status}
 
     def test_validated_both_phases_and_rejects_false_proofs(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -37,7 +40,7 @@ class LauncherWorldDriverTests(unittest.TestCase):
             root = Path(temp)
             binary = root/'binary'; binary.touch()
             harness = root/'harness'; harness.touch()
-            with self.assertRaises(FileExistsError): smoke.run(binary, root, 'create', root, harness, binary)
+            with self.assertRaises(FileExistsError): smoke.run(binary, root, 'create', root, harness)
             launch.assert_not_called()
 
     def test_restore_refuses_foreign_data_and_incomplete_create(self):
@@ -61,6 +64,52 @@ class LauncherWorldDriverTests(unittest.TestCase):
             with patch.object(smoke.subprocess, 'check_output', side_effect=['[{"ifname":"lo"},{"ifname":"eth0"}]', '[]']):
                 with self.assertRaisesRegex(ValueError, 'loopback only'): smoke.run(binary, root, 'restore')
             launch.assert_not_called()
+
+    def java_fixture(self, data):
+        sha = 'a'*64
+        cache = data/'minecraft-cache/runtimes/temurin_25_linux_x64'
+        home = cache/sha/'jdk-25-jre'
+        (home/'bin').mkdir(parents=True)
+        (home/'bin/java').write_bytes(b'fixture executable, not an actual JVM')
+        (cache/'active').write_text(sha)
+        game = data/'instances/default'
+        game.mkdir(parents=True)
+        proof = {'phase': 'create', 'java_feature': 25, 'java_runtime_version': '25.0.1+8-LTS',
+                 'java_home': str(home), 'java_executable': str(home/'bin/java')}
+        (game/'launcher-java-create.json').write_text(json.dumps(proof))
+        manifest = {'java_packages': [{'vendor': 'temurin', 'major': 25, 'os': 'linux', 'arch': 'x64', 'sha256': sha}]}
+        return proof, manifest, cache, game
+
+    def test_actual_jvm_proof_requires_pinned_managed_path_major_and_active_pointer(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(smoke, 'host_platform', return_value=('linux', 'x64')):
+            data = Path(temp).resolve()
+            proof, manifest, cache, game = self.java_fixture(data)
+            valid = smoke.validate_java_proof(data, 'create', manifest)
+            self.assertEqual(valid['java_feature'], 25)
+            self.assertEqual(valid['archive_sha256'], 'a'*64)
+            self.assertEqual(len(valid['executable_sha256']), 64)
+            for change in [{'java_feature': 21}, {'phase': 'restore'}, {'java_executable': str(data/'runner-java')}]:
+                (data/'runner-java').touch(exist_ok=True)
+                (game/'launcher-java-create.json').write_text(json.dumps({**proof, **change}))
+                with self.assertRaises(ValueError): smoke.validate_java_proof(data, 'create', manifest)
+            (game/'launcher-java-create.json').write_text(json.dumps(proof))
+            (cache/'active').write_text('b'*64)
+            with self.assertRaisesRegex(ValueError, 'pointer mismatch'): smoke.validate_java_proof(data, 'create', manifest)
+
+    def test_ambiguous_or_wrong_platform_java_catalog_does_not_count_as_proof(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(smoke, 'host_platform', return_value=('linux', 'x64')):
+            data = Path(temp).resolve()
+            _, manifest, _, _ = self.java_fixture(data)
+            for packages in [[], manifest['java_packages']*2, [{**manifest['java_packages'][0], 'os': 'windows'}],
+                             [{**manifest['java_packages'][0], 'sha256': '../outside'}]]:
+                with self.assertRaises(ValueError): smoke.validate_java_proof(data, 'create', {'java_packages': packages})
+
+    def test_managed_mode_rejects_a_custom_java_setting(self):
+        with tempfile.TemporaryDirectory() as temp:
+            data = Path(temp).resolve()
+            result = self.result(data, 'create')
+            result['initial']['settings']['java_path'] = '/runner/bin/java'
+            with self.assertRaises(ValueError): smoke.validate(result, 'create', data)
 
     def test_driver_is_debug_only_and_does_not_replace_launch_path(self):
         nova = (TOOLS.parent/'crates/launcher/src/nova.rs').read_text()

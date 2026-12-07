@@ -1,5 +1,7 @@
 package net.spectre.client.offline;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -44,6 +46,14 @@ public final class LauncherSmokeClient implements ClientModInitializer {
             if (paths.size() != 1 || !paths.getFirst().toRealPath().equals(expected)) throw new IllegalStateException("Wrong Nova origin");
             String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(expected)));
             if (!digest.equals(System.getProperty("unknownnova.expectedSha256"))) throw new IllegalStateException("Changed Nova jar");
+            // Evidence from the running JVM, not a configured path or PATH lookup.
+            JsonObject java = new JsonObject();
+            java.addProperty("phase", phase);
+            java.addProperty("java_feature", Runtime.version().feature());
+            java.addProperty("java_runtime_version", Runtime.version().toString());
+            java.addProperty("java_home", Path.of(System.getProperty("java.home")).toRealPath().toString());
+            java.addProperty("java_executable", Path.of(ProcessHandle.current().info().command().orElseThrow()).toRealPath().toString());
+            Files.writeString(Path.of("launcher-java-" + phase + ".json"), new Gson().toJson(java));
             ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         } catch (Exception error) { throw new IllegalStateException("Launcher smoke initialization", error); }
     }

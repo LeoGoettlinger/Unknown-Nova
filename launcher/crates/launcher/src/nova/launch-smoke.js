@@ -7,7 +7,15 @@ async function (phase) {
   const report = payload => invoke('plugin:event|emit', {event: 'nova-launch-smoke', payload: {phase, ...payload}});
   try {
     const initial = await invoke('nova_status');
-    assert(initial.installed && initial.account?.name === 'Local_Nova' && initial.account.microsoft === false, 'Missing real installed client / restored local profile');
+    assert(initial.installed, 'Missing real installed client');
+    assert(initial.settings.java_path === '', 'Managed Java must not use a custom/runner executable');
+    if (phase === 'game-create') {
+      assert(initial.account === null, 'Expected no profile before explicit local selection');
+      const local = await invoke('nova_offline_profile', {name: 'Local_Nova', remember: true});
+      assert(local.name === 'Local_Nova' && local.microsoft === false, 'Local profile creation failed');
+    } else {
+      assert(initial.account?.name === 'Local_Nova' && initial.account.microsoft === false, 'Local profile did not survive launcher restart');
+    }
     assert(initial.settings.auto_update === false && initial.settings.offline_mode === (phase === 'game-restore'), 'Unexpected smoke settings');
     await invoke('nova_play', {offline: phase === 'game-restore'});
     await report({launched: true, initial, status: await invoke('nova_status')});

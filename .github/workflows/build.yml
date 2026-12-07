@@ -273,10 +273,6 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '25'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -303,16 +299,17 @@ jobs:
           npm ci --prefix ui --ignore-scripts --no-audit --no-fund
           npm run build --prefix ui
           bash tools/ci-cargo.sh build --locked -p unknown-nova-launcher
-      - name: Real native launcher installs Minecraft and creates a saved local world
+      - name: Real native launcher installs pinned Java 25 and Minecraft, selects local profile, saves world
         env:
           LIBGL_ALWAYS_SOFTWARE: 'true'
           WEBKIT_DISABLE_COMPOSITING_MODE: '1'
+          JAVA_HOME: /no-runner-java-allowed
         run: |
-          xvfb-run -a python3 launcher/tools/launch-smoke.py --binary launcher/target/debug/unknown-nova-launcher --data "$RUNNER_TEMP/nova-launcher-world" --phase create --release launcher-game-release --harness launcher-game-harness/unknown-nova-launcher-harness.jar --java "$JAVA_HOME/bin/java"
+          xvfb-run -a python3 launcher/tools/launch-smoke.py --binary launcher/target/debug/unknown-nova-launcher --data "$RUNNER_TEMP/nova-launcher-world" --phase create --release launcher-game-release --harness launcher-game-harness/unknown-nova-launcher-harness.jar
       - name: Restart launcher offline and reopen the SAME world with only loopback networking
         run: |
           xvfb-run -a bash -euo pipefail -c '
-            sudo env "PATH=$PATH" "HOME=$HOME" "JAVA_HOME=$JAVA_HOME" "DISPLAY=$DISPLAY" "XAUTHORITY=$XAUTHORITY" \
+            sudo env "PATH=$PATH" "HOME=$HOME" JAVA_HOME=/no-runner-java-allowed "DISPLAY=$DISPLAY" "XAUTHORITY=$XAUTHORITY" \
               LIBGL_ALWAYS_SOFTWARE=true WEBKIT_DISABLE_COMPOSITING_MODE=1 \
               unshare --net -- bash launcher/tools/offline-launch-smoke.sh "$@"
           ' -- "$(id -u)" "$(id -g)" "$RUNNER_TEMP/nova-launcher-world"
@@ -323,6 +320,8 @@ jobs:
           path: |
             ${{ runner.temp }}/nova-launcher-world/native-smoke-*.json
             ${{ runner.temp }}/nova-launcher-world/launcher-smoke-*.log
+            ${{ runner.temp }}/nova-launcher-world/managed-java-proof.json
+            ${{ runner.temp }}/nova-launcher-world/instances/default/launcher-java-*.json
             ${{ runner.temp }}/nova-launcher-world/instances/default/launcher-world-*.txt
             ${{ runner.temp }}/nova-launcher-world/instances/default/logs/latest.log
             ${{ runner.temp }}/nova-launcher-world/instances/default/crash-reports/*.txt

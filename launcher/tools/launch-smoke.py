@@ -9,6 +9,9 @@ import argparse
 import hashlib
 import json
 import os
+import platform
+import re
+import sys
 from pathlib import Path
 import shutil
 import subprocess
@@ -24,21 +27,60 @@ def validate(value, phase, data):
         status = value[key]
         if Path(status['data_path']).resolve() != data:
             raise ValueError('Wrong native data directory')
-        if status['account'] != {'name': 'Local_Nova', 'microsoft': False} or not status['installed']:
+        expected_account = None if key == 'initial' and phase == 'create' else {'name': 'Local_Nova', 'microsoft': False}
+        if status['account'] != expected_account or not status['installed']:
             raise ValueError('Wrong profile or missing production client')
-        if status['settings']['offline_mode'] is not (phase == 'restore') or status['settings']['auto_update'] is not False:
+        if status['settings']['offline_mode'] is not (phase == 'restore') or status['settings']['auto_update'] is not False or status['settings']['java_path'] != '':
             raise ValueError('Wrong native offline/update mode')
     if value['initial']['installed'] != value['status']['installed']:
         raise ValueError('Release changed during launch')
 
 
-def run(binary, data, phase, release=None, harness=None, java=None):
+def host_platform():
+    os_name = {'linux': 'linux', 'darwin': 'osx', 'win32': 'windows'}.get(sys.platform)
+    arch = {'x86_64': 'x64', 'amd64': 'x64', 'aarch64': 'aarch64', 'arm64': 'aarch64'}.get(platform.machine().lower())
+    if os_name is None or arch is None:
+        raise ValueError('Unsupported managed Java smoke platform')
+    return os_name, arch
+
+
+def validate_java_proof(data, phase, manifest):
+    """Require the actual JVM to be the new pinned Temurin in this launcher's own cache."""
+    proof = json.loads((data/f'instances/default/launcher-java-{phase}.json').read_text(encoding='utf-8'))
+    if proof.get('phase') != phase or proof.get('java_feature') != 25:
+        raise ValueError('Wrong actual JVM phase or Java major')
+    os_name, arch = host_platform()
+    packages = [p for p in manifest['java_packages'] if p['vendor'] == 'temurin' and p['major'] == 25 and p['os'] == os_name and p['arch'] == arch]
+    if len(packages) != 1 or not re.fullmatch(r'[0-9a-f]{64}', packages[0]['sha256']):
+        raise ValueError('Missing/ambiguous pinned Java package')
+    package = packages[0]
+    root = (data/'minecraft-cache/runtimes').resolve(strict=True)
+    if not root.is_relative_to(data):
+        raise ValueError('Managed runtime escaped disposable data')
+    cache = root/f'temurin_25_{os_name}_{arch}'
+    installation = (cache/package['sha256']).resolve(strict=True)
+    home = Path(proof['java_home']).resolve(strict=True)
+    executable = Path(proof['java_executable']).resolve(strict=True)
+    names = ['java.exe', 'javaw.exe'] if os_name == 'windows' else ['java']
+    if (not installation.is_relative_to(root) or not home.is_relative_to(installation)
+            or executable.parent != home/'bin' or executable.name not in names or not executable.is_file()):
+        raise ValueError('Actual JVM is not the pinned managed runtime')
+    if (cache/'active').read_text(encoding='utf-8').strip() != package['sha256']:
+        raise ValueError('Managed Java active pointer mismatch')
+    with executable.open('rb') as stream:
+        digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+    return {'schema': 1, 'archive_sha256': package['sha256'], 'java_home': str(home),
+            'java_executable': str(executable), 'executable_sha256': digest, 'java_feature': 25,
+            'java_runtime_version': proof['java_runtime_version']}
+
+
+def run(binary, data, phase, release=None, harness=None):
     binary = binary.resolve(strict=True)
     data = data.resolve()
     if phase == 'create':
-        if not all((release, harness, java)):
-            raise ValueError('Create needs --release, --harness and --java')
-        release, harness, java = release.resolve(strict=True), harness.resolve(strict=True), java.resolve(strict=True)
+        if not all((release, harness)):
+            raise ValueError('Create needs --release and --harness')
+        release, harness = release.resolve(strict=True), harness.resolve(strict=True)
         # Never let input paths be interpreted as destinations inside new test data.
         data.mkdir(parents=True, exist_ok=False)
         (data/'launcher-smoke-owned.txt').write_text(OWNED, encoding='utf-8')
@@ -52,8 +94,7 @@ def run(binary, data, phase, release=None, harness=None, java=None):
         sentinel = data/SENTINEL
         sentinel.parent.mkdir(parents=True)
         sentinel.write_text('retain-user-data', encoding='utf-8')
-        (data/'profile-selection.json').write_text(json.dumps({'schema': 1, 'profile': {'kind': 'offline', 'name': 'Local_Nova'}}), encoding='utf-8')
-        (data/'settings.json').write_text(json.dumps({'memory_mb': 2048, 'java_path': str(java), 'auto_update': False, 'offline_mode': False}), encoding='utf-8')
+        (data/'settings.json').write_text(json.dumps({'memory_mb': 2048, 'java_path': '', 'auto_update': False, 'offline_mode': False}), encoding='utf-8')
     elif phase == 'restore':
         if (data/'launcher-smoke-owned.txt').read_text(encoding='utf-8') != OWNED:
             raise ValueError('Not our disposable smoke data')
@@ -73,6 +114,8 @@ def run(binary, data, phase, release=None, harness=None, java=None):
     if marker.exists() or game_marker.exists():
         raise ValueError('Refusing stale launcher/game result')
     (data/'instances/default/launcher-game-phase.txt').write_text(phase, encoding='utf-8')
+    if phase == 'create' and ((data/'minecraft-cache').exists() or (data/'profile-selection.json').exists()):
+        raise ValueError('Create must start without a Minecraft/Java cache or profile preference')
     before = (data/'installed.json').read_bytes() if phase == 'restore' else None
     env = dict(os.environ, NOVA_NATIVE_SMOKE_DIR=str(data), NOVA_NATIVE_SMOKE_PHASE=f'game-{phase}')
     completed = subprocess.run([str(binary)] + (['--offline'] if phase == 'restore' else []), env=env,
@@ -98,12 +141,22 @@ def run(binary, data, phase, release=None, harness=None, java=None):
     if before is not None and pointer != before:
         raise ValueError('Offline restart changed active release')
     installed = json.loads(pointer)
+    selection = json.loads((data/'profile-selection.json').read_text(encoding='utf-8'))
+    if selection != {'schema': 1, 'profile': {'kind': 'offline', 'name': 'Local_Nova'}}:
+        raise ValueError('Profile created through native IPC was not persisted')
+    java_proof = validate_java_proof(data, phase, installed['manifest'])
+    java_state = data/'managed-java-proof.json'
+    if phase == 'create':
+        if java_state.exists(): raise ValueError('Refusing stale managed Java proof')
+        java_state.write_text(json.dumps(java_proof, indent=2)+'\n', encoding='utf-8')
+    elif json.loads(java_state.read_text(encoding='utf-8')) != java_proof:
+        raise ValueError('Offline restart changed the actual Java executable or version')
     directory = data/'releases'/installed['manifest_sha256']
     for artifact in installed['manifest']['files']:
         content = (directory/artifact['name']).read_bytes()
         if len(content) != artifact['size'] or hashlib.sha256(content).hexdigest() != artifact['sha256']:
             raise ValueError('Managed production file changed')
-    print(f'PASS real native nova_play -> production Nova -> local profile -> world ({phase}); foreign data retained', flush=True)
+    print(f'PASS real native nova_play -> pinned managed Java 25 -> production Nova -> IPC-created local profile -> world ({phase}); foreign data retained', flush=True)
 
 
 if __name__ == '__main__':
@@ -113,10 +166,9 @@ if __name__ == '__main__':
     p.add_argument('--phase', choices=['create', 'restore'], required=True)
     p.add_argument('--release', type=Path)
     p.add_argument('--harness', type=Path)
-    p.add_argument('--java', type=Path)
     a = p.parse_args()
     try:
-        run(a.binary, a.data, a.phase, a.release, a.harness, a.java)
+        run(a.binary, a.data, a.phase, a.release, a.harness)
     except Exception as error:
         text = str(error)
         for i in range(0, len(text), 3000):
