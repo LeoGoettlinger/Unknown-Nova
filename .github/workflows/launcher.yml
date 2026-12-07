@@ -14,6 +14,7 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: launcher
@@ -63,7 +64,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          (cd crates/launcher && ../../ui/node_modules/.bin/tauri build --debug --ci --no-sign --bundles deb --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked)
+          (cd crates/launcher && python3 ../../tools/ci-run.py node ../../ui/node_modules/@tauri-apps/cli/tauri.js build --debug --ci --no-sign --bundles deb --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked)
           package=$(find target/debug/bundle/deb -name '*.deb' -print -quit)
           test -n "$package"
           package_name=$(dpkg-deb -f "$package" Package)
@@ -71,6 +72,24 @@ jobs:
           xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 python3 tools/native-smoke.py --binary /usr/bin/unknown-nova-launcher --data "$RUNNER_TEMP/nova-installed-smoke"
           sudo dpkg --remove "$package_name"
           test "$(cat "$RUNNER_TEMP/nova-installed-smoke/instances/default/saves/foreign-world/sentinel.txt")" = retain-user-data
+      - name: Build and exercise Windows / macOS debug installer (not a release)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = Windows ]; then
+            bundle=nsis
+          else
+            bundle=dmg
+          fi
+          (cd crates/launcher && python3 ../../tools/ci-run.py node ../../ui/node_modules/@tauri-apps/cli/tauri.js build --debug --ci --no-sign --bundles "$bundle" --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked)
+          if [ "$RUNNER_OS" = Windows ]; then
+            package=$(find target/debug/bundle/nsis -name '*-setup.exe' -print -quit)
+          else
+            package=$(find target/debug/bundle/dmg -name '*.dmg' -print -quit)
+          fi
+          test -n "$package"
+          python3 tools/package-smoke.py --package "$package" --install "$RUNNER_TEMP/nova-package-install" --data "$RUNNER_TEMP/nova-installed-smoke"
       - uses: actions/upload-artifact@v4
         with:
           name: nova-launcher-debug-${{ runner.os }}
@@ -78,4 +97,6 @@ jobs:
             launcher/target/debug/unknown-nova-launcher
             launcher/target/debug/unknown-nova-launcher.exe
             launcher/target/debug/bundle/deb/*.deb
+            launcher/target/debug/bundle/nsis/*-setup.exe
+            launcher/target/debug/bundle/dmg/*.dmg
           if-no-files-found: error
