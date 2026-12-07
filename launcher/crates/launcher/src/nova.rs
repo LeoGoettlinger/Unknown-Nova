@@ -11,6 +11,8 @@ use core::profiles::Selection;
 
 #[cfg(debug_assertions)]
 mod native_smoke;
+#[cfg(debug_assertions)]
+mod launch_smoke;
 
 const CREDENTIAL_SERVICE: &str = "net.unknownnova.launcher";
 fn root() -> Result<PathBuf> {
@@ -246,7 +248,21 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
     let mods = [release.join("unknown-nova.jar"), release.join("fabric-api.jar")].iter().map(|p| p.to_string_lossy().to_string()).collect::<Vec<_>>().join(separator);
     let (sender, receiver) = oneshot::channel(); *state.stop.lock().unwrap() = Some(sender);
     let output = Output { window, token: access_token.clone() };
-    let parameters = StartParameter { launcher_name: "UnknownNovaLauncher", launcher_version: crate::LAUNCHER_VERSION, java_distribution, jvm_args: vec![format!("-Dfabric.addMods={mods}")], memory: preferences.memory_mb, auth_player_name: name, auth_uuid: uuid, auth_access_token: access_token, auth_xuid: String::new(), clientid: JAVA_TITLE_ID.to_string(), user_type: user_type.into(), keep_launcher_open: true, concurrent_downloads: 8, vanilla_integration: MinecraftInstallationOptions::default(), language: "de_de".into() };
+    let jvm_args = vec![format!("-Dfabric.addMods={mods}")];
+    #[cfg(debug_assertions)]
+    let jvm_args = {
+        let mut args = jvm_args;
+        if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some()
+            && std::env::var("NOVA_NATIVE_SMOKE_PHASE").is_ok_and(|p| p == "game-create" || p == "game-restore") {
+            ensure!(path.join("launcher-smoke-owned.txt").is_file(), "Missing disposable smoke ownership marker");
+            args.extend(["-Dunknownnova.launcherSmoke=true".into(), "-Dfabric.development=false".into(),
+                "-Dfabric.loader.disableErrorGui=true".into(),
+                format!("-Dunknownnova.expectedJar={}", release.join("unknown-nova.jar").display()),
+                format!("-Dunknownnova.expectedSha256={}", installed.manifest.files.iter().find(|f| f.name == "unknown-nova.jar").context("Missing Nova artifact")?.sha256)]);
+        }
+        args
+    };
+    let parameters = StartParameter { launcher_name: "UnknownNovaLauncher", launcher_version: crate::LAUNCHER_VERSION, java_distribution, jvm_args, memory: preferences.memory_mb, auth_player_name: name, auth_uuid: uuid, auth_access_token: access_token, auth_xuid: String::new(), clientid: JAVA_TITLE_ID.to_string(), user_type: user_type.into(), keep_launcher_open: true, concurrent_downloads: 8, vanilla_integration: MinecraftInstallationOptions::default(), language: "de_de".into() };
     let data = LauncherData { on_stdout: |o: &Output, bytes| { o.log(&String::from_utf8_lossy(bytes)); Ok(()) }, on_stderr: |o: &Output, bytes| { o.log(&String::from_utf8_lossy(bytes)); Ok(()) }, on_log: |o: &Output, text| { o.log(text); Ok(()) }, on_progress: |o: &Output, update| { let _ = o.window.emit("nova-progress", update); Ok(()) }, on_start: |o: &Output, pid| { let _ = o.window.emit("nova-running", pid); }, hide_window: |_| {}, data: Box::new(output), terminator: receiver };
     let game = path.join("instances").join("default"); core::regular_path(&game)?;
     let result = launcher::launch(&path.join("minecraft-cache"), &game, JavaRequirement { major: 25, preferred: None, packages: &packages }, profile, parameters, data).await;

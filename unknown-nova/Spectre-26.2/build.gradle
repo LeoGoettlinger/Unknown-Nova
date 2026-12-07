@@ -270,6 +270,14 @@ if (project.hasProperty('productionOfflineSmoke')) {
         destinationDirectory = layout.buildDirectory.dir('production-smoke-harness')
         from sourceSets.productionSmoke.output
     }
+    // Separate test-only driver for the actual native launcher. Never ships in the client.
+    tasks.register('launcherSmokeHarnessJar', Jar) {
+        dependsOn tasks.named('productionSmokeClasses')
+        archiveFileName = 'unknown-nova-launcher-harness.jar'
+        destinationDirectory = layout.buildDirectory.dir('launcher-smoke-harness')
+        from sourceSets.productionSmoke.output.classesDirs
+        from 'src/launcherSmoke/resources'
+    }
     tasks.register('productionOfflineSmoke', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
         // The preparation action must never make the real game run UP-TO-DATE.
         outputs.upToDateWhen { false }

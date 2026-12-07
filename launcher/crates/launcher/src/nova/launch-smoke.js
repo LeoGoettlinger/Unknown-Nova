@@ -1,0 +1,15 @@
+async function (phase) {
+  if (window.__novaLaunchSmokeStarted || document.querySelector('.shell')?.dataset.ready !== 'true' ||
+      document.body.innerText.includes('Design-Vorschau im Browser') || document.body.innerText.includes('Vorgang läuft')) return;
+  window.__novaLaunchSmokeStarted = true;
+  const invoke = window.__TAURI_INTERNALS__.invoke;
+  const assert = (test, message) => { if (!test) throw new Error(message); };
+  const report = payload => invoke('plugin:event|emit', {event: 'nova-launch-smoke', payload: {phase, ...payload}});
+  try {
+    const initial = await invoke('nova_status');
+    assert(initial.installed && initial.account?.name === 'Local_Nova' && initial.account.microsoft === false, 'Missing real installed client / restored local profile');
+    assert(initial.settings.auto_update === false && initial.settings.offline_mode === (phase === 'game-restore'), 'Unexpected smoke settings');
+    await invoke('nova_play', {offline: phase === 'game-restore'});
+    await report({launched: true, initial, status: await invoke('nova_status')});
+  } catch (e) { await report({error: String(e)}); }
+}

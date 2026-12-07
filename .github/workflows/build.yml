@@ -181,7 +181,7 @@ jobs:
         working-directory: unknown-nova
         run: |
           set -euo pipefail
-          gradle --no-daemon -PproductionOfflineSmoke -PprepareProductionSmoke :Spectre-26.2:productionOfflineSmoke 2>&1 | tee production-prepare.log || {
+          gradle --no-daemon -PproductionOfflineSmoke -PprepareProductionSmoke :Spectre-26.2:launcherSmokeHarnessJar :Spectre-26.2:productionOfflineSmoke 2>&1 | tee production-prepare.log || {
             tail -70 production-prepare.log | python3 -c 'import sys; print("::error::" + sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
             exit 1
           }
@@ -259,6 +259,73 @@ jobs:
             unknown-nova/Spectre-26.2/build/production-offline-instance/zoom-scroll-game-pass.txt
             unknown-nova/Spectre-26.2/build/production-offline-instance/logs/latest.log
             unknown-nova/Spectre-26.2/build/production-offline-instance/crash-reports/*.txt
+          if-no-files-found: warn
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nova-launcher-world-harness-NOT-DISTRIBUTABLE
+          path: unknown-nova/Spectre-26.2/build/launcher-smoke-harness/unknown-nova-launcher-harness.jar
+          if-no-files-found: error
+
+  launcher-game-smoke:
+    needs: [production-offline-smoke, launcher-distribution-smoke]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.95.0'
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: launcher
+          cache-on-failure: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: nova-distribution-smoke-NOT-A-RELEASE
+          path: launcher-game-release
+      - uses: actions/download-artifact@v4
+        with:
+          name: nova-launcher-world-harness-NOT-DISTRIBUTABLE
+          path: launcher-game-harness
+      - name: Native UI and renderer prerequisites
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdbus-1-dev xvfb xauth libgl1-mesa-dri libglx-mesa0 libasound2t64 iproute2
+      - name: Build real native debug launcher
+        working-directory: launcher
+        run: |
+          npm ci --prefix ui --ignore-scripts --no-audit --no-fund
+          npm run build --prefix ui
+          bash tools/ci-cargo.sh build --locked -p unknown-nova-launcher
+      - name: Real native launcher installs Minecraft and creates a saved local world
+        env:
+          LIBGL_ALWAYS_SOFTWARE: 'true'
+          WEBKIT_DISABLE_COMPOSITING_MODE: '1'
+        run: |
+          xvfb-run -a python3 launcher/tools/launch-smoke.py --binary launcher/target/debug/unknown-nova-launcher --data "$RUNNER_TEMP/nova-launcher-world" --phase create --release launcher-game-release --harness launcher-game-harness/unknown-nova-launcher-harness.jar --java "$JAVA_HOME/bin/java"
+      - name: Restart launcher offline and reopen the SAME world with only loopback networking
+        run: |
+          xvfb-run -a bash -euo pipefail -c '
+            sudo env "PATH=$PATH" "HOME=$HOME" "JAVA_HOME=$JAVA_HOME" "DISPLAY=$DISPLAY" "XAUTHORITY=$XAUTHORITY" \
+              LIBGL_ALWAYS_SOFTWARE=true WEBKIT_DISABLE_COMPOSITING_MODE=1 \
+              unshare --net -- bash launcher/tools/offline-launch-smoke.sh "$@"
+          ' -- "$(id -u)" "$(id -g)" "$RUNNER_TEMP/nova-launcher-world"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nova-real-launcher-world-evidence-NOT-A-RELEASE
+          path: |
+            ${{ runner.temp }}/nova-launcher-world/native-smoke-*.json
+            ${{ runner.temp }}/nova-launcher-world/launcher-smoke-*.log
+            ${{ runner.temp }}/nova-launcher-world/instances/default/launcher-world-*.txt
+            ${{ runner.temp }}/nova-launcher-world/instances/default/logs/latest.log
+            ${{ runner.temp }}/nova-launcher-world/instances/default/crash-reports/*.txt
           if-no-files-found: warn
 
   launcher-distribution-smoke:
