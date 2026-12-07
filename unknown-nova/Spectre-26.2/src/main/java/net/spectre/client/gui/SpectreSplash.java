@@ -22,7 +22,7 @@ final class SpectreSplash {
             dl.addLine(x,y+size*.04f,x+side*size*.008f,y,SpectreDraw.col(SpectreBrand.ACCENT,a),1.2f);
             dl.addCircleFilled(x,y,Math.max(1,size*.005f),SpectreDraw.col(SpectreBrand.TEXT,a),10);
         }
-        WorkspaceMascot.drawSplash(dl,cx,cy,size,alpha,progress);
+        SpectreBrand.mark(dl,cx,cy,size,time,alpha);
     }
     private static void ring(ImDrawList dl,float x,float y,float rx,float ry,float fraction,int color,float width){
         if(fraction<=0)return;

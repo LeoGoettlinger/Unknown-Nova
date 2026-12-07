@@ -11,7 +11,7 @@ import net.minecraft.network.chat.MutableComponent;
 
 @Environment(EnvType.CLIENT)
 public final class ModuleChat {
-   private static final String HEADER = "Spectre Client";
+   private static final String HEADER = net.spectre.client.ClientBrand.WINDOW_TITLE;
    private static final int DARK_GREY = 5592405;
    private static final int GREY = 11184810;
    private static final int WHITE = 16777215;
@@ -67,7 +67,7 @@ public final class ModuleChat {
    private static MutableComponent line(ClientModule module, Component body) {
       return Component.empty()
          .append(Component.literal("[").withColor(5592405))
-         .append(Component.literal("Spectre Client").withColor(ThemeStore.get().accent.rgb()))
+         .append(Component.literal(net.spectre.client.ClientBrand.WINDOW_TITLE).withColor(ThemeStore.get().accent.rgb()))
          .append(Component.literal("] ").withColor(5592405))
          .append(Component.literal(module.name()).withColor(16777215))
          .append(Component.literal(" : ").withColor(5592405))

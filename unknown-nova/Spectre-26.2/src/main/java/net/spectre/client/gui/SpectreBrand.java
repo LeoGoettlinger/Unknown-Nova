@@ -2,11 +2,11 @@ package net.spectre.client.gui;
 
 import imgui.ImDrawList;
 
-/** Shared Spectre artwork and colors for startup, menus and the gameplay HUD. */
+/** Unknown Nova artwork and colors. Legacy class/resource namespaces remain for compatibility. */
 public final class SpectreBrand {
     public static final String LOGO_RESOURCE = "/assets/spectre/textures/gui/logo.png";
     public static final String BACKDROP_RESOURCE = "/assets/spectre/textures/gui/spectre_backdrop.png";
-    public static final int ACCENT = 0xff72e6ef;
+    public static final int ACCENT = 0xff6de1be;
     public static final int TEXT = 0xffeaf8ff;
     public static final int MUTED = 0xff93afc4;
     private SpectreBrand() {}
@@ -36,6 +36,10 @@ public final class SpectreBrand {
 
     public static void mark(ImDrawList dl, float cx, float cy, float size, float time, float alpha) {
         SpectreDraw.glow(dl, cx, cy, size * .66f, ACCENT, .12f * alpha);
-        WorkspaceMascot.drawSplash(dl, cx, cy, size, alpha, 1);
+        var image = logo();
+        if (image != null) {
+            float half = size * .5f;
+            dl.addImage(image.id(), cx-half, cy-half, cx+half, cy+half, 0, 0, 1, 1, SpectreDraw.col(0xffffffff, alpha));
+        }
     }
 }

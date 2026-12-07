@@ -69,7 +69,7 @@ public final class HiveMapScreen extends Screen {
             dl.addLine(x,y+wh-38,x+ww,y+wh-38,color(0xff2c3b4c),1);
             dl.addCircleFilled(x+35,y+35,17,color(0x2256dccb),32);
             WorkspaceMascot.drawBrand(dl,x+35,y+35,22,1);
-            dl.addText(x+62,y+20,GuiPalette.accent(),"SPECTRE");
+            dl.addText(x+62,y+20,GuiPalette.accent(),net.spectre.client.ClientBrand.UPPER_NAME);
             dl.addText(x+62,y+42,color(0xffa8b7c8),"HIVE MAP  /  TERRAIN EXPLORER");
             ImGui.setCursorPos(ww-200,21);
             if(ImGui.button("Modules",110,34))action=1;
@@ -88,7 +88,7 @@ public final class HiveMapScreen extends Screen {
                 viewport();
                 ImGui.endChild();
             }
-            dl.addText(x+22,y+wh-25,color(0xff8799aa),"SPECTRE   /   YOUR WORKSPACE");
+            dl.addText(x+22,y+wh-25,color(0xff8799aa),net.spectre.client.ClientBrand.UPPER_NAME + "   /   YOUR WORKSPACE");
             String hint="Left drag: pan   /   Right drag: orbit   /   Scroll: zoom";
             float hintWidth=ImGui.calcTextSize(hint).x;
             if(ww>hintWidth+285)dl.addText(x+ww-hintWidth-22,y+wh-25,color(0xff8799aa),hint);

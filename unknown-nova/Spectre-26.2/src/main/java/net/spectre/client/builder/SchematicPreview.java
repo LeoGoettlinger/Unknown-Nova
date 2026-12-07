@@ -162,7 +162,7 @@ public final class SchematicPreview {
     private void hud(Render2DEvent event){
         var mc=Minecraft.getInstance();if(!active()||!visible||mc.gui.screen()!=null)return;
         var g=event.graphics;int y=38;
-        String title="SPECTRE / "+name+" / "+rotation*90+"° / "+origin.x()+", "+origin.y()+", "+origin.z();
+        String title=net.spectre.client.ClientBrand.UPPER_NAME + " / "+name+" / "+rotation*90+"° / "+origin.x()+", "+origin.y()+", "+origin.z();
         String controls=CreativeBuilder.INSTANCE.running()?CreativeBuilder.INSTANCE.status()+" | Ghost position locked":
             placing?(hasTarget?"Enter: confirm position | R: rotate | PgUp/PgDn: height | Esc: menu":"Aim at terrain within 64 blocks | Esc: menu"):
             confirmed?"Position confirmed | Right Shift > Base Builder to build or reposition":"Position changed | Confirm in Base Builder before building";

@@ -2,7 +2,7 @@ package net.spectre.client.gui.mainmenu;
 
 import net.spectre.client.gui.SpectreBrand;
 
-/** Spectre ghost and wordmark, shared visually with the startup splash. */
+/** Unknown Nova emblem and wordmark, shared with the startup splash. */
 final class DuskEmblem {
     static final int LIGHT = SpectreBrand.TEXT;
     private DuskEmblem() {}
@@ -10,8 +10,8 @@ final class DuskEmblem {
         SpectreBrand.mark(c.bg(), cx, cy, size, c.time(), c.intro(0));
         var font = c.nameFont();
         float track = 6 * c.scale();
-        float left = cx - c.spacedWidth(font, "SPECTRE CLIENT", track) * .5f;
-        c.spacedText(c.bg(), font, left, nameY, track, SpectreBrand.TEXT, c.intro(.3f), "SPECTRE CLIENT");
+        float left = cx - c.spacedWidth(font, net.spectre.client.ClientBrand.UPPER_NAME, track) * .5f;
+        c.spacedText(c.bg(), font, left, nameY, track, SpectreBrand.TEXT, c.intro(.3f), net.spectre.client.ClientBrand.UPPER_NAME);
     }
     static float buttonPass(MenuContext c, int index) {
         float cycle = (c.time() - 1.1f) % 8;

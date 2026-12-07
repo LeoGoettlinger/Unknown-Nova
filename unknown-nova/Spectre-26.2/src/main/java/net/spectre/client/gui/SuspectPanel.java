@@ -44,7 +44,7 @@ public final class SuspectPanel {
         var pose=g.pose();pose.pushMatrix();pose.translate(x,y);pose.scale(scale,scale);
         int radius=Math.round(theme.rounding.get()*.6F);
         rounded(g,0,2,width,height+2,0x66000000,radius);rounded(g,0,0,width,height,accent,radius);rounded(g,1,1,width-1,height-1,panel,Math.max(0,radius-1));
-        g.fill(12,12,15,25,accent);g.text(font,"SPECTRE / DISCOVERIES",21,14,0xFFF0F5F7,false);
+        g.fill(12,12,15,25,accent);g.text(font,net.spectre.client.ClientBrand.UPPER_NAME + " / DISCOVERIES",21,14,0xFFF0F5F7,false);
         String distance=String.format(Locale.ROOT,"%.0fm",focus.distance());
         g.text(font,distance,width-12-font.width(distance),14,accent,false);
         String label=font.plainSubstrByWidth(focus.target().label(),width-24);

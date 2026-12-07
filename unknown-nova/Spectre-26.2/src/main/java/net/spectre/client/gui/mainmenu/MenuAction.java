@@ -13,7 +13,7 @@ public enum MenuAction {
    QUIT("Quit"),
    LANGUAGE("Language"),
    ACCESSIBILITY("Accessibility"),
-   SPECTRE("Spectre Client"),
+   SPECTRE(net.spectre.client.ClientBrand.WINDOW_TITLE),
    MODS("Mods Folder"),
    ACCOUNTS("Accounts");
 

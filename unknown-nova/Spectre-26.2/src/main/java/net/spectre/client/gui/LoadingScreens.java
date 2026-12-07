@@ -138,7 +138,7 @@ public final class LoadingScreens {
          ImFont big = ImGuiManager.getInstance().menuFont();
          ImFont small = ImGuiManager.getInstance().menuTagFont();
          float nameY = cy + headSize * 0.78F + 14.0F * s;
-         SpectreDraw.drawSpaced(dl, big, cx, nameY, "SPECTRE", 7.0F * s, SpectreBrand.TEXT, a, true);
+         SpectreDraw.drawSpaced(dl, big, cx, nameY, net.spectre.client.ClientBrand.UPPER_NAME, 7.0F * s, SpectreBrand.TEXT, a, true);
          float bigSize = big != null ? big.getFontSize() : 24.0F * s;
          float barW = 280.0F * s;
          float barY = nameY + bigSize + 16.0F * s;
