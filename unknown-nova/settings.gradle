@@ -1,4 +1,12 @@
 pluginManagement {
+    // 26.3 changes upstream packaging; keep its toolchain separate from the proven default.
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == 'net.fabricmc.fabric-loom' && settings.providers.gradleProperty('novaTarget').orNull == '26.3') {
+                useVersion('1.19.7')
+            }
+        }
+    }
     repositories { maven { url = 'https://maven.fabricmc.net/' }; maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }; gradlePluginPortal(); mavenCentral() }
 }
 rootProject.name = 'unknown-nova'
