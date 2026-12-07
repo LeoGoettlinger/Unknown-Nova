@@ -19,6 +19,12 @@ Prüfungen: `cargo test --locked -p unknown-nova-core -p liquidlauncher-minecraf
 
 **Codecommit `498f24e`: alle drei nativen Plattformjobs und alle fünf Client-/Distributionsjobs erfolgreich.** Linux hat zusätzlich die echte Fenster-/IPC-Probe und Debian-Debuginstallation/-deinstallation mit erhaltener Testwelt bestanden. Windows/macOS-Builds sind keine dortigen Installer-/Konto-/Spielstartabnahmen. Kein Release publiziert. [Genaue Nachweise und Grenzen](VALIDATION.md), [Freigabeweg und Eigentümerschritte](RELEASING.md).
 
+### Erweiterte native Prüfungen
+
+Auf `e419e8e` sind Windows-NSIS- und Linux-Debian-Debugzyklen einschließlich dreier echter Prozessstarts vor/nach der Installation, Einstellungsvalidierung/-wiederherstellung, nativer Offline-Gates und erhaltener Testwelt nach Deinstallation erfolgreich. Die entsprechende macOS-DMG-Probe ist noch nicht abschließend bestätigt; der native macOS-Drei-Phasen-Test bestand im Vorlauf. [Aktuelle Ergebnisse und Einschränkungen](VALIDATION.md).
+
+Das Testwerkzeug `python3 tools/native-smoke.py --binary /absoluter/pfad/zum/debug-launcher --data /neues/testverzeichnis` benutzt ausschließlich neue Testdaten, meldet sich nicht an und braucht eine native Desktop-/WebView-Sitzung (Linux in CI: Xvfb). Es führt drei Prozesse aus; Tests mit einem bestehenden Datenverzeichnis werden verweigert. Nicht gegen normale Benutzerdaten richten. In Releasebuilds ist der Debughook nicht enthalten. Windows-/macOS-Paketprüfung: `tools/package-smoke.py`, ausschließlich neue direkte Unterpfade von `RUNNER_TEMP`.
+
 ## License
 
 This project is subject to the [GNU General Public License v3.0](LICENSE). This does only apply for source code located directly in this clean repository. During the development and compilation process, additional source code may be used to which we have obtained no rights. Such code is not covered by the GPL license.

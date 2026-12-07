@@ -23,11 +23,32 @@ Rust-CI läuft mit eingechecktem `Cargo.lock` und `--locked`; temporärer Locktr
 - Ein Zwischenstand des neuen UI-Offlinetests prüfte einen nur auf der Einstellungsseite sichtbaren Text auf der Startseite. Testkorrektur vor dem oben nachgewiesenen Stand; kein Überspringen des Tests.
 - Clientlauf [47658410074](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47658410074) scheiterte im Entwicklungs-Spielharness an `PROGRESS_HUD_GAME: fixture / inactive registry module`, während sein Produktionsspieltest bestand. Keine Client-Module wurden dafür geändert oder Prüfungen deaktiviert; der spätere oben aufgeführte Lauf bestand beide Spieljobs. Das intermittierende Fixture-/Harnessproblem bleibt vor einer allgemeinen stabilen Clientfreigabe zu untersuchen. Launcherpriorität bleibt bestehen.
 
+## Erweiterte native Abnahme: Codecommit `e419e8e3085077df2814a425670c179c6cbb0794`
+
+[Erweiterte Launcher-CI 47856649274](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47856649274): **Windows und Linux erfolgreich; macOS-Paketprüfung noch nicht abschließend bestätigt.** [Client-/Distributions-CI 47856649267](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47856649267): alle fünf Jobs erfolgreich. Keine neuen Client-Module.
+
+Die neue Abnahme startet die echte native Anwendung je dreimal vor und nach der Installation in einem frischen, ausschließlich für Tests angelegten Datenverzeichnis:
+
+1. Standardwerte lesen, RAM auf 6144 MiB und Offline-Modus setzen; zu kleiner RAM und Java-Pfad mit Zeilenumbruch müssen abgelehnt werden und dürfen bestehende Einstellungen nicht verändern.
+2. Prozessneustart: gespeicherten RAM/Offline-Modus lesen; auf 7168 MiB und normalen Start zurückstellen.
+3. Weiterer Prozessstart mit `--offline`: wirksamer Offline-Modus trotz deaktiviertem gespeicherten Modus, ohne die CLI-Überschreibung in die Einstellungsdatei zu schreiben.
+4. In allen drei Phasen müssen echte Aufrufe von `nova_latest`, `nova_login`, `nova_install` und `nova_update_launcher` am nativen Offline-Gate scheitern. Der Test prüft konkrete Antworten; er fälscht keine Anmeldung oder Spielinstallation. Das ist keine Messung sämtlicher OS-Netzwerkpakete und kein Offline-Spielstart.
+
+**Windows:** unsigned NSIS-Debuginstaller erstellt, still in einen neuen Runner-Testpfad installiert, dort alle drei nativen Phasen erfolgreich ausgeführt, anschließend synchron deinstalliert. Hauptprogramm und installierte `uninstall.exe` müssen entfernt sein; die separate Testwelt und gespeicherter RAM bleiben erhalten. Der Test führt die unveränderte Deinstallationsdatei von einer temporären Kopie aus, damit Windows nicht die gerade laufende installierte EXE gegen Löschung sperrt.
+
+**Linux:** Debian-Debugpaket erstellt, mit `dpkg` installiert, dieselben drei Phasen mit der installierten Anwendung unter Xvfb ausgeführt und mit `dpkg` entfernt. Testwelt bleibt erhalten.
+
+**macOS:** Die native Drei-Phasen-Probe hat im Vorlauf [47855231509](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/47855231509) bestanden. Das neue DMG wurde erzeugt, aber das anschließende Einhängen scheiterte an der interaktiven Zustimmung zur mitgelieferten GPL-Lizenz. Der Treiber erteilt nun ausdrücklich `Y` über stdin; die Lizenz wurde nicht entfernt. Der vollständige DMG-Lauf (read-only mounten, App in einen neuen Testpfad kopieren, native Phasen, entfernen, Testdaten erhalten) ist noch zu bestätigen.
+
+Zusätzliche lokale Prüfungen: **7 UI-/Skriptverträge und 14 Pythonprüfungen**, Vite-Produktionsbuild und npm-Audit erfolgreich. Davon verwenden die Orchestrierungs-/Skript-Unitprüfungen ausdrücklich Mocktransporte und Paketfixtures; nur die oben genannten nativen CI-Schritte sind echte OS-/Installationsnachweise. Paketinstallations- und Paketdatenpfade müssen neu sein und direkt unter `RUNNER_TEMP` liegen; bestehende/fremde Verzeichnisse werden vor Installationsaktionen abgelehnt. Der eigenständige native Treiber akzeptiert explizit gewählte neue Datenverzeichnisse, niemals ein bestehendes Verzeichnis. Der Debughook ist aus Releasebuilds durch `cfg(debug_assertions)` ausgeschlossen.
+
+Auch ein echter Bedienungsfehler wurde verhindert: Benutzeraktionen bleiben während der nativen Initialisierung gesperrt; die interne Startinitialisierung besitzt einen ausdrücklichen Zugang zum Aktions-Gate. So können frühe Klicks das Laden von Konto und Einstellungen nicht mehr verdrängen. Folgeprüfungen derselben Launcher-Branch-Versionen ersetzen künftig überholte CI-Läufe, statt identische Desktopjobs unnötig weiter aufzureihen.
+
 ## Weiterhin ausdrücklich NICHT nachgewiesen
 
 - Echte Microsoft-Anmeldung, Kontospeicherung/Refresh/Logout auf allen OS, OS-Store-Fehlerszenarien.
 - Tatsächlicher Nova-Launcher → Minecraft mit echtem Konto → Welt → nach Neustart netzisolierter Offline-Wiederstart. Die vorhandenen Client-Spieljobs verwenden andere vorbereitete Startharnesses.
-- Windows-/macOS-Installerinstallation/-deinstallation und physische UI-/Bedienungs-/Barrierefreiheitsabnahme. Dort wurden native Binärdateien gebaut, keine Benutzerabläufe getestet.
+- Signierte Produktionsinstaller und physische UI-/Bedienungs-/Barrierefreiheitsabnahme auf allen Plattformen. Windows-NSIS- und Linux-Debian-Debugzyklen sind jetzt automatisiert geprüft; der abschließende macOS-DMG-Zyklus ist noch offen. Reale Kontoabläufe bleiben davon getrennt.
 - Eigener veröffentlichter Client-/Launcherkanal, signierte reale Upgrades, manipulierte Signaturen/Downgrades über installierte Pakete, Windows-Authenticode oder Apple-Notarisierung.
 - Vollständige Fehlerabnahme für Stromausfall, Datenträger voll, OS-Rechtefehler, adversariales Dateisystem sowie alle Abbruch-/Crashzeitpunkte. Die Unit-/Smokeprüfungen sind begrenzte Nachweise.
 

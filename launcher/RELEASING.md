@@ -31,6 +31,10 @@ Microsoft-Device-Code verlangt ein gültiges Minecraft-Java-Profil. Keine Passwo
 
 Für einen Launcherstart ohne automatische Netzaufrufe vorher den Offline-Modus in den Einstellungen speichern oder die native Anwendung mit `--offline` starten. Dieser Modus sperrt auch die nativen Online-Kommandos; Abmelden/lokaler OS-Kontospeicher bleiben verfügbar. Ein ausdrücklich gewählter Offline-Spielstart allein verhindert nicht die Onlineprüfung eines zuvor normal gestarteten Launchers. Offline verlangt ein bereits gültig angemeldetes Profil und vorher vollständig online vorbereitete Spieldateien/Java. Keine anonyme Offlinekonto-Erzeugung im aktiven Nova-Pfad. Der Launcher ruft offline keinen Release-/Refreshpfad auf; Downloadhelfer verweigern fehlende Dateien und Assets werden lokal geprüft. Das ist noch kein geprüfter netzisolierter **Launcher→Spiel**-End-to-End-Start. Bereits vorhandene Client-Spiel-CI ersetzt diesen neuen Launcher-Abnahmepunkt nicht.
 
+## Zusätzlicher automatisierter Paketstand
+
+Die Debug-CI prüft jetzt echte Drei-Start-Settings-/Offline-IPC-Verläufe vor und nach Paketinstallation. Windows-NSIS und Linux-Debian einschließlich Deinstallation und erhaltener Testwelt sind auf `e419e8e` bestanden; macOS-DMG wird weiter geprüft. Das ist keine Signierung/Notarisierung und ersetzt keine reale Konto-/Minecraft-/Update-Abnahme. Die native Testintegration wird nicht in Releasebuilds kompiliert. [Genaue Protokolle und Vorläuferfehler](VALIDATION.md).
+
 ## Noch zwingende Gesamtabnahme
 
 - [ ] Native Builds und Installer aller beanspruchten Plattformen grün, Installation/Deinstallation/Neuinstallation mit fremden Daten geprüft.
