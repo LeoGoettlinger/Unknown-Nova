@@ -153,6 +153,11 @@ def execute_phase(binary, data, phase, source):
         game_log = data/'instances/default/logs/latest.log'
         if game_log.is_file(): log += '\nGAME LOG:\n' + game_log.read_text(encoding='utf-8', errors='replace')[-16000:]
         reports = sorted((data/'instances/default/crash-reports').glob('*-client.txt'))
+        reports += sorted((data/'instances/default').glob('hs_err_pid*.log'))
+        if sys.platform == 'darwin':
+            diagnostics = Path.home()/'Library/Logs/DiagnosticReports'
+            # Disposable CI runner only; native JVM failure may not make a Minecraft report.
+            reports += sorted(diagnostics.glob('java*.ips'), key=lambda p: p.stat().st_mtime)[-1:]
         for report in reports[-2:]:
             log += '\nCRASH HEAD:\n' + report.read_text(encoding='utf-8', errors='replace')[:12000]
         raise RuntimeError(f'Native launcher game phase {phase} exited {completed.returncode}: {log[-30000:]}')

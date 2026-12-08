@@ -147,11 +147,12 @@ impl JavaRuntime {
                     break;
                 },
                 exit_status = running_task.wait() => {
-                    let code = exit_status?.code().unwrap_or(7900); // 7900 = unwrap failed error code
-
-                    debug!("Process exited with code: {}", code);
-                    if code != 0 && code != -1073740791 { // -1073740791 = happens when the process is killed forcefully, we don't want to bail in this case
-                        bail!("Process exited with non-zero exit code: {}.", code);
+                    let status = exit_status?;
+                    debug!("Process exited: {status}");
+                    if !status.success() && status.code() != Some(-1073740791) {
+                        // Preserve Unix signals instead of replacing them with a made-up
+                        // code (7900), which hid native Cocoa/graphics failures in CI.
+                        bail!("Process exited unsuccessfully: {status}.");
                     }
                     break;
                 },
@@ -220,6 +221,16 @@ mod tests {
         let (_sender, receiver) = tokio::sync::oneshot::channel();
         let result = tokio::time::timeout(Duration::from_secs(5), runtime.handle_io(&mut process, ignore, ignore, receiver, &())).await.unwrap();
         assert!(result.unwrap_err().to_string().contains('7'));
+    }
+
+    #[tokio::test]
+    async fn signal_exit_is_not_reported_as_a_fabricated_numeric_code() {
+        let runtime = JavaRuntime::new("unused".into());
+        let mut process = child("kill -TERM $$");
+        let (_sender, receiver) = tokio::sync::oneshot::channel();
+        let result = runtime.handle_io(&mut process, ignore, ignore, receiver, &()).await.unwrap_err().to_string();
+        assert!(result.contains("signal"), "{result}");
+        assert!(!result.contains("7900"));
     }
 
     #[tokio::test]
