@@ -431,7 +431,9 @@ jobs:
                           shutil.copy2(report, target/report.name)
           for report in sorted(target.iterdir()):
               text = report.read_text(errors='replace')[:24000]
-              print('::error::Native diagnostic ' + report.name + ': ' + text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+              for start in range(0, len(text), 2500):
+                  chunk = text[start:start+2500]
+                  print('::error::Native diagnostic ' + report.name + ': ' + chunk.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
           PYDIAG
       - uses: actions/upload-artifact@v4
         if: always()

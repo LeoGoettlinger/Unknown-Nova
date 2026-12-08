@@ -22,7 +22,7 @@ use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use tokio::fs;
-use tokio::io::{AsyncBufReadExt, BufReader};
+use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncReadExt, BufReader};
 use tokio::process::{Child, Command};
 use tokio::sync::oneshot::Receiver;
 use tokio::{pin, select};
@@ -43,6 +43,18 @@ pub(super) async fn executable_output(command: &mut Command) -> std::io::Result<
         return result;
     }
     unreachable!("the final exec attempt always returns")
+}
+
+// wait() can win select! while the final native crash message is still buffered.
+// Descendants may inherit a pipe, so do not wait indefinitely for its EOF.
+async fn drain_exit_output<R: AsyncRead + Unpin, D>(
+    reader: &mut R, pending: &mut Vec<u8>, callback: fn(&D, &[u8]) -> Result<()>, data: &D,
+) {
+    let mut limited = reader.take(256 * 1024);
+    let _ = tokio::time::timeout(std::time::Duration::from_millis(500),
+        limited.read_to_end(pending)).await;
+    if !pending.is_empty() { let _ = callback(data, pending); }
+    pending.clear();
 }
 
 pub struct JavaRuntime {
@@ -148,6 +160,10 @@ impl JavaRuntime {
                 },
                 exit_status = running_task.wait() => {
                     let status = exit_status?;
+                    tokio::join!(
+                        drain_exit_output(&mut stdout, &mut stdout_line, on_stdout, data),
+                        drain_exit_output(&mut stderr, &mut stderr_line, on_stderr, data),
+                    );
                     debug!("Process exited: {status}");
                     if !status.success() && status.code() != Some(-1073740791) {
                         // Preserve Unix signals instead of replacing them with a made-up
@@ -220,6 +236,35 @@ mod tests {
         let mut process = child("printf 'game error\\n' >&2; exit 7");
         let (_sender, receiver) = tokio::sync::oneshot::channel();
         let result = tokio::time::timeout(Duration::from_secs(5), runtime.handle_io(&mut process, ignore, ignore, receiver, &())).await.unwrap();
+        assert!(result.unwrap_err().to_string().contains('7'));
+    }
+
+    #[tokio::test]
+    async fn already_exited_child_preserves_both_final_output_tails() {
+        fn collect(data: &std::sync::Mutex<Vec<u8>>, bytes: &[u8]) -> Result<()> {
+            data.lock().unwrap().extend_from_slice(bytes); Ok(())
+        }
+        let runtime = JavaRuntime::new("unused".into());
+        for _ in 0..20 {
+            let mut process = child("printf 'final stdout'; printf 'native abort reason' >&2; exit 7");
+            process.wait().await.unwrap();
+            let (_sender, receiver) = tokio::sync::oneshot::channel();
+            let output = std::sync::Mutex::new(Vec::new());
+            let result = runtime.handle_io(&mut process, collect, collect, receiver, &output).await;
+            assert!(result.unwrap_err().to_string().contains('7'));
+            let text = String::from_utf8(output.into_inner().unwrap()).unwrap();
+            assert!(text.contains("final stdout") && text.contains("native abort reason"), "{text}");
+        }
+    }
+
+    #[tokio::test]
+    async fn inherited_pipe_cannot_hang_final_output_drain() {
+        let runtime = JavaRuntime::new("unused".into());
+        let mut process = child("sleep 2 & exit 7");
+        process.wait().await.unwrap();
+        let (_sender, receiver) = tokio::sync::oneshot::channel();
+        let result = tokio::time::timeout(Duration::from_millis(1500),
+            runtime.handle_io(&mut process, ignore, ignore, receiver, &())).await.unwrap();
         assert!(result.unwrap_err().to_string().contains('7'));
     }
 
