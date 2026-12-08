@@ -1,0 +1,52 @@
+# LiquidLauncher-Basis und gezielte Wiederverwendung
+
+Unknown Nova basiert bereits auf dem mitgelieferten **LiquidLauncher**-Quellstand, nicht auf einem unabhängig neu geschriebenen Minecraft-Starter. Originalquellen, Copyright und GPL-Hinweise bleiben erhalten. Der aktive Einstieg ist `crates/launcher/src/nova.rs`, die aktive Oberfläche `ui/src/App.svelte`.
+
+„Alles Nützliche übernehmen“ bedeutet Funktionsabdeckung und sorgfältige Adaption – nicht alle alten Netzwerkendpunkte, Schlüssel, Konten und destruktiven Dateiroutinen wieder zu aktivieren. Die Nova-Oberfläche hängt nicht vom LiquidBounce-Premiumkonto oder einem Nova-Backend ab.
+
+## Abgleich mit dem enthaltenen Upstream
+
+| LiquidLauncher-Teil | Nova-Stand / konkrete Verwendung |
+|---|---|
+| `crates/minecraft/src/launcher/` | **Aktiv übernommen:** Startprofile zusammenführen, Bibliotheken, Assets, Client-JAR, native Bibliotheken, Sprachvorgaben und echter Java-Kindprozess. Keine Attrappe um einen Gradle-Spielstart. |
+| `crates/minecraft/src/java/` | **Aktiv übernommen/adaptiert:** Java-Auswahl, verwaltete Temurin-Runtime, Plattform-/Architekturauswahl, Hashprüfung, Cache und Lease. Nova verlangt Java 25 und manifestgepinnten Ursprung. |
+| `crates/minecraft/src/auth/` | **Aktiv übernommen:** Minecraft-Kontomodell/Device-Code-Anmeldung und lokale Profile. Nova ergänzt explizite Profilauswahl und Tokenablage ausschließlich im OS-Kontospeicher. Reale Microsoft-Gesamtabnahme bleibt offen. |
+| Prozessausgabe, Fortschritt, Abbruch, Stop | **Aktiv:** native Ereignisse an UI, deutsche Upstream-Fortschrittsübersetzungen, Downloadgeschwindigkeit aus dem übernommenen Bytezähler/Sampler, begrenztes Protokoll, tokenbereinigte Ausgabe, Kindprozessende/Abbruch. Zusätzliche Regressionen gegen verlorene letzte Fehlermeldungen und verwaiste Prozesse. |
+| `liquidbounce/src/prelauncher.rs::custom_mods_directory` und Modzustände | **Konzept adaptiert, jetzt aktiv:** separate lokale JARs unter `custom-mods/26.2`; eigener Tab **Mods & Modpacks**, bewusste Auswahl, gespeicherte Zusammenstellung und normale Fabric-Zusatzmod-Startargumente. Kein zweiter Spielstarter. |
+| `liquidbounce/src/modrinth.rs::fabric_mod` | **Metadatenkonzept adaptiert:** begrenztes Lesen genau einer `fabric.mod.json`, keine ZIP-Extraktion. Neue Nova-Prüfung verweigert Server-only-JARs, geschützte Kernidentitäten und doppelte zusätzliche IDs/Aliasse. Kein vollständiger Abhängigkeitsresolver. |
+| Upstream `recommendedMods` und `customMods` in `ui/src/lib/main/MainScreen.svelte` | **Grundfunktion übernommen, kein ungeprüftes Gesamtpaket:** optionale Zusätze von erforderlichem Nova/Fabric-Kern getrennt. Export/Import eines lokalen, hashgepinnten Nova-Modpackmanifests ergänzt. Eine Empfehlung ist kein Kompatibilitätsnachweis. |
+| Modrinth-Suche, Projektzuordnung, Versionssuche und Updates | Quellcode als Referenz vorhanden, **noch nicht im aktiven Nova-Pfad**. Vor Aktivierung: explizite Netzwerkzustimmung, Plattform-/MC-/Loader-/Abhängigkeitsprüfung, Hash-/Größenprüfung, Lizenz-/Weiterverteilung und Offline-/Abbruchverhalten abnehmen. Der alte Hash-Lookup übermittelt Dateihashes an einen Drittanbieter; nicht heimlich beim lokalen Scan einschalten. Ein fremder Modrinth-Dienst wäre kein eigener Nova-Server, aber trotzdem eine gesonderte externe Datenverbindung. |
+| LiquidBounce-spezifische `Client`, `LaunchManifest`, Builds und JVM-API-Tokens | **Bewusst ersetzt:** Nova nutzt den eigenen GitHub-Releasekanal, feste Manifestregeln und keine fremden Premium-/Builddienste. Die aktive Launcher-Crate hängt nicht von der LiquidBounce-Crate ab. |
+| `prelauncher.rs::clear_mods` | **Bewusst nicht aktiviert:** löscht Upstream-seitig reguläre Dateien im Mods-Verzeichnis. Nova darf fremde Mods und Saves nicht leeren; Zusatzmods werden ohne Kopier-/Löschrunde ausgewählt. |
+| Marketplace/Add-ons | Referenz vorhanden, nicht einfach an Nova angeschlossen. Fremde Add-ons können nicht ohne Prüfung als kompatible Nova-Erweiterung versprochen werden. |
+| Instance-/Mehrfachstartmodell | Nova nutzt bisher eine isolierte `instances/default`-Instanz mit exklusiver Betriebssystemsperre. Kein vollständiger Mehrinstanz-/Mehrversionsmanager behauptet. |
+| Updater und native Installer | Tauri/Plattformgrundlage übernommen; eigene App-ID/Assets/Pakete. Nur eigener eingebauter Nova-Updaterschlüssel zulässig. Authenticode/Apple Developer ID/Notarisierung sind getrennte, eigentümerabhängige Abnahmen. |
+| Frühere UI | Im Quellbaum als Referenz erhalten. Aktive Oberfläche ist Nova-gebrandet; die nicht eingebundenen alten Svelte-Komponenten sind keine zusätzlich fertigen Nova-Funktionen. |
+
+## Lokale Modpacks bedienen
+
+1. Im nativen Launcher **Mods & Modpacks → Zusatzmodordner öffnen** wählen.
+2. Eigene vertrauenswürdige **Fabric-JARs für 26.2** ablegen. Erlaubt sind einfache Dateinamen aus Buchstaben, Zahlen, `-`, `_`, `.`, `+` mit `.jar` am Ende; keine Pfade, Leerzeichen oder Listentrennzeichen. Maximal 128 JARs à 128 MiB. Versteckte, Windows-reservierte oder mehrdeutige Dateinamen und Nicht-Dateien (z. B. Symlinks/FIFOs) werden verweigert. Der Ordner wird nicht automatisch geleert.
+3. **Dateien neu prüfen**. Neue JARs sind immer abgewählt. Der Launcher zeigt SHA-256, Größe, Auswahlzustand sowie fehlende/veränderte Dateien.
+4. Gewünschte Dateien und Packnamen auswählen; **Auswahl prüfen und speichern**. Es werden Hashes und grundlegende Fabric-Identitäten geprüft. Die Speicherung ersetzt nur `active-modpack.json` atomar und erfordert die Instanzsperre. Ein bereits laufendes Spiel wird nicht verändert.
+5. Normal starten. Die ausgewählten JARs gehen zusätzlich zu den unveränderlichen Nova-/Fabric-Dateien durch `fabric.addMods` in **denselben** LiquidLauncher-Startpfad. Vor jedem Start werden Existenz, Größe, SHA-256 und Basismetadaten erneut geprüft. Veränderte/fehlende ausgewählte Dateien führen zu einem Fehler statt zu stiller Ausführung oder einem Download.
+6. **Gespeichertes Modpack exportieren** schreibt dessen JSON in das Textfeld. Mit normalem Kopieren als Datei sichern. Import dieses JSON prüft und aktiviert ausschließlich bereits lokal vorhandene, exakt passende Dateien. Kein URL-Download, kein Archiv-Entpacken, keine Account-/Token-/Weltübernahme.
+
+**Veränderte JARs:** bleiben als verändert erkennbar und sind im UI-Entwurf zunächst abgewählt. Die gespeicherte alte Auswahl bleibt bis zur nächsten bewussten Speicherung bestehen und verhindert einen Start mit einem unerwarteten Hash. Zum erneuten Freigeben Datei/Quelle prüfen, Checkbox setzen und speichern; zum Entfernen aus der Auswahl abwählen und speichern. Die JAR selbst wird nicht gelöscht.
+
+**Wichtige Grenzen:** Dies ist kein `.mrpack`-/CurseForge-Importer und kein automatisch heruntergeladenes, fertig kuratiertes LiquidBounce-Modpaket. Das portable Nova-Manifest enthält Dateinamen/Hashes, aber weder die JARs noch ein Weiterverteilungsrecht. Grundlegende ID-Prüfung ersetzt keine vollständige Analyse verschachtelter JARs, Mixinkonflikte oder Fabric-Versionsbereiche; diese prüft Fabric beim tatsächlichen Start. Manuell in `instances/default/mods` abgelegte JARs lädt Fabric unabhängig von der Nova-Zusatzmodauswahl. Die lokalen Schutzregeln sind kein Sandboxversprechen gegen manipulierte Dateisysteme oder bösartige Mods.
+
+## Prüfen und Reparieren
+
+- **Nova-/Zusatzmod-Dateien prüfen:** funktioniert ohne Netzwerk; prüft die vier aktiv verwalteten Client-/Fabric-/Profil-Dateien plus die ausgewählten Zusatzmoddateien. Keine vollständige Java-/Minecraft-Bibliotheks-/Asset-Cacheprüfung behauptet.
+- **Installierte Version reparieren:** benötigt Netzwerk, verwendet genau das bereits installierte validierte Manifest, nicht den aktuellsten Katalogeintrag. Keine unerwartete Versionsanhebung. Der bestehende transaktionale Installer lädt bei beschädigtem Release die vier verwalteten Releaseinhalte neu; der beschädigte alte Releaseordner wird gegebenenfalls unter `recovery` erhalten. Welten, Einstellungen und Zusatzmods werden nicht repariert/gelöscht.
+- **Client installieren / aktualisieren:** bleibt davon getrennt und darf bewusst den aktuellen passenden GitHub-Kanaleintrag wählen.
+- Reparatur ist ein zusätzlicher expliziter nativer Online-Befehl; der Offline-Test verlangt deshalb jetzt **fünf** native Netzwerksperren statt vier. Er setzt den bekannten macOS-Grafikfehler nicht auf „bestanden“.
+
+## Nachweise und offene Arbeit
+
+Die lokale Modpacklogik hat Rusttests für Hashänderung, fehlende JAR, Transaktionsabbruch, Pfad-/Namens-/Schema-/Duplikatfehler, Symlinks und Metadaten. Der Minecraft-Kern prüft begrenzte/fehlende/doppelte ZIP-Metadaten. Node-Vertragstests prüfen die Entwurfs-/Freigabesemantik; sie simulieren keine bestandene native Abnahme.
+
+Die native Drei-Prozess-/Paketsuite wählt über echte IPC eine nur für CI erzeugte Zusatz-JAR, verweigert falschen Hash/Pfad/geschützte Identität und prüft die Auswahl nach Prozessneustart sowie die unveränderten Originaldateien. Im eigentlichen Spieltest wird jetzt der separate Weltprüfmod **über diese reguläre Modpackauswahl** geladen, nicht mehr durch direktes Kopieren in Fabric `mods`. Ein erfolgreicher Weltprüfer ist damit zugleich ein Nachweis, dass der Zusatzmod-Startpfad wirklich verwendet wurde. Die Produktionsmod bleibt unverändert; der Testmod wird nicht ausgeliefert.
+
+Konkrete CI-Ergebnisse werden in [VALIDATION.md](VALIDATION.md) getrennt von Implementierung dokumentiert. Reale Microsoft-/Geräte-/Signiertests und die macOS-Grafikabnahme bleiben in [ACCEPTANCE.md](ACCEPTANCE.md). Die Client-Vollzusammenführung ist danach weiterhin ein eigenes umfangreiches Portierungsprojekt; die bestehenden 120 Module sind ausdrücklich nicht alle Funktionen aus Meteor, LiquidBounce und Donut.

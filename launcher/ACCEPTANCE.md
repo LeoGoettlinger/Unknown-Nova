@@ -40,7 +40,17 @@ Automatisierte DOM-/IPC-Verträge und CI-Software-Rendering ersetzen diese physi
 - [ ] In einer Wegwerf-Instanz: Datenträger-/Rechtefehler, zweiter Launcherprozess, Abbruch in Vorbereitung, Clientcrash. Recovery-Verzeichnisse nicht automatisch löschen.
 - [ ] Beim tatsächlichen Releasebundle Debug-Testvariablen setzen: keine Test-IPC-Automation/alternativer Datenpfad. Signaturen/Architektur des **installierten** Programms prüfen, nicht nur Dateinamen.
 
-## 4. Eigene Signierung – ausschließlich Eigentümergerät/Repository-Secrets
+## 4. Mods, Modpacks und Reparatur
+
+Automatisierte lokale/IPC-/Weltbelege sind separat dokumentiert; die folgenden Fälle müssen mit einer gesicherten eigenen Testinstanz tatsächlich beobachtet werden:
+
+- [ ] Ordner über die native UI öffnen, vertrauenswürdige zusätzliche Fabric-JAR ablegen: zunächst abgewählt; auswählen/speichern, Spielstart und tatsächliche Modfunktion prüfen. Launcher vollständig neu starten; Auswahl bleibt erhalten. Offline ohne Netz dieselbe Welt öffnen.
+- [ ] Gewählte JAR extern verändern/entfernen: Start muss vor der Ausführung verweigert werden. UI zeigt Änderung/Fehlen; nach explizitem Abwählen oder geprüfter neuer Freigabe wieder starten. Nie eine wertvolle Welt mit fehlenden Inhaltsmods öffnen.
+- [ ] Nova-JSON exportieren, auf separater Wegwerf-Testinstallation mit identischen lokalen JARs importieren. Falsche Version, Hash, fehlende Datei, geschützte Mod-ID und Pfadnamen scheitern ohne Ändern der vorherigen Auswahl. Kein Netzwerk-/Archiv-/Tokenimport.
+- [ ] Während laufendem Spiel/zweitem Launcher sind Modpackänderung und Reparatur durch native Instanzsperre blockiert. Standard-Mods-/Welten-/Einstellungsdateien bleiben erhalten.
+- [ ] Nova-Dateiprüfung offline ausführen. Verwaltete Datei in Testinstallation beschädigen; Online-Reparatur stellt dieselbe installierte Releaseversion her, ohne Update. Alter beschädigter Releaseordner unter `recovery` erhalten; fremde Welten und Zusatzmods byteidentisch. Abbruch/fehlendes Netz/Rechte-/Platzfehler prüfen; keine manuellen Testschäden an Originalwelten.
+
+## 5. Eigene Signierung – ausschließlich Eigentümergerät/Repository-Secrets
 
 Die öffentliche Preview ist unsigniert/nicht notarisiert und schaltet keinen unsicheren Selbstupdate-Fallback frei. Schlüssel nicht im Agent-Workspace oder Chat erzeugen/übermitteln.
 

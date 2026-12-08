@@ -9,6 +9,17 @@
 - Clientupdates vor dem Start, expliziter Offline-Start für vorbereitete Instanzen, Prozessprotokoll und Stop-Aktion.
 - Launcher-Selbstupdate nur bei eingebautem eigenem `NOVA_UPDATER_PUBLIC_KEY`, niemals mit dem LiquidLauncher-Schlüssel. Öffentliche Releases/Signierung/Live-Anmeldung/Plattformabnahmen noch offen.
 
+## LiquidLauncher-Funktionsübernahme: Mods, Modpacks und Reparatur
+
+**Ja: LiquidLauncher ist die vorhandene Basis.** Zusätzlich zum schon aktiven Minecraft-/Java-/Authentifizierungskern sind jetzt die Konzepte für eigene Mods und optionale Modzustände in den Nova-Pfad adaptiert. [Quellgenauer Abgleich, Bedienung, Sicherheitsgrenzen und noch offene Upstream-Funktionen](UPSTREAM-REUSE.md).
+
+- Neuer Tab **Mods & Modpacks**: lokale Fabric-JARs bewusst auswählen, Zusammenstellungen benennen und als portable Nova-JSON-Manifeste importieren/exportieren. Neue Dateien werden nie automatisch aktiviert; ausgewählte Dateien werden vor jedem Start anhand von Größe/SHA-256 und Basismetadaten geprüft. Keine Account-/Tokenübernahme und kein Löschen fremder Mods oder Welten.
+- **Nova-/Zusatzmod-Dateien prüfen** ohne Netzwerk. **Installierte Version reparieren** getrennt vom Update; nutzt das installierte Manifest, nicht ungefragt einen neueren Katalogeintrag.
+- Deutsche Fortschrittstexte aus dem behaltenen Upstream und dessen Downloadgeschwindigkeits-Sampler in der aktiven Nova-Oberfläche weiterverwendet.
+- Kein ungeprüftes kuratiertes Sodium-/Iris-/Baritone-Gesamtpaket, kein `.mrpack`-/CurseForge-Importer oder vollständiger Modrinth-/Mehrinstanzenmanager behauptet. Diese offenen Funktionsbereiche bleiben im Abgleich sichtbar; fremde Premiumendpunkte, Updaterschlüssel und `clear_mods` werden nicht wieder aktiviert.
+
+Dies ist Entwicklungsstand nach der veröffentlichten Preview; deren bestehende Installer wurden nicht still ersetzt. [Prüfergebnisse](VALIDATION.md#liquidlauncher-wiederverwendung-lokale-modpacks-und-reparatur).
+
 ## Downloads: 0.1.0-preview.1
 
 - **[Launcher herunterladen](https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/launcher-v0.1.0-preview.1):** Windows x86_64 (NSIS), Linux x86_64 (Debian/AppImage), macOS Apple Silicon und Intel (jeweils DMG).
