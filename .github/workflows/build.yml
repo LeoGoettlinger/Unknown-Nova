@@ -378,6 +378,13 @@ jobs:
           (Join-Path $out 'x64') | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
           "NOVA_SMOKE_OPENGL=$dll" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "GALLIUM_DRIVER=llvmpipe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: macOS hosted VM Metal compatibility
+        if: runner.os == 'macOS'
+        run: |
+          # Apple's hosted Intel VM aborts inside MTLIOAccelDevice's indirect
+          # argument encoder during MoltenVK device enumeration. Disable only
+          # this optional MoltenVK optimization in CI, not any game assertion.
+          echo 'MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=0' >> "$GITHUB_ENV"
       - name: Build real native debug launcher
         working-directory: launcher
         run: |
