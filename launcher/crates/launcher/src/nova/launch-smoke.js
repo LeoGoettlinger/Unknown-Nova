@@ -24,7 +24,7 @@ async function (phase, source = 'fixture') {
     }
     assert(initial.settings.auto_update === false && initial.settings.offline_mode === (phase === 'game-restore'), 'Unexpected smoke settings');
     if (phase === 'game-restore') {
-      for (const [command, args] of [['nova_latest', {}], ['nova_login', {remember: false}], ['nova_install', {}], ['nova_update_launcher', {}]]) {
+      for (const [command, args] of [['nova_latest', {}], ['nova_login', {remember: false}], ['nova_install', {}], ['nova_repair', {}], ['nova_update_launcher', {}]]) {
         let blocked = false;
         try { await invoke(command, args); } catch (error) { blocked = String(error).includes('Offline-Modus aktiv'); }
         assert(blocked, `Native offline gate failed: ${command}`);
@@ -38,7 +38,9 @@ async function (phase, source = 'fixture') {
       await invoke('nova_modpack_apply', {manifest: JSON.stringify({...modCatalog.pack, name: 'Launcher World Harness', mods: [harness.artifact]})});
     } else { assert(harness.enabled && modCatalog.pack.mods.length === 1, 'Additional mod selection not restored'); }
     const modpack = (await invoke('nova_modpack_status')).pack;
+    const verified = await invoke('nova_verify_files');
+    assert(verified.managed_files === 4 && verified.additional_mods === 1, 'File verification omitted managed/selected mods');
     await invoke('nova_play', {offline: phase === 'game-restore'});
-    await report({launched: true, source, modpack_checked: true, modpack, offline_commands_blocked: phase === 'game-restore' ? 4 : 0, installed_before_play: installedBeforePlay, initial, status: await invoke('nova_status')});
+    await report({launched: true, source, modpack_checked: true, files_verified: true, modpack, offline_commands_blocked: phase === 'game-restore' ? 5 : 0, installed_before_play: installedBeforePlay, initial, status: await invoke('nova_status')});
   } catch (e) { await report({error: String(e)}); }
 }

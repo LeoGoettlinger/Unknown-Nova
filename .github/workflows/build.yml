@@ -320,6 +320,7 @@ jobs:
           path: |
             ${{ runner.temp }}/nova-launcher-world/native-smoke-*.json
             ${{ runner.temp }}/nova-launcher-world/launcher-smoke-*.log
+            ${{ runner.temp }}/nova-launcher-world/active-modpack.json
             ${{ runner.temp }}/nova-launcher-world/managed-java-proof.json
             ${{ runner.temp }}/nova-launcher-world/instances/default/launcher-java-*.json
             ${{ runner.temp }}/nova-launcher-world/instances/default/launcher-world-*.txt
@@ -461,6 +462,7 @@ jobs:
             ${{ runner.temp }}/nova-launcher-world/native-diagnostics/*
             ${{ runner.temp }}/nova-launcher-world/native-smoke-*.json
             ${{ runner.temp }}/nova-launcher-world/launcher-smoke-*.log
+            ${{ runner.temp }}/nova-launcher-world/active-modpack.json
             ${{ runner.temp }}/nova-launcher-world/managed-java-proof.json
             ${{ runner.temp }}/nova-launcher-world/instances/default/launcher-java-*.json
             ${{ runner.temp }}/nova-launcher-world/instances/default/launcher-world-*.txt

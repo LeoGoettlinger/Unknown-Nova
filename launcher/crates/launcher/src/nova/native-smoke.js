@@ -17,7 +17,7 @@ async function (phase) {
     }
     const offline = await invoke('nova_status');
     assert(offline.settings.offline_mode, 'Offline setting not effective');
-    for (const [command, args] of [['nova_latest', {}], ['nova_login', {remember: false}], ['nova_install', {}], ['nova_update_launcher', {}]]) {
+    for (const [command, args] of [['nova_latest', {}], ['nova_login', {remember: false}], ['nova_install', {}], ['nova_repair', {}], ['nova_update_launcher', {}]]) {
       let blocked = false;
       try { await invoke(command, args); } catch (e) { blocked = String(e).includes('Offline-Modus aktiv'); }
       assert(blocked, `Online command not rejected by native offline gate: ${command}`);
@@ -71,7 +71,7 @@ async function (phase) {
       assert(Array.isArray(candidates) && candidates.every(p => p.live_injection_available === false && !('cmd' in p) && !('args' in p)), 'Process scan leaked arguments or claimed injection');
       await invoke('nova_logout');
     }
-    await report({initial, status: await invoke('nova_status'), offline_commands_blocked: 4, local_profile_checked: true, modpack_checked: true, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
+    await report({initial, status: await invoke('nova_status'), offline_commands_blocked: 5, local_profile_checked: true, modpack_checked: true, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
   } catch (e) {
     await report({error: String(e)});
   }

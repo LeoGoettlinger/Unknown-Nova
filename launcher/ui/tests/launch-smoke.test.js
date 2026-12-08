@@ -14,10 +14,11 @@ function environment(phase, {fail = false, preview = false, ready = true, accoun
     calls.push([name, args]);
     if (name === 'nova_modpack_status') return {pack, files: [{artifact, present: true, changed: false, enabled: pack.mods.length === 1}]};
     if (name === 'nova_modpack_apply') { pack = JSON.parse(args.manifest); return {pack}; }
+    if (name === 'nova_verify_files') return {managed_files: 4, additional_mods: 1};
     if (name === 'nova_status') return {installed: installed ? {manifest: {version: 'test'}} : null, preview_channel: publicSource, account: account && selected ? {name: 'Local_Nova', microsoft: false} : null,
       settings: {auto_update: false, offline_mode: phase === 'game-restore', java_path: ''}};
     if (name === 'nova_offline_profile') { selected = true; if (!account) throw 'Local profile selection failed'; return {name: 'Local_Nova', microsoft: false}; }
-    if (['nova_latest', 'nova_login', 'nova_install', 'nova_update_launcher'].includes(name) && phase === 'game-restore') throw 'Offline-Modus aktiv';
+    if (['nova_latest', 'nova_login', 'nova_install', 'nova_repair', 'nova_update_launcher'].includes(name) && phase === 'game-restore') throw 'Offline-Modus aktiv';
     if (name === 'nova_install' && publicSource) { installed = true; return; }
     if (name === 'nova_play') { if (fail) throw 'Actual launch failed'; return; }
     if (name === 'plugin:event|emit') { reports.push(args.payload); return; }
@@ -69,8 +70,8 @@ test('public input uses real install IPC before play, never a preinstalled fixtu
   await exercise(stale.window, stale.document, 'game-create', 'public');
   assert.equal(typeof stale.reports[0].error, 'string');
 });
-test('offline restart verifies all four network gates', async () => {
+test('offline restart verifies all five network gates', async () => {
   const env = environment('game-restore', {publicSource: true});
   await exercise(env.window, env.document, 'game-restore', 'public');
-  assert.equal(env.reports[0].offline_commands_blocked, 4);
+  assert.equal(env.reports[0].offline_commands_blocked, 5);
 });

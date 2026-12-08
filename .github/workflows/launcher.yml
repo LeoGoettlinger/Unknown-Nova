@@ -94,6 +94,16 @@ jobs:
           test -n "$package"
           python3 tools/package-smoke.py --package "$package" --install "$RUNNER_TEMP/nova-package-install" --data "$RUNNER_TEMP/nova-installed-smoke"
       - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nova-native-modpack-evidence-${{ runner.os }}-NOT-A-RELEASE
+          path: |
+            ${{ runner.temp }}/nova-native-smoke/native-smoke-*.json
+            ${{ runner.temp }}/nova-native-smoke/active-modpack.json
+            ${{ runner.temp }}/nova-installed-smoke/native-smoke-*.json
+            ${{ runner.temp }}/nova-installed-smoke/active-modpack.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
         with:
           name: nova-launcher-debug-${{ runner.os }}
           path: |

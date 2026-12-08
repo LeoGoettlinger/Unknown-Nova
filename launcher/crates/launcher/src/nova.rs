@@ -217,6 +217,13 @@ async fn nova_latest() -> Result<core::Manifest, String> {
 }
 #[tauri::command]
 async fn nova_install(window: Window, state: State<'_, NovaState>) -> Result<core::Installed, String> {
+    install_client(window, state, false).await
+}
+#[tauri::command]
+async fn nova_repair(window: Window, state: State<'_, NovaState>) -> Result<core::Installed, String> {
+    install_client(window, state, true).await
+}
+async fn install_client(window: Window, state: State<'_, NovaState>, repair: bool) -> Result<core::Installed, String> {
     require_network().map_err(error)?;
     let _busy = Busy::enter(&state).map_err(error)?;
     let path = root().map_err(error)?; let _lock = core::acquire(&path).map_err(error)?;
@@ -224,13 +231,31 @@ async fn nova_install(window: Window, state: State<'_, NovaState>) -> Result<cor
     let (sender, cancelled) = oneshot::channel(); *state.cancel_work.lock().unwrap() = Some(sender);
     let result = tokio::select! {
         result = async {
-            let manifest = latest_client(&http).await?;
+            let manifest = if repair {
+                core::read_installed(&path)?.context("Noch keine installierte Version für Reparatur")?.manifest
+            } else { latest_client(&http).await? };
             core::install(&path, manifest, &http, |s| { let _ = window.emit("nova-log", s); }).await
         } => result.map_err(error),
         _ = cancelled => Err("Installation abgebrochen. Vorheriger aktiver Stand bleibt erhalten.".into()),
     };
     *state.cancel_work.lock().unwrap() = None;
     result
+}
+#[derive(Serialize)]
+struct FileVerification { managed_files: usize, additional_mods: usize }
+#[tauri::command]
+async fn nova_verify_files(state: State<'_, NovaState>) -> Result<FileVerification, String> {
+    let _busy = Busy::enter(&state).map_err(error)?;
+    let path = root().map_err(error)?;
+    let (_lock, count, extras) = tokio::task::spawn_blocking(move || -> Result<_> {
+        let lock = core::acquire(&path)?;
+        let installed = core::read_installed(&path)?.context("Noch keine Version installiert")?;
+        core::verify(&path, &installed)?;
+        let extras = core::modpacks::checked_paths(&path, &core::modpacks::read(&path)?)?;
+        Ok((lock, installed.manifest.files.len(), extras))
+    }).await.map_err(|_| "Dateiprüfung fehlgeschlagen".to_owned())?.map_err(error)?;
+    check_extra_mods(&extras).await.map_err(error)?;
+    Ok(FileVerification { managed_files: count, additional_mods: extras.len() })
 }
 #[derive(Clone)]
 struct Output { window: Window, token: String }
@@ -400,5 +425,5 @@ pub fn run() {
         if let tauri::WindowEvent::CloseRequested { api, .. } = event {
             if window.state::<NovaState>().busy.load(Ordering::SeqCst) { api.prevent_close(); let _ = window.emit("nova-log", "Bitte den laufenden Vorgang abschließen bzw. das Spiel beenden, bevor der Launcher geschlossen wird."); }
         }
-    }).invoke_handler(tauri::generate_handler![nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
+    }).invoke_handler(tauri::generate_handler![nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
 }

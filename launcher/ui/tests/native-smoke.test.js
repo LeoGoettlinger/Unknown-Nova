@@ -52,7 +52,7 @@ test('smoke script verifies fresh writes, restart restoration and non-persistent
     await exercise(env.window, env.document, phase);
     assert.equal(env.reports.length, 1);
     assert.equal(env.reports[0].error, undefined);
-    assert.equal(env.reports[0].offline_commands_blocked, 4);
+    assert.equal(env.reports[0].offline_commands_blocked, 5);
     assert.equal(env.reports[0].invalid_settings_rejected, phase === 'fresh' ? 2 : 0);
     assert.equal(settings.memory_mb, phase === 'fresh' ? 6144 : 7168);
     assert.equal(settings.offline_mode, phase === 'fresh');
