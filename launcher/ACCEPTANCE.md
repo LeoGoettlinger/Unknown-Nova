@@ -42,6 +42,9 @@ Automatisierte DOM-/IPC-Verträge und CI-Software-Rendering ersetzen diese physi
 
 ## 4. Mods, Modpacks und Reparatur
 
+- [ ] Mehrere Zusammenstellungen in Bibliothek sichern; Checkbox-Entwurf wird nicht ungefragt übernommen. Nach Launcher-Neustart wechseln und exportieren. Fehlende/veränderte JAR verweigern Aktivierung; vorhandene aktive Auswahl bleibt bei fehlgeschlagener Prüfung erhalten.
+- [ ] Bibliothekseintrag entfernen zunächst abbrechen, dann ausdrücklich bestätigen; nur Metadateneintrag verschwindet, aktive Auswahl/JARs/Welten bleiben. Ungültigen/beschädigten Eintrag deutlich erkennen und entfernen können. Tastatur-/Screenreaderprüfung separat durchführen.
+
 Automatisierte lokale/IPC-/Weltbelege sind separat dokumentiert; die folgenden Fälle müssen mit einer gesicherten eigenen Testinstanz tatsächlich beobachtet werden:
 
 - [ ] Ordner über die native UI öffnen, vertrauenswürdige zusätzliche Fabric-JAR ablegen: zunächst abgewählt; auswählen/speichern, Spielstart und tatsächliche Modfunktion prüfen. Launcher vollständig neu starten; Auswahl bleibt erhalten. Offline ohne Netz dieselbe Welt öffnen.

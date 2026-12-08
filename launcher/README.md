@@ -13,6 +13,7 @@
 
 **Ja: LiquidLauncher ist die vorhandene Basis.** Zusätzlich zum schon aktiven Minecraft-/Java-/Authentifizierungskern sind jetzt die Konzepte für eigene Mods und optionale Modzustände in den Nova-Pfad adaptiert. [Quellgenauer Abgleich, Bedienung, Sicherheitsgrenzen und noch offene Upstream-Funktionen](UPSTREAM-REUSE.md).
 
+- **Lokale Modpack-Bibliothek:** Bis zu 64 gespeicherte Auswahlen behalten, nach erneuter JAR-/Fabric-Prüfung wechseln, als Manifest exportieren und nach Bestätigung nur den Bibliothekseintrag entfernen. Keine JAR-Kopien; aktive Auswahl und Welten bleiben beim Entfernen unverändert. Gleiche gespeicherte Auswahl wird nicht doppelt abgelegt. Keine Mehrinstanzenverwaltung.
 - Neuer Tab **Mods & Modpacks**: lokale Fabric-JARs bewusst auswählen, Zusammenstellungen benennen und als portable Nova-JSON-Manifeste importieren/exportieren. Neue Dateien werden nie automatisch aktiviert; ausgewählte Dateien werden vor jedem Start anhand von Größe/SHA-256 und Basismetadaten geprüft. Keine Account-/Tokenübernahme und kein Löschen fremder Mods oder Welten.
 - **Nova-/Zusatzmod-Dateien prüfen** ohne Netzwerk. **Installierte Version reparieren** getrennt vom Update; nutzt das installierte Manifest, nicht ungefragt einen neueren Katalogeintrag.
 - Deutsche Fortschrittstexte aus dem behaltenen Upstream und dessen Downloadgeschwindigkeits-Sampler in der aktiven Nova-Oberfläche weiterverwendet.

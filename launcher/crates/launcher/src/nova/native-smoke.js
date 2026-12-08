@@ -40,6 +40,8 @@ async function (phase) {
     assert(extra && protectedMod && extra.present && !extra.changed, 'Missing disposable mod fixtures');
     if (phase === 'fresh') {
       assert(mods.pack.mods.length === 0 && !extra.enabled, 'New JAR automatically enabled');
+      const emptySaved = await invoke('nova_modpack_library_save');
+      assert(emptySaved.library.length === 1 && emptySaved.library[0].mod_count === 0, 'Empty selection not archived');
       const pack = {...mods.pack, name: 'Native Smoke Pack', mods: [extra.artifact]};
       await invoke('nova_modpack_apply', {manifest: JSON.stringify(pack)});
       for (const artifact of [{...extra.artifact, sha256: '0'.repeat(64)}, {...extra.artifact, file: '../escape.jar'}, protectedMod.artifact]) {
@@ -48,9 +50,35 @@ async function (phase) {
         assert(rejected, 'Invalid hash/path/protected Fabric identity accepted');
       }
       assert(JSON.stringify((await invoke('nova_modpack_status')).pack) === JSON.stringify(pack), 'Rejected modpack changed active selection');
+      const saved = await invoke('nova_modpack_library_save');
+      assert(saved.library.length === 2 && saved.library.filter(p => p.active).length === 1, 'Named library selections not archived');
+      assert((await invoke('nova_modpack_library_save')).library.length === 2, 'Same selection archived more than once');
+      for (const [command, args] of [
+        ['nova_modpack_library_load', {id: '../active-modpack'}],
+        ['nova_modpack_library_export', {id: '../active-modpack'}],
+        ['nova_modpack_library_remove', {id: '../active-modpack', confirmed: true}],
+        ['nova_modpack_library_remove', {id: saved.library[0].id, confirmed: false}],
+      ]) {
+        let rejected = false;
+        try { await invoke(command, args); } catch { rejected = true; }
+        assert(rejected, `Unsafe library operation accepted: ${command}`);
+      }
     } else {
       assert(mods.pack.mods.length === 1 && extra.enabled, 'Modpack did not survive process restart');
-      if (phase === 'cli') await invoke('nova_modpack_apply', {manifest: JSON.stringify({...mods.pack, mods: []})});
+      assert(mods.library.length === 2, 'Library did not survive process restart');
+      const empty = mods.library.find(p => p.mod_count === 0);
+      const full = mods.library.find(p => p.mod_count === 1);
+      assert(empty && full && full.active, 'Restored library content mismatch');
+      const exported = await invoke('nova_modpack_library_export', {id: full.id});
+      assert(JSON.stringify(JSON.parse(exported)) === JSON.stringify(mods.pack), 'Library export changed saved selection');
+      assert((await invoke('nova_modpack_library_load', {id: empty.id})).pack.mods.length === 0, 'Empty library activation failed');
+      assert((await invoke('nova_modpack_library_load', {id: full.id})).pack.mods.length === 1, 'Saved mod activation failed');
+      if (phase === 'cli') {
+        for (const entry of mods.library) await invoke('nova_modpack_library_remove', {id: entry.id, confirmed: true});
+        const after = await invoke('nova_modpack_status');
+        assert(after.library.length === 0 && after.pack.mods.length === 1, 'Library removal changed active selection or failed');
+        await invoke('nova_modpack_apply', {manifest: JSON.stringify({...mods.pack, mods: []})});
+      }
     }
     if (phase === 'fresh') {
       const local = await invoke('nova_offline_profile', {name: 'Local_Nova', remember: true});
@@ -71,7 +99,7 @@ async function (phase) {
       assert(Array.isArray(candidates) && candidates.every(p => p.live_injection_available === false && !('cmd' in p) && !('args' in p)), 'Process scan leaked arguments or claimed injection');
       await invoke('nova_logout');
     }
-    await report({initial, status: await invoke('nova_status'), offline_commands_blocked: 5, local_profile_checked: true, modpack_checked: true, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
+    await report({initial, status: await invoke('nova_status'), offline_commands_blocked: 5, local_profile_checked: true, modpack_checked: true, library_checked: true, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
   } catch (e) {
     await report({error: String(e)});
   }

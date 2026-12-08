@@ -8,7 +8,7 @@
   let native = isTauri(), page = 'home', busy = false, running = false, message = '', failure = '';
   let status = null, latest = null, code = null, remember = false, logs = [], label = 'Bereit', progress = 0, max = 1, speed = 0;
   let localName = '', rememberLocal = false, processes = null, selectedPid = null;
-  let modCatalog = null, selectedMods = {}, packName = 'Meine Nova-Mods', packText = '';
+  let modCatalog = null, selectedMods = {}, packName = 'Meine Nova-Mods', packText = '', pendingPackRemoval = null;
   $: localNameValid = /^[A-Za-z0-9_]{3,16}$/.test(localName);
   let preferences = { memory_mb: 4096, java_path: '', auto_update: true, offline_mode: false };
   const addLog = text => logs = [...logs.slice(-499), `${new Date().toLocaleTimeString('de-DE')}  ${text}`];
@@ -29,7 +29,7 @@
     processes = await invoke('nova_minecraft_processes'); selectedPid = null;
     message = `${processes.length} mögliche Minecraft-Clientprozesse erkannt. Prozessangaben sind keine Kompatibilitätsgarantie.`;
   });
-  const useModCatalog = value => { modCatalog = value; packName = value.pack.name; selectedMods = modpackDraft(value); };
+  const useModCatalog = value => { pendingPackRemoval = null; modCatalog = value; packName = value.pack.name; selectedMods = modpackDraft(value); };
   const loadMods = () => action(async () => { useModCatalog(await invoke('nova_modpack_status')); });
   const savePack = () => action(async () => {
     useModCatalog(await invoke('nova_modpack_apply', {manifest: selectionManifest(modCatalog, packName, selectedMods)}));
@@ -38,6 +38,23 @@
   const importPack = () => action(async () => {
     useModCatalog(await invoke('nova_modpack_apply', {manifest: packText}));
     message = 'Lokales Modpack geprüft und ausgewählt. Keine Dateien heruntergeladen oder gelöscht.';
+  });
+  const archivePack = () => action(async () => {
+    useModCatalog(await invoke('nova_modpack_library_save'));
+    message = 'Aktuell gespeicherte Auswahl in der lokalen Bibliothek gesichert. Ungespeicherte Checkbox-Entwürfe wurden nicht übernommen.';
+  });
+  const loadLibraryPack = id => action(async () => {
+    useModCatalog(await invoke('nova_modpack_library_load', {id}));
+    message = 'Bibliotheksauswahl nach erneuter SHA-256- und Fabric-Metadatenprüfung aktiviert. Gilt beim nächsten Spielstart.';
+  });
+  const exportLibraryPack = id => action(async () => {
+    packText = await invoke('nova_modpack_library_export', {id});
+    message = 'Bibliotheksmanifest unten zum Kopieren bereit. Aktive Auswahl unverändert.';
+  });
+  const removeLibraryPack = () => action(async () => {
+    if (!pendingPackRemoval) return;
+    useModCatalog(await invoke('nova_modpack_library_remove', {id: pendingPackRemoval, confirmed: true}));
+    message = 'Nur der Bibliothekseintrag entfernt. Aktive Auswahl, JARs und Welten bleiben unverändert.';
   });
   const verifyFiles = () => action(async () => {
     const result = await invoke('nova_verify_files');
@@ -125,6 +142,17 @@
             <label class="mod-row"><input type="checkbox" bind:checked={selectedMods[row.artifact.file]} disabled={busy || !row.present}/><span><strong>{row.artifact.file}</strong><small>{row.present ? `${row.artifact.size} Bytes` : 'FEHLT – Auswahl korrigieren'}{row.changed && row.present ? ' · GEÄNDERT – vor erneutem Aktivieren prüfen' : ''}</small><code>SHA-256: {row.artifact.sha256}</code></span></label>
           {/each}</div>
           <div class="row"><button class="primary" disabled={!native || busy || !packName.trim()} on:click={savePack}>Auswahl prüfen und speichern</button><button disabled={busy} on:click={() => selectedMods = {}}>Alle im Entwurf abwählen</button><button disabled={busy} on:click={() => packText = JSON.stringify(modCatalog.pack, null, 2)}>Gespeichertes Modpack exportieren ↓</button></div>
+        </section>
+        <section class="panel"><h2>Lokale Modpack-Bibliothek <span class="muted">{modCatalog.library.length}/64</span></h2><p>Mehrere benannte Auswahlen für dieselbe Nova-Instanz behalten. Gesichert wird nur die aktuell gespeicherte Auswahl, kein Checkbox-Entwurf. Keine JAR-Kopien, Downloads, Welten oder Kontodaten. Referenzierte Dateien müssen zum Aktivieren weiterhin unverändert im Zusatzmodordner liegen.</p>
+          <button disabled={!native || busy} on:click={archivePack}>Aktuell gespeicherte Auswahl in Bibliothek sichern</button>
+          {#if modCatalog.library.length === 0}<p class="muted">Noch keine Auswahlen gesichert.</p>{/if}
+          <div class="library-list">{#each modCatalog.library as entry (entry.id)}
+            <article class="library-entry"><h3>{entry.name || 'Ungültiger Bibliothekseintrag'} {#if entry.active}<span class="tag">AKTIV</span>{/if}</h3>
+              <p class="muted">{entry.error || `${entry.mod_count} Zusatzmods · 26.2 · Fabric`}</p><code>{entry.id}</code>
+              <div class="row"><button disabled={!native || busy || !!entry.error} on:click={() => loadLibraryPack(entry.id)}>Prüfen & aktivieren</button><button disabled={!native || busy || !!entry.error} on:click={() => exportLibraryPack(entry.id)}>Manifest exportieren ↓</button><button disabled={!native || busy} on:click={() => pendingPackRemoval = entry.id}>Bibliothekseintrag entfernen…</button></div>
+              {#if pendingPackRemoval === entry.id}<div class="notice" role="group" aria-label="Entfernen bestätigen"><p>Nur diesen gespeicherten Bibliothekseintrag entfernen? Aktive Auswahl, Mods, Einstellungen und Welten bleiben erhalten.</p><div class="row"><button disabled={busy} on:click={removeLibraryPack}>Ja, nur Bibliothekseintrag entfernen</button><button disabled={busy} on:click={() => pendingPackRemoval = null}>Abbrechen</button></div></div>{/if}
+            </article>
+          {/each}</div>
         </section>
       {/if}
       <section class="panel"><h2>Modpack importieren / exportieren</h2><p>Portables Nova-JSON mit Name, Zielversion, Dateinamen und SHA-256. Keine Konten, Token, absoluten Pfade, Welten oder JARs. Für Import müssen alle genannten JARs bereits unverändert im Zusatzmodordner liegen. Es werden weder URLs aufgerufen noch Archive entpackt. Kein .mrpack-/CurseForge-Importer.</p><label class="field">Nova-Modpackmanifest<textarea class="pack-json" bind:value={packText} maxlength="65536" spellcheck="false" disabled={busy} placeholder="Hier exportiertes Nova-Modpack-JSON einfügen"></textarea></label><button disabled={!native || !initialized || busy || !packText.trim()} on:click={importPack}>Manifest prüfen und als aktive Auswahl übernehmen</button></section>

@@ -66,3 +66,14 @@ test('active UI exposes local modpacks, offline verification and distinct same-v
   assert.match(source, /keine Dateien heruntergeladen oder gelöscht/i);
   assert.doesNotMatch(source, /api\.modrinth\.com/);
 });
+
+
+test('library operations are explicit and removal has a separate confirmation step', () => {
+  for (const command of ['nova_modpack_library_save', 'nova_modpack_library_load', 'nova_modpack_library_export', 'nova_modpack_library_remove']) assert.ok(source.includes(command));
+  assert.match(source, /pendingPackRemoval = entry.id/);
+  assert.match(source, /confirmed: true/);
+  assert.match(source, /Entfernen bestätigen/);
+  assert.match(source, /Ja, nur Bibliothekseintrag entfernen/);
+  assert.match(source, /Kein[e]? JAR-Kopien/);
+  assert.match(source, /pendingPackRemoval = null; modCatalog = value/);
+});

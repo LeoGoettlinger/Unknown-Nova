@@ -1,6 +1,7 @@
 //! Local modpack selections, adapting LiquidLauncher's custom_mods/modStates concept.
 //! Original concept: LiquidLauncher, Copyright CCBlueX and contributors, GPL-3.0-or-later.
 //! Nova implementation: GPL-3.0-only. No remote catalog, deletion, extraction or implicit enable.
+pub mod library;
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -25,7 +26,7 @@ impl Default for Modpack {
 #[derive(Debug, Serialize)]
 pub struct Row { pub artifact: ModFile, pub enabled: bool, pub present: bool, pub changed: bool }
 #[derive(Debug, Serialize)]
-pub struct Catalog { pub pack: Modpack, pub directory: String, pub files: Vec<Row> }
+pub struct Catalog { pub pack: Modpack, pub directory: String, pub files: Vec<Row>, pub library: Vec<library::Entry> }
 
 pub fn directory(root: &Path) -> PathBuf { root.join("custom-mods").join("26.2") }
 fn preference(root: &Path) -> PathBuf { root.join("active-modpack.json") }
@@ -100,7 +101,8 @@ pub fn catalog(root: &Path) -> Result<Catalog> {
         }
     }
     files.sort_by_key(|f| f.artifact.file.to_ascii_lowercase());
-    Ok(Catalog { pack, directory: dir.display().to_string(), files })
+    let library = library::list(root, &pack)?;
+    Ok(Catalog { pack, directory: dir.display().to_string(), files, library })
 }
 /// Caller keeps the instance lock. Metadata/dependencies are checked by the caller/Fabric.
 pub fn checked_paths(root: &Path, pack: &Modpack) -> Result<Vec<PathBuf>> {

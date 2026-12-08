@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 const source = await readFile(new URL('../../crates/launcher/src/nova/native-smoke.js', import.meta.url), 'utf8');
 const exercise = new Function('window', 'document', 'phase', `return (${source})(phase);`);
 
@@ -11,16 +12,36 @@ function environment(settings, options = {}) {
   const extra = artifact('Smoke-Extra.jar'), protectedMod = artifact('Protected.jar');
   let pack = {schema: 1, name: 'Meine Nova-Mods', minecraft: '26.2', loader: 'fabric', mods: settings.memory_mb === 4096 ? [] : [extra]};
   const profile = options.profile || {selection: {kind: 'none'}};
+  pack = profile.pack || pack;
+  const library = profile.library ||= new Map();
+  const catalog = () => ({pack, library: [...library].map(([id, value]) => ({id, name: value.name, mod_count: value.mods.length, active: JSON.stringify(pack) === JSON.stringify(value), error: null})), files: [extra, protectedMod].map(artifact => ({artifact, present: true, changed: false, enabled: pack.mods.some(m => m.file === artifact.file)}))});
   let account = profile.selection.kind === 'offline' ? {name: profile.selection.name, microsoft: false} : null;
   const window = {__TAURI_INTERNALS__: {invoke: async (command, args) => {
     calls.push(command);
     if (command === 'nova_status') return {data_path: '/isolated-test', account, installed: null,
       settings: {...settings, offline_mode: options.cli || settings.offline_mode}};
-    if (command === 'nova_modpack_status') return {pack, files: [extra, protectedMod].map(artifact => ({artifact, present: true, changed: false, enabled: pack.mods.some(m => m.file === artifact.file)}))};
+    if (command === 'nova_modpack_status') return catalog();
+    if (command === 'nova_modpack_library_save') {
+      if (options.libraryIssue === 'duplicate') library.set(String(library.size), structuredClone(pack));
+      else library.set(createHash('sha256').update(JSON.stringify(pack)).digest('hex'), structuredClone(pack));
+      return catalog();
+    }
+    if (command === 'nova_modpack_library_remove') {
+      if (!args.confirmed && options.libraryIssue !== 'confirmation') throw 'Confirmation required';
+      if (!library.has(args.id)) throw 'Invalid ID';
+      library.delete(args.id);
+      if (options.libraryIssue === 'delete-active') pack = {...pack, mods: []};
+      return catalog();
+    }
+    if (command === 'nova_modpack_library_load' || command === 'nova_modpack_library_export') {
+      if (!library.has(args.id)) throw 'Invalid ID';
+      if (command === 'nova_modpack_library_export') return JSON.stringify(library.get(args.id));
+      pack = profile.pack = structuredClone(library.get(args.id)); return catalog();
+    }
     if (command === 'nova_modpack_apply') {
       const value = JSON.parse(args.manifest);
       if (value.mods.some(m => m.file !== extra.file || m.sha256 !== extra.sha256)) throw 'Invalid modpack';
-      pack = value; return {pack};
+      pack = profile.pack = value; return catalog();
     }
     if (command === 'nova_settings') {
       const value = args.value;
@@ -53,6 +74,7 @@ test('smoke script verifies fresh writes, restart restoration and non-persistent
     assert.equal(env.reports.length, 1);
     assert.equal(env.reports[0].error, undefined);
     assert.equal(env.reports[0].offline_commands_blocked, 5);
+    assert.equal(env.reports[0].library_checked, true);
     assert.equal(env.reports[0].invalid_settings_rejected, phase === 'fresh' ? 2 : 0);
     assert.equal(settings.memory_mb, phase === 'fresh' ? 6144 : 7168);
     assert.equal(settings.offline_mode, phase === 'fresh');
@@ -73,5 +95,25 @@ test('smoke refuses a browser preview or a still-initializing UI', async () => {
     const env = environment({}, options);
     await exercise(env.window, env.document, 'fresh');
     assert.equal(env.calls.length, 0);
+  }
+});
+
+// Negative IPC doubles ensure the script cannot silently skip the library checks.
+test('smoke catches duplicate snapshots and missing removal confirmation', async () => {
+  for (const libraryIssue of ['duplicate', 'confirmation']) {
+    const env = environment({memory_mb: 4096, java_path: '', offline_mode: false}, {libraryIssue});
+    await exercise(env.window, env.document, 'fresh');
+    assert.match(env.reports[0].error, libraryIssue === 'duplicate' ? /more than once/ : /Unsafe library operation/);
+    assert.equal(env.reports[0].library_checked, undefined);
+  }
+});
+test('smoke catches library deletion affecting the active selection', async () => {
+  const settings = {memory_mb: 4096, java_path: '', offline_mode: false};
+  const profile = {selection: {kind: 'none'}};
+  for (const phase of ['fresh', 'restore', 'cli']) {
+    const env = environment(settings, {profile, cli: phase === 'cli', libraryIssue: phase === 'cli' ? 'delete-active' : ''});
+    await exercise(env.window, env.document, phase);
+    if (phase === 'cli') assert.match(env.reports[0].error, /removal changed active selection/);
+    else assert.equal(env.reports[0].error, undefined);
   }
 });

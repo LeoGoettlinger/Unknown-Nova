@@ -32,3 +32,8 @@ aside { overflow-y: auto; }
 .mod-row small { display: block; color: #a6b8c7; margin-block: 8px; }
 .mod-row code { font-size: 10px; }
 .pack-json { display: block; margin-top: 12px; width: 100%; min-height: 220px; resize: vertical; background: #0b111a; color: #dcebe7; border: 1px solid #53606f; border-radius: 8px; padding: 14px; font: 12px/1.7 monospace; }
+
+.library-list { display: grid; gap: 14px; margin-top: 18px; }
+.library-entry { padding: 16px; border: 1px solid var(--border, #28324b); border-radius: 12px; }
+.library-entry h3 { margin: 0; }
+.library-entry > code { display: block; overflow-wrap: anywhere; margin-bottom: 14px; }
