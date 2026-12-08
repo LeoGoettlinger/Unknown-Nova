@@ -420,7 +420,7 @@ jobs:
           NOVA_DIAGNOSTICS: ${{ runner.temp }}/nova-launcher-world/native-diagnostics
         run: |
           mkdir -p "$NOVA_DIAGNOSTICS"
-          /usr/bin/log show --last 5m --style compact --predicate 'process == "java"' > "$NOVA_DIAGNOSTICS/apple-java.log" 2>&1 || true
+          /usr/bin/log show --last 5m --style compact --predicate 'process == "java" OR process == "ReportCrash" OR (process == "tccd" AND messageType == 17)' > "$NOVA_DIAGNOSTICS/apple-java.log" 2>&1 || true
           python3 - <<'PYDIAG'
           import os, pathlib, shutil, time
           target = pathlib.Path(os.environ['NOVA_DIAGNOSTICS'])
@@ -430,7 +430,7 @@ jobs:
                       if report.is_file() and time.time() - report.stat().st_mtime < 900:
                           shutil.copy2(report, target/report.name)
           for report in sorted(target.iterdir()):
-              text = report.read_text(errors='replace')[:24000]
+              text = report.read_text(errors='replace')[-24000:]
               for start in range(0, len(text), 2500):
                   chunk = text[start:start+2500]
                   print('::error::Native diagnostic ' + report.name + ': ' + chunk.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
