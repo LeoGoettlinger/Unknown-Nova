@@ -17,7 +17,7 @@ class NativeSmokeDriverChecks(unittest.TestCase):
         def status(ram, offline):
             return {'data_path': str(data), 'account': None, 'installed': None,
                     'settings': {'memory_mb': ram, 'offline_mode': offline, 'java_path': ''}}
-        value = {'phase': phase, 'local_profile_checked': True, 'offline_commands_blocked': 4, 'invalid_settings_rejected': 2 if phase == 'fresh' else 0,
+        value = {'phase': phase, 'local_profile_checked': True, 'modpack_checked': True, 'offline_commands_blocked': 4, 'invalid_settings_rejected': 2 if phase == 'fresh' else 0,
                 'initial': status(before_ram, before_offline), 'status': status(after_ram, after_offline)}
         if phase == 'restore': value['initial']['account'] = {'name': 'Local_Nova', 'microsoft': False}
         if phase != 'cli': value['status']['account'] = {'name': 'Local_Nova' if phase == 'fresh' else 'SessionOnly', 'microsoft': False}
@@ -28,6 +28,7 @@ class NativeSmokeDriverChecks(unittest.TestCase):
             data = Path(d).resolve()
             for phase in smoke.PHASES: smoke.validate(self.result(phase, data), phase, data)
             for change in [lambda v: v.update(offline_commands_blocked=0),
+                           lambda v: v.update(modpack_checked=False),
                            lambda v: v['status'].update(account={'name': 'unexpected'}),
                            lambda v: v['status']['settings'].update(memory_mb=4096),
                            lambda v: v['status']['settings'].update(offline_mode=False),

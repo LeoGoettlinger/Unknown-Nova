@@ -24,3 +24,11 @@ aside { overflow-y: auto; }
   nav .active, .process-card.selected { outline: 2px solid Highlight; }
   :where(button, a, input, textarea):focus-visible { outline-color: Highlight; }
 }
+
+.mod-list { display: grid; gap: 12px; margin-block: 20px; }
+.mod-row { display: flex; align-items: flex-start; gap: 14px; padding: 16px; border: 1px solid #35454b; border-radius: 8px; }
+.mod-row > input { flex-shrink: 0; margin-top: 5px; width: 18px; height: 18px; accent-color: #9be4cc; }
+.mod-row > span { min-width: 0; overflow-wrap: anywhere; }
+.mod-row small { display: block; color: #a6b8c7; margin-block: 8px; }
+.mod-row code { font-size: 10px; }
+.pack-json { display: block; margin-top: 12px; width: 100%; min-height: 220px; resize: vertical; background: #0b111a; color: #dcebe7; border: 1px solid #53606f; border-radius: 8px; padding: 14px; font: 12px/1.7 monospace; }

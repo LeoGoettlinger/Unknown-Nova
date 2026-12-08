@@ -7,12 +7,21 @@ const exercise = new Function('window', 'document', 'phase', `return (${source})
 
 function environment(settings, options = {}) {
   const calls = [], reports = [];
+  const artifact = file => ({file, sha256: 'a'.repeat(64), size: 100});
+  const extra = artifact('Smoke-Extra.jar'), protectedMod = artifact('Protected.jar');
+  let pack = {schema: 1, name: 'Meine Nova-Mods', minecraft: '26.2', loader: 'fabric', mods: settings.memory_mb === 4096 ? [] : [extra]};
   const profile = options.profile || {selection: {kind: 'none'}};
   let account = profile.selection.kind === 'offline' ? {name: profile.selection.name, microsoft: false} : null;
   const window = {__TAURI_INTERNALS__: {invoke: async (command, args) => {
     calls.push(command);
     if (command === 'nova_status') return {data_path: '/isolated-test', account, installed: null,
       settings: {...settings, offline_mode: options.cli || settings.offline_mode}};
+    if (command === 'nova_modpack_status') return {pack, files: [extra, protectedMod].map(artifact => ({artifact, present: true, changed: false, enabled: pack.mods.some(m => m.file === artifact.file)}))};
+    if (command === 'nova_modpack_apply') {
+      const value = JSON.parse(args.manifest);
+      if (value.mods.some(m => m.file !== extra.file || m.sha256 !== extra.sha256)) throw 'Invalid modpack';
+      pack = value; return {pack};
+    }
     if (command === 'nova_settings') {
       const value = args.value;
       if (value.memory_mb < 2048 || /[\n\r\0]/.test(value.java_path)) throw 'Invalid settings';

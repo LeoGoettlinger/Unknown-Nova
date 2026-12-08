@@ -6,10 +6,14 @@ const source = await readFile(new URL('../../crates/launcher/src/nova/launch-smo
 const exercise = new Function('window', 'document', 'phase', 'inputSource', `return (${source})(phase, inputSource);`);
 function environment(phase, {fail = false, preview = false, ready = true, account = true, publicSource = false} = {}) {
   const calls = [], reports = [];
+  const artifact = {file: 'unknown-nova-launcher-harness.jar', sha256: 'a'.repeat(64), size: 100};
+  let pack = {schema: 1, name: 'Test', minecraft: '26.2', loader: 'fabric', mods: phase === 'game-restore' ? [artifact] : []};
   let selected = phase === 'game-restore';
   let installed = !publicSource || phase === 'game-restore';
   const window = {__TAURI_INTERNALS__: {invoke: async (name, args) => {
     calls.push([name, args]);
+    if (name === 'nova_modpack_status') return {pack, files: [{artifact, present: true, changed: false, enabled: pack.mods.length === 1}]};
+    if (name === 'nova_modpack_apply') { pack = JSON.parse(args.manifest); return {pack}; }
     if (name === 'nova_status') return {installed: installed ? {manifest: {version: 'test'}} : null, preview_channel: publicSource, account: account && selected ? {name: 'Local_Nova', microsoft: false} : null,
       settings: {auto_update: false, offline_mode: phase === 'game-restore', java_path: ''}};
     if (name === 'nova_offline_profile') { selected = true; if (!account) throw 'Local profile selection failed'; return {name: 'Local_Nova', microsoft: false}; }

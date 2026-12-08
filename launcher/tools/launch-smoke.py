@@ -40,6 +40,7 @@ def validate(value, phase, data, source='fixture'):
         raise ValueError('Release changed during launch')
     if not (source == 'public' and phase == 'create') and value['initial']['installed'] != before_play:
         raise ValueError('Unexpected installation change')
+    if value.get('modpack_checked') is not True: raise ValueError('Missing real modpack selection proof')
     if value.get('source') != source or value.get('offline_commands_blocked') != (4 if phase == 'restore' else 0):
         raise ValueError('Missing input-source or native offline-gate proof')
 
@@ -100,7 +101,7 @@ def run(binary, data, phase, release=None, harness=None, source='fixture'):
             fixture.mkdir()
             for name in ('unknown-nova-release.json', 'unknown-nova.jar', 'fabric-api.jar', 'fabric-profile.json', 'minecraft-profile.json'):
                 shutil.copyfile(release/name, fixture/name)
-        mods = data/'instances/default/mods'
+        mods = data/'custom-mods/26.2'
         mods.mkdir(parents=True)
         shutil.copyfile(harness, mods/'unknown-nova-launcher-harness.jar')
         sentinel = data/SENTINEL
@@ -177,6 +178,13 @@ def execute_phase(binary, data, phase, source):
     selection = json.loads((data/'profile-selection.json').read_text(encoding='utf-8'))
     if selection != {'schema': 1, 'profile': {'kind': 'offline', 'name': 'Local_Nova'}}:
         raise ValueError('Profile created through native IPC was not persisted')
+    pack = json.loads((data/'active-modpack.json').read_text(encoding='utf-8'))
+    harness = data/'custom-mods/26.2/unknown-nova-launcher-harness.jar'
+    expected = {'file': harness.name, 'sha256': hashlib.sha256(harness.read_bytes()).hexdigest(), 'size': harness.stat().st_size}
+    if pack['mods'] != [expected] or value.get('modpack') != pack:
+        raise ValueError('Harness not explicitly selected/persisted through modpack IPC')
+    if (data/'instances/default/mods/unknown-nova-launcher-harness.jar').exists():
+        raise ValueError('Test harness bypassed modpack selection')
     java_proof = validate_java_proof(data, phase, installed['manifest'])
     java_state = data/'managed-java-proof.json'
     if phase == 'create':

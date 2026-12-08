@@ -34,6 +34,24 @@ async function (phase) {
     if (phase === 'restore') {
       await invoke('nova_settings', {value: {...offline.settings, memory_mb: 7168, offline_mode: false}});
     }
+    const mods = await invoke('nova_modpack_status');
+    const extra = mods.files.find(row => row.artifact.file === 'Smoke-Extra.jar');
+    const protectedMod = mods.files.find(row => row.artifact.file === 'Protected.jar');
+    assert(extra && protectedMod && extra.present && !extra.changed, 'Missing disposable mod fixtures');
+    if (phase === 'fresh') {
+      assert(mods.pack.mods.length === 0 && !extra.enabled, 'New JAR automatically enabled');
+      const pack = {...mods.pack, name: 'Native Smoke Pack', mods: [extra.artifact]};
+      await invoke('nova_modpack_apply', {manifest: JSON.stringify(pack)});
+      for (const artifact of [{...extra.artifact, sha256: '0'.repeat(64)}, {...extra.artifact, file: '../escape.jar'}, protectedMod.artifact]) {
+        let rejected = false;
+        try { await invoke('nova_modpack_apply', {manifest: JSON.stringify({...pack, mods: [artifact]})}); } catch { rejected = true; }
+        assert(rejected, 'Invalid hash/path/protected Fabric identity accepted');
+      }
+      assert(JSON.stringify((await invoke('nova_modpack_status')).pack) === JSON.stringify(pack), 'Rejected modpack changed active selection');
+    } else {
+      assert(mods.pack.mods.length === 1 && extra.enabled, 'Modpack did not survive process restart');
+      if (phase === 'cli') await invoke('nova_modpack_apply', {manifest: JSON.stringify({...mods.pack, mods: []})});
+    }
     if (phase === 'fresh') {
       const local = await invoke('nova_offline_profile', {name: 'Local_Nova', remember: true});
       assert(local.name === 'Local_Nova' && local.microsoft === false, 'Local profile misrepresented as Microsoft');
@@ -53,7 +71,7 @@ async function (phase) {
       assert(Array.isArray(candidates) && candidates.every(p => p.live_injection_available === false && !('cmd' in p) && !('args' in p)), 'Process scan leaked arguments or claimed injection');
       await invoke('nova_logout');
     }
-    await report({initial, status: await invoke('nova_status'), offline_commands_blocked: 4, local_profile_checked: true, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
+    await report({initial, status: await invoke('nova_status'), offline_commands_blocked: 4, local_profile_checked: true, modpack_checked: true, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
   } catch (e) {
     await report({error: String(e)});
   }

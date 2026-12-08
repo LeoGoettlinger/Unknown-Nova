@@ -17,7 +17,7 @@
  * along with LiquidLauncher. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use anyhow::{Context, Result};
+use anyhow::{ensure, Context, Result};
 use async_compression::tokio::bufread::GzipDecoder;
 use async_zip::base::read1::seek::ZipArchiveReader;
 use std::path::{Path, PathBuf};
@@ -93,6 +93,20 @@ where
     Ok(Some(contents))
 }
 
+/// Bounded, unique metadata read for user-supplied mods. Never extracts any entry.
+pub async fn zip_entry_limited<R>(archive: R, name: &str, limit: usize) -> Result<Vec<u8>>
+where R: AsyncRead + AsyncSeek + Unpin {
+    let mut reader = ZipArchiveReader::open(BufReader::new(archive).compat()).await?;
+    let indices: Vec<_> = reader.cdrs().iter().enumerate()
+        .filter(|(_, cdr)| cdr.insecure_file_name.as_str() == Some(name))
+        .map(|(index, _)| index).collect();
+    ensure!(indices.len() == 1, "Missing/duplicate ZIP metadata entry: {name}");
+    let mut contents = Vec::new();
+    reader.file(indices[0]).await?.compat().take(limit as u64 + 1).read_to_end(&mut contents).await?;
+    ensure!(contents.len() <= limit, "ZIP metadata exceeds size limit");
+    Ok(contents)
+}
+
 pub async fn tar_gz_extract<R>(archive: R, out_dir: &Path) -> Result<()>
 where
     R: AsyncRead + AsyncSeek + Unpin,
@@ -111,4 +125,26 @@ fn sanitize_file_path(path: &str) -> PathBuf {
         .split('/')
         .map(sanitize_filename::sanitize)
         .collect()
+}
+
+#[cfg(test)]
+mod metadata_tests {
+    use super::*;
+    async fn archive(entries: &[(&str, &[u8])]) -> tempfile::NamedTempFile {
+        let file = tempfile::NamedTempFile::new().unwrap();
+        let mut writer = async_zip::base::write::ZipFileWriter::with_tokio(tokio::fs::File::create(file.path()).await.unwrap());
+        for (name, bytes) in entries {
+            writer.write_entry_whole(async_zip::ZipEntryBuilder::new((*name).to_owned().into(), async_zip::Compression::Deflate), bytes).await.unwrap();
+        }
+        writer.close().await.unwrap(); file
+    }
+    #[tokio::test]
+    async fn metadata_reader_is_bounded_unique_and_never_extracts_paths() {
+        let jar = archive(&[("fabric.mod.json", b"{}"), ("../../foreign", b"do not extract")]).await;
+        assert_eq!(zip_entry_limited(tokio::fs::File::open(jar.path()).await.unwrap(), "fabric.mod.json", 16).await.unwrap(), b"{}");
+        assert!(zip_entry_limited(tokio::fs::File::open(jar.path()).await.unwrap(), "missing", 16).await.is_err());
+        assert!(zip_entry_limited(tokio::fs::File::open(jar.path()).await.unwrap(), "fabric.mod.json", 1).await.is_err());
+        let duplicate = archive(&[("fabric.mod.json", b"{}"), ("fabric.mod.json", b"{}")]).await;
+        assert!(zip_entry_limited(tokio::fs::File::open(duplicate.path()).await.unwrap(), "fabric.mod.json", 16).await.is_err());
+    }
 }

@@ -44,6 +44,52 @@ fn settings() -> Result<Settings> {
     ensure!(fs::metadata(&path)?.len() < 16384, "Einstellungsdatei zu groß");
     Ok(serde_json::from_slice(&fs::read(path)?)?)
 }
+// Adapted LiquidLauncher custom-mod selection; intentionally no clear_mods,
+// LiquidBounce manifest/API tokens, Modrinth hash lookup or remote execution.
+async fn check_extra_mods(paths: &[PathBuf]) -> Result<()> {
+    let mut seen = std::collections::HashSet::new();
+    for path in paths {
+        let file = tokio::fs::File::open(path).await?;
+        let metadata = liquidlauncher_minecraft::utils::zip_entry_limited(file, "fabric.mod.json", 256 * 1024)
+            .await.with_context(|| format!("Ungültige Fabric-Zusatzmod: {}", path.file_name().unwrap_or_default().to_string_lossy()))?;
+        core::modpacks::validate_metadata(&serde_json::from_slice(&metadata)?, &mut seen)?;
+    }
+    Ok(())
+}
+#[tauri::command]
+async fn nova_modpack_status(state: State<'_, NovaState>) -> Result<core::modpacks::Catalog, String> {
+    let _busy = Busy::enter(&state).map_err(error)?;
+    let path = root().map_err(error)?;
+    tokio::task::spawn_blocking(move || -> Result<_> {
+        let _lock = core::acquire(&path)?; core::modpacks::catalog(&path)
+    }).await.map_err(|_| "Modliste konnte nicht gelesen werden".to_owned())?.map_err(error)
+}
+#[tauri::command]
+async fn nova_modpack_apply(state: State<'_, NovaState>, manifest: String) -> Result<core::modpacks::Catalog, String> {
+    let _busy = Busy::enter(&state).map_err(error)?;
+    let pack = core::modpacks::parse(&manifest).map_err(error)?;
+    let path = root().map_err(error)?;
+    let lock_path = path.clone(); let checked = pack.clone();
+    let (_lock, paths) = tokio::task::spawn_blocking(move || -> Result<_> {
+        let lock = core::acquire(&lock_path)?;
+        let paths = core::modpacks::checked_paths(&lock_path, &checked)?; Ok((lock, paths))
+    }).await.map_err(|_| "Modprüfung fehlgeschlagen".to_owned())?.map_err(error)?;
+    check_extra_mods(&paths).await.map_err(error)?;
+    tokio::task::spawn_blocking(move || -> Result<_> {
+        // The File lock is retained across metadata parsing and the atomic commit.
+        let _lock = _lock;
+        core::modpacks::apply(&path, &pack)?; core::modpacks::catalog(&path)
+    }).await.map_err(|_| "Modpack konnte nicht gespeichert werden".to_owned())?.map_err(error)
+}
+#[tauri::command]
+fn nova_modpack_folder(state: State<NovaState>) -> Result<(), String> {
+    (|| -> Result<()> {
+        let _busy = Busy::enter(&state)?; let path = root()?; let _lock = core::acquire(&path)?;
+        let dir = core::modpacks::directory(&path); core::regular_path(&dir)?; fs::create_dir_all(&dir)?;
+        tauri_plugin_opener::open_path(dir.display().to_string(), None::<&str>)?; Ok(())
+    })().map_err(error)
+}
+
 #[derive(Serialize)]
 struct Summary { name: String, microsoft: bool }
 fn summary(account: &MinecraftAccount) -> Summary {
@@ -213,6 +259,12 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
     } else { core::read_installed(&path)?.context("Noch keine Version installiert")? };
     core::verify(&path, &installed)?;
     let release = core::release_dir(&path, &installed)?;
+    let pack_root = path.clone();
+    let extra_mods = tokio::task::spawn_blocking(move || -> Result<_> {
+        let pack = core::modpacks::read(&pack_root)?;
+        core::modpacks::checked_paths(&pack_root, &pack)
+    }).await??;
+    check_extra_mods(&extra_mods).await?;
     let mut profile: VersionProfile = serde_json::from_slice(&fs::read(release.join("fabric-profile.json"))?)?;
     ensure!(profile.inherits_from.as_deref() == Some("26.2") && profile.main_class.as_deref() == Some("net.fabricmc.loader.impl.launch.knot.KnotClient"), "Ungültiges Fabric-Startprofil");
     let parent: VersionProfile = serde_json::from_slice(&fs::read(release.join("minecraft-profile.json"))?)?;
@@ -254,7 +306,8 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
     let _offline_guard = offline.then(liquidlauncher_minecraft::utils::OfflineGuard::new);
     let packages: Vec<JavaPackage> = serde_json::from_value(serde_json::to_value(&installed.manifest.java_packages)?)?;
     let separator = if cfg!(windows) { ";" } else { ":" };
-    let mods = [release.join("unknown-nova.jar"), release.join("fabric-api.jar")].iter().map(|p| p.to_string_lossy().to_string()).collect::<Vec<_>>().join(separator);
+    let mods = [release.join("unknown-nova.jar"), release.join("fabric-api.jar")].into_iter()
+        .chain(extra_mods).map(|p| p.to_string_lossy().to_string()).collect::<Vec<_>>().join(separator);
     let (sender, receiver) = oneshot::channel(); *state.stop.lock().unwrap() = Some(sender);
     let output = Output { window, token: access_token.clone() };
     let jvm_args = vec![format!("-Dfabric.addMods={mods}")];
@@ -347,5 +400,5 @@ pub fn run() {
         if let tauri::WindowEvent::CloseRequested { api, .. } = event {
             if window.state::<NovaState>().busy.load(Ordering::SeqCst) { api.prevent_close(); let _ = window.emit("nova-log", "Bitte den laufenden Vorgang abschließen bzw. das Spiel beenden, bevor der Launcher geschlossen wird."); }
         }
-    }).invoke_handler(tauri::generate_handler![nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
+    }).invoke_handler(tauri::generate_handler![nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
 }

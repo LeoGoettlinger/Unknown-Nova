@@ -30,7 +30,15 @@ async function (phase, source = 'fixture') {
         assert(blocked, `Native offline gate failed: ${command}`);
       }
     }
+    const modCatalog = await invoke('nova_modpack_status');
+    const harness = modCatalog.files.find(row => row.artifact.file === 'unknown-nova-launcher-harness.jar');
+    assert(harness && harness.present && !harness.changed, 'Missing/changed custom harness JAR');
+    if (phase === 'game-create') {
+      assert(modCatalog.pack.mods.length === 0 && !harness.enabled, 'Additional mod implicitly enabled');
+      await invoke('nova_modpack_apply', {manifest: JSON.stringify({...modCatalog.pack, name: 'Launcher World Harness', mods: [harness.artifact]})});
+    } else { assert(harness.enabled && modCatalog.pack.mods.length === 1, 'Additional mod selection not restored'); }
+    const modpack = (await invoke('nova_modpack_status')).pack;
     await invoke('nova_play', {offline: phase === 'game-restore'});
-    await report({launched: true, source, offline_commands_blocked: phase === 'game-restore' ? 4 : 0, installed_before_play: installedBeforePlay, initial, status: await invoke('nova_status')});
+    await report({launched: true, source, modpack_checked: true, modpack, offline_commands_blocked: phase === 'game-restore' ? 4 : 0, installed_before_play: installedBeforePlay, initial, status: await invoke('nova_status')});
   } catch (e) { await report({error: String(e)}); }
 }

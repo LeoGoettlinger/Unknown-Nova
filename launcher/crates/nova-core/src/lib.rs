@@ -1,6 +1,7 @@
 //! Unknown Nova distribution and transactional managed installation.
 //! GPL-3.0-only. Minecraft execution is provided by the retained LiquidLauncher core.
 pub mod profiles;
+pub mod modpacks;
 pub mod injection;
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};

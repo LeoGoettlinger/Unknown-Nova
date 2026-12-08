@@ -1,11 +1,13 @@
 <script>
   import { onMount } from 'svelte';
+  import { modpackDraft, selectionManifest } from './lib/modpacks.js';
   import { invoke, isTauri } from '@tauri-apps/api/core';
   import { listen } from '@tauri-apps/api/event';
   let initialized = false;
   let native = isTauri(), page = 'home', busy = false, running = false, message = '', failure = '';
   let status = null, latest = null, code = null, remember = false, logs = [], label = 'Bereit', progress = 0, max = 1;
   let localName = '', rememberLocal = false, processes = null, selectedPid = null;
+  let modCatalog = null, selectedMods = {}, packName = 'Meine Nova-Mods', packText = '';
   $: localNameValid = /^[A-Za-z0-9_]{3,16}$/.test(localName);
   let preferences = { memory_mb: 4096, java_path: '', auto_update: true, offline_mode: false };
   const addLog = text => logs = [...logs.slice(-499), `${new Date().toLocaleTimeString('de-DE')}  ${text}`];
@@ -25,6 +27,16 @@
   const scanProcesses = () => action(async () => {
     processes = await invoke('nova_minecraft_processes'); selectedPid = null;
     message = `${processes.length} mögliche Minecraft-Clientprozesse erkannt. Prozessangaben sind keine Kompatibilitätsgarantie.`;
+  });
+  const useModCatalog = value => { modCatalog = value; packName = value.pack.name; selectedMods = modpackDraft(value); };
+  const loadMods = () => action(async () => { useModCatalog(await invoke('nova_modpack_status')); });
+  const savePack = () => action(async () => {
+    useModCatalog(await invoke('nova_modpack_apply', {manifest: selectionManifest(modCatalog, packName, selectedMods)}));
+    message = 'Modpack geprüft und gespeichert. Änderungen gelten beim nächsten regulären Spielstart.';
+  });
+  const importPack = () => action(async () => {
+    useModCatalog(await invoke('nova_modpack_apply', {manifest: packText}));
+    message = 'Lokales Modpack geprüft und ausgewählt. Keine Dateien heruntergeladen oder gelöscht.';
   });
   const install = () => action(async () => { page = 'logs'; await invoke('nova_install'); message = 'Client geprüft und installiert. Beim ersten Spielstart werden Minecraft, Fabric und Java vorbereitet.'; });
   const play = offline => action(async () => { page = 'logs'; label = offline ? 'Installierten Client vorbereiten (offline)' : 'Updates prüfen und Spiel vorbereiten'; await invoke('nova_play', { offline }); label = 'Spiel beendet'; });
@@ -62,8 +74,8 @@
     <a class="brand" href="#home" on:click={() => page = 'home'} aria-label="Unknown Nova Startseite"><span class="mark">N<span>✦</span></span><span>UNKNOWN<br/><strong>NOVA</strong></span></a>
     <div class="eyebrow">LAUNCHER · 26.2</div>
     <nav aria-label="Hauptnavigation">
-      {#each [['home', '◈', 'Spielen'], ['account', '◎', 'Konten & Profile'], ['inject', '⤴', 'Inject'], ['settings', '⚙', 'Einstellungen'], ['logs', '≡', 'Startprotokoll'], ['about', '↗', 'Über & Lizenzen']] as [id, icon, title]}
-        <button class:active={page === id} aria-current={page === id ? 'page' : undefined} aria-label={title} on:click={() => page = id}><span aria-hidden="true">{icon}</span>{title}</button>
+      {#each [['home', '◈', 'Spielen'], ['account', '◎', 'Konten & Profile'], ['inject', '⤴', 'Inject'], ['mods', '▦', 'Mods & Modpacks'], ['settings', '⚙', 'Einstellungen'], ['logs', '≡', 'Startprotokoll'], ['about', '↗', 'Über & Lizenzen']] as [id, icon, title]}
+        <button class:active={page === id} aria-current={page === id ? 'page' : undefined} aria-label={title} on:click={() => { page = id; if (id === 'mods') loadMods(); }}><span aria-hidden="true">{icon}</span>{title}</button>
       {/each}
     </nav>
     <div class="sidebar-bottom"><span class="status-dot"></span> {native ? 'Native Anwendung' : 'Browser-Vorschau'}<small>v{status?.launcher_version || '0.1.0-dev'} · Fabric / Java 25</small></div>
@@ -96,6 +108,19 @@
       <section class="panel injection-policy"><span class="pill">LIVE-INJECTION NICHT VERFÜGBAR</span><h2>Fabric startet vor den Spielklassen.</h2><p>Unser Client verwendet Mixins und frühe Fabric-Einstiegspunkte. Bereits geladene Spielklassen lassen sich damit nicht vollständig und zuverlässig nachträglich umbauen. Aktuell gibt es keinen geprüften Hot-Load-Agenten.</p><p>Diese Ansicht liest nur Prozessinformationen. Sie hängt keinen Agenten an, schreibt nicht in Prozessspeicher und beendet oder verändert keine laufende Instanz.</p><div class="row"><button class="primary" disabled={!native || !initialized || busy} on:click={scanProcesses}>Lokale Instanzen suchen</button><button on:click={() => page = 'home'}>Zum getrennten Nova-Start →</button></div></section>
       <div class="version-grid"><article class="panel"><span class="tag">26.2</span><h3>Buildpfad geprüft</h3><p>Für die bisher integrierten Funktionen. Keine Live-Injection.</p></article><article class="panel"><span class="tag">26.3 · ZIEL</span><h3>Portierung noch offen</h3><p>Noch kein freigegebener Nova-Build. Eine Prozess-Versionsangabe beweist keine Kompatibilität.</p></article></div>
       {#if processes !== null}<section class="panel"><h2>Erkannte Clientprozesse <span class="muted">{processes.length}</span></h2><p class="muted">Nur PID, erkannter Einstiegspunkt und begrenzte Versionsangabe werden angezeigt; keine vollständigen Startargumente oder Zugriffstokens. Fehlende Rechte oder andere Startverfahren können die Erkennung verhindern.</p>{#if processes.length === 0}<p>Keine erkennbaren Minecraft-Clientprozesse gefunden.</p>{/if}<div class="process-list">{#each processes as instance}<button class="process-card" class:selected={selectedPid === instance.pid} on:click={() => selectedPid = instance.pid} aria-pressed={selectedPid === instance.pid}><span class="process-icon">◈</span><span><strong>{instance.loader} · PID {instance.pid}</strong><small>Gemeldete Version: {instance.reported_version} · nicht unabhängig verifiziert</small></span><span class="tag">{instance.version_verified_for_nova ? '26.2-ZIEL' : 'UNGEPRÜFT'}</span></button>{/each}</div>{#if selectedPid !== null}<div class="notice">PID {selectedPid} ausgewählt. Live-Injection ist für diesen Client nicht verfügbar. Speichere deine Welt selbst; ein regulärer Nova-Start ist eine getrennte Aktion und kein Inject.</div>{/if}<button disabled>Live-Injection nicht verfügbar</button></section>{/if}
+    {:else if page === 'mods'}
+      <div class="page-heading"><span class="eyebrow">LIQUIDLAUNCHER-BASIS · NOVA-MODVERWALTUNG</span><h1>Deine Mods. Dein Modpack.</h1><p>Zusätzliche lokale Fabric-Mods für 26.2 bewusst auswählen. Nova und Fabric API bleiben getrennt verwaltet und können hier nicht ersetzt werden.</p></div>
+      <section class="panel"><h2>Zusatzmods vorbereiten</h2><p>Nur vertrauenswürdige Mods verwenden: Eine JAR ist ausführbarer Code mit deinen Benutzerrechten. Lege passende Fabric-JARs im Zusatzmodordner ab. Neue oder veränderte Dateien werden nicht automatisch freigegeben. Dateinamen: Buchstaben, Zahlen, Minus, Unterstrich, Punkt und Plus; keine Leerzeichen oder Pfade.</p><div class="row"><button disabled={!native || !initialized || busy} on:click={() => action(() => invoke('nova_modpack_folder'))}>Zusatzmodordner öffnen ↗</button><button disabled={!native || !initialized || busy} on:click={loadMods}>Dateien neu prüfen</button></div><code>{modCatalog?.directory || 'custom-mods/26.2 im isolierten Nova-Datenverzeichnis'}</code><p class="hint">Kein automatisches Modrinth-/Marketplace-Tracking, kein fremder Premiumdienst und kein Nova-Backend. Kein Löschen oder Leeren deines normalen Mods-/Weltordners. Mods, die du manuell in instances/default/mods ablegst, lädt Fabric unabhängig von dieser Auswahl.</p></section>
+      {#if modCatalog}
+        <section class="panel"><h2>Aktive Zusammenstellung</h2><label class="field">Modpackname<input bind:value={packName} maxlength="64" disabled={busy}/></label><p class="muted">Gespeichert: {modCatalog.pack.name} · {modCatalog.pack.mods.length} Zusatzmods. Checkboxen sind ein Entwurf, bis du ausdrücklich speicherst. Abhängigkeiten und Versionsbereiche prüft Fabric beim Start; diese Liste ist keine Kompatibilitätsgarantie.</p>
+          {#if modCatalog.files.length === 0}<p>Noch keine Zusatz-JARs vorhanden. Nova und Fabric API funktionieren ohne zusätzliches Modpack.</p>{/if}
+          <div class="mod-list">{#each modCatalog.files as row (row.artifact.file)}
+            <label class="mod-row"><input type="checkbox" bind:checked={selectedMods[row.artifact.file]} disabled={busy || !row.present}/><span><strong>{row.artifact.file}</strong><small>{row.present ? `${row.artifact.size} Bytes` : 'FEHLT – Auswahl korrigieren'}{row.changed && row.present ? ' · GEÄNDERT – vor erneutem Aktivieren prüfen' : ''}</small><code>SHA-256: {row.artifact.sha256}</code></span></label>
+          {/each}</div>
+          <div class="row"><button class="primary" disabled={!native || busy || !packName.trim()} on:click={savePack}>Auswahl prüfen und speichern</button><button disabled={busy} on:click={() => selectedMods = {}}>Alle im Entwurf abwählen</button><button disabled={busy} on:click={() => packText = JSON.stringify(modCatalog.pack, null, 2)}>Gespeichertes Modpack exportieren ↓</button></div>
+        </section>
+      {/if}
+      <section class="panel"><h2>Modpack importieren / exportieren</h2><p>Portables Nova-JSON mit Name, Zielversion, Dateinamen und SHA-256. Keine Konten, Token, absoluten Pfade, Welten oder JARs. Für Import müssen alle genannten JARs bereits unverändert im Zusatzmodordner liegen. Es werden weder URLs aufgerufen noch Archive entpackt. Kein .mrpack-/CurseForge-Importer.</p><label class="field">Nova-Modpackmanifest<textarea class="pack-json" bind:value={packText} maxlength="65536" spellcheck="false" disabled={busy} placeholder="Hier exportiertes Nova-Modpack-JSON einfügen"></textarea></label><button disabled={!native || !initialized || busy || !packText.trim()} on:click={importPack}>Manifest prüfen und als aktive Auswahl übernehmen</button></section>
     {:else if page === 'settings'}
       <div class="page-heading"><span class="eyebrow">KONTROLLE STATT ÜBERRASCHUNGEN</span><h1>Deine Startumgebung</h1><p>Einstellungen gelten nur für diese Launcher-Installation.</p></div>
       <section class="panel"><label class="field">Arbeitsspeicher <span>{preferences.memory_mb} MiB</span><input type="range" min="2048" max="32768" step="512" bind:value={preferences.memory_mb} disabled={busy}/></label><label class="field">Eigener Java-25-Pfad <input placeholder="Leer lassen: Temurin 25 automatisch installieren" bind:value={preferences.java_path} disabled={busy}/></label><p class="muted">Vollständiger Pfad zur java-/javaw-Programmdatei. Nur vertrauenswürdige Programme auswählen.</p><label class="check"><input type="checkbox" bind:checked={preferences.offline_mode} disabled={busy}/> Offline-Modus merken (auch beim nächsten Launcherstart keine Release-/Anmelde-/Updateaufrufe)</label><label class="check"><input type="checkbox" bind:checked={preferences.auto_update} disabled={busy}/> Client vor jedem Online-Start automatisch aktualisieren</label><div class="row"><button class="primary" disabled={!native || !initialized || busy} on:click={() => action(async () => { await invoke('nova_settings', { value: { ...preferences, memory_mb: Number(preferences.memory_mb) } }); message = 'Einstellungen gespeichert'; })}>Einstellungen speichern</button><button disabled={!native || !initialized || busy || !status?.self_update_configured} on:click={() => action(async () => { message = await invoke('nova_update_launcher'); })}>Signiertes Launcher-Update prüfen</button></div><p class="muted">Launcher-Selbstupdate: {status?.self_update_configured ? 'Signaturprüfung konfiguriert' : 'In diesem Entwicklungsbuild nicht freigeschaltet; kein fremder Updater.'}</p></section>

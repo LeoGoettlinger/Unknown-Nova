@@ -2,6 +2,8 @@
 """Exercise a real DEBUG launcher in fresh isolated data, then restart twice. Never logs in."""
 import argparse
 import json
+import hashlib
+import zipfile
 import os
 from pathlib import Path
 import subprocess
@@ -12,7 +14,7 @@ SENTINEL = Path('instances/default/saves/foreign-world/sentinel.txt')
 
 def validate(value, phase, data):
     before_ram, before_offline, after_ram, after_offline = PHASES[phase]
-    if value.get('phase') != phase or value.get('offline_commands_blocked') != 4 or value.get('local_profile_checked') is not True:
+    if value.get('phase') != phase or value.get('offline_commands_blocked') != 4 or value.get('local_profile_checked') is not True or value.get('modpack_checked') is not True:
         raise ValueError('Missing native offline gate checks')
     for name, ram, offline in [('initial', before_ram, before_offline), ('status', after_ram, after_offline)]:
         status = value[name]
@@ -35,6 +37,12 @@ def run(binary, data):
     sentinel = data / SENTINEL
     sentinel.parent.mkdir(parents=True)
     sentinel.write_text('retain-user-data', encoding='utf-8')
+    mods = data/'custom-mods/26.2'
+    mods.mkdir(parents=True)
+    for name, mod_id in [('Smoke-Extra.jar', 'nova_smoke_extra'), ('Protected.jar', 'unknown-nova')]:
+        with zipfile.ZipFile(mods/name, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr('fabric.mod.json', json.dumps({'schemaVersion': 1, 'id': mod_id, 'version': '1.0', 'environment': 'client'}))
+    originals = {p.name: p.read_bytes() for p in mods.iterdir()}
     for phase in PHASES:
         env = dict(os.environ, NOVA_NATIVE_SMOKE_DIR=str(data), NOVA_NATIVE_SMOKE_PHASE=phase)
         command = [str(binary)] + (['--offline'] if phase == 'cli' else [])
@@ -52,6 +60,10 @@ def run(binary, data):
         selection = json.loads((data/'profile-selection.json').read_text(encoding='utf-8'))
         expected_selection = {'kind': 'offline', 'name': 'Local_Nova'} if phase == 'fresh' else {'kind': 'none'}
         if selection != {'schema': 1, 'profile': expected_selection}: raise ValueError('Local profile persistence/ephemeral selection mismatch')
+        pack = json.loads((data/'active-modpack.json').read_text(encoding='utf-8'))
+        expected_mods = [] if phase == 'cli' else [{'file': 'Smoke-Extra.jar', 'size': len(originals['Smoke-Extra.jar']), 'sha256': hashlib.sha256(originals['Smoke-Extra.jar']).hexdigest()}]
+        if pack['mods'] != expected_mods: raise ValueError('Modpack persistence mismatch')
+        if {p.name: p.read_bytes() for p in mods.iterdir()} != originals: raise ValueError('Custom JARs changed')
         if sentinel.read_text(encoding='utf-8') != 'retain-user-data': raise ValueError('Foreign world changed')
         print(f'PASS real native UI/IPC: {phase}, persistent settings, local profiles and four offline gates', flush=True)
 
