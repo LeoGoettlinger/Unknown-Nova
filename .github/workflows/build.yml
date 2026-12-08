@@ -327,6 +327,102 @@ jobs:
             ${{ runner.temp }}/nova-launcher-world/instances/default/crash-reports/*.txt
           if-no-files-found: warn
 
+  published-client-game-smoke:
+    needs: production-offline-smoke
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      NOVA_RELEASE_CHANNEL: preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.95.0'
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: launcher
+          cache-on-failure: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: nova-launcher-world-harness-NOT-DISTRIBUTABLE
+          path: launcher-game-harness
+      - name: Native UI and renderer prerequisites
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdbus-1-dev xvfb xauth libgl1-mesa-dri libglx-mesa0 libasound2t64 iproute2
+      - name: Pinned Mesa software OpenGL for headless Windows game
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'nova-mesa.7z'
+          $out = Join-Path $env:RUNNER_TEMP 'nova-mesa'
+          Invoke-WebRequest 'https://github.com/pal1000/mesa-dist-win/releases/download/26.3.1/mesa3d-26.3.1-release-msvc.7z' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1') { throw 'Mesa archive SHA-256 mismatch' }
+          7z x $archive "-o$out" -y
+          if ($LASTEXITCODE -ne 0) { throw 'Mesa extraction failed' }
+          $dll = Join-Path $out 'x64/opengl32.dll'
+          if (!(Test-Path $dll)) { throw 'Missing x64 Mesa library' }
+          "NOVA_SMOKE_OPENGL=$dll" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "GALLIUM_DRIVER=llvmpipe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Build real native debug launcher
+        working-directory: launcher
+        run: |
+          npm ci --prefix ui --ignore-scripts --no-audit --no-fund
+          npm run build --prefix ui
+          bash tools/ci-cargo.sh build --locked -p unknown-nova-launcher
+      - name: Fresh real installation from PUBLIC GitHub preview channel and first world
+        env:
+          LIBGL_ALWAYS_SOFTWARE: 'true'
+          WEBKIT_DISABLE_COMPOSITING_MODE: '1'
+          JAVA_HOME: /no-runner-java-allowed
+        run: |
+          binary="launcher/target/debug/unknown-nova-launcher"
+          if [ "$RUNNER_OS" = Windows ]; then binary="$binary.exe"; fi
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a python3 launcher/tools/launch-smoke.py --binary "$binary" --data "$RUNNER_TEMP/nova-launcher-world" --phase create --source public --harness launcher-game-harness/unknown-nova-launcher-harness.jar
+          else
+            python3 launcher/tools/launch-smoke.py --binary "$binary" --data "$RUNNER_TEMP/nova-launcher-world" --phase create --source public --harness launcher-game-harness/unknown-nova-launcher-harness.jar
+          fi
+      - name: Linux disconnected restart (loopback-only OS namespace)
+        if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a bash -euo pipefail -c '
+            sudo env "PATH=$PATH" "HOME=$HOME" JAVA_HOME=/no-runner-java-allowed "DISPLAY=$DISPLAY" "XAUTHORITY=$XAUTHORITY" \
+              LIBGL_ALWAYS_SOFTWARE=true WEBKIT_DISABLE_COMPOSITING_MODE=1 \
+              unshare --net -- bash launcher/tools/offline-launch-smoke.sh "$@"
+          ' -- "$(id -u)" "$(id -g)" "$RUNNER_TEMP/nova-launcher-world"
+      - name: Windows/macOS offline-mode restart (native network gates, NOT OS network isolation)
+        if: runner.os != 'Linux'
+        env:
+          JAVA_HOME: /no-runner-java-allowed
+          LIBGL_ALWAYS_SOFTWARE: 'true'
+        run: |
+          binary="launcher/target/debug/unknown-nova-launcher"
+          if [ "$RUNNER_OS" = Windows ]; then binary="$binary.exe"; fi
+          python3 launcher/tools/launch-smoke.py --binary "$binary" --data "$RUNNER_TEMP/nova-launcher-world" --phase restore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nova-public-client-world-evidence-${{ runner.os }}-NOT-A-RELEASE
+          path: |
+            ${{ runner.temp }}/nova-launcher-world/native-smoke-*.json
+            ${{ runner.temp }}/nova-launcher-world/launcher-smoke-*.log
+            ${{ runner.temp }}/nova-launcher-world/managed-java-proof.json
+            ${{ runner.temp }}/nova-launcher-world/instances/default/launcher-java-*.json
+            ${{ runner.temp }}/nova-launcher-world/instances/default/launcher-world-*.txt
+            ${{ runner.temp }}/nova-launcher-world/instances/default/logs/latest.log
+            ${{ runner.temp }}/nova-launcher-world/instances/default/crash-reports/*.txt
+          if-no-files-found: warn
+
   launcher-distribution-smoke:
     needs: [build, offline-smoke, production-offline-smoke]
     runs-on: ubuntu-24.04

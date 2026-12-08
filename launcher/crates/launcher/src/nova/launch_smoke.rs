@@ -9,7 +9,13 @@ pub fn setup(app: &mut tauri::App, phase: &str) -> Result<()> {
     ensure!(base.join("launcher-smoke-owned.txt").is_file(), "Missing disposable data ownership marker");
     let marker = base.join(format!("native-smoke-{phase}.json"));
     ensure!(!marker.exists(), "Refusing stale launcher result");
-    if phase == "game-create" {
+    let source = fs::read_to_string(base.join("launcher-smoke-source.txt"))?;
+    ensure!(["fixture", "public"].contains(&source.as_str()), "Unknown smoke input source");
+    if phase == "game-create" && source == "public" {
+        ensure!(super::preview_channel(), "Public preview acceptance requires the explicit preview build channel");
+        ensure!(!base.join("installed.json").exists() && !base.join("releases").exists(), "Public download test must start uninstalled");
+    }
+    if phase == "game-create" && source == "fixture" {
         ensure!(!base.join("installed.json").exists(), "Refusing existing installation");
         let input = base.join("fixture-release");
         let manifest: unknown_nova_core::Manifest = serde_json::from_slice(&fs::read(input.join("unknown-nova-release.json"))?)?;
@@ -21,8 +27,10 @@ pub fn setup(app: &mut tauri::App, phase: &str) -> Result<()> {
         unknown_nova_core::verify(&base, &installed)?;
         fs::write(base.join("installed.json"), serde_json::to_vec(&installed)?)?;
     }
-    let installed = unknown_nova_core::read_installed(&base)?.context("Missing smoke installation")?;
-    unknown_nova_core::verify(&base, &installed)?;
+    if source == "fixture" || phase == "game-restore" {
+        let installed = unknown_nova_core::read_installed(&base)?.context("Missing smoke installation")?;
+        unknown_nova_core::verify(&base, &installed)?;
+    }
     let started = Arc::new(AtomicBool::new(false));
     let flag = started.clone();
     app.listen("nova-running", move |_| { flag.store(true, Ordering::SeqCst); });
@@ -48,7 +56,7 @@ pub fn setup(app: &mut tauri::App, phase: &str) -> Result<()> {
         } else { handle.exit(4); }
     });
     let handle = app.handle().clone();
-    let script = format!("({})({});", include_str!("launch-smoke.js"), serde_json::to_string(phase)?);
+    let script = format!("({})({}, {});", include_str!("launch-smoke.js"), serde_json::to_string(phase)?, serde_json::to_string(&source)?);
     std::thread::spawn(move || {
         for _ in 0..1800 {
             std::thread::sleep(Duration::from_millis(500));

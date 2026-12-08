@@ -20,7 +20,8 @@ class LauncherWorldDriverTests(unittest.TestCase):
                   'settings': {'offline_mode': phase == 'restore', 'auto_update': False, 'java_path': ''}}
         initial = copy.deepcopy(status)
         if phase == 'create': initial['account'] = None
-        return {'phase': f'game-{phase}', 'launched': True, 'initial': initial, 'status': status}
+        return {'phase': f'game-{phase}', 'source': 'fixture', 'offline_commands_blocked': 4 if phase == 'restore' else 0,
+                'installed_before_play': copy.deepcopy(status['installed']), 'launched': True, 'initial': initial, 'status': status}
 
     def test_validated_both_phases_and_rejects_false_proofs(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -59,10 +60,34 @@ class LauncherWorldDriverTests(unittest.TestCase):
             binary = root/'binary'; binary.touch()
             (root/'launcher-smoke-owned.txt').write_text(smoke.OWNED)
             (root/'native-smoke-game-create.json').write_text('{}')
+            (root/'launcher-smoke-source.txt').write_text('fixture')
             level = root/'instances/default/saves/nova-launcher-disposable/level.dat'
             level.parent.mkdir(parents=True); level.touch()
-            with patch.object(smoke.subprocess, 'check_output', side_effect=['[{"ifname":"lo"},{"ifname":"eth0"}]', '[]']):
+            with patch.object(smoke.sys, 'platform', 'linux'), patch.object(smoke.subprocess, 'check_output', side_effect=['[{"ifname":"lo"},{"ifname":"eth0"}]', '[]']):
                 with self.assertRaisesRegex(ValueError, 'loopback only'): smoke.run(binary, root, 'restore')
+            launch.assert_not_called()
+
+    def test_public_source_requires_fresh_install_and_explicit_offline_proof(self):
+        with tempfile.TemporaryDirectory() as temp:
+            data = Path(temp).resolve()
+            result = self.result(data, 'create')
+            result['source'] = 'public'
+            result['initial']['installed'] = None
+            smoke.validate(result, 'create', data, 'public')
+            with self.assertRaises(ValueError): smoke.validate(result, 'create', data, 'fixture')
+            result['initial']['installed'] = result['status']['installed']
+            with self.assertRaises(ValueError): smoke.validate(result, 'create', data, 'public')
+            restored = self.result(data, 'restore')
+            restored['offline_commands_blocked'] = 0
+            with self.assertRaises(ValueError): smoke.validate(restored, 'restore', data)
+
+    def test_public_mode_cannot_seed_local_release_files(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(smoke.subprocess, 'run') as launch:
+            root = Path(temp)
+            binary = root/'binary'; binary.touch()
+            harness = root/'harness'; harness.touch()
+            with self.assertRaises(ValueError): smoke.run(binary, root/'new', 'create', root, harness, 'public')
+            self.assertFalse((root/'new').exists())
             launch.assert_not_called()
 
     def java_fixture(self, data):
@@ -116,7 +141,7 @@ class LauncherWorldDriverTests(unittest.TestCase):
         self.assertIn('#[cfg(debug_assertions)]\nmod launch_smoke;', nova)
         script = (TOOLS.parent/'crates/launcher/src/nova/launch-smoke.js').read_text()
         self.assertIn("await invoke('nova_play'", script)
-        self.assertNotIn("invoke('nova_install'", script)
+        self.assertIn("await invoke('nova_install')", script)
         shell = (TOOLS/'offline-launch-smoke.sh').read_text()
         self.assertIn('setpriv --reuid=', shell)
         self.assertIn('ip -o link show', shell)

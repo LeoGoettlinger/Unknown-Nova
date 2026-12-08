@@ -2,8 +2,9 @@
 """CI-only real native launcher -> production client -> saved world -> offline restart.
 
 Uses new disposable data only, never logs in, never publishes, never fetches a release
-from a substitute server. The verified build artifact is seeded by a debug-only hook.
-The restore invocation MUST be wrapped in an OS network namespace by CI.
+from a substitute server. Fixture mode seeds a verified build; public mode uses
+real nova_install against the published preview channel. Linux restore requires a
+loopback-only OS namespace; other systems check native gates, NOT network isolation.
 """
 import argparse
 import hashlib
@@ -20,7 +21,7 @@ OWNED = 'Unknown Nova disposable launcher-to-world CI data v1\n'
 SENTINEL = Path('instances/default/saves/foreign-world/sentinel.txt')
 
 
-def validate(value, phase, data):
+def validate(value, phase, data, source='fixture'):
     if value.get('phase') != f'game-{phase}' or value.get('launched') is not True:
         raise ValueError('Missing real launch result')
     for key in ('initial', 'status'):
@@ -28,12 +29,19 @@ def validate(value, phase, data):
         if Path(status['data_path']).resolve() != data:
             raise ValueError('Wrong native data directory')
         expected_account = None if key == 'initial' and phase == 'create' else {'name': 'Local_Nova', 'microsoft': False}
-        if status['account'] != expected_account or not status['installed']:
+        expected_uninstalled = key == 'initial' and phase == 'create' and source == 'public'
+        installation_ok = status['installed'] is None if expected_uninstalled else bool(status['installed'])
+        if status['account'] != expected_account or not installation_ok:
             raise ValueError('Wrong profile or missing production client')
         if status['settings']['offline_mode'] is not (phase == 'restore') or status['settings']['auto_update'] is not False or status['settings']['java_path'] != '':
             raise ValueError('Wrong native offline/update mode')
-    if value['initial']['installed'] != value['status']['installed']:
+    before_play = value.get('installed_before_play')
+    if not before_play or before_play != value['status']['installed']:
         raise ValueError('Release changed during launch')
+    if not (source == 'public' and phase == 'create') and value['initial']['installed'] != before_play:
+        raise ValueError('Unexpected installation change')
+    if value.get('source') != source or value.get('offline_commands_blocked') != (4 if phase == 'restore' else 0):
+        raise ValueError('Missing input-source or native offline-gate proof')
 
 
 def host_platform():
@@ -74,20 +82,24 @@ def validate_java_proof(data, phase, manifest):
             'java_runtime_version': proof['java_runtime_version']}
 
 
-def run(binary, data, phase, release=None, harness=None):
+def run(binary, data, phase, release=None, harness=None, source='fixture'):
     binary = binary.resolve(strict=True)
     data = data.resolve()
+    if source not in ('fixture', 'public'): raise ValueError('Unknown input source')
     if phase == 'create':
-        if not all((release, harness)):
-            raise ValueError('Create needs --release and --harness')
-        release, harness = release.resolve(strict=True), harness.resolve(strict=True)
+        if harness is None or (source == 'fixture' and release is None) or (source == 'public' and release is not None):
+            raise ValueError('Create needs --harness and either fixture --release or --source public, never both')
+        harness = harness.resolve(strict=True)
+        if release is not None: release = release.resolve(strict=True)
         # Never let input paths be interpreted as destinations inside new test data.
         data.mkdir(parents=True, exist_ok=False)
         (data/'launcher-smoke-owned.txt').write_text(OWNED, encoding='utf-8')
-        fixture = data/'fixture-release'
-        fixture.mkdir()
-        for name in ('unknown-nova-release.json', 'unknown-nova.jar', 'fabric-api.jar', 'fabric-profile.json', 'minecraft-profile.json'):
-            shutil.copyfile(release/name, fixture/name)
+        (data/'launcher-smoke-source.txt').write_text(source, encoding='utf-8')
+        if source == 'fixture':
+            fixture = data/'fixture-release'
+            fixture.mkdir()
+            for name in ('unknown-nova-release.json', 'unknown-nova.jar', 'fabric-api.jar', 'fabric-profile.json', 'minecraft-profile.json'):
+                shutil.copyfile(release/name, fixture/name)
         mods = data/'instances/default/mods'
         mods.mkdir(parents=True)
         shutil.copyfile(harness, mods/'unknown-nova-launcher-harness.jar')
@@ -102,13 +114,26 @@ def run(binary, data, phase, release=None, harness=None):
             raise ValueError('Create phase has not passed')
         if not (data/'instances/default/saves/nova-launcher-disposable/level.dat').is_file():
             raise ValueError('No saved world to reopen')
-        # Require a namespace actually containing loopback only, not just an environment claim.
-        links = json.loads(subprocess.check_output(['ip', '-j', 'link', 'show'], text=True))
-        routes = json.loads(subprocess.check_output(['ip', '-j', 'route', 'show', 'table', 'all'], text=True))
-        if [link['ifname'] for link in links] != ['lo'] or any(r.get('dev') != 'lo' for r in routes):
-            raise ValueError('Offline restore requires an OS namespace with loopback only')
+        saved_source = (data/'launcher-smoke-source.txt').read_text(encoding='utf-8')
+        if saved_source not in ('fixture', 'public'): raise ValueError('Unknown saved source')
+        source = saved_source
+        # Linux proves OS network isolation. Windows/macOS here prove native gates only;
+        # do NOT advertise those two as externally network-isolated acceptance.
+        if sys.platform == 'linux':
+            require_loopback_namespace()
     else:
         raise ValueError('Invalid phase')
+    return execute_phase(binary, data, phase, source)
+
+
+def require_loopback_namespace():
+    links = json.loads(subprocess.check_output(['ip', '-j', 'link', 'show'], text=True))
+    routes = json.loads(subprocess.check_output(['ip', '-j', 'route', 'show', 'table', 'all'], text=True))
+    if [link['ifname'] for link in links] != ['lo'] or any(r.get('dev') != 'lo' for r in routes):
+        raise ValueError('Offline restore requires an OS namespace with loopback only')
+
+
+def execute_phase(binary, data, phase, source):
     marker = data/f'native-smoke-game-{phase}.json'
     game_marker = data/f'instances/default/launcher-world-{phase}-pass.txt'
     if marker.exists() or game_marker.exists():
@@ -129,7 +154,7 @@ def run(binary, data, phase, release=None, harness=None):
         if game_log.is_file(): log += '\nGAME LOG:\n' + game_log.read_text(encoding='utf-8', errors='replace')[-16000:]
         raise RuntimeError(f'Native launcher game phase {phase} exited {completed.returncode}: {log[-22000:]}')
     value = json.loads(marker.read_text(encoding='utf-8'))
-    validate(value, phase, data)
+    validate(value, phase, data, source)
     proof = game_marker.read_text(encoding='utf-8')
     if f'phase={phase}' not in proof or 'server gold block verified' not in proof:
         raise ValueError('Missing server-side world persistence proof')
@@ -166,9 +191,10 @@ if __name__ == '__main__':
     p.add_argument('--phase', choices=['create', 'restore'], required=True)
     p.add_argument('--release', type=Path)
     p.add_argument('--harness', type=Path)
+    p.add_argument('--source', choices=['fixture', 'public'], default='fixture')
     a = p.parse_args()
     try:
-        run(a.binary, a.data, a.phase, a.release, a.harness)
+        run(a.binary, a.data, a.phase, a.release, a.harness, a.source)
     except Exception as error:
         text = str(error)
         for i in range(0, len(text), 3000):

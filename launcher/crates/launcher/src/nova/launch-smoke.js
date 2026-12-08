@@ -1,4 +1,4 @@
-async function (phase) {
+async function (phase, source = 'fixture') {
   if (window.__novaLaunchSmokeStarted || document.querySelector('.shell')?.dataset.ready !== 'true' ||
       document.body.innerText.includes('Design-Vorschau im Browser') || document.body.innerText.includes('Vorgang läuft')) return;
   window.__novaLaunchSmokeStarted = true;
@@ -7,7 +7,13 @@ async function (phase) {
   const report = payload => invoke('plugin:event|emit', {event: 'nova-launch-smoke', payload: {phase, ...payload}});
   try {
     const initial = await invoke('nova_status');
-    assert(initial.installed, 'Missing real installed client');
+    assert(['fixture', 'public'].includes(source), 'Unknown input source');
+    if (phase === 'game-create' && source === 'public') {
+      assert(initial.installed === null && initial.preview_channel, 'Public preview must start uninstalled in explicit preview channel');
+      await invoke('nova_install');
+    } else { assert(initial.installed, 'Missing real installed client'); }
+    const installedBeforePlay = (await invoke('nova_status')).installed;
+    assert(installedBeforePlay, 'Real client installation did not complete');
     assert(initial.settings.java_path === '', 'Managed Java must not use a custom/runner executable');
     if (phase === 'game-create') {
       assert(initial.account === null, 'Expected no profile before explicit local selection');
@@ -17,7 +23,14 @@ async function (phase) {
       assert(initial.account?.name === 'Local_Nova' && initial.account.microsoft === false, 'Local profile did not survive launcher restart');
     }
     assert(initial.settings.auto_update === false && initial.settings.offline_mode === (phase === 'game-restore'), 'Unexpected smoke settings');
+    if (phase === 'game-restore') {
+      for (const [command, args] of [['nova_latest', {}], ['nova_login', {remember: false}], ['nova_install', {}], ['nova_update_launcher', {}]]) {
+        let blocked = false;
+        try { await invoke(command, args); } catch (error) { blocked = String(error).includes('Offline-Modus aktiv'); }
+        assert(blocked, `Native offline gate failed: ${command}`);
+      }
+    }
     await invoke('nova_play', {offline: phase === 'game-restore'});
-    await report({launched: true, initial, status: await invoke('nova_status')});
+    await report({launched: true, source, offline_commands_blocked: phase === 'game-restore' ? 4 : 0, installed_before_play: installedBeforePlay, initial, status: await invoke('nova_status')});
   } catch (e) { await report({error: String(e)}); }
 }

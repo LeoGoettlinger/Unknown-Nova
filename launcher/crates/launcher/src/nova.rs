@@ -257,6 +257,12 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
         if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some()
             && std::env::var("NOVA_NATIVE_SMOKE_PHASE").is_ok_and(|p| p == "game-create" || p == "game-restore") {
             ensure!(path.join("launcher-smoke-owned.txt").is_file(), "Missing disposable smoke ownership marker");
+            #[cfg(windows)]
+            if let Some(opengl) = std::env::var_os("NOVA_SMOKE_OPENGL") {
+                let library = PathBuf::from(opengl).canonicalize()?;
+                ensure!(library.is_file() && library.file_name().is_some_and(|n| n == "opengl32.dll"), "Invalid CI-only Mesa library");
+                args.push(format!("-Dorg.lwjgl.opengl.libname={}", library.display()));
+            }
             args.extend(["-Dunknownnova.launcherSmoke=true".into(), "-Dfabric.development=false".into(),
                 "-Dfabric.loader.disableErrorGui=true".into(),
                 format!("-Dunknownnova.expectedJar={}", release.join("unknown-nova.jar").display()),
