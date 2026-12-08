@@ -269,8 +269,8 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
                 let library = PathBuf::from(opengl).canonicalize()?;
                 ensure!(library.is_file() && library.file_name().is_some_and(|n| n == "opengl32.dll"), "Invalid CI-only Mesa library");
                 args.push(format!("-Dorg.lwjgl.opengl.libname={}", library.display()));
-                args.push("-Dorg.lwjgl.util.Debug=true".into());
             }
+            args.push("-Dorg.lwjgl.util.Debug=true".into());
             args.extend(["-Dunknownnova.launcherSmoke=true".into(), "-Dfabric.development=false".into(),
                 "-Dfabric.loader.disableErrorGui=true".into(),
                 format!("-Dunknownnova.expectedJar={}", release.join("unknown-nova.jar").display()),

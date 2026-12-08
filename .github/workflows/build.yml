@@ -340,6 +340,8 @@ jobs:
         shell: bash
     env:
       NOVA_RELEASE_CHANNEL: preview
+      OBJC_PRINT_EXCEPTIONS: 'YES'
+      NSUnbufferedIO: 'YES'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -412,11 +414,31 @@ jobs:
           binary="launcher/target/debug/unknown-nova-launcher"
           if [ "$RUNNER_OS" = Windows ]; then binary="$binary.exe"; fi
           python3 launcher/tools/launch-smoke.py --binary "$binary" --data "$RUNNER_TEMP/nova-launcher-world" --phase restore
+      - name: macOS native crash diagnostics (disposable CI game only)
+        if: failure() && runner.os == 'macOS'
+        env:
+          NOVA_DIAGNOSTICS: ${{ runner.temp }}/nova-launcher-world/native-diagnostics
+        run: |
+          mkdir -p "$NOVA_DIAGNOSTICS"
+          /usr/bin/log show --last 5m --style compact --predicate 'process == "java"' > "$NOVA_DIAGNOSTICS/apple-java.log" 2>&1 || true
+          python3 - <<'PYDIAG'
+          import os, pathlib, shutil, time
+          target = pathlib.Path(os.environ['NOVA_DIAGNOSTICS'])
+          for directory in [pathlib.Path.home()/'Library/Logs/DiagnosticReports', pathlib.Path('/Library/Logs/DiagnosticReports')]:
+              for pattern in ('java*', 'JavaApplicationStub*'):
+                  for report in directory.glob(pattern):
+                      if report.is_file() and time.time() - report.stat().st_mtime < 900:
+                          shutil.copy2(report, target/report.name)
+          for report in sorted(target.iterdir()):
+              text = report.read_text(errors='replace')[:24000]
+              print('::error::Native diagnostic ' + report.name + ': ' + text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+          PYDIAG
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: nova-public-client-world-evidence-${{ runner.os }}-NOT-A-RELEASE
           path: |
+            ${{ runner.temp }}/nova-launcher-world/native-diagnostics/*
             ${{ runner.temp }}/nova-launcher-world/native-smoke-*.json
             ${{ runner.temp }}/nova-launcher-world/launcher-smoke-*.log
             ${{ runner.temp }}/nova-launcher-world/managed-java-proof.json
