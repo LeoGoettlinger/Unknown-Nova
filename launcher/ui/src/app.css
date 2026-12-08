@@ -14,3 +14,13 @@
 .process-card.selected { border-color: #6de1be; background: #6de1be0b; }
 .process-icon { color: #6de1be; font-size: 28px; }
 @media (max-width: 900px) { .version-grid { grid-template-columns: 1fr; } .process-card { flex-wrap: wrap; } }
+
+/* Keep keyboard focus and live status usable during long native operations. */
+.skip-link { position: fixed; left: 16px; top: 12px; z-index: 100; padding: 12px 18px; background: #eaf0f6; color: #0b0e14; transform: translateY(-200%); }
+.skip-link:focus { transform: translateY(0); }
+:where(button, a, input, textarea):focus-visible { outline: 3px solid #b9f1da; outline-offset: 4px; }
+aside { overflow-y: auto; }
+@media (forced-colors: active) {
+  nav .active, .process-card.selected { outline: 2px solid Highlight; }
+  :where(button, a, input, textarea):focus-visible { outline-color: Highlight; }
+}

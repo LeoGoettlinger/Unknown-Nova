@@ -45,3 +45,15 @@ test('local profiles and read-only Inject workspace are explicit, not a fake suc
   assert.match(source, /Portierung noch offen/);
   assert.doesNotMatch(source, /invoke\(['"](?:inject|attach_agent|kill_process)/);
 });
+
+test('navigation has accessible names, current page and a keyboard skip target', () => {
+  const { body: html } = render(App);
+  assert.match(html, /class="skip-link" href="#main-content"/);
+  assert.match(html, /id="main-content" tabindex="-1"/);
+  assert.match(html, /aria-current="page" aria-label="Spielen"/);
+  assert.match(html, /aria-label="Konten und Profile: Nicht angemeldet"/);
+  // Busy on the whole application defers live device codes/errors until after
+  // login finishes, making the action impossible for some screenreader users.
+  assert.doesNotMatch(html, /class="shell"[^>]*aria-busy/);
+  assert.match(source, /catch \(e\) \{ failure = String\(e\); addLog\(failure\); \}/);
+});

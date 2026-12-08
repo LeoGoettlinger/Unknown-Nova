@@ -45,7 +45,7 @@
       });
       await refresh();
       await action(async () => {
-        try { await invoke('nova_restore_account'); } catch (e) { addLog(String(e)); }
+        try { await invoke('nova_restore_account'); } catch (e) { failure = String(e); addLog(failure); }
         await refresh();
         if (!preferences.offline_mode) try { await check(); } catch (e) { addLog(`Releaseprüfung: ${e}`); message = 'Kein aktueller Release abrufbar. Ein installierter Client bleibt verfügbar.'; }
         if (!preferences.offline_mode && status.self_update_configured && preferences.auto_update) { await invoke('nova_update_launcher'); }
@@ -56,19 +56,20 @@
 </script>
 
 <svelte:head><title>Unknown Nova Launcher</title></svelte:head>
-<div class="shell" data-ready={initialized} aria-busy={busy || (native && !initialized)}>
+<a class="skip-link" href="#main-content">Zum Inhalt springen</a>
+<div class="shell" data-ready={initialized} data-busy={busy || (native && !initialized)}>
   <aside>
     <a class="brand" href="#home" on:click={() => page = 'home'} aria-label="Unknown Nova Startseite"><span class="mark">N<span>✦</span></span><span>UNKNOWN<br/><strong>NOVA</strong></span></a>
     <div class="eyebrow">LAUNCHER · 26.2</div>
     <nav aria-label="Hauptnavigation">
       {#each [['home', '◈', 'Spielen'], ['account', '◎', 'Konten & Profile'], ['inject', '⤴', 'Inject'], ['settings', '⚙', 'Einstellungen'], ['logs', '≡', 'Startprotokoll'], ['about', '↗', 'Über & Lizenzen']] as [id, icon, title]}
-        <button class:active={page === id} on:click={() => page = id}><span>{icon}</span>{title}</button>
+        <button class:active={page === id} aria-current={page === id ? 'page' : undefined} aria-label={title} on:click={() => page = id}><span aria-hidden="true">{icon}</span>{title}</button>
       {/each}
     </nav>
     <div class="sidebar-bottom"><span class="status-dot"></span> {native ? 'Native Anwendung' : 'Browser-Vorschau'}<small>v{status?.launcher_version || '0.1.0-dev'} · Fabric / Java 25</small></div>
   </aside>
-  <main>
-    <header><div><span class="eyebrow">DEIN CLIENT. DEINE INSTANZ.</span><p>Willkommen bei Unknown Nova</p></div><button class="account-badge" on:click={() => page = 'account'}><span class="avatar">{status?.account?.name?.[0]?.toUpperCase() || 'N'}</span>{status?.account?.name || 'Nicht angemeldet'}</button></header>
+  <main id="main-content" tabindex="-1">
+    <header><div><span class="eyebrow">DEIN CLIENT. DEINE INSTANZ.</span><p>Willkommen bei Unknown Nova</p></div><button class="account-badge" aria-label={`Konten und Profile: ${status?.account?.name || 'Nicht angemeldet'}`} on:click={() => page = 'account'}><span class="avatar">{status?.account?.name?.[0]?.toUpperCase() || 'N'}</span>{status?.account?.name || 'Nicht angemeldet'}</button></header>
     {#if !native}<div class="notice">Design-Vorschau im Browser. Installation, Anmeldung und Spielstart sind nur in der nativen Anwendung verfügbar; hier werden keine Aktionen simuliert.</div>{/if}
     {#if status?.preview_channel}<div class="notice" role="status"><strong>Vorabversion · Preview-Kanal</strong><p>Dieser Launcher kann ausdrücklich auch veröffentlichte Nova-Vorabversionen installieren. Minecraft 26.2; 26.3 und Live-Injection nicht freigegeben. Unsignierte Pakete haben kein automatisches Launcher-Selbstupdate.</p></div>{/if}
     {#if preferences.offline_mode}<div class="notice" role="status">Offline-Modus aktiv. Nur vorbereitete Spieldateien verwenden; ein lokales Profil oder zuvor gemerktes Microsoft-Konto ist erforderlich.</div>{/if}
