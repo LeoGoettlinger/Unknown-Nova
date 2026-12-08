@@ -57,12 +57,15 @@ pub fn parse(text: &str) -> Result<Modpack> {
 pub fn read(root: &Path) -> Result<Modpack> {
     let path = preference(root); crate::regular_path(&path)?;
     if !path.try_exists()? { return Ok(Modpack::default()); }
+    ensure!(fs::symlink_metadata(&path)?.file_type().is_file(), "Modpackmanifest ist keine normale Datei");
     let mut bytes = Vec::new();
     fs::File::open(path)?.take(MAX_PACK + 1).read_to_end(&mut bytes)?;
     parse(std::str::from_utf8(&bytes)?)
 }
 fn inspect(path: &Path, name: &str) -> Result<ModFile> {
     filename(name)?; crate::regular_path(path)?;
+    // Opening a FIFO first would block a local scan indefinitely, before metadata().
+    ensure!(fs::symlink_metadata(path)?.file_type().is_file(), "Keine normale Moddatei");
     let mut input = fs::File::open(path)?;
     ensure!(input.metadata()?.is_file(), "Keine normale Moddatei");
     ensure!(input.metadata()?.len() > 0 && input.metadata()?.len() <= MAX_FILE, "Moddatei zu groß/leer");
@@ -201,6 +204,19 @@ mod tests {
             let mut value = valid.clone(); value.as_object_mut().unwrap().extend(patch.as_object().unwrap().clone());
             assert!(validate_metadata(&value, &mut HashSet::new()).is_err());
         }
+    }
+    #[cfg(unix)]
+    #[test] fn fifo_files_are_rejected_before_a_blocking_open() {
+        let (dir, _pack) = setup();
+        let jar = directory(dir.path()).join("Pipe.jar");
+        let preference = preference(dir.path());
+        assert!(std::process::Command::new("mkfifo").arg(&jar).arg(&preference).status().unwrap().success());
+        let (send, receive) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let result = inspect(&jar, "Pipe.jar").is_err() && read(dir.path()).is_err();
+            let _ = send.send(result);
+        });
+        assert!(receive.recv_timeout(std::time::Duration::from_secs(2)).expect("FIFO must not block a scan"));
     }
     #[cfg(unix)]
     #[test] fn symlinked_jars_and_directories_are_never_followed() {
