@@ -57,3 +57,12 @@ test('navigation has accessible names, current page and a keyboard skip target',
   assert.doesNotMatch(html, /class="shell"[^>]*aria-busy/);
   assert.match(source, /catch \(e\) \{ failure = String\(e\); addLog\(failure\); \}/);
 });
+
+test('active UI exposes local modpacks, offline verification and distinct same-version repair', () => {
+  for (const command of ['nova_modpack_status', 'nova_modpack_apply', 'nova_modpack_folder', 'nova_verify_files', 'nova_repair']) assert.ok(source.includes(command));
+  assert.match(source, /Mods & Modpacks/);
+  assert.match(source, /Kein \.mrpack-/);
+  assert.match(source, /keine Kompatibilitätsgarantie/);
+  assert.match(source, /keine Dateien heruntergeladen oder gelöscht/i);
+  assert.doesNotMatch(source, /api\.modrinth\.com/);
+});

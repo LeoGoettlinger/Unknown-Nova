@@ -4,17 +4,17 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const source = await readFile(new URL('../../crates/launcher/src/nova/launch-smoke.js', import.meta.url), 'utf8');
 const exercise = new Function('window', 'document', 'phase', 'inputSource', `return (${source})(phase, inputSource);`);
-function environment(phase, {fail = false, preview = false, ready = true, account = true, publicSource = false} = {}) {
+function environment(phase, {fail = false, preview = false, ready = true, account = true, publicSource = false, modIssue = ''} = {}) {
   const calls = [], reports = [];
   const artifact = {file: 'unknown-nova-launcher-harness.jar', sha256: 'a'.repeat(64), size: 100};
-  let pack = {schema: 1, name: 'Test', minecraft: '26.2', loader: 'fabric', mods: phase === 'game-restore' ? [artifact] : []};
+  let pack = {schema: 1, name: 'Test', minecraft: '26.2', loader: 'fabric', mods: phase === 'game-restore' || modIssue === 'implicit' ? [artifact] : []};
   let selected = phase === 'game-restore';
   let installed = !publicSource || phase === 'game-restore';
   const window = {__TAURI_INTERNALS__: {invoke: async (name, args) => {
     calls.push([name, args]);
-    if (name === 'nova_modpack_status') return {pack, files: [{artifact, present: true, changed: false, enabled: pack.mods.length === 1}]};
+    if (name === 'nova_modpack_status') return {pack, files: [{artifact, present: modIssue !== 'missing', changed: modIssue === 'changed', enabled: pack.mods.length === 1}]};
     if (name === 'nova_modpack_apply') { pack = JSON.parse(args.manifest); return {pack}; }
-    if (name === 'nova_verify_files') return {managed_files: 4, additional_mods: 1};
+    if (name === 'nova_verify_files') return {managed_files: 4, additional_mods: modIssue === 'verification' ? 0 : 1};
     if (name === 'nova_status') return {installed: installed ? {manifest: {version: 'test'}} : null, preview_channel: publicSource, account: account && selected ? {name: 'Local_Nova', microsoft: false} : null,
       settings: {auto_update: false, offline_mode: phase === 'game-restore', java_path: ''}};
     if (name === 'nova_offline_profile') { selected = true; if (!account) throw 'Local profile selection failed'; return {name: 'Local_Nova', microsoft: false}; }
@@ -74,4 +74,27 @@ test('offline restart verifies all five network gates', async () => {
   const env = environment('game-restore', {publicSource: true});
   await exercise(env.window, env.document, 'game-restore', 'public');
   assert.equal(env.reports[0].offline_commands_blocked, 5);
+});
+
+test('world harness uses explicit modpack IPC before play and restores it without reselection', async () => {
+  for (const phase of ['game-create', 'game-restore']) {
+    const env = environment(phase);
+    await exercise(env.window, env.document, phase);
+    assert.equal(env.reports[0].modpack_checked, true);
+    assert.equal(env.reports[0].files_verified, true);
+    assert.equal(env.reports[0].modpack.mods[0].file, 'unknown-nova-launcher-harness.jar');
+    const selected = env.calls.findIndex(([name]) => name === 'nova_modpack_apply');
+    const play = env.calls.findIndex(([name]) => name === 'nova_play');
+    if (phase === 'game-create') assert.ok(selected >= 0 && selected < play);
+    else assert.equal(selected, -1);
+  }
+});
+test('missing, modified, implicitly selected or unverified harness cannot produce world success', async () => {
+  for (const modIssue of ['missing', 'changed', 'implicit', 'verification']) {
+    const env = environment('game-create', {modIssue});
+    await exercise(env.window, env.document, 'game-create');
+    assert.ok(env.reports[0].error, modIssue);
+    assert.equal(env.reports[0].launched, undefined);
+    assert.ok(!env.calls.some(([name]) => name === 'nova_play'));
+  }
 });

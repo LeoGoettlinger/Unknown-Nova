@@ -1,11 +1,12 @@
 <script>
   import { onMount } from 'svelte';
   import { modpackDraft, selectionManifest } from './lib/modpacks.js';
+  import { progressLabel, downloadSpeed } from './lib/progress.js';
   import { invoke, isTauri } from '@tauri-apps/api/core';
   import { listen } from '@tauri-apps/api/event';
   let initialized = false;
   let native = isTauri(), page = 'home', busy = false, running = false, message = '', failure = '';
-  let status = null, latest = null, code = null, remember = false, logs = [], label = 'Bereit', progress = 0, max = 1;
+  let status = null, latest = null, code = null, remember = false, logs = [], label = 'Bereit', progress = 0, max = 1, speed = 0;
   let localName = '', rememberLocal = false, processes = null, selectedPid = null;
   let modCatalog = null, selectedMods = {}, packName = 'Meine Nova-Mods', packText = '';
   $: localNameValid = /^[A-Za-z0-9_]{3,16}$/.test(localName);
@@ -14,9 +15,9 @@
   async function refresh() { status = await invoke('nova_status'); preferences = { ...status.settings }; }
   async function action(task, startup = false) {
     if (!native || busy || (!initialized && !startup)) return;
-    busy = true; failure = ''; message = '';
+    busy = true; failure = ''; message = ''; speed = 0; progress = 0; max = 1;
     try { await task(); } catch (e) { failure = String(e); addLog(failure); }
-    finally { busy = false; running = false; code = null; try { await refresh(); } catch (e) { failure ||= String(e); } }
+    finally { busy = false; running = false; code = null; speed = 0; try { await refresh(); } catch (e) { failure ||= String(e); } }
   }
   async function check() { latest = await invoke('nova_latest'); message = `Veröffentlicht: ${latest.version}`; }
   const login = () => action(async () => { await invoke('nova_login', { remember }); message = 'Microsoft-Konto angemeldet'; });
@@ -56,9 +57,10 @@
       await subscribe('nova-running', () => { running = true; label = 'Minecraft läuft'; });
       await subscribe('nova-progress', e => {
         const p = e.payload;
-        if (p.type === 'label') { label = p.value.key; addLog(label); }
+        if (p.type === 'label') { label = progressLabel(p.value); addLog(label); }
         if (p.type === 'max') max = Math.max(1, p.value);
         if (p.type === 'progress') progress = p.value;
+        if (p.type === 'speed') speed = p.value;
       });
       await refresh();
       await action(async () => {
@@ -114,7 +116,7 @@
       <div class="version-grid"><article class="panel"><span class="tag">26.2</span><h3>Buildpfad geprüft</h3><p>Für die bisher integrierten Funktionen. Keine Live-Injection.</p></article><article class="panel"><span class="tag">26.3 · ZIEL</span><h3>Portierung noch offen</h3><p>Noch kein freigegebener Nova-Build. Eine Prozess-Versionsangabe beweist keine Kompatibilität.</p></article></div>
       {#if processes !== null}<section class="panel"><h2>Erkannte Clientprozesse <span class="muted">{processes.length}</span></h2><p class="muted">Nur PID, erkannter Einstiegspunkt und begrenzte Versionsangabe werden angezeigt; keine vollständigen Startargumente oder Zugriffstokens. Fehlende Rechte oder andere Startverfahren können die Erkennung verhindern.</p>{#if processes.length === 0}<p>Keine erkennbaren Minecraft-Clientprozesse gefunden.</p>{/if}<div class="process-list">{#each processes as instance}<button class="process-card" class:selected={selectedPid === instance.pid} on:click={() => selectedPid = instance.pid} aria-pressed={selectedPid === instance.pid}><span class="process-icon">◈</span><span><strong>{instance.loader} · PID {instance.pid}</strong><small>Gemeldete Version: {instance.reported_version} · nicht unabhängig verifiziert</small></span><span class="tag">{instance.version_verified_for_nova ? '26.2-ZIEL' : 'UNGEPRÜFT'}</span></button>{/each}</div>{#if selectedPid !== null}<div class="notice">PID {selectedPid} ausgewählt. Live-Injection ist für diesen Client nicht verfügbar. Speichere deine Welt selbst; ein regulärer Nova-Start ist eine getrennte Aktion und kein Inject.</div>{/if}<button disabled>Live-Injection nicht verfügbar</button></section>{/if}
     {:else if page === 'mods'}
-      <div class="page-heading"><span class="eyebrow">LIQUIDLAUNCHER-BASIS · NOVA-MODVERWALTUNG</span><h1>Deine Mods. Dein Modpack.</h1><p>Zusätzliche lokale Fabric-Mods für 26.2 bewusst auswählen. Nova und Fabric API bleiben getrennt verwaltet und können hier nicht ersetzt werden.</p></div>
+      <div class="page-heading"><span class="eyebrow">UNKNOWN NOVA · MODVERWALTUNG</span><h1>Deine Mods. Dein Modpack.</h1><p>Zusätzliche lokale Fabric-Mods für 26.2 bewusst auswählen. Nova und Fabric API bleiben getrennt verwaltet und können hier nicht ersetzt werden.</p></div>
       <section class="panel"><h2>Zusatzmods vorbereiten</h2><p>Nur vertrauenswürdige Mods verwenden: Eine JAR ist ausführbarer Code mit deinen Benutzerrechten. Lege passende Fabric-JARs im Zusatzmodordner ab. Neue oder veränderte Dateien werden nicht automatisch freigegeben. Dateinamen: Buchstaben, Zahlen, Minus, Unterstrich, Punkt und Plus; keine Leerzeichen oder Pfade.</p><div class="row"><button disabled={!native || !initialized || busy} on:click={() => action(() => invoke('nova_modpack_folder'))}>Zusatzmodordner öffnen ↗</button><button disabled={!native || !initialized || busy} on:click={loadMods}>Dateien neu prüfen</button></div><code>{modCatalog?.directory || 'custom-mods/26.2 im isolierten Nova-Datenverzeichnis'}</code><p class="hint">Kein automatisches Modrinth-/Marketplace-Tracking, kein fremder Premiumdienst und kein Nova-Backend. Kein Löschen oder Leeren deines normalen Mods-/Weltordners. Mods, die du manuell in instances/default/mods ablegst, lädt Fabric unabhängig von dieser Auswahl.</p></section>
       {#if modCatalog}
         <section class="panel"><h2>Aktive Zusammenstellung</h2><label class="field">Modpackname<input bind:value={packName} maxlength="64" disabled={busy}/></label><p class="muted">Gespeichert: {modCatalog.pack.name} · {modCatalog.pack.mods.length} Zusatzmods. Checkboxen sind ein Entwurf, bis du ausdrücklich speicherst. Abhängigkeiten und Versionsbereiche prüft Fabric beim Start; diese Liste ist keine Kompatibilitätsgarantie.</p>
@@ -132,7 +134,7 @@
       <section class="panel"><h3>Isoliertes Datenverzeichnis</h3><code>{status?.data_path || 'Wird in der nativen Anwendung bestimmt'}</code><p>Welten und Konfiguration: instances/default · geprüfte Nova-Releases: releases · Minecraft/Java: minecraft-cache. Keine Verknüpfung mit deiner normalen Minecraft-Installation.</p></section>
     {:else if page === 'logs'}
       <div class="page-heading"><span class="eyebrow">TRANSPARENTER STARTABLAUF</span><h1>Startprotokoll</h1><p aria-live="polite">{label}</p></div>
-      <section class="panel"><progress value={progress} max={max} aria-label="Downloadfortschritt"></progress><div class="row"><span>{busy ? 'Vorgang aktiv' : 'Bereit'}</span>{#if busy && !running && !code}<button class="danger" disabled={!native} on:click={() => invoke('nova_cancel_work').catch(e => failure = String(e))}>Vorbereitung abbrechen</button>{/if}<button class="danger" disabled={!native || !running} on:click={() => invoke('nova_stop').catch(e => failure = String(e))}>Spiel beenden</button><button on:click={() => logs = []}>Anzeige leeren</button></div><textarea class="logs" readonly aria-label="Letzte 500 Protokollzeilen" value={logs.join('\n') || 'Noch keine Meldungen.'}></textarea></section>
+      <section class="panel"><progress value={progress} max={max} aria-label="Downloadfortschritt"></progress><div class="row"><span>{busy ? 'Vorgang aktiv' : 'Bereit'}</span>{#if busy && speed > 0}<span class="download-speed" aria-label="Aktuelle Downloadgeschwindigkeit">{downloadSpeed(speed)}</span>{/if}{#if busy && !running && !code}<button class="danger" disabled={!native} on:click={() => invoke('nova_cancel_work').catch(e => failure = String(e))}>Vorbereitung abbrechen</button>{/if}<button class="danger" disabled={!native || !running} on:click={() => invoke('nova_stop').catch(e => failure = String(e))}>Spiel beenden</button><button on:click={() => logs = []}>Anzeige leeren</button></div><textarea class="logs" readonly aria-label="Letzte 500 Protokollzeilen" value={logs.join('\n') || 'Noch keine Meldungen.'}></textarea></section>
     {:else}
       <div class="page-heading"><span class="eyebrow">OFFEN ENTWICKELT</span><h1>Unknown Nova</h1><p>Projektleitung: SampleCraft · Minecraft 26.2 / Fabric / Java 25</p></div><section class="panel"><h2>Herkunft & Lizenzen</h2><p>Launcher auf Basis von LiquidLauncher, Copyright CCBlueX und Mitwirkende, GPL-3.0. Der Minecraft-Startkern bleibt erhalten. LiquidBounces Build-API, Marketplace, Premiumkonto und Updater sind nicht Teil des aktiven Nova-Startpfads.</p><p>Der Client basiert auf Spectre und enthält ausgewählte Adaptionen aus Donut, Meteor und LiquidBounce. Die jeweiligen Urheber- und Lizenzhinweise bleiben erhalten. Nicht von Mojang oder Microsoft herausgegeben oder unterstützt.</p><p>Quellcode, genaue Prüfergebnisse und Lizenztexte liegen im Repository LeoGoettlinger/Unknown-Nova und den verteilten Quellarchiven. Keine Gesamtparität aller Clients versprochen.</p></section>
     {/if}

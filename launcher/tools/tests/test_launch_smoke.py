@@ -32,9 +32,10 @@ class LauncherWorldDriverTests(unittest.TestCase):
                     result = self.result(data, phase)
                     result['status'][field] = value
                     with self.assertRaises(ValueError): smoke.validate(result, phase, data)
-                result = self.result(data, phase)
-                result['launched'] = False
-                with self.assertRaises(ValueError): smoke.validate(result, phase, data)
+                for key in ['launched', 'modpack_checked', 'files_verified']:
+                    result = self.result(data, phase)
+                    result[key] = False
+                    with self.assertRaises(ValueError): smoke.validate(result, phase, data)
 
     def test_create_refuses_existing_data_without_starting_process(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(smoke.subprocess, 'run') as launch:
