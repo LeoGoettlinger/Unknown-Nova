@@ -420,6 +420,16 @@ jobs:
           NOVA_DIAGNOSTICS: ${{ runner.temp }}/nova-launcher-world/native-diagnostics
         run: |
           mkdir -p "$NOVA_DIAGNOSTICS"
+          # ReportCrash writes .ips asynchronously after the JVM has already exited.
+          # Collecting immediately only captured "Parsing corpse" and lost the cause.
+          python3 - <<'PYWAIT'
+          import pathlib, time
+          directories = [pathlib.Path.home()/'Library/Logs/DiagnosticReports', pathlib.Path('/Library/Logs/DiagnosticReports')]
+          for attempt in range(12):
+              if any(p.is_file() and time.time() - p.stat().st_mtime < 900 for d in directories for p in d.glob('java*.ips')):
+                  break
+              time.sleep(5)
+          PYWAIT
           /usr/bin/log show --last 5m --style compact --predicate 'process == "java" OR process == "ReportCrash" OR (process == "tccd" AND messageType == 17)' > "$NOVA_DIAGNOSTICS/apple-java.log" 2>&1 || true
           python3 - <<'PYDIAG'
           import os, pathlib, shutil, time
@@ -430,7 +440,8 @@ jobs:
                       if report.is_file() and time.time() - report.stat().st_mtime < 900:
                           shutil.copy2(report, target/report.name)
           for report in sorted(target.iterdir()):
-              text = report.read_text(errors='replace')[-24000:]
+              text = report.read_text(errors='replace')
+              text = text[-18000:] if report.suffix == '.log' else text[:24000]
               for start in range(0, len(text), 2500):
                   chunk = text[start:start+2500]
                   print('::error::Native diagnostic ' + report.name + ': ' + chunk.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
