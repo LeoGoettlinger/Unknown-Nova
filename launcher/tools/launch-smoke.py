@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 import shutil
 import subprocess
+import zipfile
 
 OWNED = 'Unknown Nova disposable launcher-to-world CI data v1\n'
 SENTINEL = Path('instances/default/saves/foreign-world/sentinel.txt')
@@ -40,7 +41,7 @@ def validate(value, phase, data, source='fixture'):
         raise ValueError('Release changed during launch')
     if not (source == 'public' and phase == 'create') and value['initial']['installed'] != before_play:
         raise ValueError('Unexpected installation change')
-    if value.get('modpack_checked') is not True or value.get('files_verified') is not True: raise ValueError('Missing real modpack selection proof')
+    if value.get('modpack_checked') is not True or value.get('files_verified') is not True or value.get('mrpack_checked') is not True: raise ValueError('Missing real modpack selection proof')
     if value.get('source') != source or value.get('offline_commands_blocked') != (5 if phase == 'restore' else 0):
         raise ValueError('Missing input-source or native offline-gate proof')
 
@@ -104,6 +105,13 @@ def run(binary, data, phase, release=None, harness=None, source='fixture'):
         mods = data/'custom-mods/26.2'
         mods.mkdir(parents=True)
         shutil.copyfile(harness, mods/'unknown-nova-launcher-harness.jar')
+        index = {'formatVersion': 1, 'game': 'minecraft', 'versionId': 'ci-1', 'name': 'Launcher World Harness',
+                 'dependencies': {'minecraft': '26.2', 'fabric-loader': '0.19.3'},
+                 'files': [{'path': 'mods/unknown-nova-launcher-harness.jar', 'hashes': {'sha512': hashlib.sha512(harness.read_bytes()).hexdigest()},
+                            'fileSize': harness.stat().st_size, 'downloads': ['https://cdn.modrinth.com/fixture-never-fetched.jar']}]}
+        with zipfile.ZipFile(data/'world-harness.mrpack', 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr('modrinth.index.json', json.dumps(index))
+
         sentinel = data/SENTINEL
         sentinel.parent.mkdir(parents=True)
         sentinel.write_text('retain-user-data', encoding='utf-8')
@@ -183,6 +191,11 @@ def execute_phase(binary, data, phase, source):
     expected = {'file': harness.name, 'sha256': hashlib.sha256(harness.read_bytes()).hexdigest(), 'size': harness.stat().st_size}
     if pack['mods'] != [expected] or value.get('modpack') != pack:
         raise ValueError('Harness not explicitly selected/persisted through modpack IPC')
+    with zipfile.ZipFile(data/'world-harness.mrpack') as archive:
+        index = json.loads(archive.read('modrinth.index.json'))
+    entry = index['files'][0]
+    if entry['fileSize'] != harness.stat().st_size or entry['hashes']['sha512'] != hashlib.sha512(harness.read_bytes()).hexdigest():
+        raise ValueError('mrpack index does not identify world harness')
     if (data/'instances/default/mods/unknown-nova-launcher-harness.jar').exists():
         raise ValueError('Test harness bypassed modpack selection')
     java_proof = validate_java_proof(data, phase, installed['manifest'])

@@ -107,6 +107,27 @@ where R: AsyncRead + AsyncSeek + Unpin {
     Ok(contents)
 }
 
+/// Read one unique index plus bounded entry names for offline .mrpack inspection.
+/// Never sanitizes paths into destinations and never extracts files.
+pub async fn zip_index_with_names<R>(archive: R, name: &str, limit: usize) -> Result<(Vec<u8>, Vec<String>)>
+where R: AsyncRead + AsyncSeek + Unpin {
+    let mut reader = ZipArchiveReader::open(BufReader::new(archive).compat()).await?;
+    ensure!(reader.cdrs().len() <= 4096, "Too many ZIP entries");
+    let mut names = Vec::new(); let mut total = 0; let mut indices = Vec::new();
+    for (index, cdr) in reader.cdrs().iter().enumerate() {
+        let entry = cdr.insecure_file_name.as_str().context("Non-UTF-8 ZIP entry name")?;
+        ensure!(entry.len() <= 1024, "ZIP entry name too long");
+        total += entry.len(); ensure!(total <= 256 * 1024, "ZIP entry names exceed limit");
+        if entry == name { indices.push(index); }
+        names.push(entry.to_owned());
+    }
+    ensure!(indices.len() == 1, "Missing/duplicate ZIP metadata entry: {name}");
+    let mut contents = Vec::new();
+    reader.file(indices[0]).await?.compat().take(limit as u64 + 1).read_to_end(&mut contents).await?;
+    ensure!(contents.len() <= limit, "ZIP metadata exceeds size limit");
+    Ok((contents, names))
+}
+
 pub async fn tar_gz_extract<R>(archive: R, out_dir: &Path) -> Result<()>
 where
     R: AsyncRead + AsyncSeek + Unpin,
@@ -147,4 +168,17 @@ mod metadata_tests {
         let duplicate = archive(&[("fabric.mod.json", b"{}"), ("fabric.mod.json", b"{}")]).await;
         assert!(zip_entry_limited(tokio::fs::File::open(duplicate.path()).await.unwrap(), "fabric.mod.json", 16).await.is_err());
     }
+    #[tokio::test]
+    async fn pack_index_read_returns_names_without_extracting_and_enforces_bounds() {
+        let jar = archive(&[("modrinth.index.json", b"{}"), ("../../escape", b"ignored")]).await;
+        let (index, names) = zip_index_with_names(tokio::fs::File::open(jar.path()).await.unwrap(), "modrinth.index.json", 16).await.unwrap();
+        assert_eq!(index, b"{}"); assert_eq!(names, ["modrinth.index.json", "../../escape"]);
+        assert!(zip_index_with_names(tokio::fs::File::open(jar.path()).await.unwrap(), "modrinth.index.json", 1).await.is_err());
+        let duplicate = archive(&[("modrinth.index.json", b"{}"), ("modrinth.index.json", b"{}")]).await;
+        assert!(zip_index_with_names(tokio::fs::File::open(duplicate.path()).await.unwrap(), "modrinth.index.json", 16).await.is_err());
+        let long_name = "a".repeat(1025);
+        let long = archive(&[("modrinth.index.json", b"{}"), (&long_name, b"x")]).await;
+        assert!(zip_index_with_names(tokio::fs::File::open(long.path()).await.unwrap(), "modrinth.index.json", 16).await.is_err());
+    }
+
 }

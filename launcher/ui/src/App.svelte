@@ -1,6 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { modpackDraft, selectionManifest } from './lib/modpacks.js';
+  import { mrpackManifest } from './lib/mrpack.js';
   import { progressLabel, downloadSpeed } from './lib/progress.js';
   import { invoke, isTauri } from '@tauri-apps/api/core';
   import { listen } from '@tauri-apps/api/event';
@@ -9,6 +10,7 @@
   let status = null, latest = null, code = null, remember = false, logs = [], label = 'Bereit', progress = 0, max = 1, speed = 0;
   let localName = '', rememberLocal = false, processes = null, selectedPid = null;
   let modCatalog = null, selectedMods = {}, packName = 'Meine Nova-Mods', packText = '', pendingPackRemoval = null;
+  let mrpackPath = '', mrPreview = null, mrOptional = {};
   $: localNameValid = /^[A-Za-z0-9_]{3,16}$/.test(localName);
   let preferences = { memory_mb: 4096, java_path: '', auto_update: true, offline_mode: false };
   const addLog = text => logs = [...logs.slice(-499), `${new Date().toLocaleTimeString('de-DE')}  ${text}`];
@@ -55,6 +57,15 @@
     if (!pendingPackRemoval) return;
     useModCatalog(await invoke('nova_modpack_library_remove', {id: pendingPackRemoval, confirmed: true}));
     message = 'Nur der Bibliothekseintrag entfernt. Aktive Auswahl, JARs und Welten bleiben unverändert.';
+  });
+  const previewMrpack = () => action(async () => {
+    mrPreview = null; mrOptional = {};
+    mrPreview = await invoke('nova_mrpack_preview', {archivePath: mrpackPath});
+    message = 'Archiv offline gelesen; aktive Auswahl unverändert. SHA-512-Zuordnung ist keine Kompatibilitätsgarantie.';
+  });
+  const adoptMrpack = () => action(async () => {
+    useModCatalog(await invoke('nova_modpack_apply', {manifest: mrpackManifest(mrPreview, mrOptional)}));
+    message = 'Lokale Modpack-JAR-Auswahl nach Hash-/Fabric-Prüfung übernommen. Kein Download, keine Overrides oder Welten übernommen. Gilt beim nächsten Spielstart.';
   });
   const verifyFiles = () => action(async () => {
     const result = await invoke('nova_verify_files');
@@ -155,7 +166,20 @@
           {/each}</div>
         </section>
       {/if}
-      <section class="panel"><h2>Modpack importieren / exportieren</h2><p>Portables Nova-JSON mit Name, Zielversion, Dateinamen und SHA-256. Keine Konten, Token, absoluten Pfade, Welten oder JARs. Für Import müssen alle genannten JARs bereits unverändert im Zusatzmodordner liegen. Es werden weder URLs aufgerufen noch Archive entpackt. Kein .mrpack-/CurseForge-Importer.</p><label class="field">Nova-Modpackmanifest<textarea class="pack-json" bind:value={packText} maxlength="65536" spellcheck="false" disabled={busy} placeholder="Hier exportiertes Nova-Modpack-JSON einfügen"></textarea></label><button disabled={!native || !initialized || busy || !packText.trim()} on:click={importPack}>Manifest prüfen und als aktive Auswahl übernehmen</button></section>
+      <section class="panel"><h2>Modpack importieren / exportieren</h2><p>Portables Nova-JSON mit Name, Zielversion, Dateinamen und SHA-256. Keine Konten, Token, absoluten Pfade, Welten oder JARs. Für Import müssen alle genannten JARs bereits unverändert im Zusatzmodordner liegen. Es werden weder URLs aufgerufen noch Archive entpackt. Für .mrpack-Archive die separate Offline-Vorschau unten verwenden. Kein CurseForge-Importer.</p><label class="field">Nova-Modpackmanifest<textarea class="pack-json" bind:value={packText} maxlength="65536" spellcheck="false" disabled={busy} placeholder="Hier exportiertes Nova-Modpack-JSON einfügen"></textarea></label><button disabled={!native || !initialized || busy || !packText.trim()} on:click={importPack}>Manifest prüfen und als aktive Auswahl übernehmen</button></section>
+      <section class="panel"><h2>Modrinth .mrpack · Offline-Vorschau</h2><p>Archiv lokal prüfen und bereits vorhandene, exakt passende JARs als Auswahl übernehmen. Nur Minecraft 26.2 / Fabric Loader 0.19.3. Kein vollständiger .mrpack-Installer: keine Downloads, keine Extraktion, keine Konfigurationsübernahme. Lege benötigte vertrauenswürdige JARs selbst im Zusatzmodordner ab.</p>
+        <label class="field">Absoluter Pfad zur .mrpack-Datei<input bind:value={mrpackPath} on:input={() => { mrPreview = null; mrOptional = {}; }} disabled={busy} maxlength="4096" placeholder="Vollständigen lokalen Archivpfad eingeben"/></label><button disabled={!native || !initialized || busy || !mrpackPath.trim()} on:click={previewMrpack}>Archiv offline prüfen (ändert keine Auswahl)</button>
+        {#if mrPreview}<h3>{mrPreview.name} · {mrPreview.version}</h3>
+          {#each mrPreview.warnings as warning}<p class="notice">{warning}</p>{/each}
+          <p class="muted">{mrPreview.server_only} reine Serverdateien nicht übernommen. Optionale Clientmods sind zunächst abgewählt. Fabric-Identitäten werden erst bei Übernahme geprüft; Hashübereinstimmung allein garantiert keine sichere oder kompatible Mod.</p>
+          <div class="mod-list">{#each mrPreview.files as row (row.file)}<label class="mod-row">
+            {#if row.required}<input type="checkbox" checked={!!row.artifact} disabled aria-label={`Erforderlich: ${row.file}`}/>{:else}<input type="checkbox" bind:checked={mrOptional[row.file]} disabled={busy || !row.artifact}/>{/if}
+            <span><strong>{row.file}</strong><small>{row.required ? 'ERFORDERLICH' : 'OPTIONAL'} · {row.issue || 'Lokal vorhanden · Größe und SHA-512 stimmen überein'}</small></span></label>{/each}</div>
+          {#if mrPreview.blocked}<p class="notice" role="status">Übernahme gesperrt: erforderliche Dateien fehlen/passen nicht oder das Archiv enthält nicht unterstützte Client-Overrides.</p>{/if}
+          <p>Die Übernahme ersetzt die aktive Zusatzmodauswahl, sie führt keine Listen zusammen. Sichere deine bisherige Auswahl bei Bedarf zuerst in der Bibliothek.</p>
+          <button class="primary" disabled={!native || busy || mrPreview.blocked} on:click={adoptMrpack}>Geprüfte lokale JAR-Auswahl ausdrücklich übernehmen</button>
+        {/if}
+      </section>
     {:else if page === 'settings'}
       <div class="page-heading"><span class="eyebrow">KONTROLLE STATT ÜBERRASCHUNGEN</span><h1>Deine Startumgebung</h1><p>Einstellungen gelten nur für diese Launcher-Installation.</p></div>
       <section class="panel"><label class="field">Arbeitsspeicher <span>{preferences.memory_mb} MiB</span><input type="range" min="2048" max="32768" step="512" bind:value={preferences.memory_mb} disabled={busy}/></label><label class="field">Eigener Java-25-Pfad <input placeholder="Leer lassen: Temurin 25 automatisch installieren" bind:value={preferences.java_path} disabled={busy}/></label><p class="muted">Vollständiger Pfad zur java-/javaw-Programmdatei. Nur vertrauenswürdige Programme auswählen.</p><label class="check"><input type="checkbox" bind:checked={preferences.offline_mode} disabled={busy}/> Offline-Modus merken (auch beim nächsten Launcherstart keine Release-/Anmelde-/Updateaufrufe)</label><label class="check"><input type="checkbox" bind:checked={preferences.auto_update} disabled={busy}/> Client vor jedem Online-Start automatisch aktualisieren</label><div class="row"><button class="primary" disabled={!native || !initialized || busy} on:click={() => action(async () => { await invoke('nova_settings', { value: { ...preferences, memory_mb: Number(preferences.memory_mb) } }); message = 'Einstellungen gespeichert'; })}>Einstellungen speichern</button><button disabled={!native || !initialized || busy || !status?.self_update_configured} on:click={() => action(async () => { message = await invoke('nova_update_launcher'); })}>Signiertes Launcher-Update prüfen</button></div><p class="muted">Launcher-Selbstupdate: {status?.self_update_configured ? 'Signaturprüfung konfiguriert' : 'In diesem Entwicklungsbuild nicht freigeschaltet; kein fremder Updater.'}</p></section>

@@ -14,7 +14,7 @@ SENTINEL = Path('instances/default/saves/foreign-world/sentinel.txt')
 
 def validate(value, phase, data):
     before_ram, before_offline, after_ram, after_offline = PHASES[phase]
-    if value.get('phase') != phase or value.get('offline_commands_blocked') != 5 or value.get('local_profile_checked') is not True or value.get('modpack_checked') is not True or value.get('library_checked') is not True:
+    if value.get('phase') != phase or value.get('offline_commands_blocked') != 5 or value.get('local_profile_checked') is not True or value.get('modpack_checked') is not True or value.get('library_checked') is not True or value.get('mrpack_checked') is not True:
         raise ValueError('Missing native offline gate checks')
     for name, ram, offline in [('initial', before_ram, before_offline), ('status', after_ram, after_offline)]:
         status = value[name]
@@ -43,6 +43,25 @@ def run(binary, data):
         with zipfile.ZipFile(mods/name, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
             archive.writestr('fabric.mod.json', json.dumps({'schemaVersion': 1, 'id': mod_id, 'version': '1.0', 'environment': 'client'}))
     originals = {p.name: p.read_bytes() for p in mods.iterdir()}
+    index = {'formatVersion': 1, 'game': 'minecraft', 'versionId': 'native-1', 'name': 'Native Smoke Pack',
+             'dependencies': {'minecraft': '26.2', 'fabric-loader': '0.19.3'}, 'files': [
+                 {'path': 'mods/Smoke-Extra.jar', 'hashes': {'sha512': hashlib.sha512(originals['Smoke-Extra.jar']).hexdigest()},
+                  'fileSize': len(originals['Smoke-Extra.jar']), 'downloads': ['https://cdn.modrinth.com/fixture-never-fetched.jar']},
+                 {'path': 'mods/Optional.jar', 'hashes': {'sha512': '0' * 128}, 'fileSize': 100,
+                  'downloads': ['https://cdn.modrinth.com/optional-never-fetched.jar'], 'env': {'client': 'optional', 'server': 'unsupported'}},
+                 {'path': 'mods/Server.jar', 'hashes': {'sha512': '0' * 128}, 'fileSize': 100,
+                  'downloads': ['https://cdn.modrinth.com/server-never-fetched.jar'], 'env': {'client': 'unsupported', 'server': 'required'}}]}
+    for suffix, entries in {
+        'valid': [('modrinth.index.json', json.dumps(index))],
+        'overrides': [('modrinth.index.json', json.dumps(index)), ('overrides/config/test.json', '{}')],
+        'traversal': [('modrinth.index.json', json.dumps(index)), ('../escape', 'never extract')],
+        'missing-index': [('notes.txt', 'no index')],
+        'oversized-index': [('modrinth.index.json', ' ' * (512 * 1024 + 1))],
+    }.items():
+        with zipfile.ZipFile(data/f'import-{suffix}.mrpack', 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+            for name, value in entries: archive.writestr(name, value)
+    archive_originals = {p.name: p.read_bytes() for p in data.glob('*.mrpack')}
+
     for phase in PHASES:
         env = dict(os.environ, NOVA_NATIVE_SMOKE_DIR=str(data), NOVA_NATIVE_SMOKE_PHASE=phase)
         command = [str(binary)] + (['--offline'] if phase == 'cli' else [])
@@ -63,6 +82,8 @@ def run(binary, data):
         pack = json.loads((data/'active-modpack.json').read_text(encoding='utf-8'))
         expected_mods = [] if phase == 'cli' else [{'file': 'Smoke-Extra.jar', 'size': len(originals['Smoke-Extra.jar']), 'sha256': hashlib.sha256(originals['Smoke-Extra.jar']).hexdigest()}]
         if pack['mods'] != expected_mods: raise ValueError('Modpack persistence mismatch')
+        if {p.name: p.read_bytes() for p in data.glob('*.mrpack')} != archive_originals: raise ValueError('Import archives changed')
+        if (data.parent/'escape').exists() or (data/'config/test.json').exists(): raise ValueError('Import extracted archive entries')
         snapshots = list((data/'modpacks').glob('*.json'))
         if len(snapshots) != (0 if phase == 'cli' else 2): raise ValueError('Library persistence/removal mismatch')
         for snapshot in snapshots:

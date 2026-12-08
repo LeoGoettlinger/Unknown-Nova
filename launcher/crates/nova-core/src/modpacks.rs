@@ -2,6 +2,7 @@
 //! Original concept: LiquidLauncher, Copyright CCBlueX and contributors, GPL-3.0-or-later.
 //! Nova implementation: GPL-3.0-only. No remote catalog, deletion, extraction or implicit enable.
 pub mod library;
+pub mod mrpack;
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};

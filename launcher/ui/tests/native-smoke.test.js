@@ -21,6 +21,16 @@ function environment(settings, options = {}) {
     if (command === 'nova_status') return {data_path: '/isolated-test', account, installed: null,
       settings: {...settings, offline_mode: options.cli || settings.offline_mode}};
     if (command === 'nova_modpack_status') return catalog();
+    if (command === 'nova_mrpack_preview') {
+      if (args.archivePath.endsWith('/import-overrides.mrpack')) return {blocked: options.mrpackIssue !== 'overrides'};
+      if (!args.archivePath.endsWith('/import-valid.mrpack')) throw 'Invalid archive';
+      const result = {name: 'Native Smoke Pack', blocked: false, server_only: 1,
+        files: [{file: extra.file, required: true, artifact: extra}, {file: 'Optional.jar', required: false, artifact: null}]};
+      if (options.mrpackIssue === 'implicit') pack = profile.pack = {...pack, name: result.name, mods: [extra]};
+      if (options.mrpackIssue === 'hash') result.files[0].artifact = {...extra, sha256: '0'.repeat(64)};
+      return result;
+    }
+
     if (command === 'nova_modpack_library_save') {
       if (options.libraryIssue === 'duplicate') library.set(String(library.size), structuredClone(pack));
       else library.set(createHash('sha256').update(JSON.stringify(pack)).digest('hex'), structuredClone(pack));
@@ -75,6 +85,7 @@ test('smoke script verifies fresh writes, restart restoration and non-persistent
     assert.equal(env.reports[0].error, undefined);
     assert.equal(env.reports[0].offline_commands_blocked, 5);
     assert.equal(env.reports[0].library_checked, true);
+    assert.equal(env.reports[0].mrpack_checked, true);
     assert.equal(env.reports[0].invalid_settings_rejected, phase === 'fresh' ? 2 : 0);
     assert.equal(settings.memory_mb, phase === 'fresh' ? 6144 : 7168);
     assert.equal(settings.offline_mode, phase === 'fresh');
@@ -115,5 +126,14 @@ test('smoke catches library deletion affecting the active selection', async () =
     await exercise(env.window, env.document, phase);
     if (phase === 'cli') assert.match(env.reports[0].error, /removal changed active selection/);
     else assert.equal(env.reports[0].error, undefined);
+  }
+});
+
+test('smoke refuses mrpack auto-activation, ignored overrides and bad hash translation', async () => {
+  for (const mrpackIssue of ['implicit', 'overrides', 'hash']) {
+    const env = environment({memory_mb: 4096, java_path: '', offline_mode: false}, {mrpackIssue});
+    await exercise(env.window, env.document, 'fresh');
+    assert.match(env.reports[0].error, /mrpack/);
+    assert.equal(env.reports[0].mrpack_checked, undefined);
   }
 });

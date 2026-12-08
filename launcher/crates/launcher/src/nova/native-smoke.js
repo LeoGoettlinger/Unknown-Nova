@@ -38,11 +38,24 @@ async function (phase) {
     const extra = mods.files.find(row => row.artifact.file === 'Smoke-Extra.jar');
     const protectedMod = mods.files.find(row => row.artifact.file === 'Protected.jar');
     assert(extra && protectedMod && extra.present && !extra.changed, 'Missing disposable mod fixtures');
+    const archivePath = suffix => `${initial.data_path}/import-${suffix}.mrpack`;
+    const preview = await invoke('nova_mrpack_preview', {archivePath: archivePath('valid')});
+    assert(!preview.blocked && preview.server_only === 1 && preview.files.length === 2, 'Invalid mrpack local preview');
+    const matched = preview.files.find(row => row.file === 'Smoke-Extra.jar');
+    const optional = preview.files.find(row => row.file === 'Optional.jar');
+    assert(matched?.required && matched.artifact?.sha256 === extra.artifact.sha256 && optional && !optional.required && !optional.artifact, 'mrpack hash/environment mapping incorrect');
+    assert((await invoke('nova_mrpack_preview', {archivePath: archivePath('overrides')})).blocked, 'mrpack overrides silently ignored');
+    for (const archive of [archivePath('traversal'), archivePath('missing-index'), archivePath('oversized-index'), 'relative.mrpack']) {
+      let rejected = false;
+      try { await invoke('nova_mrpack_preview', {archivePath: archive}); } catch { rejected = true; }
+      assert(rejected, 'Invalid mrpack archive accepted');
+    }
+    assert(JSON.stringify((await invoke('nova_modpack_status')).pack) === JSON.stringify(mods.pack), 'mrpack preview changed active selection');
     if (phase === 'fresh') {
       assert(mods.pack.mods.length === 0 && !extra.enabled, 'New JAR automatically enabled');
       const emptySaved = await invoke('nova_modpack_library_save');
       assert(emptySaved.library.length === 1 && emptySaved.library[0].mod_count === 0, 'Empty selection not archived');
-      const pack = {...mods.pack, name: 'Native Smoke Pack', mods: [extra.artifact]};
+      const pack = {...mods.pack, name: preview.name, mods: [matched.artifact]};
       await invoke('nova_modpack_apply', {manifest: JSON.stringify(pack)});
       for (const artifact of [{...extra.artifact, sha256: '0'.repeat(64)}, {...extra.artifact, file: '../escape.jar'}, protectedMod.artifact]) {
         let rejected = false;
@@ -99,7 +112,7 @@ async function (phase) {
       assert(Array.isArray(candidates) && candidates.every(p => p.live_injection_available === false && !('cmd' in p) && !('args' in p)), 'Process scan leaked arguments or claimed injection');
       await invoke('nova_logout');
     }
-    await report({initial, status: await invoke('nova_status'), offline_commands_blocked: 5, local_profile_checked: true, modpack_checked: true, library_checked: true, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
+    await report({initial, status: await invoke('nova_status'), offline_commands_blocked: 5, local_profile_checked: true, modpack_checked: true, library_checked: true, mrpack_checked: true, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
   } catch (e) {
     await report({error: String(e)});
   }

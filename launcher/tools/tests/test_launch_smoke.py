@@ -21,7 +21,7 @@ class LauncherWorldDriverTests(unittest.TestCase):
         initial = copy.deepcopy(status)
         if phase == 'create': initial['account'] = None
         return {'phase': f'game-{phase}', 'source': 'fixture', 'offline_commands_blocked': 5 if phase == 'restore' else 0,
-                'installed_before_play': copy.deepcopy(status['installed']), 'launched': True, 'modpack_checked': True, 'files_verified': True, 'initial': initial, 'status': status}
+                'installed_before_play': copy.deepcopy(status['installed']), 'launched': True, 'modpack_checked': True, 'mrpack_checked': True, 'files_verified': True, 'initial': initial, 'status': status}
 
     def test_validated_both_phases_and_rejects_false_proofs(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -32,7 +32,7 @@ class LauncherWorldDriverTests(unittest.TestCase):
                     result = self.result(data, phase)
                     result['status'][field] = value
                     with self.assertRaises(ValueError): smoke.validate(result, phase, data)
-                for key in ['launched', 'modpack_checked', 'files_verified']:
+                for key in ['launched', 'modpack_checked', 'files_verified', 'mrpack_checked']:
                     result = self.result(data, phase)
                     result[key] = False
                     with self.assertRaises(ValueError): smoke.validate(result, phase, data)

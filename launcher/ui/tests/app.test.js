@@ -61,7 +61,7 @@ test('navigation has accessible names, current page and a keyboard skip target',
 test('active UI exposes local modpacks, offline verification and distinct same-version repair', () => {
   for (const command of ['nova_modpack_status', 'nova_modpack_apply', 'nova_modpack_folder', 'nova_verify_files', 'nova_repair']) assert.ok(source.includes(command));
   assert.match(source, /Mods & Modpacks/);
-  assert.match(source, /Kein \.mrpack-/);
+  assert.match(source, /Kein vollständiger \.mrpack-Installer/);
   assert.match(source, /keine Kompatibilitätsgarantie/);
   assert.match(source, /keine Dateien heruntergeladen oder gelöscht/i);
   assert.doesNotMatch(source, /api\.modrinth\.com/);
@@ -76,4 +76,13 @@ test('library operations are explicit and removal has a separate confirmation st
   assert.match(source, /Ja, nur Bibliothekseintrag entfernen/);
   assert.match(source, /Kein[e]? JAR-Kopien/);
   assert.match(source, /pendingPackRemoval = null; modCatalog = value/);
+});
+
+test('mrpack preview is offline, separate from explicit activation and invalidated on path edits', () => {
+  assert.match(source, /nova_mrpack_preview/);
+  assert.match(source, /manifest: mrpackManifest\(mrPreview, mrOptional\)/);
+  assert.match(source, /on:input=\{\(\) => \{ mrPreview = null; mrOptional = \{\}; \}\}/);
+  assert.match(source, /mrPreview.blocked/);
+  assert.match(source, /keine Downloads, keine Extraktion/);
+  assert.match(source, /nicht unterstützte Client-Overrides/);
 });

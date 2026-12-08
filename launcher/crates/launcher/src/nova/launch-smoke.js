@@ -33,14 +33,17 @@ async function (phase, source = 'fixture') {
     const modCatalog = await invoke('nova_modpack_status');
     const harness = modCatalog.files.find(row => row.artifact.file === 'unknown-nova-launcher-harness.jar');
     assert(harness && harness.present && !harness.changed, 'Missing/changed custom harness JAR');
+    const packPreview = await invoke('nova_mrpack_preview', {archivePath: `${initial.data_path}/world-harness.mrpack`});
+    assert(!packPreview.blocked && packPreview.files.length === 1 && packPreview.files[0].required &&
+      packPreview.files[0].artifact?.sha256 === harness.artifact.sha256, 'mrpack world harness preview failed');
     if (phase === 'game-create') {
       assert(modCatalog.pack.mods.length === 0 && !harness.enabled, 'Additional mod implicitly enabled');
-      await invoke('nova_modpack_apply', {manifest: JSON.stringify({...modCatalog.pack, name: 'Launcher World Harness', mods: [harness.artifact]})});
+      await invoke('nova_modpack_apply', {manifest: JSON.stringify({...modCatalog.pack, name: packPreview.name, mods: [packPreview.files[0].artifact]})});
     } else { assert(harness.enabled && modCatalog.pack.mods.length === 1, 'Additional mod selection not restored'); }
     const modpack = (await invoke('nova_modpack_status')).pack;
     const verified = await invoke('nova_verify_files');
     assert(verified.managed_files === 4 && verified.additional_mods === 1, 'File verification omitted managed/selected mods');
     await invoke('nova_play', {offline: phase === 'game-restore'});
-    await report({launched: true, source, modpack_checked: true, files_verified: true, modpack, offline_commands_blocked: phase === 'game-restore' ? 5 : 0, installed_before_play: installedBeforePlay, initial, status: await invoke('nova_status')});
+    await report({launched: true, source, modpack_checked: true, mrpack_checked: true, files_verified: true, modpack, offline_commands_blocked: phase === 'game-restore' ? 5 : 0, installed_before_play: installedBeforePlay, initial, status: await invoke('nova_status')});
   } catch (e) { await report({error: String(e)}); }
 }

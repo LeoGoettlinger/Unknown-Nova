@@ -13,6 +13,7 @@ function environment(phase, {fail = false, preview = false, ready = true, accoun
   const window = {__TAURI_INTERNALS__: {invoke: async (name, args) => {
     calls.push([name, args]);
     if (name === 'nova_modpack_status') return {pack, files: [{artifact, present: modIssue !== 'missing', changed: modIssue === 'changed', enabled: pack.mods.length === 1}]};
+    if (name === 'nova_mrpack_preview') return {name: 'Launcher World Harness', blocked: modIssue === 'mrpack', files: [{required: true, artifact}]};
     if (name === 'nova_modpack_apply') { pack = JSON.parse(args.manifest); return {pack}; }
     if (name === 'nova_verify_files') return {managed_files: 4, additional_mods: modIssue === 'verification' ? 0 : 1};
     if (name === 'nova_status') return {installed: installed ? {manifest: {version: 'test'}} : null, preview_channel: publicSource, account: account && selected ? {name: 'Local_Nova', microsoft: false} : null,
@@ -81,8 +82,10 @@ test('world harness uses explicit modpack IPC before play and restores it withou
     const env = environment(phase);
     await exercise(env.window, env.document, phase);
     assert.equal(env.reports[0].modpack_checked, true);
+    assert.equal(env.reports[0].mrpack_checked, true);
     assert.equal(env.reports[0].files_verified, true);
     assert.equal(env.reports[0].modpack.mods[0].file, 'unknown-nova-launcher-harness.jar');
+    assert.ok(env.calls.some(([name]) => name === 'nova_mrpack_preview'));
     const selected = env.calls.findIndex(([name]) => name === 'nova_modpack_apply');
     const play = env.calls.findIndex(([name]) => name === 'nova_play');
     if (phase === 'game-create') assert.ok(selected >= 0 && selected < play);
@@ -90,7 +93,7 @@ test('world harness uses explicit modpack IPC before play and restores it withou
   }
 });
 test('missing, modified, implicitly selected or unverified harness cannot produce world success', async () => {
-  for (const modIssue of ['missing', 'changed', 'implicit', 'verification']) {
+  for (const modIssue of ['missing', 'changed', 'implicit', 'verification', 'mrpack']) {
     const env = environment('game-create', {modIssue});
     await exercise(env.window, env.document, 'game-create');
     assert.ok(env.reports[0].error, modIssue);

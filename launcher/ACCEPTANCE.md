@@ -42,6 +42,9 @@ Automatisierte DOM-/IPC-Verträge und CI-Software-Rendering ersetzen diese physi
 
 ## 4. Mods, Modpacks und Reparatur
 
+- [ ] `.mrpack`-Offline-Vorschau mit passendem 26.2-/Fabric-0.19.3-Index prüfen: JARs lokal passend, fehlend und verändert; optionale Clientmods anfangs abgewählt, Serverdateien nicht aktiv. Vorschau verändert keine Auswahl. Nach expliziter Übernahme normale Start-/Metadatenprüfung.
+- [ ] Archive mit Overrides müssen Übernahme blockieren; falsche Zielversion, Indexduplikat, Pfadtraversal und zu großer Index werden verweigert. Keine Dateien extrahiert oder Downloadadressen aufgerufen. Archivpfad bearbeiten verwirft alte Vorschau. Native Pfade/Tastatur-/Screenreaderbedienung physisch abnehmen.
+
 - [ ] Mehrere Zusammenstellungen in Bibliothek sichern; Checkbox-Entwurf wird nicht ungefragt übernommen. Nach Launcher-Neustart wechseln und exportieren. Fehlende/veränderte JAR verweigern Aktivierung; vorhandene aktive Auswahl bleibt bei fehlgeschlagener Prüfung erhalten.
 - [ ] Bibliothekseintrag entfernen zunächst abbrechen, dann ausdrücklich bestätigen; nur Metadateneintrag verschwindet, aktive Auswahl/JARs/Welten bleiben. Ungültigen/beschädigten Eintrag deutlich erkennen und entfernen können. Tastatur-/Screenreaderprüfung separat durchführen.
 
