@@ -192,6 +192,13 @@ impl Output {
     fn log(&self, value: &str) {
         let value = if self.token.len() > 4 { value.replace(&self.token, "[REDACTED]") } else { value.to_owned() };
         let line: String = value.chars().take(8192).collect();
+        #[cfg(debug_assertions)]
+        if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some()
+            && std::env::var("NOVA_NATIVE_SMOKE_PHASE").is_ok_and(|p| p.starts_with("game-")) {
+            // Headless CI has no person reading the WebView log; preserve the already
+            // redacted output in the isolated test driver's captured stderr as well.
+            eprintln!("[game] {line}");
+        }
         let _ = self.window.emit("nova-log", line);
     }
 }

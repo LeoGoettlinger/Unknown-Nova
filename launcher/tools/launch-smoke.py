@@ -152,7 +152,10 @@ def execute_phase(binary, data, phase, source):
         if error.is_file(): log += '\n' + error.read_text(encoding='utf-8')
         game_log = data/'instances/default/logs/latest.log'
         if game_log.is_file(): log += '\nGAME LOG:\n' + game_log.read_text(encoding='utf-8', errors='replace')[-16000:]
-        raise RuntimeError(f'Native launcher game phase {phase} exited {completed.returncode}: {log[-22000:]}')
+        reports = sorted((data/'instances/default/crash-reports').glob('*-client.txt'))
+        for report in reports[-2:]:
+            log += '\nCRASH HEAD:\n' + report.read_text(encoding='utf-8', errors='replace')[:12000]
+        raise RuntimeError(f'Native launcher game phase {phase} exited {completed.returncode}: {log[-30000:]}')
     value = json.loads(marker.read_text(encoding='utf-8'))
     validate(value, phase, data, source)
     proof = game_marker.read_text(encoding='utf-8')
