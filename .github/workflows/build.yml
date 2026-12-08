@@ -371,6 +371,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Mesa extraction failed' }
           $dll = Join-Path $out 'x64/opengl32.dll'
           if (!(Test-Path $dll)) { throw 'Missing x64 Mesa library' }
+          # Mesa's dependent DLLs must be discoverable by Windows LoadLibrary too,
+          # not just the explicitly named opengl32.dll entry point.
+          (Join-Path $out 'x64') | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
           "NOVA_SMOKE_OPENGL=$dll" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "GALLIUM_DRIVER=llvmpipe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Build real native debug launcher
