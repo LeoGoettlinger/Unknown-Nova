@@ -71,3 +71,7 @@ Die öffentliche Preview ist unsigniert/nicht notarisiert und schaltet keinen un
 4. Vor einem stabilen Updaterkanal: echtes Update einer installierten Vorgängerversion; manipuliertes Bundle, falsche Signatur, veraltete Version, fehlendes Asset und unterbrochener Download müssen sicher scheitern. Keine ausgeschaltete Signaturprüfung als „Lösung“.
 
 Solange diese realen Prüfungen fehlen, bleibt „komplett fertig / stabil / signiert“ ausdrücklich unzutreffend. Keine automatische Veröffentlichung aus dieser Checkliste.
+
+## Kataloginkrement `1f51348`
+
+Native Drei-OS-Prüfung [48417161449](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48417161449) vollständig erfolgreich einschließlich Katalog-/sensitiver-Header-/nativer Hilfstests, Paket- und Modrinth-Liveprüfungen. Öffentliches Windows-/Linux-Spiel mit Erstinstallation und Offline-Neustart in [48417161444](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48417161444) bestanden; Gesamtspielmatrix weiterhin 8/9, MacIntel GLFW/Vulkanfehler offen. Der öffentliche CI-Katalogzugriff ist jetzt ausdrücklich mit kurzlebigem nur lesendem Jobtoken über stdin isoliert. Nicht als unbegrenzter anonymer Produktionszugriff ausgeben: Releasepfad bleibt tokenfrei, Fehler werden ehrlich diagnostiziert, kein alter Katalog als Erfolg ausgegeben. Vollständige Launcherabnahme weiterhin nicht erreicht.
