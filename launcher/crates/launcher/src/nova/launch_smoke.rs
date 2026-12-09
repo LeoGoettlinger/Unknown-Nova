@@ -3,6 +3,14 @@ use anyhow::{ensure, Context, Result};
 use std::{fs, sync::{Arc, atomic::{AtomicBool, Ordering}}, time::Duration};
 use tauri::{Listener, Manager};
 
+static CATALOG_AUTH: std::sync::OnceLock<reqwest::header::HeaderValue> = std::sync::OnceLock::new();
+pub fn catalog_authorization() -> Option<&'static reqwest::header::HeaderValue> { CATALOG_AUTH.get() }
+fn authorization(token: &str) -> Result<reqwest::header::HeaderValue> {
+    ensure!((16..=256).contains(&token.len()) && token.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_'), "Invalid CI catalog authorization input");
+    let mut header = reqwest::header::HeaderValue::from_str(&format!("Bearer {token}"))?;
+    header.set_sensitive(true); Ok(header)
+}
+
 pub fn setup(app: &mut tauri::App, phase: &str) -> Result<()> {
     ensure!(["game-create", "game-restore"].contains(&phase), "Invalid launcher game phase");
     let base = super::root()?.canonicalize()?;
@@ -14,6 +22,18 @@ pub fn setup(app: &mut tauri::App, phase: &str) -> Result<()> {
     if phase == "game-create" && source == "public" {
         ensure!(super::preview_channel(), "Public preview acceptance requires the explicit preview build channel");
         ensure!(!base.join("installed.json").exists() && !base.join("releases").exists(), "Public download test must start uninstalled");
+    }
+    if std::env::var_os("NOVA_CATALOG_CI_AUTH").is_some() {
+        ensure!(std::env::var("NOVA_CATALOG_CI_AUTH").as_deref() == Ok("stdin")
+            && std::env::var("GITHUB_ACTIONS").as_deref() == Ok("true")
+            && phase == "game-create" && source == "public", "CI catalog authorization only allowed for public CI create");
+        ensure!(fs::read(base.join("launcher-smoke-owned.txt"))? == b"Unknown Nova disposable launcher-to-world CI data v1\n", "Invalid CI data ownership");
+        use std::io::Read;
+        let mut token = String::new();
+        std::io::stdin().take(257).read_to_string(&mut token)?;
+        let header = authorization(&token)?;
+        ensure!(CATALOG_AUTH.set(header).is_ok(), "CI catalog authorization already initialized");
+        eprintln!("CI catalog authorization enabled via stdin; fixed API request only, not release assets or game environment");
     }
     if phase == "game-create" && source == "fixture" {
         ensure!(!base.join("installed.json").exists(), "Refusing existing installation");
@@ -66,4 +86,13 @@ pub fn setup(app: &mut tauri::App, phase: &str) -> Result<()> {
         eprintln!("Launcher-to-world smoke timed out"); handle.exit(2);
     });
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    #[test] fn ci_header_is_sensitive_and_never_accepts_controls_or_arbitrary_headers() {
+        let header = super::authorization("test_only_fake_token_123").unwrap();
+        assert!(header.is_sensitive()); assert!(!format!("{header:?}").contains("test_only"));
+        for bad in ["short", "test_only_fake_token\n", "Bearer test_only_fake", "test_only_fake_token:other"] { assert!(super::authorization(bad).is_err()); }
+    }
 }

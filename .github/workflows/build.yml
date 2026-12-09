@@ -394,6 +394,9 @@ jobs:
           bash tools/ci-cargo.sh build --locked -p unknown-nova-launcher
       - name: Fresh real installation from PUBLIC GitHub preview channel and first world
         env:
+          # Ephemeral contents:read job credential: Python removes it from child
+          # environment and sends it only via stdin to the debug-only API hook.
+          NOVA_CATALOG_JOB_TOKEN: ${{ github.token }}
           LIBGL_ALWAYS_SOFTWARE: 'true'
           WEBKIT_DISABLE_COMPOSITING_MODE: '1'
           JAVA_HOME: /no-runner-java-allowed

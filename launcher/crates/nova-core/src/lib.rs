@@ -91,7 +91,14 @@ pub async fn latest(client: &reqwest::Client) -> Result<Manifest> {
 }
 /// Preview inclusion is explicit; stable launchers never silently opt into previews.
 pub async fn latest_in_channel(client: &reqwest::Client, include_previews: bool) -> Result<Manifest> {
-    let releases = github_catalog::fetch().await?;
+    manifest_from_catalog(client, include_previews, github_catalog::fetch().await?).await
+}
+/// Debug-only CI job authorization; never used by the shipped launcher.
+#[cfg(debug_assertions)]
+pub async fn latest_in_channel_for_ci(client: &reqwest::Client, include_previews: bool, authorization: &reqwest::header::HeaderValue) -> Result<Manifest> {
+    manifest_from_catalog(client, include_previews, github_catalog::fetch_for_ci(authorization).await?).await
+}
+async fn manifest_from_catalog(client: &reqwest::Client, include_previews: bool, releases: Vec<Release>) -> Result<Manifest> {
     let mut latest: Option<Manifest> = None;
     for release in releases.into_iter().filter(|r| eligible_release(r, include_previews)) {
         if let Some(asset) = release.assets.iter().find(|a| a.name == MANIFEST_NAME) {

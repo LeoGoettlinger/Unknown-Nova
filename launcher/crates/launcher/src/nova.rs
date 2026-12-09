@@ -17,7 +17,13 @@ mod native_smoke;
 mod launch_smoke;
 
 fn preview_channel() -> bool { option_env!("NOVA_RELEASE_CHANNEL") == Some("preview") }
-async fn latest_client(client: &reqwest::Client) -> Result<core::Manifest> { core::latest_in_channel(client, preview_channel()).await }
+async fn latest_client(client: &reqwest::Client) -> Result<core::Manifest> {
+    #[cfg(debug_assertions)]
+    if let Some(authorization) = launch_smoke::catalog_authorization() {
+        return core::latest_in_channel_for_ci(client, preview_channel(), authorization).await;
+    }
+    core::latest_in_channel(client, preview_channel()).await
+}
 const CREDENTIAL_SERVICE: &str = "net.unknownnova.launcher";
 fn root() -> Result<PathBuf> {
     #[cfg(debug_assertions)]

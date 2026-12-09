@@ -22,6 +22,20 @@ OWNED = 'Unknown Nova disposable launcher-to-world CI data v1\n'
 SENTINEL = Path('instances/default/saves/foreign-world/sentinel.txt')
 
 
+def catalog_stdin(env, phase, source):
+    """Do not put CI credentials in child args, files, webview or game environment."""
+    token = env.pop('NOVA_CATALOG_JOB_TOKEN', None)
+    env.pop('GH_TOKEN', None)
+    env.pop('GITHUB_TOKEN', None)
+    env.pop('NOVA_CATALOG_CI_AUTH', None)
+    if token is None: return None
+    if (phase != 'create' or source != 'public' or env.get('GITHUB_ACTIONS') != 'true'
+            or not re.fullmatch(r'[A-Za-z0-9_]{16,256}', token)):
+        raise ValueError('Invalid CI catalog authorization scope/input')
+    env['NOVA_CATALOG_CI_AUTH'] = 'stdin'  # Mode only, not the credential.
+    return token
+
+
 def validate(value, phase, data, source='fixture'):
     if value.get('phase') != f'game-{phase}' or value.get('launched') is not True:
         raise ValueError('Missing real launch result')
@@ -95,7 +109,7 @@ def run(binary, data, phase, release=None, harness=None, source='fixture'):
         if release is not None: release = release.resolve(strict=True)
         # Never let input paths be interpreted as destinations inside new test data.
         data.mkdir(parents=True, exist_ok=False)
-        (data/'launcher-smoke-owned.txt').write_text(OWNED, encoding='utf-8')
+        (data/'launcher-smoke-owned.txt').write_bytes(OWNED.encode('utf-8'))
         (data/'launcher-smoke-source.txt').write_text(source, encoding='utf-8')
         if source == 'fixture':
             fixture = data/'fixture-release'
@@ -152,8 +166,9 @@ def execute_phase(binary, data, phase, source):
         raise ValueError('Create must start without a Minecraft/Java cache or profile preference')
     before = (data/'installed.json').read_bytes() if phase == 'restore' else None
     env = dict(os.environ, NOVA_NATIVE_SMOKE_DIR=str(data), NOVA_NATIVE_SMOKE_PHASE=f'game-{phase}')
+    catalog_input = catalog_stdin(env, phase, source)
     completed = subprocess.run([str(binary)] + (['--offline'] if phase == 'restore' else []), env=env,
-                               capture_output=True, text=True, errors='replace', timeout=960)
+                               input=catalog_input, capture_output=True, text=True, errors='replace', timeout=960)
     log = completed.stdout + '\n' + completed.stderr
     (data/f'launcher-smoke-{phase}.log').write_text(log, encoding='utf-8')
     if completed.returncode:

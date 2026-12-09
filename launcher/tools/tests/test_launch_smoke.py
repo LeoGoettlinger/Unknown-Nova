@@ -37,6 +37,20 @@ class LauncherWorldDriverTests(unittest.TestCase):
                     result[key] = False
                     with self.assertRaises(ValueError): smoke.validate(result, phase, data)
 
+    def test_ci_credential_is_stdin_only_and_removed_from_child_environment(self):
+        token = 'test_only_not_a_real_token_123'
+        env = {'GITHUB_ACTIONS': 'true', 'NOVA_CATALOG_JOB_TOKEN': token, 'GH_TOKEN': 'remove', 'GITHUB_TOKEN': 'remove'}
+        self.assertEqual(smoke.catalog_stdin(env, 'create', 'public'), token)
+        self.assertEqual(env, {'GITHUB_ACTIONS': 'true', 'NOVA_CATALOG_CI_AUTH': 'stdin'})
+        for phase, source in [('restore', 'public'), ('create', 'fixture')]:
+            env = {'GITHUB_ACTIONS': 'true', 'NOVA_CATALOG_JOB_TOKEN': token}
+            with self.assertRaises(ValueError): smoke.catalog_stdin(env, phase, source)
+            self.assertNotIn(token, str(env))
+        for value in ['short', token+'\n', token+':', 'x'*257]:
+            with self.assertRaises(ValueError): smoke.catalog_stdin({'GITHUB_ACTIONS': 'true', 'NOVA_CATALOG_JOB_TOKEN': value}, 'create', 'public')
+        env = {'NOVA_CATALOG_CI_AUTH': 'stdin', 'GH_TOKEN': 'remove'}
+        self.assertIsNone(smoke.catalog_stdin(env, 'restore', 'public')); self.assertEqual(env, {})
+
     def test_create_refuses_existing_data_without_starting_process(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(smoke.subprocess, 'run') as launch:
             root = Path(temp)
