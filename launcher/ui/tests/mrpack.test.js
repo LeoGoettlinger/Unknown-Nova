@@ -27,3 +27,20 @@ test('export is plain Nova selection without archive paths, download URLs, serve
   assert.doesNotMatch(JSON.stringify(manifest), /https:|private|server_only/);
   value.files[0].artifact.file = 'Different.jar'; assert.throws(() => mrpackManifest(value));
 });
+
+test('download selection needs fresh fingerprint and per-action consent, with no implicit required downloads', async () => {
+  const { mrpackDownloadRequest } = await import('../src/lib/mrpack.js');
+  const value = {source_sha256: 'c'.repeat(64), has_overrides: false, files: [
+    {file: 'Required.jar', required: true, downloadable: true, download_size: 100},
+    {file: 'Optional.jar', required: false, downloadable: true, download_size: 200},
+  ]};
+  assert.throws(() => mrpackDownloadRequest(value, {}, true));
+  assert.throws(() => mrpackDownloadRequest(value, {'Required.jar': true}, false));
+  assert.throws(() => mrpackDownloadRequest({...value, has_overrides: true}, {'Required.jar': true}, true));
+  assert.throws(() => mrpackDownloadRequest({...value, source_sha256: ''}, {'Required.jar': true}, true));
+  assert.deepEqual(mrpackDownloadRequest(value, {'Optional.jar': true}, true), {sourceSha256: 'c'.repeat(64), files: ['Optional.jar'], consent: true});
+  value.files[1].artifact = {file: 'Optional.jar'};
+  assert.throws(() => mrpackDownloadRequest(value, {'Optional.jar': true}, true));
+  value.files[0].download_size = 513 * 1024 * 1024;
+  assert.throws(() => mrpackDownloadRequest(value, {'Required.jar': true}, true));
+});

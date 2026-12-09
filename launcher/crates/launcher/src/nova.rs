@@ -64,31 +64,72 @@ async fn nova_modpack_status(state: State<'_, NovaState>) -> Result<core::modpac
         let _lock = core::acquire(&path)?; core::modpacks::catalog(&path)
     }).await.map_err(|_| "Modliste konnte nicht gelesen werden".to_owned())?.map_err(error)
 }
+// The same bounded archive read and root lease serve preview and download. A
+// download always rereads/revalidates the archive rather than trusting the UI.
+async fn mrpack_input(path: PathBuf, archive_path: String) -> Result<(fs::File, Vec<u8>, Vec<String>)> {
+    let (lock, file) = tokio::task::spawn_blocking(move || -> Result<_> {
+        let lock = core::acquire(&path)?;
+        ensure!(!archive_path.is_empty() && archive_path.len() <= 4096 && !archive_path.chars().any(char::is_control), "Ungültiger Archivpfad");
+        let archive = PathBuf::from(archive_path);
+        ensure!(archive.is_absolute() && archive.extension().is_some_and(|e| e == "mrpack"), "Absoluten Pfad zu einer .mrpack-Datei angeben");
+        core::regular_path(&archive)?;
+        let metadata = fs::symlink_metadata(&archive)?;
+        ensure!(metadata.is_file() && metadata.len() <= 64 * 1024 * 1024, "Nur reguläre .mrpack-Dateien bis 64 MiB unterstützt");
+        let file = fs::File::open(archive)?;
+        ensure!(file.metadata()?.is_file() && file.metadata()?.len() <= 64 * 1024 * 1024, "Ungültiges Archiv");
+        Ok((lock, file))
+    }).await.context("Archivprüfung fehlgeschlagen")??;
+    let (bytes, names) = liquidlauncher_minecraft::utils::zip_index_with_names(
+        tokio::fs::File::from_std(file), "modrinth.index.json", core::modpacks::mrpack::MAX_INDEX).await?;
+    Ok((lock, bytes, names))
+}
 #[tauri::command]
 async fn nova_mrpack_preview(state: State<'_, NovaState>, archive_path: String) -> Result<core::modpacks::mrpack::Preview, String> {
     let _busy = Busy::enter(&state).map_err(error)?;
     let path = root().map_err(error)?;
     async {
-        let lock_path = path.clone();
-        let (lock, file) = tokio::task::spawn_blocking(move || -> Result<_> {
-            let lock = core::acquire(&lock_path)?;
-            ensure!(!archive_path.is_empty() && archive_path.len() <= 4096 && !archive_path.chars().any(char::is_control), "Ungültiger Archivpfad");
-            let archive = PathBuf::from(archive_path);
-            ensure!(archive.is_absolute() && archive.extension().is_some_and(|e| e == "mrpack"), "Absoluten Pfad zu einer .mrpack-Datei angeben");
-            core::regular_path(&archive)?;
-            let metadata = fs::symlink_metadata(&archive)?;
-            ensure!(metadata.is_file() && metadata.len() <= 64 * 1024 * 1024, "Nur reguläre .mrpack-Dateien bis 64 MiB unterstützt");
-            let file = fs::File::open(archive)?;
-            ensure!(file.metadata()?.is_file() && file.metadata()?.len() <= 64 * 1024 * 1024, "Ungültiges Archiv");
-            Ok((lock, file))
-        }).await.context("Archivprüfung fehlgeschlagen")??;
-        let (bytes, names) = liquidlauncher_minecraft::utils::zip_index_with_names(
-            tokio::fs::File::from_std(file), "modrinth.index.json", core::modpacks::mrpack::MAX_INDEX).await?;
+        let (lock, bytes, names) = mrpack_input(path.clone(), archive_path).await?;
         tokio::task::spawn_blocking(move || {
             let _lock = lock;
             core::modpacks::mrpack::preview(&path, &bytes, &names)
         }).await.context("Lokale Modpackprüfung fehlgeschlagen")?
     }.await.map_err(error)
+}
+#[tauri::command]
+async fn nova_mrpack_download(window: Window, state: State<'_, NovaState>, archive_path: String, source_sha256: String, files: Vec<String>, consent: bool) -> Result<core::modpacks::mrpack::Preview, String> {
+    require_network().map_err(error)?;
+    let _busy = Busy::enter(&state).map_err(error)?;
+    if !consent { return Err("Download benötigt ausdrückliche Zustimmung zur Modrinth-Datenverbindung".into()); }
+    let path = root().map_err(error)?;
+    let (sender, cancelled) = oneshot::channel(); *state.cancel_work.lock().unwrap() = Some(sender);
+    let result = tokio::select! {
+        result = async {
+            let (lock, bytes, names) = mrpack_input(path.clone(), archive_path).await?;
+            let plan_root = path.clone();
+            let (lock, bytes, names, transfers) = tokio::task::spawn_blocking(move || -> Result<_> {
+                let transfers = core::modpacks::mrpack::download::plan(&plan_root, &bytes, &names, &source_sha256, &files)?;
+                Ok((lock, bytes, names, transfers))
+            }).await.context("Downloadvorprüfung fehlgeschlagen")??;
+            let _lock = lock;
+            #[cfg(debug_assertions)]
+            if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some() { anyhow::bail!("Native smoke test: Modrinth network disabled"); }
+            let client = core::modpacks::mrpack::download::client()?;
+            for transfer in transfers {
+                let _ = window.emit("nova-log", format!("Modrinth-Download prüfen: {} (bleibt deaktiviert)", transfer.file));
+                let staged = core::modpacks::mrpack::download::stage(&path, &client, &transfer).await?;
+                check_extra_mods(&[staged.path().to_owned()]).await?;
+                staged.publish(&path)?;
+            }
+            // Keep the OS lease through the final scan, including on cancellation.
+            tokio::task::spawn_blocking(move || {
+                let _lock = _lock;
+                core::modpacks::mrpack::preview(&path, &bytes, &names)
+            }).await.context("Downloadnachprüfung fehlgeschlagen")?
+        } => result.map_err(error),
+        _ = cancelled => Err("Download abgebrochen. Vollständig geprüfte Dateien bleiben deaktiviert erhalten; laufende Teildatei wird verworfen. Aktive Auswahl unverändert.".into()),
+    };
+    *state.cancel_work.lock().unwrap() = None;
+    result
 }
 enum ModpackInput { Json(String), Saved(String) }
 async fn activate_modpack(path: PathBuf, input: ModpackInput) -> Result<core::modpacks::Catalog> {
@@ -494,5 +535,5 @@ pub fn run() {
         if let tauri::WindowEvent::CloseRequested { api, .. } = event {
             if window.state::<NovaState>().busy.load(Ordering::SeqCst) { api.prevent_close(); let _ = window.emit("nova-log", "Bitte den laufenden Vorgang abschließen bzw. das Spiel beenden, bevor der Launcher geschlossen wird."); }
         }
-    }).invoke_handler(tauri::generate_handler![nova_mrpack_preview, nova_modpack_library_load, nova_modpack_library_save, nova_modpack_library_export, nova_modpack_library_remove, nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
+    }).invoke_handler(tauri::generate_handler![nova_mrpack_download, nova_mrpack_preview, nova_modpack_library_load, nova_modpack_library_save, nova_modpack_library_export, nova_modpack_library_remove, nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
 }

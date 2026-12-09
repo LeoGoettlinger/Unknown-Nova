@@ -10,3 +10,14 @@ export function mrpackManifest(preview, optional = {}) {
   });
   return JSON.stringify({schema: 1, name: preview.name, minecraft: '26.2', loader: 'fabric', mods}, null, 2);
 }
+
+// A separate per-action network decision. It does not create an activation manifest.
+export function mrpackDownloadRequest(preview, selected, consent) {
+  if (!preview || preview.has_overrides || !/^[a-f0-9]{64}$/.test(preview.source_sha256 || '')) throw new Error('Erneut eine unterstützte Archivvorschau erstellen');
+  if (consent !== true) throw new Error('Modrinth-Datenverbindung ausdrücklich bestätigen');
+  const rows = preview.files.filter(row => selected[row.file]);
+  if (!rows.length || rows.length > 128) throw new Error('Downloaddateien bewusst auswählen');
+  if (rows.some(row => !row.downloadable || row.artifact)) throw new Error('Vorhandene oder nicht freigegebene Datei kann nicht heruntergeladen werden');
+  if (rows.reduce((sum, row) => sum + row.download_size, 0) > 512 * 1024 * 1024) throw new Error('Maximal 512 MiB pro Downloadgruppe');
+  return {sourceSha256: preview.source_sha256, files: rows.map(row => row.file), consent: true};
+}

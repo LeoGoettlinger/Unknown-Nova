@@ -1,7 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { modpackDraft, selectionManifest } from './lib/modpacks.js';
-  import { mrpackManifest } from './lib/mrpack.js';
+  import { mrpackManifest, mrpackDownloadRequest } from './lib/mrpack.js';
   import { progressLabel, downloadSpeed } from './lib/progress.js';
   import { invoke, isTauri } from '@tauri-apps/api/core';
   import { listen } from '@tauri-apps/api/event';
@@ -10,7 +10,7 @@
   let status = null, latest = null, code = null, remember = false, logs = [], label = 'Bereit', progress = 0, max = 1, speed = 0;
   let localName = '', rememberLocal = false, processes = null, selectedPid = null;
   let modCatalog = null, selectedMods = {}, packName = 'Meine Nova-Mods', packText = '', pendingPackRemoval = null;
-  let mrpackPath = '', mrPreview = null, mrOptional = {};
+  let mrpackPath = '', mrPreview = null, mrOptional = {}, mrDownloadSelection = {}, mrNetworkConsent = false, mrDownloading = false;
   $: localNameValid = /^[A-Za-z0-9_]{3,16}$/.test(localName);
   let preferences = { memory_mb: 4096, java_path: '', auto_update: true, offline_mode: false };
   const addLog = text => logs = [...logs.slice(-499), `${new Date().toLocaleTimeString('de-DE')}  ${text}`];
@@ -59,9 +59,22 @@
     message = 'Nur der Bibliothekseintrag entfernt. Aktive Auswahl, JARs und Welten bleiben unverändert.';
   });
   const previewMrpack = () => action(async () => {
-    mrPreview = null; mrOptional = {};
+    mrPreview = null; mrOptional = {}; mrDownloadSelection = {}; mrNetworkConsent = false;
     mrPreview = await invoke('nova_mrpack_preview', {archivePath: mrpackPath});
     message = 'Archiv offline gelesen; aktive Auswahl unverändert. SHA-512-Zuordnung ist keine Kompatibilitätsgarantie.';
+  });
+  const downloadMrpack = () => action(async () => {
+    const request = mrpackDownloadRequest(mrPreview, mrDownloadSelection, mrNetworkConsent);
+    mrDownloading = true;
+    try {
+      mrPreview = await invoke('nova_mrpack_download', {archivePath: mrpackPath, ...request});
+      message = 'Ausgewählte JARs heruntergeladen und geprüft. Keine Aktivierung; aktive Auswahl unverändert. Anschließend lokale Auswahl ausdrücklich übernehmen.';
+    } finally {
+      // On cancellation/error some fully checked JARs may already be present.
+      // Never retain an old approval or silently select newly downloaded optional mods.
+      mrDownloading = false; mrNetworkConsent = false; mrDownloadSelection = {}; mrOptional = {};
+      try { mrPreview = await invoke('nova_mrpack_preview', {archivePath: mrpackPath}); } catch { mrPreview = null; }
+    }
   });
   const adoptMrpack = () => action(async () => {
     useModCatalog(await invoke('nova_modpack_apply', {manifest: mrpackManifest(mrPreview, mrOptional)}));
@@ -167,8 +180,8 @@
         </section>
       {/if}
       <section class="panel"><h2>Modpack importieren / exportieren</h2><p>Portables Nova-JSON mit Name, Zielversion, Dateinamen und SHA-256. Keine Konten, Token, absoluten Pfade, Welten oder JARs. Für Import müssen alle genannten JARs bereits unverändert im Zusatzmodordner liegen. Es werden weder URLs aufgerufen noch Archive entpackt. Für .mrpack-Archive die separate Offline-Vorschau unten verwenden. Kein CurseForge-Importer.</p><label class="field">Nova-Modpackmanifest<textarea class="pack-json" bind:value={packText} maxlength="65536" spellcheck="false" disabled={busy} placeholder="Hier exportiertes Nova-Modpack-JSON einfügen"></textarea></label><button disabled={!native || !initialized || busy || !packText.trim()} on:click={importPack}>Manifest prüfen und als aktive Auswahl übernehmen</button></section>
-      <section class="panel"><h2>Modrinth .mrpack · Offline-Vorschau</h2><p>Archiv lokal prüfen und bereits vorhandene, exakt passende JARs als Auswahl übernehmen. Nur Minecraft 26.2 / Fabric Loader 0.19.3. Kein vollständiger .mrpack-Installer: keine Downloads, keine Extraktion, keine Konfigurationsübernahme. Lege benötigte vertrauenswürdige JARs selbst im Zusatzmodordner ab.</p>
-        <label class="field">Absoluter Pfad zur .mrpack-Datei<input bind:value={mrpackPath} on:input={() => { mrPreview = null; mrOptional = {}; }} disabled={busy} maxlength="4096" placeholder="Vollständigen lokalen Archivpfad eingeben"/></label><button disabled={!native || !initialized || busy || !mrpackPath.trim()} on:click={previewMrpack}>Archiv offline prüfen (ändert keine Auswahl)</button>
+      <section class="panel"><h2>Modrinth .mrpack · Offline-Vorschau</h2><p>Archiv lokal prüfen und bereits vorhandene, exakt passende JARs als Auswahl übernehmen. Nur Minecraft 26.2 / Fabric Loader 0.19.3. Kein vollständiger .mrpack-Installer: keine Extraktion oder Konfigurationsübernahme. Fehlende JARs selbst ablegen oder separat nach ausdrücklicher Zustimmung vom freigegebenen Modrinth-CDN laden. Vorhandene oder noch aktiv referenzierte Dateien werden nicht überschrieben/ergänzt.</p>
+        <label class="field">Absoluter Pfad zur .mrpack-Datei<input bind:value={mrpackPath} on:input={() => { mrPreview = null; mrOptional = {}; mrDownloadSelection = {}; mrNetworkConsent = false; }} disabled={busy} maxlength="4096" placeholder="Vollständigen lokalen Archivpfad eingeben"/></label><button disabled={!native || !initialized || busy || !mrpackPath.trim()} on:click={previewMrpack}>Archiv offline prüfen (ändert keine Auswahl)</button>
         {#if mrPreview}<h3>{mrPreview.name} · {mrPreview.version}</h3>
           {#each mrPreview.warnings as warning}<p class="notice">{warning}</p>{/each}
           <p class="muted">{mrPreview.server_only} reine Serverdateien nicht übernommen. Optionale Clientmods sind zunächst abgewählt. Fabric-Identitäten werden erst bei Übernahme geprüft; Hashübereinstimmung allein garantiert keine sichere oder kompatible Mod.</p>
@@ -176,6 +189,10 @@
             {#if row.required}<input type="checkbox" checked={!!row.artifact} disabled aria-label={`Erforderlich: ${row.file}`}/>{:else}<input type="checkbox" bind:checked={mrOptional[row.file]} disabled={busy || !row.artifact}/>{/if}
             <span><strong>{row.file}</strong><small>{row.required ? 'ERFORDERLICH' : 'OPTIONAL'} · {row.issue || 'Lokal vorhanden · Größe und SHA-512 stimmen überein'}</small></span></label>{/each}</div>
           {#if mrPreview.blocked}<p class="notice" role="status">Übernahme gesperrt: erforderliche Dateien fehlen/passen nicht oder das Archiv enthält nicht unterstützte Client-Overrides.</p>{/if}
+          <h3>Fehlende JARs separat herunterladen</h3><p>Nur direkte HTTPS-Adressen von cdn.modrinth.com; keine Weiterleitungen oder anderen Hosts. Modrinth erhält dabei IP-Adresse, Launcher-Kennung und angefragte Datei, keine lokalen Dateihashes oder Kontodaten. Maximal 512 MiB pro Gruppe. Die JARs bleiben nach dem Download deaktiviert. Keine Kompatibilitätsgarantie; nur vertrauenswürdigen Code verwenden.</p>
+          {#each mrPreview.files.filter(row => !row.artifact) as row (row.file)}<label class="check"><input type="checkbox" bind:checked={mrDownloadSelection[row.file]} disabled={busy || !row.downloadable || mrPreview.has_overrides}/><span>{row.file} · {row.download_size} Bytes · {row.downloadable ? row.download_origin : 'Kein Download: Ziel vorhanden/aktiv referenziert, Ordner voll oder Quelle nicht freigegeben'}</span></label>{/each}
+          <label class="check"><input type="checkbox" bind:checked={mrNetworkConsent} disabled={busy || preferences.offline_mode || mrPreview.has_overrides}/> Ich stimme dieser Modrinth-Datenverbindung für die ausdrücklich ausgewählten Dateien zu.</label>
+          <div class="row"><button disabled={!native || busy || preferences.offline_mode || !mrNetworkConsent || mrPreview.has_overrides || !mrPreview.files.some(row => row.downloadable && mrDownloadSelection[row.file])} on:click={downloadMrpack}>Ausgewählte JARs nur herunterladen & prüfen</button>{#if mrDownloading}<button class="danger" on:click={() => invoke('nova_cancel_work').catch(e => failure = String(e))}>Download abbrechen</button>{/if}</div><p class="hint">Bei Abbruch/Fehler bleiben bereits vollständig geprüfte Downloads deaktiviert erhalten; die laufende Teildatei wird verworfen. Keine Änderung der aktiven Auswahl. Neue Vorschau und Zustimmung vor jedem weiteren Download.</p>
           <p>Die Übernahme ersetzt die aktive Zusatzmodauswahl, sie führt keine Listen zusammen. Sichere deine bisherige Auswahl bei Bedarf zuerst in der Bibliothek.</p>
           <button class="primary" disabled={!native || busy || mrPreview.blocked} on:click={adoptMrpack}>Geprüfte lokale JAR-Auswahl ausdrücklich übernehmen</button>
         {/if}

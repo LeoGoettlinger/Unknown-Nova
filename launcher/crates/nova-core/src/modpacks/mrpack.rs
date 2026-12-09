@@ -1,5 +1,6 @@
-//! Offline-only Modrinth index adapter. URLs are parsed but never fetched or returned.
+//! Offline Modrinth index adapter with separate explicitly consented CDN transfers.
 //! Only simple local client JAR selections are supported; overrides are never extracted.
+pub mod download;
 use super::{ModFile, Modpack};
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
@@ -27,11 +28,12 @@ struct Environment { client: Support, server: Support }
 #[derive(Debug, Serialize)]
 pub struct Row {
     pub file: String, pub required: bool, pub artifact: Option<ModFile>, pub issue: Option<String>,
+    pub downloadable: bool, pub download_size: u64, pub download_origin: Option<String>,
 }
 #[derive(Debug, Serialize)]
 pub struct Preview {
     pub name: String, pub version: String, pub files: Vec<Row>, pub server_only: usize,
-    pub blocked: bool, pub warnings: Vec<String>,
+    pub blocked: bool, pub warnings: Vec<String>, pub has_overrides: bool, pub source_sha256: String,
 }
 fn text(value: &str, max: usize) -> bool {
     !value.trim().is_empty() && value.len() <= max && !value.chars().any(char::is_control)
@@ -94,7 +96,12 @@ pub fn preview(root: &Path, bytes: &[u8], archive_names: &[String]) -> Result<Pr
             Ok(artifact) => (Some(artifact), None),
             Err(_) => (None, Some("JAR fehlt, ist nicht regulär oder Größe/SHA-512 stimmen nicht überein".into())),
         };
-        files.push(Row { file: name.into(), required, artifact, issue });
+        let approved = file.downloads.iter().any(|url| download::approved_url(url).is_ok());
+        let absent = download::target_available(root, name).is_ok();
+        files.push(Row { file: name.into(), required, artifact, issue,
+            downloadable: approved && absent, download_size: file.file_size,
+            download_origin: approved.then(|| "https://cdn.modrinth.com".into()),
+        });
     }
     for name in archive_names {
         safe_path(name.strip_suffix('/').unwrap_or(name))?;
@@ -104,12 +111,15 @@ pub fn preview(root: &Path, bytes: &[u8], archive_names: &[String]) -> Result<Pr
     let overrides = archive_names.iter().any(|name| {
         !name.ends_with('/') && (name.starts_with("overrides/") || name.starts_with("client-overrides/"))
     });
-    let mut warnings = vec!["Nur lokale JAR-Auswahl: keine Downloads, keine Extraktion und keine vollständige Modpackinstallation.".into()];
+    let mut warnings = vec!["Vorschau ist offline. Downloads nur separat nach Zustimmung; keine Extraktion und keine vollständige Modpackinstallation.".into()];
     if overrides { warnings.push("Archiv enthält Client-/gemeinsame Overrides. Übernahme gesperrt, damit Konfigurationen oder eingebettete Mods nicht still fehlen.".into()); }
     let blocked = overrides || files.iter().any(|row| row.required && row.artifact.is_none());
     // Reuse the canonical target/name validation without committing a selection.
     super::validate(&Modpack { name: index.name.clone(), ..Modpack::default() })?;
-    Ok(Preview { name: index.name, version: index.version_id, files, server_only, blocked, warnings })
+    let mut source = sha2::Sha256::new();
+    source.update((bytes.len() as u64).to_le_bytes()); source.update(bytes); source.update(serde_json::to_vec(archive_names)?);
+    Ok(Preview { name: index.name, version: index.version_id, files, server_only, blocked, warnings,
+        has_overrides: overrides, source_sha256: base16ct::lower::encode_string(&source.finalize()) })
 }
 
 #[cfg(test)]

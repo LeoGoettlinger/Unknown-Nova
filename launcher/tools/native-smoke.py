@@ -14,7 +14,7 @@ SENTINEL = Path('instances/default/saves/foreign-world/sentinel.txt')
 
 def validate(value, phase, data):
     before_ram, before_offline, after_ram, after_offline = PHASES[phase]
-    if value.get('phase') != phase or value.get('offline_commands_blocked') != 5 or value.get('local_profile_checked') is not True or value.get('modpack_checked') is not True or value.get('library_checked') is not True or value.get('mrpack_checked') is not True:
+    if value.get('phase') != phase or value.get('offline_commands_blocked') != 6 or value.get('local_profile_checked') is not True or value.get('modpack_checked') is not True or value.get('library_checked') is not True or value.get('mrpack_checked') is not True or value.get('download_guards_checked') is not True:
         raise ValueError('Missing native offline gate checks')
     for name, ram, offline in [('initial', before_ram, before_offline), ('status', after_ram, after_offline)]:
         status = value[name]
@@ -46,9 +46,9 @@ def run(binary, data):
     index = {'formatVersion': 1, 'game': 'minecraft', 'versionId': 'native-1', 'name': 'Native Smoke Pack',
              'dependencies': {'minecraft': '26.2', 'fabric-loader': '0.19.3'}, 'files': [
                  {'path': 'mods/Smoke-Extra.jar', 'hashes': {'sha512': hashlib.sha512(originals['Smoke-Extra.jar']).hexdigest()},
-                  'fileSize': len(originals['Smoke-Extra.jar']), 'downloads': ['https://cdn.modrinth.com/fixture-never-fetched.jar']},
+                  'fileSize': len(originals['Smoke-Extra.jar']), 'downloads': ['https://cdn.modrinth.com/data/NovaTest/versions/NovaTest/Smoke-Extra.jar']},
                  {'path': 'mods/Optional.jar', 'hashes': {'sha512': '0' * 128}, 'fileSize': 100,
-                  'downloads': ['https://cdn.modrinth.com/optional-never-fetched.jar'], 'env': {'client': 'optional', 'server': 'unsupported'}},
+                  'downloads': ['https://cdn.modrinth.com/data/NovaTest/versions/NovaTest/Optional.jar'], 'env': {'client': 'optional', 'server': 'unsupported'}},
                  {'path': 'mods/Server.jar', 'hashes': {'sha512': '0' * 128}, 'fileSize': 100,
                   'downloads': ['https://cdn.modrinth.com/server-never-fetched.jar'], 'env': {'client': 'unsupported', 'server': 'required'}}]}
     for suffix, entries in {
@@ -90,7 +90,7 @@ def run(binary, data):
             if hashlib.sha256(snapshot.read_bytes()).hexdigest() != snapshot.stem: raise ValueError('Library content hash mismatch')
         if {p.name: p.read_bytes() for p in mods.iterdir()} != originals: raise ValueError('Custom JARs changed')
         if sentinel.read_text(encoding='utf-8') != 'retain-user-data': raise ValueError('Foreign world changed')
-        print(f'PASS real native UI/IPC: {phase}, persistent settings, local profiles and five offline gates', flush=True)
+        print(f'PASS real native UI/IPC: {phase}, persistent settings, local profiles and six offline gates', flush=True)
 
 
 if __name__ == '__main__':

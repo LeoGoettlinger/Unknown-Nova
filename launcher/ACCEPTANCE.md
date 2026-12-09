@@ -42,6 +42,10 @@ Automatisierte DOM-/IPC-Verträge und CI-Software-Rendering ersetzen diese physi
 
 ## 4. Mods, Modpacks und Reparatur
 
+- [ ] Separaten Modrinth-CDN-Download abnehmen: ohne Netzwerkzustimmung kein Request, Offline-/CLI-Sperre wirksam, nur direkte freigegebene HTTPS-JAR-Adressen, keine Weiterleitung. Index seit Vorschau verändert muss neue Vorschau/Zustimmung verlangen.
+- [ ] Vorhandene Dateinamen (auch andere Groß-/Kleinschreibung) sowie fehlende, noch aktiv referenzierte Dateien dürfen nicht befüllt/überschrieben werden. Download selbst aktiviert nichts. Abbruch, falscher Hash/Größe, ungültige Fabric-Metadaten und HTTP-Fehler ohne sichtbare Teil-JAR; bereits vollständig geprüfte Downloads bleiben deaktiviert erhalten.
+- [ ] Live-CDN-Ende-zu-Ende mit explizit gewählten vertrauenswürdigen JARs, echten TLS-/Proxyverhältnissen und physischer Download-/Abbruchbedienung separat prüfen. Die lokalen HTTP-Transporttests und nativen Vorprüfungs-/Offline-Gates sind **kein** bereits bestandener echter Modrinth-CDN-Download.
+
 - [ ] `.mrpack`-Offline-Vorschau mit passendem 26.2-/Fabric-0.19.3-Index prüfen: JARs lokal passend, fehlend und verändert; optionale Clientmods anfangs abgewählt, Serverdateien nicht aktiv. Vorschau verändert keine Auswahl. Nach expliziter Übernahme normale Start-/Metadatenprüfung.
 - [ ] Archive mit Overrides müssen Übernahme blockieren; falsche Zielversion, Indexduplikat, Pfadtraversal und zu großer Index werden verweigert. Keine Dateien extrahiert oder Downloadadressen aufgerufen. Archivpfad bearbeiten verwirft alte Vorschau. Native Pfade/Tastatur-/Screenreaderbedienung physisch abnehmen.
 

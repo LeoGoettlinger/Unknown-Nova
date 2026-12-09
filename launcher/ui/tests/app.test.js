@@ -81,8 +81,18 @@ test('library operations are explicit and removal has a separate confirmation st
 test('mrpack preview is offline, separate from explicit activation and invalidated on path edits', () => {
   assert.match(source, /nova_mrpack_preview/);
   assert.match(source, /manifest: mrpackManifest\(mrPreview, mrOptional\)/);
-  assert.match(source, /on:input=\{\(\) => \{ mrPreview = null; mrOptional = \{\}; \}\}/);
+  assert.match(source, /on:input=\{\(\) => \{ mrPreview = null; mrOptional = \{\}; mrDownloadSelection = \{\}; mrNetworkConsent = false; \}\}/);
   assert.match(source, /mrPreview.blocked/);
-  assert.match(source, /keine Downloads, keine Extraktion/);
+  assert.match(source, /keine Extraktion oder Konfigurationsübernahme/);
   assert.match(source, /nicht unterstützte Client-Overrides/);
+});
+
+test('CDN transfer is a separate consented action with cancellation, never automatic activation', () => {
+  assert.match(source, /mrpackDownloadRequest\(mrPreview, mrDownloadSelection, mrNetworkConsent\)/);
+  assert.match(source, /nova_mrpack_download/);
+  assert.match(source, /Download abbrechen/);
+  assert.match(source, /mrDownloading = false; mrNetworkConsent = false; mrDownloadSelection = \{\}; mrOptional = \{\}/);
+  assert.match(source, /preferences.offline_mode \|\| !mrNetworkConsent/);
+  const downloadAction = source.slice(source.indexOf('const downloadMrpack'), source.indexOf('const adoptMrpack'));
+  assert.doesNotMatch(downloadAction, /nova_modpack_apply/);
 });
