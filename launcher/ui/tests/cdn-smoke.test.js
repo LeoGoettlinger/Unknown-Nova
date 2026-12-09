@@ -1,0 +1,58 @@
+// IPC contract doubles only; live proof comes from the separate CI/native process.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+const source = await readFile(new URL('../../crates/launcher/src/nova/cdn-smoke.js', import.meta.url), 'utf8');
+const exercise = new Function('window', 'document', 'phase', `return (${source})(phase);`);
+function environment(phase, issue = '') {
+  const calls = [], reports = [];
+  let downloaded = phase === 'cdn-restore', offline = downloaded;
+  const artifact = {file: 'Cdn-Sodium.jar', size: 200, sha256: 'a'.repeat(64)};
+  const preview = () => ({has_overrides: false, source_sha256: 'c'.repeat(64), blocked: !downloaded,
+    files: [{file: artifact.file, artifact: downloaded ? artifact : null, downloadable: !downloaded}]});
+  const window = {__TAURI_INTERNALS__: {invoke: async (name, args) => {
+    calls.push([name, args]);
+    if (name === 'nova_status') return {data_path: '/isolated-cdn', installed: null, account: null, settings: {offline_mode: offline}};
+    if (name === 'nova_mrpack_preview') return preview();
+    if (name === 'nova_modpack_status') return {pack: {mods: issue === 'active' && downloaded ? [artifact] : []}, files: downloaded ? [{artifact, enabled: issue === 'active', changed: false}] : []};
+    if (name === 'nova_settings') { offline = args.value.offline_mode; return; }
+    if (name === 'plugin:event|emit') { reports.push(args.payload); return; }
+    if (offline) { if (issue === 'offline') return; throw 'Offline-Modus aktiv'; }
+    if (name === 'nova_mrpack_download') {
+      if (!args.consent && issue !== 'consent') throw 'Zustimmung erforderlich';
+      if (downloaded) throw 'Datei bereits vorhanden';
+      if (issue === 'network') throw 'CDN connection failed';
+      downloaded = true; return preview();
+    }
+    throw new Error(`Unexpected command: ${name}`);
+  }}};
+  const document = {querySelector: () => ({dataset: {ready: issue === 'initializing' ? 'false' : 'true'}}), body: {innerText: issue === 'browser' ? 'Design-Vorschau im Browser' : 'Native'}};
+  return {window, document, calls, reports};
+}
+test('live CDN script invokes the actual transfer then verifies inactive persistence, never play/apply', async () => {
+  for (const phase of ['cdn-fetch', 'cdn-restore']) {
+    const env = environment(phase); await exercise(env.window, env.document, phase);
+    assert.equal(env.reports[0].error, undefined);
+    assert.equal(env.reports[0].download_checked, true);
+    assert.equal(env.reports[0].inactive, true);
+    assert.equal(env.reports[0].offline_commands_blocked, phase === 'cdn-restore' ? 6 : 0);
+    assert.ok(!env.calls.some(([name]) => ['nova_play', 'nova_modpack_apply'].includes(name)));
+    if (phase === 'cdn-fetch') assert.ok(env.calls.some(([name, args]) => name === 'nova_mrpack_download' && args.consent === true));
+    await exercise(env.window, env.document, phase); assert.equal(env.reports.length, 1);
+  }
+});
+test('live CDN script reports failure instead of inventing a network/consent/activation proof', async () => {
+  for (const issue of ['network', 'consent', 'active']) {
+    const env = environment('cdn-fetch', issue); await exercise(env.window, env.document, 'cdn-fetch');
+    assert.ok(env.reports[0].error); assert.equal(env.reports[0].download_checked, undefined);
+  }
+});
+test('live CDN script refuses an unblocked offline network command', async () => {
+  const env = environment('cdn-restore', 'offline'); await exercise(env.window, env.document, 'cdn-restore');
+  assert.match(env.reports[0].error, /offline restart gate failed/);
+});
+test('live CDN script cannot run in browser preview or before startup completes', async () => {
+  for (const issue of ['browser', 'initializing']) {
+    const env = environment('cdn-fetch', issue); await exercise(env.window, env.document, 'cdn-fetch'); assert.equal(env.calls.length, 0);
+  }
+});

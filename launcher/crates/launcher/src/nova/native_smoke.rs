@@ -6,6 +6,7 @@ use tauri::{Listener, Manager};
 pub fn setup(app: &mut tauri::App) -> Result<()> {
     if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_none() { return Ok(()); }
     let phase = std::env::var("NOVA_NATIVE_SMOKE_PHASE")?;
+    if phase == "cdn-fetch" || phase == "cdn-restore" { return super::cdn_smoke::setup(app, &phase); }
     if phase == "game-create" || phase == "game-restore" { return super::launch_smoke::setup(app, &phase); }
     ensure!(["fresh", "restore", "cli"].contains(&phase.as_str()), "Unknown native smoke phase");
     let base = super::root()?;

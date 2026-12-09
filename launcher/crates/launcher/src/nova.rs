@@ -10,6 +10,8 @@ use unknown_nova_core as core;
 use core::profiles::Selection;
 
 #[cfg(debug_assertions)]
+mod cdn_smoke;
+#[cfg(debug_assertions)]
 mod native_smoke;
 #[cfg(debug_assertions)]
 mod launch_smoke;
@@ -112,7 +114,7 @@ async fn nova_mrpack_download(window: Window, state: State<'_, NovaState>, archi
             }).await.context("Downloadvorprüfung fehlgeschlagen")??;
             let _lock = lock;
             #[cfg(debug_assertions)]
-            if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some() { anyhow::bail!("Native smoke test: Modrinth network disabled"); }
+            if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some() && !cdn_smoke::download_allowed()? { anyhow::bail!("Native smoke test: Modrinth network disabled"); }
             let client = core::modpacks::mrpack::download::client()?;
             for transfer in transfers {
                 let _ = window.emit("nova-log", format!("Modrinth-Download prüfen: {} (bleibt deaktiviert)", transfer.file));

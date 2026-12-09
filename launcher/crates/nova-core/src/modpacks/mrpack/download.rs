@@ -48,7 +48,18 @@ pub fn approved_url(value: &str) -> Result<reqwest::Url> {
     let identifier = |s: &str| !s.is_empty() && s.len() <= 64 && s.bytes().all(|b| b.is_ascii_alphanumeric() || b"_-".contains(&b));
     ensure!(parts.len() == 6 && parts[0].is_empty() && parts[1] == "data" && identifier(parts[2])
         && parts[3] == "versions" && identifier(parts[4]), "Kein unterstützter Modrinth-CDN-Pfad");
-    super::super::filename(parts[5])?;
+    // CDN metadata commonly percent-encodes '+' in a versioned JAR name.
+    // Decode only the filename, then enforce the same portable leaf-name policy;
+    // encoded separators, Unicode and reserved names remain forbidden.
+    let mut decoded = Vec::new(); let mut source = parts[5].bytes();
+    while let Some(byte) = source.next() {
+        if byte == b'%' {
+            let high = source.next().and_then(|b| (b as char).to_digit(16)).context("Ungültige URL-Kodierung")?;
+            let low = source.next().and_then(|b| (b as char).to_digit(16)).context("Ungültige URL-Kodierung")?;
+            decoded.push((high * 16 + low) as u8);
+        } else { decoded.push(byte); }
+    }
+    super::super::filename(std::str::from_utf8(&decoded)?)?;
     Ok(url)
 }
 pub struct Client(reqwest::Client);
@@ -129,6 +140,10 @@ mod tests {
     #[test]
     fn only_expected_cdn_routes_are_approved() {
         assert!(approved_url(URL).is_ok());
+        assert!(approved_url("https://cdn.modrinth.com/data/P/versions/V/sodium%2Bmc26.2.jar").is_ok());
+        for leaf in ["bad%2Fpath.jar", "bad%5Cpath.jar", "bad%00.jar", "bad%GG.jar", "%43ON.jar", "%252F.jar"] {
+            assert!(approved_url(&format!("https://cdn.modrinth.com/data/P/versions/V/{leaf}")).is_err());
+        }
         for bad in ["http://cdn.modrinth.com/data/P/versions/V/a.jar", "https://cdn.modrinth.com.evil.org/data/P/versions/V/a.jar", "https://127.0.0.1/data/P/versions/V/a.jar", "https://cdn.modrinth.com:8443/data/P/versions/V/a.jar", "https://u:p@cdn.modrinth.com/data/P/versions/V/a.jar", "https://cdn.modrinth.com/data/P/versions/V/a.jar?key=secret", "https://cdn.modrinth.com/data/P/versions/V/a.jar#f", "https://cdn.modrinth.com/data/P/versions/V/a%2f.jar", "https://github.com/a/b/releases/download/v/a.jar"] { assert!(approved_url(bad).is_err(), "{bad}"); }
     }
     #[test]
