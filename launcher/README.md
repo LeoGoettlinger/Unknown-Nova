@@ -9,6 +9,8 @@
 - Clientupdates vor dem Start, expliziter Offline-Start für vorbereitete Instanzen, Prozessprotokoll und Stop-Aktion.
 - Launcher-Selbstupdate nur bei eingebautem eigenem `NOVA_UPDATER_PUBLIC_KEY`, niemals mit dem LiquidLauncher-Schlüssel. Öffentliche Releases/Signierung/Live-Anmeldung/Plattformabnahmen noch offen.
 
+**Neuer Entwicklungsnachweis:** Der zustimmungspflichtige Modrinth-CDN-Download wurde mit einer echten öffentlichen, vorab gepinnten JAR über native IPC und anschließendem deaktiviertem Offline-Neustart auf Windows, Linux und macOS geprüft ([CI 48369521972](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48369521972)). Keine Modausführung oder allgemeine Pack-/Proxy-/Bedienungsfreigabe daraus ableiten. Öffentliche Previewinstaller bleiben unverändert.
+
 ## LiquidLauncher-Funktionsübernahme: Mods, Modpacks und Reparatur
 
 **Ja: LiquidLauncher ist die vorhandene Basis.** Zusätzlich zum schon aktiven Minecraft-/Java-/Authentifizierungskern sind jetzt die Konzepte für eigene Mods und optionale Modzustände in den Nova-Pfad adaptiert. [Quellgenauer Abgleich, Bedienung, Sicherheitsgrenzen und noch offene Upstream-Funktionen](UPSTREAM-REUSE.md).
