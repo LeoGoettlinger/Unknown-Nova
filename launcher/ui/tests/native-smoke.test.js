@@ -18,6 +18,7 @@ function environment(settings, options = {}) {
   let account = profile.selection.kind === 'offline' ? {name: profile.selection.name, microsoft: false} : null;
   const window = {__TAURI_INTERNALS__: {invoke: async (command, args) => {
     calls.push(command);
+    if (command.startsWith('nova_modrinth_')) throw 'Offline-Modus aktiv';
     if (command === 'nova_status') return {data_path: '/isolated-test', account, installed: null,
       settings: {...settings, offline_mode: options.cli || settings.offline_mode}};
     if (command === 'nova_modpack_status') return catalog();
@@ -94,7 +95,7 @@ test('smoke script verifies fresh writes, restart restoration and non-persistent
     await exercise(env.window, env.document, phase);
     assert.equal(env.reports.length, 1);
     assert.equal(env.reports[0].error, undefined);
-    assert.equal(env.reports[0].offline_commands_blocked, 6);
+    assert.equal(env.reports[0].offline_commands_blocked, 9);
     assert.equal(env.reports[0].library_checked, true);
     assert.equal(env.reports[0].mrpack_checked, true);
     assert.equal(env.reports[0].invalid_settings_rejected, phase === 'fresh' ? 2 : 0);

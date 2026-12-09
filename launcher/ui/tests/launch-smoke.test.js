@@ -12,6 +12,7 @@ function environment(phase, {fail = false, preview = false, ready = true, accoun
   let installed = !publicSource || phase === 'game-restore';
   const window = {__TAURI_INTERNALS__: {invoke: async (name, args) => {
     calls.push([name, args]);
+    if (name.startsWith('nova_modrinth_')) throw 'Offline-Modus aktiv';
     if (name === 'nova_modpack_status') return {pack, files: [{artifact, present: modIssue !== 'missing', changed: modIssue === 'changed', enabled: pack.mods.length === 1}]};
     if (name === 'nova_mrpack_preview') return {name: 'Launcher World Harness', blocked: modIssue === 'mrpack', files: [{required: true, artifact}]};
     if (name === 'nova_modpack_apply') { pack = JSON.parse(args.manifest); return {pack}; }
@@ -74,7 +75,7 @@ test('public input uses real install IPC before play, never a preinstalled fixtu
 test('offline restart verifies all six network gates', async () => {
   const env = environment('game-restore', {publicSource: true});
   await exercise(env.window, env.document, 'game-restore', 'public');
-  assert.equal(env.reports[0].offline_commands_blocked, 6);
+  assert.equal(env.reports[0].offline_commands_blocked, 9);
 });
 
 test('world harness uses explicit modpack IPC before play and restores it without reselection', async () => {

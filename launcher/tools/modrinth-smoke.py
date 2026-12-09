@@ -66,7 +66,7 @@ def fetch_pin():
 def validate(value, phase, data):
     if value.get('phase') != phase or value.get('inactive') is not True or value.get('download_checked') is not True or value.get('error'):
         raise ValueError('Missing native live-CDN/inactive proof')
-    if value.get('offline_commands_blocked') != (6 if phase == 'cdn-restore' else 0): raise ValueError('Missing CDN offline gates')
+    if value.get('offline_commands_blocked') != (9 if phase == 'cdn-restore' else 0): raise ValueError('Missing CDN offline gates')
     for name in ('initial', 'status'):
         status = value[name]
         if Path(status['data_path']).resolve() != data or status['account'] is not None or status['installed'] is not None:
@@ -129,7 +129,7 @@ def run(binary, data):
         if hashlib.sha256(archive.read_bytes()).hexdigest() != original: raise ValueError('CDN test archive changed')
         print(f'PASS actual native {phase}: pinned public CDN bytes verified, inactive, no mod execution', flush=True)
     (data/'cdn-evidence.json').write_text(json.dumps({'schema': 1, 'live_cdn_verified': True, 'inactive': True,
-        'mod_executed': False, 'jar_sha256': first, 'offline_gates': 6, 'os_network_isolation': False, 'pin': pin}, indent=2)+'\n', encoding='utf-8')
+        'mod_executed': False, 'jar_sha256': first, 'offline_gates': 9, 'os_network_isolation': False, 'pin': pin}, indent=2)+'\n', encoding='utf-8')
 
 
 if __name__ == '__main__':

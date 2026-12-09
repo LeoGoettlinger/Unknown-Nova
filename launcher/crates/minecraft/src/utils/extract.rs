@@ -128,6 +128,14 @@ where R: AsyncRead + AsyncSeek + Unpin {
     Ok((contents, names))
 }
 
+/// Write only one index entry, never any downloaded mod or overrides.
+pub async fn write_modrinth_index(file: tokio::fs::File, bytes: &[u8]) -> Result<()> {
+    ensure!(bytes.len() <= 512 * 1024, "Modrinth index too large");
+    let mut writer = async_zip::base::write::ZipFileWriter::with_tokio(file);
+    writer.write_entry_whole(async_zip::ZipEntryBuilder::new("modrinth.index.json".to_owned().into(), async_zip::Compression::Deflate), bytes).await?;
+    writer.close().await?; Ok(())
+}
+
 pub async fn tar_gz_extract<R>(archive: R, out_dir: &Path) -> Result<()>
 where
     R: AsyncRead + AsyncSeek + Unpin,
@@ -167,6 +175,14 @@ mod metadata_tests {
         assert!(zip_entry_limited(tokio::fs::File::open(jar.path()).await.unwrap(), "fabric.mod.json", 1).await.is_err());
         let duplicate = archive(&[("fabric.mod.json", b"{}"), ("fabric.mod.json", b"{}")]).await;
         assert!(zip_entry_limited(tokio::fs::File::open(duplicate.path()).await.unwrap(), "fabric.mod.json", 16).await.is_err());
+    }
+    #[tokio::test]
+    async fn generated_modrinth_draft_roundtrips_as_one_bounded_entry() {
+        let file = tempfile::NamedTempFile::new().unwrap();
+        write_modrinth_index(tokio::fs::File::from_std(file.reopen().unwrap()), b"{}safety-test").await.unwrap();
+        let (bytes, names) = zip_index_with_names(tokio::fs::File::open(file.path()).await.unwrap(), "modrinth.index.json", 512 * 1024).await.unwrap();
+        assert_eq!(bytes, b"{}safety-test"); assert_eq!(names, ["modrinth.index.json"]);
+        assert!(write_modrinth_index(tokio::fs::File::from_std(file.reopen().unwrap()), &vec![0; 512 * 1024 + 1]).await.is_err());
     }
     #[tokio::test]
     async fn pack_index_read_returns_names_without_extracting_and_enforces_bounds() {

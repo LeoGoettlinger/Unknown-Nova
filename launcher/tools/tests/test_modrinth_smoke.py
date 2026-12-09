@@ -24,7 +24,7 @@ class LiveCdnDriverContracts(unittest.TestCase):
     def result(self, phase, data):
         def status(offline): return {'data_path': str(data), 'installed': None, 'account': None, 'settings': {'offline_mode': offline}}
         return {'phase': phase, 'inactive': True, 'download_checked': True, 'source_sha256': 'c'*64,
-                'initial': status(phase == 'cdn-restore'), 'status': status(True), 'offline_commands_blocked': 6 if phase == 'cdn-restore' else 0}
+                'initial': status(phase == 'cdn-restore'), 'status': status(True), 'offline_commands_blocked': 9 if phase == 'cdn-restore' else 0}
 
     def test_metadata_is_pinned_without_fetching_jar_and_encoded_plus_is_valid(self):
         value = smoke.select_pin(self.versions())

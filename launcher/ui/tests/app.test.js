@@ -64,7 +64,7 @@ test('active UI exposes local modpacks, offline verification and distinct same-v
   assert.match(source, /Kein vollständiger \.mrpack-Installer/);
   assert.match(source, /keine Kompatibilitätsgarantie/);
   assert.match(source, /keine Dateien heruntergeladen oder gelöscht/i);
-  assert.doesNotMatch(source, /api\.modrinth\.com/);
+  assert.doesNotMatch(source, /fetch\s*\(/); // Metadata requests use consent/offline-gated native commands.
 });
 
 

@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { modpackDraft, selectionManifest } from './lib/modpacks.js';
   import { mrpackManifest, mrpackDownloadRequest } from './lib/mrpack.js';
+  import { chosenVersion, dependencyWarning, prepareRequest, dependencyLabel } from './lib/modrinth.js';
   import { progressLabel, downloadSpeed } from './lib/progress.js';
   import { invoke, isTauri } from '@tauri-apps/api/core';
   import { listen } from '@tauri-apps/api/event';
@@ -11,6 +12,8 @@
   let localName = '', rememberLocal = false, processes = null, selectedPid = null;
   let modCatalog = null, selectedMods = {}, packName = 'Meine Nova-Mods', packText = '', pendingPackRemoval = null;
   let mrpackPath = '', mrPreview = null, mrOptional = {}, mrDownloadSelection = {}, mrNetworkConsent = false, mrDownloading = false;
+  let modrinthQuery = '', modrinthHits = null, modrinthVersions = null, modrinthVersionId = '', modrinthConsent = false, modrinthAcknowledged = false, modrinthBusy = false;
+  $: modrinthChosen = chosenVersion(modrinthVersions, modrinthVersionId);
   $: localNameValid = /^[A-Za-z0-9_]{3,16}$/.test(localName);
   let preferences = { memory_mb: 4096, java_path: '', auto_update: true, offline_mode: false };
   const addLog = text => logs = [...logs.slice(-499), `${new Date().toLocaleTimeString('de-DE')}  ${text}`];
@@ -57,6 +60,21 @@
     if (!pendingPackRemoval) return;
     useModCatalog(await invoke('nova_modpack_library_remove', {id: pendingPackRemoval, confirmed: true}));
     message = 'Nur der Bibliothekseintrag entfernt. Aktive Auswahl, JARs und Welten bleiben unverändert.';
+  });
+  const modrinthAction = task => action(async () => { modrinthBusy = true; try { await task(); } finally { modrinthBusy = false; } });
+  const searchModrinth = () => modrinthAction(async () => {
+    modrinthHits = null; modrinthVersions = null; modrinthVersionId = ''; modrinthAcknowledged = false;
+    modrinthHits = await invoke('nova_modrinth_search', {query: modrinthQuery, consent: modrinthConsent});
+    message = `${modrinthHits.length} Modrinth-Treffer für Fabric 26.2. Keine Kompatibilitätsgarantie; keine JARs heruntergeladen.`;
+  });
+  const loadModrinthVersions = projectId => modrinthAction(async () => {
+    modrinthVersions = null; modrinthVersionId = ''; modrinthAcknowledged = false;
+    modrinthVersions = await invoke('nova_modrinth_versions', {projectId, consent: modrinthConsent});
+  });
+  const prepareModrinth = () => modrinthAction(async () => {
+    const result = await invoke('nova_modrinth_prepare', prepareRequest(modrinthVersions, modrinthVersionId, modrinthConsent, modrinthAcknowledged));
+    mrpackPath = result.archive_path; mrPreview = result.preview; mrOptional = {}; mrDownloadSelection = {}; mrNetworkConsent = false;
+    message = 'Ausgewählte Version erneut gegen API-Metadaten geprüft und als lokaler Modpack-Entwurf unten vorbereitet. Noch kein JAR-Download und keine Aktivierung. Erforderliche Abhängigkeiten nicht automatisch ergänzt.';
   });
   const previewMrpack = () => action(async () => {
     mrPreview = null; mrOptional = {}; mrDownloadSelection = {}; mrNetworkConsent = false;
@@ -180,6 +198,20 @@
         </section>
       {/if}
       <section class="panel"><h2>Modpack importieren / exportieren</h2><p>Portables Nova-JSON mit Name, Zielversion, Dateinamen und SHA-256. Keine Konten, Token, absoluten Pfade, Welten oder JARs. Für Import müssen alle genannten JARs bereits unverändert im Zusatzmodordner liegen. Es werden weder URLs aufgerufen noch Archive entpackt. Für .mrpack-Archive die separate Offline-Vorschau unten verwenden. Kein CurseForge-Importer.</p><label class="field">Nova-Modpackmanifest<textarea class="pack-json" bind:value={packText} maxlength="65536" spellcheck="false" disabled={busy} placeholder="Hier exportiertes Nova-Modpack-JSON einfügen"></textarea></label><button disabled={!native || !initialized || busy || !packText.trim()} on:click={importPack}>Manifest prüfen und als aktive Auswahl übernehmen</button></section>
+      <section class="panel"><h2>Modrinth · Mods entdecken</h2><p>Die übernommene LiquidLauncher-Suche für Fabric 26.2. Modrinth erhält Suchtext, Projekt-/Versionskennungen, IP-Adresse und Launcherkennung. Keine lokalen Dateihashes, Konten oder Tokens. Keine Hintergrundsuche und keine automatischen Downloads. Ergebnisse sind Metadaten, keine Sicherheits-/Kompatibilitätsfreigabe.</p>
+        <label class="check"><input type="checkbox" bind:checked={modrinthConsent} disabled={busy || preferences.offline_mode}/> Ich erlaube ausdrücklich Such- und Versionsabfragen bei api.modrinth.com für diese Sitzung.</label>
+        <label class="field">Mod suchen (leer: beliebte Mods)<input bind:value={modrinthQuery} maxlength="256" disabled={busy} on:input={() => { modrinthHits = null; modrinthVersions = null; modrinthVersionId = ''; modrinthAcknowledged = false; }} placeholder="Zum Beispiel Sodium"/></label>
+        <div class="row"><button disabled={!native || !initialized || busy || preferences.offline_mode || !modrinthConsent} on:click={searchModrinth}>Bewusst bei Modrinth suchen</button>{#if modrinthBusy}<button class="danger" on:click={() => invoke('nova_cancel_work').catch(e => failure = String(e))}>Modrinth-Abfrage abbrechen</button>{/if}</div>
+        {#if modrinthHits !== null}<p class="muted">Bis zu 20 gefilterte Treffer; nur Text, keine extern geladenen Bilder. Server-only-Projekte werden ausgeschlossen.</p>{#if modrinthHits.length === 0}<p>Keine passenden Treffer.</p>{/if}<div class="library-list">{#each modrinthHits as hit (hit.project_id)}<article class="library-entry"><h3>{hit.title}</h3><p>{hit.description}</p><small>{hit.author} · {hit.downloads} Downloads · Projekt {hit.project_id}</small><div class="row"><button disabled={busy || preferences.offline_mode || !modrinthConsent} on:click={() => loadModrinthVersions(hit.project_id)}>Versionen & Lizenz bewusst abfragen</button></div></article>{/each}</div>{/if}
+        {#if modrinthVersions}<h3>{modrinthVersions.title} · stabile Fabric-26.2-Versionen</h3><p>Lizenz laut Modrinth: {modrinthVersions.license}. Keine Weiterverteilung durch Nova. Maximal 20 Versionen; {modrinthVersions.omitted} ältere, nicht passende oder nicht unterstützte Einträge nicht angezeigt.</p>
+          <div class="mod-list">{#each modrinthVersions.versions as entry (entry.version.id)}<label class="mod-row"><input type="radio" bind:group={modrinthVersionId} value={entry.version.id} disabled={busy} on:change={() => modrinthAcknowledged = false}/><span><strong>{entry.version.number}</strong><small>{entry.version.published} · {entry.version.size} Bytes · {entry.version.id}</small><code>SHA-512: {entry.version.sha512}</code></span></label>{/each}</div>
+          {#if modrinthVersions.versions.length === 0}<p>Keine unterstützte stabile Version mit freigegebener CDN-JAR vorhanden.</p>{/if}
+          {#if modrinthChosen}<h3>Abhängigkeiten & Konflikte</h3><p>Kein automatischer Abhängigkeitsresolver. Benötigte Zusatzmods separat prüfen und auswählen. Nova/Fabric-Kern wird nicht durch Fremdmods ersetzt; Fabric prüft Versionsbereiche erst beim Spielstart.</p>{#each modrinthChosen.version.dependencies as dependency}<p class="muted">{dependencyLabel(dependency.kind)} · Projekt {dependency.project_id || 'nicht angegeben'} · Version {dependency.version_id || 'nicht festgelegt'}</p>{/each}
+            {#if dependencyWarning(modrinthChosen)}<label class="check"><input type="checkbox" bind:checked={modrinthAcknowledged} disabled={busy}/> Ich habe die erforderlichen Abhängigkeiten beziehungsweise Konflikte gesehen; Nova löst sie nicht automatisch auf.</label>{/if}
+          {/if}
+          <button disabled={!native || busy || preferences.offline_mode || !modrinthConsent || !modrinthChosen || (dependencyWarning(modrinthChosen) && !modrinthAcknowledged)} on:click={prepareModrinth}>Gewählte Version erneut prüfen & lokalen Entwurf vorbereiten</button><p class="hint">Erzeugt nur ein lokales .mrpack-Manifest unter modrinth-packs (maximal 64 Entwürfe), keine JARs. Vorhandene identische Entwürfe bleiben erhalten; veränderte werden nicht überschrieben. Downloadzustimmung und Aktivierung folgen getrennt in der Vorschau unten.</p>
+        {/if}
+      </section>
       <section class="panel"><h2>Modrinth .mrpack · Offline-Vorschau</h2><p>Archiv lokal prüfen und bereits vorhandene, exakt passende JARs als Auswahl übernehmen. Nur Minecraft 26.2 / Fabric Loader 0.19.3. Kein vollständiger .mrpack-Installer: keine Extraktion oder Konfigurationsübernahme. Fehlende JARs selbst ablegen oder separat nach ausdrücklicher Zustimmung vom freigegebenen Modrinth-CDN laden. Vorhandene oder noch aktiv referenzierte Dateien werden nicht überschrieben/ergänzt.</p>
         <label class="field">Absoluter Pfad zur .mrpack-Datei<input bind:value={mrpackPath} on:input={() => { mrPreview = null; mrOptional = {}; mrDownloadSelection = {}; mrNetworkConsent = false; }} disabled={busy} maxlength="4096" placeholder="Vollständigen lokalen Archivpfad eingeben"/></label><button disabled={!native || !initialized || busy || !mrpackPath.trim()} on:click={previewMrpack}>Archiv offline prüfen (ändert keine Auswahl)</button>
         {#if mrPreview}<h3>{mrPreview.name} · {mrPreview.version}</h3>

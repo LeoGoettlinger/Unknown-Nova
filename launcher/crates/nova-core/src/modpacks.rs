@@ -31,7 +31,7 @@ pub struct Catalog { pub pack: Modpack, pub directory: String, pub files: Vec<Ro
 
 pub fn directory(root: &Path) -> PathBuf { root.join("custom-mods").join("26.2") }
 fn preference(root: &Path) -> PathBuf { root.join("active-modpack.json") }
-fn filename(name: &str) -> Result<()> {
+pub(crate) fn filename(name: &str) -> Result<()> {
     ensure!(name.len() > 4 && name.len() <= 160 && name.ends_with(".jar")
         && name.bytes().all(|b| b.is_ascii_alphanumeric() || b"-_.+".contains(&b))
         && !name.starts_with(['.', '-']) && !name.contains(".."), "Moddateiname: nur einfacher .jar-Name ohne Pfad/Trennzeichen");

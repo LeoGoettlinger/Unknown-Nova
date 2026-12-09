@@ -66,6 +66,64 @@ async fn nova_modpack_status(state: State<'_, NovaState>) -> Result<core::modpac
         let _lock = core::acquire(&path)?; core::modpacks::catalog(&path)
     }).await.map_err(|_| "Modliste konnte nicht gelesen werden".to_owned())?.map_err(error)
 }
+// All metadata connections are explicit, cancellable, and subject to the same
+// persistent/CLI offline gate as downloads. No request on search-field edits.
+async fn modrinth_action<T>(state: &NovaState, consent: bool, task: impl std::future::Future<Output = Result<T>>) -> Result<T, String> {
+    require_network().map_err(error)?;
+    let _busy = Busy::enter(state).map_err(error)?;
+    if !consent { return Err("Modrinth-Datenverbindung benötigt ausdrückliche Zustimmung".into()); }
+    #[cfg(debug_assertions)]
+    if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some() && !cdn_smoke::download_allowed().map_err(error)? { return Err("Native smoke test: Modrinth API disabled".into()); }
+    let (sender, cancelled) = oneshot::channel(); *state.cancel_work.lock().unwrap() = Some(sender);
+    let result = tokio::select! {
+        result = task => result.map_err(error),
+        _ = cancelled => Err("Modrinth-Abfrage abgebrochen. Aktive Auswahl und JARs unverändert.".into()),
+    };
+    *state.cancel_work.lock().unwrap() = None; result
+}
+#[tauri::command]
+async fn nova_modrinth_search(state: State<'_, NovaState>, query: String, consent: bool) -> Result<Vec<core::modrinth::Hit>, String> {
+    modrinth_action(&state, consent, core::modrinth::search(&query)).await
+}
+#[tauri::command]
+async fn nova_modrinth_versions(state: State<'_, NovaState>, project_id: String, consent: bool) -> Result<core::modrinth::Versions, String> {
+    modrinth_action(&state, consent, core::modrinth::versions(&project_id)).await
+}
+#[derive(Serialize)]
+struct PreparedModrinth { archive_path: String, preview: core::modpacks::mrpack::Preview }
+#[tauri::command]
+async fn nova_modrinth_prepare(state: State<'_, NovaState>, project_id: String, version_id: String, source_sha256: String, acknowledge_dependencies: bool, consent: bool) -> Result<PreparedModrinth, String> {
+    modrinth_action(&state, consent, async {
+        let version = core::modrinth::selected(&project_id, &version_id, &source_sha256).await?;
+        let bytes = core::modrinth::index(&version, acknowledge_dependencies)?.into_bytes();
+        let path = root()?; let lock_path = path.clone();
+        let (lock, target) = tokio::task::spawn_blocking(move || -> Result<_> {
+            let lock = core::acquire(&lock_path)?;
+            let directory = lock_path.join("modrinth-packs"); core::regular_path(&directory)?; fs::create_dir_all(&directory)?;
+            let target = directory.join(format!("{project_id}-{version_id}-{source_sha256}.mrpack")); core::regular_path(&target)?;
+            if !target.try_exists()? { ensure!(fs::read_dir(&directory)?.take(65).count() < 64, "Maximal 64 vorbereitete Modrinth-Archive; Ordner manuell prüfen"); }
+            Ok((lock, target))
+        }).await.context("Modrinth-Entwurf konnte nicht vorbereitet werden")??;
+        let _lock = lock;
+        if target.try_exists()? {
+            let metadata = fs::symlink_metadata(&target)?;
+            ensure!(metadata.is_file() && metadata.len() <= 64 * 1024 * 1024, "Vorbereiteter Entwurf ist keine reguläre begrenzte Datei");
+            let (old, names) = liquidlauncher_minecraft::utils::zip_index_with_names(tokio::fs::File::open(&target).await?, "modrinth.index.json", core::modpacks::mrpack::MAX_INDEX).await?;
+            ensure!(old == bytes && names == ["modrinth.index.json"], "Vorbereiteter Entwurf verändert; nicht überschrieben");
+        } else {
+            let temporary = tempfile::NamedTempFile::new_in(target.parent().context("Fehlender Entwurfsordner")?)?;
+            liquidlauncher_minecraft::utils::write_modrinth_index(tokio::fs::File::from_std(temporary.reopen()?), &bytes).await?;
+            temporary.as_file().sync_all()?;
+            temporary.persist_noclobber(&target).map_err(|e| e.error)?;
+        }
+        let archive_path = target.display().to_string();
+        tokio::task::spawn_blocking(move || -> Result<_> {
+            let _lock = _lock;
+            Ok(PreparedModrinth { archive_path, preview: core::modpacks::mrpack::preview(&path, &bytes, &["modrinth.index.json".into()])? })
+        }).await.context("Modrinth-Entwurf konnte nicht geprüft werden")?
+    }).await
+}
+
 // The same bounded archive read and root lease serve preview and download. A
 // download always rereads/revalidates the archive rather than trusting the UI.
 async fn mrpack_input(path: PathBuf, archive_path: String) -> Result<(fs::File, Vec<u8>, Vec<String>)> {
@@ -537,5 +595,5 @@ pub fn run() {
         if let tauri::WindowEvent::CloseRequested { api, .. } = event {
             if window.state::<NovaState>().busy.load(Ordering::SeqCst) { api.prevent_close(); let _ = window.emit("nova-log", "Bitte den laufenden Vorgang abschließen bzw. das Spiel beenden, bevor der Launcher geschlossen wird."); }
         }
-    }).invoke_handler(tauri::generate_handler![nova_mrpack_download, nova_mrpack_preview, nova_modpack_library_load, nova_modpack_library_save, nova_modpack_library_export, nova_modpack_library_remove, nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
+    }).invoke_handler(tauri::generate_handler![nova_modrinth_search, nova_modrinth_versions, nova_modrinth_prepare, nova_mrpack_download, nova_mrpack_preview, nova_modpack_library_load, nova_modpack_library_save, nova_modpack_library_export, nova_modpack_library_remove, nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
 }
