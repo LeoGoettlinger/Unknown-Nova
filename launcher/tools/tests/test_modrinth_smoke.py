@@ -72,6 +72,12 @@ class LiveCdnDriverContracts(unittest.TestCase):
             (data/'active-modpack.json').write_text(json.dumps({'mods': [value['artifact']]}))
             with self.assertRaises(ValueError): smoke.verify_disk(data, pin, value)
 
+    def test_ownership_marker_is_byte_exact_without_windows_newline_translation(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(smoke, 'fetch_pin', side_effect=ValueError('stop before network')):
+            root = Path(tmp); binary = root/'binary'; binary.touch(); data = root/'fresh'
+            with self.assertRaisesRegex(ValueError, 'stop before network'): smoke.run(binary, data)
+            self.assertEqual((data/'cdn-smoke-owned.txt').read_bytes(), smoke.OWNER.encode('utf-8'))
+
     def test_existing_user_data_is_refused_before_metadata_or_native_process(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(smoke, 'fetch_pin') as fetch, patch.object(smoke.subprocess, 'run') as launch:
             root = Path(tmp); binary = root/'binary'; binary.touch(); data = root/'existing'; data.mkdir()

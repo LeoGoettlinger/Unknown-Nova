@@ -101,7 +101,7 @@ def verify_disk(data, pin, value):
 def run(binary, data):
     binary, data = binary.resolve(strict=True), data.resolve()
     data.mkdir(parents=True, exist_ok=False)  # Never reuse user data or stale smoke output.
-    (data/'cdn-smoke-owned.txt').write_text(OWNER, encoding='utf-8')
+    (data/'cdn-smoke-owned.txt').write_bytes(OWNER.encode('utf-8'))
     pin = fetch_pin()
     (data/'cdn-pin.json').write_text(json.dumps(pin, indent=2)+'\n', encoding='utf-8')
     index = {'formatVersion': 1, 'game': 'minecraft', 'versionId': pin['version_id'], 'name': 'Live CDN download only',
