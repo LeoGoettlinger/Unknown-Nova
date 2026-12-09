@@ -1,5 +1,6 @@
 //! Unknown Nova distribution and transactional managed installation.
 //! GPL-3.0-only. Minecraft execution is provided by the retained LiquidLauncher core.
+mod github_catalog;
 pub mod modrinth;
 pub mod profiles;
 pub mod modpacks;
@@ -90,7 +91,7 @@ pub async fn latest(client: &reqwest::Client) -> Result<Manifest> {
 }
 /// Preview inclusion is explicit; stable launchers never silently opt into previews.
 pub async fn latest_in_channel(client: &reqwest::Client, include_previews: bool) -> Result<Manifest> {
-    let releases: Vec<Release> = serde_json::from_slice(&bounded(client, CATALOG, 4 * 1024 * 1024).await?)?;
+    let releases = github_catalog::fetch().await?;
     let mut latest: Option<Manifest> = None;
     for release in releases.into_iter().filter(|r| eligible_release(r, include_previews)) {
         if let Some(asset) = release.assets.iter().find(|a| a.name == MANIFEST_NAME) {
