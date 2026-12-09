@@ -96,11 +96,11 @@ jobs:
           python3 tools/package-smoke.py --package "$package" --install "$RUNNER_TEMP/nova-package-install" --data "$RUNNER_TEMP/nova-installed-smoke"
       # Separate live proof; never executes the downloaded third-party mod.
       # Driver owns a new temp root and enables only its dedicated debug phase.
-      - name: Real native Modrinth CDN transfer and inactive restart (Linux)
+      - name: Real native Modrinth discovery, draft, CDN transfer and inactive restart (Linux)
         if: runner.os == 'Linux'
         shell: bash
         run: xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 python3 tools/modrinth-smoke.py --binary target/debug/unknown-nova-launcher --data "$RUNNER_TEMP/nova-cdn-smoke"
-      - name: Real native Modrinth CDN transfer and inactive restart (Windows and macOS)
+      - name: Real native Modrinth discovery, draft, CDN transfer and inactive restart (Windows and macOS)
         if: runner.os != 'Linux'
         shell: bash
         run: python3 tools/modrinth-smoke.py --binary "target/debug/unknown-nova-launcher${{ runner.os == 'Windows' && '.exe' || '' }}" --data "$RUNNER_TEMP/nova-cdn-smoke"
@@ -111,6 +111,7 @@ jobs:
           path: |
             ${{ runner.temp }}/nova-cdn-smoke/cdn-pin.json
             ${{ runner.temp }}/nova-cdn-smoke/cdn-evidence.json
+            ${{ runner.temp }}/nova-cdn-smoke/modrinth-packs/*.mrpack
             ${{ runner.temp }}/nova-cdn-smoke/cdn-smoke-error.json
             ${{ runner.temp }}/nova-cdn-smoke/native-smoke-cdn-*.json
           if-no-files-found: warn

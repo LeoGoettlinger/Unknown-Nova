@@ -1,4 +1,4 @@
-async function (phase) {
+async function (phase, pin) {
   if (window.__novaCdnStarted || document.querySelector('.shell')?.dataset.ready !== 'true' ||
       document.body.innerText.includes('Design-Vorschau im Browser')) return;
   window.__novaCdnStarted = true;
@@ -14,7 +14,41 @@ async function (phase) {
     assert(!preview.has_overrides && preview.files.length === 1 && preview.files[0].file === 'Cdn-Sodium.jar', 'Unexpected live CDN fixture');
     const before = await invoke('nova_modpack_status');
     assert(before.pack.mods.length === 0 && before.files.every(row => !row.enabled), 'CDN fixture unexpectedly activated');
+    let discovery = null;
     if (phase === 'cdn-fetch') {
+      const projectId = pin.project_id, versionId = pin.version_id;
+      const rejectedConsent = async (name, args) => {
+        let rejected = false;
+        try { await invoke(name, {...args, consent: false}); } catch (e) { rejected = String(e).includes('Zustimmung'); }
+        assert(rejected, `Metadata request accepted without consent: ${name}`);
+      };
+      await rejectedConsent('nova_modrinth_search', {query: 'sodium'});
+      await rejectedConsent('nova_modrinth_versions', {projectId});
+      await rejectedConsent('nova_modrinth_prepare', {projectId, versionId, sourceSha256: '0'.repeat(64), acknowledgeDependencies: true});
+      const hits = await invoke('nova_modrinth_search', {query: 'sodium', consent: true});
+      assert(hits.some(hit => hit.project_id === projectId), 'Real Modrinth search did not find pinned Sodium project');
+      const catalog = await invoke('nova_modrinth_versions', {projectId, consent: true});
+      assert(catalog.project_id === projectId && catalog.license && catalog.title, 'Missing project/license metadata');
+      const selected = catalog.versions.find(entry => entry.version.id === versionId);
+      assert(selected && /^[a-f0-9]{64}$/.test(selected.source_sha256), 'Pinned stable version not present in native API result');
+      assert(selected.version.project_id === projectId && selected.version.sha512 === pin.sha512 && selected.version.size === pin.size && selected.version.url === pin.url, 'Native metadata differs from independent pre-launch pin');
+      const selection = {projectId, versionId, sourceSha256: selected.source_sha256, acknowledgeDependencies: true, consent: true};
+      let staleRejected = false;
+      try { await invoke('nova_modrinth_prepare', {...selection, sourceSha256: selected.source_sha256 === '0'.repeat(64) ? '1'.repeat(64) : '0'.repeat(64)}); }
+      catch (e) { staleRejected = String(e).includes('Versionsmetadaten seit Auswahl verändert'); }
+      assert(staleRejected, 'Native prepare accepted changed metadata pin');
+      const draft = await invoke('nova_modrinth_prepare', selection);
+      const draftFile = `mr-${projectId}-${versionId}.jar`;
+      assert(draft.preview.blocked && !draft.preview.has_overrides && draft.preview.files.length === 1 && draft.preview.files[0].file === draftFile && draft.preview.files[0].downloadable && !draft.preview.files[0].artifact, 'Draft preparation downloaded a JAR or returned an invalid preview');
+      const repeated = await invoke('nova_modrinth_prepare', selection);
+      assert(repeated.archive_path === draft.archive_path && repeated.preview.source_sha256 === draft.preview.source_sha256, 'Repeated preparation changed immutable draft');
+      const reread = await invoke('nova_mrpack_preview', {archivePath: draft.archive_path});
+      assert(reread.source_sha256 === draft.preview.source_sha256 && reread.blocked, 'Generated ZIP does not roundtrip through native preview');
+      const noDownload = await invoke('nova_modpack_status');
+      assert(noDownload.files.length === 0 && noDownload.pack.mods.length === 0, 'Metadata-only discovery downloaded or activated a JAR');
+      discovery = {project_id: projectId, version_id: versionId, metadata_sha256: selected.source_sha256,
+        archive_path: draft.archive_path, archive_source_sha256: draft.preview.source_sha256,
+        consent_checked: true, stale_pin_rejected: true, repeat_unchanged: true, no_jar_before_download: true};
       assert(preview.blocked && preview.files[0].downloadable && !preview.files[0].artifact, 'CDN test must begin with a missing JAR');
       const request = {archivePath, sourceSha256: preview.source_sha256, files: ['Cdn-Sodium.jar'], consent: true};
       let rejected = false;
@@ -40,7 +74,7 @@ async function (phase) {
     const after = await invoke('nova_modpack_status');
     assert(after.pack.mods.length === 0 && after.files.length === 1 && after.files[0].enabled === false && !after.files[0].changed, 'CDN download automatically activated or changed a JAR');
     await report({initial, status: await invoke('nova_status'), artifact: preview.files[0].artifact,
-      source_sha256: preview.source_sha256, download_checked: true, inactive: true,
+      source_sha256: preview.source_sha256, discovery, download_checked: true, inactive: true,
       offline_commands_blocked: phase === 'cdn-restore' ? 9 : 0});
   } catch (e) { await report({error: String(e)}); }
 }

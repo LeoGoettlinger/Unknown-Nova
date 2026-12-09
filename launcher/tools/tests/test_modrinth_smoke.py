@@ -72,6 +72,52 @@ class LiveCdnDriverContracts(unittest.TestCase):
             (data/'active-modpack.json').write_text(json.dumps({'mods': [value['artifact']]}))
             with self.assertRaises(ValueError): smoke.verify_disk(data, pin, value)
 
+    def draft(self, data):
+        pin = smoke.select_pin(self.versions())
+        fingerprint = 'd'*64
+        path = data/'modrinth-packs'/f"{pin['project_id']}-{pin['version_id']}-{fingerprint}.mrpack"
+        path.parent.mkdir()
+        index = {'formatVersion': 1, 'game': 'minecraft', 'versionId': pin['version_id'],
+            'name': 'Modrinth '+pin['project_id'], 'dependencies': {'minecraft': '26.2', 'fabric-loader': '0.19.3'},
+            'files': [{'path': f"mods/mr-{pin['project_id']}-{pin['version_id']}.jar", 'fileSize': pin['size'],
+                       'hashes': {'sha512': pin['sha512']}, 'downloads': [pin['url']]}]}
+        raw = json.dumps(index).encode()
+        with zipfile.ZipFile(path, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr('modrinth.index.json', raw)
+        discovery = {'project_id': pin['project_id'], 'version_id': pin['version_id'], 'metadata_sha256': fingerprint,
+            'archive_path': str(path), 'archive_source_sha256': hashlib.sha256(len(raw).to_bytes(8, 'little')+raw+b'["modrinth.index.json"]').hexdigest(),
+            'consent_checked': True, 'stale_pin_rejected': True, 'repeat_unchanged': True, 'no_jar_before_download': True}
+        return pin, discovery, path
+
+    def test_native_discovery_zip_is_independently_pinned_and_guards_are_mandatory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp).resolve(); pin, discovery, path = self.draft(data)
+            self.assertEqual(smoke.verify_draft(data, pin, discovery), hashlib.sha256(path.read_bytes()).hexdigest())
+            for key, value in [('project_id', 'Other123'), ('version_id', 'Other123'), ('metadata_sha256', ''),
+                               ('archive_path', str(data/'foreign.mrpack')), ('archive_source_sha256', 'a'*64),
+                               ('consent_checked', False), ('stale_pin_rejected', False), ('repeat_unchanged', False), ('no_jar_before_download', False)]:
+                altered = dict(discovery); altered[key] = value
+                with self.assertRaises(ValueError, msg=key): smoke.verify_draft(data, pin, altered)
+            with self.assertRaises(ValueError): smoke.verify_draft(data, pin, None)
+            wrong_pin = dict(pin, size=101)
+            with self.assertRaises(ValueError): smoke.verify_draft(data, wrong_pin, discovery)
+
+    def test_native_draft_rejects_extra_files_archive_members_or_changed_index(self):
+        for issue in ('extra', 'member', 'index', 'duplicate', 'large'):
+            with self.subTest(issue=issue), tempfile.TemporaryDirectory() as tmp:
+                data = Path(tmp).resolve(); pin, discovery, path = self.draft(data)
+                if issue == 'extra': (path.parent/'staging.part').write_bytes(b'partial')
+                elif issue == 'member':
+                    with zipfile.ZipFile(path, 'a') as archive: archive.writestr('overrides/foreign', 'not allowed')
+                elif issue == 'duplicate':
+                    # A second index is forbidden even if it has identical content.
+                    with zipfile.ZipFile(path, 'a') as archive: archive.writestr('modrinth.index.json', '{}')
+                elif issue == 'large':
+                    with zipfile.ZipFile(path, 'w') as archive: archive.writestr('modrinth.index.json', b'x'*(512*1024+1))
+                else:
+                    with zipfile.ZipFile(path, 'w') as archive: archive.writestr('modrinth.index.json', '{}')
+                with self.assertRaises(ValueError): smoke.verify_draft(data, pin, discovery)
+
     def test_ownership_marker_is_byte_exact_without_windows_newline_translation(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(smoke, 'fetch_pin', side_effect=ValueError('stop before network')):
             root = Path(tmp); binary = root/'binary'; binary.touch(); data = root/'fresh'

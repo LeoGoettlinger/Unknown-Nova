@@ -37,10 +37,13 @@ pub fn setup(app: &mut tauri::App, phase: &str) -> Result<()> {
             if std::fs::write(&output, event.payload()).is_ok() { handle.exit(0); }
         }
     });
-    let script = format!("({})({});", include_str!("cdn-smoke.js"), serde_json::to_string(phase)?);
+    let pin_path = base.join("cdn-pin.json"); unknown_nova_core::regular_path(&pin_path)?;
+    ensure!(std::fs::metadata(&pin_path)?.len() <= 16384, "CDN pin too large");
+    let pin: serde_json::Value = serde_json::from_slice(&std::fs::read(pin_path)?)?;
+    let script = format!("({})({}, {});", include_str!("cdn-smoke.js"), serde_json::to_string(phase)?, serde_json::to_string(&pin)?);
     let handle = app.handle().clone();
     std::thread::spawn(move || {
-        for _ in 0..360 {
+        for _ in 0..1200 {
             std::thread::sleep(std::time::Duration::from_millis(500));
             if marker.exists() { return; }
             if let Some(window) = handle.get_webview_window("main") { let _ = window.eval(&script); }

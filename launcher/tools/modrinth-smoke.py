@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Opt-in CI: real native consented CDN download + inactive offline restart, no JAR execution.
+"""Opt-in CI: native Modrinth discovery/draft + CDN download + inactive offline restart.
 
 Select one public Sodium release for 26.2/Fabric from Modrinth metadata, record its
 immutable version/size/SHA-512/CDN URL BEFORE launching the native app. This helper
@@ -76,6 +76,37 @@ def validate(value, phase, data):
     if not re.fullmatch(r'[a-f0-9]{64}', value.get('source_sha256', '')): raise ValueError('Missing archive fingerprint')
 
 
+def verify_draft(data, pin, discovery):
+    """Independently read native ZIP output; never create a discovery archive here."""
+    if not isinstance(discovery, dict): raise ValueError('Missing native discovery proof')
+    for flag in ('consent_checked', 'stale_pin_rejected', 'repeat_unchanged', 'no_jar_before_download'):
+        if discovery.get(flag) is not True: raise ValueError('Missing discovery guard: '+flag)
+    if discovery.get('project_id') != pin['project_id'] or discovery.get('version_id') != pin['version_id']:
+        raise ValueError('Discovery differs from independent project/version pin')
+    metadata_hash = discovery.get('metadata_sha256', '')
+    if not re.fullmatch(r'[a-f0-9]{64}', metadata_hash): raise ValueError('Invalid metadata pin')
+    folder = data/'modrinth-packs'
+    expected = folder/f"{pin['project_id']}-{pin['version_id']}-{metadata_hash}.mrpack"
+    if discovery.get('archive_path') != str(expected): raise ValueError('Unexpected native draft path')
+    if folder.is_symlink() or expected.is_symlink() or not expected.is_file() or expected.stat().st_size > 1024 * 1024:
+        raise ValueError('Missing/nonregular/unbounded native draft')
+    if list(folder.iterdir()) != [expected]: raise ValueError('Unexpected draft or staging files')
+    with zipfile.ZipFile(expected) as archive:
+        entries = archive.infolist()
+        if len(entries) != 1 or entries[0].filename != 'modrinth.index.json' or entries[0].file_size > 512 * 1024:
+            raise ValueError('Native draft must contain exactly one bounded index')
+        with archive.open(entries[0]) as entry: raw = entry.read(512 * 1024 + 1)
+    index = json.loads(raw)
+    expected_index = {'formatVersion': 1, 'game': 'minecraft', 'versionId': pin['version_id'],
+        'name': 'Modrinth '+pin['project_id'], 'dependencies': {'minecraft': '26.2', 'fabric-loader': '0.19.3'},
+        'files': [{'path': f"mods/mr-{pin['project_id']}-{pin['version_id']}.jar", 'fileSize': pin['size'],
+                   'hashes': {'sha512': pin['sha512']}, 'downloads': [pin['url']]}]}
+    if index != expected_index: raise ValueError('Native index differs from independently pinned metadata')
+    digest = hashlib.sha256(len(raw).to_bytes(8, 'little')+raw+b'["modrinth.index.json"]').hexdigest()
+    if discovery.get('archive_source_sha256') != digest: raise ValueError('Native draft fingerprint mismatch')
+    return hashlib.sha256(expected.read_bytes()).hexdigest()
+
+
 def verify_disk(data, pin, value):
     jar = data/'custom-mods/26.2'/TARGET
     if jar.is_symlink() or not jar.is_file() or jar.stat().st_size != pin['size']: raise ValueError('Missing/nonregular/wrong-sized native CDN result')
@@ -112,10 +143,12 @@ def run(binary, data):
         output.writestr('modrinth.index.json', json.dumps(index))
     original = hashlib.sha256(archive.read_bytes()).hexdigest()
     first = None
+    discovery = None
+    draft_hash = None
     for phase in ('cdn-fetch', 'cdn-restore'):
         env = dict(os.environ, NOVA_NATIVE_SMOKE_DIR=str(data), NOVA_NATIVE_SMOKE_PHASE=phase, NOVA_MODRINTH_LIVE_SMOKE='1')
         command = [str(binary)] + (['--offline'] if phase == 'cdn-restore' else [])
-        completed = subprocess.run(command, env=env, capture_output=True, text=True, errors='replace', timeout=210)
+        completed = subprocess.run(command, env=env, capture_output=True, text=True, errors='replace', timeout=630)
         if completed.returncode:
             detail = (completed.stdout+'\n'+completed.stderr)[-12000:]
             error = data/'cdn-smoke-error.json'
@@ -123,12 +156,18 @@ def run(binary, data):
             raise ValueError(f'Real native {phase} exited {completed.returncode}: {detail}')
         value = json.loads((data/f'native-smoke-{phase}.json').read_text(encoding='utf-8'))
         validate(value, phase, data)
+        if phase == 'cdn-fetch':
+            discovery = value.get('discovery')
+            draft_hash = verify_draft(data, pin, discovery)
+        elif value.get('discovery') is not None:
+            raise ValueError('Offline phase must not invent a live discovery proof')
+        if verify_draft(data, pin, discovery) != draft_hash: raise ValueError('Draft changed after offline restart')
         digest = verify_disk(data, pin, value)
         if first and first != digest: raise ValueError('CDN JAR changed after offline restart')
         first = digest
         if hashlib.sha256(archive.read_bytes()).hexdigest() != original: raise ValueError('CDN test archive changed')
         print(f'PASS actual native {phase}: pinned public CDN bytes verified, inactive, no mod execution', flush=True)
-    (data/'cdn-evidence.json').write_text(json.dumps({'schema': 1, 'live_cdn_verified': True, 'inactive': True,
+    (data/'cdn-evidence.json').write_text(json.dumps({'schema': 2, 'live_discovery_verified': True, 'draft_archive_sha256': draft_hash, 'discovery': discovery, 'live_cdn_verified': True, 'inactive': True,
         'mod_executed': False, 'jar_sha256': first, 'offline_gates': 9, 'os_network_isolation': False, 'pin': pin}, indent=2)+'\n', encoding='utf-8')
 
 
