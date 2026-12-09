@@ -46,8 +46,9 @@ class LauncherWorldDriverTests(unittest.TestCase):
             env = {'GITHUB_ACTIONS': 'true', 'NOVA_CATALOG_JOB_TOKEN': token}
             with self.assertRaises(ValueError): smoke.catalog_stdin(env, phase, source)
             self.assertNotIn(token, str(env))
-        for value in ['short', token+'\n', token+':', 'x'*257]:
+        for value in ['short', token+'\n', token+':', 'x'*4097]:
             with self.assertRaises(ValueError): smoke.catalog_stdin({'GITHUB_ACTIONS': 'true', 'NOVA_CATALOG_JOB_TOKEN': value}, 'create', 'public')
+        self.assertEqual(smoke.catalog_stdin({'GITHUB_ACTIONS': 'true', 'NOVA_CATALOG_JOB_TOKEN': 'test_only.fake-token~123+/=='}, 'create', 'public'), 'test_only.fake-token~123+/==')
         env = {'NOVA_CATALOG_CI_AUTH': 'stdin', 'GH_TOKEN': 'remove'}
         self.assertIsNone(smoke.catalog_stdin(env, 'restore', 'public')); self.assertEqual(env, {})
 

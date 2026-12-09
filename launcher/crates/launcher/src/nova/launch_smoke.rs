@@ -6,7 +6,10 @@ use tauri::{Listener, Manager};
 static CATALOG_AUTH: std::sync::OnceLock<reqwest::header::HeaderValue> = std::sync::OnceLock::new();
 pub fn catalog_authorization() -> Option<&'static reqwest::header::HeaderValue> { CATALOG_AUTH.get() }
 fn authorization(token: &str) -> Result<reqwest::header::HeaderValue> {
-    ensure!((16..=256).contains(&token.len()) && token.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_'), "Invalid CI catalog authorization input");
+    ensure!((16..=4096).contains(&token.len()) && {
+        let body = token.trim_end_matches('=');
+        !body.is_empty() && body.bytes().all(|b| b.is_ascii_alphanumeric() || b"-._~+/".contains(&b))
+    }, "Invalid CI catalog authorization input");
     let mut header = reqwest::header::HeaderValue::from_str(&format!("Bearer {token}"))?;
     header.set_sensitive(true); Ok(header)
 }
@@ -30,7 +33,7 @@ pub fn setup(app: &mut tauri::App, phase: &str) -> Result<()> {
         ensure!(fs::read(base.join("launcher-smoke-owned.txt"))? == b"Unknown Nova disposable launcher-to-world CI data v1\n", "Invalid CI data ownership");
         use std::io::Read;
         let mut token = String::new();
-        std::io::stdin().take(257).read_to_string(&mut token)?;
+        std::io::stdin().take(4097).read_to_string(&mut token)?;
         let header = authorization(&token)?;
         ensure!(CATALOG_AUTH.set(header).is_ok(), "CI catalog authorization already initialized");
         eprintln!("CI catalog authorization enabled via stdin; fixed API request only, not release assets or game environment");
@@ -92,6 +95,8 @@ pub fn setup(app: &mut tauri::App, phase: &str) -> Result<()> {
 mod tests {
     #[test] fn ci_header_is_sensitive_and_never_accepts_controls_or_arbitrary_headers() {
         let header = super::authorization("test_only_fake_token_123").unwrap();
+        assert!(super::authorization("test_only.fake-token~123+/==").is_ok());
+        assert!(super::authorization(&"x".repeat(4097)).is_err());
         assert!(header.is_sensitive()); assert!(!format!("{header:?}").contains("test_only"));
         for bad in ["short", "test_only_fake_token\n", "Bearer test_only_fake", "test_only_fake_token:other"] { assert!(super::authorization(bad).is_err()); }
     }

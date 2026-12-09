@@ -29,9 +29,12 @@ def catalog_stdin(env, phase, source):
     env.pop('GITHUB_TOKEN', None)
     env.pop('NOVA_CATALOG_CI_AUTH', None)
     if token is None: return None
-    if (phase != 'create' or source != 'public' or env.get('GITHUB_ACTIONS') != 'true'
-            or not re.fullmatch(r'[A-Za-z0-9_]{16,256}', token)):
-        raise ValueError('Invalid CI catalog authorization scope/input')
+    if phase != 'create' or source != 'public':
+        raise ValueError('CI catalog authorization requires public create phase')
+    if env.get('GITHUB_ACTIONS') != 'true':
+        raise ValueError('CI catalog authorization requires GitHub Actions')
+    if not 16 <= len(token) <= 4096 or not re.fullmatch(r'[A-Za-z0-9._~+/-]+=*', token):
+        raise ValueError('Unsupported CI bearer-token format/size (value not logged)')
     env['NOVA_CATALOG_CI_AUTH'] = 'stdin'  # Mode only, not the credential.
     return token
 
