@@ -271,3 +271,10 @@ Bedienung, Datenschutzgrenzen und offene manuelle Tests: [UI-Integrationsstand](
 - [ ] Kein vollständiger Pack-/Modrinth-Such-/Update-/Overrideabschluss und keine zusätzlichen Proxy-/physischen UI-/Eigentümerabnahmen daraus ableiten. Keine Ausführung/Kompatibilitätsfreigabe von Sodium; Module/26.3 weiterhin zurückgestellt.
 
 - Abschließende separate [Spielmatrix 48369522141](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48369522141): acht Jobs erfolgreich einschließlich öffentlicher Windows-/Linux-Weltneustarts und separatem Fixture-Weltjob; macOS Intel weiterhin bestätigter virtueller Grafikfehler (GLFW/Vulkan/Exit 255), insgesamt nicht grün. Der vorherige Linux-GitHub-403 wiederholte sich hier nicht. Kein Ersatz für physische Mac-Spiel-/Konto-/Signier-/UI-Abnahme.
+
+## Fortsetzung: Modrinth-Suche und gepinnte Versionsentwürfe
+
+- [x] Aktive Such-/Versionsauswahl aus LiquidLauncher-Konzept adaptiert: bewusste API-Zustimmung, Fabric-26.2/stabil/clientfähig, feste API ohne Redirects, begrenzte Antworten, Lizenz-/Abhängigkeitsanzeige. Keine lokalen Hash-Uploads oder Hintergrundabfragen.
+- [x] Explizite Version plus SHA-256-Metadatenpin; vor lokalem Ein-Mod-`.mrpack`-Entwurf erneut abfragen/vergleichen. Erforderliche Abhängigkeiten/Konflikte brauchen Kenntnisnahme; kein automatischer Resolver. JAR-Download und aktive Auswahl weiterhin getrennt.
+- [x] Quellstand `c621f6e`: lokal 184 Tests/UIbuild bestanden. Native Launcher-CI [48396385618](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48396385618) auf Windows/Linux/macOS vollständig erfolgreich, einschließlich Rusttests, Installer, neun Offline-Gates und bestehendem realem CDN-Transfer/deaktiviertem Neustart.
+- [ ] Separate neue Such-/Versions-/Entwurfs-Live-API-Abnahme, vollständige Pack-Overrides/Abhängigkeits-/Updateverwaltung, Empfehlungen und Eigentümer-/physische Abnahmen bleiben offen. Launcher ist noch nicht vollständig abgeschlossen; keine neuen Clientmodule oder 26.3-Portierung in diesem Inkrement.
