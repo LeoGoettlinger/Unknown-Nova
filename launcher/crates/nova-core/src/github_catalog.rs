@@ -134,7 +134,11 @@ mod tests {
                         Err(e) => panic!("missing catalog test request: {e}"),
                     }
                 };
+                // Windows may inherit the listener's nonblocking mode. The
+                // bounded fixture reader itself deliberately uses blocking I/O.
+                stream.set_nonblocking(false).unwrap();
                 stream.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+                stream.set_write_timeout(Some(Duration::from_secs(5))).unwrap();
                 let mut bytes = Vec::new(); let mut chunk = [0; 4096];
                 while !bytes.windows(4).any(|w| w == b"\r\n\r\n") {
                     let n = stream.read(&mut chunk).unwrap(); if n == 0 { break; } bytes.extend_from_slice(&chunk[..n]);
