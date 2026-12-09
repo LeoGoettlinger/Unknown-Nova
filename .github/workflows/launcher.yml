@@ -52,6 +52,9 @@ jobs:
       - name: Check native launcher
         shell: bash
         run: bash tools/ci-cargo.sh check --locked -p unknown-nova-launcher
+      - name: Native debug helper unit tests (no account or network)
+        shell: bash
+        run: bash tools/ci-cargo.sh test --locked -p unknown-nova-launcher --bin unknown-nova-launcher
       - name: Native debug build
         shell: bash
         run: bash tools/ci-cargo.sh build --locked -p unknown-nova-launcher
