@@ -115,3 +115,5 @@ Nur Linux hat dabei tatsächliche OS-Netzwerkisolation. Windows prüft den Offli
 ### Modrinth-Suche (neuer Quellstand)
 
 Unter **Mods & Modpacks**: Metadatenverbindung ausdrücklich erlauben, bewusst suchen, Projektversionen/Lizenz laden und eine stabile Fabric-26.2-Version auswählen. Abhängigkeiten separat prüfen; keine automatische Auflösung. „Entwurf vorbereiten“ lädt die ausgewählte Version nochmals und vergleicht den Metadatenpin, erzeugt aber nur ein lokales Ein-Mod-`.mrpack`. JAR-Download und aktive Auswahl darunter getrennt bestätigen. Offline sind alle API-Schritte gesperrt. Keine Vollpack-/Overrideinstallation oder automatische Updates. Native Validierung dieses neuen Inkrements siehe `VALIDATION.md`; nicht Bestandteil der unveränderten veröffentlichten Preview.
+
+Der neue Such-/Versions-/Entwurfsablauf ist inzwischen mit echten API-Abfragen und unabhängigem ZIP-/Hashnachweis auf Windows, Linux und macOS bestanden: [48406969381](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48406969381), Quellstand `cd7fb40`. Kein Ersatz für physische UI-/Konten-/Modkompatibilitätsabnahmen.
