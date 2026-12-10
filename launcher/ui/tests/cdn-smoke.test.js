@@ -50,7 +50,7 @@ test('live CDN script invokes the actual transfer then verifies inactive persist
     assert.equal(env.reports[0].error, undefined);
     assert.equal(env.reports[0].download_checked, true);
     assert.equal(env.reports[0].inactive, true);
-    assert.equal(env.reports[0].offline_commands_blocked, phase === 'cdn-restore' ? 9 : 0);
+    assert.equal(env.reports[0].offline_commands_blocked, phase === 'cdn-restore' ? 10 : 0);
     assert.ok(!env.calls.some(([name]) => ['nova_play', 'nova_modpack_apply'].includes(name)));
     if (phase === 'cdn-fetch') assert.ok(env.calls.some(([name, args]) => name === 'nova_mrpack_download' && args.consent === true));
     await exercise(env.window, env.document, phase); assert.equal(env.reports.length, 1);

@@ -14,7 +14,7 @@ SENTINEL = Path('instances/default/saves/foreign-world/sentinel.txt')
 
 def validate(value, phase, data):
     before_ram, before_offline, after_ram, after_offline = PHASES[phase]
-    if value.get('phase') != phase or value.get('offline_commands_blocked') != 9 or value.get('local_profile_checked') is not True or value.get('modpack_checked') is not True or value.get('library_checked') is not True or value.get('mrpack_checked') is not True or value.get('download_guards_checked') is not True:
+    if value.get('phase') != phase or value.get('offline_commands_blocked') != 10 or value.get('local_profile_checked') is not True or value.get('modpack_checked') is not True or value.get('library_checked') is not True or value.get('mrpack_checked') is not True or value.get('download_guards_checked') is not True:
         raise ValueError('Missing native offline gate checks')
     for name, ram, offline in [('initial', before_ram, before_offline), ('status', after_ram, after_offline)]:
         status = value[name]

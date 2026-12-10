@@ -15,3 +15,22 @@ export function prepareRequest(catalog, id, consent, acknowledged) {
 export function dependencyLabel(kind) {
   return ({required: 'Erforderlich', optional: 'Optional', incompatible: 'Inkompatibel', embedded: 'Eingebettet'})[kind] || 'Unbekannt';
 }
+export function addToCollection(collection, catalog, id) {
+  const entry = chosenVersion(catalog, id);
+  if (!entry || !/^[A-Za-z0-9]{8}$/.test(entry.version.id) || !/^[a-f0-9]{64}$/.test(entry.source_sha256)) throw new Error('Aktuelle Version ausdrücklich auswählen');
+  if (catalog.project_id === 'P7dR8mSH') throw new Error('Fabric API wird von Nova verwaltet');
+  if (collection.length >= 16 || collection.some(item => item.project_id === catalog.project_id)) throw new Error('Maximal 16 verschiedene Projekte; alte Version zuerst entfernen');
+  return [...collection, {project_id: catalog.project_id, version_id: entry.version.id, source_sha256: entry.source_sha256,
+    title: catalog.title, number: entry.version.number, license: catalog.license, dependencies: entry.version.dependencies}];
+}
+export function collectionRequest(collection, consent) {
+  if (consent !== true) throw new Error('Modrinth-Metadatenverbindung bestätigen');
+  if (!collection.length || collection.length > 16) throw new Error('1 bis 16 Projekte auswählen');
+  const projects = new Set();
+  const selections = collection.map(item => {
+    if (!/^[A-Za-z0-9]{8}$/.test(item.project_id) || !/^[A-Za-z0-9]{8}$/.test(item.version_id) || !/^[a-f0-9]{64}$/.test(item.source_sha256) || projects.has(item.project_id)) throw new Error('Ungültige/doppelte Projektauswahl');
+    projects.add(item.project_id);
+    return {project_id: item.project_id, version_id: item.version_id, source_sha256: item.source_sha256};
+  });
+  return {selections, consent: true};
+}

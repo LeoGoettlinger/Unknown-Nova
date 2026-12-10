@@ -39,3 +39,39 @@ test('UI has explicit native metadata steps, no browser API fetch or automatic s
   assert.doesNotMatch(prepare, /nova_mrpack_download|nova_modpack_apply/);
   assert.match(prepare, /mrNetworkConsent = false/);
 });
+
+test('collection requires deliberate additions and strips UI metadata from IPC', async () => {
+  const {addToCollection, collectionRequest} = await import('../src/lib/modrinth.js');
+  const data = {...catalog([]), title: 'Sodium', license: 'LGPL'};
+  const original = [];
+  assert.throws(() => addToCollection(original, data, ''), /auswählen/);
+  const collection = addToCollection(original, data, 'Version1');
+  assert.equal(original.length, 0);
+  assert.equal(collection.length, 1);
+  assert.throws(() => collectionRequest(collection, false), /bestätigen/);
+  assert.deepEqual(collectionRequest(collection, true), {selections: [{project_id: 'AANobbMI', version_id: 'Version1', source_sha256: 'a'.repeat(64)}], consent: true});
+});
+test('duplicate projects and managed Fabric API cannot be added to collection', async () => {
+  const {addToCollection} = await import('../src/lib/modrinth.js');
+  const data = catalog([]), one = addToCollection([], data, 'Version1');
+  assert.throws(() => addToCollection(one, data, 'Version1'), /verschiedene Projekte/);
+  assert.throws(() => addToCollection([], {...data, project_id: 'P7dR8mSH'}, 'Version1'), /Nova verwaltet/);
+  assert.throws(() => addToCollection(Array(16).fill({project_id: 'Other123'}), data, 'Version1'), /16/);
+});
+test('collection preparation rejects empty invalid duplicate and oversized choices', async () => {
+  const {collectionRequest} = await import('../src/lib/modrinth.js');
+  const good = {project_id: 'AANobbMI', version_id: 'Version1', source_sha256: 'a'.repeat(64)};
+  for (const invalid of [[], [good, good], Array(17).fill(good), [{...good, version_id: '../bad'}], [{...good, source_sha256: 'bad'}]]) {
+    assert.throws(() => collectionRequest(invalid, true));
+  }
+});
+test('collection UI navigates explicit dependency IDs without choosing or downloading automatically', async () => {
+  const app = await readFile(new URL('../src/App.svelte', import.meta.url), 'utf8');
+  assert.match(app, /loadModrinthVersions\(dep.project_id, dep.version_id\)/);
+  assert.match(app, /modrinthVersionId = ''/);
+  assert.match(app, /modrinthCollection = \[\]/);
+  const prepare = app.slice(app.indexOf('const prepareModrinthCollection'), app.indexOf('const previewMrpack'));
+  assert.match(prepare, /nova_modrinth_prepare_set/);
+  assert.doesNotMatch(prepare, /nova_mrpack_download|nova_modpack_apply/);
+  assert.match(prepare, /mrNetworkConsent = false/);
+});

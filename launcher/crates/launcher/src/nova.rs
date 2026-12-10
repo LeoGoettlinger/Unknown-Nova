@@ -92,21 +92,33 @@ async fn nova_modrinth_search(state: State<'_, NovaState>, query: String, consen
     modrinth_action(&state, consent, core::modrinth::search(&query)).await
 }
 #[tauri::command]
-async fn nova_modrinth_versions(state: State<'_, NovaState>, project_id: String, consent: bool) -> Result<core::modrinth::Versions, String> {
-    modrinth_action(&state, consent, core::modrinth::versions(&project_id)).await
+async fn nova_modrinth_versions(state: State<'_, NovaState>, project_id: Option<String>, version_id: Option<String>, consent: bool) -> Result<core::modrinth::Versions, String> {
+    modrinth_action(&state, consent, core::modrinth::version_choices(project_id.as_deref(), version_id.as_deref())).await
 }
 #[derive(Serialize)]
-struct PreparedModrinth { archive_path: String, preview: core::modpacks::mrpack::Preview }
+struct PreparedModrinth { archive_path: String, preview: core::modpacks::mrpack::Preview, managed_dependencies: Vec<String> }
 #[tauri::command]
 async fn nova_modrinth_prepare(state: State<'_, NovaState>, project_id: String, version_id: String, source_sha256: String, acknowledge_dependencies: bool, consent: bool) -> Result<PreparedModrinth, String> {
     modrinth_action(&state, consent, async {
         let version = core::modrinth::selected(&project_id, &version_id, &source_sha256).await?;
         let bytes = core::modrinth::index(&version, acknowledge_dependencies)?.into_bytes();
+        prepare_modrinth_archive(bytes, format!("{project_id}-{version_id}-{source_sha256}.mrpack"), Vec::new()).await
+    }).await
+}
+#[tauri::command]
+async fn nova_modrinth_prepare_set(state: State<'_, NovaState>, selections: Vec<core::modrinth::selection::Choice>, consent: bool) -> Result<PreparedModrinth, String> {
+    modrinth_action(&state, consent, async {
+        let draft = core::modrinth::selection::prepare(selections).await?;
+        prepare_modrinth_archive(draft.bytes, format!("selection-{}.mrpack", draft.source_sha256), draft.managed_dependencies).await
+    }).await
+}
+async fn prepare_modrinth_archive(bytes: Vec<u8>, filename: String, managed_dependencies: Vec<String>) -> Result<PreparedModrinth> {
+    ensure!(filename.len() <= 128 && filename.ends_with(".mrpack") && filename.bytes().all(|b| b.is_ascii_alphanumeric() || b"-.".contains(&b)), "Ungültiger Entwurfsname");
         let path = root()?; let lock_path = path.clone();
         let (lock, target) = tokio::task::spawn_blocking(move || -> Result<_> {
             let lock = core::acquire(&lock_path)?;
             let directory = lock_path.join("modrinth-packs"); core::regular_path(&directory)?; fs::create_dir_all(&directory)?;
-            let target = directory.join(format!("{project_id}-{version_id}-{source_sha256}.mrpack")); core::regular_path(&target)?;
+            let target = directory.join(filename); core::regular_path(&target)?;
             if !target.try_exists()? { ensure!(fs::read_dir(&directory)?.take(65).count() < 64, "Maximal 64 vorbereitete Modrinth-Archive; Ordner manuell prüfen"); }
             Ok((lock, target))
         }).await.context("Modrinth-Entwurf konnte nicht vorbereitet werden")??;
@@ -125,9 +137,8 @@ async fn nova_modrinth_prepare(state: State<'_, NovaState>, project_id: String, 
         let archive_path = target.display().to_string();
         tokio::task::spawn_blocking(move || -> Result<_> {
             let _lock = _lock;
-            Ok(PreparedModrinth { archive_path, preview: core::modpacks::mrpack::preview(&path, &bytes, &["modrinth.index.json".into()])? })
+            Ok(PreparedModrinth { archive_path, managed_dependencies, preview: core::modpacks::mrpack::preview(&path, &bytes, &["modrinth.index.json".into()])? })
         }).await.context("Modrinth-Entwurf konnte nicht geprüft werden")?
-    }).await
 }
 
 // The same bounded archive read and root lease serve preview and download. A
@@ -601,5 +612,5 @@ pub fn run() {
         if let tauri::WindowEvent::CloseRequested { api, .. } = event {
             if window.state::<NovaState>().busy.load(Ordering::SeqCst) { api.prevent_close(); let _ = window.emit("nova-log", "Bitte den laufenden Vorgang abschließen bzw. das Spiel beenden, bevor der Launcher geschlossen wird."); }
         }
-    }).invoke_handler(tauri::generate_handler![nova_modrinth_search, nova_modrinth_versions, nova_modrinth_prepare, nova_mrpack_download, nova_mrpack_preview, nova_modpack_library_load, nova_modpack_library_save, nova_modpack_library_export, nova_modpack_library_remove, nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
+    }).invoke_handler(tauri::generate_handler![nova_modrinth_prepare_set, nova_modrinth_search, nova_modrinth_versions, nova_modrinth_prepare, nova_mrpack_download, nova_mrpack_preview, nova_modpack_library_load, nova_modpack_library_save, nova_modpack_library_export, nova_modpack_library_remove, nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
 }

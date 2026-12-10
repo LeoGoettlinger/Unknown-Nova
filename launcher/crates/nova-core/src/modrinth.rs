@@ -1,6 +1,7 @@
 //! Modrinth search/version selection adapted from LiquidLauncher's modrinth.rs.
 //! Original concept: CCBlueX and contributors, GPL-3.0-or-later; Nova: GPL-3.0-only.
-//! No account, hash lookup, automatic dependency resolution, download or activation.
+//! No account, hash lookup, automatic version choices, download or activation.
+pub mod selection;
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -92,21 +93,40 @@ struct License { id: String, name: String }
 struct Project { id: String, title: String, project_type: String, client_side: String, license: License }
 #[derive(Serialize)]
 pub struct Versions { pub project_id: String, pub title: String, pub license: String, pub versions: Vec<PinnedVersion>, pub omitted: usize }
-pub async fn versions(project: &str) -> Result<Versions> {
-    id(project)?; let client = client()?;
+pub async fn versions(project: &str) -> Result<Versions> { version_choices(Some(project), None).await }
+/// Explicit dependency navigation can name an exact version even when its project
+/// is absent or the version is older than the normal 20-entry listing.
+pub async fn version_choices(project: Option<&str>, version: Option<&str>) -> Result<Versions> {
+    ensure!(project.is_some() || version.is_some(), "Projekt oder genaue Abhängigkeitsversion erforderlich");
+    if let Some(p) = project { id(p)?; } if let Some(v) = version { id(v)?; }
+    let client = client()?;
+    let exact: Option<RawVersion> = if let Some(v) = version { Some(get(&client, endpoint(&format!("version/{v}"), &[])?).await?) } else { None };
+    let project = project.map(str::to_owned).or_else(|| exact.as_ref().map(|v| v.project_id.clone())).context("Projekt fehlt")?;
+    id(&project)?;
     let info: Project = get(&client, endpoint(&format!("project/{project}"), &[])?).await?;
     ensure!(info.id == project && info.project_type == "mod" && ["required", "optional"].contains(&info.client_side.as_str()), "Kein clientfähiges Modrinth-Modprojekt");
-    let raw: Vec<RawVersion> = get(&client, endpoint(&format!("project/{project}/version"), &[("loaders", "[\"fabric\"]"), ("game_versions", "[\"26.2\"]")])?).await?;
-    ensure!(raw.len() <= 512, "Zu viele Modrinth-Versionen");
-    let count = raw.len(); let mut versions: Vec<_> = raw.into_iter().filter_map(|v| normalize(v, project).ok()).collect();
-    versions.sort_by(|a,b| b.published.cmp(&a.published).then_with(|| b.id.cmp(&a.id)));
-    versions.truncate(20); let omitted = count - versions.len();
-    let versions = versions.into_iter().map(Version::pin).collect::<Result<_>>()?;
-    Ok(Versions { project_id: project.into(), title: text(&info.title, 128), license: format!("{} · {}", text(&info.license.id, 64), text(&info.license.name, 128)), versions, omitted })
+    let versions = if let Some(raw) = exact {
+        ensure!(Some(raw.id.as_str()) == version, "API liefert andere Abhängigkeitsversion");
+        vec![normalize(raw, &project)?]
+    } else {
+        let raw: Vec<RawVersion> = get(&client, endpoint(&format!("project/{project}/version"), &[("loaders", "[\"fabric\"]"), ("game_versions", "[\"26.2\"]")])?).await?;
+        ensure!(raw.len() <= 512, "Zu viele Modrinth-Versionen");
+        // Count omitted entries below, including unsupported/beta versions.
+        let count = raw.len();
+        let mut supported: Vec<_> = raw.into_iter().filter_map(|v| normalize(v, &project).ok()).collect();
+        supported.sort_by(|a,b| b.published.cmp(&a.published).then_with(|| b.id.cmp(&a.id)));
+        supported.truncate(20);
+        let omitted = count - supported.len();
+        return Ok(Versions { project_id: project.into(), title: text(&info.title, 128), license: format!("{} · {}", text(&info.license.id, 64), text(&info.license.name, 128)),
+            versions: supported.into_iter().map(Version::pin).collect::<Result<_>>()?, omitted });
+    };
+    Ok(Versions { project_id: project.into(), title: text(&info.title, 128), license: format!("{} · {}", text(&info.license.id, 64), text(&info.license.name, 128)),
+        versions: versions.into_iter().map(Version::pin).collect::<Result<_>>()?, omitted: 0 })
 }
 pub async fn selected(project: &str, version: &str, fingerprint: &str) -> Result<Version> {
     id(project)?; id(version)?; crate::checksum(fingerprint)?;
     let raw: RawVersion = get(&client()?, endpoint(&format!("version/{version}"), &[])?).await?;
+    ensure!(raw.id == version, "API liefert andere ausgewählte Version");
     let pinned = normalize(raw, project)?.pin()?;
     ensure!(pinned.source_sha256 == fingerprint, "Versionsmetadaten seit Auswahl verändert; Versionen erneut laden");
     Ok(pinned.version)
