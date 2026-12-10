@@ -75,3 +75,9 @@ Solange diese realen Prüfungen fehlen, bleibt „komplett fertig / stabil / sig
 ## Kataloginkrement `1f51348`
 
 Native Drei-OS-Prüfung [48417161449](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48417161449) vollständig erfolgreich einschließlich Katalog-/sensitiver-Header-/nativer Hilfstests, Paket- und Modrinth-Liveprüfungen. Öffentliches Windows-/Linux-Spiel mit Erstinstallation und Offline-Neustart in [48417161444](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48417161444) bestanden; Gesamtspielmatrix weiterhin 8/9, MacIntel GLFW/Vulkanfehler offen. Der öffentliche CI-Katalogzugriff ist jetzt ausdrücklich mit kurzlebigem nur lesendem Jobtoken über stdin isoliert. Nicht als unbegrenzter anonymer Produktionszugriff ausgeben: Releasepfad bleibt tokenfrei, Fehler werden ehrlich diagnostiziert, kein alter Katalog als Erfolg ausgegeben. Vollständige Launcherabnahme weiterhin nicht erreicht.
+
+## Abhängigkeitssammlung `788fff4`
+
+- Native Sammlung prüft vor lokalem Entwurf alle bewusst gewählten Versionspins erneut; fehlende Pflichtverweise, exakte Versionskonflikte, explizite Inkompatibilität und eingebettete Dubletten blockieren. Keine automatische Auswahl/Downloads/Aktivierung.
+- Fünf neue Graphprüfungen, zehn native Offline-Gates und bestehende Desktop-/Paket-/CDNprüfungen auf drei OS in [48494917457](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48494917457) bestanden. Lokal 192 Tests/UIbuild.
+- [48494917560](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48494917560) Spielmatrix 8/9; Windows/Linux öffentliche Welt-/Offlineprüfungen bestanden, MacIntel GLFW/Vulkan offen. Neue Sammlung selbst noch ohne separaten Live-Mehrmod-/physischen UI-Nachweis. Kein vollständiger Versionsbereichs-/Kompatibilitäts-/Override-/Updateabschluss.
