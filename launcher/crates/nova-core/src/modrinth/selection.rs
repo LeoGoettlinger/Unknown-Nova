@@ -48,8 +48,14 @@ fn assemble(mut versions: Vec<Version>) -> Result<Draft> {
                 // For the managed API, an exact incompatible ID cannot be proven
                 // absent from our own JAR; fail conservatively rather than guess.
                 "incompatible" => ensure!(known && !provided && !versions.iter().any(|v| matches(dep, v)), "Inkompatible/unklare Abhängigkeit von {}; Sammlung nicht vorbereitet", version.project_id),
-                "embedded" => ensure!(!provided && !versions.iter().any(|v| matches(dep, v)), "Eingebettete Abhängigkeit von {} zusätzlich gewählt; Doppelinstallation vermeiden", version.project_id),
-                "optional" => {},
+                "embedded" => ensure!(!provided && !versions.iter().any(|v| dep.project_id.as_ref().is_some_and(|p| *p == v.project_id) || matches(dep, v)), "Eingebettete Abhängigkeit von {} zusätzlich gewählt; Doppelinstallation vermeiden", version.project_id),
+                "optional" => {
+                    if let Some(project) = &dep.project_id {
+                        if let Some(chosen) = versions.iter().find(|v| v.project_id == *project) {
+                            ensure!(matches(dep, chosen), "Optionale Abhängigkeit von {} ist gewählt, aber mit anderer exakter Version", version.project_id);
+                        }
+                    }
+                },
                 _ => anyhow::bail!("Unbekannte Abhängigkeitsart"),
             }
         }
@@ -87,6 +93,10 @@ mod tests {
             let mut a=version("ProjectA","VersionA"); a.dependencies=vec![dep(kind,Some("ProjectB"),None)];
             assert!(assemble(vec![a,version("ProjectB","VersionB")]).is_err());
         }
+        let mut embedded=version("ProjectA","VersionA"); embedded.dependencies=vec![dep("embedded",Some("ProjectB"),Some("OlderVer"))];
+        assert!(assemble(vec![embedded,version("ProjectB","VersionB")]).is_err());
+        let mut optional=version("ProjectA","VersionA"); optional.dependencies=vec![dep("optional",Some("ProjectB"),Some("OlderVer"))];
+        assert!(assemble(vec![optional,version("ProjectB","VersionB")]).is_err());
         let a=version("ProjectA","VersionA"); assert!(assemble(vec![a.clone(),a.clone()]).is_err());
         for kind in ["required","incompatible"] { let mut a=a.clone(); a.dependencies=vec![dep(kind,None,None)]; assert!(assemble(vec![a]).is_err()); }
     }
