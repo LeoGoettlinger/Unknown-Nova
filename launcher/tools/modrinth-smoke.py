@@ -3,7 +3,8 @@
 
 Select one public Sodium release for 26.2/Fabric from Modrinth metadata, record its
 immutable version/size/SHA-512/CDN URL BEFORE launching the native app. This helper
-never downloads the JAR itself; only nova_mrpack_download may create it.
+never downloads the JAR itself; the full-content nova_pack_instance_download
+IPC must create it without installing/selecting the pack.
 """
 import argparse
 import hashlib

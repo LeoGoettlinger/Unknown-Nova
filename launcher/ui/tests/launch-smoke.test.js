@@ -78,7 +78,7 @@ test('public input uses real install IPC before play, never a preinstalled fixtu
   await exercise(stale.window, stale.document, 'game-create', 'public');
   assert.equal(typeof stale.reports[0].error, 'string');
 });
-test('offline restart verifies all eleven network gates', async () => {
+test('offline restart verifies all twelve network gates', async () => {
   const env = environment('game-restore', {publicSource: true});
   await exercise(env.window, env.document, 'game-restore', 'public');
   assert.equal(env.reports[0].offline_commands_blocked, 12);

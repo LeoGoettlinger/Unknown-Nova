@@ -133,11 +133,11 @@ Details/Limits/Mutabilität siehe `VALIDATION.md`. Lokal 232 Tests/UI-Build best
 
 Spielweltabnahme erweitert und für Linux bestätigt (Quellstand `8ab409c`, siehe Ergebnis unten): Der Fixture-Launcher-Welttest installiert/wählt nun über echte IPC eine isolierte Packinstanz, verwendet einen zulässigen Text-Override als initialen Phasen-Seed, speichert eine echte Welt dort und öffnet sie nach Launcher-/Spielneustart offline erneut. Der öffentliche Preview-Test bleibt separat ein Standardinstanztest. Rust/Python verlangen den ausgewählten Pfad, erhaltene Modkopie/Seeds/Planidentität und unveränderte Standardinstanz. Ausschließlich Testharness-Änderung im Java-Testquellbaum, keine Client-Module geändert. Lokale Prüfsuite: 65 Node + 62 Launcher-Python + 105 Client-Python = 232 Tests erfolgreich, UI-Build/diff erfolgreich; neue Rust-/native Ergebnisse inzwischen wie unten belegt bestätigt.
 
-### Fehlende JARs bei Override-Packinstanzen (neue native Abnahme offen)
+### Fehlende JARs bei Override-Packinstanzen (native Drei-OS-Abnahme bestanden)
 
 - [x] Vollständige Offline-Quellenprüfung trotz fehlender Pflichtmods, separater kompletter Inhaltspin.
 - [x] Separat zugestimmte, ausdrücklich gewählte CDN-Transfers; gemeinsame Größen-/Hash-/Fabric-/No-clobber-/Herkunftssicherungen, keine Installation/Auswahl/Seedkopie.
 - [x] Legacy-Override-Download-/JAR-only-Aktivierungssperren erhalten, alle nativen Offline-Gate-Suiten um neuen Onlinebefehl auf zwölf erweitert.
-- [ ] Neue Rust-/native Drei-OS-Live-CDN-/Desktop-/Paketmatrix und Spielregression bestätigen.
+- [x] Quellstand `8939d70`, [48873977479](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48873977479): alle vier Jobs erfolgreich, neue Rust-/native Drei-OS-Live-CDN-/Desktop-/Paketprüfungen bestanden. [Spielregression 48873977478](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48873977478) 8/9: isolierter Linux-Packweltstart/Offline-Neustart und öffentliche Windows-/Linux-Spieltests erfolgreich, erneut bekannter Mac-Intel-GLFW/Vulkan-Fehler. Kein Mac-Spielerfolg oder Ausführung der live heruntergeladenen CDN-JAR behauptet.
 
 Lokal 236 Tests/UI-Build/diff erfolgreich. Optionale Instanzmodauswahl/allgemeine Abhängigkeiten und weiterer Packumfang bleiben offen. Genauer Teilumfang und Grenzen siehe `VALIDATION.md`.
