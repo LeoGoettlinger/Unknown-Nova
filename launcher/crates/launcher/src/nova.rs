@@ -10,6 +10,8 @@ use unknown_nova_core as core;
 use core::profiles::Selection;
 
 #[cfg(debug_assertions)]
+mod live_replacement_smoke;
+#[cfg(debug_assertions)]
 mod replacement_smoke;
 #[cfg(debug_assertions)]
 mod collection_smoke;
@@ -83,7 +85,7 @@ async fn modrinth_action<T>(state: &NovaState, consent: bool, task: impl std::fu
     let _busy = Busy::enter(state).map_err(error)?;
     if !consent { return Err("Modrinth-Datenverbindung benötigt ausdrückliche Zustimmung".into()); }
     #[cfg(debug_assertions)]
-    if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some() && !(cdn_smoke::download_allowed().map_err(error)? || collection_smoke::metadata_allowed().map_err(error)?) { return Err("Native smoke test: Modrinth API disabled".into()); }
+    if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some() && !(cdn_smoke::download_allowed().map_err(error)? || live_replacement_smoke::download_allowed().map_err(error)? || collection_smoke::metadata_allowed().map_err(error)?) { return Err("Native smoke test: Modrinth API disabled".into()); }
     let (sender, cancelled) = oneshot::channel(); *state.cancel_work.lock().unwrap() = Some(sender);
     let result = tokio::select! {
         result = task => result.map_err(error),
@@ -250,7 +252,7 @@ async fn nova_mrpack_download(window: Window, state: State<'_, NovaState>, archi
             }).await.context("Downloadvorprüfung fehlgeschlagen")??;
             let _lock = lock;
             #[cfg(debug_assertions)]
-            if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some() && !cdn_smoke::download_allowed()? { anyhow::bail!("Native smoke test: Modrinth network disabled"); }
+            if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some() && !(cdn_smoke::download_allowed()? || live_replacement_smoke::download_allowed()?) { anyhow::bail!("Native smoke test: Modrinth network disabled"); }
             let client = core::modpacks::mrpack::download::client()?;
             for transfer in transfers {
                 let _ = window.emit("nova-log", format!("Modrinth-Download prüfen: {} (bleibt deaktiviert)", transfer.file));

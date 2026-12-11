@@ -153,3 +153,7 @@ Vor Vorschau und Übernahme werden beide lokalen Belege/Hashes, die exakte aktiv
 Keine signierte Herkunftsbestätigung, keine allgemeine Versionsbereichs-/Abhängigkeitsauflösung. Fehlende Legacybelege und defekte aktive Dateien müssen zunächst bewusst geklärt werden. Rückwechsel oder Laden der Sicherung prüft alle benötigten Dateien erneut. Native Abnahme dieses Inkrements siehe `VALIDATION.md`; unveränderte veröffentlichte Preview enthält diesen neuen Quellstand nicht.
 
 Für Quellstand `b9c00c4` ist die [native Drei-OS-Abnahme 48787760336](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48787760336) vollständig grün: neuer Hin-/Rückwechsel mit drei echten Prozessstarts und synthetischen Offline-Fixtures sowie bestehende Paket-/Live-API-/CDN-Prüfungen. Lokal 214 Tests und UI-Build bestanden. Keine Ausführung der synthetischen Mods; physische UI und allgemeine Abhängigkeitskompatibilität bleiben offen.
+
+### Zusätzliche Live-Versionswechselabnahme
+
+Der neue CI-Pfad `tools/live-replacement-smoke.py` ergänzt die synthetische Offline-Wechselprüfung um zwei echte, unabhängig gepinnte stabile Modrinth-/Sodium-Versionen: produktiver API-/Entwurfs-/CDN-Download, erneute Originaldateibestätigung, expliziter Wechsel, Offline-Neustart, Rückwechsel und weiterer Neustart. Dateien werden nicht ausgeführt. Eine separate synthetische Zusatzmod prüft ausschließlich den Erhalt anderer aktiver Einträge. Drei-OS-Live-Ergebnis noch ausstehend; siehe `VALIDATION.md`. Keine Modkompatibilitätsgarantie, keine neue Previewveröffentlichung.

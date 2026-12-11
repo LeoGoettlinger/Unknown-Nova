@@ -6,6 +6,7 @@ use tauri::{Listener, Manager};
 pub fn setup(app: &mut tauri::App) -> Result<()> {
     if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_none() { return Ok(()); }
     let phase = std::env::var("NOVA_NATIVE_SMOKE_PHASE")?;
+    if phase.starts_with("live-replacement-") { return super::live_replacement_smoke::setup(app, &phase); }
     if phase.starts_with("replacement-") { return super::replacement_smoke::setup(app, &phase); }
     if phase == "collection-fetch" || phase == "collection-restore" { return super::collection_smoke::setup(app, &phase); }
     if phase == "cdn-fetch" || phase == "cdn-restore" { return super::cdn_smoke::setup(app, &phase); }
