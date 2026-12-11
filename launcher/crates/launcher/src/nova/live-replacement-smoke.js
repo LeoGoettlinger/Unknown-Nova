@@ -20,7 +20,7 @@ async function (phase, pin) {
         await reject('nova_modrinth_versions', {projectId: pin.project_id, versionId: entry.version_id, consent: false}, 'Zustimmung');
         const catalog = await invoke('nova_modrinth_versions', {projectId: pin.project_id, versionId: entry.version_id, consent: true});
         const selected = catalog.versions[0];
-        assert(catalog.project_id === pin.project_id && catalog.versions.length === 1 && catalog.title && catalog.license && selected.version.id === entry.version_id && selected.version.url === entry.url && selected.version.size === entry.size && selected.version.sha512 === entry.sha512, 'Exact API identity differs from independent pin');
+        assert(catalog.project_id === pin.project_id && catalog.versions.length === 1 && catalog.title && catalog.license && selected.version.id === entry.version_id && selected.version.published === entry.published && selected.version.url === entry.url && selected.version.size === entry.size && selected.version.sha512 === entry.sha512, 'Exact API identity differs from independent pin');
         const draft = await invoke('nova_modrinth_prepare', {projectId: pin.project_id, versionId: entry.version_id, sourceSha256: selected.source_sha256, acknowledgeDependencies: true, consent: true});
         assert(draft.preview.files.length === 1 && draft.preview.files[0].file === entry.target && draft.preview.files[0].downloadable, 'Wrong draft/missing-file state');
         const request = {archivePath: draft.archive_path, sourceSha256: draft.preview.source_sha256, files: [entry.target], consent: true};

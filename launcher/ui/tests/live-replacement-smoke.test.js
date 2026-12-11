@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const source = await readFile(new URL('../../crates/launcher/src/nova/live-replacement-smoke.js', import.meta.url), 'utf8');
 const exercise = new Function('window', 'document', 'phase', 'pin', `return (${source})(phase, pin);`);
-const pin = {project_id: 'AANobbMI', old: {version_id: 'Version1', target: 'mr-AANobbMI-Version1.jar', url: 'https://cdn.modrinth.com/data/AANobbMI/versions/Version1/old.jar', size: 200, sha512: 'a'.repeat(128)}, new: {version_id: 'Version2', target: 'mr-AANobbMI-Version2.jar', url: 'https://cdn.modrinth.com/data/AANobbMI/versions/Version2/new.jar', size: 300, sha512: 'b'.repeat(128)}};
+const pin = {project_id: 'AANobbMI', old: {version_id: 'Version1', published: '2026-01-01T00:00:00Z', target: 'mr-AANobbMI-Version1.jar', url: 'https://cdn.modrinth.com/data/AANobbMI/versions/Version1/old.jar', size: 200, sha512: 'a'.repeat(128)}, new: {version_id: 'Version2', published: '2026-01-02T00:00:00Z', target: 'mr-AANobbMI-Version2.jar', url: 'https://cdn.modrinth.com/data/AANobbMI/versions/Version2/new.jar', size: 300, sha512: 'b'.repeat(128)}};
 function environment(phase, issue = '') {
   const calls = [], reports = [], backups = new Map();
   const artifact = entry => ({file: entry.target, size: entry.size, sha256: 'c'.repeat(64)});
@@ -35,7 +35,7 @@ function environment(phase, issue = '') {
     if (offline) {if (issue === 'offline') return;throw 'Offline-Modus aktiv';}
     if (!args.consent) {if (issue === 'consent') return {};throw 'Zustimmung';}
     const entry = entries.find(e => e.version_id === args.versionId || e.target === args.files?.[0]);
-    if (name === 'nova_modrinth_versions') return {project_id: pin.project_id, title: 'Sodium', license: 'LGPL', versions: [{source_sha256: 'd'.repeat(64), version: {id: entry.version_id, ...entry, size: issue === 'metadata' ? 100 : entry.size}}]};
+    if (name === 'nova_modrinth_versions') return {project_id: pin.project_id, title: 'Sodium', license: 'LGPL', versions: [{source_sha256: 'd'.repeat(64), version: {id: entry.version_id, ...entry, published: issue === 'date' ? '2027-01-01T00:00:00Z' : entry.published, size: issue === 'metadata' ? 100 : entry.size}}]};
     if (name === 'nova_modrinth_prepare') return {archive_path: `/live/${entry.version_id}.mrpack`, preview: preview(entry)};
     if (name === 'nova_mrpack_download') {
       if (downloaded.has(entry.target)) throw 'Datei existiert';
@@ -60,7 +60,7 @@ test('live replacement script downloads two explicit versions, rechecks API iden
   }
 });
 test('live replacement script rejects missing consent, wrong metadata, activation, API failures, stale approval or absent origin', async () => {
-  for (const issue of ['consent','metadata','auto-activate','identity','candidate','confirmation','stale','backup','offline','origin','changed']) {
+  for (const issue of ['consent','metadata','date','auto-activate','identity','candidate','confirmation','stale','backup','offline','origin','changed']) {
     const env = environment('live-replacement-forward', issue);await exercise(env.window, env.document, 'live-replacement-forward', pin);
     assert.ok(env.reports[0].error, issue);assert.equal(env.reports[0].replacement_checked, undefined);
   }
