@@ -37,7 +37,10 @@ public final class LauncherSmokeClient implements ClientModInitializer {
     @Override public void onInitializeClient() {
         try {
             if (!Boolean.getBoolean("unknownnova.launcherSmoke")) throw new IllegalStateException("Test-only launcher harness");
-            phase = Files.readString(Path.of("launcher-game-phase.txt")).strip();
+            // Isolated-pack create uses a real data-only override seed. No production module changes.
+            Path phaseFile = Files.exists(Path.of("launcher-game-phase.txt"))
+                ? Path.of("launcher-game-phase.txt") : Path.of("config/launcher-game-phase.txt");
+            phase = Files.readString(phaseFile).strip();
             if (!phase.equals("create") && !phase.equals("restore")) throw new IllegalStateException("Invalid phase");
             var loader = FabricLoader.getInstance();
             if (loader.isDevelopmentEnvironment()) throw new IllegalStateException("Not a production session");

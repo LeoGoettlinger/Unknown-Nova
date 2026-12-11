@@ -22,6 +22,18 @@ OWNED = 'Unknown Nova disposable launcher-to-world CI data v1\n'
 SENTINEL = Path('instances/default/saves/foreign-world/sentinel.txt')
 
 
+def game_directory(data):
+    pointer = data/'selected-pack-instance.json'
+    if not pointer.exists(): return data/'instances/default'
+    if pointer.is_symlink(): raise ValueError('Symlink instance selection')
+    identity = json.loads(pointer.read_text(encoding='utf-8'))
+    if identity is None: return data/'instances/default'
+    if not isinstance(identity, str) or not re.fullmatch(r'[0-9a-f]{64}', identity): raise ValueError('Invalid selected game identity')
+    game = data/'pack-instances'/identity/'game'
+    if any(p.is_symlink() for p in [data/'pack-instances', game.parent, game]): raise ValueError('Symlink game target')
+    return game
+
+
 def catalog_stdin(env, phase, source):
     """Do not put CI credentials in child args, files, webview or game environment."""
     token = env.pop('NOVA_CATALOG_JOB_TOKEN', None)
@@ -73,7 +85,7 @@ def host_platform():
 
 def validate_java_proof(data, phase, manifest):
     """Require the actual JVM to be the new pinned Temurin in this launcher's own cache."""
-    proof = json.loads((data/f'instances/default/launcher-java-{phase}.json').read_text(encoding='utf-8'))
+    proof = json.loads((game_directory(data)/f'launcher-java-{phase}.json').read_text(encoding='utf-8'))
     if proof.get('phase') != phase or proof.get('java_feature') != 25:
         raise ValueError('Wrong actual JVM phase or Java major')
     os_name, arch = host_platform()
@@ -128,6 +140,7 @@ def run(binary, data, phase, release=None, harness=None, source='fixture'):
                             'fileSize': harness.stat().st_size, 'downloads': ['https://cdn.modrinth.com/fixture-never-fetched.jar']}]}
         with zipfile.ZipFile(data/'world-harness.mrpack', 'w', compression=zipfile.ZIP_DEFLATED) as archive:
             archive.writestr('modrinth.index.json', json.dumps(index))
+            if source == 'fixture': archive.writestr('overrides/config/launcher-game-phase.txt', 'create')
 
         sentinel = data/SENTINEL
         sentinel.parent.mkdir(parents=True)
@@ -138,7 +151,7 @@ def run(binary, data, phase, release=None, harness=None, source='fixture'):
             raise ValueError('Not our disposable smoke data')
         if not (data/'native-smoke-game-create.json').is_file():
             raise ValueError('Create phase has not passed')
-        if not (data/'instances/default/saves/nova-launcher-disposable/level.dat').is_file():
+        if not (game_directory(data)/'saves/nova-launcher-disposable/level.dat').is_file():
             raise ValueError('No saved world to reopen')
         saved_source = (data/'launcher-smoke-source.txt').read_text(encoding='utf-8')
         if saved_source not in ('fixture', 'public'): raise ValueError('Unknown saved source')
@@ -161,10 +174,10 @@ def require_loopback_namespace():
 
 def execute_phase(binary, data, phase, source):
     marker = data/f'native-smoke-game-{phase}.json'
-    game_marker = data/f'instances/default/launcher-world-{phase}-pass.txt'
+    game_marker = game_directory(data)/f'launcher-world-{phase}-pass.txt'
     if marker.exists() or game_marker.exists():
         raise ValueError('Refusing stale launcher/game result')
-    (data/'instances/default/launcher-game-phase.txt').write_text(phase, encoding='utf-8')
+    (game_directory(data)/'launcher-game-phase.txt').write_text(phase, encoding='utf-8')
     if phase == 'create' and ((data/'minecraft-cache').exists() or (data/'profile-selection.json').exists()):
         raise ValueError('Create must start without a Minecraft/Java cache or profile preference')
     before = (data/'installed.json').read_bytes() if phase == 'restore' else None
@@ -172,15 +185,17 @@ def execute_phase(binary, data, phase, source):
     catalog_input = catalog_stdin(env, phase, source)
     completed = subprocess.run([str(binary)] + (['--offline'] if phase == 'restore' else []), env=env,
                                input=catalog_input, capture_output=True, text=True, errors='replace', timeout=960)
+    game = game_directory(data)
+    game_marker = game/f'launcher-world-{phase}-pass.txt'
     log = completed.stdout + '\n' + completed.stderr
     (data/f'launcher-smoke-{phase}.log').write_text(log, encoding='utf-8')
     if completed.returncode:
         error = data/'native-smoke-error.json'
         if error.is_file(): log += '\n' + error.read_text(encoding='utf-8')
-        game_log = data/'instances/default/logs/latest.log'
+        game_log = game/'logs/latest.log'
         if game_log.is_file(): log += '\nGAME LOG:\n' + game_log.read_text(encoding='utf-8', errors='replace')[-16000:]
-        reports = sorted((data/'instances/default/crash-reports').glob('*-client.txt'))
-        reports += sorted((data/'instances/default').glob('hs_err_pid*.log'))
+        reports = sorted((game/'crash-reports').glob('*-client.txt'))
+        reports += sorted(game.glob('hs_err_pid*.log'))
         if sys.platform == 'darwin':
             diagnostics = Path.home()/'Library/Logs/DiagnosticReports'
             # Disposable CI runner only; native JVM failure may not make a Minecraft report.
@@ -193,7 +208,7 @@ def execute_phase(binary, data, phase, source):
     proof = game_marker.read_text(encoding='utf-8')
     if f'phase={phase}' not in proof or 'server gold block verified' not in proof:
         raise ValueError('Missing server-side world persistence proof')
-    if not (data/'instances/default/saves/nova-launcher-disposable/level.dat').is_file():
+    if not (game_directory(data)/'saves/nova-launcher-disposable/level.dat').is_file():
         raise ValueError('Game did not save a real world')
     if (data/SENTINEL).read_text(encoding='utf-8') != 'retain-user-data':
         raise ValueError('Foreign world changed')
@@ -204,17 +219,30 @@ def execute_phase(binary, data, phase, source):
     selection = json.loads((data/'profile-selection.json').read_text(encoding='utf-8'))
     if selection != {'schema': 1, 'profile': {'kind': 'offline', 'name': 'Local_Nova'}}:
         raise ValueError('Profile created through native IPC was not persisted')
-    pack = json.loads((data/'active-modpack.json').read_text(encoding='utf-8'))
+    if source == 'fixture':
+        instance_id = json.loads((data/'selected-pack-instance.json').read_text(encoding='utf-8'))
+        if value.get('instance_id') != instance_id or game == data/'instances/default': raise ValueError('Isolated world instance not selected')
+        plan = json.loads((game.parent/'installation.json').read_text(encoding='utf-8'))
+        if hashlib.sha256(json.dumps(plan, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest() != instance_id: raise ValueError('Instance identity differs')
+        pack = plan['pack']
+        if (data/'active-modpack.json').exists(): raise ValueError('Isolated pack touched standard mod selection')
+        if (data/'instances/default/saves/nova-launcher-disposable').exists(): raise ValueError('World created in default instead of isolated instance')
+        if (game/'config/launcher-game-phase.txt').read_text(encoding='utf-8') != 'create': raise ValueError('Pack seed not installed/preserved')
+    else:
+        pack = json.loads((data/'active-modpack.json').read_text(encoding='utf-8'))
     harness = data/'custom-mods/26.2/unknown-nova-launcher-harness.jar'
     expected = {'file': harness.name, 'sha256': hashlib.sha256(harness.read_bytes()).hexdigest(), 'size': harness.stat().st_size}
     if pack['mods'] != [expected] or value.get('modpack') != pack:
         raise ValueError('Harness not explicitly selected/persisted through modpack IPC')
+    if source == 'fixture':
+        copy = game.parent/'custom-mods/26.2'/harness.name
+        if copy.read_bytes() != harness.read_bytes(): raise ValueError('Installed harness mod copy differs')
     with zipfile.ZipFile(data/'world-harness.mrpack') as archive:
         index = json.loads(archive.read('modrinth.index.json'))
     entry = index['files'][0]
     if entry['fileSize'] != harness.stat().st_size or entry['hashes']['sha512'] != hashlib.sha512(harness.read_bytes()).hexdigest():
         raise ValueError('mrpack index does not identify world harness')
-    if (data/'instances/default/mods/unknown-nova-launcher-harness.jar').exists():
+    if (game/'mods/unknown-nova-launcher-harness.jar').exists():
         raise ValueError('Test harness bypassed modpack selection')
     java_proof = validate_java_proof(data, phase, installed['manifest'])
     java_state = data/'managed-java-proof.json'

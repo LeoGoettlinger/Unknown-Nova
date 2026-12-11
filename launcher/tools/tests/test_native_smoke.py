@@ -97,3 +97,42 @@ class OverridePreparationProofs(unittest.TestCase):
         script = (root/'launcher/crates/launcher/src/nova/native-smoke.js').read_text()
         for marker in ['nova_mrpack_overrides_preview', 'nova_mrpack_overrides_prepare', 'override-symlink', 'overrides_checked: true']:
             self.assertIn(marker, script)
+
+
+class InstanceInstallationProofs(unittest.TestCase):
+    def installation(self, data):
+        prepared, _ = OverridePreparationProofs.fixture(self, data)
+        # Use a real independently checkable required local mod in this proof fixture.
+        jar = b'local-jar-fixture'
+        mods = data/'custom-mods/26.2';mods.mkdir(parents=True)
+        (mods/'Smoke-Extra.jar').write_bytes(jar)
+        # Existing preparation pin is deliberately checked separately by verify_preparation.
+        # verify_instance crosschecks this saved seed plan and index-derived pack name.
+        with zipfile.ZipFile(data/'import-overrides.mrpack') as archive:
+            content = [(e.filename, archive.read(e)) for e in archive.infolist()]
+        with zipfile.ZipFile(data/'import-overrides.mrpack', 'w') as archive:
+            for name, payload in content:
+                archive.writestr(name, json.dumps({'name':'Native Smoke Pack'}) if name == 'modrinth.index.json' else payload)
+        plan = {'schema': 1, 'overrides': prepared['preview'], 'pack': {'schema':1, 'name':'Native Smoke Pack', 'minecraft':'26.2', 'loader':'fabric', 'mods':[{'file':'Smoke-Extra.jar','sha256':hashlib.sha256(jar).hexdigest(),'size':len(jar)}]}}
+        identity = hashlib.sha256(json.dumps(plan,separators=(',', ':')).encode()).hexdigest()
+        target=data/'pack-instances'/identity
+        (target/'game/config').mkdir(parents=True);(target/'game/config/test.json').write_bytes(b'{"side":"client"}')
+        (target/'custom-mods/26.2').mkdir(parents=True);(target/'custom-mods/26.2/Smoke-Extra.jar').write_bytes(jar)
+        (target/'installation.json').write_text(json.dumps(plan))
+        (data/'selected-pack-instance.json').write_text(json.dumps(identity))
+        entry={'id':identity,'name':plan['pack']['name'],'directory':str(target/'game')}
+        return entry,plan,target
+
+    def test_copied_bytes_identity_tree_and_selection_are_checked(self):
+        for issue in ['none','jar','seed','extra','selection','descriptor','path']:
+            with self.subTest(issue=issue), tempfile.TemporaryDirectory() as tmp:
+                data=Path(tmp).resolve();entry,plan,target=self.installation(data)
+                if issue=='jar': (target/'custom-mods/26.2/Smoke-Extra.jar').write_bytes(b'bad')
+                if issue=='seed': (target/'game/config/test.json').write_bytes(b'bad')
+                if issue=='extra': (target/'extra').write_bytes(b'bad')
+                if issue=='selection': (data/'selected-pack-instance.json').write_text('null')
+                if issue=='descriptor': (target/'installation.json').write_text('{}')
+                if issue=='path': entry['directory']=str(data/'instances/default')
+                if issue=='none': smoke.verify_instance(data,entry,plan,'fresh')
+                else:
+                    with self.assertRaises(ValueError): smoke.verify_instance(data,entry,plan,'fresh')

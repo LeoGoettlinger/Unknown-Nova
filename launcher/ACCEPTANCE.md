@@ -130,3 +130,5 @@ Separate Spielregression zu `7dc60fb`: [48855390956](https://github.com/LeoGoett
 - [ ] Breiterer Packumfang, fehlende Mods bei Override-Packs separat sicher beziehen, optionale Modauswahl, allgemeine Abhängigkeits-/Konfliktauflösung.
 
 Details/Limits/Mutabilität siehe `VALIDATION.md`. Kein fertiger universeller Packinstaller behauptet.
+
+Spielweltabnahme erweitert (noch nicht bestätigt): Der Fixture-Launcher-Welttest installiert/wählt nun über echte IPC eine isolierte Packinstanz, verwendet einen zulässigen Text-Override als initialen Phasen-Seed, speichert eine echte Welt dort und öffnet sie nach Launcher-/Spielneustart offline erneut. Der öffentliche Preview-Test bleibt separat ein Standardinstanztest. Rust/Python verlangen den ausgewählten Pfad, erhaltene Modkopie/Seeds/Planidentität und unveränderte Standardinstanz. Ausschließlich Testharness-Änderung im Java-Testquellbaum, keine Client-Module geändert. Lokale Prüfsuite: 65 Node + 62 Launcher-Python + 105 Client-Python = 232 Tests erfolgreich, UI-Build/diff erfolgreich; neue Rust-/native Ergebnisse weiter offen.

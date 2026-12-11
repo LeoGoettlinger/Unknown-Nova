@@ -161,3 +161,16 @@ class LauncherWorldDriverTests(unittest.TestCase):
         shell = (TOOLS/'offline-launch-smoke.sh').read_text()
         self.assertIn('setpriv --reuid=', shell)
         self.assertIn('ip -o link show', shell)
+
+
+class IsolatedGamePathProofs(unittest.TestCase):
+    def test_default_explicit_default_and_safe_selected_game_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp).resolve()
+            self.assertEqual(smoke.game_directory(data), data/'instances/default')
+            pointer = data/'selected-pack-instance.json'
+            pointer.write_text('null'); self.assertEqual(smoke.game_directory(data), data/'instances/default')
+            pointer.write_text(json.dumps('a'*64)); self.assertEqual(smoke.game_directory(data), data/'pack-instances'/('a'*64)/'game')
+            for bad in ['../default', 'A'*64, [], 1]:
+                pointer.write_text(json.dumps(bad))
+                with self.assertRaises(ValueError): smoke.game_directory(data)

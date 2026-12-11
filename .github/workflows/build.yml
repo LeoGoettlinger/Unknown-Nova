@@ -326,6 +326,13 @@ jobs:
             ${{ runner.temp }}/nova-launcher-world/instances/default/launcher-world-*.txt
             ${{ runner.temp }}/nova-launcher-world/instances/default/logs/latest.log
             ${{ runner.temp }}/nova-launcher-world/instances/default/crash-reports/*.txt
+            ${{ runner.temp }}/nova-launcher-world/selected-pack-instance.json
+            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/installation.json
+            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/game/launcher-java-*.json
+            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/game/launcher-world-*.txt
+            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/game/config/launcher-game-phase.txt
+            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/game/logs/latest.log
+            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/game/crash-reports/*.txt
           if-no-files-found: warn
 
   published-client-game-smoke:
@@ -471,6 +478,13 @@ jobs:
             ${{ runner.temp }}/nova-launcher-world/instances/default/launcher-world-*.txt
             ${{ runner.temp }}/nova-launcher-world/instances/default/logs/latest.log
             ${{ runner.temp }}/nova-launcher-world/instances/default/crash-reports/*.txt
+            ${{ runner.temp }}/nova-launcher-world/selected-pack-instance.json
+            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/installation.json
+            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/game/launcher-java-*.json
+            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/game/launcher-world-*.txt
+            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/game/config/launcher-game-phase.txt
+            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/game/logs/latest.log
+            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/game/crash-reports/*.txt
           if-no-files-found: warn
 
   launcher-distribution-smoke:

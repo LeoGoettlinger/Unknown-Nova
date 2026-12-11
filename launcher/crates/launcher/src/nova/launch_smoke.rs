@@ -69,12 +69,16 @@ pub fn setup(app: &mut tauri::App, phase: &str) -> Result<()> {
             handle.exit(3); return;
         }
         let game_phase = expected_phase.strip_prefix("game-").unwrap();
+        let Ok((game, _)) = unknown_nova_core::modpacks::instances::launch(&expected) else {handle.exit(4);return;};
+        let selected = unknown_nova_core::modpacks::instances::selected(&expected).ok().flatten();
+        let fixture = fs::read_to_string(expected.join("launcher-smoke-source.txt")).is_ok_and(|s|s=="fixture");
+        let selection_ok = if fixture {selected.as_deref().is_some_and(|id|value["instance_id"].as_str()==Some(id))} else {selected.is_none() && value["instance_id"].is_null()};
         let status = &value["status"];
-        if started.load(Ordering::SeqCst) && value["launched"] == true
+        if selection_ok && started.load(Ordering::SeqCst) && value["launched"] == true
             && status["account"]["name"] == "Local_Nova" && status["account"]["microsoft"] == false
             && !status["installed"].is_null()
-            && expected.join(format!("instances/default/launcher-world-{game_phase}-pass.txt")).is_file()
-            && expected.join("instances/default/saves/nova-launcher-disposable/level.dat").is_file() {
+            && game.join(format!("launcher-world-{game_phase}-pass.txt")).is_file()
+            && game.join("saves/nova-launcher-disposable/level.dat").is_file() {
             if fs::write(&result_path, event.payload()).is_ok() { handle.exit(0); }
         } else { handle.exit(4); }
     });

@@ -7,13 +7,19 @@ const exercise = new Function('window', 'document', 'phase', 'inputSource', `ret
 function environment(phase, {fail = false, preview = false, ready = true, account = true, publicSource = false, modIssue = ''} = {}) {
   const calls = [], reports = [];
   const artifact = {file: 'unknown-nova-launcher-harness.jar', sha256: 'a'.repeat(64), size: 100};
-  let pack = {schema: 1, name: 'Test', minecraft: '26.2', loader: 'fabric', mods: phase === 'game-restore' || modIssue === 'implicit' ? [artifact] : []};
+  let pack = {schema: 1, name: 'Test', minecraft: '26.2', loader: 'fabric', mods: (publicSource && phase === 'game-restore') || modIssue === 'implicit' ? [artifact] : []};
   let selected = phase === 'game-restore';
   let installed = !publicSource || phase === 'game-restore';
+  let instanceInstalled = !publicSource && phase === 'game-restore', instanceSelected = instanceInstalled ? 'b'.repeat(64) : null;
+  const entry = {id: 'b'.repeat(64), name: 'Launcher World Harness'};
   const window = {__TAURI_INTERNALS__: {invoke: async (name, args) => {
     calls.push([name, args]);
     if (name.startsWith('nova_modrinth_')) throw 'Offline-Modus aktiv';
     if (name === 'nova_modpack_status') return {pack, files: [{artifact, present: modIssue !== 'missing', changed: modIssue === 'changed', enabled: pack.mods.length === 1}]};
+    if (name === 'nova_pack_instance_preview') return {pack: {...pack, mods: modIssue === 'mrpack' ? [] : [artifact]}, overrides: {source_sha256: 'a'.repeat(64), files: [{path: 'config/launcher-game-phase.txt'}]}};
+    if (name === 'nova_pack_instances') return {selected: instanceSelected, entries: instanceInstalled ? [entry] : []};
+    if (name === 'nova_pack_instance_install') { instanceInstalled = true; return entry; }
+    if (name === 'nova_pack_instance_select') { instanceSelected = args.id; return; }
     if (name === 'nova_mrpack_preview') return {name: 'Launcher World Harness', blocked: modIssue === 'mrpack', files: [{required: true, artifact}]};
     if (name === 'nova_modpack_apply') { pack = JSON.parse(args.manifest); return {pack}; }
     if (name === 'nova_verify_files') return {managed_files: 4, additional_mods: modIssue === 'verification' ? 0 : 1};
@@ -86,8 +92,10 @@ test('world harness uses explicit modpack IPC before play and restores it withou
     assert.equal(env.reports[0].mrpack_checked, true);
     assert.equal(env.reports[0].files_verified, true);
     assert.equal(env.reports[0].modpack.mods[0].file, 'unknown-nova-launcher-harness.jar');
-    assert.ok(env.calls.some(([name]) => name === 'nova_mrpack_preview'));
-    const selected = env.calls.findIndex(([name]) => name === 'nova_modpack_apply');
+    assert.ok(env.calls.some(([name]) => name === 'nova_pack_instance_preview'));
+    assert.equal(env.reports[0].instance_id, 'b'.repeat(64));
+    assert.ok(!env.calls.some(([name]) => name === 'nova_modpack_apply'));
+    const selected = env.calls.findIndex(([name]) => name === 'nova_pack_instance_select');
     const play = env.calls.findIndex(([name]) => name === 'nova_play');
     if (phase === 'game-create') assert.ok(selected >= 0 && selected < play);
     else assert.equal(selected, -1);
