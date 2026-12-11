@@ -151,11 +151,11 @@ Lokal 236 Tests/UI-Build/diff erfolgreich. Optionale Instanzmodauswahl/allgemein
 
 Lokal 241 Tests/UI-Build/diff erfolgreich. Allgemeine Versionsbereichs-/Abhängigkeitsauflösung und weiterer Packumfang bleiben offen; Details `VALIDATION.md`.
 
-### Packs ohne Client-Seeds (Abnahme läuft)
+### Packs ohne Client-Seeds (Drei-OS-/Linux-Spielabnahme bestanden)
 
 - [x] Interne vollständige Inhaltsprüfung/isolierte Installation ohne Overrides, eigenes leeres `game/`; volle Inhalts-/Planpins und separate Auswahl beibehalten.
 - [x] Datenquarantäne bleibt nichtleer, alte erforderliche-Mod-/Instanzformate bleiben erhalten.
 - [x] Native Drei-Instanz-/Neustart-/unabhängige Archiv-/Baumprüfung sowie seedlose echte Linux-Weltfixture erweitert; lokal 246 Tests/UI-Build/diff bestanden.
-- [ ] Neue Rust-/native Drei-OS-/Debugpaket-Abnahme und echter seedloser Linux-Spielweltstart/Offline-Neustart für diesen Stand. Frühere Erfolge gelten nicht als neue Abnahme.
+- [x] Quellstand `fa95b8f`: native Drei-OS-/Debugpaket-/Neustartabnahme [48880693983](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48880693983) **alle vier Jobs erfolgreich**. Spielmatrix [48880694040](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48880694040) **8/9**: echter seedloser Linux-Packweltstart und Wiederöffnung derselben Welt nach netzwerklosem Neustart sowie öffentliche Windows-/Linux-Spieltests erfolgreich. Nur macOS-Intel-Job `150323324697` fehlgeschlagen, erneut bestätigte `GLFW_ERROR: 0x10009`, `VK_ERROR_INITIALIZATION_FAILED` und `Failed to allocate VkBuffer`. Kein Mac-Spielerfolg oder allgemeine Modkompatibilität behauptet.
 
 Launcher bleibt vor Modulentwicklung; allgemeiner Solver/weiterer Packumfang und bekannte Mac-Grafik-/Konto-/Signier-/physische Abnahmen offen.
