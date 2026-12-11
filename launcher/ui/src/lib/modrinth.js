@@ -43,3 +43,14 @@ export function updateRequest(rows, selected, consent) {
   if (!files.length || files.length > 16) throw new Error('1 bis 16 lokale Dateien bewusst wählen');
   return {files, consent: true};
 }
+export function replacementTargets(rows, oldFile) {
+  const old = rows?.find(row => row.artifact.file === oldFile);
+  if (!old?.enabled || !old.source || old.issue) return [];
+  return rows.filter(row => !row.enabled && row.source && !row.issue &&
+    row.source.project_id === old.source.project_id && row.source.version_id !== old.source.version_id);
+}
+export function replacementRequest(preview, confirmed) {
+  if (confirmed !== true) throw new Error('Versionswechsel ausdrücklich bestätigen');
+  if (!preview || !/^[a-f0-9]{64}$/.test(preview.source_sha256)) throw new Error('Lokale Vorschau erneut prüfen');
+  return {oldFile: preview.old.file, newFile: preview.new.file, sourceSha256: preview.source_sha256, confirmed: true};
+}

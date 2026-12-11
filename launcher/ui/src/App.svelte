@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { modpackDraft, selectionManifest } from './lib/modpacks.js';
   import { mrpackManifest, mrpackDownloadRequest } from './lib/mrpack.js';
-  import { chosenVersion, dependencyWarning, prepareRequest, dependencyLabel, addToCollection, collectionRequest, updateRequest } from './lib/modrinth.js';
+  import { chosenVersion, dependencyWarning, prepareRequest, dependencyLabel, addToCollection, collectionRequest, updateRequest, replacementTargets, replacementRequest } from './lib/modrinth.js';
   import { progressLabel, downloadSpeed } from './lib/progress.js';
   import { invoke, isTauri } from '@tauri-apps/api/core';
   import { listen } from '@tauri-apps/api/event';
@@ -15,6 +15,8 @@
   let modrinthQuery = '', modrinthHits = null, modrinthVersions = null, modrinthVersionId = '', modrinthConsent = false, modrinthAcknowledged = false, modrinthBusy = false;
   let modrinthCollection = [];
   let updateLocal = null, updateSelection = {}, updateResults = null;
+  let replacementOld = '', replacementNew = '', replacementPreview = null, replacementConfirmed = false;
+  $: replacementChoices = replacementTargets(updateLocal, replacementOld);
   $: modrinthChosen = chosenVersion(modrinthVersions, modrinthVersionId);
   $: localNameValid = /^[A-Za-z0-9_]{3,16}$/.test(localName);
   let preferences = { memory_mb: 4096, java_path: '', auto_update: true, offline_mode: false };
@@ -36,7 +38,7 @@
     processes = await invoke('nova_minecraft_processes'); selectedPid = null;
     message = `${processes.length} mögliche Minecraft-Clientprozesse erkannt. Prozessangaben sind keine Kompatibilitätsgarantie.`;
   });
-  const useModCatalog = value => { pendingPackRemoval = null; modCatalog = value; packName = value.pack.name; selectedMods = modpackDraft(value); };
+  const useModCatalog = value => { clearReplacement(); pendingPackRemoval = null; modCatalog = value; packName = value.pack.name; selectedMods = modpackDraft(value); };
   const loadMods = () => action(async () => { useModCatalog(await invoke('nova_modpack_status')); });
   const savePack = () => action(async () => {
     useModCatalog(await invoke('nova_modpack_apply', {manifest: selectionManifest(modCatalog, packName, selectedMods)}));
@@ -88,6 +90,7 @@
     message = `Sammlung erneut gegen Metadatenpins geprüft: erforderliche Projekt-/Versionsverweise innerhalb der Sammlung erfüllt, deklarierte Konflikte geprüft. ${result.managed_dependencies.join(' · ')} Noch keine JARs heruntergeladen oder aktiviert. Keine Garantie für Versionsbereiche oder Konflikte mit anderen aktiven Mods; Fabric prüft beim Start.`;
   });
   const loadUpdateLocal = () => action(async () => {
+    clearReplacement(); replacementOld = ''; replacementNew = ''; updateLocal = null;
     updateResults = null; updateSelection = {}; updateLocal = await invoke('nova_modrinth_local');
     message = 'Downloadherkunft ausschließlich lokal eingelesen. Noch keine API-Abfrage; Herkunft wird vor der Updateprüfung zusätzlich an SHA-256/SHA-512 und API-Metadaten geprüft.';
   });
@@ -95,6 +98,19 @@
     updateResults = null;
     updateResults = await invoke('nova_modrinth_updates', updateRequest(updateLocal || [], updateSelection, modrinthConsent));
     message = 'Bewusste Versionsprüfung beendet. Ergebnisse unten beachten; Fehler sind kein „aktuell“. Keine JARs heruntergeladen, ersetzt oder aktiviert.';
+  });
+  function clearReplacement() { replacementPreview = null; replacementConfirmed = false; }
+  const inspectReplacement = () => action(async () => {
+    clearReplacement();
+    replacementPreview = await invoke('nova_modrinth_replacement_preview', {oldFile: replacementOld, newFile: replacementNew});
+    message = 'Versionswechsel lokal geprüft, noch nichts geändert. Herkunft ist keine Signatur; kein API-/Versionsbereichs-Kompatibilitätsurteil. Gesamte Änderung unten prüfen.';
+  });
+  const applyReplacement = () => action(async () => {
+    const request = replacementRequest(replacementPreview, replacementConfirmed);
+    clearReplacement();
+    const result = await invoke('nova_modrinth_replacement_apply', request);
+    useModCatalog(result.catalog); updateLocal = null; updateResults = null; updateSelection = {}; replacementOld = ''; replacementNew = '';
+    message = `Genau eine aktive Datei gewechselt; übrige Auswahl erhalten. Vorherige Auswahl als Bibliothekseintrag ${result.backup_id} gesichert. Beide JARs bleiben erhalten. Gilt beim nächsten Spielstart; Rückwechsel ausdrücklich lokal prüfen oder Bibliothek laden.`;
   });
   const previewMrpack = () => action(async () => {
     mrPreview = null; mrOptional = {}; mrDownloadSelection = {}; mrNetworkConsent = false;
@@ -226,6 +242,14 @@
         {#if modrinthBusy}<button class="danger" on:click={() => invoke('nova_cancel_work').catch(e => failure = String(e))}>Metadatenprüfung abbrechen</button>{/if}
         {#if updateResults !== null}<div class="library-list">{#each updateResults as row (row.file)}<article class="library-entry"><h3>{row.title} · {row.file}</h3><p>Lokale Version: {row.current_number || row.current_version_id} · {row.license}</p>{#if row.issue}<p class="error" role="alert">Nicht abschließend geprüft: {row.issue}</p>{:else}<p class="muted">{row.candidates.length ? 'Später veröffentlichte stabile Fabric-26.2-Versionen (kein Semver-/Kompatibilitätsurteil):' : 'Keine später veröffentlichte passende Version in der begrenzten Liste.'} {row.omitted} ältere/nicht unterstützte Einträge nicht angezeigt.</p>{#each row.candidates as candidate}<div class="row"><span>{candidate.version.number} · {candidate.version.published}</span><button disabled={busy || preferences.offline_mode || !modrinthConsent} on:click={() => loadModrinthVersions(row.project_id, candidate.version.id)}>Details erneut laden & selbst auswählen</button></div>{/each}{/if}</article>{/each}</div>{/if}
         <p class="hint">Herkunftsbelege werden erst mit neuen geprüften Downloads dieses Quellstands erstellt; bestehende/importierte JARs werden nicht anhand ihres Namens zugeordnet. Maximal 16 Dateien, eine Version pro Projekt, 120 Sekunden API-Gesamtprüfung. Neue Version danach bewusst in Sitzungssammlung/Entwurf aufnehmen; Abhängigkeiten erneut prüfen. Alte JARs, Bibliothek und aktive Auswahl bleiben erhalten. Kein automatisches Update, Überschreiben oder Aktivieren.</p>
+      </section>
+      <section class="panel"><h2>Lokaler Versionswechsel · eine aktive Zusatzmod</h2>
+        <p>Neue Version zuerst separat herunterladen, nicht die gesamte Entwurfsauswahl aktivieren. Danach oben lokale Herkunft neu einlesen. Hier wird genau eine aktive JAR ersetzt; Modpackname, Reihenfolge und alle anderen aktiven Zusatzmods bleiben erhalten. Auch ein bewusster Rückwechsel ist möglich. Kein Download oder Löschen, kein automatischer Wechsel.</p>
+        <label class="field">Aktive Datei mit Herkunftsbeleg<select bind:value={replacementOld} disabled={busy || !updateLocal} on:change={() => { replacementNew = ''; clearReplacement(); }}><option value="">Bewusst wählen</option>{#each (updateLocal || []).filter(row => row.enabled && row.source && !row.issue) as row}<option value={row.artifact.file}>{row.artifact.file} · {row.source.version_id}</option>{/each}</select></label>
+        <label class="field">Bereits vorhandene, deaktivierte andere Version desselben Projekts<select bind:value={replacementNew} disabled={busy || !replacementOld} on:change={clearReplacement}><option value="">Bewusst wählen</option>{#each replacementChoices as row}<option value={row.artifact.file}>{row.artifact.file} · {row.source.version_id}</option>{/each}</select></label>
+        <button disabled={!native || !initialized || busy || !replacementOld || !replacementNew} on:click={inspectReplacement}>Versionswechsel offline prüfen (noch nicht aktivieren)</button>
+        {#if replacementPreview}<article class="library-entry"><h3>{replacementPreview.old.file} → {replacementPreview.new.file}</h3><p>Projekt laut lokalen Belegen: {replacementPreview.project_id}. {replacementPreview.old_version_id} → {replacementPreview.new_version_id}</p><p>Auswahl „{replacementPreview.before.name}“ · {replacementPreview.before.mods.length} aktive Dateien, davon genau eine ersetzt. Primäre Fabric-ID muss identisch sein, vollständige neue Auswahl wird auf Hashes, doppelte IDs/Aliasse und geschützte Komponenten geprüft.</p><ul>{#each replacementPreview.after.mods as mod}<li>{mod.file} {mod.file === replacementPreview.new.file ? '· NEU AKTIV' : '· unverändert'}<small> · SHA-256 {mod.sha256}</small></li>{/each}</ul><label class="check"><input type="checkbox" bind:checked={replacementConfirmed} disabled={busy}/> Genau diesen Versionswechsel bestätigen und bisherige Auswahl in der Bibliothek sichern. Beide Dateien behalten.</label><button class="primary" disabled={!native || !initialized || busy || !replacementConfirmed} on:click={applyReplacement}>Geprüften Versionswechsel ausdrücklich übernehmen</button></article>{/if}
+        <p class="hint">Offline möglich. Lokale Belege sind keine signierte API-Bestätigung. Keine automatische Versionsreihenfolge oder allgemeine Abhängigkeits-/Kompatibilitätsauflösung; Fabric prüft Versionsbereiche beim Start. Änderung an Auswahl, Dateien oder Belegen seit Vorschau blockiert den Wechsel. Fehlende/volle/beschädigte Bibliothekssicherung blockiert ebenfalls. Rückwechsel prüft alle Dateien erneut.</p>
       </section>
       <section class="panel"><h2>Modrinth · Mods entdecken</h2><p>Die übernommene LiquidLauncher-Suche für Fabric 26.2. Modrinth erhält Suchtext, Projekt-/Versionskennungen, IP-Adresse und Launcherkennung. Keine lokalen Dateihashes, Konten oder Tokens. Keine Hintergrundsuche und keine automatischen Downloads. Ergebnisse sind Metadaten, keine Sicherheits-/Kompatibilitätsfreigabe.</p>
         <label class="check"><input type="checkbox" bind:checked={modrinthConsent} disabled={busy || preferences.offline_mode}/> Ich erlaube ausdrücklich Such-, Versions- und Update-Metadatenabfragen bei api.modrinth.com für diese Sitzung.</label>

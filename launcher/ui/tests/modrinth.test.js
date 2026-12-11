@@ -96,3 +96,28 @@ test('updates UI separates offline origin inventory, metadata check, details and
   assert.match(app, /loadModrinthVersions\(row.project_id, candidate.version.id\)/);
   assert.match(app, /Kein automatisches Update, Überschreiben oder Aktivieren/);
 });
+
+test('offline replacement targets require active origin and inactive different version of same project', async () => {
+  const {replacementTargets, replacementRequest} = await import('../src/lib/modrinth.js');
+  const row = (file, version, enabled = false, project = 'Proj1234') => ({artifact: {file}, enabled, source: {project_id: project, version_id: version}, issue: null});
+  const old = row('Old.jar', 'Version1', true), good = row('New.jar', 'Version2');
+  const rows = [old, good, row('Active.jar', 'Version3', true), row('Same.jar', 'Version1'), row('Other.jar', 'Version2', false, 'Else1234'), {...good, artifact: {file: 'Bad.jar'}, issue: 'changed'}, {...good, source: null}];
+  assert.deepEqual(replacementTargets(rows, 'Old.jar'), [good]);
+  assert.deepEqual(replacementTargets(rows, 'New.jar'), []);
+  assert.deepEqual(replacementTargets(null, 'Old.jar'), []);
+  const p = {source_sha256: 'a'.repeat(64), old: old.artifact, new: good.artifact, after: {untrusted: true}};
+  assert.throws(() => replacementRequest(p, false), /bestätigen/);
+  assert.throws(() => replacementRequest(null, true), /Vorschau/);
+  assert.deepEqual(replacementRequest(p, true), {oldFile: 'Old.jar', newFile: 'New.jar', sourceSha256: 'a'.repeat(64), confirmed: true});
+});
+test('offline replacement UI separates preview and explicit commit from all network operations', async () => {
+  const app = await readFile(new URL('../src/App.svelte', import.meta.url), 'utf8');
+  const logic = app.slice(app.indexOf('function clearReplacement'), app.indexOf('const previewMrpack'));
+  assert.match(logic, /nova_modrinth_replacement_preview/);
+  assert.match(logic, /nova_modrinth_replacement_apply/);
+  assert.match(logic, /replacementRequest\(replacementPreview, replacementConfirmed\)/);
+  assert.match(logic, /clearReplacement\(\)/);
+  assert.doesNotMatch(logic, /nova_mrpack_download|nova_modpack_apply|modrinthAction|fetch\(/);
+  assert.match(app, /replacementConfirmed = false/);
+  assert.match(app, /Beide Dateien behalten/);
+});

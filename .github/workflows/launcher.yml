@@ -66,6 +66,25 @@ jobs:
         if: runner.os != 'Linux'
         shell: bash
         run: python3 tools/native-smoke.py --binary "target/debug/unknown-nova-launcher${{ runner.os == 'Windows' && '.exe' || '' }}" --data "$RUNNER_TEMP/nova-native-smoke"
+      - name: Offline native single-mod replacement and rollback (Linux; synthetic fixtures, no game)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 python3 tools/replacement-smoke.py --binary target/debug/unknown-nova-launcher --data "$RUNNER_TEMP/nova-replacement-smoke"
+      - name: Offline native single-mod replacement and rollback (Windows and macOS; synthetic fixtures, no game)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: python3 tools/replacement-smoke.py --binary "target/debug/unknown-nova-launcher${{ runner.os == 'Windows' && '.exe' || '' }}" --data "$RUNNER_TEMP/nova-replacement-smoke"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nova-offline-replacement-${{ runner.os }}-FIXTURES-NOT-A-RELEASE
+          path: |
+            ${{ runner.temp }}/nova-replacement-smoke/replacement-evidence.json
+            ${{ runner.temp }}/nova-replacement-smoke/replacement-smoke-error.json
+            ${{ runner.temp }}/nova-replacement-smoke/native-smoke-replacement-*.json
+            ${{ runner.temp }}/nova-replacement-smoke/active-modpack.json
+            ${{ runner.temp }}/nova-replacement-smoke/modpacks/*.json
+          if-no-files-found: warn
       - name: Build and exercise Linux debug installer (not a release)
         if: runner.os == 'Linux'
         shell: bash

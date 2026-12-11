@@ -10,6 +10,8 @@ use unknown_nova_core as core;
 use core::profiles::Selection;
 
 #[cfg(debug_assertions)]
+mod replacement_smoke;
+#[cfg(debug_assertions)]
 mod collection_smoke;
 #[cfg(debug_assertions)]
 mod cdn_smoke;
@@ -114,6 +116,45 @@ async fn nova_modrinth_updates(state: State<'_, NovaState>, files: Vec<String>, 
         let _lock = lock;
         core::modrinth::updates::check(receipts).await
     }).await
+}
+// Entirely offline: no receipt is treated as a signed API identity. Primary Fabric
+// IDs and the FULL proposed selection are checked under one instance lease.
+async fn inspect_replacement(path: PathBuf, old_file: String, new_file: String) -> Result<(fs::File, core::modrinth::replacement::Preview)> {
+    let base = path.clone();
+    let (lock, preview) = tokio::task::spawn_blocking(move || -> Result<_> {
+        let lock = core::acquire(&base)?;
+        Ok((lock, core::modrinth::replacement::preview(&base, &old_file, &new_file)?))
+    }).await.context("Versionswechsel konnte nicht geprüft werden")??;
+    let mut metadata = Vec::new();
+    for artifact in [&preview.old, &preview.new] {
+        let file = tokio::fs::File::open(core::modpacks::directory(&path).join(&artifact.file)).await?;
+        let bytes = liquidlauncher_minecraft::utils::zip_entry_limited(file, "fabric.mod.json", 256 * 1024).await?;
+        metadata.push(serde_json::from_slice::<serde_json::Value>(&bytes)?);
+    }
+    core::modrinth::replacement::same_identity(&metadata[0], &metadata[1])?;
+    let paths = preview.after.mods.iter().map(|m| core::modpacks::directory(&path).join(&m.file)).collect::<Vec<_>>();
+    check_extra_mods(&paths).await?;
+    Ok((lock, preview))
+}
+#[tauri::command]
+async fn nova_modrinth_replacement_preview(state: State<'_, NovaState>, old_file: String, new_file: String) -> Result<core::modrinth::replacement::Preview, String> {
+    let _busy = Busy::enter(&state).map_err(error)?;
+    let (_lock, preview) = inspect_replacement(root().map_err(error)?, old_file, new_file).await.map_err(error)?;
+    Ok(preview)
+}
+#[derive(Serialize)]
+struct ReplacedMod { backup_id: String, catalog: core::modpacks::Catalog }
+#[tauri::command]
+async fn nova_modrinth_replacement_apply(state: State<'_, NovaState>, old_file: String, new_file: String, source_sha256: String, confirmed: bool) -> Result<ReplacedMod, String> {
+    let _busy = Busy::enter(&state).map_err(error)?;
+    if !confirmed { return Err("Versionswechsel ausdrücklich bestätigen".into()); }
+    let path = root().map_err(error)?;
+    let (lock, _) = inspect_replacement(path.clone(), old_file.clone(), new_file.clone()).await.map_err(error)?;
+    tokio::task::spawn_blocking(move || -> Result<_> {
+        let _lock = lock;
+        let backup_id = core::modrinth::replacement::commit(&path, &old_file, &new_file, &source_sha256, confirmed)?;
+        Ok(ReplacedMod {backup_id, catalog: core::modpacks::catalog(&path)?})
+    }).await.context("Versionswechsel konnte nicht gespeichert werden").map_err(error)?.map_err(error)
 }
 #[derive(Serialize)]
 struct PreparedModrinth { archive_path: String, preview: core::modpacks::mrpack::Preview, managed_dependencies: Vec<String> }
@@ -632,5 +673,5 @@ pub fn run() {
         if let tauri::WindowEvent::CloseRequested { api, .. } = event {
             if window.state::<NovaState>().busy.load(Ordering::SeqCst) { api.prevent_close(); let _ = window.emit("nova-log", "Bitte den laufenden Vorgang abschließen bzw. das Spiel beenden, bevor der Launcher geschlossen wird."); }
         }
-    }).invoke_handler(tauri::generate_handler![nova_modrinth_local, nova_modrinth_updates, nova_modrinth_prepare_set, nova_modrinth_search, nova_modrinth_versions, nova_modrinth_prepare, nova_mrpack_download, nova_mrpack_preview, nova_modpack_library_load, nova_modpack_library_save, nova_modpack_library_export, nova_modpack_library_remove, nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
+    }).invoke_handler(tauri::generate_handler![nova_modrinth_replacement_preview, nova_modrinth_replacement_apply, nova_modrinth_local, nova_modrinth_updates, nova_modrinth_prepare_set, nova_modrinth_search, nova_modrinth_versions, nova_modrinth_prepare, nova_mrpack_download, nova_mrpack_preview, nova_modpack_library_load, nova_modpack_library_save, nova_modpack_library_export, nova_modpack_library_remove, nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
 }
