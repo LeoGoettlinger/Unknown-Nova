@@ -88,9 +88,11 @@ Native Drei-OS-Prüfung [48417161449](https://github.com/LeoGoettlinger/Unknown-
 
 Spielmatrix [48730214213](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48730214213) 8/9, nur MacIntel GLFW/Vulkanfehler. Live-Sammlungsnachweis geschlossen; keine allgemeine Kompatibilitäts-, physische UI-, vollständige Pack-/Override-/Updatefreigabe. Veröffentlichtes Preview unverändert.
 
-### Neue bewusste Zusatzmod-Versionsprüfung (noch native abzunehmen)
+### Bewusste Zusatzmod-Versionsprüfung (automatisiert auf drei OS bestanden)
 
 - Neue geprüfte Modrinth-CDN-Datei herunterladen, deaktiviert lassen; lokale Herkunft offline einlesen und nach Neustart unverändert prüfen. Legacy-/importierte JAR ohne Beleg muss unbekannt bleiben.
 - Explizite Dateiauswahl/Zustimmung; ohne Zustimmung/mit gespeichertem oder CLI-Offline-Modus keine API-Abfrage. Lokal veränderte Bytes/Belege dürfen nicht zur bestätigten Herkunft werden. API-Ausfälle nicht als „aktuell“ anzeigen.
 - Kandidaten sind spätere Veröffentlichungen, kein Semver-/Kompatibilitätsversprechen. Details laden darf weder auswählen noch herunterladen; alle weiteren Sammlung-/Entwurf-/Download-/Aktivierungsschritte getrennt bestätigen. Vorherige JARs/aktive Auswahl müssen erhalten bleiben.
-- Automatisierter CDN-Nativablauf wurde hierfür erweitert; Ergebnisse des neuen Quellstands stehen noch aus. Physische UI-/Screenreaderabnahme bleibt getrennt offen.
+- Automatisierter CDN-Nativablauf für `0984c97` erfolgreich auf Windows, Linux und macOS: [48733075897](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48733075897). Herkunft/Original-API-Identität und bytegleicher Offline-Neustart bestätigt; elf native Offline-Gates. **Physische UI-/Screenreaderabnahme und tatsächlicher bewusst durchgeführter Versionswechsel mit neuer Aktivierung bleiben getrennt offen.**
+
+Separate Spiel-/Distributionsregression desselben Quellstands: [48733075905](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48733075905), **acht Jobs erfolgreich, einer fehlgeschlagen**. Öffentlicher Windows-/Linux-Kanal inklusive frischer Installation, Welt und Offline-Neustart sowie Linux-Launcher-Spielharness bestanden. Nur macOS Intel scheitert weiterhin am bekannten Grafikpfad: `GLFW_ERROR: 0x10009`, danach `VK_ERROR_INITIALIZATION_FAILED: Failed to allocate VkBuffer` (Job `149808247928`). Keine vollständig grüne Spielmatrix, kein neuer Clientmodulumfang und keine Releaseveröffentlichung.
