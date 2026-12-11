@@ -10,6 +10,8 @@ use unknown_nova_core as core;
 use core::profiles::Selection;
 
 #[cfg(debug_assertions)]
+mod collection_smoke;
+#[cfg(debug_assertions)]
 mod cdn_smoke;
 #[cfg(debug_assertions)]
 mod native_smoke;
@@ -79,7 +81,7 @@ async fn modrinth_action<T>(state: &NovaState, consent: bool, task: impl std::fu
     let _busy = Busy::enter(state).map_err(error)?;
     if !consent { return Err("Modrinth-Datenverbindung benötigt ausdrückliche Zustimmung".into()); }
     #[cfg(debug_assertions)]
-    if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some() && !cdn_smoke::download_allowed().map_err(error)? { return Err("Native smoke test: Modrinth API disabled".into()); }
+    if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some() && !(cdn_smoke::download_allowed().map_err(error)? || collection_smoke::metadata_allowed().map_err(error)?) { return Err("Native smoke test: Modrinth API disabled".into()); }
     let (sender, cancelled) = oneshot::channel(); *state.cancel_work.lock().unwrap() = Some(sender);
     let result = tokio::select! {
         result = task => result.map_err(error),

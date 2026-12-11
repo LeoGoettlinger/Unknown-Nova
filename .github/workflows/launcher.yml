@@ -107,6 +107,25 @@ jobs:
         if: runner.os != 'Linux'
         shell: bash
         run: python3 tools/modrinth-smoke.py --binary "target/debug/unknown-nova-launcher${{ runner.os == 'Windows' && '.exe' || '' }}" --data "$RUNNER_TEMP/nova-cdn-smoke"
+      - name: Real native two-project collection and exact navigation (Linux; metadata only)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 python3 tools/modrinth-collection-smoke.py --binary target/debug/unknown-nova-launcher --data "$RUNNER_TEMP/nova-collection-smoke"
+      - name: Real native two-project collection and exact navigation (Windows and macOS; metadata only)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: python3 tools/modrinth-collection-smoke.py --binary "target/debug/unknown-nova-launcher${{ runner.os == 'Windows' && '.exe' || '' }}" --data "$RUNNER_TEMP/nova-collection-smoke"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nova-live-modrinth-collection-${{ runner.os }}-NOT-A-RELEASE
+          path: |
+            ${{ runner.temp }}/nova-collection-smoke/collection-pin.json
+            ${{ runner.temp }}/nova-collection-smoke/collection-evidence.json
+            ${{ runner.temp }}/nova-collection-smoke/collection-smoke-error.json
+            ${{ runner.temp }}/nova-collection-smoke/native-smoke-collection-*.json
+            ${{ runner.temp }}/nova-collection-smoke/modrinth-packs/*.mrpack
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,0 +1,121 @@
+"""Fixture/driver contracts only; live native evidence is produced separately in CI."""
+import copy
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+import zipfile
+
+spec = importlib.util.spec_from_file_location('collection_smoke', Path(__file__).resolve().parents[1]/'modrinth-collection-smoke.py')
+smoke = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(smoke)
+
+
+class CollectionContracts(unittest.TestCase):
+    def raw(self, project, version):
+        return {'id': version, 'project_id': project, 'version_type': 'release', 'version_number': 'v1+26.2', 'date_published': '2026-01-01',
+                'game_versions': ['26.2'], 'loaders': ['fabric'], 'dependencies': [],
+                'files': [{'primary': True, 'filename': 'mod+26.2.jar', 'size': 7, 'hashes': {'sha512': 'a'*128},
+                           'url': f'https://cdn.modrinth.com/data/{project}/versions/{version}/mod%2B26.2.jar'}]}
+
+    def pin(self):
+        iris = self.raw(smoke.IRIS, 'VersionI'); sodium = self.raw(smoke.SODIUM, 'VersionS')
+        iris['dependencies'] = [{'dependency_type': 'required', 'project_id': smoke.SODIUM, 'version_id': 'VersionS'},
+                                {'dependency_type': 'required', 'project_id': smoke.FABRIC_API, 'version_id': None}]
+        return smoke.fixture(smoke.normalize(iris, smoke.IRIS), smoke.normalize(sodium, smoke.SODIUM))
+
+    def result(self, data, phase='collection-fetch'):
+        def status(offline): return {'data_path': str(data), 'account': None, 'installed': None, 'settings': {'offline_mode': offline}}
+        return {'phase': phase, 'metadata_only': True, 'initial': status(phase == 'collection-restore'), 'status': status(True),
+                'checks': {k: True for k in smoke.CHECKS} if phase == 'collection-fetch' else None,
+                'offline_commands_blocked': 10 if phase == 'collection-restore' else 0}
+
+    def archive(self, data):
+        pin = self.pin(); path = data/'modrinth-packs'/f"selection-{pin['set_sha256']}.mrpack"; path.parent.mkdir()
+        files = [{'path': f"mods/mr-{p['metadata']['project_id']}-{p['metadata']['id']}.jar", 'fileSize': 7, 'hashes': {'sha512': 'a'*128}, 'downloads': [p['metadata']['url']]} for p in pin['pins']]
+        index = {'formatVersion': 1, 'game': 'minecraft', 'versionId': 'set-'+pin['set_sha256'][:16], 'name': 'Modrinth-Sammlung',
+                 'dependencies': {'minecraft': '26.2', 'fabric-loader': '0.19.3'}, 'files': files}
+        raw = smoke.canonical(index)
+        with zipfile.ZipFile(path, 'w', compression=zipfile.ZIP_DEFLATED) as archive: archive.writestr('modrinth.index.json', raw)
+        value = self.result(data); value.update(archive_path=str(path), managed_dependencies=['Fabric API (Nova)'],
+            archive_source_sha256=hashlib.sha256(len(raw).to_bytes(8, 'little')+raw+b'["modrinth.index.json"]').hexdigest())
+        return pin, value, path
+
+    def test_fixture_pins_both_projects_entire_metadata_and_dependency_order(self):
+        pin = self.pin(); self.assertTrue(pin['managed_api'])
+        self.assertEqual([p['metadata']['project_id'] for p in pin['pins']], sorted([smoke.IRIS, smoke.SODIUM]))
+        for p in pin['pins']: self.assertEqual(p['source_sha256'], hashlib.sha256(smoke.canonical(p['metadata'])).hexdigest())
+        self.assertEqual(pin['set_sha256'], hashlib.sha256(smoke.canonical([p['metadata'] for p in pin['pins']])).hexdigest())
+        iris, sodium = [next(p['metadata'] for p in pin['pins'] if p['metadata']['project_id'] == project) for project in [smoke.IRIS, smoke.SODIUM]]
+        changed = copy.deepcopy(sodium); changed['id'] = 'WrongVer'
+        with self.assertRaises(ValueError): smoke.fixture(iris, changed)
+        changed = copy.deepcopy(iris); changed['dependencies'] = []
+        with self.assertRaises(ValueError): smoke.fixture(changed, sodium)
+
+    def test_exact_sodium_version_is_fetched_without_jar_or_latest_fallback(self):
+        iris = self.raw(smoke.IRIS, 'VersionI'); sodium = self.raw(smoke.SODIUM, 'VersionS')
+        iris['dependencies'] = [{'dependency_type': 'required', 'project_id': smoke.SODIUM, 'version_id': 'VersionS'}]
+        with patch.object(smoke, 'get', side_effect=[[iris], sodium]) as fetch:
+            pin = smoke.fetch_fixture()
+            self.assertEqual(len(pin['pins']), 2)
+            self.assertEqual(fetch.call_args_list[1].args, ('version/VersionS',))
+            self.assertTrue(all(not call.args[0].endswith('.jar') for call in fetch.call_args_list))
+
+    def test_unsupported_metadata_conflicts_and_unresolved_dependencies_never_fall_back(self):
+        for key, value in [('version_type', 'beta'), ('game_versions', ['26.3']), ('loaders', ['neoforge']), ('project_id', 'Other123')]:
+            raw = self.raw(smoke.IRIS, 'VersionI'); raw[key] = value
+            with self.assertRaises(ValueError): smoke.normalize(raw, smoke.IRIS)
+        for field, value in [('url', 'https://evil.test/a.jar'), ('filename', '../bad.jar'), ('size', True), ('hashes', {'sha512': 'bad'})]:
+            raw = self.raw(smoke.IRIS, 'VersionI'); raw['files'][0][field] = value
+            with self.assertRaises(ValueError): smoke.normalize(raw, smoke.IRIS)
+        pin = self.pin(); iris, sodium = [next(p['metadata'] for p in pin['pins'] if p['metadata']['project_id'] == project) for project in [smoke.IRIS, smoke.SODIUM]]
+        for kind, project in [('required', 'Absent12'), ('incompatible', smoke.SODIUM), ('embedded', smoke.SODIUM)]:
+            changed = copy.deepcopy(iris); changed['dependencies'].append({'kind': kind, 'project_id': project, 'version_id': None})
+            with self.assertRaises(ValueError): smoke.fixture(changed, sodium)
+        with self.assertRaises(ValueError): smoke.latest([], smoke.IRIS)
+
+    def test_native_flags_offline_guards_accounts_and_roots_are_mandatory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp).resolve()
+            for phase in ('collection-fetch', 'collection-restore'):
+                smoke.validate(self.result(data, phase), phase, data)
+                for alter in [lambda v: v.update(metadata_only=False), lambda v: v.update(offline_commands_blocked=3),
+                              lambda v: v['status'].update(account={'name': 'bad'}), lambda v: v['status'].update(installed={}),
+                              lambda v: v['status'].update(data_path=str(data/'foreign'))]:
+                    value = self.result(data, phase); alter(value)
+                    with self.assertRaises(ValueError): smoke.validate(value, phase, data)
+            for flag in smoke.CHECKS:
+                value = self.result(data); value['checks'][flag] = False
+                with self.assertRaises(ValueError): smoke.validate(value, 'collection-fetch', data)
+            value = self.result(data, 'collection-restore'); value['checks'] = {k: True for k in smoke.CHECKS}
+            with self.assertRaises(ValueError): smoke.validate(value, 'collection-restore', data)
+
+    def test_disk_verifier_requires_exact_two_file_index_hash_and_empty_mod_directory(self):
+        for problem in ('none', 'index', 'extra-zip', 'extra-draft', 'jar', 'staging', 'active', 'fingerprint', 'managed', 'path'):
+            with self.subTest(problem=problem), tempfile.TemporaryDirectory() as tmp:
+                data = Path(tmp).resolve(); pin, value, path = self.archive(data)
+                if problem == 'none':
+                    self.assertEqual(smoke.verify_disk(data, pin, value), hashlib.sha256(path.read_bytes()).hexdigest()); continue
+                if problem == 'index':
+                    with zipfile.ZipFile(path, 'w') as archive: archive.writestr('modrinth.index.json', '{}')
+                elif problem == 'extra-zip':
+                    with zipfile.ZipFile(path, 'a') as archive: archive.writestr('overrides/foreign', 'bad')
+                elif problem == 'extra-draft': (path.parent/'foreign.mrpack').write_bytes(b'bad')
+                elif problem == 'jar': (data/'unexpected.jar').write_bytes(b'bad')
+                elif problem == 'staging': (data/'staging.part').write_bytes(b'bad')
+                elif problem == 'active': (data/'active-modpack.json').write_text('{"mods":[{}]}')
+                elif problem == 'fingerprint': value['archive_source_sha256'] = 'b'*64
+                elif problem == 'managed': value['managed_dependencies'] = []
+                else: value['archive_path'] = str(data/'foreign.mrpack')
+                with self.assertRaises(ValueError): smoke.verify_disk(data, pin, value)
+
+    def test_existing_data_is_refused_and_marker_is_byte_exact_before_network(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(smoke, 'fetch_fixture') as fetch:
+            root = Path(tmp); binary = root/'app'; binary.touch()
+            with self.assertRaises(FileExistsError): smoke.run(binary, root)
+            fetch.assert_not_called(); fetch.side_effect = ValueError('stop before metadata')
+            with self.assertRaisesRegex(ValueError, 'stop before metadata'): smoke.run(binary, root/'fresh')
+            self.assertEqual((root/'fresh/collection-smoke-owned.txt').read_bytes(), smoke.OWNER)
