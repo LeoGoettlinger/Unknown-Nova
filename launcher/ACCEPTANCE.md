@@ -81,3 +81,9 @@ Native Drei-OS-Prüfung [48417161449](https://github.com/LeoGoettlinger/Unknown-
 - Native Sammlung prüft vor lokalem Entwurf alle bewusst gewählten Versionspins erneut; fehlende Pflichtverweise, exakte Versionskonflikte, explizite Inkompatibilität und eingebettete Dubletten blockieren. Keine automatische Auswahl/Downloads/Aktivierung.
 - Fünf neue Graphprüfungen, zehn native Offline-Gates und bestehende Desktop-/Paket-/CDNprüfungen auf drei OS in [48494917457](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48494917457) bestanden. Lokal 192 Tests/UIbuild.
 - [48494917560](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48494917560) Spielmatrix 8/9; Windows/Linux öffentliche Welt-/Offlineprüfungen bestanden, MacIntel GLFW/Vulkan offen. Neue Sammlung selbst noch ohne separaten Live-Mehrmod-/physischen UI-Nachweis. Kein vollständiger Versionsbereichs-/Kompatibilitäts-/Override-/Updateabschluss.
+
+## Live-Sammlungsnachweis `6907ad7`
+
+[48730214227](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48730214227): native Zwei-Projekt-Sammlungs- und exakte Versionsnavigation auf Windows/Linux/macOS erfolgreich. Unabhängige Metadaten-/Sammlungspins vor Start; native Zustimmungs-/stale-Pin-/fehlende-Pflichtabhängigkeits-/Dublettenverweigerung, echte Archivvorbereitung und reihenfolgeunabhängige Wiederholung; tatsächlichen ZIP-Inhalt/Hashes nachprüfen und unveränderten Offline-Neustart belegen. Keine JARs oder Aktivierung/Modausführung. Drei Evidence-Artefakte bestätigt, lokal 203 Tests/UIbuild.
+
+Spielmatrix [48730214213](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48730214213) 8/9, nur MacIntel GLFW/Vulkanfehler. Live-Sammlungsnachweis geschlossen; keine allgemeine Kompatibilitäts-, physische UI-, vollständige Pack-/Override-/Updatefreigabe. Veröffentlichtes Preview unverändert.
