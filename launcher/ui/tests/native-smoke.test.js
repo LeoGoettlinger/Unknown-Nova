@@ -23,6 +23,16 @@ function environment(settings, options = {}) {
     if (command === 'nova_status') return {data_path: '/isolated-test', account, installed: null,
       settings: {...settings, offline_mode: options.cli || settings.offline_mode}};
     if (command === 'nova_modpack_status') return catalog();
+    const overridePreview = {source_sha256: 'd'.repeat(64), client_replacements: 1, server_files: 1, files: [{source: 'client-overrides/config/test.json'}]};
+    if (command === 'nova_mrpack_overrides_preview') {
+      if (!args.archivePath.endsWith('/import-overrides.mrpack')) throw 'Invalid override archive';
+      return options.overrideIssue === 'precedence' ? {...overridePreview, client_replacements: 0} : overridePreview;
+    }
+    if (command === 'nova_mrpack_overrides_prepare') {
+      if (!args.confirmed && options.overrideIssue !== 'confirmation') throw 'Confirmation required';
+      if (args.sourceSha256 !== 'd'.repeat(64) && options.overrideIssue !== 'stale') throw 'Changed payload';
+      return {directory: '/isolated-test/pack-preparations/'+(options.overrideIssue === 'repeat' ? String(calls.length) : 'd'.repeat(64)), preview: overridePreview};
+    }
     if (command === 'nova_mrpack_preview') {
       if (args.archivePath.endsWith('/import-overrides.mrpack')) return {blocked: options.mrpackIssue !== 'overrides'};
       if (!args.archivePath.endsWith('/import-valid.mrpack')) throw 'Invalid archive';
@@ -148,5 +158,13 @@ test('smoke refuses mrpack auto-activation, ignored overrides and bad hash trans
     await exercise(env.window, env.document, 'fresh');
     assert.match(env.reports[0].error, /mrpack/);
     assert.equal(env.reports[0].mrpack_checked, undefined);
+  }
+});
+
+test('native smoke refuses override precedence errors, missing confirmation, stale pins and mutable preparations', async () => {
+  for (const overrideIssue of ['precedence', 'confirmation', 'stale', 'repeat']) {
+    const env = environment({memory_mb: 4096, java_path: '', offline_mode: false}, {overrideIssue});
+    await exercise(env.window, env.document, 'fresh');
+    assert.ok(env.reports[0].error, overrideIssue);assert.equal(env.reports[0].overrides_checked, undefined);
   }
 });

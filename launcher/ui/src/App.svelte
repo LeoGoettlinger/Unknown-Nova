@@ -1,7 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { modpackDraft, selectionManifest } from './lib/modpacks.js';
-  import { mrpackManifest, mrpackDownloadRequest } from './lib/mrpack.js';
+  import { mrpackManifest, mrpackDownloadRequest, overrideRequest } from './lib/mrpack.js';
   import { chosenVersion, dependencyWarning, prepareRequest, dependencyLabel, addToCollection, collectionRequest, updateRequest, replacementTargets, replacementRequest } from './lib/modrinth.js';
   import { progressLabel, downloadSpeed } from './lib/progress.js';
   import { invoke, isTauri } from '@tauri-apps/api/core';
@@ -11,6 +11,7 @@
   let status = null, latest = null, code = null, remember = false, logs = [], label = 'Bereit', progress = 0, max = 1, speed = 0;
   let localName = '', rememberLocal = false, processes = null, selectedPid = null;
   let modCatalog = null, selectedMods = {}, packName = 'Meine Nova-Mods', packText = '', pendingPackRemoval = null;
+  let overridePreview = null, overrideConfirmed = false, overridePrepared = null;
   let mrpackPath = '', mrPreview = null, mrOptional = {}, mrDownloadSelection = {}, mrNetworkConsent = false, mrDownloading = false;
   let modrinthQuery = '', modrinthHits = null, modrinthVersions = null, modrinthVersionId = '', modrinthConsent = false, modrinthAcknowledged = false, modrinthBusy = false;
   let modrinthCollection = [];
@@ -77,7 +78,7 @@
   });
   const prepareModrinth = () => modrinthAction(async () => {
     const result = await invoke('nova_modrinth_prepare', prepareRequest(modrinthVersions, modrinthVersionId, modrinthConsent, modrinthAcknowledged));
-    mrpackPath = result.archive_path; mrPreview = result.preview; mrOptional = {}; mrDownloadSelection = {}; mrNetworkConsent = false;
+    clearOverrides(); mrpackPath = result.archive_path; mrPreview = result.preview; mrOptional = {}; mrDownloadSelection = {}; mrNetworkConsent = false;
     message = 'Ausgewählte Version erneut gegen API-Metadaten geprüft und als lokaler Modpack-Entwurf unten vorbereitet. Noch kein JAR-Download und keine Aktivierung. Erforderliche Abhängigkeiten nicht automatisch ergänzt.';
   });
   function collectModrinth() {
@@ -86,7 +87,7 @@
   }
   const prepareModrinthCollection = () => modrinthAction(async () => {
     const result = await invoke('nova_modrinth_prepare_set', collectionRequest(modrinthCollection, modrinthConsent));
-    mrpackPath = result.archive_path; mrPreview = result.preview; mrOptional = {}; mrDownloadSelection = {}; mrNetworkConsent = false;
+    clearOverrides(); mrpackPath = result.archive_path; mrPreview = result.preview; mrOptional = {}; mrDownloadSelection = {}; mrNetworkConsent = false;
     message = `Sammlung erneut gegen Metadatenpins geprüft: erforderliche Projekt-/Versionsverweise innerhalb der Sammlung erfüllt, deklarierte Konflikte geprüft. ${result.managed_dependencies.join(' · ')} Noch keine JARs heruntergeladen oder aktiviert. Keine Garantie für Versionsbereiche oder Konflikte mit anderen aktiven Mods; Fabric prüft beim Start.`;
   });
   const loadUpdateLocal = () => action(async () => {
@@ -112,8 +113,18 @@
     useModCatalog(result.catalog); updateLocal = null; updateResults = null; updateSelection = {}; replacementOld = ''; replacementNew = '';
     message = `Genau eine aktive Datei gewechselt; übrige Auswahl erhalten. Vorherige Auswahl als Bibliothekseintrag ${result.backup_id} gesichert. Beide JARs bleiben erhalten. Gilt beim nächsten Spielstart; Rückwechsel ausdrücklich lokal prüfen oder Bibliothek laden.`;
   });
+  function clearOverrides() { overridePreview = null; overrideConfirmed = false; overridePrepared = null; }
+  const inspectOverrides = () => action(async () => {
+    clearOverrides(); overridePreview = await invoke('nova_mrpack_overrides_preview', {archivePath: mrpackPath});
+    message = 'Override-Inhalte offline geprüft und gehasht; noch nichts geschrieben. Bestehende Pack-Download-/Aktivierungssperren bleiben unverändert.';
+  });
+  const prepareOverrides = () => action(async () => {
+    const request = overrideRequest(overridePreview, overrideConfirmed); overrideConfirmed = false; overridePrepared = null;
+    overridePrepared = await invoke('nova_mrpack_overrides_prepare', {archivePath: mrpackPath, ...request});
+    message = 'Override-Daten ausschließlich isoliert vorbereitet. Keine vollständige Packinstallation, kein Download, keine aktive Datei oder Auswahl verändert.';
+  });
   const previewMrpack = () => action(async () => {
-    mrPreview = null; mrOptional = {}; mrDownloadSelection = {}; mrNetworkConsent = false;
+    clearOverrides(); mrPreview = null; mrOptional = {}; mrDownloadSelection = {}; mrNetworkConsent = false;
     mrPreview = await invoke('nova_mrpack_preview', {archivePath: mrpackPath});
     message = 'Archiv offline gelesen; aktive Auswahl unverändert. SHA-512-Zuordnung ist keine Kompatibilitätsgarantie.';
   });
@@ -272,7 +283,13 @@
         <button disabled={!native || !initialized || busy || preferences.offline_mode || !modrinthConsent || !modrinthCollection.length} on:click={prepareModrinthCollection}>Sammlung nativ prüfen & gemeinsamen Entwurf vorbereiten</button><p class="hint">Gesamtprüfung maximal 120 Sekunden, 512 MiB deklarierte JAR-Größe. Fabric API wird ausschließlich von Nova bereitgestellt; exakte fremde API-Versionspins werden nicht angenommen. Downloads und Aktivierung danach getrennt unten. Aktivierung ersetzt die aktive Zusatzmodauswahl, sie führt keine Listen zusammen. Sitzungssammlung wird nicht dauerhaft gespeichert.</p>
       </section>
       <section class="panel"><h2>Modrinth .mrpack · Offline-Vorschau</h2><p>Archiv lokal prüfen und bereits vorhandene, exakt passende JARs als Auswahl übernehmen. Nur Minecraft 26.2 / Fabric Loader 0.19.3. Kein vollständiger .mrpack-Installer: keine Extraktion oder Konfigurationsübernahme. Fehlende JARs selbst ablegen oder separat nach ausdrücklicher Zustimmung vom freigegebenen Modrinth-CDN laden. Vorhandene oder noch aktiv referenzierte Dateien werden nicht überschrieben/ergänzt.</p>
-        <label class="field">Absoluter Pfad zur .mrpack-Datei<input bind:value={mrpackPath} on:input={() => { mrPreview = null; mrOptional = {}; mrDownloadSelection = {}; mrNetworkConsent = false; }} disabled={busy} maxlength="4096" placeholder="Vollständigen lokalen Archivpfad eingeben"/></label><button disabled={!native || !initialized || busy || !mrpackPath.trim()} on:click={previewMrpack}>Archiv offline prüfen (ändert keine Auswahl)</button>
+        <label class="field">Absoluter Pfad zur .mrpack-Datei<input bind:value={mrpackPath} on:input={() => { clearOverrides(); mrPreview = null; mrOptional = {}; mrDownloadSelection = {}; mrNetworkConsent = false; }} disabled={busy} maxlength="4096" placeholder="Vollständigen lokalen Archivpfad eingeben"/></label><button disabled={!native || !initialized || busy || !mrpackPath.trim()} on:click={previewMrpack}>Archiv offline prüfen (ändert keine Auswahl)</button>
+        <h3>Client-Overrides isoliert vorbereiten · noch keine Packinstallation</h3>
+        <p>Offline-Inhaltsprüfung für Konfigurationsdaten unter config/ und ZIP-Dateien direkt unter resourcepacks/ oder shaderpacks/. Keine eingebetteten Mods, Skripte, Welten oder ausführbaren Dateien. Enthält das Archiv weitere Client-Dateiarten, wird die gesamte Vorbereitung abgelehnt, nicht still teilweise übernommen. ZIP-Inhalte werden hier nicht ausgeführt oder verschachtelt entpackt.</p>
+        <button disabled={!native || !initialized || busy || !mrpackPath.trim()} on:click={inspectOverrides}>Override-Inhalte offline prüfen (schreibt nichts)</button>
+        {#if overridePreview}<article class="library-entry"><h3>{overridePreview.name} · {overridePreview.version}</h3><p>{overridePreview.files.length} Zieldateien · {overridePreview.client_replacements} explizite Client-Vorränge vor gemeinsamen Overrides · {overridePreview.server_files} Server-Override-Dateien nicht vorbereiten.</p><div class="mod-list">{#each overridePreview.files as file (file.path)}<div><strong>{file.path}</strong><small> · Quelle {file.source} · {file.size} Bytes · SHA-256 {file.sha256}</small></div>{/each}</div><p class="muted">Inhaltspin: {overridePreview.source_sha256}</p><label class="check"><input type="checkbox" bind:checked={overrideConfirmed} disabled={busy}/> Nur diese Daten unveränderlich unter pack-preparations vorbereiten. Keine Installation oder Aktivierung; bestehende Spielinstanz, Welten und Einstellungen nicht verändern.</label><button disabled={!native || !initialized || busy || !overrideConfirmed} on:click={prepareOverrides}>Geprüfte Override-Daten ausdrücklich isoliert vorbereiten</button></article>{/if}
+        {#if overridePrepared}<p class="notice" role="status">Isoliert vorbereitet: {overridePrepared.directory}. Noch nicht im Spiel eingebunden. Wiederholung prüft den gesamten Datensatz; veränderte/unvollständige Vorbereitungen werden nicht überschrieben.</p>{/if}
+        <p class="hint">Bis zu 128 Zieldateien, 16 MiB je ZIP-Datei/64 MiB Nutzdaten insgesamt, 16 Vorbereitungen. Pfade, ZIP-Header/CRC, reguläre Dateitypen, Kollisionen und alle Inhaltsbytes werden geprüft. Client-Overrides haben nur bei exakt gleichem Ziel Vorrang. Serverdaten werden nur gezählt. Hashes sind keine Signatur oder Sicherheits-/Kompatibilitätsgarantie. Vollständige isolierte Packinstallation samt Startpfad bleibt offen; bisherige Übernahmesperren bleiben bestehen.</p>
         {#if mrPreview}<h3>{mrPreview.name} · {mrPreview.version}</h3>
           {#each mrPreview.warnings as warning}<p class="notice">{warning}</p>{/each}
           <p class="muted">{mrPreview.server_only} reine Serverdateien nicht übernommen. Optionale Clientmods sind zunächst abgewählt. Fabric-Identitäten werden erst bei Übernahme geprüft; Hashübereinstimmung allein garantiert keine sichere oder kompatible Mod.</p>

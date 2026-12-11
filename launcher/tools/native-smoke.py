@@ -14,7 +14,7 @@ SENTINEL = Path('instances/default/saves/foreign-world/sentinel.txt')
 
 def validate(value, phase, data):
     before_ram, before_offline, after_ram, after_offline = PHASES[phase]
-    if value.get('phase') != phase or value.get('offline_commands_blocked') != 11 or value.get('local_profile_checked') is not True or value.get('modpack_checked') is not True or value.get('library_checked') is not True or value.get('mrpack_checked') is not True or value.get('download_guards_checked') is not True:
+    if value.get('phase') != phase or value.get('offline_commands_blocked') != 11 or value.get('local_profile_checked') is not True or value.get('modpack_checked') is not True or value.get('library_checked') is not True or value.get('mrpack_checked') is not True or value.get('download_guards_checked') is not True or value.get('overrides_checked') is not True:
         raise ValueError('Missing native offline gate checks')
     for name, ram, offline in [('initial', before_ram, before_offline), ('status', after_ram, after_offline)]:
         status = value[name]
@@ -27,6 +27,27 @@ def validate(value, phase, data):
             raise ValueError('Persisted native settings mismatch')
     if phase == 'fresh' and value.get('invalid_settings_rejected') != 2:
         raise ValueError('Missing invalid-settings rejection checks')
+
+
+def verify_preparation(data, prepared):
+    plan = prepared['preview']; pin = plan.get('source_sha256', '')
+    if len(pin) != 64 or any(c not in '0123456789abcdef' for c in pin): raise ValueError('Invalid override content pin')
+    target = data/'pack-preparations'/pin
+    if prepared.get('directory') != str(target) or (data/'pack-preparations').is_symlink() or target.is_symlink() or not target.is_dir(): raise ValueError('Wrong isolated preparation target')
+    manifest = target/'preparation.json'
+    if manifest.is_symlink() or json.loads(manifest.read_text(encoding='utf-8')) != plan: raise ValueError('Preparation manifest differs')
+    raw = b'{"side":"client"}'
+    expected = {'path': 'config/test.json', 'source': 'client-overrides/config/test.json', 'size': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+    if plan.get('files') != [expected] or plan.get('client_replacements') != 1 or plan.get('server_files') != 1: raise ValueError('Wrong override precedence/server omission')
+    with zipfile.ZipFile(data/'import-overrides.mrpack') as archive:
+        source = sorted([[entry.filename, entry.file_size, hashlib.sha256(archive.read(entry)).hexdigest()] for entry in archive.infolist()])
+    expected_pin = hashlib.sha256(json.dumps([source, [expected], 1, 1], separators=(',', ':')).encode()).hexdigest()
+    if pin != expected_pin or plan.get('name') != 'Native Smoke Pack' or plan.get('version') != 'native-1': raise ValueError('Override pin differs from independently read archive content')
+    actual = {p.relative_to(target).as_posix() for p in target.rglob('*') if p.is_file()}
+    if actual != {'preparation.json', 'files/config/test.json'} or any(p.is_symlink() for p in target.rglob('*')): raise ValueError('Unexpected prepared payload/symlink')
+    if (target/'files/config/test.json').read_bytes() != raw: raise ValueError('Prepared payload changed')
+    if len(list((data/'pack-preparations').iterdir())) != 1: raise ValueError('Unexpected preparation/staging directory')
+    if (data/'instances/default/config').exists(): raise ValueError('Overrides copied into active instance')
 
 
 def run(binary, data):
@@ -53,13 +74,19 @@ def run(binary, data):
                   'downloads': ['https://cdn.modrinth.com/server-never-fetched.jar'], 'env': {'client': 'unsupported', 'server': 'required'}}]}
     for suffix, entries in {
         'valid': [('modrinth.index.json', json.dumps(index))],
-        'overrides': [('modrinth.index.json', json.dumps(index)), ('overrides/config/test.json', '{}')],
+        'overrides': [('modrinth.index.json', json.dumps(index)), ('overrides/config/test.json', '{"side":"common"}'), ('client-overrides/config/test.json', '{"side":"client"}'), ('server-overrides/config/server.json', '{}')],
+        'override-unsupported': [('modrinth.index.json', json.dumps(index)), ('overrides/config/script.js', 'never execute')],
+        'override-alias': [('modrinth.index.json', json.dumps(index)), ('overrides/config/test.json', '{}'), ('client-overrides/config/TEST.json', '{}')],
         'traversal': [('modrinth.index.json', json.dumps(index)), ('../escape', 'never extract')],
         'missing-index': [('notes.txt', 'no index')],
         'oversized-index': [('modrinth.index.json', ' ' * (512 * 1024 + 1))],
     }.items():
         with zipfile.ZipFile(data/f'import-{suffix}.mrpack', 'w', compression=zipfile.ZIP_DEFLATED) as archive:
             for name, value in entries: archive.writestr(name, value)
+    with zipfile.ZipFile(data/'import-override-symlink.mrpack', 'w') as archive:
+        archive.writestr('modrinth.index.json', json.dumps(index))
+        link = zipfile.ZipInfo('overrides/config/link.json'); link.create_system = 3; link.external_attr = 0o120777 << 16
+        archive.writestr(link, '../../foreign')
     archive_originals = {p.name: p.read_bytes() for p in data.glob('*.mrpack')}
 
     for phase in PHASES:
@@ -90,6 +117,7 @@ def run(binary, data):
             if hashlib.sha256(snapshot.read_bytes()).hexdigest() != snapshot.stem: raise ValueError('Library content hash mismatch')
         if {p.name: p.read_bytes() for p in mods.iterdir()} != originals: raise ValueError('Custom JARs changed')
         if sentinel.read_text(encoding='utf-8') != 'retain-user-data': raise ValueError('Foreign world changed')
+        verify_preparation(data, value['override_prepared'])
         print(f'PASS real native UI/IPC: {phase}, persistent settings, local profiles and eleven offline gates', flush=True)
 
 

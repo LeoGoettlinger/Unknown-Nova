@@ -36,6 +36,21 @@ async function (phase) {
     if (phase === 'restore') {
       await invoke('nova_settings', {value: {...offline.settings, memory_mb: 7168, offline_mode: false}});
     }
+    const overridePath = `${initial.data_path}/import-overrides.mrpack`;
+    const overridePreview = await invoke('nova_mrpack_overrides_preview', {archivePath: overridePath});
+    assert(overridePreview.files.length === 1 && overridePreview.files[0].source === 'client-overrides/config/test.json' && overridePreview.client_replacements === 1 && overridePreview.server_files === 1, 'Override precedence/omission preview invalid');
+    const overrideArgs = {archivePath: overridePath, sourceSha256: overridePreview.source_sha256, confirmed: true};
+    for (const args of [{...overrideArgs, confirmed: false}, {...overrideArgs, sourceSha256: '0'.repeat(64)}]) {
+      let rejected = false; try { await invoke('nova_mrpack_overrides_prepare', args); } catch { rejected = true; }
+      assert(rejected, 'Override preparation accepted missing consent/stale pin');
+    }
+    for (const suffix of ['traversal', 'override-unsupported', 'override-alias', 'override-symlink']) {
+      let rejected = false; try { await invoke('nova_mrpack_overrides_preview', {archivePath: `${initial.data_path}/import-${suffix}.mrpack`}); } catch { rejected = true; }
+      assert(rejected, 'Unsafe override archive accepted');
+    }
+    const overridePrepared = await invoke('nova_mrpack_overrides_prepare', overrideArgs);
+    const overrideRepeated = await invoke('nova_mrpack_overrides_prepare', overrideArgs);
+    assert(overrideRepeated.directory === overridePrepared.directory && JSON.stringify(overrideRepeated.preview) === JSON.stringify(overridePreview), 'Immutable override preparation changed after repeat/restart');
     const mods = await invoke('nova_modpack_status');
     const extra = mods.files.find(row => row.artifact.file === 'Smoke-Extra.jar');
     const protectedMod = mods.files.find(row => row.artifact.file === 'Protected.jar');
@@ -129,7 +144,7 @@ async function (phase) {
       assert(Array.isArray(candidates) && candidates.every(p => p.live_injection_available === false && !('cmd' in p) && !('args' in p)), 'Process scan leaked arguments or claimed injection');
       await invoke('nova_logout');
     }
-    await report({initial, status: await invoke('nova_status'), offline_commands_blocked: 11, local_profile_checked: true, modpack_checked: true, library_checked: true, mrpack_checked: true, download_guards_checked: true, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
+    await report({initial, status: await invoke('nova_status'), offline_commands_blocked: 11, local_profile_checked: true, modpack_checked: true, library_checked: true, mrpack_checked: true, download_guards_checked: true, overrides_checked: true, override_prepared: overridePrepared, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
   } catch (e) {
     await report({error: String(e)});
   }

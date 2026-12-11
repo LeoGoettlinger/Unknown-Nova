@@ -81,7 +81,7 @@ test('library operations are explicit and removal has a separate confirmation st
 test('mrpack preview is offline, separate from explicit activation and invalidated on path edits', () => {
   assert.match(source, /nova_mrpack_preview/);
   assert.match(source, /manifest: mrpackManifest\(mrPreview, mrOptional\)/);
-  assert.match(source, /on:input=\{\(\) => \{ mrPreview = null; mrOptional = \{\}; mrDownloadSelection = \{\}; mrNetworkConsent = false; \}\}/);
+  assert.match(source, /on:input=\{\(\) => \{ clearOverrides\(\); mrPreview = null; mrOptional = \{\}; mrDownloadSelection = \{\}; mrNetworkConsent = false; \}\}/);
   assert.match(source, /mrPreview.blocked/);
   assert.match(source, /keine Extraktion oder Konfigurationsübernahme/);
   assert.match(source, /nicht unterstützte Client-Overrides/);
@@ -95,4 +95,13 @@ test('CDN transfer is a separate consented action with cancellation, never autom
   assert.match(source, /preferences.offline_mode \|\| !mrNetworkConsent/);
   const downloadAction = source.slice(source.indexOf('const downloadMrpack'), source.indexOf('const adoptMrpack'));
   assert.doesNotMatch(downloadAction, /nova_modpack_apply/);
+});
+
+test('override quarantine is an explicitly confirmed offline action, not pack download or activation', () => {
+  const logic = source.slice(source.indexOf('function clearOverrides'), source.indexOf('const previewMrpack'));
+  assert.match(logic, /nova_mrpack_overrides_preview/);
+  assert.match(logic, /nova_mrpack_overrides_prepare/);
+  assert.match(logic, /overrideRequest\(overridePreview, overrideConfirmed\)/);
+  assert.doesNotMatch(logic, /nova_modpack_apply|nova_mrpack_download|require_network|fetch\(/);
+  assert.match(source, /Keine Installation oder Aktivierung/);
 });

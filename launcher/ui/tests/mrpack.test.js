@@ -44,3 +44,12 @@ test('download selection needs fresh fingerprint and per-action consent, with no
   value.files[0].download_size = 513 * 1024 * 1024;
   assert.throws(() => mrpackDownloadRequest(value, {'Required.jar': true}, true));
 });
+
+test('override quarantine requests need an explicit content preview and contain no trusted destination/payload', async () => {
+  const {overrideRequest} = await import('../src/lib/mrpack.js');
+  const preview = {source_sha256: 'a'.repeat(64), files: [{path: 'config/test.json'}], directory: '/untrusted'};
+  assert.throws(() => overrideRequest(preview, false), /bestätigen/);
+  assert.throws(() => overrideRequest(null, true), /prüfen/);
+  assert.throws(() => overrideRequest({...preview, files: []}, true), /prüfen/);
+  assert.deepEqual(overrideRequest(preview, true), {sourceSha256: 'a'.repeat(64), confirmed: true});
+});

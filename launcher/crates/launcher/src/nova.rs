@@ -206,8 +206,8 @@ async fn prepare_modrinth_archive(bytes: Vec<u8>, filename: String, managed_depe
 
 // The same bounded archive read and root lease serve preview and download. A
 // download always rereads/revalidates the archive rather than trusting the UI.
-async fn mrpack_input(path: PathBuf, archive_path: String) -> Result<(fs::File, Vec<u8>, Vec<String>)> {
-    let (lock, file) = tokio::task::spawn_blocking(move || -> Result<_> {
+async fn mrpack_open(path: PathBuf, archive_path: String) -> Result<(fs::File, fs::File)> {
+    tokio::task::spawn_blocking(move || -> Result<_> {
         let lock = core::acquire(&path)?;
         ensure!(!archive_path.is_empty() && archive_path.len() <= 4096 && !archive_path.chars().any(char::is_control), "Ungültiger Archivpfad");
         let archive = PathBuf::from(archive_path);
@@ -218,7 +218,10 @@ async fn mrpack_input(path: PathBuf, archive_path: String) -> Result<(fs::File, 
         let file = fs::File::open(archive)?;
         ensure!(file.metadata()?.is_file() && file.metadata()?.len() <= 64 * 1024 * 1024, "Ungültiges Archiv");
         Ok((lock, file))
-    }).await.context("Archivprüfung fehlgeschlagen")??;
+    }).await.context("Archivprüfung fehlgeschlagen")?
+}
+async fn mrpack_input(path: PathBuf, archive_path: String) -> Result<(fs::File, Vec<u8>, Vec<String>)> {
+    let (lock, file) = mrpack_open(path, archive_path).await?;
     let (bytes, names) = liquidlauncher_minecraft::utils::zip_index_with_names(
         tokio::fs::File::from_std(file), "modrinth.index.json", core::modpacks::mrpack::MAX_INDEX).await?;
     Ok((lock, bytes, names))
@@ -233,6 +236,32 @@ async fn nova_mrpack_preview(state: State<'_, NovaState>, archive_path: String) 
             let _lock = lock;
             core::modpacks::mrpack::preview(&path, &bytes, &names)
         }).await.context("Lokale Modpackprüfung fehlgeschlagen")?
+    }.await.map_err(error)
+}
+async fn override_input(path: PathBuf, archive: String) -> Result<(fs::File, Vec<u8>, Vec<core::modpacks::mrpack::overrides::Payload>)> {
+    let (lock, file) = mrpack_open(path, archive).await?;
+    let entries = tokio::time::timeout(std::time::Duration::from_secs(60), liquidlauncher_minecraft::utils::zip_payloads_limited(tokio::fs::File::from_std(file))).await.context("Override-Archivprüfung nach 60 Sekunden abgebrochen")??;
+    let index = entries.iter().find(|p| p.name == "modrinth.index.json").context("Modrinth-Index fehlt")?.bytes.clone();
+    ensure!(index.len() <= core::modpacks::mrpack::MAX_INDEX, "Modrinth-Index zu groß");
+    let payloads = entries.into_iter().map(|p| core::modpacks::mrpack::overrides::Payload {name:p.name,bytes:p.bytes}).collect();
+    Ok((lock,index,payloads))
+}
+#[tauri::command]
+async fn nova_mrpack_overrides_preview(state: State<'_, NovaState>, archive_path: String) -> Result<core::modpacks::mrpack::overrides::Preview, String> {
+    let _busy = Busy::enter(&state).map_err(error)?; let path = root().map_err(error)?;
+    async {
+        let (lock,index,payloads) = override_input(path.clone(),archive_path).await?;
+        tokio::task::spawn_blocking(move || {let _lock=lock;core::modpacks::mrpack::overrides::preview(&path,&index,&payloads)}).await.context("Override-Vorschau fehlgeschlagen")?
+    }.await.map_err(error)
+}
+#[tauri::command]
+async fn nova_mrpack_overrides_prepare(state: State<'_, NovaState>, archive_path: String, source_sha256: String, confirmed: bool) -> Result<core::modpacks::mrpack::overrides::Prepared, String> {
+    let _busy = Busy::enter(&state).map_err(error)?;
+    if !confirmed {return Err("Isolierte Override-Vorbereitung ausdrücklich bestätigen".into());}
+    let path = root().map_err(error)?;
+    async {
+        let (lock,index,payloads) = override_input(path.clone(),archive_path).await?;
+        tokio::task::spawn_blocking(move || {let _lock=lock;core::modpacks::mrpack::overrides::prepare(&path,&index,&payloads,&source_sha256,confirmed)}).await.context("Override-Vorbereitung fehlgeschlagen")?
     }.await.map_err(error)
 }
 #[tauri::command]
@@ -675,5 +704,5 @@ pub fn run() {
         if let tauri::WindowEvent::CloseRequested { api, .. } = event {
             if window.state::<NovaState>().busy.load(Ordering::SeqCst) { api.prevent_close(); let _ = window.emit("nova-log", "Bitte den laufenden Vorgang abschließen bzw. das Spiel beenden, bevor der Launcher geschlossen wird."); }
         }
-    }).invoke_handler(tauri::generate_handler![nova_modrinth_replacement_preview, nova_modrinth_replacement_apply, nova_modrinth_local, nova_modrinth_updates, nova_modrinth_prepare_set, nova_modrinth_search, nova_modrinth_versions, nova_modrinth_prepare, nova_mrpack_download, nova_mrpack_preview, nova_modpack_library_load, nova_modpack_library_save, nova_modpack_library_export, nova_modpack_library_remove, nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
+    }).invoke_handler(tauri::generate_handler![nova_mrpack_overrides_preview, nova_mrpack_overrides_prepare, nova_modrinth_replacement_preview, nova_modrinth_replacement_apply, nova_modrinth_local, nova_modrinth_updates, nova_modrinth_prepare_set, nova_modrinth_search, nova_modrinth_versions, nova_modrinth_prepare, nova_mrpack_download, nova_mrpack_preview, nova_modpack_library_load, nova_modpack_library_save, nova_modpack_library_export, nova_modpack_library_remove, nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
 }

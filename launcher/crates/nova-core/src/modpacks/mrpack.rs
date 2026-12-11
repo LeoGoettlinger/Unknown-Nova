@@ -1,6 +1,7 @@
 //! Offline Modrinth index adapter with separate explicitly consented CDN transfers.
 //! Only simple local client JAR selections are supported; overrides are never extracted.
 pub mod download;
+pub mod overrides;
 use super::{ModFile, Modpack};
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};

@@ -185,8 +185,12 @@ jobs:
           path: |
             ${{ runner.temp }}/nova-native-smoke/native-smoke-*.json
             ${{ runner.temp }}/nova-native-smoke/active-modpack.json
+            ${{ runner.temp }}/nova-native-smoke/pack-preparations/*/preparation.json
+            ${{ runner.temp }}/nova-native-smoke/pack-preparations/*/files/config/test.json
             ${{ runner.temp }}/nova-installed-smoke/native-smoke-*.json
             ${{ runner.temp }}/nova-installed-smoke/active-modpack.json
+            ${{ runner.temp }}/nova-installed-smoke/pack-preparations/*/preparation.json
+            ${{ runner.temp }}/nova-installed-smoke/pack-preparations/*/files/config/test.json
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:

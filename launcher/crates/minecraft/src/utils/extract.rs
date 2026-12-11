@@ -128,6 +128,46 @@ where R: AsyncRead + AsyncSeek + Unpin {
     Ok((contents, names))
 }
 
+/// Bounded, header/CRC-validated regular-file payloads for quarantine inspection.
+/// No extraction, path sanitization, symlink creation, permissions or execution.
+/// Caller MUST validate every archive name/destination before writing anything.
+pub struct ZipPayload { pub name: String, pub bytes: Vec<u8> }
+pub async fn zip_payloads_limited<R>(archive: R) -> Result<Vec<ZipPayload>>
+where R: AsyncRead + AsyncSeek + Unpin {
+    const MAX_FILE: u64 = 16 * 1024 * 1024;
+    const MAX_TOTAL: usize = 64 * 1024 * 1024;
+    let options = async_zip::base::read1::ZipOptions {
+        max_cd_num_files: 4096, max_cd_num_files_load: 4096, max_cd_size_in_bytes: 2 * 1024 * 1024,
+        max_uncompressed_size_per_file: MAX_FILE, max_compressed_size_per_file: 64 * 1024 * 1024,
+        ..async_zip::base::read1::ZipOptions::untrusted()
+    };
+    let mut reader = ZipArchiveReader::open_with_options(BufReader::new(archive).compat(), options).await?;
+    let mut metadata = Vec::new(); let mut names = std::collections::HashSet::new(); let mut name_bytes = 0usize; let mut total = 0u64; let mut files = 0;
+    for cdr in reader.cdrs() {
+        let name = cdr.insecure_file_name.as_str().context("Non-UTF-8 ZIP payload name")?.to_owned();
+        ensure!(!name.is_empty() && name.len() <= 1024, "Invalid ZIP payload name length");
+        name_bytes += name.len(); ensure!(name_bytes <= 256 * 1024, "ZIP names exceed limit");
+        ensure!(names.insert(name.trim_end_matches('/').to_ascii_lowercase()), "Duplicate/ambiguous ZIP payload name");
+        let directory = name.ends_with('/'); let mode = (cdr.cdrh.exter_attr >> 16) & 0o170000;
+        ensure!(mode == 0 || mode == if directory {0o040000} else {0o100000}, "ZIP symlink/special file rejected");
+        ensure!(directory || cdr.cdrh.exter_attr & 0x10 == 0, "ZIP directory attribute/name mismatch");
+        let size = cdr.uncompressed_size()?;
+        ensure!(size <= MAX_FILE && (!directory || size == 0), "ZIP payload size/directory invalid");
+        total = total.checked_add(size).context("ZIP size overflow")?; ensure!(total <= MAX_TOTAL as u64, "ZIP payloads exceed 64 MiB");
+        if !directory {files+=1;ensure!(files<=256,"Too many ZIP payload files");}
+        metadata.push((name,size));
+    }
+    let mut result = Vec::new(); let mut actual_total = 0usize;
+    for (index,(name,size)) in metadata.into_iter().enumerate() {
+        let mut bytes = Vec::new();
+        reader.file(index).await?.compat().take(MAX_FILE+1).read_to_end(&mut bytes).await?;
+        ensure!(bytes.len() as u64 == size && bytes.len() as u64 <= MAX_FILE, "ZIP payload actual size mismatch");
+        actual_total += bytes.len(); ensure!(actual_total <= MAX_TOTAL, "ZIP expanded payloads exceed limit");
+        result.push(ZipPayload {name,bytes});
+    }
+    Ok(result)
+}
+
 /// Write only one index entry, never any downloaded mod or overrides.
 pub async fn write_modrinth_index(file: tokio::fs::File, bytes: &[u8]) -> Result<()> {
     ensure!(bytes.len() <= 512 * 1024, "Modrinth index too large");
@@ -195,6 +235,35 @@ mod metadata_tests {
         let long_name = "a".repeat(1025);
         let long = archive(&[("modrinth.index.json", b"{}"), (&long_name, b"x")]).await;
         assert!(zip_index_with_names(tokio::fs::File::open(long.path()).await.unwrap(), "modrinth.index.json", 16).await.is_err());
+    }
+
+    #[tokio::test]
+    async fn quarantine_payloads_are_crc_checked_bounded_and_never_extract_paths() {
+        let jar=archive(&[("modrinth.index.json",b"{}"),("overrides/config/test.json",b"fixture")]).await;
+        let payloads=zip_payloads_limited(tokio::fs::File::open(jar.path()).await.unwrap()).await.unwrap();
+        assert_eq!(payloads.len(),2);assert_eq!(payloads[1].bytes,b"fixture");
+        let duplicate=archive(&[("overrides/config/A.json",b"a"),("overrides/config/a.json",b"b")]).await;
+        assert!(zip_payloads_limited(tokio::fs::File::open(duplicate.path()).await.unwrap()).await.is_err());
+        // Reader never rewrites a traversal path into a seemingly safe destination;
+        // the core path-policy layer rejects it before quarantine writes.
+        let traversal=archive(&[("../../foreign",b"data")]).await;
+        assert_eq!(zip_payloads_limited(tokio::fs::File::open(traversal.path()).await.unwrap()).await.unwrap()[0].name,"../../foreign");
+    }
+    #[tokio::test]
+    async fn quarantine_rejects_symlinks_special_types_crc_header_lies_and_declared_bombs() {
+        for issue in ["symlink","fifo","crc","size","directory"] {
+            let jar=archive(&[("overrides/config/test.json",b"fixture")]).await;
+            let mut bytes=std::fs::read(jar.path()).unwrap();let pos=bytes.windows(4).position(|b|b==b"PK\x01\x02").unwrap();
+            match issue {
+                "symlink"=>bytes[pos+38..pos+42].copy_from_slice(&(0o120777u32<<16).to_le_bytes()),
+                "fifo"=>bytes[pos+38..pos+42].copy_from_slice(&(0o010644u32<<16).to_le_bytes()),
+                "directory"=>bytes[pos+38..pos+42].copy_from_slice(&(0o040755u32<<16).to_le_bytes()),
+                "crc"=>bytes[pos+16]^=1,
+                _=>bytes[pos+24..pos+28].copy_from_slice(&(16u32*1024*1024+1).to_le_bytes()),
+            }
+            std::fs::write(jar.path(),bytes).unwrap();
+            assert!(zip_payloads_limited(tokio::fs::File::open(jar.path()).await.unwrap()).await.is_err(),"{issue}");
+        }
     }
 
 }

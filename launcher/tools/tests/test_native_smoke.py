@@ -1,5 +1,8 @@
 import copy
 import importlib.util
+import hashlib
+import json
+import zipfile
 from pathlib import Path
 import sys
 import tempfile
@@ -17,7 +20,7 @@ class NativeSmokeDriverChecks(unittest.TestCase):
         def status(ram, offline):
             return {'data_path': str(data), 'account': None, 'installed': None,
                     'settings': {'memory_mb': ram, 'offline_mode': offline, 'java_path': ''}}
-        value = {'phase': phase, 'local_profile_checked': True, 'modpack_checked': True, 'library_checked': True, 'mrpack_checked': True, 'download_guards_checked': True, 'offline_commands_blocked': 11, 'invalid_settings_rejected': 2 if phase == 'fresh' else 0,
+        value = {'phase': phase, 'local_profile_checked': True, 'modpack_checked': True, 'library_checked': True, 'mrpack_checked': True, 'download_guards_checked': True, 'overrides_checked': True, 'offline_commands_blocked': 11, 'invalid_settings_rejected': 2 if phase == 'fresh' else 0,
                 'initial': status(before_ram, before_offline), 'status': status(after_ram, after_offline)}
         if phase == 'restore': value['initial']['account'] = {'name': 'Local_Nova', 'microsoft': False}
         if phase != 'cli': value['status']['account'] = {'name': 'Local_Nova' if phase == 'fresh' else 'SessionOnly', 'microsoft': False}
@@ -32,6 +35,7 @@ class NativeSmokeDriverChecks(unittest.TestCase):
                            lambda v: v.update(library_checked=False),
                            lambda v: v.update(mrpack_checked=False),
                            lambda v: v.update(download_guards_checked=False),
+                           lambda v: v.update(overrides_checked=False),
                            lambda v: v['status'].update(account={'name': 'unexpected'}),
                            lambda v: v['status']['settings'].update(memory_mb=4096),
                            lambda v: v['status']['settings'].update(offline_mode=False),
@@ -48,3 +52,47 @@ class NativeSmokeDriverChecks(unittest.TestCase):
                 with self.assertRaises(FileExistsError): smoke.run(Path(sys.executable), data)
             self.assertEqual(sentinel.read_text(), 'foreign')
             self.assertEqual(list(data.iterdir()), [sentinel])
+
+
+class OverridePreparationProofs(unittest.TestCase):
+    def fixture(self, data):
+        entries = [('modrinth.index.json', b'{}'), ('overrides/config/test.json', b'{"side":"common"}'), ('client-overrides/config/test.json', b'{"side":"client"}'), ('server-overrides/config/server.json', b'{}')]
+        with zipfile.ZipFile(data/'import-overrides.mrpack', 'w') as archive:
+            for name, content in entries: archive.writestr(name, content)
+        raw = b'{"side":"client"}'
+        file = {'path': 'config/test.json', 'source': 'client-overrides/config/test.json', 'size': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+        source = sorted([[name, len(content), hashlib.sha256(content).hexdigest()] for name, content in entries])
+        pin = hashlib.sha256(json.dumps([source, [file], 1, 1], separators=(',', ':')).encode()).hexdigest()
+        plan = {'source_sha256': pin, 'name': 'Native Smoke Pack', 'version': 'native-1', 'files': [file], 'server_files': 1, 'client_replacements': 1}
+        target = data/'pack-preparations'/pin; (target/'files/config').mkdir(parents=True)
+        (target/'files/config/test.json').write_bytes(raw);(target/'preparation.json').write_text(json.dumps(plan))
+        return {'directory': str(target), 'preview': plan}, target
+
+    def test_independent_pin_payload_and_manifest_proof(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp).resolve(); prepared, target = self.fixture(data)
+            smoke.verify_preparation(data, prepared)
+            for alter in [lambda p: p.update(directory=str(data/'elsewhere')), lambda p: p['preview'].update(server_files=0), lambda p: p['preview']['files'][0].update(source='overrides/config/test.json')]:
+                bad = copy.deepcopy(prepared);alter(bad)
+                with self.assertRaises(ValueError): smoke.verify_preparation(data, bad)
+            with zipfile.ZipFile(data/'import-overrides.mrpack', 'a') as archive: archive.writestr('overrides/config/extra.json', '{}')
+            with self.assertRaises(ValueError): smoke.verify_preparation(data, prepared)
+
+    def test_changed_missing_extra_payloads_or_active_instance_copy_are_not_accepted(self):
+        for issue in ('changed','missing','extra','active'):
+            with self.subTest(issue=issue), tempfile.TemporaryDirectory() as tmp:
+                data = Path(tmp).resolve();prepared,target = self.fixture(data)
+                if issue == 'changed': (target/'files/config/test.json').write_bytes(b'foreign')
+                elif issue == 'missing': (target/'preparation.json').unlink()
+                elif issue == 'extra': (target/'unexpected').touch()
+                else: (data/'instances/default/config').mkdir(parents=True)
+                with self.assertRaises((ValueError, FileNotFoundError)): smoke.verify_preparation(data, prepared)
+
+    def test_native_fixture_contains_symlink_rejection_without_mutating_normal_data(self):
+        root = Path(__file__).resolve().parents[3]
+        helper = (root/'launcher/tools/native-smoke.py').read_text()
+        self.assertIn('0o120777 << 16', helper)
+        self.assertIn('verify_preparation(data', helper)
+        script = (root/'launcher/crates/launcher/src/nova/native-smoke.js').read_text()
+        for marker in ['nova_mrpack_overrides_preview', 'nova_mrpack_overrides_prepare', 'override-symlink', 'overrides_checked: true']:
+            self.assertIn(marker, script)

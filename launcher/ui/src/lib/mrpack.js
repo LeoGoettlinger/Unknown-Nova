@@ -21,3 +21,10 @@ export function mrpackDownloadRequest(preview, selected, consent) {
   if (rows.reduce((sum, row) => sum + row.download_size, 0) > 512 * 1024 * 1024) throw new Error('Maximal 512 MiB pro Downloadgruppe');
   return {sourceSha256: preview.source_sha256, files: rows.map(row => row.file), consent: true};
 }
+
+// Quarantine data only; native re-reads every ZIP byte and never trusts UI paths/files.
+export function overrideRequest(preview, confirmed) {
+  if (confirmed !== true) throw new Error('Isolierte Override-Vorbereitung ausdrücklich bestätigen');
+  if (!preview || !/^[a-f0-9]{64}$/.test(preview.source_sha256 || '') || !preview.files?.length) throw new Error('Override-Inhalte erneut offline prüfen');
+  return {sourceSha256: preview.source_sha256, confirmed: true};
+}
