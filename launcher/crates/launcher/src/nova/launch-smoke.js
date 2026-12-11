@@ -24,7 +24,7 @@ async function (phase, source = 'fixture') {
     }
     assert(initial.settings.auto_update === false && initial.settings.offline_mode === (phase === 'game-restore'), 'Unexpected smoke settings');
     if (phase === 'game-restore') {
-      for (const [command, args] of [['nova_modrinth_prepare_set', {selections: [], consent: true}], ['nova_modrinth_search', {query: 'sodium', consent: true}], ['nova_modrinth_versions', {projectId: 'AANobbMI', consent: true}], ['nova_modrinth_prepare', {projectId: 'AANobbMI', versionId: 'Version1', sourceSha256: '0'.repeat(64), acknowledgeDependencies: true, consent: true}], ['nova_latest', {}], ['nova_login', {remember: false}], ['nova_install', {}], ['nova_repair', {}], ['nova_update_launcher', {}], ['nova_mrpack_download', {archivePath: 'blocked.mrpack', sourceSha256: '0'.repeat(64), files: ['Blocked.jar'], consent: true}]]) {
+      for (const [command, args] of [['nova_modrinth_updates', {files: ['Unknown.jar'], consent: true}], ['nova_modrinth_prepare_set', {selections: [], consent: true}], ['nova_modrinth_search', {query: 'sodium', consent: true}], ['nova_modrinth_versions', {projectId: 'AANobbMI', consent: true}], ['nova_modrinth_prepare', {projectId: 'AANobbMI', versionId: 'Version1', sourceSha256: '0'.repeat(64), acknowledgeDependencies: true, consent: true}], ['nova_latest', {}], ['nova_login', {remember: false}], ['nova_install', {}], ['nova_repair', {}], ['nova_update_launcher', {}], ['nova_mrpack_download', {archivePath: 'blocked.mrpack', sourceSha256: '0'.repeat(64), files: ['Blocked.jar'], consent: true}]]) {
         let blocked = false;
         try { await invoke(command, args); } catch (error) { blocked = String(error).includes('Offline-Modus aktiv'); }
         assert(blocked, `Native offline gate failed: ${command}`);
@@ -44,6 +44,6 @@ async function (phase, source = 'fixture') {
     const verified = await invoke('nova_verify_files');
     assert(verified.managed_files === 4 && verified.additional_mods === 1, 'File verification omitted managed/selected mods');
     await invoke('nova_play', {offline: phase === 'game-restore'});
-    await report({launched: true, source, modpack_checked: true, mrpack_checked: true, files_verified: true, modpack, offline_commands_blocked: phase === 'game-restore' ? 10 : 0, installed_before_play: installedBeforePlay, initial, status: await invoke('nova_status')});
+    await report({launched: true, source, modpack_checked: true, mrpack_checked: true, files_verified: true, modpack, offline_commands_blocked: phase === 'game-restore' ? 11 : 0, installed_before_play: installedBeforePlay, initial, status: await invoke('nova_status')});
   } catch (e) { await report({error: String(e)}); }
 }

@@ -34,3 +34,12 @@ export function collectionRequest(collection, consent) {
   });
   return {selections, consent: true};
 }
+export function updateRequest(rows, selected, consent) {
+  if (consent !== true) throw new Error('Modrinth-Metadatenverbindung bestätigen');
+  const files = rows.filter(row => selected[row.artifact.file]).map(row => {
+    if (!row.source || row.issue) throw new Error('Nur Dateien mit aufgezeichneter Herkunft prüfen');
+    return row.artifact.file;
+  });
+  if (!files.length || files.length > 16) throw new Error('1 bis 16 lokale Dateien bewusst wählen');
+  return {files, consent: true};
+}

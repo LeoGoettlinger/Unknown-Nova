@@ -66,7 +66,7 @@ def fetch_pin():
 def validate(value, phase, data):
     if value.get('phase') != phase or value.get('inactive') is not True or value.get('download_checked') is not True or value.get('error'):
         raise ValueError('Missing native live-CDN/inactive proof')
-    if value.get('offline_commands_blocked') != (10 if phase == 'cdn-restore' else 0): raise ValueError('Missing CDN offline gates')
+    if value.get('offline_commands_blocked') != (11 if phase == 'cdn-restore' else 0): raise ValueError('Missing CDN offline gates')
     for name in ('initial', 'status'):
         status = value[name]
         if Path(status['data_path']).resolve() != data or status['account'] is not None or status['installed'] is not None:
@@ -129,6 +129,30 @@ def verify_disk(data, pin, value):
     return sha256.hexdigest()
 
 
+def verify_receipt(data, pin, value, phase):
+    if value.get('provenance_checked') is not True: raise ValueError('Missing local provenance proof')
+    folder = data/'modrinth-receipts'
+    expected = folder/(hashlib.sha256(TARGET.encode()).hexdigest()+'.json')
+    if folder.is_symlink() or expected.is_symlink() or not expected.is_file() or expected.stat().st_size > 16*1024:
+        raise ValueError('Missing/nonregular/unbounded download receipt')
+    if list(folder.iterdir()) != [expected]: raise ValueError('Unexpected receipt/staging file')
+    raw = expected.read_bytes()
+    receipt = json.loads(raw)
+    if receipt != {'schema': 1, 'artifact': value['artifact'], 'project_id': pin['project_id'],
+                   'version_id': pin['version_id'], 'url': pin['url'], 'sha512': pin['sha512']}:
+        raise ValueError('Receipt does not match independent download pin')
+    updates = value.get('updates')
+    if phase == 'cdn-fetch':
+        if not isinstance(updates, list) or len(updates) != 1: raise ValueError('Missing explicit native live update check')
+        row = updates[0]
+        if (row.get('project_id') != pin['project_id'] or row.get('current_version_id') != pin['version_id']
+                or row.get('file') != TARGET or row.get('issue') is not None or not row.get('title')
+                or not row.get('license') or not isinstance(row.get('candidates'), list)):
+            raise ValueError('Native API did not confirm original download identity')
+    elif updates is not None: raise ValueError('Offline restart must not invent live update results')
+    return hashlib.sha256(raw).hexdigest()
+
+
 def run(binary, data):
     binary, data = binary.resolve(strict=True), data.resolve()
     data.mkdir(parents=True, exist_ok=False)  # Never reuse user data or stale smoke output.
@@ -145,6 +169,7 @@ def run(binary, data):
     first = None
     discovery = None
     draft_hash = None
+    receipt_hash = None
     for phase in ('cdn-fetch', 'cdn-restore'):
         env = dict(os.environ, NOVA_NATIVE_SMOKE_DIR=str(data), NOVA_NATIVE_SMOKE_PHASE=phase, NOVA_MODRINTH_LIVE_SMOKE='1')
         command = [str(binary)] + (['--offline'] if phase == 'cdn-restore' else [])
@@ -163,12 +188,15 @@ def run(binary, data):
             raise ValueError('Offline phase must not invent a live discovery proof')
         if verify_draft(data, pin, discovery) != draft_hash: raise ValueError('Draft changed after offline restart')
         digest = verify_disk(data, pin, value)
+        receipt = verify_receipt(data, pin, value, phase)
+        if receipt_hash and receipt != receipt_hash: raise ValueError('Download receipt changed after offline restart')
+        receipt_hash = receipt
         if first and first != digest: raise ValueError('CDN JAR changed after offline restart')
         first = digest
         if hashlib.sha256(archive.read_bytes()).hexdigest() != original: raise ValueError('CDN test archive changed')
         print(f'PASS actual native {phase}: pinned public CDN bytes verified, inactive, no mod execution', flush=True)
-    (data/'cdn-evidence.json').write_text(json.dumps({'schema': 2, 'live_discovery_verified': True, 'draft_archive_sha256': draft_hash, 'discovery': discovery, 'live_cdn_verified': True, 'inactive': True,
-        'mod_executed': False, 'jar_sha256': first, 'offline_gates': 10, 'os_network_isolation': False, 'pin': pin}, indent=2)+'\n', encoding='utf-8')
+    (data/'cdn-evidence.json').write_text(json.dumps({'schema': 3, 'live_updates_verified': True, 'receipt_sha256': receipt_hash, 'live_discovery_verified': True, 'draft_archive_sha256': draft_hash, 'discovery': discovery, 'live_cdn_verified': True, 'inactive': True,
+        'mod_executed': False, 'jar_sha256': first, 'offline_gates': 11, 'os_network_isolation': False, 'pin': pin}, indent=2)+'\n', encoding='utf-8')
 
 
 if __name__ == '__main__':

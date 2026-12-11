@@ -64,6 +64,6 @@ async function (phase, pin) {
     await empty();
     await report({initial, status: await invoke('nova_status'), metadata_only: true, checks, archive_path: pin.archive_path,
       archive_source_sha256: preview.source_sha256, managed_dependencies: prepared?.managed_dependencies ?? null,
-      offline_commands_blocked: phase === 'collection-restore' ? 10 : 0});
+      offline_commands_blocked: phase === 'collection-restore' ? 11 : 0});
   } catch (e) { await report({error: String(e)}); }
 }

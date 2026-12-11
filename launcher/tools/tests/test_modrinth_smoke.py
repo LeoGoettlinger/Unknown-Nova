@@ -24,7 +24,7 @@ class LiveCdnDriverContracts(unittest.TestCase):
     def result(self, phase, data):
         def status(offline): return {'data_path': str(data), 'installed': None, 'account': None, 'settings': {'offline_mode': offline}}
         return {'phase': phase, 'inactive': True, 'download_checked': True, 'source_sha256': 'c'*64,
-                'initial': status(phase == 'cdn-restore'), 'status': status(True), 'offline_commands_blocked': 10 if phase == 'cdn-restore' else 0}
+                'initial': status(phase == 'cdn-restore'), 'status': status(True), 'offline_commands_blocked': 11 if phase == 'cdn-restore' else 0}
 
     def test_metadata_is_pinned_without_fetching_jar_and_encoded_plus_is_valid(self):
         value = smoke.select_pin(self.versions())
@@ -71,6 +71,33 @@ class LiveCdnDriverContracts(unittest.TestCase):
             (jar.parent/'.nova-download.part').unlink()
             (data/'active-modpack.json').write_text(json.dumps({'mods': [value['artifact']]}))
             with self.assertRaises(ValueError): smoke.verify_disk(data, pin, value)
+
+    def test_receipt_identity_live_update_and_unchanged_offline_proof(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp).resolve(); folder = data/'modrinth-receipts'; folder.mkdir()
+            pin = smoke.select_pin(self.versions())
+            artifact = {'file': smoke.TARGET, 'size': pin['size'], 'sha256': 'b'*64}
+            receipt = {'schema': 1, 'artifact': artifact, 'project_id': pin['project_id'],
+                       'version_id': pin['version_id'], 'url': pin['url'], 'sha512': pin['sha512']}
+            target = folder/(hashlib.sha256(smoke.TARGET.encode()).hexdigest()+'.json')
+            target.write_text(json.dumps(receipt))
+            row = {'project_id': pin['project_id'], 'current_version_id': pin['version_id'], 'file': smoke.TARGET,
+                   'title': 'Sodium', 'license': 'LGPL', 'candidates': [], 'issue': None}
+            value = {'artifact': artifact, 'provenance_checked': True, 'updates': [row]}
+            digest = smoke.verify_receipt(data, pin, value, 'cdn-fetch')
+            self.assertEqual(smoke.verify_receipt(data, pin, dict(value, updates=None), 'cdn-restore'), digest)
+            for alter in [lambda v: v.update(provenance_checked=False), lambda v: v.update(updates=None),
+                          lambda v: v['updates'][0].update(issue='API identity mismatch'),
+                          lambda v: v['updates'][0].update(current_version_id='Other123')]:
+                wrong = copy.deepcopy(value); alter(wrong)
+                with self.assertRaises(ValueError): smoke.verify_receipt(data, pin, wrong, 'cdn-fetch')
+            with self.assertRaises(ValueError): smoke.verify_receipt(data, pin, value, 'cdn-restore')
+            for alter in [lambda r: r.update(version_id='Other123'), lambda r: r.update(sha512='b'*128),
+                          lambda r: r['artifact'].update(sha256='f'*64)]:
+                wrong = copy.deepcopy(receipt); alter(wrong); target.write_text(json.dumps(wrong))
+                with self.assertRaises(ValueError): smoke.verify_receipt(data, pin, value, 'cdn-fetch')
+            target.write_text(json.dumps(receipt)); (folder/'unexpected.part').touch()
+            with self.assertRaises(ValueError): smoke.verify_receipt(data, pin, value, 'cdn-fetch')
 
     def draft(self, data):
         pin = smoke.select_pin(self.versions())

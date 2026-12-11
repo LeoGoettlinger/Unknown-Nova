@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { modpackDraft, selectionManifest } from './lib/modpacks.js';
   import { mrpackManifest, mrpackDownloadRequest } from './lib/mrpack.js';
-  import { chosenVersion, dependencyWarning, prepareRequest, dependencyLabel, addToCollection, collectionRequest } from './lib/modrinth.js';
+  import { chosenVersion, dependencyWarning, prepareRequest, dependencyLabel, addToCollection, collectionRequest, updateRequest } from './lib/modrinth.js';
   import { progressLabel, downloadSpeed } from './lib/progress.js';
   import { invoke, isTauri } from '@tauri-apps/api/core';
   import { listen } from '@tauri-apps/api/event';
@@ -14,6 +14,7 @@
   let mrpackPath = '', mrPreview = null, mrOptional = {}, mrDownloadSelection = {}, mrNetworkConsent = false, mrDownloading = false;
   let modrinthQuery = '', modrinthHits = null, modrinthVersions = null, modrinthVersionId = '', modrinthConsent = false, modrinthAcknowledged = false, modrinthBusy = false;
   let modrinthCollection = [];
+  let updateLocal = null, updateSelection = {}, updateResults = null;
   $: modrinthChosen = chosenVersion(modrinthVersions, modrinthVersionId);
   $: localNameValid = /^[A-Za-z0-9_]{3,16}$/.test(localName);
   let preferences = { memory_mb: 4096, java_path: '', auto_update: true, offline_mode: false };
@@ -85,6 +86,15 @@
     const result = await invoke('nova_modrinth_prepare_set', collectionRequest(modrinthCollection, modrinthConsent));
     mrpackPath = result.archive_path; mrPreview = result.preview; mrOptional = {}; mrDownloadSelection = {}; mrNetworkConsent = false;
     message = `Sammlung erneut gegen Metadatenpins geprüft: erforderliche Projekt-/Versionsverweise innerhalb der Sammlung erfüllt, deklarierte Konflikte geprüft. ${result.managed_dependencies.join(' · ')} Noch keine JARs heruntergeladen oder aktiviert. Keine Garantie für Versionsbereiche oder Konflikte mit anderen aktiven Mods; Fabric prüft beim Start.`;
+  });
+  const loadUpdateLocal = () => action(async () => {
+    updateResults = null; updateSelection = {}; updateLocal = await invoke('nova_modrinth_local');
+    message = 'Downloadherkunft ausschließlich lokal eingelesen. Noch keine API-Abfrage; Herkunft wird vor der Updateprüfung zusätzlich an SHA-256/SHA-512 und API-Metadaten geprüft.';
+  });
+  const checkModUpdates = () => modrinthAction(async () => {
+    updateResults = null;
+    updateResults = await invoke('nova_modrinth_updates', updateRequest(updateLocal || [], updateSelection, modrinthConsent));
+    message = 'Bewusste Versionsprüfung beendet. Ergebnisse unten beachten; Fehler sind kein „aktuell“. Keine JARs heruntergeladen, ersetzt oder aktiviert.';
   });
   const previewMrpack = () => action(async () => {
     mrPreview = null; mrOptional = {}; mrDownloadSelection = {}; mrNetworkConsent = false;
@@ -208,8 +218,17 @@
         </section>
       {/if}
       <section class="panel"><h2>Modpack importieren / exportieren</h2><p>Portables Nova-JSON mit Name, Zielversion, Dateinamen und SHA-256. Keine Konten, Token, absoluten Pfade, Welten oder JARs. Für Import müssen alle genannten JARs bereits unverändert im Zusatzmodordner liegen. Es werden weder URLs aufgerufen noch Archive entpackt. Für .mrpack-Archive die separate Offline-Vorschau unten verwenden. Kein CurseForge-Importer.</p><label class="field">Nova-Modpackmanifest<textarea class="pack-json" bind:value={packText} maxlength="65536" spellcheck="false" disabled={busy} placeholder="Hier exportiertes Nova-Modpack-JSON einfügen"></textarea></label><button disabled={!native || !initialized || busy || !packText.trim()} on:click={importPack}>Manifest prüfen und als aktive Auswahl übernehmen</button></section>
+      <section class="panel"><h2>Modrinth · Zusatzmod-Versionen prüfen</h2><p>Nur explizit ausgewählte Dateien mit aufgezeichneter Downloadherkunft prüfen. Vor der API-Abfrage werden lokale Größe, SHA-256 und SHA-512 erneut geprüft; anschließend muss die API die ursprüngliche Projekt-/Versionsdatei bestätigen. Übertragen werden nur Projekt-/Versionskennungen, IP-Adresse und Launcherkennung, keine lokalen Dateipfade oder Dateihashes. Kein Hash-Lookup, keine Hintergrundprüfung.</p>
+        <button disabled={!native || !initialized || busy} on:click={loadUpdateLocal}>Lokale Downloadherkunft einlesen (auch offline)</button>
+        <label class="check"><input type="checkbox" bind:checked={modrinthConsent} disabled={busy || preferences.offline_mode}/> Ich erlaube ausdrücklich Such-, Versions- und Update-Metadatenabfragen bei api.modrinth.com für diese Sitzung.</label>
+        {#if updateLocal !== null}{#if updateLocal.length === 0}<p>Keine lokalen Zusatzmods vorhanden.</p>{/if}<div class="mod-list">{#each updateLocal as row (row.artifact.file)}<label class="mod-row"><input type="checkbox" bind:checked={updateSelection[row.artifact.file]} disabled={busy || !row.source || !!row.issue}/><span><strong>{row.artifact.file} {row.enabled ? '· AKTIV' : '· deaktiviert'}</strong><small>{row.issue || `Aufgezeichnet: ${row.source.project_id} / ${row.source.version_id} · wird vor API-Zugriff erneut geprüft`}</small></span></label>{/each}</div>{/if}
+        <button disabled={!native || !initialized || busy || preferences.offline_mode || !modrinthConsent || !updateLocal?.some(row => updateSelection[row.artifact.file])} on:click={checkModUpdates}>Ausgewählte Versionen bewusst bei Modrinth prüfen</button>
+        {#if modrinthBusy}<button class="danger" on:click={() => invoke('nova_cancel_work').catch(e => failure = String(e))}>Metadatenprüfung abbrechen</button>{/if}
+        {#if updateResults !== null}<div class="library-list">{#each updateResults as row (row.file)}<article class="library-entry"><h3>{row.title} · {row.file}</h3><p>Lokale Version: {row.current_number || row.current_version_id} · {row.license}</p>{#if row.issue}<p class="error" role="alert">Nicht abschließend geprüft: {row.issue}</p>{:else}<p class="muted">{row.candidates.length ? 'Später veröffentlichte stabile Fabric-26.2-Versionen (kein Semver-/Kompatibilitätsurteil):' : 'Keine später veröffentlichte passende Version in der begrenzten Liste.'} {row.omitted} ältere/nicht unterstützte Einträge nicht angezeigt.</p>{#each row.candidates as candidate}<div class="row"><span>{candidate.version.number} · {candidate.version.published}</span><button disabled={busy || preferences.offline_mode || !modrinthConsent} on:click={() => loadModrinthVersions(row.project_id, candidate.version.id)}>Details erneut laden & selbst auswählen</button></div>{/each}{/if}</article>{/each}</div>{/if}
+        <p class="hint">Herkunftsbelege werden erst mit neuen geprüften Downloads dieses Quellstands erstellt; bestehende/importierte JARs werden nicht anhand ihres Namens zugeordnet. Maximal 16 Dateien, eine Version pro Projekt, 120 Sekunden API-Gesamtprüfung. Neue Version danach bewusst in Sitzungssammlung/Entwurf aufnehmen; Abhängigkeiten erneut prüfen. Alte JARs, Bibliothek und aktive Auswahl bleiben erhalten. Kein automatisches Update, Überschreiben oder Aktivieren.</p>
+      </section>
       <section class="panel"><h2>Modrinth · Mods entdecken</h2><p>Die übernommene LiquidLauncher-Suche für Fabric 26.2. Modrinth erhält Suchtext, Projekt-/Versionskennungen, IP-Adresse und Launcherkennung. Keine lokalen Dateihashes, Konten oder Tokens. Keine Hintergrundsuche und keine automatischen Downloads. Ergebnisse sind Metadaten, keine Sicherheits-/Kompatibilitätsfreigabe.</p>
-        <label class="check"><input type="checkbox" bind:checked={modrinthConsent} disabled={busy || preferences.offline_mode}/> Ich erlaube ausdrücklich Such- und Versionsabfragen bei api.modrinth.com für diese Sitzung.</label>
+        <label class="check"><input type="checkbox" bind:checked={modrinthConsent} disabled={busy || preferences.offline_mode}/> Ich erlaube ausdrücklich Such-, Versions- und Update-Metadatenabfragen bei api.modrinth.com für diese Sitzung.</label>
         <label class="field">Mod suchen (leer: beliebte Mods)<input bind:value={modrinthQuery} maxlength="256" disabled={busy} on:input={() => { modrinthHits = null; modrinthVersions = null; modrinthVersionId = ''; modrinthAcknowledged = false; }} placeholder="Zum Beispiel Sodium"/></label>
         <div class="row"><button disabled={!native || !initialized || busy || preferences.offline_mode || !modrinthConsent} on:click={searchModrinth}>Bewusst bei Modrinth suchen</button>{#if modrinthBusy}<button class="danger" on:click={() => invoke('nova_cancel_work').catch(e => failure = String(e))}>Modrinth-Abfrage abbrechen</button>{/if}</div>
         {#if modrinthHits !== null}<p class="muted">Bis zu 20 gefilterte Treffer; nur Text, keine extern geladenen Bilder. Server-only-Projekte werden ausgeschlossen.</p>{#if modrinthHits.length === 0}<p>Keine passenden Treffer.</p>{/if}<div class="library-list">{#each modrinthHits as hit (hit.project_id)}<article class="library-entry"><h3>{hit.title}</h3><p>{hit.description}</p><small>{hit.author} · {hit.downloads} Downloads · Projekt {hit.project_id}</small><div class="row"><button disabled={busy || preferences.offline_mode || !modrinthConsent} on:click={() => loadModrinthVersions(hit.project_id)}>Versionen & Lizenz bewusst abfragen</button></div></article>{/each}</div>{/if}

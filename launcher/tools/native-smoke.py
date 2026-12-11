@@ -14,7 +14,7 @@ SENTINEL = Path('instances/default/saves/foreign-world/sentinel.txt')
 
 def validate(value, phase, data):
     before_ram, before_offline, after_ram, after_offline = PHASES[phase]
-    if value.get('phase') != phase or value.get('offline_commands_blocked') != 10 or value.get('local_profile_checked') is not True or value.get('modpack_checked') is not True or value.get('library_checked') is not True or value.get('mrpack_checked') is not True or value.get('download_guards_checked') is not True:
+    if value.get('phase') != phase or value.get('offline_commands_blocked') != 11 or value.get('local_profile_checked') is not True or value.get('modpack_checked') is not True or value.get('library_checked') is not True or value.get('mrpack_checked') is not True or value.get('download_guards_checked') is not True:
         raise ValueError('Missing native offline gate checks')
     for name, ram, offline in [('initial', before_ram, before_offline), ('status', after_ram, after_offline)]:
         status = value[name]
@@ -90,7 +90,7 @@ def run(binary, data):
             if hashlib.sha256(snapshot.read_bytes()).hexdigest() != snapshot.stem: raise ValueError('Library content hash mismatch')
         if {p.name: p.read_bytes() for p in mods.iterdir()} != originals: raise ValueError('Custom JARs changed')
         if sentinel.read_text(encoding='utf-8') != 'retain-user-data': raise ValueError('Foreign world changed')
-        print(f'PASS real native UI/IPC: {phase}, persistent settings, local profiles and six offline gates', flush=True)
+        print(f'PASS real native UI/IPC: {phase}, persistent settings, local profiles and eleven offline gates', flush=True)
 
 
 if __name__ == '__main__':

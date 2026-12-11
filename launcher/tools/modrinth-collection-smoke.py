@@ -140,7 +140,7 @@ def validate(value, phase, data):
         status = value[name]
         if Path(status['data_path']).resolve() != data or status['account'] is not None or status['installed'] is not None: raise ValueError('Collection used an account/installation/foreign root')
         if status['settings']['offline_mode'] is not (phase == 'collection-restore' or name == 'status'): raise ValueError('Collection offline persistence mismatch')
-    if value.get('offline_commands_blocked') != (10 if phase == 'collection-restore' else 0): raise ValueError('Missing collection offline gates')
+    if value.get('offline_commands_blocked') != (11 if phase == 'collection-restore' else 0): raise ValueError('Missing collection offline gates')
     if phase == 'collection-fetch':
         if not isinstance(value.get('checks'), dict) or any(value['checks'].get(k) is not True for k in CHECKS): raise ValueError('Missing collection guard proof')
     elif value.get('checks') is not None: raise ValueError('Offline phase invented fresh API proof')
@@ -202,7 +202,7 @@ def run(binary, data):
         original = digest
         print(f'PASS native {phase}: two pinned projects, required dependency, no JARs or activation', flush=True)
     (data/'collection-evidence.json').write_bytes(canonical({'schema': 1, 'live_collection_verified': True, 'jar_downloaded': False,
-        'mod_executed': False, 'offline_gates': 10, 'os_network_isolation': False, 'archive_sha256': original, 'pin': pin}))
+        'mod_executed': False, 'offline_gates': 11, 'os_network_isolation': False, 'archive_sha256': original, 'pin': pin}))
 
 
 if __name__ == '__main__':

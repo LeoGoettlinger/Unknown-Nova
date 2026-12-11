@@ -59,7 +59,7 @@ def validate(value, phase, data, source='fixture'):
     if not (source == 'public' and phase == 'create') and value['initial']['installed'] != before_play:
         raise ValueError('Unexpected installation change')
     if value.get('modpack_checked') is not True or value.get('files_verified') is not True or value.get('mrpack_checked') is not True: raise ValueError('Missing real modpack selection proof')
-    if value.get('source') != source or value.get('offline_commands_blocked') != (10 if phase == 'restore' else 0):
+    if value.get('source') != source or value.get('offline_commands_blocked') != (11 if phase == 'restore' else 0):
         raise ValueError('Missing input-source or native offline-gate proof')
 
 

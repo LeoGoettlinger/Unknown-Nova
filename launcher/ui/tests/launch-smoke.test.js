@@ -72,10 +72,10 @@ test('public input uses real install IPC before play, never a preinstalled fixtu
   await exercise(stale.window, stale.document, 'game-create', 'public');
   assert.equal(typeof stale.reports[0].error, 'string');
 });
-test('offline restart verifies all ten network gates', async () => {
+test('offline restart verifies all eleven network gates', async () => {
   const env = environment('game-restore', {publicSource: true});
   await exercise(env.window, env.document, 'game-restore', 'public');
-  assert.equal(env.reports[0].offline_commands_blocked, 10);
+  assert.equal(env.reports[0].offline_commands_blocked, 11);
 });
 
 test('world harness uses explicit modpack IPC before play and restores it without reselection', async () => {

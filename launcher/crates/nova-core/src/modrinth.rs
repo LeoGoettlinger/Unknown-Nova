@@ -2,6 +2,7 @@
 //! Original concept: CCBlueX and contributors, GPL-3.0-or-later; Nova: GPL-3.0-only.
 //! No account, hash lookup, automatic version choices, download or activation.
 pub mod selection;
+pub mod updates;
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::json;

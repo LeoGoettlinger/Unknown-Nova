@@ -20,9 +20,11 @@ function environment(phase, issue = '') {
     if (name === 'nova_modpack_status') return {pack: {mods: issue === 'active' && downloaded ? [artifact] : []}, files: downloaded ? [{artifact, enabled: issue === 'active', changed: false}] : []};
     if (name === 'nova_settings') { offline = args.value.offline_mode; return; }
     if (name === 'plugin:event|emit') { reports.push(args.payload); return; }
+    if (name === 'nova_modrinth_local') return [{artifact, enabled: false, source: issue === 'origin' ? null : {project_id: 'AANobbMI', version_id: 'Version1'}, issue: null}];
     if (offline) { if (issue === 'offline') return; throw 'Offline-Modus aktiv'; }
     if (name.startsWith('nova_modrinth_')) {
       if (!args.consent) { if (issue === 'metadata-consent') return []; throw 'Zustimmung erforderlich'; }
+      if (name === 'nova_modrinth_updates') return [{project_id: 'AANobbMI', current_version_id: 'Version1', title: 'Sodium', license: 'LGPL', candidates: [], issue: issue === 'update' ? 'API mismatch' : null}];
       if (name === 'nova_modrinth_search') return issue === 'search' ? [] : [{project_id: 'AANobbMI'}];
       if (name === 'nova_modrinth_versions') return {project_id: 'AANobbMI', title: 'Sodium', license: 'LGPL', versions: [{source_sha256: 'd'.repeat(64), version: {
         project_id: 'AANobbMI', id: 'Version1', size: issue === 'metadata' ? 201 : 200, sha512: 'a'.repeat(128), url: 'https://cdn.modrinth.com/data/AANobbMI/versions/Version1/sodium.jar', dependencies: []}}]};
@@ -50,14 +52,14 @@ test('live CDN script invokes the actual transfer then verifies inactive persist
     assert.equal(env.reports[0].error, undefined);
     assert.equal(env.reports[0].download_checked, true);
     assert.equal(env.reports[0].inactive, true);
-    assert.equal(env.reports[0].offline_commands_blocked, phase === 'cdn-restore' ? 10 : 0);
+    assert.equal(env.reports[0].offline_commands_blocked, phase === 'cdn-restore' ? 11 : 0);
     assert.ok(!env.calls.some(([name]) => ['nova_play', 'nova_modpack_apply'].includes(name)));
     if (phase === 'cdn-fetch') assert.ok(env.calls.some(([name, args]) => name === 'nova_mrpack_download' && args.consent === true));
     await exercise(env.window, env.document, phase); assert.equal(env.reports.length, 1);
   }
 });
 test('live CDN script reports failure instead of inventing a network/consent/activation proof', async () => {
-  for (const issue of ['network', 'consent', 'active', 'metadata-consent', 'search', 'metadata', 'stale', 'repeat', 'draft-download']) {
+  for (const issue of ['network', 'consent', 'active', 'metadata-consent', 'search', 'metadata', 'stale', 'repeat', 'draft-download', 'origin', 'update']) {
     const env = environment('cdn-fetch', issue); await exercise(env.window, env.document, 'cdn-fetch');
     assert.ok(env.reports[0].error); assert.equal(env.reports[0].download_checked, undefined);
   }

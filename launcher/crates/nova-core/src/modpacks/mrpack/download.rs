@@ -5,7 +5,7 @@ use tokio::io::AsyncWriteExt;
 
 #[derive(Debug)]
 pub struct Transfer { pub file: String, url: reqwest::Url, sha512: String, size: u64 }
-pub struct Staged { temporary: tempfile::NamedTempFile, pub artifact: ModFile }
+pub struct Staged { temporary: tempfile::NamedTempFile, pub artifact: ModFile, receipt: Option<crate::modrinth::updates::Receipt> }
 impl Staged {
     pub fn path(&self) -> &Path { self.temporary.path() }
     /// Caller validates Fabric metadata before this commit and holds the instance lock.
@@ -13,6 +13,7 @@ impl Staged {
         target_available(root, &self.artifact.file)?;
         let target = super::super::directory(root).join(&self.artifact.file);
         crate::regular_path(&target)?;
+        if let Some(receipt) = &self.receipt { crate::modrinth::updates::record(root, receipt)?; }
         // No replace, including a file created after the preflight. The temporary
         // file is on the same filesystem; failed commits remove staging via Drop.
         self.temporary.persist_noclobber(target).map_err(|e| e.error).context("Downloadziel existiert bereits oder konnte nicht angelegt werden")?;
@@ -117,7 +118,8 @@ async fn stage_response(root: &Path, transfer: &Transfer, mut response: reqwest:
     ensure!(size == transfer.size && base16ct::lower::encode_string(&digest.finalize()) == transfer.sha512, "Download unvollständig oder SHA-512 stimmt nicht überein");
     output.flush().await?; output.sync_all().await?; drop(output);
     let artifact = ModFile { file: transfer.file.clone(), sha256: base16ct::lower::encode_string(&sha256.finalize()), size };
-    Ok(Staged { temporary, artifact })
+    let receipt = crate::modrinth::updates::Receipt::from_download(artifact.clone(), transfer.url.as_str(), &transfer.sha512)?;
+    Ok(Staged { temporary, artifact, receipt })
 }
 
 #[cfg(test)]
@@ -187,6 +189,11 @@ mod tests {
         let path = staged.path().to_owned(); assert!(path.is_file()); drop(staged); assert!(!path.exists());
         let staged = stage_response(root.path(), &item, response("200 OK", "Content-Length: 7\r\n", b"fixture").await).await.unwrap();
         let artifact = staged.publish(root.path()).unwrap(); assert_eq!(artifact.file, "Extra.jar");
+        let origins = crate::modrinth::updates::local(root.path()).unwrap();
+        assert_eq!(origins.len(), 1); assert!(!origins[0].enabled);
+        assert_eq!(origins[0].source.as_ref().unwrap().project_id, "Proj1234");
+        assert_eq!(origins[0].source.as_ref().unwrap().version_id, "Vers1234");
+        assert!(crate::modrinth::updates::selected(root.path(), &["Extra.jar".into()]).is_ok());
         let staged = stage_response(root.path(), &item, response("200 OK", "Content-Length: 7\r\n", b"fixture").await).await.unwrap();
         assert!(staged.publish(root.path()).is_err());
         assert!(!root.path().join("active-modpack.json").exists());

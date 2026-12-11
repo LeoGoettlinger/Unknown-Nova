@@ -75,3 +75,24 @@ test('collection UI navigates explicit dependency IDs without choosing or downlo
   assert.doesNotMatch(prepare, /nova_mrpack_download|nova_modpack_apply/);
   assert.match(prepare, /mrNetworkConsent = false/);
 });
+
+test('update metadata requests require consent and deliberate traceable local file selection', async () => {
+  const {updateRequest} = await import('../src/lib/modrinth.js');
+  const row = {artifact: {file: 'Local.jar'}, source: {project_id: 'Proj1234'}, issue: null};
+  assert.throws(() => updateRequest([row], {'Local.jar': true}, false), /bestätigen/);
+  assert.throws(() => updateRequest([row], {}, true), /1 bis 16/);
+  assert.throws(() => updateRequest([{...row, source: null}], {'Local.jar': true}, true), /Herkunft/);
+  assert.throws(() => updateRequest([{...row, issue: 'changed'}], {'Local.jar': true}, true), /Herkunft/);
+  assert.throws(() => updateRequest(Array(17).fill(row), {'Local.jar': true}, true), /1 bis 16/);
+  assert.deepEqual(updateRequest([row], {'Local.jar': true, 'Foreign.jar': true}, true), {files: ['Local.jar'], consent: true});
+});
+test('updates UI separates offline origin inventory, metadata check, details and activation', async () => {
+  const app = await readFile(new URL('../src/App.svelte', import.meta.url), 'utf8');
+  const logic = app.slice(app.indexOf('const loadUpdateLocal'), app.indexOf('const previewMrpack'));
+  assert.match(logic, /nova_modrinth_local/);
+  assert.match(logic, /nova_modrinth_updates/);
+  assert.match(logic, /updateResults = null/);
+  assert.doesNotMatch(logic, /nova_mrpack_download|nova_modpack_apply|nova_modrinth_prepare/);
+  assert.match(app, /loadModrinthVersions\(row.project_id, candidate.version.id\)/);
+  assert.match(app, /Kein automatisches Update, Überschreiben oder Aktivieren/);
+});
