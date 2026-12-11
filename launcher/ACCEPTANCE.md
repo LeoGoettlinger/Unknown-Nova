@@ -141,3 +141,12 @@ Spielweltabnahme erweitert und für Linux bestätigt (Quellstand `8ab409c`, sieh
 - [x] Quellstand `8939d70`, [48873977479](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48873977479): alle vier Jobs erfolgreich, neue Rust-/native Drei-OS-Live-CDN-/Desktop-/Paketprüfungen bestanden. [Spielregression 48873977478](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48873977478) 8/9: isolierter Linux-Packweltstart/Offline-Neustart und öffentliche Windows-/Linux-Spieltests erfolgreich, erneut bekannter Mac-Intel-GLFW/Vulkan-Fehler. Kein Mac-Spielerfolg oder Ausführung der live heruntergeladenen CDN-JAR behauptet.
 
 Lokal 236 Tests/UI-Build/diff erfolgreich. Optionale Instanzmodauswahl/allgemeine Abhängigkeiten und weiterer Packumfang bleiben offen. Genauer Teilumfang und Grenzen siehe `VALIDATION.md`.
+
+### Optionale Mods für isolierte Packinstanzen (neue native Abnahme offen)
+
+- [x] Standardmäßig abgewählt; nur bewusste optionale Client-Indexnamen, alle Pflichtmods unverändert zwingend; gewählte fehlende/abweichende Mods blockieren Installation.
+- [x] Vollständiger Inhaltspin plus exakter Installationsplanpin und neue Bestätigung binden Auswahl; vor Schreiben erneut Quellen/Metadaten prüfen; alte Instanzschema/-identitäten unverändert.
+- [x] UI trennt optionale Auswahl, separat zugestimmten Download, Installationsvorschau/-bestätigung und aktive Spielinstanz.
+- [ ] Neue Drei-OS-Rust-/Desktop-/Debugpaketabnahme und Linux-Spielweltstart mit explizit optionalem Harness bestätigen.
+
+Lokal 241 Tests/UI-Build/diff erfolgreich. Allgemeine Versionsbereichs-/Abhängigkeitsauflösung und weiterer Packumfang bleiben offen; Details `VALIDATION.md`.

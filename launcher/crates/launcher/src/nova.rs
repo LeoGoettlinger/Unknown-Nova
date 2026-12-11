@@ -319,6 +319,33 @@ async fn nova_pack_instance_download(window: Window, state: State<'_, NovaState>
     *state.cancel_work.lock().unwrap()=None;result
 }
 #[tauri::command]
+async fn nova_pack_instance_options_preview(state: State<'_, NovaState>, archive_path: String, optional_files: Vec<String>) -> Result<core::modpacks::instances::Choice, String> {
+    let _busy=Busy::enter(&state).map_err(error)?;
+    let path=root().map_err(error)?;
+    async {
+        let (lock,index,payloads)=override_input(path.clone(),archive_path).await?;
+        tokio::task::spawn_blocking(move || {let _lock=lock;core::modpacks::instances::preview_options(&path,&index,&payloads,&optional_files)}).await.context("Optionale Instanzvorschau fehlgeschlagen")?
+    }.await.map_err(error)
+}
+#[tauri::command]
+async fn nova_pack_instance_options_install(state: State<'_, NovaState>, archive_path: String, source_sha256: String, plan_sha256: String, optional_files: Vec<String>, confirmed: bool) -> Result<core::modpacks::instances::Entry, String> {
+    let _busy=Busy::enter(&state).map_err(error)?;
+    if !confirmed {return Err("Isolierte Packinstallation ausdrücklich bestätigen".into());}
+    let path=root().map_err(error)?;
+    async {
+        let (lock,index,payloads)=override_input(path.clone(),archive_path).await?;
+        let check_root=path.clone();
+        let (lock,index,payloads,paths,optional_files,source_sha256,plan_sha256)=tokio::task::spawn_blocking(move || -> Result<_> {
+            let choice=core::modpacks::instances::preview_options(&check_root,&index,&payloads,&optional_files)?;
+            ensure!(choice.plan.overrides.source_sha256==source_sha256 && choice.plan_sha256==plan_sha256,"Packinhalt/Modauswahl seit Vorschau verändert");
+            let paths=core::modpacks::checked_paths(&check_root,&choice.plan.pack)?;
+            Ok((lock,index,payloads,paths,optional_files,source_sha256,plan_sha256))
+        }).await??;
+        check_extra_mods(&paths).await?;
+        tokio::task::spawn_blocking(move || {let _lock=lock;core::modpacks::instances::install_options(&path,&index,&payloads,&source_sha256,&plan_sha256,&optional_files,true)}).await.context("Optionale Instanzinstallation fehlgeschlagen")?
+    }.await.map_err(error)
+}
+#[tauri::command]
 async fn nova_pack_instance_preview(state: State<'_, NovaState>, archive_path: String) -> Result<core::modpacks::instances::Plan, String> {
     let _busy=Busy::enter(&state).map_err(error)?;
     let path=root().map_err(error)?;
@@ -782,5 +809,5 @@ pub fn run() {
         if let tauri::WindowEvent::CloseRequested { api, .. } = event {
             if window.state::<NovaState>().busy.load(Ordering::SeqCst) { api.prevent_close(); let _ = window.emit("nova-log", "Bitte den laufenden Vorgang abschließen bzw. das Spiel beenden, bevor der Launcher geschlossen wird."); }
         }
-    }).invoke_handler(tauri::generate_handler![nova_pack_instance_sources, nova_pack_instance_download, nova_pack_instances, nova_pack_instance_select, nova_pack_instance_preview, nova_pack_instance_install, nova_mrpack_overrides_preview, nova_mrpack_overrides_prepare, nova_modrinth_replacement_preview, nova_modrinth_replacement_apply, nova_modrinth_local, nova_modrinth_updates, nova_modrinth_prepare_set, nova_modrinth_search, nova_modrinth_versions, nova_modrinth_prepare, nova_mrpack_download, nova_mrpack_preview, nova_modpack_library_load, nova_modpack_library_save, nova_modpack_library_export, nova_modpack_library_remove, nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
+    }).invoke_handler(tauri::generate_handler![nova_pack_instance_options_preview, nova_pack_instance_options_install, nova_pack_instance_sources, nova_pack_instance_download, nova_pack_instances, nova_pack_instance_select, nova_pack_instance_preview, nova_pack_instance_install, nova_mrpack_overrides_preview, nova_mrpack_overrides_prepare, nova_modrinth_replacement_preview, nova_modrinth_replacement_apply, nova_modrinth_local, nova_modrinth_updates, nova_modrinth_prepare_set, nova_modrinth_search, nova_modrinth_versions, nova_modrinth_prepare, nova_mrpack_download, nova_mrpack_preview, nova_modpack_library_load, nova_modpack_library_save, nova_modpack_library_export, nova_modpack_library_remove, nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
 }

@@ -1,7 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { modpackDraft, selectionManifest } from './lib/modpacks.js';
-  import { mrpackManifest, mrpackDownloadRequest, overrideRequest, instanceDownloadRequest } from './lib/mrpack.js';
+  import { mrpackManifest, mrpackDownloadRequest, overrideRequest, instanceDownloadRequest, instanceOptionalFiles, instanceInstallRequest } from './lib/mrpack.js';
   import { chosenVersion, dependencyWarning, prepareRequest, dependencyLabel, addToCollection, collectionRequest, updateRequest, replacementTargets, replacementRequest } from './lib/modrinth.js';
   import { progressLabel, downloadSpeed } from './lib/progress.js';
   import { invoke, isTauri } from '@tauri-apps/api/core';
@@ -12,7 +12,7 @@
   let localName = '', rememberLocal = false, processes = null, selectedPid = null;
   let modCatalog = null, selectedMods = {}, packName = 'Meine Nova-Mods', packText = '', pendingPackRemoval = null;
   let instances = null, instancePlan = null, instanceConfirmed = false;
-  let instanceSources = null, instanceDownloads = {}, instanceConsent = false, instanceDownloading = false;
+  let instanceSources = null, instanceOptions = {}, instanceDownloads = {}, instanceConsent = false, instanceDownloading = false;
   let overridePreview = null, overrideConfirmed = false, overridePrepared = null;
   let mrpackPath = '', mrPreview = null, mrOptional = {}, mrDownloadSelection = {}, mrNetworkConsent = false, mrDownloading = false;
   let modrinthQuery = '', modrinthHits = null, modrinthVersions = null, modrinthVersionId = '', modrinthConsent = false, modrinthAcknowledged = false, modrinthBusy = false;
@@ -115,7 +115,7 @@
     useModCatalog(result.catalog); updateLocal = null; updateResults = null; updateSelection = {}; replacementOld = ''; replacementNew = '';
     message = `Genau eine aktive Datei gewechselt; übrige Auswahl erhalten. Vorherige Auswahl als Bibliothekseintrag ${result.backup_id} gesichert. Beide JARs bleiben erhalten. Gilt beim nächsten Spielstart; Rückwechsel ausdrücklich lokal prüfen oder Bibliothek laden.`;
   });
-  function clearOverrides() { instanceSources = null; instanceDownloads = {}; instanceConsent = false; instancePlan = null; instanceConfirmed = false; overridePreview = null; overrideConfirmed = false; overridePrepared = null; }
+  function clearOverrides() { instanceSources = null; instanceOptions = {}; instanceDownloads = {}; instanceConsent = false; instancePlan = null; instanceConfirmed = false; overridePreview = null; overrideConfirmed = false; overridePrepared = null; }
   const inspectOverrides = () => action(async () => {
     clearOverrides(); overridePreview = await invoke('nova_mrpack_overrides_preview', {archivePath: mrpackPath});
     message = 'Override-Inhalte offline geprüft und gehasht; noch nichts geschrieben. Bestehende Pack-Download-/Aktivierungssperren bleiben unverändert.';
@@ -126,30 +126,32 @@
     message = 'Override-Daten ausschließlich isoliert vorbereitet. Keine vollständige Packinstallation, kein Download, keine aktive Datei oder Auswahl verändert.';
   });
   const inspectInstanceSources = () => action(async () => {
-    instanceSources = null; instancePlan = null; instanceConfirmed = false; instanceDownloads = {}; instanceConsent = false;
+    instanceSources = null; instanceOptions = {}; instancePlan = null; instanceConfirmed = false; instanceDownloads = {}; instanceConsent = false;
     instanceSources = await invoke('nova_pack_instance_sources', {archivePath: mrpackPath});
     message = 'Vollständigen Packinhalt offline geprüft. Fehlende Pflichtmods separat wählen und herunterladen; keine Installation/Auswahl.';
   });
   const downloadInstanceSources = () => action(async () => {
     const request = instanceDownloadRequest(instanceSources, instanceDownloads, instanceConsent);
+    const previousPin = instanceSources.overrides.source_sha256;
     instanceDownloading = true; instancePlan = null; instanceConfirmed = false;
     try {
       instanceSources = await invoke('nova_pack_instance_download', {archivePath: mrpackPath, ...request});
       message = 'Pack-JARs heruntergeladen und geprüft, aber nicht installiert oder ausgewählt. Anschließend Instanz erneut prüfen und separat installieren.';
     } finally {
       instanceDownloading = false; instanceDownloads = {}; instanceConsent = false;
-      try { instanceSources = await invoke('nova_pack_instance_sources', {archivePath: mrpackPath}); } catch { instanceSources = null; }
+      try { instanceSources = await invoke('nova_pack_instance_sources', {archivePath: mrpackPath}); if (instanceSources.overrides.source_sha256 !== previousPin) instanceOptions = {}; } catch { instanceSources = null; instanceOptions = {}; }
     }
   });
+  function changeInstanceOptions() { instancePlan = null; instanceConfirmed = false; instanceDownloads = {}; instanceConsent = false; }
   const previewInstance = () => action(async () => {
     instancePlan = null; instanceConfirmed = false;
-    instancePlan = await invoke('nova_pack_instance_preview', {archivePath: mrpackPath});
+    instancePlan = await invoke('nova_pack_instance_options_preview', {archivePath: mrpackPath, optionalFiles: instanceOptionalFiles(instanceSources, instanceOptions)});
   });
   const installInstance = () => action(async () => {
     if (!instancePlan) throw new Error('Instanz erneut prüfen');
-    const request = overrideRequest(instancePlan.overrides, instanceConfirmed); instanceConfirmed = false;
-    const entry = await invoke('nova_pack_instance_install', {archivePath: mrpackPath, ...request});
-    instancePlan = null; message = `Pack separat installiert: ${entry.directory}. Noch nicht ausgewählt. Optionaldateien ausgelassen; Standardinstanz unverändert.`;
+    const request = instanceInstallRequest(instancePlan, instanceSources, instanceOptions, instanceConfirmed); instanceConfirmed = false;
+    const entry = await invoke('nova_pack_instance_options_install', {archivePath: mrpackPath, ...request});
+    instancePlan = null; message = `Pack separat installiert: ${entry.directory}. Noch nicht ausgewählt. Nur Pflichtmods und ausdrücklich gewählte optionale Mods installiert; Standardinstanz unverändert.`;
   });
   const selectInstance = id => action(async () => {
     await invoke('nova_pack_instance_select', {id});
@@ -344,18 +346,20 @@
         {/if}
       </section>
       <section class="panel"><h3>Pack als isolierte Spielinstanz installieren</h3>
-        <p>Unterstützter Teilumfang: exakt Minecraft 26.2 / Fabric 0.19.3, mindestens eine zulässige Client-Override-Datei und alle erforderlichen Client-JARs lokal mit passendem SHA-512 (fehlende unten separat herunterladen). Optionale und Serverdateien werden nicht installiert. Kein Download und keine automatische Auswahl. Nicht unterstützte Archivdateien sperren die gesamte Installation.</p>
+        <p>Unterstützter Teilumfang: exakt Minecraft 26.2 / Fabric 0.19.3, mindestens eine zulässige Client-Override-Datei und alle erforderlichen Client-JARs lokal mit passendem SHA-512 (fehlende unten separat herunterladen). Optionale Clientmods sind standardmäßig abgewählt; Serverdateien werden nicht installiert. Kein Download und keine automatische Auswahl. Nicht unterstützte Archivdateien sperren die gesamte Installation.</p>
         <button disabled={!native || busy || !mrpackPath.trim()} on:click={inspectInstanceSources}>Packinhalt & fehlende JAR-Quellen offline prüfen</button>
         {#if instanceSources}
-          <p>{instanceSources.overrides.name} · {instanceSources.overrides.files.length} geprüfte Datendateien. Pflichtmods hier separat beziehen; optionale Mods werden von der Installation weiterhin ausgelassen. Die JAR-only-Übernahme oben bleibt für Override-Packs gesperrt.</p>
-          {#each instanceSources.mods.files.filter(row => row.required && !row.artifact) as row (row.file)}<label class="check"><input type="checkbox" bind:checked={instanceDownloads[row.file]} disabled={busy || !row.downloadable}/><span>{row.file} · {row.download_size} Bytes · {row.downloadable ? row.download_origin : 'Gesperrt: Ziel vorhanden/aktiv, Quelle nicht freigegeben oder Ordner voll'}</span></label>{/each}
+          <p>{instanceSources.overrides.name} · {instanceSources.overrides.files.length} geprüfte Datendateien. Pflichtmods sowie bewusst gewählte optionale Mods hier separat beziehen. Optionale Auswahl ist weder Downloadzustimmung noch Installationsbestätigung. Die JAR-only-Übernahme oben bleibt für Override-Packs gesperrt.</p>
+          <h4>Optionale Clientmods · standardmäßig abgewählt</h4>
+          {#each instanceSources.mods.files.filter(row => !row.required) as row (row.file)}<label class="check"><input type="checkbox" bind:checked={instanceOptions[row.file]} on:change={changeInstanceOptions} disabled={busy}/><span>{row.file} · {row.artifact ? 'lokal indexgeprüft' : 'fehlt/abweichend; separat beziehen oder abgewählt lassen'}</span></label>{/each}
+          {#each instanceSources.mods.files.filter(row => (row.required || instanceOptions[row.file]) && !row.artifact) as row (row.file)}<label class="check"><input type="checkbox" bind:checked={instanceDownloads[row.file]} disabled={busy || !row.downloadable}/><span>{row.file} · {row.download_size} Bytes · {row.downloadable ? row.download_origin : 'Gesperrt: Ziel vorhanden/aktiv, Quelle nicht freigegeben oder Ordner voll'}</span></label>{/each}
           <label class="check"><input type="checkbox" bind:checked={instanceConsent} disabled={busy || preferences.offline_mode}/> Ich stimme der Modrinth-Datenverbindung für die ausdrücklich ausgewählten Pack-JARs zu. Modrinth erhält IP-Adresse, Launcher-Kennung und Dateianfrage, keine Kontodaten.</label>
           <div class="row"><button disabled={!native || busy || preferences.offline_mode || !instanceConsent || !Object.values(instanceDownloads).some(Boolean)} on:click={downloadInstanceSources}>Ausgewählte Pack-JARs nur herunterladen & prüfen</button>{#if instanceDownloading}<button class="danger" on:click={() => invoke('nova_cancel_work').catch(e => failure = String(e))}>Packdownload abbrechen</button>{/if}</div>
           <p class="hint">Nur direkte freigegebene cdn.modrinth.com-JARs, keine Weiterleitungen; Größen-/SHA-512-/Fabric-Prüfung. Maximal 512 MiB pro Gruppe. Abbruch verwirft die laufende Teildatei; bereits vollständig geprüfte Dateien bleiben deaktiviert. Danach neue Prüfung/Zustimmung. Kein Vertrauens- oder Kompatibilitätsnachweis für Modcode.</p>
         {/if}
-        <button disabled={!native || busy || !mrpackPath.trim()} on:click={previewInstance}>Archiv & erforderliche lokale Mods für eigene Instanz prüfen</button>
-        {#if instancePlan}<p>{instancePlan.pack.name} · {instancePlan.pack.mods.length} erforderliche Mods · {instancePlan.overrides.files.length} Datendateien</p>
-          <code>{instancePlan.overrides.source_sha256}</code>
+        <button disabled={!native || busy || !instanceSources} on:click={previewInstance}>Archiv & erforderliche lokale Mods für eigene Instanz prüfen</button>
+        {#if instancePlan}<p>{instancePlan.plan.pack.name} · {instancePlan.plan.pack.mods.length} gewählte Mods ({instancePlan.optional_files.length} optional) · {instancePlan.plan.overrides.files.length} Datendateien</p>
+          <p>Archivinhalt: <code>{instancePlan.plan.overrides.source_sha256}</code></p><p>Exakter Installationsplan: <code>{instancePlan.plan_sha256}</code></p>
           <label class="check"><input type="checkbox" bind:checked={instanceConfirmed} disabled={busy}/> Ich vertraue diesem Modcode und möchte eine neue, isolierte Packinstanz installieren. Konfigurationen/Ressourcen werden einmalig kopiert und dürfen danach vom Spiel verändert werden. Kein Überschreiben oder Reparieren vorhandener Instanzen.</label>
           <button disabled={!native || busy || !instanceConfirmed} on:click={installInstance}>Isoliert installieren · nicht auswählen</button>
         {/if}

@@ -16,9 +16,9 @@ function environment(phase, {fail = false, preview = false, ready = true, accoun
     calls.push([name, args]);
     if (name.startsWith('nova_modrinth_')) throw 'Offline-Modus aktiv';
     if (name === 'nova_modpack_status') return {pack, files: [{artifact, present: modIssue !== 'missing', changed: modIssue === 'changed', enabled: pack.mods.length === 1}]};
-    if (name === 'nova_pack_instance_preview') return {pack: {...pack, mods: modIssue === 'mrpack' ? [] : [artifact]}, overrides: {source_sha256: 'a'.repeat(64), files: [{path: 'config/launcher-game-phase.txt'}]}};
+    if (name === 'nova_pack_instance_options_preview') return {plan_sha256: 'b'.repeat(64), optional_files: args.optionalFiles, plan: {pack: {...pack, mods: modIssue === 'mrpack' || args.optionalFiles.length === 0 ? [] : [artifact]}, overrides: {source_sha256: 'a'.repeat(64), files: [{path: 'config/launcher-game-phase.txt'}]}}};
     if (name === 'nova_pack_instances') return {selected: instanceSelected, entries: instanceInstalled ? [entry] : []};
-    if (name === 'nova_pack_instance_install') { instanceInstalled = true; return entry; }
+    if (name === 'nova_pack_instance_options_install') { instanceInstalled = true; return entry; }
     if (name === 'nova_pack_instance_select') { instanceSelected = args.id; return; }
     if (name === 'nova_mrpack_preview') return {name: 'Launcher World Harness', blocked: modIssue === 'mrpack', files: [{required: true, artifact}]};
     if (name === 'nova_modpack_apply') { pack = JSON.parse(args.manifest); return {pack}; }
@@ -92,7 +92,7 @@ test('world harness uses explicit modpack IPC before play and restores it withou
     assert.equal(env.reports[0].mrpack_checked, true);
     assert.equal(env.reports[0].files_verified, true);
     assert.equal(env.reports[0].modpack.mods[0].file, 'unknown-nova-launcher-harness.jar');
-    assert.ok(env.calls.some(([name]) => name === 'nova_pack_instance_preview'));
+    assert.ok(env.calls.some(([name]) => name === 'nova_pack_instance_options_preview'));
     assert.equal(env.reports[0].instance_id, 'b'.repeat(64));
     assert.ok(!env.calls.some(([name]) => name === 'nova_modpack_apply'));
     const selected = env.calls.findIndex(([name]) => name === 'nova_pack_instance_select');
@@ -109,4 +109,13 @@ test('missing, modified, implicitly selected or unverified harness cannot produc
     assert.equal(env.reports[0].launched, undefined);
     assert.ok(!env.calls.some(([name]) => name === 'nova_play'));
   }
+});
+
+test('fixture world harness is optional and requires explicit pinned selection before launch', async () => {
+  const env=environment('game-create');await exercise(env.window,env.document,'game-create');
+  assert.equal(env.reports[0].optional_checked,true);
+  const previews=env.calls.filter(([name])=>name==='nova_pack_instance_options_preview');
+  assert.deepEqual(previews.map(([,args])=>args.optionalFiles),[[],['unknown-nova-launcher-harness.jar']]);
+  const install=env.calls.find(([name])=>name==='nova_pack_instance_options_install')[1];
+  assert.equal(install.planSha256,'b'.repeat(64));assert.deepEqual(install.optionalFiles,['unknown-nova-launcher-harness.jar']);
 });

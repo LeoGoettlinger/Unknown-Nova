@@ -107,10 +107,10 @@ test('override quarantine is an explicitly confirmed offline action, not pack do
 });
 
 test('isolated instances separate installation consent and persistent launch selection', () => {
-  for (const command of ['nova_pack_instances', 'nova_pack_instance_preview', 'nova_pack_instance_install', 'nova_pack_instance_select']) assert.ok(source.includes(command));
+  for (const command of ['nova_pack_instances', 'nova_pack_instance_options_preview', 'nova_pack_instance_options_install', 'nova_pack_instance_select']) assert.ok(source.includes(command));
   assert.match(source, /instanceConfirmed = false/);
   assert.match(source, /Isoliert installieren · nicht auswählen/);
-  assert.match(source, /Optionale und Serverdateien werden nicht installiert/);
+  assert.match(source, /Optionale Clientmods sind standardmäßig abgewählt/);
   assert.match(source, /selectInstance\(null\)/);
 });
 
@@ -120,4 +120,12 @@ test('full-content pack sources and transfers stay separate from install/selecti
   assert.match(source, /instanceDownloads = \{\}; instanceConsent = false/);
   assert.match(source, /Packdownload abbrechen/);
   assert.match(source, /Ausgewählte Pack-JARs nur herunterladen & prüfen/);
+});
+
+test('optional selection clears plan and consent; install submits bound archive and exact plan pins', () => {
+  assert.match(source, /instanceOptions = \{\}/);
+  assert.match(source, /on:change=\{changeInstanceOptions\}/);
+  assert.match(source, /function changeInstanceOptions\(\) \{ instancePlan = null; instanceConfirmed = false; instanceDownloads = \{\}; instanceConsent = false;/);
+  assert.match(source, /instanceInstallRequest\(instancePlan, instanceSources, instanceOptions, instanceConfirmed\)/);
+  assert.match(source, /instancePlan.plan_sha256/);
 });

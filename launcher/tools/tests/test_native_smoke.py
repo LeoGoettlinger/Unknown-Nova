@@ -20,7 +20,7 @@ class NativeSmokeDriverChecks(unittest.TestCase):
         def status(ram, offline):
             return {'data_path': str(data), 'account': None, 'installed': None,
                     'settings': {'memory_mb': ram, 'offline_mode': offline, 'java_path': ''}}
-        value = {'phase': phase, 'local_profile_checked': True, 'modpack_checked': True, 'library_checked': True, 'mrpack_checked': True, 'download_guards_checked': True, 'overrides_checked': True, 'instances_checked': True, 'offline_commands_blocked': 12, 'invalid_settings_rejected': 2 if phase == 'fresh' else 0,
+        value = {'phase': phase, 'local_profile_checked': True, 'modpack_checked': True, 'library_checked': True, 'mrpack_checked': True, 'download_guards_checked': True, 'overrides_checked': True, 'instances_checked': True, 'optional_checked': True, 'offline_commands_blocked': 12, 'invalid_settings_rejected': 2 if phase == 'fresh' else 0,
                 'initial': status(before_ram, before_offline), 'status': status(after_ram, after_offline)}
         if phase == 'restore': value['initial']['account'] = {'name': 'Local_Nova', 'microsoft': False}
         if phase != 'cli': value['status']['account'] = {'name': 'Local_Nova' if phase == 'fresh' else 'SessionOnly', 'microsoft': False}
@@ -37,6 +37,7 @@ class NativeSmokeDriverChecks(unittest.TestCase):
                            lambda v: v.update(download_guards_checked=False),
                            lambda v: v.update(overrides_checked=False),
                            lambda v: v.update(instances_checked=False),
+                           lambda v: v.update(optional_checked=False),
                            lambda v: v['status'].update(account={'name': 'unexpected'}),
                            lambda v: v['status']['settings'].update(memory_mb=4096),
                            lambda v: v['status']['settings'].update(offline_mode=False),
@@ -138,3 +139,46 @@ class InstanceInstallationProofs(unittest.TestCase):
                     smoke.verify_instance(data,entry,json.loads(json.dumps(plan,sort_keys=True)),'fresh')
                 else:
                     with self.assertRaises(ValueError): smoke.verify_instance(data,entry,plan,'fresh')
+
+
+class OptionalInstanceProofs(unittest.TestCase):
+    def fixture(self, data):
+        original=data/'custom-mods/26.2';original.mkdir(parents=True)
+        files=[];mods=[]
+        for name in ['Smoke-Extra.jar','Optional-Local.jar']:
+            raw=('fixture-'+name).encode();(original/name).write_bytes(raw)
+            item={'path':'mods/'+name,'fileSize':len(raw),'hashes':{'sha512':hashlib.sha512(raw).hexdigest()}}
+            if name=='Optional-Local.jar': item['env']={'client':'optional','server':'unsupported'}
+            files.append(item);mods.append({'file':name,'sha256':hashlib.sha256(raw).hexdigest(),'size':len(raw)})
+        index={'name':'Native Optional Pack','versionId':'native-1','files':files}
+        raw=json.dumps(index).encode();seed=b'{"optional":true}'
+        entries=[('modrinth.index.json',raw),('overrides/config/optional.json',seed)]
+        with zipfile.ZipFile(data/'import-options.mrpack','w') as archive:
+            for name,content in entries: archive.writestr(name,content)
+        file={'path':'config/optional.json','source':'overrides/config/optional.json','size':len(seed),'sha256':hashlib.sha256(seed).hexdigest()}
+        source=sorted([[name,len(raw),hashlib.sha256(raw).hexdigest()] for name,raw in entries])
+        content_pin=hashlib.sha256(json.dumps([source,[file],0,0],separators=(',', ':')).encode()).hexdigest()
+        plan={'schema':1,'overrides':{'source_sha256':content_pin,'name':index['name'],'version':index['versionId'],'files':[file],'server_files':0,'client_replacements':0},'pack':{'schema':1,'name':index['name'],'minecraft':'26.2','loader':'fabric','mods':mods}}
+        identity=smoke.plan_identity(plan);target=data/'pack-instances'/identity
+        (target/'game/config').mkdir(parents=True);(target/'game/config/optional.json').write_bytes(seed)
+        (target/'custom-mods/26.2').mkdir(parents=True)
+        for name in ['Smoke-Extra.jar','Optional-Local.jar']: (target/'custom-mods/26.2'/name).write_bytes((original/name).read_bytes())
+        (target/'installation.json').write_text(json.dumps(plan))
+        return {'id':identity,'name':index['name'],'directory':str(target/'game')},{'plan':plan,'plan_sha256':identity,'optional_files':['Optional-Local.jar']},target
+
+    def test_optional_bytes_descriptor_plan_and_selected_subset_are_independently_checked(self):
+        for issue in ['none','plan-pin','choice','copy','seed','extra','descriptor','path']:
+            with self.subTest(issue=issue), tempfile.TemporaryDirectory() as tmp:
+                data=Path(tmp).resolve();entry,choice,target=self.fixture(data)
+                if issue=='plan-pin': choice['plan_sha256']='f'*64
+                if issue=='choice': choice['optional_files']=[]
+                if issue=='copy': (target/'custom-mods/26.2/Optional-Local.jar').write_bytes(b'bad')
+                if issue=='seed': (target/'game/config/optional.json').write_bytes(b'bad')
+                if issue=='extra': (target/'custom-mods/26.2/Protected.jar').write_bytes(b'bad')
+                if issue=='descriptor': (target/'installation.json').write_text('{}')
+                if issue=='path': entry['directory']=str(data/'instances/default')
+                if issue=='none':
+                    smoke.verify_optional_instance(data,entry,choice)
+                    smoke.verify_optional_instance(data,entry,json.loads(json.dumps(choice,sort_keys=True)))
+                else:
+                    with self.assertRaises(ValueError): smoke.verify_optional_instance(data,entry,choice)

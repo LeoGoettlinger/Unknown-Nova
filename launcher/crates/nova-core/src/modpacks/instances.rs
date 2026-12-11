@@ -3,7 +3,7 @@
 use super::{mrpack::overrides, Modpack};
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
-use std::{fs, io::{Read, Write}, path::{Path, PathBuf}};
+use std::{collections::HashSet, fs, io::{Read, Write}, path::{Path, PathBuf}};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -40,24 +40,53 @@ pub fn sources(root:&Path,index:&[u8],payloads:&[overrides::Payload])->Result<So
     let mods=super::mrpack::preview(root,index,&payloads.iter().map(|p|p.name.clone()).collect::<Vec<_>>())?;
     Ok(Sources {overrides, mods})
 }
-/// Required client mods only. Optional entries are deliberately not installed.
-/// Full archive bytes are bound by the override pin; all required JARs must be local.
+/// Backward-compatible required-only plan. Existing installed descriptors keep
+/// their schema and identity; unselected optional entries never become implicit.
 pub fn preview(root:&Path,index:&[u8],payloads:&[overrides::Payload])->Result<Plan> {
+    preview_with_options(root,index,payloads,&[])
+}
+fn preview_with_options(root:&Path,index:&[u8],payloads:&[overrides::Payload],optional:&[String])->Result<Plan> {
+    ensure!(optional.len()<=128,"Zu viele optionale Mods");
     let Sources {overrides, mods: rows}=sources(root,index,payloads)?;
+    let mut selected=HashSet::new();
+    for name in optional {
+        super::filename(name)?;
+        ensure!(selected.insert(name.as_str()),"Doppelte optionale Modauswahl");
+        ensure!(rows.files.iter().any(|r|!r.required && r.file==*name),"Unbekannte/nicht optionale Clientmod ausgewählt");
+    }
     let mut mods=Vec::new();let mut total=0u64;
-    for row in rows.files.into_iter().filter(|r|r.required) {
-        let artifact=row.artifact.context("Erforderliche JAR fehlt oder stimmt nicht mit Index überein; keine Teilinstallation")?;
+    for row in rows.files.into_iter().filter(|r|r.required || selected.contains(r.file.as_str())) {
+        let artifact=row.artifact.context("Erforderliche/gewählte JAR fehlt oder stimmt nicht mit Index überein; keine Teilinstallation")?;
         total+=artifact.size;ensure!(total<=512*1024*1024,"Instanzmods überschreiten 512 MiB");mods.push(artifact);
     }
     let pack=Modpack {name:rows.name,mods,..Modpack::default()};
     super::checked_paths(root,&pack)?;
     Ok(Plan {schema:1,overrides,pack})
 }
+/// The plan pin binds exact required+optional artifacts, not just archive bytes.
+#[derive(Serialize)]
+pub struct Choice {pub plan:Plan, pub plan_sha256:String, pub optional_files:Vec<String>}
+pub fn preview_options(root:&Path,index:&[u8],payloads:&[overrides::Payload],optional:&[String])->Result<Choice> {
+    let plan=preview_with_options(root,index,payloads,optional)?;
+    let plan_sha256=identity(&plan)?;
+    let mut optional_files=optional.to_vec();optional_files.sort();
+    Ok(Choice {plan,plan_sha256,optional_files})
+}
+pub fn install_options(root:&Path,index:&[u8],payloads:&[overrides::Payload],pin:&str,plan_pin:&str,optional:&[String],confirmed:bool)->Result<Entry> {
+    ensure!(confirmed,"Isolierte Packinstallation ausdrücklich bestätigen");crate::checksum(pin)?;crate::checksum(plan_pin)?;
+    let choice=preview_options(root,index,payloads,optional)?;
+    ensure!(choice.plan.overrides.source_sha256==pin,"Packinhalt seit Vorschau verändert");
+    ensure!(choice.plan_sha256==plan_pin,"Modauswahl seit Vorschau verändert; erneut prüfen und bestätigen");
+    install_plan(root,choice.plan,payloads)
+}
 /// Creates a new isolated tree, descriptor LAST. No overwrite/repair/activation.
 pub fn install(root:&Path,index:&[u8],payloads:&[overrides::Payload],pin:&str,confirmed:bool)->Result<Entry> {
     ensure!(confirmed,"Isolierte Packinstallation ausdrücklich bestätigen");crate::checksum(pin)?;
     let plan=preview(root,index,payloads)?;
     ensure!(plan.overrides.source_sha256==pin,"Packinhalt seit Vorschau verändert");
+    install_plan(root,plan,payloads)
+}
+fn install_plan(root:&Path,plan:Plan,payloads:&[overrides::Payload])->Result<Entry> {
     let id=identity(&plan)?;let dir=target(root,&id)?;crate::regular_path(&dir)?;
     ensure!(!dir.try_exists()?,"Instanz bereits vorhanden/unvollständig; niemals überschrieben");
     let parent=base(root);crate::regular_path(&parent)?;fs::create_dir_all(&parent)?;
@@ -166,6 +195,51 @@ mod tests {
         fs::write(selection(root),serde_json::to_vec(&Some(&id)).unwrap()).unwrap();assert!(launch(root).is_err());
         select(root,None).unwrap();assert!(launch(root).is_ok());
         fs::write(selection(root),b"not JSON").unwrap();assert!(launch(root).is_err());
+    }
+    fn optional_fixture()->(tempfile::TempDir,Vec<u8>,Vec<overrides::Payload>) {
+        let (root,index,_)=fixture();let mut value:serde_json::Value=serde_json::from_slice(&index).unwrap();
+        let mut optional=value["files"][0].clone();optional["path"]=serde_json::json!("mods/Optional.jar");optional["env"]=serde_json::json!({"client":"optional","server":"unsupported"});
+        let mut server=optional.clone();server["path"]=serde_json::json!("mods/Server.jar");server["env"]=serde_json::json!({"client":"unsupported","server":"required"});
+        value["files"].as_array_mut().unwrap().extend([optional,server]);
+        let index=serde_json::to_vec(&value).unwrap();
+        let payloads=vec![overrides::Payload{name:"modrinth.index.json".into(),bytes:index.clone()},overrides::Payload{name:"overrides/config/test.json".into(),bytes:b"{}".to_vec()}];
+        (root,index,payloads)
+    }
+    #[test] fn optional_defaults_missing_selected_and_wrong_client_names_fail_closed() {
+        let (r,i,p)=optional_fixture();let root=r.path();
+        let default=preview_options(root,&i,&p,&[]).unwrap();assert!(default.optional_files.is_empty());assert_eq!(default.plan.pack.mods.len(),1);
+        assert_eq!(default.plan,preview(root,&i,&p).unwrap());assert_eq!(default.plan_sha256,identity(&default.plan).unwrap());
+        for names in [vec!["Optional.jar".into()],vec!["Server.jar".into()],vec!["Extra.jar".into()],vec!["unknown.jar".into()],vec!["../escape.jar".into()],vec!["optional.jar".into()],vec!["Optional.jar".into(),"Optional.jar".into()]] {
+            assert!(preview_options(root,&i,&p,&names).is_err());
+        }
+        assert!(!base(root).exists());assert_eq!(selected(root).unwrap(),None);
+    }
+    #[test] fn optional_choice_plan_pin_binds_selection_and_install_preserves_required_only_descriptor() {
+        let (r,i,p)=optional_fixture();let root=r.path();fs::write(super::super::directory(root).join("Optional.jar"),b"fixture").unwrap();
+        let default=preview_options(root,&i,&p,&[]).unwrap();let names=vec!["Optional.jar".into()];let choice=preview_options(root,&i,&p,&names).unwrap();
+        assert_eq!(choice.plan.pack.mods.len(),2);assert_ne!(choice.plan_sha256,default.plan_sha256);
+        let pin=&choice.plan.overrides.source_sha256;
+        assert!(install_options(root,&i,&p,pin,&default.plan_sha256,&names,true).is_err());
+        assert!(install_options(root,&i,&p,pin,&choice.plan_sha256,&[],true).is_err());
+        assert!(install_options(root,&i,&p,pin,&choice.plan_sha256,&names,false).is_err());assert!(!base(root).exists());
+        let required=install(root,&i,&p,pin,true).unwrap();let entry=install_options(root,&i,&p,pin,&choice.plan_sha256,&names,true).unwrap();
+        assert_eq!(required.id,default.plan_sha256);assert_eq!(entry.id,choice.plan_sha256);assert_ne!(required.id,entry.id);assert_eq!(selected(root).unwrap(),None);
+        select(root,Some(&entry.id)).unwrap();assert_eq!(launch(root).unwrap().1.len(),2);
+        select(root,Some(&required.id)).unwrap();assert_eq!(launch(root).unwrap().1.len(),1);
+        assert!(install_options(root,&i,&p,pin,&choice.plan_sha256,&names,true).is_err());
+        fs::write(super::super::directory(root).join("Optional.jar"),b"changed").unwrap();assert!(preview_options(root,&i,&p,&names).is_err());
+        assert!(preview(root,&i,&p).is_ok());assert_eq!(launch(root).unwrap().1.len(),1);
+    }
+    #[test] fn optional_order_does_not_change_plan_but_missing_required_still_blocks() {
+        let (r,i,mut p)=optional_fixture();let root=r.path();let mut value:serde_json::Value=serde_json::from_slice(&i).unwrap();
+        let mut second=value["files"][1].clone();second["path"]=serde_json::json!("mods/Second.jar");value["files"].as_array_mut().unwrap().push(second);
+        let i=serde_json::to_vec(&value).unwrap();p[0].bytes=i.clone();
+        for name in ["Optional.jar","Second.jar"] {fs::write(super::super::directory(root).join(name),b"fixture").unwrap();}
+        let forward=preview_options(root,&i,&p,&["Optional.jar".into(),"Second.jar".into()]).unwrap();
+        let backward=preview_options(root,&i,&p,&["Second.jar".into(),"Optional.jar".into()]).unwrap();
+        assert_eq!(forward.plan,backward.plan);assert_eq!(forward.plan_sha256,backward.plan_sha256);assert_eq!(forward.optional_files,backward.optional_files);
+        fs::remove_file(super::super::directory(root).join("Extra.jar")).unwrap();
+        assert!(preview_options(root,&i,&p,&forward.optional_files).is_err());assert!(!base(root).exists());
     }
     #[cfg(unix)] #[test] fn symlink_instance_parent_never_writes_outside_root() {
         let (r,i,p)=fixture();let foreign=tempfile::tempdir().unwrap();

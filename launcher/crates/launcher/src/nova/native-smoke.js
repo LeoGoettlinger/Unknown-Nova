@@ -67,14 +67,47 @@ async function (phase) {
       assert((await invoke('nova_pack_instances')).selected === null, 'Instance installation implicitly selected');
       await invoke('nova_pack_instance_select', {id: installedInstance.id});
     } else {
-      assert(instanceBefore.entries.length === 1 && instanceBefore.selected === instanceBefore.entries[0].id, 'Instance selection/copies did not survive restart');
-      installedInstance = instanceBefore.entries[0];
+      const restored = instanceBefore.entries.find(e => e.name === instancePlan.pack.name);
+      assert(instanceBefore.entries.length === 2 && restored && instanceBefore.selected === restored.id, 'Instance selection/copies did not survive restart');
+      installedInstance = restored;
     }
     let repeatRejected = false; try { await invoke('nova_pack_instance_install', overrideArgs); } catch { repeatRejected = true; }
     assert(repeatRejected, 'Existing instance overwritten');
     let unsafeRejected = false; try { await invoke('nova_pack_instance_select', {id: '../default'}); } catch { unsafeRejected = true; }
     assert(unsafeRejected && (await invoke('nova_pack_instances')).selected === installedInstance.id, 'Unsafe instance selection changed pointer');
     if (phase === 'cli') await invoke('nova_pack_instance_select', {id: null});
+    const optionsArgs = {archivePath: `${initial.data_path}/import-options.mrpack`, optionalFiles: []};
+    const defaults = await invoke('nova_pack_instance_options_preview', optionsArgs);
+    assert(defaults.optional_files.length === 0 && defaults.plan.pack.mods.length === 1, 'Optional client mods implicitly selected');
+    for (const names of [['Optional.jar'], ['Server.jar'], ['Smoke-Extra.jar'], ['Unknown.jar'], ['optional-local.jar'], ['../escape.jar'], ['Optional-Local.jar','Optional-Local.jar']]) {
+      let rejected=false;try {await invoke('nova_pack_instance_options_preview', {...optionsArgs,optionalFiles:names});} catch {rejected=true;}
+      assert(rejected, 'Invalid/missing optional selection accepted');
+    }
+    const optionalChoice = await invoke('nova_pack_instance_options_preview', {...optionsArgs, optionalFiles: ['Optional-Local.jar']});
+    assert(optionalChoice.plan.pack.mods.length === 2 && optionalChoice.plan.pack.mods.some(m => m.file === 'Optional-Local.jar') && optionalChoice.plan_sha256 !== defaults.plan_sha256, 'Optional choice not bound into plan');
+    const optionalInstallArgs = {...optionsArgs,optionalFiles:optionalChoice.optional_files,sourceSha256:optionalChoice.plan.overrides.source_sha256,planSha256:optionalChoice.plan_sha256,confirmed:true};
+    for (const change of [{confirmed:false},{sourceSha256:'0'.repeat(64)},{planSha256:defaults.plan_sha256},{optionalFiles:[]}]) {
+      let rejected=false;try {await invoke('nova_pack_instance_options_install', {...optionalInstallArgs,...change});} catch {rejected=true;}
+      assert(rejected,'Optional installation accepted missing consent/stale content/changed selection');
+    }
+    const protectedChoice = await invoke('nova_pack_instance_options_preview', {...optionsArgs,optionalFiles:['Protected.jar']});
+    let protectedRejected=false;
+    try {await invoke('nova_pack_instance_options_install', {...optionalInstallArgs,optionalFiles:['Protected.jar'],planSha256:protectedChoice.plan_sha256});} catch {protectedRejected=true;}
+    assert(protectedRejected,'Optional protected Fabric identity accepted');
+    let optionalInstance;
+    if (phase === 'fresh') {
+      optionalInstance = await invoke('nova_pack_instance_options_install', optionalInstallArgs);
+    } else {
+      optionalInstance = (await invoke('nova_pack_instances')).entries.find(e => e.name === optionalChoice.plan.pack.name);
+    }
+    assert(optionalInstance?.id === optionalChoice.plan_sha256, 'Optional instance did not survive restart with exact choice');
+    const originalSelection = phase === 'cli' ? null : installedInstance.id;
+    assert((await invoke('nova_pack_instances')).selected === originalSelection,'Optional installation implicitly selected');
+    let optionalRepeatRejected=false;try {await invoke('nova_pack_instance_options_install',optionalInstallArgs);} catch {optionalRepeatRejected=true;}
+    assert(optionalRepeatRejected,'Optional instance overwritten');
+    await invoke('nova_pack_instance_select',{id:optionalInstance.id});
+    assert((await invoke('nova_pack_instances')).selected === optionalInstance.id,'Optional instance could not be selected');
+    await invoke('nova_pack_instance_select',{id:originalSelection});
     const mods = await invoke('nova_modpack_status');
     const extra = mods.files.find(row => row.artifact.file === 'Smoke-Extra.jar');
     const protectedMod = mods.files.find(row => row.artifact.file === 'Protected.jar');
@@ -168,7 +201,7 @@ async function (phase) {
       assert(Array.isArray(candidates) && candidates.every(p => p.live_injection_available === false && !('cmd' in p) && !('args' in p)), 'Process scan leaked arguments or claimed injection');
       await invoke('nova_logout');
     }
-    await report({initial, status: await invoke('nova_status'), offline_commands_blocked: 12, local_profile_checked: true, modpack_checked: true, library_checked: true, mrpack_checked: true, download_guards_checked: true, instances_checked: true, installed_instance: installedInstance, instance_plan: instancePlan, overrides_checked: true, override_prepared: overridePrepared, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
+    await report({initial, status: await invoke('nova_status'), offline_commands_blocked: 12, local_profile_checked: true, modpack_checked: true, library_checked: true, mrpack_checked: true, download_guards_checked: true, optional_checked: true, optional_instance: optionalInstance, optional_choice: optionalChoice, instances_checked: true, installed_instance: installedInstance, instance_plan: instancePlan, overrides_checked: true, override_prepared: overridePrepared, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
   } catch (e) {
     await report({error: String(e)});
   }

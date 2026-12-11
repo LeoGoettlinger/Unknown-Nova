@@ -40,3 +40,17 @@ export function instanceDownloadRequest(sources, selected, consent) {
   if (rows.reduce((sum, row) => sum + row.download_size, 0) > 512 * 1024 * 1024) throw new Error('Maximal 512 MiB pro Downloadgruppe');
   return {sourceSha256: sources.overrides.source_sha256, files: names, consent: true};
 }
+
+// Choosing an optional mod is NOT download consent or installation confirmation.
+export function instanceOptionalFiles(sources, selection) {
+  if (!sources?.mods?.files || !sources.overrides?.source_sha256) throw new Error('Packquellen erneut prüfen');
+  const names = Object.keys(selection).filter(name => selection[name]).sort();
+  if (names.length > 128 || names.some(name => !sources.mods.files.some(row => row.file === name && !row.required))) throw new Error('Unbekannte/nicht optionale Clientmodauswahl');
+  return names;
+}
+export function instanceInstallRequest(choice, sources, selection, confirmed) {
+  if (confirmed !== true) throw new Error('Isolierte Packinstallation ausdrücklich bestätigen');
+  const optionalFiles = instanceOptionalFiles(sources, selection);
+  if (!choice?.plan || !/^[a-f0-9]{64}$/.test(choice.plan_sha256 || '') || !/^[a-f0-9]{64}$/.test(choice.plan.overrides?.source_sha256 || '') || choice.plan.overrides.source_sha256 !== sources.overrides.source_sha256 || JSON.stringify(optionalFiles) !== JSON.stringify(choice.optional_files)) throw new Error('Packinhalt/Modauswahl erneut prüfen');
+  return {sourceSha256: choice.plan.overrides.source_sha256, planSha256: choice.plan_sha256, optionalFiles, confirmed: true};
+}

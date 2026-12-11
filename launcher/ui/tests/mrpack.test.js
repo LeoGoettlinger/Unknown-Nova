@@ -64,3 +64,17 @@ test('instance downloads use the full payload pin, explicit selection and separa
   }
   assert.throws(() => instanceDownloadRequest(null, {}, true));
 });
+
+test('optional client mods default empty, reject required/server/unknown names and require exact fresh plan for installation', async () => {
+  const {instanceOptionalFiles,instanceInstallRequest} = await import('../src/lib/mrpack.js');
+  const sources={overrides:{source_sha256:'a'.repeat(64)},mods:{files:[{file:'Required.jar',required:true},{file:'Optional.jar',required:false},{file:'Second.jar',required:false}]}};
+  assert.deepEqual(instanceOptionalFiles(sources,{}),[]);
+  assert.deepEqual(instanceOptionalFiles(sources,{'Second.jar':true,'Optional.jar':true}),['Optional.jar','Second.jar']);
+  for (const name of ['Required.jar','Server.jar','optional.jar','../Unknown.jar']) assert.throws(() => instanceOptionalFiles(sources,{[name]:true}));
+  const choice={plan:{overrides:sources.overrides},plan_sha256:'b'.repeat(64),optional_files:['Optional.jar']};
+  assert.deepEqual(instanceInstallRequest(choice,sources,{'Optional.jar':true},true),{sourceSha256:'a'.repeat(64),planSha256:'b'.repeat(64),optionalFiles:['Optional.jar'],confirmed:true});
+  assert.throws(() => instanceInstallRequest(choice,sources,{'Optional.jar':true},false));
+  assert.throws(() => instanceInstallRequest(choice,sources,{},true));
+  assert.throws(() => instanceInstallRequest({...choice,plan_sha256:''},sources,{'Optional.jar':true},true));
+  assert.throws(() => instanceInstallRequest({...choice,plan:{overrides:{source_sha256:'c'.repeat(64)}}},sources,{'Optional.jar':true},true));
+});

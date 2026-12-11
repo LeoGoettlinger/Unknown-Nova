@@ -13,7 +13,7 @@ function environment(settings, options = {}) {
   let pack = {schema: 1, name: 'Meine Nova-Mods', minecraft: '26.2', loader: 'fabric', mods: settings.memory_mb === 4096 ? [] : [extra]};
   const profile = options.profile || {selection: {kind: 'none'}};
   pack = profile.pack || pack;
-  if (settings.memory_mb !== 4096 && profile.instanceInstalled === undefined) { profile.instanceInstalled = true; profile.instanceSelected = 'e'.repeat(64); }
+  if (settings.memory_mb !== 4096 && profile.instanceInstalled === undefined) { profile.instanceInstalled = true; profile.instanceSelected = 'e'.repeat(64); profile.optionalInstalled = true; }
   const library = profile.library ||= new Map();
   const catalog = () => ({pack, library: [...library].map(([id, value]) => ({id, name: value.name, mod_count: value.mods.length, active: JSON.stringify(pack) === JSON.stringify(value), error: null})), files: [extra, protectedMod].map(artifact => ({artifact, present: true, changed: false, enabled: pack.mods.some(m => m.file === artifact.file)}))});
   let account = profile.selection.kind === 'offline' ? {name: profile.selection.name, microsoft: false} : null;
@@ -38,14 +38,26 @@ function environment(settings, options = {}) {
     const entry = {id: 'e'.repeat(64), name: 'Native Smoke Pack', directory: '/isolated-test/pack-instances/'+'e'.repeat(64)+'/game'};
     if (command === 'nova_pack_instance_sources') return {overrides: overridePreview, mods: {has_overrides: true, files: [{file: extra.file}, {file: 'Optional.jar'}]}};
     if (command === 'nova_pack_instance_preview') return options.instanceIssue === 'required' ? {...instancePlan, pack: {...instancePlan.pack, mods: []}} : instancePlan;
-    if (command === 'nova_pack_instances') return {selected: profile.instanceSelected ?? null, entries: profile.instanceInstalled ? [entry] : []};
+    if (command === 'nova_pack_instances') return {selected: profile.instanceSelected ?? null, entries: [...(profile.instanceInstalled ? [entry] : []), ...(profile.optionalInstalled ? [{id:'f'.repeat(64),name:'Native Optional Pack'}] : [])]};
     if (command === 'nova_pack_instance_select') {
-      if (args.id !== null && args.id !== entry.id && options.instanceIssue !== 'selection') throw 'Invalid ID';
+      if (args.id !== null && args.id !== entry.id && args.id !== 'f'.repeat(64) && options.instanceIssue !== 'selection') throw 'Invalid ID';
       profile.instanceSelected = args.id; return;
     }
     if (command === 'nova_pack_instance_install') {
       if ((!args.confirmed && options.instanceIssue !== 'consent') || (args.sourceSha256 !== overridePreview.source_sha256 && options.instanceIssue !== 'stale') || (profile.instanceInstalled && options.instanceIssue !== 'overwrite')) throw 'Install rejected';
       profile.instanceInstalled = true; if (options.instanceIssue === 'implicit') profile.instanceSelected = entry.id; return entry;
+    }
+    if (command === 'nova_pack_instance_options_preview') {
+      if (args.optionalFiles.length > 1 || args.optionalFiles.some(n => !['Optional-Local.jar','Protected.jar'].includes(n))) throw 'Invalid/missing optional selection';
+      const chosen=args.optionalFiles.length > 0;
+      return {optional_files:args.optionalFiles,plan_sha256:(chosen ? 'f' : 'a').repeat(64),plan:{schema:1,overrides:overridePreview,pack:{name:'Native Optional Pack',mods:chosen || options.optionalIssue === 'default' ? [extra,artifact(args.optionalFiles[0] || 'Optional-Local.jar')] : [extra]}}};
+    }
+    if (command === 'nova_pack_instance_options_install') {
+      if (args.optionalFiles.includes('Protected.jar')) throw 'Protected Fabric identity';
+      if ((!args.confirmed && options.optionalIssue !== 'confirmation') || args.sourceSha256 !== overridePreview.source_sha256 || (args.planSha256 !== 'f'.repeat(64) && options.optionalIssue !== 'pin') || (args.optionalFiles.length !== 1 && options.optionalIssue !== 'selection') || (profile.optionalInstalled && options.optionalIssue !== 'overwrite')) throw 'Install rejected';
+      profile.optionalInstalled=true;
+      if (options.optionalIssue === 'implicit') profile.instanceSelected='f'.repeat(64);
+      return {id:'f'.repeat(64),name:'Native Optional Pack'};
     }
     if (command === 'nova_mrpack_preview') {
       if (args.archivePath.endsWith('/import-overrides.mrpack')) return {blocked: options.mrpackIssue !== 'overrides'};
@@ -189,5 +201,13 @@ test('isolated instance smoke catches missing required mods, absent consent, sta
     await exercise(env.window, env.document, 'fresh');
     assert.ok(env.reports[0].error, instanceIssue);
     assert.equal(env.reports[0].instances_checked, undefined);
+  }
+});
+
+test('optional instance native script rejects implicit defaults, missing confirmation, stale plan, changed selection, implicit activation and overwrite', async () => {
+  for (const optionalIssue of ['default','confirmation','pin','selection','implicit','overwrite']) {
+    const env=environment({memory_mb:4096,java_path:'',offline_mode:false},{optionalIssue});
+    await exercise(env.window,env.document,'fresh');
+    assert.ok(env.reports[0].error,optionalIssue);assert.equal(env.reports[0].optional_checked,undefined);
   }
 });

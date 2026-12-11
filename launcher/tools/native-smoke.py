@@ -14,7 +14,7 @@ SENTINEL = Path('instances/default/saves/foreign-world/sentinel.txt')
 
 def validate(value, phase, data):
     before_ram, before_offline, after_ram, after_offline = PHASES[phase]
-    if value.get('phase') != phase or value.get('offline_commands_blocked') != 12 or value.get('local_profile_checked') is not True or value.get('modpack_checked') is not True or value.get('library_checked') is not True or value.get('mrpack_checked') is not True or value.get('download_guards_checked') is not True or value.get('overrides_checked') is not True or value.get('instances_checked') is not True:
+    if value.get('phase') != phase or value.get('offline_commands_blocked') != 12 or value.get('local_profile_checked') is not True or value.get('modpack_checked') is not True or value.get('library_checked') is not True or value.get('mrpack_checked') is not True or value.get('download_guards_checked') is not True or value.get('overrides_checked') is not True or value.get('instances_checked') is not True or value.get('optional_checked') is not True:
         raise ValueError('Missing native offline gate checks')
     for name, ram, offline in [('initial', before_ram, before_offline), ('status', after_ram, after_offline)]:
         status = value[name]
@@ -50,7 +50,7 @@ def verify_preparation(data, prepared):
     if (data/'instances/default/config').exists(): raise ValueError('Overrides copied into active instance')
 
 
-def verify_instance(data, entry, plan, phase):
+def plan_identity(plan):
     # The Tauri event is a serde_json::Value: its object keys are sorted. Rebuild
     # the typed Rust struct order rather than hashing the transport's key order.
     seed = plan['overrides']; pack = plan['pack']
@@ -60,7 +60,11 @@ def verify_instance(data, entry, plan, phase):
     ordered_pack['mods'] = [{key: f[key] for key in ('file','sha256','size')} for f in pack['mods']]
     canonical = {'schema': plan['schema'], 'overrides': ordered_seed, 'pack': ordered_pack}
     raw = json.dumps(canonical, separators=(',', ':'), ensure_ascii=False).encode()
-    identity = hashlib.sha256(raw).hexdigest()
+    return hashlib.sha256(raw).hexdigest()
+
+
+def verify_instance(data, entry, plan, phase, expected_count=1):
+    identity = plan_identity(plan)
     target = data/'pack-instances'/identity
     if entry != {'id': identity, 'name': plan['pack']['name'], 'directory': str(target/'game')}: raise ValueError('Wrong isolated instance identity/path')
     if (data/'pack-instances').is_symlink() or target.is_symlink() or any(p.is_symlink() for p in target.rglob('*')): raise ValueError('Symlink in installed instance')
@@ -77,7 +81,33 @@ def verify_instance(data, entry, plan, phase):
     if (target/'game/config/test.json').read_bytes() != seed or (target/'custom-mods/26.2/Smoke-Extra.jar').read_bytes() != jar: raise ValueError('Installed instance bytes differ')
     selection = json.loads((data/'selected-pack-instance.json').read_text(encoding='utf-8'))
     if selection != (None if phase == 'cli' else identity): raise ValueError('Instance selection persistence mismatch')
-    if len(list((data/'pack-instances').iterdir())) != 1: raise ValueError('Unexpected instance directories')
+    if len(list((data/'pack-instances').iterdir())) != expected_count: raise ValueError('Unexpected instance directories')
+
+
+def verify_optional_instance(data, entry, choice):
+    plan=choice['plan'];identity=plan_identity(plan);target=data/'pack-instances'/identity
+    if choice.get('optional_files') != ['Optional-Local.jar'] or choice.get('plan_sha256') != identity: raise ValueError('Optional selection/plan pin differs')
+    if entry != {'id':identity,'name':'Native Optional Pack','directory':str(target/'game')}: raise ValueError('Optional instance target differs')
+    if (data/'pack-instances').is_symlink() or target.is_symlink() or any(p.is_symlink() for p in target.rglob('*')): raise ValueError('Optional instance symlink')
+    with zipfile.ZipFile(data/'import-options.mrpack') as archive:
+        index=json.loads(archive.read('modrinth.index.json'))
+        source=sorted([[e.filename,e.file_size,hashlib.sha256(archive.read(e)).hexdigest()] for e in archive.infolist()])
+        seed=archive.read('overrides/config/optional.json')
+    file={'path':'config/optional.json','source':'overrides/config/optional.json','size':len(seed),'sha256':hashlib.sha256(seed).hexdigest()}
+    content_pin=hashlib.sha256(json.dumps([source,[file],0,0],separators=(',', ':')).encode()).hexdigest()
+    if plan['overrides'] != {'source_sha256':content_pin,'name':index['name'],'version':index['versionId'],'files':[file],'server_files':0,'client_replacements':0}: raise ValueError('Optional content pin differs from ZIP')
+    names=['Smoke-Extra.jar','Optional-Local.jar'];mods=[]
+    for name in names:
+        original=(data/'custom-mods/26.2'/name).read_bytes()
+        item=next(f for f in index['files'] if f['path']=='mods/'+name)
+        if len(original)!=item['fileSize'] or hashlib.sha512(original).hexdigest()!=item['hashes']['sha512']: raise ValueError('Optional source differs from indexed hash')
+        if name=='Optional-Local.jar' and item.get('env',{}).get('client')!='optional': raise ValueError('Fixture is not optional')
+        mods.append({'file':name,'sha256':hashlib.sha256(original).hexdigest(),'size':len(original)})
+        if (target/'custom-mods/26.2'/name).read_bytes()!=original: raise ValueError('Optional copied mod differs')
+    if plan['schema']!=1 or plan['pack']!={'schema':1,'name':'Native Optional Pack','minecraft':'26.2','loader':'fabric','mods':mods}: raise ValueError('Optional installed set differs')
+    if json.loads((target/'installation.json').read_text(encoding='utf-8'))!=plan or (target/'game/config/optional.json').read_bytes()!=seed: raise ValueError('Optional seed/descriptor differs')
+    expected={'installation.json','game/config/optional.json',*[f'custom-mods/26.2/{name}' for name in names]}
+    if {p.relative_to(target).as_posix() for p in target.rglob('*') if p.is_file()}!=expected: raise ValueError('Unexpected optional instance files')
 
 
 def run(binary, data):
@@ -90,7 +120,7 @@ def run(binary, data):
     sentinel.write_text('retain-user-data', encoding='utf-8')
     mods = data/'custom-mods/26.2'
     mods.mkdir(parents=True)
-    for name, mod_id in [('Smoke-Extra.jar', 'nova_smoke_extra'), ('Protected.jar', 'unknown-nova')]:
+    for name, mod_id in [('Smoke-Extra.jar', 'nova_smoke_extra'), ('Protected.jar', 'unknown-nova'), ('Optional-Local.jar', 'nova_smoke_optional')]:
         with zipfile.ZipFile(mods/name, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
             archive.writestr('fabric.mod.json', json.dumps({'schemaVersion': 1, 'id': mod_id, 'version': '1.0', 'environment': 'client'}))
     originals = {p.name: p.read_bytes() for p in mods.iterdir()}
@@ -117,6 +147,12 @@ def run(binary, data):
         archive.writestr('modrinth.index.json', json.dumps(index))
         link = zipfile.ZipInfo('overrides/config/link.json'); link.create_system = 3; link.external_attr = 0o120777 << 16
         archive.writestr(link, '../../foreign')
+    optional_index = json.loads(json.dumps(index)); optional_index['name'] = 'Native Optional Pack'
+    for name in ('Optional-Local.jar', 'Protected.jar'):
+        optional_index['files'].append({'path':'mods/'+name, 'hashes':{'sha512':hashlib.sha512(originals[name]).hexdigest()}, 'fileSize':len(originals[name]), 'downloads':['https://cdn.modrinth.com/data/NovaTest/versions/NovaTest/'+name], 'env':{'client':'optional','server':'unsupported'}})
+    with zipfile.ZipFile(data/'import-options.mrpack','w',compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr('modrinth.index.json',json.dumps(optional_index))
+        archive.writestr('overrides/config/optional.json','{"optional":true}')
     archive_originals = {p.name: p.read_bytes() for p in data.glob('*.mrpack')}
 
     for phase in PHASES:
@@ -148,7 +184,8 @@ def run(binary, data):
         if {p.name: p.read_bytes() for p in mods.iterdir()} != originals: raise ValueError('Custom JARs changed')
         if sentinel.read_text(encoding='utf-8') != 'retain-user-data': raise ValueError('Foreign world changed')
         verify_preparation(data, value['override_prepared'])
-        verify_instance(data, value['installed_instance'], value['instance_plan'], phase)
+        verify_instance(data, value['installed_instance'], value['instance_plan'], phase, expected_count=2)
+        verify_optional_instance(data, value['optional_instance'], value['optional_choice'])
         print(f'PASS real native UI/IPC: {phase}, persistent settings, local profiles and twelve offline gates', flush=True)
 
 
