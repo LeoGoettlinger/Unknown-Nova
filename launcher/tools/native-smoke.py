@@ -14,7 +14,7 @@ SENTINEL = Path('instances/default/saves/foreign-world/sentinel.txt')
 
 def validate(value, phase, data):
     before_ram, before_offline, after_ram, after_offline = PHASES[phase]
-    if value.get('phase') != phase or value.get('offline_commands_blocked') != 11 or value.get('local_profile_checked') is not True or value.get('modpack_checked') is not True or value.get('library_checked') is not True or value.get('mrpack_checked') is not True or value.get('download_guards_checked') is not True or value.get('overrides_checked') is not True:
+    if value.get('phase') != phase or value.get('offline_commands_blocked') != 11 or value.get('local_profile_checked') is not True or value.get('modpack_checked') is not True or value.get('library_checked') is not True or value.get('mrpack_checked') is not True or value.get('download_guards_checked') is not True or value.get('overrides_checked') is not True or value.get('instances_checked') is not True:
         raise ValueError('Missing native offline gate checks')
     for name, ram, offline in [('initial', before_ram, before_offline), ('status', after_ram, after_offline)]:
         status = value[name]
@@ -48,6 +48,28 @@ def verify_preparation(data, prepared):
     if (target/'files/config/test.json').read_bytes() != raw: raise ValueError('Prepared payload changed')
     if len(list((data/'pack-preparations').iterdir())) != 1: raise ValueError('Unexpected preparation/staging directory')
     if (data/'instances/default/config').exists(): raise ValueError('Overrides copied into active instance')
+
+
+def verify_instance(data, entry, plan, phase):
+    raw = json.dumps(plan, separators=(',', ':'), ensure_ascii=False).encode()
+    identity = hashlib.sha256(raw).hexdigest()
+    target = data/'pack-instances'/identity
+    if entry != {'id': identity, 'name': plan['pack']['name'], 'directory': str(target/'game')}: raise ValueError('Wrong isolated instance identity/path')
+    if (data/'pack-instances').is_symlink() or target.is_symlink() or any(p.is_symlink() for p in target.rglob('*')): raise ValueError('Symlink in installed instance')
+    if json.loads((target/'installation.json').read_text(encoding='utf-8')) != plan: raise ValueError('Wrong installed descriptor')
+    if plan['schema'] != 1 or plan['overrides'] != json.loads((data/'pack-preparations'/plan['overrides']['source_sha256']/'preparation.json').read_text(encoding='utf-8')): raise ValueError('Wrong installed seed plan')
+    with zipfile.ZipFile(data/'import-overrides.mrpack') as archive:
+        index = json.loads(archive.read('modrinth.index.json'))
+        seed = archive.read('client-overrides/config/test.json')
+    source = data/'custom-mods/26.2/Smoke-Extra.jar'; jar = source.read_bytes()
+    expected_mod = {'file': source.name, 'sha256': hashlib.sha256(jar).hexdigest(), 'size': len(jar)}
+    if plan['pack'] != {'schema': 1, 'name': index['name'], 'minecraft': '26.2', 'loader': 'fabric', 'mods': [expected_mod]}: raise ValueError('Wrong required/optional/server instance mods')
+    expected = {'installation.json', 'game/config/test.json', 'custom-mods/26.2/Smoke-Extra.jar'}
+    if {p.relative_to(target).as_posix() for p in target.rglob('*') if p.is_file()} != expected: raise ValueError('Unexpected instance files')
+    if (target/'game/config/test.json').read_bytes() != seed or (target/'custom-mods/26.2/Smoke-Extra.jar').read_bytes() != jar: raise ValueError('Installed instance bytes differ')
+    selection = json.loads((data/'selected-pack-instance.json').read_text(encoding='utf-8'))
+    if selection != (None if phase == 'cli' else identity): raise ValueError('Instance selection persistence mismatch')
+    if len(list((data/'pack-instances').iterdir())) != 1: raise ValueError('Unexpected instance directories')
 
 
 def run(binary, data):
@@ -118,6 +140,7 @@ def run(binary, data):
         if {p.name: p.read_bytes() for p in mods.iterdir()} != originals: raise ValueError('Custom JARs changed')
         if sentinel.read_text(encoding='utf-8') != 'retain-user-data': raise ValueError('Foreign world changed')
         verify_preparation(data, value['override_prepared'])
+        verify_instance(data, value['installed_instance'], value['instance_plan'], phase)
         print(f'PASS real native UI/IPC: {phase}, persistent settings, local profiles and eleven offline gates', flush=True)
 
 

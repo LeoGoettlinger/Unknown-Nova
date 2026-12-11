@@ -11,6 +11,7 @@
   let status = null, latest = null, code = null, remember = false, logs = [], label = 'Bereit', progress = 0, max = 1, speed = 0;
   let localName = '', rememberLocal = false, processes = null, selectedPid = null;
   let modCatalog = null, selectedMods = {}, packName = 'Meine Nova-Mods', packText = '', pendingPackRemoval = null;
+  let instances = null, instancePlan = null, instanceConfirmed = false;
   let overridePreview = null, overrideConfirmed = false, overridePrepared = null;
   let mrpackPath = '', mrPreview = null, mrOptional = {}, mrDownloadSelection = {}, mrNetworkConsent = false, mrDownloading = false;
   let modrinthQuery = '', modrinthHits = null, modrinthVersions = null, modrinthVersionId = '', modrinthConsent = false, modrinthAcknowledged = false, modrinthBusy = false;
@@ -22,7 +23,7 @@
   $: localNameValid = /^[A-Za-z0-9_]{3,16}$/.test(localName);
   let preferences = { memory_mb: 4096, java_path: '', auto_update: true, offline_mode: false };
   const addLog = text => logs = [...logs.slice(-499), `${new Date().toLocaleTimeString('de-DE')}  ${text}`];
-  async function refresh() { status = await invoke('nova_status'); preferences = { ...status.settings }; }
+  async function refresh() { status = await invoke('nova_status'); preferences = { ...status.settings }; instances = await invoke('nova_pack_instances'); }
   async function action(task, startup = false) {
     if (!native || busy || (!initialized && !startup)) return;
     busy = true; failure = ''; message = ''; speed = 0; progress = 0; max = 1;
@@ -113,7 +114,7 @@
     useModCatalog(result.catalog); updateLocal = null; updateResults = null; updateSelection = {}; replacementOld = ''; replacementNew = '';
     message = `Genau eine aktive Datei gewechselt; übrige Auswahl erhalten. Vorherige Auswahl als Bibliothekseintrag ${result.backup_id} gesichert. Beide JARs bleiben erhalten. Gilt beim nächsten Spielstart; Rückwechsel ausdrücklich lokal prüfen oder Bibliothek laden.`;
   });
-  function clearOverrides() { overridePreview = null; overrideConfirmed = false; overridePrepared = null; }
+  function clearOverrides() { instancePlan = null; instanceConfirmed = false; overridePreview = null; overrideConfirmed = false; overridePrepared = null; }
   const inspectOverrides = () => action(async () => {
     clearOverrides(); overridePreview = await invoke('nova_mrpack_overrides_preview', {archivePath: mrpackPath});
     message = 'Override-Inhalte offline geprüft und gehasht; noch nichts geschrieben. Bestehende Pack-Download-/Aktivierungssperren bleiben unverändert.';
@@ -122,6 +123,20 @@
     const request = overrideRequest(overridePreview, overrideConfirmed); overrideConfirmed = false; overridePrepared = null;
     overridePrepared = await invoke('nova_mrpack_overrides_prepare', {archivePath: mrpackPath, ...request});
     message = 'Override-Daten ausschließlich isoliert vorbereitet. Keine vollständige Packinstallation, kein Download, keine aktive Datei oder Auswahl verändert.';
+  });
+  const previewInstance = () => action(async () => {
+    instancePlan = null; instanceConfirmed = false;
+    instancePlan = await invoke('nova_pack_instance_preview', {archivePath: mrpackPath});
+  });
+  const installInstance = () => action(async () => {
+    if (!instancePlan) throw new Error('Instanz erneut prüfen');
+    const request = overrideRequest(instancePlan.overrides, instanceConfirmed); instanceConfirmed = false;
+    const entry = await invoke('nova_pack_instance_install', {archivePath: mrpackPath, ...request});
+    instancePlan = null; message = `Pack separat installiert: ${entry.directory}. Noch nicht ausgewählt. Optionaldateien ausgelassen; Standardinstanz unverändert.`;
+  });
+  const selectInstance = id => action(async () => {
+    await invoke('nova_pack_instance_select', {id});
+    message = id ? 'Isolierte Instanz für den nächsten Spielstart ausgewählt.' : 'Standardinstanz für den nächsten Spielstart ausgewählt.';
   });
   const previewMrpack = () => action(async () => {
     clearOverrides(); mrPreview = null; mrOptional = {}; mrDownloadSelection = {}; mrNetworkConsent = false;
@@ -200,6 +215,12 @@
     {#if preferences.offline_mode}<div class="notice" role="status">Offline-Modus aktiv. Nur vorbereitete Spieldateien verwenden; ein lokales Profil oder zuvor gemerktes Microsoft-Konto ist erforderlich.</div>{/if}
     {#if failure}<div class="notice error" role="alert"><strong>Vorgang nicht abgeschlossen</strong><p>{failure}</p></div>{/if}
     {#if message}<div class="notice" role="status">{message}</div>{/if}
+    <section class="panel" aria-label="Spielinstanz">
+      <h3>Spielinstanz · {instances?.selected ? instances.entries.find(e => e.id === instances.selected)?.name || 'Auswahl prüfen' : 'Standardinstanz'}</h3>
+      <p>Spielen und Dateiprüfung verwenden diese Auswahl. Zusatzmodauswahl/Bibliothek unten gelten nur für die Standardinstanz. Isolierte Packs besitzen eigene Modkopien, Konfigurationen und Welten; Nova/Fabric und Laufzeitcache werden geteilt. Keine garantierte Modkompatibilität.</p>
+      <div class="row"><button disabled={!native || !initialized || busy} on:click={() => selectInstance(null)}>Standardinstanz auswählen</button>
+      {#each instances?.entries || [] as entry (entry.id)}<button disabled={!native || busy || instances?.selected === entry.id} on:click={() => selectInstance(entry.id)}>{entry.name} · {entry.id.slice(0, 8)}</button>{/each}</div>
+    </section>
     {#if code}
       <section class="device" role="status"><span class="eyebrow">SICHERE MICROSOFT-ANMELDUNG</span><h2>Bestätige die Anmeldung im Browser</h2><p>Code nur auf der offiziellen Microsoft-Seite eingeben. Keine Passwörter im Launcher.</p><strong class="code">{code.code}</strong><button class="primary" on:click={() => invoke('nova_open_microsoft', { url: code.url }).catch(e => failure = String(e))}>Microsoft-Seite öffnen ↗</button><p class="muted">{code.url} · Warte auf Bestätigung …</p><button on:click={() => invoke('nova_cancel_login')}>Anmeldung abbrechen</button></section>
     {/if}
@@ -305,10 +326,19 @@
           <button class="primary" disabled={!native || busy || mrPreview.blocked} on:click={adoptMrpack}>Geprüfte lokale JAR-Auswahl ausdrücklich übernehmen</button>
         {/if}
       </section>
+      <section class="panel"><h3>Pack als isolierte Spielinstanz installieren</h3>
+        <p>Unterstützter Teilumfang: exakt Minecraft 26.2 / Fabric 0.19.3, mindestens eine zulässige Client-Override-Datei und alle erforderlichen Client-JARs bereits lokal mit passendem SHA-512. Optionale und Serverdateien werden nicht installiert. Kein Download und keine automatische Auswahl. Nicht unterstützte Archivdateien sperren die gesamte Installation.</p>
+        <button disabled={!native || busy || !mrpackPath.trim()} on:click={previewInstance}>Archiv & erforderliche lokale Mods für eigene Instanz prüfen</button>
+        {#if instancePlan}<p>{instancePlan.pack.name} · {instancePlan.pack.mods.length} erforderliche Mods · {instancePlan.overrides.files.length} Datendateien</p>
+          <code>{instancePlan.overrides.source_sha256}</code>
+          <label class="check"><input type="checkbox" bind:checked={instanceConfirmed} disabled={busy}/> Ich vertraue diesem Modcode und möchte eine neue, isolierte Packinstanz installieren. Konfigurationen/Ressourcen werden einmalig kopiert und dürfen danach vom Spiel verändert werden. Kein Überschreiben oder Reparieren vorhandener Instanzen.</label>
+          <button disabled={!native || busy || !instanceConfirmed} on:click={installInstance}>Isoliert installieren · nicht auswählen</button>
+        {/if}
+      </section>
     {:else if page === 'settings'}
       <div class="page-heading"><span class="eyebrow">KONTROLLE STATT ÜBERRASCHUNGEN</span><h1>Deine Startumgebung</h1><p>Einstellungen gelten nur für diese Launcher-Installation.</p></div>
       <section class="panel"><label class="field">Arbeitsspeicher <span>{preferences.memory_mb} MiB</span><input type="range" min="2048" max="32768" step="512" bind:value={preferences.memory_mb} disabled={busy}/></label><label class="field">Eigener Java-25-Pfad <input placeholder="Leer lassen: Temurin 25 automatisch installieren" bind:value={preferences.java_path} disabled={busy}/></label><p class="muted">Vollständiger Pfad zur java-/javaw-Programmdatei. Nur vertrauenswürdige Programme auswählen.</p><label class="check"><input type="checkbox" bind:checked={preferences.offline_mode} disabled={busy}/> Offline-Modus merken (auch beim nächsten Launcherstart keine Release-/Anmelde-/Updateaufrufe)</label><label class="check"><input type="checkbox" bind:checked={preferences.auto_update} disabled={busy}/> Client vor jedem Online-Start automatisch aktualisieren</label><div class="row"><button class="primary" disabled={!native || !initialized || busy} on:click={() => action(async () => { await invoke('nova_settings', { value: { ...preferences, memory_mb: Number(preferences.memory_mb) } }); message = 'Einstellungen gespeichert'; })}>Einstellungen speichern</button><button disabled={!native || !initialized || busy || !status?.self_update_configured} on:click={() => action(async () => { message = await invoke('nova_update_launcher'); })}>Signiertes Launcher-Update prüfen</button></div><p class="muted">Launcher-Selbstupdate: {status?.self_update_configured ? 'Signaturprüfung konfiguriert' : 'In diesem Entwicklungsbuild nicht freigeschaltet; kein fremder Updater.'}</p></section>
-      <section class="panel"><h3>Isoliertes Datenverzeichnis</h3><code>{status?.data_path || 'Wird in der nativen Anwendung bestimmt'}</code><p>Welten und Konfiguration: instances/default · geprüfte Nova-Releases: releases · Minecraft/Java: minecraft-cache. Keine Verknüpfung mit deiner normalen Minecraft-Installation.</p></section>
+      <section class="panel"><h3>Isoliertes Datenverzeichnis</h3><code>{status?.data_path || 'Wird in der nativen Anwendung bestimmt'}</code><p>Welten und Konfiguration: instances/default bzw. pack-instances/&lt;Inhaltspin&gt;/game · geprüfte Nova-Releases: releases · Minecraft/Java: minecraft-cache. Keine Verknüpfung mit deiner normalen Minecraft-Installation.</p></section>
     {:else if page === 'logs'}
       <div class="page-heading"><span class="eyebrow">TRANSPARENTER STARTABLAUF</span><h1>Startprotokoll</h1><p aria-live="polite">{label}</p></div>
       <section class="panel"><progress value={progress} max={max} aria-label="Downloadfortschritt"></progress><div class="row"><span>{busy ? 'Vorgang aktiv' : 'Bereit'}</span>{#if busy && speed > 0}<span class="download-speed" aria-label="Aktuelle Downloadgeschwindigkeit">{downloadSpeed(speed)}</span>{/if}{#if busy && !running && !code}<button class="danger" disabled={!native} on:click={() => invoke('nova_cancel_work').catch(e => failure = String(e))}>Vorbereitung abbrechen</button>{/if}<button class="danger" disabled={!native || !running} on:click={() => invoke('nova_stop').catch(e => failure = String(e))}>Spiel beenden</button><button on:click={() => logs = []}>Anzeige leeren</button></div><textarea class="logs" readonly aria-label="Letzte 500 Protokollzeilen" value={logs.join('\n') || 'Noch keine Meldungen.'}></textarea></section>

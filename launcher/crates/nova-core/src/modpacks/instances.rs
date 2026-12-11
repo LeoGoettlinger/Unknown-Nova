@@ -1,0 +1,168 @@
+//! Explicit local-only pack installation. Caller holds the root lease.
+//! Seeds are copied once; game data may subsequently change. Never edits default.
+use super::{mrpack::overrides, Modpack};
+use anyhow::{ensure, Context, Result};
+use serde::{Deserialize, Serialize};
+use std::{fs, io::{Read, Write}, path::{Path, PathBuf}};
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Plan {
+    pub schema: u32,
+    pub overrides: overrides::Preview,
+    pub pack: Modpack,
+}
+#[derive(Serialize)]
+pub struct Entry { pub id: String, pub name: String, pub directory: String }
+#[derive(Serialize)]
+pub struct Catalog { pub selected: Option<String>, pub entries: Vec<Entry> }
+fn base(root: &Path) -> PathBuf { root.join("pack-instances") }
+fn target(root: &Path, id: &str) -> Result<PathBuf> { crate::checksum(id)?; Ok(base(root).join(id)) }
+fn identity(plan: &Plan) -> Result<String> { Ok(crate::sha256(&serde_json::to_vec(plan)?)) }
+fn read_bytes(path: &Path, limit: u64) -> Result<Vec<u8>> {
+    crate::regular_path(path)?;
+    let meta=fs::symlink_metadata(path)?;
+    ensure!(meta.is_file() && meta.len()<=limit,"Keine reguläre/zu große Instanzdatei");
+    let mut data=Vec::new();fs::File::open(path)?.take(limit+1).read_to_end(&mut data)?;
+    ensure!(data.len() as u64<=limit,"Instanzdatei gewachsen");Ok(data)
+}
+fn write_new(path: &Path, data: &[u8]) -> Result<()> {
+    crate::regular_path(path)?;fs::create_dir_all(path.parent().context("Instanzziel fehlt")?)?;
+    let mut file=fs::OpenOptions::new().write(true).create_new(true).open(path)?;
+    file.write_all(data)?;file.sync_all()?;Ok(())
+}
+/// Required client mods only. Optional entries are deliberately not installed.
+/// Full archive bytes are bound by the override pin; all required JARs must be local.
+pub fn preview(root:&Path,index:&[u8],payloads:&[overrides::Payload])->Result<Plan> {
+    let overrides=overrides::preview(root,index,payloads)?;
+    let rows=super::mrpack::preview(root,index,&payloads.iter().map(|p|p.name.clone()).collect::<Vec<_>>())?;
+    let mut mods=Vec::new();let mut total=0u64;
+    for row in rows.files.into_iter().filter(|r|r.required) {
+        let artifact=row.artifact.context("Erforderliche JAR fehlt oder stimmt nicht mit Index überein; keine Teilinstallation")?;
+        total+=artifact.size;ensure!(total<=512*1024*1024,"Instanzmods überschreiten 512 MiB");mods.push(artifact);
+    }
+    let pack=Modpack {name:rows.name,mods,..Modpack::default()};
+    super::checked_paths(root,&pack)?;
+    Ok(Plan {schema:1,overrides,pack})
+}
+/// Creates a new isolated tree, descriptor LAST. No overwrite/repair/activation.
+pub fn install(root:&Path,index:&[u8],payloads:&[overrides::Payload],pin:&str,confirmed:bool)->Result<Entry> {
+    ensure!(confirmed,"Isolierte Packinstallation ausdrücklich bestätigen");crate::checksum(pin)?;
+    let plan=preview(root,index,payloads)?;
+    ensure!(plan.overrides.source_sha256==pin,"Packinhalt seit Vorschau verändert");
+    let id=identity(&plan)?;let dir=target(root,&id)?;crate::regular_path(&dir)?;
+    ensure!(!dir.try_exists()?,"Instanz bereits vorhanden/unvollständig; niemals überschrieben");
+    let parent=base(root);crate::regular_path(&parent)?;fs::create_dir_all(&parent)?;
+    ensure!(fs::read_dir(&parent)?.take(17).count()<16,"Maximal 16 isolierte Packinstanzen");
+    // Revalidate all source hashes before the first destination write.
+    let paths=super::checked_paths(root,&plan.pack)?;
+    fs::create_dir(&dir)?;
+    for (artifact,source) in plan.pack.mods.iter().zip(paths) {
+        let bytes=read_bytes(&source,128*1024*1024)?;
+        ensure!(bytes.len() as u64==artifact.size && crate::sha256(&bytes)==artifact.sha256,"Modquelle verändert");
+        write_new(&super::directory(&dir).join(&artifact.file),&bytes)?;
+    }
+    for file in &plan.overrides.files {
+        let payload=payloads.iter().find(|p|p.name==file.source).context("Seedquelle fehlt")?;
+        write_new(&dir.join("game").join(&file.path),&payload.bytes)?;
+    }
+    super::checked_paths(&dir,&plan.pack)?;
+    write_new(&dir.join("installation.json"),&serde_json::to_vec(&plan)?)?;
+    Ok(Entry {id,name:plan.pack.name,directory:dir.join("game").display().to_string()})
+}
+fn read(root:&Path,id:&str)->Result<(PathBuf,Plan)> {
+    let dir=target(root,id)?;let bytes=read_bytes(&dir.join("installation.json"),512*1024)?;
+    let plan:Plan=serde_json::from_slice(&bytes)?;
+    ensure!(plan.schema==1 && identity(&plan)?==id,"Instanzmanifest verändert/ungültig");
+    crate::checksum(&plan.overrides.source_sha256)?;
+    crate::regular_path(&dir.join("game"))?;
+    ensure!(fs::symlink_metadata(dir.join("game"))?.is_dir(),"Instanzspielverzeichnis fehlt");
+    super::checked_paths(&dir,&plan.pack)?;
+    Ok((dir,plan))
+}
+fn selection(root:&Path)->PathBuf {root.join("selected-pack-instance.json")}
+pub fn selected(root:&Path)->Result<Option<String>> {
+    let path=selection(root);crate::regular_path(&path)?;
+    if !path.try_exists()? {return Ok(None);}
+    let id:Option<String>=serde_json::from_slice(&read_bytes(&path,256)?)?;
+    if let Some(id)=&id {crate::checksum(id)?;}Ok(id)
+}
+pub fn catalog(root:&Path)->Result<Catalog> {
+    let selected=selected(root)?;let parent=base(root);crate::regular_path(&parent)?;let mut entries=vec![];
+    if parent.try_exists()? {for entry in fs::read_dir(&parent)?.take(17) {
+        ensure!(entries.len()<16,"Zu viele Instanzverzeichnisse");
+        let id=entry?.file_name().into_string().map_err(|_|anyhow::anyhow!("Ungültige Instanzkennung"))?;
+        let (dir,plan)=read(root,&id)?;entries.push(Entry{id,name:plan.pack.name,directory:dir.join("game").display().to_string()});
+    }}
+    entries.sort_by(|a,b|a.id.cmp(&b.id));
+    ensure!(selected.as_ref().is_none_or(|id|entries.iter().any(|e|&e.id==id)),"Ausgewählte Instanz fehlt");
+    Ok(Catalog{selected,entries})
+}
+pub fn select(root:&Path,id:Option<&str>)->Result<()> {
+    if let Some(id)=id {read(root,id)?;}
+    crate::atomic_json(&selection(root),&id)
+}
+/// Used by verification AND the actual launch path. No fallback on corrupt selection.
+/// Config, resource packs, logs and worlds are user/game-owned after initial seeding.
+pub fn launch(root:&Path)->Result<(PathBuf,Vec<PathBuf>)> {
+    if let Some(id)=selected(root)? {
+        let (dir,plan)=read(root,&id)?;
+        Ok((dir.join("game"),super::checked_paths(&dir,&plan.pack)?))
+    } else {
+        let game=root.join("instances/default");crate::regular_path(&game)?;
+        Ok((game,super::checked_paths(root,&super::read(root)?)?))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use sha2::{Digest,Sha512};
+    fn fixture()->(tempfile::TempDir,Vec<u8>,Vec<overrides::Payload>) {
+        let root=tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap();
+        fs::create_dir_all(super::super::directory(root.path())).unwrap();
+        fs::write(super::super::directory(root.path()).join("Extra.jar"),b"fixture").unwrap();
+        let index=serde_json::to_vec(&serde_json::json!({"formatVersion":1,"game":"minecraft","versionId":"1","name":"Isolated pack","dependencies":{"minecraft":"26.2","fabric-loader":"0.19.3"},"files":[{"path":"mods/Extra.jar","fileSize":7,"hashes":{"sha512":base16ct::lower::encode_string(&Sha512::digest(b"fixture"))},"downloads":["https://cdn.modrinth.com/data/P/versions/V/Extra.jar"]}]})).unwrap();
+        let payloads=vec![overrides::Payload{name:"modrinth.index.json".into(),bytes:index.clone()},overrides::Payload{name:"overrides/config/test.json".into(),bytes:b"{}".to_vec()}];
+        (root,index,payloads)
+    }
+    #[test] fn install_never_selects_and_launch_isolated_with_copied_mods_and_mutable_worlds() {
+        let (r,i,p)=fixture();let root=r.path();let pin=preview(root,&i,&p).unwrap().overrides.source_sha256;
+        let e=install(root,&i,&p,&pin,true).unwrap();assert_eq!(selected(root).unwrap(),None);
+        assert!(install(root,&i,&p,&pin,true).is_err());
+        assert!(launch(root).unwrap().0.ends_with("instances/default"));assert!(!root.join("active-modpack.json").exists());
+        assert_eq!(fs::read(Path::new(&e.directory).join("config/test.json")).unwrap(),b"{}");
+        select(root,Some(&e.id)).unwrap();let (game,mods)=launch(root).unwrap();assert_eq!(game,Path::new(&e.directory));
+        fs::write(super::super::directory(root).join("Extra.jar"),b"changed shared source").unwrap();
+        assert_eq!(fs::read(&mods[0]).unwrap(),b"fixture");
+        fs::write(game.join("config/test.json"),b"user config").unwrap();fs::create_dir_all(game.join("saves/world")).unwrap();
+        assert!(launch(root).is_ok());assert!(install(root,&i,&p,&pin,true).is_err());
+        select(root,None).unwrap();assert!(launch(root).unwrap().0.ends_with("instances/default"));
+        assert_eq!(fs::read(game.join("config/test.json")).unwrap(),b"user config");
+    }
+    #[test] fn stale_missing_required_consent_corrupt_descriptor_and_mods_fail_closed() {
+        let (r,i,p)=fixture();let root=r.path();let pin=preview(root,&i,&p).unwrap().overrides.source_sha256;
+        assert!(install(root,&i,&p,&pin,false).is_err());assert!(install(root,&i,&p,&"0".repeat(64),true).is_err());assert!(!base(root).exists());
+        let e=install(root,&i,&p,&pin,true).unwrap();select(root,Some(&e.id)).unwrap();
+        let dir=target(root,&e.id).unwrap();fs::write(super::super::directory(&dir).join("Extra.jar"),b"bad").unwrap();
+        assert!(launch(root).is_err());assert!(select(root,Some(&e.id)).is_err());
+        fs::write(dir.join("installation.json"),b"{}").unwrap();assert!(launch(root).is_err());
+        select(root,None).unwrap();fs::remove_file(super::super::directory(root).join("Extra.jar")).unwrap();assert!(preview(root,&i,&p).is_err());
+        assert!(select(root,Some("../default")).is_err());
+    }
+    #[test] fn incomplete_or_changed_selection_never_falls_back_and_default_can_be_restored() {
+        let (r,i,p)=fixture();let root=r.path();let plan=preview(root,&i,&p).unwrap();let id=identity(&plan).unwrap();
+        fs::create_dir_all(target(root,&id).unwrap()).unwrap();
+        assert!(install(root,&i,&p,&plan.overrides.source_sha256,true).is_err());
+        assert!(select(root,Some(&id)).is_err());
+        fs::write(selection(root),serde_json::to_vec(&Some(&id)).unwrap()).unwrap();assert!(launch(root).is_err());
+        select(root,None).unwrap();assert!(launch(root).is_ok());
+        fs::write(selection(root),b"not JSON").unwrap();assert!(launch(root).is_err());
+    }
+    #[cfg(unix)] #[test] fn symlink_instance_parent_never_writes_outside_root() {
+        let (r,i,p)=fixture();let foreign=tempfile::tempdir().unwrap();
+        std::os::unix::fs::symlink(foreign.path(),base(r.path())).unwrap();
+        let pin=preview(r.path(),&i,&p).unwrap().overrides.source_sha256;
+        assert!(install(r.path(),&i,&p,&pin,true).is_err());assert_eq!(fs::read_dir(foreign.path()).unwrap().count(),0);
+    }
+}

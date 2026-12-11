@@ -120,3 +120,13 @@ Separate Spielregression `48809849121`: acht erfolgreiche Jobs, nur bekannter ma
 - Neue native Desktop-/Paketprüfungen für `7dc60fb` auf Windows, Linux und macOS bestanden: [48855390949](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48855390949), alle vier Jobs erfolgreich. Physische UI-/Screenreaderprüfung bleibt separat. Vollständige Packinstallation samt isoliertem Spielstart nicht durch Datenquarantäne ersetzt; alte Pack-Download-/Aktivierungssperren beibehalten.
 
 Separate Spielregression zu `7dc60fb`: [48855390956](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48855390956), **8 Jobs erfolgreich, 1 fehlgeschlagen**. Windows-/Linux-Spieltest, Launcher-Spielstart, Distribution und Offline-Tests bestanden. `published-client-game-smoke (macos-15-intel)` scheitert erneut mit `GLFW_ERROR: 0x10009`, `VK_ERROR_INITIALIZATION_FAILED` und `Failed to allocate VkBuffer` (Check `150233815042`). Kein erfolgreicher Mac-Intel-Spielnachweis; native macOS-Abnahme ist davon getrennt.
+
+### Isolierte lokale Packinstallation und Startauswahl (neue native Abnahme offen)
+
+- [x] Vollständige Inhaltsprüfung, erforderliche lokale Clientmods, eigene Modkopien/Override-Seeds und Abschlussmanifest zuletzt; keine Downloads/Aktivierung beim Installieren.
+- [x] Separate persistierte Auswahl/Standard-Rückkehr; Dateiprüfung und tatsächlicher Spielstart verwenden denselben Resolver, kein stiller Fallback.
+- [ ] Neue Rust-/native Drei-OS-/installierte Debugpaketmatrix für dieses Inkrement bestätigen.
+- [ ] Echten Spielweltstart/Wiederherstellung mit ausgewählter isolierter Packinstanz abnehmen (bestehender Spieltest prüft weiterhin Standardinstanz).
+- [ ] Breiterer Packumfang, fehlende Mods bei Override-Packs separat sicher beziehen, optionale Modauswahl, allgemeine Abhängigkeits-/Konfliktauflösung.
+
+Details/Limits/Mutabilität siehe `VALIDATION.md`. Kein fertiger universeller Packinstaller behauptet.

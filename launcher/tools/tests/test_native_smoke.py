@@ -20,7 +20,7 @@ class NativeSmokeDriverChecks(unittest.TestCase):
         def status(ram, offline):
             return {'data_path': str(data), 'account': None, 'installed': None,
                     'settings': {'memory_mb': ram, 'offline_mode': offline, 'java_path': ''}}
-        value = {'phase': phase, 'local_profile_checked': True, 'modpack_checked': True, 'library_checked': True, 'mrpack_checked': True, 'download_guards_checked': True, 'overrides_checked': True, 'offline_commands_blocked': 11, 'invalid_settings_rejected': 2 if phase == 'fresh' else 0,
+        value = {'phase': phase, 'local_profile_checked': True, 'modpack_checked': True, 'library_checked': True, 'mrpack_checked': True, 'download_guards_checked': True, 'overrides_checked': True, 'instances_checked': True, 'offline_commands_blocked': 11, 'invalid_settings_rejected': 2 if phase == 'fresh' else 0,
                 'initial': status(before_ram, before_offline), 'status': status(after_ram, after_offline)}
         if phase == 'restore': value['initial']['account'] = {'name': 'Local_Nova', 'microsoft': False}
         if phase != 'cli': value['status']['account'] = {'name': 'Local_Nova' if phase == 'fresh' else 'SessionOnly', 'microsoft': False}
@@ -36,6 +36,7 @@ class NativeSmokeDriverChecks(unittest.TestCase):
                            lambda v: v.update(mrpack_checked=False),
                            lambda v: v.update(download_guards_checked=False),
                            lambda v: v.update(overrides_checked=False),
+                           lambda v: v.update(instances_checked=False),
                            lambda v: v['status'].update(account={'name': 'unexpected'}),
                            lambda v: v['status']['settings'].update(memory_mb=4096),
                            lambda v: v['status']['settings'].update(offline_mode=False),

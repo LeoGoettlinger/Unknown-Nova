@@ -105,3 +105,11 @@ test('override quarantine is an explicitly confirmed offline action, not pack do
   assert.doesNotMatch(logic, /nova_modpack_apply|nova_mrpack_download|require_network|fetch\(/);
   assert.match(source, /Keine Installation oder Aktivierung/);
 });
+
+test('isolated instances separate installation consent and persistent launch selection', () => {
+  for (const command of ['nova_pack_instances', 'nova_pack_instance_preview', 'nova_pack_instance_install', 'nova_pack_instance_select']) assert.ok(source.includes(command));
+  assert.match(source, /instanceConfirmed = false/);
+  assert.match(source, /Isoliert installieren · nicht auswählen/);
+  assert.match(source, /Optionale und Serverdateien werden nicht installiert/);
+  assert.match(source, /selectInstance\(null\)/);
+});

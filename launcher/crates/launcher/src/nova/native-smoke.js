@@ -51,6 +51,28 @@ async function (phase) {
     const overridePrepared = await invoke('nova_mrpack_overrides_prepare', overrideArgs);
     const overrideRepeated = await invoke('nova_mrpack_overrides_prepare', overrideArgs);
     assert(overrideRepeated.directory === overridePrepared.directory && JSON.stringify(overrideRepeated.preview) === JSON.stringify(overridePreview), 'Immutable override preparation changed after repeat/restart');
+    const instancePlan = await invoke('nova_pack_instance_preview', {archivePath: overridePath});
+    assert(instancePlan.pack.mods.length === 1 && instancePlan.pack.mods[0].file === 'Smoke-Extra.jar' && instancePlan.overrides.source_sha256 === overridePreview.source_sha256, 'Instance preview omitted required local mod');
+    const instanceBefore = await invoke('nova_pack_instances');
+    let installedInstance;
+    if (phase === 'fresh') {
+      assert(instanceBefore.selected === null && instanceBefore.entries.length === 0, 'Unexpected existing instance');
+      for (const args of [{...overrideArgs, confirmed: false}, {...overrideArgs, sourceSha256: '0'.repeat(64)}]) {
+        let rejected = false; try { await invoke('nova_pack_instance_install', args); } catch { rejected = true; }
+        assert(rejected, 'Instance installation accepted missing consent/stale pin');
+      }
+      installedInstance = await invoke('nova_pack_instance_install', overrideArgs);
+      assert((await invoke('nova_pack_instances')).selected === null, 'Instance installation implicitly selected');
+      await invoke('nova_pack_instance_select', {id: installedInstance.id});
+    } else {
+      assert(instanceBefore.entries.length === 1 && instanceBefore.selected === instanceBefore.entries[0].id, 'Instance selection/copies did not survive restart');
+      installedInstance = instanceBefore.entries[0];
+    }
+    let repeatRejected = false; try { await invoke('nova_pack_instance_install', overrideArgs); } catch { repeatRejected = true; }
+    assert(repeatRejected, 'Existing instance overwritten');
+    let unsafeRejected = false; try { await invoke('nova_pack_instance_select', {id: '../default'}); } catch { unsafeRejected = true; }
+    assert(unsafeRejected && (await invoke('nova_pack_instances')).selected === installedInstance.id, 'Unsafe instance selection changed pointer');
+    if (phase === 'cli') await invoke('nova_pack_instance_select', {id: null});
     const mods = await invoke('nova_modpack_status');
     const extra = mods.files.find(row => row.artifact.file === 'Smoke-Extra.jar');
     const protectedMod = mods.files.find(row => row.artifact.file === 'Protected.jar');
@@ -144,7 +166,7 @@ async function (phase) {
       assert(Array.isArray(candidates) && candidates.every(p => p.live_injection_available === false && !('cmd' in p) && !('args' in p)), 'Process scan leaked arguments or claimed injection');
       await invoke('nova_logout');
     }
-    await report({initial, status: await invoke('nova_status'), offline_commands_blocked: 11, local_profile_checked: true, modpack_checked: true, library_checked: true, mrpack_checked: true, download_guards_checked: true, overrides_checked: true, override_prepared: overridePrepared, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
+    await report({initial, status: await invoke('nova_status'), offline_commands_blocked: 11, local_profile_checked: true, modpack_checked: true, library_checked: true, mrpack_checked: true, download_guards_checked: true, instances_checked: true, installed_instance: installedInstance, instance_plan: instancePlan, overrides_checked: true, override_prepared: overridePrepared, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
   } catch (e) {
     await report({error: String(e)});
   }

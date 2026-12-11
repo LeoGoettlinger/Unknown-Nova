@@ -264,6 +264,45 @@ async fn nova_mrpack_overrides_prepare(state: State<'_, NovaState>, archive_path
         tokio::task::spawn_blocking(move || {let _lock=lock;core::modpacks::mrpack::overrides::prepare(&path,&index,&payloads,&source_sha256,confirmed)}).await.context("Override-Vorbereitung fehlgeschlagen")?
     }.await.map_err(error)
 }
+// Pack instances have independent mod copies and game directories. All mutation
+// commands share Busy/root lease with launch and do not imply network permission.
+#[tauri::command]
+async fn nova_pack_instances(state: State<'_, NovaState>) -> Result<core::modpacks::instances::Catalog, String> {
+    let _busy=Busy::enter(&state).map_err(error)?;
+    let path=root().map_err(error)?;
+    tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modpacks::instances::catalog(&path)}).await.map_err(|_| "Instanzliste fehlgeschlagen".to_owned())?.map_err(error)
+}
+#[tauri::command]
+async fn nova_pack_instance_select(state: State<'_, NovaState>, id: Option<String>) -> Result<(), String> {
+    let _busy=Busy::enter(&state).map_err(error)?;
+    let path=root().map_err(error)?;
+    tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modpacks::instances::select(&path,id.as_deref())}).await.map_err(|_| "Instanzauswahl fehlgeschlagen".to_owned())?.map_err(error)
+}
+#[tauri::command]
+async fn nova_pack_instance_preview(state: State<'_, NovaState>, archive_path: String) -> Result<core::modpacks::instances::Plan, String> {
+    let _busy=Busy::enter(&state).map_err(error)?;
+    let path=root().map_err(error)?;
+    async {
+        let (lock,index,payloads)=override_input(path.clone(),archive_path).await?;
+        tokio::task::spawn_blocking(move || {let _lock=lock;core::modpacks::instances::preview(&path,&index,&payloads)}).await.context("Instanzvorschau fehlgeschlagen")?
+    }.await.map_err(error)
+}
+#[tauri::command]
+async fn nova_pack_instance_install(state: State<'_, NovaState>, archive_path: String, source_sha256: String, confirmed: bool) -> Result<core::modpacks::instances::Entry, String> {
+    let _busy=Busy::enter(&state).map_err(error)?;
+    let path=root().map_err(error)?;
+    async {
+        let (lock,index,payloads)=override_input(path.clone(),archive_path).await?;
+        let check_root=path.clone();
+        let (lock,index,payloads,paths)=tokio::task::spawn_blocking(move || -> Result<_> {
+            let plan=core::modpacks::instances::preview(&check_root,&index,&payloads)?;
+            let paths=core::modpacks::checked_paths(&check_root,&plan.pack)?;
+            Ok((lock,index,payloads,paths))
+        }).await??;
+        check_extra_mods(&paths).await?;
+        tokio::task::spawn_blocking(move || {let _lock=lock;core::modpacks::instances::install(&path,&index,&payloads,&source_sha256,confirmed)}).await.context("Instanzinstallation fehlgeschlagen")?
+    }.await.map_err(error)
+}
 #[tauri::command]
 async fn nova_mrpack_download(window: Window, state: State<'_, NovaState>, archive_path: String, source_sha256: String, files: Vec<String>, consent: bool) -> Result<core::modpacks::mrpack::Preview, String> {
     require_network().map_err(error)?;
@@ -528,7 +567,7 @@ async fn nova_verify_files(state: State<'_, NovaState>) -> Result<FileVerificati
         let lock = core::acquire(&path)?;
         let installed = core::read_installed(&path)?.context("Noch keine Version installiert")?;
         core::verify(&path, &installed)?;
-        let extras = core::modpacks::checked_paths(&path, &core::modpacks::read(&path)?)?;
+        let (_, extras) = core::modpacks::instances::launch(&path)?;
         Ok((lock, installed.manifest.files.len(), extras))
     }).await.map_err(|_| "Dateiprüfung fehlgeschlagen".to_owned())?.map_err(error)?;
     check_extra_mods(&extras).await.map_err(error)?;
@@ -562,9 +601,8 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
     core::verify(&path, &installed)?;
     let release = core::release_dir(&path, &installed)?;
     let pack_root = path.clone();
-    let extra_mods = tokio::task::spawn_blocking(move || -> Result<_> {
-        let pack = core::modpacks::read(&pack_root)?;
-        core::modpacks::checked_paths(&pack_root, &pack)
+    let (game, extra_mods) = tokio::task::spawn_blocking(move || {
+        core::modpacks::instances::launch(&pack_root)
     }).await??;
     check_extra_mods(&extra_mods).await?;
     let mut profile: VersionProfile = serde_json::from_slice(&fs::read(release.join("fabric-profile.json"))?)?;
@@ -635,7 +673,7 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
     };
     let parameters = StartParameter { launcher_name: "UnknownNovaLauncher", launcher_version: crate::LAUNCHER_VERSION, java_distribution, jvm_args, memory: preferences.memory_mb, auth_player_name: name, auth_uuid: uuid, auth_access_token: access_token, auth_xuid: String::new(), clientid: JAVA_TITLE_ID.to_string(), user_type: user_type.into(), keep_launcher_open: true, concurrent_downloads: 8, vanilla_integration: MinecraftInstallationOptions::default(), language: "de_de".into() };
     let data = LauncherData { on_stdout: |o: &Output, bytes| { o.log(&String::from_utf8_lossy(bytes)); Ok(()) }, on_stderr: |o: &Output, bytes| { o.log(&String::from_utf8_lossy(bytes)); Ok(()) }, on_log: |o: &Output, text| { o.log(text); Ok(()) }, on_progress: |o: &Output, update| { let _ = o.window.emit("nova-progress", update); Ok(()) }, on_start: |o: &Output, pid| { let _ = o.window.emit("nova-running", pid); }, hide_window: |_| {}, data: Box::new(output), terminator: receiver };
-    let game = path.join("instances").join("default"); core::regular_path(&game)?;
+    core::regular_path(&game)?;
     // Retain LiquidLauncher's byte counter/sampler for the active Nova UI too.
     let _speed_meter = data.start_speed_meter();
     let result = launcher::launch(&path.join("minecraft-cache"), &game, JavaRequirement { major: 25, preferred: None, packages: &packages }, profile, parameters, data).await;
@@ -704,5 +742,5 @@ pub fn run() {
         if let tauri::WindowEvent::CloseRequested { api, .. } = event {
             if window.state::<NovaState>().busy.load(Ordering::SeqCst) { api.prevent_close(); let _ = window.emit("nova-log", "Bitte den laufenden Vorgang abschließen bzw. das Spiel beenden, bevor der Launcher geschlossen wird."); }
         }
-    }).invoke_handler(tauri::generate_handler![nova_mrpack_overrides_preview, nova_mrpack_overrides_prepare, nova_modrinth_replacement_preview, nova_modrinth_replacement_apply, nova_modrinth_local, nova_modrinth_updates, nova_modrinth_prepare_set, nova_modrinth_search, nova_modrinth_versions, nova_modrinth_prepare, nova_mrpack_download, nova_mrpack_preview, nova_modpack_library_load, nova_modpack_library_save, nova_modpack_library_export, nova_modpack_library_remove, nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
+    }).invoke_handler(tauri::generate_handler![nova_pack_instances, nova_pack_instance_select, nova_pack_instance_preview, nova_pack_instance_install, nova_mrpack_overrides_preview, nova_mrpack_overrides_prepare, nova_modrinth_replacement_preview, nova_modrinth_replacement_apply, nova_modrinth_local, nova_modrinth_updates, nova_modrinth_prepare_set, nova_modrinth_search, nova_modrinth_versions, nova_modrinth_prepare, nova_mrpack_download, nova_mrpack_preview, nova_modpack_library_load, nova_modpack_library_save, nova_modpack_library_export, nova_modpack_library_remove, nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
 }

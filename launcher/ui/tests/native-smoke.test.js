@@ -13,6 +13,7 @@ function environment(settings, options = {}) {
   let pack = {schema: 1, name: 'Meine Nova-Mods', minecraft: '26.2', loader: 'fabric', mods: settings.memory_mb === 4096 ? [] : [extra]};
   const profile = options.profile || {selection: {kind: 'none'}};
   pack = profile.pack || pack;
+  if (settings.memory_mb !== 4096 && profile.instanceInstalled === undefined) { profile.instanceInstalled = true; profile.instanceSelected = 'e'.repeat(64); }
   const library = profile.library ||= new Map();
   const catalog = () => ({pack, library: [...library].map(([id, value]) => ({id, name: value.name, mod_count: value.mods.length, active: JSON.stringify(pack) === JSON.stringify(value), error: null})), files: [extra, protectedMod].map(artifact => ({artifact, present: true, changed: false, enabled: pack.mods.some(m => m.file === artifact.file)}))});
   let account = profile.selection.kind === 'offline' ? {name: profile.selection.name, microsoft: false} : null;
@@ -32,6 +33,18 @@ function environment(settings, options = {}) {
       if (!args.confirmed && options.overrideIssue !== 'confirmation') throw 'Confirmation required';
       if (args.sourceSha256 !== 'd'.repeat(64) && options.overrideIssue !== 'stale') throw 'Changed payload';
       return {directory: '/isolated-test/pack-preparations/'+(options.overrideIssue === 'repeat' ? String(calls.length) : 'd'.repeat(64)), preview: overridePreview};
+    }
+    const instancePlan = {schema: 1, overrides: overridePreview, pack: {name: 'Native Smoke Pack', mods: [extra]}};
+    const entry = {id: 'e'.repeat(64), name: 'Native Smoke Pack', directory: '/isolated-test/pack-instances/'+'e'.repeat(64)+'/game'};
+    if (command === 'nova_pack_instance_preview') return options.instanceIssue === 'required' ? {...instancePlan, pack: {...instancePlan.pack, mods: []}} : instancePlan;
+    if (command === 'nova_pack_instances') return {selected: profile.instanceSelected ?? null, entries: profile.instanceInstalled ? [entry] : []};
+    if (command === 'nova_pack_instance_select') {
+      if (args.id !== null && args.id !== entry.id && options.instanceIssue !== 'selection') throw 'Invalid ID';
+      profile.instanceSelected = args.id; return;
+    }
+    if (command === 'nova_pack_instance_install') {
+      if ((!args.confirmed && options.instanceIssue !== 'consent') || (args.sourceSha256 !== overridePreview.source_sha256 && options.instanceIssue !== 'stale') || (profile.instanceInstalled && options.instanceIssue !== 'overwrite')) throw 'Install rejected';
+      profile.instanceInstalled = true; if (options.instanceIssue === 'implicit') profile.instanceSelected = entry.id; return entry;
     }
     if (command === 'nova_mrpack_preview') {
       if (args.archivePath.endsWith('/import-overrides.mrpack')) return {blocked: options.mrpackIssue !== 'overrides'};
@@ -166,5 +179,14 @@ test('native smoke refuses override precedence errors, missing confirmation, sta
     const env = environment({memory_mb: 4096, java_path: '', offline_mode: false}, {overrideIssue});
     await exercise(env.window, env.document, 'fresh');
     assert.ok(env.reports[0].error, overrideIssue);assert.equal(env.reports[0].overrides_checked, undefined);
+  }
+});
+
+test('isolated instance smoke catches missing required mods, absent consent, stale pins, implicit selection, overwrite and unsafe IDs', async () => {
+  for (const instanceIssue of ['required', 'consent', 'stale', 'implicit', 'overwrite', 'selection']) {
+    const env = environment({memory_mb: 4096, java_path: '', offline_mode: false}, {instanceIssue});
+    await exercise(env.window, env.document, 'fresh');
+    assert.ok(env.reports[0].error, instanceIssue);
+    assert.equal(env.reports[0].instances_checked, undefined);
   }
 });

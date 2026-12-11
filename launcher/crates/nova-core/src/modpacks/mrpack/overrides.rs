@@ -1,15 +1,17 @@
 //! Offline data-only quarantine, NOT a pack install or active game configuration.
 //! Caller supplies CRC/size/header-validated regular ZIP payloads and holds root lease.
 use anyhow::{ensure, Context, Result};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::{collections::{BTreeMap, HashSet}, fs, io::{Read, Write}, path::{Path, PathBuf}};
 const MAX_FILE: usize = 16 * 1024 * 1024;
 const MAX_TOTAL: usize = 64 * 1024 * 1024;
 const LIMIT: usize = 16;
 pub struct Payload {pub name: String, pub bytes: Vec<u8>}
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct File {pub path: String, pub source: String, pub size: u64, pub sha256: String}
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Preview {
     pub source_sha256: String, pub name: String, pub version: String,
     pub files: Vec<File>, pub server_files: usize, pub client_replacements: usize,
