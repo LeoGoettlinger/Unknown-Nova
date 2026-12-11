@@ -112,9 +112,11 @@ Automatisierte Abnahme über native API-/Entwurfs-/CDN-/Herkunfts-/Einzelmodwech
 
 Separate Spielregression `48809849121`: acht erfolgreiche Jobs, nur bekannter macOS-Intel-Grafikfehler im Job `150073121047` (GLFW/Vulkan-Pufferallokation); keine vollständig grüne Spielmatrix. Physische UI, reale Modausführung/allgemeine Kompatibilität, Vollpack/Overrides, Microsoft-Konto und Signierung bleiben offen.
 
-### Isolierte Override-Datenvorbereitung (neue native Abnahme noch offen)
+### Isolierte Override-Datenvorbereitung (native Drei-OS-/Paketabnahme bestanden)
 
 - Lokales Archiv mit gemeinsamen/Client-/Server-Overrides offline prüfen; Client gewinnt nur bei exakt gleichem Ziel. Reine Vorschau schreibt nichts. Andere Client-Dateiarten blockieren den gesamten Schritt.
 - Nur nach Bestätigung und unverändertem Inhaltspin isoliert vorbereiten. Wiederholung/Neustart prüft exakten Baum und Bytes; veränderte/unvollständige Vorbereitung niemals überschreiben. Aktive Auswahl, Instanzkonfiguration, JARs und fremde Welten unverändert halten.
 - Pfad-/Fallkollisionen, Symlinks, ZIP-Spezialdateien, CRC-/Header-/Größenfehler, Skripte/Mods/Welten, fehlende Bestätigung und veralteten Pin ablehnen. Kein Netzwerk, keine verschachtelte ZIP-Extraktion oder Modausführung.
-- Neue native Desktop-/Paketprüfungen angeschlossen, Ergebnisse noch offen. Physische UI-/Screenreaderprüfung bleibt separat. Vollständige Packinstallation samt isoliertem Spielstart nicht durch Datenquarantäne ersetzt; alte Pack-Download-/Aktivierungssperren beibehalten.
+- Neue native Desktop-/Paketprüfungen für `7dc60fb` auf Windows, Linux und macOS bestanden: [48855390949](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48855390949), alle vier Jobs erfolgreich. Physische UI-/Screenreaderprüfung bleibt separat. Vollständige Packinstallation samt isoliertem Spielstart nicht durch Datenquarantäne ersetzt; alte Pack-Download-/Aktivierungssperren beibehalten.
+
+Separate Spielregression zu `7dc60fb`: [48855390956](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48855390956), **8 Jobs erfolgreich, 1 fehlgeschlagen**. Windows-/Linux-Spieltest, Launcher-Spielstart, Distribution und Offline-Tests bestanden. `published-client-game-smoke (macos-15-intel)` scheitert erneut mit `GLFW_ERROR: 0x10009`, `VK_ERROR_INITIALIZATION_FAILED` und `Failed to allocate VkBuffer` (Check `150233815042`). Kein erfolgreicher Mac-Intel-Spielnachweis; native macOS-Abnahme ist davon getrennt.
