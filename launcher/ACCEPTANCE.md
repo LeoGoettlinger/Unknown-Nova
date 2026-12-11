@@ -97,9 +97,11 @@ Spielmatrix [48730214213](https://github.com/LeoGoettlinger/Unknown-Nova/actions
 
 Separate Spiel-/Distributionsregression desselben Quellstands: [48733075905](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48733075905), **acht Jobs erfolgreich, einer fehlgeschlagen**. Öffentlicher Windows-/Linux-Kanal inklusive frischer Installation, Welt und Offline-Neustart sowie Linux-Launcher-Spielharness bestanden. Nur macOS Intel scheitert weiterhin am bekannten Grafikpfad: `GLFW_ERROR: 0x10009`, danach `VK_ERROR_INITIALIZATION_FAILED: Failed to allocate VkBuffer` (Job `149808247928`). Keine vollständig grüne Spielmatrix, kein neuer Clientmodulumfang und keine Releaseveröffentlichung.
 
-### Gezielter lokaler Versionswechsel (neue native Abnahme noch ausstehend)
+### Gezielter lokaler Versionswechsel (native Offline-Fixture-Abnahme auf drei OS bestanden)
 
 - Neue Version getrennt herunterladen, lokale Herkunft neu lesen. Aktive alte Datei und deaktivierte andere Version bewusst wählen, Vorschau prüfen; keine automatische Aktivierung. Andere aktive Mods müssen unverändert bleiben.
 - Gleiche primäre Fabric-ID, nicht bloß Alias; manipulierte/veraltete Vorschau, Dateien, Belege, andere Auswahl, fehlende Zustimmung oder kaputte/volle Sicherung müssen den Wechsel verweigern.
 - Nach Bestätigung genau ein aktiver Eintrag ändern; alte Auswahl in Bibliothek, beide Dateien/Fremdwelt erhalten. Offline-Neustart, bewusster Rückwechsel, weiterer Neustart und Sicherung prüfen. Keine Versionsbereichskompatibilität oder Modausführung aus synthetischen Tests ableiten.
-- Neue native Fixture-Abnahme in der Drei-OS-Matrix angeschlossen; echte neue Ergebnisse sowie physische UI-/Screenreaderabnahme noch offen.
+- Neue native Fixture-Abnahme für `b9c00c4` auf Windows, Linux und macOS erfolgreich: [48787760336](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48787760336), drei Prozessstarts, Sicherungs-/Hash-/Identitäts-/Negativfälle und unveränderte Dateien. Keine echte API-/Modausführungs-/Kompatibilitätsabnahme dieser synthetischen Versionen. Physische UI-/Screenreaderabnahme bleibt offen.
+
+Separate Spiel-/Distributionsregression für `b9c00c4`: [48787759781](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48787759781), **acht Jobs erfolgreich, nur macOS Intel fehlgeschlagen**. Öffentlicher Windows-/Linux-Kanal mit frischer Installation, Welt und Offline-Neustart sowie Linux-Launcher-Spielharness bestanden. macOS-Job `149995034181` zeigt erneut `GLFW_ERROR: 0x10009`, danach `VK_ERROR_INITIALIZATION_FAILED: Failed to allocate VkBuffer`; keine vollständig grüne Spielmatrix. Native macOS-Desktop-/Paket-/Offline-Wechselprüfungen bleiben davon getrennt erfolgreich. Keine Releaseveröffentlichung.
