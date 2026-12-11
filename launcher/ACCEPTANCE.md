@@ -121,14 +121,14 @@ Separate Spielregression `48809849121`: acht erfolgreiche Jobs, nur bekannter ma
 
 Separate Spielregression zu `7dc60fb`: [48855390956](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48855390956), **8 Jobs erfolgreich, 1 fehlgeschlagen**. Windows-/Linux-Spieltest, Launcher-Spielstart, Distribution und Offline-Tests bestanden. `published-client-game-smoke (macos-15-intel)` scheitert erneut mit `GLFW_ERROR: 0x10009`, `VK_ERROR_INITIALIZATION_FAILED` und `Failed to allocate VkBuffer` (Check `150233815042`). Kein erfolgreicher Mac-Intel-Spielnachweis; native macOS-Abnahme ist davon getrennt.
 
-### Isolierte lokale Packinstallation und Startauswahl (neue native Abnahme offen)
+### Isolierte lokale Packinstallation und Startauswahl (Drei-OS-/Linux-Spielabnahme bestanden)
 
 - [x] Vollständige Inhaltsprüfung, erforderliche lokale Clientmods, eigene Modkopien/Override-Seeds und Abschlussmanifest zuletzt; keine Downloads/Aktivierung beim Installieren.
 - [x] Separate persistierte Auswahl/Standard-Rückkehr; Dateiprüfung und tatsächlicher Spielstart verwenden denselben Resolver, kein stiller Fallback.
-- [ ] Neue Rust-/native Drei-OS-/installierte Debugpaketmatrix für dieses Inkrement bestätigen.
-- [ ] Echten Spielweltstart/Wiederherstellung mit ausgewählter isolierter Packinstanz abnehmen (bestehender Spieltest prüft weiterhin Standardinstanz).
+- [x] Neue Rust-/native Drei-OS-/installierte Debugpaketmatrix für `8ab409c`: [48866976834](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48866976834), alle vier Jobs erfolgreich.
+- [x] Echten Linux-Spielweltstart/Wiederherstellung mit ausgewählter isolierter Packinstanz abgenommen: `launcher-game-smoke` in [48866976854](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48866976854) erfolgreich. Öffentliche Preview-Tests bleiben separat Standardinstanztests.
 - [ ] Breiterer Packumfang, fehlende Mods bei Override-Packs separat sicher beziehen, optionale Modauswahl, allgemeine Abhängigkeits-/Konfliktauflösung.
 
-Details/Limits/Mutabilität siehe `VALIDATION.md`. Kein fertiger universeller Packinstaller behauptet.
+Details/Limits/Mutabilität siehe `VALIDATION.md`. Lokal 232 Tests/UI-Build bestanden. Spielmatrix 8/9: bekannter Mac-Intel-GLFW/Vulkan-Fehler erneut, kein Mac-Spielerfolg. Isolierte Windows/macOS-Spielweltabnahme bleibt offen. Kein fertiger universeller Packinstaller behauptet.
 
-Spielweltabnahme erweitert (noch nicht bestätigt): Der Fixture-Launcher-Welttest installiert/wählt nun über echte IPC eine isolierte Packinstanz, verwendet einen zulässigen Text-Override als initialen Phasen-Seed, speichert eine echte Welt dort und öffnet sie nach Launcher-/Spielneustart offline erneut. Der öffentliche Preview-Test bleibt separat ein Standardinstanztest. Rust/Python verlangen den ausgewählten Pfad, erhaltene Modkopie/Seeds/Planidentität und unveränderte Standardinstanz. Ausschließlich Testharness-Änderung im Java-Testquellbaum, keine Client-Module geändert. Lokale Prüfsuite: 65 Node + 62 Launcher-Python + 105 Client-Python = 232 Tests erfolgreich, UI-Build/diff erfolgreich; neue Rust-/native Ergebnisse weiter offen.
+Spielweltabnahme erweitert und für Linux bestätigt (Quellstand `8ab409c`, siehe Ergebnis unten): Der Fixture-Launcher-Welttest installiert/wählt nun über echte IPC eine isolierte Packinstanz, verwendet einen zulässigen Text-Override als initialen Phasen-Seed, speichert eine echte Welt dort und öffnet sie nach Launcher-/Spielneustart offline erneut. Der öffentliche Preview-Test bleibt separat ein Standardinstanztest. Rust/Python verlangen den ausgewählten Pfad, erhaltene Modkopie/Seeds/Planidentität und unveränderte Standardinstanz. Ausschließlich Testharness-Änderung im Java-Testquellbaum, keine Client-Module geändert. Lokale Prüfsuite: 65 Node + 62 Launcher-Python + 105 Client-Python = 232 Tests erfolgreich, UI-Build/diff erfolgreich; neue Rust-/native Ergebnisse inzwischen wie unten belegt bestätigt.
