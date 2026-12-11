@@ -50,7 +50,7 @@ async function (phase, pin) {
         ['nova_modrinth_versions', {projectId: null, versionId: selections[0].version_id, consent: true}],
         ['nova_modrinth_prepare', {projectId: selections[0].project_id, versionId: selections[0].version_id, sourceSha256: selections[0].source_sha256, acknowledgeDependencies: true, consent: true}],
         ['nova_latest', {}], ['nova_login', {remember: false}], ['nova_install', {}], ['nova_repair', {}], ['nova_update_launcher', {}],
-        ['nova_mrpack_download', {archivePath: pin.archive_path, sourceSha256: '0'.repeat(64), files: ['NotDownloaded.jar'], consent: true}],
+        ['nova_pack_instance_download', {archivePath: 'blocked.mrpack', sourceSha256: '0'.repeat(64), files: ['Blocked.jar'], consent: true}], ['nova_mrpack_download', {archivePath: pin.archive_path, sourceSha256: '0'.repeat(64), files: ['NotDownloaded.jar'], consent: true}],
       ]) {
         let denied = false;
         try { await invoke(name, args); } catch (e) { denied = String(e).includes('Offline-Modus aktiv'); }
@@ -64,6 +64,6 @@ async function (phase, pin) {
     await empty();
     await report({initial, status: await invoke('nova_status'), metadata_only: true, checks, archive_path: pin.archive_path,
       archive_source_sha256: preview.source_sha256, managed_dependencies: prepared?.managed_dependencies ?? null,
-      offline_commands_blocked: phase === 'collection-restore' ? 11 : 0});
+      offline_commands_blocked: phase === 'collection-restore' ? 12 : 0});
   } catch (e) { await report({error: String(e)}); }
 }

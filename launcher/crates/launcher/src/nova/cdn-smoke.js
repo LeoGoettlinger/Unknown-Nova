@@ -10,8 +10,9 @@ async function (phase, pin) {
     assert(!initial.installed && !initial.account, 'CDN test must not install/run a client or use an account');
     assert(initial.settings.offline_mode === (phase === 'cdn-restore'), 'CDN test offline settings mismatch');
     const archivePath = `${initial.data_path}/download.mrpack`;
-    let preview = await invoke('nova_mrpack_preview', {archivePath});
-    assert(!preview.has_overrides && preview.files.length === 1 && preview.files[0].file === 'Cdn-Sodium.jar', 'Unexpected live CDN fixture');
+    let sources = await invoke('nova_pack_instance_sources', {archivePath});
+    let preview = sources.mods;
+    assert(preview.has_overrides && sources.overrides.files.length === 1 && sources.overrides.client_replacements === 1 && sources.overrides.server_files === 1 && preview.files.length === 1 && preview.files[0].file === 'Cdn-Sodium.jar', 'Unexpected live CDN fixture');
     const before = await invoke('nova_modpack_status');
     assert(before.pack.mods.length === 0 && before.files.every(row => !row.enabled), 'CDN fixture unexpectedly activated');
     let discovery = null, updates = null;
@@ -51,14 +52,25 @@ async function (phase, pin) {
         archive_path: draft.archive_path, archive_source_sha256: draft.preview.source_sha256,
         consent_checked: true, stale_pin_rejected: true, repeat_unchanged: true, no_jar_before_download: true};
       assert(preview.blocked && preview.files[0].downloadable && !preview.files[0].artifact, 'CDN test must begin with a missing JAR');
-      const request = {archivePath, sourceSha256: preview.source_sha256, files: ['Cdn-Sodium.jar'], consent: true};
+      const request = {archivePath, sourceSha256: sources.overrides.source_sha256, files: ['Cdn-Sodium.jar'], consent: true};
+      let legacyBlocked = false;
+      try { await invoke('nova_mrpack_download', {...request, sourceSha256: preview.source_sha256}); } catch (e) { legacyBlocked = String(e).includes('Overrides'); }
+      assert(legacyBlocked, 'Legacy override download guard removed');
+      for (const invalid of [{...request, sourceSha256: preview.source_sha256}, {...request, archivePath: `${initial.data_path}/download-changed.mrpack`}]) {
+        let rejected = false;try { await invoke('nova_pack_instance_download', invalid); } catch (e) { rejected = String(e).includes('seit Vorschau verändert'); }
+        assert(rejected, 'Override full-content download accepted stale/index-only pin');
+      }
+      for (const suffix of ['unsafe', 'symlink']) {
+        let rejected = false;try { await invoke('nova_pack_instance_sources', {archivePath: `${initial.data_path}/download-${suffix}.mrpack`}); } catch { rejected = true; }
+        assert(rejected, 'Unsafe override download archive accepted');
+      }
       let rejected = false;
-      try { await invoke('nova_mrpack_download', {...request, consent: false}); } catch (e) { rejected = String(e).includes('Zustimmung'); }
+      try { await invoke('nova_pack_instance_download', {...request, consent: false}); } catch (e) { rejected = String(e).includes('Zustimmung'); }
       assert(rejected, 'Live CDN request accepted without consent');
-      preview = await invoke('nova_mrpack_download', request);
-      assert(!preview.blocked && preview.files[0].artifact && !preview.files[0].downloadable, 'Real CDN download did not verify/publish');
+      sources = await invoke('nova_pack_instance_download', request); preview = sources.mods;
+      assert(preview.blocked && preview.has_overrides && preview.files[0].artifact && !preview.files[0].downloadable, 'Real CDN download did not verify/publish');
       rejected = false;
-      try { await invoke('nova_mrpack_download', request); } catch (e) { rejected = String(e).includes('Datei'); }
+      try { await invoke('nova_pack_instance_download', request); } catch (e) { rejected = String(e).includes('Datei'); }
       assert(rejected, 'Repeated live download overwrote an existing JAR');
       const local = await invoke('nova_modrinth_local');
       assert(local.length === 1 && local[0].source?.project_id === projectId && local[0].source?.version_id === versionId && !local[0].issue && !local[0].enabled, 'Verified download has no local provenance');
@@ -66,10 +78,10 @@ async function (phase, pin) {
       assert(updates.length === 1 && updates[0].project_id === projectId && updates[0].current_version_id === versionId && !updates[0].issue && updates[0].title && updates[0].license && Array.isArray(updates[0].candidates), 'Explicit live update check failed original API identity');
       await invoke('nova_settings', {value: {...initial.settings, offline_mode: true}});
     } else {
-      assert(!preview.blocked && preview.files[0].artifact && !preview.files[0].downloadable, 'CDN JAR did not survive restart');
+      assert(preview.blocked && preview.has_overrides && preview.files[0].artifact && !preview.files[0].downloadable, 'CDN JAR did not survive restart');
       for (const [name, args] of [
         ['nova_modrinth_updates', {files: ['Unknown.jar'], consent: true}], ['nova_modrinth_prepare_set', {selections: [], consent: true}], ['nova_modrinth_search', {query: 'sodium', consent: true}], ['nova_modrinth_versions', {projectId: 'AANobbMI', consent: true}], ['nova_modrinth_prepare', {projectId: 'AANobbMI', versionId: 'Version1', sourceSha256: '0'.repeat(64), acknowledgeDependencies: true, consent: true}], ['nova_latest', {}], ['nova_login', {remember: false}], ['nova_install', {}], ['nova_repair', {}],
-        ['nova_update_launcher', {}], ['nova_mrpack_download', {archivePath, sourceSha256: preview.source_sha256, files: ['Cdn-Sodium.jar'], consent: true}],
+        ['nova_pack_instance_download', {archivePath, sourceSha256: sources.overrides.source_sha256, files: ['Cdn-Sodium.jar'], consent: true}], ['nova_update_launcher', {}], ['nova_mrpack_download', {archivePath, sourceSha256: preview.source_sha256, files: ['Cdn-Sodium.jar'], consent: true}],
       ]) {
         let blocked = false;
         try { await invoke(name, args); } catch (e) { blocked = String(e).includes('Offline-Modus aktiv'); }
@@ -81,7 +93,7 @@ async function (phase, pin) {
     const after = await invoke('nova_modpack_status');
     assert(after.pack.mods.length === 0 && after.files.length === 1 && after.files[0].enabled === false && !after.files[0].changed, 'CDN download automatically activated or changed a JAR');
     await report({initial, status: await invoke('nova_status'), artifact: preview.files[0].artifact,
-      source_sha256: preview.source_sha256, discovery, updates, provenance_checked: true, download_checked: true, inactive: true,
-      offline_commands_blocked: phase === 'cdn-restore' ? 11 : 0});
+      source_sha256: sources.overrides.source_sha256, override_preview: sources.overrides, override_download_checked: true, discovery, updates, provenance_checked: true, download_checked: true, inactive: true,
+      offline_commands_blocked: phase === 'cdn-restore' ? 12 : 0});
   } catch (e) { await report({error: String(e)}); }
 }

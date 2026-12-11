@@ -132,3 +132,12 @@ Separate Spielregression zu `7dc60fb`: [48855390956](https://github.com/LeoGoett
 Details/Limits/Mutabilität siehe `VALIDATION.md`. Lokal 232 Tests/UI-Build bestanden. Spielmatrix 8/9: bekannter Mac-Intel-GLFW/Vulkan-Fehler erneut, kein Mac-Spielerfolg. Isolierte Windows/macOS-Spielweltabnahme bleibt offen. Kein fertiger universeller Packinstaller behauptet.
 
 Spielweltabnahme erweitert und für Linux bestätigt (Quellstand `8ab409c`, siehe Ergebnis unten): Der Fixture-Launcher-Welttest installiert/wählt nun über echte IPC eine isolierte Packinstanz, verwendet einen zulässigen Text-Override als initialen Phasen-Seed, speichert eine echte Welt dort und öffnet sie nach Launcher-/Spielneustart offline erneut. Der öffentliche Preview-Test bleibt separat ein Standardinstanztest. Rust/Python verlangen den ausgewählten Pfad, erhaltene Modkopie/Seeds/Planidentität und unveränderte Standardinstanz. Ausschließlich Testharness-Änderung im Java-Testquellbaum, keine Client-Module geändert. Lokale Prüfsuite: 65 Node + 62 Launcher-Python + 105 Client-Python = 232 Tests erfolgreich, UI-Build/diff erfolgreich; neue Rust-/native Ergebnisse inzwischen wie unten belegt bestätigt.
+
+### Fehlende JARs bei Override-Packinstanzen (neue native Abnahme offen)
+
+- [x] Vollständige Offline-Quellenprüfung trotz fehlender Pflichtmods, separater kompletter Inhaltspin.
+- [x] Separat zugestimmte, ausdrücklich gewählte CDN-Transfers; gemeinsame Größen-/Hash-/Fabric-/No-clobber-/Herkunftssicherungen, keine Installation/Auswahl/Seedkopie.
+- [x] Legacy-Override-Download-/JAR-only-Aktivierungssperren erhalten, alle nativen Offline-Gate-Suiten um neuen Onlinebefehl auf zwölf erweitert.
+- [ ] Neue Rust-/native Drei-OS-Live-CDN-/Desktop-/Paketmatrix und Spielregression bestätigen.
+
+Lokal 236 Tests/UI-Build/diff erfolgreich. Optionale Instanzmodauswahl/allgemeine Abhängigkeiten und weiterer Packumfang bleiben offen. Genauer Teilumfang und Grenzen siehe `VALIDATION.md`.

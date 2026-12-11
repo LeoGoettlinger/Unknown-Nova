@@ -24,7 +24,7 @@ class LiveCdnDriverContracts(unittest.TestCase):
     def result(self, phase, data):
         def status(offline): return {'data_path': str(data), 'installed': None, 'account': None, 'settings': {'offline_mode': offline}}
         return {'phase': phase, 'inactive': True, 'download_checked': True, 'source_sha256': 'c'*64,
-                'initial': status(phase == 'cdn-restore'), 'status': status(True), 'offline_commands_blocked': 11 if phase == 'cdn-restore' else 0}
+                'initial': status(phase == 'cdn-restore'), 'status': status(True), 'offline_commands_blocked': 12 if phase == 'cdn-restore' else 0}
 
     def test_metadata_is_pinned_without_fetching_jar_and_encoded_plus_is_valid(self):
         value = smoke.select_pin(self.versions())
@@ -158,3 +158,40 @@ class LiveCdnDriverContracts(unittest.TestCase):
             with self.assertRaises(FileExistsError): smoke.run(binary, data)
             fetch.assert_not_called(); launch.assert_not_called()
             self.assertEqual((data/'world').read_text(), 'keep')
+
+
+class FullContentOverrideCdnProofs(unittest.TestCase):
+    def fixture(self, data):
+        entries = [('modrinth.index.json', json.dumps({'name':'Live CDN download only','versionId':'v1'}).encode()), ('overrides/config/test.json', b'{"side":"common"}'), ('client-overrides/config/test.json', b'{"side":"client"}'), ('server-overrides/config/server.json', b'{}')]
+        with zipfile.ZipFile(data/'download.mrpack','w') as archive:
+            for name, raw in entries: archive.writestr(name,raw)
+        raw = entries[2][1]
+        file = {'path':'config/test.json','source':'client-overrides/config/test.json','size':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
+        source = sorted([[name,len(raw),hashlib.sha256(raw).hexdigest()] for name, raw in entries])
+        identity = hashlib.sha256(json.dumps([source,[file],1,1],separators=(',', ':')).encode()).hexdigest()
+        return {'source_sha256':identity,'override_download_checked':True,'override_preview':{'source_sha256':identity,'name':'Live CDN download only','version':'v1','files':[file],'server_files':1,'client_replacements':1}}
+
+    def test_full_archive_pin_precedence_and_no_install_are_independently_required(self):
+        for issue in ['none','flag','index-pin','precedence','server','manifest','extracted','selected','installed']:
+            with self.subTest(issue=issue), tempfile.TemporaryDirectory() as tmp:
+                data=Path(tmp).resolve();value=self.fixture(data)
+                if issue=='flag': value['override_download_checked']=False
+                if issue=='index-pin': value['source_sha256']='f'*64
+                if issue=='precedence': value['override_preview']['files'][0]['source']='overrides/config/test.json'
+                if issue=='server': value['override_preview']['server_files']=0
+                if issue=='manifest': value['override_preview']['name']='Changed'
+                if issue=='extracted': (data/'config').mkdir()
+                if issue=='selected': (data/'selected-pack-instance.json').write_text('null')
+                if issue=='installed': (data/'pack-instances').mkdir()
+                if issue=='none': smoke.verify_override_sources(data,value)
+                else:
+                    with self.assertRaises(ValueError): smoke.verify_override_sources(data,value)
+
+    def test_shadowed_common_server_and_index_bytes_are_bound_even_with_same_target(self):
+        for target in ['modrinth.index.json','overrides/config/test.json','server-overrides/config/server.json']:
+            with self.subTest(target=target), tempfile.TemporaryDirectory() as tmp:
+                data=Path(tmp).resolve();value=self.fixture(data)
+                with zipfile.ZipFile(data/'download.mrpack') as archive: entries=[(e.filename,archive.read(e)) for e in archive.infolist()]
+                with zipfile.ZipFile(data/'download.mrpack','w') as archive:
+                    for name,raw in entries: archive.writestr(name, raw+b' ' if name==target else raw)
+                with self.assertRaises(ValueError): smoke.verify_override_sources(data,value)

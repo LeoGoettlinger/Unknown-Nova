@@ -66,7 +66,7 @@ def fetch_pin():
 def validate(value, phase, data):
     if value.get('phase') != phase or value.get('inactive') is not True or value.get('download_checked') is not True or value.get('error'):
         raise ValueError('Missing native live-CDN/inactive proof')
-    if value.get('offline_commands_blocked') != (11 if phase == 'cdn-restore' else 0): raise ValueError('Missing CDN offline gates')
+    if value.get('offline_commands_blocked') != (12 if phase == 'cdn-restore' else 0): raise ValueError('Missing CDN offline gates')
     for name in ('initial', 'status'):
         status = value[name]
         if Path(status['data_path']).resolve() != data or status['account'] is not None or status['installed'] is not None:
@@ -129,6 +129,21 @@ def verify_disk(data, pin, value):
     return sha256.hexdigest()
 
 
+def verify_override_sources(data, value):
+    if value.get('override_download_checked') is not True: raise ValueError('Missing full-content pack download proof')
+    with zipfile.ZipFile(data/'download.mrpack') as archive:
+        source = sorted([[e.filename, e.file_size, hashlib.sha256(archive.read(e)).hexdigest()] for e in archive.infolist()])
+        index = json.loads(archive.read('modrinth.index.json'))
+        raw = archive.read('client-overrides/config/test.json')
+    file = {'path':'config/test.json', 'source':'client-overrides/config/test.json', 'size':len(raw), 'sha256':hashlib.sha256(raw).hexdigest()}
+    identity = hashlib.sha256(json.dumps([source, [file], 1, 1], separators=(',', ':')).encode()).hexdigest()
+    expected = {'source_sha256':identity,'name':index['name'],'version':index['versionId'],'files':[file],'server_files':1,'client_replacements':1}
+    if value.get('source_sha256') != identity or value.get('override_preview') != expected: raise ValueError('Pack content pin/precedence differs from independent archive bytes')
+    for path in ('pack-instances','pack-preparations','selected-pack-instance.json','config','instances'):
+        if (data/path).exists(): raise ValueError('Download installed/selected/extracted pack data')
+    return identity
+
+
 def verify_receipt(data, pin, value, phase):
     if value.get('provenance_checked') is not True: raise ValueError('Missing local provenance proof')
     folder = data/'modrinth-receipts'
@@ -165,7 +180,21 @@ def run(binary, data):
     archive = data/'download.mrpack'
     with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as output:
         output.writestr('modrinth.index.json', json.dumps(index))
-    original = hashlib.sha256(archive.read_bytes()).hexdigest()
+        output.writestr('overrides/config/test.json', '{"side":"common"}')
+        output.writestr('client-overrides/config/test.json', '{"side":"client"}')
+        output.writestr('server-overrides/config/server.json', '{}')
+    for suffix in ('changed','unsafe','symlink'):
+        with zipfile.ZipFile(data/f'download-{suffix}.mrpack', 'w', compression=zipfile.ZIP_DEFLATED) as output:
+            output.writestr('modrinth.index.json', json.dumps(index))
+            if suffix == 'changed':
+                output.writestr('overrides/config/test.json', '{"side":"common"}')
+                output.writestr('client-overrides/config/test.json', '{"side":"changed"}')
+                output.writestr('server-overrides/config/server.json', '{}')
+            elif suffix == 'unsafe': output.writestr('overrides/config/script.js', 'never execute')
+            else:
+                link = zipfile.ZipInfo('overrides/config/test.json');link.create_system=3;link.external_attr=0o120777 << 16
+                output.writestr(link, 'outside.json')
+    originals = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in data.glob('download*.mrpack')}
     first = None
     discovery = None
     draft_hash = None
@@ -187,16 +216,17 @@ def run(binary, data):
         elif value.get('discovery') is not None:
             raise ValueError('Offline phase must not invent a live discovery proof')
         if verify_draft(data, pin, discovery) != draft_hash: raise ValueError('Draft changed after offline restart')
+        verify_override_sources(data, value)
         digest = verify_disk(data, pin, value)
         receipt = verify_receipt(data, pin, value, phase)
         if receipt_hash and receipt != receipt_hash: raise ValueError('Download receipt changed after offline restart')
         receipt_hash = receipt
         if first and first != digest: raise ValueError('CDN JAR changed after offline restart')
         first = digest
-        if hashlib.sha256(archive.read_bytes()).hexdigest() != original: raise ValueError('CDN test archive changed')
+        if {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in data.glob('download*.mrpack')} != originals: raise ValueError('CDN test archives changed')
         print(f'PASS actual native {phase}: pinned public CDN bytes verified, inactive, no mod execution', flush=True)
-    (data/'cdn-evidence.json').write_text(json.dumps({'schema': 3, 'live_updates_verified': True, 'receipt_sha256': receipt_hash, 'live_discovery_verified': True, 'draft_archive_sha256': draft_hash, 'discovery': discovery, 'live_cdn_verified': True, 'inactive': True,
-        'mod_executed': False, 'jar_sha256': first, 'offline_gates': 11, 'os_network_isolation': False, 'pin': pin}, indent=2)+'\n', encoding='utf-8')
+    (data/'cdn-evidence.json').write_text(json.dumps({'schema': 4, 'full_content_override_download': True, 'override_content_pin': value['source_sha256'], 'live_updates_verified': True, 'receipt_sha256': receipt_hash, 'live_discovery_verified': True, 'draft_archive_sha256': draft_hash, 'discovery': discovery, 'live_cdn_verified': True, 'inactive': True,
+        'mod_executed': False, 'jar_sha256': first, 'offline_gates': 12, 'os_network_isolation': False, 'pin': pin}, indent=2)+'\n', encoding='utf-8')
 
 
 if __name__ == '__main__':

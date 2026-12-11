@@ -53,3 +53,14 @@ test('override quarantine requests need an explicit content preview and contain 
   assert.throws(() => overrideRequest({...preview, files: []}, true), /prüfen/);
   assert.deepEqual(overrideRequest(preview, true), {sourceSha256: 'a'.repeat(64), confirmed: true});
 });
+
+test('instance downloads use the full payload pin, explicit selection and separate network consent', async () => {
+  const {instanceDownloadRequest} = await import('../src/lib/mrpack.js');
+  const sources = {overrides: {source_sha256: 'd'.repeat(64), files: [{path: 'config/test.json'}]}, mods: {has_overrides: true, source_sha256: 'c'.repeat(64), files: [{file: 'Required.jar', downloadable: true, download_size: 10, artifact: null}]}};
+  assert.deepEqual(instanceDownloadRequest(sources, {'Required.jar': true}, true), {sourceSha256: 'd'.repeat(64), files: ['Required.jar'], consent: true});
+  for (const [selected, consent] of [[{}, true], [{'Required.jar': true}, false], [{'Unknown.jar': true}, true]]) assert.throws(() => instanceDownloadRequest(sources, selected, consent));
+  for (const change of [v => v.overrides.source_sha256 = '', v => v.overrides.files = [], v => v.mods.has_overrides = false, v => v.mods.files[0].artifact = {}, v => v.mods.files[0].downloadable = false, v => v.mods.files[0].download_size = 513*1024*1024]) {
+    const value = structuredClone(sources);change(value);assert.throws(() => instanceDownloadRequest(value, {'Required.jar': true}, true));
+  }
+  assert.throws(() => instanceDownloadRequest(null, {}, true));
+});

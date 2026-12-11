@@ -28,3 +28,15 @@ export function overrideRequest(preview, confirmed) {
   if (!preview || !/^[a-f0-9]{64}$/.test(preview.source_sha256 || '') || !preview.files?.length) throw new Error('Override-Inhalte erneut offline prüfen');
   return {sourceSha256: preview.source_sha256, confirmed: true};
 }
+
+// Distinct full-content pin: never substitute the legacy index/name-only pin.
+export function instanceDownloadRequest(sources, selected, consent) {
+  if (!sources || !/^[a-f0-9]{64}$/.test(sources.overrides?.source_sha256 || '') || !sources.overrides.files?.length || !sources.mods?.has_overrides) throw new Error('Vollständigen Packinhalt erneut prüfen');
+  if (consent !== true) throw new Error('Modrinth-Datenverbindung ausdrücklich bestätigen');
+  const names = Object.keys(selected).filter(name => selected[name]);
+  if (!names.length || names.length > 128) throw new Error('Downloaddateien bewusst auswählen');
+  const rows = names.map(name => sources.mods.files.find(row => row.file === name));
+  if (rows.some(row => !row || !row.downloadable || row.artifact)) throw new Error('Vorhandene, unbekannte oder nicht freigegebene Datei');
+  if (rows.reduce((sum, row) => sum + row.download_size, 0) > 512 * 1024 * 1024) throw new Error('Maximal 512 MiB pro Downloadgruppe');
+  return {sourceSha256: sources.overrides.source_sha256, files: names, consent: true};
+}

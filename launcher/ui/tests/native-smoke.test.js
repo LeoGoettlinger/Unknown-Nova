@@ -36,6 +36,7 @@ function environment(settings, options = {}) {
     }
     const instancePlan = {schema: 1, overrides: overridePreview, pack: {name: 'Native Smoke Pack', mods: [extra]}};
     const entry = {id: 'e'.repeat(64), name: 'Native Smoke Pack', directory: '/isolated-test/pack-instances/'+'e'.repeat(64)+'/game'};
+    if (command === 'nova_pack_instance_sources') return {overrides: overridePreview, mods: {has_overrides: true, files: [{file: extra.file}, {file: 'Optional.jar'}]}};
     if (command === 'nova_pack_instance_preview') return options.instanceIssue === 'required' ? {...instancePlan, pack: {...instancePlan.pack, mods: []}} : instancePlan;
     if (command === 'nova_pack_instances') return {selected: profile.instanceSelected ?? null, entries: profile.instanceInstalled ? [entry] : []};
     if (command === 'nova_pack_instance_select') {
@@ -119,7 +120,7 @@ test('smoke script verifies fresh writes, restart restoration and non-persistent
     await exercise(env.window, env.document, phase);
     assert.equal(env.reports.length, 1);
     assert.equal(env.reports[0].error, undefined);
-    assert.equal(env.reports[0].offline_commands_blocked, 11);
+    assert.equal(env.reports[0].offline_commands_blocked, 12);
     assert.equal(env.reports[0].library_checked, true);
     assert.equal(env.reports[0].mrpack_checked, true);
     assert.equal(env.reports[0].invalid_settings_rejected, phase === 'fresh' ? 2 : 0);

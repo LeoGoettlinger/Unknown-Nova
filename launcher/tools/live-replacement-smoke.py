@@ -129,7 +129,7 @@ def verify_downloads(data, pin, downloads, updates):
 
 
 def validate(value, phase, data, other, artifacts):
-    if value.get('phase') != phase or value.get('error') or value.get('live_downloads') is not True or value.get('replacement_checked') is not True or value.get('mod_executed') is not False or value.get('offline_commands_blocked') != 11:
+    if value.get('phase') != phase or value.get('error') or value.get('live_downloads') is not True or value.get('replacement_checked') is not True or value.get('mod_executed') is not False or value.get('offline_commands_blocked') != 12:
         raise ValueError('Missing native live-replacement guards')
     for label in ('initial', 'status'):
         status = value[label]
@@ -178,7 +178,7 @@ def run(binary, data):
         if artifact(data/'custom-mods/26.2/Other.jar') != other or (data/'instances/default/saves/foreign-world/sentinel.txt').read_bytes() != b'retain-user-data': raise ValueError('Unrelated jar/world changed')
         if (data/'releases').exists() or (data/'minecraft-cache').exists(): raise ValueError('Unexpected game installation')
         print(f'PASS actual native {phase}: independently pinned real downloads/identity, one-slot switch, backup, no mod execution', flush=True)
-    (data/'live-replacement-evidence.json').write_text(json.dumps({'schema': 1, 'real_api_cdn_versions': True, 'retained_mod_is_synthetic': True, 'mod_executed': False, 'os_network_isolation': False, 'offline_gates': 11, 'pin': pin, 'inventory_sha256': originals}, indent=2)+'\n')
+    (data/'live-replacement-evidence.json').write_text(json.dumps({'schema': 1, 'real_api_cdn_versions': True, 'retained_mod_is_synthetic': True, 'mod_executed': False, 'os_network_isolation': False, 'offline_gates': 12, 'pin': pin, 'inventory_sha256': originals}, indent=2)+'\n')
 
 
 if __name__ == '__main__':

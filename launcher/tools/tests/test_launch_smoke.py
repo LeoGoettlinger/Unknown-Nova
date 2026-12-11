@@ -20,7 +20,7 @@ class LauncherWorldDriverTests(unittest.TestCase):
                   'settings': {'offline_mode': phase == 'restore', 'auto_update': False, 'java_path': ''}}
         initial = copy.deepcopy(status)
         if phase == 'create': initial['account'] = None
-        return {'phase': f'game-{phase}', 'source': 'fixture', 'offline_commands_blocked': 11 if phase == 'restore' else 0,
+        return {'phase': f'game-{phase}', 'source': 'fixture', 'offline_commands_blocked': 12 if phase == 'restore' else 0,
                 'installed_before_play': copy.deepcopy(status['installed']), 'launched': True, 'modpack_checked': True, 'mrpack_checked': True, 'files_verified': True, 'initial': initial, 'status': status}
 
     def test_validated_both_phases_and_rejects_false_proofs(self):

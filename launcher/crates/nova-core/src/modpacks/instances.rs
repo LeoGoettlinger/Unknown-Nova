@@ -31,11 +31,19 @@ fn write_new(path: &Path, data: &[u8]) -> Result<()> {
     let mut file=fs::OpenOptions::new().write(true).create_new(true).open(path)?;
     file.write_all(data)?;file.sync_all()?;Ok(())
 }
+/// Full-content inspection remains usable when required JARs are missing.
+/// The legacy JAR-only adoption result stays blocked for override-containing packs.
+#[derive(Serialize)]
+pub struct Sources {pub overrides: overrides::Preview, pub mods: super::mrpack::Preview}
+pub fn sources(root:&Path,index:&[u8],payloads:&[overrides::Payload])->Result<Sources> {
+    let overrides=overrides::preview(root,index,payloads)?;
+    let mods=super::mrpack::preview(root,index,&payloads.iter().map(|p|p.name.clone()).collect::<Vec<_>>())?;
+    Ok(Sources {overrides, mods})
+}
 /// Required client mods only. Optional entries are deliberately not installed.
 /// Full archive bytes are bound by the override pin; all required JARs must be local.
 pub fn preview(root:&Path,index:&[u8],payloads:&[overrides::Payload])->Result<Plan> {
-    let overrides=overrides::preview(root,index,payloads)?;
-    let rows=super::mrpack::preview(root,index,&payloads.iter().map(|p|p.name.clone()).collect::<Vec<_>>())?;
+    let Sources {overrides, mods: rows}=sources(root,index,payloads)?;
     let mut mods=Vec::new();let mut total=0u64;
     for row in rows.files.into_iter().filter(|r|r.required) {
         let artifact=row.artifact.context("Erforderliche JAR fehlt oder stimmt nicht mit Index überein; keine Teilinstallation")?;

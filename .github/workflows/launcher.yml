@@ -173,6 +173,7 @@ jobs:
           name: nova-live-modrinth-cdn-evidence-${{ runner.os }}-NOT-A-RELEASE
           path: |
             ${{ runner.temp }}/nova-cdn-smoke/cdn-pin.json
+            ${{ runner.temp }}/nova-cdn-smoke/download*.mrpack
             ${{ runner.temp }}/nova-cdn-smoke/cdn-evidence.json
             ${{ runner.temp }}/nova-cdn-smoke/modrinth-packs/*.mrpack
             ${{ runner.temp }}/nova-cdn-smoke/cdn-smoke-error.json

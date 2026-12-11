@@ -31,7 +31,7 @@ class CollectionContracts(unittest.TestCase):
         def status(offline): return {'data_path': str(data), 'account': None, 'installed': None, 'settings': {'offline_mode': offline}}
         return {'phase': phase, 'metadata_only': True, 'initial': status(phase == 'collection-restore'), 'status': status(True),
                 'checks': {k: True for k in smoke.CHECKS} if phase == 'collection-fetch' else None,
-                'offline_commands_blocked': 11 if phase == 'collection-restore' else 0}
+                'offline_commands_blocked': 12 if phase == 'collection-restore' else 0}
 
     def archive(self, data):
         pin = self.pin(); path = data/'modrinth-packs'/f"selection-{pin['set_sha256']}.mrpack"; path.parent.mkdir()

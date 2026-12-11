@@ -26,7 +26,7 @@ function environment(phase, {fail = false, preview = false, ready = true, accoun
     if (name === 'nova_status') return {installed: installed ? {manifest: {version: 'test'}} : null, preview_channel: publicSource, account: account && selected ? {name: 'Local_Nova', microsoft: false} : null,
       settings: {auto_update: false, offline_mode: phase === 'game-restore', java_path: ''}};
     if (name === 'nova_offline_profile') { selected = true; if (!account) throw 'Local profile selection failed'; return {name: 'Local_Nova', microsoft: false}; }
-    if (['nova_latest', 'nova_login', 'nova_install', 'nova_repair', 'nova_update_launcher', 'nova_mrpack_download'].includes(name) && phase === 'game-restore') throw 'Offline-Modus aktiv';
+    if (['nova_latest', 'nova_login', 'nova_install', 'nova_repair', 'nova_update_launcher', 'nova_pack_instance_download', 'nova_mrpack_download'].includes(name) && phase === 'game-restore') throw 'Offline-Modus aktiv';
     if (name === 'nova_install' && publicSource) { installed = true; return; }
     if (name === 'nova_play') { if (fail) throw 'Actual launch failed'; return; }
     if (name === 'plugin:event|emit') { reports.push(args.payload); return; }
@@ -81,7 +81,7 @@ test('public input uses real install IPC before play, never a preinstalled fixtu
 test('offline restart verifies all eleven network gates', async () => {
   const env = environment('game-restore', {publicSource: true});
   await exercise(env.window, env.document, 'game-restore', 'public');
-  assert.equal(env.reports[0].offline_commands_blocked, 11);
+  assert.equal(env.reports[0].offline_commands_blocked, 12);
 });
 
 test('world harness uses explicit modpack IPC before play and restores it without reselection', async () => {

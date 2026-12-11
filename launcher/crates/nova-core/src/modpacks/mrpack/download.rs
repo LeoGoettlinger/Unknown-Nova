@@ -77,6 +77,19 @@ pub fn plan(root: &Path, bytes: &[u8], names: &[String], source_sha256: &str, se
     let current = super::preview(root, bytes, names)?;
     ensure!(current.source_sha256 == source_sha256, "Archiv seit Vorschau verändert; erneut prüfen und zustimmen");
     ensure!(!current.has_overrides, "Keine Downloads für Packs mit Client-Overrides; keine teilweise Packinstallation");
+    transfers(root, bytes, &current, selected)
+}
+/// Separate path: validate every override payload before authorizing any network
+/// request. The full content pin includes shadowed/client/server bytes and index.
+/// This only stages inactive JARs; never installs a partial pack or changes selection.
+pub fn instance_plan(root: &Path, bytes: &[u8], payloads: &[super::overrides::Payload], pin: &str, selected: &[String]) -> Result<Vec<Transfer>> {
+    crate::checksum(pin)?;
+    let sources = crate::modpacks::instances::sources(root, bytes, payloads)?;
+    ensure!(sources.overrides.source_sha256 == pin, "Archivinhalt seit Vorschau verändert; erneut prüfen und zustimmen");
+    transfers(root, bytes, &sources.mods, selected)
+}
+fn transfers(root: &Path, bytes: &[u8], current: &Preview, selected: &[String]) -> Result<Vec<Transfer>> {
+    ensure!(!selected.is_empty() && selected.len() <= super::super::MAX_MODS, "Keine oder zu viele Downloaddateien ausgewählt");
     let mut chosen: HashSet<String> = HashSet::new();
     for name in selected {
         super::super::filename(name)?;
@@ -138,6 +151,49 @@ mod tests {
         let bytes = [format!("HTTP/1.1 {status}\r\nConnection: close\r\n{headers}\r\n").into_bytes(), body.to_vec()].concat();
         std::thread::spawn(move || { let (mut stream, _) = listener.accept().unwrap(); let mut input = [0u8;4096]; let _ = stream.read(&mut input); let _ = stream.write_all(&bytes); });
         reqwest::Client::builder().no_proxy().redirect(reqwest::redirect::Policy::none()).build().unwrap().get(format!("http://{address}/fixture")).send().await.unwrap()
+    }
+    fn payloads(index: &[u8]) -> Vec<super::super::overrides::Payload> {
+        vec![super::super::overrides::Payload {name:"modrinth.index.json".into(),bytes:index.to_vec()},
+            super::super::overrides::Payload {name:"overrides/config/test.json".into(),bytes:b"{}".to_vec()}]
+    }
+    #[test]
+    fn full_content_instance_plan_allows_missing_required_mod_but_legacy_stays_blocked() {
+        let root=root();let bytes=index();let data=payloads(&bytes);
+        let sources=crate::modpacks::instances::sources(root.path(),&bytes,&data).unwrap();
+        assert!(sources.mods.blocked && sources.mods.has_overrides && sources.mods.files[0].downloadable);
+        assert!(crate::modpacks::instances::preview(root.path(),&bytes,&data).is_err());
+        let names=data.iter().map(|p|p.name.clone()).collect::<Vec<_>>();let selected=vec!["Extra.jar".into()];
+        assert!(plan(root.path(),&bytes,&names,&sources.mods.source_sha256,&selected).is_err());
+        assert_eq!(instance_plan(root.path(),&bytes,&data,&sources.overrides.source_sha256,&selected).unwrap().len(),1);
+        assert!(!super::super::super::directory(root.path()).exists());assert!(!root.path().join("pack-instances").exists());
+    }
+    #[test]
+    fn instance_download_pin_binds_all_payloads_and_rejects_unsafe_archives_before_writes() {
+        let root=root();let bytes=index();let mut data=payloads(&bytes);
+        data.push(super::super::overrides::Payload{name:"server-overrides/config/server.json".into(),bytes:b"{}".to_vec()});
+        let sources=crate::modpacks::instances::sources(root.path(),&bytes,&data).unwrap();let pin=sources.overrides.source_sha256;
+        let selected=vec!["Extra.jar".into()];
+        assert!(instance_plan(root.path(),&bytes,&data,&sources.mods.source_sha256,&selected).is_err());
+        assert!(instance_plan(root.path(),&bytes,&data,&pin,&[]).is_err());
+        assert!(instance_plan(root.path(),&bytes,&data,&pin,&["Extra.jar".into(),"Extra.jar".into()]).is_err());
+        assert!(instance_plan(root.path(),&bytes,&data,&pin,&["Unknown.jar".into()]).is_err());
+        for n in [1,2] {let old=data[n].bytes.clone();data[n].bytes=b"changed".to_vec();assert!(instance_plan(root.path(),&bytes,&data,&pin,&selected).is_err());data[n].bytes=old;}
+        data.push(super::super::overrides::Payload{name:"overrides/config/script.js".into(),bytes:b"never execute".to_vec()});
+        assert!(instance_plan(root.path(),&bytes,&data,&pin,&selected).is_err());
+        assert!(!super::super::super::directory(root.path()).exists());
+    }
+    #[test]
+    fn full_content_plan_preserves_active_missing_references_and_case_alias_targets() {
+        let root=root();let bytes=index();let data=payloads(&bytes);
+        let pin=crate::modpacks::instances::sources(root.path(),&bytes,&data).unwrap().overrides.source_sha256;
+        let selected=vec!["Extra.jar".into()];
+        let pack=Modpack{mods:vec![ModFile{file:"Extra.jar".into(),size:7,sha256:crate::sha256(b"fixture")}],..Modpack::default()};
+        fs::write(root.path().join("active-modpack.json"),serde_json::to_vec(&pack).unwrap()).unwrap();
+        assert!(instance_plan(root.path(),&bytes,&data,&pin,&selected).is_err());
+        fs::remove_file(root.path().join("active-modpack.json")).unwrap();fs::create_dir_all(super::super::super::directory(root.path())).unwrap();
+        fs::write(super::super::super::directory(root.path()).join("extra.jar"),b"keep").unwrap();
+        assert!(instance_plan(root.path(),&bytes,&data,&pin,&selected).is_err());
+        assert_eq!(fs::read(super::super::super::directory(root.path()).join("extra.jar")).unwrap(),b"keep");
     }
     #[test]
     fn only_expected_cdn_routes_are_approved() {

@@ -56,7 +56,7 @@ test('collection script refuses invented consent/stale/missing/duplicate/repeat/
 });
 test('offline collection process previews unchanged archive and checks eleven gates without fresh API proof', async () => {
   const env = environment('collection-restore'); await exercise(env.window, env.document, 'collection-restore', pin);
-  assert.equal(env.reports[0].error, undefined); assert.equal(env.reports[0].offline_commands_blocked, 11);
+  assert.equal(env.reports[0].error, undefined); assert.equal(env.reports[0].offline_commands_blocked, 12);
   assert.equal(env.reports[0].checks, null); assert.equal(env.reports[0].managed_dependencies, null);
 });
 test('collection offline test fails when a native network gate is unblocked', async () => {

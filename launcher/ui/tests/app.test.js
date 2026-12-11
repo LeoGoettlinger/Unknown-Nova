@@ -113,3 +113,11 @@ test('isolated instances separate installation consent and persistent launch sel
   assert.match(source, /Optionale und Serverdateien werden nicht installiert/);
   assert.match(source, /selectInstance\(null\)/);
 });
+
+test('full-content pack sources and transfers stay separate from install/selection with per-action consent', () => {
+  for (const command of ['nova_pack_instance_sources', 'nova_pack_instance_download']) assert.ok(source.includes(command));
+  assert.match(source, /instanceDownloadRequest\(instanceSources, instanceDownloads, instanceConsent\)/);
+  assert.match(source, /instanceDownloads = \{\}; instanceConsent = false/);
+  assert.match(source, /Packdownload abbrechen/);
+  assert.match(source, /Ausgewählte Pack-JARs nur herunterladen & prüfen/);
+});

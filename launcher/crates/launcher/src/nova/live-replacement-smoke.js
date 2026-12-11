@@ -63,11 +63,11 @@ async function (phase, pin) {
       ['nova_modrinth_search', {query: 'sodium', consent: true}], ['nova_modrinth_versions', {projectId: pin.project_id, consent: true}],
       ['nova_modrinth_prepare', {projectId: pin.project_id, versionId: pin.old.version_id, sourceSha256: '0'.repeat(64), acknowledgeDependencies: true, consent: true}],
       ['nova_latest', {}], ['nova_login', {remember: false}], ['nova_install', {}], ['nova_repair', {}], ['nova_update_launcher', {}],
-      ['nova_mrpack_download', {archivePath: 'blocked.mrpack', sourceSha256: '0'.repeat(64), files: [pin.new.target], consent: true}],
+      ['nova_pack_instance_download', {archivePath: 'blocked.mrpack', sourceSha256: '0'.repeat(64), files: ['Blocked.jar'], consent: true}], ['nova_mrpack_download', {archivePath: 'blocked.mrpack', sourceSha256: '0'.repeat(64), files: [pin.new.target], consent: true}],
     ]) await reject(name, args, 'Offline-Modus aktiv');
     const after = await invoke('nova_modpack_status'), origins = await invoke('nova_modrinth_local');
     assert(after.files.length === 3 && after.files.every(r => !r.changed) && after.files.filter(r => r.enabled).length === 2, 'JARs changed/deleted or wrong activation');
     for (const entry of [pin.old, pin.new]) assert(origins.some(r => r.artifact.file === entry.target && !r.issue && r.source?.version_id === entry.version_id && r.source?.project_id === pin.project_id), 'Local receipt missing after switch');
-    await report({initial, status: await invoke('nova_status'), before: before.pack, after: after.pack, backup_id: backup, downloads, updates, live_downloads: true, replacement_checked: true, offline_commands_blocked: 11, mod_executed: false});
+    await report({initial, status: await invoke('nova_status'), before: before.pack, after: after.pack, backup_id: backup, downloads, updates, live_downloads: true, replacement_checked: true, offline_commands_blocked: 12, mod_executed: false});
   } catch (e) { await report({error: String(e)}); }
 }

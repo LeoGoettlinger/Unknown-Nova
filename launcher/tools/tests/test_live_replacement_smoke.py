@@ -82,7 +82,7 @@ class LiveReplacementDriverContracts(unittest.TestCase):
                 if phase != smoke.PHASES[2]:
                     raw = json.dumps(before, separators=(',', ':')).encode();backup = hashlib.sha256(raw).hexdigest();(data/'modpacks').mkdir(exist_ok=True);(data/'modpacks'/f'{backup}.json').write_bytes(raw)
                 status = {'data_path': str(data), 'account': None, 'installed': None, 'settings': {'offline_mode': True}}
-                value = {'phase': phase, 'initial': copy.deepcopy(status), 'status': status, 'live_downloads': True, 'replacement_checked': True, 'mod_executed': False, 'offline_commands_blocked': 11, 'before': before, 'after': after, 'backup_id': backup, 'downloads': None, 'updates': None}
+                value = {'phase': phase, 'initial': copy.deepcopy(status), 'status': status, 'live_downloads': True, 'replacement_checked': True, 'mod_executed': False, 'offline_commands_blocked': 12, 'before': before, 'after': after, 'backup_id': backup, 'downloads': None, 'updates': None}
                 value['initial']['settings']['offline_mode'] = phase != smoke.PHASES[0]
                 smoke.validate(value, phase, data, other, artifacts)
                 for alter in [lambda v: v.update(offline_commands_blocked=10), lambda v: v.update(backup_id='bad'), lambda v: v['after'].update(mods=[]), lambda v: v.update(mod_executed=True), lambda v: v['status'].update(account={'name':'wrong'})]:

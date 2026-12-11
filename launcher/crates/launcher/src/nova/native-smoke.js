@@ -19,7 +19,7 @@ async function (phase) {
     assert(Array.isArray(localOrigins), 'Local provenance inventory must be usable offline');
     const offline = await invoke('nova_status');
     assert(offline.settings.offline_mode, 'Offline setting not effective');
-    for (const [command, args] of [['nova_modrinth_updates', {files: ['Unknown.jar'], consent: true}], ['nova_modrinth_prepare_set', {selections: [], consent: true}], ['nova_modrinth_search', {query: 'sodium', consent: true}], ['nova_modrinth_versions', {projectId: 'AANobbMI', consent: true}], ['nova_modrinth_prepare', {projectId: 'AANobbMI', versionId: 'Version1', sourceSha256: '0'.repeat(64), acknowledgeDependencies: true, consent: true}], ['nova_latest', {}], ['nova_login', {remember: false}], ['nova_install', {}], ['nova_repair', {}], ['nova_update_launcher', {}], ['nova_mrpack_download', {archivePath: 'blocked.mrpack', sourceSha256: '0'.repeat(64), files: ['Blocked.jar'], consent: true}]]) {
+    for (const [command, args] of [['nova_modrinth_updates', {files: ['Unknown.jar'], consent: true}], ['nova_modrinth_prepare_set', {selections: [], consent: true}], ['nova_modrinth_search', {query: 'sodium', consent: true}], ['nova_modrinth_versions', {projectId: 'AANobbMI', consent: true}], ['nova_modrinth_prepare', {projectId: 'AANobbMI', versionId: 'Version1', sourceSha256: '0'.repeat(64), acknowledgeDependencies: true, consent: true}], ['nova_latest', {}], ['nova_login', {remember: false}], ['nova_install', {}], ['nova_repair', {}], ['nova_update_launcher', {}], ['nova_pack_instance_download', {archivePath: 'blocked.mrpack', sourceSha256: '0'.repeat(64), files: ['Blocked.jar'], consent: true}], ['nova_mrpack_download', {archivePath: 'blocked.mrpack', sourceSha256: '0'.repeat(64), files: ['Blocked.jar'], consent: true}]]) {
       let blocked = false;
       try { await invoke(command, args); } catch (e) { blocked = String(e).includes('Offline-Modus aktiv'); }
       assert(blocked, `Online command not rejected by native offline gate: ${command}`);
@@ -51,6 +51,8 @@ async function (phase) {
     const overridePrepared = await invoke('nova_mrpack_overrides_prepare', overrideArgs);
     const overrideRepeated = await invoke('nova_mrpack_overrides_prepare', overrideArgs);
     assert(overrideRepeated.directory === overridePrepared.directory && JSON.stringify(overrideRepeated.preview) === JSON.stringify(overridePreview), 'Immutable override preparation changed after repeat/restart');
+    const inspectedSources = await invoke('nova_pack_instance_sources', {archivePath: overridePath});
+    assert(inspectedSources.overrides.source_sha256 === overridePreview.source_sha256 && inspectedSources.mods.has_overrides && inspectedSources.mods.files.length === 2, 'Offline full-content pack sources mismatch');
     const instancePlan = await invoke('nova_pack_instance_preview', {archivePath: overridePath});
     assert(instancePlan.pack.mods.length === 1 && instancePlan.pack.mods[0].file === 'Smoke-Extra.jar' && instancePlan.overrides.source_sha256 === overridePreview.source_sha256, 'Instance preview omitted required local mod');
     const instanceBefore = await invoke('nova_pack_instances');
@@ -166,7 +168,7 @@ async function (phase) {
       assert(Array.isArray(candidates) && candidates.every(p => p.live_injection_available === false && !('cmd' in p) && !('args' in p)), 'Process scan leaked arguments or claimed injection');
       await invoke('nova_logout');
     }
-    await report({initial, status: await invoke('nova_status'), offline_commands_blocked: 11, local_profile_checked: true, modpack_checked: true, library_checked: true, mrpack_checked: true, download_guards_checked: true, instances_checked: true, installed_instance: installedInstance, instance_plan: instancePlan, overrides_checked: true, override_prepared: overridePrepared, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
+    await report({initial, status: await invoke('nova_status'), offline_commands_blocked: 12, local_profile_checked: true, modpack_checked: true, library_checked: true, mrpack_checked: true, download_guards_checked: true, instances_checked: true, installed_instance: installedInstance, instance_plan: instancePlan, overrides_checked: true, override_prepared: overridePrepared, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
   } catch (e) {
     await report({error: String(e)});
   }

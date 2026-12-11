@@ -8,14 +8,19 @@ function environment(phase, issue = '') {
   const calls = [], reports = [];
   let downloaded = phase === 'cdn-restore', offline = downloaded;
   const artifact = {file: 'Cdn-Sodium.jar', size: 200, sha256: 'a'.repeat(64)};
-  const preview = () => ({has_overrides: false, source_sha256: 'c'.repeat(64), blocked: !downloaded,
+  const preview = () => ({has_overrides: true, source_sha256: 'c'.repeat(64), blocked: true,
     files: [{file: artifact.file, artifact: downloaded ? artifact : null, downloadable: !downloaded}]});
+  const overridePreview = {source_sha256: 'f'.repeat(64), files: [{path: 'config/test.json'}], client_replacements: 1, server_files: 1};
   let prepareCount = 0;
   const draft = () => ({archive_path: '/isolated-cdn/modrinth-packs/AANobbMI-Version1-'+'d'.repeat(64)+'.mrpack',
     preview: {has_overrides: false, blocked: true, source_sha256: 'b'.repeat(64), files: [{file: 'mr-AANobbMI-Version1.jar', downloadable: true, artifact: null}]}});
   const window = {__TAURI_INTERNALS__: {invoke: async (name, args) => {
     calls.push([name, args]);
     if (name === 'nova_status') return {data_path: '/isolated-cdn', installed: null, account: null, settings: {offline_mode: offline}};
+    if (name === 'nova_pack_instance_sources') {
+      if (/download-(unsafe|symlink)/.test(args.archivePath) && issue !== 'unsafe') throw 'Unsafe archive';
+      return {mods: preview(), overrides: overridePreview};
+    }
     if (name === 'nova_mrpack_preview') return args.archivePath.includes('modrinth-packs') ? draft().preview : preview();
     if (name === 'nova_modpack_status') return {pack: {mods: issue === 'active' && downloaded ? [artifact] : []}, files: downloaded ? [{artifact, enabled: issue === 'active', changed: false}] : []};
     if (name === 'nova_settings') { offline = args.value.offline_mode; return; }
@@ -35,11 +40,13 @@ function environment(phase, issue = '') {
       if (issue === 'repeat' && prepareCount > 1) result.preview.source_sha256 = 'e'.repeat(64);
       return result;
     }
-    if (name === 'nova_mrpack_download') {
+    if (name === 'nova_mrpack_download') { if (issue === 'legacy-guard') return preview(); throw 'Overrides block legacy download'; }
+    if (name === 'nova_pack_instance_download') {
+      if ((args.sourceSha256 !== overridePreview.source_sha256 || args.archivePath.includes('changed')) && issue !== 'content-pin') throw 'Archivinhalt seit Vorschau verändert';
       if (!args.consent && issue !== 'consent') throw 'Zustimmung erforderlich';
       if (downloaded) throw 'Datei bereits vorhanden';
       if (issue === 'network') throw 'CDN connection failed';
-      downloaded = true; return preview();
+      downloaded = true; return {mods: preview(), overrides: overridePreview};
     }
     throw new Error(`Unexpected command: ${name}`);
   }}};
@@ -52,14 +59,14 @@ test('live CDN script invokes the actual transfer then verifies inactive persist
     assert.equal(env.reports[0].error, undefined);
     assert.equal(env.reports[0].download_checked, true);
     assert.equal(env.reports[0].inactive, true);
-    assert.equal(env.reports[0].offline_commands_blocked, phase === 'cdn-restore' ? 11 : 0);
+    assert.equal(env.reports[0].offline_commands_blocked, phase === 'cdn-restore' ? 12 : 0);
     assert.ok(!env.calls.some(([name]) => ['nova_play', 'nova_modpack_apply'].includes(name)));
-    if (phase === 'cdn-fetch') assert.ok(env.calls.some(([name, args]) => name === 'nova_mrpack_download' && args.consent === true));
+    if (phase === 'cdn-fetch') assert.ok(env.calls.some(([name, args]) => name === 'nova_pack_instance_download' && args.consent === true));
     await exercise(env.window, env.document, phase); assert.equal(env.reports.length, 1);
   }
 });
 test('live CDN script reports failure instead of inventing a network/consent/activation proof', async () => {
-  for (const issue of ['network', 'consent', 'active', 'metadata-consent', 'search', 'metadata', 'stale', 'repeat', 'draft-download', 'origin', 'update']) {
+  for (const issue of ['network', 'consent', 'content-pin', 'unsafe', 'legacy-guard', 'active', 'metadata-consent', 'search', 'metadata', 'stale', 'repeat', 'draft-download', 'origin', 'update']) {
     const env = environment('cdn-fetch', issue); await exercise(env.window, env.document, 'cdn-fetch');
     assert.ok(env.reports[0].error); assert.equal(env.reports[0].download_checked, undefined);
   }
@@ -78,7 +85,7 @@ test('discovery precedes CDN transfer and requires separate metadata consent and
   const env = environment('cdn-fetch'); await exercise(env.window, env.document, 'cdn-fetch');
   assert.equal(env.reports[0].discovery.no_jar_before_download, true);
   assert.equal(env.reports[0].discovery.stale_pin_rejected, true);
-  const firstDownload = env.calls.findIndex(([name]) => name === 'nova_mrpack_download');
+  const firstDownload = env.calls.findIndex(([name]) => name === 'nova_pack_instance_download');
   const lastPrepare = env.calls.findLastIndex(([name]) => name === 'nova_modrinth_prepare');
   assert.ok(lastPrepare > 0 && firstDownload > lastPrepare);
   for (const name of ['nova_modrinth_search', 'nova_modrinth_versions', 'nova_modrinth_prepare']) {

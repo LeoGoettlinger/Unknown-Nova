@@ -52,7 +52,7 @@ function environment(phase, issue = '') {
 test('live replacement script downloads two explicit versions, rechecks API identity, switches and rolls back without playing', async () => {
   for (const phase of ['live-replacement-forward','live-replacement-rollback','live-replacement-restore']) {
     const env = environment(phase);await exercise(env.window, env.document, phase, pin);
-    assert.equal(env.reports[0].error, undefined);assert.equal(env.reports[0].offline_commands_blocked, 11);assert.equal(env.reports[0].mod_executed, false);
+    assert.equal(env.reports[0].error, undefined);assert.equal(env.reports[0].offline_commands_blocked, 12);assert.equal(env.reports[0].mod_executed, false);
     assert.ok(!env.calls.some(([name]) => name === 'nova_play'));
     if (phase === 'live-replacement-forward') {assert.equal(env.reports[0].downloads.length, 2);assert.equal(env.reports[0].updates.length, 2);}
     else {assert.equal(env.reports[0].downloads, null);assert.equal(env.reports[0].updates, null);}
