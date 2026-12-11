@@ -142,11 +142,11 @@ Spielweltabnahme erweitert und für Linux bestätigt (Quellstand `8ab409c`, sieh
 
 Lokal 236 Tests/UI-Build/diff erfolgreich. Optionale Instanzmodauswahl/allgemeine Abhängigkeiten und weiterer Packumfang bleiben offen. Genauer Teilumfang und Grenzen siehe `VALIDATION.md`.
 
-### Optionale Mods für isolierte Packinstanzen (neue native Abnahme offen)
+### Optionale Mods für isolierte Packinstanzen (Drei-OS-/Linux-Spielabnahme bestanden)
 
 - [x] Standardmäßig abgewählt; nur bewusste optionale Client-Indexnamen, alle Pflichtmods unverändert zwingend; gewählte fehlende/abweichende Mods blockieren Installation.
 - [x] Vollständiger Inhaltspin plus exakter Installationsplanpin und neue Bestätigung binden Auswahl; vor Schreiben erneut Quellen/Metadaten prüfen; alte Instanzschema/-identitäten unverändert.
 - [x] UI trennt optionale Auswahl, separat zugestimmten Download, Installationsvorschau/-bestätigung und aktive Spielinstanz.
-- [ ] Neue Drei-OS-Rust-/Desktop-/Debugpaketabnahme und Linux-Spielweltstart mit explizit optionalem Harness bestätigen.
+- [x] Quellstand `82de7b3`, [48877416656](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48877416656): alle vier Jobs erfolgreich, neue Drei-OS-Rust-/Desktop-/installierte Debugpaketprüfungen bestanden. [Spielmatrix 48877416612](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48877416612) 8/9: Linux-Spielwelt mit explizit optionalem Harness gespeichert und nach Neustart offline wiedergeöffnet; öffentliche Windows-/Linux-Spieltests bestanden, erneut bekannter Mac-Intel-GLFW/Vulkan-Fehler. Kein beliebiger Modausführungs-/Mac-Spielnachweis.
 
 Lokal 241 Tests/UI-Build/diff erfolgreich. Allgemeine Versionsbereichs-/Abhängigkeitsauflösung und weiterer Packumfang bleiben offen; Details `VALIDATION.md`.
