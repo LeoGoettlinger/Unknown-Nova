@@ -31,7 +31,7 @@ export function overrideRequest(preview, confirmed) {
 
 // Distinct full-content pin: never substitute the legacy index/name-only pin.
 export function instanceDownloadRequest(sources, selected, consent) {
-  if (!sources || !/^[a-f0-9]{64}$/.test(sources.overrides?.source_sha256 || '') || !sources.overrides.files?.length || !sources.mods?.has_overrides) throw new Error('Vollständigen Packinhalt erneut prüfen');
+  if (!sources || !/^[a-f0-9]{64}$/.test(sources.overrides?.source_sha256 || '') || !Array.isArray(sources.overrides.files) || !Array.isArray(sources.mods?.files)) throw new Error('Vollständigen Packinhalt erneut prüfen');
   if (consent !== true) throw new Error('Modrinth-Datenverbindung ausdrücklich bestätigen');
   const names = Object.keys(selected).filter(name => selected[name]);
   if (!names.length || names.length > 128) throw new Error('Downloaddateien bewusst auswählen');

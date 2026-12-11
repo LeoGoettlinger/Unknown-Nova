@@ -724,6 +724,7 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
         if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some()
             && std::env::var("NOVA_NATIVE_SMOKE_PHASE").is_ok_and(|p| p == "game-create" || p == "game-restore") {
             ensure!(path.join("launcher-smoke-owned.txt").is_file(), "Missing disposable smoke ownership marker");
+            launch_smoke::prepare_phase(&path,&game)?;
             #[cfg(windows)]
             if let Some(opengl) = std::env::var_os("NOVA_SMOKE_OPENGL") {
                 let library = PathBuf::from(opengl).canonicalize()?;

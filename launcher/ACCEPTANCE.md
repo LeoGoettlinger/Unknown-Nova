@@ -150,3 +150,12 @@ Lokal 236 Tests/UI-Build/diff erfolgreich. Optionale Instanzmodauswahl/allgemein
 - [x] Quellstand `82de7b3`, [48877416656](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48877416656): alle vier Jobs erfolgreich, neue Drei-OS-Rust-/Desktop-/installierte Debugpaketprüfungen bestanden. [Spielmatrix 48877416612](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48877416612) 8/9: Linux-Spielwelt mit explizit optionalem Harness gespeichert und nach Neustart offline wiedergeöffnet; öffentliche Windows-/Linux-Spieltests bestanden, erneut bekannter Mac-Intel-GLFW/Vulkan-Fehler. Kein beliebiger Modausführungs-/Mac-Spielnachweis.
 
 Lokal 241 Tests/UI-Build/diff erfolgreich. Allgemeine Versionsbereichs-/Abhängigkeitsauflösung und weiterer Packumfang bleiben offen; Details `VALIDATION.md`.
+
+### Packs ohne Client-Seeds (Abnahme läuft)
+
+- [x] Interne vollständige Inhaltsprüfung/isolierte Installation ohne Overrides, eigenes leeres `game/`; volle Inhalts-/Planpins und separate Auswahl beibehalten.
+- [x] Datenquarantäne bleibt nichtleer, alte erforderliche-Mod-/Instanzformate bleiben erhalten.
+- [x] Native Drei-Instanz-/Neustart-/unabhängige Archiv-/Baumprüfung sowie seedlose echte Linux-Weltfixture erweitert; lokal 246 Tests/UI-Build/diff bestanden.
+- [ ] Neue Rust-/native Drei-OS-/Debugpaket-Abnahme und echter seedloser Linux-Spielweltstart/Offline-Neustart für diesen Stand. Frühere Erfolge gelten nicht als neue Abnahme.
+
+Launcher bleibt vor Modulentwicklung; allgemeiner Solver/weiterer Packumfang und bekannte Mac-Grafik-/Konto-/Signier-/physische Abnahmen offen.

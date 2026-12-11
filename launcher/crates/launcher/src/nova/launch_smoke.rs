@@ -14,6 +14,34 @@ fn authorization(token: &str) -> Result<reqwest::header::HeaderValue> {
     header.set_sensitive(true); Ok(header)
 }
 
+// No seed files are needed by production installation. The disposable harness
+// alone needs a phase marker, initialized AFTER install but BEFORE spawning Java.
+fn phase_marker(game:&std::path::Path,phase:&str,allow_empty_fixture:bool)->Result<()> {
+    use std::io::Write;
+    ensure!(["create","restore"].contains(&phase),"Invalid game fixture phase");
+    let marker=game.join("launcher-game-phase.txt");unknown_nova_core::regular_path(&marker)?;
+    if marker.try_exists()? {
+        let meta=fs::symlink_metadata(&marker)?;
+        ensure!(meta.is_file() && meta.len()<=16 && fs::read_to_string(&marker)?==phase,"Unexpected game phase marker; never overwritten");
+    } else {
+        ensure!(allow_empty_fixture && phase=="create" && fs::read_dir(game)?.next().is_none(),"Only a new empty disposable fixture may receive a phase marker");
+        let mut file=fs::OpenOptions::new().write(true).create_new(true).open(marker)?;
+        file.write_all(phase.as_bytes())?;file.sync_all()?;
+    }
+    Ok(())
+}
+pub fn prepare_phase(base:&std::path::Path,game:&std::path::Path)->Result<()> {
+    ensure!(super::root()?==base,"Wrong disposable fixture root");
+    ensure!(fs::read(base.join("launcher-smoke-owned.txt"))?==b"Unknown Nova disposable launcher-to-world CI data v1\n","Invalid fixture ownership");
+    let phase=std::env::var("NOVA_NATIVE_SMOKE_PHASE")?;
+    let phase=phase.strip_prefix("game-").context("Invalid fixture phase")?;
+    let (resolved,_)=unknown_nova_core::modpacks::instances::launch(base)?;
+    ensure!(resolved==game,"Fixture does not match actual selected game");
+    let source=fs::read_to_string(base.join("launcher-smoke-source.txt"))?;
+    ensure!(["fixture","public"].contains(&source.as_str()),"Unknown fixture source");
+    phase_marker(game,phase,source=="fixture" && unknown_nova_core::modpacks::instances::selected(base)?.is_some())
+}
+
 pub fn setup(app: &mut tauri::App, phase: &str) -> Result<()> {
     ensure!(["game-create", "game-restore"].contains(&phase), "Invalid launcher game phase");
     let base = super::root()?.canonicalize()?;
@@ -97,6 +125,16 @@ pub fn setup(app: &mut tauri::App, phase: &str) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
+    #[test] fn phase_marker_only_initializes_empty_fixture_and_never_overwrites() {
+        let dir=tempfile::tempdir().unwrap();let game=dir.path().canonicalize().unwrap();
+        assert!(super::phase_marker(&game,"create",false).is_err());
+        assert!(super::phase_marker(&game,"restore",true).is_err());
+        std::fs::write(game.join("foreign.txt"),b"keep").unwrap();assert!(super::phase_marker(&game,"create",true).is_err());
+        std::fs::remove_file(game.join("foreign.txt")).unwrap();super::phase_marker(&game,"create",true).unwrap();
+        assert_eq!(std::fs::read(game.join("launcher-game-phase.txt")).unwrap(),b"create");
+        super::phase_marker(&game,"create",false).unwrap();assert!(super::phase_marker(&game,"restore",true).is_err());
+        assert_eq!(std::fs::read(game.join("launcher-game-phase.txt")).unwrap(),b"create");
+    }
     #[test] fn ci_header_is_sensitive_and_never_accepts_controls_or_arbitrary_headers() {
         let header = super::authorization("test_only_fake_token_123").unwrap();
         assert!(super::authorization("test_only.fake-token~123+/==").is_ok());

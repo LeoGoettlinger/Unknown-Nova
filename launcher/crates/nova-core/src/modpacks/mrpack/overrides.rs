@@ -37,6 +37,13 @@ fn allowed(path: &str) -> Result<()> {
 }
 fn directory(root:&Path)->PathBuf {root.join("pack-preparations")}
 pub fn preview(root:&Path, index:&[u8], payloads:&[Payload])->Result<Preview> {
+    let plan=pack_preview(root,index,payloads)?;
+    ensure!(!plan.files.is_empty(),"Mindestens eine vorbereitbare Client-Override-Datei erforderlich");
+    Ok(plan)
+}
+/// Full archive inspection for pack instances: zero client seeds is legitimate.
+/// Quarantine preview/prepare above still require real client data.
+pub(crate) fn pack_preview(root:&Path, index:&[u8], payloads:&[Payload])->Result<Preview> {
     ensure!(payloads.len()<=4096,"Zu viele ZIP-Einträge");
     let names=payloads.iter().map(|p|p.name.clone()).collect::<Vec<_>>();
     let pack=super::preview(root,index,&names)?;
@@ -61,7 +68,7 @@ pub fn preview(root:&Path, index:&[u8], payloads:&[Payload])->Result<Preview> {
     source.sort_by(|a,b|a.0.cmp(b.0));
     let mut replacements=0;
     for (path,file) in client {if common.insert(path,file).is_some(){replacements+=1;}}
-    ensure!(!common.is_empty() && common.len()<=128,"1 bis 128 vorbereitbare Client-Override-Dateien erforderlich");
+    ensure!(common.len()<=128,"Maximal 128 vorbereitbare Client-Override-Dateien");
     let paths=common.keys().collect::<Vec<_>>();let mut aliases=HashSet::new();
     for path in &paths {ensure!(aliases.insert(path.to_ascii_lowercase()),"Groß-/Kleinschreibung bei Overridezielen mehrdeutig");
         ensure!(!paths.iter().any(|other|*other!=*path && other.to_ascii_lowercase().starts_with(&(path.to_ascii_lowercase()+"/"))),"Datei-/Verzeichniskollision bei Overridezielen");}

@@ -196,6 +196,19 @@ mod tests {
         assert_eq!(fs::read(super::super::super::directory(root.path()).join("extra.jar")).unwrap(),b"keep");
     }
     #[test]
+    fn index_only_full_content_download_plan_uses_distinct_pin_and_preserves_legacy_plain_path() {
+        let root=root();let bytes=index();let mut data=vec![super::super::overrides::Payload{name:"modrinth.index.json".into(),bytes:bytes.clone()}];
+        let sources=crate::modpacks::instances::sources(root.path(),&bytes,&data).unwrap();
+        assert!(sources.overrides.files.is_empty());assert!(!sources.mods.has_overrides);assert!(sources.mods.files[0].downloadable);
+        let selected=vec!["Extra.jar".into()];
+        assert_eq!(instance_plan(root.path(),&bytes,&data,&sources.overrides.source_sha256,&selected).unwrap().len(),1);
+        assert!(instance_plan(root.path(),&bytes,&data,&sources.mods.source_sha256,&selected).is_err());
+        assert_eq!(plan(root.path(),&bytes,&["modrinth.index.json".into()],&sources.mods.source_sha256,&selected).unwrap().len(),1);
+        data.push(super::super::overrides::Payload{name:"server-overrides/config/a.json".into(),bytes:b"{}".to_vec()});
+        assert!(instance_plan(root.path(),&bytes,&data,&sources.overrides.source_sha256,&selected).is_err());
+        assert!(!super::super::super::directory(root.path()).exists());
+    }
+    #[test]
     fn only_expected_cdn_routes_are_approved() {
         assert!(approved_url(URL).is_ok());
         assert!(approved_url("https://cdn.modrinth.com/data/P/versions/V/sodium%2Bmc26.2.jar").is_ok());

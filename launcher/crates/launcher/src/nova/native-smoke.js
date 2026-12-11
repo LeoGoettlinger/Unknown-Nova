@@ -68,7 +68,7 @@ async function (phase) {
       await invoke('nova_pack_instance_select', {id: installedInstance.id});
     } else {
       const restored = instanceBefore.entries.find(e => e.name === instancePlan.pack.name);
-      assert(instanceBefore.entries.length === 2 && restored && instanceBefore.selected === restored.id, 'Instance selection/copies did not survive restart');
+      assert(instanceBefore.entries.length === 3 && restored && instanceBefore.selected === restored.id, 'Instance selection/copies did not survive restart');
       installedInstance = restored;
     }
     let repeatRejected = false; try { await invoke('nova_pack_instance_install', overrideArgs); } catch { repeatRejected = true; }
@@ -107,6 +107,25 @@ async function (phase) {
     assert(optionalRepeatRejected,'Optional instance overwritten');
     await invoke('nova_pack_instance_select',{id:optionalInstance.id});
     assert((await invoke('nova_pack_instances')).selected === optionalInstance.id,'Optional instance could not be selected');
+    await invoke('nova_pack_instance_select',{id:originalSelection});
+    const plainArgs={archivePath:`${initial.data_path}/import-plain.mrpack`,optionalFiles:[]};
+    const plainSources=await invoke('nova_pack_instance_sources',plainArgs);
+    assert(plainSources.overrides.files.length===0 && !plainSources.mods.has_overrides,'Plain source inspection failed');
+    const plainChoice=await invoke('nova_pack_instance_options_preview',plainArgs);
+    assert(plainChoice.plan.overrides.files.length===0 && plainChoice.plan.pack.mods.length===1 && plainChoice.optional_files.length===0,'Plain plan omitted required mod/introduced seeds');
+    const plainInstall={...plainArgs,sourceSha256:plainChoice.plan.overrides.source_sha256,planSha256:plainChoice.plan_sha256,confirmed:true};
+    for (const change of [{confirmed:false},{sourceSha256:plainSources.mods.source_sha256},{planSha256:'0'.repeat(64)}]) {
+      let rejected=false;try {await invoke('nova_pack_instance_options_install',{...plainInstall,...change});} catch {rejected=true;}
+      assert(rejected,'Plain installation accepted missing consent/index-only pin/stale plan');
+    }
+    let quarantineRejected=false;try {await invoke('nova_mrpack_overrides_prepare',{archivePath:plainArgs.archivePath,sourceSha256:plainInstall.sourceSha256,confirmed:true});} catch {quarantineRejected=true;}
+    assert(quarantineRejected,'Data quarantine accepted an empty client-data preparation');
+    const plainInstance=phase==='fresh' ? await invoke('nova_pack_instance_options_install',plainInstall) : (await invoke('nova_pack_instances')).entries.find(e=>e.name===plainChoice.plan.pack.name);
+    assert(plainInstance?.id===plainChoice.plan_sha256 && (await invoke('nova_pack_instances')).selected===originalSelection,'Plain installation auto-selected or failed restart');
+    let plainRepeatRejected=false;try {await invoke('nova_pack_instance_options_install',plainInstall);} catch {plainRepeatRejected=true;}
+    assert(plainRepeatRejected,'Plain instance overwritten');
+    await invoke('nova_pack_instance_select',{id:plainInstance.id});
+    assert((await invoke('nova_pack_instances')).selected===plainInstance.id,'Plain instance selection failed');
     await invoke('nova_pack_instance_select',{id:originalSelection});
     const mods = await invoke('nova_modpack_status');
     const extra = mods.files.find(row => row.artifact.file === 'Smoke-Extra.jar');
@@ -201,7 +220,7 @@ async function (phase) {
       assert(Array.isArray(candidates) && candidates.every(p => p.live_injection_available === false && !('cmd' in p) && !('args' in p)), 'Process scan leaked arguments or claimed injection');
       await invoke('nova_logout');
     }
-    await report({initial, status: await invoke('nova_status'), offline_commands_blocked: 12, local_profile_checked: true, modpack_checked: true, library_checked: true, mrpack_checked: true, download_guards_checked: true, optional_checked: true, optional_instance: optionalInstance, optional_choice: optionalChoice, instances_checked: true, installed_instance: installedInstance, instance_plan: instancePlan, overrides_checked: true, override_prepared: overridePrepared, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
+    await report({initial, status: await invoke('nova_status'), offline_commands_blocked: 12, local_profile_checked: true, modpack_checked: true, library_checked: true, mrpack_checked: true, download_guards_checked: true, plain_checked: true, plain_instance: plainInstance, plain_choice: plainChoice, optional_checked: true, optional_instance: optionalInstance, optional_choice: optionalChoice, instances_checked: true, installed_instance: installedInstance, instance_plan: instancePlan, overrides_checked: true, override_prepared: overridePrepared, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
   } catch (e) {
     await report({error: String(e)});
   }

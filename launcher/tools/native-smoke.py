@@ -14,7 +14,7 @@ SENTINEL = Path('instances/default/saves/foreign-world/sentinel.txt')
 
 def validate(value, phase, data):
     before_ram, before_offline, after_ram, after_offline = PHASES[phase]
-    if value.get('phase') != phase or value.get('offline_commands_blocked') != 12 or value.get('local_profile_checked') is not True or value.get('modpack_checked') is not True or value.get('library_checked') is not True or value.get('mrpack_checked') is not True or value.get('download_guards_checked') is not True or value.get('overrides_checked') is not True or value.get('instances_checked') is not True or value.get('optional_checked') is not True:
+    if value.get('phase') != phase or value.get('offline_commands_blocked') != 12 or value.get('local_profile_checked') is not True or value.get('modpack_checked') is not True or value.get('library_checked') is not True or value.get('mrpack_checked') is not True or value.get('download_guards_checked') is not True or value.get('overrides_checked') is not True or value.get('instances_checked') is not True or value.get('optional_checked') is not True or value.get('plain_checked') is not True:
         raise ValueError('Missing native offline gate checks')
     for name, ram, offline in [('initial', before_ram, before_offline), ('status', after_ram, after_offline)]:
         status = value[name]
@@ -110,6 +110,25 @@ def verify_optional_instance(data, entry, choice):
     if {p.relative_to(target).as_posix() for p in target.rglob('*') if p.is_file()}!=expected: raise ValueError('Unexpected optional instance files')
 
 
+def verify_plain_instance(data, entry, choice):
+    plan=choice['plan'];identity=plan_identity(plan);target=data/'pack-instances'/identity
+    if choice.get('optional_files')!=[] or choice.get('plan_sha256')!=identity: raise ValueError('Plain plan pin/options differ')
+    if entry!={'id':identity,'name':'Native Plain Pack','directory':str(target/'game')}: raise ValueError('Plain target differs')
+    if (data/'pack-instances').is_symlink() or target.is_symlink() or any(p.is_symlink() for p in target.rglob('*')): raise ValueError('Plain symlink')
+    with zipfile.ZipFile(data/'import-plain.mrpack') as archive:
+        if archive.namelist()!=['modrinth.index.json']: raise ValueError('Unexpected plain archive payload')
+        raw=archive.read('modrinth.index.json');index=json.loads(raw)
+    content_pin=hashlib.sha256(json.dumps([[['modrinth.index.json',len(raw),hashlib.sha256(raw).hexdigest()]],[],0,0],separators=(',', ':')).encode()).hexdigest()
+    if plan['overrides']!={'source_sha256':content_pin,'name':index['name'],'version':index['versionId'],'files':[],'server_files':0,'client_replacements':0}: raise ValueError('Plain full content pin differs')
+    jar=(data/'custom-mods/26.2/Smoke-Extra.jar').read_bytes();item=next(f for f in index['files'] if f['path']=='mods/Smoke-Extra.jar')
+    if len(jar)!=item['fileSize'] or hashlib.sha512(jar).hexdigest()!=item['hashes']['sha512']: raise ValueError('Plain source hash differs')
+    artifact={'file':'Smoke-Extra.jar','sha256':hashlib.sha256(jar).hexdigest(),'size':len(jar)}
+    if plan['schema']!=1 or plan['pack']!={'schema':1,'name':index['name'],'minecraft':'26.2','loader':'fabric','mods':[artifact]}: raise ValueError('Plain mod selection differs')
+    if json.loads((target/'installation.json').read_text(encoding='utf-8'))!=plan or (target/'custom-mods/26.2/Smoke-Extra.jar').read_bytes()!=jar: raise ValueError('Plain descriptor/copy differs')
+    if {p.relative_to(target).as_posix() for p in target.rglob('*') if p.is_file()}!={'installation.json','custom-mods/26.2/Smoke-Extra.jar'}: raise ValueError('Unexpected plain files')
+    if not (target/'game').is_dir() or list((target/'game').iterdir()): raise ValueError('Plain game directory not empty')
+
+
 def run(binary, data):
     binary = binary.resolve(strict=True)
     data = data.resolve()
@@ -153,6 +172,9 @@ def run(binary, data):
     with zipfile.ZipFile(data/'import-options.mrpack','w',compression=zipfile.ZIP_DEFLATED) as archive:
         archive.writestr('modrinth.index.json',json.dumps(optional_index))
         archive.writestr('overrides/config/optional.json','{"optional":true}')
+    plain_index=json.loads(json.dumps(index));plain_index['name']='Native Plain Pack'
+    with zipfile.ZipFile(data/'import-plain.mrpack','w',compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr('modrinth.index.json',json.dumps(plain_index))
     archive_originals = {p.name: p.read_bytes() for p in data.glob('*.mrpack')}
 
     for phase in PHASES:
@@ -184,8 +206,9 @@ def run(binary, data):
         if {p.name: p.read_bytes() for p in mods.iterdir()} != originals: raise ValueError('Custom JARs changed')
         if sentinel.read_text(encoding='utf-8') != 'retain-user-data': raise ValueError('Foreign world changed')
         verify_preparation(data, value['override_prepared'])
-        verify_instance(data, value['installed_instance'], value['instance_plan'], phase, expected_count=2)
+        verify_instance(data, value['installed_instance'], value['instance_plan'], phase, expected_count=3)
         verify_optional_instance(data, value['optional_instance'], value['optional_choice'])
+        verify_plain_instance(data, value['plain_instance'], value['plain_choice'])
         print(f'PASS real native UI/IPC: {phase}, persistent settings, local profiles and twelve offline gates', flush=True)
 
 

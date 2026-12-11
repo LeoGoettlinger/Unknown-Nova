@@ -129,3 +129,9 @@ test('optional selection clears plan and consent; install submits bound archive 
   assert.match(source, /instanceInstallRequest\(instancePlan, instanceSources, instanceOptions, instanceConfirmed\)/);
   assert.match(source, /instancePlan.plan_sha256/);
 });
+
+test('isolated pack UI explicitly accepts archives with or without client seed data', () => {
+  assert.match(source,/mit oder ohne zulässige Client-Override-Daten/);
+  assert.match(source,/Ohne Overrides ist ebenfalls eine eigene Instanz möglich/);
+  assert.doesNotMatch(source,/mindestens eine zulässige Client-Override-Datei/);
+});

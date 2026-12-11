@@ -71,7 +71,7 @@ def validate(value, phase, data, source='fixture'):
     if not (source == 'public' and phase == 'create') and value['initial']['installed'] != before_play:
         raise ValueError('Unexpected installation change')
     if value.get('modpack_checked') is not True or value.get('files_verified') is not True or value.get('mrpack_checked') is not True: raise ValueError('Missing real modpack selection proof')
-    if source == 'fixture' and value.get('optional_checked') is not True: raise ValueError('Missing explicit optional harness selection proof')
+    if source == 'fixture' and (value.get('optional_checked') is not True or value.get('plain_checked') is not True): raise ValueError('Missing explicit optional harness selection proof')
     if value.get('source') != source or value.get('offline_commands_blocked') != (12 if phase == 'restore' else 0):
         raise ValueError('Missing input-source or native offline-gate proof')
 
@@ -142,7 +142,6 @@ def run(binary, data, phase, release=None, harness=None, source='fixture'):
         if source == 'fixture': index['files'][0]['env'] = {'client':'optional','server':'unsupported'}
         with zipfile.ZipFile(data/'world-harness.mrpack', 'w', compression=zipfile.ZIP_DEFLATED) as archive:
             archive.writestr('modrinth.index.json', json.dumps(index))
-            if source == 'fixture': archive.writestr('overrides/config/launcher-game-phase.txt', 'create')
 
         sentinel = data/SENTINEL
         sentinel.parent.mkdir(parents=True)
@@ -229,7 +228,7 @@ def execute_phase(binary, data, phase, source):
         pack = plan['pack']
         if (data/'active-modpack.json').exists(): raise ValueError('Isolated pack touched standard mod selection')
         if (data/'instances/default/saves/nova-launcher-disposable').exists(): raise ValueError('World created in default instead of isolated instance')
-        if (game/'config/launcher-game-phase.txt').read_text(encoding='utf-8') != 'create': raise ValueError('Pack seed not installed/preserved')
+        if plan['overrides']['files'] or plan['overrides']['server_files'] or plan['overrides']['client_replacements']: raise ValueError('Plain pack unexpectedly contains seeds')
     else:
         pack = json.loads((data/'active-modpack.json').read_text(encoding='utf-8'))
     harness = data/'custom-mods/26.2/unknown-nova-launcher-harness.jar'
@@ -241,6 +240,11 @@ def execute_phase(binary, data, phase, source):
         if copy.read_bytes() != harness.read_bytes(): raise ValueError('Installed harness mod copy differs')
     with zipfile.ZipFile(data/'world-harness.mrpack') as archive:
         index = json.loads(archive.read('modrinth.index.json'))
+        if source == 'fixture':
+            if archive.namelist() != ['modrinth.index.json']: raise ValueError('Plain world archive contains extra payload')
+            content = archive.read('modrinth.index.json')
+            expected_pin = hashlib.sha256(json.dumps([[['modrinth.index.json',len(content),hashlib.sha256(content).hexdigest()]],[],0,0],separators=(',', ':')).encode()).hexdigest()
+            if plan['overrides']['source_sha256'] != expected_pin: raise ValueError('Plain world content pin differs')
     entry = index['files'][0]
     if source == 'fixture' and entry.get('env') != {'client':'optional','server':'unsupported'}: raise ValueError('World harness was not explicitly optional')
     if entry['fileSize'] != harness.stat().st_size or entry['hashes']['sha512'] != hashlib.sha512(harness.read_bytes()).hexdigest():

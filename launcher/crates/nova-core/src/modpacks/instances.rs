@@ -36,7 +36,7 @@ fn write_new(path: &Path, data: &[u8]) -> Result<()> {
 #[derive(Serialize)]
 pub struct Sources {pub overrides: overrides::Preview, pub mods: super::mrpack::Preview}
 pub fn sources(root:&Path,index:&[u8],payloads:&[overrides::Payload])->Result<Sources> {
-    let overrides=overrides::preview(root,index,payloads)?;
+    let overrides=overrides::pack_preview(root,index,payloads)?;
     let mods=super::mrpack::preview(root,index,&payloads.iter().map(|p|p.name.clone()).collect::<Vec<_>>())?;
     Ok(Sources {overrides, mods})
 }
@@ -94,6 +94,7 @@ fn install_plan(root:&Path,plan:Plan,payloads:&[overrides::Payload])->Result<Ent
     // Revalidate all source hashes before the first destination write.
     let paths=super::checked_paths(root,&plan.pack)?;
     fs::create_dir(&dir)?;
+    fs::create_dir(dir.join("game"))?;
     for (artifact,source) in plan.pack.mods.iter().zip(paths) {
         let bytes=read_bytes(&source,128*1024*1024)?;
         ensure!(bytes.len() as u64==artifact.size && crate::sha256(&bytes)==artifact.sha256,"Modquelle verändert");
@@ -240,6 +241,43 @@ mod tests {
         assert_eq!(forward.plan,backward.plan);assert_eq!(forward.plan_sha256,backward.plan_sha256);assert_eq!(forward.optional_files,backward.optional_files);
         fs::remove_file(super::super::directory(root).join("Extra.jar")).unwrap();
         assert!(preview_options(root,&i,&p,&forward.optional_files).is_err());assert!(!base(root).exists());
+    }
+    #[test] fn index_only_pack_installs_an_empty_game_directory_but_quarantine_stays_nonempty() {
+        let (r,i,mut p)=fixture();let root=r.path();p.retain(|p|p.name=="modrinth.index.json");
+        let sources=sources(root,&i,&p).unwrap();assert!(sources.overrides.files.is_empty());assert!(!sources.mods.has_overrides);
+        assert_ne!(sources.mods.source_sha256,sources.overrides.source_sha256);
+        assert!(overrides::preview(root,&i,&p).is_err());
+        assert!(overrides::prepare(root,&i,&p,&sources.overrides.source_sha256,true).is_err());assert!(!root.join("pack-preparations").exists());
+        let choice=preview_options(root,&i,&p,&[]).unwrap();
+        assert!(install_options(root,&i,&p,&sources.mods.source_sha256,&choice.plan_sha256,&[],true).is_err());assert!(!base(root).exists());
+        let entry=install_options(root,&i,&p,&sources.overrides.source_sha256,&choice.plan_sha256,&[],true).unwrap();
+        let game=Path::new(&entry.directory);assert!(game.is_dir());assert_eq!(fs::read_dir(game).unwrap().count(),0);
+        assert_eq!(selected(root).unwrap(),None);select(root,Some(&entry.id)).unwrap();
+        let (resolved,mods)=launch(root).unwrap();assert_eq!(resolved,game);assert_eq!(mods.len(),1);assert_eq!(fs::read(&mods[0]).unwrap(),b"fixture");
+        assert!(install_options(root,&i,&p,&sources.overrides.source_sha256,&choice.plan_sha256,&[],true).is_err());
+        select(root,None).unwrap();assert!(launch(root).unwrap().0.ends_with("instances/default"));
+    }
+    #[test] fn directory_only_seeds_and_unselected_optional_mods_allow_empty_plan() {
+        let (r,i,_)=fixture();let root=r.path();let mut value:serde_json::Value=serde_json::from_slice(&i).unwrap();
+        value["files"][0]["env"]=serde_json::json!({"client":"optional","server":"unsupported"});
+        let i=serde_json::to_vec(&value).unwrap();
+        let p=vec![overrides::Payload{name:"modrinth.index.json".into(),bytes:i.clone()},overrides::Payload{name:"overrides/config/".into(),bytes:vec![]}];
+        fs::remove_file(super::super::directory(root).join("Extra.jar")).unwrap();
+        let choice=preview_options(root,&i,&p,&[]).unwrap();assert!(choice.plan.pack.mods.is_empty());assert!(choice.plan.overrides.files.is_empty());
+        assert!(preview_options(root,&i,&p,&["Extra.jar".into()]).is_err());assert!(overrides::preview(root,&i,&p).is_err());
+        let entry=install_options(root,&i,&p,&choice.plan.overrides.source_sha256,&choice.plan_sha256,&[],true).unwrap();
+        assert_eq!(fs::read_dir(&entry.directory).unwrap().count(),0);select(root,Some(&entry.id)).unwrap();assert!(launch(root).unwrap().1.is_empty());
+        assert_eq!(catalog(root).unwrap().entries.len(),1);
+    }
+    #[test] fn server_only_payloads_are_bound_but_not_seeded_and_unsafe_client_data_still_rejects() {
+        let (r,i,mut p)=fixture();let root=r.path();p.retain(|p|p.name=="modrinth.index.json");
+        let plain=preview_options(root,&i,&p,&[]).unwrap();
+        p.push(overrides::Payload{name:"server-overrides/config/server.json".into(),bytes:b"{}".to_vec()});
+        let server=preview_options(root,&i,&p,&[]).unwrap();assert_eq!(server.plan.overrides.server_files,1);assert!(server.plan.overrides.files.is_empty());
+        assert_ne!(plain.plan.overrides.source_sha256,server.plan.overrides.source_sha256);
+        assert!(install_options(root,&i,&p,&plain.plan.overrides.source_sha256,&plain.plan_sha256,&[],true).is_err());assert!(!base(root).exists());
+        p.push(overrides::Payload{name:"overrides/config/script.js".into(),bytes:b"never execute".to_vec()});assert!(sources(root,&i,&p).is_err());assert!(!base(root).exists());p.pop();
+        let entry=install_options(root,&i,&p,&server.plan.overrides.source_sha256,&server.plan_sha256,&[],true).unwrap();assert_eq!(fs::read_dir(&entry.directory).unwrap().count(),0);
     }
     #[cfg(unix)] #[test] fn symlink_instance_parent_never_writes_outside_root() {
         let (r,i,p)=fixture();let foreign=tempfile::tempdir().unwrap();

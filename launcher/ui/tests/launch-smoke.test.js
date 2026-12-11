@@ -16,7 +16,7 @@ function environment(phase, {fail = false, preview = false, ready = true, accoun
     calls.push([name, args]);
     if (name.startsWith('nova_modrinth_')) throw 'Offline-Modus aktiv';
     if (name === 'nova_modpack_status') return {pack, files: [{artifact, present: modIssue !== 'missing', changed: modIssue === 'changed', enabled: pack.mods.length === 1}]};
-    if (name === 'nova_pack_instance_options_preview') return {plan_sha256: 'b'.repeat(64), optional_files: args.optionalFiles, plan: {pack: {...pack, mods: modIssue === 'mrpack' || args.optionalFiles.length === 0 ? [] : [artifact]}, overrides: {source_sha256: 'a'.repeat(64), files: [{path: 'config/launcher-game-phase.txt'}]}}};
+    if (name === 'nova_pack_instance_options_preview') return {plan_sha256: 'b'.repeat(64), optional_files: args.optionalFiles, plan: {pack: {...pack, mods: modIssue === 'mrpack' || args.optionalFiles.length === 0 ? [] : [artifact]}, overrides: {source_sha256: 'a'.repeat(64), files: [],server_files:0,client_replacements:0}}};
     if (name === 'nova_pack_instances') return {selected: instanceSelected, entries: instanceInstalled ? [entry] : []};
     if (name === 'nova_pack_instance_options_install') { instanceInstalled = true; return entry; }
     if (name === 'nova_pack_instance_select') { instanceSelected = args.id; return; }
@@ -118,4 +118,12 @@ test('fixture world harness is optional and requires explicit pinned selection b
   assert.deepEqual(previews.map(([,args])=>args.optionalFiles),[[],['unknown-nova-launcher-harness.jar']]);
   const install=env.calls.find(([name])=>name==='nova_pack_instance_options_install')[1];
   assert.equal(install.planSha256,'b'.repeat(64));assert.deepEqual(install.optionalFiles,['unknown-nova-launcher-harness.jar']);
+});
+
+test('fixture world uses a seedless pack while keeping explicit optional harness selection', async()=>{
+  const env=environment('game-create');await exercise(env.window,env.document,'game-create');
+  assert.equal(env.reports[0].plain_checked,true);assert.equal(env.reports[0].optional_checked,true);
+  const native=await readFile(new URL('../../crates/launcher/src/nova/launch_smoke.rs',import.meta.url),'utf8');
+  assert.match(native,/create_new\(true\)/);assert.match(native,/Only a new empty disposable fixture/);
+  assert.match(native,/Fixture does not match actual selected game/);
 });

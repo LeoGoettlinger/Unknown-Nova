@@ -59,7 +59,7 @@ test('instance downloads use the full payload pin, explicit selection and separa
   const sources = {overrides: {source_sha256: 'd'.repeat(64), files: [{path: 'config/test.json'}]}, mods: {has_overrides: true, source_sha256: 'c'.repeat(64), files: [{file: 'Required.jar', downloadable: true, download_size: 10, artifact: null}]}};
   assert.deepEqual(instanceDownloadRequest(sources, {'Required.jar': true}, true), {sourceSha256: 'd'.repeat(64), files: ['Required.jar'], consent: true});
   for (const [selected, consent] of [[{}, true], [{'Required.jar': true}, false], [{'Unknown.jar': true}, true]]) assert.throws(() => instanceDownloadRequest(sources, selected, consent));
-  for (const change of [v => v.overrides.source_sha256 = '', v => v.overrides.files = [], v => v.mods.has_overrides = false, v => v.mods.files[0].artifact = {}, v => v.mods.files[0].downloadable = false, v => v.mods.files[0].download_size = 513*1024*1024]) {
+  for (const change of [v => v.overrides.source_sha256 = '', v => v.overrides.files = null, v => v.mods.files = null, v => v.mods.files[0].artifact = {}, v => v.mods.files[0].downloadable = false, v => v.mods.files[0].download_size = 513*1024*1024]) {
     const value = structuredClone(sources);change(value);assert.throws(() => instanceDownloadRequest(value, {'Required.jar': true}, true));
   }
   assert.throws(() => instanceDownloadRequest(null, {}, true));
@@ -77,4 +77,14 @@ test('optional client mods default empty, reject required/server/unknown names a
   assert.throws(() => instanceInstallRequest(choice,sources,{},true));
   assert.throws(() => instanceInstallRequest({...choice,plan_sha256:''},sources,{'Optional.jar':true},true));
   assert.throws(() => instanceInstallRequest({...choice,plan:{overrides:{source_sha256:'c'.repeat(64)}}},sources,{'Optional.jar':true},true));
+});
+
+test('plain pack sources with zero seeds keep full-content download consent distinct from legacy index pin and quarantine', async () => {
+  const {instanceDownloadRequest,overrideRequest,instanceInstallRequest} = await import('../src/lib/mrpack.js');
+  const sources={overrides:{source_sha256:'a'.repeat(64),files:[]},mods:{has_overrides:false,source_sha256:'b'.repeat(64),files:[{file:'Plain.jar',required:true,downloadable:true,download_size:7,artifact:null}]}};
+  assert.deepEqual(instanceDownloadRequest(sources,{'Plain.jar':true},true),{sourceSha256:'a'.repeat(64),files:['Plain.jar'],consent:true});
+  assert.throws(()=>instanceDownloadRequest(sources,{'Plain.jar':true},false));
+  assert.throws(()=>overrideRequest(sources.overrides,true));
+  const choice={plan:{overrides:sources.overrides},plan_sha256:'c'.repeat(64),optional_files:[]};
+  assert.deepEqual(instanceInstallRequest(choice,sources,{},true),{sourceSha256:'a'.repeat(64),planSha256:'c'.repeat(64),optionalFiles:[],confirmed:true});
 });

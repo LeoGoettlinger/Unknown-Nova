@@ -40,7 +40,7 @@ async function (phase, source = 'fixture') {
       assert(defaults.plan.pack.mods.length === 0 && defaults.optional_files.length === 0, 'Optional world harness implicitly selected');
       const choice = await invoke('nova_pack_instance_options_preview', {...args, optionalFiles: ['unknown-nova-launcher-harness.jar']});
       const plan = choice.plan;
-      assert(plan.pack.mods.length === 1 && plan.pack.mods[0].sha256 === harness.artifact.sha256 && plan.overrides.files.some(f => f.path === 'config/launcher-game-phase.txt'), 'Isolated world harness preview failed');
+      assert(plan.pack.mods.length === 1 && plan.pack.mods[0].sha256 === harness.artifact.sha256 && plan.overrides.files.length === 0 && plan.overrides.server_files === 0 && plan.overrides.client_replacements === 0, 'Isolated world harness preview failed');
       let instances = await invoke('nova_pack_instances');
       assert(modCatalog.pack.mods.length === 0 && !harness.enabled, 'Isolated pack changed standard mod selection');
       if (phase === 'game-create') {
@@ -65,6 +65,6 @@ async function (phase, source = 'fixture') {
     const verified = await invoke('nova_verify_files');
     assert(verified.managed_files === 4 && verified.additional_mods === 1, 'File verification omitted managed/selected mods');
     await invoke('nova_play', {offline: phase === 'game-restore'});
-    await report({launched: true, source, instance_id: instanceId, optional_checked: source === 'fixture', modpack_checked: true, mrpack_checked: true, files_verified: true, modpack, offline_commands_blocked: phase === 'game-restore' ? 12 : 0, installed_before_play: installedBeforePlay, initial, status: await invoke('nova_status')});
+    await report({launched: true, source, instance_id: instanceId, optional_checked: source === 'fixture', plain_checked: source === 'fixture', modpack_checked: true, mrpack_checked: true, files_verified: true, modpack, offline_commands_blocked: phase === 'game-restore' ? 12 : 0, installed_before_play: installedBeforePlay, initial, status: await invoke('nova_status')});
   } catch (e) { await report({error: String(e)}); }
 }
