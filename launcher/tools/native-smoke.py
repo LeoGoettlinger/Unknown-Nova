@@ -51,7 +51,15 @@ def verify_preparation(data, prepared):
 
 
 def verify_instance(data, entry, plan, phase):
-    raw = json.dumps(plan, separators=(',', ':'), ensure_ascii=False).encode()
+    # The Tauri event is a serde_json::Value: its object keys are sorted. Rebuild
+    # the typed Rust struct order rather than hashing the transport's key order.
+    seed = plan['overrides']; pack = plan['pack']
+    ordered_seed = {key: seed[key] for key in ('source_sha256','name','version','files','server_files','client_replacements')}
+    ordered_seed['files'] = [{key: f[key] for key in ('path','source','size','sha256')} for f in seed['files']]
+    ordered_pack = {key: pack[key] for key in ('schema','name','minecraft','loader','mods')}
+    ordered_pack['mods'] = [{key: f[key] for key in ('file','sha256','size')} for f in pack['mods']]
+    canonical = {'schema': plan['schema'], 'overrides': ordered_seed, 'pack': ordered_pack}
+    raw = json.dumps(canonical, separators=(',', ':'), ensure_ascii=False).encode()
     identity = hashlib.sha256(raw).hexdigest()
     target = data/'pack-instances'/identity
     if entry != {'id': identity, 'name': plan['pack']['name'], 'directory': str(target/'game')}: raise ValueError('Wrong isolated instance identity/path')

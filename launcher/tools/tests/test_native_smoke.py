@@ -133,6 +133,8 @@ class InstanceInstallationProofs(unittest.TestCase):
                 if issue=='selection': (data/'selected-pack-instance.json').write_text('null')
                 if issue=='descriptor': (target/'installation.json').write_text('{}')
                 if issue=='path': entry['directory']=str(data/'instances/default')
-                if issue=='none': smoke.verify_instance(data,entry,plan,'fresh')
+                if issue=='none':
+                    smoke.verify_instance(data,entry,plan,'fresh')
+                    smoke.verify_instance(data,entry,json.loads(json.dumps(plan,sort_keys=True)),'fresh')
                 else:
                     with self.assertRaises(ValueError): smoke.verify_instance(data,entry,plan,'fresh')
