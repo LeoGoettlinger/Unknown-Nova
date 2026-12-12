@@ -135,3 +135,14 @@ test('isolated pack UI explicitly accepts archives with or without client seed d
   assert.match(source,/Ohne Overrides ist ebenfalls eine eigene Instanz möglich/);
   assert.doesNotMatch(source,/mindestens eine zulässige Client-Override-Datei/);
 });
+
+test('catalog recovery is visible and start actions block unresolved selection without hiding default reset', () => {
+  assert.match(source,/instances = null; instances = await invoke\('nova_pack_instances'\)/);
+  assert.match(source,/instanceBlocked \? 'Auswahl prüfen'/);
+  assert.match(source,/instances\.selection_error/);
+  assert.match(source,/Instanzen benötigen Prüfung/);
+  assert.match(source,/Keine Dateien werden gelöscht oder automatisch repariert/);
+  assert.match(source,/Instanzliste neu prüfen/);
+  assert.match(source,/instanceBlocked \|\| !status\?\.account/);
+  assert.match(source,/selectInstance\(null\)/);
+});

@@ -36,6 +36,23 @@ async function (phase) {
     if (phase === 'restore') {
       await invoke('nova_settings', {value: {...offline.settings, memory_mb: 7168, offline_mode: false}});
     }
+    const recoveryBefore=await invoke('nova_pack_instances');
+    assert(recoveryBefore.issues.length===1 && recoveryBefore.issues[0].id==='0'.repeat(64),'Incomplete instance hidden or healthy catalog unavailable');
+    const expectedRecoveryError=phase!=='cli';
+    assert(Boolean(recoveryBefore.selection_error)===expectedRecoveryError,'Corrupt/missing selection silently treated as default');
+    for (const id of ['0'.repeat(64),'../default']) {
+      let rejected=false;try {await invoke('nova_pack_instance_select',{id});} catch {rejected=true;}
+      assert(rejected,'Damaged/unsafe instance selected during recovery');
+    }
+    const unchangedRecovery=await invoke('nova_pack_instances');
+    assert(JSON.stringify(unchangedRecovery)===JSON.stringify(recoveryBefore),'Read/rejected selection changed damaged catalog');
+    if (phase==='fresh') await invoke('nova_pack_instance_select',{id:null});
+    if (phase==='restore') {
+      const healthy=recoveryBefore.entries.find(e=>e.name==='Native Smoke Pack');
+      assert(healthy,'Damaged selection hid healthy packs');await invoke('nova_pack_instance_select',{id:healthy.id});
+    }
+    const recoveryAfter=await invoke('nova_pack_instances');
+    assert(!recoveryAfter.selection_error && recoveryAfter.issues.length===1 && recoveryAfter.entries.length===recoveryBefore.entries.length,'Explicit recovery repaired/deleted data or left selection blocked');
     const overridePath = `${initial.data_path}/import-overrides.mrpack`;
     const overridePreview = await invoke('nova_mrpack_overrides_preview', {archivePath: overridePath});
     assert(overridePreview.files.length === 1 && overridePreview.files[0].source === 'client-overrides/config/test.json' && overridePreview.client_replacements === 1 && overridePreview.server_files === 1, 'Override precedence/omission preview invalid');
@@ -220,7 +237,7 @@ async function (phase) {
       assert(Array.isArray(candidates) && candidates.every(p => p.live_injection_available === false && !('cmd' in p) && !('args' in p)), 'Process scan leaked arguments or claimed injection');
       await invoke('nova_logout');
     }
-    await report({initial, status: await invoke('nova_status'), offline_commands_blocked: 12, local_profile_checked: true, modpack_checked: true, library_checked: true, mrpack_checked: true, download_guards_checked: true, plain_checked: true, plain_instance: plainInstance, plain_choice: plainChoice, optional_checked: true, optional_instance: optionalInstance, optional_choice: optionalChoice, instances_checked: true, installed_instance: installedInstance, instance_plan: instancePlan, overrides_checked: true, override_prepared: overridePrepared, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
+    await report({recovery_checked: true, recovery_before: recoveryBefore, recovery_after: recoveryAfter, recovery_final: await invoke('nova_pack_instances'), initial, status: await invoke('nova_status'), offline_commands_blocked: 12, local_profile_checked: true, modpack_checked: true, library_checked: true, mrpack_checked: true, download_guards_checked: true, plain_checked: true, plain_instance: plainInstance, plain_choice: plainChoice, optional_checked: true, optional_instance: optionalInstance, optional_choice: optionalChoice, instances_checked: true, installed_instance: installedInstance, instance_plan: instancePlan, overrides_checked: true, override_prepared: overridePrepared, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
   } catch (e) {
     await report({error: String(e)});
   }

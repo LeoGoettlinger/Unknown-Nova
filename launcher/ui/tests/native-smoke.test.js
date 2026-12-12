@@ -14,6 +14,8 @@ function environment(settings, options = {}) {
   const profile = options.profile || {selection: {kind: 'none'}};
   pack = profile.pack || pack;
   if (settings.memory_mb !== 4096 && profile.instanceInstalled === undefined) { profile.instanceInstalled = true; profile.instanceSelected = 'e'.repeat(64); profile.optionalInstalled = true; profile.plainInstalled = true; }
+  if (settings.memory_mb === 4096) profile.instanceCorrupt = true;
+  if (settings.memory_mb === 6144) profile.instanceSelected = '0'.repeat(64);
   const library = profile.library ||= new Map();
   const catalog = () => ({pack, library: [...library].map(([id, value]) => ({id, name: value.name, mod_count: value.mods.length, active: JSON.stringify(pack) === JSON.stringify(value), error: null})), files: [extra, protectedMod].map(artifact => ({artifact, present: true, changed: false, enabled: pack.mods.some(m => m.file === artifact.file)}))});
   let account = profile.selection.kind === 'offline' ? {name: profile.selection.name, microsoft: false} : null;
@@ -40,9 +42,10 @@ function environment(settings, options = {}) {
     if (command === 'nova_pack_instance_sources' && args.archivePath.endsWith('import-plain.mrpack')) return {overrides:{...overridePreview,files:[]},mods:{has_overrides:false,source_sha256:'c'.repeat(64)}};
     if (command === 'nova_pack_instance_sources') return {overrides: overridePreview, mods: {has_overrides: true, files: [{file: extra.file}, {file: 'Optional.jar'}]}};
     if (command === 'nova_pack_instance_preview') return options.instanceIssue === 'required' ? {...instancePlan, pack: {...instancePlan.pack, mods: []}} : instancePlan;
-    if (command === 'nova_pack_instances') return {selected: profile.instanceSelected ?? null, entries: [...(profile.instanceInstalled ? [entry] : []), ...(profile.optionalInstalled ? [{id:'f'.repeat(64),name:'Native Optional Pack'}] : []),...(profile.plainInstalled ? [{id:'8'.repeat(64),name:'Native Plain Pack'}] : [])]};
+    if (command === 'nova_pack_instances') return {selection_error: options.recoveryIssue==='silent' ? null : profile.instanceCorrupt ? 'Invalid pointer' : profile.instanceSelected==='0'.repeat(64) ? 'Missing pack' : null, issues:options.recoveryIssue==='hidden' ? [] : [{id:'0'.repeat(64),message:'Incomplete instance'}], selected: profile.instanceCorrupt ? null : profile.instanceSelected ?? null, entries: [...(profile.instanceInstalled ? [entry] : []), ...(profile.optionalInstalled ? [{id:'f'.repeat(64),name:'Native Optional Pack'}] : []),...(profile.plainInstalled ? [{id:'8'.repeat(64),name:'Native Plain Pack'}] : [])]};
     if (command === 'nova_pack_instance_select') {
       if (args.id !== null && args.id !== entry.id && args.id !== 'f'.repeat(64) && args.id !== '8'.repeat(64) && options.instanceIssue !== 'selection') throw 'Invalid ID';
+      if (options.recoveryIssue!=='reset') profile.instanceCorrupt=false;
       profile.instanceSelected = args.id; return;
     }
     if (command === 'nova_pack_instance_install') {
@@ -216,5 +219,12 @@ test('optional instance native script rejects implicit defaults, missing confirm
     const env=environment({memory_mb:4096,java_path:'',offline_mode:false},{optionalIssue});
     await exercise(env.window,env.document,'fresh');
     assert.ok(env.reports[0].error,optionalIssue);assert.equal(env.reports[0].optional_checked,undefined);
+  }
+});
+
+test('native catalog recovery refuses hidden damage, silent fallback and ineffective explicit reset', async()=>{
+  for (const recoveryIssue of ['hidden','silent','reset']) {
+    const env=environment({memory_mb:4096,java_path:'',offline_mode:false},{recoveryIssue});
+    await exercise(env.window,env.document,'fresh');assert.ok(env.reports[0].error,recoveryIssue);assert.equal(env.reports[0].recovery_checked,undefined);
   }
 });

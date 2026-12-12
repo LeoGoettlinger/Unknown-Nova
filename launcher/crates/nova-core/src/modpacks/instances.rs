@@ -15,7 +15,13 @@ pub struct Plan {
 #[derive(Serialize)]
 pub struct Entry { pub id: String, pub name: String, pub directory: String }
 #[derive(Serialize)]
-pub struct Catalog { pub selected: Option<String>, pub entries: Vec<Entry> }
+pub struct Catalog {
+    pub selected: Option<String>, pub entries: Vec<Entry>,
+    pub selection_error: Option<String>, pub issues: Vec<CatalogIssue>,
+}
+#[derive(Serialize)]
+pub struct CatalogIssue { pub id: Option<String>, pub message: String }
+fn issue(id:Option<String>,message:&str)->CatalogIssue {CatalogIssue{id,message:message.into()}}
 fn base(root: &Path) -> PathBuf { root.join("pack-instances") }
 fn target(root: &Path, id: &str) -> Result<PathBuf> { crate::checksum(id)?; Ok(base(root).join(id)) }
 fn identity(plan: &Plan) -> Result<String> { Ok(crate::sha256(&serde_json::to_vec(plan)?)) }
@@ -125,16 +131,36 @@ pub fn selected(root:&Path)->Result<Option<String>> {
     let id:Option<String>=serde_json::from_slice(&read_bytes(&path,256)?)?;
     if let Some(id)=&id {crate::checksum(id)?;}Ok(id)
 }
+/// Read-only diagnosis: an incomplete unrelated tree must not hide healthy packs.
+/// Never interpret a corrupt pointer as permission to launch the default instance.
 pub fn catalog(root:&Path)->Result<Catalog> {
-    let selected=selected(root)?;let parent=base(root);crate::regular_path(&parent)?;let mut entries=vec![];
-    if parent.try_exists()? {for entry in fs::read_dir(&parent)?.take(17) {
-        ensure!(entries.len()<16,"Zu viele Instanzverzeichnisse");
-        let id=entry?.file_name().into_string().map_err(|_|anyhow::anyhow!("Ungültige Instanzkennung"))?;
-        let (dir,plan)=read(root,&id)?;entries.push(Entry{id,name:plan.pack.name,directory:dir.join("game").display().to_string()});
-    }}
-    entries.sort_by(|a,b|a.id.cmp(&b.id));
-    ensure!(selected.as_ref().is_none_or(|id|entries.iter().any(|e|&e.id==id)),"Ausgewählte Instanz fehlt");
-    Ok(Catalog{selected,entries})
+    crate::regular_path(root)?;
+    let (selected,mut selection_error)=match selected(root) {
+        Ok(id)=>(id,None),
+        Err(_)=>(None,Some("Gespeicherte Instanzauswahl ist ungültig oder nicht sicher lesbar. Bitte ausdrücklich neu auswählen.".into())),
+    };
+    let mut entries=vec![];let mut issues=vec![];
+    let inspected=(||->Result<()> {
+        let parent=base(root);crate::regular_path(&parent)?;
+        if !parent.try_exists()? {return Ok(());}
+        for (count,entry) in fs::read_dir(&parent)?.take(17).enumerate() {
+            if count==16 {issues.push(issue(None,"Mehr als 16 Instanzeinträge; Liste begrenzt. Verzeichnis manuell prüfen, es wird nichts entfernt."));break;}
+            let entry=entry?;
+            let id=entry.file_name().into_string().ok().filter(|id|crate::checksum(id).is_ok());
+            let Some(id)=id else {issues.push(issue(None,"Ungültiger Eintrag im Instanzverzeichnis; nicht geöffnet oder verändert."));continue;};
+            match read(root,&id) {
+                Ok((dir,plan))=>entries.push(Entry{id,name:plan.pack.name,directory:dir.join("game").display().to_string()}),
+                Err(_)=>issues.push(issue(Some(id),"Instanz unvollständig, verändert oder nicht sicher lesbar; nicht startbar. Daten bleiben unverändert.")),
+            }
+        }
+        Ok(())
+    })();
+    if inspected.is_err() {issues.push(issue(None,"Instanzverzeichnis nicht vollständig sicher lesbar. Keine automatische Reparatur oder Löschung."));}
+    entries.sort_by(|a,b|a.id.cmp(&b.id));issues.sort_by(|a,b|a.id.cmp(&b.id));
+    if selected.as_ref().is_some_and(|id|!entries.iter().any(|e|&e.id==id)) {
+        selection_error=Some("Ausgewählte Instanz fehlt oder ist nicht geprüft startbar. Kein automatischer Wechsel; bitte ausdrücklich neu auswählen.".into());
+    }
+    Ok(Catalog{selected,entries,selection_error,issues})
 }
 pub fn select(root:&Path,id:Option<&str>)->Result<()> {
     if let Some(id)=id {read(root,id)?;}
@@ -278,6 +304,42 @@ mod tests {
         assert!(install_options(root,&i,&p,&plain.plan.overrides.source_sha256,&plain.plan_sha256,&[],true).is_err());assert!(!base(root).exists());
         p.push(overrides::Payload{name:"overrides/config/script.js".into(),bytes:b"never execute".to_vec()});assert!(sources(root,&i,&p).is_err());assert!(!base(root).exists());p.pop();
         let entry=install_options(root,&i,&p,&server.plan.overrides.source_sha256,&server.plan_sha256,&[],true).unwrap();assert_eq!(fs::read_dir(&entry.directory).unwrap().count(),0);
+    }
+    #[test] fn damaged_unrelated_entry_never_hides_healthy_pack_or_changes_data() {
+        let (r,i,p)=fixture();let root=r.path();let plan=preview(root,&i,&p).unwrap();
+        let entry=install(root,&i,&p,&plan.overrides.source_sha256,true).unwrap();
+        let broken=base(root).join("0".repeat(64));fs::create_dir(&broken).unwrap();fs::write(broken.join("keep.txt"),b"unfinished").unwrap();
+        let view=catalog(root).unwrap();assert_eq!(view.entries.len(),1);assert_eq!(view.issues.len(),1);assert!(view.selection_error.is_none());assert_eq!(view.issues[0].id,Some("0".repeat(64)));
+        assert_eq!(fs::read(broken.join("keep.txt")).unwrap(),b"unfinished");assert!(!selection(root).exists());
+        select(root,Some(&entry.id)).unwrap();assert!(catalog(root).unwrap().selection_error.is_none());assert_eq!(launch(root).unwrap().1.len(),1);
+        assert!(select(root,Some(&"0".repeat(64))).is_err());assert_eq!(selected(root).unwrap(),Some(entry.id));
+    }
+    #[test] fn invalid_pointer_is_diagnosed_without_default_fallback_or_implicit_write() {
+        let (r,_,_)=fixture();let root=r.path();fs::write(selection(root),b"broken json").unwrap();
+        let view=catalog(root).unwrap();assert!(view.selected.is_none());assert!(view.selection_error.is_some());assert!(launch(root).is_err());
+        assert_eq!(fs::read(selection(root)).unwrap(),b"broken json");
+        assert!(select(root,Some("../escape")).is_err());assert_eq!(fs::read(selection(root)).unwrap(),b"broken json");
+        select(root,None).unwrap();assert!(catalog(root).unwrap().selection_error.is_none());assert!(launch(root).unwrap().0.ends_with("instances/default"));
+    }
+    #[test] fn missing_or_changed_selected_pack_stays_blocked_until_explicit_healthy_selection() {
+        let (r,i,p)=fixture();let root=r.path();let plan=preview(root,&i,&p).unwrap();let good=install(root,&i,&p,&plan.overrides.source_sha256,true).unwrap();
+        let missing="1".repeat(64);fs::write(selection(root),serde_json::to_vec(&Some(&missing)).unwrap()).unwrap();
+        let view=catalog(root).unwrap();assert_eq!(view.selected,Some(missing.clone()));assert!(view.selection_error.is_some());assert_eq!(view.entries.len(),1);assert!(launch(root).is_err());
+        select(root,Some(&good.id)).unwrap();fs::write(target(root,&good.id).unwrap().join("custom-mods/26.2/Extra.jar"),b"changed").unwrap();
+        let pointer=fs::read(selection(root)).unwrap();let view=catalog(root).unwrap();assert!(view.entries.is_empty());assert_eq!(view.issues.len(),1);assert!(view.selection_error.is_some());assert!(launch(root).is_err());
+        assert_eq!(fs::read(selection(root)).unwrap(),pointer);select(root,None).unwrap();assert!(launch(root).is_ok());
+    }
+    #[test] fn invalid_names_and_catalog_overflow_are_visible_readonly_and_bounded() {
+        let (r,_,_)=fixture();let root=r.path();fs::create_dir_all(base(root)).unwrap();
+        for n in 0..20 {fs::write(base(root).join(format!("foreign-{n}")),b"keep").unwrap();}
+        let view=catalog(root).unwrap();assert!(view.entries.is_empty());assert_eq!(view.issues.len(),17);assert!(view.issues.iter().any(|i|i.message.contains("Mehr als 16")));
+        assert_eq!(fs::read_dir(base(root)).unwrap().count(),20);assert!(!selection(root).exists());
+    }
+    #[cfg(unix)] #[test] fn linked_catalog_or_pointer_are_reported_and_never_followed_or_repaired() {
+        let (r,_,_)=fixture();let root=r.path();let outside=tempfile::tempdir().unwrap();fs::write(outside.path().join("sentinel"),b"keep").unwrap();
+        std::os::unix::fs::symlink(outside.path(),base(root)).unwrap();let view=catalog(root).unwrap();assert!(view.entries.is_empty());assert_eq!(view.issues.len(),1);
+        std::os::unix::fs::symlink(outside.path().join("sentinel"),selection(root)).unwrap();assert!(catalog(root).unwrap().selection_error.is_some());assert!(select(root,None).is_err());assert!(launch(root).is_err());
+        assert_eq!(fs::read(outside.path().join("sentinel")).unwrap(),b"keep");assert!(fs::symlink_metadata(selection(root)).unwrap().file_type().is_symlink());
     }
     #[cfg(unix)] #[test] fn symlink_instance_parent_never_writes_outside_root() {
         let (r,i,p)=fixture();let foreign=tempfile::tempdir().unwrap();

@@ -20,7 +20,7 @@ class NativeSmokeDriverChecks(unittest.TestCase):
         def status(ram, offline):
             return {'data_path': str(data), 'account': None, 'installed': None,
                     'settings': {'memory_mb': ram, 'offline_mode': offline, 'java_path': ''}}
-        value = {'phase': phase, 'local_profile_checked': True, 'modpack_checked': True, 'library_checked': True, 'mrpack_checked': True, 'download_guards_checked': True, 'overrides_checked': True, 'instances_checked': True, 'optional_checked': True, 'plain_checked': True, 'offline_commands_blocked': 12, 'invalid_settings_rejected': 2 if phase == 'fresh' else 0,
+        value = {'phase': phase, 'local_profile_checked': True, 'modpack_checked': True, 'library_checked': True, 'mrpack_checked': True, 'download_guards_checked': True, 'overrides_checked': True, 'instances_checked': True, 'optional_checked': True, 'plain_checked': True, 'recovery_checked': True, 'offline_commands_blocked': 12, 'invalid_settings_rejected': 2 if phase == 'fresh' else 0,
                 'initial': status(before_ram, before_offline), 'status': status(after_ram, after_offline)}
         if phase == 'restore': value['initial']['account'] = {'name': 'Local_Nova', 'microsoft': False}
         if phase != 'cli': value['status']['account'] = {'name': 'Local_Nova' if phase == 'fresh' else 'SessionOnly', 'microsoft': False}
@@ -39,6 +39,7 @@ class NativeSmokeDriverChecks(unittest.TestCase):
                            lambda v: v.update(instances_checked=False),
                            lambda v: v.update(optional_checked=False),
                            lambda v: v.update(plain_checked=False),
+                           lambda v: v.update(recovery_checked=False),
                            lambda v: v['status'].update(account={'name': 'unexpected'}),
                            lambda v: v['status']['settings'].update(memory_mb=4096),
                            lambda v: v['status']['settings'].update(offline_mode=False),
@@ -218,3 +219,32 @@ class PlainInstanceInstallationProofs(unittest.TestCase):
                 if issue=='pin': choice['plan']['overrides']['source_sha256']='0'*64
                 if issue=='path': entry['directory']=str(data/'instances/default')
                 with self.assertRaises(ValueError): smoke.verify_plain_instance(data,entry,choice)
+
+
+class CatalogRecoveryProofs(unittest.TestCase):
+    def fixture(self, data, phase):
+        identity='a'*64;healthy=[{'id':identity,'name':'Healthy','directory':'unused'}, {'id':'b'*64}, {'id':'c'*64}]
+        issues=[{'id':'0'*64,'message':'Incomplete instance'}]
+        before={'selected':None if phase=='fresh' else '0'*64 if phase=='restore' else identity,'selection_error':'Invalid selection' if phase!='cli' else None,'issues':issues,'entries':[] if phase=='fresh' else healthy}
+        after=dict(before,selected=None if phase=='fresh' else identity,selection_error=None)
+        final=dict(after,selected=None if phase=='cli' else identity,entries=healthy)
+        broken=data/'pack-instances'/('0'*64);broken.mkdir(parents=True);(broken/'keep.txt').write_bytes(b'incomplete fixture must remain unchanged')
+        return {'installed_instance':{'id':identity},'recovery_before':before,'recovery_after':after,'recovery_final':final},broken
+
+    def test_recovery_diagnostics_explicit_choice_and_preserved_damage_are_independent(self):
+        for phase in smoke.PHASES:
+            with self.subTest(phase=phase),tempfile.TemporaryDirectory() as tmp:
+                data=Path(tmp);value,_=self.fixture(data,phase);smoke.verify_recovery(data,value,phase)
+
+    def test_hidden_damage_fallback_lost_healthy_packs_and_automatic_repair_are_rejected(self):
+        for issue in ['hidden','fallback','healthy','blocked','reset','repair','delete']:
+            with self.subTest(issue=issue),tempfile.TemporaryDirectory() as tmp:
+                data=Path(tmp);value,broken=self.fixture(data,'restore')
+                if issue=='hidden': value['recovery_before']['issues']=[]
+                if issue=='fallback': value['recovery_before']['selection_error']=None
+                if issue=='healthy': value['recovery_after']['entries']=[]
+                if issue=='blocked': value['recovery_after']['selection_error']='Still blocked'
+                if issue=='reset': value['recovery_after']['selected']=None
+                if issue=='repair': (broken/'installation.json').write_text('{}')
+                if issue=='delete': (broken/'keep.txt').write_bytes(b'changed')
+                with self.assertRaises(ValueError): smoke.verify_recovery(data,value,'restore')

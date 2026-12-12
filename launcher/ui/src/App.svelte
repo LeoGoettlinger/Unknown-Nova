@@ -1,5 +1,6 @@
 <script>
   import { onMount } from 'svelte';
+  import { instanceSelectionBlocked } from './lib/instances.js';
   import { modpackDraft, selectionManifest } from './lib/modpacks.js';
   import { mrpackManifest, mrpackDownloadRequest, overrideRequest, instanceDownloadRequest, instanceOptionalFiles, instanceInstallRequest } from './lib/mrpack.js';
   import { chosenVersion, dependencyWarning, prepareRequest, dependencyLabel, addToCollection, collectionRequest, updateRequest, replacementTargets, replacementRequest } from './lib/modrinth.js';
@@ -11,6 +12,7 @@
   let status = null, latest = null, code = null, remember = false, logs = [], label = 'Bereit', progress = 0, max = 1, speed = 0;
   let localName = '', rememberLocal = false, processes = null, selectedPid = null;
   let modCatalog = null, selectedMods = {}, packName = 'Meine Nova-Mods', packText = '', pendingPackRemoval = null;
+  $: instanceBlocked = instanceSelectionBlocked(instances);
   let instances = null, instancePlan = null, instanceConfirmed = false;
   let instanceSources = null, instanceOptions = {}, instanceDownloads = {}, instanceConsent = false, instanceDownloading = false;
   let overridePreview = null, overrideConfirmed = false, overridePrepared = null;
@@ -24,7 +26,7 @@
   $: localNameValid = /^[A-Za-z0-9_]{3,16}$/.test(localName);
   let preferences = { memory_mb: 4096, java_path: '', auto_update: true, offline_mode: false };
   const addLog = text => logs = [...logs.slice(-499), `${new Date().toLocaleTimeString('de-DE')}  ${text}`];
-  async function refresh() { status = await invoke('nova_status'); preferences = { ...status.settings }; instances = await invoke('nova_pack_instances'); }
+  async function refresh() { status = await invoke('nova_status'); preferences = { ...status.settings }; instances = null; instances = await invoke('nova_pack_instances'); }
   async function action(task, startup = false) {
     if (!native || busy || (!initialized && !startup)) return;
     busy = true; failure = ''; message = ''; speed = 0; progress = 0; max = 1;
@@ -235,10 +237,12 @@
     {#if failure}<div class="notice error" role="alert"><strong>Vorgang nicht abgeschlossen</strong><p>{failure}</p></div>{/if}
     {#if message}<div class="notice" role="status">{message}</div>{/if}
     <section class="panel" aria-label="Spielinstanz">
-      <h3>Spielinstanz · {instances?.selected ? instances.entries.find(e => e.id === instances.selected)?.name || 'Auswahl prüfen' : 'Standardinstanz'}</h3>
+      <h3>Spielinstanz · {instanceBlocked ? 'Auswahl prüfen' : instances?.selected ? instances.entries.find(e => e.id === instances.selected)?.name || 'Auswahl prüfen' : 'Standardinstanz'}</h3>
       <p>Spielen und Dateiprüfung verwenden diese Auswahl. Zusatzmodauswahl/Bibliothek unten gelten nur für die Standardinstanz. Isolierte Packs besitzen eigene Modkopien, Konfigurationen und Welten; Nova/Fabric und Laufzeitcache werden geteilt. Keine garantierte Modkompatibilität.</p>
-      <div class="row"><button disabled={!native || !initialized || busy} on:click={() => selectInstance(null)}>Standardinstanz auswählen</button>
-      {#each instances?.entries || [] as entry (entry.id)}<button disabled={!native || busy || instances?.selected === entry.id} on:click={() => selectInstance(entry.id)}>{entry.name} · {entry.id.slice(0, 8)}</button>{/each}</div>
+      {#if instances?.selection_error}<p class="notice error" role="alert">{instances.selection_error}</p>{/if}
+      {#if instances?.issues?.length}<div class="notice" role="status"><strong>Instanzen benötigen Prüfung</strong><ul>{#each instances.issues as issue}<li>{#if issue.id}<code>{issue.id}</code> · {/if}{issue.message}</li>{/each}</ul><p>Keine Dateien werden gelöscht oder automatisch repariert. Eine gesunde Instanz oder die Standardinstanz kannst du ausdrücklich auswählen; defekte Daten bleiben erhalten.</p></div>{/if}
+      <div class="row"><button disabled={!native || !initialized || busy} on:click={() => action(async () => { message = 'Instanzliste erneut geprüft; keine Daten verändert.'; })}>Instanzliste neu prüfen</button><button disabled={!native || !initialized || busy} on:click={() => selectInstance(null)}>Standardinstanz auswählen</button>
+      {#each instances?.entries || [] as entry (entry.id)}<button disabled={!native || busy || (!instanceBlocked && instances?.selected === entry.id)} on:click={() => selectInstance(entry.id)}>{entry.name} · {entry.id.slice(0, 8)}</button>{/each}</div>
     </section>
     {#if code}
       <section class="device" role="status"><span class="eyebrow">SICHERE MICROSOFT-ANMELDUNG</span><h2>Bestätige die Anmeldung im Browser</h2><p>Code nur auf der offiziellen Microsoft-Seite eingeben. Keine Passwörter im Launcher.</p><strong class="code">{code.code}</strong><button class="primary" on:click={() => invoke('nova_open_microsoft', { url: code.url }).catch(e => failure = String(e))}>Microsoft-Seite öffnen ↗</button><p class="muted">{code.url} · Warte auf Bestätigung …</p><button on:click={() => invoke('nova_cancel_login')}>Anmeldung abbrechen</button></section>
@@ -246,8 +250,8 @@
     {#if page === 'home'}
       <section class="hero"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="hero-content"><span class="pill">UNKNOWN NOVA CLIENT</span><h1>Ein neuer<br/>Horizont<span>.</span></h1><p>Spectre als Basis. Ausgewählte Funktionen aus<br class="desktop"/> Donut, Meteor und LiquidBounce. Gemeinsam weiterentwickelt.</p><div class="hero-meta"><span>✦ Minecraft 26.2</span><span>Fabric Loader</span><span>Java 25</span></div></div><div class="nova-art" aria-hidden="true">N<span>✧</span></div></section>
       <div class="section-title"><h2>Bereit für die nächste Session</h2><span class="muted">STABILER RELEASEKANAL</span></div>
-      <section class="launch-card"><div class="client-icon">N</div><div class="client-info"><h3>Unknown Nova <span class="tag">FABRIC</span></h3><p>{status?.installed ? `Installiert: ${status.installed.manifest.version}` : 'Noch kein Client installiert'}{latest ? ` · Verfügbar: ${latest.version}` : ''}</p><small>SHA-256-geprüfte Nova-Dateien · getrennte Instanzdaten</small></div><button class="primary launch" disabled={!native || !initialized || busy || !status?.account} on:click={() => play(preferences.offline_mode)}>{busy ? 'Vorgang läuft …' : 'Spielen'} <span>→</span></button></section>
-      <div class="secondary-actions"><button disabled={!native || !initialized || busy} on:click={() => action(check)}>Nach Releases suchen</button><button disabled={!native || !initialized || busy} on:click={install}>Client installieren / aktualisieren</button><button disabled={!native || !initialized || busy || !status?.installed || !status?.account} on:click={() => play(true)}>Installierten Client offline starten</button><button disabled={!native || !initialized || busy || !status?.installed} on:click={verifyFiles}>Nova-/Zusatzmod-Dateien prüfen</button><button disabled={!native || !initialized || busy || !status?.installed || preferences.offline_mode} on:click={repair}>Installierte Version reparieren</button></div>
+      <section class="launch-card"><div class="client-icon">N</div><div class="client-info"><h3>Unknown Nova <span class="tag">FABRIC</span></h3><p>{status?.installed ? `Installiert: ${status.installed.manifest.version}` : 'Noch kein Client installiert'}{latest ? ` · Verfügbar: ${latest.version}` : ''}</p><small>SHA-256-geprüfte Nova-Dateien · getrennte Instanzdaten</small></div><button class="primary launch" disabled={!native || !initialized || busy || instanceBlocked || !status?.account} on:click={() => play(preferences.offline_mode)}>{busy ? 'Vorgang läuft …' : 'Spielen'} <span>→</span></button></section>
+      <div class="secondary-actions"><button disabled={!native || !initialized || busy} on:click={() => action(check)}>Nach Releases suchen</button><button disabled={!native || !initialized || busy} on:click={install}>Client installieren / aktualisieren</button><button disabled={!native || !initialized || busy || instanceBlocked || !status?.installed || !status?.account} on:click={() => play(true)}>Installierten Client offline starten</button><button disabled={!native || !initialized || busy || instanceBlocked || !status?.installed} on:click={verifyFiles}>Nova-/Zusatzmod-Dateien prüfen</button><button disabled={!native || !initialized || busy || !status?.installed || preferences.offline_mode} on:click={repair}>Installierte Version reparieren</button></div>
       {#if !status?.account}<p class="hint">Zum Spielen zuerst unter „Konten & Profile“ ein Microsoft-Konto oder lokales Offline-Profil auswählen.</p>{/if}
       <div class="info-grid"><article><span class="mini-icon">↻</span><h3>Updates vor dem Start</h3><p>Standardmäßig wird der neueste veröffentlichte Client geprüft. Bei Fehlern wird kein angeblich aktueller Stand vorgetäuscht.</p></article><article><span class="mini-icon">◇</span><h3>Deine Daten bleiben deine</h3><p>Eigene Instanz, keine automatische Übernahme oder Löschung deiner anderen Mods, Welten oder Profile.</p></article><article><span class="mini-icon">⌁</span><h3>Kein Nova-Backend</h3><p>Releases über GitHub. Microsoft und Mojang für Anmeldung und Spieldateien. Einzelspieler ohne zusätzliche Servermod.</p></article></div>
       <p class="footnote">Entwicklungsstand: ausgewählte Integrationen, kein vollständiger Zusammenschluss aller Upstream-Funktionen.</p>

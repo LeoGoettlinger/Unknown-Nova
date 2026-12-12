@@ -14,7 +14,7 @@ SENTINEL = Path('instances/default/saves/foreign-world/sentinel.txt')
 
 def validate(value, phase, data):
     before_ram, before_offline, after_ram, after_offline = PHASES[phase]
-    if value.get('phase') != phase or value.get('offline_commands_blocked') != 12 or value.get('local_profile_checked') is not True or value.get('modpack_checked') is not True or value.get('library_checked') is not True or value.get('mrpack_checked') is not True or value.get('download_guards_checked') is not True or value.get('overrides_checked') is not True or value.get('instances_checked') is not True or value.get('optional_checked') is not True or value.get('plain_checked') is not True:
+    if value.get('phase') != phase or value.get('offline_commands_blocked') != 12 or value.get('local_profile_checked') is not True or value.get('modpack_checked') is not True or value.get('library_checked') is not True or value.get('mrpack_checked') is not True or value.get('download_guards_checked') is not True or value.get('overrides_checked') is not True or value.get('instances_checked') is not True or value.get('optional_checked') is not True or value.get('plain_checked') is not True or value.get('recovery_checked') is not True:
         raise ValueError('Missing native offline gate checks')
     for name, ram, offline in [('initial', before_ram, before_offline), ('status', after_ram, after_offline)]:
         status = value[name]
@@ -129,6 +129,22 @@ def verify_plain_instance(data, entry, choice):
     if not (target/'game').is_dir() or list((target/'game').iterdir()): raise ValueError('Plain game directory not empty')
 
 
+def verify_recovery(data,value,phase):
+    before,after,final=(value[f'recovery_{name}'] for name in ('before','after','final'))
+    expected_id=value['installed_instance']['id']
+    expected_selected=None if phase=='fresh' else '0'*64 if phase=='restore' else expected_id
+    if before['selected']!=expected_selected or bool(before['selection_error'])!=(phase!='cli'): raise ValueError('Initial damaged selection not diagnosed honestly')
+    if len(before['entries'])!=(0 if phase=='fresh' else 3) or after['entries']!=before['entries']: raise ValueError('Recovery lost or invented healthy packs')
+    for catalog in [before,after,final]:
+        issues=catalog['issues']
+        if len(issues)!=1 or issues[0]['id']!='0'*64 or not isinstance(issues[0]['message'],str) or not issues[0]['message']: raise ValueError('Incomplete tree diagnosis missing')
+        if any(e['id']=='0'*64 for e in catalog['entries']): raise ValueError('Incomplete instance considered healthy')
+    if after['selection_error'] is not None or after['selected']!=(None if phase=='fresh' else expected_id): raise ValueError('Explicit recovery did not resolve selection')
+    if final['selection_error'] is not None or final['selected']!=(None if phase=='cli' else expected_id) or len(final['entries'])!=3: raise ValueError('Recovery state did not persist')
+    broken=data/'pack-instances'/('0'*64)
+    if broken.is_symlink() or {p.name for p in broken.iterdir()}!={'keep.txt'} or (broken/'keep.txt').is_symlink() or (broken/'keep.txt').read_bytes()!=b'incomplete fixture must remain unchanged': raise ValueError('Recovery deleted/repaired damaged tree')
+
+
 def run(binary, data):
     binary = binary.resolve(strict=True)
     data = data.resolve()
@@ -177,7 +193,11 @@ def run(binary, data):
         archive.writestr('modrinth.index.json',json.dumps(plain_index))
     archive_originals = {p.name: p.read_bytes() for p in data.glob('*.mrpack')}
 
+    broken=data/'pack-instances'/('0'*64);broken.mkdir(parents=True)
+    (broken/'keep.txt').write_bytes(b'incomplete fixture must remain unchanged')
+    (data/'selected-pack-instance.json').write_bytes(b'broken json')
     for phase in PHASES:
+        if phase=='restore': (data/'selected-pack-instance.json').write_text(json.dumps('0'*64),encoding='utf-8')
         env = dict(os.environ, NOVA_NATIVE_SMOKE_DIR=str(data), NOVA_NATIVE_SMOKE_PHASE=phase)
         command = [str(binary)] + (['--offline'] if phase == 'cli' else [])
         completed = subprocess.run(command, env=env, capture_output=True, text=True, errors='replace', timeout=90)
@@ -206,9 +226,10 @@ def run(binary, data):
         if {p.name: p.read_bytes() for p in mods.iterdir()} != originals: raise ValueError('Custom JARs changed')
         if sentinel.read_text(encoding='utf-8') != 'retain-user-data': raise ValueError('Foreign world changed')
         verify_preparation(data, value['override_prepared'])
-        verify_instance(data, value['installed_instance'], value['instance_plan'], phase, expected_count=3)
+        verify_instance(data, value['installed_instance'], value['instance_plan'], phase, expected_count=4)
         verify_optional_instance(data, value['optional_instance'], value['optional_choice'])
         verify_plain_instance(data, value['plain_instance'], value['plain_choice'])
+        verify_recovery(data,value,phase)
         print(f'PASS real native UI/IPC: {phase}, persistent settings, local profiles and twelve offline gates', flush=True)
 
 

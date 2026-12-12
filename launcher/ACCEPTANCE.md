@@ -159,3 +159,12 @@ Lokal 241 Tests/UI-Build/diff erfolgreich. Allgemeine Versionsbereichs-/Abhängi
 - [x] Quellstand `fa95b8f`: native Drei-OS-/Debugpaket-/Neustartabnahme [48880693983](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48880693983) **alle vier Jobs erfolgreich**. Spielmatrix [48880694040](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48880694040) **8/9**: echter seedloser Linux-Packweltstart und Wiederöffnung derselben Welt nach netzwerklosem Neustart sowie öffentliche Windows-/Linux-Spieltests erfolgreich. Nur macOS-Intel-Job `150323324697` fehlgeschlagen, erneut bestätigte `GLFW_ERROR: 0x10009`, `VK_ERROR_INITIALIZATION_FAILED` und `Failed to allocate VkBuffer`. Kein Mac-Spielerfolg oder allgemeine Modkompatibilität behauptet.
 
 Launcher bleibt vor Modulentwicklung; allgemeiner Solver/weiterer Packumfang und bekannte Mac-Grafik-/Konto-/Signier-/physische Abnahmen offen.
+
+### Beschädigte Instanzen ohne Katalog-Blockade (Abnahme läuft)
+
+- [x] Gesunde Einträge trotz unvollständiger Packs anzeigen, begrenzte sichtbare Diagnose statt automatischer Reparatur/Löschung.
+- [x] Ungültige/fehlende Auswahl bleibt Startfehler, keine Standard-Fallbacks. UI erlaubt bewusstes Neuauswählen und erneute Diagnose; Symlink-Zeiger werden nicht ersetzt.
+- [x] Neue Rust-/native Drei-Prozess-/Paketfixture plus unabhängige Dateierhaltungs-/Diagnosetests vorbereitet; lokal 252 Tests/UI-Build/diff bestanden.
+- [ ] Neue Rust-/Drei-OS-/Debugpaket- und Spielregressionsabnahme für diesen Stand. Keine alten CI-Ergebnisse als neue Abnahme gewertet.
+
+Keine Clientmodule/Release geändert. Allgemeiner Solver, weiterer Packumfang und Eigentümer-/Signierungs-/physische/Mac-Spielabnahmen bleiben offen.
