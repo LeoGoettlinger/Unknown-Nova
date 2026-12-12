@@ -160,11 +160,11 @@ Lokal 241 Tests/UI-Build/diff erfolgreich. Allgemeine Versionsbereichs-/Abhängi
 
 Launcher bleibt vor Modulentwicklung; allgemeiner Solver/weiterer Packumfang und bekannte Mac-Grafik-/Konto-/Signier-/physische Abnahmen offen.
 
-### Beschädigte Instanzen ohne Katalog-Blockade (Abnahme läuft)
+### Beschädigte Instanzen ohne Katalog-Blockade (Drei-OS-Abnahme bestanden)
 
 - [x] Gesunde Einträge trotz unvollständiger Packs anzeigen, begrenzte sichtbare Diagnose statt automatischer Reparatur/Löschung.
 - [x] Ungültige/fehlende Auswahl bleibt Startfehler, keine Standard-Fallbacks. UI erlaubt bewusstes Neuauswählen und erneute Diagnose; Symlink-Zeiger werden nicht ersetzt.
 - [x] Neue Rust-/native Drei-Prozess-/Paketfixture plus unabhängige Dateierhaltungs-/Diagnosetests vorbereitet; lokal 252 Tests/UI-Build/diff bestanden.
-- [ ] Neue Rust-/Drei-OS-/Debugpaket- und Spielregressionsabnahme für diesen Stand. Keine alten CI-Ergebnisse als neue Abnahme gewertet.
+- [x] Quellstand `4e3f2df`: [49015313377](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49015313377) **alle vier Jobs erfolgreich**, einschließlich neuer Rust-/nativer Drei-OS-/installierter Debugpaket-/Diagnose-/Auswahl-/Neustartprüfungen. Spielregression [49015313356](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49015313356) **8/9**: Linux-Packweltstart mit netzwerklosem Neustart und öffentliche Windows-/Linux-Spieltests erfolgreich; nur macOS-Intel-Job `150765237636` erneut mit bestätigten `GLFW_ERROR: 0x10009`, `VK_ERROR_INITIALIZATION_FAILED` und `Failed to allocate VkBuffer` fehlgeschlagen. Kein Mac-Spielerfolg oder allgemeine Modkompatibilität behauptet.
 
 Keine Clientmodule/Release geändert. Allgemeiner Solver, weiterer Packumfang und Eigentümer-/Signierungs-/physische/Mac-Spielabnahmen bleiben offen.
