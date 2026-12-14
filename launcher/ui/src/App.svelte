@@ -13,7 +13,7 @@
   let native = isTauri(), page = 'home', busy = false, running = false, message = '', failure = '';
   let status = null, latest = null, code = null, remember = false, logs = [], label = 'Bereit', progress = 0, max = 1, speed = 0;
   let localName = '', rememberLocal = false, processes = null, selectedPid = null;
-  let modCatalog = null, selectedMods = {}, packName = 'Meine Nova-Mods', packText = '', pendingPackRemoval = null;
+  let modCatalog = null, selectedMods = {}, packName = 'Meine Nova-Mods', packText = '', pendingPackRemoval = null, pendingPackRemovalReturnTo = null;
   $: instanceBlocked = instanceSelectionBlocked(instances);
   let pendingInstanceArchive = null, instanceArchiveConfirmed = false;
   let instances = null, instancePlan = null, instanceConfirmed = false;
@@ -69,6 +69,8 @@
     packText = await invoke('nova_modpack_library_export', {id});
     message = 'Bibliotheksmanifest unten zum Kopieren bereit. Aktive Auswahl unverändert.';
   });
+  const cancelLibraryRemoval = () => { pendingPackRemoval=null; };
+  function beginLibraryRemoval(entry,event) { pendingPackRemovalReturnTo=event.currentTarget;pendingPackRemoval = entry.id; }
   const removeLibraryPack = () => action(async () => {
     if (!pendingPackRemoval) return;
     useModCatalog(await invoke('nova_modpack_library_remove', {id: pendingPackRemoval, confirmed: true}));
@@ -207,7 +209,8 @@
     const entry = await invoke('nova_pack_instance_options_install', {archivePath: mrpackPath, ...request});
     instancePlan = null; message = `Pack separat installiert: ${entry.directory}. Noch nicht ausgewählt. Nur Pflichtmods und ausdrücklich gewählte optionale Mods installiert; Standardinstanz unverändert.`;
   });
-  function beginInstanceArchive(kind, entry) { pendingInstanceArchive = {kind, id:entry.id, name:entry.name}; instanceArchiveConfirmed = false; }
+  const cancelInstanceArchive = () => { pendingInstanceArchive=null;instanceArchiveConfirmed=false; };
+  function beginInstanceArchive(kind, entry, returnTo) { pendingInstanceArchive = {kind, id:entry.id, name:entry.name,returnTo}; instanceArchiveConfirmed = false; }
   const applyInstanceArchive = () => action(async () => {
     const request=instanceArchiveRequest(instances,pendingInstanceArchive,instanceArchiveConfirmed);
     const kind=pendingInstanceArchive.kind; pendingInstanceArchive=null; instanceArchiveConfirmed=false;
@@ -301,11 +304,11 @@
       {#if instances?.selection_error}<p class="notice error" role="alert">{instances.selection_error}</p>{/if}
       {#if instances?.issues?.length}<div class="notice" role="status"><strong>Instanzen benötigen Prüfung</strong><ul>{#each instances.issues as issue}<li>{#if issue.id}<code>{issue.id}</code> · {/if}{issue.message}</li>{/each}</ul><p>Keine Dateien werden gelöscht oder automatisch repariert. Eine gesunde Instanz oder die Standardinstanz kannst du ausdrücklich auswählen; defekte Daten bleiben erhalten.</p></div>{/if}
       <div class="row"><button disabled={!native || !initialized || busy} on:click={() => action(async () => { message = 'Instanzliste erneut geprüft; keine Daten verändert.'; })}>Instanzliste neu prüfen</button><button disabled={!native || !initialized || busy} on:click={() => selectInstance(null)}>Standardinstanz auswählen</button>
-      {#each instances?.entries || [] as entry (entry.id)}<button disabled={!native || busy || (!instanceBlocked && instances?.selected === entry.id)} on:click={() => selectInstance(entry.id)}>{entry.name} · {entry.id.slice(0, 8)}</button><button disabled={!native || busy || instanceBlocked || instances?.selected === entry.id} on:click={() => beginInstanceArchive('archive',entry)}>Archivieren · {entry.name}</button>{/each}</div>
+      {#each instances?.entries || [] as entry (entry.id)}<button disabled={!native || busy || (!instanceBlocked && instances?.selected === entry.id)} on:click={() => selectInstance(entry.id)}>{entry.name} · {entry.id.slice(0, 8)}</button><button data-instance-archive={entry.id} disabled={!native || busy || instanceBlocked || instances?.selected === entry.id} on:click={event => beginInstanceArchive('archive',entry,event.currentTarget)}>Archivieren · {entry.name}</button>{/each}</div>
       <h4>Archivierte Packinstanzen</h4><p>Archivieren verschiebt die ganze Instanz einschließlich Welten und Konfigurationen in archived-pack-instances. Kein Backup auf einem anderen Datenträger, keine Platzfreigabe und keine Löschung. Ausgewählte Instanzen zuerst abwählen; beschädigte Daten weiterhin manuell prüfen. Je höchstens 16 aktive und archivierte Einträge.</p>
-      {#each instances?.archived || [] as entry (entry.id)}<button disabled={!native || busy || instanceBlocked || instances?.entries.some(e => e.id === entry.id)} on:click={() => beginInstanceArchive('restore',entry)}>Wiederherstellen · {entry.name} · {entry.id.slice(0,8)}</button>{/each}
+      {#each instances?.archived || [] as entry (entry.id)}<button data-instance-restore={entry.id} disabled={!native || busy || instanceBlocked || instances?.entries.some(e => e.id === entry.id)} on:click={event => beginInstanceArchive('restore',entry,event.currentTarget)}>Wiederherstellen · {entry.name} · {entry.id.slice(0,8)}</button>{/each}
       {#each instances?.archive_issues || [] as issue}<p class="notice" role="status">Archiv: {issue.id || 'Verzeichnis'} · {issue.message}</p>{/each}
-      {#if pendingInstanceArchive}<div class="notice" role="status"><strong>{pendingInstanceArchive.kind === 'archive' ? 'Archivieren' : 'Wiederherstellen'}: {pendingInstanceArchive.name}</strong><p><code>{pendingInstanceArchive.id}</code></p><label class="check"><input type="checkbox" bind:checked={instanceArchiveConfirmed} disabled={busy}/> Ich bestätige das Verschieben dieser gesamten Instanz. Welten bleiben erhalten; keine automatische Startauswahl und kein Überschreiben.</label><div class="row"><button disabled={!native || busy || !instanceArchiveConfirmed} on:click={applyInstanceArchive}>Verschieben bestätigen</button><button disabled={busy} on:click={() => { pendingInstanceArchive = null; instanceArchiveConfirmed = false; }}>Abbrechen · nichts verschieben</button></div></div>{/if}
+      {#if pendingInstanceArchive}<div class="notice" role="group" aria-labelledby="instance-archive-heading" data-instance-pending={pendingInstanceArchive.kind} use:confirmationFocus={{returnTo:pendingInstanceArchive.returnTo,busy,cancel:cancelInstanceArchive}}><h3 id="instance-archive-heading" data-confirmation-heading tabindex="-1">{pendingInstanceArchive.kind === 'archive' ? 'Archivieren' : 'Wiederherstellen'}: {pendingInstanceArchive.name}</h3><p><code>{pendingInstanceArchive.id}</code></p><label class="check"><input type="checkbox" data-instance-confirm bind:checked={instanceArchiveConfirmed} disabled={busy}/> Ich bestätige das Verschieben dieser gesamten Instanz. Welten bleiben erhalten; keine automatische Startauswahl und kein Überschreiben.</label><div class="row"><button data-instance-apply disabled={!native || busy || !instanceArchiveConfirmed} on:click={applyInstanceArchive}>Verschieben bestätigen</button><button data-instance-cancel disabled={busy} on:click={cancelInstanceArchive}>Abbrechen · nichts verschieben</button></div></div>{/if}
     </section>
     {#if code}
       <section class="device" role="status"><span class="eyebrow">SICHERE MICROSOFT-ANMELDUNG</span><h2>Bestätige die Anmeldung im Browser</h2><p>Code nur auf der offiziellen Microsoft-Seite eingeben. Keine Passwörter im Launcher.</p><strong class="code">{code.code}</strong><button class="primary" on:click={() => invoke('nova_open_microsoft', { url: code.url }).catch(e => failure = String(e))}>Microsoft-Seite öffnen ↗</button><p class="muted">{code.url} · Warte auf Bestätigung …</p><button on:click={() => invoke('nova_cancel_login')}>Anmeldung abbrechen</button></section>
@@ -345,8 +348,8 @@
           <div class="library-list">{#each modCatalog.library as entry (entry.id)}
             <article class="library-entry"><h3>{entry.name || 'Ungültiger Bibliothekseintrag'} {#if entry.active}<span class="tag">AKTIV</span>{/if}</h3>
               <p class="muted">{entry.error || `${entry.mod_count} Zusatzmods · 26.2 · Fabric`}</p><code>{entry.id}</code>
-              <div class="row"><button disabled={!native || busy || !!entry.error} on:click={() => loadLibraryPack(entry.id)}>Prüfen & aktivieren</button><button disabled={!native || busy || !!entry.error} on:click={() => exportLibraryPack(entry.id)}>Manifest exportieren ↓</button><button disabled={!native || busy} on:click={() => pendingPackRemoval = entry.id}>Bibliothekseintrag entfernen…</button></div>
-              {#if pendingPackRemoval === entry.id}<div class="notice" role="group" aria-label="Entfernen bestätigen"><p>Nur diesen gespeicherten Bibliothekseintrag entfernen? Aktive Auswahl, Mods, Einstellungen und Welten bleiben erhalten.</p><div class="row"><button disabled={busy} on:click={removeLibraryPack}>Ja, nur Bibliothekseintrag entfernen</button><button disabled={busy} on:click={() => pendingPackRemoval = null}>Abbrechen</button></div></div>{/if}
+              <div class="row"><button disabled={!native || busy || !!entry.error} on:click={() => loadLibraryPack(entry.id)}>Prüfen & aktivieren</button><button disabled={!native || busy || !!entry.error} on:click={() => exportLibraryPack(entry.id)}>Manifest exportieren ↓</button><button data-library-remove={entry.id} disabled={!native || busy} on:click={event => beginLibraryRemoval(entry,event)}>Bibliothekseintrag entfernen…</button></div>
+              {#if pendingPackRemoval === entry.id}<div class="notice" role="group" aria-labelledby="library-removal-heading" data-library-pending={entry.id} use:confirmationFocus={{returnTo:pendingPackRemovalReturnTo,busy,cancel:cancelLibraryRemoval}}><h3 id="library-removal-heading" data-confirmation-heading tabindex="-1">Entfernen bestätigen · nur Bibliothekseintrag</h3><p>Nur diesen gespeicherten Bibliothekseintrag entfernen? Aktive Auswahl, Mods, Einstellungen und Welten bleiben erhalten.</p><div class="row"><button data-library-remove-apply disabled={busy} on:click={removeLibraryPack}>Ja, nur Bibliothekseintrag entfernen</button><button data-library-remove-cancel disabled={busy} on:click={cancelLibraryRemoval}>Abbrechen</button></div></div>{/if}
             </article>
           {/each}</div>
         </section>

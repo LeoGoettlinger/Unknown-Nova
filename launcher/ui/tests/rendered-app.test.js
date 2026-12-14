@@ -42,16 +42,23 @@ async function click(selector) {
 }
 function input(value) {const field=query('[data-collection-text]');field.value=value;field.dispatchEvent(new dom.window.Event('input',{bubbles:true}));}
 const rows=()=>[...document.querySelectorAll('[data-session-project]')].map(row=>[row.dataset.sessionProject,row.dataset.sessionVersion]);
-async function environment(t,{holds={},failures={}}={}) {
+async function environment(t,{holds={},failures={},instanceCatalog={selected:null,entries:[],issues:[],archived:[],archive_issues:[],selection_error:null},modCatalog={directory:'/fixture/custom-mods/26.2',pack:{name:'Empty',mods:[]},files:[],library:[]}}={}) {
   const calls=[],library=new Map([[ID,saved()]]);
   runtime.mockIPC(async(command,args)=>{
     calls.push([command,structuredClone(args)]);
     if(holds[command]) await holds[command].promise;
     if(failures[command]) throw failures[command];
     if(command==='nova_status') return {settings:{memory_mb:4096,java_path:'',auto_update:false,offline_mode:true},account:null,installed:null,self_update_configured:false};
-    if(command==='nova_pack_instances') return {selected:null,entries:[],issues:[],archived:[],archive_issues:[],selection_error:null};
+    if(command==='nova_pack_instances') return structuredClone(instanceCatalog);
     if(command==='nova_restore_account') return;
-    if(command==='nova_modpack_status') return {directory:'/fixture/custom-mods/26.2',pack:{name:'Empty',mods:[]},files:[],library:[]};
+    if(command==='nova_modpack_status') return structuredClone(modCatalog);
+    if(command==='nova_modpack_library_remove') {assert.equal(args.confirmed,true);assert.ok(modCatalog.library.some(entry=>entry.id===args.id));modCatalog.library=modCatalog.library.filter(entry=>entry.id!==args.id);return structuredClone(modCatalog);}
+    if(command==='nova_pack_instance_archive' || command==='nova_pack_instance_restore') {
+      assert.equal(args.confirmed,true);assert.notEqual(instanceCatalog.selected,args.id);
+      const from=command.endsWith('_archive') ? 'entries' : 'archived',to=from==='entries' ? 'archived' : 'entries';
+      const entry=instanceCatalog[from].find(entry=>entry.id===args.id);assert.ok(entry);assert.ok(!instanceCatalog[to].some(entry=>entry.id===args.id));
+      instanceCatalog[from]=instanceCatalog[from].filter(entry=>entry.id!==args.id);instanceCatalog[to].push(entry);return;
+    }
     if(command==='nova_modrinth_collection_list') return [...library].map(([id,snapshot])=>({id,name:snapshot.name,count:snapshot.selections.length,issue:null}));
     if(command==='nova_modrinth_collection_load') {assert.ok(library.has(args.id));return structuredClone(library.get(args.id));}
     if(command==='nova_modrinth_collection_remove') {assert.equal(args.confirmed,true);library.delete(args.id);return;}
@@ -64,7 +71,7 @@ async function environment(t,{holds={},failures={}}={}) {
   t.after(async()=>{if(app) await runtime.unmount(app);runtime.clearMocks();document.body.replaceChildren();});
   app=runtime.mount(runtime.App,{target:document.body});
   const ready=async()=>{await settle(()=>query('.shell')?.dataset.ready==='true' && query('.shell')?.dataset.busy==='false','startup');await click('[data-page="mods"]');};
-  return {calls,library,ready};
+  return {calls,library,ready,instanceCatalog,modCatalog};
 }
 async function confirmSaved(kind='load') {await click(`[data-collection-${kind}="${ID}"]`);assert.equal(query('[data-collection-apply]').disabled,true);await click('[data-collection-confirm]');await click('[data-collection-apply]');}
 async function exportPins() {await click('[data-collection-list]');await click(`[data-collection-export="${ID}"]`);assert.deepEqual(JSON.parse(query('[data-collection-text]').value),saved());}
@@ -234,4 +241,70 @@ test('switching the open collection action resets approval and updates the keybo
   assert.match(document.activeElement.textContent,/Nur gespeicherte Metadaten entfernen/);
   document.activeElement.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));await runtime.tick();await Promise.resolve();
   assert.equal(document.activeElement,remove);assert.equal(env.library.size,1);assert.deepEqual(rows(),[]);
+});
+
+
+const ARCHIVE_ID='d'.repeat(64);
+const instanceFixture=()=>({selected:null,entries:[{id:ARCHIVE_ID,name:'World pack'}],archived:[],issues:[],archive_issues:[],selection_error:null});
+const modFixture=()=>({directory:'/fixture/custom-mods/26.2',pack:{name:'Keep active',mods:[{file:'Keep.jar',size:7,sha256:'b'.repeat(64)}]},files:[{artifact:{file:'Keep.jar',size:7,sha256:'b'.repeat(64)},enabled:true,present:true,changed:false}],library:[{id:ARCHIVE_ID,name:'Old selection',mod_count:1,error:null}]});
+
+test('instance archive and restore explain their scope first, cancel by Escape and never auto-select',async t=>{
+  const env=await environment(t,{instanceCatalog:instanceFixture()});await env.ready();
+  for(const kind of ['archive','restore']) {
+    const selector=`[data-instance-${kind}="${ARCHIVE_ID}"]`,trigger=query(selector);trigger.focus();await click(selector);
+    assert.equal(document.activeElement,query('#instance-archive-heading'));assert.equal(query('[data-instance-confirm]').checked,false);assert.equal(query('[data-instance-apply]').disabled,true);
+    assert.match(query('[data-instance-pending]').textContent,/Welten bleiben erhalten/);
+    query('#instance-archive-heading').dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));await runtime.tick();await Promise.resolve();
+    assert.equal(query('[data-instance-pending]'),null);assert.equal(document.activeElement,trigger);
+    const command=`nova_pack_instance_${kind}`;assert.equal(env.calls.filter(([cmd])=>cmd===command).length,0);
+    await click(selector);await click('[data-instance-confirm]');await click('[data-instance-apply]');
+    assert.equal(env.calls.filter(([cmd])=>cmd===command).length,1);assert.equal(env.instanceCatalog.selected,null);assert.equal(query('[data-instance-pending]'),null);
+    assert.equal(document.activeElement,query('#main-content'));
+  }
+  assert.equal(env.instanceCatalog.entries.length,1);assert.equal(env.instanceCatalog.archived.length,0);
+});
+
+test('selected or unresolved instances keep archive controls disabled',async t=>{
+  const catalog=instanceFixture();catalog.selected=ARCHIVE_ID;
+  const env=await environment(t,{instanceCatalog:catalog});await env.ready();
+  assert.equal(query(`[data-instance-archive="${ARCHIVE_ID}"]`).disabled,true);query(`[data-instance-archive="${ARCHIVE_ID}"]`).click();await runtime.tick();assert.equal(query('[data-instance-pending]'),null);
+  catalog.selected=null;catalog.selection_error='Fixture: corrupt pointer';await click('[data-page="mods"]');
+  assert.equal(query(`[data-instance-archive="${ARCHIVE_ID}"]`).disabled,true);assert.equal(env.calls.some(([cmd])=>cmd==='nova_pack_instance_archive'),false);
+});
+
+test('failed archive retains catalog and worlds scope, clears approval and releases the UI gate',async t=>{
+  const catalog=instanceFixture(),before=structuredClone(catalog);
+  const env=await environment(t,{instanceCatalog:catalog,failures:{nova_pack_instance_archive:'Fixture: locked instance'}});await env.ready();
+  await click(`[data-instance-archive="${ARCHIVE_ID}"]`);await click('[data-instance-confirm]');await click('[data-instance-apply]');
+  assert.match(query('[role="alert"]').textContent,/Fixture: locked instance/);assert.deepEqual(catalog,before);assert.equal(query('[data-instance-pending]'),null);
+  await click(`[data-instance-archive="${ARCHIVE_ID}"]`);assert.equal(query('[data-instance-confirm]').checked,false);assert.equal(query('[data-instance-apply]').disabled,true);
+});
+
+test('library metadata removal focuses its explanation, Escape cancels, explicit removal retains active files and pack',async t=>{
+  const modCatalog=modFixture(),active=structuredClone(modCatalog.pack),files=structuredClone(modCatalog.files);
+  const env=await environment(t,{modCatalog});await env.ready();
+  const trigger=query(`[data-library-remove="${ARCHIVE_ID}"]`);trigger.focus();await click(`[data-library-remove="${ARCHIVE_ID}"]`);
+  assert.equal(document.activeElement,query('#library-removal-heading'));assert.match(query('[data-library-pending]').textContent,/Aktive Auswahl, Mods, Einstellungen und Welten bleiben erhalten/);
+  query('#library-removal-heading').dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));await runtime.tick();await Promise.resolve();
+  assert.equal(query('[data-library-pending]'),null);assert.equal(document.activeElement,trigger);assert.equal(env.calls.some(([cmd])=>cmd==='nova_modpack_library_remove'),false);
+  await click(`[data-library-remove="${ARCHIVE_ID}"]`);await click('[data-library-remove-apply]');
+  assert.equal(modCatalog.library.length,0);assert.deepEqual(modCatalog.pack,active);assert.deepEqual(modCatalog.files,files);assert.equal(document.activeElement,query('#main-content'));
+});
+
+test('busy library removal ignores Escape until its explicit operation finishes',async t=>{
+  const holds={},modCatalog=modFixture(),env=await environment(t,{holds,modCatalog});await env.ready();await click(`[data-library-remove="${ARCHIVE_ID}"]`);
+  const hold=deferred();holds.nova_modpack_library_remove=hold;query('[data-library-remove-apply]').click();await runtime.tick();
+  const escape=new dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true});query('#library-removal-heading').dispatchEvent(escape);await runtime.tick();
+  assert.equal(escape.defaultPrevented,false);assert.ok(query('[data-library-pending]'));assert.equal(modCatalog.library.length,1);assert.equal(query('[data-library-remove-cancel]').disabled,true);
+  hold.resolve();delete holds.nova_modpack_library_remove;await settle(()=>query('.shell').dataset.busy==='false');assert.equal(modCatalog.library.length,0);
+  assert.equal(env.calls.filter(([cmd])=>cmd==='nova_modpack_library_remove').length,1);
+});
+
+test('failed library removal stays recoverable by Escape without losing active metadata or files',async t=>{
+  const modCatalog=modFixture(),before=structuredClone(modCatalog);
+  const env=await environment(t,{modCatalog,failures:{nova_modpack_library_remove:'Fixture: metadata is read-only'}});await env.ready();
+  const trigger=query(`[data-library-remove="${ARCHIVE_ID}"]`);trigger.focus();await click(`[data-library-remove="${ARCHIVE_ID}"]`);await click('[data-library-remove-apply]');
+  assert.match(query('[role="alert"]').textContent,/Fixture: metadata is read-only/);assert.deepEqual(modCatalog,before);assert.equal(query('[data-library-remove-cancel]').disabled,false);
+  query('#library-removal-heading').dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));await runtime.tick();await Promise.resolve();
+  assert.equal(query('[data-library-pending]'),null);assert.equal(document.activeElement,trigger);assert.equal(env.calls.filter(([cmd])=>cmd==='nova_modpack_library_remove').length,1);
 });
