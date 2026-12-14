@@ -86,6 +86,8 @@ async function (phase, pin) {
     const click=async(selector,label)=>{
       await waitUi(()=>idle() && query(selector) && !query(selector).disabled,label);
       query(selector).click();
+      // Svelte flushes data-busy in a microtask; never mistake the old DOM for completion.
+      await new Promise(resolve=>setTimeout(resolve,0));
       await waitUi(()=>idle(),label+' idle');
     };
     const expectedSession=ordered(selections).map(s=>[s.project_id,s.version_id]);
