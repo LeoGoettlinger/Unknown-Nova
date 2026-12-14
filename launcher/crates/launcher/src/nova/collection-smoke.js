@@ -128,6 +128,7 @@ async function (phase, pin) {
     assertUnverified();unchanged(expectedSession,'Save changed session');
     assert(JSON.stringify(await invoke('nova_modrinth_collection_load',{id:savedId}))===JSON.stringify(savedSnapshot),'Rendered re-save changed canonical snapshot');
     await click(`[data-collection-export="${savedId}"]`,'export metadata JSON');
+    await waitUi(()=>idle() && query('[data-collection-text]')?.value.trim().startsWith('{'),'export JSON rendered');
     const textInput=query('[data-collection-text]');
     assert(JSON.stringify(JSON.parse(textInput.value))===JSON.stringify(savedSnapshot),'Export changed or enriched saved pins');
     const exported=textInput.value;
