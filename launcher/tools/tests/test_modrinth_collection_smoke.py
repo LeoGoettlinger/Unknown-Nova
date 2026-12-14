@@ -30,6 +30,7 @@ class CollectionContracts(unittest.TestCase):
     def result(self, data, phase='collection-fetch'):
         def status(offline): return {'data_path': str(data), 'account': None, 'installed': None, 'settings': {'offline_mode': offline}}
         return {'phase': phase, 'metadata_only': True, 'initial': status(phase == 'collection-restore'), 'status': status(True),
+                'suggestions_ui':{'projects':[smoke.SODIUM,smoke.IRIS],'disabled_without_consent':True,'offline_blocked':phase=='collection-restore','results':[{'project_id':project,'versions':['Version1'],'license':'License: LGPL','selected_version':''} for project in [smoke.SODIUM,smoke.IRIS]] if phase=='collection-fetch' else []},
                 'checks': {k: True for k in smoke.CHECKS} if phase == 'collection-fetch' else None,
                 'offline_commands_blocked': 12 if phase == 'collection-restore' else 0}
 
@@ -119,3 +120,19 @@ class CollectionContracts(unittest.TestCase):
             fetch.assert_not_called(); fetch.side_effect = ValueError('stop before metadata')
             with self.assertRaisesRegex(ValueError, 'stop before metadata'): smoke.run(binary, root/'fresh')
             self.assertEqual((root/'fresh/collection-smoke-owned.txt').read_bytes(), smoke.OWNER)
+
+
+class SuggestionUIProofs(unittest.TestCase):
+    def test_refuses_hidden_consent_missing_projects_versions_license_or_automatic_choice(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data=Path(tmp).resolve()
+            for change in [lambda u:u.update(disabled_without_consent=False),lambda u:u.update(projects=[]),lambda u:u.update(offline_blocked=True),lambda u:u.update(results=[]),lambda u:u['results'][0].update(selected_version='Version1'),lambda u:u['results'][0].update(project_id='Wrong123'),lambda u:u['results'][0].update(license=''),lambda u:u['results'][0].update(versions=['../bad']),lambda u:u['results'][0].update(versions=['Version1']*2)]:
+                value=CollectionContracts().result(data);change(value['suggestions_ui'])
+                with self.assertRaises(ValueError): smoke.validate(value,'collection-fetch',data)
+
+    def test_offline_restart_does_not_invent_network_results(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data=Path(tmp).resolve();value=CollectionContracts().result(data,'collection-restore')
+            smoke.validate(value,'collection-restore',data)
+            value['suggestions_ui']['results']=[{'project_id':smoke.SODIUM}]
+            with self.assertRaises(ValueError): smoke.validate(value,'collection-restore',data)

@@ -153,3 +153,12 @@ test('instance archival has explicit confirmation and cancellation, no default-i
   assert.match(source,/instanceBlocked \|\| instances\?\.selected === entry.id/);
   assert.ok(!source.includes('nova_pack_instance_delete'));
 });
+
+test('optional project suggestions reuse explicit metadata consent and leave download/activation separate',()=>{
+  assert.match(source,/Optionale Projektvorschläge/);
+  assert.match(source,/data-project-suggestion=\{suggestion.project_id\}/);
+  assert.match(source,/on:click=\{\(\) => inspectSuggestion\(suggestion.project_id\)\}/);
+  assert.match(source,/suggestionRequest\(projectId,modrinthConsent,preferences.offline_mode\)/);
+  assert.match(source,/suggestionResult\(projectId,await invoke\('nova_modrinth_versions',request\)\)/);
+  assert.match(source,/Keine Version vorausgewählt, keine JAR heruntergeladen oder aktiviert/);
+});

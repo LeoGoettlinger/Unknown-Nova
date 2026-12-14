@@ -141,6 +141,16 @@ def validate(value, phase, data):
         if Path(status['data_path']).resolve() != data or status['account'] is not None or status['installed'] is not None: raise ValueError('Collection used an account/installation/foreign root')
         if status['settings']['offline_mode'] is not (phase == 'collection-restore' or name == 'status'): raise ValueError('Collection offline persistence mismatch')
     if value.get('offline_commands_blocked') != (12 if phase == 'collection-restore' else 0): raise ValueError('Missing collection offline gates')
+    ui=value.get('suggestions_ui')
+    if not isinstance(ui,dict) or sorted(ui.get('projects',[]))!=sorted([IRIS,SODIUM]) or ui.get('disabled_without_consent') is not True or ui.get('offline_blocked') is not (phase=='collection-restore'):
+        raise ValueError('Missing rendered suggestion consent/offline proof')
+    results=ui.get('results')
+    if not isinstance(results,list) or len(results)!=(2 if phase=='collection-fetch' else 0): raise ValueError('Missing suggestion UI result proof')
+    if results and sorted(r.get('project_id','') for r in results)!=sorted([IRIS,SODIUM]): raise ValueError('Wrong suggestion project identities')
+    for result in results:
+        versions=result.get('versions')
+        if result.get('selected_version')!='' or not isinstance(result.get('license'),str) or not 1<=len(result['license'])<=512: raise ValueError('Implicit suggestion choice or missing license')
+        if not isinstance(versions,list) or not 1<=len(versions)<=20 or any(not isinstance(v,str) or not re.fullmatch(r'[A-Za-z0-9]{8}',v) for v in versions) or len(set(versions))!=len(versions): raise ValueError('Invalid displayed suggestion versions')
     if phase == 'collection-fetch':
         if not isinstance(value.get('checks'), dict) or any(value['checks'].get(k) is not True for k in CHECKS): raise ValueError('Missing collection guard proof')
     elif value.get('checks') is not None: raise ValueError('Offline phase invented fresh API proof')
@@ -201,7 +211,7 @@ def run(binary, data):
         if original and original != digest: raise ValueError('Collection archive changed after offline restart')
         original = digest
         print(f'PASS native {phase}: two pinned projects, required dependency, no JARs or activation', flush=True)
-    (data/'collection-evidence.json').write_bytes(canonical({'schema': 1, 'live_collection_verified': True, 'jar_downloaded': False,
+    (data/'collection-evidence.json').write_bytes(canonical({'schema': 2, 'suggestions_ui_verified': True, 'live_collection_verified': True, 'jar_downloaded': False,
         'mod_executed': False, 'offline_gates': 12, 'os_network_isolation': False, 'archive_sha256': original, 'pin': pin}))
 
 

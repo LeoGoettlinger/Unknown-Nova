@@ -20,6 +20,36 @@ async function (phase, pin) {
     assert(initial.settings.offline_mode === (phase === 'collection-restore'), 'Unexpected collection offline setting');
     assert(pin.pins.length === 2, 'Collection fixture must have two explicitly pinned projects');
     await empty();
+    // Exercise the rendered production UI, not a second suggestion-only IPC.
+    const waitUi=async(predicate,label)=>{
+      const until=Date.now()+90000;
+      while(Date.now()<until) {if(predicate()) return;await new Promise(resolve=>setTimeout(resolve,100));}
+      throw new Error(`Suggestion UI timed out: ${label}`);
+    };
+    const idle=()=>document.querySelector('.shell')?.dataset.busy==='false';
+    const nav=document.querySelector('button[data-page="mods"]');assert(nav,'Missing real Mods navigation');nav.click();
+    await waitUi(()=>idle() && document.querySelectorAll('[data-project-suggestion]').length===2,'local suggestions');
+    const buttons=[...document.querySelectorAll('[data-project-suggestion]')];
+    const projects=buttons.map(b=>b.dataset.projectSuggestion);
+    assert(JSON.stringify([...projects].sort())===JSON.stringify(pin.pins.map(p=>p.metadata.project_id).sort()),'Rendered suggestions differ from explicit fixture projects');
+    const consent=document.querySelector('input[data-modrinth-consent]');
+    assert(consent && !consent.checked && buttons.every(b=>b.disabled),'Suggestions enabled without session metadata consent');
+    buttons[0].click();assert(!document.querySelector('[data-modrinth-project]') && idle(),'Disabled suggestion triggered version selection/request');
+    const suggestionUi={projects,disabled_without_consent:true,offline_blocked:phase==='collection-restore',results:[]};
+    if(phase==='collection-fetch') {
+      assert(!consent.disabled,'Online metadata consent unavailable');consent.click();
+      for(const project of projects) {
+        await waitUi(()=>idle() && !document.querySelector(`[data-project-suggestion="${project}"]`)?.disabled,'explicit consent');
+        document.querySelector(`[data-project-suggestion="${project}"]`).click();
+        await waitUi(()=>idle() && document.querySelector('[data-modrinth-project]')?.dataset.modrinthProject===project,'version metadata');
+        const heading=document.querySelector('[data-modrinth-project]');
+        const versions=[...document.querySelectorAll('input[data-modrinth-version]')];
+        const license=document.querySelector('[data-modrinth-license]')?.textContent?.trim();
+        assert(versions.length>0 && versions.length<=20 && versions.every(v=>!v.checked) && heading.dataset.versionSelection==='' && license,'Suggestion implicitly selected a version or omitted license/available releases');
+        suggestionUi.results.push({project_id:project,versions:versions.map(v=>v.dataset.modrinthVersion),license,selected_version:heading.dataset.versionSelection});
+        await empty();
+      }
+    } else {assert(consent.disabled,'Offline suggestion consent not disabled');}
     let checks = null, prepared;
     const selections = pin.pins.map(p => ({project_id: p.metadata.project_id, version_id: p.metadata.id, source_sha256: p.source_sha256}));
     if (phase === 'collection-fetch') {
@@ -62,7 +92,7 @@ async function (phase, pin) {
     assert(preview.files.every(row => selections.some(s => row.file === `mr-${s.project_id}-${s.version_id}.jar`)), 'Wrong collection files');
     if (prepared) assert(prepared.preview.source_sha256 === preview.source_sha256, 'Prepared collection did not roundtrip through native ZIP reader');
     await empty();
-    await report({initial, status: await invoke('nova_status'), metadata_only: true, checks, archive_path: pin.archive_path,
+    await report({initial, status: await invoke('nova_status'), metadata_only: true, suggestions_ui:suggestionUi, checks, archive_path: pin.archive_path,
       archive_source_sha256: preview.source_sha256, managed_dependencies: prepared?.managed_dependencies ?? null,
       offline_commands_blocked: phase === 'collection-restore' ? 12 : 0});
   } catch (e) { await report({error: String(e)}); }

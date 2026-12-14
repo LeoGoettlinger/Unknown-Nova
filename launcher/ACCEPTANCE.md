@@ -175,3 +175,10 @@ Keine Clientmodule/Release geändert. Allgemeiner Solver, weiterer Packumfang un
 - [x] Wiederherstellung und Archivdiagnosen, separate UI-Bestätigung/Abbruch, gemeinsame Spiel-/Datenlease, je 16 Einträge. Kein externes Backup/Platzfreigabeversprechen.
 - [x] Rust-/native Drei-Prozess-/Debugpaket-/echte Linux-Weltfixture erweitert; lokal 259 Tests/UI-Build/diff bestanden.
 - [x] Quellstand `c0730f8`: native Drei-OS-/Rust-/Debugpaket-/Archivierungs-/Wiederherstellungs-/Neustartabnahme [49220850540](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49220850540) **alle vier Jobs erfolgreich**. Spielmatrix [49220850511](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49220850511) **8/9**: echter Linux-Weltstart und erneute Öffnung derselben gespeicherten Welt nach Archivierung/Wiederherstellung und netzwerklosem Neustart erfolgreich, ebenso öffentliche Windows-/Linux-Spieltests. Nur macOS-Intel-Job `151423144024` erneut mit bestätigten `GLFW_ERROR: 0x10009`, `VK_ERROR_INITIALIZATION_FAILED` und `Failed to allocate VkBuffer` fehlgeschlagen. Keine Mac-Spiel-/allgemeine Modkompatibilitätsabnahme behauptet. Launcher bleibt vor neuen Modulen; allgemeiner Solver und Eigentümer-/Signierungs-/physische/Mac-Spielabnahmen weiter offen.
+
+### Optionale lokale Projektvorschläge (Abnahme läuft)
+
+- [x] Sodium/Iris als lokale Hinweise ohne Vorauswahl/Hintergrundabfrage, Netzwerksitzungszustimmung und bewusster Projektklick vor bestehender nativer Versions-/Lizenzprüfung.
+- [x] Versionen weiter ausdrücklich wählen; keine JAR, Entwurf oder Aktivierung beim Projektklick, kein Kompatibilitätsversprechen. Offline-Abfrage gesperrt.
+- [x] Native Drei-OS-Live-Sammlungsfixture um tatsächliche gerenderte UI-Navigation/Zustimmung/Klicks und Offline-Diagnose erweitert; lokal 267 Tests/UI-Build/diff bestanden.
+- [ ] Neue native Drei-OS-UI-/Sammlungsabnahme und Spielregression. Physische UI-/Konto-/Signierungs-/Mac-Spiel-/allgemeine Resolverabnahmen bleiben offen. Keine neuen Clientmodule/Release.

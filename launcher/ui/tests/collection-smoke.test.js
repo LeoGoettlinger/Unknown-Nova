@@ -22,7 +22,7 @@ function environment(phase, issue = '') {
     if (name === 'nova_settings') { offline = args.value.offline_mode; return; }
     if (offline) { if (issue === 'offline') return; throw 'Offline-Modus aktiv'; }
     if (name === 'nova_modrinth_versions') {
-      const p = pin.pins.find(p => p.metadata.id === args.versionId);
+      const p = pin.pins.find(p => args.projectId ? p.metadata.project_id===args.projectId : p.metadata.id === args.versionId);
       return {project_id: p.metadata.project_id, title: 'Fixture', license: 'LGPL', versions: [{version: p.metadata, source_sha256: issue === 'metadata' ? 'd'.repeat(64) : p.source_sha256}]};
     }
     if (name === 'nova_modrinth_prepare_set') {
@@ -36,20 +36,47 @@ function environment(phase, issue = '') {
     }
     throw `Unexpected command: ${name}`;
   }}};
-  const document = {querySelector: () => ({dataset: {ready: issue === 'initializing' ? 'false' : 'true'}}), body: {innerText: issue === 'browser' ? 'Design-Vorschau im Browser' : 'Native'}};
+  let visible=false,consented=false,shown=null,uiBusy=false;
+  const buttons=pin.pins.map(p=>({
+    dataset:{projectSuggestion:p.metadata.project_id},
+    get disabled(){return offline || !consented;},
+    click(){
+      if(this.disabled) return;
+      uiBusy=true;
+      window.__TAURI_INTERNALS__.invoke('nova_modrinth_versions',{projectId:p.metadata.project_id,versionId:null,consent:true}).then(value=>{shown=value;uiBusy=false;});
+    },
+  }));
+  const consent={get checked(){return consented;},get disabled(){return offline;},click(){if(!this.disabled) consented=!consented;}};
+  const document = {
+    querySelector(selector){
+      if(selector==='.shell') return {dataset:{ready:issue==='initializing' ? 'false' : 'true',busy:uiBusy ? 'true' : 'false'}};
+      if(selector==='button[data-page="mods"]') return {click(){visible=true;}};
+      if(selector==='input[data-modrinth-consent]') return visible ? consent : null;
+      if(selector==='[data-modrinth-project]') return shown ? {dataset:{modrinthProject:shown.project_id,versionSelection:issue==='suggestion-selection' ? 'VersionS' : ''}} : null;
+      if(selector==='[data-modrinth-license]') return shown ? {textContent:'License: LGPL'} : null;
+      const match=selector.match(/^\[data-project-suggestion="(.*?)"\]$/);if(match) return buttons.find(b=>b.dataset.projectSuggestion===match[1]);
+      return null;
+    },
+    querySelectorAll(selector){
+      if(selector==='[data-project-suggestion]') return visible ? buttons : [];
+      if(selector==='input[data-modrinth-version]') return shown?.versions.map(v=>({dataset:{modrinthVersion:v.version.id},checked:issue==='suggestion-selection'})) || [];
+      return [];
+    },
+    body: {innerText: issue === 'browser' ? 'Design-Vorschau im Browser' : 'Native'},
+  };
   return {window, document, calls, reports};
 }
 test('native collection script prepares two explicit pins, navigates exact IDs and never installs/downloads/activates', async () => {
   const env = environment('collection-fetch'); await exercise(env.window, env.document, 'collection-fetch', pin);
   assert.equal(env.reports[0].error, undefined); assert.equal(env.reports[0].metadata_only, true);
   assert.ok(Object.values(env.reports[0].checks).every(value => value === true));
-  assert.equal(env.calls.filter(([name]) => name === 'nova_modrinth_versions').length, 2);
-  assert.ok(env.calls.filter(([name]) => name === 'nova_modrinth_versions').every(([, args]) => args.projectId === null && args.versionId));
+  assert.equal(env.calls.filter(([name]) => name === 'nova_modrinth_versions').length, 4);
+  assert.ok(env.calls.filter(([name]) => name === 'nova_modrinth_versions').slice(2).every(([, args]) => args.projectId === null && args.versionId));
   assert.ok(!env.calls.some(([name]) => ['nova_mrpack_download', 'nova_play', 'nova_modpack_apply', 'nova_install'].includes(name)));
   await exercise(env.window, env.document, 'collection-fetch', pin); assert.equal(env.reports.length, 1);
 });
 test('collection script refuses invented consent/stale/missing/duplicate/repeat/metadata or empty-mod proof', async () => {
-  for (const issue of ['consent', 'stale', 'missing', 'duplicate', 'repeat', 'metadata', 'active', 'jar']) {
+  for (const issue of ['consent', 'stale', 'missing', 'duplicate', 'repeat', 'metadata', 'active', 'jar', 'suggestion-selection']) {
     const env = environment('collection-fetch', issue); await exercise(env.window, env.document, 'collection-fetch', pin);
     assert.ok(env.reports[0].error, issue); assert.equal(env.reports[0].metadata_only, undefined);
   }
@@ -67,4 +94,11 @@ test('collection script never starts in browser preview or before initialization
   for (const issue of ['browser', 'initializing']) {
     const env = environment('collection-fetch', issue); await exercise(env.window, env.document, 'collection-fetch', pin); assert.equal(env.calls.length, 0);
   }
+});
+
+test('suggestion UI script exercises production navigation and consent before project-specific queries, without auto-selection',async()=>{
+  const env=environment('collection-fetch');await exercise(env.window,env.document,'collection-fetch',pin);
+  assert.equal(env.reports[0].suggestions_ui.disabled_without_consent,true);
+  assert.deepEqual(env.reports[0].suggestions_ui.results.map(r=>r.project_id),pin.pins.map(p=>p.metadata.project_id));
+  assert.ok(env.reports[0].suggestions_ui.results.every(r=>r.selected_version===''));
 });
