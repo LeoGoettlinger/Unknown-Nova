@@ -20,7 +20,7 @@ class NativeSmokeDriverChecks(unittest.TestCase):
         def status(ram, offline):
             return {'data_path': str(data), 'account': None, 'installed': None,
                     'settings': {'memory_mb': ram, 'offline_mode': offline, 'java_path': ''}}
-        value = {'dependencies_checked':True,'phase': phase, 'local_profile_checked': True, 'modpack_checked': True, 'library_checked': True, 'mrpack_checked': True, 'download_guards_checked': True, 'overrides_checked': True, 'instances_checked': True, 'optional_checked': True, 'plain_checked': True, 'recovery_checked': True, 'archive_checked': True, 'offline_commands_blocked': 12, 'invalid_settings_rejected': 2 if phase == 'fresh' else 0,
+        value = {'instance_dependencies_checked':True,'dependencies_checked':True,'phase': phase, 'local_profile_checked': True, 'modpack_checked': True, 'library_checked': True, 'mrpack_checked': True, 'download_guards_checked': True, 'overrides_checked': True, 'instances_checked': True, 'optional_checked': True, 'plain_checked': True, 'recovery_checked': True, 'archive_checked': True, 'offline_commands_blocked': 12, 'invalid_settings_rejected': 2 if phase == 'fresh' else 0,
                 'initial': status(before_ram, before_offline), 'status': status(after_ram, after_offline)}
         if phase == 'restore': value['initial']['account'] = {'name': 'Local_Nova', 'microsoft': False}
         if phase != 'cli': value['status']['account'] = {'name': 'Local_Nova' if phase == 'fresh' else 'SessionOnly', 'microsoft': False}
@@ -326,3 +326,46 @@ class DependencyReportEvidence(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             value=NativeSmokeDriverChecks().result('fresh',Path(tmp).resolve());value['dependencies_checked']=False
             with self.assertRaises(ValueError):smoke.validate(value,'fresh',Path(tmp).resolve())
+
+
+class SelectedDependencyEvidence(unittest.TestCase):
+    def fixture(self,data,phase):
+        selected='a'*64 if phase!='cli' else None;optional='b'*64
+        value={'installed_instance':{'id':'a'*64},'optional_choice':{'plan_sha256':optional}}
+        for field,identity in [('selected_dependencies',selected),('optional_dependencies',optional)]:
+            result,pack=DependencyReportEvidence().fixture(identity is not None)
+            if field=='optional_dependencies':
+                pack['mods'].append({'file':'Optional-Local.jar','sha256':'b'*64,'size':8})
+                result['dependencies']['mods'].insert(0,{'file':'Optional-Local.jar','id':'nova_smoke_optional','version':'1.0','aliases':[],'nested_jars':0})
+                result['dependencies']['selection_sha256']=hashlib.sha256(json.dumps(pack,separators=(',',':')).encode()).hexdigest()
+            report=result['dependencies'];report['scope']='selected_game_selection'
+            pin=hashlib.sha256(json.dumps(['selected_game_selection',identity,report['selection_sha256']],separators=(',',':')).encode()).hexdigest()
+            value[field]={'instance_id':identity,'context_sha256':pin,'report':report}
+            if identity is None: (data/'active-modpack.json').write_text(json.dumps(pack))
+            else:
+                base='archived-pack-instances' if phase=='fresh' and field=='optional_dependencies' else 'pack-instances'
+                folder=data/base/identity;folder.mkdir(parents=True);(folder/'installation.json').write_text(json.dumps({'pack':pack}))
+        return value
+
+    def test_selected_default_required_and_optional_contexts_are_independently_bound(self):
+        for phase in smoke.PHASES:
+            with self.subTest(phase=phase),tempfile.TemporaryDirectory() as tmp:
+                data=Path(tmp);value=self.fixture(data,phase);smoke.verify_instance_dependencies(data,value,phase)
+                smoke.verify_instance_dependencies(data,json.loads(json.dumps(value,sort_keys=True)),phase)
+
+    def test_wrong_instance_context_or_fallback_and_mismatched_copy_metadata_are_rejected(self):
+        for issue in ['identity','context','scope','mods','descriptor']:
+            with self.subTest(issue=issue),tempfile.TemporaryDirectory() as tmp:
+                data=Path(tmp);value=self.fixture(data,'fresh');context=value['optional_dependencies']
+                if issue=='identity': context['instance_id']='a'*64
+                if issue=='context': context['context_sha256']=value['selected_dependencies']['context_sha256']
+                if issue=='scope': context['report']['scope']='saved_standard_selection'
+                if issue=='mods': context['report']['mods'].pop(0)
+                if issue=='descriptor':
+                    file=data/'archived-pack-instances'/('b'*64)/'installation.json';descriptor=json.loads(file.read_text());descriptor['pack']['mods'][0]['sha256']='f'*64;file.write_text(json.dumps(descriptor))
+                with self.assertRaises(ValueError):smoke.verify_instance_dependencies(data,value,'fresh')
+
+    def test_native_selected_guard_flag_is_mandatory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data=Path(tmp).resolve();value=NativeSmokeDriverChecks().result('fresh',data);value['instance_dependencies_checked']=False
+            with self.assertRaises(ValueError):smoke.validate(value,'fresh',data)

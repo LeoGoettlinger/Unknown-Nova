@@ -42,7 +42,7 @@ async function click(selector) {
 }
 function input(value) {const field=query('[data-collection-text]');field.value=value;field.dispatchEvent(new dom.window.Event('input',{bubbles:true}));}
 const rows=()=>[...document.querySelectorAll('[data-session-project]')].map(row=>[row.dataset.sessionProject,row.dataset.sessionVersion]);
-async function environment(t,{holds={},failures={},dependencyResult=null,instanceCatalog={selected:null,entries:[],issues:[],archived:[],archive_issues:[],selection_error:null},modCatalog={directory:'/fixture/custom-mods/26.2',pack:{name:'Empty',mods:[]},files:[],library:[]}}={}) {
+async function environment(t,{holds={},failures={},dependencyResult=null,contextResult=null,instanceCatalog={selected:null,entries:[],issues:[],archived:[],archive_issues:[],selection_error:null},modCatalog={directory:'/fixture/custom-mods/26.2',pack:{name:'Empty',mods:[]},files:[],library:[]}}={}) {
   const calls=[],library=new Map([[ID,saved()]]);
   runtime.mockIPC(async(command,args)=>{
     calls.push([command,structuredClone(args)]);
@@ -52,6 +52,7 @@ async function environment(t,{holds={},failures={},dependencyResult=null,instanc
     if(command==='nova_pack_instances') return structuredClone(instanceCatalog);
     if(command==='nova_restore_account') return;
     if(command==='nova_modpack_status') return structuredClone(modCatalog);
+    if(command==='nova_instance_dependencies') {if(args.expectedInstanceId!==instanceCatalog.selected) throw 'Fixture: changed instance';assert.ok(contextResult);return structuredClone(contextResult);}
     if(command==='nova_modpack_dependencies') {assert.ok(dependencyResult,'dependency fixture required');return structuredClone(dependencyResult);}
     if(command==='nova_modpack_library_remove') {assert.equal(args.confirmed,true);assert.ok(modCatalog.library.some(entry=>entry.id===args.id));modCatalog.library=modCatalog.library.filter(entry=>entry.id!==args.id);return structuredClone(modCatalog);}
     if(command==='nova_pack_instance_archive' || command==='nova_pack_instance_restore') {
@@ -342,4 +343,38 @@ test('pending dependency diagnosis holds the action gate and never duplicates a 
   assert.equal(query('[data-dependency-inspect]').disabled,true);query('[data-dependency-inspect]').click();assert.equal(query('[data-dependency-report]'),null);
   hold.resolve();delete holds.nova_modpack_dependencies;await settle(()=>!!query('[data-dependency-report]'));
   assert.equal(env.calls.filter(([cmd])=>cmd==='nova_modpack_dependencies').length,1);
+});
+
+
+const contextFixture=id=>({instance_id:id,context_sha256:'f'.repeat(64),report:{...dependencyFixture(),scope:'selected_game_selection',pack_name:'Isolated copied mods'}});
+
+test('selected instance and saved standard diagnostics are separate explicit actions with visible pinned context',async t=>{
+  const instanceCatalog=instanceFixture();instanceCatalog.selected=ARCHIVE_ID;
+  const env=await environment(t,{instanceCatalog,dependencyResult:dependencyFixture(),contextResult:contextFixture(ARCHIVE_ID)});await env.ready();
+  assert.equal(env.calls.some(([cmd])=>cmd==='nova_instance_dependencies'),false);await click('[data-instance-dependency-inspect]');
+  assert.match(query('[data-dependency-scope]').textContent,new RegExp(ARCHIVE_ID));assert.match(query('[data-dependency-report]').textContent,/Isolated copied mods/);assert.equal(query('[data-dependency-context]').dataset.dependencyContext,'f'.repeat(64));
+  assert.deepEqual(env.calls.filter(([cmd])=>cmd==='nova_instance_dependencies'),[['nova_instance_dependencies',{expectedInstanceId:ARCHIVE_ID}]]);
+  await click('[data-dependency-inspect]');assert.match(query('[data-dependency-scope]').textContent,/unabhängig von Startauswahl/);assert.match(query('[data-dependency-report]').textContent,/Saved diagnostic pack/);assert.equal(query('[data-dependency-context]'),null);
+  assert.equal(instanceCatalog.selected,ARCHIVE_ID);
+});
+
+test('invalid current selection disables selected diagnosis but explicit standard diagnosis remains available',async t=>{
+  const instanceCatalog=instanceFixture();instanceCatalog.selection_error='Fixture: corrupt selected pointer';
+  const env=await environment(t,{instanceCatalog,dependencyResult:dependencyFixture()});await env.ready();
+  assert.equal(query('[data-instance-dependency-inspect]').disabled,true);query('[data-instance-dependency-inspect]').click();await runtime.tick();assert.equal(env.calls.some(([cmd])=>cmd==='nova_instance_dependencies'),false);
+  await click('[data-dependency-inspect]');assert.ok(query('[data-dependency-report]'));assert.match(query('[data-dependency-scope]').textContent,/unabhängig von Startauswahl/);
+});
+
+test('selection changed during pending diagnosis produces an error and never falls back to standard',async t=>{
+  const holds={},instanceCatalog=instanceFixture();instanceCatalog.selected=ARCHIVE_ID;
+  const env=await environment(t,{holds,instanceCatalog,contextResult:contextFixture(ARCHIVE_ID)});await env.ready();
+  const hold=deferred();holds.nova_instance_dependencies=hold;query('[data-instance-dependency-inspect]').click();await runtime.tick();
+  instanceCatalog.selected=null;hold.resolve();delete holds.nova_instance_dependencies;await settle(()=>query('.shell').dataset.busy==='false');
+  assert.equal(query('[data-dependency-report]'),null);assert.match(query('[role="alert"]').textContent,/changed instance/);assert.equal(env.calls.some(([cmd])=>cmd==='nova_modpack_dependencies'),false);
+});
+
+test('a returned report for another instance cannot replace the explicitly requested context',async t=>{
+  const instanceCatalog=instanceFixture();instanceCatalog.selected=ARCHIVE_ID;
+  const env=await environment(t,{instanceCatalog,contextResult:contextFixture('a'.repeat(64))});await env.ready();await click('[data-instance-dependency-inspect]');
+  assert.equal(query('[data-dependency-report]'),null);assert.match(query('[role="alert"]').textContent,/nicht sicher zur angezeigten Spielinstanz/);assert.equal(instanceCatalog.selected,ARCHIVE_ID);
 });

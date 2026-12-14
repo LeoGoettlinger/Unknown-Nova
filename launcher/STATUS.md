@@ -4,10 +4,10 @@
 
 ## Aktueller Arbeitsstand
 
-- Aktiver Quellcode: `64f4999` – konservative Offline-Deklarationsdiagnose gespeicherter Standard-Zusatzmods, zusätzlich zu den zuvor vereinheitlichten Bestätigungsabläufen.
-- Lokal: **311 Tests** (123 Node, davon 24 clientkompilierte Svelte-Bedienungstests; 83 Launcher-Python; 105 Client-Python), UI-Build, npm-Audit und Diff-Prüfung erfolgreich.
-- Native Launcher-Matrix: [49306937442](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49306937442), **alle vier Jobs erfolgreich** (Windows/Linux/macOS plus Zielprüfung). Neue Rust-/Diagnose-/Drei-Prozess-/Debugpaketprüfungen samt unverändertem Datei-/Welterhalt und alle bisherigen Import-/Offline-Neustartregressionen bestanden. Gezielte UI-Ereignisse bleiben clientkompilierte jsdom-Tests mit IPC-Doubles, keine physische Tastaturfreigabe.
-- Aktuelle [Spielmatrix 49306937285](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49306937285) auf `64f4999`: **8/9**. Öffentliche Windows-/Linux- und echte Linux-Packwelt-/Offline-Neustarttests bestanden. Mac-Intel-Job `151716598303` erneut mit per Annotationen bestätigten `GLFW_ERROR: 0x10009`, `VK_ERROR_INITIALIZATION_FAILED`, `Failed to allocate VkBuffer`. Native macOS-Launcherabnahme ist kein macOS-Spielerfolg.
+- Aktueller Ausbau: getrennte Offline-Deklarationsdiagnose für Standard-Zusatzmods und ausdrücklich ausgewählte Spielinstanzen einschließlich isolierter optionaler Modkopien. Gemeinsamer Start-/Diagnoseresolver, erwartete Instanzidentität und separater Kontextpin; kein stiller Standard-Fallback. Native CI dieses Ausbaus noch ausstehend; zuletzt vollständig nativ bestätigter Quellstand `64f4999`.
+- Lokal: **321 Tests** (130 Node, davon 28 clientkompilierte Svelte-Bedienungstests; 86 Launcher-Python; 105 Client-Python), UI-Build, npm-Audit und Diff-Prüfung erfolgreich.
+- Letzte bestätigte native Launcher-Matrix (`64f4999`): [49306937442](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49306937442), **alle vier Jobs erfolgreich** (Windows/Linux/macOS plus Zielprüfung). Neue Rust-/Diagnose-/Drei-Prozess-/Debugpaketprüfungen samt unverändertem Datei-/Welterhalt und alle bisherigen Import-/Offline-Neustartregressionen bestanden. Gezielte UI-Ereignisse bleiben clientkompilierte jsdom-Tests mit IPC-Doubles, keine physische Tastaturfreigabe.
+- Letzte bestätigte [Spielmatrix 49306937285](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49306937285) auf `64f4999`: **8/9**. Öffentliche Windows-/Linux- und echte Linux-Packwelt-/Offline-Neustarttests bestanden. Mac-Intel-Job `151716598303` erneut mit per Annotationen bestätigten `GLFW_ERROR: 0x10009`, `VK_ERROR_INITIALIZATION_FAILED`, `Failed to allocate VkBuffer`. Native macOS-Launcherabnahme ist kein macOS-Spielerfolg.
 
 ## Bereits vorhanden, mit begrenztem und dokumentiertem Umfang
 

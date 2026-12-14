@@ -14,6 +14,7 @@ SENTINEL = Path('instances/default/saves/foreign-world/sentinel.txt')
 
 def validate(value, phase, data):
     before_ram, before_offline, after_ram, after_offline = PHASES[phase]
+    if value.get('instance_dependencies_checked') is not True: raise ValueError('Missing selected instance dependency guards')
     if value.get('dependencies_checked') is not True: raise ValueError('Missing native offline dependency diagnosis')
     if value.get('phase') != phase or value.get('offline_commands_blocked') != 12 or value.get('local_profile_checked') is not True or value.get('modpack_checked') is not True or value.get('library_checked') is not True or value.get('mrpack_checked') is not True or value.get('download_guards_checked') is not True or value.get('overrides_checked') is not True or value.get('instances_checked') is not True or value.get('optional_checked') is not True or value.get('plain_checked') is not True or value.get('recovery_checked') is not True or value.get('archive_checked') is not True:
         raise ValueError('Missing native offline gate checks')
@@ -30,13 +31,14 @@ def validate(value, phase, data):
         raise ValueError('Missing invalid-settings rejection checks')
 
 
-def verify_dependencies(value,pack):
+def verify_dependencies(value,pack,scope='saved_standard_selection'):
     report=value.get('dependencies',{})
     ordered={key:pack[key] for key in ['schema','name','minecraft','loader','mods']}
     ordered['mods']=[{key:mod[key] for key in ['file','sha256','size']} for mod in pack['mods']]
     pin=hashlib.sha256(json.dumps(ordered,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
-    if report.get('scope')!='saved_standard_selection' or report.get('selection_sha256')!=pin or report.get('pack_name')!=pack['name'] or report.get('target_versions')!={'java':'25','minecraft':'26.2','fabricloader':'0.19.3'}: raise ValueError('Dependency selection/target pin differs')
-    expected_mods=[{'file':'Smoke-Extra.jar','id':'nova_smoke_extra','version':'1.0','aliases':[],'nested_jars':0}] if pack['mods'] else []
+    if report.get('scope')!=scope or report.get('selection_sha256')!=pin or report.get('pack_name')!=pack['name'] or report.get('target_versions')!={'java':'25','minecraft':'26.2','fabricloader':'0.19.3'}: raise ValueError('Dependency selection/target pin differs')
+    identities={'Smoke-Extra.jar':'nova_smoke_extra','Optional-Local.jar':'nova_smoke_optional'}
+    expected_mods=[{'file':mod['file'],'id':identities[mod['file']],'version':'1.0','aliases':[],'nested_jars':0} for mod in sorted(pack['mods'],key=lambda mod:mod['file'])]
     if report.get('mods')!=expected_mods: raise ValueError('Unexpected dependency metadata sources')
     expected=[
       ('breaks','nova_smoke_extra',['>=1'],'selected','Smoke-Extra.jar','1.0','matches','declared_break'),
@@ -51,6 +53,23 @@ def verify_dependencies(value,pack):
     rows=[{'file':'Smoke-Extra.jar',**dict(zip(fields,row))} for row in expected]
     counts=(1,1,1,2) if pack['mods'] else (0,0,0,0)
     if report.get('relations')!=rows or tuple(report.get(k) for k in ['version_mismatches','declared_breaks','conflict_hints','unresolved'])!=counts: raise ValueError('Native dependency declarations/assessments differ from independent fixture')
+
+
+def verify_instance_dependencies(data,value,phase):
+    selected=None if phase=='cli' else value['installed_instance']['id']
+    for field,instance in [('selected_dependencies',selected),('optional_dependencies',value['optional_choice']['plan_sha256'])]:
+        context=value.get(field,{})
+        if context.get('instance_id')!=instance: raise ValueError('Dependency report selected a different instance')
+        if instance is None: pack=json.loads((data/'active-modpack.json').read_text(encoding='utf-8'))
+        else:
+            base='archived-pack-instances' if phase=='fresh' and field=='optional_dependencies' else 'pack-instances'
+            descriptor=data/base/instance/'installation.json'
+            if descriptor.is_symlink(): raise ValueError('Linked dependency descriptor')
+            pack=json.loads(descriptor.read_text(encoding='utf-8'))['pack']
+        report=context.get('report',{})
+        verify_dependencies({'dependencies':report},pack,scope='selected_game_selection')
+        raw=json.dumps(['selected_game_selection',instance,report['selection_sha256']],ensure_ascii=False,separators=(',',':')).encode()
+        if context.get('context_sha256')!=hashlib.sha256(raw).hexdigest(): raise ValueError('Dependency context pin does not bind selection identity')
 
 
 def verify_preparation(data, prepared):
@@ -264,6 +283,7 @@ def run(binary, data):
         pack = json.loads((data/'active-modpack.json').read_text(encoding='utf-8'))
         expected_mods = [] if phase == 'cli' else [{'file': 'Smoke-Extra.jar', 'size': len(originals['Smoke-Extra.jar']), 'sha256': hashlib.sha256(originals['Smoke-Extra.jar']).hexdigest()}]
         verify_dependencies(value,pack)
+        verify_instance_dependencies(data,value,phase)
         if pack['mods'] != expected_mods: raise ValueError('Modpack persistence mismatch')
         if {p.name: p.read_bytes() for p in data.glob('*.mrpack')} != archive_originals: raise ValueError('Import archives changed')
         if (data.parent/'escape').exists() or (data/'config/test.json').exists(): raise ValueError('Import extracted archive entries')

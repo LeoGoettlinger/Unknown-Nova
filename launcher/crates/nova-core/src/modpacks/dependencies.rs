@@ -21,6 +21,16 @@ pub struct Report {
     pub target_versions:BTreeMap<String,String>, pub mods:Vec<Mod>, pub relations:Vec<Relation>,
     pub version_mismatches:usize, pub declared_breaks:usize, pub conflict_hints:usize, pub unresolved:usize,
 }
+/// Pin the selected instance separately: identical mod selections may have distinct worlds/seeds.
+#[derive(Debug,Serialize)]
+pub struct ContextReport {pub instance_id:Option<String>,pub context_sha256:String,pub report:Report}
+pub fn contextualize(mut report:Report,instance_id:Option<String>)->Result<ContextReport> {
+    if let Some(id)=&instance_id {crate::checksum(id)?;}
+    crate::checksum(&report.selection_sha256)?;
+    report.scope="selected_game_selection";
+    let context_sha256=crate::sha256(&serde_json::to_vec(&(report.scope,&instance_id,&report.selection_sha256))?);
+    Ok(ContextReport{instance_id,context_sha256,report})
+}
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 enum Match { Yes, No, Unknown }
 fn numeric(s:&str)->Option<Vec<u64>> {
@@ -131,6 +141,12 @@ mod tests {
     #[test] fn malformed_and_unbounded_declarations_fail_not_silently_disappear() {
         for value in [json!(true),json!([]),json!(["*\n"]),json!([1]),json!([""]),json!("x".repeat(129)),json!(vec!["*";17])] {let mut a=input("A.jar","example_a","1");a.value["depends"]=json!({"example_b":value});assert!(report(vec![a]).is_err());}
         let mut a=input("A.jar","example_a","1");a.value["depends"]=json!({"../bad":"*"});assert!(report(vec![a]).is_err());
+    }
+    #[test] fn context_pin_binds_default_or_exact_instance_not_just_the_same_mod_set() {
+        let a=contextualize(report(vec![]).unwrap(),None).unwrap();let b=contextualize(report(vec![]).unwrap(),Some("a".repeat(64))).unwrap();
+        let c=contextualize(report(vec![]).unwrap(),Some("b".repeat(64))).unwrap();
+        assert_eq!(a.report.selection_sha256,b.report.selection_sha256);assert_ne!(a.context_sha256,b.context_sha256);assert_ne!(b.context_sha256,c.context_sha256);
+        assert_eq!(b.report.scope,"selected_game_selection");assert!(contextualize(report(vec![]).unwrap(),Some("../escape".into())).is_err());
     }
     #[test] fn metadata_must_match_exact_selection_and_unique_fabric_identity() {
         let a=input("A.jar","example_a","1");assert!(analyze(&Modpack::default(),&[a]).is_err());

@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { confirmationFocus } from './lib/confirmation-focus.js';
   import { projectSuggestions, suggestionRequest, suggestionResult } from './lib/suggestions.js';
-  import { instanceSelectionBlocked, instanceArchiveRequest } from './lib/instances.js';
+  import { instanceSelectionBlocked, instanceArchiveRequest, selectedDependencyRequest, selectedDependencyResult } from './lib/instances.js';
   import { modpackDraft, selectionManifest } from './lib/modpacks.js';
   import { mrpackManifest, mrpackDownloadRequest, overrideRequest, instanceDownloadRequest, instanceOptionalFiles, instanceInstallRequest } from './lib/mrpack.js';
   import { chosenVersion, dependencyWarning, prepareRequest, dependencyLabel, addToCollection, collectionRequest, saveCollectionRequest, restoredCollection, collectionImportRequest, updateRequest, replacementTargets, replacementRequest } from './lib/modrinth.js';
@@ -23,7 +23,7 @@
   let modrinthQuery = '', modrinthHits = null, modrinthVersions = null, modrinthVersionId = '', modrinthConsent = false, modrinthAcknowledged = false, modrinthBusy = false;
   let modrinthCollection = [], savedCollections = null, collectionName = 'Meine Modrinth-Sammlung', pendingSavedCollection = null, savedCollectionConfirmed = false;
   let collectionText = '', collectionImportPreview = null, collectionImportConfirmed = false, collectionImportReturnTo = null;
-  let dependencyReport = null;
+  let dependencyReport = null, dependencyContext = null;
   let updateLocal = null, updateSelection = {}, updateResults = null;
   let replacementOld = '', replacementNew = '', replacementPreview = null, replacementConfirmed = false;
   $: replacementChoices = replacementTargets(updateLocal, replacementOld);
@@ -31,7 +31,7 @@
   $: localNameValid = /^[A-Za-z0-9_]{3,16}$/.test(localName);
   let preferences = { memory_mb: 4096, java_path: '', auto_update: true, offline_mode: false };
   const addLog = text => logs = [...logs.slice(-499), `${new Date().toLocaleTimeString('de-DE')}  ${text}`];
-  async function refresh() { dependencyReport = null; collectionImportConfirmed = false; pendingSavedCollection = null; savedCollectionConfirmed = false; pendingInstanceArchive = null; instanceArchiveConfirmed = false; status = await invoke('nova_status'); preferences = { ...status.settings }; instances = null; instances = await invoke('nova_pack_instances'); }
+  async function refresh() { dependencyReport = null; dependencyContext = null; collectionImportConfirmed = false; pendingSavedCollection = null; savedCollectionConfirmed = false; pendingInstanceArchive = null; instanceArchiveConfirmed = false; status = await invoke('nova_status'); preferences = { ...status.settings }; instances = null; instances = await invoke('nova_pack_instances'); }
   async function action(task, startup = false) {
     if (!native || busy || (!initialized && !startup)) return;
     busy = true; failure = ''; message = ''; speed = 0; progress = 0; max = 1;
@@ -50,15 +50,21 @@
   });
   const useModCatalog = value => { clearReplacement(); pendingPackRemoval = null; modCatalog = value; packName = value.pack.name; selectedMods = modpackDraft(value); };
   const loadMods = () => action(async () => { useModCatalog(await invoke('nova_modpack_status')); });
-  const inspectDependencies = async () => {
-    if (!native || busy || !initialized) return;
-    dependencyReport=null;
+  const inspectDependencies = async (selected = false) => {
+    if (!native || busy || !initialized || (selected && instanceBlocked)) return;
+    dependencyReport=null;dependencyContext=null;
     let result=null;
     await action(async () => {
-      result=await invoke('nova_modpack_dependencies');
-      message='Nur gespeicherte Standard-Zusatzmods offline diagnostiziert. Kein Download, keine Auswahländerung, keine Kompatibilitätsfreigabe.';
+      if(selected) {
+        const request=selectedDependencyRequest(instances);
+        result=selectedDependencyResult(await invoke('nova_instance_dependencies',request),request.expectedInstanceId);
+      } else {result=await invoke('nova_modpack_dependencies');}
+      message='Gespeicherte Zusatzmods im gewählten Diagnoseumfang offline geprüft. Kein Download, keine Auswahländerung, keine Kompatibilitätsfreigabe.';
     });
-    if (!failure) dependencyReport=result;
+    if (!failure) {
+      dependencyReport=selected ? result.report : result;
+      dependencyContext=selected ? {instance_id:result.instance_id,context_sha256:result.context_sha256} : null;
+    }
   };
   const dependencyAssessment = value => ({satisfied_subset:'Im unterstützten Teilbereich erfüllt',version_mismatch:'Versionsabweichung',declared_break:'Deklarierter harter Konflikt',conflict_hint:'Deklarierter Konflikthinweis',not_triggered_subset:'Im Teilbereich nicht ausgelöst',advisory:'Optionaler Hinweis',unresolved:'Ungeklärt'})[value] || 'Ungeklärt';
   const savePack = () => action(async () => {
@@ -401,8 +407,8 @@
           <button disabled={!native || busy || preferences.offline_mode || !modrinthConsent || !modrinthChosen || (dependencyWarning(modrinthChosen) && !modrinthAcknowledged)} on:click={prepareModrinth}>Gewählte Version erneut prüfen & lokalen Entwurf vorbereiten</button><p class="hint">Erzeugt nur ein lokales .mrpack-Manifest unter modrinth-packs (maximal 64 Entwürfe), keine JARs. Vorhandene identische Entwürfe bleiben erhalten; veränderte werden nicht überschrieben. Downloadzustimmung und Aktivierung folgen getrennt in der Vorschau unten.</p>
         {/if}
       </section>
-      <section class="panel"><h2>Gespeicherte Zusatzmods · Offline-Abhängigkeitshinweise</h2><p>Prüft ausschließlich die gespeicherte Auswahl der Standardinstanz, nicht ungespeicherte Checkboxen oder isolierte Packinstanzen. Hashgebundene Fabric-Deklarationen, keine API-Abfrage oder Versionswahl. Unterstützte Versionsvergleiche: stabile numerische Versionen (bis vier Komponenten), =, &gt;, &gt;=, &lt;, &lt;=, UND-Leerzeichen, ODER-Listen und alleinstehendes *. Caret/Tilde, Teil-Wildcards, Vorab-/Buildversionen und unbekannte Anbieter bleiben ungeklärt. Zielwerte Java 25 / Minecraft 26.2 / Fabric 0.19.3 sind keine Messung einer laufenden JVM.</p><button data-dependency-inspect disabled={!native || !initialized || busy} on:click={inspectDependencies}>Gespeicherte Standard-Zusatzmods offline diagnostizieren</button>
-        {#if dependencyReport}<article data-dependency-report={dependencyReport.selection_sha256}><h3>{dependencyReport.pack_name} · {dependencyReport.mods.length} Zusatzmods</h3><code>Auswahlpin: {dependencyReport.selection_sha256}</code><p data-dependency-summary>{dependencyReport.version_mismatches} Versionsabweichungen · {dependencyReport.declared_breaks} deklarierte harte Konflikte · {dependencyReport.conflict_hints} Konflikthinweise · {dependencyReport.unresolved} ungeklärte Deklarationen</p><p class="notice">Keine Gesamtfreigabe. Verschachtelte JARs, Fabric-API-Untermodule, weitere Mods im Spielordner, Mixins und vollständige Fabric-Versionsregeln sind nicht aufgelöst. „Nicht aufgeführt“ bedeutet nicht sicher „fehlt“. Fabric prüft beim tatsächlichen Start; dieser Bericht aktiviert oder sperrt nichts.</p>
+      <section class="panel"><h2>Gespeicherte Zusatzmods · Offline-Abhängigkeitshinweise</h2><p>Zwei getrennte Aktionen: gespeicherte Standard-Zusatzmods oder die ausdrücklich ausgewählte Spielinstanz einschließlich isolierter Packkopien. Keine ungespeicherten Checkboxen, verwalteten Kern-JARs oder beliebigen Mods im Spielordner. Bei ungültiger/geänderter Instanzauswahl kein Standard-Fallback. Hashgebundene Fabric-Deklarationen, keine API-Abfrage oder Versionswahl. Unterstützte Versionsvergleiche: stabile numerische Versionen (bis vier Komponenten), =, &gt;, &gt;=, &lt;, &lt;=, UND-Leerzeichen, ODER-Listen und alleinstehendes *. Caret/Tilde, Teil-Wildcards, Vorab-/Buildversionen und unbekannte Anbieter bleiben ungeklärt. Zielwerte Java 25 / Minecraft 26.2 / Fabric 0.19.3 sind keine Messung einer laufenden JVM.</p><button data-dependency-inspect disabled={!native || !initialized || busy} on:click={() => inspectDependencies(false)}>Gespeicherte Standard-Zusatzmods offline diagnostizieren</button><button data-instance-dependency-inspect disabled={!native || !initialized || busy || instanceBlocked} on:click={() => inspectDependencies(true)}>Ausgewählte Spielinstanz offline diagnostizieren</button>
+        {#if dependencyReport}<article data-dependency-report={dependencyReport.selection_sha256}><p data-dependency-scope>{dependencyContext ? `Ausgewählte Spielinstanz · ${dependencyContext.instance_id || 'Standardinstanz'}` : 'Gespeicherte Standard-Zusatzmods (unabhängig von Startauswahl)'}</p><h3>{dependencyReport.pack_name} · {dependencyReport.mods.length} Zusatzmods</h3>{#if dependencyContext}<code data-dependency-context={dependencyContext.context_sha256}>Instanz-Kontextpin: {dependencyContext.context_sha256}</code>{/if}<code>Auswahlpin: {dependencyReport.selection_sha256}</code><p data-dependency-summary>{dependencyReport.version_mismatches} Versionsabweichungen · {dependencyReport.declared_breaks} deklarierte harte Konflikte · {dependencyReport.conflict_hints} Konflikthinweise · {dependencyReport.unresolved} ungeklärte Deklarationen</p><p class="notice">Keine Gesamtfreigabe. Verschachtelte JARs, Fabric-API-Untermodule, weitere Mods im Spielordner, Mixins und vollständige Fabric-Versionsregeln sind nicht aufgelöst. „Nicht aufgeführt“ bedeutet nicht sicher „fehlt“. Fabric prüft beim tatsächlichen Start; dieser Bericht aktiviert oder sperrt nichts.</p>
         {#each dependencyReport.mods as mod}<p>{mod.file}: {mod.id} · {mod.version} · {mod.nested_jars} verschachtelte JAR-Deklarationen (nicht geöffnet)</p>{/each}
         <div class="library-list">{#each dependencyReport.relations as relation}<article class="library-entry" data-dependency-assessment={relation.assessment}><h3>{relation.file} → {relation.target}</h3><p>{relation.kind} · {dependencyAssessment(relation.assessment)}</p><code>{relation.requirements.join(' ODER ')}</code><p>Anbieter: {relation.provider_file || (relation.presence === 'target_runtime' ? 'Nova-Zielversion, nicht Laufzeitmessung' : relation.presence === 'managed_unverified' ? 'Nova-verwaltet, hier nicht versionsgeprüft' : 'Nicht in oberster Zusatzmodauswahl aufgeführt')} · Version {relation.provider_version || 'nicht sicher bestimmt'}</p></article>{/each}</div></article>{/if}
       </section>

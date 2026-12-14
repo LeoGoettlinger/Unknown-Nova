@@ -94,21 +94,21 @@ async fn modrinth_action<T>(state: &NovaState, consent: bool, task: impl std::fu
     *state.cancel_work.lock().unwrap() = None; result
 }
 // Local pin snapshots are not API responses or network permission.
-/// Read-only snapshot of the SAVED standard selection, not checkbox drafts or a solver.
-#[tauri::command]
-async fn nova_modpack_dependencies(state:State<'_,NovaState>)->Result<core::modpacks::dependencies::Report,String> {
+/// Caller holds Busy; retain root lease across scope selection, snapshot reads and revalidation.
+async fn diagnose_dependencies(path:PathBuf,selected:bool,expected:Option<String>)->Result<(core::modpacks::dependencies::Report,Option<String>)> {
     use tokio::io::AsyncReadExt;
-    let _busy=Busy::enter(&state).map_err(error)?;let path=root().map_err(error)?;
     async {
-        let initial_root=path.clone();
-        let (lock,pack,paths)=tokio::task::spawn_blocking(move || -> Result<_> {
-            let lock=core::acquire(&initial_root)?;let pack=core::modpacks::read(&initial_root)?;
+        let initial_root=path.clone();let initial_expected=expected.clone();
+        let (lock,resolved,paths)=tokio::task::spawn_blocking(move || -> Result<_> {
+            let lock=core::acquire(&initial_root)?;
+            let resolved=if selected {core::modpacks::instances::resolve_expected(&initial_root,initial_expected.as_deref())?} else {core::modpacks::instances::resolve_standard(&initial_root)?};
+            let pack=&resolved.pack;
             let total=pack.mods.iter().try_fold(0u64,|sum,m|sum.checked_add(m.size).context("Auswahlgröße übergelaufen"))?;
             ensure!(total<=512*1024*1024,"Diagnose maximal 512 MiB gespeicherte Zusatzmods");
-            let paths=core::modpacks::checked_paths(&initial_root,&pack)?;Ok((lock,pack,paths))
+            let paths=core::modpacks::checked_paths(&resolved.mod_root,pack)?;Ok((lock,resolved,paths))
         }).await.context("Gespeicherte Zusatzmods nicht lesbar")??;
         let mut metadata=Vec::new();
-        for (artifact,file_path) in pack.mods.iter().zip(paths) {
+        for (artifact,file_path) in resolved.pack.mods.iter().zip(paths) {
             let file=tokio::fs::File::open(file_path).await?;
             let mut bytes=Vec::new();file.take(128*1024*1024+1).read_to_end(&mut bytes).await?;
             ensure!(bytes.len() as u64==artifact.size && core::sha256(&bytes)==artifact.sha256,"Zusatzmod seit Auswahl verändert: {}",artifact.file);
@@ -117,11 +117,23 @@ async fn nova_modpack_dependencies(state:State<'_,NovaState>)->Result<core::modp
         }
         tokio::task::spawn_blocking(move || -> Result<_> {
             let _lock=lock;
-            ensure!(core::modpacks::read(&path)?==pack,"Gespeicherte Auswahl während Diagnose verändert; erneut prüfen");
-            core::modpacks::checked_paths(&path,&pack)?;
-            core::modpacks::dependencies::analyze(&pack,&metadata)
+            let fresh=if selected {core::modpacks::instances::resolve_expected(&path,expected.as_deref())?} else {core::modpacks::instances::resolve_standard(&path)?};
+            ensure!(fresh==resolved,"Spielinstanz oder gespeicherte Auswahl während Diagnose verändert; erneut prüfen");
+            core::modpacks::checked_paths(&resolved.mod_root,&resolved.pack)?;
+            Ok((core::modpacks::dependencies::analyze(&resolved.pack,&metadata)?,resolved.instance_id))
         }).await.context("Abhängigkeitsdiagnose fehlgeschlagen")?
-    }.await.map_err(error)
+    }.await
+}
+#[tauri::command]
+async fn nova_modpack_dependencies(state:State<'_,NovaState>)->Result<core::modpacks::dependencies::Report,String> {
+    let _busy=Busy::enter(&state).map_err(error)?;
+    diagnose_dependencies(root().map_err(error)?,false,None).await.map(|(report,_)|report).map_err(error)
+}
+#[tauri::command]
+async fn nova_instance_dependencies(state:State<'_,NovaState>,expected_instance_id:Option<String>)->Result<core::modpacks::dependencies::ContextReport,String> {
+    let _busy=Busy::enter(&state).map_err(error)?;
+    let (report,id)=diagnose_dependencies(root().map_err(error)?,true,expected_instance_id).await.map_err(error)?;
+    core::modpacks::dependencies::contextualize(report,id).map_err(error)
 }
 #[tauri::command]
 async fn nova_modrinth_collection_list(state:State<'_,NovaState>)->Result<Vec<core::modrinth::collections::Entry>,String> {
@@ -880,5 +892,5 @@ pub fn run() {
         if let tauri::WindowEvent::CloseRequested { api, .. } = event {
             if window.state::<NovaState>().busy.load(Ordering::SeqCst) { api.prevent_close(); let _ = window.emit("nova-log", "Bitte den laufenden Vorgang abschließen bzw. das Spiel beenden, bevor der Launcher geschlossen wird."); }
         }
-    }).invoke_handler(tauri::generate_handler![nova_modpack_dependencies, nova_modrinth_collection_import_preview, nova_modrinth_collection_import, nova_modrinth_collection_list, nova_modrinth_collection_save, nova_modrinth_collection_load, nova_modrinth_collection_remove, nova_pack_instance_archive, nova_pack_instance_restore, nova_pack_instance_options_preview, nova_pack_instance_options_install, nova_pack_instance_sources, nova_pack_instance_download, nova_pack_instances, nova_pack_instance_select, nova_pack_instance_preview, nova_pack_instance_install, nova_mrpack_overrides_preview, nova_mrpack_overrides_prepare, nova_modrinth_replacement_preview, nova_modrinth_replacement_apply, nova_modrinth_local, nova_modrinth_updates, nova_modrinth_prepare_set, nova_modrinth_search, nova_modrinth_versions, nova_modrinth_prepare, nova_mrpack_download, nova_mrpack_preview, nova_modpack_library_load, nova_modpack_library_save, nova_modpack_library_export, nova_modpack_library_remove, nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
+    }).invoke_handler(tauri::generate_handler![nova_instance_dependencies, nova_modpack_dependencies, nova_modrinth_collection_import_preview, nova_modrinth_collection_import, nova_modrinth_collection_list, nova_modrinth_collection_save, nova_modrinth_collection_load, nova_modrinth_collection_remove, nova_pack_instance_archive, nova_pack_instance_restore, nova_pack_instance_options_preview, nova_pack_instance_options_install, nova_pack_instance_sources, nova_pack_instance_download, nova_pack_instances, nova_pack_instance_select, nova_pack_instance_preview, nova_pack_instance_install, nova_mrpack_overrides_preview, nova_mrpack_overrides_prepare, nova_modrinth_replacement_preview, nova_modrinth_replacement_apply, nova_modrinth_local, nova_modrinth_updates, nova_modrinth_prepare_set, nova_modrinth_search, nova_modrinth_versions, nova_modrinth_prepare, nova_mrpack_download, nova_mrpack_preview, nova_modpack_library_load, nova_modpack_library_save, nova_modpack_library_export, nova_modpack_library_remove, nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
 }

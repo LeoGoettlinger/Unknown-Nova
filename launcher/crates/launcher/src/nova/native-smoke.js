@@ -234,6 +234,18 @@ async function (phase) {
     assert(dependencies.scope==='saved_standard_selection' && dependencies.mods.length===(nonempty ? 1 : 0) && dependencies.relations.length===(nonempty ? 7 : 0),'Dependency diagnostic scope/content differs');
     assert(dependencies.version_mismatches===(nonempty ? 1 : 0) && dependencies.declared_breaks===(nonempty ? 1 : 0) && dependencies.conflict_hints===(nonempty ? 1 : 0) && dependencies.unresolved===(nonempty ? 2 : 0),'Dependency diagnosis invented compatibility or omitted unknown providers');
     assert(JSON.stringify((await invoke('nova_modpack_status')).pack)===JSON.stringify(dependenciesBefore.pack),'Dependency diagnosis changed active selection');
+    const selectedBeforeDependencies=(await invoke('nova_pack_instances')).selected;
+    const selectedDependencies=await invoke('nova_instance_dependencies',{expectedInstanceId:selectedBeforeDependencies});
+    assert(selectedDependencies.instance_id===selectedBeforeDependencies && selectedDependencies.report.scope==='selected_game_selection' && selectedDependencies.report.mods.length===(nonempty ? 1 : 0),'Selected dependency report fell back or lost context');
+    await invoke('nova_pack_instance_select',{id:optionalInstance.id});
+    for(const expectedInstanceId of [null,'../default',installedInstance.id]) {
+      let denied=false;try {await invoke('nova_instance_dependencies',{expectedInstanceId});}catch{denied=true;}assert(denied,'Stale/unsafe selected dependency expectation accepted');
+    }
+    const optionalDependencies=await invoke('nova_instance_dependencies',{expectedInstanceId:optionalInstance.id});
+    assert(optionalDependencies.instance_id===optionalInstance.id && optionalDependencies.report.scope==='selected_game_selection' && optionalDependencies.report.mods.length===2 && optionalDependencies.report.pack_name==='Native Optional Pack','Selected diagnosis ignored isolated optional copies');
+    assert(/^[a-f0-9]{64}$/.test(optionalDependencies.context_sha256) && optionalDependencies.context_sha256!==selectedDependencies.context_sha256,'Instance context not pinned separately');
+    assert((await invoke('nova_pack_instances')).selected===optionalInstance.id && JSON.stringify((await invoke('nova_modpack_status')).pack)===JSON.stringify(dependenciesBefore.pack),'Instance diagnosis changed selection or standard mods');
+    await invoke('nova_pack_instance_select',{id:selectedBeforeDependencies});
     if (phase === 'fresh') {
       const local = await invoke('nova_offline_profile', {name: 'Local_Nova', remember: true});
       assert(local.name === 'Local_Nova' && local.microsoft === false, 'Local profile misrepresented as Microsoft');
@@ -269,7 +281,7 @@ async function (phase) {
     if (phase!=='fresh') await invoke('nova_pack_instance_restore',{id:optionalInstance.id,confirmed:true});
     const archiveFinal=await invoke('nova_pack_instances');
     assert(archiveFinal.selected===archiveBefore.selected && archiveFinal.archived.length===(phase==='fresh' ? 1 : 0),'Archival round trip changed selected instance');
-    await report({dependencies_checked:true,dependencies,archive_checked:true,archive_start:archiveStart,archive_before:archiveBefore,archive_moved:archiveMoved,archive_final:archiveFinal,archive_entry:archiveEntry,recovery_checked: true, recovery_before: recoveryBefore, recovery_after: recoveryAfter, recovery_final: await invoke('nova_pack_instances'), initial, status: await invoke('nova_status'), offline_commands_blocked: 12, local_profile_checked: true, modpack_checked: true, library_checked: true, mrpack_checked: true, download_guards_checked: true, plain_checked: true, plain_instance: plainInstance, plain_choice: plainChoice, optional_checked: true, optional_instance: optionalInstance, optional_choice: optionalChoice, instances_checked: true, installed_instance: installedInstance, instance_plan: instancePlan, overrides_checked: true, override_prepared: overridePrepared, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
+    await report({instance_dependencies_checked:true,selected_dependencies:selectedDependencies,optional_dependencies:optionalDependencies,dependencies_checked:true,dependencies,archive_checked:true,archive_start:archiveStart,archive_before:archiveBefore,archive_moved:archiveMoved,archive_final:archiveFinal,archive_entry:archiveEntry,recovery_checked: true, recovery_before: recoveryBefore, recovery_after: recoveryAfter, recovery_final: await invoke('nova_pack_instances'), initial, status: await invoke('nova_status'), offline_commands_blocked: 12, local_profile_checked: true, modpack_checked: true, library_checked: true, mrpack_checked: true, download_guards_checked: true, plain_checked: true, plain_instance: plainInstance, plain_choice: plainChoice, optional_checked: true, optional_instance: optionalInstance, optional_choice: optionalChoice, instances_checked: true, installed_instance: installedInstance, instance_plan: instancePlan, overrides_checked: true, override_prepared: overridePrepared, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
   } catch (e) {
     await report({error: String(e)});
   }

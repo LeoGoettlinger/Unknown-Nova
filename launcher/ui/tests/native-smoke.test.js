@@ -27,6 +27,11 @@ function environment(settings, options = {}) {
       settings: {...settings, offline_mode: options.cli || settings.offline_mode}};
     if (command === 'nova_modpack_status') return catalog();
     if(command==='nova_modpack_dependencies') {const nonempty=pack.mods.length>0;return {scope:'saved_standard_selection',mods:nonempty ? [{}] : [],relations:nonempty ? Array(7).fill({}) : [],version_mismatches:nonempty ? 1 : 0,declared_breaks:nonempty ? 1 : 0,conflict_hints:nonempty ? 1 : 0,unresolved:nonempty ? 2 : 0};}
+    if(command==='nova_instance_dependencies') {
+      if(args.expectedInstanceId!==(profile.instanceSelected ?? null) || profile.instanceCorrupt || args.expectedInstanceId==='0'.repeat(64)) throw 'Changed/invalid selection';
+      const optional=profile.instanceSelected==='f'.repeat(64),nonempty=optional || pack.mods.length>0;
+      return {instance_id:profile.instanceSelected ?? null,context_sha256:(optional ? 'b' : 'c').repeat(64),report:{scope:'selected_game_selection',pack_name:optional ? 'Native Optional Pack' : pack.name,mods:Array(optional ? 2 : nonempty ? 1 : 0).fill({})}};
+    }
     const overridePreview = {source_sha256: 'd'.repeat(64), client_replacements: 1, server_files: 1, files: [{source: 'client-overrides/config/test.json'}]};
     if (command === 'nova_mrpack_overrides_preview') {
       if (!args.archivePath.endsWith('/import-overrides.mrpack')) throw 'Invalid override archive';

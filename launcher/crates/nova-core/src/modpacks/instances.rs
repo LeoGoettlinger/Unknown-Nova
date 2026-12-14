@@ -198,16 +198,30 @@ pub fn select(root:&Path,id:Option<&str>)->Result<()> {
     if let Some(id)=id {read(root,id)?;}
     crate::atomic_json(&selection(root),&id)
 }
-/// Used by verification AND the actual launch path. No fallback on corrupt selection.
-/// Config, resource packs, logs and worlds are user/game-owned after initial seeding.
-pub fn launch(root:&Path)->Result<(PathBuf,Vec<PathBuf>)> {
+/// Shared source selection for verification, launch and explicit diagnostics.
+/// Paths are derived only from the validated pointer/descriptor, never UI paths.
+#[derive(Debug,PartialEq,Eq)]
+pub struct Resolved {
+    pub instance_id:Option<String>, pub mod_root:PathBuf, pub game_directory:PathBuf, pub pack:Modpack,
+}
+pub fn resolve_standard(root:&Path)->Result<Resolved> {
+    let game_directory=root.join("instances/default");crate::regular_path(&game_directory)?;
+    Ok(Resolved{instance_id:None,mod_root:root.into(),game_directory,pack:super::read(root)?})
+}
+pub fn resolve(root:&Path)->Result<Resolved> {
     if let Some(id)=selected(root)? {
         let (dir,plan)=read(root,&id)?;
-        Ok((dir.join("game"),super::checked_paths(&dir,&plan.pack)?))
-    } else {
-        let game=root.join("instances/default");crate::regular_path(&game)?;
-        Ok((game,super::checked_paths(root,&super::read(root)?)?))
-    }
+        Ok(Resolved{instance_id:Some(id),game_directory:dir.join("game"),mod_root:dir,pack:plan.pack})
+    } else {resolve_standard(root)}
+}
+pub fn resolve_expected(root:&Path,expected:Option<&str>)->Result<Resolved> {
+    let resolved=resolve(root)?;
+    ensure!(resolved.instance_id.as_deref()==expected,"Spielinstanzauswahl seit Anzeige verändert; Liste erneut prüfen");Ok(resolved)
+}
+/// Config, resource packs, logs and worlds remain user/game-owned after seeding.
+pub fn launch(root:&Path)->Result<(PathBuf,Vec<PathBuf>)> {
+    let resolved=resolve(root)?;
+    Ok((resolved.game_directory,super::checked_paths(&resolved.mod_root,&resolved.pack)?))
 }
 
 #[cfg(test)]
@@ -235,6 +249,24 @@ mod tests {
         assert!(launch(root).is_ok());assert!(install(root,&i,&p,&pin,true).is_err());
         select(root,None).unwrap();assert!(launch(root).unwrap().0.ends_with("instances/default"));
         assert_eq!(fs::read(game.join("config/test.json")).unwrap(),b"user config");
+    }
+    #[test] fn diagnostic_resolver_matches_launch_and_uses_copied_mods_not_standard_sources() {
+        let (r,i,p)=fixture();let root=r.path();let pin=preview(root,&i,&p).unwrap().overrides.source_sha256;
+        let entry=install(root,&i,&p,&pin,true).unwrap();
+        let default=resolve_expected(root,None).unwrap();assert!(default.pack.mods.is_empty());assert_eq!(default.game_directory,launch(root).unwrap().0);
+        select(root,Some(&entry.id)).unwrap();let resolved=resolve_expected(root,Some(&entry.id)).unwrap();
+        assert_eq!(resolved.game_directory,launch(root).unwrap().0);assert_eq!(resolved.pack.mods.len(),1);assert_eq!(resolved.mod_root,target(root,&entry.id).unwrap());
+        assert!(resolve_expected(root,None).is_err());assert!(resolve_expected(root,Some(&"f".repeat(64))).is_err());
+        fs::write(super::super::directory(root).join("Extra.jar"),b"changed shared source").unwrap();assert_eq!(resolve(root).unwrap(),resolved);
+        fs::write(resolved.game_directory.join("config/test.json"),b"mutable user data").unwrap();assert_eq!(resolve(root).unwrap(),resolved);
+        fs::write(super::super::directory(&resolved.mod_root).join("Extra.jar"),b"changed copied mod").unwrap();assert!(resolve(root).is_err());
+        assert_eq!(selected(root).unwrap().as_deref(),Some(entry.id.as_str()));
+    }
+    #[test] fn diagnostic_resolver_does_not_fall_back_for_corrupt_missing_or_archived_pointer() {
+        let (r,i,p)=fixture();let root=r.path();let pin=preview(root,&i,&p).unwrap().overrides.source_sha256;let entry=install(root,&i,&p,&pin,true).unwrap();
+        archive(root,&entry.id,true).unwrap();fs::write(selection(root),serde_json::to_vec(&Some(&entry.id)).unwrap()).unwrap();assert!(resolve(root).is_err());
+        assert!(resolve_standard(root).unwrap().pack.mods.is_empty());
+        fs::write(selection(root),b"broken").unwrap();assert!(resolve(root).is_err());assert_eq!(fs::read(selection(root)).unwrap(),b"broken");
     }
     #[test] fn stale_missing_required_consent_corrupt_descriptor_and_mods_fail_closed() {
         let (r,i,p)=fixture();let root=r.path();let pin=preview(root,&i,&p).unwrap().overrides.source_sha256;

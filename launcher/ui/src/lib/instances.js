@@ -14,3 +14,12 @@ export function instanceArchiveRequest(catalog, pending, confirmed) {
   if (pending.kind==='restore' && catalog.entries.some(e=>e.id===pending.id)) throw new Error('Instanz bereits vorhanden; kein Überschreiben');
   return {id:pending.id,confirmed:true};
 }
+
+export function selectedDependencyRequest(catalog) {
+  if (instanceSelectionBlocked(catalog) || (catalog.selected != null && !/^[a-f0-9]{64}$/.test(catalog.selected))) throw new Error('Spielinstanzauswahl erneut prüfen; kein Standard-Fallback');
+  return {expectedInstanceId:catalog.selected ?? null};
+}
+export function selectedDependencyResult(value, expected) {
+  if (value?.instance_id !== expected || value.report?.scope !== 'selected_game_selection' || !/^[a-f0-9]{64}$/.test(value.context_sha256 || '') || !/^[a-f0-9]{64}$/.test(value.report?.selection_sha256 || '') || !Array.isArray(value.report?.mods) || !Array.isArray(value.report?.relations)) throw new Error('Diagnose gehört nicht sicher zur angezeigten Spielinstanz; erneut prüfen');
+  return value;
+}
