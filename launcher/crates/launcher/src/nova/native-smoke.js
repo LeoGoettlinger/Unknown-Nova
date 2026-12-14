@@ -228,6 +228,12 @@ async function (phase) {
         await invoke('nova_modpack_apply', {manifest: JSON.stringify({...mods.pack, mods: []})});
       }
     }
+    const dependenciesBefore=await invoke('nova_modpack_status');
+    const dependencies=await invoke('nova_modpack_dependencies');
+    const nonempty=phase!=='cli';
+    assert(dependencies.scope==='saved_standard_selection' && dependencies.mods.length===(nonempty ? 1 : 0) && dependencies.relations.length===(nonempty ? 7 : 0),'Dependency diagnostic scope/content differs');
+    assert(dependencies.version_mismatches===(nonempty ? 1 : 0) && dependencies.declared_breaks===(nonempty ? 1 : 0) && dependencies.conflict_hints===(nonempty ? 1 : 0) && dependencies.unresolved===(nonempty ? 2 : 0),'Dependency diagnosis invented compatibility or omitted unknown providers');
+    assert(JSON.stringify((await invoke('nova_modpack_status')).pack)===JSON.stringify(dependenciesBefore.pack),'Dependency diagnosis changed active selection');
     if (phase === 'fresh') {
       const local = await invoke('nova_offline_profile', {name: 'Local_Nova', remember: true});
       assert(local.name === 'Local_Nova' && local.microsoft === false, 'Local profile misrepresented as Microsoft');
@@ -263,7 +269,7 @@ async function (phase) {
     if (phase!=='fresh') await invoke('nova_pack_instance_restore',{id:optionalInstance.id,confirmed:true});
     const archiveFinal=await invoke('nova_pack_instances');
     assert(archiveFinal.selected===archiveBefore.selected && archiveFinal.archived.length===(phase==='fresh' ? 1 : 0),'Archival round trip changed selected instance');
-    await report({archive_checked:true,archive_start:archiveStart,archive_before:archiveBefore,archive_moved:archiveMoved,archive_final:archiveFinal,archive_entry:archiveEntry,recovery_checked: true, recovery_before: recoveryBefore, recovery_after: recoveryAfter, recovery_final: await invoke('nova_pack_instances'), initial, status: await invoke('nova_status'), offline_commands_blocked: 12, local_profile_checked: true, modpack_checked: true, library_checked: true, mrpack_checked: true, download_guards_checked: true, plain_checked: true, plain_instance: plainInstance, plain_choice: plainChoice, optional_checked: true, optional_instance: optionalInstance, optional_choice: optionalChoice, instances_checked: true, installed_instance: installedInstance, instance_plan: instancePlan, overrides_checked: true, override_prepared: overridePrepared, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
+    await report({dependencies_checked:true,dependencies,archive_checked:true,archive_start:archiveStart,archive_before:archiveBefore,archive_moved:archiveMoved,archive_final:archiveFinal,archive_entry:archiveEntry,recovery_checked: true, recovery_before: recoveryBefore, recovery_after: recoveryAfter, recovery_final: await invoke('nova_pack_instances'), initial, status: await invoke('nova_status'), offline_commands_blocked: 12, local_profile_checked: true, modpack_checked: true, library_checked: true, mrpack_checked: true, download_guards_checked: true, plain_checked: true, plain_instance: plainInstance, plain_choice: plainChoice, optional_checked: true, optional_instance: optionalInstance, optional_choice: optionalChoice, instances_checked: true, installed_instance: installedInstance, instance_plan: instancePlan, overrides_checked: true, override_prepared: overridePrepared, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
   } catch (e) {
     await report({error: String(e)});
   }

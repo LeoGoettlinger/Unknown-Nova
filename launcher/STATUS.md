@@ -4,9 +4,9 @@
 
 ## Aktueller Arbeitsstand
 
-- Aktiver Quellcode: `feb498e` – vereinheitlichte Bestätigungsbedienung für Sammlungen, Instanzarchiv und lokale Modpack-Bibliothek.
-- Lokal: **304 Tests** (119 Node, davon 20 clientkompilierte Svelte-Bedienungstests; 80 Launcher-Python; 105 Client-Python), UI-Build, npm-Audit und Diff-Prüfung erfolgreich.
-- Native Launcher-Matrix dieses Stands: [49300480340](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49300480340), **alle vier Jobs erfolgreich** (Windows/Linux/macOS plus Zielprüfung). Enthält native App-/Debugpaket-/Modrinth-/Import-/Offline-Neustartregressionen. Die gezielten Fokus-/Escape-Ereignisse bleiben clientkompilierte jsdom-Tests mit IPC-Doubles, keine physische Tastaturfreigabe.
+- Neuer Arbeitsstand: Offline-Deklarationsdiagnose gespeicherter Standard-Zusatzmods. Neue native Abnahme ausstehend; letzter vollständig bestätigter Quellstand `feb498e`.
+- Lokal: **311 Tests** (123 Node, davon 24 clientkompilierte Svelte-Bedienungstests; 83 Launcher-Python; 105 Client-Python), UI-Build, npm-Audit und Diff-Prüfung erfolgreich.
+- Letzte bestätigte native Launcher-Matrix (`feb498e`, noch ohne neue Diagnose): [49300480340](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49300480340), **alle vier Jobs erfolgreich** (Windows/Linux/macOS plus Zielprüfung). Enthält native App-/Debugpaket-/Modrinth-/Import-/Offline-Neustartregressionen. Die gezielten Fokus-/Escape-Ereignisse bleiben clientkompilierte jsdom-Tests mit IPC-Doubles, keine physische Tastaturfreigabe.
 - Zuvor nachträglich bestätigter nativer Stand: `1f49e90`, [49296418492](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49296418492), alle vier Jobs erfolgreich. Enthält portablen Pinimport/-export einschließlich gerenderter Import-/Abbruch-/Offline-Neustartfixture.
 - Aktuelle [Spielmatrix 49300480320](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49300480320) auf `feb498e`: **8/9**. Öffentliche Windows-/Linux- und echte Linux-Packwelt-/Offline-Neustarttests bestanden; Mac Intel scheitert mit bestätigten GLFW-/Vulkanfehlern. Mac-Intel-Job `151694789410`: `GLFW_ERROR: 0x10009`, `VK_ERROR_INITIALIZATION_FAILED`, `Failed to allocate VkBuffer` erneut per Annotationen bestätigt. Native macOS-Launcherabnahme ist kein macOS-Spielerfolg.
 
@@ -25,7 +25,7 @@
 
 ### Produkt-/Kompatibilitätsumfang
 
-- Allgemeine Fabric-Versionsbereichs-/Abhängigkeitsauflösung, vollständige Konfliktbehandlung und breitere Update-/Packabdeckung. Die bestehende exakte Sammlungsprüfung ist kein allgemeiner Solver.
+- Allgemeine Fabric-Versionsbereichs-/Abhängigkeitsauflösung, vollständige Konfliktbehandlung und breitere Update-/Packabdeckung. Die exakte Sammlungsprüfung und die neue konservative Offline-Deklarationsdiagnose sind kein allgemeiner Solver.
 - Weiterer `.mrpack`-Umfang einschließlich bisher nicht unterstützter Nicht-JAR-Indexdateien. Ein beliebiges fremdes Pack ist nicht als kompatibel freigegeben.
 - Minecraft **26.3**: Ziel, kein freigegebener Port. Vorhandene Upstream-Artefakte beweisen keine Nova-Kompatibilität.
 - Weitere Upstream-Marktplatz-/Addonfunktionen nur nach tatsächlicher Prüfung; keine fremden Premiumdienste oder ungeprüften Erweiterungen anschließen.

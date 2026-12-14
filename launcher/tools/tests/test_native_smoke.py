@@ -20,7 +20,7 @@ class NativeSmokeDriverChecks(unittest.TestCase):
         def status(ram, offline):
             return {'data_path': str(data), 'account': None, 'installed': None,
                     'settings': {'memory_mb': ram, 'offline_mode': offline, 'java_path': ''}}
-        value = {'phase': phase, 'local_profile_checked': True, 'modpack_checked': True, 'library_checked': True, 'mrpack_checked': True, 'download_guards_checked': True, 'overrides_checked': True, 'instances_checked': True, 'optional_checked': True, 'plain_checked': True, 'recovery_checked': True, 'archive_checked': True, 'offline_commands_blocked': 12, 'invalid_settings_rejected': 2 if phase == 'fresh' else 0,
+        value = {'dependencies_checked':True,'phase': phase, 'local_profile_checked': True, 'modpack_checked': True, 'library_checked': True, 'mrpack_checked': True, 'download_guards_checked': True, 'overrides_checked': True, 'instances_checked': True, 'optional_checked': True, 'plain_checked': True, 'recovery_checked': True, 'archive_checked': True, 'offline_commands_blocked': 12, 'invalid_settings_rejected': 2 if phase == 'fresh' else 0,
                 'initial': status(before_ram, before_offline), 'status': status(after_ram, after_offline)}
         if phase == 'restore': value['initial']['account'] = {'name': 'Local_Nova', 'microsoft': False}
         if phase != 'cli': value['status']['account'] = {'name': 'Local_Nova' if phase == 'fresh' else 'SessionOnly', 'microsoft': False}
@@ -290,3 +290,39 @@ class InstanceArchiveProofs(unittest.TestCase):
             smoke.verify_optional_instance(data,entry,choice,archived=True,mutable_world=True)
             world.write_bytes(b'changed')
             with self.assertRaises(ValueError): smoke.verify_optional_instance(data,entry,choice,archived=True,mutable_world=True)
+
+
+class DependencyReportEvidence(unittest.TestCase):
+    def fixture(self,nonempty=True):
+        artifact={'file':'Smoke-Extra.jar','sha256':'a'*64,'size':7}
+        pack={'schema':1,'name':'Diagnostic','minecraft':'26.2','loader':'fabric','mods':[artifact] if nonempty else []}
+        report={'scope':'saved_standard_selection','selection_sha256':hashlib.sha256(json.dumps(pack,separators=(',',':')).encode()).hexdigest(),'pack_name':'Diagnostic','target_versions':{'java':'25','minecraft':'26.2','fabricloader':'0.19.3'},'mods':[{'file':'Smoke-Extra.jar','id':'nova_smoke_extra','version':'1.0','aliases':[],'nested_jars':0}] if nonempty else [],'relations':[], 'version_mismatches':int(nonempty),'declared_breaks':int(nonempty),'conflict_hints':int(nonempty),'unresolved':2 if nonempty else 0}
+        rows=[('breaks','nova_smoke_extra','>=1','selected','Smoke-Extra.jar','1.0','matches','declared_break'),('conflicts','nova_smoke_extra','*','selected','Smoke-Extra.jar','1.0','matches','conflict_hint'),('depends','absent_mod','*','not_listed',None,None,'unknown','unresolved'),('depends','fabric-api','*','managed_unverified',None,None,'unknown','unresolved'),('depends','fabricloader','>=0.19.3','target_runtime',None,'0.19.3','matches','satisfied_subset'),('depends','java','>=99','target_runtime',None,'25','does_not_match','version_mismatch'),('depends','minecraft','>=26.2','target_runtime',None,'26.2','matches','satisfied_subset')]
+        if nonempty:
+            for kind,target,req,presence,file,version,matched,assessment in rows:
+                report['relations'].append({'file':'Smoke-Extra.jar','kind':kind,'target':target,'requirements':[req],'presence':presence,'provider_file':file,'provider_version':version,'version_match':matched,'assessment':assessment})
+        return {'dependencies':report},pack
+
+    def test_saved_manifest_pin_and_all_declared_rows_are_independently_bound(self):
+        for nonempty in [True,False]:
+            value,pack=self.fixture(nonempty);smoke.verify_dependencies(value,pack)
+            # Transport key order is not typed manifest order.
+            value=json.loads(json.dumps(value,sort_keys=True));smoke.verify_dependencies(value,pack)
+
+    def test_wrong_targets_hash_invented_compatibility_missing_rows_or_wrong_scope_fail(self):
+        for issue in ['hash','target','scope','count','unknown','rows','provider','artifact']:
+            value,pack=self.fixture();report=value['dependencies']
+            if issue=='hash': report['selection_sha256']='0'*64
+            if issue=='target': report['target_versions']['java']='99'
+            if issue=='scope': report['scope']='all_game_mods'
+            if issue=='count': report['unresolved']=0
+            if issue=='unknown': report['relations'][2]['assessment']='satisfied_subset'
+            if issue=='rows': report['relations'].pop()
+            if issue=='provider': report['relations'][2]['provider_file']='Invented.jar'
+            if issue=='artifact': pack['mods'][0]['sha256']='b'*64
+            with self.subTest(issue=issue),self.assertRaises(ValueError):smoke.verify_dependencies(value,pack)
+
+    def test_native_diagnosis_flag_is_mandatory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            value=NativeSmokeDriverChecks().result('fresh',Path(tmp).resolve());value['dependencies_checked']=False
+            with self.assertRaises(ValueError):smoke.validate(value,'fresh',Path(tmp).resolve())

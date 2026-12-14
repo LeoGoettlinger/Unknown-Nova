@@ -1,0 +1,140 @@
+//! Bounded offline declaration diagnostics, NOT a Fabric solver or launch permission.
+//! Only selected top-level metadata is inspected; nested JARs are never opened here.
+use super::{ModFile, Modpack};
+use anyhow::{ensure, Context, Result};
+use serde::Serialize;
+use serde_json::Value;
+use std::collections::{BTreeMap, HashSet};
+
+pub struct Metadata { pub artifact: ModFile, pub value: Value }
+#[derive(Debug, Serialize)]
+pub struct Mod { pub file:String, pub id:String, pub version:String, pub aliases:Vec<String>, pub nested_jars:usize }
+#[derive(Debug, Serialize)]
+pub struct Relation {
+    pub file:String, pub kind:String, pub target:String, pub requirements:Vec<String>,
+    pub presence:String, pub provider_file:Option<String>, pub provider_version:Option<String>,
+    pub version_match:String, pub assessment:String,
+}
+#[derive(Debug, Serialize)]
+pub struct Report {
+    pub scope:&'static str, pub selection_sha256:String, pub pack_name:String,
+    pub target_versions:BTreeMap<String,String>, pub mods:Vec<Mod>, pub relations:Vec<Relation>,
+    pub version_mismatches:usize, pub declared_breaks:usize, pub conflict_hints:usize, pub unresolved:usize,
+}
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+enum Match { Yes, No, Unknown }
+fn numeric(s:&str)->Option<Vec<u64>> {
+    // Deliberately narrow: no prereleases, build suffixes, caret/tilde or wildcards.
+    let parts=s.split('.').collect::<Vec<_>>();
+    if parts.is_empty() || parts.len()>4 || parts.iter().any(|p|p.is_empty() || p.len()>9 || !p.bytes().all(|b|b.is_ascii_digit()) || (p.len()>1 && p.starts_with('0'))) {return None;}
+    parts.into_iter().map(|p|p.parse().ok()).collect()
+}
+fn compare(actual:&str, requirement:&str)->Match {
+    if requirement=="*" {return Match::Yes;}
+    let terms=requirement.split_ascii_whitespace().collect::<Vec<_>>();
+    if terms.is_empty() || terms.len()>16 {return Match::Unknown;}
+    let mut results=vec![];
+    for term in terms {
+        let (op,wanted)=[">=","<=",">","<","="].iter().find_map(|op|term.strip_prefix(*op).map(|v|(*op,v))).unwrap_or(("=",term));
+        let (Some(mut a),Some(mut b))=(numeric(actual),numeric(wanted)) else {return Match::Unknown;};
+        let len=a.len().max(b.len());a.resize(len,0);b.resize(len,0);
+        results.push(match op {">="=>a>=b,"<="=>a<=b,">"=>a>b,"<"=>a<b,_=>a==b});
+    }
+    if results.into_iter().all(|v|v) {Match::Yes} else {Match::No}
+}
+fn alternatives(actual:Option<&str>, requirements:&[String])->Match {
+    let Some(actual)=actual else {return Match::Unknown;};
+    let results=requirements.iter().map(|r|compare(actual,r)).collect::<Vec<_>>();
+    if results.contains(&Match::Yes) {Match::Yes} else if results.iter().all(|r|*r==Match::No) {Match::No} else {Match::Unknown}
+}
+fn identifier(id:&str)->Result<()> {
+    ensure!((2..=64).contains(&id.len()) && id.as_bytes()[0].is_ascii_lowercase() && id.bytes().all(|b|b.is_ascii_lowercase() || b.is_ascii_digit() || b"_-".contains(&b)),"Ungültiges Abhängigkeitsziel");Ok(())
+}
+fn requirements(value:&Value)->Result<Vec<String>> {
+    let values=if let Some(value)=value.as_str() {vec![value]} else {
+        value.as_array().context("Versionsanforderung muss Text oder ODER-Liste sein")?.iter().map(|v|v.as_str().context("Ungültige Versionsanforderung")).collect::<Result<Vec<_>>>()?
+    };
+    ensure!(!values.is_empty() && values.len()<=16,"1 bis 16 Versionsalternativen erforderlich");
+    values.into_iter().map(|v|{ensure!(!v.trim().is_empty() && v.len()<=128 && !v.chars().any(char::is_control),"Versionsanforderung zu lang/leer/Steuerzeichen");Ok(v.to_owned())}).collect()
+}
+pub fn analyze(pack:&Modpack, metadata:&[Metadata])->Result<Report> {
+    super::validate(pack)?;
+    ensure!(metadata.len()==pack.mods.len(),"Metadaten passen nicht zur gespeicherten Auswahl");
+    let total=pack.mods.iter().try_fold(0u64,|sum,m|sum.checked_add(m.size).context("Auswahlgröße übergelaufen"))?;
+    ensure!(total<=512*1024*1024,"Diagnose maximal 512 MiB gespeicherte Zusatzmods");
+    let mut seen=HashSet::new();let mut files=HashSet::new();let mut mods=vec![];
+    // Provider version is unknown for aliases; do not assume arbitrary alias ranges.
+    let mut providers:BTreeMap<String,(String,Option<String>)>=BTreeMap::new();
+    for input in metadata {
+        ensure!(pack.mods.contains(&input.artifact) && files.insert(&input.artifact.file),"Abweichende/doppelte Metadatenquelle");
+        if let Some(aliases)=input.value.get("provides") {ensure!(aliases.as_array().context("Ungültige Aliasse")?.len()<=128,"Zu viele Aliasse");}
+        super::validate_metadata(&input.value,&mut seen)?;
+        ensure!(seen.len()<=512,"Zu viele Fabric-Identitäten für Diagnose");
+        let id=input.value["id"].as_str().unwrap().to_owned();let version=input.value["version"].as_str().unwrap().to_owned();
+        let aliases=input.value.get("provides").and_then(Value::as_array).map(|a|a.iter().map(|v|v.as_str().unwrap().to_owned()).collect::<Vec<_>>()).unwrap_or_default();
+        providers.insert(id.clone(),(input.artifact.file.clone(),Some(version.clone())));
+        for alias in &aliases {providers.insert(alias.clone(),(input.artifact.file.clone(),None));}
+        let nested_jars=match input.value.get("jars") {Some(v)=>{let entries=v.as_array().context("Ungültige verschachtelte JAR-Deklaration")?;ensure!(entries.len()<=128,"Zu viele verschachtelte JAR-Deklarationen");entries.len()},None=>0};
+        mods.push(Mod{file:input.artifact.file.clone(),id,version,aliases,nested_jars});
+    }
+    mods.sort_by(|a,b|a.file.cmp(&b.file));
+    let target_versions:BTreeMap<String,String>=BTreeMap::from([("minecraft".into(),"26.2".into()),("fabricloader".into(),"0.19.3".into()),("java".into(),"25".into())]);
+    let mut relations=vec![];
+    for input in metadata {
+        for kind in ["depends","breaks","conflicts","recommends","suggests"] {
+            let Some(raw)=input.value.get(kind) else {continue;};
+            let entries=raw.as_object().context("Fabric-Abhängigkeiten müssen ein Objekt sein")?;
+            ensure!(entries.len()<=128,"Zu viele Abhängigkeitsdeklarationen pro Art");
+            for (target,value) in entries {
+                ensure!(relations.len()<2048,"Zu viele Abhängigkeitsdeklarationen für Diagnose");identifier(target)?;let requirements=requirements(value)?;
+                let (presence,provider_file,provider_version)=if let Some((file,version))=providers.get(target) {("selected",Some(file.clone()),version.clone())}
+                    else if let Some(version)=target_versions.get(target) {("target_runtime",None,Some(version.clone()))}
+                    else if ["fabric-api","unknown-nova","spectre","mcef-modern"].contains(&target.as_str()) {("managed_unverified",None,None)}
+                    else {("not_listed",None,None)};
+                let matched=alternatives(provider_version.as_deref(),&requirements);
+                let assessment=match (kind,matched) {
+                    ("depends",Match::Yes)=>"satisfied_subset",("depends",Match::No)=>"version_mismatch",
+                    ("breaks",Match::Yes)=>"declared_break",("conflicts",Match::Yes)=>"conflict_hint",
+                    ("breaks"|"conflicts",Match::No)=>"not_triggered_subset",
+                    ("recommends"|"suggests",_)=>"advisory",_=>"unresolved",
+                };
+                relations.push(Relation{file:input.artifact.file.clone(),kind:kind.into(),target:target.clone(),requirements,presence:presence.into(),provider_file,provider_version,
+                    version_match:match matched {Match::Yes=>"matches",Match::No=>"does_not_match",Match::Unknown=>"unknown"}.into(),assessment:assessment.into()});
+            }
+        }
+    }
+    relations.sort_by(|a,b|(&a.file,&a.kind,&a.target).cmp(&(&b.file,&b.kind,&b.target)));
+    Ok(Report{scope:"saved_standard_selection",selection_sha256:crate::sha256(&serde_json::to_vec(pack)?),pack_name:pack.name.clone(),target_versions,mods,
+        version_mismatches:relations.iter().filter(|r|r.assessment=="version_mismatch").count(),declared_breaks:relations.iter().filter(|r|r.assessment=="declared_break").count(),
+        conflict_hints:relations.iter().filter(|r|r.assessment=="conflict_hint").count(),unresolved:relations.iter().filter(|r|r.version_match=="unknown").count(),relations})
+}
+#[cfg(test)]
+mod tests {
+    use super::*;use serde_json::json;
+    fn input(file:&str,id:&str,version:&str)->Metadata {Metadata{artifact:ModFile{file:file.into(),sha256:"a".repeat(64),size:7},value:json!({"schemaVersion":1,"id":id,"version":version,"environment":"client"})}}
+    fn report(inputs:Vec<Metadata>)->Result<Report> {let pack=Modpack{mods:inputs.iter().map(|i|i.artifact.clone()).collect(),..Modpack::default()};analyze(&pack,&inputs)}
+    #[test] fn supported_numeric_subset_is_conservative_about_unsupported_syntax() {
+        for (actual,req,expected) in [("1.2.0",">=1.1 <2",Match::Yes),("1.2","=1.2.0",Match::Yes),("1.2",">1.2",Match::No),("1.2","<=1.2",Match::Yes),("1.2","2",Match::No),("1.2","^1",Match::Unknown),("1.2","1.x",Match::Unknown),("1.2-beta",">=1",Match::Unknown),("1.2+build","1.2",Match::Unknown),("1.2",">=2 || <2",Match::Unknown),("1.2",">=2 ~1",Match::Unknown),("01","1",Match::Unknown),("name","name",Match::Unknown),("name","*",Match::Yes)] {assert_eq!(compare(actual,req),expected,"{actual} {req}");}
+        assert_eq!(alternatives(Some("1.2"),&["2".into(),"*".into()]),Match::Yes);assert_eq!(alternatives(None,&["*".into()]),Match::Unknown);
+    }
+    #[test] fn direct_dependencies_breaks_optional_advice_and_target_versions_are_separate() {
+        let mut a=input("A.jar","example_a","1.0");let b=input("B.jar","example_b","2.0");
+        a.value["depends"]=json!({"example_b":[">=1 <2","3"],"minecraft":"26.2","fabricloader":">=0.19","java":">=25"});
+        a.value["breaks"]=json!({"example_b":">=2"});a.value["conflicts"]=json!({"example_b":"*"});a.value["suggests"]=json!({"absent_mod":"*"});
+        let r=report(vec![a,b]).unwrap();assert_eq!(r.version_mismatches,1);assert_eq!(r.declared_breaks,1);assert_eq!(r.conflict_hints,1);assert_eq!(r.unresolved,1);assert_eq!(r.relations.iter().filter(|r|r.assessment=="satisfied_subset").count(),3);
+    }
+    #[test] fn missing_managed_alias_and_nested_providers_never_become_false_missing_or_compatible() {
+        let mut a=input("A.jar","example_a","1.0");a.value["depends"]=json!({"absent_mod":"*","fabric-api":"*","other_alias":">=1"});a.value["jars"]=json!([{"file":"META-INF/nested.jar"}]);
+        let mut b=input("B.jar","example_b","2.0");b.value["provides"]=json!(["other_alias"]);
+        let r=report(vec![a,b]).unwrap();assert_eq!(r.unresolved,3);assert_eq!(r.mods[0].nested_jars,1);assert_eq!(r.version_mismatches,0);assert_eq!(r.relations.iter().find(|r|r.target=="other_alias").unwrap().provider_file.as_deref(),Some("B.jar"));
+    }
+    #[test] fn malformed_and_unbounded_declarations_fail_not_silently_disappear() {
+        for value in [json!(true),json!([]),json!(["*\n"]),json!([1]),json!([""]),json!("x".repeat(129)),json!(vec!["*";17])] {let mut a=input("A.jar","example_a","1");a.value["depends"]=json!({"example_b":value});assert!(report(vec![a]).is_err());}
+        let mut a=input("A.jar","example_a","1");a.value["depends"]=json!({"../bad":"*"});assert!(report(vec![a]).is_err());
+    }
+    #[test] fn metadata_must_match_exact_selection_and_unique_fabric_identity() {
+        let a=input("A.jar","example_a","1");assert!(analyze(&Modpack::default(),&[a]).is_err());
+        assert!(report(vec![input("A.jar","example_a","1"),input("B.jar","example_a","2")]).is_err());assert!(report(vec![input("A.jar","fabric-api","1")]).is_err());
+        let r=report(vec![]).unwrap();assert!(r.relations.is_empty());assert!(r.mods.is_empty());
+    }
+}

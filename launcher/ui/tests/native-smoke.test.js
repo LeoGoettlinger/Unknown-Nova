@@ -26,6 +26,7 @@ function environment(settings, options = {}) {
     if (command === 'nova_status') return {data_path: '/isolated-test', account, installed: null,
       settings: {...settings, offline_mode: options.cli || settings.offline_mode}};
     if (command === 'nova_modpack_status') return catalog();
+    if(command==='nova_modpack_dependencies') {const nonempty=pack.mods.length>0;return {scope:'saved_standard_selection',mods:nonempty ? [{}] : [],relations:nonempty ? Array(7).fill({}) : [],version_mismatches:nonempty ? 1 : 0,declared_breaks:nonempty ? 1 : 0,conflict_hints:nonempty ? 1 : 0,unresolved:nonempty ? 2 : 0};}
     const overridePreview = {source_sha256: 'd'.repeat(64), client_replacements: 1, server_files: 1, files: [{source: 'client-overrides/config/test.json'}]};
     if (command === 'nova_mrpack_overrides_preview') {
       if (!args.archivePath.endsWith('/import-overrides.mrpack')) throw 'Invalid override archive';

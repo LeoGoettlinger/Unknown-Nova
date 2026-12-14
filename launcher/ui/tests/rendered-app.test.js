@@ -42,7 +42,7 @@ async function click(selector) {
 }
 function input(value) {const field=query('[data-collection-text]');field.value=value;field.dispatchEvent(new dom.window.Event('input',{bubbles:true}));}
 const rows=()=>[...document.querySelectorAll('[data-session-project]')].map(row=>[row.dataset.sessionProject,row.dataset.sessionVersion]);
-async function environment(t,{holds={},failures={},instanceCatalog={selected:null,entries:[],issues:[],archived:[],archive_issues:[],selection_error:null},modCatalog={directory:'/fixture/custom-mods/26.2',pack:{name:'Empty',mods:[]},files:[],library:[]}}={}) {
+async function environment(t,{holds={},failures={},dependencyResult=null,instanceCatalog={selected:null,entries:[],issues:[],archived:[],archive_issues:[],selection_error:null},modCatalog={directory:'/fixture/custom-mods/26.2',pack:{name:'Empty',mods:[]},files:[],library:[]}}={}) {
   const calls=[],library=new Map([[ID,saved()]]);
   runtime.mockIPC(async(command,args)=>{
     calls.push([command,structuredClone(args)]);
@@ -52,6 +52,7 @@ async function environment(t,{holds={},failures={},instanceCatalog={selected:nul
     if(command==='nova_pack_instances') return structuredClone(instanceCatalog);
     if(command==='nova_restore_account') return;
     if(command==='nova_modpack_status') return structuredClone(modCatalog);
+    if(command==='nova_modpack_dependencies') {assert.ok(dependencyResult,'dependency fixture required');return structuredClone(dependencyResult);}
     if(command==='nova_modpack_library_remove') {assert.equal(args.confirmed,true);assert.ok(modCatalog.library.some(entry=>entry.id===args.id));modCatalog.library=modCatalog.library.filter(entry=>entry.id!==args.id);return structuredClone(modCatalog);}
     if(command==='nova_pack_instance_archive' || command==='nova_pack_instance_restore') {
       assert.equal(args.confirmed,true);assert.notEqual(instanceCatalog.selected,args.id);
@@ -307,4 +308,38 @@ test('failed library removal stays recoverable by Escape without losing active m
   assert.match(query('[role="alert"]').textContent,/Fixture: metadata is read-only/);assert.deepEqual(modCatalog,before);assert.equal(query('[data-library-remove-cancel]').disabled,false);
   query('#library-removal-heading').dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));await runtime.tick();await Promise.resolve();
   assert.equal(query('[data-library-pending]'),null);assert.equal(document.activeElement,trigger);assert.equal(env.calls.filter(([cmd])=>cmd==='nova_modpack_library_remove').length,1);
+});
+
+
+const dependencyFixture=()=>({scope:'saved_standard_selection',selection_sha256:'e'.repeat(64),pack_name:'Saved diagnostic pack',mods:[{file:'Keep.jar',id:'keep_mod',version:'1.0',aliases:[],nested_jars:1}],relations:[{file:'Keep.jar',kind:'depends',target:'absent_mod',requirements:['^1.0'],presence:'not_listed',provider_file:null,provider_version:null,version_match:'unknown',assessment:'unresolved'}],version_mismatches:0,declared_breaks:0,conflict_hints:0,unresolved:1});
+
+test('offline dependency report is explicit, names the saved standard selection and never claims missing providers are compatible',async t=>{
+  const modCatalog=modFixture(),before=structuredClone(modCatalog),env=await environment(t,{modCatalog,dependencyResult:dependencyFixture()});await env.ready();
+  assert.equal(env.calls.some(([cmd])=>cmd==='nova_modpack_dependencies'),false);assert.equal(query('[data-dependency-report]'),null);
+  // An unchecked draft must not be sent as a replacement selection.
+  document.querySelector('.mod-row input').click();await runtime.tick();
+  await click('[data-dependency-inspect]');assert.ok(query('[data-dependency-report]'));assert.match(query('[data-dependency-report]').textContent,/Saved diagnostic pack/);
+  assert.match(query('[data-dependency-report]').textContent,/Keine Gesamtfreigabe/);assert.match(query('[data-dependency-assessment="unresolved"]').textContent,/Ungeklärt/);
+  assert.match(query('[data-dependency-assessment="unresolved"]').textContent,/Nicht in oberster Zusatzmodauswahl aufgeführt/);assert.match(query('[data-dependency-summary]').textContent,/1 ungeklärte/);
+  assert.deepEqual(modCatalog,before);assert.deepEqual(env.calls.filter(([cmd])=>cmd==='nova_modpack_dependencies'),[['nova_modpack_dependencies',{}]]);
+  assert.ok(!env.calls.some(([cmd])=>/download|nova_modpack_apply|nova_play|nova_modrinth_versions/.test(cmd)));
+});
+
+test('dependency report is discarded by subsequent refresh rather than becoming lasting compatibility permission',async t=>{
+  const env=await environment(t,{dependencyResult:dependencyFixture()});await env.ready();await click('[data-dependency-inspect]');assert.ok(query('[data-dependency-report]'));
+  await click('[data-collection-list]');assert.equal(query('[data-dependency-report]'),null);
+});
+
+test('failed dependency diagnosis removes the old report, shows an error and releases the compiled UI gate',async t=>{
+  const failures={},env=await environment(t,{failures,dependencyResult:dependencyFixture()});await env.ready();await click('[data-dependency-inspect]');
+  failures.nova_modpack_dependencies='Fixture: changed JAR';await click('[data-dependency-inspect]');
+  assert.equal(query('[data-dependency-report]'),null);assert.match(query('[role="alert"]').textContent,/Fixture: changed JAR/);assert.equal(query('[data-dependency-inspect]').disabled,false);
+});
+
+test('pending dependency diagnosis holds the action gate and never duplicates a request',async t=>{
+  const holds={},env=await environment(t,{holds,dependencyResult:dependencyFixture()});await env.ready();
+  const hold=deferred();holds.nova_modpack_dependencies=hold;query('[data-dependency-inspect]').click();await runtime.tick();
+  assert.equal(query('[data-dependency-inspect]').disabled,true);query('[data-dependency-inspect]').click();assert.equal(query('[data-dependency-report]'),null);
+  hold.resolve();delete holds.nova_modpack_dependencies;await settle(()=>!!query('[data-dependency-report]'));
+  assert.equal(env.calls.filter(([cmd])=>cmd==='nova_modpack_dependencies').length,1);
 });
