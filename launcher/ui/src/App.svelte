@@ -4,7 +4,7 @@
   import { instanceSelectionBlocked, instanceArchiveRequest } from './lib/instances.js';
   import { modpackDraft, selectionManifest } from './lib/modpacks.js';
   import { mrpackManifest, mrpackDownloadRequest, overrideRequest, instanceDownloadRequest, instanceOptionalFiles, instanceInstallRequest } from './lib/mrpack.js';
-  import { chosenVersion, dependencyWarning, prepareRequest, dependencyLabel, addToCollection, collectionRequest, saveCollectionRequest, restoredCollection, updateRequest, replacementTargets, replacementRequest } from './lib/modrinth.js';
+  import { chosenVersion, dependencyWarning, prepareRequest, dependencyLabel, addToCollection, collectionRequest, saveCollectionRequest, restoredCollection, collectionImportRequest, updateRequest, replacementTargets, replacementRequest } from './lib/modrinth.js';
   import { progressLabel, downloadSpeed } from './lib/progress.js';
   import { invoke, isTauri } from '@tauri-apps/api/core';
   import { listen } from '@tauri-apps/api/event';
@@ -21,6 +21,7 @@
   let mrpackPath = '', mrPreview = null, mrOptional = {}, mrDownloadSelection = {}, mrNetworkConsent = false, mrDownloading = false;
   let modrinthQuery = '', modrinthHits = null, modrinthVersions = null, modrinthVersionId = '', modrinthConsent = false, modrinthAcknowledged = false, modrinthBusy = false;
   let modrinthCollection = [], savedCollections = null, collectionName = 'Meine Modrinth-Sammlung', pendingSavedCollection = null, savedCollectionConfirmed = false;
+  let collectionText = '', collectionImportPreview = null, collectionImportConfirmed = false;
   let updateLocal = null, updateSelection = {}, updateResults = null;
   let replacementOld = '', replacementNew = '', replacementPreview = null, replacementConfirmed = false;
   $: replacementChoices = replacementTargets(updateLocal, replacementOld);
@@ -28,7 +29,7 @@
   $: localNameValid = /^[A-Za-z0-9_]{3,16}$/.test(localName);
   let preferences = { memory_mb: 4096, java_path: '', auto_update: true, offline_mode: false };
   const addLog = text => logs = [...logs.slice(-499), `${new Date().toLocaleTimeString('de-DE')}  ${text}`];
-  async function refresh() { pendingSavedCollection = null; savedCollectionConfirmed = false; pendingInstanceArchive = null; instanceArchiveConfirmed = false; status = await invoke('nova_status'); preferences = { ...status.settings }; instances = null; instances = await invoke('nova_pack_instances'); }
+  async function refresh() { collectionImportConfirmed = false; pendingSavedCollection = null; savedCollectionConfirmed = false; pendingInstanceArchive = null; instanceArchiveConfirmed = false; status = await invoke('nova_status'); preferences = { ...status.settings }; instances = null; instances = await invoke('nova_pack_instances'); }
   async function action(task, startup = false) {
     if (!native || busy || (!initialized && !startup)) return;
     busy = true; failure = ''; message = ''; speed = 0; progress = 0; max = 1;
@@ -102,6 +103,23 @@
     await invoke('nova_modrinth_collection_save',saveCollectionRequest(collectionName,modrinthCollection));
     savedCollections = await invoke('nova_modrinth_collection_list');
     message = 'Nur Projekt-/Versionskennungen und Metadatenpins lokal gespeichert. Keine Netzwerkzustimmung, JARs oder Aktivierung gespeichert.';
+  });
+  const exportCollection = entry => action(async () => {
+    collectionImportPreview=null;collectionImportConfirmed=false;
+    collectionText=JSON.stringify(await invoke('nova_modrinth_collection_load',{id:entry.id}),null,2);
+    message='Nur gespeicherte Pins als JSON exportiert. Text bewusst kopieren; keine JARs, Konten oder Netzwerkfreigabe enthalten.';
+  });
+  const previewCollectionImport = () => action(async () => {
+    collectionImportPreview=null;collectionImportConfirmed=false;
+    collectionImportPreview=await invoke('nova_modrinth_collection_import_preview',{text:collectionText});
+    message='Import nur offline geprüft. Noch nicht gespeichert, geladen, heruntergeladen oder aktiviert.';
+  });
+  const importCollection = () => action(async () => {
+    const request=collectionImportRequest(collectionText,collectionImportPreview,collectionImportConfirmed);
+    collectionImportPreview=null;collectionImportConfirmed=false;
+    await invoke('nova_modrinth_collection_import',request);
+    savedCollections=await invoke('nova_modrinth_collection_list');
+    message='Pins ausschließlich in lokaler Bibliothek gespeichert. Sitzungssammlung unverändert; Laden, neue API-Prüfung und Downloads bleiben getrennt.';
   });
   function chooseSavedCollection(kind, entry) { pendingSavedCollection={kind,id:entry.id,name:entry.name}; savedCollectionConfirmed=false; }
   const applySavedCollection = () => action(async () => {
@@ -369,7 +387,10 @@
       </section>
       <section class="panel"><h2>Modrinth · Gespeicherte Sammlungen</h2><p>Bis zu 64 benannte lokale Pin-Schnappschüsse mit je 1–16 Projekten. Keine JARs, aktuelle Lizenz-/Abhängigkeitsdaten oder Netzwerkzustimmung gespeichert. Laden ersetzt nur die Sitzungssammlung nach Bestätigung; vor Entwurf weiterhin erneut Metadaten prüfen. Auch offline möglich.</p>
         <label class="field">Sammlungsname<input data-collection-name bind:value={collectionName} maxlength="64" disabled={busy}/></label><div class="row"><button data-collection-save disabled={!native || !initialized || busy || !modrinthCollection.length} on:click={saveCollection}>Aktuelle Pins lokal speichern</button><button data-collection-list disabled={!native || !initialized || busy} on:click={listCollections}>Gespeicherte Sammlungen offline einlesen</button></div>
-        {#each savedCollections || [] as entry (entry.id)}<article class="library-entry" data-saved-collection={entry.id} data-saved-issue={!!entry.issue}><h3>{entry.name || 'Beschädigte Sammlung'}</h3><code>{entry.id}</code><p>{entry.issue || `${entry.count} Projekt-/Versionspins · nicht erneut geprüft`}</p><div class="row"><button data-collection-load={entry.id} disabled={busy || !!entry.issue} on:click={() => chooseSavedCollection('load',entry)}>In Sitzung laden · ersetzt aktuelle Sammlung</button><button data-collection-remove={entry.id} disabled={busy} on:click={() => chooseSavedCollection('remove',entry)}>Gespeicherten Eintrag entfernen …</button></div></article>{/each}
+        {#each savedCollections || [] as entry (entry.id)}<article class="library-entry" data-saved-collection={entry.id} data-saved-issue={!!entry.issue}><h3>{entry.name || 'Beschädigte Sammlung'}</h3><code>{entry.id}</code><p>{entry.issue || `${entry.count} Projekt-/Versionspins · nicht erneut geprüft`}</p><div class="row"><button data-collection-export={entry.id} disabled={busy || !!entry.issue} on:click={() => exportCollection(entry)}>Pins als JSON exportieren</button><button data-collection-load={entry.id} disabled={busy || !!entry.issue} on:click={() => chooseSavedCollection('load',entry)}>In Sitzung laden · ersetzt aktuelle Sammlung</button><button data-collection-remove={entry.id} disabled={busy} on:click={() => chooseSavedCollection('remove',entry)}>Gespeicherten Eintrag entfernen …</button></div></article>{/each}
+        <label class="field">Sammlung als JSON exportieren / importieren<textarea data-collection-text bind:value={collectionText} maxlength="16384" rows="7" disabled={busy} on:input={() => { collectionImportPreview=null;collectionImportConfirmed=false; }} spellcheck="false" placeholder="Exportierte Sammlung hier bewusst einfügen. Nur Name und Pins, keine JARs."></textarea></label>
+        <button data-collection-import-preview disabled={!native || !initialized || busy || !collectionText.trim()} on:click={previewCollectionImport}>Sammlungsimport offline prüfen</button>
+        {#if collectionImportPreview}<article class="notice" data-collection-import-id={collectionImportPreview.id}><h3>Importvorschau: {collectionImportPreview.snapshot.name}</h3><code>{collectionImportPreview.id}</code><ul>{#each collectionImportPreview.snapshot.selections as pin}<li>{pin.project_id} / {pin.version_id}<small> · Metadaten-SHA-256 {pin.source_sha256}</small></li>{/each}</ul><p>Ungeprüfte Pins, keine aktuelle Lizenz-/Abhängigkeits- oder Kompatibilitätsfreigabe. Nur in Bibliothek speichern; Sitzung und aktive Mods unverändert. Bestehende beschädigte Einträge werden nicht überschrieben.</p><label class="check"><input data-collection-import-confirm type="checkbox" bind:checked={collectionImportConfirmed} disabled={busy}/> Genau diesen Metadatenimport bestätigen.</label><button data-collection-import disabled={busy || !collectionImportConfirmed} on:click={importCollection}>Geprüfte Pins nur in Bibliothek importieren</button><button data-collection-import-cancel disabled={busy} on:click={() => { collectionImportPreview=null;collectionImportConfirmed=false; }}>Import abbrechen · nichts speichern</button></article>{/if}
         {#if pendingSavedCollection}<div class="notice" role="status" data-collection-pending={pendingSavedCollection.kind}><strong>{pendingSavedCollection.kind === 'load' ? 'Sitzungssammlung ersetzen' : 'Nur gespeicherte Metadaten entfernen'}: {pendingSavedCollection.name || pendingSavedCollection.id}</strong><label class="check"><input type="checkbox" data-collection-confirm bind:checked={savedCollectionConfirmed} disabled={busy}/> Genau diese lokale Sammlungsaktion bestätigen. Keine Downloads oder aktive Modänderung.</label><div class="row"><button data-collection-apply disabled={busy || !savedCollectionConfirmed} on:click={applySavedCollection}>Sammlungsaktion bestätigen</button><button data-collection-cancel disabled={busy} on:click={() => { pendingSavedCollection=null; savedCollectionConfirmed=false; }}>Abbrechen · Sammlung behalten</button></div></div>{/if}
       </section>
       <section class="panel"><h2>Modrinth .mrpack · Offline-Vorschau</h2><p>Archiv lokal prüfen und bereits vorhandene, exakt passende JARs als Auswahl übernehmen. Nur Minecraft 26.2 / Fabric Loader 0.19.3. Kein vollständiger .mrpack-Installer: keine Extraktion oder Konfigurationsübernahme. Fehlende JARs selbst ablegen oder separat nach ausdrücklicher Zustimmung vom freigegebenen Modrinth-CDN laden. Vorhandene oder noch aktiv referenzierte Dateien werden nicht überschrieben/ergänzt.</p>

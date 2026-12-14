@@ -11,6 +11,22 @@ const LIMIT:usize=64;
 pub struct Saved {pub schema:u32,pub name:String,pub selections:Vec<Choice>}
 #[derive(Serialize)]
 pub struct Entry {pub id:String,pub name:Option<String>,pub count:Option<usize>,pub issue:Option<String>}
+/// Portable metadata only. The identity binds the canonical snapshot, not trust.
+#[derive(Debug, Serialize)]
+pub struct ImportPreview {pub id:String,pub snapshot:Saved}
+pub fn preview_import(text:&str)->Result<ImportPreview> {
+    ensure!(text.len() as u64<=MAX_BYTES,"Sammlungsimport zu groß (16 KiB)");
+    let snapshot=canonical(serde_json::from_str(text)?)?;
+    let id=crate::sha256(&serde_json::to_vec(&snapshot)?);
+    Ok(ImportPreview{id,snapshot})
+}
+pub fn import(root:&Path,text:&str,expected_id:&str,confirmed:bool)->Result<String> {
+    ensure!(confirmed,"Sammlungsimport ausdrücklich bestätigen");
+    crate::checksum(expected_id)?;
+    let preview=preview_import(text)?;
+    ensure!(preview.id==expected_id,"Import seit Vorschau verändert; erneut prüfen und bestätigen");
+    save(root,preview.snapshot.name,preview.snapshot.selections,true)
+}
 fn folder(root:&Path)->PathBuf {root.join("modrinth-collections")}
 fn path(root:&Path,id:&str)->Result<PathBuf> {crate::checksum(id)?;Ok(folder(root).join(format!("{id}.json")))}
 fn canonical(mut saved:Saved)->Result<Saved> {
@@ -90,6 +106,23 @@ mod tests {
         fs::write(&file,vec![b' ';MAX_BYTES as usize+1]).unwrap();assert!(read(r.path(),&id).is_err());
         for n in 1..64 {fs::write(folder(r.path()).join(format!("{n:064x}.json")),b"broken").unwrap();}
         assert_eq!(list(r.path()).unwrap().len(),64);assert!(save(r.path(),"New".into(),vec![choice("ProjectA")],true).is_err());assert!(read(r.path(),"../escape").is_err());
+    }
+    #[test] fn portable_import_is_preview_only_then_explicit_immutable_save() {
+        let r=root();let other=root();let id=save(r.path(),"Portable".into(),vec![choice("ProjectB"),choice("ProjectA")],true).unwrap();
+        let exported=serde_json::to_string_pretty(&read(r.path(),&id).unwrap()).unwrap();
+        let preview=preview_import(&exported).unwrap();assert_eq!(preview.id,id);assert!(!folder(other.path()).exists());
+        assert!(import(other.path(),&exported,&id,false).is_err());assert!(!folder(other.path()).exists());
+        assert_eq!(import(other.path(),&exported,&id,true).unwrap(),id);assert_eq!(import(other.path(),&exported,&id,true).unwrap(),id);
+        assert_eq!(read(other.path(),&id).unwrap(),read(r.path(),&id).unwrap());
+        assert!(!other.path().join("active-modpack.json").exists());assert!(!other.path().join("modrinth-packs").exists());
+        fs::write(path(other.path(),&id).unwrap(),b"broken").unwrap();assert!(import(other.path(),&exported,&id,true).is_err());assert_eq!(fs::read(path(other.path(),&id).unwrap()).unwrap(),b"broken");
+    }
+    #[test] fn portable_import_rejects_unknown_fields_duplicate_keys_stale_pins_and_oversize() {
+        let r=root();let saved=Saved{schema:1,name:"Portable".into(),selections:vec![choice("ProjectA")]};let text=serde_json::to_string(&saved).unwrap();let id=preview_import(&text).unwrap().id;
+        assert!(import(r.path(),&text.replace("Portable","Changed"),&id,true).is_err());assert!(!folder(r.path()).exists());
+        for text in [text.replacen("{","{\"schema\":1,",1),text.replacen("{","{\"consent\":true,",1),text.replace("ProjectA","P7dR8mSH"),text.replace("\"schema\":1","\"schema\":2"),text.replace("\"source_sha256\":","\"license\":\"trusted\",\"source_sha256\":")," ".repeat(MAX_BYTES as usize+1)] {
+            assert!(preview_import(&text).is_err());assert!(import(r.path(),&text,&id,true).is_err());assert!(!folder(r.path()).exists());
+        }
     }
     #[cfg(unix)] #[test] fn links_are_not_read_overwritten_or_removed() {
         let r=root();let out=root();fs::write(out.path().join("keep"),b"keep").unwrap();fs::create_dir(folder(r.path())).unwrap();

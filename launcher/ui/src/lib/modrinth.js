@@ -66,3 +66,9 @@ export function replacementRequest(preview, confirmed) {
   if (!preview || !/^[a-f0-9]{64}$/.test(preview.source_sha256)) throw new Error('Lokale Vorschau erneut prüfen');
   return {oldFile: preview.old.file, newFile: preview.new.file, sourceSha256: preview.source_sha256, confirmed: true};
 }
+
+export function collectionImportRequest(text, preview, confirmed) {
+  if (confirmed !== true) throw new Error('Sammlungsimport ausdrücklich bestätigen');
+  if (typeof text !== 'string' || new TextEncoder().encode(text).length > 16384 || !/^[a-f0-9]{64}$/.test(preview?.id)) throw new Error('Import erneut nativ prüfen');
+  return {text,expectedId:preview.id,confirmed:true};
+}

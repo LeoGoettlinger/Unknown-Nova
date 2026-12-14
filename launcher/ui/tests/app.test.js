@@ -169,3 +169,14 @@ test('saved collections are local, restored with explicit replacement confirmati
   assert.match(source,/pendingSavedCollection = null; savedCollectionConfirmed = false/);
   assert.ok(!source.includes('Sitzungssammlung wird nicht dauerhaft gespeichert.'));
 });
+
+
+test('portable pin import/export keeps preview, edited text, confirmation and metadata-only storage separate',()=>{
+  assert.match(source,/collectionImportPreview=null;collectionImportConfirmed=false;[\s\S]*?nova_modrinth_collection_import_preview/);
+  assert.match(source,/on:input=\{\(\) => \{ collectionImportPreview=null;collectionImportConfirmed=false;/);
+  assert.match(source,/collectionImportRequest\(collectionText,collectionImportPreview,collectionImportConfirmed\)/);
+  const importer=source.slice(source.indexOf('  const importCollection ='),source.indexOf('  function chooseSavedCollection('));
+  assert.match(importer,/nova_modrinth_collection_import/);
+  assert.doesNotMatch(importer,/modrinthCollection=|modrinthConsent=|nova_mrpack_download|nova_modpack_apply/);
+  assert.match(source,/JSON.stringify\(await invoke\('nova_modrinth_collection_load',\{id:entry.id\}\),null,2\)/);
+});

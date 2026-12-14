@@ -127,6 +127,38 @@ async function (phase, pin) {
     await click('[data-collection-save]','save restored pins offline');await waitUi(()=>query(loadSelector),'re-saved snapshot');
     assertUnverified();unchanged(expectedSession,'Save changed session');
     assert(JSON.stringify(await invoke('nova_modrinth_collection_load',{id:savedId}))===JSON.stringify(savedSnapshot),'Rendered re-save changed canonical snapshot');
+    await click(`[data-collection-export="${savedId}"]`,'export metadata JSON');
+    const textInput=query('[data-collection-text]');
+    assert(JSON.stringify(JSON.parse(textInput.value))===JSON.stringify(savedSnapshot),'Export changed or enriched saved pins');
+    const exported=textInput.value;
+    const importPreview=await invoke('nova_modrinth_collection_import_preview',{text:exported});
+    assert(importPreview.id===savedId && JSON.stringify(importPreview.snapshot)===JSON.stringify(savedSnapshot),'Portable preview changed canonical pins');
+    for(const [command,args] of [
+      ['nova_modrinth_collection_import',{text:exported,expectedId:savedId,confirmed:false}],
+      ['nova_modrinth_collection_import',{text:exported.replace(savedName,'Changed portable name'),expectedId:savedId,confirmed:true}],
+      ...[JSON.stringify({...savedSnapshot,consent:true}),exported.replace('"schema": 1','"schema": 2'),' '.repeat(16385),'{"schema":1,"schema":1}'].map(text=>['nova_modrinth_collection_import_preview',{text}]),
+    ]) {
+      let denied=false;try {await invoke(command,args);}catch{denied=true;}assert(denied,'Portable import guard failed');
+    }
+    // Remove only metadata, then ensure preview/cancel/edit do not re-create it.
+    await choose(removeSelector,'remove');await apply();await waitUi(()=>!query(loadSelector),'portable target absent');
+    unchanged(expectedSession,'Portable target removal changed session');
+    const absent=async()=>assert(!(await invoke('nova_modrinth_collection_list')).some(e=>e.id===savedId),'Import preview/cancel wrote metadata');
+    const showImport=async()=>{
+      await click('[data-collection-import-preview]','offline import preview');
+      await waitUi(()=>query('[data-collection-import-id]')?.dataset.collectionImportId===savedId,'portable preview visible');
+      assert(!query('[data-collection-import-confirm]').checked && query('[data-collection-import]').disabled,'Import confirmation preselected');
+      query('[data-collection-import]').click();await absent();unchanged(expectedSession,'Preview changed session');
+    };
+    await showImport();await click('[data-collection-import-cancel]','cancel import');await waitUi(()=>!query('[data-collection-import-id]'),'import cancelled');await absent();
+    await showImport();await click('[data-collection-import-confirm]','confirm then edit');
+    textInput.value=exported+'\n';textInput.dispatchEvent(new Event('input',{bubbles:true}));
+    await waitUi(()=>!query('[data-collection-import-id]'),'editing invalidated import approval');await absent();
+    await showImport();await click('[data-collection-import-confirm]','explicit import confirmation');await click('[data-collection-import]','import only metadata');
+    await waitUi(()=>query(loadSelector) && !query('[data-collection-import-id]'),'portable snapshot saved');
+    unchanged(expectedSession,'Import replaced session');assertUnverified();
+    assert(JSON.stringify(await invoke('nova_modrinth_collection_load',{id:savedId}))===JSON.stringify(savedSnapshot),'Imported portable pins changed');
+    const portableUi={exported:JSON.parse(exported),id:importPreview.id,guards_checked:true,preview_only:true,cancelled:true,edit_invalidated:true,confirmation_required:true,metadata_only:true,offline:phase==='collection-restore'};
     const savedUi={empty_on_start:true,damaged_disabled:true,confirmation_required:true,load_cancelled:true,replace_cancelled:true,replaced_not_merged:true,metadata_unverified:true,consent_not_restored:true,remove_cancelled:true,removed_metadata_only:true,saved_same_pins:true,session:session(),offline:phase==='collection-restore'};
     const savedEvidence={id:savedId,snapshot:savedSnapshot,entries:await invoke('nova_modrinth_collection_list'),guards_checked:true};
     await empty();
@@ -170,7 +202,7 @@ async function (phase, pin) {
     assert(preview.files.every(row => selections.some(s => row.file === `mr-${s.project_id}-${s.version_id}.jar`)), 'Wrong collection files');
     if (prepared) assert(prepared.preview.source_sha256 === preview.source_sha256, 'Prepared collection did not roundtrip through native ZIP reader');
     await empty();
-    await report({initial, status: await invoke('nova_status'), metadata_only: true, suggestions_ui:suggestionUi, saved_collection:savedEvidence, saved_collection_ui:savedUi, checks, archive_path: pin.archive_path,
+    await report({initial, status: await invoke('nova_status'), metadata_only: true, suggestions_ui:suggestionUi, saved_collection:savedEvidence, saved_collection_ui:savedUi, portable_collection_ui:portableUi, checks, archive_path: pin.archive_path,
       archive_source_sha256: preview.source_sha256, managed_dependencies: prepared?.managed_dependencies ?? null,
       offline_commands_blocked: phase === 'collection-restore' ? 12 : 0});
   } catch (e) { await report({error: String(e)}); }

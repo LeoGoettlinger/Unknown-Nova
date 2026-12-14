@@ -21,6 +21,16 @@ function environment(phase, issue = '') {
     if (name === 'nova_mrpack_preview') return preview();
     if (name === 'plugin:event|emit') { reports.push(args.payload); return; }
     if (name === 'nova_settings') { offline = args.value.offline_mode; return; }
+    if(name==='nova_modrinth_collection_import_preview' || name==='nova_modrinth_collection_import') {
+      if(args.text.length>16384) throw 'Too large';
+      const snapshot=JSON.parse(args.text);
+      if(snapshot.schema!==1 || !Array.isArray(snapshot.selections) || typeof snapshot.name!=='string' || Object.keys(snapshot).some(k=>!['schema','name','selections'].includes(k))) throw 'Invalid portable schema';
+      if(name==='nova_modrinth_collection_import') {
+        if(!args.confirmed || snapshot.name!=='Native saved pins' || args.expectedId!=='d'.repeat(64)) throw 'Stale/unconfirmed import';
+        saved=structuredClone(snapshot);return 'd'.repeat(64);
+      }
+      return {id:'d'.repeat(64),snapshot};
+    }
     if(name==='nova_modrinth_collection_list') return [{id:'0'.repeat(64),name:null,issue:'Damaged'},...(saved ? [{id:'d'.repeat(64),name:saved.name,count:2,issue:null}] : [])];
     if(name==='nova_modrinth_collection_save') {
       if(!args.confirmed || args.selections.length!==2 || new Set(args.selections.map(s=>s.project_id)).size!==2 || args.selections.some(s=>s.source_sha256.length!==64)) throw 'Invalid pins';
@@ -45,7 +55,8 @@ function environment(phase, issue = '') {
     throw `Unexpected command: ${name}`;
   }}};
   let visible=false,consented=false,shown=null,uiBusy=false;
-  let listed=null,sessionRows=[],pending=null,confirmed=false,name='Meine Modrinth-Sammlung';
+  let listed=null,sessionRows=[],pending=null,confirmed=false,name='Meine Modrinth-Sammlung',portableText='',portablePreview=null,portableConfirmed=false;
+  const textInput={get value(){return portableText;},set value(value){portableText=value;},dispatchEvent(){portablePreview=null;portableConfirmed=false;}};
   const run=async operation=>{uiBusy=true;try{await operation();}finally{uiBusy=false;}};
   const invoke=window.__TAURI_INTERNALS__.invoke;
   const uiButton=(click,disabled=false)=>({disabled,click(){if(!this.disabled) click();}});
@@ -69,6 +80,17 @@ function environment(phase, issue = '') {
       if(selector==='input[data-modrinth-consent]') return visible ? consent : null;
       if(selector==='[data-modrinth-project]') return shown ? {dataset:{modrinthProject:shown.project_id,versionSelection:issue==='suggestion-selection' ? 'VersionS' : ''}} : null;
       if(selector==='[data-modrinth-license]') return shown ? {textContent:'License: LGPL'} : null;
+      if(selector==='[data-collection-text]') return textInput;
+      if(selector==='[data-collection-import-id]') return portablePreview ? {dataset:{collectionImportId:portablePreview.id}} : null;
+      if(selector==='[data-collection-import-preview]') return uiButton(()=>run(async()=>{portableConfirmed=false;portablePreview=await invoke('nova_modrinth_collection_import_preview',{text:portableText});}),!portableText.trim());
+      if(selector==='[data-collection-import-confirm]') return portablePreview ? {checked:portableConfirmed,disabled:false,click(){portableConfirmed=!portableConfirmed;}} : null;
+      if(selector==='[data-collection-import-cancel]') return portablePreview ? uiButton(()=>{portablePreview=null;portableConfirmed=false;}) : null;
+      if(selector==='[data-collection-import]') return portablePreview ? uiButton(()=>run(async()=>{
+        const expectedId=portablePreview.id;portablePreview=null;portableConfirmed=false;
+        await invoke('nova_modrinth_collection_import',{text:portableText,expectedId,confirmed:true});listed=await invoke('nova_modrinth_collection_list');
+      }),!portableConfirmed) : null;
+      const ex=selector.match(/^\[data-collection-export="(.*?)"\]$/);
+      if(ex) return savedRow(ex[1]) ? uiButton(()=>run(async()=>{portablePreview=null;portableConfirmed=false;portableText=JSON.stringify(await invoke('nova_modrinth_collection_load',{id:ex[1]}),null,2);}),!!savedRow(ex[1]).issue) : null;
       if(selector==='[data-collection-save]') return uiButton(()=>run(async()=>{
         await invoke('nova_modrinth_collection_save',{name,selections:sessionRows,confirmed:true});listed=await invoke('nova_modrinth_collection_list');
       }),!sessionRows.length);
@@ -149,7 +171,7 @@ test('saved collection DOM script requires cancel, explicit replacement and meta
     assert.equal(proof.offline,phase==='collection-restore');
     assert.deepEqual(proof.session,pin.pins.map(p=>[p.metadata.project_id,p.metadata.id]));
     for(const [key,value] of Object.entries(proof)) if(!['session','offline'].includes(key)) assert.equal(value,true,key);
-    assert.equal(env.calls.filter(([cmd])=>cmd==='nova_modrinth_collection_remove').length,2,'only denied native guard and one confirmed DOM removal');
+    assert.equal(env.calls.filter(([cmd])=>cmd==='nova_modrinth_collection_remove').length,3,'only denied native guard and two confirmed DOM removals');
   }
 });
 
@@ -159,5 +181,17 @@ test('saved collection UI smoke rejects preselected confirmations, cached metada
     const env=environment('collection-fetch',issue);await exercise(env.window,env.document,'collection-fetch',pin);
     assert.match(env.reports[0].error,/Confirmation preselected|invented fresh metadata|network permission/,issue);
     assert.equal(env.reports[0].saved_collection_ui,undefined);
+  }
+});
+
+
+test('portable metadata DOM script exports, cancels, invalidates edits and confirms import without changing session',async()=>{
+  for(const phase of ['collection-fetch','collection-restore']) {
+    const env=environment(phase);await exercise(env.window,env.document,phase,pin);
+    assert.equal(env.reports[0].error,undefined);
+    const proof=env.reports[0].portable_collection_ui;
+    assert.equal(proof.id,'d'.repeat(64));assert.equal(proof.offline,phase==='collection-restore');
+    assert.deepEqual(proof.exported.selections,pin.pins.map(p=>({project_id:p.metadata.project_id,version_id:p.metadata.id,source_sha256:p.source_sha256})));
+    for(const key of ['guards_checked','preview_only','cancelled','edit_invalidated','confirmation_required','metadata_only']) assert.equal(proof[key],true,key);
   }
 });

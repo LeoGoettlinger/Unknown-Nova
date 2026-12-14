@@ -136,3 +136,13 @@ test('restoring pins never invents current API license/dependencies or network p
   assert.deepEqual(collectionRequest(restored,true),{selections,consent:true});
   for(const saved of [{schema:2,name:'Local',selections},{schema:1,name:'Local',selections:[...selections,...selections]},{schema:1,name:'Local',selections:[{...selections[0],project_id:'P7dR8mSH'}]}]) assert.throws(()=>restoredCollection(saved));
 });
+
+
+test('portable import request binds the native preview and requires separate confirmation and byte limit',async()=>{
+  const {collectionImportRequest}=await import('../src/lib/modrinth.js');
+  const preview={id:'a'.repeat(64)};
+  assert.deepEqual(collectionImportRequest('{}',preview,true),{text:'{}',expectedId:preview.id,confirmed:true});
+  assert.throws(()=>collectionImportRequest('{}',preview,false),/bestätigen/);
+  for(const p of [null,{id:'../escape'},{id:'A'.repeat(64)}]) assert.throws(()=>collectionImportRequest('{}',p,true),/erneut/);
+  assert.throws(()=>collectionImportRequest('ä'.repeat(8193),preview,true),/erneut/);
+});

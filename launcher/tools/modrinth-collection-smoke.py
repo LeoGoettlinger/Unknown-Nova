@@ -22,6 +22,7 @@ SODIUM = 'AANobbMI'
 FABRIC_API = 'P7dR8mSH'
 OWNER = b'Unknown Nova disposable Modrinth collection test v1\n'
 MAX_RESPONSE = 2 * 1024 * 1024
+PORTABLE_UI_CHECKS = ('guards_checked','preview_only','cancelled','edit_invalidated','confirmation_required','metadata_only')
 SAVED_UI_CHECKS = ('empty_on_start', 'damaged_disabled', 'confirmation_required', 'load_cancelled', 'replace_cancelled', 'replaced_not_merged', 'metadata_unverified', 'consent_not_restored', 'remove_cancelled', 'removed_metadata_only', 'saved_same_pins')
 CHECKS = ('consent', 'stale_pin', 'missing_dependency', 'duplicate', 'canonical_repeat', 'exact_navigation', 'no_jars')
 
@@ -160,6 +161,10 @@ def validate(value, phase, data):
     session=saved_ui.get('session')
     if not isinstance(session,list) or len(session)!=2 or any(not isinstance(row,list) or len(row)!=2 or any(not isinstance(v,str) or not re.fullmatch(r'[A-Za-z0-9]{8}',v) for v in row) for row in session):
         raise ValueError('Invalid rendered saved collection session')
+    portable=value.get('portable_collection_ui')
+    if not isinstance(portable,dict) or any(portable.get(k) is not True for k in PORTABLE_UI_CHECKS) or portable.get('offline') is not (phase=='collection-restore'):
+        raise ValueError('Missing portable collection UI proof')
+    if not isinstance(portable.get('exported'),dict) or not isinstance(portable.get('id'),str) or not re.fullmatch(r'[a-f0-9]{64}',portable['id']): raise ValueError('Invalid portable export receipt')
     if phase == 'collection-fetch':
         if not isinstance(value.get('checks'), dict) or any(value['checks'].get(k) is not True for k in CHECKS): raise ValueError('Missing collection guard proof')
     elif value.get('checks') is not None: raise ValueError('Offline phase invented fresh API proof')
@@ -168,7 +173,10 @@ def validate(value, phase, data):
 def verify_saved_collection(data,pin,value):
     expected={'schema':1,'name':'Native saved pins','selections':[{'project_id':p['metadata']['project_id'],'version_id':p['metadata']['id'],'source_sha256':p['source_sha256']} for p in sorted(pin['pins'],key=lambda p:p['metadata']['project_id'])]}
     if value.get('saved_collection_ui',{}).get('session')!=[[p['project_id'],p['version_id']] for p in expected['selections']]: raise ValueError('Rendered restored session differs from independently pinned versions')
-    raw=canonical(expected);identity=hashlib.sha256(raw).hexdigest();proof=value['saved_collection'];folder=data/'modrinth-collections'
+    raw=canonical(expected);identity=hashlib.sha256(raw).hexdigest()
+    portable=value.get('portable_collection_ui',{})
+    if portable.get('exported')!=expected or portable.get('id')!=identity: raise ValueError('Portable exported pins/identity differ from independent fixture')
+    proof=value['saved_collection'];folder=data/'modrinth-collections'
     if proof.get('id')!=identity or proof.get('snapshot')!=expected: raise ValueError('Saved pin snapshot identity/content differs')
     if folder.is_symlink() or {p.name for p in folder.iterdir()}!={identity+'.json','0'*64+'.json'}: raise ValueError('Unexpected saved collection files')
     for path in folder.iterdir():
@@ -240,7 +248,7 @@ def run(binary, data):
         if original and original != digest: raise ValueError('Collection archive changed after offline restart')
         original = digest
         print(f'PASS native {phase}: two pinned projects, required dependency, no JARs or activation', flush=True)
-    (data/'collection-evidence.json').write_bytes(canonical({'schema': 4, 'saved_collection_ui_verified': True, 'saved_collection_verified': True, 'saved_collection_id': saved_id, 'suggestions_ui_verified': True, 'live_collection_verified': True, 'jar_downloaded': False,
+    (data/'collection-evidence.json').write_bytes(canonical({'schema': 5, 'portable_collection_ui_verified': True, 'saved_collection_ui_verified': True, 'saved_collection_verified': True, 'saved_collection_id': saved_id, 'suggestions_ui_verified': True, 'live_collection_verified': True, 'jar_downloaded': False,
         'mod_executed': False, 'offline_gates': 12, 'os_network_isolation': False, 'archive_sha256': original, 'pin': pin}))
 
 
