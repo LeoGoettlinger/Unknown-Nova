@@ -378,3 +378,13 @@ test('a returned report for another instance cannot replace the explicitly reque
   const env=await environment(t,{instanceCatalog,contextResult:contextFixture('a'.repeat(64))});await env.ready();await click('[data-instance-dependency-inspect]');
   assert.equal(query('[data-dependency-report]'),null);assert.match(query('[role="alert"]').textContent,/nicht sicher zur angezeigten Spielinstanz/);assert.equal(instanceCatalog.selected,ARCHIVE_ID);
 });
+
+
+test('a valid native result is discarded if the final catalog refresh observes a changed selection',async t=>{
+  const holds={},instanceCatalog=instanceFixture();instanceCatalog.selected=ARCHIVE_ID;
+  const env=await environment(t,{holds,instanceCatalog,contextResult:contextFixture(ARCHIVE_ID)});await env.ready();
+  const hold=deferred();holds.nova_status=hold;query('[data-instance-dependency-inspect]').click();
+  await settle(()=>env.calls.some(([cmd])=>cmd==='nova_instance_dependencies'));
+  instanceCatalog.selected=null;hold.resolve();delete holds.nova_status;await settle(()=>query('.shell').dataset.busy==='false');
+  assert.equal(query('[data-dependency-report]'),null);assert.match(query('[role="alert"]').textContent,/nicht sicher zur angezeigten Spielinstanz/);
+});

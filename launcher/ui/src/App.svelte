@@ -62,8 +62,12 @@
       message='Gespeicherte Zusatzmods im gewählten Diagnoseumfang offline geprüft. Kein Download, keine Auswahländerung, keine Kompatibilitätsfreigabe.';
     });
     if (!failure) {
-      dependencyReport=selected ? result.report : result;
-      dependencyContext=selected ? {instance_id:result.instance_id,context_sha256:result.context_sha256} : null;
+      // action() refreshed the catalog after IPC; do not redisplay a now-stale context.
+      try {
+        if(selected) selectedDependencyResult(result,selectedDependencyRequest(instances).expectedInstanceId);
+        dependencyReport=selected ? result.report : result;
+        dependencyContext=selected ? {instance_id:result.instance_id,context_sha256:result.context_sha256} : null;
+      } catch(e) { failure=String(e);message='';addLog(failure); }
     }
   };
   const dependencyAssessment = value => ({satisfied_subset:'Im unterstützten Teilbereich erfüllt',version_mismatch:'Versionsabweichung',declared_break:'Deklarierter harter Konflikt',conflict_hint:'Deklarierter Konflikthinweis',not_triggered_subset:'Im Teilbereich nicht ausgelöst',advisory:'Optionaler Hinweis',unresolved:'Ungeklärt'})[value] || 'Ungeklärt';
