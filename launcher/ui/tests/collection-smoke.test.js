@@ -45,6 +45,13 @@ function environment(phase, issue = '') {
     throw `Unexpected command: ${name}`;
   }}};
   let visible=false,consented=false,shown=null,uiBusy=false;
+  let listed=null,sessionRows=[],pending=null,confirmed=false,name='Meine Modrinth-Sammlung';
+  const run=async operation=>{uiBusy=true;try{await operation();}finally{uiBusy=false;}};
+  const invoke=window.__TAURI_INTERNALS__.invoke;
+  const uiButton=(click,disabled=false)=>({disabled,click(){if(!this.disabled) click();}});
+  const healthyId='d'.repeat(64),badId='0'.repeat(64);
+  const savedRow=id=>listed?.find(e=>e.id===id);
+
   const buttons=pin.pins.map(p=>({
     dataset:{projectSuggestion:p.metadata.project_id},
     get disabled(){return offline || !consented;},
@@ -62,10 +69,32 @@ function environment(phase, issue = '') {
       if(selector==='input[data-modrinth-consent]') return visible ? consent : null;
       if(selector==='[data-modrinth-project]') return shown ? {dataset:{modrinthProject:shown.project_id,versionSelection:issue==='suggestion-selection' ? 'VersionS' : ''}} : null;
       if(selector==='[data-modrinth-license]') return shown ? {textContent:'License: LGPL'} : null;
+      if(selector==='[data-collection-save]') return uiButton(()=>run(async()=>{
+        await invoke('nova_modrinth_collection_save',{name,selections:sessionRows,confirmed:true});listed=await invoke('nova_modrinth_collection_list');
+      }),!sessionRows.length);
+      if(selector==='[data-collection-list]') return uiButton(()=>run(async()=>{listed=await invoke('nova_modrinth_collection_list');}));
+      if(selector==='[data-collection-prepare]') return {disabled:offline || !consented || !sessionRows.length};
+      if(selector==='[data-collection-name]') return {value:name};
+      if(selector==='[data-collection-pending]') return pending ? {dataset:{collectionPending:pending.kind}} : null;
+      if(selector==='[data-collection-confirm]') return pending ? {checked:confirmed,disabled:false,click(){confirmed=!confirmed;}} : null;
+      if(selector==='[data-collection-cancel]') return pending ? uiButton(()=>{pending=null;confirmed=false;}) : null;
+      if(selector==='[data-collection-apply]') return pending ? uiButton(()=>run(async()=>{
+        const {kind,id}=pending;pending=null;confirmed=false;
+        if(kind==='load') {const snapshot=await invoke('nova_modrinth_collection_load',{id});sessionRows=structuredClone(snapshot.selections);name=snapshot.name;shown=null;if(issue==='saved-consent') consented=true;}
+        else await invoke('nova_modrinth_collection_remove',{id,confirmed:true});
+        listed=await invoke('nova_modrinth_collection_list');
+      }),!confirmed) : null;
+      let m=selector.match(/^\[data-saved-collection="(.*?)"\]$/);
+      if(m) return savedRow(m[1]) ? {dataset:{savedIssue:String(!!savedRow(m[1]).issue)}} : null;
+      m=selector.match(/^\[data-collection-(load|remove)="(.*?)"\]$/);
+      if(m) {const [,kind,id]=m;return savedRow(id) ? uiButton(()=>{pending={kind,id};confirmed=issue==='saved-autoconfirm';},kind==='load' && !!savedRow(id).issue) : null;}
+      m=selector.match(/^\[data-session-remove="(.*?)"\]$/);
+      if(m) return uiButton(()=>{sessionRows=sessionRows.filter(s=>s.project_id!==m[1]);});
       const match=selector.match(/^\[data-project-suggestion="(.*?)"\]$/);if(match) return buttons.find(b=>b.dataset.projectSuggestion===match[1]);
       return null;
     },
     querySelectorAll(selector){
+      if(selector==='[data-session-project]') return sessionRows.map(s=>({dataset:{sessionProject:s.project_id,sessionVersion:s.version_id,metadataPending:issue==='saved-metadata' ? 'false' : 'true'},textContent:'Nur gespeicherte Pins geladen; aktuelle Lizenz/Abhängigkeiten nicht geprüft.'}));
       if(selector==='[data-project-suggestion]') return visible ? buttons : [];
       if(selector==='input[data-modrinth-version]') return shown?.versions.map(v=>({dataset:{modrinthVersion:v.version.id},checked:issue==='suggestion-selection'})) || [];
       return [];
@@ -109,4 +138,26 @@ test('suggestion UI script exercises production navigation and consent before pr
   assert.equal(env.reports[0].suggestions_ui.disabled_without_consent,true);
   assert.deepEqual(env.reports[0].suggestions_ui.results.map(r=>r.project_id),pin.pins.map(p=>p.metadata.project_id));
   assert.ok(env.reports[0].suggestions_ui.results.every(r=>r.selected_version===''));
+});
+
+
+test('saved collection DOM script requires cancel, explicit replacement and metadata-only removal in both processes',async()=>{
+  for(const phase of ['collection-fetch','collection-restore']) {
+    const env=environment(phase);await exercise(env.window,env.document,phase,pin);
+    assert.equal(env.reports[0].error,undefined);
+    const proof=env.reports[0].saved_collection_ui;
+    assert.equal(proof.offline,phase==='collection-restore');
+    assert.deepEqual(proof.session,pin.pins.map(p=>[p.metadata.project_id,p.metadata.id]));
+    for(const [key,value] of Object.entries(proof)) if(!['session','offline'].includes(key)) assert.equal(value,true,key);
+    assert.equal(env.calls.filter(([cmd])=>cmd==='nova_modrinth_collection_remove').length,2,'only denied native guard and one confirmed DOM removal');
+  }
+});
+
+
+test('saved collection UI smoke rejects preselected confirmations, cached metadata claims and restored consent',async()=>{
+  for(const issue of ['saved-autoconfirm','saved-metadata','saved-consent']) {
+    const env=environment('collection-fetch',issue);await exercise(env.window,env.document,'collection-fetch',pin);
+    assert.match(env.reports[0].error,/Confirmation preselected|invented fresh metadata|network permission/,issue);
+    assert.equal(env.reports[0].saved_collection_ui,undefined);
+  }
 });

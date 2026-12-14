@@ -77,11 +77,57 @@ async function (phase, pin) {
       let denied=false;try {await invoke(command,args);} catch {denied=true;}
       assert(denied,'Saved collection guard failed');
     }
-    if(phase==='collection-restore') {
-      await invoke('nova_modrinth_collection_remove',{id:savedId,confirmed:true});
-      assert(!(await invoke('nova_modrinth_collection_list')).some(e=>e.id===savedId),'Metadata removal failed');
-      assert(await invoke('nova_modrinth_collection_save',{name:savedName,selections,confirmed:true})===savedId,'Offline re-save changed pin identity');
-    }
+    // Only DOM interactions below: no state injection or test-only production IPC.
+    if(consent.checked) consent.click();
+    await waitUi(()=>!consent.checked,'consent cleared');
+    const query=selector=>document.querySelector(selector);
+    const rows=()=>[...document.querySelectorAll('[data-session-project]')];
+    const session=()=>rows().map(row=>[row.dataset.sessionProject,row.dataset.sessionVersion]).sort();
+    const click=async(selector,label)=>{
+      await waitUi(()=>idle() && query(selector) && !query(selector).disabled,label);
+      query(selector).click();
+      await waitUi(()=>idle(),label+' idle');
+    };
+    const expectedSession=ordered(selections).map(s=>[s.project_id,s.version_id]);
+    const loadSelector=`[data-collection-load="${savedId}"]`;
+    const removeSelector=`[data-collection-remove="${savedId}"]`;
+    const pending=kind=>query('[data-collection-pending]')?.dataset.collectionPending===kind;
+    const unchanged=(before,label)=>assert(JSON.stringify(session())===JSON.stringify(before),label);
+    const choose=async(selector,kind)=>{
+      await click(selector,kind+' prompt');await waitUi(()=>pending(kind),kind+' pending');
+      assert(!query('[data-collection-confirm]').checked && query('[data-collection-apply]').disabled,'Confirmation preselected or action enabled');
+      query('[data-collection-apply]').click();
+      assert(pending(kind),'Disabled confirmation performed action');
+    };
+    const cancel=async()=>{await click('[data-collection-cancel]','cancel');await waitUi(()=>!query('[data-collection-pending]'),'prompt dismissed');};
+    const apply=async()=>{await click('[data-collection-confirm]','explicit confirmation');await click('[data-collection-apply]','apply');await waitUi(()=>!query('[data-collection-pending]'),'applied prompt dismissed');};
+    assert(rows().length===0,'Session restored automatically');
+    assert(query('[data-collection-save]').disabled,'Empty session can be saved');
+    await click('[data-collection-list]','offline library read');
+    await waitUi(()=>query(loadSelector),'saved library visible');
+    assert(query(`[data-saved-collection="${badId}"]`)?.dataset.savedIssue==='true' && query(`[data-collection-load="${badId}"]`).disabled,'Damaged saved entry is hidden or loadable');
+    await choose(loadSelector,'load');await cancel();unchanged([],'Cancel loaded session');
+    await choose(loadSelector,'load');await apply();
+    await waitUi(()=>rows().length===2,'restored session rows');unchanged(expectedSession,'Rendered session differs from pins');
+    const assertUnverified=()=>{
+      assert(rows().every(row=>row.dataset.metadataPending==='true' && row.textContent.includes('aktuelle Lizenz/Abhängigkeiten nicht geprüft')),'Restored rows invented fresh metadata');
+      assert(!consent.checked && query('[data-collection-prepare]').disabled && !query('[data-modrinth-project]'),'Load retained metadata/version selection or network permission');
+    };
+    assertUnverified();
+    await click(`[data-session-remove="${selections[0].project_id}"]`,'remove session row');
+    await waitUi(()=>rows().length===1,'one remaining session row');const one=session();
+    await choose(loadSelector,'load');await cancel();unchanged(one,'Cancelled replacement changed current session');
+    await choose(loadSelector,'load');await apply();await waitUi(()=>rows().length===2,'replaced session');unchanged(expectedSession,'Load merged rather than replaced');assertUnverified();
+    await choose(removeSelector,'remove');await cancel();unchanged(expectedSession,'Cancelled removal changed session');
+    assert(query(loadSelector),'Cancelled removal hid snapshot');
+    await choose(removeSelector,'remove');await apply();await waitUi(()=>!query(loadSelector),'saved entry removed');
+    unchanged(expectedSession,'Metadata removal changed session');
+    assert(!(await invoke('nova_modrinth_collection_list')).some(e=>e.id===savedId),'Rendered removal did not remove native snapshot');
+    assert(query('[data-collection-name]').value===savedName,'Loaded snapshot name missing');
+    await click('[data-collection-save]','save restored pins offline');await waitUi(()=>query(loadSelector),'re-saved snapshot');
+    assertUnverified();unchanged(expectedSession,'Save changed session');
+    assert(JSON.stringify(await invoke('nova_modrinth_collection_load',{id:savedId}))===JSON.stringify(savedSnapshot),'Rendered re-save changed canonical snapshot');
+    const savedUi={empty_on_start:true,damaged_disabled:true,confirmation_required:true,load_cancelled:true,replace_cancelled:true,replaced_not_merged:true,metadata_unverified:true,consent_not_restored:true,remove_cancelled:true,removed_metadata_only:true,saved_same_pins:true,session:session(),offline:phase==='collection-restore'};
     const savedEvidence={id:savedId,snapshot:savedSnapshot,entries:await invoke('nova_modrinth_collection_list'),guards_checked:true};
     await empty();
     if (phase === 'collection-fetch') {
@@ -124,7 +170,7 @@ async function (phase, pin) {
     assert(preview.files.every(row => selections.some(s => row.file === `mr-${s.project_id}-${s.version_id}.jar`)), 'Wrong collection files');
     if (prepared) assert(prepared.preview.source_sha256 === preview.source_sha256, 'Prepared collection did not roundtrip through native ZIP reader');
     await empty();
-    await report({initial, status: await invoke('nova_status'), metadata_only: true, suggestions_ui:suggestionUi, saved_collection:savedEvidence, checks, archive_path: pin.archive_path,
+    await report({initial, status: await invoke('nova_status'), metadata_only: true, suggestions_ui:suggestionUi, saved_collection:savedEvidence, saved_collection_ui:savedUi, checks, archive_path: pin.archive_path,
       archive_source_sha256: preview.source_sha256, managed_dependencies: prepared?.managed_dependencies ?? null,
       offline_commands_blocked: phase === 'collection-restore' ? 12 : 0});
   } catch (e) { await report({error: String(e)}); }
