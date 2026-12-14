@@ -33,7 +33,7 @@
     if (!native || busy || (!initialized && !startup)) return;
     busy = true; failure = ''; message = ''; speed = 0; progress = 0; max = 1;
     try { await task(); } catch (e) { failure = String(e); addLog(failure); }
-    finally { busy = false; running = false; code = null; speed = 0; try { await refresh(); } catch (e) { failure ||= String(e); } }
+    finally { running = false; code = null; speed = 0; try { await refresh(); } catch (e) { failure ||= String(e); } finally { busy = false; } }
   }
   async function check() { latest = await invoke('nova_latest'); message = `Veröffentlicht: ${latest.version}`; }
   const login = () => action(async () => { await invoke('nova_login', { remember }); message = 'Microsoft-Konto angemeldet'; });
