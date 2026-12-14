@@ -190,6 +190,7 @@ test('portable metadata DOM script exports, cancels, invalidates edits and confi
     const env=environment(phase);await exercise(env.window,env.document,phase,pin);
     assert.equal(env.reports[0].error,undefined);
     const proof=env.reports[0].portable_collection_ui;
+    assert.deepEqual(proof.session_before,[['YL57xq9U','VersionI']]);assert.deepEqual(proof.session_after,proof.session_before);
     assert.equal(proof.id,'d'.repeat(64));assert.equal(proof.offline,phase==='collection-restore');
     assert.deepEqual(proof.exported.selections,pin.pins.map(p=>({project_id:p.metadata.project_id,version_id:p.metadata.id,source_sha256:p.source_sha256})));
     for(const key of ['guards_checked','preview_only','cancelled','edit_invalidated','confirmation_required','metadata_only']) assert.equal(proof[key],true,key);

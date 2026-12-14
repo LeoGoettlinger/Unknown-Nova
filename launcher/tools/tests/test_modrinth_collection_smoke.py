@@ -145,7 +145,7 @@ class SavedCollectionProofs(unittest.TestCase):
         raw=smoke.canonical(expected);identity=hashlib.sha256(raw).hexdigest();folder=data/'modrinth-collections';folder.mkdir()
         (folder/(identity+'.json')).write_bytes(raw);(folder/('0'*64+'.json')).write_bytes(b'broken saved pins')
         proof={'id':identity,'snapshot':expected,'guards_checked':True,'entries':[{'id':identity,'name':'Native saved pins','count':2,'issue':None},{'id':'0'*64,'name':None,'count':None,'issue':'Damaged'}]}
-        return pin,{'portable_collection_ui':{'id':identity,'exported':copy.deepcopy(expected)},'saved_collection':proof,'saved_collection_ui':{'session':[[s['project_id'],s['version_id']] for s in expected['selections']]}},folder,identity
+        return pin,{'portable_collection_ui':{'id':identity,'exported':copy.deepcopy(expected),'session_before':[[s['project_id'],s['version_id']] for s in expected['selections'][1:]],'session_after':[[s['project_id'],s['version_id']] for s in expected['selections'][1:]]},'saved_collection':proof,'saved_collection_ui':{'session':[[s['project_id'],s['version_id']] for s in expected['selections']]}},folder,identity
 
     def test_independent_immutable_identity_pin_bytes_and_damaged_entry_diagnosis(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -208,7 +208,7 @@ class PortableCollectionUIProofs(unittest.TestCase):
                     with self.assertRaises(ValueError): smoke.validate(value,phase,data)
 
     def test_export_content_identity_and_no_enriched_metadata_are_bound_to_independent_pins(self):
-        for issue in ['pin','id','consent','license']:
+        for issue in ['pin','id','consent','license','session']:
             with tempfile.TemporaryDirectory() as tmp:
                 data=Path(tmp);pin,value,_,_=SavedCollectionProofs().fixture(data)
                 portable=value['portable_collection_ui']
@@ -216,4 +216,5 @@ class PortableCollectionUIProofs(unittest.TestCase):
                 if issue=='id': portable['id']='f'*64
                 if issue=='consent': portable['exported']['consent']=True
                 if issue=='license': portable['exported']['selections'][0]['license']='trusted'
+                if issue=='session': portable['session_after']=[[s['project_id'],s['version_id']] for s in portable['exported']['selections']]
                 with self.assertRaises(ValueError): smoke.verify_saved_collection(data,pin,value)

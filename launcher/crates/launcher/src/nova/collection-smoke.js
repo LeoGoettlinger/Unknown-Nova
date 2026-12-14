@@ -140,15 +140,18 @@ async function (phase, pin) {
     ]) {
       let denied=false;try {await invoke(command,args);}catch{denied=true;}assert(denied,'Portable import guard failed');
     }
+    // Keep a deliberately different session: an accidental import-and-load must fail.
+    await click(`[data-session-remove="${selections[0].project_id}"]`,'distinct session before import');
+    await waitUi(()=>rows().length===1,'portable session differs');const portableSession=session();
     // Remove only metadata, then ensure preview/cancel/edit do not re-create it.
     await choose(removeSelector,'remove');await apply();await waitUi(()=>!query(loadSelector),'portable target absent');
-    unchanged(expectedSession,'Portable target removal changed session');
+    unchanged(portableSession,'Portable target removal changed session');
     const absent=async()=>assert(!(await invoke('nova_modrinth_collection_list')).some(e=>e.id===savedId),'Import preview/cancel wrote metadata');
     const showImport=async()=>{
       await click('[data-collection-import-preview]','offline import preview');
       await waitUi(()=>query('[data-collection-import-id]')?.dataset.collectionImportId===savedId,'portable preview visible');
       assert(!query('[data-collection-import-confirm]').checked && query('[data-collection-import]').disabled,'Import confirmation preselected');
-      query('[data-collection-import]').click();await absent();unchanged(expectedSession,'Preview changed session');
+      query('[data-collection-import]').click();await absent();unchanged(portableSession,'Preview changed session');
     };
     await showImport();await click('[data-collection-import-cancel]','cancel import');await waitUi(()=>!query('[data-collection-import-id]'),'import cancelled');await absent();
     await showImport();await click('[data-collection-import-confirm]','confirm then edit');
@@ -156,9 +159,10 @@ async function (phase, pin) {
     await waitUi(()=>!query('[data-collection-import-id]'),'editing invalidated import approval');await absent();
     await showImport();await click('[data-collection-import-confirm]','explicit import confirmation');await click('[data-collection-import]','import only metadata');
     await waitUi(()=>query(loadSelector) && !query('[data-collection-import-id]'),'portable snapshot saved');
-    unchanged(expectedSession,'Import replaced session');assertUnverified();
+    unchanged(portableSession,'Import replaced session');assertUnverified();const portableAfter=session();
     assert(JSON.stringify(await invoke('nova_modrinth_collection_load',{id:savedId}))===JSON.stringify(savedSnapshot),'Imported portable pins changed');
-    const portableUi={exported:JSON.parse(exported),id:importPreview.id,guards_checked:true,preview_only:true,cancelled:true,edit_invalidated:true,confirmation_required:true,metadata_only:true,offline:phase==='collection-restore'};
+    const portableUi={session_before:portableSession,session_after:portableAfter,exported:JSON.parse(exported),id:importPreview.id,guards_checked:true,preview_only:true,cancelled:true,edit_invalidated:true,confirmation_required:true,metadata_only:true,offline:phase==='collection-restore'};
+    await choose(loadSelector,'load');await apply();await waitUi(()=>rows().length===2,'explicit load after import');unchanged(expectedSession,'Explicit load after import differs');assertUnverified();
     const savedUi={empty_on_start:true,damaged_disabled:true,confirmation_required:true,load_cancelled:true,replace_cancelled:true,replaced_not_merged:true,metadata_unverified:true,consent_not_restored:true,remove_cancelled:true,removed_metadata_only:true,saved_same_pins:true,session:session(),offline:phase==='collection-restore'};
     const savedEvidence={id:savedId,snapshot:savedSnapshot,entries:await invoke('nova_modrinth_collection_list'),guards_checked:true};
     await empty();

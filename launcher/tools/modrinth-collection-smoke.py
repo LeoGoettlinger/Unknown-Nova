@@ -176,6 +176,8 @@ def verify_saved_collection(data,pin,value):
     raw=canonical(expected);identity=hashlib.sha256(raw).hexdigest()
     portable=value.get('portable_collection_ui',{})
     if portable.get('exported')!=expected or portable.get('id')!=identity: raise ValueError('Portable exported pins/identity differ from independent fixture')
+    distinct_session=[[p['project_id'],p['version_id']] for p in expected['selections'][1:]]
+    if portable.get('session_before')!=distinct_session or portable.get('session_after')!=distinct_session: raise ValueError('Portable import changed distinct session or silently loaded pins')
     proof=value['saved_collection'];folder=data/'modrinth-collections'
     if proof.get('id')!=identity or proof.get('snapshot')!=expected: raise ValueError('Saved pin snapshot identity/content differs')
     if folder.is_symlink() or {p.name for p in folder.iterdir()}!={identity+'.json','0'*64+'.json'}: raise ValueError('Unexpected saved collection files')
