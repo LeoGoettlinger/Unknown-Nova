@@ -163,6 +163,7 @@ jobs:
           path: |
             ${{ runner.temp }}/nova-collection-smoke/collection-pin.json
             ${{ runner.temp }}/nova-collection-smoke/collection-evidence.json
+            ${{ runner.temp }}/nova-collection-smoke/modrinth-collections/*.json
             ${{ runner.temp }}/nova-collection-smoke/collection-smoke-error.json
             ${{ runner.temp }}/nova-collection-smoke/native-smoke-collection-*.json
             ${{ runner.temp }}/nova-collection-smoke/modrinth-packs/*.mrpack

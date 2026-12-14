@@ -121,3 +121,18 @@ test('offline replacement UI separates preview and explicit commit from all netw
   assert.match(app, /replacementConfirmed = false/);
   assert.match(app, /Beide Dateien behalten/);
 });
+
+test('saved collection requests store only identity pins and no network consent/display metadata',async()=>{
+  const {saveCollectionRequest}=await import('../src/lib/modrinth.js');
+  const selection={project_id:'ProjectA',version_id:'VersionA',source_sha256:'a'.repeat(64),title:'A',license:'stale',dependencies:[{kind:'required'}]};
+  assert.deepEqual(saveCollectionRequest('Local',[selection]),{name:'Local',selections:[{project_id:'ProjectA',version_id:'VersionA',source_sha256:'a'.repeat(64)}],confirmed:true});
+  for(const name of ['', ' ', 'bad\nname','x'.repeat(65),'ä'.repeat(33)]) assert.throws(()=>saveCollectionRequest(name,[selection]));
+});
+test('restoring pins never invents current API license/dependencies or network permission',async()=>{
+  const {restoredCollection,collectionRequest}=await import('../src/lib/modrinth.js');
+  const selections=[{project_id:'ProjectA',version_id:'VersionA',source_sha256:'a'.repeat(64)}];
+  const restored=restoredCollection({schema:1,name:'Local',selections});assert.equal(restored[0].metadata_pending,true);
+  assert.deepEqual(restored[0].dependencies,[]);assert.equal(restored[0].license,'Nicht erneut abgefragt');assert.throws(()=>collectionRequest(restored,false));
+  assert.deepEqual(collectionRequest(restored,true),{selections,consent:true});
+  for(const saved of [{schema:2,name:'Local',selections},{schema:1,name:'Local',selections:[...selections,...selections]},{schema:1,name:'Local',selections:[{...selections[0],project_id:'P7dR8mSH'}]}]) assert.throws(()=>restoredCollection(saved));
+});

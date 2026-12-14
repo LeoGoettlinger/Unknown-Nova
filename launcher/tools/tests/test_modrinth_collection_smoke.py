@@ -29,7 +29,7 @@ class CollectionContracts(unittest.TestCase):
 
     def result(self, data, phase='collection-fetch'):
         def status(offline): return {'data_path': str(data), 'account': None, 'installed': None, 'settings': {'offline_mode': offline}}
-        return {'phase': phase, 'metadata_only': True, 'initial': status(phase == 'collection-restore'), 'status': status(True),
+        return {'phase': phase, 'metadata_only': True, 'saved_collection':{'guards_checked':True,'snapshot':{}}, 'initial': status(phase == 'collection-restore'), 'status': status(True),
                 'suggestions_ui':{'projects':[smoke.SODIUM,smoke.IRIS],'disabled_without_consent':True,'offline_blocked':phase=='collection-restore','results':[{'project_id':project,'versions':['Version1'],'license':'License: LGPL','selected_version':''} for project in [smoke.SODIUM,smoke.IRIS]] if phase=='collection-fetch' else []},
                 'checks': {k: True for k in smoke.CHECKS} if phase == 'collection-fetch' else None,
                 'offline_commands_blocked': 12 if phase == 'collection-restore' else 0}
@@ -136,3 +136,35 @@ class SuggestionUIProofs(unittest.TestCase):
             smoke.validate(value,'collection-restore',data)
             value['suggestions_ui']['results']=[{'project_id':smoke.SODIUM}]
             with self.assertRaises(ValueError): smoke.validate(value,'collection-restore',data)
+
+
+class SavedCollectionProofs(unittest.TestCase):
+    def fixture(self,data):
+        pin=CollectionContracts().pin()
+        expected={'schema':1,'name':'Native saved pins','selections':[{'project_id':p['metadata']['project_id'],'version_id':p['metadata']['id'],'source_sha256':p['source_sha256']} for p in pin['pins']]}
+        raw=smoke.canonical(expected);identity=hashlib.sha256(raw).hexdigest();folder=data/'modrinth-collections';folder.mkdir()
+        (folder/(identity+'.json')).write_bytes(raw);(folder/('0'*64+'.json')).write_bytes(b'broken saved pins')
+        proof={'id':identity,'snapshot':expected,'guards_checked':True,'entries':[{'id':identity,'name':'Native saved pins','count':2,'issue':None},{'id':'0'*64,'name':None,'count':None,'issue':'Damaged'}]}
+        return pin,{'saved_collection':proof},folder,identity
+
+    def test_independent_immutable_identity_pin_bytes_and_damaged_entry_diagnosis(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data=Path(tmp);pin,value,_,identity=self.fixture(data)
+            self.assertEqual(smoke.verify_saved_collection(data,pin,value),identity)
+            smoke.verify_saved_collection(data,pin,json.loads(json.dumps(value,sort_keys=True)))
+
+    def test_changed_pins_receipts_inventory_or_automatic_damage_repair_are_rejected(self):
+        for issue in ['id','pins','file','damage','inventory','extra','guards']:
+            with self.subTest(issue=issue),tempfile.TemporaryDirectory() as tmp:
+                data=Path(tmp);pin,value,folder,identity=self.fixture(data)
+                if issue=='id': value['saved_collection']['id']='f'*64
+                if issue=='pins': value['saved_collection']['snapshot']['selections'][0]['source_sha256']='0'*64
+                if issue=='file': (folder/(identity+'.json')).write_bytes(b'changed')
+                if issue=='damage': (folder/('0'*64+'.json')).write_bytes(b'repaired')
+                if issue=='inventory': value['saved_collection']['entries']=[]
+                if issue=='extra': (folder/'extra.json').touch()
+                if issue=='guards':
+                    value=CollectionContracts().result(data);value['saved_collection']['guards_checked']=False
+                    with self.assertRaises(ValueError): smoke.validate(value,'collection-fetch',data)
+                    continue
+                with self.assertRaises(ValueError): smoke.verify_saved_collection(data,pin,value)

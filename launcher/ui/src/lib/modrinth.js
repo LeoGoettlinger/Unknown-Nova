@@ -23,16 +23,28 @@ export function addToCollection(collection, catalog, id) {
   return [...collection, {project_id: catalog.project_id, version_id: entry.version.id, source_sha256: entry.source_sha256,
     title: catalog.title, number: entry.version.number, license: catalog.license, dependencies: entry.version.dependencies}];
 }
-export function collectionRequest(collection, consent) {
-  if (consent !== true) throw new Error('Modrinth-Metadatenverbindung bestätigen');
-  if (!collection.length || collection.length > 16) throw new Error('1 bis 16 Projekte auswählen');
+export function collectionPins(collection) {
+  if (!Array.isArray(collection) || !collection.length || collection.length > 16) throw new Error('1 bis 16 Projekte auswählen');
   const projects = new Set();
   const selections = collection.map(item => {
-    if (!/^[A-Za-z0-9]{8}$/.test(item.project_id) || !/^[A-Za-z0-9]{8}$/.test(item.version_id) || !/^[a-f0-9]{64}$/.test(item.source_sha256) || projects.has(item.project_id)) throw new Error('Ungültige/doppelte Projektauswahl');
+    if (item.project_id === 'P7dR8mSH' || !/^[A-Za-z0-9]{8}$/.test(item.project_id) || !/^[A-Za-z0-9]{8}$/.test(item.version_id) || !/^[a-f0-9]{64}$/.test(item.source_sha256) || projects.has(item.project_id)) throw new Error('Ungültige/doppelte Projektauswahl');
     projects.add(item.project_id);
     return {project_id: item.project_id, version_id: item.version_id, source_sha256: item.source_sha256};
   });
-  return {selections, consent: true};
+  return selections;
+}
+export function collectionRequest(collection, consent) {
+  if (consent !== true) throw new Error('Modrinth-Metadatenverbindung bestätigen');
+  return {selections:collectionPins(collection),consent:true};
+}
+export function saveCollectionRequest(name, collection) {
+  if (typeof name!=='string' || !name.trim() || new TextEncoder().encode(name).length>64 || /[\u0000-\u001f\u007f-\u009f]/.test(name)) throw new Error('Sammlungsname: 1 bis 64 Bytes ohne Steuerzeichen');
+  return {name,selections:collectionPins(collection),confirmed:true};
+}
+export function restoredCollection(saved) {
+  if (saved?.schema!==1) throw new Error('Unbekanntes Sammlungsschema');
+  const request=saveCollectionRequest(saved.name,saved.selections);
+  return request.selections.map(item=>({...item,title:item.project_id,number:item.version_id,license:'Nicht erneut abgefragt',dependencies:[],metadata_pending:true}));
 }
 export function updateRequest(rows, selected, consent) {
   if (consent !== true) throw new Error('Modrinth-Metadatenverbindung bestätigen');

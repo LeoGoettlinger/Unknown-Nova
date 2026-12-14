@@ -151,9 +151,27 @@ def validate(value, phase, data):
         versions=result.get('versions')
         if result.get('selected_version')!='' or not isinstance(result.get('license'),str) or not 1<=len(result['license'])<=512: raise ValueError('Implicit suggestion choice or missing license')
         if not isinstance(versions,list) or not 1<=len(versions)<=20 or any(not isinstance(v,str) or not re.fullmatch(r'[A-Za-z0-9]{8}',v) for v in versions) or len(set(versions))!=len(versions): raise ValueError('Invalid displayed suggestion versions')
+    saved=value.get('saved_collection')
+    if not isinstance(saved,dict) or saved.get('guards_checked') is not True or not isinstance(saved.get('snapshot'),dict): raise ValueError('Missing saved collection guards')
     if phase == 'collection-fetch':
         if not isinstance(value.get('checks'), dict) or any(value['checks'].get(k) is not True for k in CHECKS): raise ValueError('Missing collection guard proof')
     elif value.get('checks') is not None: raise ValueError('Offline phase invented fresh API proof')
+
+
+def verify_saved_collection(data,pin,value):
+    expected={'schema':1,'name':'Native saved pins','selections':[{'project_id':p['metadata']['project_id'],'version_id':p['metadata']['id'],'source_sha256':p['source_sha256']} for p in sorted(pin['pins'],key=lambda p:p['metadata']['project_id'])]}
+    raw=canonical(expected);identity=hashlib.sha256(raw).hexdigest();proof=value['saved_collection'];folder=data/'modrinth-collections'
+    if proof.get('id')!=identity or proof.get('snapshot')!=expected: raise ValueError('Saved pin snapshot identity/content differs')
+    if folder.is_symlink() or {p.name for p in folder.iterdir()}!={identity+'.json','0'*64+'.json'}: raise ValueError('Unexpected saved collection files')
+    for path in folder.iterdir():
+        if path.is_symlink() or not path.is_file(): raise ValueError('Unsafe saved collection path')
+    if (folder/(identity+'.json')).read_bytes()!=raw or (folder/('0'*64+'.json')).read_bytes()!=b'broken saved pins': raise ValueError('Saved/damaged pin bytes changed')
+    entries=proof.get('entries')
+    if not isinstance(entries,list) or len(entries)!=2: raise ValueError('Missing saved collection inventory')
+    healthy=next((e for e in entries if e.get('id')==identity),{})
+    damaged=next((e for e in entries if e.get('id')=='0'*64),{})
+    if healthy!={'id':identity,'name':'Native saved pins','count':2,'issue':None} or damaged.get('name') is not None or damaged.get('count') is not None or not damaged.get('issue'): raise ValueError('Saved collection diagnosis differs')
+    return identity
 
 
 def verify_disk(data, pin, value):
@@ -196,6 +214,8 @@ def run(binary, data):
     pin = fetch_fixture()
     pin['archive_path'] = str(data/'modrinth-packs'/f"selection-{pin['set_sha256']}.mrpack")
     (data/'collection-pin.json').write_bytes(canonical(pin))
+    saved_folder=data/'modrinth-collections';saved_folder.mkdir()
+    (saved_folder/('0'*64+'.json')).write_bytes(b'broken saved pins')
     original = None
     for phase in ('collection-fetch', 'collection-restore'):
         env = dict(os.environ, NOVA_NATIVE_SMOKE_DIR=str(data), NOVA_NATIVE_SMOKE_PHASE=phase, NOVA_MODRINTH_COLLECTION_SMOKE='1')
@@ -207,11 +227,12 @@ def run(binary, data):
             raise ValueError(f'Native {phase} exited {result.returncode}: {detail}')
         value = json.loads((data/f'native-smoke-{phase}.json').read_text(encoding='utf-8'))
         validate(value, phase, data)
+        saved_id=verify_saved_collection(data,pin,value)
         digest = verify_disk(data, pin, value)
         if original and original != digest: raise ValueError('Collection archive changed after offline restart')
         original = digest
         print(f'PASS native {phase}: two pinned projects, required dependency, no JARs or activation', flush=True)
-    (data/'collection-evidence.json').write_bytes(canonical({'schema': 2, 'suggestions_ui_verified': True, 'live_collection_verified': True, 'jar_downloaded': False,
+    (data/'collection-evidence.json').write_bytes(canonical({'schema': 3, 'saved_collection_verified': True, 'saved_collection_id': saved_id, 'suggestions_ui_verified': True, 'live_collection_verified': True, 'jar_downloaded': False,
         'mod_executed': False, 'offline_gates': 12, 'os_network_isolation': False, 'archive_sha256': original, 'pin': pin}))
 
 

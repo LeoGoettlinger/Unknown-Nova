@@ -4,7 +4,7 @@
   import { instanceSelectionBlocked, instanceArchiveRequest } from './lib/instances.js';
   import { modpackDraft, selectionManifest } from './lib/modpacks.js';
   import { mrpackManifest, mrpackDownloadRequest, overrideRequest, instanceDownloadRequest, instanceOptionalFiles, instanceInstallRequest } from './lib/mrpack.js';
-  import { chosenVersion, dependencyWarning, prepareRequest, dependencyLabel, addToCollection, collectionRequest, updateRequest, replacementTargets, replacementRequest } from './lib/modrinth.js';
+  import { chosenVersion, dependencyWarning, prepareRequest, dependencyLabel, addToCollection, collectionRequest, saveCollectionRequest, restoredCollection, updateRequest, replacementTargets, replacementRequest } from './lib/modrinth.js';
   import { progressLabel, downloadSpeed } from './lib/progress.js';
   import { invoke, isTauri } from '@tauri-apps/api/core';
   import { listen } from '@tauri-apps/api/event';
@@ -20,7 +20,7 @@
   let overridePreview = null, overrideConfirmed = false, overridePrepared = null;
   let mrpackPath = '', mrPreview = null, mrOptional = {}, mrDownloadSelection = {}, mrNetworkConsent = false, mrDownloading = false;
   let modrinthQuery = '', modrinthHits = null, modrinthVersions = null, modrinthVersionId = '', modrinthConsent = false, modrinthAcknowledged = false, modrinthBusy = false;
-  let modrinthCollection = [];
+  let modrinthCollection = [], savedCollections = null, collectionName = 'Meine Modrinth-Sammlung', pendingSavedCollection = null, savedCollectionConfirmed = false;
   let updateLocal = null, updateSelection = {}, updateResults = null;
   let replacementOld = '', replacementNew = '', replacementPreview = null, replacementConfirmed = false;
   $: replacementChoices = replacementTargets(updateLocal, replacementOld);
@@ -28,7 +28,7 @@
   $: localNameValid = /^[A-Za-z0-9_]{3,16}$/.test(localName);
   let preferences = { memory_mb: 4096, java_path: '', auto_update: true, offline_mode: false };
   const addLog = text => logs = [...logs.slice(-499), `${new Date().toLocaleTimeString('de-DE')}  ${text}`];
-  async function refresh() { pendingInstanceArchive = null; instanceArchiveConfirmed = false; status = await invoke('nova_status'); preferences = { ...status.settings }; instances = null; instances = await invoke('nova_pack_instances'); }
+  async function refresh() { pendingSavedCollection = null; savedCollectionConfirmed = false; pendingInstanceArchive = null; instanceArchiveConfirmed = false; status = await invoke('nova_status'); preferences = { ...status.settings }; instances = null; instances = await invoke('nova_pack_instances'); }
   async function action(task, startup = false) {
     if (!native || busy || (!initialized && !startup)) return;
     busy = true; failure = ''; message = ''; speed = 0; progress = 0; max = 1;
@@ -97,6 +97,26 @@
     try { modrinthCollection = addToCollection(modrinthCollection, modrinthVersions, modrinthVersionId); failure = ''; message = 'Version nur in lokale Sitzungssammlung aufgenommen. Abhängigkeiten bewusst öffnen und ergänzen.'; }
     catch (e) { failure = String(e); }
   }
+  const listCollections = () => action(async () => { savedCollections = await invoke('nova_modrinth_collection_list'); });
+  const saveCollection = () => action(async () => {
+    await invoke('nova_modrinth_collection_save',saveCollectionRequest(collectionName,modrinthCollection));
+    savedCollections = await invoke('nova_modrinth_collection_list');
+    message = 'Nur Projekt-/Versionskennungen und Metadatenpins lokal gespeichert. Keine Netzwerkzustimmung, JARs oder Aktivierung gespeichert.';
+  });
+  function chooseSavedCollection(kind, entry) { pendingSavedCollection={kind,id:entry.id,name:entry.name}; savedCollectionConfirmed=false; }
+  const applySavedCollection = () => action(async () => {
+    if (!pendingSavedCollection || !savedCollectionConfirmed) throw new Error('Sammlungsaktion ausdrücklich bestätigen');
+    const {kind,id}=pendingSavedCollection;pendingSavedCollection=null;savedCollectionConfirmed=false;
+    if(kind==='load') {
+      const saved=await invoke('nova_modrinth_collection_load',{id});
+      modrinthCollection=restoredCollection(saved);collectionName=saved.name;modrinthVersions=null;modrinthVersionId='';modrinthAcknowledged=false;
+      message='Sitzungssammlung ausdrücklich ersetzt. Gespeicherte Pins sind keine aktuelle API-/Lizenz-/Abhängigkeitsprüfung. Vor Entwurf erneut mit Zustimmung prüfen.';
+    } else {
+      await invoke('nova_modrinth_collection_remove',{id,confirmed:true});
+      message='Nur gespeicherte Sammlungsmetadaten entfernt. Sitzungssammlung, Entwürfe, Mods und Welten unverändert.';
+    }
+    savedCollections=await invoke('nova_modrinth_collection_list');
+  });
   const prepareModrinthCollection = () => modrinthAction(async () => {
     const result = await invoke('nova_modrinth_prepare_set', collectionRequest(modrinthCollection, modrinthConsent));
     clearOverrides(); mrpackPath = result.archive_path; mrPreview = result.preview; mrOptional = {}; mrDownloadSelection = {}; mrNetworkConsent = false;
@@ -344,8 +364,13 @@
       </section>
       <section class="panel"><h2>Modrinth · Abhängigkeiten gemeinsam vorbereiten</h2><p>Bis zu 16 Projekte ausdrücklich auswählen. Keine automatische Versionswahl oder rekursive Hintergrundsuche. Die native Prüfung lädt jede gewählte Version erneut und prüft erforderliche Projekt-/exakte Versionsverweise sowie deklarierte Konflikte innerhalb dieser Sammlung. Optionale Mods werden nicht ergänzt. Kein vollständiger Versionsbereichs-/Modkompatibilitätsresolver.</p>
         {#if modrinthCollection.length === 0}<p class="muted">Noch keine Version in der Sitzungssammlung. Oben auswählen und bewusst hinzufügen; die Sammlung bleibt bei der Suche nach Abhängigkeiten erhalten.</p>{/if}
-        <div class="library-list">{#each modrinthCollection as item (item.project_id)}<article class="library-entry"><h3>{item.title} · {item.number}</h3><small>{item.project_id} / {item.version_id} · {item.license}</small>{#each item.dependencies as dep}<p class="muted">{dependencyLabel(dep.kind)} · {dep.project_id || 'Projekt nicht angegeben'} · {dep.version_id || 'Version nicht festgelegt'}</p>{#if dep.kind === 'required' && (dep.project_id || dep.version_id) && dep.project_id !== 'P7dR8mSH'}<button disabled={busy || preferences.offline_mode || !modrinthConsent} on:click={() => loadModrinthVersions(dep.project_id, dep.version_id)}>Diese Abhängigkeit bewusst abfragen</button>{/if}{/each}<button disabled={busy} on:click={() => modrinthCollection = modrinthCollection.filter(entry => entry.project_id !== item.project_id)}>Nur aus Sitzungssammlung entfernen</button></article>{/each}</div>
-        <button disabled={!native || !initialized || busy || preferences.offline_mode || !modrinthConsent || !modrinthCollection.length} on:click={prepareModrinthCollection}>Sammlung nativ prüfen & gemeinsamen Entwurf vorbereiten</button><p class="hint">Gesamtprüfung maximal 120 Sekunden, 512 MiB deklarierte JAR-Größe. Fabric API wird ausschließlich von Nova bereitgestellt; exakte fremde API-Versionspins werden nicht angenommen. Downloads und Aktivierung danach getrennt unten. Aktivierung ersetzt die aktive Zusatzmodauswahl, sie führt keine Listen zusammen. Sitzungssammlung wird nicht dauerhaft gespeichert.</p>
+        <div class="library-list">{#each modrinthCollection as item (item.project_id)}<article class="library-entry"><h3>{item.title} · {item.number}</h3><small>{item.project_id} / {item.version_id} · {item.license}</small>{#if item.metadata_pending}<p class="notice">Nur gespeicherte Pins geladen; aktuelle Lizenz/Abhängigkeiten nicht geprüft.</p><button disabled={busy || preferences.offline_mode || !modrinthConsent} on:click={() => loadModrinthVersions(item.project_id,item.version_id)}>Exakte Version mit Zustimmung erneut ansehen</button>{/if}{#each item.dependencies as dep}<p class="muted">{dependencyLabel(dep.kind)} · {dep.project_id || 'Projekt nicht angegeben'} · {dep.version_id || 'Version nicht festgelegt'}</p>{#if dep.kind === 'required' && (dep.project_id || dep.version_id) && dep.project_id !== 'P7dR8mSH'}<button disabled={busy || preferences.offline_mode || !modrinthConsent} on:click={() => loadModrinthVersions(dep.project_id, dep.version_id)}>Diese Abhängigkeit bewusst abfragen</button>{/if}{/each}<button disabled={busy} on:click={() => modrinthCollection = modrinthCollection.filter(entry => entry.project_id !== item.project_id)}>Nur aus Sitzungssammlung entfernen</button></article>{/each}</div>
+        <button disabled={!native || !initialized || busy || preferences.offline_mode || !modrinthConsent || !modrinthCollection.length} on:click={prepareModrinthCollection}>Sammlung nativ prüfen & gemeinsamen Entwurf vorbereiten</button><p class="hint">Gesamtprüfung maximal 120 Sekunden, 512 MiB deklarierte JAR-Größe. Fabric API wird ausschließlich von Nova bereitgestellt; exakte fremde API-Versionspins werden nicht angenommen. Downloads und Aktivierung danach getrennt unten. Aktivierung ersetzt die aktive Zusatzmodauswahl, sie führt keine Listen zusammen. Sitzungssammlung bleibt ohne bewusstes Speichern flüchtig; gespeicherte Pins ersetzen keine erneute API-Prüfung.</p>
+      </section>
+      <section class="panel"><h2>Modrinth · Gespeicherte Sammlungen</h2><p>Bis zu 64 benannte lokale Pin-Schnappschüsse mit je 1–16 Projekten. Keine JARs, aktuelle Lizenz-/Abhängigkeitsdaten oder Netzwerkzustimmung gespeichert. Laden ersetzt nur die Sitzungssammlung nach Bestätigung; vor Entwurf weiterhin erneut Metadaten prüfen. Auch offline möglich.</p>
+        <label class="field">Sammlungsname<input bind:value={collectionName} maxlength="64" disabled={busy}/></label><div class="row"><button disabled={!native || !initialized || busy || !modrinthCollection.length} on:click={saveCollection}>Aktuelle Pins lokal speichern</button><button disabled={!native || !initialized || busy} on:click={listCollections}>Gespeicherte Sammlungen offline einlesen</button></div>
+        {#each savedCollections || [] as entry (entry.id)}<article class="library-entry"><h3>{entry.name || 'Beschädigte Sammlung'}</h3><code>{entry.id}</code><p>{entry.issue || `${entry.count} Projekt-/Versionspins · nicht erneut geprüft`}</p><div class="row"><button disabled={busy || !!entry.issue} on:click={() => chooseSavedCollection('load',entry)}>In Sitzung laden · ersetzt aktuelle Sammlung</button><button disabled={busy} on:click={() => chooseSavedCollection('remove',entry)}>Gespeicherten Eintrag entfernen …</button></div></article>{/each}
+        {#if pendingSavedCollection}<div class="notice" role="status"><strong>{pendingSavedCollection.kind === 'load' ? 'Sitzungssammlung ersetzen' : 'Nur gespeicherte Metadaten entfernen'}: {pendingSavedCollection.name || pendingSavedCollection.id}</strong><label class="check"><input type="checkbox" bind:checked={savedCollectionConfirmed} disabled={busy}/> Genau diese lokale Sammlungsaktion bestätigen. Keine Downloads oder aktive Modänderung.</label><div class="row"><button disabled={busy || !savedCollectionConfirmed} on:click={applySavedCollection}>Sammlungsaktion bestätigen</button><button disabled={busy} on:click={() => { pendingSavedCollection=null; savedCollectionConfirmed=false; }}>Abbrechen · Sammlung behalten</button></div></div>{/if}
       </section>
       <section class="panel"><h2>Modrinth .mrpack · Offline-Vorschau</h2><p>Archiv lokal prüfen und bereits vorhandene, exakt passende JARs als Auswahl übernehmen. Nur Minecraft 26.2 / Fabric Loader 0.19.3. Kein vollständiger .mrpack-Installer: keine Extraktion oder Konfigurationsübernahme. Fehlende JARs selbst ablegen oder separat nach ausdrücklicher Zustimmung vom freigegebenen Modrinth-CDN laden. Vorhandene oder noch aktiv referenzierte Dateien werden nicht überschrieben/ergänzt.</p>
         <label class="field">Absoluter Pfad zur .mrpack-Datei<input bind:value={mrpackPath} on:input={() => { clearOverrides(); mrPreview = null; mrOptional = {}; mrDownloadSelection = {}; mrNetworkConsent = false; }} disabled={busy} maxlength="4096" placeholder="Vollständigen lokalen Archivpfad eingeben"/></label><button disabled={!native || !initialized || busy || !mrpackPath.trim()} on:click={previewMrpack}>Archiv offline prüfen (ändert keine Auswahl)</button>

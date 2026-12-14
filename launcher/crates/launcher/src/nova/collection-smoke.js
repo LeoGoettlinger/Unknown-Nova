@@ -51,7 +51,39 @@ async function (phase, pin) {
       }
     } else {assert(consent.disabled,'Offline suggestion consent not disabled');}
     let checks = null, prepared;
-    const selections = pin.pins.map(p => ({project_id: p.metadata.project_id, version_id: p.metadata.id, source_sha256: p.source_sha256}));
+    let selections = pin.pins.map(p => ({project_id: p.metadata.project_id, version_id: p.metadata.id, source_sha256: p.source_sha256}));
+    const savedName='Native saved pins';
+    const badId='0'.repeat(64);
+    const initialSaved=await invoke('nova_modrinth_collection_list');
+    assert(initialSaved.some(e=>e.id===badId && e.issue),'Damaged saved collection hidden');
+    let savedId;
+    if(phase==='collection-fetch') {
+      for(const change of [{confirmed:false},{selections:[selections[0],selections[0]]},{selections:[{...selections[0],source_sha256:'bad'}]}]) {
+        let denied=false;try {await invoke('nova_modrinth_collection_save',{name:savedName,selections,confirmed:true,...change});} catch {denied=true;}
+        assert(denied,'Local collection accepted missing confirmation or invalid pins');
+      }
+      savedId=await invoke('nova_modrinth_collection_save',{name:savedName,selections,confirmed:true});
+      assert(await invoke('nova_modrinth_collection_save',{name:savedName,selections:[...selections].reverse(),confirmed:true})===savedId,'Saved pins are not canonical/idempotent');
+    } else {
+      const found=initialSaved.find(e=>e.name===savedName && !e.issue);assert(found,'Saved pins did not survive offline restart');savedId=found.id;
+    }
+    const savedSnapshot=await invoke('nova_modrinth_collection_load',{id:savedId});
+    assert(savedSnapshot.schema===1 && savedSnapshot.name===savedName && savedSnapshot.selections.length===2,'Saved pin snapshot incomplete');
+    const ordered=xs=>[...xs].sort((a,b)=>a.project_id.localeCompare(b.project_id));
+    const pinsOnly=xs=>ordered(xs).map(x=>[x.project_id,x.version_id,x.source_sha256]);
+    assert(JSON.stringify(pinsOnly(savedSnapshot.selections))===JSON.stringify(pinsOnly(selections)),'Loaded pins differ from explicit API selection');
+    selections=savedSnapshot.selections;
+    for(const [command,args] of [['nova_modrinth_collection_load',{id:badId}],['nova_modrinth_collection_load',{id:'../escape'}],['nova_modrinth_collection_remove',{id:savedId,confirmed:false}]]) {
+      let denied=false;try {await invoke(command,args);} catch {denied=true;}
+      assert(denied,'Saved collection guard failed');
+    }
+    if(phase==='collection-restore') {
+      await invoke('nova_modrinth_collection_remove',{id:savedId,confirmed:true});
+      assert(!(await invoke('nova_modrinth_collection_list')).some(e=>e.id===savedId),'Metadata removal failed');
+      assert(await invoke('nova_modrinth_collection_save',{name:savedName,selections,confirmed:true})===savedId,'Offline re-save changed pin identity');
+    }
+    const savedEvidence={id:savedId,snapshot:savedSnapshot,entries:await invoke('nova_modrinth_collection_list'),guards_checked:true};
+    await empty();
     if (phase === 'collection-fetch') {
       await rejected({selections, consent: false}, 'Zustimmung');
       for (const p of pin.pins) {
@@ -92,7 +124,7 @@ async function (phase, pin) {
     assert(preview.files.every(row => selections.some(s => row.file === `mr-${s.project_id}-${s.version_id}.jar`)), 'Wrong collection files');
     if (prepared) assert(prepared.preview.source_sha256 === preview.source_sha256, 'Prepared collection did not roundtrip through native ZIP reader');
     await empty();
-    await report({initial, status: await invoke('nova_status'), metadata_only: true, suggestions_ui:suggestionUi, checks, archive_path: pin.archive_path,
+    await report({initial, status: await invoke('nova_status'), metadata_only: true, suggestions_ui:suggestionUi, saved_collection:savedEvidence, checks, archive_path: pin.archive_path,
       archive_source_sha256: preview.source_sha256, managed_dependencies: prepared?.managed_dependencies ?? null,
       offline_commands_blocked: phase === 'collection-restore' ? 12 : 0});
   } catch (e) { await report({error: String(e)}); }

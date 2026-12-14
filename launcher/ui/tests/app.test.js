@@ -162,3 +162,10 @@ test('optional project suggestions reuse explicit metadata consent and leave dow
   assert.match(source,/suggestionResult\(projectId,await invoke\('nova_modrinth_versions',request\)\)/);
   assert.match(source,/Keine Version vorausgewählt, keine JAR heruntergeladen oder aktiviert/);
 });
+
+test('saved collections are local, restored with explicit replacement confirmation and marked as unverified pins',()=>{
+  for(const text of ['nova_modrinth_collection_list','nova_modrinth_collection_save','nova_modrinth_collection_load','nova_modrinth_collection_remove','Gespeicherte Sammlungen','Nur gespeicherte Pins geladen','Sammlungsaktion bestätigen','Abbrechen · Sammlung behalten']) assert.ok(source.includes(text));
+  assert.match(source,/modrinthCollection=restoredCollection\(saved\)/);
+  assert.match(source,/pendingSavedCollection = null; savedCollectionConfirmed = false/);
+  assert.ok(!source.includes('Sitzungssammlung wird nicht dauerhaft gespeichert.'));
+});

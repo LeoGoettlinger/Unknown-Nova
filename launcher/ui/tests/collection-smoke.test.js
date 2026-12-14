@@ -11,6 +11,7 @@ const pin = {archive_path: '/isolated/modrinth-packs/selection-test.mrpack', pin
 function environment(phase, issue = '') {
   let offline = phase === 'collection-restore', preparations = 0;
   const calls = [], reports = [];
+  let saved=phase==='collection-restore' ? {schema:1,name:'Native saved pins',selections:pin.pins.map(p=>({project_id:p.metadata.project_id,version_id:p.metadata.id,source_sha256:p.source_sha256}))} : null;
   const preview = () => ({blocked: true, has_overrides: false, source_sha256: 'c'.repeat(64),
     files: pin.pins.map(p => ({file: `mr-${p.metadata.project_id}-${p.metadata.id}.jar`, downloadable: true, artifact: issue === 'jar' ? {} : null}))});
   const window = {__TAURI_INTERNALS__: {invoke: async (name, args) => {
@@ -20,6 +21,13 @@ function environment(phase, issue = '') {
     if (name === 'nova_mrpack_preview') return preview();
     if (name === 'plugin:event|emit') { reports.push(args.payload); return; }
     if (name === 'nova_settings') { offline = args.value.offline_mode; return; }
+    if(name==='nova_modrinth_collection_list') return [{id:'0'.repeat(64),name:null,issue:'Damaged'},...(saved ? [{id:'d'.repeat(64),name:saved.name,count:2,issue:null}] : [])];
+    if(name==='nova_modrinth_collection_save') {
+      if(!args.confirmed || args.selections.length!==2 || new Set(args.selections.map(s=>s.project_id)).size!==2 || args.selections.some(s=>s.source_sha256.length!==64)) throw 'Invalid pins';
+      saved={schema:1,name:args.name,selections:structuredClone(args.selections).sort((a,b)=>a.project_id.localeCompare(b.project_id))};return 'd'.repeat(64);
+    }
+    if(name==='nova_modrinth_collection_load') {if(args.id!=='d'.repeat(64) || !saved) throw 'Invalid snapshot';return structuredClone(saved);}
+    if(name==='nova_modrinth_collection_remove') {if(!args.confirmed || args.id!=='d'.repeat(64) || !saved) throw 'Confirmation required';saved=null;return;}
     if (offline) { if (issue === 'offline') return; throw 'Offline-Modus aktiv'; }
     if (name === 'nova_modrinth_versions') {
       const p = pin.pins.find(p => args.projectId ? p.metadata.project_id===args.projectId : p.metadata.id === args.versionId);

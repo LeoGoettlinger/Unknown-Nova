@@ -3,11 +3,11 @@ use super::*;
 use std::collections::HashSet;
 const MAX: usize = 16;
 const FABRIC_API: &str = "P7dR8mSH";
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Choice { pub project_id: String, pub version_id: String, pub source_sha256: String }
 pub struct Draft { pub bytes: Vec<u8>, pub source_sha256: String, pub managed_dependencies: Vec<String> }
-fn choices(choices: &[Choice]) -> Result<()> {
+pub(super) fn choices(choices: &[Choice]) -> Result<()> {
     ensure!(!choices.is_empty() && choices.len() <= MAX, "Modrinth-Sammlung: 1 bis 16 ausdrücklich gewählte Projekte erforderlich");
     let mut projects = HashSet::new();
     for choice in choices {

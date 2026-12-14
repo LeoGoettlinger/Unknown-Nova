@@ -93,6 +93,27 @@ async fn modrinth_action<T>(state: &NovaState, consent: bool, task: impl std::fu
     };
     *state.cancel_work.lock().unwrap() = None; result
 }
+// Local pin snapshots are not API responses or network permission.
+#[tauri::command]
+async fn nova_modrinth_collection_list(state:State<'_,NovaState>)->Result<Vec<core::modrinth::collections::Entry>,String> {
+    let _busy=Busy::enter(&state).map_err(error)?;let path=root().map_err(error)?;
+    tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modrinth::collections::list(&path)}).await.map_err(|_|"Sammlungsbibliothek nicht lesbar".to_owned())?.map_err(error)
+}
+#[tauri::command]
+async fn nova_modrinth_collection_save(state:State<'_,NovaState>,name:String,selections:Vec<core::modrinth::selection::Choice>,confirmed:bool)->Result<String,String> {
+    let _busy=Busy::enter(&state).map_err(error)?;let path=root().map_err(error)?;
+    tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modrinth::collections::save(&path,name,selections,confirmed)}).await.map_err(|_|"Sammlung nicht gespeichert".to_owned())?.map_err(error)
+}
+#[tauri::command]
+async fn nova_modrinth_collection_load(state:State<'_,NovaState>,id:String)->Result<core::modrinth::collections::Saved,String> {
+    let _busy=Busy::enter(&state).map_err(error)?;let path=root().map_err(error)?;
+    tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modrinth::collections::read(&path,&id)}).await.map_err(|_|"Sammlung nicht geladen".to_owned())?.map_err(error)
+}
+#[tauri::command]
+async fn nova_modrinth_collection_remove(state:State<'_,NovaState>,id:String,confirmed:bool)->Result<(),String> {
+    let _busy=Busy::enter(&state).map_err(error)?;let path=root().map_err(error)?;
+    tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modrinth::collections::remove(&path,&id,confirmed)}).await.map_err(|_|"Sammlung nicht entfernt".to_owned())?.map_err(error)
+}
 #[tauri::command]
 async fn nova_modrinth_search(state: State<'_, NovaState>, query: String, consent: bool) -> Result<Vec<core::modrinth::Hit>, String> {
     modrinth_action(&state, consent, core::modrinth::search(&query)).await
@@ -820,5 +841,5 @@ pub fn run() {
         if let tauri::WindowEvent::CloseRequested { api, .. } = event {
             if window.state::<NovaState>().busy.load(Ordering::SeqCst) { api.prevent_close(); let _ = window.emit("nova-log", "Bitte den laufenden Vorgang abschließen bzw. das Spiel beenden, bevor der Launcher geschlossen wird."); }
         }
-    }).invoke_handler(tauri::generate_handler![nova_pack_instance_archive, nova_pack_instance_restore, nova_pack_instance_options_preview, nova_pack_instance_options_install, nova_pack_instance_sources, nova_pack_instance_download, nova_pack_instances, nova_pack_instance_select, nova_pack_instance_preview, nova_pack_instance_install, nova_mrpack_overrides_preview, nova_mrpack_overrides_prepare, nova_modrinth_replacement_preview, nova_modrinth_replacement_apply, nova_modrinth_local, nova_modrinth_updates, nova_modrinth_prepare_set, nova_modrinth_search, nova_modrinth_versions, nova_modrinth_prepare, nova_mrpack_download, nova_mrpack_preview, nova_modpack_library_load, nova_modpack_library_save, nova_modpack_library_export, nova_modpack_library_remove, nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
+    }).invoke_handler(tauri::generate_handler![nova_modrinth_collection_list, nova_modrinth_collection_save, nova_modrinth_collection_load, nova_modrinth_collection_remove, nova_pack_instance_archive, nova_pack_instance_restore, nova_pack_instance_options_preview, nova_pack_instance_options_install, nova_pack_instance_sources, nova_pack_instance_download, nova_pack_instances, nova_pack_instance_select, nova_pack_instance_preview, nova_pack_instance_install, nova_mrpack_overrides_preview, nova_mrpack_overrides_prepare, nova_modrinth_replacement_preview, nova_modrinth_replacement_apply, nova_modrinth_local, nova_modrinth_updates, nova_modrinth_prepare_set, nova_modrinth_search, nova_modrinth_versions, nova_modrinth_prepare, nova_mrpack_download, nova_mrpack_preview, nova_modpack_library_load, nova_modpack_library_save, nova_modpack_library_export, nova_modpack_library_remove, nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
 }
