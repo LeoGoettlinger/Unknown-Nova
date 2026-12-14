@@ -18,11 +18,13 @@ pub struct Entry { pub id: String, pub name: String, pub directory: String }
 pub struct Catalog {
     pub selected: Option<String>, pub entries: Vec<Entry>,
     pub selection_error: Option<String>, pub issues: Vec<CatalogIssue>,
+    pub archived: Vec<Entry>, pub archive_issues: Vec<CatalogIssue>,
 }
 #[derive(Serialize)]
 pub struct CatalogIssue { pub id: Option<String>, pub message: String }
 fn issue(id:Option<String>,message:&str)->CatalogIssue {CatalogIssue{id,message:message.into()}}
 fn base(root: &Path) -> PathBuf { root.join("pack-instances") }
+fn archive_base(root: &Path) -> PathBuf { root.join("archived-pack-instances") }
 fn target(root: &Path, id: &str) -> Result<PathBuf> { crate::checksum(id)?; Ok(base(root).join(id)) }
 fn identity(plan: &Plan) -> Result<String> { Ok(crate::sha256(&serde_json::to_vec(plan)?)) }
 fn read_bytes(path: &Path, limit: u64) -> Result<Vec<u8>> {
@@ -115,7 +117,10 @@ fn install_plan(root:&Path,plan:Plan,payloads:&[overrides::Payload])->Result<Ent
     Ok(Entry {id,name:plan.pack.name,directory:dir.join("game").display().to_string()})
 }
 fn read(root:&Path,id:&str)->Result<(PathBuf,Plan)> {
-    let dir=target(root,id)?;let bytes=read_bytes(&dir.join("installation.json"),512*1024)?;
+    read_at(&base(root),id)
+}
+fn read_at(parent:&Path,id:&str)->Result<(PathBuf,Plan)> {
+    crate::checksum(id)?;let dir=parent.join(id);let bytes=read_bytes(&dir.join("installation.json"),512*1024)?;
     let plan:Plan=serde_json::from_slice(&bytes)?;
     ensure!(plan.schema==1 && identity(&plan)?==id,"Instanzmanifest verändert/ungültig");
     crate::checksum(&plan.overrides.source_sha256)?;
@@ -139,16 +144,24 @@ pub fn catalog(root:&Path)->Result<Catalog> {
         Ok(id)=>(id,None),
         Err(_)=>(None,Some("Gespeicherte Instanzauswahl ist ungültig oder nicht sicher lesbar. Bitte ausdrücklich neu auswählen.".into())),
     };
+    let (entries,issues)=scan(&base(root));
+    let (archived,archive_issues)=scan(&archive_base(root));
+    if selected.as_ref().is_some_and(|id|!entries.iter().any(|e|&e.id==id)) {
+        selection_error=Some("Ausgewählte Instanz fehlt oder ist nicht geprüft startbar. Kein automatischer Wechsel; bitte ausdrücklich neu auswählen.".into());
+    }
+    Ok(Catalog{selected,entries,selection_error,issues,archived,archive_issues})
+}
+fn scan(parent:&Path)->(Vec<Entry>,Vec<CatalogIssue>) {
     let mut entries=vec![];let mut issues=vec![];
     let inspected=(||->Result<()> {
-        let parent=base(root);crate::regular_path(&parent)?;
+        crate::regular_path(parent)?;
         if !parent.try_exists()? {return Ok(());}
         for (count,entry) in fs::read_dir(&parent)?.take(17).enumerate() {
             if count==16 {issues.push(issue(None,"Mehr als 16 Instanzeinträge; Liste begrenzt. Verzeichnis manuell prüfen, es wird nichts entfernt."));break;}
             let entry=entry?;
             let id=entry.file_name().into_string().ok().filter(|id|crate::checksum(id).is_ok());
             let Some(id)=id else {issues.push(issue(None,"Ungültiger Eintrag im Instanzverzeichnis; nicht geöffnet oder verändert."));continue;};
-            match read(root,&id) {
+            match read_at(parent,&id) {
                 Ok((dir,plan))=>entries.push(Entry{id,name:plan.pack.name,directory:dir.join("game").display().to_string()}),
                 Err(_)=>issues.push(issue(Some(id),"Instanz unvollständig, verändert oder nicht sicher lesbar; nicht startbar. Daten bleiben unverändert.")),
             }
@@ -157,10 +170,29 @@ pub fn catalog(root:&Path)->Result<Catalog> {
     })();
     if inspected.is_err() {issues.push(issue(None,"Instanzverzeichnis nicht vollständig sicher lesbar. Keine automatische Reparatur oder Löschung."));}
     entries.sort_by(|a,b|a.id.cmp(&b.id));issues.sort_by(|a,b|a.id.cmp(&b.id));
-    if selected.as_ref().is_some_and(|id|!entries.iter().any(|e|&e.id==id)) {
-        selection_error=Some("Ausgewählte Instanz fehlt oder ist nicht geprüft startbar. Kein automatischer Wechsel; bitte ausdrücklich neu auswählen.".into());
-    }
-    Ok(Catalog{selected,entries,selection_error,issues})
+    (entries,issues)
+}
+/// Whole-directory rename, never a recursive copy/delete. Mutable game data stay
+/// byte-for-byte in the same tree; callers hold the shared root/game lease.
+pub fn archive(root:&Path,id:&str,confirmed:bool)->Result<Entry> {
+    ensure!(confirmed,"Archivierung ausdrücklich bestätigen");crate::checksum(id)?;
+    ensure!(selected(root)?.as_deref()!=Some(id),"Ausgewählte Instanz nicht archivieren; zuerst ausdrücklich wechseln");
+    move_instance(&base(root),&archive_base(root),id)
+}
+pub fn restore(root:&Path,id:&str,confirmed:bool)->Result<Entry> {
+    ensure!(confirmed,"Wiederherstellung ausdrücklich bestätigen");crate::checksum(id)?;
+    // A corrupt pointer must be resolved explicitly, not repaired as a side effect.
+    ensure!(selected(root)?.as_deref()!=Some(id),"Auswahl verweist auf archivierte Instanz; zuerst ausdrücklich wechseln");
+    move_instance(&archive_base(root),&base(root),id)
+}
+fn move_instance(from:&Path,to:&Path,id:&str)->Result<Entry> {
+    let (source,plan)=read_at(from,id)?;
+    let destination=to.join(id);crate::regular_path(&destination)?;
+    ensure!(!destination.try_exists()?,"Ziel bereits vorhanden/unvollständig; niemals überschrieben");
+    if to.try_exists()? {ensure!(fs::read_dir(to)?.take(17).count()<16,"Maximal 16 Einträge im Ziel; nichts entfernt");}
+    fs::create_dir_all(to)?;
+    fs::rename(&source,&destination).context("Instanz konnte nicht verschoben werden; keine Kopier-/Löschreparatur")?;
+    Ok(Entry{id:id.into(),name:plan.pack.name,directory:destination.join("game").display().to_string()})
 }
 pub fn select(root:&Path,id:Option<&str>)->Result<()> {
     if let Some(id)=id {read(root,id)?;}
@@ -304,6 +336,41 @@ mod tests {
         assert!(install_options(root,&i,&p,&plain.plan.overrides.source_sha256,&plain.plan_sha256,&[],true).is_err());assert!(!base(root).exists());
         p.push(overrides::Payload{name:"overrides/config/script.js".into(),bytes:b"never execute".to_vec()});assert!(sources(root,&i,&p).is_err());assert!(!base(root).exists());p.pop();
         let entry=install_options(root,&i,&p,&server.plan.overrides.source_sha256,&server.plan_sha256,&[],true).unwrap();assert_eq!(fs::read_dir(&entry.directory).unwrap().count(),0);
+    }
+    #[test] fn archive_restore_preserve_mutable_worlds_mods_manifest_and_selection() {
+        let (r,i,p)=fixture();let root=r.path();let plan=preview(root,&i,&p).unwrap();let entry=install(root,&i,&p,&plan.overrides.source_sha256,true).unwrap();
+        let game=Path::new(&entry.directory);fs::create_dir_all(game.join("saves/world")).unwrap();fs::write(game.join("saves/world/level.dat"),b"world bytes").unwrap();fs::write(game.join("config/test.json"),b"user config").unwrap();
+        let manifest=fs::read(target(root,&entry.id).unwrap().join("installation.json")).unwrap();
+        assert!(archive(root,&entry.id,false).is_err());assert!(!archive_base(root).exists());
+        select(root,Some(&entry.id)).unwrap();assert!(archive(root,&entry.id,true).is_err());select(root,None).unwrap();let pointer=fs::read(selection(root)).unwrap();
+        let saved=archive(root,&entry.id,true).unwrap();assert!(!target(root,&entry.id).unwrap().exists());assert!(Path::new(&saved.directory).starts_with(archive_base(root)));
+        let view=catalog(root).unwrap();assert!(view.entries.is_empty());assert_eq!(view.archived.len(),1);assert!(view.archive_issues.is_empty());
+        assert!(select(root,Some(&entry.id)).is_err());assert!(archive(root,&entry.id,true).is_err());assert!(restore(root,&entry.id,false).is_err());
+        let restored=restore(root,&entry.id,true).unwrap();assert_eq!(restored.directory,entry.directory);assert_eq!(fs::read(selection(root)).unwrap(),pointer);
+        assert_eq!(fs::read(game.join("saves/world/level.dat")).unwrap(),b"world bytes");assert_eq!(fs::read(game.join("config/test.json")).unwrap(),b"user config");
+        assert_eq!(fs::read(target(root,&entry.id).unwrap().join("installation.json")).unwrap(),manifest);assert!(catalog(root).unwrap().archived.is_empty());
+        select(root,Some(&entry.id)).unwrap();assert_eq!(fs::read(&launch(root).unwrap().1[0]).unwrap(),b"fixture");
+    }
+    #[test] fn archive_restore_no_clobber_corrupt_pointer_stale_selection_and_capacity_guards() {
+        let (r,i,p)=fixture();let root=r.path();let plan=preview(root,&i,&p).unwrap();let e=install(root,&i,&p,&plan.overrides.source_sha256,true).unwrap();
+        fs::create_dir_all(archive_base(root).join(&e.id)).unwrap();assert!(archive(root,&e.id,true).is_err());fs::remove_dir(archive_base(root).join(&e.id)).unwrap();
+        fs::write(selection(root),b"corrupt").unwrap();assert!(archive(root,&e.id,true).is_err());select(root,None).unwrap();archive(root,&e.id,true).unwrap();
+        fs::write(selection(root),serde_json::to_vec(&Some(&e.id)).unwrap()).unwrap();assert!(restore(root,&e.id,true).is_err());assert!(launch(root).is_err());select(root,None).unwrap();
+        fs::create_dir_all(target(root,&e.id).unwrap()).unwrap();assert!(restore(root,&e.id,true).is_err());fs::remove_dir(target(root,&e.id).unwrap()).unwrap();
+        for n in 0..16 {fs::write(base(root).join(format!("foreign-{n}")),b"keep").unwrap();}assert!(restore(root,&e.id,true).is_err());
+        assert!(read_at(&archive_base(root),&e.id).is_ok());assert_eq!(catalog(root).unwrap().archived.len(),1);
+        for bad in ["../default","", "default"] {assert!(archive(root,bad,true).is_err());assert!(restore(root,bad,true).is_err());}
+    }
+    #[test] fn damaged_archives_are_diagnosed_but_never_repaired_or_restored() {
+        let (r,i,p)=fixture();let root=r.path();let plan=preview(root,&i,&p).unwrap();let e=install(root,&i,&p,&plan.overrides.source_sha256,true).unwrap();archive(root,&e.id,true).unwrap();
+        let source=archive_base(root).join(&e.id);fs::write(source.join("custom-mods/26.2/Extra.jar"),b"changed").unwrap();
+        assert!(restore(root,&e.id,true).is_err());let view=catalog(root).unwrap();assert!(view.archived.is_empty());assert_eq!(view.archive_issues.len(),1);assert!(!target(root,&e.id).unwrap().exists());
+        assert_eq!(fs::read(source.join("custom-mods/26.2/Extra.jar")).unwrap(),b"changed");
+    }
+    #[cfg(unix)] #[test] fn archive_and_restore_never_follow_linked_destination_or_source() {
+        let (r,i,p)=fixture();let root=r.path();let outside=tempfile::tempdir().unwrap();let plan=preview(root,&i,&p).unwrap();let e=install(root,&i,&p,&plan.overrides.source_sha256,true).unwrap();
+        std::os::unix::fs::symlink(outside.path(),archive_base(root)).unwrap();assert!(archive(root,&e.id,true).is_err());assert!(target(root,&e.id).unwrap().exists());assert_eq!(fs::read_dir(outside.path()).unwrap().count(),0);
+        fs::remove_file(archive_base(root)).unwrap();archive(root,&e.id,true).unwrap();fs::remove_dir(base(root)).unwrap();std::os::unix::fs::symlink(outside.path(),base(root)).unwrap();assert!(restore(root,&e.id,true).is_err());assert_eq!(fs::read_dir(outside.path()).unwrap().count(),0);
     }
     #[test] fn damaged_unrelated_entry_never_hides_healthy_pack_or_changes_data() {
         let (r,i,p)=fixture();let root=r.path();let plan=preview(root,&i,&p).unwrap();

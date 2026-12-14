@@ -53,6 +53,16 @@ async function (phase) {
     }
     const recoveryAfter=await invoke('nova_pack_instances');
     assert(!recoveryAfter.selection_error && recoveryAfter.issues.length===1 && recoveryAfter.entries.length===recoveryBefore.entries.length,'Explicit recovery repaired/deleted data or left selection blocked');
+    const archiveStart=await invoke('nova_pack_instances');
+    assert(archiveStart.archive_issues.length===0 && archiveStart.archived.length===(phase==='restore' ? 1 : 0),'Archive state did not persist across restart');
+    if (phase==='restore') {
+      const saved=archiveStart.archived[0];assert(saved.name==='Native Optional Pack','Wrong persisted archived pack');
+      let denied=false;try {await invoke('nova_pack_instance_restore',{id:saved.id,confirmed:false});} catch {denied=true;}
+      assert(denied,'Restore without confirmation accepted');
+      await invoke('nova_pack_instance_restore',{id:saved.id,confirmed:true});
+      const restored=await invoke('nova_pack_instances');
+      assert(restored.archived.length===0 && restored.entries.length===3 && restored.selected===archiveStart.selected,'Restore selected/overwrote an instance or lost archived pack');
+    }
     const overridePath = `${initial.data_path}/import-overrides.mrpack`;
     const overridePreview = await invoke('nova_mrpack_overrides_preview', {archivePath: overridePath});
     assert(overridePreview.files.length === 1 && overridePreview.files[0].source === 'client-overrides/config/test.json' && overridePreview.client_replacements === 1 && overridePreview.server_files === 1, 'Override precedence/omission preview invalid');
@@ -237,7 +247,23 @@ async function (phase) {
       assert(Array.isArray(candidates) && candidates.every(p => p.live_injection_available === false && !('cmd' in p) && !('args' in p)), 'Process scan leaked arguments or claimed injection');
       await invoke('nova_logout');
     }
-    await report({recovery_checked: true, recovery_before: recoveryBefore, recovery_after: recoveryAfter, recovery_final: await invoke('nova_pack_instances'), initial, status: await invoke('nova_status'), offline_commands_blocked: 12, local_profile_checked: true, modpack_checked: true, library_checked: true, mrpack_checked: true, download_guards_checked: true, plain_checked: true, plain_instance: plainInstance, plain_choice: plainChoice, optional_checked: true, optional_instance: optionalInstance, optional_choice: optionalChoice, instances_checked: true, installed_instance: installedInstance, instance_plan: instancePlan, overrides_checked: true, override_prepared: overridePrepared, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
+    const archiveBefore=await invoke('nova_pack_instances');
+    for (const [command,id,confirmed] of [['nova_pack_instance_archive',optionalInstance.id,false],['nova_pack_instance_archive','0'.repeat(64),true],['nova_pack_instance_restore','../default',true]]) {
+      let denied=false;try {await invoke(command,{id,confirmed});} catch {denied=true;}
+      assert(denied,'Archival accepted unconfirmed/damaged/unsafe request');
+    }
+    await invoke('nova_pack_instance_select',{id:optionalInstance.id});
+    let selectedArchiveRejected=false;try {await invoke('nova_pack_instance_archive',{id:optionalInstance.id,confirmed:true});} catch {selectedArchiveRejected=true;}
+    assert(selectedArchiveRejected,'Selected instance archived');await invoke('nova_pack_instance_select',{id:archiveBefore.selected});
+    const archiveEntry=await invoke('nova_pack_instance_archive',{id:optionalInstance.id,confirmed:true});
+    const archiveMoved=await invoke('nova_pack_instances');
+    assert(archiveEntry.id===optionalInstance.id && archiveMoved.archived.length===1 && archiveMoved.entries.length===2 && archiveMoved.selected===archiveBefore.selected,'Archive changed identity/selection or lost healthy packs');
+    let archivedSelectRejected=false;try {await invoke('nova_pack_instance_select',{id:optionalInstance.id});} catch {archivedSelectRejected=true;}
+    assert(archivedSelectRejected,'Archived instance selectable for launch');
+    if (phase!=='fresh') await invoke('nova_pack_instance_restore',{id:optionalInstance.id,confirmed:true});
+    const archiveFinal=await invoke('nova_pack_instances');
+    assert(archiveFinal.selected===archiveBefore.selected && archiveFinal.archived.length===(phase==='fresh' ? 1 : 0),'Archival round trip changed selected instance');
+    await report({archive_checked:true,archive_start:archiveStart,archive_before:archiveBefore,archive_moved:archiveMoved,archive_final:archiveFinal,archive_entry:archiveEntry,recovery_checked: true, recovery_before: recoveryBefore, recovery_after: recoveryAfter, recovery_final: await invoke('nova_pack_instances'), initial, status: await invoke('nova_status'), offline_commands_blocked: 12, local_profile_checked: true, modpack_checked: true, library_checked: true, mrpack_checked: true, download_guards_checked: true, plain_checked: true, plain_instance: plainInstance, plain_choice: plainChoice, optional_checked: true, optional_instance: optionalInstance, optional_choice: optionalChoice, instances_checked: true, installed_instance: installedInstance, instance_plan: instancePlan, overrides_checked: true, override_prepared: overridePrepared, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
   } catch (e) {
     await report({error: String(e)});
   }

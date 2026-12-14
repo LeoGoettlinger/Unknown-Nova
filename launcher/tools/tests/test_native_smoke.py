@@ -20,7 +20,7 @@ class NativeSmokeDriverChecks(unittest.TestCase):
         def status(ram, offline):
             return {'data_path': str(data), 'account': None, 'installed': None,
                     'settings': {'memory_mb': ram, 'offline_mode': offline, 'java_path': ''}}
-        value = {'phase': phase, 'local_profile_checked': True, 'modpack_checked': True, 'library_checked': True, 'mrpack_checked': True, 'download_guards_checked': True, 'overrides_checked': True, 'instances_checked': True, 'optional_checked': True, 'plain_checked': True, 'recovery_checked': True, 'offline_commands_blocked': 12, 'invalid_settings_rejected': 2 if phase == 'fresh' else 0,
+        value = {'phase': phase, 'local_profile_checked': True, 'modpack_checked': True, 'library_checked': True, 'mrpack_checked': True, 'download_guards_checked': True, 'overrides_checked': True, 'instances_checked': True, 'optional_checked': True, 'plain_checked': True, 'recovery_checked': True, 'archive_checked': True, 'offline_commands_blocked': 12, 'invalid_settings_rejected': 2 if phase == 'fresh' else 0,
                 'initial': status(before_ram, before_offline), 'status': status(after_ram, after_offline)}
         if phase == 'restore': value['initial']['account'] = {'name': 'Local_Nova', 'microsoft': False}
         if phase != 'cli': value['status']['account'] = {'name': 'Local_Nova' if phase == 'fresh' else 'SessionOnly', 'microsoft': False}
@@ -40,6 +40,7 @@ class NativeSmokeDriverChecks(unittest.TestCase):
                            lambda v: v.update(optional_checked=False),
                            lambda v: v.update(plain_checked=False),
                            lambda v: v.update(recovery_checked=False),
+                           lambda v: v.update(archive_checked=False),
                            lambda v: v['status'].update(account={'name': 'unexpected'}),
                            lambda v: v['status']['settings'].update(memory_mb=4096),
                            lambda v: v['status']['settings'].update(offline_mode=False),
@@ -225,9 +226,9 @@ class CatalogRecoveryProofs(unittest.TestCase):
     def fixture(self, data, phase):
         identity='a'*64;healthy=[{'id':identity,'name':'Healthy','directory':'unused'}, {'id':'b'*64}, {'id':'c'*64}]
         issues=[{'id':'0'*64,'message':'Incomplete instance'}]
-        before={'selected':None if phase=='fresh' else '0'*64 if phase=='restore' else identity,'selection_error':'Invalid selection' if phase!='cli' else None,'issues':issues,'entries':[] if phase=='fresh' else healthy}
+        before={'selected':None if phase=='fresh' else '0'*64 if phase=='restore' else identity,'selection_error':'Invalid selection' if phase!='cli' else None,'issues':issues,'entries':[] if phase=='fresh' else healthy[:2] if phase=='restore' else healthy}
         after=dict(before,selected=None if phase=='fresh' else identity,selection_error=None)
-        final=dict(after,selected=None if phase=='cli' else identity,entries=healthy)
+        final=dict(after,selected=None if phase=='cli' else identity,entries=healthy[:2] if phase=='fresh' else healthy)
         broken=data/'pack-instances'/('0'*64);broken.mkdir(parents=True);(broken/'keep.txt').write_bytes(b'incomplete fixture must remain unchanged')
         return {'installed_instance':{'id':identity},'recovery_before':before,'recovery_after':after,'recovery_final':final},broken
 
@@ -248,3 +249,44 @@ class CatalogRecoveryProofs(unittest.TestCase):
                 if issue=='repair': (broken/'installation.json').write_text('{}')
                 if issue=='delete': (broken/'keep.txt').write_bytes(b'changed')
                 with self.assertRaises(ValueError): smoke.verify_recovery(data,value,'restore')
+
+
+class InstanceArchiveProofs(unittest.TestCase):
+    def fixture(self,data,phase):
+        id='a'*64;entry={'id':id,'name':'Native Optional Pack','directory':str(data/'archived-pack-instances'/id/'game')}
+        healthy=[{'id':'b'*64},{'id':'c'*64}];optional={'id':id};selected='b'*64
+        folder=data/'archived-pack-instances';folder.mkdir()
+        if phase=='fresh': (folder/id).mkdir()
+        else:
+            world=data/'pack-instances'/id/'game/saves/archive-world/sentinel.txt';world.parent.mkdir(parents=True);world.write_bytes(b'preserved mutable archive world')
+        start={'archived':[entry] if phase=='restore' else [],'archive_issues':[]}
+        before={'entries':healthy+[optional],'archived':[],'selected':selected}
+        moved={'entries':healthy,'archived':[entry],'selected':selected}
+        final=dict(moved if phase=='fresh' else before,archive_issues=[])
+        return {'optional_instance':optional,'archive_entry':entry,'archive_start':start,'archive_before':before,'archive_moved':moved,'archive_final':final}
+
+    def test_archive_identity_catalog_selection_and_persisted_paths_are_checked(self):
+        for phase in smoke.PHASES:
+            with self.subTest(phase=phase),tempfile.TemporaryDirectory() as tmp:
+                data=Path(tmp);value=self.fixture(data,phase);smoke.verify_archive(data,value,phase)
+
+    def test_archive_proof_rejects_implicit_selection_missing_archive_and_duplicate_source(self):
+        for issue in ['path','selection','missing','duplicate','extra']:
+            with self.subTest(issue=issue),tempfile.TemporaryDirectory() as tmp:
+                data=Path(tmp);value=self.fixture(data,'fresh')
+                if issue=='path': value['archive_entry']['directory']='wrong'
+                if issue=='selection': value['archive_final']['selected']='a'*64
+                if issue=='missing': value['archive_moved']['archived']=[]
+                if issue=='duplicate': (data/'pack-instances'/('a'*64)).mkdir(parents=True)
+                if issue=='extra': (data/'archived-pack-instances/foreign').touch()
+                with self.assertRaises(ValueError): smoke.verify_archive(data,value,'fresh')
+
+    def test_archived_mutable_world_bytes_mods_and_descriptor_are_independently_verified(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data=Path(tmp).resolve();entry,choice,target=OptionalInstanceProofs.fixture(self,data)
+            archive=data/'archived-pack-instances'/entry['id'];archive.parent.mkdir();target.rename(archive)
+            world=archive/'game/saves/archive-world/sentinel.txt';world.parent.mkdir(parents=True);world.write_bytes(b'preserved mutable archive world')
+            entry['directory']=str(archive/'game')
+            smoke.verify_optional_instance(data,entry,choice,archived=True,mutable_world=True)
+            world.write_bytes(b'changed')
+            with self.assertRaises(ValueError): smoke.verify_optional_instance(data,entry,choice,archived=True,mutable_world=True)

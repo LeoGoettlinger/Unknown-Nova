@@ -72,6 +72,7 @@ def validate(value, phase, data, source='fixture'):
         raise ValueError('Unexpected installation change')
     if value.get('modpack_checked') is not True or value.get('files_verified') is not True or value.get('mrpack_checked') is not True: raise ValueError('Missing real modpack selection proof')
     if source == 'fixture' and (value.get('optional_checked') is not True or value.get('plain_checked') is not True): raise ValueError('Missing explicit optional harness selection proof')
+    if value.get('archive_checked') is not (source=='fixture' and phase=='restore'): raise ValueError('Missing real-world archive/restore proof')
     if value.get('source') != source or value.get('offline_commands_blocked') != (12 if phase == 'restore' else 0):
         raise ValueError('Missing input-source or native offline-gate proof')
 

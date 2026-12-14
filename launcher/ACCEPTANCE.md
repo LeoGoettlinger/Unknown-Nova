@@ -168,3 +168,10 @@ Launcher bleibt vor Modulentwicklung; allgemeiner Solver/weiterer Packumfang und
 - [x] Quellstand `4e3f2df`: [49015313377](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49015313377) **alle vier Jobs erfolgreich**, einschließlich neuer Rust-/nativer Drei-OS-/installierter Debugpaket-/Diagnose-/Auswahl-/Neustartprüfungen. Spielregression [49015313356](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49015313356) **8/9**: Linux-Packweltstart mit netzwerklosem Neustart und öffentliche Windows-/Linux-Spieltests erfolgreich; nur macOS-Intel-Job `150765237636` erneut mit bestätigten `GLFW_ERROR: 0x10009`, `VK_ERROR_INITIALIZATION_FAILED` und `Failed to allocate VkBuffer` fehlgeschlagen. Kein Mac-Spielerfolg oder allgemeine Modkompatibilität behauptet.
 
 Keine Clientmodule/Release geändert. Allgemeiner Solver, weiterer Packumfang und Eigentümer-/Signierungs-/physische/Mac-Spielabnahmen bleiben offen.
+
+### Reversible Packinstanz-Archivierung (Abnahme läuft)
+
+- [x] Explizit bestätigte ganze Baumverschiebung gesunder, nicht ausgewählter Packinstanzen samt Welt-/Konfigurationsdaten; keine Löschung, Autoauswahl oder Zielüberschreibung.
+- [x] Wiederherstellung und Archivdiagnosen, separate UI-Bestätigung/Abbruch, gemeinsame Spiel-/Datenlease, je 16 Einträge. Kein externes Backup/Platzfreigabeversprechen.
+- [x] Rust-/native Drei-Prozess-/Debugpaket-/echte Linux-Weltfixture erweitert; lokal 259 Tests/UI-Build/diff bestanden.
+- [ ] Neue Drei-OS-/Paket-/echte Weltarchivierungs-/Offline-Neustartabnahme. Launcher bleibt vor neuen Modulen; allgemeiner Solver und Eigentümer-/Signierungs-/physische/Mac-Spielabnahmen weiter offen.

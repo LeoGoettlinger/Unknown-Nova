@@ -11,14 +11,23 @@ function environment(phase, {fail = false, preview = false, ready = true, accoun
   let selected = phase === 'game-restore';
   let installed = !publicSource || phase === 'game-restore';
   let instanceInstalled = !publicSource && phase === 'game-restore', instanceSelected = instanceInstalled ? 'b'.repeat(64) : null;
+  let instanceArchived=false;
   const entry = {id: 'b'.repeat(64), name: 'Launcher World Harness'};
   const window = {__TAURI_INTERNALS__: {invoke: async (name, args) => {
     calls.push([name, args]);
     if (name.startsWith('nova_modrinth_')) throw 'Offline-Modus aktiv';
     if (name === 'nova_modpack_status') return {pack, files: [{artifact, present: modIssue !== 'missing', changed: modIssue === 'changed', enabled: pack.mods.length === 1}]};
     if (name === 'nova_pack_instance_options_preview') return {plan_sha256: 'b'.repeat(64), optional_files: args.optionalFiles, plan: {pack: {...pack, mods: modIssue === 'mrpack' || args.optionalFiles.length === 0 ? [] : [artifact]}, overrides: {source_sha256: 'a'.repeat(64), files: [],server_files:0,client_replacements:0}}};
-    if (name === 'nova_pack_instances') return {selected: instanceSelected, entries: instanceInstalled ? [entry] : []};
+    if (name === 'nova_pack_instances') return {selected: instanceSelected, entries: instanceInstalled ? [entry] : [],archived:instanceArchived ? [entry] : []};
     if (name === 'nova_pack_instance_options_install') { instanceInstalled = true; return entry; }
+    if (name === 'nova_pack_instance_archive') {
+      if(instanceSelected===args.id || !args.confirmed || !instanceInstalled) throw 'Cannot archive';
+      instanceInstalled=false;instanceArchived=true;return entry;
+    }
+    if (name === 'nova_pack_instance_restore') {
+      if(!args.confirmed || !instanceArchived || instanceInstalled) throw 'Cannot restore';
+      instanceInstalled=true;instanceArchived=false;return entry;
+    }
     if (name === 'nova_pack_instance_select') { instanceSelected = args.id; return; }
     if (name === 'nova_mrpack_preview') return {name: 'Launcher World Harness', blocked: modIssue === 'mrpack', files: [{required: true, artifact}]};
     if (name === 'nova_modpack_apply') { pack = JSON.parse(args.manifest); return {pack}; }
@@ -84,7 +93,7 @@ test('offline restart verifies all twelve network gates', async () => {
   assert.equal(env.reports[0].offline_commands_blocked, 12);
 });
 
-test('world harness uses explicit modpack IPC before play and restores it without reselection', async () => {
+test('world harness uses explicit modpack IPC and reselects only after a separate archive round trip', async () => {
   for (const phase of ['game-create', 'game-restore']) {
     const env = environment(phase);
     await exercise(env.window, env.document, phase);
@@ -98,7 +107,7 @@ test('world harness uses explicit modpack IPC before play and restores it withou
     const selected = env.calls.findIndex(([name]) => name === 'nova_pack_instance_select');
     const play = env.calls.findIndex(([name]) => name === 'nova_play');
     if (phase === 'game-create') assert.ok(selected >= 0 && selected < play);
-    else assert.equal(selected, -1);
+    else {assert.ok(selected>=0 && selected<play);assert.equal(env.reports[0].archive_checked,true);}
   }
 });
 test('missing, modified, implicitly selected or unverified harness cannot produce world success', async () => {
@@ -126,4 +135,10 @@ test('fixture world uses a seedless pack while keeping explicit optional harness
   const native=await readFile(new URL('../../crates/launcher/src/nova/launch_smoke.rs',import.meta.url),'utf8');
   assert.match(native,/create_new\(true\)/);assert.match(native,/Only a new empty disposable fixture/);
   assert.match(native,/Fixture does not match actual selected game/);
+});
+
+test('offline real-world script archives and restores saved instance before reopening, without implicit selection',async()=>{
+  const env=environment('game-restore');await exercise(env.window,env.document,'game-restore');
+  assert.equal(env.reports[0].archive_checked,true);
+  const names=env.calls.map(c=>c[0]);assert.ok(names.indexOf('nova_pack_instance_restore')<names.indexOf('nova_play'));
 });

@@ -13,7 +13,7 @@ function environment(settings, options = {}) {
   let pack = {schema: 1, name: 'Meine Nova-Mods', minecraft: '26.2', loader: 'fabric', mods: settings.memory_mb === 4096 ? [] : [extra]};
   const profile = options.profile || {selection: {kind: 'none'}};
   pack = profile.pack || pack;
-  if (settings.memory_mb !== 4096 && profile.instanceInstalled === undefined) { profile.instanceInstalled = true; profile.instanceSelected = 'e'.repeat(64); profile.optionalInstalled = true; profile.plainInstalled = true; }
+  if (settings.memory_mb !== 4096 && profile.instanceInstalled === undefined) { profile.instanceInstalled = true; profile.instanceSelected = 'e'.repeat(64); profile.optionalInstalled = settings.memory_mb!==6144; profile.optionalArchived = settings.memory_mb===6144; profile.plainInstalled = true; }
   if (settings.memory_mb === 4096) profile.instanceCorrupt = true;
   if (settings.memory_mb === 6144) profile.instanceSelected = '0'.repeat(64);
   const library = profile.library ||= new Map();
@@ -42,9 +42,18 @@ function environment(settings, options = {}) {
     if (command === 'nova_pack_instance_sources' && args.archivePath.endsWith('import-plain.mrpack')) return {overrides:{...overridePreview,files:[]},mods:{has_overrides:false,source_sha256:'c'.repeat(64)}};
     if (command === 'nova_pack_instance_sources') return {overrides: overridePreview, mods: {has_overrides: true, files: [{file: extra.file}, {file: 'Optional.jar'}]}};
     if (command === 'nova_pack_instance_preview') return options.instanceIssue === 'required' ? {...instancePlan, pack: {...instancePlan.pack, mods: []}} : instancePlan;
-    if (command === 'nova_pack_instances') return {selection_error: options.recoveryIssue==='silent' ? null : profile.instanceCorrupt ? 'Invalid pointer' : profile.instanceSelected==='0'.repeat(64) ? 'Missing pack' : null, issues:options.recoveryIssue==='hidden' ? [] : [{id:'0'.repeat(64),message:'Incomplete instance'}], selected: profile.instanceCorrupt ? null : profile.instanceSelected ?? null, entries: [...(profile.instanceInstalled ? [entry] : []), ...(profile.optionalInstalled ? [{id:'f'.repeat(64),name:'Native Optional Pack'}] : []),...(profile.plainInstalled ? [{id:'8'.repeat(64),name:'Native Plain Pack'}] : [])]};
+    if (command === 'nova_pack_instances') return {archive_issues:[],archived:profile.optionalArchived ? [{id:'f'.repeat(64),name:'Native Optional Pack',directory:'/isolated-test/archived-pack-instances/'+'f'.repeat(64)+'/game'}] : [],selection_error: options.recoveryIssue==='silent' ? null : profile.instanceCorrupt ? 'Invalid pointer' : profile.instanceSelected==='0'.repeat(64) ? 'Missing pack' : null, issues:options.recoveryIssue==='hidden' ? [] : [{id:'0'.repeat(64),message:'Incomplete instance'}], selected: profile.instanceCorrupt ? null : profile.instanceSelected ?? null, entries: [...(profile.instanceInstalled ? [entry] : []), ...(profile.optionalInstalled ? [{id:'f'.repeat(64),name:'Native Optional Pack'}] : []),...(profile.plainInstalled ? [{id:'8'.repeat(64),name:'Native Plain Pack'}] : [])]};
+    if (command === 'nova_pack_instance_archive') {
+      if (!args.confirmed || args.id!=='f'.repeat(64) || !profile.optionalInstalled || profile.instanceSelected===args.id) throw 'Cannot archive';
+      profile.optionalInstalled=false;profile.optionalArchived=true;
+      return {id:args.id,name:'Native Optional Pack',directory:'/isolated-test/archived-pack-instances/'+args.id+'/game'};
+    }
+    if (command === 'nova_pack_instance_restore') {
+      if (!args.confirmed || args.id!=='f'.repeat(64) || !profile.optionalArchived || profile.optionalInstalled) throw 'Cannot restore';
+      profile.optionalArchived=false;profile.optionalInstalled=true;return;
+    }
     if (command === 'nova_pack_instance_select') {
-      if (args.id !== null && args.id !== entry.id && args.id !== 'f'.repeat(64) && args.id !== '8'.repeat(64) && options.instanceIssue !== 'selection') throw 'Invalid ID';
+      if (args.id !== null && args.id !== entry.id && !(args.id === 'f'.repeat(64) && profile.optionalInstalled) && args.id !== '8'.repeat(64) && options.instanceIssue !== 'selection') throw 'Invalid ID';
       if (options.recoveryIssue!=='reset') profile.instanceCorrupt=false;
       profile.instanceSelected = args.id; return;
     }

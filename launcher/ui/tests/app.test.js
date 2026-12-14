@@ -146,3 +146,10 @@ test('catalog recovery is visible and start actions block unresolved selection w
   assert.match(source,/instanceBlocked \|\| !status\?\.account/);
   assert.match(source,/selectInstance\(null\)/);
 });
+
+test('instance archival has explicit confirmation and cancellation, no default-instance archive or delete',()=>{
+  for(const text of ['nova_pack_instance_archive','nova_pack_instance_restore','Archivierte Packinstanzen','Verschieben bestätigen','Abbrechen · nichts verschieben','Kein Backup auf einem anderen Datenträger']) assert.ok(source.includes(text));
+  assert.match(source,/pendingInstanceArchive = null; instanceArchiveConfirmed = false; status =/);
+  assert.match(source,/instanceBlocked \|\| instances\?\.selected === entry.id/);
+  assert.ok(!source.includes('nova_pack_instance_delete'));
+});

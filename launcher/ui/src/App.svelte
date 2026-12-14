@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte';
-  import { instanceSelectionBlocked } from './lib/instances.js';
+  import { instanceSelectionBlocked, instanceArchiveRequest } from './lib/instances.js';
   import { modpackDraft, selectionManifest } from './lib/modpacks.js';
   import { mrpackManifest, mrpackDownloadRequest, overrideRequest, instanceDownloadRequest, instanceOptionalFiles, instanceInstallRequest } from './lib/mrpack.js';
   import { chosenVersion, dependencyWarning, prepareRequest, dependencyLabel, addToCollection, collectionRequest, updateRequest, replacementTargets, replacementRequest } from './lib/modrinth.js';
@@ -13,6 +13,7 @@
   let localName = '', rememberLocal = false, processes = null, selectedPid = null;
   let modCatalog = null, selectedMods = {}, packName = 'Meine Nova-Mods', packText = '', pendingPackRemoval = null;
   $: instanceBlocked = instanceSelectionBlocked(instances);
+  let pendingInstanceArchive = null, instanceArchiveConfirmed = false;
   let instances = null, instancePlan = null, instanceConfirmed = false;
   let instanceSources = null, instanceOptions = {}, instanceDownloads = {}, instanceConsent = false, instanceDownloading = false;
   let overridePreview = null, overrideConfirmed = false, overridePrepared = null;
@@ -26,7 +27,7 @@
   $: localNameValid = /^[A-Za-z0-9_]{3,16}$/.test(localName);
   let preferences = { memory_mb: 4096, java_path: '', auto_update: true, offline_mode: false };
   const addLog = text => logs = [...logs.slice(-499), `${new Date().toLocaleTimeString('de-DE')}  ${text}`];
-  async function refresh() { status = await invoke('nova_status'); preferences = { ...status.settings }; instances = null; instances = await invoke('nova_pack_instances'); }
+  async function refresh() { pendingInstanceArchive = null; instanceArchiveConfirmed = false; status = await invoke('nova_status'); preferences = { ...status.settings }; instances = null; instances = await invoke('nova_pack_instances'); }
   async function action(task, startup = false) {
     if (!native || busy || (!initialized && !startup)) return;
     busy = true; failure = ''; message = ''; speed = 0; progress = 0; max = 1;
@@ -155,6 +156,13 @@
     const entry = await invoke('nova_pack_instance_options_install', {archivePath: mrpackPath, ...request});
     instancePlan = null; message = `Pack separat installiert: ${entry.directory}. Noch nicht ausgewählt. Nur Pflichtmods und ausdrücklich gewählte optionale Mods installiert; Standardinstanz unverändert.`;
   });
+  function beginInstanceArchive(kind, entry) { pendingInstanceArchive = {kind, id:entry.id, name:entry.name}; instanceArchiveConfirmed = false; }
+  const applyInstanceArchive = () => action(async () => {
+    const request=instanceArchiveRequest(instances,pendingInstanceArchive,instanceArchiveConfirmed);
+    const kind=pendingInstanceArchive.kind; pendingInstanceArchive=null; instanceArchiveConfirmed=false;
+    await invoke(kind==='archive' ? 'nova_pack_instance_archive' : 'nova_pack_instance_restore',request);
+    message=kind==='archive' ? 'Instanz mitsamt Welten und Konfigurationen archiviert. Nichts gelöscht; Startauswahl unverändert.' : 'Instanz wiederhergestellt. Nicht automatisch ausgewählt; keine vorhandenen Daten überschrieben.';
+  });
   const selectInstance = id => action(async () => {
     await invoke('nova_pack_instance_select', {id});
     message = id ? 'Isolierte Instanz für den nächsten Spielstart ausgewählt.' : 'Standardinstanz für den nächsten Spielstart ausgewählt.';
@@ -242,7 +250,11 @@
       {#if instances?.selection_error}<p class="notice error" role="alert">{instances.selection_error}</p>{/if}
       {#if instances?.issues?.length}<div class="notice" role="status"><strong>Instanzen benötigen Prüfung</strong><ul>{#each instances.issues as issue}<li>{#if issue.id}<code>{issue.id}</code> · {/if}{issue.message}</li>{/each}</ul><p>Keine Dateien werden gelöscht oder automatisch repariert. Eine gesunde Instanz oder die Standardinstanz kannst du ausdrücklich auswählen; defekte Daten bleiben erhalten.</p></div>{/if}
       <div class="row"><button disabled={!native || !initialized || busy} on:click={() => action(async () => { message = 'Instanzliste erneut geprüft; keine Daten verändert.'; })}>Instanzliste neu prüfen</button><button disabled={!native || !initialized || busy} on:click={() => selectInstance(null)}>Standardinstanz auswählen</button>
-      {#each instances?.entries || [] as entry (entry.id)}<button disabled={!native || busy || (!instanceBlocked && instances?.selected === entry.id)} on:click={() => selectInstance(entry.id)}>{entry.name} · {entry.id.slice(0, 8)}</button>{/each}</div>
+      {#each instances?.entries || [] as entry (entry.id)}<button disabled={!native || busy || (!instanceBlocked && instances?.selected === entry.id)} on:click={() => selectInstance(entry.id)}>{entry.name} · {entry.id.slice(0, 8)}</button><button disabled={!native || busy || instanceBlocked || instances?.selected === entry.id} on:click={() => beginInstanceArchive('archive',entry)}>Archivieren · {entry.name}</button>{/each}</div>
+      <h4>Archivierte Packinstanzen</h4><p>Archivieren verschiebt die ganze Instanz einschließlich Welten und Konfigurationen in archived-pack-instances. Kein Backup auf einem anderen Datenträger, keine Platzfreigabe und keine Löschung. Ausgewählte Instanzen zuerst abwählen; beschädigte Daten weiterhin manuell prüfen. Je höchstens 16 aktive und archivierte Einträge.</p>
+      {#each instances?.archived || [] as entry (entry.id)}<button disabled={!native || busy || instanceBlocked || instances?.entries.some(e => e.id === entry.id)} on:click={() => beginInstanceArchive('restore',entry)}>Wiederherstellen · {entry.name} · {entry.id.slice(0,8)}</button>{/each}
+      {#each instances?.archive_issues || [] as issue}<p class="notice" role="status">Archiv: {issue.id || 'Verzeichnis'} · {issue.message}</p>{/each}
+      {#if pendingInstanceArchive}<div class="notice" role="status"><strong>{pendingInstanceArchive.kind === 'archive' ? 'Archivieren' : 'Wiederherstellen'}: {pendingInstanceArchive.name}</strong><p><code>{pendingInstanceArchive.id}</code></p><label class="check"><input type="checkbox" bind:checked={instanceArchiveConfirmed} disabled={busy}/> Ich bestätige das Verschieben dieser gesamten Instanz. Welten bleiben erhalten; keine automatische Startauswahl und kein Überschreiben.</label><div class="row"><button disabled={!native || busy || !instanceArchiveConfirmed} on:click={applyInstanceArchive}>Verschieben bestätigen</button><button disabled={busy} on:click={() => { pendingInstanceArchive = null; instanceArchiveConfirmed = false; }}>Abbrechen · nichts verschieben</button></div></div>{/if}
     </section>
     {#if code}
       <section class="device" role="status"><span class="eyebrow">SICHERE MICROSOFT-ANMELDUNG</span><h2>Bestätige die Anmeldung im Browser</h2><p>Code nur auf der offiziellen Microsoft-Seite eingeben. Keine Passwörter im Launcher.</p><strong class="code">{code.code}</strong><button class="primary" on:click={() => invoke('nova_open_microsoft', { url: code.url }).catch(e => failure = String(e))}>Microsoft-Seite öffnen ↗</button><p class="muted">{code.url} · Warte auf Bestätigung …</p><button on:click={() => invoke('nova_cancel_login')}>Anmeldung abbrechen</button></section>

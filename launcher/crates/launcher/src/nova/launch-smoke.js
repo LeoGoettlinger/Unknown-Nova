@@ -30,6 +30,18 @@ async function (phase, source = 'fixture') {
         assert(blocked, `Native offline gate failed: ${command}`);
       }
     }
+    if (source==='fixture' && phase==='game-restore') {
+      const before=await invoke('nova_pack_instances');const id=before.selected;
+      assert(id && before.entries.length===1 && before.archived.length===0,'Missing saved-world instance before archive round trip');
+      let denied=false;try {await invoke('nova_pack_instance_archive',{id,confirmed:true});} catch {denied=true;}
+      assert(denied,'Selected real-world instance could be archived');
+      await invoke('nova_pack_instance_select',{id:null});
+      await invoke('nova_pack_instance_archive',{id,confirmed:true});
+      const moved=await invoke('nova_pack_instances');assert(moved.selected===null && moved.entries.length===0 && moved.archived.length===1,'Real-world archive changed selection/lost instance');
+      await invoke('nova_pack_instance_restore',{id,confirmed:true});
+      assert((await invoke('nova_pack_instances')).selected===null,'Real-world restore implicitly selected');
+      await invoke('nova_pack_instance_select',{id});
+    }
     const modCatalog = await invoke('nova_modpack_status');
     const harness = modCatalog.files.find(row => row.artifact.file === 'unknown-nova-launcher-harness.jar');
     assert(harness && harness.present && !harness.changed, 'Missing/changed custom harness JAR');
@@ -65,6 +77,6 @@ async function (phase, source = 'fixture') {
     const verified = await invoke('nova_verify_files');
     assert(verified.managed_files === 4 && verified.additional_mods === 1, 'File verification omitted managed/selected mods');
     await invoke('nova_play', {offline: phase === 'game-restore'});
-    await report({launched: true, source, instance_id: instanceId, optional_checked: source === 'fixture', plain_checked: source === 'fixture', modpack_checked: true, mrpack_checked: true, files_verified: true, modpack, offline_commands_blocked: phase === 'game-restore' ? 12 : 0, installed_before_play: installedBeforePlay, initial, status: await invoke('nova_status')});
+    await report({launched: true, source, archive_checked:source==='fixture' && phase==='game-restore', instance_id: instanceId, optional_checked: source === 'fixture', plain_checked: source === 'fixture', modpack_checked: true, mrpack_checked: true, files_verified: true, modpack, offline_commands_blocked: phase === 'game-restore' ? 12 : 0, installed_before_play: installedBeforePlay, initial, status: await invoke('nova_status')});
   } catch (e) { await report({error: String(e)}); }
 }

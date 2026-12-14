@@ -14,7 +14,7 @@ SENTINEL = Path('instances/default/saves/foreign-world/sentinel.txt')
 
 def validate(value, phase, data):
     before_ram, before_offline, after_ram, after_offline = PHASES[phase]
-    if value.get('phase') != phase or value.get('offline_commands_blocked') != 12 or value.get('local_profile_checked') is not True or value.get('modpack_checked') is not True or value.get('library_checked') is not True or value.get('mrpack_checked') is not True or value.get('download_guards_checked') is not True or value.get('overrides_checked') is not True or value.get('instances_checked') is not True or value.get('optional_checked') is not True or value.get('plain_checked') is not True or value.get('recovery_checked') is not True:
+    if value.get('phase') != phase or value.get('offline_commands_blocked') != 12 or value.get('local_profile_checked') is not True or value.get('modpack_checked') is not True or value.get('library_checked') is not True or value.get('mrpack_checked') is not True or value.get('download_guards_checked') is not True or value.get('overrides_checked') is not True or value.get('instances_checked') is not True or value.get('optional_checked') is not True or value.get('plain_checked') is not True or value.get('recovery_checked') is not True or value.get('archive_checked') is not True:
         raise ValueError('Missing native offline gate checks')
     for name, ram, offline in [('initial', before_ram, before_offline), ('status', after_ram, after_offline)]:
         status = value[name]
@@ -84,11 +84,11 @@ def verify_instance(data, entry, plan, phase, expected_count=1):
     if len(list((data/'pack-instances').iterdir())) != expected_count: raise ValueError('Unexpected instance directories')
 
 
-def verify_optional_instance(data, entry, choice):
-    plan=choice['plan'];identity=plan_identity(plan);target=data/'pack-instances'/identity
+def verify_optional_instance(data, entry, choice, archived=False, mutable_world=False):
+    plan=choice['plan'];identity=plan_identity(plan);target=data/('archived-pack-instances' if archived else 'pack-instances')/identity
     if choice.get('optional_files') != ['Optional-Local.jar'] or choice.get('plan_sha256') != identity: raise ValueError('Optional selection/plan pin differs')
     if entry != {'id':identity,'name':'Native Optional Pack','directory':str(target/'game')}: raise ValueError('Optional instance target differs')
-    if (data/'pack-instances').is_symlink() or target.is_symlink() or any(p.is_symlink() for p in target.rglob('*')): raise ValueError('Optional instance symlink')
+    if target.parent.is_symlink() or target.is_symlink() or any(p.is_symlink() for p in target.rglob('*')): raise ValueError('Optional instance symlink')
     with zipfile.ZipFile(data/'import-options.mrpack') as archive:
         index=json.loads(archive.read('modrinth.index.json'))
         source=sorted([[e.filename,e.file_size,hashlib.sha256(archive.read(e)).hexdigest()] for e in archive.infolist()])
@@ -107,6 +107,9 @@ def verify_optional_instance(data, entry, choice):
     if plan['schema']!=1 or plan['pack']!={'schema':1,'name':'Native Optional Pack','minecraft':'26.2','loader':'fabric','mods':mods}: raise ValueError('Optional installed set differs')
     if json.loads((target/'installation.json').read_text(encoding='utf-8'))!=plan or (target/'game/config/optional.json').read_bytes()!=seed: raise ValueError('Optional seed/descriptor differs')
     expected={'installation.json','game/config/optional.json',*[f'custom-mods/26.2/{name}' for name in names]}
+    if mutable_world:
+        expected.add('game/saves/archive-world/sentinel.txt')
+        if (target/'game/saves/archive-world/sentinel.txt').read_bytes()!=b'preserved mutable archive world': raise ValueError('Archived world changed')
     if {p.relative_to(target).as_posix() for p in target.rglob('*') if p.is_file()}!=expected: raise ValueError('Unexpected optional instance files')
 
 
@@ -134,15 +137,29 @@ def verify_recovery(data,value,phase):
     expected_id=value['installed_instance']['id']
     expected_selected=None if phase=='fresh' else '0'*64 if phase=='restore' else expected_id
     if before['selected']!=expected_selected or bool(before['selection_error'])!=(phase!='cli'): raise ValueError('Initial damaged selection not diagnosed honestly')
-    if len(before['entries'])!=(0 if phase=='fresh' else 3) or after['entries']!=before['entries']: raise ValueError('Recovery lost or invented healthy packs')
+    if len(before['entries'])!=(0 if phase=='fresh' else 2 if phase=='restore' else 3) or after['entries']!=before['entries']: raise ValueError('Recovery lost or invented healthy packs')
     for catalog in [before,after,final]:
         issues=catalog['issues']
         if len(issues)!=1 or issues[0]['id']!='0'*64 or not isinstance(issues[0]['message'],str) or not issues[0]['message']: raise ValueError('Incomplete tree diagnosis missing')
         if any(e['id']=='0'*64 for e in catalog['entries']): raise ValueError('Incomplete instance considered healthy')
     if after['selection_error'] is not None or after['selected']!=(None if phase=='fresh' else expected_id): raise ValueError('Explicit recovery did not resolve selection')
-    if final['selection_error'] is not None or final['selected']!=(None if phase=='cli' else expected_id) or len(final['entries'])!=3: raise ValueError('Recovery state did not persist')
+    if final['selection_error'] is not None or final['selected']!=(None if phase=='cli' else expected_id) or len(final['entries'])!=(2 if phase=='fresh' else 3): raise ValueError('Recovery state did not persist')
     broken=data/'pack-instances'/('0'*64)
     if broken.is_symlink() or {p.name for p in broken.iterdir()}!={'keep.txt'} or (broken/'keep.txt').is_symlink() or (broken/'keep.txt').read_bytes()!=b'incomplete fixture must remain unchanged': raise ValueError('Recovery deleted/repaired damaged tree')
+
+
+def verify_archive(data,value,phase):
+    start,before,moved,final=(value[f'archive_{name}'] for name in ('start','before','moved','final'))
+    identity=value['optional_instance']['id'];entry=value['archive_entry']
+    if entry!={'id':identity,'name':'Native Optional Pack','directory':str(data/'archived-pack-instances'/identity/'game')}: raise ValueError('Archive target/identity differs')
+    if len(start['archived'])!=(1 if phase=='restore' else 0) or len(start['archive_issues'])!=0: raise ValueError('Persisted archive missing/changed')
+    if len(before['entries'])!=3 or before['archived'] or before['selected']!=final['selected']: raise ValueError('Archive changed active selection')
+    if moved['archived']!=[entry] or len(moved['entries'])!=2 or moved['selected']!=before['selected']: raise ValueError('Whole-instance archive not reflected in catalog')
+    if len(final['entries'])!=(2 if phase=='fresh' else 3) or len(final['archived'])!=(1 if phase=='fresh' else 0) or final['archive_issues']: raise ValueError('Archive round trip not completed')
+    folder=data/'archived-pack-instances'
+    if folder.is_symlink() or {p.name for p in folder.iterdir()}!=({identity} if phase=='fresh' else set()): raise ValueError('Unexpected archive tree')
+    if phase=='fresh' and (data/'pack-instances'/identity).exists(): raise ValueError('Archive left duplicate source instance')
+    if phase!='fresh' and not (data/'pack-instances'/identity/'game/saves/archive-world/sentinel.txt').is_file(): raise ValueError('Restore lost mutable world')
 
 
 def run(binary, data):
@@ -197,7 +214,11 @@ def run(binary, data):
     (broken/'keep.txt').write_bytes(b'incomplete fixture must remain unchanged')
     (data/'selected-pack-instance.json').write_bytes(b'broken json')
     for phase in PHASES:
-        if phase=='restore': (data/'selected-pack-instance.json').write_text(json.dumps('0'*64),encoding='utf-8')
+        if phase=='restore':
+            (data/'selected-pack-instance.json').write_text(json.dumps('0'*64),encoding='utf-8')
+            archived=list((data/'archived-pack-instances').iterdir())
+            if len(archived)!=1: raise ValueError('Expected one persisted archive before restore')
+            world=archived[0]/'game/saves/archive-world/sentinel.txt';world.parent.mkdir(parents=True);world.write_bytes(b'preserved mutable archive world')
         env = dict(os.environ, NOVA_NATIVE_SMOKE_DIR=str(data), NOVA_NATIVE_SMOKE_PHASE=phase)
         command = [str(binary)] + (['--offline'] if phase == 'cli' else [])
         completed = subprocess.run(command, env=env, capture_output=True, text=True, errors='replace', timeout=90)
@@ -226,10 +247,11 @@ def run(binary, data):
         if {p.name: p.read_bytes() for p in mods.iterdir()} != originals: raise ValueError('Custom JARs changed')
         if sentinel.read_text(encoding='utf-8') != 'retain-user-data': raise ValueError('Foreign world changed')
         verify_preparation(data, value['override_prepared'])
-        verify_instance(data, value['installed_instance'], value['instance_plan'], phase, expected_count=4)
-        verify_optional_instance(data, value['optional_instance'], value['optional_choice'])
+        verify_instance(data, value['installed_instance'], value['instance_plan'], phase, expected_count=3 if phase=='fresh' else 4)
+        verify_optional_instance(data, value['archive_entry'] if phase=='fresh' else value['optional_instance'], value['optional_choice'],archived=phase=='fresh',mutable_world=phase!='fresh')
         verify_plain_instance(data, value['plain_instance'], value['plain_choice'])
         verify_recovery(data,value,phase)
+        verify_archive(data,value,phase)
         print(f'PASS real native UI/IPC: {phase}, persistent settings, local profiles and twelve offline gates', flush=True)
 
 
