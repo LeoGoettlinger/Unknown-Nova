@@ -4,11 +4,10 @@
 
 ## Aktueller Arbeitsstand
 
-- Neuer Arbeitsstand: Offline-Deklarationsdiagnose gespeicherter Standard-Zusatzmods. Neue native Abnahme ausstehend; letzter vollständig bestätigter Quellstand `feb498e`.
+- Aktiver Quellcode: `64f4999` – konservative Offline-Deklarationsdiagnose gespeicherter Standard-Zusatzmods, zusätzlich zu den zuvor vereinheitlichten Bestätigungsabläufen.
 - Lokal: **311 Tests** (123 Node, davon 24 clientkompilierte Svelte-Bedienungstests; 83 Launcher-Python; 105 Client-Python), UI-Build, npm-Audit und Diff-Prüfung erfolgreich.
-- Letzte bestätigte native Launcher-Matrix (`feb498e`, noch ohne neue Diagnose): [49300480340](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49300480340), **alle vier Jobs erfolgreich** (Windows/Linux/macOS plus Zielprüfung). Enthält native App-/Debugpaket-/Modrinth-/Import-/Offline-Neustartregressionen. Die gezielten Fokus-/Escape-Ereignisse bleiben clientkompilierte jsdom-Tests mit IPC-Doubles, keine physische Tastaturfreigabe.
-- Zuvor nachträglich bestätigter nativer Stand: `1f49e90`, [49296418492](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49296418492), alle vier Jobs erfolgreich. Enthält portablen Pinimport/-export einschließlich gerenderter Import-/Abbruch-/Offline-Neustartfixture.
-- Aktuelle [Spielmatrix 49300480320](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49300480320) auf `feb498e`: **8/9**. Öffentliche Windows-/Linux- und echte Linux-Packwelt-/Offline-Neustarttests bestanden; Mac Intel scheitert mit bestätigten GLFW-/Vulkanfehlern. Mac-Intel-Job `151694789410`: `GLFW_ERROR: 0x10009`, `VK_ERROR_INITIALIZATION_FAILED`, `Failed to allocate VkBuffer` erneut per Annotationen bestätigt. Native macOS-Launcherabnahme ist kein macOS-Spielerfolg.
+- Native Launcher-Matrix: [49306937442](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49306937442), **alle vier Jobs erfolgreich** (Windows/Linux/macOS plus Zielprüfung). Neue Rust-/Diagnose-/Drei-Prozess-/Debugpaketprüfungen samt unverändertem Datei-/Welterhalt und alle bisherigen Import-/Offline-Neustartregressionen bestanden. Gezielte UI-Ereignisse bleiben clientkompilierte jsdom-Tests mit IPC-Doubles, keine physische Tastaturfreigabe.
+- Aktuelle [Spielmatrix 49306937285](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49306937285) auf `64f4999`: **8/9**. Öffentliche Windows-/Linux- und echte Linux-Packwelt-/Offline-Neustarttests bestanden. Mac-Intel-Job `151716598303` erneut mit per Annotationen bestätigten `GLFW_ERROR: 0x10009`, `VK_ERROR_INITIALIZATION_FAILED`, `Failed to allocate VkBuffer`. Native macOS-Launcherabnahme ist kein macOS-Spielerfolg.
 
 ## Bereits vorhanden, mit begrenztem und dokumentiertem Umfang
 
@@ -18,6 +17,7 @@
 - Zusatz-JAR-Auswahl, aktive Zusammenstellung, lokale Auswahlbibliothek, Export/Import, Offline-Prüfung und getrennte Reparatur der installierten Clientversion.
 - Begrenzter `.mrpack`-Pfad: Vorschau, ausdrücklich gewählte/hashgeprüfte Downloads, optionale Clientmods, isolierte Instanzen, begrenzte Overrides, Startauswahl, beschädigungsfeste Diagnose und reversible Archivierung/Wiederherstellung. Keine allgemeine Archivextraktion oder Löschung von Welten.
 - Bewusste Modrinth-Suche und Versions-/Lizenzanzeige, lokale optionale Projektvorschläge, exakte Metadatenpins, gemeinsame Entwürfe mit begrenzter Abhängigkeits-/Konfliktprüfung, lokale Herkunftsbelege und gezielter Einzelversionswechsel.
+- Explizite Offline-Abhängigkeitsdiagnose der gespeicherten Standard-Zusatzmods: hashgebundene oberste Fabric-Metadaten, konservativer numerischer Teilvergleich und klare Ungeklärt-/Konflikthinweise. Keine automatische Auflösung, Downloads, Startblockade oder Gesamtfreigabe; verschachtelte Anbieter und nicht unterstützte Versionssyntax bleiben ungeklärt.
 - Benannte Offline-Pinsammlungen und portables JSON mit nativer Vorschau/Bestätigung. Pins sind keine aktuellen API-/Lizenz-/Kompatibilitätsnachweise; Laden, erneute Onlineprüfung, Downloads und Aktivierung bleiben getrennt.
 - Read-only-**Inject**-Ansicht für lokale Prozesse. Kein vorgetäuschtes Live-Injection-Ergebnis; ein Neustart ist kein Inject.
 
