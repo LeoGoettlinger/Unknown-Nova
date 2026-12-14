@@ -37,3 +37,12 @@ aside { overflow-y: auto; }
 .library-entry { padding: 16px; border: 1px solid var(--border, #28324b); border-radius: 12px; }
 .library-entry h3 { margin: 0; }
 .library-entry > code { display: block; overflow-wrap: anywhere; margin-bottom: 14px; }
+
+/* Inline confirmations remain non-modal: visible context focus, no Tab trap. */
+[data-confirmation-heading]:focus { outline: 2px solid #b9f1da; outline-offset: 5px; }
+main, .panel, .library-entry { min-width: 0; }
+.panel, .library-entry, button { overflow-wrap: anywhere; }
+.check input { flex-shrink: 0; }
+@media (forced-colors: active) {
+  [data-confirmation-heading]:focus { outline-color: Highlight; }
+}

@@ -171,3 +171,67 @@ test('client-compiled browser preview never turns DOM clicks into simulated nati
   }
   await runtime.tick();assert.deepEqual(calls,[]);assert.equal(query('[data-collection-import-id]'),null);
 });
+
+
+test('saved collection confirmations focus context, Escape cancels without IPC and returns focus to the exact trigger',async t=>{
+  const env=await environment(t);await env.ready();await click('[data-collection-list]');
+  for(const kind of ['load','remove']) {
+    const trigger=query(`[data-collection-${kind}="${ID}"]`);trigger.focus();await click(`[data-collection-${kind}="${ID}"]`);
+    const group=query('[data-collection-pending]'),heading=group.querySelector('[data-confirmation-heading]');
+    assert.equal(group.getAttribute('role'),'group');assert.equal(group.getAttribute('aria-labelledby'),heading.id);assert.equal(document.activeElement,heading);
+    assert.equal(query('[data-collection-confirm]').checked,false);assert.equal(query('[data-collection-apply]').disabled,true);
+    const tab=new dom.window.KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true});heading.dispatchEvent(tab);assert.equal(tab.defaultPrevented,false,'non-modal group must not trap Tab');
+    const escape=new dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true});heading.dispatchEvent(escape);await runtime.tick();await Promise.resolve();
+    assert.equal(escape.defaultPrevented,true);assert.equal(query('[data-collection-pending]'),null);assert.equal(document.activeElement,trigger);
+  }
+  assert.equal(env.calls.some(([cmd])=>['nova_modrinth_collection_load','nova_modrinth_collection_remove'].includes(cmd)),false);assert.deepEqual(rows(),[]);assert.equal(env.library.size,1);
+});
+
+test('import context receives focus, Escape cancels and editing outside the group does not steal focus',async t=>{
+  const env=await environment(t);await env.ready();await exportPins();
+  const trigger=query('[data-collection-import-preview]');trigger.focus();await click('[data-collection-import-preview]');
+  assert.equal(document.activeElement,query('#collection-import-heading'));
+  document.activeElement.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));await runtime.tick();await Promise.resolve();
+  assert.equal(query('[data-collection-import-id]'),null);assert.equal(document.activeElement,trigger);
+  await click('[data-collection-import-preview]');
+  const textarea=query('[data-collection-text]');textarea.focus();input(JSON.stringify(saved())+' ');await runtime.tick();await Promise.resolve();
+  assert.equal(query('[data-collection-import-id]'),null);assert.equal(document.activeElement,textarea);
+  assert.equal(env.calls.some(([cmd])=>cmd==='nova_modrinth_collection_import'),false);
+});
+
+test('Escape cannot dismiss an import prompt while its native action refresh is busy',async t=>{
+  const holds={},env=await environment(t,{holds});await env.ready();await exportPins();
+  const hold=deferred();holds.nova_pack_instances=hold;
+  query('[data-collection-import-preview]').focus();query('[data-collection-import-preview]').click();
+  await settle(()=>!!query('#collection-import-heading') && query('.shell').dataset.busy==='true','busy preview');
+  const escape=new dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true});query('#collection-import-heading').dispatchEvent(escape);await runtime.tick();
+  assert.equal(escape.defaultPrevented,false);assert.ok(query('[data-collection-import-id]'));
+  hold.resolve();delete holds.nova_pack_instances;await settle(()=>query('.shell').dataset.busy==='false');
+  query('#collection-import-heading').dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));await runtime.tick();
+  assert.equal(query('[data-collection-import-id]'),null);assert.equal(env.calls.some(([cmd])=>cmd==='nova_modrinth_collection_import'),false);
+});
+
+test('leaving a non-modal confirmation by navigation preserves the new keyboard focus',async t=>{
+  const env=await environment(t);await env.ready();await click('[data-collection-list]');await click(`[data-collection-load="${ID}"]`);
+  const navigation=query('[data-page="settings"]');navigation.focus();navigation.click();await runtime.tick();await Promise.resolve();
+  assert.equal(query('[data-collection-pending]'),null);assert.equal(document.activeElement,navigation);
+  assert.equal(env.calls.some(([cmd])=>cmd==='nova_modrinth_collection_load'),false);
+});
+
+test('failed confirmation falls back to main content instead of leaving focus on removed or disabled controls',async t=>{
+  const env=await environment(t,{failures:{nova_modrinth_collection_load:'Fixture: pin missing'}});await env.ready();await click('[data-collection-list]');
+  query(`[data-collection-load="${ID}"]`).focus();await confirmSaved();
+  assert.match(query('[role="alert"]').textContent,/Fixture: pin missing/);assert.equal(query('[data-collection-pending]'),null);
+  assert.equal(document.activeElement,query('#main-content'));assert.equal(query('.shell').dataset.busy,'false');assert.deepEqual(rows(),[]);
+});
+
+
+test('switching the open collection action resets approval and updates the keyboard return target',async t=>{
+  const env=await environment(t);await env.ready();await click('[data-collection-list]');
+  const load=query(`[data-collection-load="${ID}"]`);load.focus();await click(`[data-collection-load="${ID}"]`);await click('[data-collection-confirm]');
+  const remove=query(`[data-collection-remove="${ID}"]`);remove.focus();await click(`[data-collection-remove="${ID}"]`);
+  assert.equal(query('[data-collection-confirm]').checked,false);assert.equal(query('[data-collection-apply]').disabled,true);assert.equal(document.activeElement,query('#collection-action-heading'));
+  assert.match(document.activeElement.textContent,/Nur gespeicherte Metadaten entfernen/);
+  document.activeElement.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));await runtime.tick();await Promise.resolve();
+  assert.equal(document.activeElement,remove);assert.equal(env.library.size,1);assert.deepEqual(rows(),[]);
+});
