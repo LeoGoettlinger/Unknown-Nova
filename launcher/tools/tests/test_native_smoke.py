@@ -297,10 +297,12 @@ class DependencyReportEvidence(unittest.TestCase):
         artifact={'file':'Smoke-Extra.jar','sha256':'a'*64,'size':7}
         pack={'schema':1,'name':'Diagnostic','minecraft':'26.2','loader':'fabric','mods':[artifact] if nonempty else []}
         report={'scope':'saved_standard_selection','selection_sha256':hashlib.sha256(json.dumps(pack,separators=(',',':')).encode()).hexdigest(),'pack_name':'Diagnostic','target_versions':{'java':'25','minecraft':'26.2','fabricloader':'0.19.3'},'mods':[{'file':'Smoke-Extra.jar','id':'nova_smoke_extra','version':'1.0','aliases':[],'nested_jars':0}] if nonempty else [],'relations':[], 'version_mismatches':int(nonempty),'declared_breaks':int(nonempty),'conflict_hints':int(nonempty),'unresolved':2 if nonempty else 0}
-        rows=[('breaks','nova_smoke_extra','>=1','selected','Smoke-Extra.jar','1.0','matches','declared_break'),('conflicts','nova_smoke_extra','*','selected','Smoke-Extra.jar','1.0','matches','conflict_hint'),('depends','absent_mod','*','not_listed',None,None,'unknown','unresolved'),('depends','fabric-api','*','managed_unverified',None,None,'unknown','unresolved'),('depends','fabricloader','>=0.19.3','target_runtime',None,'0.19.3','matches','satisfied_subset'),('depends','java','>=99','target_runtime',None,'25','does_not_match','version_mismatch'),('depends','minecraft','>=26.2','target_runtime',None,'26.2','matches','satisfied_subset')]
+        rows=[('breaks','nova_smoke_extra','=1.x','selected','Smoke-Extra.jar','1.0','matches','declared_break'),('conflicts','nova_smoke_extra','1.X','selected','Smoke-Extra.jar','1.0','matches','conflict_hint'),('depends','absent_mod','*','not_listed',None,None,'unknown','unresolved'),('depends','fabric-api','*','managed_unverified',None,None,'unknown','unresolved'),('depends','fabricloader','^0.18','target_runtime',None,'0.19.3','matches','satisfied_subset'),('depends','java','>=99','target_runtime',None,'25','does_not_match','version_mismatch'),('depends','minecraft','~26.2','target_runtime',None,'26.2','matches','satisfied_subset'),('recommends','java','~25.1','target_runtime',None,'25','does_not_match','advisory'),('suggests','minecraft','26.x','target_runtime',None,'26.2','matches','advisory')]
         if nonempty:
             for kind,target,req,presence,file,version,matched,assessment in rows:
                 report['relations'].append({'file':'Smoke-Extra.jar','kind':kind,'target':target,'requirements':[req],'presence':presence,'provider_file':file,'provider_version':version,'version_match':matched,'assessment':assessment})
+            report['relations'].append({'file':'Smoke-Extra.jar','kind':'depends','target':'nova_smoke_extra','requirements':['2','1.0.*'],'presence':'selected','provider_file':'Smoke-Extra.jar','provider_version':'1.0','version_match':'matches','assessment':'satisfied_subset'})
+            report['relations'].sort(key=lambda row:(row['file'],row['kind'],row['target']))
         return {'dependencies':report},pack
 
     def test_saved_manifest_pin_and_all_declared_rows_are_independently_bound(self):
@@ -369,3 +371,20 @@ class SelectedDependencyEvidence(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             data=Path(tmp).resolve();value=NativeSmokeDriverChecks().result('fresh',data);value['instance_dependencies_checked']=False
             with self.assertRaises(ValueError):smoke.validate(value,'fresh',data)
+
+
+class FabricStableRangeEvidence(unittest.TestCase):
+    def test_native_evidence_requires_fabric_zero_major_and_tilde_rules_and_or_alternatives(self):
+        for target,field,changed in [('fabricloader','version_match','does_not_match'),('minecraft','requirements',['>=26.2']),('nova_smoke_extra','requirements',['1.0.*'])]:
+            with self.subTest(target=target):
+                value,pack=DependencyReportEvidence().fixture()
+                row=next(r for r in value['dependencies']['relations'] if r['kind']=='depends' and r['target']==target)
+                row[field]=changed
+                with self.assertRaises(ValueError):smoke.verify_dependencies(value,pack)
+
+    def test_advisory_range_mismatch_cannot_be_changed_into_a_hard_dependency_result(self):
+        value,pack=DependencyReportEvidence().fixture()
+        row=next(r for r in value['dependencies']['relations'] if r['kind']=='recommends')
+        self.assertEqual((row['requirements'],row['version_match'],row['assessment']),(['~25.1'],'does_not_match','advisory'))
+        row['assessment']='version_mismatch'
+        with self.assertRaises(ValueError):smoke.verify_dependencies(value,pack)

@@ -250,3 +250,8 @@ UI fragt nur nach bewusster Aktion ab, sendet keine Checkbox-Entwürfe und bezei
 ### Ausgewählte Instanz: gezielte manuelle Diagnoseabnahme (offen)
 
 Standarddiagnose und ausgewählte Instanz getrennt betätigen; bei isoliertem Optionspack müssen dessen Kopien/Instanz-ID und Kontextpin sichtbar sein. Nach bewusstem Instanzwechsel alten Bericht verwerfen. Defekte/veraltete Auswahl darf nicht automatisch Standarddaten anzeigen. Keine Download-/Start-/Aktivierungswirkung. Lokale DOM-/IPC- und Python-Prüfungen ersetzen keine physische Tastatur-/Screenreaderabnahme; native CI dieses Ausbaus auf `076e632` bestätigt ([49376801178](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49376801178), alle vier Jobs erfolgreich). Physische Bedienungs- und Mac-Spielabnahme bleiben offen.
+
+
+### Stabile Versionsbereiche (manuelle Bedienungsabnahme offen)
+
+Bereichsangaben müssen unverändert im Diagnosebericht erscheinen. Fabric-Caret auch bei Major 0, Tilde mit fester Major-/Minorlinie und begrenzte Endwildcards ausdrücklich von npm-Auslegung unterscheiden. Unbekannte Anbieter und nicht unterstützte Syntax nicht als kompatibel darstellen. Optionale Empfehlung mit abweichender Version bleibt Hinweis, kein zusätzlicher Startblocker. Die neuen automatisierten DOM-/IPC-Tests ersetzen keine physische Bedienungsabnahme.

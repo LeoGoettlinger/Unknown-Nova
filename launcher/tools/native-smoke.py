@@ -41,13 +41,16 @@ def verify_dependencies(value,pack,scope='saved_standard_selection'):
     expected_mods=[{'file':mod['file'],'id':identities[mod['file']],'version':'1.0','aliases':[],'nested_jars':0} for mod in sorted(pack['mods'],key=lambda mod:mod['file'])]
     if report.get('mods')!=expected_mods: raise ValueError('Unexpected dependency metadata sources')
     expected=[
-      ('breaks','nova_smoke_extra',['>=1'],'selected','Smoke-Extra.jar','1.0','matches','declared_break'),
-      ('conflicts','nova_smoke_extra',['*'],'selected','Smoke-Extra.jar','1.0','matches','conflict_hint'),
+      ('breaks','nova_smoke_extra',['=1.x'],'selected','Smoke-Extra.jar','1.0','matches','declared_break'),
+      ('conflicts','nova_smoke_extra',['1.X'],'selected','Smoke-Extra.jar','1.0','matches','conflict_hint'),
       ('depends','absent_mod',['*'],'not_listed',None,None,'unknown','unresolved'),
       ('depends','fabric-api',['*'],'managed_unverified',None,None,'unknown','unresolved'),
-      ('depends','fabricloader',['>=0.19.3'],'target_runtime',None,'0.19.3','matches','satisfied_subset'),
+      ('depends','fabricloader',['^0.18'],'target_runtime',None,'0.19.3','matches','satisfied_subset'),
       ('depends','java',['>=99'],'target_runtime',None,'25','does_not_match','version_mismatch'),
-      ('depends','minecraft',['>=26.2'],'target_runtime',None,'26.2','matches','satisfied_subset'),
+      ('depends','minecraft',['~26.2'],'target_runtime',None,'26.2','matches','satisfied_subset'),
+      ('depends','nova_smoke_extra',['2','1.0.*'],'selected','Smoke-Extra.jar','1.0','matches','satisfied_subset'),
+      ('recommends','java',['~25.1'],'target_runtime',None,'25','does_not_match','advisory'),
+      ('suggests','minecraft',['26.x'],'target_runtime',None,'26.2','matches','advisory'),
     ] if pack['mods'] else []
     fields=['kind','target','requirements','presence','provider_file','provider_version','version_match','assessment']
     rows=[{'file':'Smoke-Extra.jar',**dict(zip(fields,row))} for row in expected]
@@ -218,7 +221,7 @@ def run(binary, data):
     for name, mod_id in [('Smoke-Extra.jar', 'nova_smoke_extra'), ('Protected.jar', 'unknown-nova'), ('Optional-Local.jar', 'nova_smoke_optional')]:
         with zipfile.ZipFile(mods/name, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
             metadata={'schemaVersion':1,'id':mod_id,'version':'1.0','environment':'client'}
-            if name=='Smoke-Extra.jar': metadata.update(depends={'java':'>=99','minecraft':'>=26.2','fabricloader':'>=0.19.3','absent_mod':'*','fabric-api':'*'},breaks={'nova_smoke_extra':'>=1'},conflicts={'nova_smoke_extra':'*'})
+            if name=='Smoke-Extra.jar': metadata.update(depends={'java':'>=99','minecraft':'~26.2','fabricloader':'^0.18','absent_mod':'*','fabric-api':'*','nova_smoke_extra':['2','1.0.*']},breaks={'nova_smoke_extra':'=1.x'},conflicts={'nova_smoke_extra':'1.X'},recommends={'java':'~25.1'},suggests={'minecraft':'26.x'})
             archive.writestr('fabric.mod.json', json.dumps(metadata))
     originals = {p.name: p.read_bytes() for p in mods.iterdir()}
     index = {'formatVersion': 1, 'game': 'minecraft', 'versionId': 'native-1', 'name': 'Native Smoke Pack',

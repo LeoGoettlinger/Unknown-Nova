@@ -26,7 +26,7 @@ function environment(settings, options = {}) {
     if (command === 'nova_status') return {data_path: '/isolated-test', account, installed: null,
       settings: {...settings, offline_mode: options.cli || settings.offline_mode}};
     if (command === 'nova_modpack_status') return catalog();
-    if(command==='nova_modpack_dependencies') {const nonempty=pack.mods.length>0;return {scope:'saved_standard_selection',mods:nonempty ? [{}] : [],relations:nonempty ? Array(7).fill({}) : [],version_mismatches:nonempty ? 1 : 0,declared_breaks:nonempty ? 1 : 0,conflict_hints:nonempty ? 1 : 0,unresolved:nonempty ? 2 : 0};}
+    if(command==='nova_modpack_dependencies') {const nonempty=pack.mods.length>0;return {scope:'saved_standard_selection',mods:nonempty ? [{}] : [],relations:nonempty ? Array(10).fill({}) : [],version_mismatches:nonempty ? 1 : 0,declared_breaks:nonempty ? 1 : 0,conflict_hints:nonempty ? 1 : 0,unresolved:nonempty ? 2 : 0};}
     if(command==='nova_instance_dependencies') {
       if(args.expectedInstanceId!==(profile.instanceSelected ?? null) || profile.instanceCorrupt || args.expectedInstanceId==='0'.repeat(64)) throw 'Changed/invalid selection';
       const optional=profile.instanceSelected==='f'.repeat(64),nonempty=optional || pack.mods.length>0;

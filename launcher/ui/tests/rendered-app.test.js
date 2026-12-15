@@ -388,3 +388,19 @@ test('a valid native result is discarded if the final catalog refresh observes a
   instanceCatalog.selected=null;hold.resolve();delete holds.nova_status;await settle(()=>query('.shell').dataset.busy==='false');
   assert.equal(query('[data-dependency-report]'),null);assert.match(query('[role="alert"]').textContent,/nicht sicher zur angezeigten Spielinstanz/);
 });
+
+
+test('stable Fabric range help names zero-major caret and tilde semantics without claiming npm or full support',async t=>{
+  const env=await environment(t);await env.ready();
+  const panel=query('[data-dependency-inspect]').closest('section');
+  assert.match(panel.textContent,/gleiche Majorversion, auch bei 0/);assert.match(panel.textContent,/~1 bedeutet ~1.0/);
+  assert.match(panel.textContent,/a.x \/ a.b.x/);assert.match(panel.textContent,/1.2.3.x/);assert.match(panel.textContent,/nicht npm-SemVer/);
+  assert.equal(env.calls.some(([cmd])=>cmd.includes('dependencies')),false);
+});
+
+test('supported range syntax does not turn an advisory mismatch into a hard launch block',async t=>{
+  const report=dependencyFixture();report.relations=[{file:'Keep.jar',kind:'recommends',target:'java',requirements:['~25.1'],presence:'target_runtime',provider_file:null,provider_version:'25',version_match:'does_not_match',assessment:'advisory'}];report.unresolved=0;
+  const env=await environment(t,{dependencyResult:report});await env.ready();await click('[data-dependency-inspect]');
+  assert.match(query('[data-dependency-assessment="advisory"]').textContent,/Optionaler Hinweis/);assert.match(query('[data-dependency-assessment="advisory"]').textContent,/~25.1/);
+  assert.match(query('[data-dependency-summary]').textContent,/0 Versionsabweichungen/);assert.equal(env.calls.some(([cmd])=>cmd==='nova_play' || cmd.includes('download')),false);
+});
