@@ -84,12 +84,17 @@ jobs:
           gradle-version: '9.8.0'
           cache-read-only: false
       - name: Disposable virtual display (NOT physical hardware acceptance)
-        run: sudo apt-get update && sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 libasound2t64
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libasound2t64
       - name: Real Minecraft startup and native screen/search roundtrip (no world)
         working-directory: unknown-nova
         run: |
           set -o pipefail
-          timeout --signal=TERM --kill-after=15s 600s xvfb-run -a python3 tools/ci-command.py gradle --no-daemon -PnovaTarget=${{ matrix.target }} -PfoundationSmoke=true :fabric:runClient | tee "$RUNNER_TEMP/nova-foundation-smoke.log"
+          # Real software rendering on a disposable display, never physical GPU acceptance.
+          export LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_DRIVER=x11 SDL_VIDEODRIVER=x11 ALSOFT_DRIVERS=null
+          icd="$(find /usr/share/vulkan/icd.d -name '*lvp*.json' -print -quit)"
+          test -n "$icd" && test -f "$icd"
+          export VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd"
+          timeout --signal=TERM --kill-after=15s 600s xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX +render -noreset' python3 tools/ci-command.py gradle --no-daemon -PnovaTarget=${{ matrix.target }} -PfoundationSmoke=true :fabric:runClient | tee "$RUNNER_TEMP/nova-foundation-smoke.log"
           grep -q 'UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS:' "$RUNNER_TEMP/nova-foundation-smoke.log"
           if grep -q 'UNKNOWN_NOVA_FOUNDATION_SMOKE_FAIL:' "$RUNNER_TEMP/nova-foundation-smoke.log"; then exit 1; fi
       - uses: actions/upload-artifact@v4
