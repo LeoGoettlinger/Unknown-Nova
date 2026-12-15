@@ -5,6 +5,7 @@ pub mod modrinth;
 pub mod profiles;
 pub mod modpacks;
 pub mod injection;
+pub mod launch_failure;
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};

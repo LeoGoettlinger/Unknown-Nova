@@ -3,7 +3,7 @@ use anyhow::{ensure, Context, Result};
 use liquidlauncher_minecraft::{auth::MinecraftAccount, java::{DistributionSelection, JavaPackage}, launcher::{self, JavaRequirement, LauncherData, MinecraftInstallationOptions, StartParameter}, version::VersionProfile, HTTP_CLIENT};
 use minecraft_auth::{java::JavaAuthManager, msa::constants::JAVA_TITLE_ID};
 use serde::{Deserialize, Serialize};
-use std::{fs, path::PathBuf, sync::{atomic::{AtomicBool, Ordering}, Mutex}, io::Write};
+use std::{fs, path::PathBuf, sync::{atomic::{AtomicBool, Ordering}, Arc, Mutex}, io::Write};
 use tauri::{Emitter, Manager, State, Window};
 use tokio::sync::oneshot;
 use unknown_nova_core as core;
@@ -723,7 +723,7 @@ async fn nova_verify_files(state: State<'_, NovaState>) -> Result<FileVerificati
     Ok(FileVerification { managed_files: count, additional_mods: extras.len() })
 }
 #[derive(Clone)]
-struct Output { window: Window, token: String }
+struct Output { window: Window, token: String, signals: Arc<Mutex<core::launch_failure::Signals>> }
 impl Output {
     fn log(&self, value: &str) {
         let value = if self.token.len() > 4 { value.replace(&self.token, "[REDACTED]") } else { value.to_owned() };
@@ -798,7 +798,8 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
     let mods = [release.join("unknown-nova.jar"), release.join("fabric-api.jar")].into_iter()
         .chain(extra_mods).map(|p| p.to_string_lossy().to_string()).collect::<Vec<_>>().join(separator);
     let (sender, receiver) = oneshot::channel(); *state.stop.lock().unwrap() = Some(sender);
-    let output = Output { window, token: access_token.clone() };
+    let signals = Arc::new(Mutex::new(core::launch_failure::Signals::default()));
+    let output = Output { window, token: access_token.clone(), signals: signals.clone() };
     let jvm_args = vec![format!("-Dfabric.addMods={mods}")];
     #[cfg(debug_assertions)]
     let jvm_args = {
@@ -822,13 +823,17 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
         args
     };
     let parameters = StartParameter { launcher_name: "UnknownNovaLauncher", launcher_version: crate::LAUNCHER_VERSION, java_distribution, jvm_args, memory: preferences.memory_mb, auth_player_name: name, auth_uuid: uuid, auth_access_token: access_token, auth_xuid: String::new(), clientid: JAVA_TITLE_ID.to_string(), user_type: user_type.into(), keep_launcher_open: true, concurrent_downloads: 8, vanilla_integration: MinecraftInstallationOptions::default(), language: "de_de".into() };
-    let data = LauncherData { on_stdout: |o: &Output, bytes| { o.log(&String::from_utf8_lossy(bytes)); Ok(()) }, on_stderr: |o: &Output, bytes| { o.log(&String::from_utf8_lossy(bytes)); Ok(()) }, on_log: |o: &Output, text| { o.log(text); Ok(()) }, on_progress: |o: &Output, update| { let _ = o.window.emit("nova-progress", update); Ok(()) }, on_start: |o: &Output, pid| { let _ = o.window.emit("nova-running", pid); }, hide_window: |_| {}, data: Box::new(output), terminator: receiver };
+    let data = LauncherData { on_stdout: |o: &Output, bytes| { o.signals.lock().unwrap().observe(core::launch_failure::Stream::Stdout, bytes); o.log(&String::from_utf8_lossy(bytes)); Ok(()) }, on_stderr: |o: &Output, bytes| { o.signals.lock().unwrap().observe(core::launch_failure::Stream::Stderr, bytes); o.log(&String::from_utf8_lossy(bytes)); Ok(()) }, on_log: |o: &Output, text| { o.log(text); Ok(()) }, on_progress: |o: &Output, update| { let _ = o.window.emit("nova-progress", update); Ok(()) }, on_start: |o: &Output, pid| { o.signals.lock().unwrap().started(); let _ = o.window.emit("nova-running", pid); }, hide_window: |_| {}, data: Box::new(output), terminator: receiver };
     core::regular_path(&game)?;
     // Retain LiquidLauncher's byte counter/sampler for the active Nova UI too.
     let _speed_meter = data.start_speed_meter();
     let result = launcher::launch(&path.join("minecraft-cache"), &game, JavaRequirement { major: 25, preferred: None, packages: &packages }, profile, parameters, data).await;
     drop(offline_java);
-    result
+    // nova_stop takes this sender; preparation cancellation drops this future instead.
+    // Preserve the original error/exit status, enrich only failed, non-user-stopped games.
+    let user_stopped = state.stop.lock().unwrap().is_none();
+    let hint = signals.lock().unwrap().message(result.is_err(), user_stopped);
+    match hint { Some(hint) => result.map_err(|error| error.context(hint)), None => result }
 }
 #[tauri::command]
 async fn nova_play(window: Window, state: State<'_, NovaState>, offline: bool) -> Result<(), String> {

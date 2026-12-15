@@ -42,15 +42,15 @@ async function click(selector) {
 }
 function input(value) {const field=query('[data-collection-text]');field.value=value;field.dispatchEvent(new dom.window.Event('input',{bubbles:true}));}
 const rows=()=>[...document.querySelectorAll('[data-session-project]')].map(row=>[row.dataset.sessionProject,row.dataset.sessionVersion]);
-async function environment(t,{holds={},failures={},dependencyResult=null,contextResult=null,instanceCatalog={selected:null,entries:[],issues:[],archived:[],archive_issues:[],selection_error:null},modCatalog={directory:'/fixture/custom-mods/26.2',pack:{name:'Empty',mods:[]},files:[],library:[]}}={}) {
+async function environment(t,{holds={},failures={},account=null,dependencyResult=null,contextResult=null,instanceCatalog={selected:null,entries:[],issues:[],archived:[],archive_issues:[],selection_error:null},modCatalog={directory:'/fixture/custom-mods/26.2',pack:{name:'Empty',mods:[]},files:[],library:[]}}={}) {
   const calls=[],library=new Map([[ID,saved()]]);
   runtime.mockIPC(async(command,args)=>{
     calls.push([command,structuredClone(args)]);
     if(holds[command]) await holds[command].promise;
     if(failures[command]) throw failures[command];
-    if(command==='nova_status') return {settings:{memory_mb:4096,java_path:'',auto_update:false,offline_mode:true},account:null,installed:null,self_update_configured:false};
+    if(command==='nova_status') return {settings:{memory_mb:4096,java_path:'',auto_update:false,offline_mode:true},account,installed:null,self_update_configured:false};
     if(command==='nova_pack_instances') return structuredClone(instanceCatalog);
-    if(command==='nova_restore_account') return;
+    if(command==='nova_restore_account' || command==='nova_play') return;
     if(command==='nova_modpack_status') return structuredClone(modCatalog);
     if(command==='nova_instance_dependencies') {if(args.expectedInstanceId!==instanceCatalog.selected) throw 'Fixture: changed instance';assert.ok(contextResult);return structuredClone(contextResult);}
     if(command==='nova_modpack_dependencies') {assert.ok(dependencyResult,'dependency fixture required');return structuredClone(dependencyResult);}
@@ -418,4 +418,26 @@ test('suffix help explains ignored build precedence and explicit unknown identif
   const env=await environment(t);await env.ready();const panel=query('[data-dependency-inspect]').closest('section');
   assert.match(panel.textContent,/Buildkennungen beeinflussen die Reihenfolge nicht/);assert.match(panel.textContent,/16 Kennungsteile à 32 Zeichen/);assert.match(panel.textContent,/führenden Nullen/);assert.match(panel.textContent,/Wildcard-Suffixkombinationen/);
   assert.equal(env.calls.some(([cmd])=>cmd.includes('dependencies')),false);
+});
+
+
+test('failed game IPC preserves static advice and original exit status, escapes markup and never repairs automatically',async t=>{
+  const diagnostic='Startfehler-Hinweise (Ausgabeindikatoren, keine gesicherte Ursache; nichts automatisch verändert): [graphics_initialization] Grafikinitialisierung prüfen: Grafiktreiber prüfen. Process exited unsuccessfully: signal: 6 (SIGABRT). <img src=x onerror=alert(1)>';
+  const failures={nova_play:diagnostic};
+  const env=await environment(t,{account:{name:'Local_Nova',microsoft:false},failures});await env.ready();await click('[data-page="home"]');
+  await click('.launch');await settle(()=>query('[role="alert"]')?.textContent.includes('SIGABRT'),'failure visible');
+  assert.equal(query('[role="alert"] p').textContent,diagnostic);assert.equal(query('[role="alert"] img'),null);
+  assert.ok(query('.logs').value.includes(diagnostic));
+  assert.equal(query('.shell').dataset.busy,'false');
+  assert.ok(!env.calls.some(([command])=>/repair|download|modpack_apply|settings_save|nova_install/.test(command)));
+  delete failures.nova_play;await click('[data-page="home"]');assert.equal(query('.launch').disabled,false);await click('.launch');
+  await settle(()=>query('.shell').dataset.busy==='false','explicit retry finished');assert.equal(query('[role="alert"]'),null);
+  assert.equal(env.calls.filter(([command])=>command==='nova_play').length,2);
+});
+
+test('unknown failed game is shown verbatim without inventing a known cause',async t=>{
+  const env=await environment(t,{account:{name:'Local_Nova',microsoft:false},failures:{nova_play:'Process exited unsuccessfully: exit code: 7.'}});await env.ready();await click('[data-page="home"]');await click('.launch');
+  await settle(()=>query('[role="alert"]')?.textContent.includes('exit code: 7'),'unknown failure visible');
+  assert.equal(query('[role="alert"] p').textContent,'Process exited unsuccessfully: exit code: 7.');
+  assert.ok(!query('[role="alert"]').textContent.includes('graphics_initialization'));assert.equal(env.calls.filter(([cmd])=>cmd==='nova_play').length,1);
 });
