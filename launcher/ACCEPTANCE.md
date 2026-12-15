@@ -270,3 +270,10 @@ Originalversionen einschließlich Vorab-/Buildkennungen im Bericht sichtbar halt
 ### Windows: isolierte Packwelt (automatisiert bestätigt; physische Abnahme offen)
 
 CI-Pfad auf `812db91` bestätigt ([Job 152725941108](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49595127713/job/152725941108)): bewusst gewählter optionaler Harness, isolierte Welt, Archivierung/Wiederherstellung und Wiederöffnung derselben Instanz nach Launcher-Neustart. Quellen-/Instanz-/Release-/Java-/Harnessbelege müssen übereinstimmen. Native Offline-Gates sind keine OS-Netzwerkisolation. Physische Windows-Bedienungs-/Grafikabnahme bleibt separat; macOS-Packwelt-/Spielnachweis weiterhin offen.
+
+
+### Startfehler-Hinweise – begrenzter automatisierter Nachweis
+
+Stand `b17d845`: neue sieben Rust-Tests, bestehende native Drei-OS-Regressionen und UI-Tests in [49599817215](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49599817215) bestanden (alle vier Jobs). Zwei gezielte clientkompilierte UI-/IPC-Double-Tests beweisen Fehler-/Exitstatusanzeige, Textescaping, keine automatische Reparatur und ausdrücklichen erneuten Start, nicht die physische Bedienung. Vier Python-Quellverträge bleiben Verdrahtungsprüfungen. Lokal insgesamt 362 Tests plus Build/Audit (0)/diff erfolgreich.
+
+[Spielmatrix 49599817236](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49599817236): 9/10; Linux-/Windows-Spiel- und isolierte Archiv-/Welt-/Launcher-Neustartpfade bestanden. Mac-Intel-Spieljob `152742921090` weiterhin Grafikfehler; aktuelle Annotationen enthalten tatsächlich den nativen Spielstart-IPC-Fehler mit `[graphics_initialization]` und unverändertem Exitstatus 255. Nur Fehleranreicherung belegt, keine Behebung oder Mac-Spielabnahme. Statische Hinweise sind keine gesicherte Ursache, Reparaturerlaubnis oder allgemeine Modkompatibilität. Keine neuen Clientmodule, keine Release-/Konten-/Signierungsfreigabe.
