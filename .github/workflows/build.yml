@@ -27,7 +27,7 @@ jobs:
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.5.1'
+          gradle-version: '9.8.0'
       - name: Compile and execute independent Java contracts without game dependencies
         working-directory: unknown-nova
         run: |
@@ -52,7 +52,7 @@ jobs:
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.5.1'
+          gradle-version: '9.8.0'
       - name: Build own Fabric adapter (compilation is NOT game acceptance)
         working-directory: unknown-nova
         run: python3 tools/ci-command.py gradle --no-daemon -PnovaTarget=${{ matrix.target }} :fabric:build

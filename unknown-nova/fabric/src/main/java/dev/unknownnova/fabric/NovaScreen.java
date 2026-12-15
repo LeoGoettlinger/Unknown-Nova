@@ -6,7 +6,7 @@ import dev.unknownnova.core.ModuleRegistry;
 import dev.unknownnova.core.ModuleSearch;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -67,7 +67,7 @@ final class NovaScreen extends Screen {
         previous.active = page > 0;
         next.active = (page + 1) * size < found.size();
     }
-    @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         int side = Math.min(154, Math.max(88, width / 4));
         graphics.fill(0, 0, width, height, 0xff10121b);
         graphics.fill(0, 0, side, height, 0xff181b28);
@@ -76,7 +76,7 @@ final class NovaScreen extends Screen {
         graphics.drawString(font, resultCount + " Module · Seite " + (page + 1), side + 12, 50, 0xffb9bed4);
         if (resultCount == 0) graphics.drawString(font, "Keine passenden Module. Noch kein Donor-Port freigegeben.", side + 12, 72, 0xffb9bed4);
         graphics.drawString(font, font.plainSubstrByWidth(notice, Math.max(1, width - 20)), 10, height - 18, 0xffb9bed4);
-        super.render(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
     }
     @Override public boolean isPauseScreen() { return false; }
 }

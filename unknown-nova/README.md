@@ -12,7 +12,7 @@ Neuer eigenständiger Code. Der bisherige Client samt Quellcode, Assets, Tests u
 
 ## Bauen
 
-JDK **25**, Gradle **9.5.1**. Der lokale Agent besitzt derzeit keine Java-/Gradle-Toolchain; native Kompilierung wird durch CI geprüft.
+JDK **25**, Gradle **9.8.0** (26.3-Loom benötigt mindestens diese Version). Der lokale Agent besitzt derzeit keine Java-/Gradle-Toolchain; native Kompilierung wird durch CI geprüft.
 
 ```sh
 cd unknown-nova

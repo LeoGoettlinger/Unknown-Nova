@@ -13,10 +13,13 @@ def escape(text):
 if __name__=='__main__':
     if len(sys.argv)<2 or sys.argv[1] not in ('gradle','javac','java'): raise SystemExit('Only build tool invocations allowed')
     result=subprocess.run(sys.argv[1:],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
-    # Escape workflow control sequences in tool output; emit only our bounded annotation.
+    # Emit our bounded diagnostic FIRST: automatic compiler matchers otherwise
+    # consume GitHub's per-step annotation quota before the useful compiler text.
+    level='error' if result.returncode else 'notice'
+    text=result.stdout[-24000:]
+    for start in range(0,len(text),3000):
+        print('::'+level+'::'+escape(text[start:start+3000]),flush=True)
     print('::stop-commands::nova-build-output')
     print(result.stdout)
     print('::nova-build-output::')
-    level='error' if result.returncode else 'notice'
-    print('::'+level+'::'+escape(result.stdout[-24000:]))
     raise SystemExit(result.returncode)
