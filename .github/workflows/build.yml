@@ -28,6 +28,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.8.0'
+          cache-read-only: false
       - name: Compile and execute independent Java contracts without game dependencies
         working-directory: unknown-nova
         run: |
@@ -53,6 +54,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.8.0'
+          cache-read-only: false
       - name: Build own Fabric adapter (compilation is NOT game acceptance)
         working-directory: unknown-nova
         run: python3 tools/ci-command.py gradle --no-daemon -PnovaTarget=${{ matrix.target }} :fabric:build
@@ -80,6 +82,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.8.0'
+          cache-read-only: false
       - name: Disposable virtual display (NOT physical hardware acceptance)
         run: sudo apt-get update && sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 libasound2t64
       - name: Real Minecraft startup and native screen/search roundtrip (no world)
