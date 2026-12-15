@@ -6,7 +6,7 @@ def api = target == '26.2' ? '0.155.2+26.2' : '0.169.0+26.3'
 version = "${rootProject.version}+mc${target}"
 base { archivesName = 'unknown-nova' }
 layout.buildDirectory = layout.projectDirectory.dir("build/${target}")
-repositories { mavenCentral() }
+repositories { maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }; mavenCentral() }
 dependencies {
     minecraft "com.mojang:minecraft:${target}"
     implementation "net.fabricmc:fabric-loader:${loader}"
