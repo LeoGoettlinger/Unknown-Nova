@@ -255,3 +255,8 @@ Standarddiagnose und ausgewählte Instanz getrennt betätigen; bei isoliertem Op
 ### Stabile Versionsbereiche (manuelle Bedienungsabnahme offen)
 
 Bereichsangaben müssen unverändert im Diagnosebericht erscheinen. Fabric-Caret auch bei Major 0, Tilde mit fester Major-/Minorlinie und begrenzte Endwildcards ausdrücklich von npm-Auslegung unterscheiden. Unbekannte Anbieter und nicht unterstützte Syntax nicht als kompatibel darstellen. Optionale Empfehlung mit abweichender Version bleibt Hinweis, kein zusätzlicher Startblocker. Die neuen automatisierten DOM-/IPC-Tests ersetzen keine physische Bedienungsabnahme. Native Drei-OS-Abnahme auf `c41cb85` bestätigt ([49486926262](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49486926262), alle vier Jobs erfolgreich); Mac-Spielabnahme weiter offen.
+
+
+### Original-Fabric-Referenzvergleich (automatisiert bestätigt, kein physischer Nachweis)
+
+Quellstand `6cd93c8`, [native Drei-OS-Matrix 49580148968](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49580148968): originale hashgeprüfte Fabric-0.19.3-Prädikatklassen unverändert kompiliert, jeweils 10.071 Paare und expliziter Rust-Differentialtest bestanden. Bestimmte Antworten im Korpus stimmen überein; unbekannte Syntax/Anbieter und vollständige Abhängigkeitsauflösung bleiben außerhalb der Freigabe. Diese Referenzprüfung ersetzt weder physische Bedienung noch Konten-/Signierungs- oder Mac-Spielabnahme.
