@@ -21,6 +21,7 @@ final class NovaScreen extends Screen {
     private EditBox search;
     private Category category;
     private int page;
+    private String query = "";
     private int resultCount;
     private Button previous, next;
     private String notice = "Grundgerüst · 0 portierte Module · keine Bypass-Garantie";
@@ -30,12 +31,14 @@ final class NovaScreen extends Screen {
         int side = Math.min(154, Math.max(88, width / 4));
         search = addRenderableWidget(new EditBox(font, side + 12, 20, Math.max(40, width - side - 24), 20, Component.literal("Module durchsuchen")));
         search.setMaxLength(128);
+        search.setValue(query);
         search.setHint(Component.literal("Suche: Modul, Kategorie, Einstellung …"));
-        search.setResponder(value -> { page = 0; refreshRows(); });
-        addRenderableWidget(Button.builder(Component.literal("Alle Module"), b -> { category = null; page = 0; refreshRows(); }).bounds(10, 54, side - 20, 20).build());
-        int y = 78;
+        search.setResponder(value -> { query = value; page = 0; refreshRows(); });
+        int step = Math.max(14, Math.min(24, (height - 82) / (Category.values().length + 1)));
+        addRenderableWidget(Button.builder(Component.literal("Alle Module"), b -> { category = null; page = 0; refreshRows(); }).bounds(10, 50, side - 20, step - 2).build());
+        int y = 50 + step;
         for (var item : Category.values()) {
-            addRenderableWidget(Button.builder(Component.literal(item.name()), b -> { category = item; page = 0; refreshRows(); }).bounds(10, y, side - 20, 20).build()); y += 24;
+            addRenderableWidget(Button.builder(Component.literal(item.name()), b -> { category = item; page = 0; refreshRows(); }).bounds(10, y, side - 20, step - 2).build()); y += step;
         }
         previous = addRenderableWidget(Button.builder(Component.literal("Zurück"), b -> { if (page > 0) page--; refreshRows(); }).bounds(side + 12, height - 52, 72, 20).build());
         next = addRenderableWidget(Button.builder(Component.literal("Weiter"), b -> { page++; refreshRows(); }).bounds(Math.max(side + 88, width - 84), height - 52, 72, 20).build());

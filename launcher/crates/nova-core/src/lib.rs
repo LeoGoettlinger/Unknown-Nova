@@ -111,7 +111,11 @@ async fn manifest_from_catalog(client: &reqwest::Client, include_previews: bool,
             checksum(expected)?;
             let bytes = bounded(client, &url, MAX_MANIFEST).await?;
             ensure!(bytes.len() as u64 == asset.size && sha256(&bytes) == expected, "Release manifest integrity check failed");
-            let manifest: Manifest = serde_json::from_slice(&bytes)?; manifest.validate()?;
+            let manifest: Manifest = serde_json::from_slice(&bytes)?;
+            // A verified historical descriptor is never installable, but must not
+            // mask a later independent release merely by sharing this catalog.
+            if manifest.schema == 1 { continue; }
+            manifest.validate()?;
             ensure!(release.tag_name == format!("client-v{}", manifest.version), "Release tag mismatch");
             if latest.as_ref().is_none_or(|old| manifest.sequence > old.sequence) { latest = Some(manifest); }
         }

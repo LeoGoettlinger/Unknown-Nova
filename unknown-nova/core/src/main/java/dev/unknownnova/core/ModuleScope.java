@@ -12,6 +12,7 @@ public final class ModuleScope implements AutoCloseable {
         check();
         Objects.requireNonNull(resource);
         if (closed) throw new IllegalStateException("Scope already closed");
+        if (resources.size() >= 4096) throw new IllegalStateException("Resource limit");
         resources.push(resource);
         return resource;
     }
@@ -23,7 +24,7 @@ public final class ModuleScope implements AutoCloseable {
         Exception failure = null;
         while (!resources.isEmpty()) {
             try { resources.pop().close(); }
-            catch (Exception error) { if (failure == null) failure = error; else failure.addSuppressed(error); }
+            catch (Exception error) { if (failure == null) failure = error; else if (failure != error) failure.addSuppressed(error); }
         }
         if (failure != null) throw failure;
     }

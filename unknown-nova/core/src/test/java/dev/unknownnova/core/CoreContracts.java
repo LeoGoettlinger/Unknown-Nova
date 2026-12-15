@@ -39,6 +39,10 @@ public final class CoreContracts {
         rejects(() -> scope.own(() -> {}));
         var cleanup = new ArrayList<Integer>(); var broken = new ModuleScope(); broken.own(() -> cleanup.add(1)); broken.own(() -> { cleanup.add(2); throw new Exception("failed"); });
         try { broken.close(); throw new AssertionError(); } catch (Exception expected) { check(cleanup.equals(List.of(2, 1))); }
+        var repeated = new ModuleScope(); var same = new Exception("same instance");
+        var repeatedCleanup = new ArrayList<Integer>(); repeated.own(() -> repeatedCleanup.add(1));
+        repeated.own(() -> { throw same; }); repeated.own(() -> { throw same; });
+        try { repeated.close(); throw new AssertionError(); } catch (Exception expected) { check(expected == same && repeatedCleanup.equals(List.of(1))); }
         var flag = Setting.flag("enabled", "Enabled", false); flag.set(true); flag.reset(); check(!flag.value());
         var decimal = Setting.decimal("power", "Power", 1, 0, 2); rejects(() -> decimal.set(Double.NaN)); rejects(() -> decimal.set(Double.POSITIVE_INFINITY)); rejects(() -> decimal.set(3.0)); check(decimal.value() == 1);
         rejects(() -> definition("../bad")); rejects(() -> new ModuleDefinition("duplicate", "Name", "Description", Category.PLAYER, List.of(flag, flag)));
@@ -48,6 +52,14 @@ public final class CoreContracts {
         var thread = new Thread(() -> { try { ownerRegistry.register(new Probe("foreign-thread")); } catch (Throwable e) { threadFailure.set(e); } }); thread.start(); thread.join(); check(threadFailure.get() instanceof IllegalStateException);
         var nested = new ModuleRegistry(); nested.register(new ClientModule() { public ModuleDefinition definition() { return CoreContracts.definition("nested"); } public void onEnable(ModuleScope s) { nested.close(); } });
         nested.enable("nested"); check(nested.state("nested") == ModuleRegistry.State.FAULTED); nested.close();
+        var wrongSettingThread = new AtomicReference<Throwable>();
+        var thread2 = new Thread(() -> { try { flag.set(true); } catch (Throwable e) { wrongSettingThread.set(e); } }); thread2.start(); thread2.join(); check(wrongSettingThread.get() instanceof IllegalStateException);
+        var eventCleanup = new ModuleScope(); var mutationHub = new EventHub(); var dispatch = new ArrayList<Integer>();
+        var later = new AutoCloseable[1];
+        eventCleanup.own(mutationHub.listen(String.class, value -> { dispatch.add(1); try { later[0].close(); } catch (Exception e) { throw new IllegalStateException(e); } }));
+        later[0] = eventCleanup.own(mutationHub.listen(String.class, value -> dispatch.add(2)));
+        mutationHub.post("once"); check(dispatch.equals(List.of(1))); eventCleanup.close();
+        var recursion = new EventHub(); recursion.listen(String.class, value -> recursion.post(value)); recursion.post("bounded"); check(recursion.post(1).isEmpty());
         var empty = new ModuleRegistry(); check(empty.definitions().isEmpty()); empty.close();
         System.out.println("PASS " + checks + " independent core contracts; zero ported modules; no game test");
     }

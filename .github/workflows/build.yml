@@ -21,16 +21,21 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.5.1'
-      - name: Independent core lifecycle, cleanup, event and search contracts
+      - name: Compile and execute independent Java contracts without game dependencies
         working-directory: unknown-nova
-        run: gradle --no-daemon -PcoreOnly=true :core:check
+        run: |
+          python3 tools/ci-command.py javac --release 25 -encoding UTF-8 -d "$RUNNER_TEMP/nova-core" $(find core/src/main/java core/src/test/java -name '*.java')
+          python3 tools/ci-command.py java -ea -cp "$RUNNER_TEMP/nova-core" dev.unknownnova.core.CoreContracts
+      - name: Independent core Gradle check
+        working-directory: unknown-nova
+        run: python3 tools/ci-command.py gradle --no-daemon -PcoreOnly=true :core:check
   fabric:
     needs: [source-checks, core]
     strategy:
@@ -41,7 +46,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '25'
@@ -50,7 +55,7 @@ jobs:
           gradle-version: '9.5.1'
       - name: Build own Fabric adapter (compilation is NOT game acceptance)
         working-directory: unknown-nova
-        run: gradle --no-daemon -PnovaTarget=${{ matrix.target }} :fabric:build
+        run: python3 tools/ci-command.py gradle --no-daemon -PnovaTarget=${{ matrix.target }} :fabric:build
       - name: Verify independent JAR contents
         run: python3 unknown-nova/tools/verify-foundation.py --target ${{ matrix.target }}
       - uses: actions/upload-artifact@v4

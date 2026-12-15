@@ -14,7 +14,7 @@ public final class ModuleRegistry implements AutoCloseable {
         final ModuleDefinition definition;
         State state = State.DISABLED;
         ModuleScope scope;
-        Entry(ClientModule module) { this.module = module; this.definition = Objects.requireNonNull(module.definition()); }
+        Entry(ClientModule module, ModuleDefinition definition) { this.module = module; this.definition = definition; }
     }
     private final Thread owner = Thread.currentThread();
     private final LinkedHashMap<String, Entry> entries = new LinkedHashMap<>();
@@ -27,7 +27,11 @@ public final class ModuleRegistry implements AutoCloseable {
     private void check() { if (Thread.currentThread() != owner) throw new IllegalStateException("Wrong client thread"); }
     public void register(ClientModule module) {
         mutation(); if (closed) throw new IllegalStateException("Registry closed");
-        var entry = new Entry(Objects.requireNonNull(module));
+        Objects.requireNonNull(module);
+        ModuleDefinition definition;
+        callbackDepth++;
+        try { definition = Objects.requireNonNull(module.definition()); } finally { callbackDepth--; }
+        var entry = new Entry(module, definition);
         if (entries.size() >= 1024 || entries.putIfAbsent(entry.definition.id(), entry) != null)
             throw new IllegalArgumentException("Duplicate ID or registry full");
     }
