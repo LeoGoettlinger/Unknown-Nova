@@ -4,11 +4,10 @@
 
 ## Aktueller Arbeitsstand
 
-- Letzter vollständig nativ bestätigter Quell-/Nachweisstand: `57d7278` – begrenzte semantische Vorab-/Buildversionsdiagnose zusätzlich zu ^/~ und Endwildcards. Originalversionen bleiben sichtbar; stabile Version folgt ihren Vorabversionen, Buildkennungen beeinflussen die Reihenfolge nicht. 182 feste Vektoren und je 23.154 Original-Fabric-0.19.3-Vergleichspaare auf drei Systemen geprüft. Bestimmte Antworten stimmen im Korpus überein; unbekannte Anbieter/Formen bleiben unbekannt, kein allgemeiner Solver.
-- Aktueller Nachweisausbau: echter isolierter Windows-Packweltstart/Archiv-/Offline-Modus-Neustart zusätzlich zu Linux, gebundene Wiederöffnungsevidenz und gemeinsame gepinnte Mesa-CI-Action. Neue Abnahme noch ausstehend; produktives Verhalten unverändert.
-- Lokal: **356 Tests** (135 Node, davon 33 clientkompilierte Svelte-Bedienungstests; 116 Launcher-Python; 105 Client-Python), UI-Build, npm-Audit (0) und Diff-Prüfung erfolgreich. Separater Original-Java-/Rust-Referenztest zwingend in CI, nicht in normalen lokalen Offline-Tests.
-- Native Launcher-Matrix: [49590214378](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49590214378), **alle vier Jobs erfolgreich** (Windows/Linux/macOS plus Zielprüfung). Neue Rust-/Original-Java-Prüfungen, zwölf exakt erwartete native Diagnose-Relationszeilen in drei Prozessen sowie bisherige Debugpaket-/Offline-Neustartregressionen bestanden. Gezielte UI-Ereignisse bleiben clientkompilierte jsdom-Tests mit IPC-Doubles, keine physische Tastaturfreigabe.
-- Aktuelle [Spielmatrix 49590214364](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49590214364) auf `57d7278`: **8/9**. Öffentliche Windows-/Linux- und echte Linux-Packwelt-/Offline-Neustarttests bestanden. Mac-Intel-Job `152708130007` erneut mit per aktuellen Annotationen bestätigten `GLFW_ERROR: 0x10009`, `VK_ERROR_INITIALIZATION_FAILED`, `Failed to allocate VkBuffer`. Native macOS-Launcherabnahme ist kein macOS-Spielerfolg.
+- Aktiver Quell-/Nachweisstand: `812db91` – echter isolierter Windows-Packweltstart mit bewusst gewähltem optionalem Harness, Archivierung/Wiederherstellung und Wiederöffnung derselben gespeicherten Welt nach Launcher-Neustart bestätigt. Gebundener Create-/Restorekontext verhindert unbemerkten Instanz-/Release-/Modkopie-/Javawechsel. Produktiver Launcher unverändert; vorherige begrenzte Vorab-/Builddiagnose samt 23.154 Original-Fabric-Vergleichspaaren bleibt bestätigt.
+- Lokal: **356 Tests** (135 Node, davon 33 clientkompilierte Svelte-Bedienungstests; 116 Launcher-Python; 105 Client-Python), UI-Build, npm-Audit (0), Diff-Prüfung und YAML-Parsing erfolgreich.
+- Native Launcher-Matrix: [49595127767](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49595127767), **alle vier Jobs erfolgreich** (Windows/Linux/macOS plus Zielprüfung), einschließlich Rust-/Original-Java-/Drei-Prozess-/Debugpaketregressionen. Gezielte UI-Ereignisse bleiben clientkompilierte jsdom-Tests mit IPC-Doubles, keine physische Tastaturfreigabe.
+- Erweiterte [Spielmatrix 49595127713](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49595127713) auf `812db91`: **9/10**. Neuer [isolierter Windows-Packweltjob `152725941108`](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49595127713/job/152725941108), Linux-Packwelt mit loopback-only OS-Namespace, öffentliche Windows-/Linux-Spielstarts und übrige Jobs bestanden. Windows prüft native Offline-Gates, **keine OS-Netzwerkisolation**. Nur Mac-Intel `152725600588` erneut mit per aktuellen Annotationen bestätigten `GLFW_ERROR: 0x10009`, `VK_ERROR_INITIALIZATION_FAILED`, `Failed to allocate VkBuffer` fehlgeschlagen. Native macOS-Launcherabnahme ist kein macOS-Spielerfolg.
 
 ## Bereits vorhanden, mit begrenztem und dokumentiertem Umfang
 
@@ -35,7 +34,7 @@
 ### Eigentümer-/Hardware-/Releaseabnahme
 
 - Echtes berechtigtes Microsoft-Konto: Anmelden, Abbrechen/Ablaufen, OS-Speicherfehler, Wiederherstellung, Online-Erneuerung, Offline-Neustart und Abmelden auf den Zielsystemen.
-- macOS-Spiel auf echter unterstützter Intel-/Apple-Silicon-Grafik; isolierte Windows-/macOS-Packweltabnahme separat von öffentlichen Standardinstanztests.
+- macOS-Spiel auf echter unterstützter Intel-/Apple-Silicon-Grafik; isolierte macOS-Packweltabnahme weiterhin offen. Isolierter Windows-Packweltablauf jetzt automatisiert bestätigt, keine physische Windows-Grafik-/Bedienungsfreigabe daraus ableiten.
 - Physische Tastatur-/Screenreader-/DPI-/Kontrastabnahme; automatisierte DOM-Fokusereignisse ersetzen keine Eingabegeräte oder Assistenzsoftware.
 - Produktionspaket-/Recovery-/Proxy-/Dateisystemfehlerfälle im dokumentierten Umfang; Debugpakettests nicht als Produktionsfreigabe ausgeben.
 - Eigene Updater-/Authenticode-/Apple-Signierketten und Notarisierung über Eigentümergerät/Repository-Secrets. Keine Schlüssel im Chat oder Agent-Workspace erzeugen oder ablegen.
