@@ -98,6 +98,7 @@ jobs:
           name: nova-foundation-runtime-${{ matrix.target }}-NO-WORLD-NOT-A-RELEASE
           path: |
             ${{ runner.temp }}/nova-foundation-smoke.log
+            unknown-nova/ci-command.log
             unknown-nova/fabric/run/smoke/${{ matrix.target }}/logs/latest.log
             unknown-nova/fabric/run/smoke/${{ matrix.target }}/crash-reports/*.txt
           if-no-files-found: warn
