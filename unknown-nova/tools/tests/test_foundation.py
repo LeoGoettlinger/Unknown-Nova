@@ -62,6 +62,17 @@ class IndependentFoundationContracts(unittest.TestCase):
                 else:
                     with self.assertRaises(ValueError):verify.verify(path,'26.2')
 
+    def test_runtime_probe_is_separate_and_no_world_acceptance_claimed(self):
+        build=(ROOT/'fabric/build.gradle').read_text()
+        self.assertIn("gradleProperty('foundationSmoke')",build)
+        self.assertIn('build/smoke/${target}',build)
+        self.assertIn("sourceSets.main.java.srcDir 'src/smoke/java'",build)
+        self.assertNotIn('FoundationSmoke',(ROOT/'fabric/src/main/resources/fabric.mod.json').read_text())
+        workflow=(REPO/'.github/workflows/build.yml').read_text()
+        self.assertIn('UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS:',workflow)
+        self.assertIn('UNKNOWN_NOVA_FOUNDATION_SMOKE_FAIL:',workflow)
+        self.assertIn('no world',workflow)
+
     def test_publication_and_legacy_distribution_remain_blocked(self):
         for name in ['client-release.yml','preview-release.yml','launcher-release.yml']:
             workflow=(REPO/'.github/workflows'/name).read_text()

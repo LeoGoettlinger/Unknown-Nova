@@ -25,3 +25,24 @@ tasks.named('jar') {
     from(rootProject.file('LICENSE'))
 }
 tasks.named('sourcesJar') { from project(':core').sourceSets.main.allSource; from(rootProject.file('LICENSE')) }
+
+// Explicit disposable runtime probe. Never add this source set to the default distribution.
+if (providers.gradleProperty('foundationSmoke').map { it.toBoolean() }.getOrElse(false)) {
+    layout.buildDirectory = layout.projectDirectory.dir("build/smoke/${target}")
+    base { archivesName = 'unknown-nova-foundation-smoke-NOT-A-RELEASE' }
+    sourceSets.main.java.srcDir 'src/smoke/java'
+    tasks.named('processResources') {
+        inputs.property('foundationSmoke', true)
+        doLast {
+            def path = destinationDir.toPath().resolve('fabric.mod.json').toFile()
+            def json = new groovy.json.JsonSlurper().parse(path)
+            json.entrypoints.client.add('dev.unknownnova.fabric.FoundationSmoke')
+            json.custom.novaSmokeTest = true
+            path.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json))
+        }
+    }
+    loom.runs.client {
+        runDir "run/smoke/${target}"
+        programArgs '--width', '960', '--height', '600'
+    }
+}

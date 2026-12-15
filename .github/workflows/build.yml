@@ -63,3 +63,38 @@ jobs:
           name: nova-independent-foundation-${{ matrix.target }}-NOT-A-RELEASE
           path: unknown-nova/fabric/build/${{ matrix.target }}/libs/*.jar
           if-no-files-found: error
+  runtime-smoke:
+    needs: fabric
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ['26.2', '26.3']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.0'
+      - name: Disposable virtual display (NOT physical hardware acceptance)
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 libasound2t64
+      - name: Real Minecraft startup and native screen/search roundtrip (no world)
+        working-directory: unknown-nova
+        run: |
+          set -o pipefail
+          timeout --signal=TERM --kill-after=15s 600s xvfb-run -a python3 tools/ci-command.py gradle --no-daemon -PnovaTarget=${{ matrix.target }} -PfoundationSmoke=true :fabric:runClient | tee "$RUNNER_TEMP/nova-foundation-smoke.log"
+          grep -q 'UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS:' "$RUNNER_TEMP/nova-foundation-smoke.log"
+          if grep -q 'UNKNOWN_NOVA_FOUNDATION_SMOKE_FAIL:' "$RUNNER_TEMP/nova-foundation-smoke.log"; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nova-foundation-runtime-${{ matrix.target }}-NO-WORLD-NOT-A-RELEASE
+          path: |
+            ${{ runner.temp }}/nova-foundation-smoke.log
+            unknown-nova/fabric/run/smoke/${{ matrix.target }}/logs/latest.log
+            unknown-nova/fabric/run/smoke/${{ matrix.target }}/crash-reports/*.txt
+          if-no-files-found: warn

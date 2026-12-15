@@ -12,7 +12,7 @@ Neuer eigenständiger Code. Der bisherige Client samt Quellcode, Assets, Tests u
 
 ## Bauen
 
-JDK **25**, Gradle **9.8.0** (26.3-Loom benötigt mindestens diese Version). Der lokale Agent besitzt derzeit keine Java-/Gradle-Toolchain; native Kompilierung wird durch CI geprüft.
+JDK **25**, Gradle **9.8.0** (26.3-Loom benötigt mindestens diese Version). Der lokale Agent besitzt derzeit keine Java-/Gradle-Toolchain; beide nativen Zielkompilierungen und 42 Core-Verträge wurden in CI erfolgreich geprüft (`eadf122`); frische Runtime-Smokes separat verfolgen.
 
 ```sh
 cd unknown-nova
@@ -33,3 +33,13 @@ Die mitgelieferte Donut-Referenz enthielt selbst abgeleiteten Altcode, einschlie
 Vor jedem Port: Datei- und Abhängigkeitsherkunft prüfen, Lizenz bewahren, beide APIs separat kompilieren, Default-aus/Reset/Worldwechsel/Fehlerfälle testen und erst dann Registry/UI anbinden. UI-Bedienidee darf ähnlich sein; fremde Assets/Widgets werden nicht ungeprüft kopiert. Noch sind weder Donut noch alle drei Donor-Clients portiert. Keine Bypass-/Serverregel- oder Anti-Cheat-Garantie.
 
 Keine eigene Backend-/Servermod. Offline/lokale Nutzung und regulärer Einzelspieler bleiben Ziele; keine Tokens/Anmeldung im neuen Core. GPL-3.0-only für eigenen Code, siehe LICENSE.
+
+## Separater echter Start-/UI-Smoke
+
+CI führt beide Ziele unter einem wegwerfbaren virtuellen Linux-Display aus. Manuell mit vorbereiteter Grafik und Toolchain:
+
+```sh
+gradle --no-daemon -PnovaTarget=26.2 -PfoundationSmoke=true :fabric:runClient
+```
+
+Nur dieser opt-in-Build enthält `FoundationSmoke`; eigener Build-/Runpfad, eigener NOT-A-RELEASE-JAR-Name und markierte Testmetadaten. Prüft echten Clientstart, 30 UI-Extraktionsframes und programmatischen Suchwert-Roundtrip mit leerer Registry. Kein Welt-/Tastatur-/Screenshot-/Hardware-/Signierungsnachweis. Der Test beendet die wegwerfbare Spielinstanz selbst. Nicht als Spielmod verteilen.
