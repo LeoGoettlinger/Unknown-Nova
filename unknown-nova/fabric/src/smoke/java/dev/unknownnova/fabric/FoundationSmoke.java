@@ -23,11 +23,13 @@ public final class FoundationSmoke implements ClientModInitializer {
             try {
                 ticks++;
                 if (ticks > 1200) throw new IllegalStateException("Foundation smoke tick deadline");
-                if (screen == null && ticks > 40 && client.gui.screen() != null) {
-                    // Fresh disposable runs may show vanilla onboarding instead of TitleScreen.
-                    // This probe tests Nova, not completion of vanilla onboarding.
+                if (ticks > 40 && client.gui.screen() != null && (screen == null || client.gui.screen() != screen)) {
+                    // Initial resource loading can replace a previously opened screen with
+                    // vanilla onboarding. Reopen only in this disposable test instance.
+                    // Each new screen gets its own fresh extraction count and listener.
                     stage = "opening-nova-screen";
-                    modules = new ModuleRegistry();
+                    if (modules == null) modules = new ModuleRegistry();
+                    frames = 0;
                     if (!modules.definitions().isEmpty()) throw new IllegalStateException("Unexpected default modules");
                     screen = new NovaScreen(modules);
                     client.gui.setScreen(screen);
