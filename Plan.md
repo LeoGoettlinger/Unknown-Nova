@@ -19,8 +19,9 @@ Die alte Forderung „nur Launcher, noch keine Clientmodule“ wird durch diesen
 - [x] Typisierte validierte Settings und Metadatensuche ohne Werte-/Kontenindex.
 - [x] Eigener Eventhub mit deterministischer Reihenfolge, abmeldbaren Listenern, Rekursionsgrenze und isolierten Callbackfehlern.
 - [x] Dünner Fabric-Adapter, exakte getrennte Zielbuilds, eigener nativer Sidebar-/Kategorie-/Such-/Seiten-Screen unter `/nova`.
-- [ ] Neue Core-Verträge und beide Adapter tatsächlich durch CI kompilieren/ausführen. Build ist kein Spielnachweis.
-- [ ] Neue Spiel-/UI-/DPI-/Tastatur-/Weltwechseltests für beide Versionen. Right-Shift-Bindung, Settingeditoren, sichere Profile später ergänzen; derzeit **0 Donor-Module**.
+- [x] 42 neue Core-Verträge unter JDK 25 sowie beide Adapter und JAR-Grenzen durch CI erfolgreich geprüft. Build ist kein Spielnachweis.
+- [x] Frische echte Minecraft-Starts und eigene native UI mit 30 Extraktionsframes und programmatischem Suchwert für beide Versionen unter Linux-Softwaregrafik erfolgreich (Foundation-CI `49645377736`, Stand `8fdf050`). Keine Welt-/Hardwarefreigabe.
+- [ ] Echte Tastatur-/DPI-/Screenreader-/Weltwechseltests und `/nova` im Spiel für beide Versionen. Right-Shift-Bindung, Settingeditoren, sichere Profile später ergänzen; derzeit **0 Donor-Module**.
 
 ## Donut zuerst, anschließend Zusammenführung
 

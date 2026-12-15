@@ -12,7 +12,7 @@ Neuer eigenständiger Code. Der bisherige Client samt Quellcode, Assets, Tests u
 
 ## Bauen
 
-JDK **25**, Gradle **9.8.0** (26.3-Loom benötigt mindestens diese Version). Der lokale Agent besitzt derzeit keine Java-/Gradle-Toolchain; beide nativen Zielkompilierungen und 42 Core-Verträge wurden in CI erfolgreich geprüft (`eadf122`); frische Runtime-Smokes separat verfolgen.
+JDK **25**, Gradle **9.8.0** (26.3-Loom benötigt mindestens diese Version). Der lokale Agent besitzt derzeit keine Java-/Gradle-Toolchain; beide Zielkompilierungen und 42 Core-Vertragsprüfungen wurden in CI erfolgreich ausgeführt; auch beide frischen Runtime-Smokes sind inzwischen erfolgreich (`8fdf050`, Lauf `49645377736`), begrenzt auf Linux-Softwaregrafik ohne Welt.
 
 ```sh
 cd unknown-nova
@@ -36,7 +36,7 @@ Keine eigene Backend-/Servermod. Offline/lokale Nutzung und regulärer Einzelspi
 
 ## Separater echter Start-/UI-Smoke
 
-CI führt beide Ziele unter einem wegwerfbaren virtuellen Linux-Display aus. Manuell mit vorbereiteter Grafik und Toolchain:
+CI führt beide Ziele unter einem wegwerfbaren virtuellen Linux-Display mit expliziter Mesa-Softwaregrafik aus; beide Start-/UI-Smokes sind im Lauf [49645377736](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49645377736) erfolgreich. Manuell mit vorbereiteter Grafik und Toolchain:
 
 ```sh
 gradle --no-daemon -PnovaTarget=26.2 -PfoundationSmoke=true :fabric:runClient

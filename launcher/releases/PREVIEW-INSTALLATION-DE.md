@@ -1,5 +1,7 @@
 # Unknown Nova 0.1.0-preview.1
 
+> **Nur historisch – keine Installationsfreigabe für den unabhängigen Neubau.** Diese veröffentlichte Preview enthält die inzwischen verworfene Clientbasis und wird vom aktuellen Launcher über die Schema-1-Sperre nicht mehr installiert/gestartet. Releases wurden nicht nachträglich geändert; alte Launcher bleiben alte Programme. Für den neuen Client besteht noch keine öffentliche Releasefreigabe. Siehe [aktuellen Stand](../STATUS.md) und [Clientstatus](../../unknown-nova/STATUS.md).
+
 **Öffentliche Vorabversion, kein fertig abgenommenes Gesamtprodukt. Minecraft Java 26.2, Java 25, Fabric. 26.3 wird NICHT unterstützt. Keine echte Live-Injection. Die Zusammenführung aller Upstream-Funktionen ist unvollständig.**
 
 ## Launcher

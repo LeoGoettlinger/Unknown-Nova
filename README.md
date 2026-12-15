@@ -7,7 +7,7 @@ Auf Nutzerwunsch wurden die alte Clientimplementierung samt Assets/Tests und der
 ## Aktuell
 
 - [Eigenes Core-/Fabric-Grundgerüst](unknown-nova/README.md): Lifecycle, typisierte Settings, Events, Ressourcenbereinigung, kanonische Modul-IDs, Metadatensuche und selbst implementierte native UI unter `/nova`.
-- **Null portierte Donor-Module.** Separate Buildziele für Minecraft **26.2 und 26.3**, kein vermeintlicher Universal-JAR und noch keine neue Spiel-/UI-Freigabe.
+- **Null portierte Donor-Module.** Separate Buildziele für Minecraft **26.2 und 26.3**, kein vermeintlicher Universal-JAR. Beide Builds und frische Start-/UI-Smokes unter Linux-Softwaregrafik erfolgreich; noch keine Welt-/Modul-/Hardware-/Releasefreigabe.
 - Donut dient als gewünschte funktionale/visuelle Richtung, aber nicht als blind kopierbare Basis: die mitgelieferte Version enthielt selbst ausdrücklich abgeleitete Komponenten. [Hash-/Herkunftsaudit](provenance/donut-audit.json), noch keine Datei importfreigegeben.
 - Meteor/LiquidBounce bleiben unverbundene Referenzen. Noch sind nicht „alle drei Clients“ portiert. Zusammenführung erst nach einzelnen Herkunfts-, Versions- und Funktionsprüfungen.
 - [LiquidLauncher-basierter Nova-Launcher](launcher/README.md) bleibt unabhängig erhalten. **Nicht komplett abgeschlossen.** Alte Schema-1-Clientdistributionen sind für den neuen Stand gesperrt; Releasepipelines eingefroren. Keine alten Welten oder Nutzerprofile auf dem Benutzergerät gelöscht.

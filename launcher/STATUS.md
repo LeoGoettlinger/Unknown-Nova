@@ -5,9 +5,9 @@
 ## Vorrangiger Stand: unabhängiger Clientreset
 
 - Launcher/LiquidLauncher bleibt erhalten. Neue Clientdistributionen benötigen **Schema 2**; Schema 1 wird beim Katalog-/Installations-/Startpfad abgewiesen, nicht still migriert. Bestehende Benutzerdateien bleiben erhalten. Öffentliche Altpreviews und bereits installierte alte Launcher werden dadurch nicht nachträglich verändert.
-- Eigenes Clientgrundgerüst statt früherer Basis. Noch 0 Donor-Module. Beide Zielbuilds und neue echte Spiel-/UI-Abnahme ausstehend. Keine neue Freigabe aus alten Spieltests.
+- Eigenes Clientgrundgerüst statt früherer Basis. Noch 0 Donor-Module. Beide neuen Zielbuilds und frische Start-/UI-Smokes unter Linux-Softwaregrafik erfolgreich (Foundation-CI `49645377736`, Quellstand `8fdf050`). Keine Welt-/Donor-/Hardware-/Releasefreigabe und kein neuer 26.3-Launcher-Installationspfad daraus abgeleitet. Alte Spieltests bleiben getrennt.
 - Client-/Preview-/Launcher-Publikationsworkflows während des Neustarts ausdrücklich fail-closed. Keine alten Releaseartefakte automatisch als neue Basis verteilen.
-- Aktuelle lokale Resetprüfungen: 144 Node + 124 Launcher-Python + 5 neue Foundation-Python erfolgreich, UI-Build erfolgreich, npm audit 0. Neue Rust-Schema-Sperre wird separat durch 3-OS-CI geprüft; diese lokalen Ergebnisse sind keine native Freigabe.
+- Aktuelle lokale Resetprüfungen: 144 Node + 124 Launcher-Python + 8 neue Foundation-Python erfolgreich, UI-Build erfolgreich, npm audit 0. Neue Rust-Schema-Sperre und unveränderter aktiver Launcher zusätzlich in echter 3-OS-CI erfolgreich: [Lauf 49633856458](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49633856458), Quellstand `1c682cddd636f0866f40002bebba8345a5599140`, Linux `152862310272`, Windows `152862310646`, macOS `152862310372`, Zielverfügbarkeit `152862309616` jeweils erfolgreich. Enthält Core-/Compiler-/native UI-/Debugpaketprüfungen; keine Produktionssignierung, Kontofreigabe oder neue Client-/Weltfreigabe.
 
 ## Historischer Arbeitsstand vor dem Reset (nicht neue Clientabnahme)
 
