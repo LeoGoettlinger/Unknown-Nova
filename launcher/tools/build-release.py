@@ -55,11 +55,16 @@ def build(client, out, version, sequence):
     out.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(client) as jar:
         metadata = json.loads(jar.read('fabric.mod.json'))
-        if metadata['id'] != 'unknown-nova' or metadata['environment'] != 'client' or metadata['depends']['minecraft'] != '~26.2':
-            raise ValueError('Not the Unknown Nova 26.2 client')
-        for license_name in ('LICENSE_donut', 'LICENSE_meteor', 'LICENSE_liquidbounce'):
-            if not any(name.endswith(license_name) for name in jar.namelist()):
-                raise ValueError(f'Missing upstream license {license_name}')
+        if (metadata.get('id') != 'unknown-nova' or metadata.get('environment') != 'client'
+                or metadata.get('depends', {}).get('minecraft') != '=26.2'
+                or metadata.get('custom', {}).get('novaFoundation') != 1
+                or metadata.get('entrypoints', {}).get('client') != ['dev.unknownnova.fabric.NovaClient']):
+            raise ValueError('Not the independent Unknown Nova 26.2 foundation')
+        names = jar.namelist()
+        if (any('spectre' in name.lower() for name in names)
+                or 'dev/unknownnova/core/ModuleRegistry.class' not in names
+                or 'dev/unknownnova/fabric/NovaClient.class' not in names or 'LICENSE' not in names):
+            raise ValueError('Legacy or incomplete client; independent foundation required')
     shutil.copyfile(client, out / FILES[0])
     api_version = '0.155.2+26.2'
     api = get(f'https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{api_version}/fabric-api-{api_version}.jar')
@@ -94,7 +99,7 @@ def build(client, out, version, sequence):
             raise ValueError('Unexpected Temurin origin')
         packages.append({'vendor': 'temurin', 'os': os_name, 'arch': arch, 'archive': 'zip' if os_name == 'windows' else 'tar.gz',
                          'major': 25, 'version': assets[0]['version']['openjdk_version'], 'url': package['link'], 'sha256': package['checksum']})
-    manifest = {'schema': 1, 'version': version, 'sequence': sequence, 'minecraft': '26.2', 'fabric_loader': '0.19.3', 'java_major': 25,
+    manifest = {'schema': 2, 'version': version, 'sequence': sequence, 'minecraft': '26.2', 'fabric_loader': '0.19.3', 'java_major': 25,
                 'files': [artifact(version, out / name) for name in FILES], 'java_packages': packages}
     target = out / 'unknown-nova-release.json'
     target.write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')

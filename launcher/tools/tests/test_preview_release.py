@@ -73,15 +73,10 @@ class PreviewReleaseTests(unittest.TestCase):
         self.assertIn('option_env!("NOVA_RELEASE_CHANNEL") == Some("preview")', nova)
         self.assertEqual(nova.count('core::latest('), 0)
         workflow = (ROOT/'.github/workflows/preview-release.yml').read_text()
-        for target in stage.TARGETS:
-            self.assertIn(target, workflow)
-        self.assertIn('NOVA_RELEASE_CHANNEL: preview', workflow)
-        self.assertIn('needs: [verify, installers]', workflow)
-        self.assertNotIn(' --debug', workflow)
-        self.assertIn('--draft --prerelease', workflow)
-        self.assertIn('--draft=false --prerelease', workflow)
-        self.assertIn('unset NOVA_UPDATER_PUBLIC_KEY', workflow)
-        self.assertIn('"createUpdaterArtifacts":false', workflow)
+        self.assertIn('reset-publication-block', workflow)
+        self.assertIn('exit 1', workflow)
+        self.assertNotIn('contents: write', workflow)
+        self.assertNotIn('gh release', workflow)
 
     def test_launcher_versions_are_synchronized(self):
         import json

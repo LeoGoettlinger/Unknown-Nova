@@ -1,0 +1,1989 @@
+{
+  "schema": 1,
+  "source_commit": "641e182266bf5b8b9d4d85786f4d0dd13e23add2",
+  "source_path": "upstream/donut-client-main",
+  "decision": "Entire mixed-origin donor removed from checkout. No file approved for import. A hash or absence of a name is not proof of independent origin.",
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "344965075e040d60aefaa6f514e1bcd28daae6c9196d3a7f8f6aa307eba4b89e",
+      "size": 105,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "AUTOBUILDER.md",
+      "sha256": "b68fed4871da74c4b523425f2b01b52ac00755f07aa80aca007daf41f564012f",
+      "size": 7147,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "2b09ba55f2b4c79cb86fefe45685ac51a853307e07833c8f0c2f35927dbc306b",
+      "size": 1082,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "README.md",
+      "sha256": "67df4e1b0a2723399d674a8c8335955800986675723b15b48681433fb78e3fff",
+      "size": 2302,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "TESTING.md",
+      "sha256": "7cc9f50f5fd072a08d98b17ccb8be795901f403ee12423fcee3066968edf4309",
+      "size": 65592,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "build.gradle",
+      "sha256": "c4017c9b591f1120de2549d0eb51b0874160c402a9901399f7e112d9b0d7ea98",
+      "size": 9954,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "docs/blockesp.md",
+      "sha256": "8be2aa9d015f37a47b76a66385d33ba231eb510001642a7adad13eb271f54316",
+      "size": 4079,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "docs/name-hider-integration.md",
+      "sha256": "74854f5224d85bc85e51138add6b73f9d57ed8ed40996fb067c3eb065567f2eb",
+      "size": 1872,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "docs/screenshots/autobuilder-clickgui.png",
+      "sha256": "aad05009760081acea7ad6bdce35f17b45978ec4f2c03a3ae919932e0f61b75e",
+      "size": 332286,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "docs/screenshots/autobuilder-materials.png",
+      "sha256": "27ce06732c9a2f0bd98231f35771a7987597109fac90f4a18e457ce651abf2a7",
+      "size": 134820,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "docs/screenshots/autobuilder-preview.png",
+      "sha256": "048c7b72ce6f660b2e46744b9058e67cbfa1e447d79412a1f3043212b8f66bb0",
+      "size": 281408,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "docs/screenshots/autobuilder-world.png",
+      "sha256": "60b8f3e5a3ca29281b1fc1ccc759ac0fde4d4f7349b705ccf3b4638ff972c969",
+      "size": 467416,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "docs/sound-detector-block-inventory.md",
+      "sha256": "a4d327504e349dc7aad49c8e0e349d42da6a39b3c6dddd7254e385197864e18c",
+      "size": 28708,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "docs/sound-detector-implementation-plan.md",
+      "sha256": "1ac8571744d55ea5284fcce30d686b4074139d9ab437c1f4c36fc8190af4616c",
+      "size": 53424,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "docs/spectre-amethyst-port.md",
+      "sha256": "ad705f4187d4af56ef877ada3dbe3d8c51f164742e76ab50f9d0566a1884af96",
+      "size": 2244,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "docs/spectre-base-finder-port.md",
+      "sha256": "86c2a77676dbd829d30d704cc0f76a547fc8bfa289e2bcb08e59b6e92c68fbe9",
+      "size": 3332,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "docs/spectre-builder-light-port.md",
+      "sha256": "b7f5107adddf80283c43eaa241885d15578d514032e84b674798b06291b547f3",
+      "size": 4879,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "docs/spectre-visual-port.md",
+      "sha256": "a8c5acdc82c7773c6ae3ee0a7d01f7396ba847782c4703cb5205c87e502c458e",
+      "size": 3856,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "docs/staff-detector.md",
+      "sha256": "339a3b7bb844782375a56093cca62953cb03b027653bcd5023b1a9ac7f7ffe07",
+      "size": 9180,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "gradle/wrapper/gradle-wrapper.jar",
+      "sha256": "423cb469ccc0ecc31f0e4e1c309976198ccb734cdcbb7029d4bda0f18f57e8d9",
+      "size": 45633,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "gradle/wrapper/gradle-wrapper.properties",
+      "sha256": "9efd7948359a68d9c80aa8d5df1717af1415c440b59d493040d3cfbd13885383",
+      "size": 252,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "gradle.properties",
+      "sha256": "ac21056056efe669263f62f00c2ef87c221cd09c2bc89172f760f15347901602",
+      "size": 221,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "gradlew",
+      "sha256": "fb68debc1b1acf8ec55dc0d5e5495e1dedd0bd6b61f304bee61613eeb2bd9b92",
+      "size": 8618,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "gradlew.bat",
+      "sha256": "fedad02c18e266ec094995a5751b7fe1eb6e74f66bf75db64fae2e50eb22c234",
+      "size": 2896,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "settings.gradle",
+      "sha256": "66b10cc27f5c1d20ec45e526584998e00ac25064c999ce845ba307bd9e117fea",
+      "size": 186,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/DonutClient.java",
+      "sha256": "5b6dd32605b28c64eadbac41a884595faefed5b6d9c0b9b82c45e01268f38413",
+      "size": 19319,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/amethyst/AmethystScanner.java",
+      "sha256": "512728e6b7dd95961409bdf8676ef8a61f99fc988dd8abf744dd6fde4622a05a",
+      "size": 14219,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/autobuild/AutoBuilderController.java",
+      "sha256": "54fc22dd6391f9eeba1fd7bc8346f1a9dcb47ad0e70aabe23fec4f608071c515",
+      "size": 35951,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/autobuild/BuilderNavigator.java",
+      "sha256": "b870f2e0722965884ed2c52394993e2d6c9b21f315a74455303b7d6e4f2ae17f",
+      "size": 7771,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/autobuild/BuilderPathfinder.java",
+      "sha256": "2c162ffb7ccc5836a23867692ea4fa96581568eb6f36c684bf89aadaf9bf663a",
+      "size": 2920,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/autobuild/LitematicLoader.java",
+      "sha256": "677446a41074ad94f22a803b9372df77eb1cf3c73ca0227f63db8975b4d2798d",
+      "size": 16519,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/autobuild/MaterialTracker.java",
+      "sha256": "74cb375de3a0eca2a2ba138835b32f710b10fadd4e3ecc0a4b491d8fb301946c",
+      "size": 19023,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/autobuild/PlacementPlanner.java",
+      "sha256": "168964a885a89f317321ddbbd775fff901be101f6d8467a41435010a452500e7",
+      "size": 8222,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/autobuild/PlacementTransform.java",
+      "sha256": "601af26a9ee86bc4db03a03bf958359eb8986eee947b4ddc45cb75289c67ed6d",
+      "size": 1316,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/autobuild/Schematic.java",
+      "sha256": "1898c3a47060399372903773d44a98a2dfc9eddfce34684d4a44cd69b622d0f0",
+      "size": 1551,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/blockesp/BlockEspController.java",
+      "sha256": "da4c67f8ef1f1ccbc9f2f86ddfe823bef11e908b5591b295a21962efefb90d1c",
+      "size": 8859,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/blockesp/OreMarker.java",
+      "sha256": "c386701607c53c794c011f36744bf07f108f55e5cb46d3ec94aac11d01aef2c5",
+      "size": 583,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/blockesp/VanillaOreGenerator.java",
+      "sha256": "0be3e11aea6663bdff81723fe6ec3ffca7bf223849b56dce1681619463a79595",
+      "size": 12690,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/chunkfinder/ActivityClues.java",
+      "sha256": "a3db568e222e19bed98dd4bc9fb4f19c4ee10b6f1f1f5784ea2215ec61482e4e",
+      "size": 2700,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/chunkfinder/ChunkFinderScanner.java",
+      "sha256": "a166b6a6f5b970a7d47133c29a82b0482af0aeafa3419a44b7ed727524e318c8",
+      "size": 25678,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/chunkfinder/GeodeGlowScan.java",
+      "sha256": "940ea6422865025c1db4cfca3e28393451b55c11bb2005991272dbd3a8f957b7",
+      "size": 5276,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/chunkfinder/SuspectObjects.java",
+      "sha256": "a07e3cbfb423af9aedf168b6ad1031bacdc26f9be8dbe9b26464050e4fa50fc7",
+      "size": 8396,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/combat/AimAssistController.java",
+      "sha256": "ea4a3bd918aa6750ec5e17a9e616cf394d0478ec5e594d409b07e4ffff5ad634",
+      "size": 7043,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/combat/AnchorGuard.java",
+      "sha256": "3a30d5848ae8b6ddcbe0c57b1e8c97dcdc69195d6abac700c09403538cb6dd27",
+      "size": 8389,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/combat/AnchorMacroController.java",
+      "sha256": "d84ea41cd9508b4fe94dac828824b45c97ae916fe7a59ee1ab38146a50bcb68a",
+      "size": 20841,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/combat/AutoTotemController.java",
+      "sha256": "c264a209fdb13d6a8bb5fc7924b6bdb67a4d017c7b32c366bcd1342caab6c822",
+      "size": 10449,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/combat/CrystalAuraController.java",
+      "sha256": "756f8aba9153e50b9da368029a568a4264de8f5fd171d78393dc8b7c28924fce",
+      "size": 1980,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/combat/CrystalAuraManual.java",
+      "sha256": "f55148c7dde761f03ed544baac32209640d106c52cd91ff8e653dda7cc92a1b3",
+      "size": 10630,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/combat/TriggerbotController.java",
+      "sha256": "bface93cf168965d95f3dd85d1792e3c8d7b53c5262e0664450cc863a706f4e2",
+      "size": 8449,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/AimAssistSettings.java",
+      "sha256": "15ae4f17ad186a8efe11a8962d2ea4bf8b5143449ffdb07e904a07989a715067",
+      "size": 1086,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/AmethystSettings.java",
+      "sha256": "0ba98c9fc1b732ffa43e6edbbb791c1b25613eca1fd3df7d627583fb9a1ea3e8",
+      "size": 523,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/AnchorMacroSettings.java",
+      "sha256": "b09f5ecde95c082119a8318b83a418bad8f22bb24c5bfe5e71c2bfceee4e59d6",
+      "size": 1319,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/AutoBuilderSettings.java",
+      "sha256": "6b09072506436f0f1163ee5e0f5361ffc9498ef3058b74bd11c604b29323de71",
+      "size": 419,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/AutoTotemSettings.java",
+      "sha256": "fed1c458aea4c370666584b21c05299a210df8b9a490b9a05e1db944c9b34ee2",
+      "size": 841,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/BlockEspSettings.java",
+      "sha256": "9c1ddf19e2ea4a9b0dc1c88f1dff786e19feb7692cb31089c012b799066e7afa",
+      "size": 1308,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/ChunkFinderSettings.java",
+      "sha256": "380ecf8074e93d9f19b24a5698aeec3d933d059289b24e04d94cad2e521eebe5",
+      "size": 3558,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/ClickGuiStyle.java",
+      "sha256": "32057e6f73644a8a4ed371f4b40e4b4757e80c292a15b2b91c7e0371974ff669",
+      "size": 1260,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/ClientConfig.java",
+      "sha256": "3e7d5ef717a4439894bdabf297f035b67f94ba43f1e8d557abdb53493046ffab",
+      "size": 4933,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/ConfigProfileStore.java",
+      "sha256": "3baffe323b5a42302050ff2e12dff4a056ab58da8f9afc272a2a5d46e564b038",
+      "size": 11678,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/ConfigStore.java",
+      "sha256": "0ca043759dd895bcfca2db8554d2e5992dae3f4daf4ef0ebd371d8580199c384",
+      "size": 2913,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/CrystalAuraSettings.java",
+      "sha256": "1dc1b28134a3d8a27235d1bed3598c53925b5fb25af875c02dc4189b30da1bb3",
+      "size": 1747,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/DonutConfigPaths.java",
+      "sha256": "3875d7a38f58d81177098d4ccf7624226c5a63f6a3c4e8b9464ee9f4d9a77885",
+      "size": 2211,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/FlySettings.java",
+      "sha256": "2518b7a8564fb9159e7406d7644dcce581f5b5a0ad3750eb627e957f66f4cbba",
+      "size": 216,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/FreecamSettings.java",
+      "sha256": "2a273b49e846022eb2f53b617c36789497915b6c9ccf39e0007b1329af860877",
+      "size": 512,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/FullbrightSettings.java",
+      "sha256": "cd775177f4760dd7b939e54b7c9584c62551490920259fff52fc20520a790b7f",
+      "size": 149,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/HotbarSettings.java",
+      "sha256": "d54fca6bff4f1c0ae29d5b545046b8c6a555b9d2983086372a4571ad6377a946",
+      "size": 464,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/LightDebugSettings.java",
+      "sha256": "4af8652fe6a00d1fefc37aba8fb198ffee60f9ae6a72f86c584868f4fa843d8e",
+      "size": 424,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/NameHiderSettings.java",
+      "sha256": "12e069002ba4e0811309a7d1acb8e2b2fa1aa2b0e64e526ee4b8f9328708d517",
+      "size": 276,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/PlayerEspSettings.java",
+      "sha256": "4dede0092fa0aa79034bb9347826a4fd19ef8b410518f9dab068c9b0990adc1f",
+      "size": 520,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/ProgressBarSettings.java",
+      "sha256": "506993364128206e7d77e876330f1b9e317608ec4580268a1c7010dbad6a474e",
+      "size": 1648,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/ProgressTimerSettings.java",
+      "sha256": "dada36ad620e8cf8c7a822f18be6cd8d6f1b98edccc00bd978985cec4653835a",
+      "size": 684,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/SoundDetectorSettings.java",
+      "sha256": "90d5c1c770209ef58c51dc0b91d227c302b642b72b936990afb24abdd411fc03",
+      "size": 13646,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/StaffDetectorSettings.java",
+      "sha256": "db49d845e909fbc79aab6e29b83a4a2077910ebec0b46621c87627e1ec32fc09",
+      "size": 4959,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/TimeChangerSettings.java",
+      "sha256": "a1f67713ed4d3d377621ef23a075b78635619f085648b1979895ab6ef8d5d691",
+      "size": 307,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/TriggerbotSettings.java",
+      "sha256": "798fdd8f4c5a4e8b397a3cf4dd9aa3b846921910d7cbc51fa37bdb7b07639865",
+      "size": 816,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/fly/FlyController.java",
+      "sha256": "0b76309c8744cfff0b7ac29a3204433e8d53d9a89f3b8cb2e5baa266d37e7ae3",
+      "size": 10164,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/freecam/FreecamController.java",
+      "sha256": "656c0c4922b46ece83fb44ae3c52a94975a861308b69af121df7c97317a465ba",
+      "size": 6372,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/fullbright/FullbrightController.java",
+      "sha256": "ffa8dabec5856f0543c34fa6848e707e591d550fb9d377e9ef32ed6f2860169c",
+      "size": 1380,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/AutoBuilderHud.java",
+      "sha256": "9b7c040582b75153ba43bd2e9eb0bbd4f701971ec6466aefc41cbc6cfebb63c8",
+      "size": 1771,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/AutoBuilderScreen.java",
+      "sha256": "d8622e9a05b840775ca9166bb42b36ed51a13d878202632670fab9e8e455ec05",
+      "size": 41255,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/BaseFinderPanel.java",
+      "sha256": "6febb26a8bbc90843d83d39fa6e67f0fb82728924d7da7af9d5a5901629cdcc4",
+      "size": 10277,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/BlockEspHud.java",
+      "sha256": "9e0d88e6e14b0fc4389b2f007044eb8c5e35009a4366812b2ab22805ba365aff",
+      "size": 2256,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/BlockEspSeedScreen.java",
+      "sha256": "a76601ba1188bc63392ca159c9cd808e23533b9cf94414a8228c3f281c2997dc",
+      "size": 2653,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/ClickGuiParticles.java",
+      "sha256": "0cdc193d4fe691982a0fd4197a3b267eeb7f075001b35ef85214c3006186722a",
+      "size": 3648,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/ConfigProfilesPanel.java",
+      "sha256": "aac44e734e5f36a8a26150e01710bf1433ce5a90230b1272751b540e2fdab481",
+      "size": 30948,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/CrystalAuraFriendsScreen.java",
+      "sha256": "71105252c2b0e10722c41c8eaa10d9e051d5427d86afb4c625247eb8c1c0542a",
+      "size": 2420,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/DonutLogo.java",
+      "sha256": "656c9e880085246e9c56b53e31d89cbb74d6da761a28c6372117e0a478c98a35",
+      "size": 9310,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/DonutScreen.java",
+      "sha256": "6e2ec924829ac8f34daa30f64d13b04a0d3de5d741b72e603d690a29b28623ec",
+      "size": 132235,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/GlassPanel.java",
+      "sha256": "3a3df590aca18b146d38b48af87188f55707732ab7ac10a8507840803445a025",
+      "size": 9603,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/ModuleArrayList.java",
+      "sha256": "e8b48e4c2c49c40ff15027746f05abace0846833410fc36f8f3a78c23b4d8254",
+      "size": 8461,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/ProgressBarEditorScreen.java",
+      "sha256": "1fb4b5a7977f94925792a11f7bb6d3cc3f118bba7d15f066c29879096a42b471",
+      "size": 4900,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/ProgressBarHud.java",
+      "sha256": "616e82a6d42c09ee333c09ab10cd4db9105203868062a5058786e5a5ced82ad6",
+      "size": 7343,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/ProgressBarShader.java",
+      "sha256": "d545ce710e349b02904f8b0cb9ce3211c80b702c6d0f1f74786a4bf656acc650",
+      "size": 6281,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/SchematicModelPreview.java",
+      "sha256": "d055cac5957185ffe0c481cf1162ffe04a297dd969e7d8f8adab845ddb953593",
+      "size": 6682,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/SmoothGeometry.java",
+      "sha256": "ae49912a833aa31bfc917fd4040c15606f33c3701c05f6c2e8f324e223240c93",
+      "size": 12972,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/SoundAlertEditorScreen.java",
+      "sha256": "0cbe398e36c032d4905a1d6fe0e2b093bbad45fd6a23dc036cd657a6c1f2f9bc",
+      "size": 4287,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/SoundAlertHud.java",
+      "sha256": "cbe09689118d488adebe68342ba24ad271a1931140677fe508c5fe2d4a860f75",
+      "size": 12037,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/SoundHistoryScreen.java",
+      "sha256": "c69d43903725c1cf73ed88c5ea452dba80ac00ff67e6493b876b30637125b592",
+      "size": 6963,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/SoundIncidentScreen.java",
+      "sha256": "4f8c2807116bbf1834836b3c40fe9eeb2dc29800b9aebe14705e2cf2029e53e0",
+      "size": 4100,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/SoundRuleFormScreen.java",
+      "sha256": "d4604c62b1bd29ec73380eb09357a757a0a878b38df6e68c5e92b93dc373d7c0",
+      "size": 5655,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/SoundRulesScreen.java",
+      "sha256": "661dcbb08c0859baf6e8360cf024b5c4432ae990f8fefd7aa20a8f181fbd36e7",
+      "size": 4542,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/SoundSettingsJsonScreen.java",
+      "sha256": "c0b7e3a3317e70d9685bec23cfbe9478d09c6b2845e37980f919034af496f787",
+      "size": 4045,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/SoundSettingsScreen.java",
+      "sha256": "9e4da3a53ae06413d5fb8d390978555925e611c4a9e04512eeb1566550bd5c1e",
+      "size": 10094,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/SpectreMascotArt.java",
+      "sha256": "5fd62f5e3d351fbea558f55f634b59a01aa838e94a4aed3968118d62672a38d0",
+      "size": 25703,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/SpectreMascotCanvas.java",
+      "sha256": "bf071739c72e6e8567f35af494e52d10e46eb8dd3a2957960db36cbe5ef8ca3b",
+      "size": 5622,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/SpectreMascotCatalog.java",
+      "sha256": "b4ee3b53d60f7a8c47a15ba61b852f9be89f7b1069ca2c5572de2cd31e5e1441",
+      "size": 13407,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/SpectreMascotCloth.java",
+      "sha256": "70c53c0d482c85965336d62ffb2e1aef6987c4da0456bd404634062ae3e5ba46",
+      "size": 3090,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/SpectreMascotFocus.java",
+      "sha256": "4d2bdde4f1a4da10c79ae9b0f5604a692b3f27df1c6be76166d5aae6e92aa925",
+      "size": 1707,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/SpectreMascotMesh.java",
+      "sha256": "b143da64b2b360804c1c686fea239dcb8b1c28ede2bbd3349334dea84ff73c03",
+      "size": 2548,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/SpectreMascotRig.java",
+      "sha256": "15fa2976b380d04c473f92d9f0e2ad0502de4b0a4e1b4a0d53647c4289e2fffc",
+      "size": 24115,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/StaffDetectorHud.java",
+      "sha256": "e27c24f6c528ce961a665372675a091b02396cfd7c2663bd4568a19786c48c5c",
+      "size": 2240,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/StaffRosterScreen.java",
+      "sha256": "739424ecf0ea3d7a2c0272150569ebadde151097ae0493018520dfb400115794",
+      "size": 8320,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/UiPaint.java",
+      "sha256": "f37ee43d270546573fc6ba0a3da3aef44d0c72e2a265ba7892530de02c7cd8ce",
+      "size": 7000,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/WorkspaceMascot.java",
+      "sha256": "c8f655e17a1a8ec7362b4e1a4b1d1e1b3056bc755ecc6f1d6e73fc981a77269f",
+      "size": 1950,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/gui/WorkspacePaint.java",
+      "sha256": "b865cf6362273d0ea8df28d5fdccc0ed03e6720373879a5b9166ca5900640ea8",
+      "size": 5058,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/hotbar/HotbarBlur.java",
+      "sha256": "2fb486d955f7ae8761aeb7843a13926991886d924c85d4f9537f103e9dabe9f3",
+      "size": 4666,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/input/ModuleKeybinds.java",
+      "sha256": "cf83ef2926e95b9610f10894b5fcc07ffdc71500c4b70bc32cd74463601cee5f",
+      "size": 8181,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/light/LightDebugScanner.java",
+      "sha256": "6bbe8ad549d5472cabc8ec33ecaea7f9252abf5a4f80cb1920e86b08ac308f8f",
+      "size": 5577,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/light/LightSnapshot.java",
+      "sha256": "cf1d397796562308bbae2edb9e007451c69c5ed23a19e813c70428a716917fc3",
+      "size": 3452,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/light/SessionWorker.java",
+      "sha256": "00f4689931fbbc9e84f99a71fe5c4e695de841d67540e582865fb4d3a17a7340",
+      "size": 2210,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/AvatarItemPrivacyMixin.java",
+      "sha256": "5a8ec13e182abf24951cea2fe21d5eee42b0f7a1888cf52f2108a1877d29eefa",
+      "size": 1502,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/BaseFinderPacketMixin.java",
+      "sha256": "0488f92645fa0966dd1701990cdaf7206efbeefd50a16882152bd0c26dbd51fb",
+      "size": 2007,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/BaseFinderProjectionAccessor.java",
+      "sha256": "dd6a39bbf03ce6661c898e9f1d7cc3344f5d2f43d42736e4a0171567ffa443ea",
+      "size": 381,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/BlockItemAccessor.java",
+      "sha256": "cb7fd7d0284777fa4199027ffad59b417256728890b1cc3fcd221bc1fe5944cd",
+      "size": 447,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/BuilderClientLevelAccessor.java",
+      "sha256": "29b876eb073c08f2a0df91379f96eefe6252adb5757040c5d15b161dd0854cad",
+      "size": 437,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/BuilderKeyboardMixin.java",
+      "sha256": "afcf7291014b88b90418e8b2616ae172d7006516676e621190e997c3799f0944",
+      "size": 803,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/BuilderLocalPlayerAccessor.java",
+      "sha256": "1089ee40b8dfb05bef87cb3c4090492ccc4938cad393b25a05e949137c879053",
+      "size": 559,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/BuilderPacketMixin.java",
+      "sha256": "96f427a381d58a94a096889f8b3bfdade35e5a7343deb739c7aceb938ed6534f",
+      "size": 1837,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/CameraMixin.java",
+      "sha256": "c059c45f950125d762565e9aa000a97be7c807cd6513197cc09d520a38ef3159",
+      "size": 1179,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/EntityRenderDispatcherMixin.java",
+      "sha256": "0746ff85a79b21218da1c927103b7600a1edd197cd2eb5909730ac5fbc3ce3bb",
+      "size": 1406,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/FlyAbilitiesMixin.java",
+      "sha256": "b8d8773f76b6e70d638b84cd8399e4c4ea5e9d70db7ef3fa34fecda66ddf7abd",
+      "size": 819,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/FlyPlayerSaveMixin.java",
+      "sha256": "27f3ce9efcd50f13a09e37ff95335dfca61aaea1a8534892e82434b90f45d113",
+      "size": 849,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/GameRendererMixin.java",
+      "sha256": "2e23fdc2f54513bc19980f7db47b7547b44f86355f4760569eeec974be7ba6aa",
+      "size": 1515,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/GuiRendererMixin.java",
+      "sha256": "ebfd9e9de54051c6b4165a71e775e960f4e038f834eafe6e93e05c9eb01463bd",
+      "size": 4768,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/HeldItemPrivacyMixin.java",
+      "sha256": "b7284750f2ee79d425c2f791b99abd70c379aba667e16c0cdd4db980848121cb",
+      "size": 1719,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/HotbarMixin.java",
+      "sha256": "689339e1b8895664af740271f4c73fd0e13352f9e0dbc89acaab0b653be86d48",
+      "size": 1621,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/KeyMappingAccessor.java",
+      "sha256": "094bbf5df92e399ea69991e68a5bd94579cfccfb89264de945bc0d11fee5498c",
+      "size": 288,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/LevelRendererMixin.java",
+      "sha256": "e46d79b677120bf92bb91d968722f2d92c8649d4dd80cc47ea6cc11089a45c5e",
+      "size": 787,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/LightTextureMixin.java",
+      "sha256": "45f6d50016f1fbe46a7bb807750769064557264b7ce9b50953755a278aab8cc6",
+      "size": 915,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/MinecraftMixin.java",
+      "sha256": "0d0432a156ac51ff60d2e7ac66eb74183d5f121eaec4b0f95390e57c3e019738",
+      "size": 2013,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/MouseHandlerMixin.java",
+      "sha256": "38ecd95933046670e73f554fb1c4311b206a7767f2656aa08375294d2eaf617d",
+      "size": 1163,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/ScreenEffectRendererMixin.java",
+      "sha256": "144c183cab1720aa5158353f0df3b5d8230d7438964326afb86677f7c67ed7d7",
+      "size": 636,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/SidebarNameHiderMixin.java",
+      "sha256": "11960c16ac49c9f6ee6a280a1cb6aba4a42087bdc495b2ccb942c66873390d0e",
+      "size": 3628,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/SoundDetectorClientSoundMixin.java",
+      "sha256": "55971ed47015b6f0d050bebb9a49138cf8731b1d61ecb7d4e54c026845e8cab7",
+      "size": 3245,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/SoundDetectorLocalMixin.java",
+      "sha256": "7131c44b97b750de5d90428fa7521bb3924aca0ab9c956020fbc6e91355e7a37",
+      "size": 3531,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/SoundDetectorPacketMixin.java",
+      "sha256": "17d11015411e7c51e70fa6d1ead9c3ae3e12aeb82ca3f682b643e8c5adc39329",
+      "size": 3286,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/SoundEntityEventAccessor.java",
+      "sha256": "a274dbef757087c86e0c5806a04fdddd099286a330068967537c4dd9b2afb855",
+      "size": 429,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/StaffDetectorPacketMixin.java",
+      "sha256": "89b480caebdd8f2b7ecd86488cc8c591bab424103fce5635fd297913d10da93b",
+      "size": 1561,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/TimeChangerClientLevelAccessor.java",
+      "sha256": "791d104cb2f2f8f106e67a323c4d638c79a8c6a5fb62380ce20043dd35f88d6a",
+      "size": 477,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/TimeChangerProbeMixin.java",
+      "sha256": "b1bcbe6a29e2b54693d493600a8c730501d8d7554253cc2641c96fac80827de3",
+      "size": 1323,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/TimeChangerTimelineMixin.java",
+      "sha256": "fd21a7a552cb2806be0bd5f8a49ba03f92f01b3d8d2e1f080cdbb8a204d1739e",
+      "size": 928,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/namehider/NameHiderController.java",
+      "sha256": "63cd7c579a7a44a7e2f4f26c2185e8df3aa1b709bb06dacaed27b596c5d0f272",
+      "size": 1081,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/namehider/ScoreboardBlur.java",
+      "sha256": "e20080b2e103d955b25561752877913b42bb0b48c34ad9a4f13c4eab634c6bf1",
+      "size": 2317,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/namehider/SidebarTextSanitizer.java",
+      "sha256": "c127df0245b1e63a64a5a47de53f0127fae9c89a85de83db6f482e1ef6ba304e",
+      "size": 4205,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/progress/CountdownDuration.java",
+      "sha256": "856ef8bce710c49cfc26af9c1b1c9200c9cf6085b3d40981492333f8b7b89c0f",
+      "size": 1149,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/progress/ProgressTimers.java",
+      "sha256": "09459a01daa28bc0d425abb9a1a6585b64add0d70f2a7e16f06c673becfecdd6",
+      "size": 4978,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/render/GuiBlurRegion.java",
+      "sha256": "1d78048f7dd62c3ad173fa079154c78730c778709ecdc2717bd2dfd643785bb3",
+      "size": 6901,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/render/HighlightRenderer.java",
+      "sha256": "5ec45bbbbab4f3eb706d3cd9ba2046cb50aeb36117549bfc9be34fd99b9e156a",
+      "size": 21565,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/render/SchematicGhosts.java",
+      "sha256": "b5983edd484ff73c5101b818adb5244cc2dc58b17853e45bccad3737a9a6cd1e",
+      "size": 3867,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/render/TimeChanger.java",
+      "sha256": "61034183a54cad0a5142e8a50b1fd27ba941d3c73adee561d4eaf01fe6b60e40",
+      "size": 3834,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/sound/LocalActionTracker.java",
+      "sha256": "e5ed5f2072a924424d7b0ea91fc7c7ffd215fe019d6c0c01595c5fe44532de70",
+      "size": 2224,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/sound/SoundCapture.java",
+      "sha256": "97a88a3f02af9cb92a1f5a78fa165074126a43fdac3179c0d90a9dc11abe20c8",
+      "size": 15686,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/sound/SoundCatalog.java",
+      "sha256": "06b05b5e8fb9fffe57312cf38293087c5b2041d40f77bf39a2f206f8b4cc3b1c",
+      "size": 11944,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/sound/SoundDetectorController.java",
+      "sha256": "cfea6a6d4d1dfe9dd9d7e4f846406b63fd94b0067793a71bd16adb8a6628a53c",
+      "size": 12921,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/sound/SoundEngine.java",
+      "sha256": "60d6418f0a0a5b0041fc0d388bea1a119a98684f41a1948bfba65cf9a80bf074",
+      "size": 26215,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/sound/SoundIncident.java",
+      "sha256": "2c5d3c571c7072b3ba3a287b685ff64f050253b7613a3e94a6a54c39b81733e9",
+      "size": 808,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/sound/SoundObservation.java",
+      "sha256": "21141d59b10f263eee497979ccd0d493759eca0bae1a3baab05071472de1cac3",
+      "size": 3515,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/spectrebuilder/BuildJobStore.java",
+      "sha256": "859cd1ec017babc221d0709d2b5a162f4ecbf303095c10f10cfa1c1da0f38208",
+      "size": 2996,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/spectrebuilder/BuilderBridge.java",
+      "sha256": "eb4f8bf5d777510a1ef61ee6b7ba25baaa612513f89b5b2b26cbc2b329efda47",
+      "size": 5295,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/spectrebuilder/BuilderMaterials.java",
+      "sha256": "7dff1ce2ce19b13767f81c6e87880d1ee838bf7ca5a70ff71b9861a0f0e5c0be",
+      "size": 3670,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/spectrebuilder/BuilderPlacement.java",
+      "sha256": "976b58f7c016569a7ffe143cf4fc56f6c2ef52fa7e48df48903fa0add093200f",
+      "size": 3454,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/spectrebuilder/CreativeBuilder.java",
+      "sha256": "9eaf2fef781af9dde6cd0cffced9d1e31c91aed8ce0678437536e5cca78dad51",
+      "size": 20314,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/spectrebuilder/GroundNavigator.java",
+      "sha256": "e1e5c864dde2b39d1fc7a38b74d5ad7bd29b0578726373791c2d712c8dd82a6f",
+      "size": 5133,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/spectrebuilder/MaterialPlan.java",
+      "sha256": "62eb502c853718b2c479918b12edc032c625444e3347916e5e7acb2186375590",
+      "size": 1855,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/spectrebuilder/Schematic.java",
+      "sha256": "e12c83483a451fd7fe68e8b6932647b13b0319b380bb11183d4fea63a49230a7",
+      "size": 2354,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/spectrebuilder/SchematicReader.java",
+      "sha256": "fe158f01d9458b3985022425ab58c7cce1698b9eea55a3c4199e3dec2d21788e",
+      "size": 10350,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/spectrebuilder/SupplyDepotPlan.java",
+      "sha256": "a0a35cea84d47c4d948e38302b22683f68bf76ffb1719ab72045eb2ca98a2256",
+      "size": 1114,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/staff/StaffDetectorController.java",
+      "sha256": "dd17f41ca9a673254aa4a40cf6cabb276d93534b051c82f52457d1efb938017e",
+      "size": 15716,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/client/java/dev/donut/client/staff/StaffDetectorEngine.java",
+      "sha256": "90f2c6abdb812d15f16dec4abf5d1b52f9d9858ccc9b5efb1a5d5dbc94eaf4d0",
+      "size": 12562,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/AimAssistGameTest.java",
+      "sha256": "29463cae4c03138f84607c7198067118207f78d8fcea8971a92468f361d6dff3",
+      "size": 12071,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/AmethystGameTest.java",
+      "sha256": "1906915d4b964a8df091539daed6be286d6085e08c65b15ace7670c7b5b43fa4",
+      "size": 11659,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/AnchorMacroGameTest.java",
+      "sha256": "f57952c09696c58aa2893638f2770962c7804186b977e06eb0e1d285a1404f6d",
+      "size": 9496,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/AnchorMacroGuiGameTest.java",
+      "sha256": "fd6726c97136cfb81799b7751b934a17fef6e305272f2f59d44946a9027ab26d",
+      "size": 4844,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/AutoBuilderDataGameTest.java",
+      "sha256": "c6cfc03d4982ee76b4ed7f238bfe586f14da745ffdaabd11c24c45fd03ddb7c2",
+      "size": 22122,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/AutoBuilderEngineGameTest.java",
+      "sha256": "effae11f93c05ba673dff395341f9c2a4fbfa50e0b4e4a5e8a6c61a3b94ee48e",
+      "size": 22822,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/AutoBuilderGuiGameTest.java",
+      "sha256": "6d9188417158117ff03e0f5fdba15d0ae629322acbc9a448ea077fa2f6a19436",
+      "size": 22804,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/AutoBuilderPacketTrace.java",
+      "sha256": "133a1807d90b5f19a239f0a2e730616d92f8fd73b49bb5d7b86415d9e14553ae",
+      "size": 2727,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/AutoTotemGameTest.java",
+      "sha256": "6af841aa00f965a974ed28cd2f951107ce5f95f0b1c1005d160c28ecbe8f6db4",
+      "size": 11910,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/AutoTotemGuiGameTest.java",
+      "sha256": "71ad58dd9edd2941674f9c3753102d669c94f465946ef09d4a4df722f32f0f50",
+      "size": 4792,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/BaseFinderTestHarness.java",
+      "sha256": "8898f81841de3d627d05c9a85df1793a7992a2c3a52507311daec5dfa2338db6",
+      "size": 3564,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/BlockEspGameTest.java",
+      "sha256": "98045f7b5692a740009fad1d748e13808257eba6abf51c533be3cb79f501f9f3",
+      "size": 8203,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/BlockEspGuiGameTest.java",
+      "sha256": "8174714a3e7489ab95475fc6cc376bad976215f4522a87e137b997b63da03dc6",
+      "size": 6396,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/ChunkFinderDepthGameTest.java",
+      "sha256": "962162043aee897180c6ca2c9165a8840c41ecdcfe88baa89c9ce6f6fbf75173",
+      "size": 5897,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/ChunkFinderGameTest.java",
+      "sha256": "3cfb6d5d61166a8ad59ca8b4bfd257b91c03f885446578920034f2094333a6db",
+      "size": 13058,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/ChunkFinderGuiGameTest.java",
+      "sha256": "ae10a622727dff1335b7ce459efbaf25010e774b1c23576af9b9c376a6fbdc9b",
+      "size": 13641,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/ConfigProfilesGuiGameTest.java",
+      "sha256": "6cec7bdab49082581c7e55e22a8640c63d8b09952d95cdf3491dcb82c88e9ff2",
+      "size": 14011,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/CrystalAuraGameTest.java",
+      "sha256": "2f6fc1bb86c72bf540e4247876a900286f2f8fcd6e847f7a78b69e6b08695295",
+      "size": 8533,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/CrystalAuraGuiGameTest.java",
+      "sha256": "73eda3fedcee10b739b185a24b826e6e9df0327a1607623b13923d99f47e0294",
+      "size": 3742,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/DonutClientGameTest.java",
+      "sha256": "3b9be1636658e73466f724867020bb14d6ac0fa2fd74cb313fbb501077c95b18",
+      "size": 6531,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/FlyGameTest.java",
+      "sha256": "2c7c1c2e8f8e01bc68adae901e54441cfaa557802314a61aeccdb88d0dfc032d",
+      "size": 23758,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/FlyMultiplayerGameTest.java",
+      "sha256": "92196bc002b8e1470dff2d1038114712b07003093673ec5ca4e4de7e09105383",
+      "size": 17796,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/FreecamGameTest.java",
+      "sha256": "47ae89a32f7449062f2ba5d3faaddec9e364ce958cb13bb68945e6fc201d37c6",
+      "size": 14740,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/FullbrightGameTest.java",
+      "sha256": "ea942f8cd0b52be49441ba2c4c9662c90f37a008e9ae46e2462ad41f909d4e7d",
+      "size": 14800,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/GuiTestInput.java",
+      "sha256": "94e8646f2477641652ca70f01003a14098799f0dff7f157e434da0267f65916b",
+      "size": 15149,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/HotbarGameTest.java",
+      "sha256": "7b51d111dc45df9c7e326121e4e5cfebb54b8a1a5c7ffbdee30e7dbed53f662b",
+      "size": 36347,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/LightDebugGameTest.java",
+      "sha256": "618e7bf06a76f32ca51a7e93e87ddef778954e46a897319e9b6113112cf4b8f0",
+      "size": 6694,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/ModuleKeybindGameTest.java",
+      "sha256": "7dd68531e39bdcdbd236c25a7bf7c7d40da07b2e3d92985a4dedb15c422130e1",
+      "size": 18277,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/NameHiderGameTest.java",
+      "sha256": "93ec50e881aba3db55330d7cb98c30218e02927f23184352813a03ab66a47020",
+      "size": 26297,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/PlayerEspGameTest.java",
+      "sha256": "ca412a71a0902538c3f34b349e3d2c9d16d568cd2193a0bbf4a6682028fd18b4",
+      "size": 9680,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/ProgressBarGameTest.java",
+      "sha256": "684820a0dead107156b98d1d6427bc1dccc68faffa33362d7e0d4041ae00d438",
+      "size": 36522,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/SoundDetectorGameTest.java",
+      "sha256": "ce1fd31ab820b0b660f387a0a892ccb83d4d27c9bb1ccc79ab91681ffe41f114",
+      "size": 6725,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/SoundDetectorGuiGameTest.java",
+      "sha256": "45d57bdfdb602494f36664aefe190906a83f2c7681828a86481c7f20a2e3398b",
+      "size": 7907,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/SpectreBuilderGameTest.java",
+      "sha256": "2649561f34d9fd2ecff89325fbb8aeb3b577081c111c55da5e3127daeb97bf57",
+      "size": 7150,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/SpectreBuilderGuiGameTest.java",
+      "sha256": "6329cf5e24aa1e0ffdefd4dcf6fbe4b55a869cf51147ee2e15b3f0480ea7fe43",
+      "size": 8730,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/StaffDetectorGameTest.java",
+      "sha256": "e79f938707270391deaffb5dac80d0b3cc9095e20c444fbdbce92d5fbc150fe8",
+      "size": 16722,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/StaffDetectorGuiGameTest.java",
+      "sha256": "2c02d718d574ff8cd7b224de1a70690e4ffee67a420fd76857d7177c79869c28",
+      "size": 7471,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/TimeChangerGameTest.java",
+      "sha256": "74c98226acd997bb9433f5e26a8a18e963aa38b48b641837a1d63a322513596e",
+      "size": 10395,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/TriggerbotGameTest.java",
+      "sha256": "d7b13297c7dfc6b987560d3cb380a381ad4c968bb8b351ead01fcd69c579b053",
+      "size": 9427,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/TriggerbotGuiGameTest.java",
+      "sha256": "f4063a17a7ff8e78e9a1fd938492fb6b3207bc919bb70f1c4540d1de2f5ccc0a",
+      "size": 5244,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/java/dev/donut/client/gametest/mixin/AutoBuilderPacketTraceMixin.java",
+      "sha256": "b48fb4e74c75bc69fb08a6619a636a12900960df80193290ddc86780d82eeda2",
+      "size": 1298,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/resources/donut.gametest.mixins.json",
+      "sha256": "d2736d3e8baadd1e4a900b3dcf15e5f0cf052f78669147c04a784ede4bd18423",
+      "size": 191,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/gametest/resources/fabric.mod.json",
+      "sha256": "fc7aa28d587bd9a8885d72b15f989ee52349024fd62e63ed458a832d002b5c20",
+      "size": 2389,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/assets/donut/font/geist-medium.ttf",
+      "sha256": "3a3b36f0d0b981f4857f7f00eeef4a5ee123605575d362ab31ee7c19e3d11f2f",
+      "size": 127660,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/assets/donut/font/geist-semibold.ttf",
+      "sha256": "b9f52322d6d20a7ff1e7fe1310ff12ec851aebb83d24f8b4f1d4149298f489b2",
+      "size": 127872,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/assets/donut/font/ofl.txt",
+      "sha256": "5dd548d31a85f756e01d63e00d7faf1e324103ed3e9102fcbbabf2cc2db6dd39",
+      "size": 4376,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/assets/donut/font/ui.json",
+      "sha256": "90e30f67bb944dad082b75c54a5a2e0489d1eb3399d2681cd55b263e2d4722b4",
+      "size": 209,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/assets/donut/font/ui.ttf",
+      "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+      "size": 876576,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/assets/donut/font/workspace.json",
+      "sha256": "4947478d583ae370180e86149f1cbee6891af1119189d0dd5fcaab52f665f2bf",
+      "size": 179,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/assets/donut/font/workspace_semibold.json",
+      "sha256": "ecd0ce4a6ad8554b2db0adc41b5f7e383fa585efc20558365d9c6b4817c94f06",
+      "size": 181,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/assets/donut/font/workspace_small.json",
+      "sha256": "b0aee579fba384feb4ef30ce1bb9b74d7a64eec72684bf618502c69ebb0b4ae4",
+      "size": 179,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/assets/donut/font/workspace_title.json",
+      "sha256": "6f151d07c60582005f3d06546ee3406c1a325c961030481216688380c0f74c56",
+      "size": 181,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/assets/donut/lang/en_us.json",
+      "sha256": "9bed3d48c0ade70c8c621fee4e3c803997c374cd302a2631eaf8066ce8c8abf5",
+      "size": 1362,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/assets/donut/shaders/core/glass.fsh",
+      "sha256": "62f40f3020e9540f281a2e9f2fbbb4dbcc7667c6e636c8deb41910cdd0516fca",
+      "size": 2781,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/assets/donut/shaders/core/glass.vsh",
+      "sha256": "a141fad37eb017d71ee6b449cf62d9096db85a6b0caa3067e8e9cc880f784129",
+      "size": 632,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/assets/donut/shaders/core/glass_blur.fsh",
+      "sha256": "5f58f69a5e931ce33193d10f1c2feb288b6574fbc62fe53d771b49dc4ed77b0c",
+      "size": 1127,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/assets/donut/shaders/core/hotbar_blur.fsh",
+      "sha256": "393afa1d91213dba12bfd5b9c4af3dc76ed340f9b5c40783360b26cb8a87c81f",
+      "size": 1545,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/assets/donut/shaders/core/progress_bar.fsh",
+      "sha256": "d2d0cf381e06bffbe3d108b5cc1e0b81fb5720825f05b902200121ae5ccd7ed2",
+      "size": 6934,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/assets/donut/shaders/core/progress_bar.vsh",
+      "sha256": "ac52af3da9e61042178870ce0117fc092da90081857bbc2c0885b019151902fc",
+      "size": 542,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/assets/donut/textures/gui/progress/end_portal_frame.png",
+      "sha256": "238f70b006d4a26b451265f4736451f4bb9643b4c1561230f4322c0c62833ad7",
+      "size": 48199,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/assets/donut/textures/gui/progress/grass_block.png",
+      "sha256": "27dcee36a7dfae47ef2863fd71d9c86486506c9c6b07401284440d6c9878c717",
+      "size": 56197,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/assets/donut/textures/gui/progress/netherrack.png",
+      "sha256": "98c068453c1c54a0d4685c9b0f73a28f54334010cbfd88f908e65c92fd0a5360",
+      "size": 52895,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/donut.client.mixins.json",
+      "sha256": "543fa4a1dd5a57607a34080240dfbaa026d00804d6bc85ca7a4b63dcf551fcca",
+      "size": 1053,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/fabric.mod.json",
+      "sha256": "c940b787b4e49fcb4c2e2a4aaf9b6eb8f4f99093688f3fa39699af712e8b90ce",
+      "size": 637,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/licenses/geist-OFL-1.1.txt",
+      "sha256": "c683bfbcc7e087f5d37a54ef628f10387c451a83ddc459b151403a164ac46c90",
+      "size": 4383,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/licenses/name-hider-CC0-1.0.txt",
+      "sha256": "a19d58aaab15c4d0019e569d1c073d1b5286fdd37dbeee7a58a7d1ae76045ae1",
+      "size": 7167,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/licenses/spectre-GPL-3.0.txt",
+      "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809",
+      "size": 35823,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/licenses/spectre-amethyst-port.txt",
+      "sha256": "564453e154be67d0a03e0f78b898caca255e6c2d73fe218bdd5f7088cd8e81b2",
+      "size": 537,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/licenses/spectre-base-finder-port.txt",
+      "sha256": "a1b407b8f3a916ed22fff41553aeadeab60bb99f4d9c86573fb0f316ae26d83f",
+      "size": 549,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/licenses/spectre-builder-light-port.txt",
+      "sha256": "a3462e6e9073fc64232ed9ae58a0e3ead0c445f878bbd43ea10b2d110d0c1bcb",
+      "size": 851,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/main/resources/licenses/spectre-visual-port.txt",
+      "sha256": "1bfd637a8adb7c7c8a182afc397c8deaf4a3419d0e558caab4f7efc14f6ab387",
+      "size": 807,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/autobuild/BuilderPathfinderTest.java",
+      "sha256": "7deb01bcd480d73d47f4eace392d31008eda51bd2afbbced80feaf3e3e2e72e3",
+      "size": 1793,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/autobuild/PackedSchematicTest.java",
+      "sha256": "cb56b6609c507e281efec2edc0964add5fef33c46e47bcc9c747c6d617c539e5",
+      "size": 2840,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/blockesp/BlockEspTest.java",
+      "sha256": "572744dee4c91a6ee0f7a0738144793180b7b8d42bcba26df7bf31bdda067488",
+      "size": 1767,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/chunkfinder/SuspectObjectsTest.java",
+      "sha256": "9881f64086f6d57ab82d8fa715884f17284d25cc36658f61b1a7ff78bafaf6d7",
+      "size": 1892,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/config/AmethystSettingsTest.java",
+      "sha256": "6f5193f2ba1db64e646ae58cc445b46deab86d5cf5ec2091cf0862174f8ed84f",
+      "size": 2149,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/config/AutoBuilderSettingsTest.java",
+      "sha256": "ba20abe613b567736550be871d02579f3ef7f93b03039b39b55789796a6b63e8",
+      "size": 2695,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/config/BlockEspSettingsTest.java",
+      "sha256": "b447a9be531097af111e6c77b96783c183f77dcf4cb95585dd30b4579a38fe32",
+      "size": 2595,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/config/ChunkFinderSettingsTest.java",
+      "sha256": "30f5a012e92d7f9e684164430369ae6d7d9016301d3210cd445f0ba81c0ca09c",
+      "size": 9150,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/config/ClickGuiStyleTest.java",
+      "sha256": "b071f64d99b215e93e3f5217f64b979b43b1dad22e3c6ba0bb7718f46a4bc44b",
+      "size": 2394,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/config/ConfigProfileStoreTest.java",
+      "sha256": "c2db375987ff464eb0a97006f426aa61ff8ea5aa4f63fa945c3a10296a92cfaa",
+      "size": 7387,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/config/ConfigStoreTest.java",
+      "sha256": "cbad7c977e83bdb97094688a0399f1d4e390d34f3a2793540f5e3e2ba8d819b3",
+      "size": 17638,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/config/DiscoveryPanelSettingsTest.java",
+      "sha256": "32a5a07d54b42a35275397fc9dfe550d6c58428f2944d17223c08703399fdda6",
+      "size": 1662,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/config/DonutConfigPathsTest.java",
+      "sha256": "ffab2a59fb3b35b17d1c2520ca429c5f7608cbe234a674b93bf23fcb556b51d4",
+      "size": 2503,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/config/FlySettingsTest.java",
+      "sha256": "aba9ed4968a933a336cc3488eea97f5aaa168f0cb9dbdbdc8302c5c3d6f30fc7",
+      "size": 2256,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/config/FreecamSettingsTest.java",
+      "sha256": "a6ecc2296e9885c923b859f23ae4e017be3f9a002e267f6f3999e2a949434a80",
+      "size": 3886,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/config/FullbrightSettingsTest.java",
+      "sha256": "e227bf51c27b3bc671e99f610cc2bf9b0ef90dd53e9dd46e931e57df88e7a4e1",
+      "size": 1946,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/config/HotbarSettingsTest.java",
+      "sha256": "3de935fdfc565bafcadc0b71bb9622243e1b80117621962195a22fcce2814392",
+      "size": 4570,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/config/LightDebugSettingsTest.java",
+      "sha256": "01bb44503d86eded87a0c0c0164e6693cb43b491ba37b81747d1eb7586f84cee",
+      "size": 1355,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/config/NameHiderSettingsTest.java",
+      "sha256": "d9a0858d070e5e3a6c7913cfcf9f076441b957b888f60f8af0a7b455354fe79b",
+      "size": 3034,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/config/ProgressBarSettingsTest.java",
+      "sha256": "c05d34e765a1b089c5209fe8f48d1799ccf512a82a071e6dbf28aab0c8924c7a",
+      "size": 6088,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/config/ProgressTimerSettingsTest.java",
+      "sha256": "e43c6d30cc273ea0ad8c2a4610b2a9fa64ba359e0ff145ea6f074bb759e429e7",
+      "size": 3905,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/config/SoundDetectorSettingsTest.java",
+      "sha256": "1f6184148705ac6195aee18e8337642a6331ebc45acef04aebc5654e8a97dfb5",
+      "size": 4404,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/config/StaffDetectorSettingsTest.java",
+      "sha256": "412d77be8083b2cff4c765119d3f6f5ac64b26ac0acd7faa4128cb5d665689cc",
+      "size": 4966,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/gui/BaseFinderPanelTest.java",
+      "sha256": "8dd081c2f3e6f43c2c8a9106af9b3bcd9ca35abc59a730d84b5e87c944911476",
+      "size": 776,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/gui/SoundAlertLayoutTest.java",
+      "sha256": "5bda25fbfa85ab2df3db408c41c6d0ce8fdcb25bcc6016bd90c1eaf0166a62c8",
+      "size": 2122,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/light/LightDebugTest.java",
+      "sha256": "65d1d3f1fdfdc417085da1d5e4c52b962c9673cf6f2e593a183b3fde164220a8",
+      "size": 1933,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/progress/CountdownDurationTest.java",
+      "sha256": "60c8c50e6c100dff9621eabddda0b0061e4724d02178967725136c24a3f60f47",
+      "size": 1156,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/progress/ProgressTimersTest.java",
+      "sha256": "752153996c3d103c3efbd10d771aefd4d985680ae13ad22b188ef889b845a8eb",
+      "size": 6302,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/sound/LocalActionTrackerTest.java",
+      "sha256": "152bb685c07cffde7d4897fcd6113ddce3bfbeea9e48293b6e7a41b616ef2899",
+      "size": 2237,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/sound/SoundCatalogRulesTest.java",
+      "sha256": "f60c3cfde3b123495d22bedbe53612685ddfdbb0c950804457ae9b336dfe6f8a",
+      "size": 2177,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/sound/SoundEngineTest.java",
+      "sha256": "40464eded59baad80122f422166af639dd5de51a5ec4ddcaea6da82db985fbd7",
+      "size": 14505,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/spectrebuilder/SpectreBuilderTest.java",
+      "sha256": "5ba76c720f138a7569e5ea0d67390907fef640c11f016b3f22be78a451b1c042",
+      "size": 5607,
+      "explicit_legacy_reference": true,
+      "import_approved": false
+    },
+    {
+      "path": "src/test/java/dev/donut/client/staff/StaffDetectorEngineTest.java",
+      "sha256": "4d769d7a766542eee7160d7f2960048d32a9b0132580432b64c42f0653acb7dd",
+      "size": 11941,
+      "explicit_legacy_reference": false,
+      "import_approved": false
+    }
+  ]
+}

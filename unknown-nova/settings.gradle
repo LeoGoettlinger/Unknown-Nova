@@ -1,13 +1,8 @@
 pluginManagement {
-    // 26.3 changes upstream packaging; keep its toolchain separate from the proven default.
-    resolutionStrategy {
-        eachPlugin {
-            if (requested.id.id == 'net.fabricmc.fabric-loom' && settings.providers.gradleProperty('novaTarget').orNull == '26.3') {
-                useVersion('1.19.7')
-            }
-        }
-    }
-    repositories { maven { url = 'https://maven.fabricmc.net/' }; maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }; gradlePluginPortal(); mavenCentral() }
+    def target = providers.gradleProperty('novaTarget').getOrElse('26.2')
+    plugins { id 'net.fabricmc.fabric-loom' version (target == '26.3' ? '1.19.7' : '1.17.21') }
+    repositories { maven { url = 'https://maven.fabricmc.net/' }; gradlePluginPortal(); mavenCentral() }
 }
 rootProject.name = 'unknown-nova'
-include 'Spectre-26.2'
+include 'core'
+if (!providers.gradleProperty('coreOnly').map { it.toBoolean() }.getOrElse(false)) include 'fabric'

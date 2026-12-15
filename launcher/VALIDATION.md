@@ -1,5 +1,7 @@
 # Launcher: nachgewiesene Ergebnisse und Grenzen
 
+> **Vorrangige Änderung: unabhängiger Clientneustart.** Historische Client-/Spielbelege und Downloadanleitungen unten gelten nicht für die neue Basis. Noch 0 Donor-Module; alte Schema-1-Distributionen werden durch den aktuellen Launcher abgewiesen. Veröffentlichung eingefroren, öffentliche Altpreviews unverändert und keine empfohlene neue Installation. Der LiquidLauncher-basierte Launcher bleibt erhalten, ist aber nicht vollständig abgenommen. Aktueller Stand: [STATUS.md](STATUS.md) und [Clientstatus](../unknown-nova/STATUS.md).
+
 Geprüfter **Codecommit `498f24e1c7723655b7bba4af712255f6e5e3cb15`** auf Branch `arena/6cb35b11-unknown-nova`. Spätere reine Dokumentationsänderungen ändern nicht den nachgewiesenen Codeumfang.
 
 ## Bestandene Prüfungen

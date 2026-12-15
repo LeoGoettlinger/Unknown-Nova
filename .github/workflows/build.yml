@@ -1,4 +1,4 @@
-name: Build Unknown Nova
+name: Independent Unknown Nova foundation
 on:
   push:
   pull_request:
@@ -8,520 +8,53 @@ permissions:
   contents: read
 jobs:
   source-checks:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Migration and integration contracts (no network or game required)
-        run: python3 -m unittest discover -s unknown-nova/tools/tests -v
-      - name: Check generated module reference and integration inventory
-        run: |
-          python3 unknown-nova/tools/generate-docs.py
-          git diff --exit-code -- unknown-nova/docs/modules.json
-          python3 unknown-nova/tools/inventory.py --check
-  build:
-    needs: source-checks
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '25'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.5.1'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Build Unknown Nova and run movement / workspace / media checks
-        working-directory: unknown-nova
-        run: |
-          set -o pipefail
-          for attempt in 1 2 3; do
-            if gradle --no-daemon :Spectre-26.2:build 2>&1 | tee build-output.log; then
-              exit 0
-            fi
-            if ! grep -q '429\|Too Many Requests' build-output.log || [ "$attempt" -eq 3 ]; then
-              grep -A 5 -B 1 -E 'error:|What went wrong:|Could not|Execution failed' build-output.log | head -60 | while IFS= read -r line; do
-                echo "::error::$line"
-              done
-              exit 1
-            fi
-            echo "Dependency repository rate limited the build; retrying."
-            sleep 30
-          done
-      - name: Verify production packaging (not an in-game test)
-        run: python3 unknown-nova/tools/verify-release.py --observed-date "$(date -u +%F)"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: unknown-nova-development-client
-          path: |
-            unknown-nova/Spectre-26.2/build/libs/*.jar
-            unknown-nova/dist/RELEASE-VERIFICATION.txt
-            unknown-nova/dist/SHA256SUMS.txt
-          if-no-files-found: error
-  offline-smoke:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '25'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.5.1'
-      - name: Install virtual display and software renderer
-        run: sudo apt-get update && sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 libasound2t64
-      - name: Prepare game assets and launch dependencies (online, game not executed)
-        working-directory: unknown-nova
-        run: gradle --no-daemon -PofflineSmokeTest -PprepareOfflineSmoke :Spectre-26.2:prepareOfflineSmokeRuntime :Spectre-26.2:runClient
-      - name: Run disposable game with only loopback networking
-        working-directory: unknown-nova
-        env:
-          LIBGL_ALWAYS_SOFTWARE: 'true'
-        run: |
-          set -euo pipefail
-          # Fresh configuration: preparation may create the run directory, never a game/profile.
-          test ! -e Spectre-26.2/build/offline-smoke-instance/config || { echo "::error::Preparation unexpectedly created game config"; exit 1; }
-          test ! -e Spectre-26.2/build/offline-smoke-instance/offline-smoke-pass.txt || { echo "::error::Stale pass marker before launch"; exit 1; }
-          xvfb-run -a bash -euo pipefail -c '
-            sudo env "PATH=$PATH" "JAVA_HOME=$JAVA_HOME" "HOME=$HOME" \
-              "GRADLE_USER_HOME=$HOME/.gradle" "DISPLAY=$DISPLAY" "XAUTHORITY=$XAUTHORITY" \
-              LIBGL_ALWAYS_SOFTWARE=true \
-              unshare --net -- bash -euo pipefail -c '\''
-                ip link set lo up
-                # Query netlink in this namespace, not the host-mounted sysfs view.
-                ip -brief address
-                test "$(ip -o link show | wc -l)" -eq 1 || { echo "Unexpected external interface"; exit 1; }
-                ip link show lo
-                test -z "$(ip route show)" || { echo "Unexpected network route"; exit 1; }
-                echo "OFFLINE_SMOKE: namespace contains loopback only; no routes"
-                exec setpriv --reuid="$1" --regid="$2" --init-groups \
-                  "$3" --offline --no-daemon -PofflineSmokeTest :Spectre-26.2:runClient
-              '\'' -- "$(id -u)" "$(id -g)" "$(command -v gradle)"
-          ' 2>&1 | tee offline-smoke.log || {
-            # The log tail contains environment details, not necessarily the exception.
-            for report in Spectre-26.2/build/offline-smoke-instance/crash-reports/*-client.txt; do
-              if test -f "$report"; then
-                head -90 "$report" | python3 -c 'import sys; print("::error::Crash report head: " + sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
-              fi
-            done
-            tail -65 offline-smoke.log | python3 -c 'import sys; print("::error::" + sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
-            exit 1
-          }
-          if ! test -f Spectre-26.2/build/offline-smoke-instance/offline-smoke-pass.txt; then
-            echo "::error::Game exited without smoke pass marker"
-            for log in offline-smoke.log Spectre-26.2/build/offline-smoke-instance/logs/latest.log; do
-              if test -f "$log"; then
-                tail -65 "$log" | python3 -c 'import sys; print("::error::" + sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
-              fi
-            done
-            exit 1
-          fi
-          test -f Spectre-26.2/build/offline-smoke-instance/precipitation-game-pass.txt || { echo "::error::Missing precipitation pass marker"; exit 1; }
-          test -f Spectre-26.2/build/offline-smoke-instance/fullbright-game-pass.txt || { echo "::error::Missing Fullbright pass marker"; exit 1; }
-          test -f Spectre-26.2/build/offline-smoke-instance/zoom-scroll-game-pass.txt || { echo "::error::Missing Zoom scroll pass marker"; exit 1; }
-          test -f Spectre-26.2/build/offline-smoke-instance/time-changer-game-pass.txt || { echo "::error::Missing Time Changer pass marker"; exit 1; }
-          test -f Spectre-26.2/build/offline-smoke-instance/progress-hud-game-pass.txt || { echo "::error::Missing Progress HUD pass marker"; exit 1; }
-          test -f Spectre-26.2/build/offline-smoke-instance/auto-respawn-game-pass.txt || { echo "::error::Missing Auto Respawn pass marker"; exit 1; }
-          test -f Spectre-26.2/build/offline-smoke-instance/anti-void-game-pass.txt || { echo "::error::Missing Anti Void pass marker"; exit 1; }
-          test -f Spectre-26.2/build/offline-smoke-instance/fast-climb-game-pass.txt || { echo "::error::Missing Fast Climb pass marker"; exit 1; }
-          test -f Spectre-26.2/build/offline-smoke-instance/anti-afk-game-pass.txt || { echo "::error::Missing Anti AFK pass marker"; exit 1; }
-          test -f Spectre-26.2/build/offline-smoke-instance/air-jump-game-pass.txt || { echo "::error::Missing movement pass marker"; exit 1; }
-          test ! -e Spectre-26.2/build/offline-smoke-instance/config/unknown-nova/media/runtime || { echo "::error::Unexpected media runtime directory"; exit 1; }
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: unknown-nova-offline-smoke-evidence
-          path: |
-            unknown-nova/offline-smoke.log
-            unknown-nova/Spectre-26.2/build/offline-smoke-instance/offline-smoke-pass.txt
-            unknown-nova/Spectre-26.2/build/offline-smoke-instance/air-jump-game-pass.txt
-            unknown-nova/Spectre-26.2/build/offline-smoke-instance/anti-afk-game-pass.txt
-            unknown-nova/Spectre-26.2/build/offline-smoke-instance/fast-climb-game-pass.txt
-            unknown-nova/Spectre-26.2/build/offline-smoke-instance/anti-void-game-pass.txt
-            unknown-nova/Spectre-26.2/build/offline-smoke-instance/auto-respawn-game-pass.txt
-            unknown-nova/Spectre-26.2/build/offline-smoke-instance/progress-hud-game-pass.txt
-            unknown-nova/Spectre-26.2/build/offline-smoke-instance/time-changer-game-pass.txt
-            unknown-nova/Spectre-26.2/build/offline-smoke-instance/precipitation-game-pass.txt
-            unknown-nova/Spectre-26.2/build/offline-smoke-instance/fullbright-game-pass.txt
-            unknown-nova/Spectre-26.2/build/offline-smoke-instance/zoom-scroll-game-pass.txt
-            unknown-nova/Spectre-26.2/build/offline-smoke-instance/logs/latest.log
-            unknown-nova/Spectre-26.2/build/offline-smoke-instance/crash-reports/*.txt
-          if-no-files-found: warn
-  production-offline-smoke:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '25'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.5.1'
-      - uses: actions/download-artifact@v4
-        with:
-          name: unknown-nova-development-client
-          path: unknown-nova/Spectre-26.2/build/production-input
-      - name: Verify downloaded build-job artifacts
-        working-directory: unknown-nova/Spectre-26.2/build/production-input/Spectre-26.2/build/libs
-        run: sha256sum -c ../../../dist/SHA256SUMS.txt
-      - name: Install virtual display and software renderer
-        run: sudo apt-get update && sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 libasound2t64
-      - name: Prepare production launch inputs (online, game not executed)
-        working-directory: unknown-nova
-        run: |
-          set -euo pipefail
-          gradle --no-daemon -PproductionOfflineSmoke -PprepareProductionSmoke :Spectre-26.2:launcherSmokeHarnessJar :Spectre-26.2:productionOfflineSmoke 2>&1 | tee production-prepare.log || {
-            tail -70 production-prepare.log | python3 -c 'import sys; print("::error::" + sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
-            exit 1
-          }
-      - name: Run disposable game with only loopback networking
-        working-directory: unknown-nova
-        env:
-          LIBGL_ALWAYS_SOFTWARE: 'true'
-        run: |
-          set -euo pipefail
-          # Fresh configuration: preparation may create the run directory, never a game/profile.
-          test ! -e Spectre-26.2/build/production-offline-instance/config || { echo "::error::Preparation unexpectedly created game config"; exit 1; }
-          test ! -e Spectre-26.2/build/production-offline-instance/offline-smoke-pass.txt || { echo "::error::Stale pass marker before launch"; exit 1; }
-          xvfb-run -a bash -euo pipefail -c '
-            sudo env "PATH=$PATH" "JAVA_HOME=$JAVA_HOME" "HOME=$HOME" \
-              "GRADLE_USER_HOME=$HOME/.gradle" "DISPLAY=$DISPLAY" "XAUTHORITY=$XAUTHORITY" \
-              LIBGL_ALWAYS_SOFTWARE=true \
-              unshare --net -- bash -euo pipefail -c '\''
-                ip link set lo up
-                # Query netlink in this namespace, not the host-mounted sysfs view.
-                ip -brief address
-                test "$(ip -o link show | wc -l)" -eq 1 || { echo "Unexpected external interface"; exit 1; }
-                ip link show lo
-                test -z "$(ip route show)" || { echo "Unexpected network route"; exit 1; }
-                echo "OFFLINE_SMOKE: namespace contains loopback only; no routes"
-                exec setpriv --reuid="$1" --regid="$2" --init-groups \
-                  "$3" --offline --no-daemon -PproductionOfflineSmoke :Spectre-26.2:productionOfflineSmoke
-              '\'' -- "$(id -u)" "$(id -g)" "$(command -v gradle)"
-          ' 2>&1 | tee production-offline-smoke.log || {
-            # The log tail contains environment details, not necessarily the exception.
-            for report in Spectre-26.2/build/production-offline-instance/crash-reports/*-client.txt; do
-              if test -f "$report"; then
-                head -90 "$report" | python3 -c 'import sys; print("::error::Crash report head: " + sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
-              fi
-            done
-            tail -65 production-offline-smoke.log | python3 -c 'import sys; print("::error::" + sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
-            exit 1
-          }
-          if ! test -f Spectre-26.2/build/production-offline-instance/offline-smoke-pass.txt; then
-            echo "::error::Game exited without smoke pass marker"
-            for log in production-offline-smoke.log Spectre-26.2/build/production-offline-instance/logs/latest.log; do
-              if test -f "$log"; then
-                tail -65 "$log" | python3 -c 'import sys; print("::error::" + sys.stdin.read().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
-              fi
-            done
-            exit 1
-          fi
-          test -f Spectre-26.2/build/production-offline-instance/precipitation-game-pass.txt || { echo "::error::Missing precipitation pass marker"; exit 1; }
-          test -f Spectre-26.2/build/production-offline-instance/fullbright-game-pass.txt || { echo "::error::Missing Fullbright pass marker"; exit 1; }
-          test -f Spectre-26.2/build/production-offline-instance/zoom-scroll-game-pass.txt || { echo "::error::Missing Zoom scroll pass marker"; exit 1; }
-          test -f Spectre-26.2/build/production-offline-instance/time-changer-game-pass.txt || { echo "::error::Missing Time Changer pass marker"; exit 1; }
-          test -f Spectre-26.2/build/production-offline-instance/progress-hud-game-pass.txt || { echo "::error::Missing Progress HUD pass marker"; exit 1; }
-          test -f Spectre-26.2/build/production-offline-instance/auto-respawn-game-pass.txt || { echo "::error::Missing Auto Respawn pass marker"; exit 1; }
-          test -f Spectre-26.2/build/production-offline-instance/anti-void-game-pass.txt || { echo "::error::Missing Anti Void pass marker"; exit 1; }
-          test -f Spectre-26.2/build/production-offline-instance/fast-climb-game-pass.txt || { echo "::error::Missing Fast Climb pass marker"; exit 1; }
-          test -f Spectre-26.2/build/production-offline-instance/anti-afk-game-pass.txt || { echo "::error::Missing Anti AFK pass marker"; exit 1; }
-          test -f Spectre-26.2/build/production-offline-instance/air-jump-game-pass.txt || { echo "::error::Missing movement pass marker"; exit 1; }
-          test ! -e Spectre-26.2/build/production-offline-instance/config/unknown-nova/media/runtime || { echo "::error::Unexpected media runtime directory"; exit 1; }
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: unknown-nova-production-offline-evidence
-          path: |
-            unknown-nova/production-offline-smoke.log
-            unknown-nova/production-prepare.log
-            unknown-nova/Spectre-26.2/build/production-offline-instance/offline-smoke-pass.txt
-            unknown-nova/Spectre-26.2/build/production-offline-instance/air-jump-game-pass.txt
-            unknown-nova/Spectre-26.2/build/production-offline-instance/anti-afk-game-pass.txt
-            unknown-nova/Spectre-26.2/build/production-offline-instance/fast-climb-game-pass.txt
-            unknown-nova/Spectre-26.2/build/production-offline-instance/anti-void-game-pass.txt
-            unknown-nova/Spectre-26.2/build/production-offline-instance/auto-respawn-game-pass.txt
-            unknown-nova/Spectre-26.2/build/production-offline-instance/progress-hud-game-pass.txt
-            unknown-nova/Spectre-26.2/build/production-offline-instance/time-changer-game-pass.txt
-            unknown-nova/Spectre-26.2/build/production-offline-instance/precipitation-game-pass.txt
-            unknown-nova/Spectre-26.2/build/production-offline-instance/fullbright-game-pass.txt
-            unknown-nova/Spectre-26.2/build/production-offline-instance/zoom-scroll-game-pass.txt
-            unknown-nova/Spectre-26.2/build/production-offline-instance/logs/latest.log
-            unknown-nova/Spectre-26.2/build/production-offline-instance/crash-reports/*.txt
-          if-no-files-found: warn
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: nova-launcher-world-harness-NOT-DISTRIBUTABLE
-          path: unknown-nova/Spectre-26.2/build/launcher-smoke-harness/unknown-nova-launcher-harness.jar
-          if-no-files-found: error
-
-  launcher-game-smoke:
-    needs: [production-offline-smoke, launcher-distribution-smoke]
-    name: ${{ matrix.check }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-24.04
-            check: launcher-game-smoke
-          - os: windows-latest
-            check: launcher-pack-game-smoke (windows-latest)
-    runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        shell: bash
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          toolchain: '1.95.0'
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: launcher
-          cache-on-failure: true
-      - uses: actions/download-artifact@v4
-        with:
-          name: nova-distribution-smoke-NOT-A-RELEASE
-          path: launcher-game-release
-      - uses: actions/download-artifact@v4
-        with:
-          name: nova-launcher-world-harness-NOT-DISTRIBUTABLE
-          path: launcher-game-harness
-      - name: Native UI and renderer prerequisites
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdbus-1-dev xvfb xauth libgl1-mesa-dri libglx-mesa0 libasound2t64 iproute2
-      - name: Pinned Mesa software OpenGL for isolated Windows pack world
-        if: runner.os == 'Windows'
-        uses: ./.github/actions/setup-windows-mesa
-      - name: Build real native debug launcher
-        working-directory: launcher
-        run: |
-          npm ci --prefix ui --ignore-scripts --no-audit --no-fund
-          npm run build --prefix ui
-          bash tools/ci-cargo.sh build --locked -p unknown-nova-launcher
-      - name: Real native launcher installs pinned Java 25 and Minecraft, selects local profile, saves world
-        env:
-          LIBGL_ALWAYS_SOFTWARE: 'true'
-          WEBKIT_DISABLE_COMPOSITING_MODE: '1'
-          JAVA_HOME: /no-runner-java-allowed
-        run: |
-          binary="launcher/target/debug/unknown-nova-launcher"
-          if [ "$RUNNER_OS" = Windows ]; then binary="$binary.exe"; fi
-          if [ "$RUNNER_OS" = Linux ]; then
-            xvfb-run -a python3 launcher/tools/launch-smoke.py --binary "$binary" --data "$RUNNER_TEMP/nova-launcher-world" --phase create --release launcher-game-release --harness launcher-game-harness/unknown-nova-launcher-harness.jar
-          else
-            python3 launcher/tools/launch-smoke.py --binary "$binary" --data "$RUNNER_TEMP/nova-launcher-world" --phase create --release launcher-game-release --harness launcher-game-harness/unknown-nova-launcher-harness.jar
-          fi
-      - name: Restart launcher offline and reopen the SAME world with only loopback networking
-        if: runner.os == 'Linux'
-        run: |
-          xvfb-run -a bash -euo pipefail -c '
-            sudo env "PATH=$PATH" "HOME=$HOME" JAVA_HOME=/no-runner-java-allowed "DISPLAY=$DISPLAY" "XAUTHORITY=$XAUTHORITY" \
-              LIBGL_ALWAYS_SOFTWARE=true WEBKIT_DISABLE_COMPOSITING_MODE=1 \
-              unshare --net -- bash launcher/tools/offline-launch-smoke.sh "$@"
-          ' -- "$(id -u)" "$(id -g)" "$RUNNER_TEMP/nova-launcher-world"
-      - name: Windows isolated pack world restart (native gates, NOT OS network isolation)
-        if: runner.os == 'Windows'
-        env:
-          JAVA_HOME: /no-runner-java-allowed
-          LIBGL_ALWAYS_SOFTWARE: 'true'
-        run: python3 launcher/tools/launch-smoke.py --binary launcher/target/debug/unknown-nova-launcher.exe --data "$RUNNER_TEMP/nova-launcher-world" --phase restore
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: nova-real-launcher-world-evidence-${{ runner.os }}-NOT-A-RELEASE
-          path: |
-            ${{ runner.temp }}/nova-launcher-world/native-smoke-*.json
-            ${{ runner.temp }}/nova-launcher-world/launcher-smoke-*.log
-            ${{ runner.temp }}/nova-launcher-world/active-modpack.json
-            ${{ runner.temp }}/nova-launcher-world/managed-java-proof.json
-            ${{ runner.temp }}/nova-launcher-world/launcher-world-context.json
-            ${{ runner.temp }}/nova-launcher-world/launcher-world-evidence.json
-            ${{ runner.temp }}/nova-launcher-world/instances/default/launcher-java-*.json
-            ${{ runner.temp }}/nova-launcher-world/instances/default/launcher-world-*.txt
-            ${{ runner.temp }}/nova-launcher-world/instances/default/logs/latest.log
-            ${{ runner.temp }}/nova-launcher-world/instances/default/crash-reports/*.txt
-            ${{ runner.temp }}/nova-launcher-world/selected-pack-instance.json
-            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/installation.json
-            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/game/launcher-java-*.json
-            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/game/launcher-world-*.txt
-            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/game/config/launcher-game-phase.txt
-            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/game/logs/latest.log
-            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/game/crash-reports/*.txt
-          if-no-files-found: warn
-
-  published-client-game-smoke:
-    needs: production-offline-smoke
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, windows-latest, macos-15-intel]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
-    defaults:
-      run:
-        shell: bash
-    env:
-      NOVA_RELEASE_CHANNEL: preview
-      OBJC_PRINT_EXCEPTIONS: 'YES'
-      NSUnbufferedIO: 'YES'
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          toolchain: '1.95.0'
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: launcher
-          cache-on-failure: true
-      - uses: actions/download-artifact@v4
-        with:
-          name: nova-launcher-world-harness-NOT-DISTRIBUTABLE
-          path: launcher-game-harness
-      - name: Native UI and renderer prerequisites
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdbus-1-dev xvfb xauth libgl1-mesa-dri libglx-mesa0 libasound2t64 iproute2
-      - name: Pinned Mesa software OpenGL for headless Windows game
-        if: runner.os == 'Windows'
-        uses: ./.github/actions/setup-windows-mesa
-      - name: macOS hosted VM Metal compatibility
-        if: runner.os == 'macOS'
-        run: |
-          # Apple's hosted Intel VM aborts inside MTLIOAccelDevice's indirect
-          # argument encoder during MoltenVK device enumeration. Disable only
-          # this optional MoltenVK optimization in CI, not any game assertion.
-          echo 'MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=0' >> "$GITHUB_ENV"
-      - name: Build real native debug launcher
-        working-directory: launcher
-        run: |
-          npm ci --prefix ui --ignore-scripts --no-audit --no-fund
-          npm run build --prefix ui
-          bash tools/ci-cargo.sh build --locked -p unknown-nova-launcher
-      - name: Fresh real installation from PUBLIC GitHub preview channel and first world
-        env:
-          # Ephemeral contents:read job credential: Python removes it from child
-          # environment and sends it only via stdin to the debug-only API hook.
-          NOVA_CATALOG_JOB_TOKEN: ${{ github.token }}
-          LIBGL_ALWAYS_SOFTWARE: 'true'
-          WEBKIT_DISABLE_COMPOSITING_MODE: '1'
-          JAVA_HOME: /no-runner-java-allowed
-        run: |
-          binary="launcher/target/debug/unknown-nova-launcher"
-          if [ "$RUNNER_OS" = Windows ]; then binary="$binary.exe"; fi
-          if [ "$RUNNER_OS" = Linux ]; then
-            xvfb-run -a python3 launcher/tools/launch-smoke.py --binary "$binary" --data "$RUNNER_TEMP/nova-launcher-world" --phase create --source public --harness launcher-game-harness/unknown-nova-launcher-harness.jar
-          else
-            python3 launcher/tools/launch-smoke.py --binary "$binary" --data "$RUNNER_TEMP/nova-launcher-world" --phase create --source public --harness launcher-game-harness/unknown-nova-launcher-harness.jar
-          fi
-      - name: Linux disconnected restart (loopback-only OS namespace)
-        if: runner.os == 'Linux'
-        run: |
-          xvfb-run -a bash -euo pipefail -c '
-            sudo env "PATH=$PATH" "HOME=$HOME" JAVA_HOME=/no-runner-java-allowed "DISPLAY=$DISPLAY" "XAUTHORITY=$XAUTHORITY" \
-              LIBGL_ALWAYS_SOFTWARE=true WEBKIT_DISABLE_COMPOSITING_MODE=1 \
-              unshare --net -- bash launcher/tools/offline-launch-smoke.sh "$@"
-          ' -- "$(id -u)" "$(id -g)" "$RUNNER_TEMP/nova-launcher-world"
-      - name: Windows/macOS offline-mode restart (native network gates, NOT OS network isolation)
-        if: runner.os != 'Linux'
-        env:
-          JAVA_HOME: /no-runner-java-allowed
-          LIBGL_ALWAYS_SOFTWARE: 'true'
-        run: |
-          binary="launcher/target/debug/unknown-nova-launcher"
-          if [ "$RUNNER_OS" = Windows ]; then binary="$binary.exe"; fi
-          python3 launcher/tools/launch-smoke.py --binary "$binary" --data "$RUNNER_TEMP/nova-launcher-world" --phase restore
-      - name: macOS native crash diagnostics (disposable CI game only)
-        if: failure() && runner.os == 'macOS'
-        env:
-          NOVA_DIAGNOSTICS: ${{ runner.temp }}/nova-launcher-world/native-diagnostics
-        run: |
-          mkdir -p "$NOVA_DIAGNOSTICS"
-          # ReportCrash writes .ips asynchronously after the JVM has already exited.
-          # Collecting immediately only captured "Parsing corpse" and lost the cause.
-          python3 - <<'PYWAIT'
-          import pathlib, time
-          directories = [pathlib.Path.home()/'Library/Logs/DiagnosticReports', pathlib.Path('/Library/Logs/DiagnosticReports')]
-          for attempt in range(12):
-              if any(p.is_file() and time.time() - p.stat().st_mtime < 900 for d in directories for p in d.glob('java*.ips')):
-                  break
-              time.sleep(5)
-          PYWAIT
-          /usr/bin/log show --last 5m --style compact --predicate 'process == "java" OR process == "ReportCrash" OR (process == "tccd" AND messageType == 17)' > "$NOVA_DIAGNOSTICS/apple-java.log" 2>&1 || true
-          python3 - <<'PYDIAG'
-          import os, pathlib, shutil, time
-          target = pathlib.Path(os.environ['NOVA_DIAGNOSTICS'])
-          for directory in [pathlib.Path.home()/'Library/Logs/DiagnosticReports', pathlib.Path('/Library/Logs/DiagnosticReports')]:
-              for pattern in ('java*', 'JavaApplicationStub*'):
-                  for report in directory.glob(pattern):
-                      if report.is_file() and time.time() - report.stat().st_mtime < 900:
-                          shutil.copy2(report, target/report.name)
-          for report in sorted(target.iterdir()):
-              text = report.read_text(errors='replace')
-              text = text[-18000:] if report.suffix == '.log' else text[:24000]
-              for start in range(0, len(text), 2500):
-                  chunk = text[start:start+2500]
-                  print('::error::Native diagnostic ' + report.name + ': ' + chunk.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
-          PYDIAG
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: nova-public-client-world-evidence-${{ runner.os }}-NOT-A-RELEASE
-          path: |
-            ${{ runner.temp }}/nova-launcher-world/native-diagnostics/*
-            ${{ runner.temp }}/nova-launcher-world/native-smoke-*.json
-            ${{ runner.temp }}/nova-launcher-world/launcher-smoke-*.log
-            ${{ runner.temp }}/nova-launcher-world/active-modpack.json
-            ${{ runner.temp }}/nova-launcher-world/managed-java-proof.json
-            ${{ runner.temp }}/nova-launcher-world/launcher-world-context.json
-            ${{ runner.temp }}/nova-launcher-world/launcher-world-evidence.json
-            ${{ runner.temp }}/nova-launcher-world/instances/default/launcher-java-*.json
-            ${{ runner.temp }}/nova-launcher-world/instances/default/launcher-world-*.txt
-            ${{ runner.temp }}/nova-launcher-world/instances/default/logs/latest.log
-            ${{ runner.temp }}/nova-launcher-world/instances/default/crash-reports/*.txt
-            ${{ runner.temp }}/nova-launcher-world/selected-pack-instance.json
-            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/installation.json
-            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/game/launcher-java-*.json
-            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/game/launcher-world-*.txt
-            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/game/config/launcher-game-phase.txt
-            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/game/logs/latest.log
-            ${{ runner.temp }}/nova-launcher-world/pack-instances/*/game/crash-reports/*.txt
-          if-no-files-found: warn
-
-  launcher-distribution-smoke:
-    needs: [build, offline-smoke, production-offline-smoke]
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/setup-python@v5
         with:
-          name: unknown-nova-development-client
-          path: verified-client
-      - name: Exercise real launcher release preparation (no publication)
-        run: |
-          set -euo pipefail
-          python3 launcher/tools/build-release.py --client "$(find verified-client -name 'unknown-nova-0.1.0-dev+mc26.2.jar' -print -quit)" --out nova-release-ci --version "0.1.0-ci.$GITHUB_RUN_ID" --sequence "$GITHUB_RUN_ID"
+          python-version: '3.12'
+      - name: Reset provenance and independent source contracts (not game tests)
+        run: python3 -m unittest discover -s unknown-nova/tools/tests -v
+  core:
+    needs: source-checks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.5.1'
+      - name: Independent core lifecycle, cleanup, event and search contracts
+        working-directory: unknown-nova
+        run: gradle --no-daemon -PcoreOnly=true :core:check
+  fabric:
+    needs: [source-checks, core]
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ['26.2', '26.3']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.5.1'
+      - name: Build own Fabric adapter (compilation is NOT game acceptance)
+        working-directory: unknown-nova
+        run: gradle --no-daemon -PnovaTarget=${{ matrix.target }} :fabric:build
+      - name: Verify independent JAR contents
+        run: python3 unknown-nova/tools/verify-foundation.py --target ${{ matrix.target }}
       - uses: actions/upload-artifact@v4
         with:
-          name: nova-distribution-smoke-NOT-A-RELEASE
-          path: nova-release-ci/
+          name: nova-independent-foundation-${{ matrix.target }}-NOT-A-RELEASE
+          path: unknown-nova/fabric/build/${{ matrix.target }}/libs/*.jar
           if-no-files-found: error

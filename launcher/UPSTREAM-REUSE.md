@@ -1,5 +1,7 @@
 # LiquidLauncher-Basis und gezielte Wiederverwendung
 
+> **Vorrangige Änderung: unabhängiger Clientneustart.** Historische Client-/Spielbelege und Downloadanleitungen unten gelten nicht für die neue Basis. Noch 0 Donor-Module; alte Schema-1-Distributionen werden durch den aktuellen Launcher abgewiesen. Veröffentlichung eingefroren, öffentliche Altpreviews unverändert und keine empfohlene neue Installation. Der LiquidLauncher-basierte Launcher bleibt erhalten, ist aber nicht vollständig abgenommen. Aktueller Stand: [STATUS.md](STATUS.md) und [Clientstatus](../unknown-nova/STATUS.md).
+
 Unknown Nova basiert bereits auf dem mitgelieferten **LiquidLauncher**-Quellstand, nicht auf einem unabhängig neu geschriebenen Minecraft-Starter. Originalquellen, Copyright und GPL-Hinweise bleiben erhalten. Der aktive Einstieg ist `crates/launcher/src/nova.rs`, die aktive Oberfläche `ui/src/App.svelte`.
 
 „Alles Nützliche übernehmen“ bedeutet Funktionsabdeckung und sorgfältige Adaption – nicht alle alten Netzwerkendpunkte, Schlüssel, Konten und destruktiven Dateiroutinen wieder zu aktivieren. Die Nova-Oberfläche hängt nicht vom LiquidBounce-Premiumkonto oder einem Nova-Backend ab.

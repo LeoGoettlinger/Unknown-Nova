@@ -1,0 +1,27 @@
+plugins { id 'net.fabricmc.fabric-loom' }
+def target = providers.gradleProperty('novaTarget').getOrElse('26.2')
+if (!(target in ['26.2', '26.3'])) throw new GradleException('novaTarget must be 26.2 or 26.3')
+def loader = target == '26.2' ? '0.19.3' : '0.20.1'
+def api = target == '26.2' ? '0.155.2+26.2' : '0.169.0+26.3'
+version = "${rootProject.version}+mc${target}"
+base { archivesName = 'unknown-nova' }
+layout.buildDirectory = layout.projectDirectory.dir("build/${target}")
+repositories { mavenCentral() }
+dependencies {
+    minecraft "com.mojang:minecraft:${target}"
+    implementation "net.fabricmc:fabric-loader:${loader}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${api}"
+    implementation project(':core')
+}
+java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 25 }
+processResources {
+    inputs.properties(version: project.version, target: target, loader: loader, api: api)
+    filesMatching('fabric.mod.json') { expand(version: project.version, target: target, loader: loader, api: api) }
+}
+tasks.named('jar') {
+    dependsOn project(':core').tasks.named('classes')
+    from project(':core').sourceSets.main.output
+    from(rootProject.file('LICENSE'))
+}
+tasks.named('sourcesJar') { from project(':core').sourceSets.main.allSource; from(rootProject.file('LICENSE')) }

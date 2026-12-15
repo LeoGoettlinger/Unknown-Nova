@@ -1,0 +1,4 @@
+allprojects {
+    group = 'dev.unknownnova'
+    version = '0.2.0-foundation.1'
+}

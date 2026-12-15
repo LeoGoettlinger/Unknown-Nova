@@ -1,8 +1,15 @@
 # Unknown Nova Launcher – aktueller Abschlussstand
 
-**Der Launcher ist noch nicht vollständig abgeschlossen.** Neue Clientmodule bleiben bis zum Launcher-Abschluss zurückgestellt. Diese Übersicht trennt Implementierung, automatisierte Nachweise und offene Eigentümerabnahmen; die langen Abschnitte in `VALIDATION.md` sind historische Einzelstände.
+**Der Launcher ist noch nicht vollständig abgeschlossen.** Die neueste Nutzerentscheidung verlangt parallel ein unabhängiges Clientgrundgerüst; der frühere Modulstopp ist damit für diesen Neubau aufgehoben. Diese Übersicht trennt Implementierung, automatisierte Nachweise und offene Eigentümerabnahmen; die langen Abschnitte in `VALIDATION.md` sind historische Einzelstände.
 
-## Aktueller Arbeitsstand
+## Vorrangiger Stand: unabhängiger Clientreset
+
+- Launcher/LiquidLauncher bleibt erhalten. Neue Clientdistributionen benötigen **Schema 2**; Schema 1 wird beim Katalog-/Installations-/Startpfad abgewiesen, nicht still migriert. Bestehende Benutzerdateien bleiben erhalten. Öffentliche Altpreviews und bereits installierte alte Launcher werden dadurch nicht nachträglich verändert.
+- Eigenes Clientgrundgerüst statt früherer Basis. Noch 0 Donor-Module. Beide Zielbuilds und neue echte Spiel-/UI-Abnahme ausstehend. Keine neue Freigabe aus alten Spieltests.
+- Client-/Preview-/Launcher-Publikationsworkflows während des Neustarts ausdrücklich fail-closed. Keine alten Releaseartefakte automatisch als neue Basis verteilen.
+- Aktuelle lokale Resetprüfungen: 144 Node + 124 Launcher-Python + 5 neue Foundation-Python erfolgreich, UI-Build erfolgreich, npm audit 0. Neue Rust-Schema-Sperre wird separat durch 3-OS-CI geprüft; diese lokalen Ergebnisse sind keine native Freigabe.
+
+## Historischer Arbeitsstand vor dem Reset (nicht neue Clientabnahme)
 
 - Aktiver Quell-/Nachweisstand: `0588a778395c1f864a67b34ec879c008d5b4fad9` – `.mrpack`-Index-ZIPs direkt in resourcepacks/ und shaderpacks/ einschließlich erforderlicher und bewusst optionaler Auswahl. Inaktiver SHA-512-Cache, festes CDN ohne Redirects, 128 MiB/Datei, 512 MiB/Gruppe bzw. ausgewähltem Instanzinhalt, 1 GiB/256 Cachedateien. Isolierte Kopie erst mit gebundenem Plan/Bestätigung; keine automatische Auswahl/Spielaktivierung, Standardinstanzänderung, Überschreibung oder stille Zielkollision. Nur Hash-/ZIP-Headerprüfung, **keine vollständige Archiv-/Sicherheits-/Shaderkompatibilitätsprüfung**.
 - Lokal: **375 Tests** (144 Node, davon 40 clientkompilierte Svelte; 126 Launcher-Python; 105 Client-Python), Build/Audit (0)/diff erfolgreich. Zehn neue Rust-Tests unter Unix/neun portable unter Windows inzwischen in CI bestanden; keine lokale Rust-Toolchain. HTTP-/synthetische ZIP-Fixtures sind ausdrücklich **kein echter neuer ZIP-CDN- oder Spielrenderer-/Shadernachweis**. Drei neue Python-Tests und zwei gezielte Svelte-Tests bleiben Quell-/Dateisystem-/IPC-Double-Nachweise.

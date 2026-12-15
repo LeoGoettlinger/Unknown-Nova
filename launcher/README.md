@@ -1,5 +1,7 @@
 # Unknown Nova Launcher
 
+> **Vorrangige Änderung: unabhängiger Clientneustart.** Historische Client-/Spielbelege und Downloadanleitungen unten gelten nicht für die neue Basis. Noch 0 Donor-Module; alte Schema-1-Distributionen werden durch den aktuellen Launcher abgewiesen. Veröffentlichung eingefroren, öffentliche Altpreviews unverändert und keine empfohlene neue Installation. Der LiquidLauncher-basierte Launcher bleibt erhalten, ist aber nicht vollständig abgenommen. Aktueller Stand: [STATUS.md](STATUS.md) und [Clientstatus](../unknown-nova/STATUS.md).
+
 [Aktueller Launcher-Abschlussstand](STATUS.md) – kompakte Übersicht über vorhandenen Umfang, belastbare Nachweise und verbleibende Blocker. Historische Einzelstände weiter unten sind keine aktuelle Gesamtfreigabe.
 
 **In aktiver Umsetzung, noch nicht als fertiger Launcher abgenommen.** Native Tauri-Oberfläche und Minecraft-Startkern basieren auf LiquidLauncher (CCBlueX, GPL-3.0). Der aktive Nova-Einstieg ist `crates/launcher/src/nova.rs`; die alten LiquidBounce-Kommandos/UI-Teile bleiben vorerst nur als nicht eingebundene Referenz im Quellbaum.

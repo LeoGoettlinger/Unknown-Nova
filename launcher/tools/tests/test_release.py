@@ -30,7 +30,7 @@ class ReleaseBuilderChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             client = Path(d)/'client.jar'; out = Path(d)/'release'
             with zipfile.ZipFile(client, 'w') as jar:
-                jar.writestr('fabric.mod.json', json.dumps({'id': 'liquidbounce', 'environment': 'client', 'depends': {'minecraft': '~26.2'}}))
+                jar.writestr('fabric.mod.json', json.dumps({'id': 'liquidbounce', 'environment': 'client', 'depends': {'minecraft': '=26.2'}, 'custom': {'novaFoundation': 1}, 'entrypoints': {'client':['dev.unknownnova.fabric.NovaClient']}}))
             with patch.object(release, 'get', side_effect=AssertionError('No network expected')):
                 with self.assertRaises(ValueError): release.build(client, out, '0.1.0', 1)
                 with self.assertRaises(ValueError): release.build(client, out, '../x', 1)
@@ -57,11 +57,12 @@ class ReleaseBuilderChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             client = Path(d)/'client.jar'; out = Path(d)/'release'
             with zipfile.ZipFile(client, 'w') as jar:
-                jar.writestr('fabric.mod.json', json.dumps({'id': 'unknown-nova', 'environment': 'client', 'depends': {'minecraft': '~26.2'}}))
-                for name in ('LICENSE_donut', 'LICENSE_meteor', 'LICENSE_liquidbounce'): jar.writestr(name, 'test fixture')
+                jar.writestr('fabric.mod.json', json.dumps({'id': 'unknown-nova', 'environment': 'client', 'depends': {'minecraft': '=26.2'}, 'custom': {'novaFoundation': 1}, 'entrypoints': {'client':['dev.unknownnova.fabric.NovaClient']}}))
+                for name in ('LICENSE', 'dev/unknownnova/core/ModuleRegistry.class', 'dev/unknownnova/fabric/NovaClient.class'): jar.writestr(name, 'test fixture')
             with patch.object(release, 'get', side_effect=fetch): release.build(client, out, '0.1.0', 7)
             manifest = json.loads((out/'unknown-nova-release.json').read_text())
             self.assertEqual(manifest['sequence'], 7)
+            self.assertEqual(manifest['schema'], 2)
             self.assertEqual(len(manifest['java_packages']), 5)
             for file in manifest['files']:
                 self.assertEqual(hashlib.sha256((out/file['name']).read_bytes()).hexdigest(), file['sha256'])

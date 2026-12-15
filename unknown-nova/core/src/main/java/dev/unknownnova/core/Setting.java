@@ -1,0 +1,37 @@
+package dev.unknownnova.core;
+
+import java.util.Objects;
+import java.util.function.Predicate;
+
+/** Typed, bounded definitions; applying values does not enable a module. No persistence yet. */
+public final class Setting<T> {
+    private final String id;
+    private final String title;
+    private final T initial;
+    private final Predicate<T> valid;
+    private T value;
+
+    public Setting(String id, String title, T initial, Predicate<T> valid) {
+        this.id = ModuleDefinition.id(id);
+        this.title = ModuleDefinition.text(title, 80);
+        this.valid = Objects.requireNonNull(valid);
+        this.initial = Objects.requireNonNull(initial);
+        set(initial);
+    }
+    public String id() { return id; }
+    public String title() { return title; }
+    public T value() { return value; }
+    public void set(T candidate) {
+        Objects.requireNonNull(candidate);
+        if (!valid.test(candidate)) throw new IllegalArgumentException("Invalid setting: " + id);
+        value = candidate;
+    }
+    public void reset() { set(initial); }
+    public static Setting<Boolean> flag(String id, String title, boolean initial) {
+        return new Setting<>(id, title, initial, v -> true);
+    }
+    public static Setting<Double> decimal(String id, String title, double initial, double min, double max) {
+        if (!Double.isFinite(min) || !Double.isFinite(max) || min > max) throw new IllegalArgumentException("Invalid bounds");
+        return new Setting<>(id, title, initial, v -> Double.isFinite(v) && v >= min && v <= max);
+    }
+}

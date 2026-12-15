@@ -40,7 +40,7 @@ pub struct JavaPackage {
 pub struct Installed { pub manifest_sha256: String, pub manifest: Manifest }
 impl Manifest {
     pub fn validate(&self) -> Result<()> {
-        ensure!(self.schema == 1 && self.minecraft == "26.2" && self.fabric_loader == "0.19.3" && self.java_major == 25, "Unsupported release target/schema");
+        ensure!(self.schema == 2 && self.minecraft == "26.2" && self.fabric_loader == "0.19.3" && self.java_major == 25, "Nur neue unabhängige Nova-Distribution (Schema 2) erlaubt; alte Clientbasis wird nicht gestartet/installiert");
         ensure!(!self.version.is_empty() && self.version.len() <= 64 && self.version.bytes().all(|b| b.is_ascii_alphanumeric() || b".-+".contains(&b)) && self.version.as_bytes()[0].is_ascii_digit(), "Invalid release version");
         ensure!(self.sequence > 0 && self.files.len() == NAMES.len(), "Invalid sequence/file count");
         let mut names = HashSet::new();
@@ -236,9 +236,19 @@ where F: Fn(&Artifact) -> Fut, Fut: std::future::Future<Output = Result<Vec<u8>>
 mod tests {
     use super::*;
     fn manifest() -> Manifest {
-        Manifest { schema: 1, version: "0.1.0".into(), sequence: 1, minecraft: "26.2".into(), fabric_loader: "0.19.3".into(), java_major: 25,
+        Manifest { schema: 2, version: "0.1.0".into(), sequence: 1, minecraft: "26.2".into(), fabric_loader: "0.19.3".into(), java_major: 25,
             files: NAMES.iter().map(|n| Artifact { name: n.to_string(), size: 1, sha256: sha256(b"a"), url: format!("https://github.com/{REPOSITORY}/releases/download/client-v0.1.0/{n}") }).collect(),
             java_packages: vec![JavaPackage { vendor: "temurin".into(), os: "linux".into(), arch: "x64".into(), archive: "tar.gz".into(), major: 25, version: "25.0.1+8".into(), url: "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.1%2B8/jre.tar.gz".into(), sha256: sha256(b"jre") }] }
+    }
+    #[test] fn legacy_client_distribution_is_not_accepted_after_foundation_reset() {
+        let mut old = manifest(); old.schema = 1;
+        assert!(old.validate().is_err());
+        let root = tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap();
+        let installed = Installed { manifest_sha256: old.digest().unwrap(), manifest: old };
+        atomic_json(&root.path().join("installed.json"), &installed).unwrap();
+        let before = fs::read(root.path().join("installed.json")).unwrap();
+        assert!(read_installed(root.path()).is_err());
+        assert_eq!(fs::read(root.path().join("installed.json")).unwrap(), before);
     }
     #[test] fn target_origin_and_traversal() {
         let valid = manifest(); valid.validate().unwrap();
