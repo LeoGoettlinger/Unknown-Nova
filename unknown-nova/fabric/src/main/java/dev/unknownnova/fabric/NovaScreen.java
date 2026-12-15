@@ -72,10 +72,10 @@ final class NovaScreen extends Screen {
         graphics.fill(0, 0, width, height, 0xff10121b);
         graphics.fill(0, 0, side, height, 0xff181b28);
         graphics.fill(side, 0, side + 2, height, 0xffe879b9);
-        graphics.drawString(font, "UNKNOWN NOVA", 10, 20, 0xfff5d7eb);
-        graphics.drawString(font, resultCount + " Module · Seite " + (page + 1), side + 12, 50, 0xffb9bed4);
-        if (resultCount == 0) graphics.drawString(font, "Keine passenden Module. Noch kein Donor-Port freigegeben.", side + 12, 72, 0xffb9bed4);
-        graphics.drawString(font, font.plainSubstrByWidth(notice, Math.max(1, width - 20)), 10, height - 18, 0xffb9bed4);
+        graphics.text(font, "UNKNOWN NOVA", 10, 20, 0xfff5d7eb);
+        graphics.text(font, resultCount + " Module · Seite " + (page + 1), side + 12, 50, 0xffb9bed4);
+        if (resultCount == 0) graphics.text(font, "Keine passenden Module. Noch kein Donor-Port freigegeben.", side + 12, 72, 0xffb9bed4);
+        graphics.text(font, font.plainSubstrByWidth(notice, Math.max(1, width - 20)), 10, height - 18, 0xffb9bed4);
         super.extractRenderState(graphics, mouseX, mouseY, delta);
     }
     @Override public boolean isPauseScreen() { return false; }

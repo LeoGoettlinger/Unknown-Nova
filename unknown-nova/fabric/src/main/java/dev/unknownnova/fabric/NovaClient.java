@@ -15,7 +15,7 @@ public final class NovaClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> modules.tick());
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> modules.close());
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(literal("nova").executes(context -> {
-            Minecraft.getInstance().execute(() -> Minecraft.getInstance().setScreen(new NovaScreen(modules)));
+            Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new NovaScreen(modules)));
             return 1;
         })));
         System.getLogger("UnknownNova").log(System.Logger.Level.INFO, "Independent foundation initialized; zero donor modules ported. Open /nova.");
