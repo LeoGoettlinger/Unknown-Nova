@@ -264,3 +264,8 @@ Der CI-Welttreiber erfasst jetzt einen unveränderlichen Create-Kontext und prü
 ### Hinweise bei fehlgeschlagenem Spielstart
 
 Enthält die Ausgabe des gerade gestarteten Spiels bekannte Grafik-, Java-Heap-, Fabric-Lade-, Java-Klassenversion- oder Speicherplatzmeldungen, ergänzt der Launcher den Originalfehler um vorsichtige deutschsprachige Prüfhinweise. Das sind **keine gesicherten Ursachen und keine automatische Reparatur**: Mods, Welten, Java, RAM und Treiber werden nicht verändert. Originalfehler/Exitstatus bleiben sichtbar. Unbekannte Fehler bleiben unverändert; Erfolg oder bewusster Stop erhalten keine Fehlerhinweise. Erkennung nur im Arbeitsspeicher anhand fester Muster, ohne zusätzliche Protokollspeicherung oder Netzwerkanfrage. Bekannte Mac-Grafikprobleme sind damit nicht behoben. Implementierungs-/Abnahmestand: `STATUS.md`.
+
+
+### Beschädigte lokale Startzustandsdateien
+
+Einstellungen (`settings.json`, maximal 16.383 Bytes), lokale Profilwahl (`profile-selection.json`, maximal 4.096 Bytes) und Installationszeiger (`installed.json`, maximal 1 MiB) werden nur als reguläre, begrenzt gelesene Dateien akzeptiert. Bereits vorhandene Symlinks, Verzeichnisse und Spezialdateien werden abgewiesen. Vorhandene ungültige Dateien erzeugen einen Fehler statt stiller Standardwerte; sie werden nicht automatisch überschrieben oder gelöscht. Nur eine fehlende Datei erhält ihr bisheriges Standard-/Leer-Verhalten. Vor manuellen Änderungen Daten sichern und Fehlermeldung prüfen. Das ist keine adversariale Dateisystem-Sandbox und keine umfassende Produktions-Recovery-Freigabe. Prüfstand siehe `STATUS.md`.

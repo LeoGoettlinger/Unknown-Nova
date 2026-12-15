@@ -1,7 +1,7 @@
 //! Non-secret profile preference. Microsoft tokens remain exclusively in the OS store.
 use anyhow::{ensure, Result};
 use serde::{Deserialize, Serialize};
-use std::{fs, path::Path};
+use std::path::Path;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase", deny_unknown_fields)]
@@ -23,8 +23,8 @@ fn validate(profile: &Selection) -> Result<()> {
 pub fn read(root: &Path) -> Result<Option<Selection>> {
     let path = root.join("profile-selection.json"); crate::regular_path(&path)?;
     if !path.try_exists()? { return Ok(None); }
-    ensure!(fs::metadata(&path)?.len() <= 4096, "Profile preference too large");
-    let value: Preference = serde_json::from_slice(&fs::read(path)?)?;
+    let bytes = crate::local_files::read_regular_limited(&path, 4096)?;
+    let value: Preference = serde_json::from_slice(&bytes)?;
     ensure!(value.schema == 1, "Unsupported profile preference"); validate(&value.profile)?;
     Ok(Some(value.profile))
 }
@@ -37,6 +37,7 @@ pub fn select(root: &Path, profile: Selection) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
     #[test] fn names_are_strict_and_never_paths_or_arguments() {
         for name in ["Nova", "SampleCraft_123", "1234567890123456"] { validate_name(name).unwrap(); }
         for name in ["", "ab", "12345678901234567", "../player", "a b", "--user", "Növa", "a\nB", "a\0b", "a/b", "a\\b"] { assert!(validate_name(name).is_err(), "{name:?}"); }
@@ -68,4 +69,19 @@ mod tests {
             assert!(read(dir.path()).is_err());
         }
     }
+    #[test] fn preference_size_boundary_is_preserved_and_invalid_files_never_become_legacy_restore() {
+        let dir = tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap();let path=dir.path().join("profile-selection.json");
+        let mut bytes=br#"{"schema":1,"profile":{"kind":"none"}}"#.to_vec();bytes.resize(4096,b' ');
+        fs::write(&path,&bytes).unwrap();assert_eq!(read(dir.path()).unwrap(),Some(Selection::None));assert_eq!(fs::read(&path).unwrap(),bytes);
+        bytes.push(b' ');fs::write(&path,&bytes).unwrap();assert!(read(dir.path()).is_err());assert_eq!(fs::read(&path).unwrap(),bytes);
+        fs::write(&path,b"").unwrap();assert!(read(dir.path()).is_err());assert_eq!(fs::read(&path).unwrap(),b"");
+        fs::remove_file(&path).unwrap();fs::create_dir(&path).unwrap();assert!(read(dir.path()).is_err());assert!(path.is_dir());
+    }
+    #[cfg(unix)] #[test] fn dangling_startup_preferences_and_pointer_links_are_rejected() {
+        let dir=tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap();
+        for name in ["profile-selection.json","installed.json"] {std::os::unix::fs::symlink(dir.path().join("absent"),dir.path().join(name)).unwrap();}
+        assert!(read(dir.path()).is_err());assert!(crate::read_installed(dir.path()).is_err());
+        for name in ["profile-selection.json","installed.json"] {assert!(fs::symlink_metadata(dir.path().join(name)).unwrap().file_type().is_symlink());}
+    }
+
 }

@@ -9,6 +9,9 @@ use tokio::sync::oneshot;
 use unknown_nova_core as core;
 use core::profiles::Selection;
 
+#[cfg(test)]
+mod local_files_tests;
+
 #[cfg(debug_assertions)]
 mod live_replacement_smoke;
 #[cfg(debug_assertions)]
@@ -53,10 +56,13 @@ impl Default for Settings { fn default() -> Self { Self { memory_mb: 4096, java_
 fn offline_mode() -> Result<bool> { Ok(settings()?.offline_mode || std::env::args().any(|a| a == "--offline")) }
 fn require_network() -> Result<()> { ensure!(!offline_mode()?, "Offline-Modus aktiv: Online-Aktionen in den Einstellungen wieder freigeben (ohne --offline starten)."); Ok(()) }
 fn settings() -> Result<Settings> {
-    let path = root()?.join("settings.json"); core::regular_path(&path)?;
+    read_settings(&root()?.join("settings.json"))
+}
+fn read_settings(path: &std::path::Path) -> Result<Settings> {
+    core::regular_path(path)?;
     if !path.try_exists()? { return Ok(Settings::default()); }
-    ensure!(fs::metadata(&path)?.len() < 16384, "Einstellungsdatei zu groß");
-    Ok(serde_json::from_slice(&fs::read(path)?)?)
+    let bytes = core::local_files::read_regular_limited(path, 16383).context("Einstellungen nicht lesbar")?;
+    Ok(serde_json::from_slice(&bytes)?)
 }
 // Adapted LiquidLauncher custom-mod selection; intentionally no clear_mods,
 // LiquidBounce manifest/API tokens, Modrinth hash lookup or remote execution.

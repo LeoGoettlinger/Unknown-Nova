@@ -6,6 +6,7 @@ pub mod profiles;
 pub mod modpacks;
 pub mod injection;
 pub mod launch_failure;
+pub mod local_files;
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -165,8 +166,8 @@ fn atomic_json(path: &Path, value: &impl Serialize) -> Result<()> {
 pub fn read_installed(root: &Path) -> Result<Option<Installed>> {
     let path = root.join("installed.json"); regular_path(&path)?;
     if !path.try_exists()? { return Ok(None); }
-    ensure!(fs::metadata(&path)?.len() <= MAX_MANIFEST as u64, "Installed pointer too large");
-    let installed: Installed = serde_json::from_slice(&fs::read(path)?)?;
+    let bytes = local_files::read_regular_limited(&path, MAX_MANIFEST as u64).context("Installationszeiger nicht lesbar")?;
+    let installed: Installed = serde_json::from_slice(&bytes)?;
     installed.manifest.validate()?; checksum(&installed.manifest_sha256)?;
     ensure!(installed.manifest.digest()? == installed.manifest_sha256, "Installed pointer hash mismatch");
     Ok(Some(installed))
@@ -299,6 +300,28 @@ mod tests {
         std::os::unix::fs::symlink(foreign.path(), root.path().join("linked")).unwrap();
         assert!(acquire(&root.path().join("linked")).is_err());
         assert!(foreign.path().read_dir().unwrap().next().is_none());
+    }
+    #[test] fn installed_pointer_reads_are_bounded_and_fail_closed_without_repair() {
+        let root = tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap();
+        let path = root.path().join("installed.json");
+        let manifest = manifest(); let installed = Installed { manifest_sha256: manifest.digest().unwrap(), manifest };
+        let mut bytes = serde_json::to_vec(&installed).unwrap(); bytes.resize(MAX_MANIFEST, b' ');
+        fs::write(&path, &bytes).unwrap();
+        assert_eq!(read_installed(root.path()).unwrap().unwrap().manifest_sha256, installed.manifest_sha256);
+        assert_eq!(fs::read(&path).unwrap(), bytes);
+        bytes.push(b' '); fs::write(&path, &bytes).unwrap(); assert!(read_installed(root.path()).is_err());
+        assert_eq!(fs::read(&path).unwrap(), bytes);
+        fs::write(&path, b"{").unwrap(); assert!(read_installed(root.path()).is_err()); assert_eq!(fs::read(&path).unwrap(), b"{");
+        fs::remove_file(&path).unwrap(); fs::create_dir(&path).unwrap(); assert!(read_installed(root.path()).is_err()); assert!(path.is_dir());
+    }
+    #[cfg(unix)] #[test] fn startup_pointer_and_profile_fifos_do_not_block_or_become_defaults() {
+        use std::{sync::mpsc, time::Duration};
+        let root = tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap();
+        let pointer = root.path().join("installed.json"); let profile = root.path().join("profile-selection.json");
+        assert!(std::process::Command::new("mkfifo").arg(&pointer).arg(&profile).status().unwrap().success());
+        let (send, receive) = mpsc::channel();
+        std::thread::spawn(move || { let result = read_installed(root.path()).is_err() && profiles::read(root.path()).is_err(); let _ = send.send(result); });
+        assert!(receive.recv_timeout(Duration::from_secs(2)).expect("Startup FIFO must not block"));
     }
     #[test] fn strict_schema_and_checksum() {
         assert!(serde_json::from_str::<Manifest>("{\"schema\":99}").is_err());

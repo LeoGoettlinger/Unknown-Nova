@@ -441,3 +441,22 @@ test('unknown failed game is shown verbatim without inventing a known cause',asy
   assert.equal(query('[role="alert"] p').textContent,'Process exited unsuccessfully: exit code: 7.');
   assert.ok(!query('[role="alert"]').textContent.includes('graphics_initialization'));assert.equal(env.calls.filter(([cmd])=>cmd==='nova_play').length,1);
 });
+
+for (const [label,diagnostic] of [
+  ['settings','Einstellungen nicht lesbar: Lokale Datei ist keine reguläre Datei'],
+  ['installed pointer','Installationszeiger nicht lesbar: Lokale Datei überschreitet die erlaubte Größe'],
+]) test(`startup ${label} error stays visible without account restore, network or automatic replacement`,async t=>{
+  const env=await environment(t,{failures:{nova_status:diagnostic}});
+  await settle(()=>query('.shell')?.dataset.ready==='true','startup error handled');
+  assert.equal(query('[role="alert"] p').textContent,diagnostic);
+  assert.equal(query('.launch').disabled,true);
+  assert.deepEqual(env.calls.map(([command])=>command),['nova_status']);
+});
+
+test('corrupt profile restore does not invent an account or silently overwrite stored preferences',async t=>{
+  const diagnostic='Lokale Datei ist keine reguläre Datei';
+  const env=await environment(t,{failures:{nova_restore_account:diagnostic}});await settle(()=>query('.shell')?.dataset.ready==='true' && query('.shell')?.dataset.busy==='false','profile failure handled');
+  assert.equal(query('[role="alert"] p').textContent,diagnostic);assert.equal(query('.launch').disabled,true);
+  assert.equal(env.calls.filter(([command])=>command==='nova_restore_account').length,1);
+  assert.ok(!env.calls.some(([command])=>/nova_login|nova_offline|nova_logout|nova_settings|nova_play|nova_latest|nova_install/.test(command)));
+});
