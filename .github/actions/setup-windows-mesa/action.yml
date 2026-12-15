@@ -1,0 +1,21 @@
+name: Pinned Windows software OpenGL
+description: CI-only hash-checked Mesa renderer for disposable launcher/game tests
+runs:
+  using: composite
+  steps:
+    - name: Install pinned Mesa and expose dependent DLL directory
+      shell: pwsh
+      run: |
+        $archive = Join-Path $env:RUNNER_TEMP 'nova-mesa.7z'
+        $out = Join-Path $env:RUNNER_TEMP 'nova-mesa'
+        Invoke-WebRequest 'https://github.com/pal1000/mesa-dist-win/releases/download/26.3.1/mesa3d-26.3.1-release-msvc.7z' -OutFile $archive
+        if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1') { throw 'Mesa archive SHA-256 mismatch' }
+        7z x $archive "-o$out" -y
+        if ($LASTEXITCODE -ne 0) { throw 'Mesa extraction failed' }
+        $dll = Join-Path $out 'x64/opengl32.dll'
+        if (!(Test-Path $dll)) { throw 'Missing x64 Mesa library' }
+        # Mesa's dependent DLLs must be discoverable by Windows LoadLibrary too,
+        # not just the explicitly named opengl32.dll entry point.
+        (Join-Path $out 'x64') | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+        "NOVA_SMOKE_OPENGL=$dll" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        "GALLIUM_DRIVER=llvmpipe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8

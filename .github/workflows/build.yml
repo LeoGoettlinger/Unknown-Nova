@@ -269,7 +269,19 @@ jobs:
 
   launcher-game-smoke:
     needs: [production-offline-smoke, launcher-distribution-smoke]
-    runs-on: ubuntu-24.04
+    name: ${{ matrix.check }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            check: launcher-game-smoke
+          - os: windows-latest
+            check: launcher-pack-game-smoke (windows-latest)
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -292,7 +304,11 @@ jobs:
           name: nova-launcher-world-harness-NOT-DISTRIBUTABLE
           path: launcher-game-harness
       - name: Native UI and renderer prerequisites
+        if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdbus-1-dev xvfb xauth libgl1-mesa-dri libglx-mesa0 libasound2t64 iproute2
+      - name: Pinned Mesa software OpenGL for isolated Windows pack world
+        if: runner.os == 'Windows'
+        uses: ./.github/actions/setup-windows-mesa
       - name: Build real native debug launcher
         working-directory: launcher
         run: |
@@ -305,23 +321,38 @@ jobs:
           WEBKIT_DISABLE_COMPOSITING_MODE: '1'
           JAVA_HOME: /no-runner-java-allowed
         run: |
-          xvfb-run -a python3 launcher/tools/launch-smoke.py --binary launcher/target/debug/unknown-nova-launcher --data "$RUNNER_TEMP/nova-launcher-world" --phase create --release launcher-game-release --harness launcher-game-harness/unknown-nova-launcher-harness.jar
+          binary="launcher/target/debug/unknown-nova-launcher"
+          if [ "$RUNNER_OS" = Windows ]; then binary="$binary.exe"; fi
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a python3 launcher/tools/launch-smoke.py --binary "$binary" --data "$RUNNER_TEMP/nova-launcher-world" --phase create --release launcher-game-release --harness launcher-game-harness/unknown-nova-launcher-harness.jar
+          else
+            python3 launcher/tools/launch-smoke.py --binary "$binary" --data "$RUNNER_TEMP/nova-launcher-world" --phase create --release launcher-game-release --harness launcher-game-harness/unknown-nova-launcher-harness.jar
+          fi
       - name: Restart launcher offline and reopen the SAME world with only loopback networking
+        if: runner.os == 'Linux'
         run: |
           xvfb-run -a bash -euo pipefail -c '
             sudo env "PATH=$PATH" "HOME=$HOME" JAVA_HOME=/no-runner-java-allowed "DISPLAY=$DISPLAY" "XAUTHORITY=$XAUTHORITY" \
               LIBGL_ALWAYS_SOFTWARE=true WEBKIT_DISABLE_COMPOSITING_MODE=1 \
               unshare --net -- bash launcher/tools/offline-launch-smoke.sh "$@"
           ' -- "$(id -u)" "$(id -g)" "$RUNNER_TEMP/nova-launcher-world"
+      - name: Windows isolated pack world restart (native gates, NOT OS network isolation)
+        if: runner.os == 'Windows'
+        env:
+          JAVA_HOME: /no-runner-java-allowed
+          LIBGL_ALWAYS_SOFTWARE: 'true'
+        run: python3 launcher/tools/launch-smoke.py --binary launcher/target/debug/unknown-nova-launcher.exe --data "$RUNNER_TEMP/nova-launcher-world" --phase restore
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nova-real-launcher-world-evidence-NOT-A-RELEASE
+          name: nova-real-launcher-world-evidence-${{ runner.os }}-NOT-A-RELEASE
           path: |
             ${{ runner.temp }}/nova-launcher-world/native-smoke-*.json
             ${{ runner.temp }}/nova-launcher-world/launcher-smoke-*.log
             ${{ runner.temp }}/nova-launcher-world/active-modpack.json
             ${{ runner.temp }}/nova-launcher-world/managed-java-proof.json
+            ${{ runner.temp }}/nova-launcher-world/launcher-world-context.json
+            ${{ runner.temp }}/nova-launcher-world/launcher-world-evidence.json
             ${{ runner.temp }}/nova-launcher-world/instances/default/launcher-java-*.json
             ${{ runner.temp }}/nova-launcher-world/instances/default/launcher-world-*.txt
             ${{ runner.temp }}/nova-launcher-world/instances/default/logs/latest.log
@@ -371,21 +402,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdbus-1-dev xvfb xauth libgl1-mesa-dri libglx-mesa0 libasound2t64 iproute2
       - name: Pinned Mesa software OpenGL for headless Windows game
         if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $archive = Join-Path $env:RUNNER_TEMP 'nova-mesa.7z'
-          $out = Join-Path $env:RUNNER_TEMP 'nova-mesa'
-          Invoke-WebRequest 'https://github.com/pal1000/mesa-dist-win/releases/download/26.3.1/mesa3d-26.3.1-release-msvc.7z' -OutFile $archive
-          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1') { throw 'Mesa archive SHA-256 mismatch' }
-          7z x $archive "-o$out" -y
-          if ($LASTEXITCODE -ne 0) { throw 'Mesa extraction failed' }
-          $dll = Join-Path $out 'x64/opengl32.dll'
-          if (!(Test-Path $dll)) { throw 'Missing x64 Mesa library' }
-          # Mesa's dependent DLLs must be discoverable by Windows LoadLibrary too,
-          # not just the explicitly named opengl32.dll entry point.
-          (Join-Path $out 'x64') | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
-          "NOVA_SMOKE_OPENGL=$dll" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "GALLIUM_DRIVER=llvmpipe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        uses: ./.github/actions/setup-windows-mesa
       - name: macOS hosted VM Metal compatibility
         if: runner.os == 'macOS'
         run: |
@@ -474,6 +491,8 @@ jobs:
             ${{ runner.temp }}/nova-launcher-world/launcher-smoke-*.log
             ${{ runner.temp }}/nova-launcher-world/active-modpack.json
             ${{ runner.temp }}/nova-launcher-world/managed-java-proof.json
+            ${{ runner.temp }}/nova-launcher-world/launcher-world-context.json
+            ${{ runner.temp }}/nova-launcher-world/launcher-world-evidence.json
             ${{ runner.temp }}/nova-launcher-world/instances/default/launcher-java-*.json
             ${{ runner.temp }}/nova-launcher-world/instances/default/launcher-world-*.txt
             ${{ runner.temp }}/nova-launcher-world/instances/default/logs/latest.log

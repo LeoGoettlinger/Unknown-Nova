@@ -265,3 +265,8 @@ Quellstand `6cd93c8`, [native Drei-OS-Matrix 49580148968](https://github.com/Leo
 ### Vorab-/Builddiagnose (manuelle Bedienungsabnahme offen)
 
 Originalversionen einschließlich Vorab-/Buildkennungen im Bericht sichtbar halten. Stabile Version darf nicht mit ihrer Vorabversion gleichgesetzt werden; reine Buildabweichung beeinflusst die Versionsreihenfolge nicht. Empfehlungen bleiben Hinweise, unbekannte Aliasversionen unbekannt. Leere/überdimensionierte/nicht unterstützte Kennungen nicht als kompatibel darstellen. Automatisierte DOM-/IPC-Tests und native Drei-OS-Matrix auf `57d7278` erfolgreich ([49590214378](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49590214378)), einschließlich erweitertem Original-Java-/Rust-Vergleich. Sie ersetzen keine physische Bedienungs-/Screenreaderabnahme; Mac-Spielabnahme weiterhin offen.
+
+
+### Windows: isolierte Packwelt (automatisierte Abnahme noch ausstehend)
+
+Neuer CI-Pfad für bewusst gewählten optionalen Harness, isolierte Welt, Archivierung/Wiederherstellung und Wiederöffnung derselben Instanz nach Launcher-Neustart. Quellen-/Instanz-/Release-/Java-/Harnessbelege müssen übereinstimmen. Native Offline-Gates sind keine OS-Netzwerkisolation. Physische Windows-Bedienungs-/Grafikabnahme bleibt separat; macOS-Packwelt-/Spielnachweis weiterhin offen.

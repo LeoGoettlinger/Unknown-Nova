@@ -176,3 +176,100 @@ class IsolatedGamePathProofs(unittest.TestCase):
             for bad in ['../default', 'A'*64, [], 1]:
                 pointer.write_text(json.dumps(bad))
                 with self.assertRaises(ValueError): smoke.game_directory(data)
+
+
+class LauncherWorldContextTests(unittest.TestCase):
+    def fixture(self, data, isolated=True):
+        game=data/'instances/default'
+        if isolated:
+            (data/'selected-pack-instance.json').write_text(json.dumps('a'*64))
+            game=data/'pack-instances'/('a'*64)/'game'
+        files={data/'installed.json':b'pinned release',data/'native-smoke-game-create.json':b'native create proof',
+               data/'managed-java-proof.json':b'managed Java 25 proof',
+               game/'launcher-world-create-pass.txt':b'phase=create server gold block verified',
+               game/'saves/nova-launcher-disposable/level.dat':b'saved world',
+               data/'custom-mods/26.2/unknown-nova-launcher-harness.jar':b'harness'}
+        if isolated: files[game.parent/'custom-mods/26.2/unknown-nova-launcher-harness.jar']=b'harness'
+        for path,content in files.items():path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(content)
+        source='fixture' if isolated else 'public'
+        context=smoke.world_context(data,source)
+        (data/'launcher-world-context.json').write_text(json.dumps(context))
+        return game,source,context
+
+    def test_context_binds_both_standard_and_isolated_worlds_and_exact_proof_files(self):
+        for isolated in [True,False]:
+            with self.subTest(isolated=isolated),tempfile.TemporaryDirectory() as temp:
+                data=Path(temp).resolve();game,source,context=self.fixture(data,isolated)
+                self.assertEqual(smoke.validate_world_context(data,source),context)
+                self.assertEqual(context['instance_id'],'a'*64 if isolated else None)
+                self.assertEqual(context['game_directory'],game.relative_to(data).as_posix())
+                for field in ['harness_sha256','installed_sha256','create_native_sha256','create_marker_sha256','java_proof_sha256','level_before_sha256']:
+                    self.assertRegex(context[field],r'^[0-9a-f]{64}$')
+
+    def test_saved_level_must_be_unchanged_before_restart_but_may_change_after_game_save(self):
+        with tempfile.TemporaryDirectory() as temp:
+            data=Path(temp).resolve();game,source,_=self.fixture(data)
+            (game/'saves/nova-launcher-disposable/level.dat').write_bytes(b'reopened and saved world')
+            with self.assertRaisesRegex(ValueError,'context changed'):smoke.validate_world_context(data,source)
+            result=smoke.validate_world_context(data,source,after_restart=True)
+            self.assertNotIn('level_before_sha256',result)
+
+    def test_changed_release_java_or_create_markers_are_rejected_even_after_restart(self):
+        for name in ['installed.json','managed-java-proof.json','native-smoke-game-create.json','world-marker']:
+            with self.subTest(name=name),tempfile.TemporaryDirectory() as temp:
+                data=Path(temp).resolve();game,source,_=self.fixture(data)
+                path=game/'launcher-world-create-pass.txt' if name=='world-marker' else data/name
+                path.write_bytes(b'changed')
+                for after in [False,True]:
+                    with self.assertRaisesRegex(ValueError,'context changed'):smoke.validate_world_context(data,source,after)
+
+    def test_changed_or_missing_isolated_copy_cannot_use_shared_source_as_fallback(self):
+        for missing in [True,False]:
+            with self.subTest(missing=missing),tempfile.TemporaryDirectory() as temp:
+                data=Path(temp).resolve();game,source,_=self.fixture(data)
+                path=game.parent/'custom-mods/26.2/unknown-nova-launcher-harness.jar'
+                if missing:path.unlink()
+                else:path.write_bytes(b'changed copy')
+                with self.assertRaises(ValueError):smoke.validate_world_context(data,source)
+
+    def test_changed_source_or_platform_and_standard_fallback_cannot_reuse_old_context(self):
+        with tempfile.TemporaryDirectory() as temp:
+            data=Path(temp).resolve();_,_,_=self.fixture(data)
+            with self.assertRaises(ValueError):smoke.validate_world_context(data,'public')
+            wrong_os='linux' if smoke.host_platform()[0]=='windows' else 'windows'
+            with patch.object(smoke,'host_platform',return_value=(wrong_os,'x64')):
+                with self.assertRaisesRegex(ValueError,'context changed'):smoke.validate_world_context(data,'fixture')
+            (data/'selected-pack-instance.json').write_text('null')
+            with self.assertRaises(ValueError):smoke.validate_world_context(data,'fixture')
+
+    def test_missing_oversized_or_replaced_context_is_rejected(self):
+        for content in [None,'x'*4097,'{}']:
+            with self.subTest(content=str(content)[:20]),tempfile.TemporaryDirectory() as temp:
+                data=Path(temp).resolve();_,source,_=self.fixture(data)
+                path=data/'launcher-world-context.json'
+                if content is None:path.unlink()
+                else:path.write_text(content)
+                with self.assertRaises(ValueError):smoke.validate_world_context(data,source)
+
+    def test_dangling_selected_pointer_and_linked_context_are_not_default_or_valid_proofs(self):
+        with tempfile.TemporaryDirectory() as temp:
+            data=Path(temp).resolve();_,source,_=self.fixture(data)
+            pointer=data/'selected-pack-instance.json';pointer.unlink()
+            try:pointer.symlink_to(data/'missing-pointer')
+            except OSError:self.skipTest('OS denies symlinks')
+            with self.assertRaisesRegex(ValueError,'Symlink instance'):smoke.game_directory(data)
+            pointer.unlink();pointer.write_text(json.dumps('a'*64))
+            context=data/'launcher-world-context.json';original=data/'original-context.json';context.rename(original);context.symlink_to(original)
+            with self.assertRaises(ValueError):smoke.validate_world_context(data,source)
+
+    def test_windows_restore_uses_same_context_and_native_offline_mode_not_linux_namespace(self):
+        with tempfile.TemporaryDirectory() as temp:
+            data=Path(temp).resolve()
+            with patch.object(smoke,'host_platform',return_value=('windows','x64')):
+                _,source,_=self.fixture(data)
+                (data/'launcher-smoke-owned.txt').write_text(smoke.OWNED)
+                (data/'launcher-smoke-source.txt').write_text(source)
+                binary=data/'launcher.exe';binary.touch()
+                with patch.object(smoke.sys,'platform','win32'),patch.object(smoke,'require_loopback_namespace') as namespace,patch.object(smoke,'execute_phase',return_value='validated') as execute:
+                    self.assertEqual(smoke.run(binary,data,'restore'),'validated')
+                    namespace.assert_not_called();execute.assert_called_once_with(binary,data,'restore','fixture')

@@ -24,8 +24,8 @@ SENTINEL = Path('instances/default/saves/foreign-world/sentinel.txt')
 
 def game_directory(data):
     pointer = data/'selected-pack-instance.json'
-    if not pointer.exists(): return data/'instances/default'
     if pointer.is_symlink(): raise ValueError('Symlink instance selection')
+    if not pointer.exists(): return data/'instances/default'
     identity = json.loads(pointer.read_text(encoding='utf-8'))
     if identity is None: return data/'instances/default'
     if not isinstance(identity, str) or not re.fullmatch(r'[0-9a-f]{64}', identity): raise ValueError('Invalid selected game identity')
@@ -33,6 +33,45 @@ def game_directory(data):
     if any(p.is_symlink() for p in [data/'pack-instances', game.parent, game]): raise ValueError('Symlink game target')
     return game
 
+
+
+def proof_hash(path):
+    if path.is_symlink() or not path.is_file():
+        raise ValueError('Missing/linked world context proof')
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def world_context(data, source):
+    """Independent create/restore binding; only disposable test data, never production IPC."""
+    if source not in ('fixture','public'): raise ValueError('Unknown world context source')
+    game=game_directory(data)
+    identity=json.loads((data/'selected-pack-instance.json').read_text(encoding='utf-8')) if source=='fixture' else None
+    if (source=='fixture' and (identity is None or game==data/'instances/default')) or (source=='public' and game!=data/'instances/default'):
+        raise ValueError('World context instance/source mismatch')
+    harness=data/'custom-mods/26.2/unknown-nova-launcher-harness.jar'
+    harness_hash=proof_hash(harness)
+    if source=='fixture' and proof_hash(game.parent/'custom-mods/26.2'/harness.name)!=harness_hash:
+        raise ValueError('World context isolated mod copy changed')
+    return {'schema':1,'source':source,'platform':list(host_platform()),'instance_id':identity,
+            'game_directory':game.relative_to(data).as_posix(),'harness_sha256':harness_hash,
+            'installed_sha256':proof_hash(data/'installed.json'),
+            'create_native_sha256':proof_hash(data/'native-smoke-game-create.json'),
+            'create_marker_sha256':proof_hash(game/'launcher-world-create-pass.txt'),
+            'java_proof_sha256':proof_hash(data/'managed-java-proof.json'),
+            'level_before_sha256':proof_hash(game/'saves/nova-launcher-disposable/level.dat')}
+
+
+def validate_world_context(data, source, after_restart=False):
+    path=data/'launcher-world-context.json'
+    if path.is_symlink() or not path.is_file() or path.stat().st_size>4096:
+        raise ValueError('Missing/linked/oversized saved world context')
+    expected=json.loads(path.read_text(encoding='utf-8'));actual=world_context(data,source)
+    if after_restart:
+        expected={k:v for k,v in expected.items() if k!='level_before_sha256'}
+        actual={k:v for k,v in actual.items() if k!='level_before_sha256'}
+    if expected!=actual: raise ValueError('World context changed between launcher processes')
+    return actual
 
 def catalog_stdin(env, phase, source):
     """Do not put CI credentials in child args, files, webview or game environment."""
@@ -162,6 +201,7 @@ def run(binary, data, phase, release=None, harness=None, source='fixture'):
         # do NOT advertise those two as externally network-isolated acceptance.
         if sys.platform == 'linux':
             require_loopback_namespace()
+        validate_world_context(data,source)
     else:
         raise ValueError('Invalid phase')
     return execute_phase(binary, data, phase, source)
@@ -264,6 +304,20 @@ def execute_phase(binary, data, phase, source):
         content = (directory/artifact['name']).read_bytes()
         if len(content) != artifact['size'] or hashlib.sha256(content).hexdigest() != artifact['sha256']:
             raise ValueError('Managed production file changed')
+    context_file=data/'launcher-world-context.json'
+    if phase=='create':
+        with context_file.open('x',encoding='utf-8') as output:
+            json.dump(world_context(data,source),output,sort_keys=True);output.write('\n')
+    else:
+        context=validate_world_context(data,source,after_restart=True)
+        evidence={'schema':1,'context':context,'world_saved':True,'server_gold_block_verified':True,
+                  'archive_restored':source=='fixture','native_online_gates_blocked':12,
+                  'os_network_isolated':sys.platform=='linux',
+                  'restore_marker_sha256':proof_hash(game/'launcher-world-restore-pass.txt'),
+                  'restore_native_sha256':proof_hash(data/'native-smoke-game-restore.json'),
+                  'level_after_sha256':proof_hash(game/'saves/nova-launcher-disposable/level.dat')}
+        with (data/'launcher-world-evidence.json').open('x',encoding='utf-8') as output:
+            json.dump(evidence,output,sort_keys=True);output.write('\n')
     print(f'PASS real native nova_play -> pinned managed Java 25 -> production Nova -> IPC-created local profile -> world ({phase}); foreign data retained', flush=True)
 
 
