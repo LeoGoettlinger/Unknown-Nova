@@ -231,7 +231,7 @@ async function (phase) {
     const dependenciesBefore=await invoke('nova_modpack_status');
     const dependencies=await invoke('nova_modpack_dependencies');
     const nonempty=phase!=='cli';
-    assert(dependencies.scope==='saved_standard_selection' && dependencies.mods.length===(nonempty ? 1 : 0) && dependencies.relations.length===(nonempty ? 10 : 0),'Dependency diagnostic scope/content differs');
+    assert(dependencies.scope==='saved_standard_selection' && dependencies.mods.length===(nonempty ? 1 : 0) && dependencies.relations.length===(nonempty ? 12 : 0),'Dependency diagnostic scope/content differs');
     assert(dependencies.version_mismatches===(nonempty ? 1 : 0) && dependencies.declared_breaks===(nonempty ? 1 : 0) && dependencies.conflict_hints===(nonempty ? 1 : 0) && dependencies.unresolved===(nonempty ? 2 : 0),'Dependency diagnosis invented compatibility or omitted unknown providers');
     assert(JSON.stringify((await invoke('nova_modpack_status')).pack)===JSON.stringify(dependenciesBefore.pack),'Dependency diagnosis changed active selection');
     const selectedBeforeDependencies=(await invoke('nova_pack_instances')).selected;

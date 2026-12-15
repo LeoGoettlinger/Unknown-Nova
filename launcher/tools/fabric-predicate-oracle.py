@@ -101,17 +101,19 @@ def copy_sources(raw, destination, manifest):
 
 
 def corpus(vectors):
-    if vectors.get('loader') != '0.19.3' or vectors.get('upstream_commit') != COMMIT or len(vectors.get('cases', [])) != 114:
+    if vectors.get('loader') != '0.19.3' or vectors.get('upstream_commit') != COMMIT or len(vectors.get('cases', [])) != 182:
         raise ValueError('Wrong Nova predicate vector pin/count')
     actuals = [str(a) for a in range(3)] + [f'{a}.{b}' for a in range(3) for b in [0, 1, 2, 19, 20]]
     actuals += [f'{a}.{b}.{c}' for a in range(3) for b in [0, 1, 2, 19, 20] for c in [0, 1, 3]]
     actuals += ['1.2.3.4', '999999999.999999999', '1.2-beta', '1.2+build', 'named', '01']
+    actuals += ['1.0-alpha', '1.0-alpha.1', '1.0-alpha.2', '1.0-alpha.10', '1.0-alpha.beta', '1.0-beta', '1.0-rc.1', '1.0-rc.2+build.7', '1.0+other', '0.20-beta', '1.0-0', '1.0-01', '1.0-', '1.0+', '1.0+bad_build', '1.0-a-b', '1.0-99999999999999999999999999999999', '1.0-beta.x+build.X']
     refs = ['0', '0.0.1', '0.18', '0.19.3', '0.20', '1', '1.0', '1.2', '1.2.3', '1.2.3.4', '2', '2.1', '999999999']
+    refs += ['1.0-alpha', '1.0-alpha.1', '1.0-alpha.2', '1.0-alpha.10', '1.0-alpha.beta', '1.0-beta', '1.0-rc.1', '1.0-rc.2+build.7', '1.0+other', '0.20-beta', '1.0-0', '1.0-01', '1.0-', '1.0+bad_build', '1.0-beta.x+other.x']
     requirements = [op+ref for ref in refs for op in ['', '=', '>', '>=', '<', '<=', '^', '~']]
     requirements += [f'{prefix}.{wild}' for prefix in ['0', '0.19', '1', '1.0', '1.2', '2', '2.1'] for wild in ['x', 'X', '*', 'x.x']]
     requirements += ['*', '* *', '>=1 <2', '^0.18 <0.20', '~1 >=1.0.1', '1.x <1.2', '>2 ^1-beta', '>=1.x', '1.2.3.x', '^1-beta', '~1+build', '1 || 2', '1.x.2']
     pairs = list(dict.fromkeys([(c['actual'], c['requirement']) for c in vectors['cases']] + [(a, r) for a in actuals for r in requirements]))
-    if not 10000 <= len(pairs) <= 20000 or any(len(a) > 128 or len(r) > 128 for a, r in pairs):
+    if not 20000 <= len(pairs) <= 40000 or any(len(a) > 128 or len(r) > 128 for a, r in pairs):
         raise ValueError('Invalid oracle corpus bounds')
     return pairs
 

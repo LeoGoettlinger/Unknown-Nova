@@ -34,12 +34,45 @@ pub fn contextualize(mut report:Report,instance_id:Option<String>)->Result<Conte
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 enum Match { Yes, No, Unknown }
 fn numeric(s:&str)->Option<Vec<u64>> {
-    // Deliberately narrow actual versions: no prereleases, build suffixes or wildcards.
+    // Bounded numeric cores only; suffixes are parsed separately below.
     let parts=s.split('.').collect::<Vec<_>>();
     if parts.is_empty() || parts.len()>4 || parts.iter().any(|p|p.is_empty() || p.len()>9 || !p.bytes().all(|b|b.is_ascii_digit()) || (p.len()>1 && p.starts_with('0'))) {return None;}
     parts.into_iter().map(|p|p.parse().ok()).collect()
 }
-// Stable numeric subset of Fabric Loader 0.19.3, NOT npm SemVer ranges.
+struct Version<'a> { core:Vec<u64>, prerelease:Option<Vec<&'a str>> }
+fn identifiers(value:&str)->Option<Vec<&str>> {
+    let ids=value.split('.').collect::<Vec<_>>();
+    if ids.len()>16 || ids.iter().any(|id|id.is_empty() || id.len()>32 || !id.bytes().all(|b|b.is_ascii_alphanumeric() || b==b'-')) {return None;}
+    Some(ids)
+}
+fn version(value:&str)->Option<Version<'_>> {
+    if value.len()>128 {return None;}
+    let core_and_pre=if let Some((base,build))=value.split_once('+') {identifiers(build)?;base} else {value};
+    let (base,prerelease)=if let Some((base,pre))=core_and_pre.split_once('-') {
+        let ids=identifiers(pre)?;
+        // Fabric can order some non-SemVer numeric-looking identifiers as text.
+        // Keep these explicitly unknown rather than guessing a normalized version.
+        if ids.iter().any(|id|id.len()>1 && id.starts_with('0') && id.bytes().all(|b|b.is_ascii_digit())) {return None;}
+        (base,Some(ids))
+    } else {(core_and_pre,None)};
+    let mut core=numeric(base)?;core.resize(4,0);Some(Version{core,prerelease})
+}
+fn precedence(a:&Version<'_>,b:&Version<'_>)->std::cmp::Ordering {
+    use std::cmp::Ordering;
+    let core=a.core.cmp(&b.core);if core!=Ordering::Equal {return core;}
+    match (&a.prerelease,&b.prerelease) {
+        (None,None)=>Ordering::Equal,(None,Some(_))=>Ordering::Greater,(Some(_),None)=>Ordering::Less,
+        (Some(a),Some(b))=>{
+            for (left,right) in a.iter().zip(b) {
+                let ln=left.bytes().all(|c|c.is_ascii_digit());let rn=right.bytes().all(|c|c.is_ascii_digit());
+                let cmp=match (ln,rn) {(true,true)=>left.len().cmp(&right.len()).then_with(||left.cmp(right)),(true,false)=>Ordering::Less,(false,true)=>Ordering::Greater,_=>left.cmp(right)};
+                if cmp!=Ordering::Equal {return cmp;}
+            }
+            a.len().cmp(&b.len())
+        }
+    }
+}
+// Bounded semantic subset of Fabric Loader 0.19.3, NOT npm SemVer ranges.
 // ^ keeps the major even at zero; ~ always keeps major AND minor (so ~1 means ~1.0).
 // Only a.x / a.b.x (and repeated trailing wildcards) have unambiguous pinned support.
 fn compare(actual:&str, requirement:&str)->Match {
@@ -50,15 +83,17 @@ fn compare(actual:&str, requirement:&str)->Match {
     for term in terms {
         if term=="*" {continue;}
         let (op,wanted)=[">=","<=",">","<","=","^","~"].iter().find_map(|op|term.strip_prefix(*op).map(|v|(*op,v))).unwrap_or(("=",term));
-        let Some(mut a)=numeric(actual) else {return Match::Unknown;};a.resize(4,0);
-        let parts=wanted.split('.').collect::<Vec<_>>();
+        let Some(a)=version(actual) else {return Match::Unknown;};
+        let core=wanted.split(['-','+']).next().unwrap_or_default();
+        let parts=core.split('.').collect::<Vec<_>>();
         if let Some(first)=parts.iter().position(|p|matches!(*p,"x"|"X"|"*")) {
-            if op!="=" || !(1..=2).contains(&first) || parts.len()>4 || !parts[first..].iter().all(|p|matches!(*p,"x"|"X"|"*")) {return Match::Unknown;}
+            if wanted.len()!=core.len() || op!="=" || !(1..=2).contains(&first) || parts.len()>4 || !parts[first..].iter().all(|p|matches!(*p,"x"|"X"|"*")) {return Match::Unknown;}
             let Some(prefix)=numeric(&parts[..first].join(".")) else {return Match::Unknown;};
-            satisfied &= a.starts_with(&prefix);continue;
+            satisfied &= a.core.starts_with(&prefix);continue;
         }
-        let Some(mut b)=numeric(wanted) else {return Match::Unknown;};b.resize(4,0);
-        satisfied &= match op {">="=>a>=b,"<="=>a<=b,">"=>a>b,"<"=>a<b,"^"=>a>=b && a[0]==b[0],"~"=>a>=b && a[..2]==b[..2],_=>a==b};
+        let Some(b)=version(wanted) else {return Match::Unknown;};
+        let order=precedence(&a,&b);
+        satisfied &= match op {">="=>!order.is_lt(),"<="=>!order.is_gt(),">"=>order.is_gt(),"<"=>order.is_lt(),"^"=>!order.is_lt() && a.core[0]==b.core[0],"~"=>!order.is_lt() && a.core[..2]==b.core[..2],_=>order.is_eq()};
     }
     if satisfied {Match::Yes} else {Match::No}
 }
@@ -134,7 +169,7 @@ mod tests {
     fn input(file:&str,id:&str,version:&str)->Metadata {Metadata{artifact:ModFile{file:file.into(),sha256:"a".repeat(64),size:7},value:json!({"schemaVersion":1,"id":id,"version":version,"environment":"client"})}}
     fn report(inputs:Vec<Metadata>)->Result<Report> {let pack=Modpack{mods:inputs.iter().map(|i|i.artifact.clone()).collect(),..Modpack::default()};analyze(&pack,&inputs)}
     #[test] fn supported_numeric_subset_is_conservative_about_unsupported_syntax() {
-        for (actual,req,expected) in [("1.2.0",">=1.1 <2",Match::Yes),("1.2","=1.2.0",Match::Yes),("1.2",">1.2",Match::No),("1.2","<=1.2",Match::Yes),("1.2","2",Match::No),("1.2","^1",Match::Yes),("1.2","1.x",Match::Yes),("1.2-beta",">=1",Match::Unknown),("1.2+build","1.2",Match::Unknown),("1.2",">=2 || <2",Match::Unknown),("1.2",">=2 ~1",Match::No),("01","1",Match::Unknown),("name","name",Match::Unknown),("name","*",Match::Yes)] {assert_eq!(compare(actual,req),expected,"{actual} {req}");}
+        for (actual,req,expected) in [("1.2.0",">=1.1 <2",Match::Yes),("1.2","=1.2.0",Match::Yes),("1.2",">1.2",Match::No),("1.2","<=1.2",Match::Yes),("1.2","2",Match::No),("1.2","^1",Match::Yes),("1.2","1.x",Match::Yes),("1.2-beta",">=1",Match::Yes),("1.2+build","1.2",Match::Yes),("1.2",">=2 || <2",Match::Unknown),("1.2",">=2 ~1",Match::No),("01","1",Match::Unknown),("name","name",Match::Unknown),("name","*",Match::Yes)] {assert_eq!(compare(actual,req),expected,"{actual} {req}");}
         assert_eq!(alternatives(Some("1.2"),&["2".into(),"*".into()]),Match::Yes);assert_eq!(alternatives(None,&["*".into()]),Match::Unknown);
     }
     #[test] fn pinned_fabric_stable_predicate_vectors() {
@@ -150,13 +185,13 @@ mod tests {
     #[ignore = "requires pinned upstream Java oracle evidence; see tools/fabric-predicate-oracle.py"]
     fn upstream_fabric_predicate_conformance() {
         let path=std::env::var_os("NOVA_FABRIC_ORACLE_EVIDENCE").expect("explicit oracle evidence path required");
-        let bytes=std::fs::read(path).expect("read oracle evidence");assert!(bytes.len()<=4*1024*1024,"oracle evidence too large");
+        let bytes=std::fs::read(path).expect("read oracle evidence");assert!(bytes.len()<=8*1024*1024,"oracle evidence too large");
         let evidence:Value=serde_json::from_slice(&bytes).expect("parse oracle evidence");
         assert_eq!(evidence["schema"],1);assert_eq!(evidence["loader"],"0.19.3");
         assert_eq!(evidence["upstream_commit"],"35b0b1c0268eb5f9d377322db491b0bb436541a8");
         assert_eq!(evidence["archive_sha256"],"849ae69afd89efb936019275b3900c7b2c91b70116a03b54c0a5efa641f4890f");
-        assert_eq!(evidence["source_files"],20);assert_eq!(evidence["case_count"],10071);
-        let cases=evidence["cases"].as_array().expect("oracle cases");assert_eq!(cases.len(),10071);
+        assert_eq!(evidence["source_files"],20);assert_eq!(evidence["case_count"],23154);
+        let cases=evidence["cases"].as_array().expect("oracle cases");assert_eq!(cases.len(),23154);
         let mut seen=HashSet::new();let (mut definite,mut unknown)=(0,0);
         for case in cases {
             let actual=case["actual"].as_str().unwrap();let req=case["requirement"].as_str().unwrap();
@@ -170,13 +205,13 @@ mod tests {
         }
         let golden:Value=serde_json::from_str(include_str!("../../tests/fixtures/fabric-stable-predicates.json")).unwrap();
         for case in golden["cases"].as_array().unwrap() {assert!(seen.contains(&(case["actual"].as_str().unwrap(),case["requirement"].as_str().unwrap())),"missing fixed vector");}
-        assert!(definite>=7000 && unknown>=500,"insufficient differential coverage");
+        assert!(definite>=10000 && unknown>=1000,"insufficient differential coverage");
         println!("Original Fabric 0.19.3: {definite} definite Nova comparisons agree; {unknown} remain explicitly unknown");
     }
     #[test] fn unsupported_terms_never_disappear_after_false_and_and_unknown_or_remains_conservative() {
-        for req in [">2 ^1-beta",">2 1.2.3.x",">2 || <1",">2 >=1.x",">2 ~1+build"] {assert_eq!(compare("1",req),Match::Unknown);}
-        assert_eq!(alternatives(Some("1"),&[">2".into(),"^1-beta".into()]),Match::Unknown);
-        assert_eq!(alternatives(Some("1"),&["^1".into(),"^1-beta".into()]),Match::Yes);
+        for req in [">2 ^1-beta..1",">2 1.2.3.x",">2 || <1",">2 >=1.x",">2 ~1+bad_qualifier"] {assert_eq!(compare("1",req),Match::Unknown);}
+        assert_eq!(alternatives(Some("1"),&[">2".into(),"^1-beta..1".into()]),Match::Unknown);
+        assert_eq!(alternatives(Some("1"),&["^1".into(),"^1-beta..1".into()]),Match::Yes);
         assert_eq!(alternatives(None,&["^1".into(),"*".into()]),Match::Unknown);
         assert_eq!(compare("1",&vec!["*";17].join(" ")),Match::Unknown);
     }
@@ -188,6 +223,28 @@ mod tests {
         let r=report(vec![a]).unwrap();assert_eq!((r.version_mismatches,r.declared_breaks,r.conflict_hints,r.unresolved),(1,1,1,3));
         assert_eq!(r.relations.iter().find(|r|r.target=="example_alias").unwrap().version_match,"unknown");
         assert_eq!(r.relations.iter().find(|r|r.kind=="recommends").unwrap().assessment,"advisory");
+    }
+    #[test] fn prerelease_ordering_is_numeric_lexical_length_then_stable_and_build_is_ignored() {
+        let ordered=["1.0-alpha","1.0-alpha.1","1.0-alpha.beta","1.0-beta","1.0-beta.2","1.0-beta.11","1.0-rc.1","1.0"];
+        for (i,a) in ordered.iter().enumerate() {for (j,b) in ordered.iter().enumerate() {
+            assert_eq!(precedence(&version(a).unwrap(),&version(b).unwrap()),i.cmp(&j),"{a} vs {b}");
+        }}
+        assert_eq!(compare("1.0-rc.1+build.2","=1.0-rc.1+other"),Match::Yes);
+        assert_eq!(compare("1.0-alpha","1.x"),Match::Yes);
+        assert_eq!(compare("0.20-beta","^0.19-rc.1"),Match::Yes);
+        for invalid in ["1.0-alpha.01","1.0-","1.0+","1.0-a..b","1.0+bad_build","1.0-β","1.0+one+two"] {assert_eq!(compare(invalid,">=1"),Match::Unknown);}
+        assert_eq!(compare("1.0-a",&format!("=1.0-{}","x".repeat(33))),Match::Unknown);
+        assert_eq!(compare("1.0-a",&format!("=1.0-{}",vec!["a";17].join("."))),Match::Unknown);
+    }
+    #[test] fn prerelease_reports_do_not_normalize_away_versions_or_resolve_alias_versions() {
+        let mut a=input("A.jar","example_a","1.0-rc.2+build.7");a.value["provides"]=json!(["example_alias"]);
+        a.value["depends"]=json!({"example_a":">=1.0","example_alias":">=1.0-rc.1"});
+        a.value["breaks"]=json!({"example_a":"1.x"});a.value["conflicts"]=json!({"example_a":"=1.0-rc.2+other"});
+        a.value["recommends"]=json!({"example_a":">=1.0"});
+        let r=report(vec![a]).unwrap();assert_eq!((r.version_mismatches,r.declared_breaks,r.conflict_hints,r.unresolved),(1,1,1,1));
+        assert_eq!(r.mods[0].version,"1.0-rc.2+build.7");
+        let advisory=r.relations.iter().find(|r|r.kind=="recommends").unwrap();assert_eq!(advisory.assessment,"advisory");assert_eq!(advisory.version_match,"does_not_match");
+        let alias=r.relations.iter().find(|r|r.target=="example_alias").unwrap();assert_eq!(alias.version_match,"unknown");
     }
     #[test] fn direct_dependencies_breaks_optional_advice_and_target_versions_are_separate() {
         let mut a=input("A.jar","example_a","1.0");let b=input("B.jar","example_b","2.0");

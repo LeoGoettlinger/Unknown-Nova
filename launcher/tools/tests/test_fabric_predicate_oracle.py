@@ -60,7 +60,7 @@ class FabricOracleChecks(unittest.TestCase):
 
     def test_corpus_is_deterministic_unique_bounded_and_contains_every_fixed_vector(self):
         pairs = oracle.corpus(self.vectors())
-        self.assertEqual(len(pairs), 10071)
+        self.assertEqual(len(pairs), 23154)
         self.assertEqual(pairs, oracle.corpus(self.vectors()))
         self.assertEqual(len(pairs), len(set(pairs)))
         for case in self.vectors()['cases']:
@@ -68,6 +68,11 @@ class FabricOracleChecks(unittest.TestCase):
         self.assertIn(('0.20.0', '^0.19.3'), pairs)
         self.assertIn(('1.2-beta', '1.x'), pairs)
         self.assertIn(('1.2.3.4', '1.2.3.x'), pairs)
+
+    def test_suffix_corpus_crosses_numeric_and_lexical_prerelease_order_and_builds(self):
+        pairs=oracle.corpus(self.vectors())
+        for pair in [('1.0-alpha.2','<1.0-alpha.10'),('1.0-rc.2+build.7','=1.0+other'),('1.0-01','>=1.0-beta'),('1.0+bad_build','^1.0-alpha')]:
+            self.assertIn(pair,pairs)
 
     def test_wrong_vector_pin_or_missing_vectors_are_not_accepted(self):
         for field, value in [('loader', '0.20.1'), ('upstream_commit', 'f'*40), ('cases', [])]:

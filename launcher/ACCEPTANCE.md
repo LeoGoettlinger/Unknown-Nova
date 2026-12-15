@@ -260,3 +260,8 @@ Bereichsangaben müssen unverändert im Diagnosebericht erscheinen. Fabric-Caret
 ### Original-Fabric-Referenzvergleich (automatisiert bestätigt, kein physischer Nachweis)
 
 Quellstand `6cd93c8`, [native Drei-OS-Matrix 49580148968](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49580148968): originale hashgeprüfte Fabric-0.19.3-Prädikatklassen unverändert kompiliert, jeweils 10.071 Paare und expliziter Rust-Differentialtest bestanden. Bestimmte Antworten im Korpus stimmen überein; unbekannte Syntax/Anbieter und vollständige Abhängigkeitsauflösung bleiben außerhalb der Freigabe. Diese Referenzprüfung ersetzt weder physische Bedienung noch Konten-/Signierungs- oder Mac-Spielabnahme.
+
+
+### Vorab-/Builddiagnose (manuelle Bedienungsabnahme offen)
+
+Originalversionen einschließlich Vorab-/Buildkennungen im Bericht sichtbar halten. Stabile Version darf nicht mit ihrer Vorabversion gleichgesetzt werden; reine Buildabweichung beeinflusst die Versionsreihenfolge nicht. Empfehlungen bleiben Hinweise, unbekannte Aliasversionen unbekannt. Leere/überdimensionierte/nicht unterstützte Kennungen nicht als kompatibel darstellen. Neue automatisierte DOM-/IPC- und native Tests ersetzen keine physische Bedienungs-/Screenreaderabnahme.

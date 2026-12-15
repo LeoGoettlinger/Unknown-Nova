@@ -404,3 +404,18 @@ test('supported range syntax does not turn an advisory mismatch into a hard laun
   assert.match(query('[data-dependency-assessment="advisory"]').textContent,/Optionaler Hinweis/);assert.match(query('[data-dependency-assessment="advisory"]').textContent,/~25.1/);
   assert.match(query('[data-dependency-summary]').textContent,/0 Versionsabweichungen/);assert.equal(env.calls.some(([cmd])=>cmd==='nova_play' || cmd.includes('download')),false);
 });
+
+
+test('prerelease report keeps the full original version and stable mismatch visible without launch actions',async t=>{
+  const report=dependencyFixture();report.mods[0].version='1.0-rc.2+build.7';report.unresolved=0;report.version_mismatches=1;
+  report.relations=[{file:'Keep.jar',kind:'depends',target:'keep_mod',requirements:['>=1.0'],presence:'selected',provider_file:'Keep.jar',provider_version:'1.0-rc.2+build.7',version_match:'does_not_match',assessment:'version_mismatch'}];
+  const env=await environment(t,{dependencyResult:report});await env.ready();await click('[data-dependency-inspect]');
+  assert.match(query('[data-dependency-report]').textContent,/1.0-rc.2\+build.7/);assert.match(query('[data-dependency-assessment="version_mismatch"]').textContent,/Versionsabweichung/);
+  assert.match(query('[data-dependency-summary]').textContent,/1 Versionsabweichungen/);assert.equal(env.calls.some(([cmd])=>cmd==='nova_play' || cmd.includes('download') || cmd==='nova_modpack_apply'),false);
+});
+
+test('suffix help explains ignored build precedence and explicit unknown identifier boundaries',async t=>{
+  const env=await environment(t);await env.ready();const panel=query('[data-dependency-inspect]').closest('section');
+  assert.match(panel.textContent,/Buildkennungen beeinflussen die Reihenfolge nicht/);assert.match(panel.textContent,/16 Kennungsteile à 32 Zeichen/);assert.match(panel.textContent,/führenden Nullen/);assert.match(panel.textContent,/Wildcard-Suffixkombinationen/);
+  assert.equal(env.calls.some(([cmd])=>cmd.includes('dependencies')),false);
+});
