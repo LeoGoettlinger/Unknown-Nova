@@ -144,6 +144,35 @@ mod tests {
             assert_eq!(compare(case["actual"].as_str().unwrap(),case["requirement"].as_str().unwrap()),expected,"{case}");
         }
     }
+    /// Explicit CI-only test: upstream Java output is generated before this test.
+    /// Normal offline unit tests neither download source nor require a JDK.
+    #[test]
+    #[ignore = "requires pinned upstream Java oracle evidence; see tools/fabric-predicate-oracle.py"]
+    fn upstream_fabric_predicate_conformance() {
+        let path=std::env::var_os("NOVA_FABRIC_ORACLE_EVIDENCE").expect("explicit oracle evidence path required");
+        let bytes=std::fs::read(path).expect("read oracle evidence");assert!(bytes.len()<=4*1024*1024,"oracle evidence too large");
+        let evidence:Value=serde_json::from_slice(&bytes).expect("parse oracle evidence");
+        assert_eq!(evidence["schema"],1);assert_eq!(evidence["loader"],"0.19.3");
+        assert_eq!(evidence["upstream_commit"],"35b0b1c0268eb5f9d377322db491b0bb436541a8");
+        assert_eq!(evidence["archive_sha256"],"849ae69afd89efb936019275b3900c7b2c91b70116a03b54c0a5efa641f4890f");
+        assert_eq!(evidence["source_files"],20);assert_eq!(evidence["case_count"],10071);
+        let cases=evidence["cases"].as_array().expect("oracle cases");assert_eq!(cases.len(),10071);
+        let mut seen=HashSet::new();let (mut definite,mut unknown)=(0,0);
+        for case in cases {
+            let actual=case["actual"].as_str().unwrap();let req=case["requirement"].as_str().unwrap();
+            assert!(actual.len()<=128 && req.len()<=128);assert!(seen.insert((actual,req)),"duplicate oracle case");
+            let upstream=case["upstream_result"].as_str().unwrap();assert!(["matches","does_not_match","error"].contains(&upstream));
+            match compare(actual,req) {
+                Match::Yes=>{assert_eq!(upstream,"matches","Fabric disagreement: {case}");definite+=1;},
+                Match::No=>{assert_eq!(upstream,"does_not_match","Fabric disagreement: {case}");definite+=1;},
+                Match::Unknown=>unknown+=1,
+            }
+        }
+        let golden:Value=serde_json::from_str(include_str!("../../tests/fixtures/fabric-stable-predicates.json")).unwrap();
+        for case in golden["cases"].as_array().unwrap() {assert!(seen.contains(&(case["actual"].as_str().unwrap(),case["requirement"].as_str().unwrap())),"missing fixed vector");}
+        assert!(definite>=7000 && unknown>=500,"insufficient differential coverage");
+        println!("Original Fabric 0.19.3: {definite} definite Nova comparisons agree; {unknown} remain explicitly unknown");
+    }
     #[test] fn unsupported_terms_never_disappear_after_false_and_and_unknown_or_remains_conservative() {
         for req in [">2 ^1-beta",">2 1.2.3.x",">2 || <1",">2 >=1.x",">2 ~1+build"] {assert_eq!(compare("1",req),Match::Unknown);}
         assert_eq!(alternatives(Some("1"),&[">2".into(),"^1-beta".into()]),Match::Unknown);

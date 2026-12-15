@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "loader": "0.19.3",
+  "commit": "35b0b1c0268eb5f9d377322db491b0bb436541a8",
+  "archive_sha256": "849ae69afd89efb936019275b3900c7b2c91b70116a03b54c0a5efa641f4890f",
+  "sources": {
+    "src/main/java/net/fabricmc/api/EnvType.java": "7759454c9fc33db923e40711e85754c16957357f198f57290f2587aa93271f3a",
+    "src/main/java/net/fabricmc/loader/api/SemanticVersion.java": "22b70fdfb7b2ac941a2fd32f9a4f707ab6031f7006fe0aab5c85a44b234677e8",
+    "src/main/java/net/fabricmc/loader/api/Version.java": "6967aee14f2a7fcac322007a08b1e7a344bc54143611fb7f996346fe61f1576d",
+    "src/main/java/net/fabricmc/loader/api/VersionParsingException.java": "3bd40b13d77a5d3df4b575c01cc9327d9c203a6de325e9277f0326e975705e25",
+    "src/main/java/net/fabricmc/loader/api/metadata/ContactInformation.java": "181264b27fae010d2b87de53c129f807caa5196a5e7ba76f195e5582f4ee7bc6",
+    "src/main/java/net/fabricmc/loader/api/metadata/CustomValue.java": "50d2daf49fd8fbde00d5adb284494497519e8e9ae829fcefe8e7e4d3026bfc32",
+    "src/main/java/net/fabricmc/loader/api/metadata/ModDependency.java": "522de47f58c961d29a9cf2c546deddcfacda9429b1e6853fed2a9374405564cd",
+    "src/main/java/net/fabricmc/loader/api/metadata/ModEnvironment.java": "ca1716d31fd0ae6d23a4c21839151d1609c5dce1d117cf1a70fdd9dc45b41f06",
+    "src/main/java/net/fabricmc/loader/api/metadata/ModMetadata.java": "73b96ec71e5526d8471542a932136d84d7a5921299d450958f465eca0442f6d0",
+    "src/main/java/net/fabricmc/loader/api/metadata/Person.java": "82d1b7fd4da686e9eaefac407779bfeb955c6af406508732e294361553bf520e",
+    "src/main/java/net/fabricmc/loader/api/metadata/version/VersionComparisonOperator.java": "57f68c862abd420f4823d68e62eaa99ebbe8cbf91d801be138b67d41e6e87ba2",
+    "src/main/java/net/fabricmc/loader/api/metadata/version/VersionInterval.java": "d8a4d6d40a61411a03ed12a442208e373633eef5d4c85f231cd958928320667c",
+    "src/main/java/net/fabricmc/loader/api/metadata/version/VersionPredicate.java": "93284c3c0dd873387b7a0bae70b883a3aae6ece65ab3f57163225ceea8861552",
+    "src/main/java/net/fabricmc/loader/impl/util/version/SemanticVersionImpl.java": "8ff832c0664a618b19bd6c802c59589a4ecdcb935261021832d259496794921b",
+    "src/main/java/net/fabricmc/loader/impl/util/version/StringVersion.java": "69554e075d6b4fe2d89d65265e9d7691ef504ced1b0633217268dd2333573ed2",
+    "src/main/java/net/fabricmc/loader/impl/util/version/VersionIntervalImpl.java": "5d2cdd81aa00af7d43e00275b5e30657c230607382bab25b0df259c794ab424a",
+    "src/main/java/net/fabricmc/loader/impl/util/version/VersionParser.java": "01a0ece564d0160ddadd8b5497a85f9681afd2393ea4e6ce12ed884a9e3eb466",
+    "src/main/java/net/fabricmc/loader/impl/util/version/VersionPredicateParser.java": "2b046bbf7f27ce30d2606664cf2ce63883ef9a4b83c863117ead00cbc391f298",
+    "src/main/legacyJava/net/fabricmc/loader/util/version/SemanticVersionImpl.java": "744b13327c7948e3902cc0f0ba004892e8767bccad5655acd771b6fc848cbd25",
+    "src/main/legacyJava/net/fabricmc/loader/util/version/VersionParsingException.java": "c3d309da15212dddf0ad3b2b2999c69c52f2db542648d791bf0f8d20e2574738"
+  }
+}

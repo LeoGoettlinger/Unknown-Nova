@@ -37,6 +37,22 @@ jobs:
       - name: Distribution and Minecraft core tests
         shell: bash
         run: bash tools/ci-cargo.sh test --locked -p unknown-nova-core -p liquidlauncher-minecraft --features liquidlauncher-minecraft/auth
+      # CI-only reference compiler, not the Minecraft runtime (which remains Java 25).
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Original pinned Fabric predicate differential oracle (not a mod execution)
+        shell: bash
+        run: |
+          python3 tools/fabric-predicate-oracle.py --output "$RUNNER_TEMP/nova-fabric-predicate-oracle.json"
+          NOVA_FABRIC_ORACLE_EVIDENCE="$RUNNER_TEMP/nova-fabric-predicate-oracle.json" bash tools/ci-cargo.sh test --locked -p unknown-nova-core modpacks::dependencies::tests::upstream_fabric_predicate_conformance -- --ignored --exact --nocapture
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nova-fabric-predicate-oracle-${{ runner.os }}-NOT-A-RELEASE
+          path: ${{ runner.temp }}/nova-fabric-predicate-oracle.json
+          if-no-files-found: warn
       - name: Linux native prerequisites
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdbus-1-dev xvfb

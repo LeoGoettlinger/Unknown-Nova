@@ -244,3 +244,8 @@ Im Mods-Bereich gibt es getrennte Aktionen für gespeicherte Standard-Zusatzmods
 ### Unterstützte stabile Fabric-Bereiche
 
 Zusätzlich zu numerischen Vergleichen, Leerzeichen-UND und Listen-ODER unterstützt die Offline-Diagnose die Fabric-0.19.3-Regeln für `^`, `~` und `a.x`/`a.b.x` (auch `X`/`*`, nur `=` oder ohne Operator). Wichtig: **nicht npm-SemVer** – `^0.18` umfasst `0.19.3`, `~1` dagegen nur die Linie `1.0`. Vorab-/Buildversionen, tiefere Wildcards wie `1.2.3.x`, unbekannte Anbieter und sonstige Syntax bleiben ungeklärt. Keine allgemeine Kompatibilitäts- oder Startfreigabe. Native Drei-OS-Abnahme auf `c41cb85` erfolgreich ([49486926262](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49486926262)); Spielregression 8/9 mit erneut bestätigtem Mac-Intel-Grafikfehler. Details und offene Grenzen in STATUS/VALIDATION.
+
+
+### CI-Referenzprüfung der Fabric-Prädikate
+
+`tools/fabric-predicate-oracle.py --output <neue-datei.json>` ist ein ausschließlich für die Entwicklung/CI gedachtes Online-Testwerkzeug, kein Launcher-Befehl. Es benötigt JDK 21 und holt nur feste hashgeprüfte Originalquellen von GitHub. Danach den expliziten Rust-Test `modpacks::dependencies::tests::upstream_fabric_predicate_conformance` mit `--ignored --exact --nocapture` und `NOVA_FABRIC_ORACLE_EVIDENCE=<datei>` ausführen. Alleiniger Java-Erfolg ist noch kein bestandener Rust-Vergleich. Normale Offline-Tests und die produktive Diagnose bleiben ohne dieses Werkzeug. Neuer nativer Differentialnachweis zunächst ausstehend; Details siehe STATUS/VALIDATION.

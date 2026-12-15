@@ -4,8 +4,9 @@
 
 ## Aktueller Arbeitsstand
 
-- Aktiver Quellcode: `c41cb85` – stabile Fabric-0.19.3-Bereichsregeln für ^, ~ und begrenzte Endwildcards in beiden Offline-Diagnoseumfängen. Keine npm-Auslegung: ^ hält auch bei Major 0 die Majorlinie fest; ~ hält Major und Minor fest. 114 feste quellabgeleitete Testvektoren; weiterhin kein allgemeiner Solver.
-- Lokal: **326 Tests** (133 Node, davon 31 clientkompilierte Svelte-Bedienungstests; 88 Launcher-Python; 105 Client-Python), UI-Build, npm-Audit (0) und Diff-Prüfung erfolgreich.
+- Letzter nativ bestätigter Produktionsquellcode: `c41cb85` – stabile Fabric-0.19.3-Bereichsregeln für ^, ~ und begrenzte Endwildcards in beiden Offline-Diagnoseumfängen. Keine npm-Auslegung: ^ hält auch bei Major 0 die Majorlinie fest; ~ hält Major und Minor fest. 114 feste quellabgeleitete Testvektoren; weiterhin kein allgemeiner Solver.
+- Aktueller Nachweisausbau: direkter Rust-Vergleich gegen unverändert kompilierte originale Fabric-0.19.3-Prädikatklassen mit 10.071 Paaren; neuer Drei-OS-CI-Lauf noch ausstehend. Keine Änderung am Produktionsverhalten.
+- Lokal: **339 Tests** (133 Node, davon 31 clientkompilierte Svelte-Bedienungstests; 101 Launcher-Python; 105 Client-Python), UI-Build, npm-Audit (0) und Diff-Prüfung erfolgreich.
 - Native Launcher-Matrix: [49486926262](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49486926262), **alle vier Jobs erfolgreich** (Windows/Linux/macOS plus Zielprüfung). Neue Rust-Bereichs-/Relationsprüfungen, Drei-Prozess-Diagnose mit zehn unabhängig erwarteten Relationszeilen und Debugpaketregressionen bestanden. Gezielte UI-Ereignisse bleiben clientkompilierte jsdom-Tests mit IPC-Doubles, keine physische Tastaturfreigabe.
 - Aktuelle [Spielmatrix 49486926223](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49486926223) auf `c41cb85`: **8/9**. Öffentliche Windows-/Linux- und echte Linux-Packwelt-/Offline-Neustarttests bestanden. Mac-Intel-Job `152345593066` erneut mit per aktuellen Annotationen bestätigten `GLFW_ERROR: 0x10009`, `VK_ERROR_INITIALIZATION_FAILED`, `Failed to allocate VkBuffer`. Native macOS-Launcherabnahme ist kein macOS-Spielerfolg.
 
