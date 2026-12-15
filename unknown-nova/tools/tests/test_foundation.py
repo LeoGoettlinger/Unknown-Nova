@@ -39,6 +39,9 @@ class IndependentFoundationContracts(unittest.TestCase):
         self.assertIn('CLIENT_STOPPING',bootstrap)
         self.assertIn('END_CLIENT_TICK',bootstrap)
         self.assertFalse(list(ROOT.rglob('*.accesswidener')))
+        core_build=(ROOT/'core/build.gradle').read_text()
+        self.assertIn('check.dependsOn contractTest',core_build)
+        self.assertIn("mainClass = 'dev.unknownnova.core.CoreContracts'",core_build)
 
     def test_package_boundary_rejects_legacy_names_foreign_code_and_false_port_claims(self):
         def metadata():return {'id':'unknown-nova','environment':'client','depends':{'minecraft':'=26.2'},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'custom':{'novaFoundation':1,'novaTarget':'26.2','portedModules':0}}
