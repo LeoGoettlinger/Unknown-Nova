@@ -5,6 +5,7 @@ import json
 import hashlib
 import zipfile
 import os
+import io
 from pathlib import Path
 import subprocess
 
@@ -107,6 +108,8 @@ def plan_identity(plan):
     ordered_pack = {key: pack[key] for key in ('schema','name','minecraft','loader','mods')}
     ordered_pack['mods'] = [{key: f[key] for key in ('file','sha256','size')} for f in pack['mods']]
     canonical = {'schema': plan['schema'], 'overrides': ordered_seed, 'pack': ordered_pack}
+    if plan.get('data_files'):
+        canonical['data_files'] = [{key: f[key] for key in ('file','size','sha256','sha512')} for f in plan['data_files']]
     raw = json.dumps(canonical, separators=(',', ':'), ensure_ascii=False).encode()
     return hashlib.sha256(raw).hexdigest()
 
@@ -134,13 +137,24 @@ def verify_instance(data, entry, plan, phase, expected_count=1):
 
 def verify_optional_instance(data, entry, choice, archived=False, mutable_world=False):
     plan=choice['plan'];identity=plan_identity(plan);target=data/('archived-pack-instances' if archived else 'pack-instances')/identity
-    if choice.get('optional_files') != ['Optional-Local.jar'] or choice.get('plan_sha256') != identity: raise ValueError('Optional selection/plan pin differs')
+    if choice.get('plan_sha256') != identity: raise ValueError('Optional selection/plan pin differs')
     if entry != {'id':identity,'name':'Native Optional Pack','directory':str(target/'game')}: raise ValueError('Optional instance target differs')
     if target.parent.is_symlink() or target.is_symlink() or any(p.is_symlink() for p in target.rglob('*')): raise ValueError('Optional instance symlink')
     with zipfile.ZipFile(data/'import-options.mrpack') as archive:
         index=json.loads(archive.read('modrinth.index.json'))
         source=sorted([[e.filename,e.file_size,hashlib.sha256(archive.read(e)).hexdigest()] for e in archive.infolist()])
         seed=archive.read('overrides/config/optional.json')
+    data_entries=[f for f in index['files'] if f['path'].startswith(('resourcepacks/','shaderpacks/')) and f.get('env',{}).get('client')!='unsupported']
+    optional_names=['Optional-Local.jar']+sorted(f['path'] for f in data_entries if f.get('env',{}).get('client')=='optional')
+    if choice.get('optional_files')!=optional_names: raise ValueError('Optional ZIP selection differs')
+    expected_data=[]
+    for item in data_entries:
+        path=item['path'];digest=item['hashes']['sha512'];original=(data/'pack-data-cache'/digest).read_bytes()
+        if len(original)!=item['fileSize'] or hashlib.sha512(original).hexdigest()!=digest: raise ValueError('ZIP cache differs from index')
+        expected_data.append({'file':path,'size':len(original),'sha256':hashlib.sha256(original).hexdigest(),'sha512':digest})
+        if (target/'game'/path).read_bytes()!=original: raise ValueError('Installed ZIP differs from cache/index')
+        if (data/'instances/default'/path).exists(): raise ValueError('ZIP copied into default instance')
+    if plan.get('data_files',[])!=expected_data: raise ValueError('ZIP seed plan differs')
     file={'path':'config/optional.json','source':'overrides/config/optional.json','size':len(seed),'sha256':hashlib.sha256(seed).hexdigest()}
     content_pin=hashlib.sha256(json.dumps([source,[file],0,0],separators=(',', ':')).encode()).hexdigest()
     if plan['overrides'] != {'source_sha256':content_pin,'name':index['name'],'version':index['versionId'],'files':[file],'server_files':0,'client_replacements':0}: raise ValueError('Optional content pin differs from ZIP')
@@ -155,6 +169,7 @@ def verify_optional_instance(data, entry, choice, archived=False, mutable_world=
     if plan['schema']!=1 or plan['pack']!={'schema':1,'name':'Native Optional Pack','minecraft':'26.2','loader':'fabric','mods':mods}: raise ValueError('Optional installed set differs')
     if json.loads((target/'installation.json').read_text(encoding='utf-8'))!=plan or (target/'game/config/optional.json').read_bytes()!=seed: raise ValueError('Optional seed/descriptor differs')
     expected={'installation.json','game/config/optional.json',*[f'custom-mods/26.2/{name}' for name in names]}
+    expected.update('game/'+f['file'] for f in expected_data)
     if mutable_world:
         expected.add('game/saves/archive-world/sentinel.txt')
         if (target/'game/saves/archive-world/sentinel.txt').read_bytes()!=b'preserved mutable archive world': raise ValueError('Archived world changed')
@@ -252,6 +267,15 @@ def run(binary, data):
     optional_index = json.loads(json.dumps(index)); optional_index['name'] = 'Native Optional Pack'
     for name in ('Optional-Local.jar', 'Protected.jar'):
         optional_index['files'].append({'path':'mods/'+name, 'hashes':{'sha512':hashlib.sha512(originals[name]).hexdigest()}, 'fileSize':len(originals[name]), 'downloads':['https://cdn.modrinth.com/data/NovaTest/versions/NovaTest/'+name], 'env':{'client':'optional','server':'unsupported'}})
+    cache=data/'pack-data-cache';cache.mkdir()
+    for path,optional in [('resourcepacks/Native-Resources.zip',False),('shaderpacks/Native-Shaders.zip',True)]:
+        output=io.BytesIO()
+        with zipfile.ZipFile(output,'w') as seed_archive: seed_archive.writestr('fixture.txt',path)
+        raw=output.getvalue();digest=hashlib.sha512(raw).hexdigest();(cache/digest).write_bytes(raw)
+        item={'path':path,'hashes':{'sha512':digest},'fileSize':len(raw),'downloads':['https://cdn.modrinth.com/data/NovaTest/versions/NovaTest/'+path.split('/')[-1]]}
+        if optional:item['env']={'client':'optional','server':'unsupported'}
+        optional_index['files'].append(item)
+    cache_originals={p.name:p.read_bytes() for p in cache.iterdir()}
     with zipfile.ZipFile(data/'import-options.mrpack','w',compression=zipfile.ZIP_DEFLATED) as archive:
         archive.writestr('modrinth.index.json',json.dumps(optional_index))
         archive.writestr('overrides/config/optional.json','{"optional":true}')
@@ -302,6 +326,7 @@ def run(binary, data):
         verify_instance(data, value['installed_instance'], value['instance_plan'], phase, expected_count=3 if phase=='fresh' else 4)
         verify_optional_instance(data, value['archive_entry'] if phase=='fresh' else value['optional_instance'], value['optional_choice'],archived=phase=='fresh',mutable_world=phase!='fresh')
         verify_plain_instance(data, value['plain_instance'], value['plain_choice'])
+        if {p.name:p.read_bytes() for p in cache.iterdir()}!=cache_originals: raise ValueError('Inactive ZIP cache changed')
         verify_recovery(data,value,phase)
         verify_archive(data,value,phase)
         print(f'PASS real native UI/IPC: {phase}, persistent settings, local profiles and twelve offline gates', flush=True)

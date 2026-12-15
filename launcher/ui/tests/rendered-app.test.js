@@ -42,7 +42,7 @@ async function click(selector) {
 }
 function input(value) {const field=query('[data-collection-text]');field.value=value;field.dispatchEvent(new dom.window.Event('input',{bubbles:true}));}
 const rows=()=>[...document.querySelectorAll('[data-session-project]')].map(row=>[row.dataset.sessionProject,row.dataset.sessionVersion]);
-async function environment(t,{holds={},failures={},account=null,dependencyResult=null,contextResult=null,instanceCatalog={selected:null,entries:[],issues:[],archived:[],archive_issues:[],selection_error:null},modCatalog={directory:'/fixture/custom-mods/26.2',pack:{name:'Empty',mods:[]},files:[],library:[]}}={}) {
+async function environment(t,{holds={},failures={},account=null,packSources=null,packChoice=null,dependencyResult=null,contextResult=null,instanceCatalog={selected:null,entries:[],issues:[],archived:[],archive_issues:[],selection_error:null},modCatalog={directory:'/fixture/custom-mods/26.2',pack:{name:'Empty',mods:[]},files:[],library:[]}}={}) {
   const calls=[],library=new Map([[ID,saved()]]);
   runtime.mockIPC(async(command,args)=>{
     calls.push([command,structuredClone(args)]);
@@ -52,6 +52,9 @@ async function environment(t,{holds={},failures={},account=null,dependencyResult
     if(command==='nova_pack_instances') return structuredClone(instanceCatalog);
     if(command==='nova_restore_account' || command==='nova_play') return;
     if(command==='nova_modpack_status') return structuredClone(modCatalog);
+    if(command==='nova_pack_instance_sources') {assert.ok(packSources);return structuredClone(packSources);}
+    if(command==='nova_pack_instance_options_preview') {assert.ok(packChoice);return structuredClone(packChoice);}
+    if(command==='nova_pack_instance_options_install') {assert.ok(packChoice);assert.equal(args.confirmed,true);assert.deepEqual(args.optionalFiles,packChoice.optional_files);return {id:packChoice.plan_sha256,name:'Data pack'};}
     if(command==='nova_instance_dependencies') {if(args.expectedInstanceId!==instanceCatalog.selected) throw 'Fixture: changed instance';assert.ok(contextResult);return structuredClone(contextResult);}
     if(command==='nova_modpack_dependencies') {assert.ok(dependencyResult,'dependency fixture required');return structuredClone(dependencyResult);}
     if(command==='nova_modpack_library_remove') {assert.equal(args.confirmed,true);assert.ok(modCatalog.library.some(entry=>entry.id===args.id));modCatalog.library=modCatalog.library.filter(entry=>entry.id!==args.id);return structuredClone(modCatalog);}
@@ -459,4 +462,26 @@ test('corrupt profile restore does not invent an account or silently overwrite s
   assert.equal(query('[role="alert"] p').textContent,diagnostic);assert.equal(query('.launch').disabled,true);
   assert.equal(env.calls.filter(([command])=>command==='nova_restore_account').length,1);
   assert.ok(!env.calls.some(([command])=>/nova_login|nova_offline|nova_logout|nova_settings|nova_play|nova_latest|nova_install/.test(command)));
+});
+
+
+test('rendered index ZIP optional choice stays separate from plan confirmation and never auto-downloads or selects',async t=>{
+  const packSources={overrides:{source_sha256:'a'.repeat(64),files:[],name:'Data pack'},mods:{files:[],data_files:[{file:'resourcepacks/Pack.zip',required:true,artifact:{file:'resourcepacks/Pack.zip'},download_size:22},{file:'shaderpacks/Shader.zip',required:false,artifact:{file:'shaderpacks/Shader.zip'},download_size:22}]}};
+  const packChoice={optional_files:['shaderpacks/Shader.zip'],plan_sha256:'b'.repeat(64),plan:{overrides:packSources.overrides,pack:{name:'Data pack',mods:[]},data_files:[{},{}]}};
+  const env=await environment(t,{packSources,packChoice});await env.ready();
+  const path=query('input[placeholder="Vollständigen lokalen Archivpfad eingeben"]');path.value='/fixture/data.mrpack';path.dispatchEvent(new dom.window.Event('input',{bubbles:true}));await runtime.tick();
+  await click('[data-instance-inspect]');assert.equal(query('[data-instance-option="shaderpacks/Shader.zip"]').checked,false);
+  assert.ok(query('[data-instance-data="resourcepacks/Pack.zip"]').textContent.includes('Erforderlich'));
+  await click('[data-instance-option="shaderpacks/Shader.zip"]');await click('[data-instance-plan]');assert.equal(query('[data-instance-install]').disabled,true);
+  const preview=env.calls.find(([cmd])=>cmd==='nova_pack_instance_options_preview');assert.deepEqual(preview[1].optionalFiles,['shaderpacks/Shader.zip']);
+  await click('[data-instance-confirm]');await click('[data-instance-install]');
+  assert.equal(env.calls.filter(([cmd])=>cmd==='nova_pack_instance_options_install').length,1);
+  assert.ok(!env.calls.some(([cmd])=>/download|nova_play|nova_pack_instance_select/.test(cmd)));
+});
+
+test('rendered offline ZIP sources can be inspected but cannot obtain network consent or download',async t=>{
+  const packSources={overrides:{source_sha256:'a'.repeat(64),files:[],name:'Missing ZIP'},mods:{files:[],data_files:[{file:'resourcepacks/Pack.zip',required:true,artifact:null,downloadable:true,download_size:22,download_origin:'https://cdn.modrinth.com'}]}};
+  const env=await environment(t,{packSources});await env.ready();const path=query('input[placeholder="Vollständigen lokalen Archivpfad eingeben"]');path.value='/fixture/data.mrpack';path.dispatchEvent(new dom.window.Event('input',{bubbles:true}));await runtime.tick();await click('[data-instance-inspect]');
+  await click('[data-instance-download="resourcepacks/Pack.zip"]');assert.equal(query('[data-instance-network]').disabled,true);assert.equal(query('[data-instance-fetch]').disabled,true);
+  assert.ok(!env.calls.some(([cmd])=>/download|options_install|nova_play/.test(cmd)));
 });

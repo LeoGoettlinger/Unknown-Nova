@@ -408,3 +408,55 @@ class PrereleaseReportEvidence(unittest.TestCase):
         self.assertEqual([(r['requirements'],r['version_match']) for r in advice],[(['=1.0'],'does_not_match'),(['=1.0-rc.2+other'],'matches')])
         advice[0]['version_match']='matches'
         with self.assertRaises(ValueError):smoke.verify_dependencies(value,pack)
+
+class IndexedZipInstanceProofs(unittest.TestCase):
+    def fixture(self, data):
+        entry, choice, old = OptionalInstanceProofs().fixture(data)
+        plan=choice['plan']
+        with zipfile.ZipFile(data/'import-options.mrpack') as archive:
+            index=json.loads(archive.read('modrinth.index.json'));seed=archive.read('overrides/config/optional.json')
+        import io
+        output=io.BytesIO()
+        with zipfile.ZipFile(output,'w') as archive: archive.writestr('fixture.txt','resource')
+        raw=output.getvalue();digest=hashlib.sha512(raw).hexdigest();cache=data/'pack-data-cache';cache.mkdir();(cache/digest).write_bytes(raw)
+        path='shaderpacks/Native-Shaders.zip';index['files'].append({'path':path,'fileSize':len(raw),'hashes':{'sha512':digest},'env':{'client':'optional','server':'unsupported'}})
+        content=json.dumps(index).encode();entries=[('modrinth.index.json',content),('overrides/config/optional.json',seed)]
+        with zipfile.ZipFile(data/'import-options.mrpack','w') as archive:
+            for name,value in entries:archive.writestr(name,value)
+        source=sorted([[name,len(value),hashlib.sha256(value).hexdigest()] for name,value in entries])
+        plan['overrides']['source_sha256']=hashlib.sha256(json.dumps([source,plan['overrides']['files'],0,0],separators=(',', ':')).encode()).hexdigest()
+        plan['data_files']=[{'file':path,'size':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'sha512':digest}]
+        identity=smoke.plan_identity(plan);target=old.parent/identity;old.rename(target)
+        (target/'game/shaderpacks').mkdir();(target/'game'/path).write_bytes(raw);(target/'installation.json').write_text(json.dumps(plan))
+        return {'id':identity,'name':entry['name'],'directory':str(target/'game')},{'plan':plan,'plan_sha256':identity,'optional_files':['Optional-Local.jar',path]},target
+
+    def test_zip_descriptor_copy_cache_choice_and_default_instance_are_independently_bound(self):
+        for issue in ('none','copy','cache','plan','choice','default'):
+            with self.subTest(issue=issue),tempfile.TemporaryDirectory() as tmp:
+                data=Path(tmp).resolve();entry,choice,target=self.fixture(data);seed=choice['plan']['data_files'][0]
+                if issue=='copy':(target/'game'/seed['file']).write_bytes(b'changed')
+                if issue=='cache':(data/'pack-data-cache'/seed['sha512']).write_bytes(b'changed')
+                if issue=='plan':seed['size']+=1
+                if issue=='choice':choice['optional_files']=['Optional-Local.jar']
+                if issue=='default':
+                    path=data/'instances/default'/seed['file'];path.parent.mkdir(parents=True);path.write_bytes(b'unexpected')
+                if issue=='none':
+                    smoke.verify_optional_instance(data,entry,choice)
+                    smoke.verify_optional_instance(data,entry,json.loads(json.dumps(choice,sort_keys=True)))
+                else:
+                    with self.assertRaises(ValueError):smoke.verify_optional_instance(data,entry,choice)
+
+    def test_new_data_fields_change_typed_plan_identity_but_empty_legacy_plans_do_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _,choice,_=self.fixture(Path(tmp).resolve());plan=choice['plan'];before=smoke.plan_identity(plan)
+            plan['data_files'][0]['sha512']='a'*128;self.assertNotEqual(smoke.plan_identity(plan),before)
+            plan.pop('data_files');legacy=smoke.plan_identity(plan);plan['data_files']=[];self.assertEqual(smoke.plan_identity(plan),legacy)
+
+    def test_native_fixture_requires_required_and_optional_zip_copies_without_extra_network_gates(self):
+        script=(Path(__file__).resolve().parents[2]/'crates/launcher/src/nova/native-smoke.js').read_text()
+        self.assertIn('defaults.plan.data_files.length===1',script)
+        self.assertIn('optionalChoice.plan.data_files.length===2',script)
+        self.assertIn("'shaderpacks/Native-Shaders.zip'",script)
+        driver=(Path(__file__).resolve().parents[1]/'native-smoke.py').read_text()
+        self.assertIn("'Inactive ZIP cache changed'",driver)
+        self.assertIn('verify_optional_instance(data',driver)

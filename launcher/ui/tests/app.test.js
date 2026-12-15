@@ -84,7 +84,7 @@ test('mrpack preview is offline, separate from explicit activation and invalidat
   assert.match(source, /on:input=\{\(\) => \{ clearOverrides\(\); mrPreview = null; mrOptional = \{\}; mrDownloadSelection = \{\}; mrNetworkConsent = false; \}\}/);
   assert.match(source, /mrPreview.blocked/);
   assert.match(source, /keine Extraktion oder Konfigurationsübernahme/);
-  assert.match(source, /nicht unterstützte Client-Overrides/);
+  assert.match(source, /Client-Overrides\/Index-ZIPs/);
 });
 
 test('CDN transfer is a separate consented action with cancellation, never automatic activation', () => {
@@ -119,7 +119,7 @@ test('full-content pack sources and transfers stay separate from install/selecti
   assert.match(source, /instanceDownloadRequest\(instanceSources, instanceDownloads, instanceConsent\)/);
   assert.match(source, /instanceDownloads = \{\}; instanceConsent = false/);
   assert.match(source, /Packdownload abbrechen/);
-  assert.match(source, /Ausgewählte Pack-JARs nur herunterladen & prüfen/);
+  assert.match(source, /Ausgewählte Packdateien nur herunterladen & prüfen/);
 });
 
 test('optional selection clears plan and consent; install submits bound archive and exact plan pins', () => {

@@ -88,3 +88,19 @@ test('plain pack sources with zero seeds keep full-content download consent dist
   const choice={plan:{overrides:sources.overrides},plan_sha256:'c'.repeat(64),optional_files:[]};
   assert.deepEqual(instanceInstallRequest(choice,sources,{},true),{sourceSha256:'a'.repeat(64),planSha256:'c'.repeat(64),optionalFiles:[],confirmed:true});
 });
+
+test('index ZIPs cannot silently pass through legacy JAR-only adoption or transfer', async()=>{
+  const {mrpackDownloadRequest}=await import('../src/lib/mrpack.js');const data={file:'resourcepacks/Pack.zip',required:true,artifact:null,downloadable:true,download_size:22};
+  const value={...preview(),blocked:false,source_sha256:'a'.repeat(64),has_overrides:false,data_files:[data]};
+  assert.throws(()=>mrpackManifest(value));assert.throws(()=>mrpackDownloadRequest(value,{'Required.jar':true},true));
+});
+test('isolated ZIP download choices need full archive pin and their own per-action consent',async()=>{
+  const {instanceDownloadRequest,instanceOptionalFiles}=await import('../src/lib/mrpack.js');
+  const sources={overrides:{source_sha256:'a'.repeat(64),files:[]},mods:{files:[],data_files:[{file:'resourcepacks/Pack.zip',required:true,downloadable:true,download_size:22},{file:'shaderpacks/Shader.zip',required:false,downloadable:true,download_size:22}]}};
+  assert.deepEqual(instanceOptionalFiles(sources,{}),[]);
+  assert.deepEqual(instanceOptionalFiles(sources,{'shaderpacks/Shader.zip':true}),['shaderpacks/Shader.zip']);
+  assert.throws(()=>instanceOptionalFiles(sources,{'resourcepacks/Pack.zip':true}));assert.throws(()=>instanceOptionalFiles(sources,{'config/test.json':true}));
+  assert.throws(()=>instanceDownloadRequest(sources,{'resourcepacks/Pack.zip':true},false));
+  assert.deepEqual(instanceDownloadRequest(sources,{'resourcepacks/Pack.zip':true},true),{sourceSha256:'a'.repeat(64),files:['resourcepacks/Pack.zip'],consent:true});
+  sources.mods.data_files[0].artifact={file:'resourcepacks/Pack.zip'};assert.throws(()=>instanceDownloadRequest(sources,{'resourcepacks/Pack.zip':true},true));
+});

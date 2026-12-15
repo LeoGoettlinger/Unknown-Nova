@@ -387,22 +387,26 @@ async fn nova_pack_instance_download(window: Window, state: State<'_, NovaState>
             let (lock,index,payloads)=override_input(path.clone(),archive_path).await?;
             let check_root=path.clone();
             let (lock,index,payloads,transfers)=tokio::task::spawn_blocking(move || -> Result<_> {
-                let transfers=core::modpacks::mrpack::download::instance_plan(&check_root,&index,&payloads,&source_sha256,&files)?;
+                let transfers=core::modpacks::mrpack::download::instance_transfers(&check_root,&index,&payloads,&source_sha256,&files)?;
                 Ok((lock,index,payloads,transfers))
             }).await.context("Packdownload-Vorprüfung fehlgeschlagen")??;
             let _lock=lock;
             #[cfg(debug_assertions)]
             if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some() && !cdn_smoke::download_allowed()? {anyhow::bail!("Native smoke test: Modrinth network disabled");}
             let client=core::modpacks::mrpack::download::client()?;
-            for transfer in transfers {
+            for transfer in transfers.mods {
                 let _=window.emit("nova-log",format!("Packquelle herunterladen und prüfen: {} (keine Installation/Auswahl)",transfer.file));
                 let staged=core::modpacks::mrpack::download::stage(&path,&client,&transfer).await?;
                 check_extra_mods(&[staged.path().to_owned()]).await?;
                 staged.publish(&path)?;
             }
+            for transfer in transfers.data {
+                let _=window.emit("nova-log",format!("Pack-ZIP nur in inaktiven Cache laden und hashen: {}",transfer.file));
+                core::modpacks::mrpack::data::stage(&path,&client,&transfer).await?;
+            }
             tokio::task::spawn_blocking(move || {let _lock=_lock;core::modpacks::instances::sources(&path,&index,&payloads)}).await.context("Packdownload-Nachprüfung fehlgeschlagen")?
         } => result.map_err(error),
-        _=cancelled => Err("Download abgebrochen. Bereits vollständig geprüfte JARs bleiben deaktiviert; laufende Teildatei wird verworfen. Keine Packinstallation/Auswahl.".into()),
+        _=cancelled => Err("Download abgebrochen. Bereits vollständig geprüfte JARs/ZIPs bleiben deaktiviert; laufende Teildatei wird verworfen. Keine Packinstallation/Auswahl.".into()),
     };
     *state.cancel_work.lock().unwrap()=None;result
 }

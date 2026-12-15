@@ -11,6 +11,8 @@ pub struct Plan {
     pub schema: u32,
     pub overrides: overrides::Preview,
     pub pack: Modpack,
+    #[serde(default, skip_serializing_if="Vec::is_empty")]
+    pub data_files: Vec<super::mrpack::data::Seed>,
 }
 #[derive(Serialize)]
 pub struct Entry { pub id: String, pub name: String, pub directory: String }
@@ -58,18 +60,25 @@ fn preview_with_options(root:&Path,index:&[u8],payloads:&[overrides::Payload],op
     let Sources {overrides, mods: rows}=sources(root,index,payloads)?;
     let mut selected=HashSet::new();
     for name in optional {
-        super::filename(name)?;
+        if name.contains('/') {super::mrpack::data::validate_path(name)?;} else {super::filename(name)?;}
         ensure!(selected.insert(name.as_str()),"Doppelte optionale Modauswahl");
-        ensure!(rows.files.iter().any(|r|!r.required && r.file==*name),"Unbekannte/nicht optionale Clientmod ausgewählt");
+        ensure!(rows.files.iter().chain(&rows.data_files).any(|r|!r.required && r.file==*name),"Unbekannte/nicht optionale Clientmod ausgewählt");
     }
     let mut mods=Vec::new();let mut total=0u64;
     for row in rows.files.into_iter().filter(|r|r.required || selected.contains(r.file.as_str())) {
         let artifact=row.artifact.context("Erforderliche/gewählte JAR fehlt oder stimmt nicht mit Index überein; keine Teilinstallation")?;
         total+=artifact.size;ensure!(total<=512*1024*1024,"Instanzmods überschreiten 512 MiB");mods.push(artifact);
     }
+    let mut data_files=vec![];
+    for row in rows.data_files.iter().filter(|r|r.required || selected.contains(r.file.as_str())) {
+        ensure!(row.artifact.is_some(),"Erforderliche/gewählte Ressourcen-/Shader-ZIP fehlt; keine Teilinstallation");
+        ensure!(!overrides.files.iter().any(|f|f.path.eq_ignore_ascii_case(&row.file)),"Index-ZIP und Override beanspruchen dasselbe Ziel; keine mehrdeutige Übernahme");
+        let seed=super::mrpack::data::seed(root,index,&row.file)?;
+        total+=seed.size;ensure!(total<=512*1024*1024,"Instanzquellen überschreiten 512 MiB");data_files.push(seed);
+    }
     let pack=Modpack {name:rows.name,mods,..Modpack::default()};
     super::checked_paths(root,&pack)?;
-    Ok(Plan {schema:1,overrides,pack})
+    Ok(Plan {schema:1,overrides,pack,data_files})
 }
 /// The plan pin binds exact required+optional artifacts, not just archive bytes.
 #[derive(Serialize)]
@@ -101,6 +110,7 @@ fn install_plan(root:&Path,plan:Plan,payloads:&[overrides::Payload])->Result<Ent
     ensure!(fs::read_dir(&parent)?.take(17).count()<16,"Maximal 16 isolierte Packinstanzen");
     // Revalidate all source hashes before the first destination write.
     let paths=super::checked_paths(root,&plan.pack)?;
+    for seed in &plan.data_files {super::mrpack::data::bytes(root,seed)?;}
     fs::create_dir(&dir)?;
     fs::create_dir(dir.join("game"))?;
     for (artifact,source) in plan.pack.mods.iter().zip(paths) {
@@ -111,6 +121,10 @@ fn install_plan(root:&Path,plan:Plan,payloads:&[overrides::Payload])->Result<Ent
     for file in &plan.overrides.files {
         let payload=payloads.iter().find(|p|p.name==file.source).context("Seedquelle fehlt")?;
         write_new(&dir.join("game").join(&file.path),&payload.bytes)?;
+    }
+    for seed in &plan.data_files {
+        let bytes=super::mrpack::data::bytes(root,seed)?;
+        write_new(&dir.join("game").join(&seed.file),&bytes)?;
     }
     super::checked_paths(&dir,&plan.pack)?;
     write_new(&dir.join("installation.json"),&serde_json::to_vec(&plan)?)?;
@@ -124,6 +138,7 @@ fn read_at(parent:&Path,id:&str)->Result<(PathBuf,Plan)> {
     let plan:Plan=serde_json::from_slice(&bytes)?;
     ensure!(plan.schema==1 && identity(&plan)?==id,"Instanzmanifest verändert/ungültig");
     crate::checksum(&plan.overrides.source_sha256)?;
+    for seed in &plan.data_files {super::mrpack::data::validate_seed(seed)?;}
     crate::regular_path(&dir.join("game"))?;
     ensure!(fs::symlink_metadata(dir.join("game"))?.is_dir(),"Instanzspielverzeichnis fehlt");
     super::checked_paths(&dir,&plan.pack)?;
@@ -445,5 +460,50 @@ mod tests {
         std::os::unix::fs::symlink(foreign.path(),base(r.path())).unwrap();
         let pin=preview(r.path(),&i,&p).unwrap().overrides.source_sha256;
         assert!(install(r.path(),&i,&p,&pin,true).is_err());assert_eq!(fs::read_dir(foreign.path()).unwrap().count(),0);
+    }
+}
+
+#[cfg(test)]
+mod indexed_data_tests {
+    use super::*;
+    use sha2::{Digest,Sha512};
+    fn fixture()->(tempfile::TempDir,Vec<u8>,Vec<overrides::Payload>) {
+        let root=tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap();let mut bytes=b"PK\x05\x06".to_vec();bytes.resize(22,0);
+        let hash=base16ct::lower::encode_string(&Sha512::digest(&bytes));fs::create_dir(root.path().join("pack-data-cache")).unwrap();fs::write(root.path().join("pack-data-cache").join(&hash),bytes).unwrap();
+        let files=[("resourcepacks/Pack.zip",true),("shaderpacks/Shader.zip",false)].map(|(path,required)|serde_json::json!({"path":path,"fileSize":22,"hashes":{"sha512":hash},"downloads":[format!("https://cdn.modrinth.com/data/P/versions/V/{}",path.split('/').last().unwrap())],"env":{"client":if required{"required"}else{"optional"},"server":"unsupported"}}));
+        let index=serde_json::to_vec(&serde_json::json!({"formatVersion":1,"game":"minecraft","name":"ZIP pack","versionId":"1","dependencies":{"minecraft":"26.2","fabric-loader":"0.19.3"},"files":files})).unwrap();
+        let payloads=vec![overrides::Payload{name:"modrinth.index.json".into(),bytes:index.clone()}];(root,index,payloads)
+    }
+    #[test] fn seeds_copy_only_after_confirmation_remain_unselected_and_survive_archive_restart() {
+        let (root,index,payloads)=fixture();let r=root.path();let sources=sources(r,&index,&payloads).unwrap();assert!(sources.mods.blocked);assert_eq!(sources.mods.data_files.len(),2);assert!(sources.mods.files.is_empty());
+        let default=preview_options(r,&index,&payloads,&[]).unwrap();assert_eq!(default.plan.data_files.len(),1);
+        let chosen=vec!["shaderpacks/Shader.zip".into()];let choice=preview_options(r,&index,&payloads,&chosen).unwrap();assert_eq!(choice.plan.data_files.len(),2);assert_ne!(default.plan_sha256,choice.plan_sha256);
+        let pin=&choice.plan.overrides.source_sha256;
+        assert!(install_options(r,&index,&payloads,pin,&choice.plan_sha256,&chosen,false).is_err());assert!(!base(r).exists());
+        assert!(install_options(r,&index,&payloads,pin,&default.plan_sha256,&chosen,true).is_err());assert!(!base(r).exists());
+        let entry=install_options(r,&index,&payloads,pin,&choice.plan_sha256,&chosen,true).unwrap();assert_eq!(selected(r).unwrap(),None);
+        assert!(!r.join("instances/default").exists());let game=PathBuf::from(&entry.directory);assert!(game.join("resourcepacks/Pack.zip").is_file());assert!(game.join("shaderpacks/Shader.zip").is_file());
+        fs::write(game.join("shaderpacks/Shader.zip"),b"game-owned changed seed").unwrap();
+        archive(r,&entry.id,true).unwrap();restore(r,&entry.id,true).unwrap();select(r,Some(&entry.id)).unwrap();assert_eq!(launch(r).unwrap().0,game);
+        assert_eq!(fs::read(game.join("shaderpacks/Shader.zip")).unwrap(),b"game-owned changed seed");
+        assert!(install_options(r,&index,&payloads,pin,&choice.plan_sha256,&chosen,true).is_err());
+    }
+    #[test] fn missing_changed_sources_or_override_collision_block_the_complete_install() {
+        let (root,index,mut payloads)=fixture();let r=root.path();let plan=preview(r,&index,&payloads).unwrap();
+        payloads.push(overrides::Payload{name:"overrides/resourcepacks/pack.zip".into(),bytes:b"data".to_vec()});assert!(preview(r,&index,&payloads).is_err());payloads.pop();
+        let source=r.join("pack-data-cache").join(&plan.data_files[0].sha512);fs::write(&source,b"changed").unwrap();assert!(preview(r,&index,&payloads).is_err());assert!(!base(r).exists());
+        fs::remove_file(&source).unwrap();assert!(preview(r,&index,&payloads).is_err());assert!(!base(r).exists());
+    }
+    #[test] fn same_hash_download_is_deduplicated_and_pinned_to_full_archive() {
+        let (root,index,payloads)=fixture();let r=root.path();for entry in fs::read_dir(r.join("pack-data-cache")).unwrap(){fs::remove_file(entry.unwrap().path()).unwrap();}
+        let sources=sources(r,&index,&payloads).unwrap();let selected=vec!["resourcepacks/Pack.zip".into(),"shaderpacks/Shader.zip".into()];
+        let plan=super::super::mrpack::download::instance_transfers(r,&index,&payloads,&sources.overrides.source_sha256,&selected).unwrap();assert_eq!(plan.data.len(),1);assert!(plan.mods.is_empty());
+        assert!(super::super::mrpack::download::instance_transfers(r,&index,&payloads,&sources.mods.source_sha256,&selected).is_err());
+        assert!(super::super::mrpack::download::plan(r,&index,&[],&sources.mods.source_sha256,&selected).is_err());
+        assert!(preview_options(r,&index,&payloads,&["resourcepacks/Pack.zip".into()]).is_err());
+    }
+    #[test] fn empty_data_field_preserves_existing_descriptor_identity() {
+        let (root,index,_)=fixture();let mut raw:serde_json::Value=serde_json::from_slice(&index).unwrap();raw["files"]=serde_json::json!([]);let index=serde_json::to_vec(&raw).unwrap();let payloads=vec![overrides::Payload{name:"modrinth.index.json".into(),bytes:index.clone()}];
+        let plan=preview(root.path(),&index,&payloads).unwrap();let bytes=serde_json::to_vec(&plan).unwrap();assert!(!String::from_utf8_lossy(&bytes).contains("data_files"));let restored:Plan=serde_json::from_slice(&bytes).unwrap();assert_eq!(identity(&restored).unwrap(),identity(&plan).unwrap());
     }
 }

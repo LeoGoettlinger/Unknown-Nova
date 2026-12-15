@@ -27,7 +27,7 @@ fn portable(path: &str) -> Result<()> {
         ensure!(!["CON","PRN","AUX","NUL","COM1","COM2","COM3","COM4","COM5","COM6","COM7","COM8","COM9","LPT1","LPT2","LPT3","LPT4","LPT5","LPT6","LPT7","LPT8","LPT9"].contains(&stem.as_str()),"Reservierter Overridepfad");
     } Ok(())
 }
-fn allowed(path: &str) -> Result<()> {
+pub(super) fn allowed(path: &str) -> Result<()> {
     portable(path)?;
     let lower=path.to_ascii_lowercase();
     let extension=lower.rsplit('.').next().unwrap_or_default();

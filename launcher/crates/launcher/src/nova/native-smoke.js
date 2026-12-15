@@ -105,13 +105,13 @@ async function (phase) {
     if (phase === 'cli') await invoke('nova_pack_instance_select', {id: null});
     const optionsArgs = {archivePath: `${initial.data_path}/import-options.mrpack`, optionalFiles: []};
     const defaults = await invoke('nova_pack_instance_options_preview', optionsArgs);
-    assert(defaults.optional_files.length === 0 && defaults.plan.pack.mods.length === 1, 'Optional client mods implicitly selected');
+    assert(defaults.optional_files.length === 0 && defaults.plan.pack.mods.length === 1 && defaults.plan.data_files.length===1, 'Optional client mods implicitly selected');
     for (const names of [['Optional.jar'], ['Server.jar'], ['Smoke-Extra.jar'], ['Unknown.jar'], ['optional-local.jar'], ['../escape.jar'], ['Optional-Local.jar','Optional-Local.jar']]) {
       let rejected=false;try {await invoke('nova_pack_instance_options_preview', {...optionsArgs,optionalFiles:names});} catch {rejected=true;}
       assert(rejected, 'Invalid/missing optional selection accepted');
     }
-    const optionalChoice = await invoke('nova_pack_instance_options_preview', {...optionsArgs, optionalFiles: ['Optional-Local.jar']});
-    assert(optionalChoice.plan.pack.mods.length === 2 && optionalChoice.plan.pack.mods.some(m => m.file === 'Optional-Local.jar') && optionalChoice.plan_sha256 !== defaults.plan_sha256, 'Optional choice not bound into plan');
+    const optionalChoice = await invoke('nova_pack_instance_options_preview', {...optionsArgs, optionalFiles: ['Optional-Local.jar','shaderpacks/Native-Shaders.zip']});
+    assert(optionalChoice.plan.data_files.length===2 && optionalChoice.optional_files.length===2 && optionalChoice.plan.pack.mods.length === 2 && optionalChoice.plan.pack.mods.some(m => m.file === 'Optional-Local.jar') && optionalChoice.plan_sha256 !== defaults.plan_sha256, 'Optional choice not bound into plan');
     const optionalInstallArgs = {...optionsArgs,optionalFiles:optionalChoice.optional_files,sourceSha256:optionalChoice.plan.overrides.source_sha256,planSha256:optionalChoice.plan_sha256,confirmed:true};
     for (const change of [{confirmed:false},{sourceSha256:'0'.repeat(64)},{planSha256:defaults.plan_sha256},{optionalFiles:[]}]) {
       let rejected=false;try {await invoke('nova_pack_instance_options_install', {...optionalInstallArgs,...change});} catch {rejected=true;}

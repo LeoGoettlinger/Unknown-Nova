@@ -73,13 +73,13 @@ function environment(settings, options = {}) {
       profile.plainInstalled=true;return {id:'8'.repeat(64),name:'Native Plain Pack'};
     }
     if (command === 'nova_pack_instance_options_preview') {
-      if (args.optionalFiles.length > 1 || args.optionalFiles.some(n => !['Optional-Local.jar','Protected.jar'].includes(n))) throw 'Invalid/missing optional selection';
+      if (new Set(args.optionalFiles).size!==args.optionalFiles.length || args.optionalFiles.some(n => !['Optional-Local.jar','Protected.jar','shaderpacks/Native-Shaders.zip'].includes(n))) throw 'Invalid/missing optional selection';
       const chosen=args.optionalFiles.length > 0;
-      return {optional_files:args.optionalFiles,plan_sha256:(chosen ? 'f' : 'a').repeat(64),plan:{schema:1,overrides:overridePreview,pack:{name:'Native Optional Pack',mods:chosen || options.optionalIssue === 'default' ? [extra,artifact(args.optionalFiles[0] || 'Optional-Local.jar')] : [extra]}}};
+      return {optional_files:args.optionalFiles,plan_sha256:(chosen ? 'f' : 'a').repeat(64),plan:{schema:1,overrides:overridePreview,data_files:Array(args.optionalFiles.includes('shaderpacks/Native-Shaders.zip') ? 2 : 1).fill({}),pack:{name:'Native Optional Pack',mods:chosen || options.optionalIssue === 'default' ? [extra,artifact(args.optionalFiles[0] || 'Optional-Local.jar')] : [extra]}}};
     }
     if (command === 'nova_pack_instance_options_install') {
       if (args.optionalFiles.includes('Protected.jar')) throw 'Protected Fabric identity';
-      if ((!args.confirmed && options.optionalIssue !== 'confirmation') || args.sourceSha256 !== overridePreview.source_sha256 || (args.planSha256 !== 'f'.repeat(64) && options.optionalIssue !== 'pin') || (args.optionalFiles.length !== 1 && options.optionalIssue !== 'selection') || (profile.optionalInstalled && options.optionalIssue !== 'overwrite')) throw 'Install rejected';
+      if ((!args.confirmed && options.optionalIssue !== 'confirmation') || args.sourceSha256 !== overridePreview.source_sha256 || (args.planSha256 !== 'f'.repeat(64) && options.optionalIssue !== 'pin') || (args.optionalFiles.length !== 2 && options.optionalIssue !== 'selection') || (profile.optionalInstalled && options.optionalIssue !== 'overwrite')) throw 'Install rejected';
       profile.optionalInstalled=true;
       if (options.optionalIssue === 'implicit') profile.instanceSelected='f'.repeat(64);
       return {id:'f'.repeat(64),name:'Native Optional Pack'};

@@ -1,7 +1,8 @@
 //! Offline Modrinth index adapter with separate explicitly consented CDN transfers.
-//! Only simple local client JAR selections are supported; overrides are never extracted.
+//! JAR-only adoption stays separate from isolated, explicitly chosen ZIP data seeds.
 pub mod download;
 pub mod overrides;
+pub mod data;
 use super::{ModFile, Modpack};
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
@@ -33,7 +34,7 @@ pub struct Row {
 }
 #[derive(Debug, Serialize)]
 pub struct Preview {
-    pub name: String, pub version: String, pub files: Vec<Row>, pub server_only: usize,
+    pub name: String, pub version: String, pub files: Vec<Row>, pub data_files: Vec<Row>, pub server_only: usize,
     pub blocked: bool, pub warnings: Vec<String>, pub has_overrides: bool, pub source_sha256: String,
 }
 fn text(value: &str, max: usize) -> bool {
@@ -56,7 +57,7 @@ pub fn preview(root: &Path, bytes: &[u8], archive_names: &[String]) -> Result<Pr
         "Modpack benötigt exakt Minecraft 26.2 / Fabric Loader 0.19.3; keine weiteren Loader unterstützt");
     ensure!(index.files.len() <= super::MAX_MODS, "Zu viele Modpackdateien (maximal 128)");
     let mut names = HashSet::new();
-    let mut files = vec![]; let mut server_only = 0;
+    let mut files = vec![]; let mut data_files = vec![]; let mut data_total=0u64; let mut data_hashes=HashMap::new(); let mut server_only = 0;
     for file in index.files {
         safe_path(&file.path)?;
         ensure!(names.insert(file.path.to_ascii_lowercase()), "Doppelter/mehrdeutiger Modpackpfad");
@@ -76,6 +77,12 @@ pub fn preview(root: &Path, bytes: &[u8], archive_names: &[String]) -> Result<Pr
             Some(Environment { client: Support::Optional, server: _server }) => false,
             _ => true,
         };
+        if !file.path.starts_with("mods/") {
+            data_total+=file.file_size;ensure!(data_total<=512*1024*1024,"ZIP-Indexdaten überschreiten 512 MiB");
+            if let Some(size)=data_hashes.insert(hash.clone(),file.file_size) {ensure!(size==file.file_size,"Widersprüchliche ZIP-Größen für denselben Hash");}
+            data_files.push(data::row(root, &file.path, hash, file.file_size, &file.downloads, required)?);
+            continue;
+        }
         let name = file.path.strip_prefix("mods/").context("Nur JARs direkt unter mods/ unterstützt; keine Konfigurationen/Ressourcen übernehmen")?;
         super::filename(name)?;
         let path = super::directory(root).join(name);
@@ -114,12 +121,13 @@ pub fn preview(root: &Path, bytes: &[u8], archive_names: &[String]) -> Result<Pr
     });
     let mut warnings = vec!["Vorschau ist offline. Downloads nur separat nach Zustimmung; keine Extraktion und keine vollständige Modpackinstallation.".into()];
     if overrides { warnings.push("Archiv enthält Client-/gemeinsame Overrides. Übernahme gesperrt, damit Konfigurationen oder eingebettete Mods nicht still fehlen.".into()); }
-    let blocked = overrides || files.iter().any(|row| row.required && row.artifact.is_none());
+    if !data_files.is_empty() { warnings.push("Index enthält Ressourcen-/Shader-ZIPs: nur vollständig geprüfte isolierte Instanz, keine JAR-only-Übernahme.".into()); }
+    let blocked = overrides || !data_files.is_empty() || files.iter().any(|row| row.required && row.artifact.is_none());
     // Reuse the canonical target/name validation without committing a selection.
     super::validate(&Modpack { name: index.name.clone(), ..Modpack::default() })?;
     let mut source = sha2::Sha256::new();
     source.update((bytes.len() as u64).to_le_bytes()); source.update(bytes); source.update(serde_json::to_vec(archive_names)?);
-    Ok(Preview { name: index.name, version: index.version_id, files, server_only, blocked, warnings,
+    Ok(Preview { name: index.name, version: index.version_id, files, data_files, server_only, blocked, warnings,
         has_overrides: overrides, source_sha256: base16ct::lower::encode_string(&source.finalize()) })
 }
 

@@ -40,7 +40,9 @@ pub(super) fn target_available(root: &Path, name: &str) -> Result<usize> {
 }
 /// Only the normal, credential-free Modrinth CDN /data/.../versions/.../*.jar route.
 /// Indexes may describe other hosts for offline matching, but we never contact them.
-pub fn approved_url(value: &str) -> Result<reqwest::Url> {
+pub fn approved_url(value: &str) -> Result<reqwest::Url> { approved_asset_url(value, false) }
+pub(super) fn approved_zip_url(value: &str) -> Result<reqwest::Url> { approved_asset_url(value, true) }
+fn approved_asset_url(value: &str, zip: bool) -> Result<reqwest::Url> {
     ensure!(value.len() <= 2048 && !value.chars().any(char::is_control), "Ungültige Downloadadresse");
     let url = reqwest::Url::parse(value)?;
     ensure!(url.scheme() == "https" && url.host_str() == Some("cdn.modrinth.com") && url.port().is_none()
@@ -60,10 +62,11 @@ pub fn approved_url(value: &str) -> Result<reqwest::Url> {
             decoded.push((high * 16 + low) as u8);
         } else { decoded.push(byte); }
     }
-    super::super::filename(std::str::from_utf8(&decoded)?)?;
+    let name = std::str::from_utf8(&decoded)?;
+    if zip {super::data::validate_path(&format!("resourcepacks/{name}"))?;} else {super::super::filename(name)?;}
     Ok(url)
 }
-pub struct Client(reqwest::Client);
+pub struct Client(pub(super) reqwest::Client);
 pub fn client() -> Result<Client> {
     Ok(Client(reqwest::Client::builder().https_only(true).redirect(reqwest::redirect::Policy::none())
         .user_agent("UnknownNovaLauncher/0.1.0 (explicit modpack download)")
@@ -76,6 +79,7 @@ pub fn plan(root: &Path, bytes: &[u8], names: &[String], source_sha256: &str, se
     ensure!(!selected.is_empty() && selected.len() <= super::super::MAX_MODS, "Keine oder zu viele Downloaddateien ausgewählt");
     let current = super::preview(root, bytes, names)?;
     ensure!(current.source_sha256 == source_sha256, "Archiv seit Vorschau verändert; erneut prüfen und zustimmen");
+    ensure!(current.data_files.is_empty(), "Ressourcen-/Shader-Index nur über isolierte Instanz unterstützen");
     ensure!(!current.has_overrides, "Keine Downloads für Packs mit Client-Overrides; keine teilweise Packinstallation");
     transfers(root, bytes, &current, selected)
 }
@@ -87,6 +91,24 @@ pub fn instance_plan(root: &Path, bytes: &[u8], payloads: &[super::overrides::Pa
     let sources = crate::modpacks::instances::sources(root, bytes, payloads)?;
     ensure!(sources.overrides.source_sha256 == pin, "Archivinhalt seit Vorschau verändert; erneut prüfen und zustimmen");
     transfers(root, bytes, &sources.mods, selected)
+}
+pub struct InstanceTransfers {pub mods: Vec<Transfer>, pub data: Vec<super::data::Transfer>}
+pub fn instance_transfers(root: &Path, bytes: &[u8], payloads: &[super::overrides::Payload], pin: &str, selected: &[String]) -> Result<InstanceTransfers> {
+    crate::checksum(pin)?;
+    ensure!(!selected.is_empty() && selected.len()<=128,"Keine oder zu viele Downloaddateien");
+    let sources=crate::modpacks::instances::sources(root,bytes,payloads)?;
+    ensure!(sources.overrides.source_sha256==pin,"Archivinhalt seit Vorschau verändert");
+    let mut seen=HashSet::new();let mut mods=vec![];let mut data=vec![];let mut total=0u64;
+    for name in selected {
+        ensure!(seen.insert(name),"Doppelte Downloadauswahl");
+        let row=sources.mods.files.iter().chain(&sources.mods.data_files).find(|r|r.file==*name).context("Unbekannte Clientdatei")?;
+        ensure!(row.downloadable && row.artifact.is_none(),"Datei bereits vorhanden/nicht herunterladbar");
+        total+=row.download_size;ensure!(total<=512*1024*1024,"Maximal 512 MiB pro Downloadgruppe");
+        if name.contains('/') {data.push(name.clone());} else {mods.push(name.clone());}
+    }
+    let mods=if mods.is_empty(){vec![]}else{transfers(root,bytes,&sources.mods,&mods)?};
+    let data=super::data::transfers(bytes,&data)?;
+    Ok(InstanceTransfers{mods,data})
 }
 fn transfers(root: &Path, bytes: &[u8], current: &Preview, selected: &[String]) -> Result<Vec<Transfer>> {
     ensure!(!selected.is_empty() && selected.len() <= super::super::MAX_MODS, "Keine oder zu viele Downloaddateien ausgewählt");
