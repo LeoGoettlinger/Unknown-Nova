@@ -6,6 +6,10 @@ Auf Nutzerwunsch wurden die alte Clientimplementierung samt Assets/Tests und der
 
 ## Aktuell
 
+- **0.2.0-port.9: Time Changer + World-Info-Lichtdiagnosen**, dreizehn kanonische Einträge. `-` → Time Changer (nur Kameradarstellung, keine Welt-/Serverzeitänderung); World Info → Lichtraster (nur geladene Werte, keine Quellen-/Spawn-/Basiserkennung). Gemeinsame Einstellungsseiten mit Seitennavigation. [CI 49837657019](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49837657019) **6/6 grün** für 26.2/26.3, je 215 Welt-Assertions/16 Screens, echte Nether-/Rückkehr-Übergänge. [Nachweise/Grenzen](unknown-nova/STATUS.md). Alte exakte Profillayouts nicht migriert. Vorhandene AGPL-Projektlizenz unverändert, Metadaten daran angeglichen, Donorhinweise behalten. Kein Produktionsrelease.
+
+### Vorherige Meilensteine
+
 - **0.2.0-port.8: Sound Detector**, zwölf kanonische Einträge. `-` → Sound Detector → Details → Sound-Verlauf; lokaler räumlicher Soundlistener, begrenzte RAM-Historie, eigene HUD-Karte. Keine Spieler-/Basiserkennung. [CI 49831778642](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49831778642) **6/6 grün** für 26.2/26.3, je 182 Welt-Assertions/15 Screens. [Nachweise und Profilkompatibilitätsgrenze](unknown-nova/STATUS.md). Alte port.7-Profile wegen des erweiterten exakten Layouts nicht migriert; neues Profil unter neuem Namen speichern. Kein Produktionsrelease.
 
 Die nachfolgenden Meilensteine sind historische Stände.

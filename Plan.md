@@ -1,3 +1,15 @@
+# Fortsetzung: visueller Zeit-/Lichtblock und gemeinsame Einstellungsseiten
+
+- [x] Ein Time-Changer-Eintrag aus Donut-/Meteor-/LiquidBounce-Vergleich: separate Kameraumgebung statt globaler Clock-/Paketmanipulation, zwei eigene Clock-API-Adapter; Default off, Cache-/Weltwechselgrenzen.
+- [x] Begrenztes geladenes Lichtraster als Ausbau von World Info statt doppeltem Modul/HUD. Maximal 27 Positionen/Tick, Radius 1–4, keine Quellen-/Spawn-/Basisinferenz oder Chunk-Ladevorgänge.
+- [x] Native gemeinsame Einstellungsseiten/Blättern, Widget-Bounds/Überlappungsprüfungen am CI-Viewport. Quellen/Hashes/Donorgrenzen in `provenance/environment-features.json`.
+- [x] Vorhandene AGPL-Lizenzdateien unverändert lassen, widersprüchliche Paketmetadaten/-aussage korrigieren, Donorhinweise/Lizenzen behalten; JAR-Grenztest ergänzt.
+- [x] [CI 49837657019](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49837657019), Quellstand `c6f2852efa52a42bb3d01ea2b09c8a4011794759`: 6/6 Jobs, beide Builds/JARs, 13 Suchen/16 Screens, je 215 Welt-Assertions einschließlich echter Kamera-/Uhren-/Licht-/Nether-/Rückkehr-/Disconnect-Prüfungen. 32.365 neue synthetische Core-Assertions, lokal 34 Client-Python + 124 Launcher-Python grün.
+- [ ] Light Debug: erweiterte Quellen-/Geometrie-/Denoise-Funktionen und übrige Donut-Module, danach weitere Meteor-/LiquidBounce-Konsolidierung. Kein Komplettport behauptet.
+- [ ] Physische Eingabe, Pixel-/GPU-/Fremdmod-/Datapack-/alle GUI-Skalen-/Plattform-/externer Server-/Anti-Cheat-/Releaseabnahme. Alte Profilfelder nicht migriert; neue Profile explizit speichern.
+
+---
+
 # Fortsetzung: begrenzter Sound-Detector auf eigener Nova-Basis
 
 - [x] Vanilla-Listener statt zusätzlichem Mixin-/Packet-/Donorframework, begrenzte lokale räumliche Beobachtungen mit Range-/Kategorieguard.
