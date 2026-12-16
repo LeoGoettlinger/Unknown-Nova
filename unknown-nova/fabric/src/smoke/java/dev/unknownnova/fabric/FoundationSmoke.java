@@ -27,7 +27,7 @@ public final class FoundationSmoke implements ClientModInitializer {
     private NovaScreen workspace;
     private boolean done;
     private String stage="waiting-for-initial-screen";
-    private static final List<String> IDS=List.of("progress-timers","sprint","auto-tool","auto-respawn","player-esp","fullbright","hud-privacy","auto-totem","auto-replenish","zoom","world-info","sound-detector","time-changer","staff-detector","amethyst-scanner","status-hud","tnt-timer","break-progress","camera-comfort");
+    private static final List<String> IDS=List.of("progress-timers","sprint","auto-tool","auto-respawn","player-esp","fullbright","hud-privacy","auto-totem","auto-replenish","zoom","world-info","camera-comfort","sound-detector","time-changer","staff-detector","amethyst-scanner","status-hud","tnt-timer","break-progress");
     @SuppressWarnings("unchecked") private <T> void setSetting(String module,String setting,T value) {
         var definition=modules.definitions().stream().filter(d->d.id().equals(module)).findFirst().orElseThrow();
         ((Setting<T>)definition.settings().stream().filter(s->s.id().equals(setting)).findFirst().orElseThrow()).set(value);
@@ -133,7 +133,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                 if(nova==null){
                     nova=FabricLoader.getInstance().getEntrypoints("client",ClientModInitializer.class).stream().filter(NovaClient.class::isInstance).map(NovaClient.class::cast).findFirst().orElseThrow();
                     modules=nova.registry();timers=nova.timerFeature();
-                    if(!modules.definitions().stream().map(d->d.id()).toList().equals(IDS))throw new IllegalStateException("Wrong canonical registry");
+                    if(!modules.definitions().stream().map(d->d.id()).toList().equals(IDS))throw new IllegalStateException("Wrong canonical registry: "+modules.definitions().stream().map(d->d.id()).toList());
                     for(String id:IDS)if(modules.state(id)!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Automatic activation");
                 }
                 if(phase==-1){
