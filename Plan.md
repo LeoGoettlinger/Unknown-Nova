@@ -1,3 +1,14 @@
+# Aktuelle Präzisierung und erster Port
+
+Der Nutzer erlaubt begrenzte abgeleitete Donor-Komponenten, aber keinen Spectre-Unterbau als Basis. Eigener Core/Fabric-Adapter bleiben die Basis; Lizenzen/Herkunft nicht als gegenstandslos behandeln. Der erneute Donut-Upload aus `main` ist inhaltsgleich zum früheren Stand. Archiv als Referenz behalten, keinen kompletten Donor-Baum an Gradle anbinden.
+
+- [x] Ersten überschaubaren Funktionsport implementieren: **Progress Timers**, drei Echtzeit-Countdowns, eigene Controls und eigenes HUD, MIT-Hinweis erhalten.
+- [ ] Neue Core-Timer-Verträge, beide Zielkompilierungen und erweiterte echte UI-Smokes akzeptieren.
+- [ ] In-World-HUD, F1, Disconnect-/Dimensions-/Weltwechsel und tatsächliche Command-/Tastatureingabe für diesen Port nachweisen.
+- [ ] Weitere Donut-Funktionen einzeln prüfen/portieren, dann Meteor/LiquidBounce sinnvoll vereinigen. Noch keine vollständige Donut-/Drei-Client-Portierung.
+
+---
+
 # Unknown Nova – verbindlicher Neustartplan
 
 ## Neueste Nutzerentscheidung

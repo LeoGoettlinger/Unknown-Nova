@@ -4,6 +4,7 @@ import dev.unknownnova.core.Category;
 import dev.unknownnova.core.ModuleDefinition;
 import dev.unknownnova.core.ModuleRegistry;
 import dev.unknownnova.core.ModuleSearch;
+import dev.unknownnova.core.features.timers.ProgressTimerModule;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -17,6 +18,7 @@ import net.minecraft.network.chat.Component;
  */
 final class NovaScreen extends Screen {
     private final ModuleRegistry modules;
+    private final ProgressTimerModule timers;
     private final List<Button> rows = new ArrayList<>();
     private EditBox search;
     private Category category;
@@ -24,8 +26,9 @@ final class NovaScreen extends Screen {
     private String query = "";
     private int resultCount;
     private Button previous, next;
-    private String notice = "Grundgerüst · 0 portierte Module · keine Bypass-Garantie";
-    NovaScreen(ModuleRegistry modules) { super(Component.literal("Unknown Nova")); this.modules = modules; }
+    private String notice = "Erster Einzelport: Progress Timers · keine Bypass-Garantie";
+    NovaScreen(ModuleRegistry modules) { this(modules, null); }
+    NovaScreen(ModuleRegistry modules, ProgressTimerModule timers) { super(Component.literal("Unknown Nova")); this.modules = modules; this.timers = timers; }
     @Override protected void init() {
         rows.clear();
         int side = Math.min(154, Math.max(88, width / 4));
@@ -57,12 +60,14 @@ final class NovaScreen extends Screen {
         int side = Math.min(154, Math.max(88, width / 4));
         for (int i = page * size; i < Math.min(found.size(), (page + 1) * size); i++) {
             var definition = found.get(i);
+            boolean timerRow = timers != null && definition.id().equals(ProgressTimerModule.ID);
             var row = Button.builder(Component.literal(definition.title() + " · " + modules.state(definition.id())), b -> {
                 if (modules.state(definition.id()) == ModuleRegistry.State.FAULTED) { notice = "Modulfehler · expliziter Reset vor erneutem Einschalten nötig"; return; }
                 if (modules.state(definition.id()) == ModuleRegistry.State.ENABLED) modules.disable(definition.id()); else modules.enable(definition.id());
                 refreshRows();
-            }).bounds(side + 12, 66 + (i % size) * 30, Math.max(40, width - side - 24), 24).build();
+            }).bounds(side + 12, 66 + (i % size) * 30, Math.max(40, width - side - 24 - (timerRow ? 76 : 0)), 24).build();
             rows.add(addRenderableWidget(row));
+            if (timerRow) rows.add(addRenderableWidget(Button.builder(Component.literal("Details"), b -> minecraft.gui.setScreen(new TimerScreen(modules, timers))).bounds(width - 84, 66 + (i % size) * 30, 72, 24).build()));
         }
         previous.active = page > 0;
         next.active = (page + 1) * size < found.size();
@@ -74,7 +79,7 @@ final class NovaScreen extends Screen {
         graphics.fill(side, 0, side + 2, height, 0xffe879b9);
         graphics.text(font, "UNKNOWN NOVA", 10, 20, 0xfff5d7eb);
         graphics.text(font, resultCount + " Module · Seite " + (page + 1), side + 12, 50, 0xffb9bed4);
-        if (resultCount == 0) graphics.text(font, "Keine passenden Module. Noch kein Donor-Port freigegeben.", side + 12, 72, 0xffb9bed4);
+        if (resultCount == 0) graphics.text(font, "Keine passenden Module für diese Suche.", side + 12, 72, 0xffb9bed4);
         graphics.text(font, font.plainSubstrByWidth(notice, Math.max(1, width - 20)), 10, height - 18, 0xffb9bed4);
         super.extractRenderState(graphics, mouseX, mouseY, delta);
     }

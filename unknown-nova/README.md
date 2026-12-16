@@ -1,6 +1,14 @@
-# Unknown Nova · independent foundation
+# Unknown Nova · erste Donut-Funktionsübernahme
 
-Neuer eigenständiger Code. Der bisherige Client samt Quellcode, Assets, Tests und Erweiterungen wurde auf Nutzerwunsch aus dem aktiven Checkout entfernt. Keine Übernahme seiner Basis, keine automatische Konfigurationsmigration und **null portierte Donor-Module**.
+Aktuelle Version `0.2.0-port.1`: eigenes Framework mit dem ersten isolierten **Progress-Timers**-Port. Drei monotone Countdown-Uhren mit Start/Pause/Reset, HH:MM:SS-Dauer, eigenem nativen Einstellungsbildschirm und HUD. `/nova` → Details oder `/nova timers`. Standardmäßig deaktiviert/pausiert; keine automatische Profilübernahme oder Speicherung. Abschalten und Weltwechsel pausieren. Noch kein gesamter Donut-Client, keine Milestone-Balken/Profile und keine Original-Workspace-UI portiert.
+
+Der erneut hochgeladene ZIP-Stand enthält ausdrücklich abgeleitete Komponenten; einzelne solche Donor-Bestandteile sind laut neuester Nutzerpräzisierung zulässig, aber **nicht als Basis**. Kein blindes Importieren des Archivs oder gesamter Renderer/Mixins. Für die ersten Timer werden nur MIT-Logik und deren eigene Nova-Adaptionen benutzt; `LICENSE_donut` bleibt erhalten. Herkunft: [Portprotokoll](../provenance/donut-ports.json). Aktueller Nachweisstand: [STATUS.md](STATUS.md).
+
+**Neue Port-CI noch ausstehend; historische erfolgreiche Basisnachweise sind keine Freigabe des neuen Ports.**
+
+# Architektur und bisherige Foundation
+
+Neuer eigenständiger Code. Der bisherige Client samt Quellcode, Assets, Tests und Erweiterungen wurde auf Nutzerwunsch aus dem aktiven Checkout entfernt. Keine Übernahme seiner Basis, keine automatische Konfigurationsmigration und **ein begonnener isolierter Funktionsport: Progress Timers**.
 
 ## Aufbau
 

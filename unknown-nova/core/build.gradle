@@ -10,3 +10,9 @@ check.dependsOn contractTest
 // These are executable dependency-free contracts, not JUnit-discovered tests.
 // check still requires contractTest above; do not treat the disabled empty JUnit task as evidence.
 tasks.named('test') { enabled = false }
+tasks.register('timerContractTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.unknownnova.core.TimerContracts'
+}
+check.dependsOn timerContractTest

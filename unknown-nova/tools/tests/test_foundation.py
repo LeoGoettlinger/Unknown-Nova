@@ -1,4 +1,5 @@
 import importlib.util
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -22,7 +23,8 @@ class IndependentFoundationContracts(unittest.TestCase):
         self.assertFalse((ROOT/'Spectre-26.2').exists())
         self.assertFalse((REPO/'Spectre-main.zip').exists())
         self.assertFalse((REPO/'upstream/donut-client-main').exists())
-        self.assertFalse((REPO/'donut-client-main.zip').exists())
+        ports=json.loads((REPO/'provenance/donut-ports.json').read_text())
+        self.assertEqual(hashlib.sha256((REPO/ports['archive']).read_bytes()).hexdigest(),ports['archive_sha256'])
 
     def test_donor_audit_approves_no_automatic_reimport(self):
         audit=json.loads((REPO/'provenance/donut-audit.json').read_text())
@@ -30,11 +32,13 @@ class IndependentFoundationContracts(unittest.TestCase):
         self.assertTrue(any(f['explicit_legacy_reference'] for f in audit['files']))
         self.assertTrue(all(f['import_approved'] is False and len(f['sha256'])==64 for f in audit['files']))
 
-    def test_two_isolated_builds_and_zero_ported_modules_are_explicit(self):
+    def test_two_isolated_builds_and_single_isolated_port_are_explicit(self):
         build=(ROOT/'fabric/build.gradle').read_text()
         for value in ['0.19.3','0.20.1','0.155.2+26.2','0.169.0+26.3','build/${target}',"project(':core')"]:self.assertIn(value,build)
         bootstrap=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/NovaClient.java').read_text()
-        self.assertNotIn('modules.register(',bootstrap)
+        self.assertEqual(bootstrap.count('modules.register('),1)
+        self.assertIn('modules.register(timers)',bootstrap)
+        self.assertIn('previousLevel != client.level',bootstrap)
         self.assertIn('literal("nova")',bootstrap)
         self.assertIn('CLIENT_STOPPING',bootstrap)
         self.assertIn('END_CLIENT_TICK',bootstrap)
@@ -44,7 +48,7 @@ class IndependentFoundationContracts(unittest.TestCase):
         self.assertIn("mainClass = 'dev.unknownnova.core.CoreContracts'",core_build)
 
     def test_package_boundary_rejects_legacy_names_foreign_code_and_false_port_claims(self):
-        def metadata():return {'id':'unknown-nova','environment':'client','depends':{'minecraft':'=26.2'},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'custom':{'novaFoundation':1,'novaTarget':'26.2','portedModules':0}}
+        def metadata():return {'id':'unknown-nova','environment':'client','depends':{'minecraft':'=26.2'},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'custom':{'novaFoundation':1,'novaTarget':'26.2','portedModules':1}}
         with tempfile.TemporaryDirectory() as tmp:
             for problem in ['none','namespace','legacy','target','entrypoint','mixins','ports']:
                 meta=metadata();extra=[]
@@ -57,10 +61,22 @@ class IndependentFoundationContracts(unittest.TestCase):
                 path=Path(tmp)/f'{problem}.jar'
                 with zipfile.ZipFile(path,'w') as jar:
                     jar.writestr('fabric.mod.json',json.dumps(meta))
-                    for name in ['dev/unknownnova/fabric/NovaClient.class','dev/unknownnova/fabric/NovaScreen.class','dev/unknownnova/core/ModuleRegistry.class','LICENSE',*extra]:jar.writestr(name,b'fixture-not-java-bytecode')
+                    for name in ['dev/unknownnova/fabric/NovaClient.class','dev/unknownnova/fabric/NovaScreen.class','dev/unknownnova/core/ModuleRegistry.class','LICENSE','LICENSE_donut','dev/unknownnova/core/features/timers/CountdownTimers.class','dev/unknownnova/fabric/TimerScreen.class','dev/unknownnova/fabric/TimerHud.class',*extra]:jar.writestr(name,b'fixture-not-java-bytecode')
                 if problem=='none':verify.verify(path,'26.2')
                 else:
                     with self.assertRaises(ValueError):verify.verify(path,'26.2')
+
+    def test_port_manifest_pins_sources_and_keeps_licenses_and_no_wholesale_dependency(self):
+        data=json.loads((REPO/'provenance/donut-ports.json').read_text())
+        self.assertEqual([p['id'] for p in data['ports']],['progress-timers'])
+        with zipfile.ZipFile(REPO/data['archive']) as archive:
+            for source in data['ports'][0]['source_files']:
+                self.assertEqual(hashlib.sha256(archive.read('donut-client-main/'+source['path'])).hexdigest(),source['sha256'])
+        self.assertIn('Donut Client contributors',(ROOT/'LICENSE_donut').read_text())
+        for build in [ROOT/'build.gradle',ROOT/'fabric/build.gradle',ROOT/'settings.gradle']:
+            self.assertNotIn('donut-client-main',build.read_text())
+        self.assertIn('LICENSE_donut',(ROOT/'fabric/build.gradle').read_text())
+        self.assertEqual(json.loads((ROOT/'fabric/src/main/resources/fabric.mod.json').read_text().replace('${version}','fixture').replace('${target}','26.2').replace('${loader}','0.19.3').replace('${api}','0.155.2+26.2'))['custom']['portedModules'],1)
 
     def test_runtime_probe_is_separate_and_no_world_acceptance_claimed(self):
         build=(ROOT/'fabric/build.gradle').read_text()

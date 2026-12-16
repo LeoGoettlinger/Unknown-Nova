@@ -61,6 +61,6 @@ public final class CoreContracts {
         mutationHub.post("once"); check(dispatch.equals(List.of(1))); eventCleanup.close();
         var recursion = new EventHub(); recursion.listen(String.class, value -> recursion.post(value)); recursion.post("bounded"); check(recursion.post(1).isEmpty());
         var empty = new ModuleRegistry(); check(empty.definitions().isEmpty()); empty.close();
-        System.out.println("PASS " + checks + " independent core contracts; zero ported modules; no game test");
+        System.out.println("PASS " + checks + " independent framework contracts; timer port tested separately; no game test");
     }
 }

@@ -3,11 +3,11 @@
   "id": "unknown-nova",
   "version": "${version}",
   "name": "Unknown Nova",
-  "description": "Independent modular foundation. No donor modules ported yet. Open with /nova.",
+  "description": "Independent modular framework with an isolated Donut Progress Timers feature port. Open /nova.",
   "authors": ["Unknown Nova contributors"],
-  "license": "GPL-3.0-only",
+  "license": ["GPL-3.0-only", "MIT"],
   "environment": "client",
   "entrypoints": {"client": ["dev.unknownnova.fabric.NovaClient"]},
   "depends": {"fabricloader": ">=${loader}", "minecraft": "=${target}", "java": ">=25", "fabric-api": "=${api}"},
-  "custom": {"novaFoundation": 1, "novaTarget": "${target}", "portedModules": 0}
+  "custom": {"novaFoundation": 1, "novaTarget": "${target}", "portedModules": 1}
 }

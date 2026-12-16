@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "archive": "donut-client-main.zip",
+  "archive_sha256": "f954439c6d5d2e675f6c28b78752f7583223aaea480527a7f8790dd9701a2468",
+  "archive_origin_commit": "dcbb34b",
+  "archive_status": "Reference only; never a build dependency or wholesale source set.",
+  "comparison": {
+    "matching_files": 283,
+    "different_files": 0,
+    "against": "donut-audit.json"
+  },
+  "policy": "Independent Nova framework remains the base. User permits limited donor-derived components, with truthful origins and licenses; no wholesale Spectre foundation.",
+  "ports": [
+    {
+      "id": "progress-timers",
+      "license": "MIT",
+      "authors": "Donut Client contributors",
+      "status": "implemented; fresh compilation/runtime acceptance pending",
+      "source_files": [
+        {
+          "path": "LICENSE",
+          "sha256": "2b09ba55f2b4c79cb86fefe45685ac51a853307e07833c8f0c2f35927dbc306b"
+        },
+        {
+          "path": "src/client/java/dev/donut/client/progress/CountdownDuration.java",
+          "sha256": "856ef8bce710c49cfc26af9c1b1c9200c9cf6085b3d40981492333f8b7b89c0f"
+        },
+        {
+          "path": "src/client/java/dev/donut/client/progress/ProgressTimers.java",
+          "sha256": "09459a01daa28bc0d425abb9a1a6585b64add0d70f2a7e16f06c673becfecdd6"
+        }
+      ],
+      "dependency_decision": "CountdownDuration and monotonic-clock behavior adapted. Global ClientConfig, WeakHashMap, donor GUI/HUD, widgets, artwork and all scanner/builder code excluded. CountdownTimers uses three instance-owned clocks instead.",
+      "not_a_complete_port": "No milestone progress bars, saved profiles, names/colors, import/export or original workspace GUI."
+    }
+  ]
+}

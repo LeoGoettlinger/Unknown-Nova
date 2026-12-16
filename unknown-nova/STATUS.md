@@ -1,4 +1,16 @@
-# Unabhängiger Neustart – aktueller Nachweisstand
+# Erster Donut-Einzelport – aktueller Stand
+
+- Nutzerupload aus `main` (`dcbb34b`) übernommen; ZIP SHA-256 `f954439c6d5d2e675f6c28b78752f7583223aaea480527a7f8790dd9701a2468`. Alle 283 Dateien identisch zum früher auditierten Stand. Archiv bleibt **Referenz, keine Buildabhängigkeit**; kein vollständiger Donor-Quellbaum eingebunden.
+- Neueste Nutzerpräzisierung: Begrenzte abgeleitete Donor-Bestandteile sind akzeptabel; **eigene Nova-Basis bleibt bestehen**. Das ist keine pauschale Zusage fremder Unabhängigkeit; Herkunft und Lizenzhinweise bleiben erforderlich.
+- Erster isolierter Funktionsport **Progress Timers** implementiert: drei monotone Echtzeit-Countdowns, Start/Pause/Reset, strikte HH:MM:SS-Eingabe, eigene native Detailoberfläche und eigenes HUD. Default aus/pausiert; Modul-Aus und Weltobjektwechsel pausieren alle Uhren. Keine Datei-/Profilpersistenz, Serverpakete oder automatische Wiederaufnahme.
+- MIT-Herkunft: `CountdownDuration` und Verhalten des `ProgressTimers.Engine` adaptiert, zentrale Donor-Konfiguration/WeakHashMap/globaler Singleton/Donor-HUD ausgeschlossen. Lizenz im JAR als `LICENSE_donut`; Dateien/Hashes/Entscheidung in `../provenance/donut-ports.json`.
+- **Frische CI für diesen Port ausstehend.** Bisherige reine Foundation-Nachweise unten validieren nicht automatisch den neuen Port. Neue Core-Timer-Verträge und erweiterter Start-/UI-Smoke (Modulsuche + Timerdetail-Screen) angelegt. Kein aktueller Welt-/HUD-Nachweis behauptet.
+- Bedienung nach erfolgreichem Build: `/nova` → Modul bewusst aktivieren → **Details**, alternativ `/nova timers`. Dauer **Setzen** pausiert/resettet nur den betroffenen Timer. Start/Pause ist getrennt von der Modulaktivierung. Reset startet nicht automatisch.
+- Noch nicht portiert: Milestone-/Progress-Bar-Editor, Profile, ursprüngliche Workspace-Optik und alle anderen Donut-Module. Keine Produktionsfreigabe/Bypass-Garantie.
+
+---
+
+# Historische Foundation-Abnahme vor dem ersten Port
 
 - Alte Basis samt Quellen, Ressourcen, Integrationscode und darauf beruhenden Tests aus dem aktiven Checkout entfernt.
 - Gemischten Donut-Referenzbaum und dessen Archiv ebenfalls entfernt: vorhandene Herkunftshinweise betreffen unter anderem Workspace/HUD/Builder/Scanner. Kein Port daraus freigegeben; nur Hash-/Herkunftsaudit behalten.

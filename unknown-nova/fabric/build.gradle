@@ -23,8 +23,9 @@ tasks.named('jar') {
     dependsOn project(':core').tasks.named('classes')
     from project(':core').sourceSets.main.output
     from(rootProject.file('LICENSE'))
+    from(rootProject.file('LICENSE_donut'))
 }
-tasks.named('sourcesJar') { from project(':core').sourceSets.main.allSource; from(rootProject.file('LICENSE')) }
+tasks.named('sourcesJar') { from project(':core').sourceSets.main.allSource; from(rootProject.file('LICENSE')); from(rootProject.file('LICENSE_donut')) }
 
 // Explicit disposable runtime probe. Never add this source set to the default distribution.
 if (providers.gradleProperty('foundationSmoke').map { it.toBoolean() }.getOrElse(false)) {

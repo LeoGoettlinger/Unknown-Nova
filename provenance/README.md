@@ -1,3 +1,11 @@
+# Aktuelle Einzelport-Entscheidungen
+
+Der Nutzer hat denselben Donut-Stand erneut als ZIP auf `main` hochgeladen und die Vorgabe präzisiert: begrenzte abgeleitete Bestandteile sind akzeptabel, aber nicht als Clientbasis. Der Upload bleibt als **Referenzarchiv**; keine Gradle-Abhängigkeit und kein vollständiger Donor-Quellbaum. Das alte Audit unten ist ein historischer Ausschlussstand, nicht automatisch die heutige Einzel-Freigabeliste.
+
+Aktuelle Datei-/Hash-/Lizenz-/Abhängigkeitsentscheidungen: **[donut-ports.json](donut-ports.json)**. Erster ausgewählter Teil: MIT-Countdown-Parsing und monotones Timerverhalten. Gemeinsame Donor-Konfiguration, gesamter Workspace, Renderer, Builder und Scanner nicht importiert. Eigene UI-/HUD-Integration; MIT-Lizenz als `unknown-nova/LICENSE_donut`. Ein Scannerfund oder fehlender Name ist weiterhin kein Herkunftsbeweis.
+
+---
+
 # Herkunftsgrenzen des unabhängigen Neubaus
 
 ## Was gelöscht wurde
