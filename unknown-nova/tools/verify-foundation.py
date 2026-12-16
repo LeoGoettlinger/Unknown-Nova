@@ -25,19 +25,19 @@ def verify(path,target):
         if metadata.get('mixins') != ['nova-client.mixins.json'] or metadata.get('jars') or metadata.get('accessWidener'): raise ValueError('Unexpected injection/embedded dependency')
         mixins=json.loads(jar.read('nova-client.mixins.json'))
         if mixins != {'required':True,'package':'dev.unknownnova.fabric.mixin','compatibilityLevel':'JAVA_25','client':['PlayerOutlineMixin','LightmapGammaMixin'],'injectors':{'defaultRequire':1}}: raise ValueError('Unexpected mixin contents')
-        if metadata.get('custom')!={'novaFoundation':1,'novaTarget':target,'portedModules':7}: raise ValueError('Unverified port claim')
-        for name in ['dev/unknownnova/fabric/NovaClient.class','dev/unknownnova/fabric/NovaScreen.class','dev/unknownnova/core/ModuleRegistry.class','LICENSE','LICENSE_donut','dev/unknownnova/core/features/timers/CountdownTimers.class','dev/unknownnova/fabric/TimerScreen.class','dev/unknownnova/fabric/TimerHud.class','dev/unknownnova/fabric/UtilityModules.class','dev/unknownnova/fabric/PlatformKeys.class','dev/unknownnova/fabric/mixin/PlayerOutlineMixin.class','LICENSE_meteor','LICENSE_liquidbounce','NOTICE_clients','dev/unknownnova/fabric/VisualModules.class','dev/unknownnova/fabric/mixin/LightmapGammaMixin.class']:
+        if metadata.get('custom')!={'novaFoundation':1,'novaTarget':target,'portedModules':9}: raise ValueError('Unverified port claim')
+        for name in ['dev/unknownnova/fabric/NovaClient.class','dev/unknownnova/fabric/NovaScreen.class','dev/unknownnova/core/ModuleRegistry.class','LICENSE','LICENSE_donut','dev/unknownnova/core/features/timers/CountdownTimers.class','dev/unknownnova/fabric/TimerScreen.class','dev/unknownnova/fabric/TimerHud.class','dev/unknownnova/fabric/UtilityModules.class','dev/unknownnova/fabric/PlatformKeys.class','dev/unknownnova/fabric/mixin/PlayerOutlineMixin.class','LICENSE_meteor','LICENSE_liquidbounce','NOTICE_clients','dev/unknownnova/fabric/VisualModules.class','dev/unknownnova/fabric/InventoryModules.class','dev/unknownnova/core/features/combined/InventoryRules.class','dev/unknownnova/fabric/mixin/LightmapGammaMixin.class']:
             if name not in names: raise ValueError('Incomplete foundation')
     return metadata
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--target',choices=['26.2','26.3'],required=True);args=parser.parse_args()
-    path=ROOT/'fabric/build'/args.target/'libs'/f'unknown-nova-0.2.0-port.3+mc{args.target}.jar'
+    path=ROOT/'fabric/build'/args.target/'libs'/f'unknown-nova-0.2.0-port.4+mc{args.target}.jar'
     try:
         verify(path,args.target)
     except (ValueError, KeyError, OSError) as error:
         message=str(error).replace('%','%25').replace('\r','%0D').replace('\n','%0A')
         print('::error::JAR boundary verification failed: '+message,flush=True)
         raise
-    print(f'PASS independent {args.target} JAR boundary; seven canonical feature subsets; not a game/world acceptance.')
+    print(f'PASS independent {args.target} JAR boundary; nine canonical feature subsets; not a game/world acceptance.')

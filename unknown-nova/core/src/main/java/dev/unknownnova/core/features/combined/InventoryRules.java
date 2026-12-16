@@ -1,0 +1,70 @@
+package dev.unknownnova.core.features.combined;
+
+import java.util.Objects;
+
+/** Shared conservative inventory policies. No packets, game globals or remembered item templates. */
+public final class InventoryRules {
+    private InventoryRules() {}
+    public record Context(boolean worldReady, boolean alive, boolean spectator, boolean screenOpen,
+                          boolean ownMenu, boolean cursorEmpty, boolean usingItem, boolean attacking,
+                          boolean usingKey, boolean focused, boolean paused) {
+        public boolean allowed() {
+            return worldReady && alive && !spectator && !screenOpen && ownMenu && cursorEmpty
+                && !usingItem && !attacking && !usingKey && focused && !paused;
+        }
+    }
+    /** Source is a player-inventory index, button is a hotbar index or vanilla offhand button 40. */
+    public record Swap(int source, int button) {
+        public Swap {
+            if (source < 0 || source >= 36 || !(button >= 0 && button < 9 || button == 40) || source == button)
+                throw new IllegalArgumentException("Invalid inventory swap");
+        }
+        public int menuSlot() { return source < 9 ? source + 36 : source; }
+    }
+    public static boolean needsTotem(boolean alreadyTotem, boolean offhandEmpty, boolean replace) {
+        return !alreadyTotem && (offhandEmpty || replace);
+    }
+    public static int totemSource(boolean[] matches,int selected,boolean includeHotbar) {
+        if (matches.length != 36 || selected < 0 || selected > 8) throw new IllegalArgumentException("Invalid inventory snapshot");
+        for(int i=9;i<36;i++) if(matches[i]) return i;
+        if(includeHotbar) for(int i=0;i<9;i++) if(i!=selected && matches[i]) return i;
+        return -1;
+    }
+    /** Only replace a still-present, stackable low stack with a strictly larger compatible reserve.
+     * Reserve must exceed the threshold too: prevents repetitive tiny refill swaps.
+     */
+    public static int replenishSource(int current,int max,int threshold,boolean[] compatible,int[] counts) {
+        if(compatible.length!=36 || counts.length!=36 || threshold<1 || threshold>63)
+            throw new IllegalArgumentException("Invalid replenish snapshot");
+        if(current<=0 || max<=1 || current>threshold || current>max) return -1;
+        int best=-1,largest=Math.max(current,threshold);
+        for(int i=9;i<36;i++) if(compatible[i] && counts[i]>largest && counts[i]<=max){best=i;largest=counts[i];}
+        return best;
+    }
+    /** Warm-up restarts on interruption or a changed source/target, no background countdown. */
+    public static final class Delay {
+        private Swap pending;
+        private int waited;
+        public boolean ready(Swap candidate,int delay) {
+            if(delay<1 || delay>100) throw new IllegalArgumentException("Invalid action delay");
+            if(candidate==null){reset();return false;}
+            if(!candidate.equals(pending)){pending=candidate;waited=0;}
+            waited=Math.min(delay,waited+1);
+            return waited>=delay;
+        }
+        public void reset(){pending=null;waited=0;}
+    }
+    /** One attempted vanilla click across all participating inventory modules per client tick.
+     * Reserve BEFORE invoking: an exception cannot allow a second module to issue another click.
+     */
+    public static final class Budget {
+        private boolean used=true; // Must be opened by the owning tick first.
+        public void beginTick(){used=false;}
+        public boolean run(Runnable action){
+            Objects.requireNonNull(action);
+            if(used)return false;
+            used=true;action.run();return true;
+        }
+        public void close(){used=true;}
+    }
+}

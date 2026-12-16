@@ -7,7 +7,9 @@
     "auto-respawn",
     "player-esp",
     "fullbright",
-    "hud-privacy"
+    "hud-privacy",
+    "auto-totem",
+    "auto-replenish"
   ],
   "partial_modules": [
     "sprint",
@@ -16,11 +18,12 @@
     "player-esp",
     "progress-bar (timers only)",
     "fullbright (gamma only)",
-    "name-hider / hotbar-privacy (HUD suppression only)"
+    "name-hider / hotbar-privacy (HUD suppression only)",
+    "auto-totem (guarded vanilla offhand swap only)",
+    "auto-replenish (nonempty hotbar stacks only)"
   ],
   "donut_pending": [
     "crystal-aura",
-    "auto-totem",
     "anchor-macro",
     "triggerbot",
     "aim-assist",
@@ -45,7 +48,8 @@
     "donut-inspired native panels/cards",
     "session-only favorites",
     "shared boolean/number settings and explicit fault reset",
-    "non-destructive Fabric HUD layer visibility delegation"
+    "non-destructive Fabric HUD layer visibility delegation",
+    "shared inventory action budget and consecutive-eligibility delays"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses."
 }

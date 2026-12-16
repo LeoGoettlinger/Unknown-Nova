@@ -27,7 +27,7 @@ public final class FoundationSmoke implements ClientModInitializer {
     private NovaScreen workspace;
     private boolean done;
     private String stage="waiting-for-initial-screen";
-    private static final List<String> IDS=List.of("progress-timers","sprint","auto-tool","auto-respawn","player-esp","fullbright","hud-privacy");
+    private static final List<String> IDS=List.of("progress-timers","sprint","auto-tool","auto-respawn","player-esp","fullbright","hud-privacy","auto-totem","auto-replenish");
     @SuppressWarnings("unchecked") private <T> void setSetting(String module,String setting,T value) {
         var definition=modules.definitions().stream().filter(d->d.id().equals(module)).findFirst().orElseThrow();
         ((Setting<T>)definition.settings().stream().filter(s->s.id().equals(setting)).findFirst().orElseThrow()).set(value);
@@ -48,7 +48,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     if(client.gui.screen() instanceof NovaScreen opened){
                         workspace=opened;screen=opened;frames=0;phase=0;
                         var search=screen.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow();
-                        for(String name:List.of("Progress Timers","Sprint","Auto Tool","Auto Respawn","Player ESP","Fullbright","HUD Privacy")){
+                        for(String name:List.of("Progress Timers","Sprint","Auto Tool","Auto Respawn","Player ESP","Fullbright","HUD Privacy","Auto Totem","Auto Replenish")){
                             search.setValue(name);
                             if(screen.children().stream().filter(Button.class::isInstance).map(Button.class::cast).noneMatch(b->b.getMessage().getString().startsWith(name+" · DISABLED")))throw new IllegalStateException("Missing searchable feature");
                         }
@@ -91,6 +91,11 @@ public final class FoundationSmoke implements ClientModInitializer {
                     stage="brightness-settings";
                     var definition=modules.definitions().stream().filter(d->d.id().equals("fullbright")).findFirst().orElseThrow();
                     screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);phase=5;
+                }else if(phase==5 || phase==6){
+                    stage="inventory-module-settings";
+                    String id=phase==5?"auto-totem":"auto-replenish";
+                    var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();
+                    screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);phase++;
                 }else{
                     stage="no-world-feature-lifecycle";
                     for(String id:IDS){
@@ -124,8 +129,17 @@ public final class FoundationSmoke implements ClientModInitializer {
                     nova.visualFeatures().worldChanged(); // Simulated cleanup, NOT an actual world change.
                     layers.forEach(layer->layer.extractRenderState(null,null));
                     if(calls[0]!=7 || modules.state("hud-privacy")!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Privacy cleanup delegation");
+                    stage="inventory-no-world-and-stack-guards";
+                    if(nova.inventoryFeatures().attempts()!=0)throw new IllegalStateException("Inventory click without a world");
+                    var reserve=new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE,64);
+                    var low=new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE,4);
+                    if(!InventoryModules.compatible(reserve,low) || InventoryModules.sameStack(reserve,low))throw new IllegalStateException("Stack count guard");
+                    var named=reserve.copy();named.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,net.minecraft.network.chat.Component.literal("Test-only name"));
+                    if(InventoryModules.compatible(reserve,named))throw new IllegalStateException("Component mismatch guard");
+                    if(!InventoryModules.sameStack(reserve,reserve.copy()))throw new IllegalStateException("Stack snapshot guard");
+                    if(!InventoryModules.sameStack(net.minecraft.world.item.ItemStack.EMPTY,net.minecraft.world.item.ItemStack.EMPTY))throw new IllegalStateException("Empty stack guard");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual seven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, six themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nine-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, eight themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and actual ItemStack component/count guards; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

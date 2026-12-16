@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "status": "implemented conservative subsets; fresh two-target compile/startup evidence pending",
+  "common_policy": [
+    "Own framework and one shared vanilla SWAP coordinator, no donor inventory/event/packet framework.",
+    "Default off; disable/reset pending delays on world-object change, disable or lifecycle fault.",
+    "Only normal player inventory menu id 0, no screen, empty cursor, alive non-spectator, focused/unpaused, no active use/attack/use-key.",
+    "One attempted handleInventoryMouseClick SWAP across both modules per client tick, including failures; minimum 1..100 consecutive eligible ticks, default 10.",
+    "Revalidate source/target counts and data components in both inventory and menu views. Never change selected hotbar slot, open/close screens, send custom packets or issue pickup/drop/throw click sequences. Server acceptance is authoritative; no transaction/anti-cheat guarantee."
+  ],
+  "features": [
+    {
+      "id": "auto-totem",
+      "licenses": [
+        "MIT (selected Donut reference)",
+        "GPL-3.0-only (Meteor)",
+        "GPL-3.0-or-later (LiquidBounce)"
+      ],
+      "sources": [
+        {
+          "archive": "donut-client-main.zip",
+          "path": "src/client/java/dev/donut/client/combat/AutoTotemController.java",
+          "sha256": "c264a209fdb13d6a8bb5fc7924b6bdb67a4d017c7b32c366bcd1342caab6c822"
+        },
+        {
+          "archive": "donut-client-main.zip",
+          "path": "src/client/java/dev/donut/client/config/AutoTotemSettings.java",
+          "sha256": "fed1c458aea4c370666584b21c05299a210df8b9a490b9a05e1db944c9b34ee2"
+        },
+        {
+          "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/AutoTotem.java",
+          "sha256": "501f48218ec4d042bc890f50319e6d6c206a34e266efa072fe9c4087e7a31f7e"
+        },
+        {
+          "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/offhand/Totem.kt",
+          "sha256": "cbfad1c23c2a546b12f21eab9eb99a34fe8c6d28aaedaeca793fcbbdc2222332"
+        }
+      ],
+      "limits": "Basic offhand-equipping subset, unlike Donut armed-only refill it can initially equip. Preserve occupied offhand by default; optional replacement opt-in. Prefer main inventory then optional other hotbar slots; never take selected main-hand slot. No damage/health prediction, Elytra/Smart mode, randomized/humanized packet timings, hotbar reserve refill, swap-back, freecam/builder integration or bypass claim."
+    },
+    {
+      "id": "auto-replenish",
+      "licenses": [
+        "GPL-3.0-only (Meteor)",
+        "GPL-3.0-or-later (LiquidBounce)"
+      ],
+      "sources": [
+        {
+          "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/AutoReplenish.java",
+          "sha256": "068e45d7191b2c443b71f7bb25ebf5859280e8adb75e145c28f5f33129049388"
+        },
+        {
+          "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleReplenish.kt",
+          "sha256": "793379e27595c0fe828d35a7c1f2ff1cb5c0979a37bfd9271f14fb85226b95a0"
+        }
+      ],
+      "limits": "Nonempty low stackable hotbar stacks only, swap with a strictly larger same-item/same-components main-inventory reserve above threshold; lowest eligible target, largest reserve, selected hotbar slot skipped by default. No offhand, empty-slot memory, unstackables, partial merges, chest sourcing, hotbar-to-hotbar sourcing, sorting or PICKUP click chains. The old smaller stack moves back into the reserve slot; items are not discarded."
+    }
+  ]
+}

@@ -52,7 +52,7 @@ class IndependentFoundationContracts(unittest.TestCase):
         self.assertIn("mainClass = 'dev.unknownnova.core.CoreContracts'",core_build)
 
     def test_package_boundary_rejects_legacy_names_foreign_code_and_false_port_claims(self):
-        def metadata():return {'id':'unknown-nova','environment':'client','depends':{'minecraft':'=26.2'},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'mixins':['nova-client.mixins.json'],'custom':{'novaFoundation':1,'novaTarget':'26.2','portedModules':7}}
+        def metadata():return {'id':'unknown-nova','environment':'client','depends':{'minecraft':'=26.2'},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'mixins':['nova-client.mixins.json'],'custom':{'novaFoundation':1,'novaTarget':'26.2','portedModules':9}}
         with tempfile.TemporaryDirectory() as tmp:
             for problem in ['none','namespace','legacy','target','entrypoint','mixins','ports','foreign-asset']:
                 meta=metadata();extra=[]
@@ -70,7 +70,7 @@ class IndependentFoundationContracts(unittest.TestCase):
                     jar.writestr('assets/unknown-nova/lang/en_us.json','{}')
                     jar.writestr('fabric.mod.json',json.dumps(meta))
                     jar.writestr('nova-client.mixins.json',json.dumps({'required':True,'package':'dev.unknownnova.fabric.mixin','compatibilityLevel':'JAVA_25','client':['PlayerOutlineMixin','LightmapGammaMixin'],'injectors':{'defaultRequire':1}}))
-                    for name in ['dev/unknownnova/fabric/NovaClient.class','dev/unknownnova/fabric/NovaScreen.class','dev/unknownnova/core/ModuleRegistry.class','LICENSE','LICENSE_donut','dev/unknownnova/core/features/timers/CountdownTimers.class','dev/unknownnova/fabric/TimerScreen.class','dev/unknownnova/fabric/TimerHud.class','dev/unknownnova/fabric/UtilityModules.class','dev/unknownnova/fabric/PlatformKeys.class','dev/unknownnova/fabric/mixin/PlayerOutlineMixin.class','LICENSE_meteor','LICENSE_liquidbounce','NOTICE_clients','dev/unknownnova/fabric/VisualModules.class','dev/unknownnova/fabric/mixin/LightmapGammaMixin.class',*extra]:jar.writestr(name,b'fixture-not-java-bytecode')
+                    for name in ['dev/unknownnova/fabric/NovaClient.class','dev/unknownnova/fabric/NovaScreen.class','dev/unknownnova/core/ModuleRegistry.class','LICENSE','LICENSE_donut','dev/unknownnova/core/features/timers/CountdownTimers.class','dev/unknownnova/fabric/TimerScreen.class','dev/unknownnova/fabric/TimerHud.class','dev/unknownnova/fabric/UtilityModules.class','dev/unknownnova/fabric/PlatformKeys.class','dev/unknownnova/fabric/mixin/PlayerOutlineMixin.class','LICENSE_meteor','LICENSE_liquidbounce','NOTICE_clients','dev/unknownnova/fabric/VisualModules.class','dev/unknownnova/fabric/InventoryModules.class','dev/unknownnova/core/features/combined/InventoryRules.class','dev/unknownnova/fabric/mixin/LightmapGammaMixin.class',*extra]:jar.writestr(name,b'fixture-not-java-bytecode')
                 if problem=='none':verify.verify(path,'26.2')
                 else:
                     with self.assertRaises(ValueError):verify.verify(path,'26.2')
@@ -85,7 +85,7 @@ class IndependentFoundationContracts(unittest.TestCase):
         for build in [ROOT/'build.gradle',ROOT/'fabric/build.gradle',ROOT/'settings.gradle']:
             self.assertNotIn('donut-client-main',build.read_text())
         self.assertIn('LICENSE_donut',(ROOT/'fabric/build.gradle').read_text())
-        self.assertEqual(json.loads((ROOT/'fabric/src/main/resources/fabric.mod.json').read_text().replace('${version}','fixture').replace('${target}','26.2').replace('${loader}','0.19.3').replace('${api}','0.155.2+26.2'))['custom']['portedModules'],7)
+        self.assertEqual(json.loads((ROOT/'fabric/src/main/resources/fabric.mod.json').read_text().replace('${version}','fixture').replace('${target}','26.2').replace('${loader}','0.19.3').replace('${api}','0.155.2+26.2'))['custom']['portedModules'],9)
 
     def test_runtime_probe_is_separate_and_no_world_acceptance_claimed(self):
         build=(ROOT/'fabric/build.gradle').read_text()
@@ -143,8 +143,8 @@ class VisualFeatureContracts(unittest.TestCase):
                     content=archive.read('donut-client-main/'+source['path']) if 'archive' in source else (REPO/source['path']).read_bytes()
                     self.assertEqual(hashlib.sha256(content).hexdigest(),source['sha256'])
         worklist=json.loads((REPO/'provenance/module-worklist.json').read_text())
-        self.assertEqual(len(worklist['implemented_canonical_ids']),7)
-        self.assertEqual(len(set(worklist['implemented_canonical_ids'])),7)
+        self.assertEqual(len(worklist['implemented_canonical_ids']),9)
+        self.assertEqual(len(set(worklist['implemented_canonical_ids'])),9)
         client=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/NovaClient.java').read_text()
         for token in ['new VisualModules(modules)','visuals.worldChanged()','visuals.closeRendering()']:self.assertIn(token,client)
 
@@ -176,3 +176,36 @@ class VisualFeatureContracts(unittest.TestCase):
         self.assertIn('::error::Virtual-display setup failed:',workflow)
         self.assertIn('${{ runner.temp }}/nova-display-setup.log',workflow)
         self.assertNotIn('continue-on-error',workflow)
+
+class InventoryFeatureContracts(unittest.TestCase):
+    def test_inventory_feature_sources_and_limits_are_pinned(self):
+        data=json.loads((REPO/'provenance/inventory-features.json').read_text())
+        self.assertEqual([f['id'] for f in data['features']],['auto-totem','auto-replenish'])
+        self.assertTrue(data['common_policy'])
+        with zipfile.ZipFile(REPO/'donut-client-main.zip') as archive:
+            for feature in data['features']:
+                self.assertTrue(feature['licenses']);self.assertTrue(feature['limits'])
+                for source in feature['sources']:
+                    content=archive.read('donut-client-main/'+source['path']) if 'archive' in source else (REPO/source['path']).read_bytes()
+                    self.assertEqual(hashlib.sha256(content).hexdigest(),source['sha256'])
+
+    def test_one_guarded_vanilla_swap_path_without_cursor_or_selected_slot_writes(self):
+        code=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/InventoryModules.java').read_text()
+        self.assertEqual(code.count('handleInventoryMouseClick('),1)
+        for token in ['budget.run(', 'player.containerMenu==player.inventoryMenu','containerId==0','getCarried().isEmpty()', 'mc.isWindowActive()', 'mc.isPaused()', 'isSameItemSameComponents', 'ClickType.SWAP', 'delay.reset()']:
+            self.assertIn(token,code)
+        for token in ['Serverbound','connection.send','setSelectedSlot(','.setItem(','.setCarried(','ClickType.PICKUP','ClickType.THROW','new InventoryScreen','Thread.sleep','Random']:
+            self.assertNotIn(token,code)
+        bootstrap=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/NovaClient.java').read_text()
+        for token in ['new InventoryModules(modules)','inventory.worldChanged()','inventory.beginTick()']:self.assertIn(token,bootstrap)
+        self.assertLess(bootstrap.index('inventory.beginTick()'),bootstrap.index('modules.tick()'))
+        self.assertIn('check.dependsOn inventoryContractTest',(ROOT/'core/build.gradle').read_text())
+        self.assertIn('dev.unknownnova.core.InventoryContracts',(REPO/'.github/workflows/build.yml').read_text())
+
+    def test_inventory_runtime_probe_does_not_claim_actual_inventory_actions(self):
+        smoke=(ROOT/'fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
+        for token in ['"auto-totem"','"auto-replenish"','inventoryFeatures().attempts()!=0','Component mismatch guard','Stack count guard']:
+            self.assertIn(token,smoke)
+        self.assertIn('NOT physical input/world/gameplay/render acceptance',smoke)
+        config=json.loads((ROOT/'fabric/src/main/resources/nova-client.mixins.json').read_text())
+        self.assertEqual(config['client'],['PlayerOutlineMixin','LightmapGammaMixin'])

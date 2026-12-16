@@ -1,0 +1,54 @@
+package dev.unknownnova.core;
+
+import dev.unknownnova.core.features.combined.InventoryRules;
+import java.util.Arrays;
+
+/** Deterministic inventory planner/guard/budget checks, not actual Minecraft/server transaction evidence. */
+public final class InventoryContracts {
+    private static int checks;
+    private static void check(boolean result){checks++;if(!result)throw new AssertionError("Inventory contract "+checks);}
+    private static void invalid(Runnable action){try{action.run();throw new AssertionError("Accepted invalid action");}catch(IllegalArgumentException expected){checks++;}}
+    private static InventoryRules.Context context(boolean[] v){return new InventoryRules.Context(v[0],v[1],v[2],v[3],v[4],v[5],v[6],v[7],v[8],v[9],v[10]);}
+    public static void main(String[] args){
+        boolean[] good={true,true,false,false,true,true,false,false,false,true,false};
+        check(context(good).allowed());
+        for(int i=0;i<good.length;i++){boolean[] bad=good.clone();bad[i]=!bad[i];check(!context(bad).allowed());}
+        for(int source=0;source<36;source++){
+            var offhand=new InventoryRules.Swap(source,40);check(offhand.menuSlot()==(source<9?36+source:source));
+            for(int button=0;button<9;button++)if(source!=button){var swap=new InventoryRules.Swap(source,button);check(swap.button()==button);check(swap.menuSlot()>=9 && swap.menuSlot()<=44);}
+        }
+        for(int source:new int[]{-1,36,40,45})invalid(()->new InventoryRules.Swap(source,40));
+        for(int button:new int[]{-1,9,35,39,41,45})invalid(()->new InventoryRules.Swap(9,button));
+        for(int i=0;i<9;i++){final int slot=i;invalid(()->new InventoryRules.Swap(slot,slot));}
+        for(boolean already:new boolean[]{false,true})for(boolean empty:new boolean[]{false,true})for(boolean replace:new boolean[]{false,true})check(InventoryRules.needsTotem(already,empty,replace)==(!already&&(empty||replace)));
+        boolean[] totems=new boolean[36];check(InventoryRules.totemSource(totems,0,true)==-1);
+        totems[0]=true;check(InventoryRules.totemSource(totems,0,true)==-1);check(InventoryRules.totemSource(totems,1,false)==-1);check(InventoryRules.totemSource(totems,1,true)==0);
+        totems[35]=true;check(InventoryRules.totemSource(totems,1,true)==35);
+        totems[9]=true;check(InventoryRules.totemSource(totems,1,true)==9);
+        invalid(()->InventoryRules.totemSource(new boolean[35],0,true));invalid(()->InventoryRules.totemSource(totems,9,true));
+        for(int slot=0;slot<36;slot++){boolean[] one=new boolean[36];one[slot]=true;check(InventoryRules.totemSource(one,4,true)==(slot==4?-1:slot));}
+        boolean[] compatible=new boolean[36];Arrays.fill(compatible,true);int[] counts=new int[36];Arrays.fill(counts,64);
+        check(InventoryRules.replenishSource(8,64,8,compatible,counts)==9);
+        check(InventoryRules.replenishSource(0,64,8,compatible,counts)==-1);
+        check(InventoryRules.replenishSource(9,64,8,compatible,counts)==-1);
+        check(InventoryRules.replenishSource(1,1,8,compatible,counts)==-1);
+        Arrays.fill(compatible,false);check(InventoryRules.replenishSource(1,64,8,compatible,counts)==-1);
+        compatible[35]=true;check(InventoryRules.replenishSource(1,64,8,compatible,counts)==35);
+        counts[35]=8;check(InventoryRules.replenishSource(1,64,8,compatible,counts)==-1);
+        counts[35]=65;check(InventoryRules.replenishSource(1,64,8,compatible,counts)==-1);
+        compatible[9]=true;counts[9]=32;counts[35]=64;check(InventoryRules.replenishSource(1,64,8,compatible,counts)==35);
+        for(int threshold=1;threshold<=63;threshold++)for(int amount=1;amount<=64;amount++)check((InventoryRules.replenishSource(amount,64,threshold,compatible,counts)>=0)==(amount<=threshold));
+        invalid(()->InventoryRules.replenishSource(1,64,0,compatible,counts));invalid(()->InventoryRules.replenishSource(1,64,64,compatible,counts));
+        var first=new InventoryRules.Swap(9,40);var second=new InventoryRules.Swap(10,0);var delay=new InventoryRules.Delay();
+        check(!delay.ready(first,3));check(!delay.ready(first,3));check(delay.ready(first,3));
+        check(!delay.ready(second,3));check(!delay.ready(null,3));check(!delay.ready(second,3));check(!delay.ready(second,3));check(delay.ready(second,3));
+        delay.reset();check(!delay.ready(second,3));check(delay.ready(first,1));
+        invalid(()->delay.ready(first,0));invalid(()->delay.ready(first,101));
+        for(int ticks=1;ticks<=100;ticks++){delay.reset();for(int i=1;i<ticks;i++)check(!delay.ready(first,ticks));check(delay.ready(first,ticks));}
+        var budget=new InventoryRules.Budget();int[] clicks={0};
+        check(!budget.run(()->clicks[0]++));budget.beginTick();check(budget.run(()->clicks[0]++));check(!budget.run(()->clicks[0]++));check(clicks[0]==1);
+        budget.beginTick();try{budget.run(()->{throw new IllegalStateException("Simulated click failure");});throw new AssertionError("Swallowed failure");}catch(IllegalStateException expected){checks++;}
+        check(!budget.run(()->clicks[0]++));budget.beginTick();check(budget.run(()->clicks[0]++));budget.close();check(!budget.run(()->clicks[0]++));check(clicks[0]==2);
+        System.out.println("PASS "+checks+" inventory planner/guard/budget checks; NOT actual world/inventory/server swap acceptance");
+    }
+}

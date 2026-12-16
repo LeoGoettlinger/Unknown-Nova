@@ -26,3 +26,13 @@ Visual subset batch (0.2.0-port.3):
   NoRender sidebar suppression. Whole selected HUD sections hidden, no donor blur,
   sanitizer or account mappings copied. This is NOT comprehensive name/privacy protection.
 Exact source references/hashes and limitations: provenance/visual-features.json.
+
+Inventory subset batch (0.2.0-port.4):
+- Auto Totem: reviewed Donut AutoTotemController/Settings, Meteor AutoTotem and
+  LiquidBounce Offhand Totem. Own conservative vanilla SWAP adapter; no damage prediction,
+  explicit packet mode, random timing, arm/refill state machine or donor inventory framework.
+- Auto Replenish: Meteor AutoReplenish and LiquidBounce Replenish behavior comparison/
+  selective adaptation. Swap larger component-identical reserves into nonempty low hotbar
+  stacks only. No empty-slot memory, offhand refill, pickup chains or donor inventory manager.
+Shared own guard, delay and action budget, sources/hashes/limits:
+provenance/inventory-features.json. This is not the full donor functionality or a bypass guarantee.
