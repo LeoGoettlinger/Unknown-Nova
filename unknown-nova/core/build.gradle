@@ -62,3 +62,10 @@ tasks.register('soundContractTest', JavaExec) {
     mainClass = 'dev.unknownnova.core.SoundContracts'
 }
 check.dependsOn soundContractTest
+
+tasks.register('environmentContractTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.unknownnova.core.EnvironmentContracts'
+}
+check.dependsOn environmentContractTest

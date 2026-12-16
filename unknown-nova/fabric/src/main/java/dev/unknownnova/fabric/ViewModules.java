@@ -2,6 +2,7 @@ package dev.unknownnova.fabric;
 
 import dev.unknownnova.core.*;
 import dev.unknownnova.core.features.combined.ViewRules;
+import dev.unknownnova.core.features.combined.LightSurvey;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -48,6 +49,9 @@ final class ViewModules {
     int zoomSamples(){return zoomSamples;}
     int hudFrames(){return hudFrames;}
     List<String> infoLines(){return info.lines;}
+    LightSurvey.Result lightResult(){return info.survey.result();}
+    int lightReads(){return info.lightReads;}
+    int maxLightReads(){return info.maxReads;}
     static float fov(float vanilla) {
         ViewModules active=owner;
         if(active==null)return vanilla;
@@ -77,13 +81,18 @@ final class ViewModules {
     }
     private final class WorldInfo extends Base {
         final Setting<Boolean> linked,light;
+        final Setting<Boolean> diagnostics;
+        final Setting<Integer> radius;
+        final Setting<Integer> threshold;
+        final LightSurvey survey=new LightSurvey();
+        int cooldown,lightReads,maxReads;
         List<String> lines=List.of();
-        WorldInfo(){this(Setting.flag("linked-position","Overworld-/Nether-Umrechnung",true),Setting.flag("light","Lokale Lichtwerte",true));}
-        WorldInfo(Setting<Boolean> linked,Setting<Boolean> light){
-            super("world-info","World Info","Nova-HUD: Koordinaten und lokale Lichtwerte. Sichtbar in Aufnahmen; kein Scanner/Spawn-Sicherheitsversprechen.",linked,light);this.linked=linked;this.light=light;
+        WorldInfo(){this(Setting.flag("linked-position","Overworld-/Nether-Umrechnung",true),Setting.flag("light","Lokale Lichtwerte",true),Setting.flag("light-survey","Lichtraster (keine Spawnprognose)",false),Setting.integer("survey-radius","Lichtraster-Radius",2,1,4),Setting.integer("low-block-light","Blocklicht bis einschließlich",0,0,15));}
+        WorldInfo(Setting<Boolean> linked,Setting<Boolean> light,Setting<Boolean> diagnostics,Setting<Integer> radius,Setting<Integer> threshold){
+            super("world-info","World Info","Nova-HUD: Koordinaten und lokale Lichtwerte. Sichtbar in Aufnahmen; Lichtraster nur geladene Bereiche, keine Quellen-/Spawnprognose.",linked,light,diagnostics,radius,threshold);this.linked=linked;this.light=light;this.diagnostics=diagnostics;this.radius=radius;this.threshold=threshold;
         }
         public void onTick(){
-            if(mc.player==null || mc.level==null){lines=List.of();return;}
+            if(mc.player==null || mc.level==null){lines=List.of();survey.clear();return;}
             var p=mc.player;var level=mc.level;var pos=p.blockPosition();
             var result=new ArrayList<String>();
             result.add("UNKNOWN NOVA / "+level.dimension().identifier());
@@ -92,8 +101,26 @@ final class ViewModules {
                 result.add(ViewRules.linkedPosition(p.getX(),p.getZ(),level.dimension().equals(Level.NETHER)));
             // Never load/request a chunk for a HUD read; values are raw client light, not spawn prediction.
             if(light.value() && level.hasChunkAt(pos))result.add(ViewRules.light(level.getBrightness(LightLayer.BLOCK,pos),level.getBrightness(LightLayer.SKY,pos)));
+            if(diagnostics.value()){
+                if(!survey.centeredAt(pos.getX(),pos.getY(),pos.getZ(),radius.value())){survey.begin(pos.getX(),pos.getY(),pos.getZ(),radius.value());cooldown=0;}
+                else if(!survey.collecting() && ++cooldown>=20){survey.begin(pos.getX(),pos.getY(),pos.getZ(),radius.value());cooldown=0;}
+                int reads=survey.step((x,y,z)->{
+                    var sample=new net.minecraft.core.BlockPos(x,y,z);
+                    if(level.isOutsideBuildHeight(sample) || !level.hasChunkAt(sample))return -1;
+                    return level.getBrightness(LightLayer.BLOCK,sample)*16+level.getBrightness(LightLayer.SKY,sample);
+                });
+                lightReads+=reads;maxReads=Math.max(maxReads,reads);
+                var snapshot=survey.result();
+                result.add("NOVA / LICHTRASTER · nur geladene Werte");
+                if(snapshot==null)result.add("Messung läuft · max. 27 Positionen/Tick");
+                else{
+                    result.add("Blocklicht ≤ "+threshold.value()+": "+snapshot.lowBlock(threshold.value())+" / "+snapshot.available());
+                    result.add("Nicht verfügbar: "+snapshot.unavailable()+" · Y ±1 · R "+snapshot.radius());
+                }
+                result.add("Keine Lichtquellen-/Spawn-/Basiserkennung");
+            }else survey.clear();
             lines=List.copyOf(result);
         }
-        public void onDisable(){lines=List.of();super.onDisable();}
+        public void onDisable(){lines=List.of();survey.clear();cooldown=0;super.onDisable();}
     }
 }

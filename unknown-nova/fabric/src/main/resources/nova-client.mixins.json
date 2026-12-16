@@ -5,7 +5,10 @@
   "client": [
     "PlayerOutlineMixin",
     "LightmapGammaMixin",
-    "CameraZoomMixin"
+    "CameraZoomMixin",
+    "VisualEnvironmentAccessor",
+    "VisualTimelineMixin",
+    "VisualTimeProbeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

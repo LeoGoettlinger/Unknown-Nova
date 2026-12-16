@@ -12,7 +12,8 @@
     "auto-replenish",
     "zoom",
     "world-info",
-    "sound-detector"
+    "sound-detector",
+    "time-changer"
   ],
   "partial_modules": [
     "sprint",
@@ -25,7 +26,9 @@
     "auto-totem (guarded vanilla offhand swap only)",
     "auto-replenish (nonempty hotbar stacks only)",
     "zoom (held camera FOV division only)",
-    "sound-detector (local positional playback/history only)"
+    "sound-detector (local positional playback/history only)",
+    "time-changer (camera visual environment only)",
+    "light-debug (bounded loaded light histogram, merged into world-info)"
   ],
   "donut_pending": [
     "crystal-aura",
@@ -34,13 +37,12 @@
     "aim-assist",
     "base-finder",
     "amethyst-scanner",
-    "light-debug",
+    "light-debug advanced source/geometry/denoise scanner",
     "block-esp",
     "sound-detector logical routes/rules/attribution/advanced HUD",
     "staff-detector",
     "freecam",
     "fly",
-    "time-changer",
     "auto-builder",
     "progress-bar advanced appearance/drag/scale",
     "name-hider",
@@ -57,7 +59,8 @@
     "shared inventory action budget and consecutive-eligibility delays",
     "world-info coordinates / dimension scaling / raw local light HUD",
     "manual progress editor / disabled-module HUD preview / normalized HUD positioning",
-    "explicit local Nova profiles for settings/favorites/durations; no activation state or auto-load"
+    "explicit local Nova profiles for settings/favorites/durations; no activation state or auto-load",
+    "shared settings pagination for short viewports"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses."
 }
