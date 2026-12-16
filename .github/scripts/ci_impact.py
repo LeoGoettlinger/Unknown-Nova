@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Conservative, dependency-aware CI selection. No network, third-party action or shell evaluation.
+Skipped jobs are NOT evidence. Manual/reusable runs and unreadable change ranges select full CI.
+"""
+import json
+import os
+from pathlib import Path
+import subprocess
+
+CONTRACTS = ['CoreContracts', 'TimerContracts', 'CombinedContracts', 'VisualContracts',
+             'InventoryContracts', 'ViewContracts', 'MilestoneContracts', 'ProfileContracts',
+             'SoundContracts', 'EnvironmentContracts']
+FLAGS = ['source', 'core', 'fabric', 'runtime', 'distribution', 'world', 'ui', 'native', 'availability', 'policy']
+FEATURE_CONTRACTS = {
+    'CountdownDuration.java': 'TimerContracts', 'ProgressTimerModule.java': 'TimerContracts',
+    'CountdownTimers.java': 'TimerContracts', 'ProgressMilestones.java': 'MilestoneContracts',
+    'FeatureRules.java': 'CombinedContracts', 'InventoryRules.java': 'InventoryContracts',
+    'VisualRules.java': 'VisualContracts', 'ViewRules.java': 'ViewContracts',
+    'SoundHistory.java': 'SoundContracts', 'LightSurvey.java': 'EnvironmentContracts',
+    'VisualClock.java': 'EnvironmentContracts',
+}
+POLICY_FILES = {'.github/workflows/build.yml', '.github/workflows/launcher.yml',
+                '.github/scripts/ci_impact.py', '.github/scripts/.gitignore', '.github/scripts/tests/test_ci_impact.py',
+                '.github/scripts/tests/test_ci_workflows.py'}
+
+def select(paths, full=False, reason='changed paths'):
+    paths = sorted(set(paths))
+    plan = {key: bool(full) for key in FLAGS}
+    contracts = set(CONTRACTS if full else [])
+    targets = set()
+    if full:
+        targets.update(['26.2', '26.3'])
+    for path in paths if not full else []:
+        # Only documentation outside executable resource trees is ignored.
+        if path in POLICY_FILES:
+            plan['policy'] = True
+        elif path in ('README.md', 'Plan.md') or path.startswith('provenance/') or (
+            path.endswith('.md') and not path.startswith(('unknown-nova/fabric/src/', 'launcher/ui/src/'))
+        ):
+            # Provenance is an executable integrity contract, not plain prose.
+            if path.startswith('provenance/') and not path.endswith('.md'):
+                plan['source'] = True
+        elif path.startswith('unknown-nova/core/src/test/java/'):
+            name = Path(path).stem
+            contracts.update([name] if name in CONTRACTS else CONTRACTS)
+            plan['core'] = True
+        elif path.startswith('unknown-nova/core/src/main/java/'):
+            name = Path(path).name
+            if '/profiles/' in path:
+                contracts.add('ProfileContracts')
+            elif '/features/' in path and name in FEATURE_CONTRACTS:
+                contracts.add(FEATURE_CONTRACTS[name])
+                if name in ('CountdownTimers.java', 'ProgressTimerModule.java', 'ProgressMilestones.java'):
+                    contracts.update(['TimerContracts', 'MilestoneContracts', 'ProfileContracts'])
+            else:
+                contracts.update(CONTRACTS)  # registry/settings/lifecycle or an unmapped new feature
+            for key in ['source', 'core', 'fabric', 'runtime']:
+                plan[key] = True
+            targets.update(['26.2', '26.3'])
+        elif path.startswith('unknown-nova/fabric/src/launcherProbe/'):
+            plan.update(fabric=True, world=True)
+            targets.update(['26.2', '26.3'])
+        elif path.startswith('unknown-nova/fabric/src/'):
+            plan.update(source=True, fabric=True, runtime=True)
+            if '/src/mc26.2/' in path:
+                targets.add('26.2')
+            elif '/src/mc26.3/' in path:
+                targets.add('26.3')
+            else:
+                targets.update(['26.2', '26.3'])
+            if '/src/worldSmoke/' in path:
+                plan['world'] = True  # shared by standalone and native companion worlds
+        elif path == 'unknown-nova/tools/run-core-contracts.py':
+            plan.update(core=True, policy=True)
+            contracts.update(['CoreContracts', 'EnvironmentContracts'])  # exercise two task mappings, no client change
+        elif path.startswith('unknown-nova/tools/'):
+            plan['source'] = True
+            if path.endswith('verify-foundation.py'):
+                plan.update(fabric=True, distribution=True)
+                targets.update(['26.2', '26.3'])
+            elif path.endswith('ci-command.py'):
+                plan.update(core=True, fabric=True, runtime=True, world=True)
+                contracts.update(CONTRACTS)
+                targets.update(['26.2', '26.3'])
+        elif path.startswith('unknown-nova/'):
+            # Gradle settings/build/dependency/license changes can alter every client artifact.
+            plan.update(source=True, core=True, fabric=True, runtime=True, distribution=True, world=True)
+            contracts.update(CONTRACTS)
+            targets.update(['26.2', '26.3'])
+        elif path.startswith('launcher/ui/'):
+            plan['ui'] = True
+        elif path == 'launcher/tools/check-targets.py':
+            plan['availability'] = True
+        elif path.startswith('launcher/'):
+            # Native/runtime/installer and package scripts still form a coupled three-OS suite.
+            plan['native'] = True
+            if path.startswith(('launcher/crates/nova-core/', 'launcher/crates/minecraft/')) or path in (
+                'launcher/Cargo.toml', 'launcher/Cargo.lock', 'launcher/tools/build-release.py'
+            ):
+                plan.update(fabric=True, distribution=True, world=True)
+                targets.update(['26.2', '26.3'])
+            elif path.startswith('launcher/crates/launcher/src/nova') or path in (
+                'launcher/tools/distribution-game-smoke.py', 'launcher/tools/offline-distribution-game-smoke.sh'
+            ):
+                plan.update(fabric=True, world=True)
+                targets.update(['26.2', '26.3'])
+        else:
+            # Unknown executable/config/source changes must never silently turn coverage off.
+            return select([], full=True, reason='unmapped path: ' + path)
+    plan['contracts'] = [name for name in CONTRACTS if name in contracts]
+    plan['targets'] = sorted(targets or {'26.2', '26.3'})
+    plan['reason'] = reason
+    return plan
+
+def changed_paths(event, event_name, run=subprocess.check_output):
+    if event_name == 'push':
+        base, head = event.get('before'), event.get('after')
+    elif event_name == 'pull_request':
+        pr = event['pull_request']
+        base, head = pr['base']['sha'], pr['head']['sha']
+        # Compare the PR against its merge base, not unrelated advances on its target branch.
+        # Merge-base is resolved only after validating both SHA arguments below.
+    else:
+        return None
+    if not base or not head or len(base) != 40 or len(head) != 40 or set(base) == {'0'}:
+        return None
+    if any(c not in '0123456789abcdef' for c in base + head):
+        return None
+    if event_name == 'pull_request':
+        base = run(['git', 'merge-base', base, head], text=True).strip()
+        if len(base) != 40 or any(c not in '0123456789abcdef' for c in base):
+            return None
+    # Treat renames as delete+add, including their OLD dependency path.
+    result = run(['git', 'diff', '--name-only', '-z', '--no-renames', base, head, '--'])
+    return result.decode('utf-8', errors='strict').rstrip('\0').split('\0') if result else []
+
+def main():
+    try:
+        event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
+        paths = None if os.environ.get('NOVA_CI_FULL') == 'true' else changed_paths(event, os.environ.get('GITHUB_EVENT_NAME', ''))
+        plan = select(paths or [], full=paths is None,
+                      reason='manual/reusable/missing base: full suite' if paths is None else 'changed paths and dependencies')
+    except (KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError) as error:
+        plan = select([], full=True, reason='change detection unavailable: ' + type(error).__name__)
+    print(json.dumps(plan, indent=2))
+    if os.environ.get('GITHUB_OUTPUT'):
+        with open(os.environ['GITHUB_OUTPUT'], 'a') as stream:
+            for key, value in plan.items():
+                if key != 'reason':
+                    stream.write(f'{key}={json.dumps(value, separators=(",", ":"))}\n')
+    if os.environ.get('GITHUB_STEP_SUMMARY'):
+        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as stream:
+            stream.write('## Selected CI scope\n\n```json\n' + json.dumps(plan, indent=2) + '\n```\n'
+                         '\nSkipped jobs are not new test evidence. Manual dispatch runs the full suite.\n')
+if __name__ == '__main__':
+    main()

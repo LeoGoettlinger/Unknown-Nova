@@ -4,10 +4,47 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      full:
+        description: Full acceptance by default for reusable callers; false explicitly opts into change selection
+        type: boolean
+        default: true
 permissions:
   contents: read
 jobs:
+  impact:
+    runs-on: ubuntu-24.04
+    outputs:
+      source: ${{ steps.scope.outputs.source }}
+      core: ${{ steps.scope.outputs.core }}
+      fabric: ${{ steps.scope.outputs.fabric }}
+      runtime: ${{ steps.scope.outputs.runtime }}
+      distribution: ${{ steps.scope.outputs.distribution }}
+      world: ${{ steps.scope.outputs.world }}
+      contracts: ${{ steps.scope.outputs.contracts }}
+      targets: ${{ steps.scope.outputs.targets }}
+      policy: ${{ steps.scope.outputs.policy }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: scope
+        name: Select affected client paths (manual runs keep full coverage)
+        env:
+          NOVA_CI_FULL: ${{ inputs.full }}
+        run: python3 .github/scripts/ci_impact.py
+      - uses: actions/setup-python@v5
+        if: steps.scope.outputs.policy == 'true'
+        with:
+          python-version: '3.12'
+      - name: Test CI selection and workflow graph only
+        if: steps.scope.outputs.policy == 'true'
+        run: |
+          python3 -m pip install 'PyYAML==6.0.3'
+          python3 -m unittest discover -s .github/scripts/tests -v
   source-checks:
+    needs: impact
+    if: needs.impact.outputs.source == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -17,7 +54,8 @@ jobs:
       - name: Reset provenance and independent source contracts (not game tests)
         run: python3 -m unittest discover -s unknown-nova/tools/tests -v
   core:
-    needs: source-checks
+    needs: [impact, source-checks]
+    if: ${{ always() && !cancelled() && needs.impact.outputs.core == 'true' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -29,29 +67,24 @@ jobs:
         with:
           gradle-version: '9.8.0'
           cache-read-only: false
-      - name: Compile and execute independent Java contracts without game dependencies
+      # Contract task names/classes remain explicitly mapped in core/build.gradle:
+      # dev.unknownnova.core.CoreContracts / dev.unknownnova.core.TimerContracts
+      # dev.unknownnova.core.CombinedContracts / dev.unknownnova.core.VisualContracts
+      # dev.unknownnova.core.InventoryContracts / dev.unknownnova.core.ViewContracts
+      # dev.unknownnova.core.MilestoneContracts / dev.unknownnova.core.ProfileContracts
+      # dev.unknownnova.core.SoundContracts / dev.unknownnova.core.EnvironmentContracts
+      - name: Run affected core contracts ONCE through their Gradle tasks
         working-directory: unknown-nova
-        run: |
-          python3 tools/ci-command.py javac --release 25 -encoding UTF-8 -d "$RUNNER_TEMP/nova-core" $(find core/src/main/java core/src/test/java -name '*.java')
-          python3 tools/ci-command.py java -ea -cp "$RUNNER_TEMP/nova-core" dev.unknownnova.core.CoreContracts
-          python3 tools/ci-command.py java -ea -cp "$RUNNER_TEMP/nova-core" dev.unknownnova.core.TimerContracts
-          python3 tools/ci-command.py java -ea -cp "$RUNNER_TEMP/nova-core" dev.unknownnova.core.CombinedContracts
-          python3 tools/ci-command.py java -ea -cp "$RUNNER_TEMP/nova-core" dev.unknownnova.core.VisualContracts
-          python3 tools/ci-command.py java -ea -cp "$RUNNER_TEMP/nova-core" dev.unknownnova.core.InventoryContracts
-          python3 tools/ci-command.py java -ea -cp "$RUNNER_TEMP/nova-core" dev.unknownnova.core.ViewContracts
-          python3 tools/ci-command.py java -ea -cp "$RUNNER_TEMP/nova-core" dev.unknownnova.core.MilestoneContracts
-          python3 tools/ci-command.py java -ea -cp "$RUNNER_TEMP/nova-core" dev.unknownnova.core.ProfileContracts
-          python3 tools/ci-command.py java -ea -cp "$RUNNER_TEMP/nova-core" dev.unknownnova.core.SoundContracts
-          python3 tools/ci-command.py java -ea -cp "$RUNNER_TEMP/nova-core" dev.unknownnova.core.EnvironmentContracts
-      - name: Independent core Gradle check
-        working-directory: unknown-nova
-        run: python3 tools/ci-command.py gradle --no-daemon -PcoreOnly=true :core:check
+        env:
+          NOVA_CI_CONTRACTS: ${{ needs.impact.outputs.contracts }}
+        run: python3 tools/run-core-contracts.py
   fabric:
-    needs: [source-checks, core]
+    needs: [impact, source-checks, core]
+    if: ${{ always() && !cancelled() && needs.impact.outputs.fabric == 'true' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
     strategy:
       fail-fast: false
       matrix:
-        target: ['26.2', '26.3']
+        target: ${{ fromJSON(needs.impact.outputs.targets) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -75,11 +108,12 @@ jobs:
           path: unknown-nova/fabric/build/${{ matrix.target }}/libs/*.jar
           if-no-files-found: error
   runtime-smoke:
-    needs: fabric
+    needs: [impact, fabric]
+    if: needs.impact.outputs.runtime == 'true'
     strategy:
       fail-fast: false
       matrix:
-        target: ['26.2', '26.3']
+        target: ${{ fromJSON(needs.impact.outputs.targets) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -148,11 +182,12 @@ jobs:
             unknown-nova/fabric/run/smoke/${{ matrix.target }}/crash-reports/*.txt
           if-no-files-found: warn
   distribution-smoke:
-    needs: fabric
+    needs: [impact, fabric]
+    if: needs.impact.outputs.distribution == 'true'
     strategy:
       fail-fast: false
       matrix:
-        target: ['26.2', '26.3']
+        target: ${{ fromJSON(needs.impact.outputs.targets) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -192,11 +227,12 @@ jobs:
             ${{ runner.temp }}/nova-distribution-data/distribution-evidence.json
           if-no-files-found: warn
   launcher-world:
-    needs: fabric
+    needs: [impact, fabric]
+    if: needs.impact.outputs.world == 'true'
     strategy:
       fail-fast: false
       matrix:
-        target: ['26.2', '26.3']
+        target: ${{ fromJSON(needs.impact.outputs.targets) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:

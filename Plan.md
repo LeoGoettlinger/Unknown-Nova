@@ -1,3 +1,14 @@
+# Aktuelle Arbeitsregel: betroffene Pfade gezielt prüfen
+
+Nutzerkorrektur: Bei einzelnen Änderungen nicht erneut alle bereits mehrfach
+geprüften Systeme starten. CI-Auswahl und transitive Abhängigkeiten sind jetzt
+in [`.github/TESTING.md`](.github/TESTING.md) beschrieben. Core-Verträge laufen
+nur einmal über Gradle. Ein übersprungener Job ist kein neuer Erfolgsnachweis;
+manuelle/releasebezogene Vollprüfungen bleiben ausdrücklich möglich.
+Dieses Inkrement ändert Testorchestrierung, keine Clientmodule oder Spielregeln.
+
+---
+
 # Fortsetzung: neuer Client durch den echten Launcher bis in die Welt
 
 - [x] Beide Minecraft-Ziele mit getrennten Installationen/Profilen/Welten; keine 26.2-Packs im 26.3-Pfad.

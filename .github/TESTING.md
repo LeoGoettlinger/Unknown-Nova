@@ -1,0 +1,54 @@
+# Gezielt testen statt jeden Lauf zu wiederholen
+
+Bei normalen Pushes/PRs bestimmt `.github/scripts/ci_impact.py` aus dem tatsächlichen
+Git-Diff die betroffenen Tests und direkten/transitiven Abhängigkeiten. Die
+Auswahl steht im **Selected CI scope** des jeweiligen Runs. Ausgelassene Jobs
+sind **keine neuen grünen Nachweise**; die vorhandenen Nachweise behalten ihren
+konkreten Quellstand und begrenzten Umfang.
+
+| Änderung | Automatische Prüfung |
+| --- | --- |
+| Nur Markdown-Dokumentation | Nur Änderungserkennung, keine Produkt-Suites |
+| CI-Auswahl/Workflow-Verkabelung | Auswahl-/Workflowgraph-Tests, kein Spiel/Installer |
+| Launcher-Oberfläche | Frontend-Tests + UI-Build, keine Rust-/Installer-/Live-CDN-Matrix |
+| Einzelner Core-Vertragstest | Nur dessen Gradle-Vertrag; kein Spielstart |
+| Bekannte Core-Feature-Regel | Zugehörige Verträge, Client-Quellgrenzen, betroffene Client-Builds/Runtime |
+| Gemeinsame Registry/Settings/Lifecycle | Alle Core-Verbraucher und Client-Builds/Runtime |
+| Nur ein versionsspezifischer Adapter | Build/Runtime nur dieser Minecraft-Zielversion |
+| Unveränderte Clientlogik bei Installer-/Minecraft-Startkernänderung | Installer-/native Matrix und echter Launcher→Welt-Pfad; keine separate Wiederholung der Client-Featuresuite |
+| Release-Builder/JAR-Grenzprüfer | Neue Artefakte und ihre Distributionsprüfung |
+| Gemeinsam genutzter Welt-Smoke | Standalone- und echter Launcher-Weltpfad |
+
+## Grenzen und vollständige Abnahme
+
+- Core-Verträge laufen **einmal über Gradle**, nicht zusätzlich noch direkt mit
+  `javac`/`java`. `:core:check` ohne Auswahl bleibt unverändert vollständig.
+- Timer-/Milestone-Änderungen schließen ihre Profil-Verbraucher ein.
+- Vorhandene Runtime- und native Launcher-Suites sind teilweise noch gekoppelt.
+  Die Auswahl arbeitet dort auf Suite-/Jobebene, nicht auf einer erfundenen
+  Einzelmodul-Isolation. Eine solche Suite kann deshalb weitere Regressionen
+  enthalten; sie wird aber nicht bei fachfremden Änderungen gestartet.
+- Neue/unbekannte Pfade, ein fehlender/nicht lesbarer Diff oder Änderungen an
+  gemeinsamen Build-/Abhängigkeitsdateien werden konservativ breiter geprüft.
+  Fehlende Git-Historie bedeutet niemals „keine Änderungen“.
+- **Manueller `workflow_dispatch` führt weiterhin die ganze jeweilige Matrix aus.**
+  Wiederverwendbare Client-Workflowaufrufe prüfen standardmäßig vollständig;
+  nur ein ausdrückliches `full: false` erlaubt dort die Änderungsauswahl.
+- Vor einer Veröffentlichung braucht es weiterhin eine vollständige Abnahme.
+  Diese Auswahl ist keine Lockerung der eingefrorenen Veröffentlichung oder der
+  offenen Konto-/Hardware-/Signierungs- und Windows-/macOS-Spielabnahmen.
+- Beim nächsten Featureblock die Zuordnung und ihre Tests um neue Abhängigkeiten
+  ergänzen, statt neue Dateien still von der Prüfung auszunehmen.
+
+## Lokale gezielte Prüfungen
+
+```sh
+# Nur CI-Auswahl/Workflowgraph; PyYAML 6.0.3 in einer separaten Testumgebung installieren.
+python3 -m unittest discover -s .github/scripts/tests -v
+
+# Beispiel: ausschließlich die Umgebung-/Lichtraster-Verträge (Java 25 + Gradle erforderlich).
+cd unknown-nova
+NOVA_CI_CONTRACTS='["EnvironmentContracts"]' python3 tools/run-core-contracts.py
+
+# Ohne NOVA_CI_CONTRACTS: normales vollständiges :core:check.
+```

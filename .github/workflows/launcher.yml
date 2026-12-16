@@ -1,9 +1,9 @@
 name: Unknown Nova Launcher
 on:
   push:
-    paths: ['launcher/**', '.github/workflows/launcher.yml']
+    paths: ['launcher/**', '.github/workflows/launcher.yml', '.github/scripts/**']
   pull_request:
-    paths: ['launcher/**', '.github/workflows/launcher.yml']
+    paths: ['launcher/**', '.github/workflows/launcher.yml', '.github/scripts/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,7 +11,35 @@ concurrency:
   group: nova-launcher-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  impact:
+    runs-on: ubuntu-24.04
+    outputs:
+      native: ${{ steps.scope.outputs.native }}
+      ui: ${{ steps.scope.outputs.ui }}
+      availability: ${{ steps.scope.outputs.availability }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: scope
+        run: python3 .github/scripts/ci_impact.py
+  ui:
+    needs: impact
+    if: needs.impact.outputs.ui == 'true' && needs.impact.outputs.native != 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Affected frontend tests and build (no unrelated Rust, installer or live CDN tests)
+        run: |
+          npm ci --prefix launcher/ui --ignore-scripts --no-audit --no-fund
+          npm test --prefix launcher/ui
+          npm run build --prefix launcher/ui
   launcher:
+    needs: impact
+    if: needs.impact.outputs.native == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -253,6 +281,8 @@ jobs:
             launcher/target/debug/bundle/dmg/*.dmg
           if-no-files-found: error
   target-feasibility:
+    needs: impact
+    if: needs.impact.outputs.availability == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

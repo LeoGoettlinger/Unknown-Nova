@@ -1,0 +1,73 @@
+"""Parsed workflow dependency/output checks, not acceptance of their skipped product jobs."""
+from pathlib import Path
+import re
+import unittest
+import yaml
+ROOT=Path(__file__).resolve().parents[3]
+
+def workflow(name):
+    # BaseLoader preserves the GitHub Actions key 'on' (YAML 1.1 treats it as a boolean).
+    return yaml.load((ROOT/'.github/workflows'/name).read_text(),Loader=yaml.BaseLoader)
+def needs(job):
+    value=job.get('needs',[])
+    return [value] if isinstance(value,str) else value
+class WorkflowContracts(unittest.TestCase):
+    def test_all_dependencies_exist_and_need_outputs_are_declared_and_direct(self):
+        for filename in ['build.yml','launcher.yml']:
+            jobs=workflow(filename)['jobs']
+            for name,job in jobs.items():
+                for dep in needs(job):self.assertIn(dep,jobs,(filename,name,dep))
+                # A job may only reference outputs of jobs it explicitly needs.
+                for dep,output in re.findall(r'needs\.([\w-]+)\.outputs\.([\w-]+)',str(job)):
+                    self.assertIn(dep,needs(job),(filename,name,dep))
+                    self.assertIn(output,jobs[dep]['outputs'],(filename,name,dep,output))
+    def test_fabric_and_core_allow_intentionally_skipped_prerequisites_but_block_failed_ones(self):
+        jobs=workflow('build.yml')['jobs']
+        for name in ['core','fabric']:
+            condition=jobs[name]['if']
+            for token in ['always()','!cancelled()',"'failure'","'cancelled'",'needs.impact.outputs.']:
+                self.assertIn(token,condition)
+        self.assertIn('source-checks',needs(jobs['core']))
+        self.assertIn('core',needs(jobs['fabric']))
+    def test_expensive_jobs_use_distinct_impact_flags_and_exact_matrix(self):
+        jobs=workflow('build.yml')['jobs']
+        for name,flag in [('source-checks','source'),('core','core'),('fabric','fabric'),('runtime-smoke','runtime'),('distribution-smoke','distribution'),('launcher-world','world')]:
+            self.assertIn(f'needs.impact.outputs.{flag}',jobs[name]['if'])
+        for name in ['fabric','runtime-smoke','distribution-smoke','launcher-world']:
+            self.assertEqual(jobs[name]['strategy']['matrix']['target'],'${{ fromJSON(needs.impact.outputs.targets) }}')
+        for name in ['runtime-smoke','distribution-smoke','launcher-world']:
+            self.assertIn('fabric',needs(jobs[name]))
+    def test_full_release_callers_and_manual_dispatch_remain_available(self):
+        w=workflow('build.yml');self.assertIn('workflow_dispatch',w['on'])
+        self.assertEqual(w['on']['workflow_call']['inputs']['full']['default'],'true')
+        scope=next(s for s in w['jobs']['impact']['steps'] if s.get('id')=='scope')
+        self.assertEqual(scope['env']['NOVA_CI_FULL'],'${{ inputs.full }}')
+        self.assertEqual(w['permissions'],{'contents':'read'})
+    def test_frontend_only_job_has_no_native_install_or_live_cdn_steps(self):
+        jobs=workflow('launcher.yml')['jobs']
+        self.assertIn("needs.impact.outputs.ui == 'true'",jobs['ui']['if'])
+        self.assertIn("needs.impact.outputs.native != 'true'",jobs['ui']['if'])
+        self.assertIn("needs.impact.outputs.native == 'true'",jobs['launcher']['if'])
+        self.assertIn("needs.impact.outputs.availability == 'true'",jobs['target-feasibility']['if'])
+        commands='\n'.join(s.get('run','') for s in jobs['ui']['steps'])
+        for token in ['npm test','npm run build']:self.assertIn(token,commands)
+        for token in ['cargo','native-smoke','package-smoke','modrinth-smoke']:self.assertNotIn(token,commands)
+    def test_removed_duplicate_java_execution_and_runner_tasks_still_exist(self):
+        jobs=workflow('build.yml')['jobs'];steps=jobs['core']['steps']
+        commands='\n'.join(s.get('run','') for s in steps)
+        self.assertEqual(commands.count('run-core-contracts.py'),1)
+        self.assertNotIn('java -ea',commands);self.assertNotIn('javac --release',commands)
+        core=(ROOT/'unknown-nova/core/build.gradle').read_text()
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('contracts',ROOT/'unknown-nova/tools/run-core-contracts.py');runner=importlib.util.module_from_spec(spec);spec.loader.exec_module(runner)
+        for name,task in runner.TASKS.items():
+            self.assertIn(f"tasks.register('{task}', JavaExec)",core)
+            self.assertIn(f"mainClass = 'dev.unknownnova.core.{name}'",core)
+            self.assertIn('check.dependsOn '+task,core)
+    def test_checkout_reads_real_base_and_policy_selftest_has_isolated_python(self):
+        for name in ['build.yml','launcher.yml']:
+            steps=workflow(name)['jobs']['impact']['steps']
+            self.assertEqual(steps[0]['with']['fetch-depth'],'0')
+        steps=workflow('build.yml')['jobs']['impact']['steps']
+        self.assertTrue(any(s.get('uses')=='actions/setup-python@v5' for s in steps))
+        self.assertTrue(any('unittest discover -s .github/scripts/tests' in s.get('run','') for s in steps))
