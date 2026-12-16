@@ -76,7 +76,7 @@ jobs:
       matrix:
         target: ['26.2', '26.3']
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
@@ -116,11 +116,26 @@ jobs:
           timeout --signal=TERM --kill-after=15s 600s xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX +render -noreset' python3 tools/ci-command.py gradle --no-daemon -PnovaTarget=${{ matrix.target }} -PfoundationSmoke=true :fabric:runClient | tee "$RUNNER_TEMP/nova-foundation-smoke.log"
           grep -q 'UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS:' "$RUNNER_TEMP/nova-foundation-smoke.log"
           if grep -q 'UNKNOWN_NOVA_FOUNDATION_SMOKE_FAIL:' "$RUNNER_TEMP/nova-foundation-smoke.log"; then exit 1; fi
+      - name: Disposable integrated singleplayer inventory roundtrip (NOT external-server acceptance)
+        working-directory: unknown-nova
+        run: |
+          set -o pipefail
+          export LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_DRIVER=x11 SDL_VIDEODRIVER=x11 ALSOFT_DRIVERS=null
+          icd="$(find /usr/share/vulkan/icd.d -name '*lvp*.json' -print -quit)"
+          test -n "$icd" && test -f "$icd"
+          export VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd"
+          timeout --signal=TERM --kill-after=15s 900s xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX +render -noreset' python3 tools/ci-command.py gradle --no-daemon -PnovaTarget=${{ matrix.target }} -PworldSmoke=true :fabric:runClient | tee "$RUNNER_TEMP/nova-world-smoke.log"
+          grep -q 'UNKNOWN_NOVA_WORLD_SMOKE_PASS:' "$RUNNER_TEMP/nova-world-smoke.log"
+          if grep -q 'UNKNOWN_NOVA_WORLD_SMOKE_FAIL:' "$RUNNER_TEMP/nova-world-smoke.log"; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nova-foundation-runtime-${{ matrix.target }}-NO-WORLD-NOT-A-RELEASE
+          name: nova-client-runtime-${{ matrix.target }}-DISPOSABLE-SINGLEPLAYER-NOT-A-RELEASE
           path: |
+            ${{ runner.temp }}/nova-world-smoke.log
+            unknown-nova/fabric/run/world-smoke/${{ matrix.target }}/logs/latest.log
+            unknown-nova/fabric/run/world-smoke/${{ matrix.target }}/crash-reports/*.txt
+            unknown-nova/fabric/run/world-smoke/${{ matrix.target }}/screenshots/**
             ${{ runner.temp }}/nova-display-setup.log
             ${{ runner.temp }}/nova-foundation-smoke.log
             unknown-nova/ci-command.log

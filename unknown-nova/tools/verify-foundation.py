@@ -18,6 +18,8 @@ def verify(path,target):
             if '..' in name or '\\' in name or name.startswith('/') or 'spectre' in name.lower(): raise ValueError('Legacy or unsafe entry')
             if not (name.startswith(('dev/','META-INF/')) or name in ('LICENSE','LICENSE_donut','LICENSE_meteor','LICENSE_liquidbounce','NOTICE_clients','fabric.mod.json','nova-client.mixins.json','assets/unknown-nova/lang/de_de.json','assets/unknown-nova/lang/en_us.json','assets/','assets/unknown-nova/','assets/unknown-nova/lang/')): raise ValueError('Unapproved asset/package: '+name)
             if name.endswith('.class') and not name.startswith('dev/unknownnova/'): raise ValueError('Foreign class')
+            if name.startswith(('dev/unknownnova/fabric/FoundationSmoke','dev/unknownnova/fabric/WorldInventorySmoke')):
+                raise ValueError('Disposable test class in default distribution')
         metadata=json.loads(jar.read('fabric.mod.json'))
         if metadata.get('id')!='unknown-nova' or metadata.get('environment')!='client': raise ValueError('Wrong mod identity')
         if metadata.get('depends',{}).get('minecraft')!='='+target: raise ValueError('Wrong exact target')

@@ -54,8 +54,9 @@ class IndependentFoundationContracts(unittest.TestCase):
     def test_package_boundary_rejects_legacy_names_foreign_code_and_false_port_claims(self):
         def metadata():return {'id':'unknown-nova','environment':'client','depends':{'minecraft':'=26.2'},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'mixins':['nova-client.mixins.json'],'custom':{'novaFoundation':1,'novaTarget':'26.2','portedModules':9}}
         with tempfile.TemporaryDirectory() as tmp:
-            for problem in ['none','namespace','legacy','target','entrypoint','mixins','ports','foreign-asset']:
+            for problem in ['none','namespace','legacy','target','entrypoint','mixins','ports','foreign-asset','world-probe']:
                 meta=metadata();extra=[]
+                if problem=='world-probe':extra=['dev/unknownnova/fabric/WorldInventorySmoke.class']
                 if problem=='foreign-asset':extra=['assets/unknown-nova/foreign.png']
                 if problem=='namespace':extra=['dev/donut/Fake.class']
                 if problem=='legacy':extra=['assets/spectre/icon.png']
@@ -217,3 +218,25 @@ class InventoryFeatureContracts(unittest.TestCase):
         self.assertEqual(workflow.count('Dir::Etc::sourceparts=-'),2)
         self.assertNotIn('allow-unauthenticated',workflow)
         self.assertNotIn('trusted=yes',workflow)
+
+class DisposableWorldProbeContracts(unittest.TestCase):
+    def test_world_probe_is_opt_in_isolated_and_not_default_metadata(self):
+        build=(ROOT/'fabric/build.gradle').read_text()
+        for token in ["gradleProperty('worldSmoke')",'build/world-smoke/${target}',"sourceSets.main.java.srcDir 'src/worldSmoke/java'",'run/world-smoke/${target}',"json.entrypoints['fabric-client-gametest']",'-Dfabric.client.gametest.modid=unknown-nova','require separate disposable runs']:
+            self.assertIn(token,build)
+        metadata=(ROOT/'fabric/src/main/resources/fabric.mod.json').read_text()
+        self.assertNotIn('WorldInventorySmoke',metadata)
+        self.assertNotIn('fabric-client-gametest',metadata)
+        self.assertNotIn('novaWorldSmokeTest',metadata)
+        verifier=(ROOT/'tools/verify-foundation.py').read_text()
+        self.assertIn('Disposable test class in default distribution',verifier)
+
+    def test_real_actions_are_not_replaced_by_direct_client_or_fake_acknowledgements(self):
+        probe=(ROOT/'fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
+        for token in ['context.worldBuilder().create()', 'world.getServer().runOnServer', 'waitForServerboundPackets()', 'waitForClientboundPackets()', 'server total item count conserved', 'server must accept one offhand totem', 'at most one observed click per real client tick', 'actual disconnect disables', 'custom name mismatch rejected']:
+            self.assertIn(token,probe)
+        for token in ['createServer(','.handleContainerInput(','.swap(', 'modules().tick()', 'inventoryFeatures().beginTick()', 'new Serverbound', '.getClientPlayer().getInventory().setItem(']:
+            self.assertNotIn(token,probe)
+        workflow=(REPO/'.github/workflows/build.yml').read_text()
+        for token in ['-PworldSmoke=true', 'UNKNOWN_NOVA_WORLD_SMOKE_PASS:', 'UNKNOWN_NOVA_WORLD_SMOKE_FAIL:', 'nova-world-smoke.log', 'DISPOSABLE-SINGLEPLAYER-NOT-A-RELEASE']:
+            self.assertIn(token,workflow)

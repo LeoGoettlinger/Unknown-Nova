@@ -1,0 +1,177 @@
+package dev.unknownnova.fabric;
+
+import dev.unknownnova.core.ModuleRegistry;
+import dev.unknownnova.core.Setting;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/** Disposable integrated-singleplayer test, not a shipped mod or external-server acceptance.
+ * Server-side item placement below is ONLY fixture setup. Actual actions come from normal
+ * NovaClient tick callbacks, with the real ContainerInput path and separate server assertions.
+ * Fabric simulates input and controls client/server ticks/focus; never physical keyboard/GPU proof.
+ */
+public final class WorldInventorySmoke implements FabricClientGameTest {
+    private ClientGameTestContext context;
+    private TestSingleplayerContext world;
+    private NovaClient nova;
+    private String stage="bootstrap";
+    private int checks;
+    private void check(boolean result,String message){checks++;if(!result)throw new AssertionError(stage+": "+message);}
+    private ModuleRegistry modules(){return nova.registry();} // Client thread only.
+    @SuppressWarnings("unchecked") private <T> void setting(String module,String id,T value){
+        var definition=modules().definitions().stream().filter(d->d.id().equals(module)).findFirst().orElseThrow();
+        ((Setting<T>)definition.settings().stream().filter(s->s.id().equals(id)).findFirst().orElseThrow()).set(value);
+    }
+    private void disableInventory(){for(String id:InventoryModules.IDS)if(modules().state(id)==ModuleRegistry.State.ENABLED)modules().disable(id);}
+    private int attempts(){return context.computeOnClient(client->nova.inventoryFeatures().attempts());}
+    private void enable(String id){context.runOnClient(client->modules().enable(id));}
+    private void set(String module,String id,Object value){context.runOnClient(client->setting(module,id,value));}
+    private static ItemStack namedStone(int count){var stack=new ItemStack(Items.STONE,count);stack.set(DataComponents.CUSTOM_NAME,Component.literal("Nova Fixture"));return stack;}
+    private void fixture(boolean hotbarTotem,boolean selectedTotem,boolean shield,boolean refill,boolean namedOnly){
+        context.runOnClient(client->{disableInventory();client.gui.setScreen(null);});
+        world.getServer().runOnServer(server->{
+            var player=world.getConnection().getServerPlayer();
+            for(int slot=0;slot<36;slot++)player.getInventory().setItem(slot,ItemStack.EMPTY);
+            player.getInventory().setSelectedSlot(0);
+            player.setItemSlot(EquipmentSlot.OFFHAND,shield?new ItemStack(Items.SHIELD):ItemStack.EMPTY);
+            if(selectedTotem)player.getInventory().setItem(0,new ItemStack(Items.TOTEM_OF_UNDYING));
+            else player.getInventory().setItem(0,new ItemStack(Items.BLAZE_ROD));
+            if(hotbarTotem)player.getInventory().setItem(5,new ItemStack(Items.TOTEM_OF_UNDYING));
+            else if(!refill && !selectedTotem)player.getInventory().setItem(9,new ItemStack(Items.TOTEM_OF_UNDYING));
+            if(refill){
+                player.getInventory().setItem(1,new ItemStack(Items.STONE,4));
+                player.getInventory().setItem(9,namedOnly?namedStone(64):new ItemStack(Items.STONE,64));
+                player.getInventory().setItem(10,namedOnly?ItemStack.EMPTY:namedStone(64));
+            }
+            player.inventoryMenu.broadcastChanges();
+        });
+        context.waitTick();world.getConnection().waitForClientboundPackets();
+        context.runOnClient(client->{
+            client.player.getInventory().setSelectedSlot(0);
+            check(client.player.inventoryMenu.getCarried().isEmpty(),"fixture cursor must be empty");
+            check(client.player.containerMenu==client.player.inventoryMenu,"fixture must be own menu");
+            check(client.isWindowActive() && !client.isPaused(),"Fabric test window must be focused/unpaused");
+            setting("auto-totem","delay-ticks",4);setting("auto-totem","replace-offhand",false);setting("auto-totem","include-hotbar",true);
+            setting("auto-replenish","delay-ticks",4);setting("auto-replenish","threshold",8);setting("auto-replenish","skip-selected",true);
+        });
+    }
+    private void syncAction(){world.getConnection().waitForServerboundPackets();context.waitTick();world.getConnection().waitForClientboundPackets();}
+    private void waitTotem(){context.waitFor(client->client.player.getOffhandItem().is(Items.TOTEM_OF_UNDYING));syncAction();}
+    private void assertTotemServer(int source,boolean shield){
+        world.getServer().runOnServer(server->{
+            var p=world.getConnection().getServerPlayer();
+            check(p.getOffhandItem().is(Items.TOTEM_OF_UNDYING) && p.getOffhandItem().getCount()==1,"server must accept one offhand totem");
+            check(shield?p.getInventory().getItem(source).is(Items.SHIELD):p.getInventory().getItem(source).isEmpty(),"server source must contain displaced shield or be empty");
+            check(p.inventoryMenu.getCarried().isEmpty(),"server cursor unchanged");
+        });
+        context.runOnClient(client->{check(client.player.getInventory().getSelectedSlot()==0,"selected slot preserved");check(client.player.inventoryMenu.getCarried().isEmpty(),"client cursor unchanged");});
+    }
+    @Override public void runTest(ClientGameTestContext context){
+        this.context=context;
+        try{
+            context.runOnClient(client->nova=FabricLoader.getInstance().getEntrypoints("client",ClientModInitializer.class).stream().filter(NovaClient.class::isInstance).map(NovaClient.class::cast).findFirst().orElseThrow());
+            context.waitForScreen(TitleScreen.class);
+            stage="title-minus-event";
+            context.getInput().pressKey(context.computeOnClient(client->nova.workspaceBinding()));
+            context.waitForScreen(NovaScreen.class);
+            context.takeScreenshot("nova-title-workspace");
+            context.setScreen(()->null);
+            stage="create-disposable-singleplayer-world";
+            try(var created=context.worldBuilder().create()){
+                world=created;
+                world.getServer().runCommand("gamemode survival @a");
+                context.waitFor(client->client.player!=null && client.level!=null && client.gui.screen()==null);
+                context.waitTicks(3);
+                context.runOnClient(client->{for(var d:modules().definitions())check(modules().state(d.id())==ModuleRegistry.State.DISABLED,"default off on world join: "+d.id());});
+                stage="main-inventory-totem";
+                fixture(false,false,false,false,false);int before=attempts();enable("auto-totem");waitTotem();
+                check(attempts()==before+1,"one actual totem click");assertTotemServer(9,false);
+                stage="occupied-offhand-protection-and-opt-in";
+                fixture(false,false,true,false,false);before=attempts();enable("auto-totem");context.waitTicks(12);
+                check(attempts()==before,"default must preserve occupied offhand");
+                world.getServer().runOnServer(server->check(world.getConnection().getServerPlayer().getOffhandItem().is(Items.SHIELD),"server shield preserved"));
+                set("auto-totem","replace-offhand",true);waitTotem();assertTotemServer(9,true);
+                stage="selected-main-hand-protection";
+                fixture(false,true,false,false,false);before=attempts();enable("auto-totem");context.waitTicks(12);
+                check(attempts()==before,"never take selected main-hand totem");
+                stage="hotbar-source-and-opt-out";
+                fixture(true,false,false,false,false);before=attempts();set("auto-totem","include-hotbar",false);enable("auto-totem");context.waitTicks(12);
+                check(attempts()==before,"hotbar opt-out");set("auto-totem","include-hotbar",true);waitTotem();assertTotemServer(5,false);
+                stage="world-component-comparison-and-refill";
+                fixture(false,false,false,true,false);
+                context.runOnClient(client->{
+                    var plain=client.player.getInventory().getItem(9);var low=client.player.getInventory().getItem(1);var named=client.player.getInventory().getItem(10);
+                    check(InventoryModules.compatible(plain,low),"same components, different counts compatible");
+                    check(!InventoryModules.sameStack(plain,low),"exact count mismatch detected");
+                    check(!InventoryModules.compatible(plain,named),"custom name mismatch rejected");
+                    check(InventoryModules.sameStack(named,named.copy()),"named snapshot preserves components");
+                });
+                before=attempts();enable("auto-replenish");context.waitFor(client->client.player.getInventory().getItem(1).getCount()==64);syncAction();
+                check(attempts()==before+1,"one refill click");
+                world.getServer().runOnServer(server->{
+                    var inv=world.getConnection().getServerPlayer().getInventory();
+                    check(inv.getItem(1).is(Items.STONE) && inv.getItem(1).getCount()==64,"server hotbar refilled");
+                    check(inv.getItem(9).getCount()==4,"server reserve retains displaced small stack");
+                    check(inv.getItem(10).getCount()==64 && inv.getItem(10).get(DataComponents.CUSTOM_NAME)!=null,"server named stack untouched");
+                    check(inv.getItem(1).getCount()+inv.getItem(9).getCount()+inv.getItem(10).getCount()==132,"server total item count conserved");
+                });
+                stage="named-only-reserve-rejected";
+                fixture(false,false,false,true,true);before=attempts();enable("auto-replenish");context.waitTicks(12);
+                check(attempts()==before,"named reserve cannot replace plain hotbar stack");
+                stage="gui-and-held-use-input-gates";
+                fixture(false,false,false,false,false);before=attempts();
+                context.setScreen(()->new NovaScreen(nova.registry(),nova.timerFeature()));enable("auto-totem");context.waitTicks(12);
+                check(attempts()==before,"nonpausing Nova screen must block clicks");context.setScreen(()->null);
+                context.getInput().holdKey(options->options.keyUse);context.waitTicks(12);
+                check(attempts()==before,"held use must block clicks");context.getInput().releaseKey(options->options.keyUse);waitTotem();assertTotemServer(9,false);
+                stage="shared-budget-live-ticks";
+                fixture(false,false,false,true,false);
+                world.getServer().runOnServer(server->{var p=world.getConnection().getServerPlayer();p.getInventory().setItem(11,new ItemStack(Items.TOTEM_OF_UNDYING));p.inventoryMenu.broadcastChanges();});
+                context.waitTick();world.getConnection().waitForClientboundPackets();
+                var observed=new TickObservation();
+                context.runOnClient(client->{observed.previous=nova.inventoryFeatures().attempts();ClientTickEvents.END_CLIENT_TICK.register(mc->{
+                    if(!observed.active)return;
+                    int current=nova.inventoryFeatures().attempts(),delta=current-observed.previous;observed.previous=current;
+                    observed.maxDelta=Math.max(observed.maxDelta,delta);
+                    if(delta>0)observed.order.add(mc.player.getOffhandItem().is(Items.TOTEM_OF_UNDYING)+":"+mc.player.getInventory().getItem(1).getCount());
+                });observed.active=true;modules().enable("auto-totem");modules().enable("auto-replenish");});
+                context.waitFor(client->observed.order.size()>=2);
+                context.runOnClient(client->{observed.active=false;check(observed.maxDelta==1,"at most one observed click per real client tick");check(observed.order.equals(List.of("true:4","true:64")),"totem priority then nonstarved refill: "+observed.order);disableInventory();});
+                syncAction();assertTotemServer(11,false);
+                world.getServer().runOnServer(server->check(world.getConnection().getServerPlayer().getInventory().getItem(1).getCount()==64,"server accepts coordinated refill"));
+                stage="in-world-minus-event-and-screenshot";
+                context.getInput().pressKey(context.computeOnClient(client->nova.workspaceBinding()));context.waitForScreen(NovaScreen.class);
+                context.takeScreenshot("nova-world-workspace");context.setScreen(()->null);
+                stage="disconnect-cleanup";
+                context.runOnClient(client->{modules().enable("auto-totem");modules().enable("auto-replenish");modules().enable("fullbright");nova.timerFeature().timers().setDurationSeconds(0,60);modules().enable("progress-timers");nova.timerFeature().start(0);});
+            }
+            world=null;context.waitTicks(2);
+            context.runOnClient(client->{
+                for(String id:List.of("auto-totem","auto-replenish","fullbright"))check(modules().state(id)==ModuleRegistry.State.DISABLED,"actual disconnect disables "+id);
+                check(!nova.timerFeature().timers().running(0),"actual disconnect pauses timer");
+                check(modules().failures().isEmpty(),"no module fault history");modules().disable("progress-timers");
+            });
+            System.out.println("UNKNOWN_NOVA_WORLD_SMOKE_PASS: "+checks+" assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance");
+        }catch(Throwable error){
+            System.err.println("UNKNOWN_NOVA_WORLD_SMOKE_FAIL: stage="+stage+" checks="+checks+" "+error);
+            throw new AssertionError("Nova disposable world test failed at "+stage,error);
+        }
+    }
+    private static final class TickObservation {
+        boolean active;
+        int previous,maxDelta;
+        final List<String> order=new ArrayList<>();
+    }
+}

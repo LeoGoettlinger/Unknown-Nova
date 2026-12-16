@@ -51,3 +51,28 @@ if (providers.gradleProperty('foundationSmoke').map { it.toBoolean() }.getOrElse
         programArgs '--width', '960', '--height', '600'
     }
 }
+
+// Separate, opt-in integrated SINGLEPLAYER world probe. Never use an existing player save.
+// No dedicated server, backend or server mod distribution is created by this test.
+if (providers.gradleProperty('worldSmoke').map { it.toBoolean() }.getOrElse(false)) {
+    if (providers.gradleProperty('foundationSmoke').map { it.toBoolean() }.getOrElse(false))
+        throw new GradleException('worldSmoke and foundationSmoke require separate disposable runs')
+    layout.buildDirectory = layout.projectDirectory.dir("build/world-smoke/${target}")
+    base { archivesName = 'unknown-nova-world-smoke-NOT-A-RELEASE' }
+    sourceSets.main.java.srcDir 'src/worldSmoke/java'
+    tasks.named('processResources') {
+        inputs.property('worldSmoke', true)
+        doLast {
+            def path = destinationDir.toPath().resolve('fabric.mod.json').toFile()
+            def json = new groovy.json.JsonSlurper().parse(path)
+            json.entrypoints['fabric-client-gametest'] = ['dev.unknownnova.fabric.WorldInventorySmoke']
+            json.custom.novaWorldSmokeTest = true
+            path.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json))
+        }
+    }
+    loom.runs.client {
+        runDir "run/world-smoke/${target}"
+        vmArgs '-Dfabric.client.gametest', '-Dfabric.client.gametest.modid=unknown-nova'
+        programArgs '--width', '960', '--height', '600'
+    }
+}
