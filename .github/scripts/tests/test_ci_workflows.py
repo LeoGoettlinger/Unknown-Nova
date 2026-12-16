@@ -29,6 +29,13 @@ class WorkflowContracts(unittest.TestCase):
                 self.assertIn(token,condition)
         self.assertIn('source-checks',needs(jobs['core']))
         self.assertIn('core',needs(jobs['fabric']))
+    def test_runtime_consumers_do_not_inherit_skip_from_unaffected_transitive_core(self):
+        jobs=workflow('build.yml')['jobs']
+        for name in ['runtime-smoke','distribution-smoke','launcher-world']:
+            condition=jobs[name]['if']
+            for token in ['always()','!cancelled()',"needs.impact.result == 'success'","needs.fabric.result == 'success'"]:
+                self.assertIn(token,condition,(name,token))
+            self.assertNotIn('needs.core',condition)  # core is deliberately skipped for adapter/test-only edits
     def test_expensive_jobs_use_distinct_impact_flags_and_exact_matrix(self):
         jobs=workflow('build.yml')['jobs']
         for name,flag in [('source-checks','source'),('core','core'),('fabric','fabric'),('runtime-smoke','runtime'),('distribution-smoke','distribution'),('launcher-world','world')]:

@@ -113,7 +113,7 @@ jobs:
           if-no-files-found: error
   runtime-smoke:
     needs: [impact, fabric]
-    if: needs.impact.outputs.runtime == 'true'
+    if: ${{ always() && !cancelled() && needs.impact.result == 'success' && needs.fabric.result == 'success' && needs.impact.outputs.runtime == 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -188,7 +188,7 @@ jobs:
           if-no-files-found: warn
   distribution-smoke:
     needs: [impact, fabric]
-    if: needs.impact.outputs.distribution == 'true'
+    if: ${{ always() && !cancelled() && needs.impact.result == 'success' && needs.fabric.result == 'success' && needs.impact.outputs.distribution == 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -233,7 +233,7 @@ jobs:
           if-no-files-found: warn
   launcher-world:
     needs: [impact, fabric]
-    if: needs.impact.outputs.world == 'true'
+    if: ${{ always() && !cancelled() && needs.impact.result == 'success' && needs.fabric.result == 'success' && needs.impact.outputs.world == 'true' }}
     strategy:
       fail-fast: false
       matrix:

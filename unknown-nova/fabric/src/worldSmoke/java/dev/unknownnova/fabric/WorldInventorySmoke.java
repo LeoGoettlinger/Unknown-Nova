@@ -163,6 +163,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 world.getServer().runCommand("effect give @a minecraft:speed 60 1 true");
                 world.getServer().runCommand("setblock 0 201 2 minecraft:obsidian");
                 world.getServer().runOnServer(server->{var player=server.getPlayerList().getPlayers().getFirst();var tool=new ItemStack(Items.IRON_PICKAXE);tool.setDamageValue(42);player.getInventory().setItem(0,tool);player.getInventory().setSelectedSlot(0);player.inventoryMenu.broadcastChanges();});
+                world.getServer().runOnServer(server->check(server.getPlayerList().getPlayers().getFirst().getInventory().getItem(0).is(Items.IRON_PICKAXE),"authoritative telemetry fixture tool installed before client receipt"));
                 stage="raven-fixture-receive-cow";context.waitFor(client->{for(var entity:client.level.entitiesForRendering())if(entity instanceof net.minecraft.world.entity.Mob)return true;return false;});
                 stage="raven-fixture-receive-drop";context.waitFor(client->{for(var entity:client.level.entitiesForRendering())if(entity instanceof net.minecraft.world.entity.item.ItemEntity)return true;return false;});
                 stage="raven-fixture-receive-tnt";context.waitFor(client->{for(var entity:client.level.entitiesForRendering())if(entity instanceof net.minecraft.world.entity.item.PrimedTnt)return true;return false;});
