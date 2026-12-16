@@ -1,0 +1,45 @@
+package dev.unknownnova.core.features.combined;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.LongSupplier;
+
+/** Bounded local sound observations, NOT actor/base attribution. No disk or engine dependencies. */
+public final class SoundHistory {
+    public static final int LIMIT=32, MAX_COUNT=999;
+    private static final long GROUP_NANOS=250_000_000L;
+    private final Thread owner=Thread.currentThread();
+    private final LongSupplier clock;
+    private final ArrayList<Entry> entries=new ArrayList<>();
+    private long now;
+    public record Entry(String id,double x,double y,double z,long observedNanos,int count){}
+    public SoundHistory(){this(System::nanoTime);}
+    public SoundHistory(LongSupplier clock){this.clock=Objects.requireNonNull(clock);now=clock.getAsLong();}
+    private void check(){if(Thread.currentThread()!=owner)throw new IllegalStateException("Wrong client thread");}
+    private long time(){long next=clock.getAsLong();if(next-now>0)now=next;return now;}
+    private static void lifetime(int seconds){if(seconds<1 || seconds>30)throw new IllegalArgumentException("Sound lifetime");}
+    private static boolean position(double x,double y,double z){return Double.isFinite(x)&&Double.isFinite(y)&&Double.isFinite(z)&&Math.abs(x)<=30000000 && Math.abs(z)<=30000000 && Math.abs(y)<=4096;}
+    public static boolean inRange(double x,double y,double z,double playerX,double playerY,double playerZ,double range){
+        if(!Double.isFinite(range)||range<0||range>128)throw new IllegalArgumentException("Sound range");
+        if(!position(x,y,z)||!position(playerX,playerY,playerZ))return false;
+        double dx=x-playerX,dy=y-playerY,dz=z-playerZ;return dx*dx+dy*dy+dz*dz<=range*range;
+    }
+    public boolean add(String id,double x,double y,double z,int seconds){
+        check();lifetime(seconds);
+        if(id==null || id.length()>160 || !id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+") || !position(x,y,z))return false;
+        long tick=time();pruneAt(tick,seconds);
+        for(int i=0;i<entries.size();i++){
+            var old=entries.get(i);
+            if(old.id().equals(id) && Math.floor(old.x())==Math.floor(x) && Math.floor(old.y())==Math.floor(y) && Math.floor(old.z())==Math.floor(z) && tick-old.observedNanos()<GROUP_NANOS){
+                entries.remove(i);entries.addFirst(new Entry(id,x,y,z,tick,Math.min(MAX_COUNT,old.count()+1)));return true;
+            }
+        }
+        if(entries.size()==LIMIT)entries.removeLast();
+        entries.addFirst(new Entry(id,x,y,z,tick,1));return true;
+    }
+    private void pruneAt(long tick,int seconds){entries.removeIf(entry->tick-entry.observedNanos()>=seconds*1_000_000_000L);}
+    public List<Entry> snapshot(int seconds){check();lifetime(seconds);pruneAt(time(),seconds);return List.copyOf(entries);}
+    public long ageSeconds(Entry entry){check();return Math.max(0,(time()-entry.observedNanos())/1_000_000_000L);}
+    public void clear(){check();entries.clear();}
+}

@@ -14,9 +14,13 @@ final class ModuleSettingsScreen extends Screen {
     private final Screen back;
     private final ModuleRegistry registry;
     private final ModuleDefinition definition;
+    private final SoundDetectorModule sounds;
     private String notice="Ungültige Werte werden verworfen; keine automatische Aktivierung.";
     ModuleSettingsScreen(Screen back,ModuleRegistry registry,ModuleDefinition definition) {
-        super(Component.literal(definition.title()));this.back=back;this.registry=registry;this.definition=definition;
+        this(back,registry,definition,null);
+    }
+    ModuleSettingsScreen(Screen back,ModuleRegistry registry,ModuleDefinition definition,SoundDetectorModule sounds) {
+        super(Component.literal(definition.title()));this.back=back;this.registry=registry;this.definition=definition;this.sounds=sounds;
     }
     @Override protected void init() {
         int x=Math.max(12,(width-296)/2);int y=firstRow();
@@ -36,6 +40,7 @@ final class ModuleSettingsScreen extends Screen {
             }
             y+=36;
         }
+        if(definition.id().equals("sound-detector") && sounds!=null)addRenderableWidget(Button.builder(Component.literal("Sound-Verlauf"),b->minecraft.gui.setScreen(new SoundHistoryScreen(this,sounds))).bounds(x,height-84,160,20).build());
         addRenderableWidget(Button.builder(Component.literal("Modulfehler zurücksetzen"),b->{
             if(registry.state(definition.id())==ModuleRegistry.State.FAULTED) {registry.resetFault(definition.id());notice="Fehler zurückgesetzt; Modul bleibt aus.";}
             else notice="Kein Modulfehler vorhanden.";
@@ -54,11 +59,12 @@ final class ModuleSettingsScreen extends Screen {
         g.text(font,font.plainSubstrByWidth(definition.description(),width-24),12,36,NovaTheme.MUTED);
         if(definition.id().equals("hud-privacy")) g.text(font,"Chat / Hände / Inventar bleiben sichtbar!",12,50,0xffffca80);
         if(definition.id().equals("world-info")) g.text(font,"Koordinaten sichtbar! HUD Privacy blendet dies nicht aus.",12,50,0xffffca80);
+        if(definition.id().equals("sound-detector"))g.text(font,"Nur lokale Wiedergabe, kein Spieler-/Basisnachweis!",12,50,0xffffca80);
         int y=firstRow();for(var setting:definition.settings()) {if(!(setting.value() instanceof Boolean)) g.text(font,font.plainSubstrByWidth(setting.title(),148),x,y+6,NovaTheme.TEXT);y+=36;}
         g.text(font,font.plainSubstrByWidth(notice,width-24),12,height-24,NovaTheme.MUTED);
         NovaTheme.prepare(children());super.extractRenderState(g,mouseX,mouseY,delta);NovaTheme.buttons(g,font,children());
     }
-    private int firstRow() { return definition.id().equals("hud-privacy") || definition.id().equals("world-info") ? 70 : 58; }
+    private int firstRow() { return definition.id().equals("hud-privacy") || definition.id().equals("world-info") || definition.id().equals("sound-detector") ? 70 : 58; }
     @Override public void onClose() { minecraft.gui.setScreen(back); }
     @Override public boolean isPauseScreen(){return false;}
 }

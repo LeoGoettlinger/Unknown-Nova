@@ -41,6 +41,7 @@ jobs:
           python3 tools/ci-command.py java -ea -cp "$RUNNER_TEMP/nova-core" dev.unknownnova.core.ViewContracts
           python3 tools/ci-command.py java -ea -cp "$RUNNER_TEMP/nova-core" dev.unknownnova.core.MilestoneContracts
           python3 tools/ci-command.py java -ea -cp "$RUNNER_TEMP/nova-core" dev.unknownnova.core.ProfileContracts
+          python3 tools/ci-command.py java -ea -cp "$RUNNER_TEMP/nova-core" dev.unknownnova.core.SoundContracts
       - name: Independent core Gradle check
         working-directory: unknown-nova
         run: python3 tools/ci-command.py gradle --no-daemon -PcoreOnly=true :core:check
