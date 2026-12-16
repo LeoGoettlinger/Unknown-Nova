@@ -1,3 +1,17 @@
+# Lokale Profile 0.2.0-port.7 · weiterhin elf Module
+
+- Ein gemeinsamer eigener Nova-Profilweg statt paralleler Donut-/Meteor-/LiquidBounce-Konfigurationen: **`-` → Profile** oder `/nova profiles`. Verglichene Quellen/Hashes/Lizenzen und genaue Grenzen: `provenance/local-profiles.json`. Keine Donor-Serializer oder Remote-Konfigdienste übernommen.
+- Bewusstes Speichern/Laden/Löschen und **Alle aus** jeweils mit zweiter Bestätigung. Snapshot enthält aktuelle Boolean-/Ganzzahl-/Dezimal-Settings, Favoriten und drei konfigurierte Timerdauern, damit optional auch manuelle Fortschrittswerte/HUD-Position. **Keine Aktivierungen, Rest-/Laufzeiten, Keybinds oder Kontodaten.** Kein automatisches Laden beim Start oder Speichern beim Beenden.
+- Laden nur mit allen Modulen **DISABLED/fehlerfrei** und pausierten Timern. Gesamten Schlüssel-/Typ-/Werteumfang vor Änderungen prüfen; Fehler werden nicht automatisch zurückgesetzt, aktive Module nicht heimlich deaktiviert. Erfolgreiches Laden setzt Timer auf ihre volle gespeicherte Dauer zurück und lässt alles aus/pausiert.
+- Eigener Formatstand 1 in `config/unknown-nova/profiles/*.nova-profile`: maximal 32 Profile, 64 KiB je Datei, einfache ASCII-Namen bis 32 Zeichen. Directory-relative NOFOLLOW-Zugriffe, Prüfung regulärer Dateien/Verzeichnisidentität, kooperierende Schreibsperre, gestagte atomare Umbenennung. **Nur Dateisysteme mit SecureDirectoryStream unterstützt**; andernfalls sichere Fehlermeldung statt unsicherem Fallback. Keine Windows-/macOS-/Power-Loss-/Same-User-Angreifer-Gesamtfreigabe oder Verschlüsselung.
+- **[CI 49827400171](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49827400171), Quellstand `8e27428b6f5d728ad29acfd28bd9d9e21b7f209d`: alle sechs Jobs erfolgreich**, 26.2/26.3 Builds/JAR-Grenzen, elf Suchen, dreizehn native Screens je 30 Frames und je **167 Welt-Assertions**. Profil-UI-Roundtrip mit echten Dateien, Bestätigungen, exakter Settings-/Favoriten-/Dauerwiederherstellung und Ablehnung bei aktiven Modulen; bisherige Inventar-/Zoom-/HUD-Regressionen grün.
+- **81 neue Core-Profil-/Dateisystem-Assertions**, direkt und über Gradle check; reale temporäre Linux-Dateien einschließlich Größen-/Typ-/Namens-/Symlink-/Lock-Grenzen, frische Fixture-Instanz und Fehlerzustandswahrung. Kein tatsächlicher Betriebssystem-/Spielprozess-Neustart daraus abgeleitet. Lokal **28 Client-Python + 124 Launcher-Python** grün. Diagnose-Screenshots nicht bildlich geprüft.
+- Noch offen: native Dateisystem-/Plattform-/physische Eingabe-/vollständige UI-/Bildabnahme und übrige Donor-Funktionen. Profilmetadaten, Keybind-Snapshots, Fremdformat-/Pfadimport/-export, Remote-Konfigurationen, Autosave und Schema-Migration nicht implementiert. **Kein vollständiger Client-Port oder Produktionsrelease.**
+
+Die folgenden älteren Session-only-/Profil-offen-Aussagen gehören zu ihren damaligen Quellständen; die neue explizite Profilfunktion ersetzt kein automatisches Speichern.
+
+---
+
 # Progress-Erweiterung 0.2.0-port.6 · weiterhin elf kanonische Einträge
 
 - Bestehenden **Progress-Timers-Eintrag** um Donuts manuelle Stufen 0–3, Fundzähler 0–999999 und normalisierte HUD-Position ergänzt. **Kein doppeltes Modul**, dieselben drei Countdown-Instanzen. Quellen/Hash-/MIT-/Abhängigkeitsentscheidung: `provenance/progress-milestones.json`.

@@ -1,8 +1,24 @@
 # Unknown Nova · kombinierter Modulblock
 
-Version **0.2.0-port.6**, Minecraft **26.2** und **26.3** als getrennte Builds.
+Version **0.2.0-port.7**, Minecraft **26.2** und **26.3** als getrennte Builds.
 
 **Das eigene Nova-Framework bleibt die Basis.** Der vom Nutzer erneut auf `main` hochgeladene Donut-Quellstand ist Referenz, keine Gradle-Abhängigkeit und kein vollständig eingebundener Quellbaum. Begrenzte abgeleitete Donor-Bestandteile sind laut aktueller Nutzerpräzisierung erlaubt, nicht aber die alte Clientbasis als Unterbau. Herkunft/Lizenzen werden nicht durch Löschen anderer Kopien gegenstandslos.
+
+## Lokale Profile (0.2.0-port.7)
+
+**`-` → Profile**, alternativ `/nova profiles`. Kein neues Modul: dieselben elf kanonischen Einträge nutzen einen gemeinsamen eigenen Nova-Snapshot.
+
+- Namen: `a-z`, `0-9`, `_`, `-`, maximal 32 Zeichen, kein Pfad. Bis zu 32 Profile im Spielinstanzordner **`config/unknown-nova/profiles`**, eigenes `.nova-profile`-Format (64-KiB-Grenze). Kein JSON-/Donor-/beliebiger Pfadimport.
+- **Speichern zweimal bestätigen**; ein bestehendes gleichnamiges Profil wird damit ersetzt. Gesichert werden aktuelle Modul-Settings, Favoriten und konfigurierte Timerdauern. Manuelle Stufen/Funde/HUD-Position sind normale Settings und können so ausdrücklich persistiert werden.
+- Vor **Laden** alle Module bewusst ausschalten, Fehler gegebenenfalls in Details explizit zurücksetzen und Timer pausieren. **Alle aus** ist eine eigene zweimal zu bestätigende Aktion, kein versteckter Teil des Ladens.
+- **Laden zweimal bestätigen. Timer werden auf die volle gespeicherte Dauer zurückgesetzt und bleiben pausiert.** Keine gespeicherte Rest-/Laufzeit, Modulaktivierung, Fehlerlöschung oder Hotkeyänderung. Ungültige/unpassende Dateien vor Settingsänderungen ablehnen.
+- **Löschen zweimal bestätigen** entfernt nur das benannte Profil. Kein automatisches Startladen/Beenden-Speichern oder fremde Konfigurationen übernehmen. Ohne ausdrückliches Speichern bleiben Änderungen weiterhin nur in der Sitzung.
+
+**Dateisystemgrenze:** Unterstützt werden zunächst Dateisystemanbieter mit sicheren Java-Verzeichnishandles (`SecureDirectoryStream`). Nicht verfügbarer Support führt zu einer Meldung, nicht zu einem unsicheren Fallback. Windows/macOS/native Provider sind nicht freigegeben. Lokale Klartext-Settings, kein verschlüsselter Secret Store, kein Remote-Konfig-/Backenddienst und kein Power-Loss-/feindlicher Same-User-Prozess-Schutzversprechen.
+
+**Frischer Nachweis:** [CI 49827400171](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49827400171), Quellstand `8e27428b6f5d728ad29acfd28bd9d9e21b7f209d`, **6/6 grün** für 26.2/26.3. Dreizehn native Screens je 30 Frames und **167 Assertions je Welt-Test** einschließlich Datei-/UI-Roundtrip, Bestätigungen, aktiver Modul-Ladeverweigerung und bisherigen Inventar-/Zoom-/HUD-Regressionen. **81 neue Core-Dateisystem-/Snapshotprüfungen** auf echten temporären Linux-Dateien; frische Fixture-Instanz statt behauptetem OS-/Spielneustart. Lokal 28 Client-Python + 124 Launcher-Python erfolgreich. Kein physischer Eingabe-/Bildvergleichs-/Hardware-/Releasebeleg. [Quellen, Format und Grenzen](../provenance/local-profiles.json).
+
+Die folgenden älteren Abschnitte gelten für ihren historischen Stand; „keine Persistenz“ ist mit dieser Version um explizite lokale Profile erweitert, nicht um Autosave.
 
 ## Fortschrittsstufen, Fundzähler und HUD-Position (0.2.0-port.6)
 

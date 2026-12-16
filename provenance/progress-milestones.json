@@ -46,5 +46,6 @@
       "Physical keyboard/mouse, small/large GUI editor layout and DPI/narration/visual pixel correctness, arbitrary HUD overlaps, actual window resize or multiple-mod compatibility.",
       "Windows/macOS/hardware GPU, totem pop/damage/external server/lag/rejected transactions, overall client/release acceptance."
     ]
-  }
+  },
+  "later_extension": "local-profiles.json adds explicit optional persistence of manual settings; original session-only evidence below remains scoped to its historical source commit."
 }

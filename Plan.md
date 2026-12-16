@@ -1,3 +1,13 @@
+# Fortsetzung: ein gemeinsamer expliziter lokaler Profilweg
+
+- [x] Donut-/Meteor-/LiquidBounce-Konfigfunktionen vergleichen, eigene begrenzte Nova-Snapshots für Settings/Favoriten/Timerdauern; keine Aktivierungen, Rest-/Laufzeiten oder automatischen Start-/Shutdown-Aktionen.
+- [x] Eigene native Profiloberfläche mit zweiter Bestätigung für Speichern/Laden/Löschen/Alle aus, Ladeguard für aktive/fehlerhafte Module, vollständige Validierung vor Änderungen.
+- [x] Dateizugriff auf sicheren Verzeichnishandles, NOFOLLOW/Dateityp-/Verzeichnisidentität, Namens-/Größen-/Anzahlgrenzen, kooperierende Schreibsperre und gestagte atomare Umbenennung; unsupported Provider explizit ablehnen.
+- [x] Lokal 28 Client-Python + 124 Launcher-Python; 81 neue Core-Profil-/Dateisystemprüfungen und beide Builds/JARs/13 Screens/je 167 Welt-Assertions grün: [CI 49827400171](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49827400171), Quellstand `8e27428b6f5d728ad29acfd28bd9d9e21b7f209d`, **6/6**.
+- [ ] Native Windows-/macOS-/Dateisystem-/tatsächliche Neustart-/physische Eingabe-/Bildabnahme; weiter offene Donut-/Meteor-/LiquidBounce-Module und erweiterte Profilfunktionen. Keine Gesamt-/Releasefreigabe aus diesen Teiltests ableiten.
+
+---
+
 # Fortsetzung: Donut-Progress-Erweiterung ohne doppeltes Modul
 
 - [x] ProgressBarSettings-Herkunft prüfen/hashpinnen und manuelle Stufen/Zähler/normalisierte Position in bestehende progress-timers-ID integrieren; keine Donor-Shader/-Assets/-Frameworks.
