@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
 final class ProgressScreen extends Screen {
     private final Screen back;
     private final ProgressTimerModule module;
-    private String notice="Manuelle Werte · nur diese Sitzung · keine Basiserkennung.";
+    private String notice="Manuelle Werte · Profile separat speichern · keine Basiserkennung.";
     ProgressScreen(Screen back,ProgressTimerModule module){super(Component.literal("Unknown Nova · Fortschritt"));this.back=back;this.module=module;}
     @Override protected void init(){
         int x=Math.max(8,(width-300)/2),top=stageTop(),step=rowStep();

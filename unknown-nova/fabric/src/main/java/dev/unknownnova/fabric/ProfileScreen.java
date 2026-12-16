@@ -17,7 +17,7 @@ final class ProfileScreen extends Screen {
     private List<String> names=List.of();
     private EditBox name;
     ProfileScreen(Screen back,ProfileManager profiles){super(Component.literal("Unknown Nova · Profile"));this.back=back;this.profiles=profiles;refresh();}
-    private void refresh(){try{names=profiles.list();}catch(Exception error){notice="Profilordner nicht lesbar: "+error.getClass().getSimpleName();names=List.of();}}
+    private void refresh(){try{names=profiles.list();}catch(Exception error){notice=error instanceof java.io.IOException io?ioNotice(io):"Profilordner nicht lesbar: "+error.getClass().getSimpleName();names=List.of();}}
     private int pageSize(){return Math.max(1,Math.min(5,(height-180)/24));}
     @Override protected void init(){
         int x=Math.max(8,(width-300)/2);
@@ -53,7 +53,12 @@ final class ProfileScreen extends Screen {
             refresh();rebuildWidgets();
         }catch(IllegalStateException busy){notice="Laden nur mit allen Modulen aus/fehlerfrei und Timern pausiert.";}
         catch(IllegalArgumentException invalid){notice="Ungültiger Name oder unpassende/beschädigte Profilwerte.";}
-        catch(java.io.IOException error){notice="Dateizugriff abgelehnt/fehlgeschlagen: "+error.getClass().getSimpleName();}
+        catch(java.io.IOException error){notice=ioNotice(error);}
+    }
+    private static String ioNotice(java.io.IOException error){
+        return error.getMessage()!=null && error.getMessage().contains("nicht unterstützt")
+            ?"Profile hier nicht unterstützt: sicherer Dateizugriff fehlt."
+            :"Dateizugriff abgelehnt/fehlgeschlagen: "+error.getClass().getSimpleName();
     }
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta){
         g.fill(0,0,width,height,0xcc0e0d15);NovaTheme.rounded(g,6,6,width-12,height-12,8,NovaTheme.PANEL);

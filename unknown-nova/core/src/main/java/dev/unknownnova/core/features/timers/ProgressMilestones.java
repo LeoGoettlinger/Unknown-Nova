@@ -3,7 +3,7 @@ package dev.unknownnova.core.features.timers;
 import dev.unknownnova.core.Setting;
 import java.util.List;
 
-/** Donut ProgressBarSettings behavior adapted (MIT); own bounded, session-only state.
+/** Donut ProgressBarSettings behavior adapted (MIT); own bounded in-memory state. Explicit Nova profiles may snapshot it.
  * Manual milestones/counter only, never automatic world detection or a second timer engine.
  */
 public final class ProgressMilestones {

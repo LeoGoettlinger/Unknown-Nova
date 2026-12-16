@@ -13,7 +13,7 @@ public final class ProgressTimerModule implements ClientModule {
     private boolean active;
     private final ProgressMilestones milestones = new ProgressMilestones();
     private final ModuleDefinition definition = new ModuleDefinition(ID, "Progress Timers",
-        "Drei Echtzeit-Timer, manuelle Stufen/Funde und HUD-Position. Nur diese Sitzung; keine automatische Erkennung.", Category.INTERFACE, milestones.settings());
+        "Drei Echtzeit-Timer, manuelle Stufen/Funde und HUD-Position. Profile nur explizit; keine automatische Erkennung.", Category.INTERFACE, milestones.settings());
     public ProgressTimerModule() { this(new CountdownTimers()); }
     public ProgressTimerModule(CountdownTimers timers) { this.timers = java.util.Objects.requireNonNull(timers); }
     @Override public ModuleDefinition definition() { return definition; }

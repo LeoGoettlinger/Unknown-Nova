@@ -73,6 +73,10 @@ public final class ProfileContracts {
             Files.createSymbolicLink(temp.resolve("profiles/link.nova-profile"),outside);
             rejects(()->store.read("link"));rejects(()->store.save("link",initial,true));rejects(()->store.delete("link"));check(Files.readString(outside).equals("unchanged"));Files.delete(temp.resolve("profiles/link.nova-profile"));
             Files.createSymbolicLink(temp.resolve("linked-root"),temp.resolve("profiles"));rejects(()->new ProfileStore(temp.resolve("linked-root")).read("testing"));
+            Files.delete(temp.resolve("profiles/.writer-lock"));Files.createSymbolicLink(temp.resolve("profiles/.writer-lock"),outside);
+            rejects(()->store.save("testing",initial,true));check(Files.readString(outside).equals("unchanged"));
+            Files.delete(temp.resolve("profiles/.writer-lock"));Files.createDirectory(temp.resolve("profiles/.writer-lock"));
+            rejects(()->store.save("testing",initial,true));Files.delete(temp.resolve("profiles/.writer-lock"));Files.createFile(temp.resolve("profiles/.writer-lock"));
             try(var lockChannel=FileChannel.open(temp.resolve("profiles/.writer-lock"),StandardOpenOption.WRITE);var lock=lockChannel.lock()){
                 rejects(()->store.save("testing",initial,true));rejects(()->store.delete("testing"));check(Arrays.equals(desired,store.read("testing")));
             }

@@ -68,6 +68,7 @@ public final class ProfileStore {
         }
     }
     private static FileChannel lockChannel(SecureDirectoryStream<Path> dir)throws IOException{
+        exists(dir,Path.of(".writer-lock")); // Reject pre-existing links/devices/directories before opening.
         SeekableByteChannel channel=dir.newByteChannel(Path.of(".writer-lock"),Set.of(CREATE,WRITE,NOFOLLOW_LINKS));
         if(channel instanceof FileChannel file)return file;
         channel.close();throw new IOException("Sichere Profilsperre nicht unterstützt");
