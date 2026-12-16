@@ -29,15 +29,30 @@ fn preview_channel() -> bool { option_env!("NOVA_RELEASE_CHANNEL") == Some("prev
 async fn latest_client(client: &reqwest::Client) -> Result<core::Manifest> {
     #[cfg(debug_assertions)]
     if let Some(authorization) = launch_smoke::catalog_authorization() {
-        return core::latest_in_channel_for_ci(client, preview_channel(), authorization).await;
+        return core::latest_for_target_for_ci(client, preview_channel(), selected_target()?, authorization).await;
     }
-    core::latest_in_channel(client, preview_channel()).await
+    core::latest_for_target(client, preview_channel(), selected_target()?).await
 }
 const CREDENTIAL_SERVICE: &str = "net.unknownnova.launcher";
+fn selected_target()->Result<core::targets::Target>{core::targets::Target::from_arguments(std::env::args().skip(1))}
 fn root() -> Result<PathBuf> {
+    let target=selected_target()?;
     #[cfg(debug_assertions)]
-    if let Some(path) = std::env::var_os("NOVA_NATIVE_SMOKE_DIR") { return Ok(PathBuf::from(path)); }
-    Ok(dirs::data_local_dir().context("Kein Benutzerdatenverzeichnis")?.join("UnknownNovaLauncher"))
+    if let Some(path)=std::env::var_os("NOVA_NATIVE_SMOKE_DIR"){return Ok(target.workspace(&PathBuf::from(path)));}
+    Ok(target.workspace(&dirs::data_local_dir().context("Kein Benutzerdatenverzeichnis")?.join("UnknownNovaLauncher")))
+}
+fn require_pack_target()->Result<(),String>{
+    if selected_target().map_err(error)?!=core::targets::Target::Mc26_2{return Err("Zusatzmods/Modpacks derzeit nur im getrennten 26.2-Launcherpfad; kein 26.2-Pack in 26.3 installieren".into());}Ok(())
+}
+fn checked_installed(path:&std::path::Path)->Result<Option<core::Installed>>{
+    let installed=core::read_installed(path)?;
+    if let Some(value)=&installed{ensure!(value.manifest.target()?==selected_target()?,"Installierte Distribution gehört zu einem anderen Minecraft-Ziel; kein Fallback");}Ok(installed)
+}
+fn game_content(path:&std::path::Path)->Result<(PathBuf,Vec<PathBuf>)>{
+    match selected_target()?{
+        core::targets::Target::Mc26_2=>core::modpacks::instances::launch(path),
+        core::targets::Target::Mc26_3=>Ok((core::targets::standalone_game(path)?,Vec::new())),
+    }
 }
 struct NovaState { busy: AtomicBool, account: Mutex<Option<MinecraftAccount>>, remember: AtomicBool, cancel_login: Mutex<Option<oneshot::Sender<()>>>, cancel_work: Mutex<Option<oneshot::Sender<()>>>, stop: Mutex<Option<oneshot::Sender<()>>> }
 impl Default for NovaState { fn default() -> Self { Self { busy: AtomicBool::new(false), account: Mutex::new(None), remember: AtomicBool::new(false), cancel_login: Mutex::new(None), cancel_work: Mutex::new(None), stop: Mutex::new(None) } } }
@@ -78,6 +93,7 @@ async fn check_extra_mods(paths: &[PathBuf]) -> Result<()> {
 }
 #[tauri::command]
 async fn nova_modpack_status(state: State<'_, NovaState>) -> Result<core::modpacks::Catalog, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?;
     let path = root().map_err(error)?;
     tokio::task::spawn_blocking(move || -> Result<_> {
@@ -132,55 +148,66 @@ async fn diagnose_dependencies(path:PathBuf,selected:bool,expected:Option<String
 }
 #[tauri::command]
 async fn nova_modpack_dependencies(state:State<'_,NovaState>)->Result<core::modpacks::dependencies::Report,String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;
     diagnose_dependencies(root().map_err(error)?,false,None).await.map(|(report,_)|report).map_err(error)
 }
 #[tauri::command]
 async fn nova_instance_dependencies(state:State<'_,NovaState>,expected_instance_id:Option<String>)->Result<core::modpacks::dependencies::ContextReport,String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;
     let (report,id)=diagnose_dependencies(root().map_err(error)?,true,expected_instance_id).await.map_err(error)?;
     core::modpacks::dependencies::contextualize(report,id).map_err(error)
 }
 #[tauri::command]
 async fn nova_modrinth_collection_list(state:State<'_,NovaState>)->Result<Vec<core::modrinth::collections::Entry>,String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;let path=root().map_err(error)?;
     tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modrinth::collections::list(&path)}).await.map_err(|_|"Sammlungsbibliothek nicht lesbar".to_owned())?.map_err(error)
 }
 #[tauri::command]
 async fn nova_modrinth_collection_save(state:State<'_,NovaState>,name:String,selections:Vec<core::modrinth::selection::Choice>,confirmed:bool)->Result<String,String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;let path=root().map_err(error)?;
     tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modrinth::collections::save(&path,name,selections,confirmed)}).await.map_err(|_|"Sammlung nicht gespeichert".to_owned())?.map_err(error)
 }
 #[tauri::command]
 async fn nova_modrinth_collection_load(state:State<'_,NovaState>,id:String)->Result<core::modrinth::collections::Saved,String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;let path=root().map_err(error)?;
     tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modrinth::collections::read(&path,&id)}).await.map_err(|_|"Sammlung nicht geladen".to_owned())?.map_err(error)
 }
 #[tauri::command]
 async fn nova_modrinth_collection_remove(state:State<'_,NovaState>,id:String,confirmed:bool)->Result<(),String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;let path=root().map_err(error)?;
     tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modrinth::collections::remove(&path,&id,confirmed)}).await.map_err(|_|"Sammlung nicht entfernt".to_owned())?.map_err(error)
 }
 #[tauri::command]
 async fn nova_modrinth_collection_import_preview(state:State<'_,NovaState>,text:String)->Result<core::modrinth::collections::ImportPreview,String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;
     core::modrinth::collections::preview_import(&text).map_err(error)
 }
 #[tauri::command]
 async fn nova_modrinth_collection_import(state:State<'_,NovaState>,text:String,expected_id:String,confirmed:bool)->Result<String,String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;let path=root().map_err(error)?;
     tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modrinth::collections::import(&path,&text,&expected_id,confirmed)}).await.map_err(|_|"Sammlung nicht importiert".to_owned())?.map_err(error)
 }
 #[tauri::command]
 async fn nova_modrinth_search(state: State<'_, NovaState>, query: String, consent: bool) -> Result<Vec<core::modrinth::Hit>, String> {
+    require_pack_target()?;
     modrinth_action(&state, consent, core::modrinth::search(&query)).await
 }
 #[tauri::command]
 async fn nova_modrinth_versions(state: State<'_, NovaState>, project_id: Option<String>, version_id: Option<String>, consent: bool) -> Result<core::modrinth::Versions, String> {
+    require_pack_target()?;
     modrinth_action(&state, consent, core::modrinth::version_choices(project_id.as_deref(), version_id.as_deref())).await
 }
 #[tauri::command]
 async fn nova_modrinth_local(state: State<'_, NovaState>) -> Result<Vec<core::modrinth::updates::Local>, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?; let path = root().map_err(error)?;
     tokio::task::spawn_blocking(move || -> Result<_> {
         let _lock = core::acquire(&path)?; core::modrinth::updates::local(&path)
@@ -188,6 +215,7 @@ async fn nova_modrinth_local(state: State<'_, NovaState>) -> Result<Vec<core::mo
 }
 #[tauri::command]
 async fn nova_modrinth_updates(state: State<'_, NovaState>, files: Vec<String>, consent: bool) -> Result<Vec<core::modrinth::updates::Update>, String> {
+    require_pack_target()?;
     modrinth_action(&state, consent, async {
         let path = root()?;
         let (lock, receipts) = tokio::task::spawn_blocking(move || -> Result<_> {
@@ -218,6 +246,7 @@ async fn inspect_replacement(path: PathBuf, old_file: String, new_file: String) 
 }
 #[tauri::command]
 async fn nova_modrinth_replacement_preview(state: State<'_, NovaState>, old_file: String, new_file: String) -> Result<core::modrinth::replacement::Preview, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?;
     let (_lock, preview) = inspect_replacement(root().map_err(error)?, old_file, new_file).await.map_err(error)?;
     Ok(preview)
@@ -226,6 +255,7 @@ async fn nova_modrinth_replacement_preview(state: State<'_, NovaState>, old_file
 struct ReplacedMod { backup_id: String, catalog: core::modpacks::Catalog }
 #[tauri::command]
 async fn nova_modrinth_replacement_apply(state: State<'_, NovaState>, old_file: String, new_file: String, source_sha256: String, confirmed: bool) -> Result<ReplacedMod, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?;
     if !confirmed { return Err("Versionswechsel ausdrücklich bestätigen".into()); }
     let path = root().map_err(error)?;
@@ -240,6 +270,7 @@ async fn nova_modrinth_replacement_apply(state: State<'_, NovaState>, old_file: 
 struct PreparedModrinth { archive_path: String, preview: core::modpacks::mrpack::Preview, managed_dependencies: Vec<String> }
 #[tauri::command]
 async fn nova_modrinth_prepare(state: State<'_, NovaState>, project_id: String, version_id: String, source_sha256: String, acknowledge_dependencies: bool, consent: bool) -> Result<PreparedModrinth, String> {
+    require_pack_target()?;
     modrinth_action(&state, consent, async {
         let version = core::modrinth::selected(&project_id, &version_id, &source_sha256).await?;
         let bytes = core::modrinth::index(&version, acknowledge_dependencies)?.into_bytes();
@@ -248,6 +279,7 @@ async fn nova_modrinth_prepare(state: State<'_, NovaState>, project_id: String, 
 }
 #[tauri::command]
 async fn nova_modrinth_prepare_set(state: State<'_, NovaState>, selections: Vec<core::modrinth::selection::Choice>, consent: bool) -> Result<PreparedModrinth, String> {
+    require_pack_target()?;
     modrinth_action(&state, consent, async {
         let draft = core::modrinth::selection::prepare(selections).await?;
         prepare_modrinth_archive(draft.bytes, format!("selection-{}.mrpack", draft.source_sha256), draft.managed_dependencies).await
@@ -306,6 +338,7 @@ async fn mrpack_input(path: PathBuf, archive_path: String) -> Result<(fs::File, 
 }
 #[tauri::command]
 async fn nova_mrpack_preview(state: State<'_, NovaState>, archive_path: String) -> Result<core::modpacks::mrpack::Preview, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?;
     let path = root().map_err(error)?;
     async {
@@ -326,6 +359,7 @@ async fn override_input(path: PathBuf, archive: String) -> Result<(fs::File, Vec
 }
 #[tauri::command]
 async fn nova_mrpack_overrides_preview(state: State<'_, NovaState>, archive_path: String) -> Result<core::modpacks::mrpack::overrides::Preview, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?; let path = root().map_err(error)?;
     async {
         let (lock,index,payloads) = override_input(path.clone(),archive_path).await?;
@@ -334,6 +368,7 @@ async fn nova_mrpack_overrides_preview(state: State<'_, NovaState>, archive_path
 }
 #[tauri::command]
 async fn nova_mrpack_overrides_prepare(state: State<'_, NovaState>, archive_path: String, source_sha256: String, confirmed: bool) -> Result<core::modpacks::mrpack::overrides::Prepared, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?;
     if !confirmed {return Err("Isolierte Override-Vorbereitung ausdrücklich bestätigen".into());}
     let path = root().map_err(error)?;
@@ -346,28 +381,33 @@ async fn nova_mrpack_overrides_prepare(state: State<'_, NovaState>, archive_path
 // commands share Busy/root lease with launch and do not imply network permission.
 #[tauri::command]
 async fn nova_pack_instances(state: State<'_, NovaState>) -> Result<core::modpacks::instances::Catalog, String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;
     let path=root().map_err(error)?;
     tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modpacks::instances::catalog(&path)}).await.map_err(|_| "Instanzliste fehlgeschlagen".to_owned())?.map_err(error)
 }
 #[tauri::command]
 async fn nova_pack_instance_select(state: State<'_, NovaState>, id: Option<String>) -> Result<(), String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;
     let path=root().map_err(error)?;
     tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modpacks::instances::select(&path,id.as_deref())}).await.map_err(|_| "Instanzauswahl fehlgeschlagen".to_owned())?.map_err(error)
 }
 #[tauri::command]
 async fn nova_pack_instance_archive(state: State<'_, NovaState>, id: String, confirmed: bool) -> Result<core::modpacks::instances::Entry, String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;let path=root().map_err(error)?;
     tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modpacks::instances::archive(&path,&id,confirmed)}).await.map_err(|_| "Archivierung fehlgeschlagen".to_owned())?.map_err(error)
 }
 #[tauri::command]
 async fn nova_pack_instance_restore(state: State<'_, NovaState>, id: String, confirmed: bool) -> Result<core::modpacks::instances::Entry, String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;let path=root().map_err(error)?;
     tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modpacks::instances::restore(&path,&id,confirmed)}).await.map_err(|_| "Wiederherstellung fehlgeschlagen".to_owned())?.map_err(error)
 }
 #[tauri::command]
 async fn nova_pack_instance_sources(state: State<'_, NovaState>, archive_path: String) -> Result<core::modpacks::instances::Sources, String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;
     let path=root().map_err(error)?;
     async {
@@ -377,6 +417,7 @@ async fn nova_pack_instance_sources(state: State<'_, NovaState>, archive_path: S
 }
 #[tauri::command]
 async fn nova_pack_instance_download(window: Window, state: State<'_, NovaState>, archive_path: String, source_sha256: String, files: Vec<String>, consent: bool) -> Result<core::modpacks::instances::Sources, String> {
+    require_pack_target()?;
     require_network().map_err(error)?;
     let _busy=Busy::enter(&state).map_err(error)?;
     if !consent {return Err("Download benötigt ausdrückliche Zustimmung zur Modrinth-Datenverbindung".into());}
@@ -412,6 +453,7 @@ async fn nova_pack_instance_download(window: Window, state: State<'_, NovaState>
 }
 #[tauri::command]
 async fn nova_pack_instance_options_preview(state: State<'_, NovaState>, archive_path: String, optional_files: Vec<String>) -> Result<core::modpacks::instances::Choice, String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;
     let path=root().map_err(error)?;
     async {
@@ -421,6 +463,7 @@ async fn nova_pack_instance_options_preview(state: State<'_, NovaState>, archive
 }
 #[tauri::command]
 async fn nova_pack_instance_options_install(state: State<'_, NovaState>, archive_path: String, source_sha256: String, plan_sha256: String, optional_files: Vec<String>, confirmed: bool) -> Result<core::modpacks::instances::Entry, String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;
     if !confirmed {return Err("Isolierte Packinstallation ausdrücklich bestätigen".into());}
     let path=root().map_err(error)?;
@@ -439,6 +482,7 @@ async fn nova_pack_instance_options_install(state: State<'_, NovaState>, archive
 }
 #[tauri::command]
 async fn nova_pack_instance_preview(state: State<'_, NovaState>, archive_path: String) -> Result<core::modpacks::instances::Plan, String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;
     let path=root().map_err(error)?;
     async {
@@ -448,6 +492,7 @@ async fn nova_pack_instance_preview(state: State<'_, NovaState>, archive_path: S
 }
 #[tauri::command]
 async fn nova_pack_instance_install(state: State<'_, NovaState>, archive_path: String, source_sha256: String, confirmed: bool) -> Result<core::modpacks::instances::Entry, String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;
     let path=root().map_err(error)?;
     async {
@@ -464,6 +509,7 @@ async fn nova_pack_instance_install(state: State<'_, NovaState>, archive_path: S
 }
 #[tauri::command]
 async fn nova_mrpack_download(window: Window, state: State<'_, NovaState>, archive_path: String, source_sha256: String, files: Vec<String>, consent: bool) -> Result<core::modpacks::mrpack::Preview, String> {
+    require_pack_target()?;
     require_network().map_err(error)?;
     let _busy = Busy::enter(&state).map_err(error)?;
     if !consent { return Err("Download benötigt ausdrückliche Zustimmung zur Modrinth-Datenverbindung".into()); }
@@ -518,16 +564,19 @@ async fn activate_modpack(path: PathBuf, input: ModpackInput) -> Result<core::mo
 }
 #[tauri::command]
 async fn nova_modpack_apply(state: State<'_, NovaState>, manifest: String) -> Result<core::modpacks::Catalog, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?;
     activate_modpack(root().map_err(error)?, ModpackInput::Json(manifest)).await.map_err(error)
 }
 #[tauri::command]
 async fn nova_modpack_library_load(state: State<'_, NovaState>, id: String) -> Result<core::modpacks::Catalog, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?;
     activate_modpack(root().map_err(error)?, ModpackInput::Saved(id)).await.map_err(error)
 }
 #[tauri::command]
 async fn nova_modpack_library_save(state: State<'_, NovaState>) -> Result<core::modpacks::Catalog, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?;
     let path = root().map_err(error)?;
     tokio::task::spawn_blocking(move || -> Result<_> {
@@ -538,6 +587,7 @@ async fn nova_modpack_library_save(state: State<'_, NovaState>) -> Result<core::
 }
 #[tauri::command]
 async fn nova_modpack_library_export(state: State<'_, NovaState>, id: String) -> Result<String, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?;
     let path = root().map_err(error)?;
     tokio::task::spawn_blocking(move || -> Result<_> {
@@ -547,6 +597,7 @@ async fn nova_modpack_library_export(state: State<'_, NovaState>, id: String) ->
 }
 #[tauri::command]
 async fn nova_modpack_library_remove(state: State<'_, NovaState>, id: String, confirmed: bool) -> Result<core::modpacks::Catalog, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?;
     if !confirmed { return Err("Entfernen des Bibliothekseintrags muss ausdrücklich bestätigt werden".into()); }
     let path = root().map_err(error)?;
@@ -558,6 +609,7 @@ async fn nova_modpack_library_remove(state: State<'_, NovaState>, id: String, co
 }
 #[tauri::command]
 fn nova_modpack_folder(state: State<NovaState>) -> Result<(), String> {
+    require_pack_target()?;
     (|| -> Result<()> {
         let _busy = Busy::enter(&state)?; let path = root()?; let _lock = core::acquire(&path)?;
         let dir = core::modpacks::directory(&path); core::regular_path(&dir)?; fs::create_dir_all(&dir)?;
@@ -571,14 +623,14 @@ fn summary(account: &MinecraftAccount) -> Summary {
     Summary { name: account.get_username().to_owned(), microsoft: matches!(account, MinecraftAccount::MsaAccount { .. }) }
 }
 #[derive(Serialize)]
-struct Status { launcher_version: String, data_path: String, installed: Option<core::Installed>, account: Option<Summary>, settings: Settings, self_update_configured: bool, preview_channel: bool }
+struct Status { minecraft:String, fabric_loader:String, modpacks_supported:bool, launcher_version: String, data_path: String, installed: Option<core::Installed>, account: Option<Summary>, settings: Settings, self_update_configured: bool, preview_channel: bool }
 #[tauri::command]
 fn nova_status(state: State<NovaState>) -> Result<Status, String> {
     (|| -> Result<_> {
         let path = root()?;
         let mut current_settings = settings()?;
         current_settings.offline_mode = offline_mode()?;
-        Ok(Status { preview_channel: preview_channel(), launcher_version: crate::LAUNCHER_VERSION.into(), data_path: path.display().to_string(), installed: core::read_installed(&path)?, account: state.account.lock().unwrap().as_ref().map(summary), settings: current_settings, self_update_configured: option_env!("NOVA_UPDATER_PUBLIC_KEY").is_some_and(|s| !s.is_empty()) })
+        Ok(Status { minecraft:selected_target()?.minecraft().into(),fabric_loader:selected_target()?.loader().into(),modpacks_supported:selected_target()?==core::targets::Target::Mc26_2,preview_channel: preview_channel(), launcher_version: crate::LAUNCHER_VERSION.into(), data_path: path.display().to_string(), installed: checked_installed(&path)?, account: state.account.lock().unwrap().as_ref().map(summary), settings: current_settings, self_update_configured: option_env!("NOVA_UPDATER_PUBLIC_KEY").is_some_and(|s| !s.is_empty()) })
     })().map_err(error)
 }
 #[tauri::command]
@@ -707,7 +759,7 @@ async fn install_client(window: Window, state: State<'_, NovaState>, repair: boo
     let result = tokio::select! {
         result = async {
             let manifest = if repair {
-                core::read_installed(&path)?.context("Noch keine installierte Version für Reparatur")?.manifest
+                checked_installed(&path)?.context("Noch keine installierte Version für Reparatur")?.manifest
             } else { latest_client(&http).await? };
             core::install(&path, manifest, &http, |s| { let _ = window.emit("nova-log", s); }).await
         } => result.map_err(error),
@@ -724,9 +776,9 @@ async fn nova_verify_files(state: State<'_, NovaState>) -> Result<FileVerificati
     let path = root().map_err(error)?;
     let (_lock, count, extras) = tokio::task::spawn_blocking(move || -> Result<_> {
         let lock = core::acquire(&path)?;
-        let installed = core::read_installed(&path)?.context("Noch keine Version installiert")?;
+        let installed = checked_installed(&path)?.context("Noch keine Version installiert")?;
         core::verify(&path, &installed)?;
-        let (_, extras) = core::modpacks::instances::launch(&path)?;
+        let (_, extras) = game_content(&path)?;
         Ok((lock, installed.manifest.files.len(), extras))
     }).await.map_err(|_| "Dateiprüfung fehlgeschlagen".to_owned())?.map_err(error)?;
     check_extra_mods(&extras).await.map_err(error)?;
@@ -756,18 +808,19 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
     let installed = if !offline && preferences.auto_update {
         let latest = latest_client(&http).await.context("Updateprüfung fehlgeschlagen. Für die installierte Version ausdrücklich Offline-Start wählen.")?;
         core::install(&path, latest, &http, |s| { let _ = window.emit("nova-log", s); }).await?
-    } else { core::read_installed(&path)?.context("Noch keine Version installiert")? };
+    } else { checked_installed(&path)?.context("Noch keine Version installiert")? };
     core::verify(&path, &installed)?;
     let release = core::release_dir(&path, &installed)?;
     let pack_root = path.clone();
     let (game, extra_mods) = tokio::task::spawn_blocking(move || {
-        core::modpacks::instances::launch(&pack_root)
+        game_content(&pack_root)
     }).await??;
     check_extra_mods(&extra_mods).await?;
-    let mut profile: VersionProfile = serde_json::from_slice(&fs::read(release.join("fabric-profile.json"))?)?;
-    ensure!(profile.inherits_from.as_deref() == Some("26.2") && profile.main_class.as_deref() == Some("net.fabricmc.loader.impl.launch.knot.KnotClient"), "Ungültiges Fabric-Startprofil");
-    let parent: VersionProfile = serde_json::from_slice(&fs::read(release.join("minecraft-profile.json"))?)?;
-    ensure!(parent.id == "26.2", "Ungültiges Minecraft-Startprofil"); profile.merge(parent)?;
+    let fabric_bytes=fs::read(release.join("fabric-profile.json"))?;
+    let parent_bytes=fs::read(release.join("minecraft-profile.json"))?;
+    core::targets::validate_profiles(&installed.manifest,&serde_json::from_slice(&fabric_bytes)?,&serde_json::from_slice(&parent_bytes)?)?;
+    let mut profile:VersionProfile=serde_json::from_slice(&fabric_bytes)?;
+    profile.merge(serde_json::from_slice(&parent_bytes)?)?;
     let account: MinecraftAccount = {
         let guard = state.account.lock().unwrap();
         serde_json::from_value(serde_json::to_value(guard.as_ref().context("Bitte ein Microsoft-Konto oder lokales Offline-Profil auswählen")?)?)?

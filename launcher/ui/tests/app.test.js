@@ -42,7 +42,7 @@ test('local profiles and read-only Inject workspace are explicit, not a fake suc
   assert.match(source, /rememberLocal = false/);
   assert.match(source, /nova_minecraft_processes/);
   assert.match(source, /Live-Injection nicht verfügbar/);
-  assert.match(source, /Portierung noch offen/);
+  assert.match(source, /Launcherpfad experimentell/);
   assert.doesNotMatch(source, /invoke\(['"](?:inject|attach_agent|kill_process)/);
 });
 
@@ -137,7 +137,8 @@ test('isolated pack UI explicitly accepts archives with or without client seed d
 });
 
 test('catalog recovery is visible and start actions block unresolved selection without hiding default reset', () => {
-  assert.match(source,/instances = null; instances = await invoke\('nova_pack_instances'\)/);
+  assert.match(source,/instances = null; instances = status.modpacks_supported === false/);
+  assert.match(source,/: await invoke\('nova_pack_instances'\)/);
   assert.match(source,/instanceBlocked \? 'Auswahl prüfen'/);
   assert.match(source,/instances\.selection_error/);
   assert.match(source,/Instanzen benötigen Prüfung/);

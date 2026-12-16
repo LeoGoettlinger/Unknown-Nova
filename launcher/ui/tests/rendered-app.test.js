@@ -42,13 +42,13 @@ async function click(selector) {
 }
 function input(value) {const field=query('[data-collection-text]');field.value=value;field.dispatchEvent(new dom.window.Event('input',{bubbles:true}));}
 const rows=()=>[...document.querySelectorAll('[data-session-project]')].map(row=>[row.dataset.sessionProject,row.dataset.sessionVersion]);
-async function environment(t,{holds={},failures={},account=null,packSources=null,packChoice=null,dependencyResult=null,contextResult=null,instanceCatalog={selected:null,entries:[],issues:[],archived:[],archive_issues:[],selection_error:null},modCatalog={directory:'/fixture/custom-mods/26.2',pack:{name:'Empty',mods:[]},files:[],library:[]}}={}) {
+async function environment(t,{target='26.2',holds={},failures={},account=null,packSources=null,packChoice=null,dependencyResult=null,contextResult=null,instanceCatalog={selected:null,entries:[],issues:[],archived:[],archive_issues:[],selection_error:null},modCatalog={directory:'/fixture/custom-mods/26.2',pack:{name:'Empty',mods:[]},files:[],library:[]}}={}) {
   const calls=[],library=new Map([[ID,saved()]]);
   runtime.mockIPC(async(command,args)=>{
     calls.push([command,structuredClone(args)]);
     if(holds[command]) await holds[command].promise;
     if(failures[command]) throw failures[command];
-    if(command==='nova_status') return {settings:{memory_mb:4096,java_path:'',auto_update:false,offline_mode:true},account,installed:null,self_update_configured:false};
+    if(command==='nova_status') return {minecraft:target,fabric_loader:target==='26.3'?'0.20.1':'0.19.3',modpacks_supported:target==='26.2',settings:{memory_mb:4096,java_path:'',auto_update:false,offline_mode:true},account,installed:null,self_update_configured:false};
     if(command==='nova_pack_instances') return structuredClone(instanceCatalog);
     if(command==='nova_restore_account' || command==='nova_play') return;
     if(command==='nova_modpack_status') return structuredClone(modCatalog);
@@ -484,4 +484,16 @@ test('rendered offline ZIP sources can be inspected but cannot obtain network co
   const env=await environment(t,{packSources});await env.ready();const path=query('input[placeholder="Vollständigen lokalen Archivpfad eingeben"]');path.value='/fixture/data.mrpack';path.dispatchEvent(new dom.window.Event('input',{bubbles:true}));await runtime.tick();await click('[data-instance-inspect]');
   await click('[data-instance-download="resourcepacks/Pack.zip"]');assert.equal(query('[data-instance-network]').disabled,true);assert.equal(query('[data-instance-fetch]').disabled,true);
   assert.ok(!env.calls.some(([cmd])=>/download|options_install|nova_play/.test(cmd)));
+});
+
+
+test('client-compiled 26.3 workspace shows exact target and never requests 26.2 pack catalog',async t=>{
+  const env=await environment(t,{target:'26.3'});
+  await settle(()=>query('.shell')?.dataset.ready==='true' && query('.shell')?.dataset.busy==='false');
+  assert.match(query('[data-target-scope]').textContent,/26.3/);
+  assert.equal(query('[data-page="mods"]').disabled,true);
+  assert.ok(!env.calls.some(([command])=>command==='nova_pack_instances' || command==='nova_modpack_status'));
+  await click('[data-page="settings"]');
+  assert.match(query('[data-target-workspace]').textContent,/--minecraft-target=26.3/);
+  assert.match(query('[data-target-workspace]').textContent,/keine Weltmigration/);
 });
