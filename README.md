@@ -6,6 +6,10 @@ Auf Nutzerwunsch wurden die alte Clientimplementierung samt Assets/Tests und der
 
 ## Aktuell
 
+- **0.2.0-port.8: Sound Detector**, zwölf kanonische Einträge. `-` → Sound Detector → Details → Sound-Verlauf; lokaler räumlicher Soundlistener, begrenzte RAM-Historie, eigene HUD-Karte. Keine Spieler-/Basiserkennung. [CI 49831778642](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49831778642) **6/6 grün** für 26.2/26.3, je 182 Welt-Assertions/15 Screens. [Nachweise und Profilkompatibilitätsgrenze](unknown-nova/STATUS.md). Alte port.7-Profile wegen des erweiterten exakten Layouts nicht migriert; neues Profil unter neuem Namen speichern. Kein Produktionsrelease.
+
+Die nachfolgenden Meilensteine sind historische Stände.
+
 - **0.2.0-port.7: explizite lokale Nova-Profile** über **`-` → Profile** oder `/nova profiles`: Einstellungen, Favoriten und Timerdauern speichern/laden, auch manuelle Fortschrittswerte. Zweite Bestätigung, kein Auto-Laden und keine Modulaktivierung/Timerfortsetzung. [CI 49827400171](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49827400171) **6/6 grün**, je 167 Welt-Assertions für 26.2/26.3. Dateizugriff aktuell nur mit sicheren Verzeichnishandles; Windows-/macOS-Abnahme offen. [Nachweise/Grenzen](provenance/local-profiles.json). Weiterhin elf kanonische Module, kein Produktionsrelease.
 
 - **0.2.0-port.6: Donut-Progress-Erweiterung** im vorhandenen Timer-Eintrag: manuelle drei Fortschrittsstufen/Fundzahl, eigener Editor und HUD-Vorschau, X-/Y-Prozentposition. `/nova timers` → **Fortschritt**. Weiterhin elf kanonische Teilmodule, keine automatische Basiserkennung oder Persistenz. [CI 49818290460](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49818290460) **6/6 grün** auf 26.2/26.3, je 146 Welt-Assertions inklusive bisheriger Regressionen. [Quellen und Grenzen](provenance/progress-milestones.json). Die folgenden älteren Nachweise bleiben historisch.

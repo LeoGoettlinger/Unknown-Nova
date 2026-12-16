@@ -1,3 +1,15 @@
+# Fortsetzung: begrenzter Sound-Detector auf eigener Nova-Basis
+
+- [x] Vanilla-Listener statt zusätzlichem Mixin-/Packet-/Donorframework, begrenzte lokale räumliche Beobachtungen mit Range-/Kategorieguard.
+- [x] RAM-Verlauf/Grouping/Ablauf, native Verlauf-UI/leeren und eigene Nova-HUD-Karte/F1; Listener und Verlauf bei Disable/Weltwechsel aufräumen.
+- [x] Quellen/Hashes/Lizenzen/Teilumfang in `provenance/sound-detector.json`; kein Spieler-/Basisnachweis behauptet.
+- [x] Beide Minecraft-Ziele 26.2/26.3: Builds/JAR-Grenzen, 12 Suchen, 15 Screens und je 182 Welt-Assertions grün; echte Sounddispatches mit unabhängigem Listener. [CI 49831778642](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49831778642), Quellstand `58c1f839386007ee7e221c70abde3de304fbb7b1`, 6/6 Jobs.
+- [x] 215.655 generierte Core-Sound-/History-Assertions, 30 Client-Python + 124 Launcher-Python; alte exakte Profillayouts bewusst ablehnen und dokumentieren, keine Teilmigration.
+- [ ] Erweiterte Soundregeln/logische Routen/Evidence/Attribution und übrige Donut-Module; anschließend weitere Meteor-/LiquidBounce-Konsolidierung. Kein vollständiger Donorport.
+- [ ] Physische Eingabe/Audio, visuelle/Hardware-/Fremdmod-/Plattform-/externer Server-/Releaseabnahme; keine Gesamtfreigabe aus CI-Smoke ableiten.
+
+---
+
 # Fortsetzung: ein gemeinsamer expliziter lokaler Profilweg
 
 - [x] Donut-/Meteor-/LiquidBounce-Konfigfunktionen vergleichen, eigene begrenzte Nova-Snapshots für Settings/Favoriten/Timerdauern; keine Aktivierungen, Rest-/Laufzeiten oder automatischen Start-/Shutdown-Aktionen.

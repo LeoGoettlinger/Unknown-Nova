@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "canonical_id": "sound-detector",
-  "status": "implemented conservative local playback subset; fresh target build and real audio-dispatch tests pending",
+  "status": "implemented conservative local playback subset; both target builds and real vanilla dispatch tests passed",
   "license": "MIT (Donut behavior references); own Nova implementation GPL-3.0-only",
   "sources": [
     {
@@ -22,5 +22,26 @@
     "No cancellation or volume/options edits, no extra mixin or packet/event hooks, no server query/mod/backend, world scan, player/base attribution, guessed unknown/global coordinates, evidence scores or automated alerts. Self sounds may be included. Local playback coordinates are not proof of who caused a sound or a nearby base.",
     "Not a complete Donut Sound Detector or Meteor SoundBlocker port. Logical muted/filtered/suppressed events unavailable, no catalog/rules/zones/trust lists/entity identity/markers/chime/persistent history. Existing strict profiles from earlier setting layouts are not migrated and will be rejected rather than partially applied."
   ],
-  "evidence": null
+  "evidence": {
+    "source_commit": "58c1f839386007ee7e221c70abde3de304fbb7b1",
+    "ci_run": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49831778642",
+    "results": "all six jobs successful; both foundation and world PASS markers independently read from check annotations",
+    "runtime_jobs": {
+      "26.2": 153543414501,
+      "26.3": 153543414528
+    },
+    "world_assertions_per_target": 182,
+    "native_screens": 15,
+    "canonical_modules": 12,
+    "core_sound_assertions": 215655,
+    "local_python_tests": {
+      "client": 30,
+      "launcher": 124
+    },
+    "scope": [
+      "Real /playsound dispatch in disposable integrated singleplayer, independent vanilla listener verifies rejected range/category/disabled events were dispatched. Actual monotonic expiry, history clear/UI, F1 visibility, listener re-enable uniqueness and disconnect.",
+      "Generated core range combinations and bounded history edge cases, not actor attribution or separate gameplay scenarios. Existing profile/inventory/server-state/zoom/HUD regressions retained.",
+      "No audible physical speaker, physical input, muted logical route, GPU/pixel/foreign mod/external server/anti-cheat/native-platform/release acceptance. Diagnostic screenshots not visually inspected."
+    ]
+  }
 }

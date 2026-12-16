@@ -1,3 +1,18 @@
+# Sound Detector 0.2.0-port.8 · zwölf kanonische Einträge
+
+- **`-` → Suche „Sound Detector“ → Details → Sound-Verlauf**. Standardmäßig aus. Eigener Vanilla-Soundlistener, kein neuer Mixin/Packet-Hook oder Donorframework. Blockgeräusche und optional Entitykategorien, Reichweite 1–128 (Standard 64), zusätzlich durch Vanilla-Melderadius begrenzt.
+- Eigene Nova-HUD-Karte mit maximal vier Zeilen; nativer paginierter Verlauf, maximal 32 RAM-Einträge. Gleiches Sound-ID/Blockfeld innerhalb 250 ms gruppieren (Zähler maximal 999), Ablauf 1–30 Sekunden (Standard 8). Verlauf leeren ohne Playback abzubrechen. F1 blendet HUD aus; Deaktivieren/Weltwechsel entfernt Listener und leert Beobachtungen.
+- **Lokale räumliche Soundmeldungen sind kein Spieler-/Basisnachweis.** Eigene Geräusche möglich. Keine Actor-Identität, Weltabfrage, Regeln/Zonen/Evidence-Engine, Marker, Chime, Soundblockierung oder persistierter Verlauf. Kein vollständiger Donut-Sound-Detector. Stumme/unterdrückte logische Ereignisse werden nicht garantiert erfasst; kein Nachweis physisch hörbarer Lautsprecherausgabe.
+- **[CI 49831778642](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49831778642), Quellstand `58c1f839386007ee7e221c70abde3de304fbb7b1`: 6/6 Jobs erfolgreich**, beide Builds/JAR-Prüfungen und Laufzeittests für 26.2/26.3. Zwölf Modulsuchen, fünfzehn native Screens je mindestens 30 Frames, je **182 Welt-Assertions** einschließlich bestehender Regressionen. Beide Foundation-/World-PASS-Marker aus Check-Annotationen separat gelesen.
+- Neue reale `/playsound`-Tests im entbehrlichen Einzelspieler: unabhängiger zweiter Vanilla-Listener bestätigt auch verworfene Ereignisse; aktiviert/deaktiviert, Position, Reichweite, Kategorie, Verlauf-UI/leeren, tatsächlicher monotoner Ablauf, HUD/F1, erneute Registrierung ohne Duplikat und Disconnect. Keine manuell ausgelösten Modulcallbacks als Playback-Nachweis.
+- **215.655 neue reine Core-Assertions**, vorwiegend generierte Distanzkombinationen, außerdem Gruppierung/Cap/Expiry/Clock-/Thread-/Snapshot-Grenzen; direkt und verpflichtend über Gradle check. Keine 215.655 Gameplay-Szenarien. Lokal **30 Client-Python + 124 Launcher-Python** grün. Java-/Spieltests unter CI-JDK25, kein lokales Java. Screenshots als Diagnosen, hier nicht bildlich geprüft.
+- **Profilkompatibilität:** Das exakte Settings-/Favoritenlayout ist um Sound ergänzt. Alte port.7-Profile werden sicher abgelehnt, nicht teilweise geladen oder automatisch migriert. Alte Dateien bleiben beim fehlgeschlagenen Laden unverändert; für diesen Stand ein neues Profil unter neuem Namen speichern. Formatnummer 1 allein garantiert keine Layoutkompatibilität. Sound-Settings/Favorit sind speicherbar, Beobachtungen niemals.
+- Herkunft/Quellhashes/Teilumfang: [sound-detector.json](sound-detector.json). Physische Eingabe/Audio-/GPU-/Bild-/Fremdmod-/externer Server-/Anti-Cheat-/Plattform-/Releaseabnahme weiterhin offen; übrige Donor-Funktionen nicht als erledigt erklärt.
+
+Die folgenden Abschnitte dokumentieren ältere Quellstände; ihre Modulzahlen und Testergebnisse sind historisch.
+
+---
+
 # Lokale Profile 0.2.0-port.7 · weiterhin elf Module
 
 - Ein gemeinsamer eigener Nova-Profilweg statt paralleler Donut-/Meteor-/LiquidBounce-Konfigurationen: **`-` → Profile** oder `/nova profiles`. Verglichene Quellen/Hashes/Lizenzen und genaue Grenzen: `provenance/local-profiles.json`. Keine Donor-Serializer oder Remote-Konfigdienste übernommen.
