@@ -1,3 +1,58 @@
+# Neuer Modulblock: passive Beobachtungen
+
+**15 begrenzte kanonische Einträge** auf eigener Nova-Basis; kein vollständiger
+Donut-/Meteor-/LiquidBounce-Port. Zwei neue Module, standardmäßig aus:
+
+- **Staff Detector:** unter `-` → **Staff Detector → Details → Beobachtungen**
+  Namen oder vollständige UUIDs ausdrücklich hinzufügen. Ein Name wird erst durch
+  ein tatsächlich empfangenes eindeutiges Spielerprofil an dessen UUID gebunden.
+  Die Anzeige unterscheidet unbekannt, Profil empfangen, gemeldeten Spectator-Modus
+  und nicht mehr im empfangenen Profilbestand. **Kein Rang-/Staffbeweis und keine
+  Offline-/Vanish-Erkennung**, keine externen Namensabfragen oder aktiven Probes.
+- **Amethyst Scanner:** unter **Details → Beobachtungen → Amethyst-Funde**.
+  Geladener Würfel mit Radius 1–8 (Standard 4), höchstens 128 Positionen pro Tick.
+  Nur knospender Amethyst und volle Cluster; Gesamtzahl sowie nächste 32 Funde
+  als Koordinatenliste, ausdrücklich lokal kopierbar. Keine ESP-Boxen, Palette-/
+  Licht-/Bypass-/ANBS+- oder Geoden-/Basiserkennung. Keine Chunk-Ladeanforderung.
+- **Gemeinsame Ansicht:** Liste, Profiländerungsverlauf und Funde mit Blättern,
+  Entfernen/Verlauf leeren. In einer Welt auch `/nova observe`. Öffnen schaltet
+  keine Module ein und sendet nichts in den Chat. Namen/Koordinaten sind in der
+  Ansicht sichtbar; HUD Privacy anonymisiert diese Ansicht nicht.
+
+Staff-Liste maximal 32 Mitglieder, Verlauf maximal 64 Änderungen, empfangener
+Profilbestand maximal 1.024. Profile werden standardmäßig alle 20 Ticks gelesen.
+Beim Ausschalten verschwinden Beobachtungen und Scanergebnisse; die ausdrücklich
+eingegebene Liste bleibt bis zum **Weltobjektwechsel/Disconnect/Beenden** im RAM.
+Dann wird auch sie gelöscht, also derzeit keine serverübergreifende/persistente Liste.
+
+Zum vollständigen Scan kurz stehen bleiben: am maximalen Radius bis zu 39 Ticks.
+Bewegung in einen anderen Block oder Radiuswechsel verwirft die bisherige Messung;
+sonst neue Messung nach standardmäßig 40 Ticks Pause. Ein Ergebnis ist eine
+zeitversetzte Stichprobe, keine atomare oder dauernd aktuelle Weltaufnahme.
+
+Nur drei Integer-Einstellungen und zwei Favoritenschlüssel kommen zum vorhandenen
+expliziten Profilformat hinzu – **keine Namen, UUIDs, Koordinaten oder Verläufe**.
+Alte Profile mit anderem exaktem Settinglayout werden vor Änderungen vollständig
+abgelehnt; neue Profile ausdrücklich speichern. Kein Auto-Load/-Save/-Enable.
+
+**Gemeinsam geprüft:** [CI 49882564782](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49882564782),
+Quellstand `3df7e044a0725bf36288fbc75fb9c300d9fef34a`: **11/11 ausgewählte Jobs grün**.
+Nur Profil-/Umgebungsverträge (97/58.673 Assertions, überwiegend generierte
+Geometrie, nicht entsprechend viele Spielszenarien), beide Builds/JAR-Grenzen,
+15 Suchen/21 native Screens und je **274 Welt-Assertions** für 26.2/26.3.
+Beide neuen Beobachtungs-PASS-Marker aus beiden Standalone-Checks separat gelesen.
+Beide Distributionspfade und echte Linux-Launcher→Welt-/netzwerkisolierte Offline-
+Neustartschritte erfolgreich; deren Schrittstatus geprüft, native Rohlogs/Artefakte
+hier nicht heruntergeladen. Lokal 40 Client-Quell-, 6 Release-Builder- und 31 CI-
+Auswahlprüfungen bestanden. Unbetroffene Drei-OS-Launcher-/CDN-Matrix ausgelassen.
+Synthetische Eingaben/Software-Rendering; keine physische Eingabe-/Clipboard-/
+DPI-/GPU-/Windows-/macOS-Spiel-/Konto-/Release- oder Gesamtfreigabe.
+Quellen, Grenzen und genaue Evidenz: [passive-observations.json](../provenance/passive-observations.json).
+Der Spectre-abgeleitete Donut-Amethystscanner wurde nur zum Abgrenzen offener
+Modi geprüft, **nicht integriert**; die feste geladene Blocksuche ist eigener Code.
+
+---
+
 # Fortschritts-HUD: präzise verschieben und optional einrasten
 
 **Bedienung:** `-` → **Progress Timers → Details → Fortschritt → Vorschau**.
