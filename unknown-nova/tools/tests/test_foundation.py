@@ -204,7 +204,7 @@ class InventoryFeatureContracts(unittest.TestCase):
 
     def test_inventory_runtime_probe_does_not_claim_actual_inventory_actions(self):
         smoke=(ROOT/'fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['"auto-totem"','"auto-replenish"','inventoryFeatures().attempts()!=0','Component mismatch guard','Stack count guard']:
+        for token in ['"auto-totem"','"auto-replenish"','inventoryFeatures().attempts()!=0','Empty component guard','Empty stack guard']:
             self.assertIn(token,smoke)
         self.assertIn('NOT physical input/world/gameplay/render acceptance',smoke)
         config=json.loads((ROOT/'fabric/src/main/resources/nova-client.mixins.json').read_text())

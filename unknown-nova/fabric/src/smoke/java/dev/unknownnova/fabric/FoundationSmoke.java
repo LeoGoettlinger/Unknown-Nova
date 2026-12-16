@@ -129,23 +129,22 @@ public final class FoundationSmoke implements ClientModInitializer {
                     nova.visualFeatures().worldChanged(); // Simulated cleanup, NOT an actual world change.
                     layers.forEach(layer->layer.extractRenderState(null,null));
                     if(calls[0]!=7 || modules.state("hud-privacy")!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Privacy cleanup delegation");
-                    stage="inventory-no-world-and-stack-guards";
+                    stage="inventory-no-world-and-empty-stack-guards";
                     if(nova.inventoryFeatures().attempts()!=0)throw new IllegalStateException("Inventory click without a world");
-                    var reserve=new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE,64);
-                    var low=new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE,4);
-                    if(!InventoryModules.compatible(reserve,low) || InventoryModules.sameStack(reserve,low))throw new IllegalStateException("Stack count guard");
-                    var named=reserve.copy();named.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,net.minecraft.network.chat.Component.literal("Test-only name"));
-                    if(InventoryModules.compatible(reserve,named))throw new IllegalStateException("Component mismatch guard");
-                    if(!InventoryModules.sameStack(reserve,reserve.copy()))throw new IllegalStateException("Stack snapshot guard");
+                    // 26.2/26.3 item default components are bound by a world connection.
+                    // Constructing ordinary STONE stacks here is NOT a valid no-world fixture.
+                    // Do not fake registry binding: nonempty count/component tests need a world.
+                    if(InventoryModules.compatible(net.minecraft.world.item.ItemStack.EMPTY,net.minecraft.world.item.ItemStack.EMPTY))throw new IllegalStateException("Empty component guard");
                     if(!InventoryModules.sameStack(net.minecraft.world.item.ItemStack.EMPTY,net.minecraft.world.item.ItemStack.EMPTY))throw new IllegalStateException("Empty stack guard");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nine-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, eight themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and actual ItemStack component/count guards; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nine-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, eight themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);
             }catch(Exception error){
                 done=true;
                 System.err.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_FAIL: "+error.getClass().getSimpleName()+" detail="+error.getMessage()+" stage="+stage+" ticks="+ticks+" frames="+frames+" phase="+phase);
+                error.printStackTrace();
                 client.stop();
             }
         });
