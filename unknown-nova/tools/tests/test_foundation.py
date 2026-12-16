@@ -168,3 +168,11 @@ class VisualFeatureContracts(unittest.TestCase):
         self.assertIn('Hände, Chat, Inventar bleiben sichtbar',code)
         smoke=(ROOT/'fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
         for token in ['Disabled privacy delegation','Enabled privacy suppression','Privacy cleanup delegation','Gamma restoration','LightmapRenderStateExtractor']:self.assertIn(token,smoke)
+
+    def test_display_setup_retries_downloads_and_preserves_failure_diagnostics(self):
+        workflow=(REPO/'.github/workflows/build.yml').read_text()
+        self.assertIn('Acquire::Retries=3 update',workflow)
+        self.assertIn('Acquire::Retries=3 install',workflow)
+        self.assertIn('::error::Virtual-display setup failed:',workflow)
+        self.assertIn('${{ runner.temp }}/nova-display-setup.log',workflow)
+        self.assertNotIn('continue-on-error',workflow)

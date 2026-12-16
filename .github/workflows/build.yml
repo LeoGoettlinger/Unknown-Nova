@@ -87,7 +87,19 @@ jobs:
           gradle-version: '9.8.0'
           cache-read-only: false
       - name: Disposable virtual display (NOT physical hardware acceptance)
-        run: sudo apt-get update && sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libasound2t64
+        run: |
+          # Transient mirror failures must fail closed, but retain bounded diagnostics.
+          log="$RUNNER_TEMP/nova-display-setup.log"
+          if ! (sudo apt-get -o Acquire::Retries=3 update && sudo apt-get -o Acquire::Retries=3 install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libasound2t64) > "$log" 2>&1; then
+            python3 - "$log" <<'PYTHON'
+          import pathlib, sys
+          text=pathlib.Path(sys.argv[1]).read_text(errors='replace')[-12000:]
+          for start in range(0,len(text),3000):
+              part=text[start:start+3000].replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+              print('::error::Virtual-display setup failed: '+part)
+          PYTHON
+            exit 1
+          fi
       - name: Real Minecraft startup and native screen/search roundtrip (no world)
         working-directory: unknown-nova
         run: |
@@ -105,6 +117,7 @@ jobs:
         with:
           name: nova-foundation-runtime-${{ matrix.target }}-NO-WORLD-NOT-A-RELEASE
           path: |
+            ${{ runner.temp }}/nova-display-setup.log
             ${{ runner.temp }}/nova-foundation-smoke.log
             unknown-nova/ci-command.log
             unknown-nova/fabric/run/smoke/${{ matrix.target }}/logs/latest.log
