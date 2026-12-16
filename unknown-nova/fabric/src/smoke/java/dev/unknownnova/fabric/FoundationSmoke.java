@@ -33,12 +33,37 @@ public final class FoundationSmoke implements ClientModInitializer {
         ((Setting<T>)definition.settings().stream().filter(s->s.id().equals(setting)).findFirst().orElseThrow()).set(value);
     }
     private static net.minecraft.client.input.MouseButtonEvent pointer(double x,double y,int button){
-        return new net.minecraft.client.input.MouseButtonEvent(x,y,new net.minecraft.client.input.MouseButtonInfo(button,0));
+        return pointer(x,y,button,false);
+    }
+    private static net.minecraft.client.input.MouseButtonEvent pointer(double x,double y,int button,boolean shift){
+        return new net.minecraft.client.input.MouseButtonEvent(x,y,new net.minecraft.client.input.MouseButtonInfo(button,shift?1:0));
+    }
+    private void testProgressPrecision(ProgressScreen.Preview preview){
+        var progress=timers.milestones();var initial=progress.layout(preview.width,preview.height);
+        if(!preview.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT,0,0))
+            || progress.layout(preview.width,preview.height).x()!=initial.x()+1 || progress.yPercent()!=62.3)throw new IllegalStateException("Arrow must move one logical GUI pixel without other-axis drift");
+        int before=progress.layout(preview.width,preview.height).x();
+        preview.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_LEFT,0,1));
+        if(progress.layout(preview.width,preview.height).x()!=before-10)throw new IllegalStateException("Shift arrow must move ten logical GUI pixels");
+        progress.setXPercent(1);progress.setYPercent(1);var near=progress.layout(preview.width,preview.height);
+        double x=near.x()+8,y=near.y()+8;
+        if(!pointer(x,y,0,true).hasShiftDown())throw new IllegalStateException("Invalid synthetic Shift modifier fixture");
+        preview.mouseClicked(pointer(x,y,0,true),false);preview.mouseReleased(pointer(x,y,0,true));
+        if(progress.xPercent()!=1 || progress.yPercent()!=1)throw new IllegalStateException("Shift click must not snap without a drag");
+        preview.mouseClicked(pointer(x,y,0),false);
+        preview.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT,0,0));
+        if(progress.xPercent()!=1 || progress.yPercent()!=1)throw new IllegalStateException("Arrow must not interleave with an active mouse gesture");
+        double centerX=(preview.width-near.width())/2d,centerY=(preview.height-near.height())/2d;
+        var destination=pointer(centerX+8+2,centerY+8+2,0,true);
+        preview.mouseDragged(destination,20,20);preview.mouseReleased(destination);
+        if(progress.xPercent()!=50 || progress.yPercent()!=50)throw new IllegalStateException("Shift drag/release must commit exact normalized centers");
+        progress.setXPercent(37.7);progress.setYPercent(62.3);
+        System.out.println("UNKNOWN_NOVA_PROGRESS_PRECISION_SCREEN_PASS: actual native KeyEvent/MouseButtonEvent handlers; one/ten logical GUI pixel steps, exact Shift-snapped center, no Shift-click drift or mixed mouse/key gesture; synthetic input, not physical keyboard/mouse/DPI approval");
     }
     private void testProgressDrag(net.minecraft.client.Minecraft client){
         stage="progress-preview-real-screen-mouse-dispatch";
         var progress=timers.milestones();progress.setXPercent(37.7);progress.setYPercent(62.3);
-        var preview=(ProgressScreen.Preview)screen;var start=progress.layout(screen.width,screen.height);
+        var preview=(ProgressScreen.Preview)screen;testProgressPrecision(preview);var start=progress.layout(screen.width,screen.height);
         double x=start.x()+7.25,y=start.y()+9.5;
         if(preview.mouseClicked(pointer(x,y,1),false) || preview.mouseClicked(pointer(-1,-1,0),false))throw new IllegalStateException("Only left press inside HUD may begin dragging");
         if(!preview.mouseClicked(pointer(x,y,0),false) || !preview.mouseReleased(pointer(x,y,0)))throw new IllegalStateException("Preview did not handle left press/release");

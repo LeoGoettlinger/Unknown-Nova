@@ -58,6 +58,14 @@ public final class ProfileContracts {
             manager.load("testing");check(Arrays.equals(desired,manager.snapshot()));check(!fixture.timers.active() && !fixture.timers.timers().running(0));
             var restarted=new Fixture(temp.resolve("profiles"));check(!restarted.flag.value() && restarted.favorites.isEmpty());restarted.manager.load("testing");check(Arrays.equals(desired,restarted.manager.snapshot()));
             check(restarted.timers.milestones().xPercent()==100 && restarted.timers.milestones().yPercent()==100 && !restarted.timers.active());
+            var precision=new Fixture(temp.resolve("precision"));var fine=precision.timers.milestones();
+            fine.positionAt(480,300,134,90,true);fine.nudge(480,300,1,10);
+            byte[] fineSnapshot=precision.manager.snapshot();
+            check(!Files.exists(temp.resolve("precision")) && !precision.timers.active());
+            check(ProfileCodec.decode(fineSnapshot).keySet().equals(ProfileCodec.decode(initial).keySet())); // same old profile schema/keys
+            precision.manager.save("fine",false);
+            var loadedFine=new Fixture(temp.resolve("precision"));loadedFine.manager.load("fine");
+            check(Arrays.equals(fineSnapshot,loadedFine.manager.snapshot()) && !loadedFine.timers.active() && !loadedFine.timers.timers().running(0));
             fixture.registry.enable("example");rejects(()->manager.load("testing"));check(fixture.registry.state("example")==ModuleRegistry.State.ENABLED);
             manager.disableAll();check(fixture.registry.state("example")==ModuleRegistry.State.DISABLED);
             fixture.registry.enable("progress-timers");fixture.timers.start(0);byte[] running=manager.snapshot();check(Arrays.equals(running,desired));rejects(()->manager.apply(initial));check(fixture.timers.active() && fixture.timers.timers().running(0));manager.disableAll();

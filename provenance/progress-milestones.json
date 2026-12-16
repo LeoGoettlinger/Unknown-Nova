@@ -86,5 +86,19 @@
         "native launcher/installer/CDN or launcher-to-game matrix"
       ]
     }
+  },
+  "own_preview_precision_extension": {
+    "implementation": "Own optional edge/center magnetic band and keyboard displacement on existing normalized fields; no donor snapper/editor copied.",
+    "behavior": [
+      "Arrow keys move one logical GUI pixel; Shift+arrows move ten. Control/Alt combinations delegate; arrows are consumed without movement during an active mouse gesture.",
+      "Hold Shift while actually dragging to snap each axis independently to viewport travel minimum, center or maximum. Maximum six logical GUI pixels; band shrinks to one quarter of travel for small viewports. Exact-distance ties choose the lower percentage.",
+      "Shift click/release without movement does not edit or snap. Snapped center stores exactly 50 percent even when the unsnapped pixel layout already looks centered.",
+      "Unmodified drag remains free; release commits current Shift mode, existing close/resize/focus cancellation remains unchanged. No new profile keys, no automatic file write, module enable or timer action."
+    ],
+    "limits": [
+      "No scaling, grid/other-HUD snapping, new registry entry, or donor HUD framework.",
+      "Synthetic native handlers and generated geometry are not physical keyboard/mouse, repeat-rate, OS-focus, DPI or GPU acceptance."
+    ],
+    "evidence": "Seven targeted progress/profile source checks successful. Selected timer/milestone/profile contracts, both builds and native no-world preview checks pending; no installer or inventory/server-world rerun."
   }
 }

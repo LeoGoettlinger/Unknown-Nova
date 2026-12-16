@@ -8,6 +8,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
 
 /** Own native manual progress editor; no donor widgets, shader, assets or disk state. */
 final class ProgressScreen extends Screen {
@@ -59,12 +60,22 @@ final class ProgressScreen extends Screen {
             return super.mouseClicked(event,doubled);
         }
         @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){
-            if(event.button()==0 && drag.move(width,height,event.x(),event.y()))return true;
+            if(event.button()==0 && drag.move(width,height,event.x(),event.y(),event.hasShiftDown()))return true;
             return super.mouseDragged(event,dx,dy);
         }
         @Override public boolean mouseReleased(MouseButtonEvent event){
-            if(event.button()==0 && drag.finish(width,height,event.x(),event.y()))return true;
+            if(event.button()==0 && drag.finish(width,height,event.x(),event.y(),event.hasShiftDown()))return true;
             return super.mouseReleased(event);
+        }
+        @Override public boolean keyPressed(KeyEvent event){
+            if(!event.hasControlDown() && !event.hasAltDown() && (event.isLeft() || event.isRight() || event.isUp() || event.isDown())){
+                if(!drag.active()){
+                    int step=event.hasShiftDown()?10:1;
+                    module.milestones().nudge(width,height,event.isLeft()?-step:event.isRight()?step:0,event.isUp()?-step:event.isDown()?step:0);
+                }
+                return true; // never interleave a keyboard edit with an unfinished mouse gesture
+            }
+            return super.keyPressed(event);
         }
         @Override public void removed(){drag.cancel();super.removed();}
         @Override public void tick(){if(drag.active() && !minecraft.isWindowActive())drag.cancel();super.tick();}
@@ -80,7 +91,7 @@ final class ProgressScreen extends Screen {
                 g.fill(x,y,x+1,y+h,color);g.fill(x+w-1,y,x+w,y+h,color);
             }
             // No automatic activation/start: this is a view of the current session state only.
-            g.text(font,font.plainSubstrByWidth(drag.active()?"ZIEHEN · Loslassen: übernehmen · Esc: abbrechen":"VORSCHAU · HUD mit linker Maus ziehen · Esc: zurück",Math.max(1,width-16)),8,bounds.y()+bounds.height()>height-24?8:height-12,NovaTheme.TEXT);
+            g.text(font,font.plainSubstrByWidth(drag.active()?"ZIEHEN · Shift: einrasten · Esc: abbrechen":"Pfeile: 1 px · Shift+Pfeile: 10 px · Shift+Ziehen: einrasten · Esc: zurück",Math.max(1,width-16)),8,bounds.y()+bounds.height()>height-24?8:height-12,NovaTheme.TEXT);
             super.extractRenderState(g,mx,my,delta);
         }
         @Override public void onClose(){drag.cancel();minecraft.gui.setScreen(back);}

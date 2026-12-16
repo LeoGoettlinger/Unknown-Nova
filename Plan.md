@@ -1,3 +1,13 @@
+# Fortsetzung: präzise HUD-Positionierung im vorhandenen Modul
+
+- Pfeiltasten verschieben die Vorschau um 1 logischen GUI-Pixel, Shift+Pfeile um 10. Während eines laufenden Mauszuges keine vermischten Tastatureingriffe; Ctrl/Alt bleiben delegiert.
+- Shift+Ziehen rastet an Rand/Mitte ein: maximal 6 GUI-Pixel Magnetband, bei sehr kurzen Achsen proportional kleiner; gleiche Distanz deterministisch zur kleineren Prozentposition. Keine implizite Magnetwirkung ohne Shift.
+- Shift-Klick ohne Zug bleibt wirkungslos; Mitte wird exakt als 50 % gespeichert. Keine neuen Settings-/Profilfelder, automatische Speicherung oder Timeraktivierung.
+- Gezielte Vorprüfung: 7 Progress-/Profil-Quellprüfungen bestanden. Neue Core-/native UI-Nachweise für beide Zielversionen ausstehend; keine erneuten Inventar-/Server-Welten, Launcher-, Installer- oder CDN-Tests.
+- Skalierung, freie Gestaltung und Raster-/Mehr-HUD-Layout bleiben offen. Weiterhin 13 kanonische begrenzte Einträge, kein vollständiger Donorport.
+
+---
+
 # Fortsetzung: Fortschritts-HUD direkt positionieren
 
 - Eigener Drag-Controller im vorhandenen `progress-timers`-Eintrag; keine neue Modul-ID, kein Donor-HUD-Framework.

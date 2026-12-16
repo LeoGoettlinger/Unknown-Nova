@@ -27,3 +27,16 @@ class ProgressDragContracts(unittest.TestCase):
         smoke=(ROOT/'fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
         for token in ['UNKNOWN_NOVA_PROGRESS_DRAG_SCREEN_PASS:','preview.mouseClicked','preview.mouseDragged','preview.mouseReleased','preview.onClose()','preview.resize','testProgressDrag(client)']:
             self.assertIn(token,smoke)
+
+    def test_precision_uses_platform_key_semantics_and_unchanged_profile_layout(self):
+        model=(ROOT/'core/src/main/java/dev/unknownnova/core/features/timers/ProgressMilestones.java').read_text()
+        self.assertEqual(model.count('=Setting.'),4)
+        for token in ['snapPercent(', 'Math.min(6,travel/4d)', 'travel*(percent/100d)', 'if(moved)progress.positionAt(', 'public void nudge(']:self.assertIn(token,model)
+        screen=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/ProgressScreen.java').read_text()
+        for token in ['boolean keyPressed(KeyEvent event)', 'event.isLeft()', 'event.isRight()', 'event.isUp()', 'event.isDown()', 'event.hasShiftDown()?10:1', 'if(!drag.active())', '!event.hasControlDown() && !event.hasAltDown()']:self.assertIn(token,screen)
+        smoke=(ROOT/'fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
+        self.assertIn('UNKNOWN_NOVA_PROGRESS_PRECISION_SCREEN_PASS:',smoke)
+        self.assertIn('testProgressPrecision(preview)',smoke)
+        profiles=(ROOT/'core/src/test/java/dev/unknownnova/core/ProfileContracts.java').read_text()
+        self.assertIn('same old profile schema/keys',profiles)
+        self.assertIn('Arrays.equals(fineSnapshot,loadedFine.manager.snapshot())',profiles)

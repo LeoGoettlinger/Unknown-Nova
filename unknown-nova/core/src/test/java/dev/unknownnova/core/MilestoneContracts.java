@@ -54,8 +54,43 @@ public final class MilestoneContracts {
         check(gesture.begin(480,300,5,5));gesture.finish(480,300,300,200);
         check(!module.active() && !timers.running(0) && timers.durationSeconds(0)==3600 && module.definition().settings().size()==4);
     }
+    private static void snapAndNudgeContracts(){
+        var state=new ProgressMilestones();state.setCompleted(2);state.setBases(19);
+        state.setXPercent(37.7);state.setYPercent(62.3);var initial=state.layout(480,300);
+        state.nudge(480,300,1,0);check(state.layout(480,300).x()==initial.x()+1 && state.yPercent()==62.3);
+        state.nudge(480,300,-1,0);check(state.layout(480,300).x()==initial.x());
+        state.nudge(480,300,0,10);check(state.layout(480,300).y()==initial.y()+10);
+        state.setXPercent(0);state.setYPercent(100);state.nudge(480,300,-10,10);check(state.xPercent()==0 && state.yPercent()==100);
+        rejects(()->state.nudge(480,300,11,0));rejects(()->state.nudge(480,300,0,-11));
+        state.positionAt(480,300,4+5.9,88+5.9,true);check(state.xPercent()==0 && state.yPercent()==50);
+        state.positionAt(480,300,4+6.1,88+6.1,true);check(state.xPercent()>0 && state.yPercent()>50); // outside magnetic band
+        state.setXPercent(49.99);state.setYPercent(49.99);state.positionAt(480,300,132,88,true);
+        check(state.xPercent()==50 && state.yPercent()==50); // exact normalized center, even if rounded pixels already match
+        state.positionAt(480,300,260-5,172-5,true);check(state.xPercent()==100 && state.yPercent()==100);
+        state.positionAt(480,300,4+3,4+3,false);check(state.xPercent()>0 && state.yPercent()>0); // no implicit snapping
+        state.positionAt(244,160,9,4,true);check(state.xPercent()==0); // two equally close anchors: lower wins
+        for(double bad:new double[]{Double.NaN,Double.NEGATIVE_INFINITY,Double.POSITIVE_INFINITY})rejects(()->state.positionAt(480,300,bad,4,true));
+        var drag=new ProgressMilestones.Drag(state);state.setXPercent(1);state.setYPercent(1);var near=state.layout(480,300);
+        check(drag.begin(480,300,near.x()+8,near.y()+8));check(drag.finish(480,300,near.x()+8,near.y()+8,true));
+        check(state.xPercent()==1 && state.yPercent()==1); // Shift-click is NOT a drag
+        check(drag.begin(480,300,near.x()+8,near.y()+8));check(drag.finish(480,300,132+8+2,88+8+2,true));
+        check(state.xPercent()==50 && state.yPercent()==50);
+        var center=state.layout(480,300);check(drag.begin(480,300,center.x()+8,center.y()+8));
+        drag.move(480,300,4+8+2,4+8+2,true);check(state.xPercent()==0 && state.yPercent()==0);drag.cancel();
+        check(state.xPercent()==50 && state.yPercent()==50); // snapping shares gesture rollback
+        for(int w:new int[]{1,216,217,218,219,224,225,480,Integer.MAX_VALUE})for(int h:new int[]{1,124,125,132,240,Integer.MAX_VALUE}){
+            state.setXPercent(37.7);state.setYPercent(62.3);var bounds=state.layout(w,h);
+            int mx=Math.min(4,(w-bounds.width())/2),my=Math.min(4,(h-bounds.height())/2);
+            int tx=w-bounds.width()-2*mx,ty=h-bounds.height()-2*my;
+            state.positionAt(w,h,mx+tx/2d,my+ty/2d,true);
+            check(state.xPercent()==(tx==0?37.7:50) && state.yPercent()==(ty==0?62.3:50));
+            state.nudge(w,h,10,10);var nudged=state.layout(w,h);
+            check(nudged.x()>=0 && nudged.y()>=0 && (long)nudged.x()+nudged.width()<=w && (long)nudged.y()+nudged.height()<=h);
+        }
+        check(state.completed()==2 && state.bases()==19 && state.settings().size()==4);
+    }
     public static void main(String[] args)throws Exception{
-        dragContracts();
+        dragContracts();snapAndNudgeContracts();
         var state=new ProgressMilestones();
         check(state.completed()==0 && state.bases()==0 && state.xPercent()==0 && state.yPercent()==0);
         for(int n=0;n<=3;n++){

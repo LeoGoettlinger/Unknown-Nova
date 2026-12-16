@@ -44,7 +44,7 @@
     "freecam",
     "fly",
     "auto-builder",
-    "progress-bar advanced appearance/scale/snapping",
+    "progress-bar advanced appearance/scale/grid or other-HUD snapping",
     "name-hider",
     "hotbar-privacy",
     "profiles advanced metadata/import/export/keybinds"
@@ -61,7 +61,8 @@
     "manual progress editor / disabled-module HUD preview / normalized HUD positioning",
     "explicit local Nova profiles for settings/favorites/durations; no activation state or auto-load",
     "shared settings pagination for short viewports",
-    "direct progress-HUD preview drag, bounded normalized position, unfinished-gesture rollback; explicit existing profile persistence"
+    "direct progress-HUD preview drag, bounded normalized position, unfinished-gesture rollback; explicit existing profile persistence",
+    "progress preview arrow nudges and optional Shift edge/center snapping; unchanged normalized profile fields"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses."
 }
