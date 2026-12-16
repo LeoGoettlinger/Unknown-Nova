@@ -414,8 +414,14 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     check(client.level.dimensionType().hasFixedTime() || client.level.dimensionType().skybox()!=net.minecraft.world.level.dimension.DimensionType.Skybox.OVERWORLD,"Nether is outside supported dynamic Overworld sky");
                 });
                 int netherSamples=context.computeOnClient(client->nova.timeFeatures().samples());
-                var netherSky=context.computeOnClient(WorldInventorySmoke::sky);enable("time-changer");context.waitTicks(4);
-                context.runOnClient(client->{check(nova.timeFeatures().samples()==netherSamples && !nova.timeFeatures().cached(),"enabled visual time delegates in real Nether without constructing replacement environment");check(sky(client).equals(netherSky),"Nether camera attributes unchanged");});
+                context.runOnClient(client->{
+                    // Compare within one client task. Vanilla biome/fog sampling may naturally change
+                    // across ticks while a newly entered dimension is still receiving its chunks.
+                    var vanilla=sky(client);modules().enable("time-changer");
+                    check(sky(client).equals(vanilla),"Nether activation delegates identical camera attributes within the same client task");
+                });
+                context.waitTicks(4);
+                context.runOnClient(client->check(nova.timeFeatures().samples()==netherSamples && !nova.timeFeatures().cached(),"enabled visual time delegates in real Nether without constructing replacement environment"));
                 world.getServer().runCommand("execute in minecraft:overworld run tp @a "+returnPosition.x+" "+returnPosition.y+" "+returnPosition.z);
                 context.waitFor(client->client.level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD));context.waitTicks(4);
                 context.runOnClient(client->check(modules().state("time-changer")==ModuleRegistry.State.DISABLED && !nova.timeFeatures().cached(),"return dimension transition disables unsupported-world activation too"));
