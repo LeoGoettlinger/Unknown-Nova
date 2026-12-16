@@ -15,6 +15,22 @@
 
 **Neuer Entwicklungsnachweis:** Der zustimmungspflichtige Modrinth-CDN-Download wurde mit einer echten öffentlichen, vorab gepinnten JAR über native IPC und anschließendem deaktiviertem Offline-Neustart auf Windows, Linux und macOS geprüft ([CI 48369521972](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48369521972)). Keine Modausführung oder allgemeine Pack-/Proxy-/Bedienungsfreigabe daraus ableiten. Öffentliche Previewinstaller bleiben unverändert.
 
+## Minecraft-Ziel beim Start wählen
+
+```text
+unknown-nova-launcher --minecraft-target=26.2
+unknown-nova-launcher --minecraft-target=26.3
+```
+
+Ohne Argument bleibt 26.2 aktiv. Zielauswahl gilt für den gesamten Prozess, nicht
+als Live-Umschalter. 26.3 verwendet `UnknownNovaLauncher/targets/26.3` mit eigener
+Installation, eigenen Profilen/Einstellungen/Welten und eigenem OS-Kontospeicherdienst.
+Keine automatische Übernahme von 26.2-Welten oder Modpacks. Der neue 26.3-Pfad ist
+**experimentell** und startet ausschließlich verwaltete Nova-/Fabric-API-Dateien;
+Zusatzmods und Packwerkzeuge bleiben dort ausdrücklich gesperrt. Das Vorhandensein
+dieses Quellpfads oder seiner CI-Proben bedeutet keinen veröffentlichten oder
+vollständig abgenommenen Release. Siehe [aktuellen Nachweisstand](STATUS.md).
+
 ## LiquidLauncher-Funktionsübernahme: Mods, Modpacks und Reparatur
 
 **Ja: LiquidLauncher ist die vorhandene Basis.** Zusätzlich zum schon aktiven Minecraft-/Java-/Authentifizierungskern sind jetzt die Konzepte für eigene Mods und optionale Modzustände in den Nova-Pfad adaptiert. [Quellgenauer Abgleich, Bedienung, Sicherheitsgrenzen und noch offene Upstream-Funktionen](UPSTREAM-REUSE.md).
