@@ -2,10 +2,10 @@
 
 **Der Launcher ist noch nicht vollständig abgeschlossen.** Die neueste Nutzerentscheidung verlangt parallel ein unabhängiges Clientgrundgerüst; der frühere Modulstopp ist damit für diesen Neubau aufgehoben. Diese Übersicht trennt Implementierung, automatisierte Nachweise und offene Eigentümerabnahmen; die langen Abschnitte in `VALIDATION.md` sind historische Einzelstände.
 
-## Vorrangiger Stand: unabhängiger Clientreset
+## Vorrangiger Stand: unabhängiger Client nach dem Reset
 
 - Launcher/LiquidLauncher bleibt erhalten. Neue Clientdistributionen benötigen **Schema 2**; Schema 1 wird beim Katalog-/Installations-/Startpfad abgewiesen, nicht still migriert. Bestehende Benutzerdateien bleiben erhalten. Öffentliche Altpreviews und bereits installierte alte Launcher werden dadurch nicht nachträglich verändert.
-- Eigenes Clientgrundgerüst statt früherer Basis. Noch 0 Donor-Module. Beide neuen Zielbuilds und frische Start-/UI-Smokes unter Linux-Softwaregrafik erfolgreich (Foundation-CI `49645377736`, Quellstand `8fdf050`). Keine Welt-/Donor-/Hardware-/Releasefreigabe und kein neuer 26.3-Launcher-Installationspfad daraus abgeleitet. Alte Spieltests bleiben getrennt.
+- Eigene Nova-Basis inzwischen bei **0.2.0-port.9 mit 13 kanonischen, überwiegend begrenzten Feature-Implementierungen**, nicht bei einem vollständigen Donut-/Meteor-/LiquidBounce-Port. [Client-CI 49837657019](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49837657019), Quellstand `c6f2852efa52a42bb3d01ea2b09c8a4011794759`: beide getrennten 26.2-/26.3-Builds/JAR-Grenzen, 16 native Screens und je 215 Welt-Assertions grün. **Kein Nachweis der Installation/des Updates/Starts dieser neuen Clientartefakte über den Launcher**; kein neuer 26.3-Launcherpfad oder Hardware-/Produktionsrelease daraus abgeleitet. [Aktueller Clientstatus](../unknown-nova/STATUS.md), [offene Module](../provenance/module-worklist.json). Alte Launcher-/Spieltests bleiben getrennt.
 - Client-/Preview-/Launcher-Publikationsworkflows während des Neustarts ausdrücklich fail-closed. Keine alten Releaseartefakte automatisch als neue Basis verteilen.
 - Aktuelle lokale Resetprüfungen: 144 Node + 124 Launcher-Python + 8 neue Foundation-Python erfolgreich, UI-Build erfolgreich, npm audit 0. Neue Rust-Schema-Sperre und unveränderter aktiver Launcher zusätzlich in echter 3-OS-CI erfolgreich: [Lauf 49633856458](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49633856458), Quellstand `1c682cddd636f0866f40002bebba8345a5599140`, Linux `152862310272`, Windows `152862310646`, macOS `152862310372`, Zielverfügbarkeit `152862309616` jeweils erfolgreich. Enthält Core-/Compiler-/native UI-/Debugpaketprüfungen; keine Produktionssignierung, Kontofreigabe oder neue Client-/Weltfreigabe.
 
@@ -35,7 +35,7 @@
 
 - Allgemeine Fabric-Versionsbereichs-/Abhängigkeitsauflösung, vollständige Konfliktbehandlung und breitere Update-/Packabdeckung. Die exakte Sammlungsprüfung und die neue konservative Offline-Deklarationsdiagnose sind kein allgemeiner Solver.
 - Weiterer `.mrpack`-Umfang jenseits der nun unterstützten Index-ZIPs in resourcepacks/shaderpacks (z. B. andere Nicht-JAR-Indexdateien). Kein beliebiges fremdes Pack und keine Ressource/Shader als kompatibel freigegeben. Reale neue ZIP-CDN-Übertragung bleibt getrennt von den lokalen HTTP-/Dateikopierfixtures nachzuweisen.
-- Minecraft **26.3**: Ziel, kein freigegebener Port. Vorhandene Upstream-Artefakte beweisen keine Nova-Kompatibilität.
+- **Launcherpfad für Minecraft 26.3** und End-to-End-Auslieferung des neuen Schema-2-Clients für beide Ziele: nicht freigegeben. Der neue Mod besteht zwar getrennte 26.2-/26.3-CI-Builds und Welt-Smokes; das ersetzt keinen Launcher-Installations-/Update-/Offline-Neustart-Nachweis mit diesen Artefakten.
 - Weitere Upstream-Marktplatz-/Addonfunktionen nur nach tatsächlicher Prüfung; keine fremden Premiumdienste oder ungeprüften Erweiterungen anschließen.
 - Live-Injection bleibt technisch nicht freigegeben; keine Funktion behaupten, die der frühe Fabric-/Mixin-Startpfad nicht zuverlässig leisten kann.
 

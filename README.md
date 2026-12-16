@@ -4,6 +4,10 @@
 
 Auf Nutzerwunsch wurden die alte Clientimplementierung samt Assets/Tests und der gemischt hergeleitete Donut-Referenzbaum aus dem aktiven Checkout gelöscht. Der Donut-Quellstand wurde anschließend vom Nutzer erneut als ZIP hochgeladen und liegt nun ausschließlich als geprüfte Referenz vor, nicht als Projektbasis. Git-Historie und bereits veröffentlichte Releases wurden nicht umgeschrieben; sie sind **keine empfohlene Installation des neuen Clients**.
 
+## Gesamtstatus: nicht vollständig
+
+**Weder sind Donut, Meteor und LiquidBounce vollständig kombiniert, noch ist der Launcher vollständig fertig oder freigegeben.** 13 kanonische Feature-Implementierungen auf eigener Nova-Basis sind überwiegend Teilumfänge, keine drei vollständig integrierten Clients. Noch große Funktionsblöcke fehlen: [Modul-Arbeitsliste](provenance/module-worklist.json). Der LiquidLauncher-basierte Launcher besitzt eigene implementierte Teilpfade; neue Clientartefakte durchgehend installieren/aktualisieren/starten, der Launcherpfad für 26.3, echte Konto-/Hardware-/Signierungsabnahmen und weitere Produktfunktionen sind nicht vollständig nachgewiesen: [Launcherstatus](launcher/STATUS.md). Grüne Teil-CI ist keine Gesamtfertigmeldung.
+
 ## Aktuell
 
 - **0.2.0-port.9: Time Changer + World-Info-Lichtdiagnosen**, dreizehn kanonische Einträge. `-` → Time Changer (nur Kameradarstellung, keine Welt-/Serverzeitänderung); World Info → Lichtraster (nur geladene Werte, keine Quellen-/Spawn-/Basiserkennung). Gemeinsame Einstellungsseiten mit Seitennavigation. [CI 49837657019](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49837657019) **6/6 grün** für 26.2/26.3, je 215 Welt-Assertions/16 Screens, echte Nether-/Rückkehr-Übergänge. [Nachweise/Grenzen](unknown-nova/STATUS.md). Alte exakte Profillayouts nicht migriert. Vorhandene AGPL-Projektlizenz unverändert, Metadaten daran angeglichen, Donorhinweise behalten. Kein Produktionsrelease.
