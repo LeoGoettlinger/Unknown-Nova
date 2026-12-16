@@ -106,6 +106,45 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.waitFor(client->client.player!=null && client.level!=null && client.gui.screen()==null);
                 context.waitTicks(3);
                 context.runOnClient(client->{check(!client.player.isCreative() && !client.player.isSpectator() && client.player.isAlive(),"actual survival fixture");for(var d:modules().definitions())check(modules().state(d.id())==ModuleRegistry.State.DISABLED,"default off on world join: "+d.id());});
+                stage="camera-only-time-override-and-clock-isolation";
+                world.getServer().runCommand("gamerule minecraft:advance_time false");
+                world.getServer().runCommand("gamerule minecraft:advance_weather false");
+                world.getServer().runCommand("weather clear");
+                world.getServer().runCommand("time set 6000");
+                context.waitFor(client->client.level.getDayTime()==6000);
+                context.waitTicks(3);
+                var noon=context.computeOnClient(WorldInventorySmoke::sky);
+                int skyDarken=context.computeOnClient(client->client.level.getSkyDarken());
+                long gameTick=world.getServer().computeOnServer(server->server.overworld().getGameTime());
+                int samplesBefore=context.computeOnClient(client->nova.timeFeatures().samples());
+                set("time-changer","time",18000);enable("time-changer");
+                context.waitFor(client->nova.timeFeatures().samples()>samplesBefore); // normal render path, not just a bridge invocation
+                var midnight=context.computeOnClient(WorldInventorySmoke::sky);
+                context.runOnClient(client->{
+                    check(midnight.sun()!=noon.sun() && midnight.stars()>noon.stars() && midnight.light()<noon.light(),"actual camera probe samples selected midnight sun/stars/sky light");
+                    check(midnight.sky()!=noon.sky() && midnight.fog()!=noon.fog(),"actual camera sky/fog colors change");
+                    check(client.level.getDayTime()==6000 && client.level.getSkyDarken()==skyDarken,"client synchronized time and gameplay sky darkening unchanged");
+                    check(client.level.environmentAttributes().getDimensionValue(net.minecraft.world.attribute.EnvironmentAttributes.SUN_ANGLE)==noon.sun(),"world environment remains noon, only camera differs");
+                    check(nova.timeFeatures().cached(),"separate visual environment exists only while sampled");
+                });
+                world.getServer().runOnServer(server->{check(server.overworld().getDayTime()==6000,"visual time never changes authoritative server day time");check(server.overworld().getGameTime()>gameTick,"server simulation keeps advancing");});
+                context.takeScreenshot("nova-visual-midnight-server-noon");
+                world.getServer().runCommand("time set 12000");context.waitFor(client->client.level.getDayTime()==12000);context.waitTicks(2);
+                check(midnight.equals(context.computeOnClient(WorldInventorySmoke::sky)),"server time update does not overwrite selected visual phase");
+                set("time-changer","time",6000);
+                context.waitFor(client->sky(client).sun()==noon.sun());
+                context.runOnClient(client->{
+                    check(sky(client).equals(noon),"live setting invalidates separate visual timeline cache");
+                    modules().disable("time-changer");
+                    check(!nova.timeFeatures().cached(),"disable drops cached environment/world reference");
+                    check(sky(client).sun()==client.level.environmentAttributes().getDimensionValue(net.minecraft.world.attribute.EnvironmentAttributes.SUN_ANGLE),"disable immediately delegates to latest world time");
+                });
+                int disabledSamples=context.computeOnClient(client->nova.timeFeatures().samples());context.waitTicks(3);
+                check(context.computeOnClient(client->nova.timeFeatures().samples())==disabledSamples,"disabled render sampling does not retain active override");
+                set("time-changer","time",18000);enable("time-changer");context.waitFor(client->nova.timeFeatures().samples()>disabledSamples);
+                check(midnight.equals(context.computeOnClient(WorldInventorySmoke::sky)),"re-enable builds fresh visual environment with current setting");
+                context.runOnClient(client->modules().disable("time-changer"));
+                world.getServer().runOnServer(server->check(server.overworld().getDayTime()==12000,"disable/re-enable leaves latest authoritative time intact"));
                 stage="zoom-camera-hook-and-world-info-hud";
                 double savedFov=context.computeOnClient(client->client.options.fov().get().doubleValue());
                 double savedSensitivity=context.computeOnClient(client->client.options.sensitivity().get());
@@ -145,6 +184,36 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.waitFor(client->nova.viewFeatures().hudFrames()>hiddenFrames);
                 set("world-info","linked-position",false);set("world-info","light",false);context.waitTicks(2);
                 context.runOnClient(client->{check(nova.viewFeatures().infoLines().size()==2,"HUD optional rows disabled");modules().disable("world-info");check(nova.viewFeatures().infoLines().isEmpty(),"HUD snapshot cleared on disable");});
+                stage="bounded-loaded-light-survey-and-paged-settings";
+                check(context.computeOnClient(client->nova.viewFeatures().lightReads())==0,"light survey defaults off, no sampling reads");
+                enable("world-info");set("world-info","light-survey",true);set("world-info","survey-radius",1);
+                context.waitFor(client->nova.viewFeatures().lightResult()!=null);
+                context.runOnClient(client->{
+                    var result=nova.viewFeatures().lightResult();var p=client.player.blockPosition();
+                    check(result.x()==p.getX() && result.y()==p.getY() && result.z()==p.getZ(),"survey anchored at actual player block");
+                    int[] block=new int[16],sky=new int[16];int missing=0;
+                    for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++)for(int y=-1;y<=1;y++){
+                        var sample=p.offset(x,y,z);
+                        if(client.level.isOutsideBuildHeight(sample) || !client.level.hasChunkAt(sample)){missing++;continue;}
+                        block[client.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK,sample)]++;
+                        sky[client.level.getBrightness(net.minecraft.world.level.LightLayer.SKY,sample)]++;
+                    }
+                    check(result.available()+result.unavailable()==27 && result.unavailable()==missing,"survey accounts all positions including unavailable");
+                    check(result.block().equals(java.util.Arrays.stream(block).boxed().toList()) && result.sky().equals(java.util.Arrays.stream(sky).boxed().toList()),"completed light histograms match independent actual loaded-world reads");
+                    check(nova.viewFeatures().maxLightReads()<=27,"adapter keeps bounded per-tick sample budget");
+                });
+                context.setScreen(()->new ModuleSettingsScreen(new NovaScreen(nova.registry(),nova.timerFeature()),nova.registry(),nova.registry().definitions().stream().filter(d->d.id().equals("world-info")).findFirst().orElseThrow()));
+                // Five settings must not overlap the footer on the normal CI viewport; numeric rows are paged.
+                context.clickScreenButton(">");
+                context.runOnClient(client->check(client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.EditBox.class::isInstance).count()==2,"paged World Info settings expose radius and threshold controls"));
+                context.takeScreenshot("nova-paged-world-info-settings");context.setScreen(()->null);
+                set("world-info","survey-radius",4);
+                context.waitFor(client->nova.viewFeatures().lightResult()!=null && nova.viewFeatures().lightResult().radius()==4);
+                context.runOnClient(client->{var result=nova.viewFeatures().lightResult();check(result.available()+result.unavailable()==243,"radius change replaces rather than mixes completed survey");check(nova.viewFeatures().maxLightReads()<=27,"largest grid still respects per-tick budget");});
+                context.takeScreenshot("nova-loaded-light-survey");
+                set("world-info","light-survey",false);context.waitTicks(2);
+                int readsAfter=context.computeOnClient(client->nova.viewFeatures().lightReads());context.waitTicks(4);
+                context.runOnClient(client->{check(nova.viewFeatures().lightResult()==null && nova.viewFeatures().lightReads()==readsAfter,"survey toggle clears result and stops reads");check(nova.viewFeatures().infoLines().stream().noneMatch(line->line.contains("LICHTRASTER")),"survey toggle removes diagnostic HUD rows");modules().disable("world-info");});
                 stage="manual-progress-editor-preview-and-hud";
                 context.setScreen(()->new TimerScreen(nova.registry(),nova.timerFeature()));
                 context.clickScreenButton("Fortschritt");context.waitForScreen(ProgressScreen.class);
@@ -338,25 +407,36 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.getInput().pressKey(options->nova.workspaceBinding());context.waitForScreen(NovaScreen.class);
                 context.takeScreenshot("nova-world-workspace");context.setScreen(()->null);
                 stage="disconnect-cleanup";
-                context.runOnClient(client->{modules().enable("auto-totem");modules().enable("auto-replenish");modules().enable("fullbright");modules().enable("zoom");modules().enable("world-info");modules().enable("sound-detector");nova.timerFeature().timers().setDurationSeconds(0,3600);modules().enable("progress-timers");nova.timerFeature().start(0);check(nova.timerFeature().timers().running(0),"timer running before disconnect");});
+                context.runOnClient(client->{modules().enable("auto-totem");modules().enable("auto-replenish");modules().enable("fullbright");modules().enable("zoom");modules().enable("world-info");modules().enable("sound-detector");modules().enable("time-changer");setting("world-info","light-survey",true);nova.timerFeature().timers().setDurationSeconds(0,3600);modules().enable("progress-timers");nova.timerFeature().start(0);check(nova.timerFeature().timers().running(0),"timer running before disconnect");});
                 world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
                 context.waitFor(client->!nova.soundFeatures().observations().isEmpty());
+                context.waitFor(client->nova.timeFeatures().cached() && nova.viewFeatures().lightResult()!=null);
             }
             world=null;context.waitTicks(2);
             context.runOnClient(client->{
-                for(String id:List.of("auto-totem","auto-replenish","fullbright","zoom","world-info","sound-detector"))check(modules().state(id)==ModuleRegistry.State.DISABLED,"actual disconnect disables "+id);
+                for(String id:List.of("auto-totem","auto-replenish","fullbright","zoom","world-info","sound-detector","time-changer"))check(modules().state(id)==ModuleRegistry.State.DISABLED,"actual disconnect disables "+id);
                 check(nova.timerFeature().milestones().completed()==3 && nova.timerFeature().milestones().bases()==7,"manual progress remains session-only across disconnect");
                 check(!nova.soundFeatures().registered() && nova.soundFeatures().observations().isEmpty(),"disconnect removes sound listener and observations");
-                check(nova.viewFeatures().infoLines().isEmpty(),"disconnect clears HUD snapshot");
+                check(nova.viewFeatures().infoLines().isEmpty() && nova.viewFeatures().lightResult()==null,"disconnect clears HUD snapshot and light survey");
+                check(!nova.timeFeatures().cached(),"disconnect removes visual-time cached environment");
                 check(NovaRendering.fov(80)==80,"disconnect restores FOV bridge");
                 check(!nova.timerFeature().timers().running(0),"actual disconnect pauses timer");
                 check(modules().failures().isEmpty(),"no module fault history");modules().disable("progress-timers");
             });
-            System.out.println("UNKNOWN_NOVA_WORLD_SMOKE_PASS: "+checks+" assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance");
+            System.out.println("UNKNOWN_NOVA_WORLD_SMOKE_PASS: "+checks+" assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance");
         }catch(Throwable error){
             System.err.println("UNKNOWN_NOVA_WORLD_SMOKE_FAIL: stage="+stage+" checks="+checks+" "+error);
             throw new AssertionError("Nova disposable world test failed at "+stage,error);
         }
+    }
+    private record Sky(float sun,float stars,float light,int sky,int fog){}
+    private static Sky sky(net.minecraft.client.Minecraft client){
+        var probe=client.gameRenderer.getMainCamera().attributeProbe();
+        return new Sky(probe.getValue(net.minecraft.world.attribute.EnvironmentAttributes.SUN_ANGLE,1),
+            probe.getValue(net.minecraft.world.attribute.EnvironmentAttributes.STAR_BRIGHTNESS,1),
+            probe.getValue(net.minecraft.world.attribute.EnvironmentAttributes.SKY_LIGHT_FACTOR,1),
+            probe.getValue(net.minecraft.world.attribute.EnvironmentAttributes.SKY_COLOR,1),
+            probe.getValue(net.minecraft.world.attribute.EnvironmentAttributes.FOG_COLOR,1));
     }
     private static final class PlaybackProbe implements net.minecraft.client.sounds.SoundEventListener {
         int chests;

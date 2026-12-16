@@ -69,3 +69,17 @@ Sound observation subset (0.2.0-port.8):
   configurable rule/catalog/zone system, chime, world markers or SoundBlocker cancellation.
   No additional mixin, packet hooks, source identification, scanning or profile history.
 References/hashes and precise evidence limits: provenance/sound-detector.json.
+
+Visual time / light diagnostics (0.2.0-port.9):
+- TimeChangerModule and VisualEnvironmentAccessor/VisualTimelineMixin/VisualTimeProbeMixin
+  adapt Donut TimeChanger and its three narrow environment hooks (MIT).
+  Copyright (c) 2026 Donut Client contributors. Original permission notice retained
+  in LICENSE_donut, included in both binary and source JARs. Modified for Nova's
+  own registry/settings/lifecycle, strict client-thread gate and bounded clock arithmetic.
+  The TimeChanger game test informed our independent camera/server clock checks.
+- LightSurvey and the World Info diagnostic histogram are own implementations;
+  Donut's LightDebugSettings/Scanner were reviewed for scope only. The scanner's
+  Spectre-derived geometry/worker/denoise/source-finding code is NOT included.
+  At most 27 local positions per tick, no chunk loads or source/base/spawn inference.
+- Exact source hashes, licenses, changes and acceptance limits:
+  provenance/environment-features.json. The own Nova framework remains the basis.

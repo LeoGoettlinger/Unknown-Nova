@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "canonical_ids": [
+    "time-changer",
+    "world-info"
+  ],
+  "status": "implemented; fresh builds and real world evidence pending",
+  "sources": [
+    {
+      "archive": "donut-client-main.zip",
+      "path": "src/client/java/dev/donut/client/render/TimeChanger.java",
+      "sha256": "61034183a54cad0a5142e8a50b1fd27ba941d3c73adee561d4eaf01fe6b60e40",
+      "license": "MIT",
+      "usage": "adapted narrow visual environment behavior/hooks; own registry/UI/lifecycle/clock validation"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "src/client/java/dev/donut/client/mixin/TimeChangerClientLevelAccessor.java",
+      "sha256": "791d104cb2f2f8f106e67a323c4d638c79a8c6a5fb62380ce20043dd35f88d6a",
+      "license": "MIT",
+      "usage": "adapted narrow visual environment behavior/hooks; own registry/UI/lifecycle/clock validation"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "src/client/java/dev/donut/client/mixin/TimeChangerTimelineMixin.java",
+      "sha256": "fd21a7a552cb2806be0bd5f8a49ba03f92f01b3d8d2e1f080cdbb8a204d1739e",
+      "license": "MIT",
+      "usage": "adapted narrow visual environment behavior/hooks; own registry/UI/lifecycle/clock validation"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "src/client/java/dev/donut/client/mixin/TimeChangerProbeMixin.java",
+      "sha256": "b1bcbe6a29e2b54693d493600a8c730501d8d7554253cc2641c96fac80827de3",
+      "license": "MIT",
+      "usage": "adapted narrow visual environment behavior/hooks; own registry/UI/lifecycle/clock validation"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "src/client/java/dev/donut/client/config/TimeChangerSettings.java",
+      "sha256": "a1f67713ed4d3d377621ef23a075b78635619f085648b1979895ab6ef8d5d691",
+      "license": "MIT",
+      "usage": "adapted narrow visual environment behavior/hooks; own registry/UI/lifecycle/clock validation"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "src/gametest/java/dev/donut/client/gametest/TimeChangerGameTest.java",
+      "sha256": "74c98226acd997bb9433f5e26a8a18e963aa38b48b641837a1d63a322513596e",
+      "license": "MIT",
+      "usage": "adapted narrow visual environment behavior/hooks; own registry/UI/lifecycle/clock validation"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "src/client/java/dev/donut/client/config/LightDebugSettings.java",
+      "sha256": "4af8652fe6a00d1fefc37aba8fb198ffee60f9ae6a72f86c584868f4fa843d8e",
+      "license": "MIT",
+      "usage": "reference-only for limited own histogram; no donor scanner/worker/geometry"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "src/client/java/dev/donut/client/light/LightDebugScanner.java",
+      "sha256": "6bbe8ad549d5472cabc8ec33ecaea7f9252abf5a4f80cb1920e86b08ac308f8f",
+      "license": "GPL-3.0-only; Spectre-derived reference only, NOT copied",
+      "usage": "reference-only for limited own histogram; no donor scanner/worker/geometry"
+    }
+  ],
+  "scope": [
+    "Time Changer: default off, phase integer0..23999 default6000. Separate environment composed from existing ClientLevel layers, only ten allowlisted camera visual attributes. Synced client/world/server clocks, gameplay dimension attributes, raw light data and fixed-time/non-Overworld-skybox dimensions remain untouched. Preserve day index for ordinary clocks, bounded phase fallback at long overflow. Cache invalidated per game tick or phase change and dropped at disable/world change/close. No packets/options/world edits. Three required narrow hooks, six mixins total.",
+    "Light Debug consolidated into World Info instead of second light HUD/module. Optional default-off survey over radius1..4 square, Y \u00b11, 27..243 total positions. At most27 positions/tick. Build-height and hasChunkAt guards before brightness reads. Client thread only, no workers/chunk requests. Completed immutable block/sky histograms and unavailable count; HUD count below configurable inclusive block-light threshold0..15. No source localization, geometry overlay, donor denoise, spawn/entity/base inference.",
+    "Light survey discarded/restarted when player block/radius changes, after20 completed-wait ticks, on toggle-off/disable/world change. Rolling multi-tick diagnostic, not an atomic world snapshot. Rapid player movement may prevent completion. No persisted diagnostic histories.",
+    "Shared native module settings pages sized to viewport, preserving settings and explicit Setzen semantics; no offscreen footer overlap for supported normal sizes. Unsaved numeric text may be discarded on paging. Physical keyboard/mouse/narration/DPI completeness not implied.",
+    "Existing exact profile layouts from port.8 and earlier rejected without partial apply; no schema migration implemented. New settings/favorite save via explicit local profiles, never sampled data or enabled state."
+  ],
+  "evidence": null
+}

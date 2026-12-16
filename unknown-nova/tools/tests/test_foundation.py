@@ -348,3 +348,29 @@ class SoundFeatureContracts(unittest.TestCase):
             self.assertIn(token,world)
         self.assertNotIn('nova.soundFeatures().onPlaySound(',world)
         self.assertNotIn('nova.soundFeatures().history.add(',world)
+
+class EnvironmentFeatureContracts(unittest.TestCase):
+    def test_environment_sources_and_precise_partial_scope(self):
+        data=json.loads((REPO/'provenance/environment-features.json').read_text())
+        self.assertEqual(data['canonical_ids'],['time-changer','world-info'])
+        with zipfile.ZipFile(REPO/'donut-client-main.zip') as archive:
+            for source in data['sources']:
+                self.assertEqual(hashlib.sha256(archive.read('donut-client-main/'+source['path'])).hexdigest(),source['sha256'])
+        notice=(ROOT/'NOTICE_clients').read_text()
+        for token in ['Donut Client contributors','VisualTimeProbeMixin','Spectre-derived','NOT included','environment-features.json']:self.assertIn(token,notice)
+        module=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/TimeChangerModule.java').read_text()
+        for token in ['!self.mc.isSameThread()','hasFixedTime()','DimensionType.Skybox.OVERWORLD','attributeProbe()!=probe','!VISUAL.contains(attribute)','environment.invalidateTickCache()','VisualClock.at','world=null;environment=null;']:self.assertIn(token,module)
+        for token in ['setDayTime','setGameTime','setWeather','Serverbound','Clientbound','setGamma','getOptions','setVolume','Thread.sleep']:self.assertNotIn(token,module)
+        client=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/NovaClient.java').read_text()
+        for token in ['new TimeChangerModule(modules)','time.worldChanged()','time.closeRendering()']:self.assertIn(token,client)
+        self.assertIn('check.dependsOn environmentContractTest',(ROOT/'core/build.gradle').read_text())
+        self.assertIn('dev.unknownnova.core.EnvironmentContracts',(REPO/'.github/workflows/build.yml').read_text())
+
+    def test_light_reads_bounded_and_only_loaded_and_settings_are_paged(self):
+        view=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/ViewModules.java').read_text()
+        for token in ['LightSurvey','survey.step(','!level.hasChunkAt(sample)','level.isOutsideBuildHeight(sample)','survey.clear()','cooldown>=20','Keine Lichtquellen-/Spawn-/Basiserkennung']:self.assertIn(token,view)
+        for token in ['getChunk(','ChunkStatus','CompletableFuture','new Thread','setBlock','buildBoxes','SessionWorker']:self.assertNotIn(token,view)
+        settings=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/ModuleSettingsScreen.java').read_text()
+        for token in ['private int rows()','private int pages()','for(var setting:visible())','rebuildWidgets()','page=Math.min(pages()-1,page+1)']:self.assertIn(token,settings)
+        smoke=(ROOT/'fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
+        for token in ['actual camera probe samples selected midnight','visual time never changes authoritative server day time','client synchronized time and gameplay sky darkening unchanged','server time update does not overwrite selected visual phase','completed light histograms match independent actual loaded-world reads','paged World Info settings expose radius and threshold controls','disconnect removes visual-time cached environment']:self.assertIn(token,smoke)
