@@ -49,6 +49,9 @@ public final class InventoryContracts {
         check(!budget.run(()->clicks[0]++));budget.beginTick();check(budget.run(()->clicks[0]++));check(!budget.run(()->clicks[0]++));check(clicks[0]==1);
         budget.beginTick();try{budget.run(()->{throw new IllegalStateException("Simulated click failure");});throw new AssertionError("Swallowed failure");}catch(IllegalStateException expected){checks++;}
         check(!budget.run(()->clicks[0]++));budget.beginTick();check(budget.run(()->clicks[0]++));budget.close();check(!budget.run(()->clicks[0]++));check(clicks[0]==2);
+        var ticks=Setting.integer("ticks","Ticks",10,1,100);check(ticks.value()==10);
+        ticks.set(100);check(ticks.value()==100);invalid(()->ticks.set(0));check(ticks.value()==100);
+        ticks.reset();check(ticks.value()==10);invalid(()->Setting.integer("bad","Bad",1,2,1));
         System.out.println("PASS "+checks+" inventory planner/guard/budget checks; NOT actual world/inventory/server swap acceptance");
     }
 }

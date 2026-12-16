@@ -67,9 +67,9 @@ final class InventoryModules {
     }
     private final class AutoTotem extends Base {
         private final Setting<Boolean> replace,hotbar;
-        private final Setting<Double> wait;
-        AutoTotem(){this(Setting.flag("replace-offhand","Belegte Offhand ersetzen",false),Setting.flag("include-hotbar","Andere Hotbar-Slots nutzen",true),Setting.decimal("delay-ticks","Wartezeit in Ticks (1–100)",10,1,100));}
-        AutoTotem(Setting<Boolean> replace,Setting<Boolean> hotbar,Setting<Double> wait){
+        private final Setting<Integer> wait;
+        AutoTotem(){this(Setting.flag("replace-offhand","Belegte Offhand ersetzen",false),Setting.flag("include-hotbar","Andere Hotbar-Slots nutzen",true),Setting.integer("delay-ticks","Wartezeit in Ticks (1–100)",10,1,100));}
+        AutoTotem(Setting<Boolean> replace,Setting<Boolean> hotbar,Setting<Integer> wait){
             super("auto-totem","Auto Totem","Donut/Meteor/LiquidBounce: normales Offhand-SWAP; pausiert bei GUI, Kampf-/Benutzereingabe. Kein Smart-/Paket-/Bypassmodus.",Category.COMBAT,replace,hotbar,wait);
             this.replace=replace;this.hotbar=hotbar;this.wait=wait;
         }
@@ -84,16 +84,16 @@ final class InventoryModules {
                     if(from>=0)action=new InventoryRules.Swap(from,40);
                 }
             }
-            if(!delay.ready(action,(int)Math.round(wait.value())))return;
+            if(!delay.ready(action,wait.value()))return;
             ItemStack source=mc.player.getInventory().getItem(action.source()).copy(),destination=target(action).copy();
             try{swap(action,source,destination);}finally{delay.reset();}
         }
     }
     private final class Replenish extends Base {
-        private final Setting<Double> threshold,wait;
+        private final Setting<Integer> threshold,wait;
         private final Setting<Boolean> skipSelected;
-        Replenish(){this(Setting.decimal("threshold","Restmenge (1–63)",8,1,63),Setting.decimal("delay-ticks","Wartezeit in Ticks (1–100)",10,1,100),Setting.flag("skip-selected","Aktiven Hotbar-Slot auslassen",true));}
-        Replenish(Setting<Double> threshold,Setting<Double> wait,Setting<Boolean> skipSelected){
+        Replenish(){this(Setting.integer("threshold","Restmenge (1–63)",8,1,63),Setting.integer("delay-ticks","Wartezeit in Ticks (1–100)",10,1,100),Setting.flag("skip-selected","Aktiven Hotbar-Slot auslassen",true));}
+        Replenish(Setting<Integer> threshold,Setting<Integer> wait,Setting<Boolean> skipSelected){
             super("auto-replenish","Auto Replenish","Meteor/LiquidBounce: kleine vorhandene Hotbar-Stapel gegen größere identische Reserven tauschen. Keine leeren Slots, Offhand oder Merge-Klickfolgen.",Category.PLAYER,threshold,wait,skipSelected);
             this.threshold=threshold;this.wait=wait;this.skipSelected=skipSelected;
         }
@@ -107,11 +107,11 @@ final class InventoryModules {
                     if(stack.isEmpty() || !stack.isStackable())continue;
                     boolean[] matches=new boolean[36];int[] counts=new int[36];
                     for(int i=9;i<36;i++){var reserve=inventory.getItem(i);matches[i]=compatible(stack,reserve);counts[i]=reserve.getCount();}
-                    int from=InventoryRules.replenishSource(stack.getCount(),stack.getMaxStackSize(),(int)Math.round(threshold.value()),matches,counts);
+                    int from=InventoryRules.replenishSource(stack.getCount(),stack.getMaxStackSize(),threshold.value(),matches,counts);
                     if(from>=0){action=new InventoryRules.Swap(from,target);break;}
                 }
             }
-            if(!delay.ready(action,(int)Math.round(wait.value())))return;
+            if(!delay.ready(action,wait.value()))return;
             ItemStack source=mc.player.getInventory().getItem(action.source()).copy(),destination=target(action).copy();
             try{swap(action,source,destination);}finally{delay.reset();}
         }

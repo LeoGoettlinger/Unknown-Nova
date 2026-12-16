@@ -33,6 +33,10 @@ public final class Setting<T> {
     public static Setting<Boolean> flag(String id, String title, boolean initial) {
         return new Setting<>(id, title, initial, v -> true);
     }
+    public static Setting<Integer> integer(String id, String title, int initial, int min, int max) {
+        if (min > max) throw new IllegalArgumentException("Invalid bounds");
+        return new Setting<>(id, title, initial, v -> v >= min && v <= max);
+    }
     public static Setting<Double> decimal(String id, String title, double initial, double min, double max) {
         if (!Double.isFinite(min) || !Double.isFinite(max) || min > max) throw new IllegalArgumentException("Invalid bounds");
         return new Setting<>(id, title, initial, v -> Double.isFinite(v) && v >= min && v <= max);
