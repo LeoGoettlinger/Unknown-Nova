@@ -203,9 +203,26 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     check(nova.viewFeatures().maxLightReads()<=27,"adapter keeps bounded per-tick sample budget");
                 });
                 context.setScreen(()->new ModuleSettingsScreen(new NovaScreen(nova.registry(),nova.timerFeature()),nova.registry(),nova.registry().definitions().stream().filter(d->d.id().equals("world-info")).findFirst().orElseThrow()));
-                // Five settings must not overlap the footer on the normal CI viewport; numeric rows are paged.
-                context.clickScreenButton(">");
-                context.runOnClient(client->check(client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.EditBox.class::isInstance).count()==2,"paged World Info settings expose radius and threshold controls"));
+                // Real launcher and Loom have different viewport sizes/GUI scales. Visit all
+                // bounded pages rather than assuming both numeric rows occupy page two.
+                var numericSettings=new java.util.HashSet<String>();
+                for(int page=0;page<5;page++){
+                    boolean next=context.computeOnClient(client->{
+                        var screen=client.gui.screen();
+                        var widgets=screen.children().stream().filter(net.minecraft.client.gui.components.AbstractWidget.class::isInstance).map(net.minecraft.client.gui.components.AbstractWidget.class::cast).toList();
+                        for(var widget:widgets){
+                            check(widget.getX()>=0 && widget.getY()>=0 && widget.getX()+widget.getWidth()<=screen.width && widget.getY()+widget.getHeight()<=screen.height,"every paged setting widget stays inside actual launcher viewport");
+                            if(widget instanceof net.minecraft.client.gui.components.EditBox)numericSettings.add(widget.getMessage().getString());
+                        }
+                        return widgets.stream().anyMatch(widget->widget.getMessage().getString().equals(">"));
+                    });
+                    if(!next)break;
+                    context.clickScreenButton(">");
+                }
+                context.runOnClient(client->{
+                    var expected=modules().definitions().stream().filter(d->d.id().equals("world-info")).findFirst().orElseThrow().settings().stream().filter(s->s.value() instanceof Number).map(Setting::title).collect(java.util.stream.Collectors.toSet());
+                    check(expected.size()==2 && numericSettings.equals(expected),"paged World Info settings expose radius and threshold controls across actual viewport pages");
+                });
                 context.takeScreenshot("nova-paged-world-info-settings");context.setScreen(()->null);
                 set("world-info","survey-radius",4);
                 context.waitFor(client->nova.viewFeatures().lightResult()!=null && nova.viewFeatures().lightResult().radius()==4);

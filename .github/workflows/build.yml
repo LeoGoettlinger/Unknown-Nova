@@ -263,7 +263,7 @@ jobs:
           icd="$(find /usr/share/vulkan/icd.d -name '*lvp*.json' -print -quit)"
           test -n "$icd" && test -f "$icd"
           export VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd"
-          xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX +render -noreset' sudo --preserve-env=DISPLAY,XAUTHORITY,LIBGL_ALWAYS_SOFTWARE,SDL_VIDEO_DRIVER,SDL_VIDEODRIVER,ALSOFT_DRIVERS,WEBKIT_DISABLE_COMPOSITING_MODE,VK_DRIVER_FILES,VK_ICD_FILENAMES unshare --net bash launcher/tools/offline-distribution-game-smoke.sh "$(id -u)" "$(id -g)" "$RUNNER_TEMP/nova-launcher-world" '${{ matrix.target }}'
+          xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX +render -noreset' sudo --preserve-env=HOME,DISPLAY,XAUTHORITY,LIBGL_ALWAYS_SOFTWARE,SDL_VIDEO_DRIVER,SDL_VIDEODRIVER,ALSOFT_DRIVERS,WEBKIT_DISABLE_COMPOSITING_MODE,VK_DRIVER_FILES,VK_ICD_FILENAMES unshare --net bash launcher/tools/offline-distribution-game-smoke.sh "$(id -u)" "$(id -g)" "$RUNNER_TEMP/nova-launcher-world" '${{ matrix.target }}'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
