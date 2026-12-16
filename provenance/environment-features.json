@@ -100,5 +100,6 @@
       "url": "https://github.com/0khs/minecraft_source_26.3/blob/main/net/minecraft/world/clock/ClockInstance.java",
       "usage": "26.3 ClockInstance totalTicks/partialTick/rate/isPaused signatures; API information only, no Minecraft source bundled."
     }
-  ]
+  ],
+  "nova_license": "AGPL-3.0-only per unchanged existing project LICENSE. MIT adaptations retain Donut attribution/permission; GPL donor portions elsewhere retain their own notices/licenses. Metadata lists bundled licenses, not an offer to relicense donor code."
 }

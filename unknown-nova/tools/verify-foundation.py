@@ -21,6 +21,7 @@ def verify(path,target):
             if name.startswith(('dev/unknownnova/fabric/FoundationSmoke','dev/unknownnova/fabric/WorldInventorySmoke')):
                 raise ValueError('Disposable test class in default distribution')
         metadata=json.loads(jar.read('fabric.mod.json'))
+        if metadata.get('license') != ['AGPL-3.0-only', 'GPL-3.0-only', 'GPL-3.0-or-later', 'MIT']: raise ValueError('Bundled license notices inconsistent with project/donor licenses')
         if metadata.get('id')!='unknown-nova' or metadata.get('environment')!='client': raise ValueError('Wrong mod identity')
         if metadata.get('depends',{}).get('minecraft')!='='+target: raise ValueError('Wrong exact target')
         if metadata.get('entrypoints')!={'client':['dev.unknownnova.fabric.NovaClient']}: raise ValueError('Foreign entrypoint')

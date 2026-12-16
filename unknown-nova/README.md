@@ -147,7 +147,7 @@ Zwei während der Prüfung gefundene Fehler wurden korrigiert: genaue Lokalisier
 - `core`: Java 25 ohne Minecraft/Fabric. Lifecycle, stabile kanonische Modul-IDs, typisierte Settings, begrenzte Eventverteilung, client-thread-gebundene Ressourcen und Metadatensuche. `features/timers` enthält die isolierte Timer-Adaption.
 - `fabric`: native Such-/Kategorie-/Einstellungsoberfläche, Timer-HUD, Utility-Adapter sowie zwei gezielt begrenzte Render-Hooks (Player-Outline, Lightmap-Gamma) und nichtdestruktive Privacy-HUD-Wrapper. Der HUD-Layer erbt die Vanilla-Hidden-Bedingung (F1). Tatsächlicher In-World-Nachweis steht noch aus.
 - Registry verhindert doppelte IDs; Fehler führen zu Deaktivierung/LIFO-Cleanup, nicht zu stillen Wiederholungen. Keine Sandbox für fremden bösartigen Code.
-- Countdown-Parsing und monotones Timerverhalten aus Donut unter MIT adaptiert. Dessen globaler Konfigurationsbaum/WeakHashMap-Singleton und GUI/HUD nicht übernommen. Hinweise in **LICENSE_donut**, Paket GPL-3.0-only + MIT-Teile.
+- Countdown-Parsing und monotones Timerverhalten aus Donut unter MIT adaptiert. Dessen globaler Konfigurationsbaum/WeakHashMap-Singleton und GUI/HUD nicht übernommen. Hinweise in **LICENSE_donut**, Eigener Nova-Code gemäß vorhandener `LICENSE` unter AGPL-3.0-only; Donor-Teile behalten ihre jeweiligen MIT-/GPL-Hinweise. Die Metadaten listen enthaltene Lizenzen, kein freies Umlizenzieren des Gesamtpakets.
 - Konkrete Datei-/Hash-/Lizenzentscheidungen: [donut-ports.json](../provenance/donut-ports.json). Das ursprüngliche `donut-audit.json` bleibt ein historischer Ausschlussstand, keine heutige globale Importfreigabe.
 
 ## Bauen und prüfen

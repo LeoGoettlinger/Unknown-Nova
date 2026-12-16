@@ -1,5 +1,12 @@
 Unknown Nova consolidated feature subsets
 
+Own Nova project license: AGPL-3.0-only, as supplied in the unchanged project LICENSE.
+Donor portions retain their respective MIT/GPL notices and license texts below.
+The metadata's bundled-license list does not relicense donor work or offer a
+choice to distribute the whole package under MIT/GPL alone. Earlier metadata
+omitting AGPL and the earlier README's whole-package GPL-only wording were
+inconsistent with the supplied LICENSE and are corrected in 0.2.0-port.9.
+
 Meteor Client (https://github.com/MeteorDevelopment/meteor-client)
 Copyright (c) Meteor Development. GPLv3, see LICENSE_meteor.
 Source references: Sprint, AutoTool, AutoRespawn and ESP.

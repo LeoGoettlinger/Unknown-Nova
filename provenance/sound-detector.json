@@ -2,7 +2,7 @@
   "schema": 1,
   "canonical_id": "sound-detector",
   "status": "implemented conservative local playback subset; both target builds and real vanilla dispatch tests passed",
-  "license": "MIT (Donut behavior references); own Nova implementation GPL-3.0-only",
+  "license": "MIT (Donut behavior references); own Nova implementation AGPL-3.0-only per existing project LICENSE; donor notices retained",
   "sources": [
     {
       "archive": "donut-client-main.zip",

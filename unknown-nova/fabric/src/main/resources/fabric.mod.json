@@ -5,7 +5,7 @@
   "name": "Unknown Nova",
   "description": "Independent Nova framework; thirteen canonical feature subsets, minus-key workspace and Donut-inspired native UI.",
   "authors": ["Unknown Nova contributors"],
-  "license": ["GPL-3.0-only", "MIT"],
+  "license": ["AGPL-3.0-only", "GPL-3.0-only", "GPL-3.0-or-later", "MIT"],
   "environment": "client",
   "entrypoints": {"client": ["dev.unknownnova.fabric.NovaClient"]},
   "mixins": ["nova-client.mixins.json"],

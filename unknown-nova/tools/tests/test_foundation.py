@@ -52,9 +52,9 @@ class IndependentFoundationContracts(unittest.TestCase):
         self.assertIn("mainClass = 'dev.unknownnova.core.CoreContracts'",core_build)
 
     def test_package_boundary_rejects_legacy_names_foreign_code_and_false_port_claims(self):
-        def metadata():return {'id':'unknown-nova','environment':'client','depends':{'minecraft':'=26.2'},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'mixins':['nova-client.mixins.json'],'custom':{'novaFoundation':1,'novaTarget':'26.2','portedModules':13}}
+        def metadata():return {'license':['AGPL-3.0-only', 'GPL-3.0-only', 'GPL-3.0-or-later', 'MIT'],'id':'unknown-nova','environment':'client','depends':{'minecraft':'=26.2'},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'mixins':['nova-client.mixins.json'],'custom':{'novaFoundation':1,'novaTarget':'26.2','portedModules':13}}
         with tempfile.TemporaryDirectory() as tmp:
-            for problem in ['none','namespace','legacy','target','entrypoint','mixins','ports','foreign-asset','world-probe']:
+            for problem in ['none','namespace','legacy','target','entrypoint','mixins','ports','foreign-asset','world-probe','license']:
                 meta=metadata();extra=[]
                 if problem=='world-probe':extra=['dev/unknownnova/fabric/WorldInventorySmoke.class']
                 if problem=='foreign-asset':extra=['assets/unknown-nova/foreign.png']
@@ -62,6 +62,7 @@ class IndependentFoundationContracts(unittest.TestCase):
                 if problem=='legacy':extra=['assets/spectre/icon.png']
                 if problem=='target':meta['depends']['minecraft']='~26.3'
                 if problem=='entrypoint':meta['entrypoints']['client']=['dev.donor.Client']
+                if problem=='license':meta['license']=['GPL-3.0-only']
                 if problem=='mixins':meta['mixins']=['old.mixins.json']
                 if problem=='ports':meta['custom']['portedModules']=120
                 path=Path(tmp)/f'{problem}.jar'
@@ -386,3 +387,10 @@ class EnvironmentFeatureContracts(unittest.TestCase):
         hook=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/mixin/VisualTimelineMixin.java').read_text()
         self.assertIn('ClockManager nova$visualClock(ClockManager original)',hook)
         self.assertIn('nova$clock==null?original:PlatformClocks.visual(original,nova$clock)',hook)
+
+    def test_metadata_retains_project_agpl_and_all_donor_notices(self):
+        metadata=json.loads((ROOT/'fabric/src/main/resources/fabric.mod.json').read_text())
+        self.assertEqual(metadata['license'],['AGPL-3.0-only','GPL-3.0-only','GPL-3.0-or-later','MIT'])
+        self.assertEqual((ROOT/'LICENSE').read_bytes(),(REPO/'LICENSE').read_bytes())
+        self.assertIn('GNU AFFERO GENERAL PUBLIC LICENSE',(ROOT/'LICENSE').read_text())
+        self.assertIn('does not relicense donor work',(ROOT/'NOTICE_clients').read_text())
