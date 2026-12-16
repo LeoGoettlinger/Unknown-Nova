@@ -8,7 +8,54 @@ public final class MilestoneContracts {
     private static int checks;
     private static void check(boolean value){checks++;if(!value)throw new AssertionError("Milestone contract "+checks);}
     private static void rejects(Runnable action){try{action.run();throw new AssertionError("Accepted invalid state");}catch(RuntimeException expected){checks++;}}
+    private static void dragContracts()throws Exception{
+        var progress=new ProgressMilestones();var drag=new ProgressMilestones.Drag(progress);
+        check(!drag.active() && !drag.move(480,300,0,0) && !drag.finish(480,300,0,0));
+        progress.setCompleted(2);progress.setBases(17);progress.setXPercent(37.7);progress.setYPercent(62.3);
+        var initial=progress.layout(480,300);
+        check(!drag.begin(480,300,initial.x()-1,initial.y()));
+        check(!drag.begin(480,300,initial.x()+initial.width(),initial.y()));
+        check(!drag.begin(480,300,initial.x(),initial.y()+initial.height()));
+        check(drag.begin(480,300,initial.x()+7.25,initial.y()+9.5));
+        check(!drag.begin(480,300,initial.x()+12,initial.y()+12));
+        check(drag.finish(480,300,initial.x()+7.25,initial.y()+9.5));
+        check(progress.xPercent()==37.7 && progress.yPercent()==62.3); // click/release is not a position edit
+        check(drag.begin(480,300,initial.x()+7.25,initial.y()+9.5));
+        check(drag.move(480,300,initial.x()+7.25+31,initial.y()+9.5));
+        check(progress.layout(480,300).x()==initial.x()+31 && progress.yPercent()==62.3); // stationary axis never drifts
+        drag.cancel();check(!drag.active() && progress.xPercent()==37.7 && progress.yPercent()==62.3);
+        check(drag.begin(480,300,initial.x()+7.25,initial.y()+9.5));
+        check(drag.move(480,300,-100000,-100000));check(progress.xPercent()==0 && progress.yPercent()==0);
+        check(drag.finish(480,300,100000,100000));check(progress.xPercent()==100 && progress.yPercent()==100);
+        drag.cancel();check(progress.xPercent()==100 && progress.yPercent()==100); // release commits
+        var last=progress.layout(480,300);check(drag.begin(480,300,last.x(),last.y()));
+        drag.move(480,300,0,0);check(!drag.move(640,360,200,200));
+        check(!drag.active() && progress.xPercent()==100 && progress.yPercent()==100); // resize rolls back unfinished movement
+        for(double invalid:new double[]{Double.NaN,Double.NEGATIVE_INFINITY,Double.POSITIVE_INFINITY}){
+            rejects(()->progress.positionAt(480,300,invalid,0));rejects(()->progress.positionAt(480,300,0,invalid));
+            rejects(()->drag.begin(480,300,invalid,0));
+        }
+        check(progress.xPercent()==100 && progress.yPercent()==100);
+        rejects(()->progress.positionAt(0,300,0,0));
+        for(int w:new int[]{1,8,216,217,224,320,480,1920,Integer.MAX_VALUE})for(int h:new int[]{1,124,125,132,240,1080,Integer.MAX_VALUE}){
+            progress.setXPercent(37.7);progress.setYPercent(62.3);var bounds=progress.layout(w,h);
+            double px=bounds.x()+bounds.width()/2d,py=bounds.y()+bounds.height()/2d;
+            check(drag.begin(w,h,px,py));
+            check(drag.finish(w,h,Double.MAX_VALUE,Double.MAX_VALUE));
+            var max=progress.layout(w,h);check(max.x()>=0 && max.y()>=0 && (long)max.x()+max.width()<=w && (long)max.y()+max.height()<=h);
+            if(w-bounds.width()-2*Math.min(ProgressMilestones.MARGIN,(w-bounds.width())/2)==0)check(progress.xPercent()==37.7);else check(progress.xPercent()==100);
+            if(h-bounds.height()-2*Math.min(ProgressMilestones.MARGIN,(h-bounds.height())/2)==0)check(progress.yPercent()==62.3);else check(progress.yPercent()==100);
+        }
+        check(progress.completed()==2 && progress.bases()==17);
+        var snapshot=progress.layout(480,300);var failed=new AtomicReference<Throwable>();
+        var worker=new Thread(()->{try{drag.begin(480,300,snapshot.x(),snapshot.y());}catch(Throwable error){failed.set(error);}});worker.start();worker.join();
+        check(failed.get() instanceof IllegalStateException && !drag.active());
+        var timers=new CountdownTimers();var module=new ProgressTimerModule(timers);var model=module.milestones();var gesture=new ProgressMilestones.Drag(model);
+        check(gesture.begin(480,300,5,5));gesture.finish(480,300,300,200);
+        check(!module.active() && !timers.running(0) && timers.durationSeconds(0)==3600 && module.definition().settings().size()==4);
+    }
     public static void main(String[] args)throws Exception{
+        dragContracts();
         var state=new ProgressMilestones();
         check(state.completed()==0 && state.bases()==0 && state.xPercent()==0 && state.yPercent()==0);
         for(int n=0;n<=3;n++){

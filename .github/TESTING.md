@@ -14,6 +14,7 @@ konkreten Quellstand und begrenzten Umfang.
 | Einzelner Core-Vertragstest | Nur dessen Gradle-Vertrag; kein Spielstart |
 | Bekannte Core-Feature-Regel | Zugehörige Verträge, Client-Quellgrenzen, betroffene Client-Builds/Runtime |
 | Gemeinsame Registry/Settings/Lifecycle | Alle Core-Verbraucher und Client-Builds/Runtime |
+| Fortschrittsposition/Vorschau ohne Änderung am HUD-Layer | Timer-/Milestone-/Profilverträge, beide Builds und native No-World-UI; keine Inventar-/Server-Welttests |
 | Nur ein versionsspezifischer Adapter | Build/Runtime nur dieser Minecraft-Zielversion |
 | Unveränderte Clientlogik bei Installer-/Minecraft-Startkernänderung | Installer-/native Matrix und echter Launcher→Welt-Pfad; keine separate Wiederholung der Client-Featuresuite |
 | Release-Builder/JAR-Grenzprüfer | Neue Artefakte und ihre Distributionsprüfung |

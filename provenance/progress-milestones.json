@@ -47,5 +47,21 @@
       "Windows/macOS/hardware GPU, totem pop/damage/external server/lag/rejected transactions, overall client/release acceptance."
     ]
   },
-  "later_extension": "local-profiles.json adds explicit optional persistence of manual settings; original session-only evidence below remains scoped to its historical source commit."
+  "later_extension": "local-profiles.json adds explicit optional persistence of manual settings; original session-only evidence below remains scoped to its historical source commit.",
+  "own_preview_drag_extension": {
+    "implementation": "Own bounded drag gesture and native MouseButtonEvent handlers; no donor HUD editor/widget/snapper copied.",
+    "canonical_id": "progress-timers",
+    "behavior": [
+      "Left press inside existing panel starts a gesture and preserves pointer grab offset; click/release without movement preserves exact percentages.",
+      "Position clamped to the existing normalized viewport travel; axes without travel retain percentages; no pixel/DPI scaling or new profile keys.",
+      "Left release commits in-session position; Escape, replacement/removal, resize and loss of focus cancel the unfinished gesture only. Previously committed positions remain.",
+      "Explicit existing local profile save/load persists committed X/Y; no auto-save, module enable or countdown start."
+    ],
+    "not_added": [
+      "scale, snapping or multi-HUD layout manager",
+      "new registry module or duplicate HUD engine",
+      "physical mouse/DPI/OS/GPU/release acceptance"
+    ],
+    "evidence": "Targeted core milestone/timer/profile and native no-world preview probes added; fresh results pending."
+  }
 }

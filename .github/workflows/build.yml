@@ -19,6 +19,7 @@ jobs:
       core: ${{ steps.scope.outputs.core }}
       fabric: ${{ steps.scope.outputs.fabric }}
       runtime: ${{ steps.scope.outputs.runtime }}
+      runtime_world: ${{ steps.scope.outputs.runtime_world }}
       distribution: ${{ steps.scope.outputs.distribution }}
       world: ${{ steps.scope.outputs.world }}
       contracts: ${{ steps.scope.outputs.contracts }}
@@ -156,6 +157,7 @@ jobs:
           grep -q 'UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS:' "$RUNNER_TEMP/nova-foundation-smoke.log"
           if grep -q 'UNKNOWN_NOVA_FOUNDATION_SMOKE_FAIL:' "$RUNNER_TEMP/nova-foundation-smoke.log"; then exit 1; fi
       - name: Disposable integrated singleplayer inventory roundtrip (NOT external-server acceptance)
+        if: needs.impact.outputs.runtime_world == 'true'
         working-directory: unknown-nova
         run: |
           set -o pipefail

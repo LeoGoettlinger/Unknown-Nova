@@ -7,6 +7,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.client.input.MouseButtonEvent;
 
 /** Own native manual progress editor; no donor widgets, shader, assets or disk state. */
 final class ProgressScreen extends Screen {
@@ -50,16 +51,39 @@ final class ProgressScreen extends Screen {
     @Override public boolean isPauseScreen(){return false;}
     static final class Preview extends Screen {
         private final Screen back;private final ProgressTimerModule module;
-        Preview(Screen back,ProgressTimerModule module){super(Component.literal("Unknown Nova · HUD-Vorschau"));this.back=back;this.module=module;}
+        private final ProgressMilestones.Drag drag;
+        Preview(Screen back,ProgressTimerModule module){super(Component.literal("Unknown Nova · HUD-Vorschau"));this.back=back;this.module=module;drag=new ProgressMilestones.Drag(module.milestones());}
+        @Override protected void init(){drag.cancel();} // resizing cancels only the unfinished gesture
+        @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubled){
+            if(event.button()==0 && drag.begin(width,height,event.x(),event.y()))return true;
+            return super.mouseClicked(event,doubled);
+        }
+        @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){
+            if(event.button()==0 && drag.move(width,height,event.x(),event.y()))return true;
+            return super.mouseDragged(event,dx,dy);
+        }
+        @Override public boolean mouseReleased(MouseButtonEvent event){
+            if(event.button()==0 && drag.finish(width,height,event.x(),event.y()))return true;
+            return super.mouseReleased(event);
+        }
+        @Override public void removed(){drag.cancel();super.removed();}
+        @Override public void tick(){if(drag.active() && !minecraft.isWindowActive())drag.cancel();super.tick();}
         @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta){
             g.fill(0,0,width,height,0xcc0e0d15);
+            if(drag.active() && !minecraft.isWindowActive())drag.cancel();
             var bounds=module.milestones().layout(width,height);
             TimerHud.draw(g,module,bounds);
+            boolean hover=mx>=bounds.x() && my>=bounds.y() && mx<bounds.x()+bounds.width() && my<bounds.y()+bounds.height();
+            if(hover || drag.active()){
+                int x=bounds.x(),y=bounds.y(),w=bounds.width(),h=bounds.height(),color=drag.active()?NovaTheme.TEXT:NovaTheme.ACCENT;
+                g.fill(x,y,x+w,y+1,color);g.fill(x,y+h-1,x+w,y+h,color);
+                g.fill(x,y,x+1,y+h,color);g.fill(x+w-1,y,x+w,y+h,color);
+            }
             // No automatic activation/start: this is a view of the current session state only.
-            g.text(font,"VORSCHAU · Esc: zurück · Position im Editor ändern",8,bounds.y()+bounds.height()>height-24?8:height-12,NovaTheme.TEXT);
+            g.text(font,font.plainSubstrByWidth(drag.active()?"ZIEHEN · Loslassen: übernehmen · Esc: abbrechen":"VORSCHAU · HUD mit linker Maus ziehen · Esc: zurück",Math.max(1,width-16)),8,bounds.y()+bounds.height()>height-24?8:height-12,NovaTheme.TEXT);
             super.extractRenderState(g,mx,my,delta);
         }
-        @Override public void onClose(){minecraft.gui.setScreen(back);}
+        @Override public void onClose(){drag.cancel();minecraft.gui.setScreen(back);}
         @Override public boolean isPauseScreen(){return false;}
     }
 }

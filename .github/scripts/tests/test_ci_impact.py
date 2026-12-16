@@ -27,31 +27,41 @@ class ImpactContracts(unittest.TestCase):
     def test_target_availability_is_not_native_or_game_acceptance(self):
         self.selected('launcher/tools/check-targets.py',flags=['availability'])
     def test_environment_contract_and_direct_runtime_dependencies_not_launcher(self):
-        plan=self.selected('unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/LightSurvey.java',flags=['source','core','fabric','runtime'])
+        plan=self.selected('unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/LightSurvey.java',flags=['source','core','fabric','runtime','runtime_world'])
         self.assertEqual(plan['contracts'],['EnvironmentContracts'])
     def test_timer_changes_include_transitive_profile_and_milestone_consumers(self):
-        plan=self.selected('unknown-nova/core/src/main/java/dev/unknownnova/core/features/timers/CountdownTimers.java',flags=['source','core','fabric','runtime'])
+        plan=self.selected('unknown-nova/core/src/main/java/dev/unknownnova/core/features/timers/CountdownTimers.java',flags=['source','core','fabric','runtime','runtime_world'])
         self.assertEqual(set(plan['contracts']),{'TimerContracts','MilestoneContracts','ProfileContracts'})
+    def test_progress_position_and_preview_only_do_not_restart_inventory_or_launcher_worlds(self):
+        plan=self.selected('unknown-nova/core/src/main/java/dev/unknownnova/core/features/timers/ProgressMilestones.java',
+                           'unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/ProgressScreen.java',
+                           'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java',
+                           flags=['source','core','fabric','runtime'])
+        self.assertEqual(set(plan['contracts']),{'TimerContracts','MilestoneContracts','ProfileContracts'})
+        self.assertFalse(plan['runtime_world'])
+        mixed=impact.select(['unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/ProgressScreen.java',
+                             'unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/TimerHud.java'])
+        self.assertTrue(mixed['runtime_world'])  # actual HUD layer/F1 callbacks are a world concern
     def test_core_lifecycle_changes_run_all_consumers_but_not_distribution(self):
-        plan=self.selected('unknown-nova/core/src/main/java/dev/unknownnova/core/Setting.java',flags=['source','core','fabric','runtime'])
+        plan=self.selected('unknown-nova/core/src/main/java/dev/unknownnova/core/Setting.java',flags=['source','core','fabric','runtime','runtime_world'])
         self.assertEqual(plan['contracts'],impact.CONTRACTS)
     def test_isolated_contract_edit_does_not_relaunch_game(self):
         plan=self.selected('unknown-nova/core/src/test/java/dev/unknownnova/core/SoundContracts.java',flags=['core'])
         self.assertEqual(plan['contracts'],['SoundContracts'])
     def test_target_specific_adapter_only_builds_and_runs_that_target(self):
-        plan=self.selected('unknown-nova/fabric/src/mc26.3/java/dev/unknownnova/fabric/PlatformClocks.java',flags=['source','fabric','runtime'])
+        plan=self.selected('unknown-nova/fabric/src/mc26.3/java/dev/unknownnova/fabric/PlatformClocks.java',flags=['source','fabric','runtime','runtime_world'])
         self.assertEqual(plan['targets'],['26.3'])
         plan=impact.select(['unknown-nova/fabric/src/mc26.3/java/X.java','unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/SoundHistory.java'])
         self.assertEqual(plan['targets'],['26.2','26.3'])
     def test_companion_and_shared_world_tests_include_actual_native_world_dependency(self):
         self.selected('unknown-nova/fabric/src/launcherProbe/java/dev/unknownnova/fabric/LauncherDistributionProbe.java',flags=['fabric','world'])
-        self.selected('unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java',flags=['source','fabric','runtime','world'])
+        self.selected('unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java',flags=['source','fabric','runtime','runtime_world','world'])
     def test_installer_changes_include_actual_distribution_and_native_world_not_standalone_client_tests(self):
         self.selected('launcher/crates/nova-core/src/lib.rs',flags=['native','fabric','distribution','world'])
         self.selected('launcher/crates/launcher/src/nova.rs',flags=['native','fabric','world'])
     def test_artifact_boundary_and_gradle_dependencies_revalidate_their_consumers(self):
         self.selected('unknown-nova/tools/verify-foundation.py',flags=['source','fabric','distribution'])
-        plan=self.selected('unknown-nova/fabric/build.gradle',flags=['source','core','fabric','runtime','distribution','world'])
+        plan=self.selected('unknown-nova/fabric/build.gradle',flags=['source','core','fabric','runtime','runtime_world','distribution','world'])
         self.assertEqual(plan['contracts'],impact.CONTRACTS)
     def test_provenance_is_checked_but_prose_does_not_rebuild(self):
         self.selected('provenance/environment-features.json',flags=['source'])

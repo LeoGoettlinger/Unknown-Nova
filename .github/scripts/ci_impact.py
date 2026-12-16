@@ -10,7 +10,7 @@ import subprocess
 CONTRACTS = ['CoreContracts', 'TimerContracts', 'CombinedContracts', 'VisualContracts',
              'InventoryContracts', 'ViewContracts', 'MilestoneContracts', 'ProfileContracts',
              'SoundContracts', 'EnvironmentContracts']
-FLAGS = ['source', 'core', 'fabric', 'runtime', 'distribution', 'world', 'ui', 'native', 'availability', 'policy']
+FLAGS = ['source', 'core', 'fabric', 'runtime', 'runtime_world', 'distribution', 'world', 'ui', 'native', 'availability', 'policy']
 FEATURE_CONTRACTS = {
     'CountdownDuration.java': 'TimerContracts', 'ProgressTimerModule.java': 'TimerContracts',
     'CountdownTimers.java': 'TimerContracts', 'ProgressMilestones.java': 'MilestoneContracts',
@@ -57,11 +57,16 @@ def select(paths, full=False, reason='changed paths'):
             for key in ['source', 'core', 'fabric', 'runtime']:
                 plan[key] = True
             targets.update(['26.2', '26.3'])
+            if path != 'unknown-nova/core/src/main/java/dev/unknownnova/core/features/timers/ProgressMilestones.java':
+                plan['runtime_world'] = True
         elif path.startswith('unknown-nova/fabric/src/launcherProbe/'):
             plan.update(fabric=True, world=True)
             targets.update(['26.2', '26.3'])
         elif path.startswith('unknown-nova/fabric/src/'):
             plan.update(source=True, fabric=True, runtime=True)
+            if path not in ('unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/ProgressScreen.java',
+                            'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java'):
+                plan['runtime_world'] = True
             if '/src/mc26.2/' in path:
                 targets.add('26.2')
             elif '/src/mc26.3/' in path:
@@ -79,12 +84,12 @@ def select(paths, full=False, reason='changed paths'):
                 plan.update(fabric=True, distribution=True)
                 targets.update(['26.2', '26.3'])
             elif path.endswith('ci-command.py'):
-                plan.update(core=True, fabric=True, runtime=True, world=True)
+                plan.update(core=True, fabric=True, runtime=True, runtime_world=True, world=True)
                 contracts.update(CONTRACTS)
                 targets.update(['26.2', '26.3'])
         elif path.startswith('unknown-nova/'):
             # Gradle settings/build/dependency/license changes can alter every client artifact.
-            plan.update(source=True, core=True, fabric=True, runtime=True, distribution=True, world=True)
+            plan.update(source=True, core=True, fabric=True, runtime=True, runtime_world=True, distribution=True, world=True)
             contracts.update(CONTRACTS)
             targets.update(['26.2', '26.3'])
         elif path.startswith('launcher/ui/'):

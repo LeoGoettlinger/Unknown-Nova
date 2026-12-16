@@ -32,6 +32,31 @@ public final class FoundationSmoke implements ClientModInitializer {
         var definition=modules.definitions().stream().filter(d->d.id().equals(module)).findFirst().orElseThrow();
         ((Setting<T>)definition.settings().stream().filter(s->s.id().equals(setting)).findFirst().orElseThrow()).set(value);
     }
+    private static net.minecraft.client.input.MouseButtonEvent pointer(double x,double y,int button){
+        return new net.minecraft.client.input.MouseButtonEvent(x,y,new net.minecraft.client.input.MouseButtonInfo(button,0));
+    }
+    private void testProgressDrag(net.minecraft.client.Minecraft client){
+        stage="progress-preview-real-screen-mouse-dispatch";
+        var progress=timers.milestones();progress.setXPercent(37.7);progress.setYPercent(62.3);
+        var preview=(ProgressScreen.Preview)screen;var start=progress.layout(screen.width,screen.height);
+        double x=start.x()+7.25,y=start.y()+9.5;
+        if(preview.mouseClicked(pointer(x,y,1),false) || preview.mouseClicked(pointer(-1,-1,0),false))throw new IllegalStateException("Only left press inside HUD may begin dragging");
+        if(!preview.mouseClicked(pointer(x,y,0),false) || !preview.mouseReleased(pointer(x,y,0)))throw new IllegalStateException("Preview did not handle left press/release");
+        if(progress.xPercent()!=37.7 || progress.yPercent()!=62.3)throw new IllegalStateException("Click-only changed saved percentages");
+        preview.mouseClicked(pointer(x,y,0),false);
+        if(!preview.mouseDragged(pointer(-100,-100,0),-100,-100) || progress.xPercent()!=0 || progress.yPercent()!=0)throw new IllegalStateException("Native drag must clamp to top/left");
+        if(!preview.mouseReleased(pointer(100000,100000,0)) || progress.xPercent()!=100 || progress.yPercent()!=100)throw new IllegalStateException("Native release must clamp/commit bottom/right");
+        var end=progress.layout(screen.width,screen.height);preview.mouseClicked(pointer(end.x()+2,end.y()+2,0),false);
+        preview.mouseDragged(pointer(0,0,0),-100,-100);preview.onClose();
+        if(progress.xPercent()!=100 || progress.yPercent()!=100)throw new IllegalStateException("Close must cancel only unfinished drag");
+        client.gui.setScreen(preview);
+        end=progress.layout(screen.width,screen.height);preview.mouseClicked(pointer(end.x()+2,end.y()+2,0),false);preview.mouseDragged(pointer(0,0,0),-100,-100);
+        preview.resize(screen.width+1,screen.height+1);
+        if(progress.xPercent()!=100 || progress.yPercent()!=100 || preview.mouseReleased(pointer(0,0,0)))throw new IllegalStateException("Resize must cancel unfinished native gesture");
+        if(timers.active() || timers.timers().running(0))throw new IllegalStateException("HUD editing enabled/started timers");
+        progress.resetPosition();
+        System.out.println("UNKNOWN_NOVA_PROGRESS_DRAG_SCREEN_PASS: actual native preview press/drag/release handlers, no-world/default-off, exact click-only percentages, bounded commit, close/resize rollback; synthetic calls, not physical mouse or pixel acceptance");
+    }
     @Override public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(client->{
             if(done)return;
@@ -120,6 +145,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     if(timers.active())throw new IllegalStateException("Editor/preview must not enable timers");
                     phase++;
                 }else if(phase==11){
+                    testProgressDrag(client);
                     stage="local-profile-screen";
                     screen=new ProfileScreen(workspace,nova.profileFeatures());client.gui.setScreen(screen);
                     if(screen.children().stream().filter(EditBox.class::isInstance).count()!=1)throw new IllegalStateException("Profile name field");

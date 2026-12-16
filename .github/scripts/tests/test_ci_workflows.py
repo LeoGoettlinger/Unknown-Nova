@@ -37,6 +37,12 @@ class WorkflowContracts(unittest.TestCase):
             self.assertEqual(jobs[name]['strategy']['matrix']['target'],'${{ fromJSON(needs.impact.outputs.targets) }}')
         for name in ['runtime-smoke','distribution-smoke','launcher-world']:
             self.assertIn('fabric',needs(jobs[name]))
+    def test_no_world_ui_scope_keeps_bootstrap_but_skips_integrated_gameplay_suite(self):
+        jobs=workflow('build.yml')['jobs']
+        world=next(step for step in jobs['runtime-smoke']['steps'] if step.get('name','').startswith('Disposable integrated singleplayer inventory roundtrip'))
+        self.assertEqual(world['if'],"needs.impact.outputs.runtime_world == 'true'")
+        startup=next(step for step in jobs['runtime-smoke']['steps'] if step.get('name','').startswith('Real Minecraft startup'))
+        self.assertNotIn('if',startup)
     def test_full_release_callers_and_manual_dispatch_remain_available(self):
         w=workflow('build.yml');self.assertIn('workflow_dispatch',w['on'])
         self.assertEqual(w['on']['workflow_call']['inputs']['full']['default'],'true')

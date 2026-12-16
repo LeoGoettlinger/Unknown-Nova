@@ -1,3 +1,14 @@
+# Fortsetzung: Fortschritts-HUD direkt positionieren
+
+- Eigener Drag-Controller im vorhandenen `progress-timers`-Eintrag; keine neue Modul-ID, kein Donor-HUD-Framework.
+- Linksklick innerhalb der Vorschaukarte, Griffpunkt bleibt erhalten; Bewegung begrenzt die vorhandenen X/Y-Prozentwerte auf den verfügbaren Bildschirmbereich.
+- Loslassen übernimmt für die Sitzung. Esc/Schließen, Screenwechsel, Resize und Fokusverlust verwerfen den unfertigen Zug; abgeschlossene Züge bleiben erhalten.
+- Profile bleiben beim bestehenden Layout: keine neuen Schlüssel, kein automatisches Speichern, keine Modulaktivierung oder Timerstarts.
+- Gezielte Vorprüfungen: 6 Progress-/Profil-Quellprüfungen und 30 CI-Auswahl-/Graphprüfungen erfolgreich. Ausstehend: die drei betroffenen Java-Verträge und beide echten nativen No-World-UI-Pfade.
+- Für diesen reinen Positions-/Vorschaublock keine erneuten Inventar-/Server-Welten, Installer oder Launcher-Spieltests; der reale HUD-Zeichner wird bereits von der Vorschau verwendet. Änderungen an tatsächlichen HUD-Layer-/F1-Hooks behalten ihre Welttests.
+
+---
+
 # Aktuelle Arbeitsregel: betroffene Pfade gezielt prüfen
 
 Nutzerkorrektur: Bei einzelnen Änderungen nicht erneut alle bereits mehrfach

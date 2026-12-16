@@ -47,11 +47,17 @@ public final class ProfileContracts {
             var missing=new HashMap<>(ProfileCodec.decode(initial));missing.remove("timer.duration-a");rejects(()->manager.apply(ProfileCodec.encode(missing)));
             var poisoned=new HashMap<>(ProfileCodec.decode(initial));poisoned.put("setting.example.flag","b:true");poisoned.put("timer.duration-c","i:360000");rejects(()->manager.apply(ProfileCodec.encode(poisoned)));check(!fixture.flag.value());
             fixture.flag.set(true);fixture.count.set(9);fixture.factor.set(8d);fixture.favorites.add("example");fixture.timers.milestones().setCompleted(2);fixture.timers.milestones().setBases(7);fixture.timers.timers().setDurationSeconds(0,77);
+            var position=fixture.timers.milestones();var gesture=new ProgressMilestones.Drag(position);
+            byte[] beforeDrag=manager.snapshot();check(gesture.begin(480,300,10,10));gesture.move(480,300,300,200);gesture.cancel();
+            check(Arrays.equals(beforeDrag,manager.snapshot())); // unfinished gesture cannot leave persisted percent drift
+            check(gesture.begin(480,300,10,10));gesture.finish(480,300,100000,100000);
+            check(position.xPercent()==100 && position.yPercent()==100 && !fixture.timers.active());
             byte[] desired=manager.snapshot();manager.save("testing",false);
             check(manager.list().equals(List.of("testing")));rejects(()->manager.save("testing",false));
             fixture.flag.set(false);fixture.count.set(0);fixture.favorites.clear();fixture.timers.milestones().setBases(0);
             manager.load("testing");check(Arrays.equals(desired,manager.snapshot()));check(!fixture.timers.active() && !fixture.timers.timers().running(0));
             var restarted=new Fixture(temp.resolve("profiles"));check(!restarted.flag.value() && restarted.favorites.isEmpty());restarted.manager.load("testing");check(Arrays.equals(desired,restarted.manager.snapshot()));
+            check(restarted.timers.milestones().xPercent()==100 && restarted.timers.milestones().yPercent()==100 && !restarted.timers.active());
             fixture.registry.enable("example");rejects(()->manager.load("testing"));check(fixture.registry.state("example")==ModuleRegistry.State.ENABLED);
             manager.disableAll();check(fixture.registry.state("example")==ModuleRegistry.State.DISABLED);
             fixture.registry.enable("progress-timers");fixture.timers.start(0);byte[] running=manager.snapshot();check(Arrays.equals(running,desired));rejects(()->manager.apply(initial));check(fixture.timers.active() && fixture.timers.timers().running(0));manager.disableAll();
