@@ -4,7 +4,7 @@ import dev.unknownnova.core.*;
 import dev.unknownnova.core.features.combined.InventoryRules;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -54,7 +54,7 @@ final class InventoryModules {
             || !sameStack(menu.getSlot(swap.button()==40?45:36+swap.button()).getItem(),expectedTarget))return false;
         return budget.run(()->{
             attempts++;
-            mc.gameMode.handleInventoryMouseClick(menu.containerId,swap.menuSlot(),swap.button(),ClickType.SWAP,player);
+            mc.gameMode.handleContainerInput(menu.containerId,swap.menuSlot(),swap.button(),ContainerInput.SWAP,player);
         });
     }
     private abstract static class Base implements ClientModule {

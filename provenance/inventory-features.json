@@ -5,7 +5,7 @@
     "Own framework and one shared vanilla SWAP coordinator, no donor inventory/event/packet framework.",
     "Default off; disable/reset pending delays on world-object change, disable or lifecycle fault.",
     "Only normal player inventory menu id 0, no screen, empty cursor, alive non-spectator, focused/unpaused, no active use/attack/use-key.",
-    "One attempted handleInventoryMouseClick SWAP across both modules per client tick, including failures; minimum 1..100 consecutive eligible ticks, default 10.",
+    "One attempted handleContainerInput SWAP across both modules per client tick, including failures; minimum 1..100 consecutive eligible ticks, default 10.",
     "Revalidate source/target counts and data components in both inventory and menu views. Never change selected hotbar slot, open/close screens, send custom packets or issue pickup/drop/throw click sequences. Server acceptance is authoritative; no transaction/anti-cheat guarantee."
   ],
   "features": [

@@ -191,10 +191,10 @@ class InventoryFeatureContracts(unittest.TestCase):
 
     def test_one_guarded_vanilla_swap_path_without_cursor_or_selected_slot_writes(self):
         code=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/InventoryModules.java').read_text()
-        self.assertEqual(code.count('handleInventoryMouseClick('),1)
-        for token in ['budget.run(', 'player.containerMenu==player.inventoryMenu','containerId==0','getCarried().isEmpty()', 'mc.isWindowActive()', 'mc.isPaused()', 'isSameItemSameComponents', 'ClickType.SWAP', 'delay.reset()']:
+        self.assertEqual(code.count('handleContainerInput('),1)
+        for token in ['budget.run(', 'player.containerMenu==player.inventoryMenu','containerId==0','getCarried().isEmpty()', 'mc.isWindowActive()', 'mc.isPaused()', 'isSameItemSameComponents', 'ContainerInput.SWAP', 'delay.reset()']:
             self.assertIn(token,code)
-        for token in ['Serverbound','connection.send','setSelectedSlot(','.setItem(','.setCarried(','ClickType.PICKUP','ClickType.THROW','new InventoryScreen','Thread.sleep','Random']:
+        for token in ['Serverbound','connection.send','setSelectedSlot(','.setItem(','.setCarried(','ContainerInput.PICKUP','ContainerInput.THROW','new InventoryScreen','Thread.sleep','Random']:
             self.assertNotIn(token,code)
         bootstrap=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/NovaClient.java').read_text()
         for token in ['new InventoryModules(modules)','inventory.worldChanged()','inventory.beginTick()']:self.assertIn(token,bootstrap)
