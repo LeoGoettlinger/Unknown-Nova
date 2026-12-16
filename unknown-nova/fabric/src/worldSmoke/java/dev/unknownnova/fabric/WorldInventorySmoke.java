@@ -220,6 +220,62 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.clickScreenButton("Löschen");
                 context.runOnClient(client->check(!nova.profileFeatures().list().contains("ci-profile"),"confirmed delete removes only test profile"));
                 context.setScreen(()->null);
+                stage="vanilla-sound-listener-real-playback-history";
+                var soundProbe=new PlaybackProbe();
+                context.runOnClient(client->client.getSoundManager().addListener(soundProbe));
+                try{
+                    int beforeSound=context.computeOnClient(client->nova.soundFeatures().accepted());
+                    int rawBefore=context.computeOnClient(client->soundProbe.chests);
+                    world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
+                    final int disabledRaw=rawBefore;context.waitFor(client->soundProbe.chests>disabledRaw);
+                    context.runOnClient(client->check(!nova.soundFeatures().registered() && nova.soundFeatures().accepted()==beforeSound && nova.soundFeatures().observations().isEmpty(),"disabled sound module does not observe actual playback"));
+                    set("sound-detector","entities",false);set("sound-detector","lifetime-seconds",30);enable("sound-detector");
+                    int soundFrames=context.computeOnClient(client->nova.soundFeatures().hudFrames());
+                    world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
+                    context.waitFor(client->nova.soundFeatures().observations().stream().anyMatch(entry->entry.id().equals("minecraft:block.chest.open")));
+                    final int initialSoundFrames=soundFrames;context.waitFor(client->nova.soundFeatures().hudFrames()>initialSoundFrames);
+                    context.runOnClient(client->{
+                        check(nova.soundFeatures().registered(),"enabled sound module owns vanilla listener");
+                        var entry=nova.soundFeatures().observations().stream().filter(e->e.id().equals("minecraft:block.chest.open")).findFirst().orElseThrow();
+                        check(entry.count()==1 && Math.abs(entry.x()-client.player.getX()-3)<1,"real positional playback retained, not guessed actor");
+                    });
+                    context.setScreen(()->new ModuleSettingsScreen(new NovaScreen(nova.registry(),nova.timerFeature()),nova.registry(),nova.registry().definitions().stream().filter(d->d.id().equals("sound-detector")).findFirst().orElseThrow(),nova.soundFeatures()));
+                    context.clickScreenButton("Sound-Verlauf");context.waitForScreen(SoundHistoryScreen.class);context.takeScreenshot("nova-sound-history");
+                    context.clickScreenButton("Verlauf leeren");context.waitTicks(2);
+                    context.runOnClient(client->check(nova.soundFeatures().observations().isEmpty(),"history clear and relative UI sounds leave no positional evidence"));
+                    context.setScreen(()->null);
+                    set("sound-detector","range",1d);rawBefore=context.computeOnClient(client->soundProbe.chests);
+                    world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
+                    final int rangeRaw=rawBefore;context.waitFor(client->soundProbe.chests>rangeRaw);
+                    context.runOnClient(client->check(nova.soundFeatures().observations().isEmpty(),"configured range rejects sound confirmed by independent vanilla listener"));
+                    set("sound-detector","range",64d);set("sound-detector","blocks",false);rawBefore=context.computeOnClient(client->soundProbe.chests);
+                    world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
+                    final int categoryRaw=rawBefore;context.waitFor(client->soundProbe.chests>categoryRaw);
+                    context.runOnClient(client->check(nova.soundFeatures().observations().isEmpty(),"block category opt-out rejects real playback"));
+                    set("sound-detector","blocks",true);set("sound-detector","lifetime-seconds",1);
+                    world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
+                    context.waitFor(client->!nova.soundFeatures().observations().isEmpty());
+                    context.waitFor(client->nova.soundFeatures().observations().isEmpty(),1200);
+                    context.runOnClient(client->check(nova.soundFeatures().observations().isEmpty(),"actual monotonic sound expiry"));
+                    set("sound-detector","lifetime-seconds",30);soundFrames=context.computeOnClient(client->nova.soundFeatures().hudFrames());
+                    world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
+                    final int visibleSounds=soundFrames;context.waitFor(client->nova.soundFeatures().hudFrames()>visibleSounds);
+                    context.takeScreenshot("nova-sound-hud");
+                    context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitTicks(2);
+                    int hiddenSoundFrames=context.computeOnClient(client->nova.soundFeatures().hudFrames());context.waitTicks(4);
+                    check(context.computeOnClient(client->nova.soundFeatures().hudFrames())==hiddenSoundFrames,"sound HUD inherits F1 visibility gate");
+                    context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitFor(client->nova.soundFeatures().hudFrames()>hiddenSoundFrames);
+                    context.runOnClient(client->modules().disable("sound-detector"));
+                    context.runOnClient(client->check(!nova.soundFeatures().registered() && nova.soundFeatures().observations().isEmpty(),"disable removes sound listener and clears history"));
+                    rawBefore=context.computeOnClient(client->soundProbe.chests);int acceptedAfter=context.computeOnClient(client->nova.soundFeatures().accepted());
+                    world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
+                    final int removedRaw=rawBefore;context.waitFor(client->soundProbe.chests>removedRaw);
+                    check(context.computeOnClient(client->nova.soundFeatures().accepted())==acceptedAfter,"disabled sound listener has no new callbacks accepted");
+                    enable("sound-detector");world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
+                    context.waitFor(client->nova.soundFeatures().accepted()>acceptedAfter);context.waitTicks(2);
+                    check(context.computeOnClient(client->nova.soundFeatures().accepted())==acceptedAfter+1,"re-enable registers exactly one listener, not duplicates");
+                    context.runOnClient(client->modules().disable("sound-detector"));
+                }finally{context.runOnClient(client->client.getSoundManager().removeListener(soundProbe));}
                 stage="main-inventory-totem";
                 fixture(false,false,false,false,false);int before=attempts();enable("auto-totem");waitTotem();
                 check(attempts()==before+1,"one actual totem click");assertTotemServer(9,false);
@@ -282,21 +338,30 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.getInput().pressKey(options->nova.workspaceBinding());context.waitForScreen(NovaScreen.class);
                 context.takeScreenshot("nova-world-workspace");context.setScreen(()->null);
                 stage="disconnect-cleanup";
-                context.runOnClient(client->{modules().enable("auto-totem");modules().enable("auto-replenish");modules().enable("fullbright");modules().enable("zoom");modules().enable("world-info");nova.timerFeature().timers().setDurationSeconds(0,3600);modules().enable("progress-timers");nova.timerFeature().start(0);check(nova.timerFeature().timers().running(0),"timer running before disconnect");});
+                context.runOnClient(client->{modules().enable("auto-totem");modules().enable("auto-replenish");modules().enable("fullbright");modules().enable("zoom");modules().enable("world-info");modules().enable("sound-detector");nova.timerFeature().timers().setDurationSeconds(0,3600);modules().enable("progress-timers");nova.timerFeature().start(0);check(nova.timerFeature().timers().running(0),"timer running before disconnect");});
+                world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
+                context.waitFor(client->!nova.soundFeatures().observations().isEmpty());
             }
             world=null;context.waitTicks(2);
             context.runOnClient(client->{
-                for(String id:List.of("auto-totem","auto-replenish","fullbright","zoom","world-info"))check(modules().state(id)==ModuleRegistry.State.DISABLED,"actual disconnect disables "+id);
+                for(String id:List.of("auto-totem","auto-replenish","fullbright","zoom","world-info","sound-detector"))check(modules().state(id)==ModuleRegistry.State.DISABLED,"actual disconnect disables "+id);
                 check(nova.timerFeature().milestones().completed()==3 && nova.timerFeature().milestones().bases()==7,"manual progress remains session-only across disconnect");
+                check(!nova.soundFeatures().registered() && nova.soundFeatures().observations().isEmpty(),"disconnect removes sound listener and observations");
                 check(nova.viewFeatures().infoLines().isEmpty(),"disconnect clears HUD snapshot");
                 check(NovaRendering.fov(80)==80,"disconnect restores FOV bridge");
                 check(!nova.timerFeature().timers().running(0),"actual disconnect pauses timer");
                 check(modules().failures().isEmpty(),"no module fault history");modules().disable("progress-timers");
             });
-            System.out.println("UNKNOWN_NOVA_WORLD_SMOKE_PASS: "+checks+" assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance");
+            System.out.println("UNKNOWN_NOVA_WORLD_SMOKE_PASS: "+checks+" assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance");
         }catch(Throwable error){
             System.err.println("UNKNOWN_NOVA_WORLD_SMOKE_FAIL: stage="+stage+" checks="+checks+" "+error);
             throw new AssertionError("Nova disposable world test failed at "+stage,error);
+        }
+    }
+    private static final class PlaybackProbe implements net.minecraft.client.sounds.SoundEventListener {
+        int chests;
+        public void onPlaySound(net.minecraft.client.resources.sounds.SoundInstance sound,net.minecraft.client.sounds.WeighedSoundEvents event,float range){
+            if(sound.getIdentifier().toString().equals("minecraft:block.chest.open"))chests++;
         }
     }
     private static final class TickObservation {

@@ -324,3 +324,27 @@ class LocalProfileContracts(unittest.TestCase):
         world=(ROOT/'fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['profile save requires second confirmation','profile load requires second confirmation','profile never activates','active-module profile load refused without partial apply','profile delete requires second confirmation','profile roundtrip restores all settings favorites and durations']:
             self.assertIn(token,world)
+
+class SoundFeatureContracts(unittest.TestCase):
+    def test_sources_scoped_listener_and_no_packet_or_audio_mutation(self):
+        data=json.loads((REPO/'provenance/sound-detector.json').read_text())
+        self.assertEqual(data['canonical_id'],'sound-detector')
+        for source in data['sources']:
+            with zipfile.ZipFile(REPO/source['archive']) as archive:
+                self.assertEqual(hashlib.sha256(archive.read('donut-client-main/'+source['path'])).hexdigest(),source['sha256'])
+        module=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/SoundDetectorModule.java').read_text()
+        for token in ['SoundEventListener','addListener(this)','removeListener(this)','scope.own','sound.isRelative()','SoundInstance.Attenuation.LINEAR','!mc.isSameThread()','SoundHistory.inRange','VanillaHudElements.CHAT']:
+            self.assertIn(token,module)
+        for token in ['Serverbound','Clientbound','@Mixin','setVolume','setSound','cancel(','getChunk','playSound','UUID','actorName','Files.']:
+            self.assertNotIn(token,module)
+        config=json.loads((ROOT/'fabric/src/main/resources/nova-client.mixins.json').read_text())
+        self.assertEqual(config['client'],['PlayerOutlineMixin','LightmapGammaMixin','CameraZoomMixin'])
+        self.assertIn('check.dependsOn soundContractTest',(ROOT/'core/build.gradle').read_text())
+        self.assertIn('dev.unknownnova.core.SoundContracts',(REPO/'.github/workflows/build.yml').read_text())
+
+    def test_real_sound_test_uses_independent_listener_and_server_command(self):
+        world=(ROOT/'fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
+        for token in ['implements net.minecraft.client.sounds.SoundEventListener','execute at @a run playsound minecraft:block.chest.open','real positional playback retained','configured range rejects sound confirmed by independent vanilla listener','block category opt-out rejects real playback','actual monotonic sound expiry','sound HUD inherits F1 visibility gate','re-enable registers exactly one listener','disconnect removes sound listener and observations']:
+            self.assertIn(token,world)
+        self.assertNotIn('nova.soundFeatures().onPlaySound(',world)
+        self.assertNotIn('nova.soundFeatures().history.add(',world)

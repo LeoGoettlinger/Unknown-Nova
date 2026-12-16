@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "canonical_id": "sound-detector",
+  "status": "implemented conservative local playback subset; fresh target build and real audio-dispatch tests pending",
+  "license": "MIT (Donut behavior references); own Nova implementation GPL-3.0-only",
+  "sources": [
+    {
+      "archive": "donut-client-main.zip",
+      "path": "src/client/java/dev/donut/client/config/SoundDetectorSettings.java",
+      "sha256": "90d5c1c770209ef58c51dc0b91d227c302b642b72b936990afb24abdd411fc03"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "src/client/java/dev/donut/client/sound/SoundObservation.java",
+      "sha256": "21141d59b10f263eee497979ccd0d493759eca0bae1a3baab05071472de1cac3"
+    }
+  ],
+  "scope": [
+    "Observe vanilla SoundEventListener callbacks, only client-thread connected positional LINEAR playback with finite positive audible range. Ignore relative/global/UI/music/weather/ambient routes; optional BLOCKS and PLAYERS/HOSTILE/NEUTRAL categories. Configured range 1..128 further restricted by provided playback radius.",
+    "Own 32-entry in-memory history, newest first; same ID and floored block coordinates within 250ms group up to count999. Monotonic last-observed expiration 1..30 seconds, default8; range default64. Own rounded/text HUD shows newest4 and optional native paginated history/clear action. F1 inherited, no chat or alert sounds.",
+    "Default off; vanilla listener is scoped to module enable/disable, removed on fault/disable/world-object change/client close. Off-thread callbacks dropped rather than queued. Histories cleared on disable/world change, not saved in Nova profiles. Only four ordinary settings persist via explicit profiles.",
+    "No cancellation or volume/options edits, no extra mixin or packet/event hooks, no server query/mod/backend, world scan, player/base attribution, guessed unknown/global coordinates, evidence scores or automated alerts. Self sounds may be included. Local playback coordinates are not proof of who caused a sound or a nearby base.",
+    "Not a complete Donut Sound Detector or Meteor SoundBlocker port. Logical muted/filtered/suppressed events unavailable, no catalog/rules/zones/trust lists/entity identity/markers/chime/persistent history. Existing strict profiles from earlier setting layouts are not migrated and will be rejected rather than partially applied."
+  ],
+  "evidence": null
+}

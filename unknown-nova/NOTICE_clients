@@ -60,3 +60,12 @@ Local profile extension (0.2.0-port.7, no new module identity):
 - Explicit local settings/favorites/duration snapshots only. No activation state,
   running/remaining timers, keybinds, accounts, remote configs, marketplace or auto-load.
 Source hashes, filesystem constraints and incomplete scope: provenance/local-profiles.json.
+
+Sound observation subset (0.2.0-port.8):
+- Reviewed Donut SoundDetectorSettings/SoundObservation (MIT reference), including bounded
+  transient observations and the rule that unknown actors/global positions are not guessed.
+  Own vanilla SoundEventListener adapter, bounded history/range policy and native HUD/history.
+- Not the donor logical packet/event capture, evidence/incident engine, self attribution,
+  configurable rule/catalog/zone system, chime, world markers or SoundBlocker cancellation.
+  No additional mixin, packet hooks, source identification, scanning or profile history.
+References/hashes and precise evidence limits: provenance/sound-detector.json.
