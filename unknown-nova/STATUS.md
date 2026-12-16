@@ -1,3 +1,16 @@
+# Neuer Ansichtsblock 0.2.0-port.5 · elf kanonische Einträge
+
+- **Zoom:** Meteor-/LiquidBounce-Zoom zu einem Kamera-FOV-Teilmodul konsolidiert. Modul bewusst aktivieren und standardmäßig **C halten** (in Vanilla-Steuerung änderbar). Faktor 1–16, Standard 4; optional dauerhaft bei aktivem Modul statt Halten. Kein gespeichertes FOV-/Maus-/HUD-Setting ändern, keine Scroll-Unterdrückung, kein Cinematic-/Glättungsmodus. Bei GUI, fehlendem Fokus/Pause oder ohne Welt unverändert delegieren.
+- **World Info:** eigenes Nova-HUD mit abgerundeter dunkler Karte, Blockkoordinaten, optionaler Overworld-/Nether-XZ-Umrechnung und lokalen Block-/Himmelslichtwerten. Negative Koordinaten korrekt abrunden. Nur bereits geladene Chunks lesen, keine Welt-/Licht-/Positionsänderung. Kein Donut-Light-Debug-Scanner oder Spawn-Sicherheitsversprechen. **Koordinaten bleiben in Aufnahmen sichtbar; HUD Privacy blendet dieses separate Element nicht aus.** Warnung in Details.
+- Beide starten aus und werden bei Weltobjektwechsel deaktiviert; HUD-Snapshot beim Abschalten/Disconnect leeren. Eigene Nova-Basis, keine weiteren Donorframeworks. Genau ein neuer Pflicht-Kamerahook, insgesamt drei allowlist-geprüfte Mixins. Herkunft/Hashes/Lizenzen/Teilumfang: `provenance/view-features.json`.
+- **[CI 49799811838](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49799811838), Quellstand `6da0cc7b61b7dd9329d16836d9e1930b1fbb7f3c`: alle sechs Jobs erfolgreich.** Beide Zielversionen 26.2/26.3 bauen und bestehen JAR-Grenzprüfung, elf Modulsuchen, zehn native Screens je mindestens 30 Frames und je **136 Assertions** in einer frischen Einzelspielerwelt. Bestehende Inventar-/Server-/Itemerhalt-Regressionen bleiben grün.
+- Spieltest: tatsächlicher Kamera-Hook bei synthetisch gehaltenem C, FOV-/Mausoptionen unverändert, GUI-/Loslassen-Gates; HUD-Frames, tatsächliche Koordinaten/Lichtwerte, optionale Zeilen sowie synthetisches F1 aus/an und echtes Disconnect-Cleanup. **8.873 neue reine View-Assertions** (generierte Kombinationen, keine einzelnen Spielszenarien) direkt und über Gradle check. Lokal **24 Client-Python + 124 Launcher-Python** erfolgreich.
+- Erstes Welt-Testkompilieren scheiterte am entfernten `Options.hideGui`-Feld; auf echten synthetischen F1-Eingabeweg umgestellt, frischer Gesamtlauf oben grün. Diagnose-Screenshots liegen als CI-Artefakte vor, wurden hier wegen gesperrtem Storage-Download nicht bildlich geprüft. Keine Pixel-/physische Tastatur-/GPU-/Fremdmodabnahme, keine Releasefreigabe. Übrige Donut-/Meteor-/LiquidBounce-Module und Modi bleiben offen.
+
+Alle folgenden Abschnitte sind historische Nachweise ihres jeweiligen Quellstandes.
+
+---
+
 # Neuer Nachweis: entbehrliche Einzelspieler-Testwelt (weiter 0.2.0-port.4)
 
 **[CI 49743898567](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49743898567), Quellstand `977c6471e3291d730809bc27e950407b687c30eb`: alle sechs Jobs erfolgreich.** Beide Zielversionen **26.2 und 26.3** bestehen zusätzlich zum bisherigen No-World-Smoke jeweils **116 Welt-Assertions**. Beide PASS-Marker je Runtime-Job wurden in den Check-Annotationen nachgelesen. Keine neuen Module in diesem Prüfschritt.

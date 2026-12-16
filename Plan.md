@@ -1,3 +1,13 @@
+# Fortsetzung: Kamera-Zoom und World-Info-HUD
+
+- [x] Meteor-/LiquidBounce-Zoom als einen kanonischen begrenzten Kamerahook zusammenführen; Haltebindung C mit getrennten GLFW-/SDL-Adaptern, keine gespeicherten FOV-/Mausoptionen ändern.
+- [x] Eigenes World-Info-HUD für Koordinaten, dimensionbegrenzte Umrechnung und lokale Lichtwerte bereits geladener Chunks; F1-Delegation und sichtbare Koordinatenwarnung. Kein Donut-Scanner-Port behaupten.
+- [x] Elf kanonische Einträge, genaue JAR-/Mixin-Grenzen und Quellen-/Hash-/Lizenzmanifest pflegen; Standard aus, Abschalt-/Welt-/Disconnect-Cleanup.
+- [x] Lokal 24 Client-Python + 124 Launcher-Python; 8.873 neue reine View-Assertions, beide Builds und erweiterte No-World-/Einzelspielertests erfolgreich: [CI 49799811838](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49799811838), Quellstand `6da0cc7b61b7dd9329d16836d9e1930b1fbb7f3c`, **6/6**, je **136 Welt-Assertions** inklusive bisheriger Inventarregressionen.
+- [ ] Tatsächliche physische/rebindete Tasten, Bildvergleich/Fremdmod-/GUI-Skalierungen sowie Nether-/Dimensions-/Fokusübergänge prüfen. Übrige Donut-/Meteor-/LiquidBounce-Module weiter portieren; keine Gesamt-/Releasefreigabe aus diesen Teilnachweisen.
+
+---
+
 # Fortsetzung: verbundene Einzelspieler-Inventarprüfung
 
 - [x] Opt-in-Test mit frischer entbehrlicher Welt, isolierten Pfaden/Metadaten und Ausschluss der Testklassen aus dem Default-JAR ergänzen.

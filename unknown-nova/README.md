@@ -1,8 +1,23 @@
 # Unknown Nova · kombinierter Modulblock
 
-Version **0.2.0-port.4**, Minecraft **26.2** und **26.3** als getrennte Builds.
+Version **0.2.0-port.5**, Minecraft **26.2** und **26.3** als getrennte Builds.
 
 **Das eigene Nova-Framework bleibt die Basis.** Der vom Nutzer erneut auf `main` hochgeladene Donut-Quellstand ist Referenz, keine Gradle-Abhängigkeit und kein vollständig eingebundener Quellbaum. Begrenzte abgeleitete Donor-Bestandteile sind laut aktueller Nutzerpräzisierung erlaubt, nicht aber die alte Clientbasis als Unterbau. Herkunft/Lizenzen werden nicht durch Löschen anderer Kopien gegenstandslos.
+
+## Zoom und World Info (0.2.0-port.5)
+
+Jetzt **elf kanonische Teilmodule**. **`-` öffnet weiterhin das Nova-Modul-/HUD-Fenster.**
+
+| Modul | Bedienung / begrenzter Umfang |
+| --- | --- |
+| Zoom | Bewusst einschalten, dann standardmäßig **C halten**; Tastenzuordnung in Vanilla-Steuerung änderbar. Faktor 1–16 (Standard 4). „Nur bei gehaltener C-Taste“ aus: Zoom solange Modul aktiv und Spiel geeignet. Keine gespeicherten FOV-/Mausoptionen ändern; keine Glättung, Scroll-/Cinematic-/Mouse-Scaling-Modi. |
+| World Info | Bewusst einschalten. Eigene Karte unten links: Blockkoordinaten, optionale XZ-Umrechnung Overworld/Nether und rohe lokale Lichtwerte. F1 blendet aus. Kein Chunk-/Light-Debug-Scanner oder Spawn-Sicherheitsnachweis. **Koordinaten sichtbar in Aufnahmen, auch bei HUD Privacy!** |
+
+GUI/Pause/Fokusverlust unterbrechen den Zoom; Loslassen schaltet sofort zur ursprünglichen FOV-Berechnung zurück. Weltobjektwechsel deaktiviert beide Module; Info-Snapshot wird verworfen. Einstellungen bleiben sitzungsbezogen. Die unten beschriebenen älteren Blöcke behalten ihren historischen Umfang.
+
+**Frischer Nachweis:** [CI 49799811838](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49799811838), Quellstand `6da0cc7b61b7dd9329d16836d9e1930b1fbb7f3c`: beide Builds/JAR-Grenzen, elf Suchen, zehn native Screens je 30 Frames, **136 Assertions pro Ziel in echter entbehrlicher Einzelspielerwelt**. Tatsächlicher Kamerahook bei synthetisch gehaltenem C, Options-Isolation, HUD-Frames/Koordinaten/Lichtwerte/optionale Zeilen, synthetisches F1 aus/an und Disconnect. Bestehende Inventar-/Serverzustandsprüfungen ebenfalls grün; **6/6 Jobs erfolgreich**. **8.873 zusätzliche reine View-Assertions**, keine einzelnen Gameplay-Szenarien. Lokal 24 Client-Python + 124 Launcher-Python grün.
+
+Quellen/Hashes/Testgrenzen: [view-features.json](../provenance/view-features.json). Keine physische Tastatur-/Bildvergleichs-/GPU-/Fremdmod-/Nether-Übergangs-/Releaseabnahme. Screenshots nur als Diagnoseartefakte, hier nicht visuell geprüft. Übrige Donut-/Meteor-/LiquidBounce-Module und vollständige Donor-Zoommodi fehlen weiterhin.
 
 ## Neuer Inventarblock (0.2.0-port.4)
 

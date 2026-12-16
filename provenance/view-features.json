@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "implemented; local source contracts passed; fresh two-target compile/runtime evidence pending",
+  "status": "implemented limited zoom subset and own world-info HUD; both target builds/JAR boundaries, 8873 pure view assertions and extended no-world/disposable-world runtime probes passed",
   "features": [
     {
       "id": "zoom",
@@ -31,5 +31,36 @@
     }
   ],
   "lifecycle": "World-object changes disable both modules; own HUD element and camera bridge released on shutdown. Test counters contain counts only; no user telemetry.",
-  "evidence": null
+  "evidence": {
+    "source_commit": "6da0cc7b61b7dd9329d16836d9e1930b1fbb7f3c",
+    "ci_run": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49799811838",
+    "results": "all six jobs successful; both runtime PASS markers read from check annotations for both targets",
+    "runtime_jobs": {
+      "26.2": 153430386322,
+      "26.3": 153430386139
+    },
+    "core_view_assertions": 8873,
+    "core_view_assertion_scope": "Generated FOV/factor/light combinations and boundary/locale cases, not 8873 gameplay scenarios; executed directly and required Gradle check.",
+    "world_assertions_per_target": 136,
+    "world_assertion_scope": "Includes prior 116 inventory/lifecycle assertions and added view/lifecycle checks, not 136 separate gameplay scenarios.",
+    "local_python_tests": {
+      "client": 24,
+      "launcher": 124
+    },
+    "runtime_scope": [
+      "Actual eleven-feature bootstrap, canonical searches, ten settings/workspace screens each at least 30 extraction frames, no-world lifecycle and no-world FOV delegation. Camera class transformation loads the mandatory mixin.",
+      "Fresh integrated survival world: actual camera hook increments sample counter only after synthetic held C input; pure bridge returns factor-4/factor-8 results. Saved FOV and sensitivity unchanged. GUI suppresses held zoom and key release delegates immediately.",
+      "Real HUD extraction frames and actual player coordinates/local block+sky light; optional rows toggle off; snapshot clears on disable and real disconnect. Overworld linked-coordinate row present; 1:8 arithmetic/negative floor covered by pure contracts.",
+      "Synthetic F1 raw input stops HUD callback frames and second F1 resumes. This tests Fabric hidden-HUD delegation, not image/pixel correctness.",
+      "Existing real SWAP/server-state/item-conservation/input-budget and synthetic minus regressions retained. Disconnect disables both new view modules.",
+      "Screenshots recorded as CI artifacts, no image comparison or visual approval. Artifact download to this workspace was blocked by the storage-host network restriction, so images were not inspected here."
+    ],
+    "not_verified": [
+      "Physical C/minus/F1 keyboard input, remapped-key runtime, focus-loss transition and window/DPI/narration/physical GPU/Windows/macOS.",
+      "Smooth zoom/cinematic/scroll/mouse scaling are intentionally unimplemented. FOV pixel/projection output and interoperability with other camera/HUD mods not accepted.",
+      "Actual Nether/End/custom-dimension transition, unloaded-chunk edge and arbitrary light changes not exercised in runtime; no chunk scanning or spawn-safety claim.",
+      "Totem pop/damage/external servers/lag/rejected transactions and overall client/release acceptance remain pending."
+    ],
+    "validation_fix": "The initial extended world test referenced removed Options.hideGui; default builds and no-world smokes passed, world-test compilation failed. Replaced it with actual synthetic F1 input in the fresh all-green run, no assertion removed."
+  }
 }
