@@ -1,4 +1,16 @@
-# Visueller Modulblock 0.2.0-port.3
+# Inventarblock 0.2.0-port.4
+
+- Implementiert: Auto Totem (vorsichtiger normaler Offhand-SWAP) und Auto Replenish (vorhandene kleine Hotbar-Stapel gegen größere identische Hauptinventar-Reserven tauschen). Zusammen neun kanonische Einträge. Beide neue Module standardmäßig aus, bei Weltobjektwechsel deaktiviert.
+- Eigener gemeinsamer SWAP-Koordinator: maximal ein Versuch je Clienttick; kein Cursor/PICKUP-/Throw-Zwischenzustand, keine eigenen Pakete oder Hotbar-Auswahländerung. Nur eigenes Spielermenü/ID 0, kein Fenster, leerer Cursor, Fokus/unpausiert, lebendig/nicht Zuschauer und keine gehaltene Angriff-/Benutzen-Taste/Itembenutzung. Quell-/Zielmengen/Komponenten im Inventar und Menü vor Commit erneut prüfen.
+- Default: belegte Offhand und ausgewählter Hotbar-Slot erhalten; 10 durchgehend geeignete Ticks vor Aktion. Ganzzahl-Settings verhindern stilles Runden von Tick-/Itemmengen. Kein Smart-/Schadensprognose-/Bypassmodus, keine leeren Slot-Templates/Offhand-Replenish/Teilmerges.
+- **Frische [CI 49740535806](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49740535806), Quellstand `7af452bb6864265ffa8a031c6d827c290d76e0ff`: alle sechs Jobs erfolgreich.** Beide Builds/JAR-Grenzen und echte Acht-Screen-Starts mit neun Modulen/default-off/Suche/synthetischem Minus-Keymapping, kein Inventarklick ohne Welt. Neue 9.878 Planer-/Guard-/Budget-Assertions (inklusive generierter Grenzfälle, keine einzelnen Gameplay-Szenarien), bisherige 175 Core-Assertions ebenfalls grün. Lokal 20 Client-Python- und 124 Launcher-Tests erfolgreich.
+- **Keine** tatsächlichen Inventaraktionen/Slotzuordnung/Serverbestätigungen/Itemerhalt-/Totem-Pop-/Weltübergänge nachgewiesen. Nichtleere ItemStack-Komponenten sind in diesen Zielversionen verbindungsgebunden: der entsprechende No-World-Testaufbau war ungültig; nur Leerstapel-Guards im No-World-Smoke behalten, keine Registry-Bindung vorgetäuscht. Reale Nichtleer-/Namens-/Komponentenfälle benötigen eine entbehrliche verbundene Testwelt.
+- Während der Prüfung alte Donut-API auf ContainerInput/handleContainerInput migriert und Budget-Konkurrenz regressiongetestet. Drittanbieter-APT-403 vor Minecraft durch Beschränkung auf vorhandene signierte Ubuntu-Quellen behoben. Vollständiger frischer Lauf oben grün. Quellen/Hashes/Testumfang: `../provenance/inventory-features.json`.
+- Alle älteren Nachweise unten bleiben auf ihren jeweiligen Quellstand begrenzt. Keine Welt-/Releasefreigabe.
+
+---
+
+# Vorheriger visueller Modulblock 0.2.0-port.3
 
 - Implementiert: Fullbright als Lightmap-Gamma-only-Adaption von Donut/Meteor/LiquidBounce; keine gespeicherte Option und keine Trankeffekte geändert. Eigenes genau begrenztes Pflicht-Hook im aktuellen Lightmap-Extractor.
 - Implementiert: HUD Privacy fasst ausgewählte Donut-Privacy-/Meteor-NoRender-Ziele in einem Modul zusammen: Hotbar/Itemname/Spectator-Bar, ganze Sidebar, Spielerliste. Fabric-Layer werden umschlossen statt gelöscht; ausgeschaltet wird an das Original delegiert. Chat/Hände/Inventar bleiben sichtbar; Warnung in der UI. Kein Blur/NameProtect oder Anonymitätsversprechen.

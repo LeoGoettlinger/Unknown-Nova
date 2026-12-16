@@ -1,4 +1,12 @@
-# Aktuelle Fortsetzung: visueller Block 0.2.0-port.3
+# Aktuelle Fortsetzung: Inventarblock 0.2.0-port.4
+
+**Auto Totem** (Donut/Meteor/LiquidBounce) und **Auto Replenish** (Meteor/LiquidBounce) sind als konservative Teilumfänge auf einer eigenen gemeinsamen Vanilla-SWAP-Koordination implementiert; neun kanonische Einträge insgesamt. Keine fremden Inventarframeworks, eigenen Paketmodi, Blickwinkel-/Slotspoofing-, Pickup-/Throw-Klickfolgen, Schadensprognosen oder neuen Mixins. Herkunft/Hash-/Lizenz-/Funktionsentscheidungen: [inventory-features.json](inventory-features.json). Nicht volle Gleichwertigkeit mit den Donor-Modulen behaupten.
+
+Frische [CI 49740535806](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49740535806), Quellstand `7af452bb6864265ffa8a031c6d827c290d76e0ff`: alle sechs Jobs erfolgreich, beide Builds/JAR-Grenzen, neun Module, acht Screens und 9.878 neue generierte Planer-/Guard-/Budget-Assertions (keine einzelnen Gameplay-Szenarien). Ältere Nachweise unten bleiben historisch. Geprüfte Planer/Budgets, Leerstapel-Guards und ein No-World-Start beweisen keine tatsächlichen Inventartransaktionen oder Serverannahme und verhindern nicht garantiert Itemverlust/Tod. Normale ItemStack-Komponenten sind verbindungsgebunden; nichtleere Runtime-Vergleiche bleiben ausdrücklich einem echten Welt-Test vorbehalten, keine Registry-Bindung vorgetäuscht.
+
+---
+
+# Vorherige Fortsetzung: visueller Block 0.2.0-port.3
 
 Zwei weitere kanonische Teilmodule: **Fullbright** (Gamma-only) und **HUD Privacy** (ausgewählte ganze HUD-Layer ausblenden). Jetzt sieben Einträge und genau zwei freigegebene Render-Mixins: PlayerOutlineMixin sowie LightmapGammaMixin. Keine gespeicherten Gamma-Optionen, Trankeffekte, Inventar-/Scoreboard-Daten oder Weltzeit geändert. Privacy ist **kein umfassender Name-/Anonymitätsschutz**: Chat/Hände/Inventar bleiben sichtbar. Quellen, Hashes, Lizenz- und Funktionsgrenzen stehen in [visual-features.json](visual-features.json). Kein fremder Blur, Namenssanitizer, Shader oder Clientframework importiert.
 

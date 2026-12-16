@@ -1,10 +1,25 @@
 # Unknown Nova · kombinierter Modulblock
 
-Version **0.2.0-port.3**, Minecraft **26.2** und **26.3** als getrennte Builds.
+Version **0.2.0-port.4**, Minecraft **26.2** und **26.3** als getrennte Builds.
 
 **Das eigene Nova-Framework bleibt die Basis.** Der vom Nutzer erneut auf `main` hochgeladene Donut-Quellstand ist Referenz, keine Gradle-Abhängigkeit und kein vollständig eingebundener Quellbaum. Begrenzte abgeleitete Donor-Bestandteile sind laut aktueller Nutzerpräzisierung erlaubt, nicht aber die alte Clientbasis als Unterbau. Herkunft/Lizenzen werden nicht durch Löschen anderer Kopien gegenstandslos.
 
-## Neuer visueller Block (0.2.0-port.3)
+## Neuer Inventarblock (0.2.0-port.4)
+
+Zwei weitere kanonische Teilmodule, insgesamt **neun**:
+
+- **Auto Totem:** normales Vanilla-Offhand-SWAP. Belegte Offhand wird standardmäßig **nicht** ersetzt; Ersetzen ist ausdrücklich einschaltbar. Totems zuerst im Hauptinventar suchen, optional in anderen Hotbar-Slots. Der aktuell ausgewählte Haupt-Hand-Slot bleibt immer unangetastet. Kann initial ausrüsten, nicht nur nach einem früheren Totem auffüllen. Kein Smart-/Schadensprognose-/Paketmodus, keine garantierte Reaktion im Kampf.
+- **Auto Replenish:** vorhandene kleine stapelbare Hotbar-Stapel mit einem größeren Reserve-Stapel desselben Items **und derselben Datenkomponenten** tauschen. Standardgrenze 8, größter passender Hauptinventar-Stapel muss darüber liegen. Der kleine Stapel landet im Reserve-Slot, nichts wird weggeworfen. Aktiver Hotbar-Slot standardmäßig ausgelassen. Keine leeren Slots, Unstackables, Offhand, Chest-Quellen, Teil-Merges oder gespeicherte Slot-Templates.
+
+Beide verwenden **einen eigenen gemeinsamen SWAP-Koordinator**: höchstens ein versuchter normaler Inventarklick pro Clienttick, Totem hat Priorität. Nur normales eigenes Spielermenü mit ID 0, kein Fenster, Cursor leer, lebendig/nicht Zuschauer, Fenster aktiv und nicht pausiert. Während Itembenutzung sowie gehaltener Angriffs-/Benutzen-Taste pausiert die Automatik. Vor einem Klick werden Quell-/Zielmengen und Komponenten in Inventar und Menü erneut geprüft. Keine direkte Paketlogik, Hotbar-Auswahländerung, Bildschirmöffnung oder PICKUP/THROW-Klickfolge. Serverentscheidungen bleiben maßgeblich.
+
+Standardwartezeit 10 **durchgehend geeignete** Ticks (einstellbar als ganze Zahl 1–100); Unterbrechung oder Quell-/Zielwechsel startet die Wartezeit neu. Aktivieren startet nichts ohne geeignete Spielsituation. Weltobjektwechsel deaktiviert beide und verwirft die Wartezeit. Quellen/Hashes/Grenzen: [inventory-features.json](../provenance/inventory-features.json).
+
+**Frische Nachweise:** [CI 49740535806](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49740535806), Quellstand `7af452bb6864265ffa8a031c6d827c290d76e0ff`: **6/6 Jobs erfolgreich**, beide Ziel-Builds/JAR-Grenzen und echte Starts mit neun Modulen/default-off/Suche, synthetischem Minus-Keymapping und acht nativen Screens je mindestens 30 Frames. Neue Inventar-Planer-/Guard-/Budgetprüfungen: **9.878 Assertions** einschließlich generierter Slot-/Schwellwert-/Verzögerungsgrenzen, nicht 9.878 Gameplay-Szenarien. Alle bisherigen 42 Framework-/45 Timer-/57 kombinierten/31 visuellen Assertions ebenfalls erfolgreich, direkt und über Gradle check. Lokal 20 Client-Python- und 124 Launcher-Tests erfolgreich.
+
+**Wichtige Grenze:** Der Starttest hat keine Welt: geprüft sind null Inventarklicks ohne Welt und Leerstapel-Guards. Normale ItemStack-Komponenten werden in 26.2/26.3 erst über eine Weltverbindung gebunden; der zunächst dafür verwendete No-World-Testaufbau war ungültig und wurde **nicht durch künstliche Registry-Bindung kaschiert**. Nichtleere Mengen-/Komponentenvergleiche in einer Welt, tatsächliche SWAPs/Slotzuordnung/Serverbestätigung, Itemerhalt, Totem-Pops, reale Eingabe-/Container-/Weltübergänge bleiben offen. Bis dahin nur in einer entbehrlichen Testwelt erproben, nicht als Schutz vor Tod/Itemverlust ansehen. Kein vollständiger Donor-Port, keine Releasefreigabe. Ausführlich in [inventory-features.json](../provenance/inventory-features.json).
+
+## Vorheriger visueller Block (0.2.0-port.3)
 
 Zwei weitere kanonische Teilmodule, insgesamt **sieben**:
 
@@ -30,6 +45,8 @@ Eigene Donut-inspirierte dunkle/violette Panels und gerundete Karten, Kategorien
 | Progress Timers | Drei Countdowns wie unten beschrieben |
 | Fullbright | Render-Gamma ohne gespeicherte Optionen/Trankeffekte |
 | HUD Privacy | Ausgewählte vollständige HUD-Layer unterdrücken, kein umfassender Namensschutz |
+| Auto Totem | Vorsichtiger Vanilla-Offhand-SWAP, belegte Offhand standardmäßig erhalten |
+| Auto Replenish | Vorhandene kleine Hotbar-Stapel gegen größere identische Reserven tauschen |
 
 Neue Module starten aus und werden beim Weltobjektwechsel deaktiviert. Der eine ausdrücklich freigegebene Outline-Mixin verändert lokale Renderabfragen, keine Entity-/Serverflags. Das ist **nicht der vollständige Port aller Donut-/Meteor-/LiquidBounce-Module oder Modi**. Quellen/Hashes/Grenzen: [combined-features.json](../provenance/combined-features.json); offener Rest: [module-worklist.json](../provenance/module-worklist.json). GPL-Lizenzen und Urheberhinweise werden mitgepackt.
 
@@ -74,7 +91,7 @@ python3 tools/verify-foundation.py --target 26.3
 python3 -m unittest discover -s tools/tests -v
 ```
 
-Ausgaben: `fabric/build/{26.2,26.3}/libs/unknown-nova-0.2.0-port.3+mc{target}.jar`. Kein Universal-JAR. Exakte Minecraft-/API-Metadaten; Loader/API für 26.2: 0.19.3 / 0.155.2+26.2, für 26.3: 0.20.1 / 0.169.0+26.3.
+Ausgaben: `fabric/build/{26.2,26.3}/libs/unknown-nova-0.2.0-port.4+mc{target}.jar`. Kein Universal-JAR. Exakte Minecraft-/API-Metadaten; Loader/API für 26.2: 0.19.3 / 0.155.2+26.2, für 26.3: 0.20.1 / 0.169.0+26.3.
 
 ## Historische Timer-Nachweise und allgemeine Grenzen
 

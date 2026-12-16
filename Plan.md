@@ -1,3 +1,15 @@
+# Fortsetzung: gemeinsamer Inventarblock
+
+- [x] Auto Totem aus Donut/Meteor/LiquidBounce zu einem vorsichtigen SWAP-Teilmodul zusammenführen.
+- [x] Meteor-/LiquidBounce-Replenish als einen kanonischen Teilumfang ergänzen.
+- [x] Einen eigenen gemeinsamen Inventar-Aktionskoordinator mit Quell-/Ziel-, Cursor-/Menü-/Input-/Fokusprüfung, Ein-Versuch-Budget und aufeinanderfolgenden Warte-Ticks implementieren.
+- [x] Ganze Zahlen für Tick-/Itemmengen validieren; Quellen/Hashes/Lizenzen und Grenzen dokumentieren. Bestehende zwei Render-Mixins unverändert lassen.
+- [x] 20 lokale Python-Clientverträge und 124 Launcher-Tests erfolgreich ausführen.
+- [x] Frische Java-Regelprüfungen (9.878 neue Planer-/Guard-/Budget-Assertions), 26.2-/26.3-Builds/JAR-Grenzen und echte Acht-Screen-Start-/Leerstapel-Prüfungen ohne Welt erfolgreich: CI 49740535806, Quellstand 7af452b, 6/6 Jobs.
+- [ ] Tatsächliche Inventaraktionen/Serverbestätigung, Totem-Pops, offene Container/Cursor-/GUI-/Weltwechsel in einer entbehrlichen Welt prüfen; übrige Module weiter portieren.
+
+---
+
 # Fortsetzung: visueller Donut-/Meteor-/LiquidBounce-Block
 
 - [x] Fullbright als einen Gamma-only-Eintrag zusammenführen, keine gespeicherten Optionen/Trankeffekte verändern.

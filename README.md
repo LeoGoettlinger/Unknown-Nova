@@ -6,6 +6,8 @@ Auf Nutzerwunsch wurden die alte Clientimplementierung samt Assets/Tests und der
 
 ## Aktuell
 
+- **Fortsetzung 0.2.0-port.4:** **Auto Totem** und **Auto Replenish** als begrenzte zusammengeführte Implementierungen, jetzt neun kanonische Teilmodule. Ein gemeinsamer normaler SWAP-Koordinator mit Cursor-/GUI-/Fokus-/Eingabeschutz, Quell-/Zielprüfung, Wartezeit und maximal einem Klickversuch pro Tick. Beide starten aus. [Frische CI 49740535806](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49740535806) **6/6 grün**: beide Builds/JAR-Grenzen und echte Acht-Screen-Starts ohne Welt. Tatsächliche Inventar-/Serveraktionen und nichtleere Komponentenvergleiche in einer Welt sind noch nicht nachgewiesen. [Quellen/Grenzen](provenance/inventory-features.json).
+
 - **Fortsetzung 0.2.0-port.3:** zwei weitere kanonische Teilmodule: **Fullbright** (Lightmap-Gamma ohne gespeicherte Optionen/Trankeffekte) und **HUD Privacy** (ausgewählte ganze HUD-Bereiche ausblenden, **Chat/Hände/Inventar bleiben sichtbar**). Insgesamt sieben Einträge. [Frische CI 49736044719](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49736044719): beide Builds/JAR-Prüfungen und erweiterte Start-/Settings-/Render-Bridge-Tests grün, **6/6**. Keine echte Welt-/Bild-/Releaseabnahme. [Quellen/Hashes/Grenzen](provenance/visual-features.json).
 
 - [Eigenes Core-/Fabric-Grundgerüst](unknown-nova/README.md): Lifecycle, typisierte Settings, Events, Ressourcenbereinigung, kanonische Modul-IDs, Metadatensuche und selbst implementierte native UI unter `/nova`.
