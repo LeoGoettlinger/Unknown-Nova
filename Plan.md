@@ -1,3 +1,15 @@
+# Fortsetzung: neuer Client durch den echten Launcher bis in die Welt
+
+- [x] Beide Minecraft-Ziele mit getrennten Installationen/Profilen/Welten; keine 26.2-Packs im 26.3-Pfad.
+- [x] Unverändertes Standard-JAR mit nativer Installations-/Start-IPC, verwaltetem Java 25 und separater Testbegleitmod bis in echte integrierte Einzelspieler-Welttests starten.
+- [x] Explizites unveröffentlichtes Testupdate (gleiche Clientbytes, höhere Sequenz) installieren; neuer Launcherprozess startet die aktualisierte Distribution ohne externe Netzwerkschnittstelle erneut in eine Wegwerf-Welt. Fremde Weltsentinels erhalten.
+- [x] Testcode aus normalem Client fernhalten; Fabric-dev-only-Test-APIs ausschließlich im Testbegleiter. Tatsächliche Codequelle/Hashes/Ziel/JVM prüfen; Einstellungsseiten am echten Viewport statt fester Seitenannahme prüfen.
+- [x] [CI 49869170470](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49869170470), Quellstand `cbbbb0ab4068352c8dbad22edb3ae35cf3ce81cc`: 10/10 Jobs grün, beide echten Linux-Launcher→Welt-/Offline-Neustartpfade; zusätzliche Drei-OS-Launcher-Matrix 49866798150 4/4 grün. Lokal 153 Node, 134 Launcher-Python, 34 Client-Python und UI-Build grün.
+- [ ] Neue Windows-/macOS-Spielstarts, erneutes Laden derselben echten gespeicherten Welt, 26.3-Modpacks, veröffentlichter Download-/Releasepfad, Microsoft-Konten, physische Hardware/Signierung. Keine Gesamtfreigabe.
+- [ ] Weiterhin vollständigen Donut-/Meteor-/LiquidBounce-Funktionsumfang auf eigener Nova-Basis ausbauen; diese Testintegration fügt keine Module hinzu.
+
+---
+
 # Fortsetzung: visueller Zeit-/Lichtblock und gemeinsame Einstellungsseiten
 
 - [x] Ein Time-Changer-Eintrag aus Donut-/Meteor-/LiquidBounce-Vergleich: separate Kameraumgebung statt globaler Clock-/Paketmanipulation, zwei eigene Clock-API-Adapter; Default off, Cache-/Weltwechselgrenzen.

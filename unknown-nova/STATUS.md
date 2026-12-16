@@ -1,3 +1,26 @@
+# Neuer Launcher-Nachweis für beide Zielversionen
+
+[CI 49869170470](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49869170470),
+Quellstand `cbbbb0ab4068352c8dbad22edb3ae35cf3ce81cc`: **10/10 Jobs erfolgreich**.
+Linux: echte native Installations-/Start-IPC → verwaltetes Java 25 → unverändertes
+normales Nova-JAR → integrierte Einzelspieler-Welttests. Anschließend explizites
+unveröffentlichtes Testupdate (höhere Sequenz, dieselben Clientbytes) und neuer
+Launcherprozess mit erneutem Welttest ohne externe Netzwerkschnittstelle.
+Client-Codequelle/Hash, Spiel-/Loaderversion, tatsächliche JVM und fremde
+Weltsentinels geprüft; Profil/Einstellungen/Updatepointer bleiben erhalten.
+
+Separate gehashte Testbegleitmod statt Testcode im normalen Client. Sie enthält
+auch die beiden dev-only Fabric-Test-API-Module; diese fehlen absichtlich im
+normalen Fabric-API-JAR. Seitenprüfung des Welttests jetzt unabhängig von der
+Loom-/Launcher-Fenstergröße; vorhandene separate Weltpfade je 254 Assertions grün.
+**Kein erneutes Laden derselben gespeicherten Welt**, kein Versions-/Feature-
+Migrationsnachweis, kein neuer Windows-/macOS-Spielnachweis, keine physische
+Hardware oder Microsoft-/Releaseabnahme. Lokaler Transport der unveröffentlichten
+Distribution statt GitHub-Download. Module bleiben die bisherigen 13 begrenzten
+Einträge, kein zusätzlicher Donorport. Details: [Launcherstatus](../launcher/STATUS.md).
+
+---
+
 # Darstellung 0.2.0-port.9 · dreizehn kanonische Einträge
 
 - **Time Changer:** `-` → „Time Changer“ → Details → visuelle Phase **0–23999**, Standard 6000; standardmäßig aus. Separate aus den vorhandenen Welt-Layern gebaute Umgebung, nur zehn freigegebene Kameraattribute (Sonne/Mond/Sterne/Himmel/Nebel/Wolken/Lichtfarben). Kein Überschreiben von Client-/Serverzeit, Gameplay-Umgebung, Rohlicht, Wetter oder Optionen; keine Paketunterdrückung. Feste Zeit/Nicht-Overworld-Himmel unverändert. Cache bei Phasen-/Tickänderung aktualisieren, bei Abschalten/Weltwechsel/Clientende freigeben.

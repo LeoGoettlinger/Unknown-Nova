@@ -58,14 +58,14 @@ getrennt; kein stiller Kontoimport oder versionsübergreifendes Abmelden.
   Archivinspektion behauptet. Client-Welt-Smokes und Installerprobe bleiben zwei
   getrennte Pfade, **kein zusammenhängender neuer Launcher→Spiel-Nachweis**.
 
-Offen bleiben insbesondere echter neuer Launcher→Spiel-Start für beide Ziele,
+Offen bleiben insbesondere neue Launcher→Spiel-Starts unter Windows/macOS,
 26.3-Packport, Microsoft-Eigentümerabnahme, Hardware und signierte Veröffentlichung.
 Der vollständige Donut-/Meteor-/LiquidBounce-Port bleibt ebenfalls offen.
 
-## Laufende Fortsetzung: echter Launcher→Welt-Pfad
+## Bestätigte Fortsetzung: echter Launcher→Welt-Pfad unter Linux
 
-Ein neuer `launcher-world`-CI-Pfad für beide Ziele ist implementiert, zunächst
-**noch ohne bestätigtes Laufresultat**. Er verwendet das unveränderte normale
+Ein neuer `launcher-world`-CI-Pfad für beide Ziele ist implementiert und
+**mit tatsächlichen Spiel-/Weltläufen bestätigt**. Er verwendet das unveränderte normale
 Client-JAR aus demselben Build, die echte native `nova_install`-/`nova_play`-IPC,
 verwaltetes Java 25 und eine separat gebaute, gehashte Testbegleitmod. Diese prüft
 Codequelle/Clienthash, tatsächliche Minecraft-/Loaderversion und JVM und führt die
@@ -74,8 +74,8 @@ enthält diese Begleitmod nicht; sein Paketprüfer weist deren Klassen zurück.
 
 Nach dem ersten Spielstart wird über die native Installations-IPC ein explizites
 unveröffentlichtes Testupdate (höhere Sequenz, identische reale Clientbytes)
-aktiviert. Ein zweiter Launcherprozess soll dieses Update offline erneut bis in
-die Welt starten, auf Linux in einem Namespace ohne externe Netzwerkschnittstelle.
+aktiviert. Ein zweiter Launcherprozess hat dieses Update offline erneut bis in
+die Welt gestartet, auf Linux in einem Namespace ohne externe Netzwerkschnittstelle.
 Fremde Weltsentinels und das jeweils andere Versionsverzeichnis bleiben erhalten.
 Die Testwelten beider Durchläufe sind neu erzeugte, wegwerfbare Welten; das ist
 **kein Laden derselben gespeicherten Welt** und kein Migrationsnachweis.
@@ -89,8 +89,31 @@ physische Hardware und Microsoft-Konten sind damit nicht abgenommen.
 
 Lokale Vorprüfungen dieses Inkrements: **153 Node-, 134 Launcher-Python- und
 34 Client-Python-Tests erfolgreich**, UI-Build erfolgreich. Neue Skripttests und
-Dateisystem-Fixtures sind keine echten JVM-/Weltresultate. Der echte CI-Lauf muss
-separat geprüft werden.
+Dateisystem-Fixtures sind keine echten JVM-/Weltresultate. Davon getrennt:
+
+- [Neue Client-/Distributions-/Launcher-Weltmatrix 49869170470](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49869170470),
+  Quellstand `cbbbb0ab4068352c8dbad22edb3ae35cf3ce81cc`: **10/10 Jobs erfolgreich**.
+  Echte native Launcher→Welt-Prüfungen 26.2 `153676361158` und 26.3 `153676361238`;
+  beide Schritte (frische Installation/erster Spielstart/Update und neuer
+  Offline-Launcherprozess/aktualisierter Spielstart) jeweils erfolgreich.
+  Beide normalen Builds/JAR-Grenzen, Core, Installerproben und bestehende
+  Client-Weltpfade ebenfalls erfolgreich. Letztere melden je 254 Assertions,
+  einschließlich jetzt viewportunabhängig besuchter Einstellungsseiten.
+- [Native Launcher-Matrix 49866798150](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49866798150),
+  unveränderter nativer Quellstand `541233fa74a99ff795e26f24c810bcb7dff53183`:
+  **4/4 Jobs erfolgreich**, Windows `153666314616`, macOS `153666314629`,
+  Linux `153666314878`, Zielverfügbarkeit `153666313996`. Kompilierung,
+  Core-/Helper-/UI-/26.3-Isolations-/bestehende native/Debugpaketprüfungen;
+  weiterhin keine neuen Windows-/macOS-Spiel- oder Releaseabnahmen.
+- Zwei Testkorrekturen vor dem grünen Lauf: Fabric-Test-APIs sind dev-only und
+  fehlen im normalen API-Aggregat; exakt diese beiden Module sind jetzt nur als
+  verschachtelte JARs im Testbegleiter enthalten. Eine alte Seitenannahme des
+  Welttests war nur am Loom-Viewport gültig; jetzt werden alle höchstens fünf
+  Seiten am tatsächlichen Launcher-Viewport besucht, beide numerischen Controls
+  und die Bounds aller Widgets geprüft, statt eine feste Seite vorauszusetzen.
+- GitHub-Ergebnisse/Schrittstatus und bestehende Welt-PASS-Annotationen geprüft;
+  keine lokale Screenshot-/Artefaktarchivinspektion behauptet. Keine physische
+  Tastatur-/GPU-/Lautsprecher- oder externe Server-/Anti-Cheat-Abnahme.
 
 ## Historischer Arbeitsstand vor dem Reset (nicht neue Clientabnahme)
 
