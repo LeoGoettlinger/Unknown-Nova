@@ -14,11 +14,15 @@ import net.minecraft.network.chat.Component;
 final class TimerScreen extends Screen {
     private final ModuleRegistry modules;
     private final ProgressTimerModule feature;
+    private final Screen back;
     private final String[] drafts = new String[CountdownTimers.COUNT];
     private Button toggle;
     private String notice = "Dauer ändern pausiert und setzt nur den gewählten Timer zurück.";
     TimerScreen(ModuleRegistry modules, ProgressTimerModule feature) {
-        super(Component.literal("Unknown Nova · Progress Timers")); this.modules = modules; this.feature = feature;
+        this(modules,feature,null);
+    }
+    TimerScreen(ModuleRegistry modules, ProgressTimerModule feature, Screen back) {
+        super(Component.literal("Unknown Nova · Progress Timers")); this.modules = modules; this.feature = feature; this.back = back;
         for (int i = 0; i < drafts.length; i++) drafts[i] = CountdownDuration.format(feature.timers().durationSeconds(i));
     }
     @Override protected void init() {
@@ -46,16 +50,19 @@ final class TimerScreen extends Screen {
             }).bounds(x + 138, y, 96, 20).build());
             addRenderableWidget(Button.builder(Component.literal("Reset"), b -> feature.timers().reset(index)).bounds(x + 238, y, 62, 20).build());
         }
-        addRenderableWidget(Button.builder(Component.literal("Zurück"), b -> minecraft.gui.setScreen(new NovaScreen(modules, feature))).bounds(x, height - 32, 90, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Zurück"), b -> minecraft.gui.setScreen(back != null ? back : new NovaScreen(modules, feature))).bounds(x, height - 32, 90, 20).build());
     }
     private void label() { toggle.setMessage(Component.literal("Progress Timers · " + modules.state(ProgressTimerModule.ID))); }
     @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        graphics.fill(0, 0, width, height, 0xff10121b);
+        graphics.fill(0, 0, width, height, 0xcc0e0d15);
+        NovaTheme.rounded(graphics,6,6,width-12,height-12,8,NovaTheme.PANEL);
         int x = Math.max(8, (width - 304) / 2);
-        graphics.text(font, "UNKNOWN NOVA · PROGRESS TIMERS", x, 15, 0xfff5d7eb);
-        for (int i = 0; i < CountdownTimers.COUNT; i++) graphics.text(font, "Timer " + (i + 1) + " · " + feature.timers().formatted(i) + (feature.timers().running(i) ? " · läuft" : " · pausiert"), x, 64 + i * 42, 0xffb9bed4);
-        graphics.text(font, font.plainSubstrByWidth(notice, Math.max(1, width - 16)), 8, height - 47, 0xffb9bed4);
+        graphics.text(font, "UNKNOWN NOVA · PROGRESS TIMERS", x, 15, NovaTheme.TEXT);
+        for (int i = 0; i < CountdownTimers.COUNT; i++) graphics.text(font, "Timer " + (i + 1) + " · " + feature.timers().formatted(i) + (feature.timers().running(i) ? " · läuft" : " · pausiert"), x, 64 + i * 42, NovaTheme.MUTED);
+        graphics.text(font, font.plainSubstrByWidth(notice, Math.max(1, width - 16)), 8, height - 47, NovaTheme.MUTED);
+        NovaTheme.prepare(children());
         super.extractRenderState(graphics, mouseX, mouseY, delta);
+        NovaTheme.buttons(graphics,font,children());
     }
     @Override public boolean isPauseScreen() { return false; }
 }

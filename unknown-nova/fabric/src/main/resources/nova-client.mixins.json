@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.unknownnova.fabric.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["PlayerOutlineMixin"],
+  "injectors": {"defaultRequire": 1}
+}

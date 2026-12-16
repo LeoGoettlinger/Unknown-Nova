@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "status": "implemented subsets; new two-target compile/runtime evidence pending",
+  "policy": "One canonical registry ID per feature. Origins are comparisons/adaptations, not functional equivalence of all donor modes. No wholesale client dependency.",
+  "features": [
+    {
+      "id": "sprint",
+      "status": "implemented-subset",
+      "limits": "Strict or omnidirectional forward/input sprint policy; no attack-packet/KeepSprint modes.",
+      "sources": [
+        {
+          "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/Sprint.java",
+          "sha256": "8f7c24db4c64ebe14f5455e21007cc419eb4d01903de0e0fe5960c11b5e4b21e"
+        },
+        {
+          "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleSprint.kt",
+          "sha256": "76dc260a5af0fb09abc21bd28924adca5127c1cc912ae406105607f0abaf3196"
+        }
+      ]
+    },
+    {
+      "id": "auto-tool",
+      "status": "implemented-subset",
+      "limits": "Hotbar selection, suitable-tool speed, minimum durability and conditional switch-back; no enchantment mode, inventory refills or anti-break input cancellation.",
+      "sources": [
+        {
+          "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/AutoTool.java",
+          "sha256": "01bf55785d51d6e5c340c53531753a58c8eeabad8abddbb1ffcf49de0888894d"
+        },
+        {
+          "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleAutoTool.kt",
+          "sha256": "3230916a0a9ca5011decc2c90ae7372cdf6195acaf97f5d4cd0fb90be171879a"
+        }
+      ]
+    },
+    {
+      "id": "auto-respawn",
+      "status": "implemented-subset",
+      "limits": "Once per death screen, configurable delay, skip hardcore; no death waypoints/commands.",
+      "sources": [
+        {
+          "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/AutoRespawn.java",
+          "sha256": "48ff8b7a06f4b80cc24f0db10bbe97d9e374634b72f70ce4cfbd534cf405bf40"
+        },
+        {
+          "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleAutoRespawn.kt",
+          "sha256": "d18674a230b157b448c42f9a615d8bc6c8233b712a9b37d2fc41f40d308b73a8"
+        }
+      ]
+    },
+    {
+      "id": "player-esp",
+      "status": "implemented-subset",
+      "limits": "Player-only vanilla outline within range; vanilla team colors, optional invisibles. No boxes, custom shader/colors, tracers or entity categories.",
+      "sources": [
+        {
+          "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/ESP.java",
+          "sha256": "954473c3619b75c2cfd26a75706b91431b601d5fcdfce2813017d4fdef2798cf"
+        },
+        {
+          "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/esp/ModuleESP.kt",
+          "sha256": "3129a21c8d3df1c91078b910edc616a0f42b3c7165874d516c75f6846d4c604a"
+        }
+      ]
+    }
+  ]
+}

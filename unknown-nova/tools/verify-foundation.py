@@ -16,21 +16,23 @@ def verify(path,target):
         if sum(i.file_size for i in jar.infolist())>16*1024*1024: raise ValueError('Oversized foundation')
         for name in names:
             if '..' in name or '\\' in name or name.startswith('/') or 'spectre' in name.lower(): raise ValueError('Legacy or unsafe entry')
-            if not (name.startswith(('dev/','META-INF/')) or name in ('LICENSE','LICENSE_donut','fabric.mod.json')): raise ValueError('Unapproved asset/package')
+            if not (name.startswith(('dev/','META-INF/')) or name in ('LICENSE','LICENSE_donut','LICENSE_meteor','LICENSE_liquidbounce','NOTICE_clients','fabric.mod.json','nova-client.mixins.json','assets/unknown-nova/lang/de_de.json','assets/unknown-nova/lang/en_us.json')): raise ValueError('Unapproved asset/package')
             if name.endswith('.class') and not name.startswith('dev/unknownnova/'): raise ValueError('Foreign class')
         metadata=json.loads(jar.read('fabric.mod.json'))
         if metadata.get('id')!='unknown-nova' or metadata.get('environment')!='client': raise ValueError('Wrong mod identity')
         if metadata.get('depends',{}).get('minecraft')!='='+target: raise ValueError('Wrong exact target')
         if metadata.get('entrypoints')!={'client':['dev.unknownnova.fabric.NovaClient']}: raise ValueError('Foreign entrypoint')
-        if metadata.get('mixins') or metadata.get('jars') or metadata.get('accessWidener'): raise ValueError('Unexpected injection/embedded dependency')
-        if metadata.get('custom')!={'novaFoundation':1,'novaTarget':target,'portedModules':1}: raise ValueError('Unverified port claim')
-        for name in ['dev/unknownnova/fabric/NovaClient.class','dev/unknownnova/fabric/NovaScreen.class','dev/unknownnova/core/ModuleRegistry.class','LICENSE','LICENSE_donut','dev/unknownnova/core/features/timers/CountdownTimers.class','dev/unknownnova/fabric/TimerScreen.class','dev/unknownnova/fabric/TimerHud.class']:
+        if metadata.get('mixins') != ['nova-client.mixins.json'] or metadata.get('jars') or metadata.get('accessWidener'): raise ValueError('Unexpected injection/embedded dependency')
+        mixins=json.loads(jar.read('nova-client.mixins.json'))
+        if mixins != {'required':True,'package':'dev.unknownnova.fabric.mixin','compatibilityLevel':'JAVA_25','client':['PlayerOutlineMixin'],'injectors':{'defaultRequire':1}}: raise ValueError('Unexpected mixin contents')
+        if metadata.get('custom')!={'novaFoundation':1,'novaTarget':target,'portedModules':5}: raise ValueError('Unverified port claim')
+        for name in ['dev/unknownnova/fabric/NovaClient.class','dev/unknownnova/fabric/NovaScreen.class','dev/unknownnova/core/ModuleRegistry.class','LICENSE','LICENSE_donut','dev/unknownnova/core/features/timers/CountdownTimers.class','dev/unknownnova/fabric/TimerScreen.class','dev/unknownnova/fabric/TimerHud.class','dev/unknownnova/fabric/UtilityModules.class','dev/unknownnova/fabric/PlatformKeys.class','dev/unknownnova/fabric/mixin/PlayerOutlineMixin.class','LICENSE_meteor','LICENSE_liquidbounce','NOTICE_clients']:
             if name not in names: raise ValueError('Incomplete foundation')
     return metadata
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--target',choices=['26.2','26.3'],required=True);args=parser.parse_args()
-    path=ROOT/'fabric/build'/args.target/'libs'/f'unknown-nova-0.2.0-port.1+mc{args.target}.jar'
+    path=ROOT/'fabric/build'/args.target/'libs'/f'unknown-nova-0.2.0-port.2+mc{args.target}.jar'
     verify(path,args.target)
-    print(f'PASS independent {args.target} JAR boundary; one isolated feature port; not a game/world acceptance.')
+    print(f'PASS independent {args.target} JAR boundary; five canonical feature subsets; not a game/world acceptance.')

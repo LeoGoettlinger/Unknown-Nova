@@ -7,6 +7,11 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
 /** Own bootstrap. Donor source trees are not dependencies and no modules start enabled. */
@@ -14,14 +19,25 @@ public final class NovaClient implements ClientModInitializer {
     private final ModuleRegistry modules = new ModuleRegistry();
     private final ProgressTimerModule timers = new ProgressTimerModule();
     private Object previousLevel;
+    private UtilityModules utilities;
+    private KeyMapping workspaceKey;
     @Override public void onInitializeClient() {
         modules.register(timers);
         TimerHud.register(timers);
+        utilities = new UtilityModules(modules); utilities.installRendering();
+        workspaceKey = KeyMappingHelper.registerKeyMapping(PlatformKeys.workspace());
+        ScreenEvents.AFTER_INIT.register((client,screen,w,h) -> {
+            if (screen instanceof TitleScreen) ScreenKeyboardEvents.allowKeyPress(screen).register((s,event) -> {
+                if (workspaceKey.matches(event)) { client.gui.setScreen(new NovaScreen(modules,timers)); return false; }
+                return true;
+            });
+        });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (previousLevel != client.level) { timers.timers().pauseAll(); previousLevel = client.level; }
+            if (previousLevel != client.level) { timers.timers().pauseAll(); utilities.worldChanged(); previousLevel = client.level; }
+            while (workspaceKey.consumeClick()) if (client.gui.screen() == null) client.gui.setScreen(new NovaScreen(modules,timers));
             modules.tick();
         });
-        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> modules.close());
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { modules.close(); utilities.closeRendering(); });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(literal("nova").executes(context -> {
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new NovaScreen(modules, timers)));
             return 1;
@@ -29,6 +45,6 @@ public final class NovaClient implements ClientModInitializer {
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new TimerScreen(modules, timers)));
             return 1;
         }))));
-        System.getLogger("UnknownNova").log(System.Logger.Level.INFO, "Independent Nova framework initialized; first isolated Donut feature: progress-timers. Open /nova or /nova timers.");
+        System.getLogger("UnknownNova").log(System.Logger.Level.INFO, "Independent Nova framework initialized; five canonical features; minus opens the workspace. Open /nova or /nova timers.");
     }
 }

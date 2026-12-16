@@ -1,0 +1,19 @@
+Unknown Nova consolidated feature subsets
+
+Meteor Client (https://github.com/MeteorDevelopment/meteor-client)
+Copyright (c) Meteor Development. GPLv3, see LICENSE_meteor.
+Source references: Sprint, AutoTool, AutoRespawn and ESP.
+
+LiquidBounce (https://github.com/CCBlueX/LiquidBounce)
+Copyright (c) 2015 - 2026 CCBlueX. GPLv3-or-later, see LICENSE_liquidbounce.
+Source references: ModuleSprint, ModuleAutoTool, ModuleAutoRespawn, ModuleESP.
+
+Donut Client contributors (MIT), see LICENSE_donut.
+CountdownDuration / ProgressTimers behavior adapted in the earlier timer port.
+Player ESP feature comparison and visual style reference, not a copied workspace/renderer.
+
+Nova modifications: one canonical registry entry per combined feature; own Java adapters,
+settings UI, default-off policy, world-change cleanup and platform-specific input adapter.
+Only documented subsets are implemented. This is not a distribution of three complete clients.
+No donor shader/font/mascot/account-service/framework is embedded. Exact source paths and
+SHA-256 fingerprints are recorded in provenance/combined-features.json in the source repository.

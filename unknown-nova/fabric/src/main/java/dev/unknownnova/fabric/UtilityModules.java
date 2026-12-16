@@ -1,0 +1,120 @@
+package dev.unknownnova.fabric;
+
+import dev.unknownnova.core.*;
+import dev.unknownnova.core.features.combined.FeatureRules;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
+
+/** Consolidated subsets adapted from Meteor Development / CCBlueX (GPLv3).
+ * See NOTICE_clients, LICENSE_meteor, LICENSE_liquidbounce and provenance/combined-features.json.
+ * No donor event bus, Kotlin runtime, mixin tree, premium service or launcher is embedded.
+ */
+final class UtilityModules {
+    static final List<String> IDS = List.of("sprint", "auto-tool", "auto-respawn", "player-esp");
+    private final Minecraft mc = Minecraft.getInstance();
+    private final ModuleRegistry registry;
+    private final Outline outline;
+    private static volatile UtilityModules renderOwner;
+    UtilityModules(ModuleRegistry registry) {
+        this.registry = registry;
+        registry.register(new Sprint()); registry.register(new AutoTool()); registry.register(new AutoRespawn());
+        outline = new Outline(); registry.register(outline);
+    }
+    void installRendering() { renderOwner = this; }
+    void closeRendering() { if (renderOwner == this) renderOwner = null; }
+    void worldChanged() { for (String id : IDS) if (registry.state(id) == ModuleRegistry.State.ENABLED) registry.disable(id); }
+    static boolean shouldOutline(Entity entity) {
+        UtilityModules owner = renderOwner;
+        if (owner == null || !owner.outline.enabled || owner.mc.player == null || entity.level() != owner.mc.level || !(entity instanceof Player)) return false;
+        return FeatureRules.outline(owner.mc.player.distanceToSqr(entity), owner.outline.publishedRange,
+            entity == owner.mc.player, entity.isAlive(), entity.isSpectator(), entity.isInvisible(), owner.outline.publishedInvisible);
+    }
+    private abstract static class Base implements ClientModule {
+        final ModuleDefinition definition;
+        volatile boolean enabled;
+        Base(String id, String name, String description, Category category, Setting<?>... settings) {
+            definition = new ModuleDefinition(id,name,description,category,List.of(settings));
+        }
+        public ModuleDefinition definition() { return definition; }
+        public void onEnable(ModuleScope scope) { enabled = true; }
+        public void onDisable() { enabled = false; }
+    }
+    private final class Sprint extends Base {
+        private final Setting<Boolean> omni, avoidWater;
+        private LocalPlayer player;
+        private boolean owned;
+        Sprint() { this(Setting.flag("omnidirectional","Seitwärts/rückwärts sprinten",false),Setting.flag("avoid-water","Nicht im Wasser",true)); }
+        Sprint(Setting<Boolean> omni, Setting<Boolean> water) {
+            super("sprint","Sprint","Meteor + LiquidBounce: gemeinsame Sprintsteuerung, keine KeepSprint-/Paketmodi.",Category.MOVEMENT,omni,water); this.omni = omni; avoidWater = water;
+        }
+        public void onTick() {
+            if (mc.player != player) { release(); player = mc.player; }
+            if (player == null) return;
+            boolean can = mc.gui.screen() == null && player.isAlive() && FeatureRules.sprint(player.zza,player.xxa,omni.value(),player.isInWater(),avoidWater.value(),player.horizontalCollision,player.isCrouching(),player.isUsingItem(),player.isPassenger(),player.getFoodData().getFoodLevel(),player.getAbilities().instabuild);
+            if (can) { if (!player.isSprinting()) owned = true; player.setSprinting(true); } else release();
+        }
+        private void release() {
+            if (owned && player != null && mc.player == player && !mc.options.keySprint.isDown()) player.setSprinting(false);
+            owned = false;
+        }
+        public void onDisable() { release(); player = null; super.onDisable(); }
+    }
+    private final class AutoTool extends Base {
+        private final Setting<Boolean> restore;
+        private final Setting<Double> minimum;
+        private final FeatureRules.ToolLease lease = new FeatureRules.ToolLease();
+        private LocalPlayer player;
+        AutoTool() { this(Setting.flag("switch-back","Nach Abbau zurückwechseln",true),Setting.decimal("minimum-durability","Mindesthaltbarkeit %",10,0,100)); }
+        AutoTool(Setting<Boolean> restore, Setting<Double> minimum) {
+            super("auto-tool","Auto Tool","Meteor + LiquidBounce: schnellstes geeignetes Hotbar-Werkzeug; manuelle Auswahl hat Vorrang.",Category.PLAYER,restore,minimum);this.restore=restore;this.minimum=minimum;
+        }
+        public void onTick() {
+            if (player != mc.player) { release(); player = mc.player; }
+            if (player == null || mc.level == null) return;
+            if (mc.gui.screen() != null || !mc.options.keyAttack.isDown() || !player.isAlive() || player.isSpectator() || !(mc.hitResult instanceof BlockHitResult hit)) { release(); return; }
+            var inventory = player.getInventory(); int current = inventory.getSelectedSlot();
+            if (!lease.maySelect(current)) return;
+            var state = mc.level.getBlockState(hit.getBlockPos()); if (state.isAir()) { release(); return; }
+            int best = current; double score = score(inventory.getItem(current),state);
+            for (int i=0;i<9;i++) { double candidate=score(inventory.getItem(i),state); if (candidate>score) { best=i; score=candidate; } }
+            if (best!=current) { lease.selected(current,best); inventory.setSelectedSlot(best); }
+        }
+        private double score(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.block.state.BlockState state) {
+            return FeatureRules.toolScore(stack.getDestroySpeed(state),stack.isCorrectToolForDrops(state),state.requiresCorrectToolForDrops(),stack.isDamageableItem(),stack.getDamageValue(),stack.getMaxDamage(),minimum.value());
+        }
+        private void release() {
+            if (player != null && mc.player == player) { var inventory=player.getInventory(); inventory.setSelectedSlot(lease.release(inventory.getSelectedSlot(),restore.value())); }
+            else lease.release(0,false);
+        }
+        public void onDisable() { release(); player=null; super.onDisable(); }
+    }
+    private final class AutoRespawn extends Base {
+        private final Setting<Double> delay;
+        private final FeatureRules.RespawnGate gate = new FeatureRules.RespawnGate();
+        AutoRespawn() { this(Setting.decimal("delay-ticks","Verzögerung in Ticks",20,0,200)); }
+        AutoRespawn(Setting<Double> delay) {
+            super("auto-respawn","Auto Respawn","Meteor + LiquidBounce: verzögerter einmaliger Respawn; keine Tod-Wegpunkte/Chatbefehle.",Category.PLAYER,delay);this.delay=delay;
+        }
+        public void onTick() {
+            boolean eligible = mc.player != null && mc.level != null && mc.player.isDeadOrDying() && !mc.player.isSpectator() && mc.gui.screen() instanceof DeathScreen && !mc.level.getLevelData().isHardcore();
+            if (gate.tick(mc.gui.screen(),eligible,(int)Math.round(delay.value()))) { mc.player.respawn(); mc.gui.setScreen(null); }
+        }
+        public void onDisable() { gate.reset(); super.onDisable(); }
+    }
+    private static final class Outline extends Base {
+        private final Setting<Double> range;
+        private final Setting<Boolean> invisible;
+        volatile double publishedRange=128;
+        volatile boolean publishedInvisible;
+        Outline() { this(Setting.decimal("range","Reichweite in Blöcken",128,16,256),Setting.flag("invisible","Unsichtbare Spieler",false)); }
+        Outline(Setting<Double> range,Setting<Boolean> invisible) {
+            super("player-esp","Player ESP","Donut/Meteor/LiquidBounce zusammengeführt: Vanilla-Glow für Spieler, keine Box-/Shader-/Farbmodi.",Category.VISUAL,range,invisible);this.range=range;this.invisible=invisible;
+        }
+        public void onTick() { publishedRange=range.value(); publishedInvisible=invisible.value(); }
+    }
+}

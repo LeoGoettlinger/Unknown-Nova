@@ -1,0 +1,60 @@
+package dev.unknownnova.fabric;
+
+import dev.unknownnova.core.ModuleDefinition;
+import dev.unknownnova.core.ModuleRegistry;
+import dev.unknownnova.core.Setting;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+/** Shared settings/reset surface instead of a copied settings tree per donor client. */
+final class ModuleSettingsScreen extends Screen {
+    private final Screen back;
+    private final ModuleRegistry registry;
+    private final ModuleDefinition definition;
+    private String notice="Ungültige Werte werden verworfen; keine automatische Aktivierung.";
+    ModuleSettingsScreen(Screen back,ModuleRegistry registry,ModuleDefinition definition) {
+        super(Component.literal(definition.title()));this.back=back;this.registry=registry;this.definition=definition;
+    }
+    @Override protected void init() {
+        int x=Math.max(12,(width-296)/2);int y=58;
+        for(var setting:definition.settings()) {
+            final int row=y;
+            if(setting.value() instanceof Boolean) {
+                addRenderableWidget(Button.builder(Component.literal(setting.title()+": "+setting.value()),b->{
+                    setBoolean(setting);b.setMessage(Component.literal(setting.title()+": "+setting.value()));
+                }).bounds(x,row,296,24).build());
+            } else {
+                EditBox field=addRenderableWidget(new EditBox(font,x+152,row,78,20,Component.literal(setting.title())));
+                field.setMaxLength(24);field.setValue(setting.value().toString());
+                addRenderableWidget(Button.builder(Component.literal("Setzen"),b->{
+                    try { setNumber(setting,field.getValue());field.setValue(setting.value().toString());notice="Gesetzt: "+setting.title(); }
+                    catch(RuntimeException invalid) { notice="Ungültig oder außerhalb des erlaubten Bereichs: "+setting.title(); }
+                }).bounds(x+234,row,62,20).build());
+            }
+            y+=36;
+        }
+        addRenderableWidget(Button.builder(Component.literal("Modulfehler zurücksetzen"),b->{
+            if(registry.state(definition.id())==ModuleRegistry.State.FAULTED) {registry.resetFault(definition.id());notice="Fehler zurückgesetzt; Modul bleibt aus.";}
+            else notice="Kein Modulfehler vorhanden.";
+        }).bounds(x,height-58,212,20).build());
+        addRenderableWidget(Button.builder(Component.literal("Zurück"),b->minecraft.gui.setScreen(back)).bounds(x+216,height-58,80,20).build());
+    }
+    @SuppressWarnings("unchecked") private static void setBoolean(Setting<?> setting) {((Setting<Boolean>)setting).set(!((Boolean)setting.value()));}
+    @SuppressWarnings("unchecked") private static void setNumber(Setting<?> setting,String text) {
+        if(setting.value() instanceof Double) ((Setting<Double>)setting).set(Double.parseDouble(text));
+        else if(setting.value() instanceof Integer) ((Setting<Integer>)setting).set(Integer.parseInt(text));
+        else throw new IllegalArgumentException("Unsupported setting");
+    }
+    @Override public void extractRenderState(GuiGraphicsExtractor g,int mouseX,int mouseY,float delta) {
+        g.fill(0,0,width,height,0xcc0e0d15);NovaTheme.rounded(g,6,6,width-12,height-12,8,NovaTheme.PANEL);
+        int x=Math.max(12,(width-296)/2);g.text(font,"UNKNOWN NOVA / "+definition.title(),x,18,NovaTheme.TEXT);
+        g.text(font,font.plainSubstrByWidth(definition.description(),width-24),12,36,NovaTheme.MUTED);
+        int y=58;for(var setting:definition.settings()) {if(!(setting.value() instanceof Boolean)) g.text(font,font.plainSubstrByWidth(setting.title(),148),x,y+6,NovaTheme.TEXT);y+=36;}
+        g.text(font,font.plainSubstrByWidth(notice,width-24),12,height-24,NovaTheme.MUTED);
+        NovaTheme.prepare(children());super.extractRenderState(g,mouseX,mouseY,delta);NovaTheme.buttons(g,font,children());
+    }
+    @Override public boolean isPauseScreen(){return false;}
+}

@@ -32,11 +32,15 @@ class IndependentFoundationContracts(unittest.TestCase):
         self.assertTrue(any(f['explicit_legacy_reference'] for f in audit['files']))
         self.assertTrue(all(f['import_approved'] is False and len(f['sha256'])==64 for f in audit['files']))
 
-    def test_two_isolated_builds_and_single_isolated_port_are_explicit(self):
+    def test_two_isolated_builds_and_canonical_feature_batch_are_explicit(self):
         build=(ROOT/'fabric/build.gradle').read_text()
         for value in ['0.19.3','0.20.1','0.155.2+26.2','0.169.0+26.3','build/${target}',"project(':core')"]:self.assertIn(value,build)
         bootstrap=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/NovaClient.java').read_text()
         self.assertEqual(bootstrap.count('modules.register('),1)
+        self.assertIn('new UtilityModules(modules)',bootstrap)
+        utilities=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/UtilityModules.java').read_text()
+        for id in ['sprint','auto-tool','auto-respawn','player-esp']:self.assertIn('\"'+id+'\"',utilities)
+        self.assertIn('KeyMappingHelper.registerKeyMapping',bootstrap)
         self.assertIn('modules.register(timers)',bootstrap)
         self.assertIn('previousLevel != client.level',bootstrap)
         self.assertIn('literal("nova")',bootstrap)
@@ -48,7 +52,7 @@ class IndependentFoundationContracts(unittest.TestCase):
         self.assertIn("mainClass = 'dev.unknownnova.core.CoreContracts'",core_build)
 
     def test_package_boundary_rejects_legacy_names_foreign_code_and_false_port_claims(self):
-        def metadata():return {'id':'unknown-nova','environment':'client','depends':{'minecraft':'=26.2'},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'custom':{'novaFoundation':1,'novaTarget':'26.2','portedModules':1}}
+        def metadata():return {'id':'unknown-nova','environment':'client','depends':{'minecraft':'=26.2'},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'mixins':['nova-client.mixins.json'],'custom':{'novaFoundation':1,'novaTarget':'26.2','portedModules':5}}
         with tempfile.TemporaryDirectory() as tmp:
             for problem in ['none','namespace','legacy','target','entrypoint','mixins','ports']:
                 meta=metadata();extra=[]
@@ -61,7 +65,8 @@ class IndependentFoundationContracts(unittest.TestCase):
                 path=Path(tmp)/f'{problem}.jar'
                 with zipfile.ZipFile(path,'w') as jar:
                     jar.writestr('fabric.mod.json',json.dumps(meta))
-                    for name in ['dev/unknownnova/fabric/NovaClient.class','dev/unknownnova/fabric/NovaScreen.class','dev/unknownnova/core/ModuleRegistry.class','LICENSE','LICENSE_donut','dev/unknownnova/core/features/timers/CountdownTimers.class','dev/unknownnova/fabric/TimerScreen.class','dev/unknownnova/fabric/TimerHud.class',*extra]:jar.writestr(name,b'fixture-not-java-bytecode')
+                    jar.writestr('nova-client.mixins.json',json.dumps({'required':True,'package':'dev.unknownnova.fabric.mixin','compatibilityLevel':'JAVA_25','client':['PlayerOutlineMixin'],'injectors':{'defaultRequire':1}}))
+                    for name in ['dev/unknownnova/fabric/NovaClient.class','dev/unknownnova/fabric/NovaScreen.class','dev/unknownnova/core/ModuleRegistry.class','LICENSE','LICENSE_donut','dev/unknownnova/core/features/timers/CountdownTimers.class','dev/unknownnova/fabric/TimerScreen.class','dev/unknownnova/fabric/TimerHud.class','dev/unknownnova/fabric/UtilityModules.class','dev/unknownnova/fabric/PlatformKeys.class','dev/unknownnova/fabric/mixin/PlayerOutlineMixin.class','LICENSE_meteor','LICENSE_liquidbounce','NOTICE_clients',*extra]:jar.writestr(name,b'fixture-not-java-bytecode')
                 if problem=='none':verify.verify(path,'26.2')
                 else:
                     with self.assertRaises(ValueError):verify.verify(path,'26.2')
@@ -76,7 +81,7 @@ class IndependentFoundationContracts(unittest.TestCase):
         for build in [ROOT/'build.gradle',ROOT/'fabric/build.gradle',ROOT/'settings.gradle']:
             self.assertNotIn('donut-client-main',build.read_text())
         self.assertIn('LICENSE_donut',(ROOT/'fabric/build.gradle').read_text())
-        self.assertEqual(json.loads((ROOT/'fabric/src/main/resources/fabric.mod.json').read_text().replace('${version}','fixture').replace('${target}','26.2').replace('${loader}','0.19.3').replace('${api}','0.155.2+26.2'))['custom']['portedModules'],1)
+        self.assertEqual(json.loads((ROOT/'fabric/src/main/resources/fabric.mod.json').read_text().replace('${version}','fixture').replace('${target}','26.2').replace('${loader}','0.19.3').replace('${api}','0.155.2+26.2'))['custom']['portedModules'],5)
 
     def test_runtime_probe_is_separate_and_no_world_acceptance_claimed(self):
         build=(ROOT/'fabric/build.gradle').read_text()
@@ -99,3 +104,26 @@ class IndependentFoundationContracts(unittest.TestCase):
         workflow=(REPO/'.github/workflows/build.yml').read_text()
         self.assertNotIn('published-client-game-smoke',workflow)
         self.assertIn('compilation is NOT game acceptance',workflow)
+
+class CombinedFeatureContracts(unittest.TestCase):
+    def test_source_attribution_and_batch_ids(self):
+        data=json.loads((REPO/'provenance/combined-features.json').read_text())
+        self.assertEqual(len(data['features']),4)
+        self.assertEqual(len({f['id'] for f in data['features']}),4)
+        for feature in data['features']:
+            self.assertTrue(feature['limits'])
+            for source in feature['sources']:
+                self.assertEqual(hashlib.sha256((REPO/source['path']).read_bytes()).hexdigest(),source['sha256'])
+        for name in ['LICENSE_meteor','LICENSE_liquidbounce','NOTICE_clients']:self.assertTrue((ROOT/name).is_file())
+    def test_input_adapters_are_separate_and_minus_is_rebindable(self):
+        glfw=(ROOT/'fabric/src/mc26.2/java/dev/unknownnova/fabric/PlatformKeys.java').read_text()
+        sdl=(ROOT/'fabric/src/mc26.3/java/dev/unknownnova/fabric/PlatformKeys.java').read_text()
+        self.assertIn('GLFW_KEY_MINUS',glfw);self.assertIn('InputConstants.KEY_MINUS',sdl)
+        self.assertNotIn('org.lwjgl.glfw',sdl)
+        self.assertIn('src/mc${target}/java',(ROOT/'fabric/build.gradle').read_text())
+    def test_one_local_outline_hook_no_server_entity_flag_mutation(self):
+        config=json.loads((ROOT/'fabric/src/main/resources/nova-client.mixins.json').read_text())
+        self.assertEqual(config['client'],['PlayerOutlineMixin']);self.assertEqual(config['injectors']['defaultRequire'],1)
+        code=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/UtilityModules.java').read_text()
+        for forbidden in ['setGlowingTag','setSharedFlag','Serverbound','Thread.sleep','clearInventory']:
+            self.assertNotIn(forbidden,code)

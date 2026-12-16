@@ -35,6 +35,7 @@ jobs:
           python3 tools/ci-command.py javac --release 25 -encoding UTF-8 -d "$RUNNER_TEMP/nova-core" $(find core/src/main/java core/src/test/java -name '*.java')
           python3 tools/ci-command.py java -ea -cp "$RUNNER_TEMP/nova-core" dev.unknownnova.core.CoreContracts
           python3 tools/ci-command.py java -ea -cp "$RUNNER_TEMP/nova-core" dev.unknownnova.core.TimerContracts
+          python3 tools/ci-command.py java -ea -cp "$RUNNER_TEMP/nova-core" dev.unknownnova.core.CombinedContracts
       - name: Independent core Gradle check
         working-directory: unknown-nova
         run: python3 tools/ci-command.py gradle --no-daemon -PcoreOnly=true :core:check

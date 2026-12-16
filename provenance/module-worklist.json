@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "implemented_canonical_ids": [
+    "progress-timers",
+    "sprint",
+    "auto-tool",
+    "auto-respawn",
+    "player-esp"
+  ],
+  "partial_modules": [
+    "player-esp",
+    "progress-bar (timers only)"
+  ],
+  "donut_pending": [
+    "crystal-aura",
+    "auto-totem",
+    "anchor-macro",
+    "triggerbot",
+    "aim-assist",
+    "base-finder",
+    "amethyst-scanner",
+    "light-debug",
+    "block-esp",
+    "sound-detector",
+    "staff-detector",
+    "freecam",
+    "fly",
+    "fullbright",
+    "time-changer",
+    "auto-builder",
+    "progress-milestones",
+    "name-hider",
+    "hotbar-privacy",
+    "profiles"
+  ],
+  "meteor_liquidbounce_remaining": "Other modules/modes/addons remain unported; reference-tree existence is not integration.",
+  "non_module_features_this_batch": [
+    "minus-key workspace binding",
+    "donut-inspired native panels/cards",
+    "session-only favorites",
+    "shared boolean/number settings and explicit fault reset"
+  ],
+  "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses."
+}

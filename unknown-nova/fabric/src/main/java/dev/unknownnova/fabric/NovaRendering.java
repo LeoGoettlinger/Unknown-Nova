@@ -1,0 +1,9 @@
+package dev.unknownnova.fabric;
+
+import net.minecraft.world.entity.Entity;
+
+/** Narrow read-only mixin bridge, not a second module registry. */
+public final class NovaRendering {
+    private NovaRendering() {}
+    public static boolean outline(Entity entity) { return UtilityModules.shouldOutline(entity); }
+}

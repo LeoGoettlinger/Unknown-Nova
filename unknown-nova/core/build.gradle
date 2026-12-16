@@ -16,3 +16,9 @@ tasks.register('timerContractTest', JavaExec) {
     mainClass = 'dev.unknownnova.core.TimerContracts'
 }
 check.dependsOn timerContractTest
+tasks.register('combinedContractTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.unknownnova.core.CombinedContracts'
+}
+check.dependsOn combinedContractTest

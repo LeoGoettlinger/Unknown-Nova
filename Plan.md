@@ -1,3 +1,14 @@
+# Aktueller Auftrag: Batch-Integration und Minus-Taste
+
+- [x] Minus-HUD/Workspace-Keymapping, pro Zielversion passender Eingabeadapter, Vanilla-Rebinding.
+- [x] Größeren Block implementieren: Sprint, Auto Tool, Auto Respawn und Vanilla-Player-Outline neben bestehenden Timern; doppelte Funktionen als kanonische Einträge statt mehrfacher Frameworks.
+- [x] Donut-inspirierte Panels/Karten, Favoriten und gemeinsame Einstellungen implementieren.
+- [ ] Frische 26.2-/26.3-Kompilierung, Herkunft-/Paket-/Regel- und native UI-Prüfungen für diesen Block erfolgreich ausführen.
+- [ ] Reale Welt-/Dimensions-/Disconnect-/Hardcore-/Inventar-/Renderprüfungen und tatsächliche Minus-Tastaturereignisse nachweisen.
+- [ ] Alle übrigen Donut-Module sowie Meteor-/LiquidBounce-Funktionen weiter portieren. Teilumfang und offene Liste in `provenance/module-worklist.json`; vorhandene Referenzdateien oder ähnliche Namen zählen nicht als fertige Integration.
+
+---
+
 # Aktuelle Präzisierung und erster Port
 
 Der Nutzer erlaubt begrenzte abgeleitete Donor-Komponenten, aber keinen Spectre-Unterbau als Basis. Eigener Core/Fabric-Adapter bleiben die Basis; Lizenzen/Herkunft nicht als gegenstandslos behandeln. Der erneute Donut-Upload aus `main` ist inhaltsgleich zum früheren Stand. Archiv als Referenz behalten, keinen kompletten Donor-Baum an Gradle anbinden.

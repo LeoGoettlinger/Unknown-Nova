@@ -1,3 +1,14 @@
+# Aktueller größerer Integrationsblock (0.2.0-port.2)
+
+- Implementiert, **frische CI noch ausstehend**: Minus-Tastenbelegung für das Nova-HUD/Modulfenster (in der Vanilla-Steuerung änderbar), getrennte GLFW-/SDL-Eingabeadapter für 26.2/26.3.
+- Fünf kanonische Registry-Einträge insgesamt: Progress Timers plus **Sprint, Auto Tool, Auto Respawn, Player ESP (Vanilla-Outline)**. Gemeinsame Teilfunktionen von Donut/Meteor/LiquidBounce konsolidiert; keine parallelen Clientframeworks. Bewusst nicht alle Modi/Funktionen dieser Donor-Module implementiert.
+- Eigene Donut-inspirierte dunkle/violette Panels, gerundete Karten, Session-Favoriten, gemeinsame Boolean-/Zahleneinstellungen und expliziter Modulfehler-Reset. Keine fremden Assets oder Ghost-Grafiken.
+- Alle Module starten aus. Neue weltgebundene Module werden beim Weltobjektwechsel deaktiviert; Timer pausieren. Auto Tool gibt manueller Slotwahl Vorrang, Respawn sendet nur einen normalen Respawn pro Todesscreen nach Verzögerung und überspringt Hardcore. Player ESP verändert nur lokale Glow-Abfragen, keine Entity-/Serverflags.
+- Herkunft/Teilumfang/Lizenzen: `../provenance/combined-features.json`, `NOTICE_clients`, `LICENSE_meteor`, `LICENSE_liquidbounce`, `LICENSE_donut`. Offener Rest: `../provenance/module-worklist.json`. Referenzbäume im Repository sind nicht automatisch integrierte Module.
+- **Nicht der vollständige Donut-, Meteor- oder LiquidBounce-Port.** Insbesondere Combat-/Scanner-/Builder-/Shader-/Freecam-/Flight-/Profilmodule und zusätzliche ESP-/AutoTool-Modi bleiben offen. Keine universelle Bypass-, Welt- oder Releasefreigabe.
+
+---
+
 # Erster Donut-Einzelport – aktueller Stand
 
 - Nutzerupload aus `main` (`dcbb34b`) übernommen; ZIP SHA-256 `f954439c6d5d2e675f6c28b78752f7583223aaea480527a7f8790dd9701a2468`. Alle 283 Dateien identisch zum früher auditierten Stand. Archiv bleibt **Referenz, keine Buildabhängigkeit**; kein vollständiger Donor-Quellbaum eingebunden.
