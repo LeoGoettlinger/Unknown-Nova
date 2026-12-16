@@ -21,6 +21,9 @@ public final class NovaClient implements ClientModInitializer {
     private Object previousLevel;
     private UtilityModules utilities;
     private KeyMapping workspaceKey;
+    ModuleRegistry registry() { return modules; }
+    ProgressTimerModule timerFeature() { return timers; }
+    KeyMapping workspaceBinding() { return workspaceKey; }
     @Override public void onInitializeClient() {
         modules.register(timers);
         TimerHud.register(timers);

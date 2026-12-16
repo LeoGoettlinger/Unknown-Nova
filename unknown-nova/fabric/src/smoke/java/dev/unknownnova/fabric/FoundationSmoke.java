@@ -2,66 +2,98 @@ package dev.unknownnova.fabric;
 
 import dev.unknownnova.core.ModuleRegistry;
 import dev.unknownnova.core.features.timers.ProgressTimerModule;
+import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 
-/** CI-only isolated module/GUI instance; actual Minecraft + native screens, no world.
- * Does not prove in-world HUD, command input, physical keyboard, profiles or release acceptance.
+/** CI-only actual-bootstrap smoke. Synthetic KeyMapping click, no physical keyboard or world.
+ * Tests canonical registrations/search, default-off and safe no-world lifecycle, timer and shared UI.
+ * Does not prove movement, inventories, death/hardcore, HUD/ESP or world transitions.
  */
 public final class FoundationSmoke implements ClientModInitializer {
-    private int ticks, frames, phase;
+    private int ticks,frames,phase=-1;
     private ModuleRegistry modules;
     private ProgressTimerModule timers;
+    private NovaClient nova;
     private Screen screen;
-    private EditBox search;
+    private NovaScreen workspace;
     private boolean done;
-    private String stage = "waiting-for-initial-screen";
+    private String stage="waiting-for-initial-screen";
+    private static final List<String> IDS=List.of("progress-timers","sprint","auto-tool","auto-respawn","player-esp");
     @Override public void onInitializeClient() {
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (done) return;
+        ClientTickEvents.END_CLIENT_TICK.register(client->{
+            if(done)return;
             try {
-                ticks++;
-                if (ticks > 1200) throw new IllegalStateException("Smoke tick deadline");
-                if (ticks > 40 && client.gui.screen() != null && (screen == null || client.gui.screen() != screen)) {
-                    stage = "opening-module-search";
-                    if (modules == null) {
-                        modules = new ModuleRegistry(); timers = new ProgressTimerModule(); modules.register(timers);
-                        if (timers.active() || timers.timers().running(0)) throw new IllegalStateException("Unexpected automatic activation");
-                    }
-                    phase = 0; frames = 0;
-                    screen = new NovaScreen(modules, timers); client.gui.setScreen(screen);
-                    search = screen.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow();
-                    search.setValue("progress timers");
-                    ScreenEvents.afterExtract(screen).register((s, graphics, x, y, delta) -> frames++);
+                if(++ticks>1200)throw new IllegalStateException("Smoke tick deadline");
+                if(ticks<40)return;
+                if(nova==null){
+                    nova=FabricLoader.getInstance().getEntrypoints("client",ClientModInitializer.class).stream().filter(NovaClient.class::isInstance).map(NovaClient.class::cast).findFirst().orElseThrow();
+                    modules=nova.registry();timers=nova.timerFeature();
+                    if(!modules.definitions().stream().map(d->d.id()).toList().equals(IDS))throw new IllegalStateException("Wrong canonical registry");
+                    for(String id:IDS)if(modules.state(id)!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Automatic activation");
                 }
-                if (screen != null && frames >= 30 && client.gui.screen() == screen) {
-                    if (phase == 0) {
-                        stage = "timer-module-lifecycle-and-settings-screen";
-                        if (!search.getValue().equals("progress timers")) throw new IllegalStateException("Search roundtrip");
-                        modules.enable(ProgressTimerModule.ID);
-                        timers.timers().setDurationSeconds(0,2); timers.start(0);
-                        if (!timers.timers().running(0)) throw new IllegalStateException("Timer did not start");
-                        timers.timers().pauseAll();
-                        if (timers.timers().running(0)) throw new IllegalStateException("Timer did not pause");
-                        screen = new TimerScreen(modules,timers); client.gui.setScreen(screen);
-                        if (screen.children().stream().filter(EditBox.class::isInstance).count() != 3) throw new IllegalStateException("Expected three duration inputs");
-                        frames = 0; phase = 1;
-                        ScreenEvents.afterExtract(screen).register((s, graphics, x, y, delta) -> frames++);
-                    } else {
-                        modules.disable(ProgressTimerModule.ID);
-                        if (timers.active() || timers.timers().running(0)) throw new IllegalStateException("Disable did not stop timer");
-                        modules.close(); done = true;
-                        System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: real startup, module search and timer settings each extracted 30 frames, isolated timer start/pause/disable; no world/HUD/physical keyboard/release acceptance");
-                        client.stop();
+                if(phase==-1){
+                    if(client.gui.screen() instanceof NovaScreen opened){
+                        workspace=opened;screen=opened;frames=0;phase=0;
+                        var search=screen.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow();
+                        for(String name:List.of("Progress Timers","Sprint","Auto Tool","Auto Respawn","Player ESP")){
+                            search.setValue(name);
+                            if(screen.children().stream().filter(Button.class::isInstance).map(Button.class::cast).noneMatch(b->b.getMessage().getString().startsWith(name+" · DISABLED")))throw new IllegalStateException("Missing searchable feature");
+                        }
+                        search.setValue("");
+                        ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);
+                    }else{
+                        stage="synthetic-minus-binding-open";client.gui.setScreen(null);
+                        KeyMapping.click(KeyMappingHelper.getBoundKeyOf(nova.workspaceBinding()));
                     }
+                    return;
                 }
-            } catch (Exception failure) {
-                done = true;
-                if (modules != null) modules.close();
-                System.err.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_FAIL: " + failure.getClass().getSimpleName() + " stage=" + stage + " ticks=" + ticks + " frames=" + frames);
+                if(client.gui.screen()!=screen){
+                    for(String id:IDS)if(modules.state(id)==ModuleRegistry.State.ENABLED)modules.disable(id);
+                    phase=-1;screen=null;return; // Vanilla first-start onboarding may replace a screen.
+                }
+                if(frames<30)return;
+                if(phase==0){
+                    stage="timer-settings-and-lifecycle";
+                    modules.enable(ProgressTimerModule.ID);timers.timers().setDurationSeconds(0,2);timers.start(0);
+                    if(!timers.timers().running(0))throw new IllegalStateException("Timer start");
+                    timers.timers().pauseAll();if(timers.timers().running(0))throw new IllegalStateException("Timer pause");
+                    screen=new TimerScreen(modules,timers,workspace);client.gui.setScreen(screen);
+                    if(screen.children().stream().filter(EditBox.class::isInstance).count()!=3)throw new IllegalStateException("Timer duration controls");
+                    phase=1;
+                }else if(phase==1){
+                    stage="shared-feature-settings";modules.disable(ProgressTimerModule.ID);
+                    var definition=modules.definitions().stream().filter(d->d.id().equals("sprint")).findFirst().orElseThrow();
+                    screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);phase=2;
+                }else if(phase==2){
+                    stage="numeric-feature-settings";
+                    var definition=modules.definitions().stream().filter(d->d.id().equals("auto-tool")).findFirst().orElseThrow();
+                    screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);
+                    if(screen.children().stream().noneMatch(EditBox.class::isInstance))throw new IllegalStateException("Missing numeric setting");
+                    phase=3;
+                }else{
+                    stage="no-world-feature-lifecycle";
+                    for(String id:IDS){
+                        modules.enable(id);modules.tick();
+                        if(modules.state(id)!=ModuleRegistry.State.ENABLED)throw new IllegalStateException("Faulted no-world feature");
+                        modules.disable(id);
+                    }
+                    if(!modules.failures().isEmpty())throw new IllegalStateException("Feature failure history");
+                    done=true;
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual five-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, four themed screens each 30 frames and no-world enable/disable; NOT physical input/world/gameplay/render acceptance");
+                    client.stop();return;
+                }
+                frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);
+            }catch(Exception error){
+                done=true;
+                System.err.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_FAIL: "+error.getClass().getSimpleName()+" stage="+stage+" ticks="+ticks+" frames="+frames+" phase="+phase);
                 client.stop();
             }
         });
