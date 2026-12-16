@@ -236,7 +236,8 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 enable("camera-comfort");
                 context.waitFor(client->nova.viewFeatures().hurtSuppressed()>hurtBefore && (!savedBob || nova.viewFeatures().bobSuppressed()>bobBefore));
                 float healthBefore=context.computeOnClient(client->client.player.getHealth());
-                world.getServer().runCommand("damage @a 1 minecraft:generic");context.waitFor(client->client.player.getHealth()<healthBefore);
+                stage="camera-comfort-authoritative-single-player-damage";
+                world.getServer().runCommand("damage @p 1 minecraft:generic");context.waitFor(client->client.player.getHealth()<healthBefore);
                 context.runOnClient(client->{
                     check(NovaRendering.suppressHurt() && NovaRendering.suppressBob(),"both explicit comfort render gates active");
                     check(client.options.bobView().get()==savedBob && client.options.damageTiltStrength().get()==savedTilt,"comfort never changes saved bob or damage tilt options");

@@ -17,7 +17,7 @@ class ComfortContracts(unittest.TestCase):
             self.assertIn(token,view)
     def test_real_consumer_tests_cover_damage_filter_navigation_and_cleanup(self):
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
-        for token in ['UNKNOWN_NOVA_COMFORT_WORLD_PASS','damage @a 1 minecraft:generic','actual disconnect clears camera comfort gates','world-info biome ID matches','shorter ambient effect listed before','ambient filter hides row without removing received effect']:
+        for token in ['UNKNOWN_NOVA_COMFORT_WORLD_PASS','damage @p 1 minecraft:generic','actual disconnect clears camera comfort gates','world-info biome ID matches','shorter ambient effect listed before','ambient filter hides row without removing received effect']:
             self.assertIn(token,world)
         self.assertIn('camera-comfort',json.loads((ROOT/'provenance/module-worklist.json').read_text())['implemented_canonical_ids'])
 if __name__=='__main__':unittest.main()
