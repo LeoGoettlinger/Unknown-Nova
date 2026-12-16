@@ -54,8 +54,9 @@ class IndependentFoundationContracts(unittest.TestCase):
     def test_package_boundary_rejects_legacy_names_foreign_code_and_false_port_claims(self):
         def metadata():return {'id':'unknown-nova','environment':'client','depends':{'minecraft':'=26.2'},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'mixins':['nova-client.mixins.json'],'custom':{'novaFoundation':1,'novaTarget':'26.2','portedModules':5}}
         with tempfile.TemporaryDirectory() as tmp:
-            for problem in ['none','namespace','legacy','target','entrypoint','mixins','ports']:
+            for problem in ['none','namespace','legacy','target','entrypoint','mixins','ports','foreign-asset']:
                 meta=metadata();extra=[]
+                if problem=='foreign-asset':extra=['assets/unknown-nova/foreign.png']
                 if problem=='namespace':extra=['dev/donut/Fake.class']
                 if problem=='legacy':extra=['assets/spectre/icon.png']
                 if problem=='target':meta['depends']['minecraft']='~26.3'
@@ -64,6 +65,9 @@ class IndependentFoundationContracts(unittest.TestCase):
                 if problem=='ports':meta['custom']['portedModules']=120
                 path=Path(tmp)/f'{problem}.jar'
                 with zipfile.ZipFile(path,'w') as jar:
+                    for directory in ['assets/','assets/unknown-nova/','assets/unknown-nova/lang/']:jar.writestr(directory,b'')
+                    jar.writestr('assets/unknown-nova/lang/de_de.json','{}')
+                    jar.writestr('assets/unknown-nova/lang/en_us.json','{}')
                     jar.writestr('fabric.mod.json',json.dumps(meta))
                     jar.writestr('nova-client.mixins.json',json.dumps({'required':True,'package':'dev.unknownnova.fabric.mixin','compatibilityLevel':'JAVA_25','client':['PlayerOutlineMixin'],'injectors':{'defaultRequire':1}}))
                     for name in ['dev/unknownnova/fabric/NovaClient.class','dev/unknownnova/fabric/NovaScreen.class','dev/unknownnova/core/ModuleRegistry.class','LICENSE','LICENSE_donut','dev/unknownnova/core/features/timers/CountdownTimers.class','dev/unknownnova/fabric/TimerScreen.class','dev/unknownnova/fabric/TimerHud.class','dev/unknownnova/fabric/UtilityModules.class','dev/unknownnova/fabric/PlatformKeys.class','dev/unknownnova/fabric/mixin/PlayerOutlineMixin.class','LICENSE_meteor','LICENSE_liquidbounce','NOTICE_clients',*extra]:jar.writestr(name,b'fixture-not-java-bytecode')

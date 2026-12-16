@@ -16,7 +16,7 @@ def verify(path,target):
         if sum(i.file_size for i in jar.infolist())>16*1024*1024: raise ValueError('Oversized foundation')
         for name in names:
             if '..' in name or '\\' in name or name.startswith('/') or 'spectre' in name.lower(): raise ValueError('Legacy or unsafe entry')
-            if not (name.startswith(('dev/','META-INF/')) or name in ('LICENSE','LICENSE_donut','LICENSE_meteor','LICENSE_liquidbounce','NOTICE_clients','fabric.mod.json','nova-client.mixins.json','assets/unknown-nova/lang/de_de.json','assets/unknown-nova/lang/en_us.json')): raise ValueError('Unapproved asset/package')
+            if not (name.startswith(('dev/','META-INF/')) or name in ('LICENSE','LICENSE_donut','LICENSE_meteor','LICENSE_liquidbounce','NOTICE_clients','fabric.mod.json','nova-client.mixins.json','assets/unknown-nova/lang/de_de.json','assets/unknown-nova/lang/en_us.json','assets/','assets/unknown-nova/','assets/unknown-nova/lang/')): raise ValueError('Unapproved asset/package: '+name)
             if name.endswith('.class') and not name.startswith('dev/unknownnova/'): raise ValueError('Foreign class')
         metadata=json.loads(jar.read('fabric.mod.json'))
         if metadata.get('id')!='unknown-nova' or metadata.get('environment')!='client': raise ValueError('Wrong mod identity')
@@ -34,5 +34,10 @@ def verify(path,target):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--target',choices=['26.2','26.3'],required=True);args=parser.parse_args()
     path=ROOT/'fabric/build'/args.target/'libs'/f'unknown-nova-0.2.0-port.2+mc{args.target}.jar'
-    verify(path,args.target)
+    try:
+        verify(path,args.target)
+    except (ValueError, KeyError, OSError) as error:
+        message=str(error).replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+        print('::error::JAR boundary verification failed: '+message,flush=True)
+        raise
     print(f'PASS independent {args.target} JAR boundary; five canonical feature subsets; not a game/world acceptance.')
