@@ -8,7 +8,57 @@ public final class EnvironmentContracts {
     private static int checks;
     private static void check(boolean value){checks++;if(!value)throw new AssertionError("Environment contract "+checks);}
     private static void invalid(Runnable task){try{task.run();throw new AssertionError("Accepted invalid bounds");}catch(IllegalArgumentException expected){checks++;}}
+    private static void observations()throws Exception{
+        var scan=new ObservationRules.Amethyst();check(scan.result()==null && !scan.collecting() && scan.progress()==0);
+        check(scan.step((x,y,z)->{throw new AssertionError("Disabled reader");})==0);
+        for(int radius=1;radius<=8;radius++){
+            int r=radius;var unique=new HashSet<String>();scan.begin(-24,40,-31,r);int total=0;
+            while(scan.collecting()){
+                int reads=scan.step((x,y,z)->{
+                    check(Math.abs(x+24)<=r && Math.abs(y-40)<=r && Math.abs(z+31)<=r);
+                    check(unique.add(x+","+y+","+z));return x==-24 && y==40 && z==-31?1:(x==-24?2:0);
+                });check(reads>0 && reads<=ObservationRules.Amethyst.BUDGET);total+=reads;
+            }
+            var result=scan.result();int width=2*r+1;check(total==width*width*width && unique.size()==total);
+            check(result.checked()==total && result.unavailable()==0 && result.matches()==width*width);
+            check(result.hits().size()==Math.min(32,width*width));check(result.hits().getFirst().equals(new ObservationRules.Hit(-24,40,-31,true)));
+            check(scan.centeredAt(-24,40,-31,r) && !scan.centeredAt(-24,40,-30,r));
+            try{result.hits().clear();throw new AssertionError("Mutable hits");}catch(UnsupportedOperationException expected){check(true);}
+            scan.clear();check(scan.result()==null && scan.progress()==0 && !scan.collecting());
+        }
+        scan.begin(0,0,0,2);while(scan.collecting())scan.step((x,y,z)->-1);
+        check(scan.result().checked()==0 && scan.result().unavailable()==125 && scan.result().matches()==0);
+        scan.begin(0,0,0,8);scan.step((x,y,z)->1);scan.begin(1,2,3,1);
+        check(scan.result()==null && scan.progress()==0);scan.step((x,y,z)->0);check(scan.result().matches()==0);
+        for(int r:new int[]{0,9,Integer.MAX_VALUE})invalid(()->scan.begin(0,0,0,r));
+        invalid(()->scan.begin(Integer.MAX_VALUE,0,0,1));invalid(()->scan.begin(0,Integer.MIN_VALUE,0,1));
+        scan.begin(0,0,0,1);invalid(()->scan.step((x,y,z)->3));check(scan.progress()==0);
+        var watch=new ObservationRules.Watch();var id=new java.util.UUID(0,1);var second=new java.util.UUID(0,2);
+        check(watch.add("TestPlayer") && !watch.add("testplayer"));
+        watch.sample(java.util.List.of());check(watch.history().isEmpty() && watch.members().getFirst().sampled() && !watch.members().getFirst().present());
+        watch.sample(java.util.List.of(new ObservationRules.Profile(id,"testplayer",false)));
+        check(watch.members().getFirst().id().equals(id) && watch.members().getFirst().present() && watch.history().size()==1);
+        check(!watch.add(id.toString()));
+        watch.sample(java.util.List.of(new ObservationRules.Profile(second,"testplayer",true)));
+        check(!watch.members().getFirst().present() && !watch.members().getFirst().spectator()); // UUID binding cannot silently follow recycled names.
+        watch.sample(java.util.List.of(new ObservationRules.Profile(id,"Renamed",true)));
+        check(watch.members().getFirst().name().equals("Renamed") && watch.members().getFirst().spectator());
+        int events=watch.history().size();watch.sample(java.util.List.of(new ObservationRules.Profile(id,"Renamed",true)));check(watch.history().size()==events);
+        for(int i=0;i<100;i++)watch.sample(i%2==0?java.util.List.of():java.util.List.of(new ObservationRules.Profile(id,"Renamed",false)));
+        check(watch.history().size()==64);watch.clearSamples();check(watch.history().isEmpty() && !watch.members().getFirst().sampled() && watch.members().getFirst().id().equals(id));
+        var before=watch.members();invalid(()->watch.sample(java.util.List.of(new ObservationRules.Profile(id,"One",false),new ObservationRules.Profile(id,"Two",false))));check(watch.members().equals(before));
+        invalid(()->watch.add("../outside"));invalid(()->watch.add("bad name"));invalid(()->watch.add("1-1-1-1-1"));
+        watch.clear();watch.add("Ambiguous");watch.sample(java.util.List.of(new ObservationRules.Profile(id,"Ambiguous",false),new ObservationRules.Profile(second,"AMBIGUOUS",false)));
+        check(watch.members().getFirst().id()==null && !watch.members().getFirst().present());
+        watch.clear();watch.add("Alias");watch.add(id.toString());watch.sample(java.util.List.of(new ObservationRules.Profile(id,"Alias",false)));
+        check(watch.members().size()==1 && watch.history().size()==1); // canonical UUID, not two duplicate detections
+        watch.clear();for(int i=0;i<32;i++)check(watch.add("Player"+i));invalid(()->watch.add("Overflow"));check(watch.members().size()==32);
+        watch.remove("Player0");check(watch.members().size()==31 && watch.history().isEmpty());watch.clear();check(watch.members().isEmpty());
+        var rejected=new AtomicBoolean();Thread other=new Thread(()->{try{watch.clear();}catch(IllegalStateException expected){rejected.set(true);}});other.start();other.join();check(rejected.get());
+        rejected.set(false);Thread scanThread=new Thread(()->{try{scan.clear();}catch(IllegalStateException expected){rejected.set(true);}});scanThread.start();scanThread.join();check(rejected.get());
+    }
     public static void main(String[] args)throws Exception{
+        observations();
         var survey=new LightSurvey();check(survey.result()==null && !survey.collecting());check(survey.step((x,y,z)->{throw new AssertionError("Unexpected read");})==0);
         for(int r=1;r<=4;r++)for(int encoded=0;encoded<256;encoded++){
             final int radius=r,value=encoded;var positions=new HashSet<String>();
@@ -41,6 +91,6 @@ public final class EnvironmentContracts {
             if(day>-100000 && day<100000)check(Math.floorDiv(visual,24000)==Math.floorDiv(day,24000));
         }
         invalid(()->VisualClock.at(0,-1));invalid(()->VisualClock.at(0,24000));
-        System.out.println("PASS "+checks+" environment clock/bounded light-grid assertions; generated synthetic samples, not rendered sky/spawn/source detection acceptance");
+        System.out.println("PASS "+checks+" environment clock/bounded light-grid/passive-observation assertions; generated synthetic samples, not rendered sky/spawn/source detection acceptance");
     }
 }

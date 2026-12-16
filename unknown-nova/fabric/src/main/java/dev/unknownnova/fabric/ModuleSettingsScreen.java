@@ -15,6 +15,7 @@ final class ModuleSettingsScreen extends Screen {
     private final ModuleRegistry registry;
     private final ModuleDefinition definition;
     private final SoundDetectorModule sounds;
+    private final ObservationModules observations;
     private int page;
     private int rows(){return Math.max(1,(height-90-firstRow())/36);}
     private int pages(){return Math.max(1,(definition.settings().size()+rows()-1)/rows());}
@@ -24,7 +25,10 @@ final class ModuleSettingsScreen extends Screen {
         this(back,registry,definition,null);
     }
     ModuleSettingsScreen(Screen back,ModuleRegistry registry,ModuleDefinition definition,SoundDetectorModule sounds) {
-        super(Component.literal(definition.title()));this.back=back;this.registry=registry;this.definition=definition;this.sounds=sounds;
+        this(back,registry,definition,sounds,null);
+    }
+    ModuleSettingsScreen(Screen back,ModuleRegistry registry,ModuleDefinition definition,SoundDetectorModule sounds,ObservationModules observations) {
+        super(Component.literal(definition.title()));this.back=back;this.registry=registry;this.definition=definition;this.sounds=sounds;this.observations=observations;
     }
     @Override protected void init() {
         page=Math.max(0,Math.min(page,pages()-1));
@@ -50,6 +54,7 @@ final class ModuleSettingsScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal(">"),b->{page=Math.min(pages()-1,page+1);rebuildWidgets();}).bounds(x+44,height-84,40,20).build());
         }
         if(definition.id().equals("sound-detector") && sounds!=null)addRenderableWidget(Button.builder(Component.literal("Sound-Verlauf"),b->minecraft.gui.setScreen(new SoundHistoryScreen(this,sounds))).bounds(x+156,height-84,140,20).build());
+        if(ObservationModules.IDS.contains(definition.id()) && observations!=null)addRenderableWidget(Button.builder(Component.literal("Beobachtungen"),b->minecraft.gui.setScreen(new ObservationScreen(this,observations,definition.id().equals("amethyst-scanner")?1:0))).bounds(x+156,height-84,140,20).build());
         addRenderableWidget(Button.builder(Component.literal("Modulfehler zurücksetzen"),b->{
             if(registry.state(definition.id())==ModuleRegistry.State.FAULTED) {registry.resetFault(definition.id());notice="Fehler zurückgesetzt; Modul bleibt aus.";}
             else notice="Kein Modulfehler vorhanden.";

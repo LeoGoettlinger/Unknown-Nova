@@ -17,7 +17,7 @@ FEATURE_CONTRACTS = {
     'FeatureRules.java': 'CombinedContracts', 'InventoryRules.java': 'InventoryContracts',
     'VisualRules.java': 'VisualContracts', 'ViewRules.java': 'ViewContracts',
     'SoundHistory.java': 'SoundContracts', 'LightSurvey.java': 'EnvironmentContracts',
-    'VisualClock.java': 'EnvironmentContracts',
+    'VisualClock.java': 'EnvironmentContracts', 'ObservationRules.java': 'EnvironmentContracts',
 }
 POLICY_FILES = {'.github/workflows/build.yml', '.github/workflows/launcher.yml',
                 '.github/scripts/ci_impact.py', '.github/scripts/.gitignore', '.github/scripts/tests/test_ci_impact.py',
@@ -50,6 +50,8 @@ def select(paths, full=False, reason='changed paths'):
                 contracts.add('ProfileContracts')
             elif '/features/' in path and name in FEATURE_CONTRACTS:
                 contracts.add(FEATURE_CONTRACTS[name])
+                if name == 'ObservationRules.java':
+                    contracts.add('ProfileContracts')  # new canonical settings/favorite keys
                 if name in ('CountdownTimers.java', 'ProgressTimerModule.java', 'ProgressMilestones.java'):
                     contracts.update(['TimerContracts', 'MilestoneContracts', 'ProfileContracts'])
             else:
@@ -87,11 +89,16 @@ def select(paths, full=False, reason='changed paths'):
                 plan.update(core=True, fabric=True, runtime=True, runtime_world=True, world=True)
                 contracts.update(CONTRACTS)
                 targets.update(['26.2', '26.3'])
+        elif path == 'unknown-nova/NOTICE_clients':
+            plan.update(source=True, fabric=True, distribution=True)
+            targets.update(['26.2', '26.3'])
         elif path.startswith('unknown-nova/'):
             # Gradle settings/build/dependency/license changes can alter every client artifact.
             plan.update(source=True, core=True, fabric=True, runtime=True, runtime_world=True, distribution=True, world=True)
             contracts.update(CONTRACTS)
             targets.update(['26.2', '26.3'])
+        elif path == 'launcher/tools/tests/test_release.py':
+            plan.update(source=True, distribution=True)  # Python boundary fixture, not native launcher code
         elif path.startswith('launcher/ui/'):
             plan['ui'] = True
         elif path == 'launcher/tools/check-targets.py':

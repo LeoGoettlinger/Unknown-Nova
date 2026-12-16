@@ -1,3 +1,14 @@
+# Fortsetzung: gemeinsamer passiver Donut-Beobachtungsblock
+
+- Zwei neue begrenzte kanonische Einträge: `staff-detector` (manuelle UUID-gebundene RAM-Liste, empfangene Profile) und `amethyst-scanner` (geladener Blockwürfel, Radius 1–8, max. 128 Positionen/Tick, nächste 32 Funde).
+- Eigene gemeinsame Nova-Ansicht: Liste, Profiländerungen, Amethyst-Koordinaten, Blättern/Entfernen/Verlauf leeren und ausdrückliches lokales Kopieren. Erreichbar über Details → Beobachtungen oder `/nova observe`. Kein automatisches Einschalten, Speichern, Chatten oder externe Abfragen.
+- Donut-Staff-/Amethyst-Quellen geprüft und gehasht. Spectre-abgeleiteter Donut-Scanner ausdrücklich NICHT integriert; eigene feste geladene Blocksuche, kein Palette-/Licht-/Bypass-/ANBS+-/Vanish-/Geoden-/Basisnachweis.
+- Profile erhalten nur drei neue Integer-Settings und Favoritenschlüssel; keine Namen/UUIDs/Koordinaten/Verläufe. Alte exakte Layouts werden atomar abgelehnt; neue Profile ausdrücklich speichern. Weltobjektwechsel/Disconnect leert auch die Liste.
+- Gemeinsame gezielte Prüfung vorbereitet: Environment-/Profilverträge, beide Builds/JAR-Grenzen, 15 Suchen/21 Screens und reale Profil-/Block-/Cleanup-Weltprüfungen. Java-/native-/Weltresultate noch ausstehend; keine frische Gesamtfreigabe.
+- Größere zusammenhängende Blöcke wie vom Nutzer gewünscht bündeln und anschließend gemeinsam testen; nicht nach jedem Teilfeature auf neue Freigabe warten.
+
+---
+
 # Fortsetzung: präzise HUD-Positionierung im vorhandenen Modul
 
 - Pfeiltasten verschieben die Vorschau um 1 logischen GUI-Pixel, Shift+Pfeile um 10. Während eines laufenden Mauszuges keine vermischten Tastatureingriffe; Ctrl/Alt bleiben delegiert.

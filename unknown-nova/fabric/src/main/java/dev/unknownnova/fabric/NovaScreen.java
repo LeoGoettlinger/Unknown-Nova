@@ -20,6 +20,7 @@ final class NovaScreen extends Screen {
     private final ModuleRegistry modules;
     private final ProgressTimerModule timers;
     private final SoundDetectorModule sounds;
+    private final ObservationModules observations;
     private final dev.unknownnova.core.profiles.ProfileManager profiles;
     private final List<Button> rows = new ArrayList<>();
     private EditBox search;
@@ -37,7 +38,8 @@ final class NovaScreen extends Screen {
     NovaScreen(ModuleRegistry modules) { this(modules, null); }
     NovaScreen(ModuleRegistry modules, ProgressTimerModule timers) { this(modules,timers,null); }
     NovaScreen(ModuleRegistry modules, ProgressTimerModule timers,dev.unknownnova.core.profiles.ProfileManager profiles) { this(modules,timers,profiles,null); }
-    NovaScreen(ModuleRegistry modules, ProgressTimerModule timers,dev.unknownnova.core.profiles.ProfileManager profiles,SoundDetectorModule sounds) { super(Component.literal("Unknown Nova")); this.modules = modules; this.timers = timers; this.profiles=profiles;this.sounds=sounds; }
+    NovaScreen(ModuleRegistry modules, ProgressTimerModule timers,dev.unknownnova.core.profiles.ProfileManager profiles,SoundDetectorModule sounds) { this(modules,timers,profiles,sounds,null); }
+    NovaScreen(ModuleRegistry modules, ProgressTimerModule timers,dev.unknownnova.core.profiles.ProfileManager profiles,SoundDetectorModule sounds,ObservationModules observations) { super(Component.literal("Unknown Nova")); this.modules = modules; this.timers = timers; this.profiles=profiles;this.sounds=sounds;this.observations=observations; }
     @Override protected void init() {
         rows.clear();
         int side = Math.min(154, Math.max(88, width / 4));
@@ -80,7 +82,7 @@ final class NovaScreen extends Screen {
                 refreshRows();
             }).bounds(side + 38, 66 + (i % size) * 30, Math.max(40, width - side - 50 - (details ? 76 : 0)), 24).build();
             rows.add(addRenderableWidget(row));
-            if (details) rows.add(addRenderableWidget(Button.builder(Component.literal("Details"), b -> minecraft.gui.setScreen(timerRow ? new TimerScreen(modules, timers, this) : new ModuleSettingsScreen(this,modules,definition,sounds))).bounds(width - 84, 66 + (i % size) * 30, 72, 24).build()));
+            if (details) rows.add(addRenderableWidget(Button.builder(Component.literal("Details"), b -> minecraft.gui.setScreen(timerRow ? new TimerScreen(modules, timers, this) : new ModuleSettingsScreen(this,modules,definition,sounds,observations))).bounds(width - 84, 66 + (i % size) * 30, 72, 24).build()));
         }
         previous.active = page > 0;
         next.active = (page + 1) * size < found.size();

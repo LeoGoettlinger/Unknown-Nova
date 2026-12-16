@@ -65,6 +65,11 @@ class ImpactContracts(unittest.TestCase):
         self.assertEqual(plan['contracts'],impact.CONTRACTS)
     def test_provenance_is_checked_but_prose_does_not_rebuild(self):
         self.selected('provenance/environment-features.json',flags=['source'])
+    def test_passive_observation_rules_include_profile_consumer(self):
+        plan=self.selected('unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/ObservationRules.java',flags=['source','core','fabric','runtime','runtime_world'])
+        self.assertEqual(plan['contracts'],['ProfileContracts','EnvironmentContracts'])
+        self.selected('launcher/tools/tests/test_release.py',flags=['source','distribution'])
+        self.selected('unknown-nova/NOTICE_clients',flags=['source','fabric','distribution'])
     def test_unknown_paths_and_new_unmapped_feature_are_conservative(self):
         for path in ['tools/new-runtime.sh','README.sh','.github/workflows/unknown.yml']:
             plan=impact.select([path]);self.assertTrue(all(plan[key] for key in impact.FLAGS))

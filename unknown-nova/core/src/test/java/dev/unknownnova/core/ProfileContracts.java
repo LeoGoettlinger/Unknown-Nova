@@ -33,6 +33,18 @@ public final class ProfileContracts {
         try{
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));
+            var passive=new Fixture(temp.resolve("passive"));byte[] oldLayout=passive.manager.snapshot();
+            var interval=Setting.integer("sample-ticks","Interval",20,5,100);var radius=Setting.integer("radius","Radius",4,1,8);var refresh=Setting.integer("refresh-ticks","Refresh",40,20,200);
+            passive.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("staff-detector","Staff Detector","Received profiles",Category.UTILITY,List.of(interval));}});
+            passive.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("amethyst-scanner","Amethyst Scanner","Loaded blocks",Category.UTILITY,List.of(radius,refresh));}});
+            byte[] passiveDefault=passive.manager.snapshot();rejects(()->passive.manager.apply(oldLayout));check(Arrays.equals(passiveDefault,passive.manager.snapshot()));
+            var watch=new dev.unknownnova.core.features.combined.ObservationRules.Watch();watch.add("PrivateRoster");
+            watch.sample(List.of(new dev.unknownnova.core.features.combined.ObservationRules.Profile(new UUID(0,7),"PrivateRoster",true)));
+            check(Arrays.equals(passiveDefault,passive.manager.snapshot())); // no identity/history/scan data in profile
+            interval.set(5);radius.set(8);refresh.set(200);passive.favorites.add("amethyst-scanner");byte[] wantedPassive=passive.manager.snapshot();passive.manager.save("observers",false);
+            interval.reset();radius.reset();refresh.reset();passive.favorites.clear();passive.manager.load("observers");check(Arrays.equals(wantedPassive,passive.manager.snapshot()));
+            for(String id:List.of("staff-detector","amethyst-scanner"))check(passive.registry.state(id)==ModuleRegistry.State.DISABLED);
+            rejects(()->passive.manager.apply(changed(wantedPassive,"setting.amethyst-scanner.radius","i:9")));check(Arrays.equals(wantedPassive,passive.manager.snapshot()));
             var fixture=new Fixture(temp.resolve("profiles"));var manager=fixture.manager;
             byte[] initial=manager.snapshot();check(Arrays.equals(initial,ProfileCodec.encode(ProfileCodec.decode(initial))));
             check(!Files.exists(temp.resolve("profiles"))); // Construction/snapshot has no disk side effect.

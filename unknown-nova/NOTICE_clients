@@ -90,3 +90,11 @@ Visual time / light diagnostics (0.2.0-port.9):
   At most 27 local positions per tick, no chunk loads or source/base/spawn inference.
 - Exact source hashes, licenses, changes and acceptance limits:
   provenance/environment-features.json. The own Nova framework remains the basis.
+
+Passive observations (two limited canonical entries):
+- Reviewed Donut StaffDetectorSettings/StaffDetectorEngine (MIT): explicit received-profile
+  identity, bounded lists and uncertainty. Own Watch/adapter/UI, no donor engine imported.
+- Reviewed AmethystSettings (MIT) and Spectre-derived AmethystScanner (GPL-3.0-only)
+  solely to distinguish unsupported donor modes. That scanner, packet/palette/light
+  logic and render code are NOT integrated. Own fixed-budget loaded-block cube only.
+- Exact reviewed hashes, scope and test status: provenance/passive-observations.json.

@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "canonical_ids": [
+    "staff-detector",
+    "amethyst-scanner"
+  ],
+  "implementation": "Original Nova passive-observation rules/adapters/UI on own framework; Donut references reviewed, no donor event bus/scanner/framework integrated.",
+  "sources": [
+    {
+      "archive": "donut-client-main.zip",
+      "path": "src/client/java/dev/donut/client/config/StaffDetectorSettings.java",
+      "sha256": "db49d845e909fbc79aab6e29b83a4a2077910ebec0b46621c87627e1ec32fc09",
+      "use": "behavior/scope reference only; implementation not copied",
+      "license": "MIT (Donut)"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "src/client/java/dev/donut/client/staff/StaffDetectorEngine.java",
+      "sha256": "90f2c6abdb812d15f16dec4abf5d1b52f9d9858ccc9b5efb1a5d5dbc94eaf4d0",
+      "use": "behavior/scope reference only; implementation not copied",
+      "license": "MIT (Donut)"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "src/client/java/dev/donut/client/config/AmethystSettings.java",
+      "sha256": "0ba98c9fc1b732ffa43e6edbbb791c1b25613eca1fd3df7d627583fb9a1ea3e8",
+      "use": "behavior/scope reference only; implementation not copied",
+      "license": "MIT (Donut)"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "src/client/java/dev/donut/client/amethyst/AmethystScanner.java",
+      "sha256": "512728e6b7dd95961409bdf8676ef8a61f99fc988dd8abf744dd6fde4622a05a",
+      "use": "behavior/scope reference only; implementation not copied",
+      "license": "GPL-3.0-only / Spectre-derived: NOT integrated"
+    }
+  ],
+  "scope": [
+    "Default off; two searchable canonical entries with ordinary bounded integer settings and explicit existing profiles. Module enable/disable, faults and world-object changes use own lifecycle.",
+    "Staff: manually add names/full UUIDs to max32 transient members; names bind only to unambiguous actually received UUIDs and cannot silently follow a recycled name. Exact UUID retained across module disable, entire list cleared on world-object change/disconnect; no per-server disk storage. Up to1024 received PlayerInfo profiles, sampled every5..100 ticks, default20. Spectator is only the server-reported profile game mode.",
+    "Staff: newest64 status transitions, no chat/alerts/sounds/probes or command-completion/network/profile lookups. Absence is not an offline/vanish/staff assertion. Ambiguous initial names do not bind. Multiple explicit aliases collapse to one canonical UUID.",
+    "Amethyst: radius1..8 cube (default4), at most128 positions per tick including unavailable samples; checks build height and hasChunkAt before getBlockState. Only budding amethyst and full clusters; max32 nearest deterministic positions plus total matches, missing and checked counts. Stationary scan can take39ticks at radius8; movement/radius changes discard partial/completed results. Rescan after20..200ticks (default40). Results are time-sliced observations, not an atomic/live world snapshot.",
+    "Shared native paginated UI from each module Details -> Beobachtungen or /nova observe. Watchlist, status history and scan-results views; explicit coordinate copy to local clipboard only, never chat. No per-frame scans or extra HUD hooks/mixins.",
+    "Disable clears observations/results; world-object change also disables both and clears roster; shutdown clears roster. Profiles exclude rosters/identities/history/coordinates; only integer settings/favorites added. Old exact-layout profiles reject atomically; explicitly save new profiles."
+  ],
+  "limits": [
+    "No rank heuristics, staff verification, hidden-player inference, vanish/offline detection or active packet/command probes.",
+    "No Spectre/Donut chunk scanner, palette leak/Bypass/ANBS+/light inference, geode/base detector, tracers or ESP boxes. Natural non-budding amethyst/small/medium/large buds are not selected.",
+    "No persistence/import/export/remote roster, background thread, forced chunk load, server mod/backend or external service.",
+    "No physical input/clipboard/GUI-scale/GPU/OS/server/anti-cheat/release acceptance from synthetic tests."
+  ],
+  "evidence": {
+    "status": "Implementation and combined tests in progress; no fresh Java/build/native/world success claimed yet."
+  }
+}

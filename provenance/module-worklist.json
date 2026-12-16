@@ -13,7 +13,9 @@
     "zoom",
     "world-info",
     "sound-detector",
-    "time-changer"
+    "time-changer",
+    "staff-detector",
+    "amethyst-scanner"
   ],
   "partial_modules": [
     "sprint",
@@ -28,7 +30,9 @@
     "zoom (held camera FOV division only)",
     "sound-detector (local positional playback/history only)",
     "time-changer (camera visual environment only)",
-    "light-debug (bounded loaded light histogram, merged into world-info)"
+    "light-debug (bounded loaded light histogram, merged into world-info)",
+    "staff-detector (explicit session UUID watchlist; received PlayerInfo only)",
+    "amethyst-scanner (bounded loaded-block cube and coordinate list only)"
   ],
   "donut_pending": [
     "crystal-aura",
@@ -36,18 +40,18 @@
     "triggerbot",
     "aim-assist",
     "base-finder",
-    "amethyst-scanner",
     "light-debug advanced source/geometry/denoise scanner",
     "block-esp",
     "sound-detector logical routes/rules/attribution/advanced HUD",
-    "staff-detector",
     "freecam",
     "fly",
     "auto-builder",
     "progress-bar advanced appearance/scale/grid or other-HUD snapping",
     "name-hider",
     "hotbar-privacy",
-    "profiles advanced metadata/import/export/keybinds"
+    "profiles advanced metadata/import/export/keybinds",
+    "staff-detector persistent server rosters/advanced evidence; no Vanish claims",
+    "amethyst-scanner advanced chunk/palette/light/tracer modes"
   ],
   "meteor_liquidbounce_remaining": "Other modules/modes/addons remain unported; reference-tree existence is not integration.",
   "non_module_features_this_batch": [
@@ -62,7 +66,8 @@
     "explicit local Nova profiles for settings/favorites/durations; no activation state or auto-load",
     "shared settings pagination for short viewports",
     "direct progress-HUD preview drag, bounded normalized position, unfinished-gesture rollback; explicit existing profile persistence",
-    "progress preview arrow nudges and optional Shift edge/center snapping; unchanged normalized profile fields"
+    "progress preview arrow nudges and optional Shift edge/center snapping; unchanged normalized profile fields",
+    "shared passive-observation list/history/results screen with pagination and explicit local coordinate clipboard; no auto-chat/save"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses."
 }

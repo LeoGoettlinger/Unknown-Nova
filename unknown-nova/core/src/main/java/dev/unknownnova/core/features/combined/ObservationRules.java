@@ -1,0 +1,105 @@
+package dev.unknownnova.core.features.combined;
+
+import java.util.*;
+
+/** Own bounded client-thread observations. No network, clocks, persistence or detection claims. */
+public final class ObservationRules {
+    private ObservationRules() {}
+    private abstract static class Owned {
+        private final Thread owner=Thread.currentThread();
+        final void check(){if(Thread.currentThread()!=owner)throw new IllegalStateException("Wrong client thread");}
+    }
+    public record Profile(UUID id,String name,boolean spectator) {
+        public Profile { Objects.requireNonNull(id);if(!validName(name))throw new IllegalArgumentException("Player name"); }
+    }
+    private static boolean validName(String name){return name!=null && name.matches("[A-Za-z0-9_]{1,16}");}
+    public record Member(String input,UUID id,String name,boolean sampled,boolean present,boolean spectator) {}
+    public record Change(UUID id,String name,boolean present,boolean spectator) {}
+    /** Explicit user list, not rank/name-prefix heuristics. Absent only means not in received PlayerInfo. */
+    public static final class Watch extends Owned {
+        public static final int LIMIT=32,HISTORY=64,MAX_PROFILES=1024;
+        private final List<Member> members=new ArrayList<>();
+        private final Deque<Change> history=new ArrayDeque<>();
+        public boolean add(String input){
+            check();String value=Objects.requireNonNull(input).trim();UUID id=null;
+            if(!validName(value)){
+                if(!value.matches("(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"))throw new IllegalArgumentException("Minecraft-Name oder vollständige UUID erforderlich");
+                id=UUID.fromString(value);value=id.toString();
+            }
+            final UUID candidate=id;final String key=value;
+            if(members.stream().anyMatch(m->candidate!=null?candidate.equals(m.id()):key.equalsIgnoreCase(m.name()) || key.equalsIgnoreCase(m.input())))return false;
+            if(members.size()>=LIMIT)throw new IllegalArgumentException("Beobachtungsliste voll (32)");
+            members.add(new Member(value,id,id==null?value:"",false,false,false));return true;
+        }
+        public void remove(String input){check();members.removeIf(m->m.input().equals(input));history.clear();}
+        public List<Member> members(){check();return List.copyOf(members);}
+        public List<Change> history(){check();return List.copyOf(history);}
+        public void clearHistory(){check();history.clear();}
+        public void clearSamples(){check();for(int i=0;i<members.size();i++){var m=members.get(i);members.set(i,new Member(m.input(),m.id(),m.name(),false,false,false));}history.clear();}
+        public void clear(){check();members.clear();history.clear();}
+        public void sample(List<Profile> profiles){
+            check();Objects.requireNonNull(profiles);
+            if(profiles.size()>MAX_PROFILES)throw new IllegalArgumentException("PlayerInfo snapshot too large");
+            var byId=new HashMap<UUID,Profile>();var byName=new HashMap<String,Profile>();var ambiguous=new HashSet<String>();
+            for(var profile:profiles){
+                Objects.requireNonNull(profile);
+                if(byId.putIfAbsent(profile.id(),profile)!=null)throw new IllegalArgumentException("Duplicate profile UUID");
+                String key=profile.name().toLowerCase(Locale.ROOT);
+                if(byName.putIfAbsent(key,profile)!=null)ambiguous.add(key);
+            }
+            var bound=new HashSet<UUID>();
+            for(int i=0;i<members.size();i++){
+                var m=members.get(i);String key=m.name().toLowerCase(Locale.ROOT);
+                var p=m.id()!=null?byId.get(m.id()):ambiguous.contains(key)?null:byName.get(key);
+                UUID id=p!=null?p.id():m.id();String name=p!=null?p.name():m.name();
+                if(id!=null && !bound.add(id)){members.remove(i--);continue;}
+                boolean present=p!=null,spectator=present && p.spectator();
+                members.set(i,new Member(m.input(),id,name,true,present,spectator));
+                if(id!=null && ((!m.sampled() && present) || (m.sampled() && (m.present()!=present || m.spectator()!=spectator)))){
+                    if(history.size()==HISTORY)history.removeLast();history.addFirst(new Change(id,name,present,spectator));
+                }
+            }
+        }
+    }
+    public record Hit(int x,int y,int z,boolean budding) {}
+    public record ScanResult(int x,int y,int z,int radius,int checked,int unavailable,int matches,List<Hit> hits) {
+        public ScanResult { hits=List.copyOf(hits); }
+    }
+    /** Incremental cube, budget includes unavailable samples. Codes: -1 unavailable, 0 other, 1 budding, 2 cluster. */
+    public static final class Amethyst extends Owned {
+        public static final int BUDGET=128,LIMIT=32;
+        @FunctionalInterface public interface Reader { int read(int x,int y,int z); }
+        private int x,y,z,radius,index,missing,matches;
+        private boolean collecting;
+        private final List<Hit> hits=new ArrayList<>();
+        private ScanResult result;
+        public void begin(int x,int y,int z,int radius){
+            check();if(radius<1 || radius>8 || x<Integer.MIN_VALUE+8 || x>Integer.MAX_VALUE-8 || y<Integer.MIN_VALUE+8 || y>Integer.MAX_VALUE-8 || z<Integer.MIN_VALUE+8 || z>Integer.MAX_VALUE-8)throw new IllegalArgumentException("Scan bounds");
+            this.x=x;this.y=y;this.z=z;this.radius=radius;index=missing=matches=0;collecting=true;hits.clear();result=null;
+        }
+        public boolean centeredAt(int x,int y,int z,int radius){check();return (collecting || result!=null) && this.x==x && this.y==y && this.z==z && this.radius==radius;}
+        public int step(Reader reader){
+            check();Objects.requireNonNull(reader);if(!collecting)return 0;
+            int width=radius*2+1,total=width*width*width,reads=0;
+            while(index<total && reads<BUDGET){
+                int i=index,sx=x+i%width-radius,sy=y+i/(width*width)-radius,sz=z+(i/width)%width-radius;
+                int code=reader.read(sx,sy,sz);
+                if(code < -1 || code > 2)throw new IllegalArgumentException("Amethyst sample");
+                index++;reads++;
+                if(code==-1)missing++;
+                if(code>0){
+                    matches++;hits.add(new Hit(sx,sy,sz,code==1));
+                    hits.sort(Comparator.comparingLong(this::distance).thenComparingInt(Hit::x).thenComparingInt(Hit::y).thenComparingInt(Hit::z));
+                    if(hits.size()>LIMIT)hits.removeLast();
+                }
+            }
+            if(index==total){collecting=false;result=new ScanResult(x,y,z,radius,total-missing,missing,matches,hits);}
+            return reads;
+        }
+        private long distance(Hit hit){long dx=(long)hit.x()-x,dy=(long)hit.y()-y,dz=(long)hit.z()-z;return dx*dx+dy*dy+dz*dz;}
+        public ScanResult result(){check();return result;}
+        public boolean collecting(){check();return collecting;}
+        public int progress(){check();return index;}
+        public void clear(){check();collecting=false;result=null;hits.clear();index=missing=matches=0;}
+    }
+}

@@ -3,12 +3,12 @@
   "id": "unknown-nova",
   "version": "${version}",
   "name": "Unknown Nova",
-  "description": "Independent Nova framework; thirteen canonical feature subsets, minus-key workspace and Donut-inspired native UI.",
+  "description": "Independent Nova framework; fifteen canonical feature subsets, minus-key workspace and Donut-inspired native UI.",
   "authors": ["Unknown Nova contributors"],
   "license": ["AGPL-3.0-only", "GPL-3.0-only", "GPL-3.0-or-later", "MIT"],
   "environment": "client",
   "entrypoints": {"client": ["dev.unknownnova.fabric.NovaClient"]},
   "mixins": ["nova-client.mixins.json"],
   "depends": {"fabricloader": ">=${loader}", "minecraft": "=${target}", "java": ">=25", "fabric-api": "=${api}"},
-  "custom": {"novaFoundation": 1, "novaTarget": "${target}", "portedModules": 13}
+  "custom": {"novaFoundation": 1, "novaTarget": "${target}", "portedModules": 15}
 }

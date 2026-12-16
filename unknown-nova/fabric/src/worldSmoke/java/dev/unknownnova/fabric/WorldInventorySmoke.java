@@ -106,6 +106,56 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.waitFor(client->client.player!=null && client.level!=null && client.gui.screen()==null);
                 context.waitTicks(3);
                 context.runOnClient(client->{check(!client.player.isCreative() && !client.player.isSpectator() && client.player.isAlive(),"actual survival fixture");for(var d:modules().definitions())check(modules().state(d.id())==ModuleRegistry.State.DISABLED,"default off on world join: "+d.id());});
+                stage="passive-observation-profile-identity-and-loaded-blocks";
+                // Fixture setup only: explicitly load the four test chunks, never in production scanner code.
+                world.getServer().runOnServer(server->{for(int x=-1;x<=0;x++)for(int z=-1;z<=0;z++)server.overworld().getChunk(x,z);});
+                world.getServer().runCommand("fill -3 199 -3 3 199 3 minecraft:stone");
+                world.getServer().runCommand("fill -3 200 -3 3 204 3 minecraft:air");
+                world.getServer().runCommand("setblock 1 200 0 minecraft:budding_amethyst");
+                world.getServer().runCommand("setblock -1 200 0 minecraft:amethyst_cluster");
+                world.getServer().runCommand("tp @a 0.5 200 0.5");
+                context.waitFor(client->client.player.blockPosition().equals(new net.minecraft.core.BlockPos(0,200,0)) && client.level.getBlockState(new net.minecraft.core.BlockPos(1,200,0)).is(net.minecraft.world.level.block.Blocks.BUDDING_AMETHYST));
+                context.waitTicks(3);
+                context.runOnClient(client->{
+                    var observer=nova.observationFeatures();
+                    String name=client.getConnection().getPlayerInfo(client.player.getUUID()).getProfile().name();
+                    client.gui.setScreen(new ObservationScreen(null,observer,0));
+                    var field=client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.EditBox.class::isInstance).map(net.minecraft.client.gui.components.EditBox.class::cast).findFirst().orElseThrow();field.setValue(name);
+                });
+                context.clickScreenButton("Hinzufügen");
+                context.runOnClient(client->{
+                    check(nova.observationFeatures().watch().members().size()==1 && nova.observationFeatures().watch().members().getFirst().id()==null,"native add action records only explicit name, initially unbound");
+                    setting("staff-detector","sample-ticks",5);setting("amethyst-scanner","radius",2);setting("amethyst-scanner","refresh-ticks",200);
+                    modules().enable("staff-detector");modules().enable("amethyst-scanner");client.gui.setScreen(null);
+                });
+                context.waitFor(client->nova.observationFeatures().result()!=null && nova.observationFeatures().watch().members().getFirst().present());
+                context.runOnClient(client->{
+                    var observer=nova.observationFeatures();var result=observer.result();var member=observer.watch().members().getFirst();
+                    check(member.id().equals(client.player.getUUID()) && member.present() && !member.spectator(),"bind only to actually received local profile UUID");
+                    check(observer.watch().history().size()==1,"one initial presence event, no periodic spam");
+                    check(result.checked()+result.unavailable()==125 && result.matches()>=2,"completed real bounded cube contains known fixture blocks");
+                    check(result.hits().contains(new dev.unknownnova.core.features.combined.ObservationRules.Hit(1,200,0,true)),"actual budding block found");
+                    check(result.hits().contains(new dev.unknownnova.core.features.combined.ObservationRules.Hit(-1,200,0,false)),"actual supported full cluster found");
+                    check(observer.maxReads()>0 && observer.maxReads()<=128,"adapter includes all samples within tick budget");
+                    client.gui.setScreen(new ObservationScreen(null,observer,1));
+                });
+                context.waitForScreen(ObservationScreen.class);context.waitTicks(3);context.takeScreenshot("nova-passive-amethyst-results");context.setScreen(()->null);
+                world.getServer().runCommand("gamemode spectator @a");
+                context.waitFor(client->nova.observationFeatures().watch().members().getFirst().spectator());
+                context.runOnClient(client->check(nova.observationFeatures().watch().history().getFirst().spectator(),"actual PlayerInfo game-mode update, not invisible/staff inference"));
+                world.getServer().runCommand("gamemode survival @a");context.waitFor(client->!nova.observationFeatures().watch().members().getFirst().spectator());
+                context.runOnClient(client->{
+                    var observer=nova.observationFeatures();modules().disable("staff-detector");modules().disable("amethyst-scanner");
+                    check(observer.result()==null && !observer.collecting(),"disable clears scan results and work");
+                    check(observer.watch().members().size()==1 && !observer.watch().members().getFirst().sampled() && observer.watch().history().isEmpty(),"disable keeps explicit list but removes observations");
+                });
+                int scanReads=context.computeOnClient(client->nova.observationFeatures().reads());context.waitTicks(3);
+                check(context.computeOnClient(client->nova.observationFeatures().reads())==scanReads,"no disabled block reads");
+                world.getServer().runOnServer(server->{
+                    check(server.overworld().getBlockState(new net.minecraft.core.BlockPos(1,200,0)).is(net.minecraft.world.level.block.Blocks.BUDDING_AMETHYST),"scanner did not mutate server block");
+                    check(server.overworld().getBlockState(new net.minecraft.core.BlockPos(-1,200,0)).is(net.minecraft.world.level.block.Blocks.AMETHYST_CLUSTER),"scanner did not mine cluster");
+                });
+                System.out.println("UNKNOWN_NOVA_OBSERVATION_WORLD_PASS: actual received UUID/game-mode transitions and loaded budding/cluster blocks, bounded reads/disable cleanup; disposable integrated world, not hidden-player/geode/physical-input acceptance");
                 stage="camera-only-time-override-and-clock-isolation";
                 world.getServer().runCommand("gamerule minecraft:advance_time false");
                 world.getServer().runCommand("gamerule minecraft:advance_weather false");
@@ -447,14 +497,15 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.getInput().pressKey(options->nova.workspaceBinding());context.waitForScreen(NovaScreen.class);
                 context.takeScreenshot("nova-world-workspace");context.setScreen(()->null);
                 stage="disconnect-cleanup";
-                context.runOnClient(client->{modules().enable("auto-totem");modules().enable("auto-replenish");modules().enable("fullbright");modules().enable("zoom");modules().enable("world-info");modules().enable("sound-detector");modules().enable("time-changer");setting("world-info","light-survey",true);nova.timerFeature().timers().setDurationSeconds(0,3600);modules().enable("progress-timers");nova.timerFeature().start(0);check(nova.timerFeature().timers().running(0),"timer running before disconnect");});
+                context.runOnClient(client->{modules().enable("auto-totem");modules().enable("auto-replenish");modules().enable("fullbright");modules().enable("zoom");modules().enable("world-info");modules().enable("sound-detector");modules().enable("time-changer");modules().enable("staff-detector");modules().enable("amethyst-scanner");setting("world-info","light-survey",true);nova.timerFeature().timers().setDurationSeconds(0,3600);modules().enable("progress-timers");nova.timerFeature().start(0);check(nova.timerFeature().timers().running(0),"timer running before disconnect");});
                 world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
                 context.waitFor(client->!nova.soundFeatures().observations().isEmpty());
                 context.waitFor(client->nova.timeFeatures().cached() && nova.viewFeatures().lightResult()!=null);
             }
             world=null;context.waitTicks(2);
             context.runOnClient(client->{
-                for(String id:List.of("auto-totem","auto-replenish","fullbright","zoom","world-info","sound-detector","time-changer"))check(modules().state(id)==ModuleRegistry.State.DISABLED,"actual disconnect disables "+id);
+                check(nova.observationFeatures().watch().members().isEmpty() && nova.observationFeatures().result()==null,"actual disconnect clears all transient roster identities and scan coordinates");
+                for(String id:List.of("auto-totem","auto-replenish","fullbright","zoom","world-info","sound-detector","time-changer","staff-detector","amethyst-scanner"))check(modules().state(id)==ModuleRegistry.State.DISABLED,"actual disconnect disables "+id);
                 check(nova.timerFeature().milestones().completed()==3 && nova.timerFeature().milestones().bases()==7,"manual progress remains session-only across disconnect");
                 check(!nova.soundFeatures().registered() && nova.soundFeatures().observations().isEmpty(),"disconnect removes sound listener and observations");
                 check(nova.viewFeatures().infoLines().isEmpty() && nova.viewFeatures().lightResult()==null,"disconnect clears HUD snapshot and light survey");

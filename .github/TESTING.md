@@ -20,6 +20,14 @@ konkreten Quellstand und begrenzten Umfang.
 | Release-Builder/JAR-Grenzprüfer | Neue Artefakte und ihre Distributionsprüfung |
 | Gemeinsam genutzter Welt-Smoke | Standalone- und echter Launcher-Weltpfad |
 
+Die neuen passiven Beobachtungsregeln laufen im vorhandenen
+`EnvironmentContracts`-Task, ergänzt um die Profilverträge für ihre neuen
+Setting-/Favoritenschlüssel. Der gemeinsam erweiterte Welt-Smoke betrifft auch
+seinen Launcher-Testbegleiter. Neue Client-Metadaten/Notices werden durch beide
+JAR-Grenzen und Distributionstests geprüft. Die reine Python-Releasefixture
+`launcher/tools/tests/test_release.py` läuft zusammen mit den Client-Quellprüfungen;
+sie startet nicht die unbetroffene native Drei-OS-Launcher-/CDN-Matrix.
+
 ## Grenzen und vollständige Abnahme
 
 - Core-Verträge laufen **einmal über Gradle**, nicht zusätzlich noch direkt mit
