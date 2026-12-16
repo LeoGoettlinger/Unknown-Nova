@@ -147,3 +147,47 @@ jobs:
             unknown-nova/fabric/run/smoke/${{ matrix.target }}/logs/latest.log
             unknown-nova/fabric/run/smoke/${{ matrix.target }}/crash-reports/*.txt
           if-no-files-found: warn
+  distribution-smoke:
+    needs: fabric
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ['26.2', '26.3']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.95.0'
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: launcher
+          cache-on-failure: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: nova-independent-foundation-${{ matrix.target }}-NOT-A-RELEASE
+          path: ${{ runner.temp }}/nova-client-input
+      - name: Prepare unpublished distribution from this exact build, not an old release
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t clients < <(find "$RUNNER_TEMP/nova-client-input" -name '*.jar' ! -name '*-sources.jar')
+          test "${#clients[@]}" = 1
+          python3 launcher/tools/build-release.py --client "${clients[0]}" --out "$RUNNER_TEMP/nova-distribution" --target '${{ matrix.target }}' --version '0.2.0-ci.${{ github.run_id }}.mc${{ matrix.target }}' --sequence '${{ github.run_number }}'
+      - name: Real installer transactions, semantic launch profiles and actual probe restart offline (NOT game launch)
+        working-directory: launcher
+        shell: bash
+        run: bash tools/ci-cargo.sh run --locked -p unknown-nova-core --example distribution_smoke -- "$RUNNER_TEMP/nova-distribution" "$RUNNER_TEMP/nova-distribution-data"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nova-distribution-${{ matrix.target }}-INSTALLER-EVIDENCE-NOT-A-RELEASE
+          path: |
+            ${{ runner.temp }}/nova-distribution/unknown-nova-release.json
+            ${{ runner.temp }}/nova-distribution/fabric-profile.json
+            ${{ runner.temp }}/nova-distribution-data/distribution-evidence.json
+          if-no-files-found: warn

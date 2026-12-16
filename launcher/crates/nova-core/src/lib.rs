@@ -249,6 +249,15 @@ where F: Fn(&Artifact) -> Fut, Fut: std::future::Future<Output = Result<Vec<u8>>
     Ok(installed)
 }
 
+/// Debug-only real-artifact installer probe, never a shipped IPC/import path.
+/// Caller owns an isolated root and holds acquire(root), just like the production caller.
+#[cfg(debug_assertions)]
+pub async fn install_ci_bundle(root:&Path,bundle:&Path)->Result<Installed>{
+    let bytes=local_files::read_regular_limited(&bundle.join(MANIFEST_NAME),MAX_MANIFEST as u64)?;
+    let manifest:Manifest=serde_json::from_slice(&bytes)?;
+    install_from(root,manifest,|artifact|std::future::ready(local_files::read_regular_limited(&bundle.join(&artifact.name),artifact.size))).await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

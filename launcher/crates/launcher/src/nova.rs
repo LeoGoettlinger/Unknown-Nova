@@ -34,6 +34,7 @@ async fn latest_client(client: &reqwest::Client) -> Result<core::Manifest> {
     core::latest_for_target(client, preview_channel(), selected_target()?).await
 }
 const CREDENTIAL_SERVICE: &str = "net.unknownnova.launcher";
+fn credential_service()->Result<&'static str>{Ok(match selected_target()?{core::targets::Target::Mc26_2=>CREDENTIAL_SERVICE,core::targets::Target::Mc26_3=>"net.unknownnova.launcher.26.3"})}
 fn selected_target()->Result<core::targets::Target>{core::targets::Target::from_arguments(std::env::args().skip(1))}
 fn root() -> Result<PathBuf> {
     let target=selected_target()?;
@@ -664,7 +665,7 @@ async fn nova_restore_account(state: State<'_, NovaState>) -> Result<Option<Summ
     #[cfg(debug_assertions)]
     if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some() { return Ok(None); }
     let value = tokio::task::spawn_blocking(|| -> Result<Option<String>> {
-        match keyring::Entry::new(CREDENTIAL_SERVICE, "minecraft")?.get_password() {
+        match keyring::Entry::new(credential_service()?, "minecraft")?.get_password() {
             Ok(value) => Ok(Some(value)), Err(keyring::Error::NoEntry) => Ok(None), Err(e) => Err(e.into()),
         }
     }).await.map_err(|_| "Kontospeicher nicht erreichbar".to_owned())?.map_err(|_| "OS-Kontospeicher nicht verfügbar. Anmeldung funktioniert für diese Sitzung; nichts wird unverschlüsselt gespeichert.".to_owned())?;
@@ -690,7 +691,7 @@ async fn nova_offline_profile(state: State<'_, NovaState>, name: String, remembe
 }
 async fn save_account(account: &MinecraftAccount) -> Result<()> {
     let value = serde_json::to_string(account)?;
-    tokio::task::spawn_blocking(move || -> Result<()> { keyring::Entry::new(CREDENTIAL_SERVICE, "minecraft")?.set_password(&value)?; Ok(()) }).await??;
+    tokio::task::spawn_blocking(move || -> Result<()> { keyring::Entry::new(credential_service()?, "minecraft")?.set_password(&value)?; Ok(()) }).await??;
     Ok(())
 }
 #[tauri::command]
@@ -712,7 +713,7 @@ async fn nova_login(window: Window, state: State<'_, NovaState>, remember: bool)
     state.remember.store(remember && saved, Ordering::SeqCst);
     if !remember {
         let cleared = tokio::task::spawn_blocking(|| -> Result<()> {
-            match keyring::Entry::new(CREDENTIAL_SERVICE, "minecraft")?.delete_credential() { Ok(()) | Err(keyring::Error::NoEntry) => Ok(()), Err(e) => Err(e.into()) }
+            match keyring::Entry::new(credential_service()?, "minecraft")?.delete_credential() { Ok(()) | Err(keyring::Error::NoEntry) => Ok(()), Err(e) => Err(e.into()) }
         }).await;
         if !matches!(cleared, Ok(Ok(()))) { return Err("Angemeldet nur für diese Sitzung. Ein früherer Eintrag im OS-Kontospeicher konnte nicht gelöscht werden; bitte dort entfernen. Die automatische Wiederherstellung ist deaktiviert.".into()); }
     }
@@ -732,7 +733,7 @@ async fn nova_logout(state: State<'_, NovaState>) -> Result<(), String> {
     #[cfg(debug_assertions)]
     if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some() { return Ok(()); }
     tokio::task::spawn_blocking(|| -> Result<()> {
-        match keyring::Entry::new(CREDENTIAL_SERVICE, "minecraft")?.delete_credential() { Ok(()) | Err(keyring::Error::NoEntry) => Ok(()), Err(e) => Err(e.into()) }
+        match keyring::Entry::new(credential_service()?, "minecraft")?.delete_credential() { Ok(()) | Err(keyring::Error::NoEntry) => Ok(()), Err(e) => Err(e.into()) }
     }).await.map_err(|_| "OS-Kontospeicherfehler".to_owned())?.map_err(|_| "Sitzung beendet. OS-Kontospeicher konnte nicht bereinigt werden; bitte dort den Minecraft-Eintrag entfernen.".to_owned())
 }
 #[tauri::command]
