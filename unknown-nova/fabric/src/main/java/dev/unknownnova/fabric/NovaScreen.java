@@ -23,7 +23,9 @@ final class NovaScreen extends Screen {
     private EditBox search;
     private Category category;
     private int page;
-    private final java.util.Set<String> favorites = new java.util.HashSet<>();
+    // Client-session only: survive reopening the workspace, never load/save donor profiles.
+    // Accessed exclusively by native screen callbacks on the client thread; bounded by registry IDs.
+    private static final java.util.Set<String> favorites = new java.util.HashSet<>();
     private boolean favoritesOnly;
     private String query = "";
     private int resultCount;

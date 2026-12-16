@@ -56,5 +56,6 @@ final class ModuleSettingsScreen extends Screen {
         g.text(font,font.plainSubstrByWidth(notice,width-24),12,height-24,NovaTheme.MUTED);
         NovaTheme.prepare(children());super.extractRenderState(g,mouseX,mouseY,delta);NovaTheme.buttons(g,font,children());
     }
+    @Override public void onClose() { minecraft.gui.setScreen(back); }
     @Override public boolean isPauseScreen(){return false;}
 }
