@@ -356,6 +356,8 @@ class EnvironmentFeatureContracts(unittest.TestCase):
         with zipfile.ZipFile(REPO/'donut-client-main.zip') as archive:
             for source in data['sources']:
                 self.assertEqual(hashlib.sha256(archive.read('donut-client-main/'+source['path'])).hexdigest(),source['sha256'])
+        for source in data['comparisons']:
+            self.assertEqual(hashlib.sha256((REPO/source['path']).read_bytes()).hexdigest(),source['sha256'])
         notice=(ROOT/'NOTICE_clients').read_text()
         for token in ['Donut Client contributors','VisualTimeProbeMixin','Spectre-derived','NOT included','environment-features.json']:self.assertIn(token,notice)
         module=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/TimeChangerModule.java').read_text()
@@ -374,3 +376,13 @@ class EnvironmentFeatureContracts(unittest.TestCase):
         for token in ['private int rows()','private int pages()','for(var setting:visible())','rebuildWidgets()','page=Math.min(pages()-1,page+1)']:self.assertIn(token,settings)
         smoke=(ROOT/'fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['actual camera probe samples selected midnight','visual time never changes authoritative server day time','client synchronized time and gameplay sky darkening unchanged','server time update does not overwrite selected visual phase','completed light histograms match independent actual loaded-world reads','paged World Info settings expose radius and threshold controls','disconnect removes visual-time cached environment']:self.assertIn(token,smoke)
+
+    def test_clock_adapters_are_isolated_not_global_clock_mutations(self):
+        for target,token in [('26.2','original.getTotalTicks(definition)'),('26.3','original.getInstance(definition)')]:
+            code=(ROOT/f'fabric/src/mc{target}/java/dev/unknownnova/fabric/PlatformClocks.java').read_text()
+            self.assertIn('definition.is(WorldClocks.OVERWORLD)',code)
+            self.assertIn(token,code)
+            for forbidden in ['handleUpdates','setTime','@Mixin','event.cancel','setClock']:self.assertNotIn(forbidden,code)
+        hook=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/mixin/VisualTimelineMixin.java').read_text()
+        self.assertIn('ClockManager nova$visualClock(ClockManager original)',hook)
+        self.assertIn('nova$clock==null?original:PlatformClocks.visual(original,nova$clock)',hook)

@@ -122,7 +122,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 var midnight=context.computeOnClient(WorldInventorySmoke::sky);
                 context.runOnClient(client->{
                     check(midnight.sun()!=noon.sun() && midnight.stars()>noon.stars() && midnight.light()<noon.light(),"actual camera probe samples selected midnight sun/stars/sky light");
-                    check(midnight.sky()!=noon.sky() && midnight.fog()!=noon.fog(),"actual camera sky/fog colors change");
+                    check(!java.util.Objects.equals(midnight.sky(),noon.sky()) && !java.util.Objects.equals(midnight.fog(),noon.fog()),"actual camera sky/fog colors change");
                     check(client.level.getDefaultClockTime()==6000 && client.level.getSkyDarken()==skyDarken,"client synchronized time and gameplay sky darkening unchanged");
                     check(client.level.environmentAttributes().getDimensionValue(net.minecraft.world.attribute.EnvironmentAttributes.SUN_ANGLE)==noon.sun(),"world environment remains noon, only camera differs");
                     check(nova.timeFeatures().cached(),"separate visual environment exists only while sampled");
@@ -446,14 +446,17 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             throw new AssertionError("Nova disposable world test failed at "+stage,error);
         }
     }
-    private record Sky(float sun,float stars,float light,int sky,int fog){}
+    private record Sky(float sun,float stars,float light,Object sky,Object fog){}
+    private static Object colorSnapshot(Object color){
+        return color instanceof org.joml.Vector3fc v?List.of(v.x(),v.y(),v.z()):color;
+    }
     private static Sky sky(net.minecraft.client.Minecraft client){
         var probe=client.gameRenderer.mainCamera().attributeProbe();
         return new Sky(probe.getValue(net.minecraft.world.attribute.EnvironmentAttributes.SUN_ANGLE,1),
             probe.getValue(net.minecraft.world.attribute.EnvironmentAttributes.STAR_BRIGHTNESS,1),
             probe.getValue(net.minecraft.world.attribute.EnvironmentAttributes.SKY_LIGHT_FACTOR,1),
-            probe.getValue(net.minecraft.world.attribute.EnvironmentAttributes.SKY_COLOR,1),
-            probe.getValue(net.minecraft.world.attribute.EnvironmentAttributes.FOG_COLOR,1));
+            colorSnapshot(probe.getValue(net.minecraft.world.attribute.EnvironmentAttributes.SKY_COLOR,1)),
+            colorSnapshot(probe.getValue(net.minecraft.world.attribute.EnvironmentAttributes.FOG_COLOR,1)));
     }
     private static final class PlaybackProbe implements net.minecraft.client.sounds.SoundEventListener {
         int chests;
