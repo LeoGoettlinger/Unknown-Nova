@@ -8,4 +8,5 @@ import org.lwjgl.glfw.GLFW;
 final class PlatformKeys {
     private PlatformKeys() {}
     static KeyMapping workspace() { return new KeyMapping("key.unknown-nova.workspace", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_MINUS, KeyMapping.Category.MISC); }
+    static KeyMapping zoom() { return new KeyMapping("key.unknown-nova.zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, KeyMapping.Category.MISC); }
 }

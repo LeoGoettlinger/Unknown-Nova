@@ -52,7 +52,7 @@ class IndependentFoundationContracts(unittest.TestCase):
         self.assertIn("mainClass = 'dev.unknownnova.core.CoreContracts'",core_build)
 
     def test_package_boundary_rejects_legacy_names_foreign_code_and_false_port_claims(self):
-        def metadata():return {'id':'unknown-nova','environment':'client','depends':{'minecraft':'=26.2'},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'mixins':['nova-client.mixins.json'],'custom':{'novaFoundation':1,'novaTarget':'26.2','portedModules':9}}
+        def metadata():return {'id':'unknown-nova','environment':'client','depends':{'minecraft':'=26.2'},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'mixins':['nova-client.mixins.json'],'custom':{'novaFoundation':1,'novaTarget':'26.2','portedModules':11}}
         with tempfile.TemporaryDirectory() as tmp:
             for problem in ['none','namespace','legacy','target','entrypoint','mixins','ports','foreign-asset','world-probe']:
                 meta=metadata();extra=[]
@@ -70,8 +70,8 @@ class IndependentFoundationContracts(unittest.TestCase):
                     jar.writestr('assets/unknown-nova/lang/de_de.json','{}')
                     jar.writestr('assets/unknown-nova/lang/en_us.json','{}')
                     jar.writestr('fabric.mod.json',json.dumps(meta))
-                    jar.writestr('nova-client.mixins.json',json.dumps({'required':True,'package':'dev.unknownnova.fabric.mixin','compatibilityLevel':'JAVA_25','client':['PlayerOutlineMixin','LightmapGammaMixin'],'injectors':{'defaultRequire':1}}))
-                    for name in ['dev/unknownnova/fabric/NovaClient.class','dev/unknownnova/fabric/NovaScreen.class','dev/unknownnova/core/ModuleRegistry.class','LICENSE','LICENSE_donut','dev/unknownnova/core/features/timers/CountdownTimers.class','dev/unknownnova/fabric/TimerScreen.class','dev/unknownnova/fabric/TimerHud.class','dev/unknownnova/fabric/UtilityModules.class','dev/unknownnova/fabric/PlatformKeys.class','dev/unknownnova/fabric/mixin/PlayerOutlineMixin.class','LICENSE_meteor','LICENSE_liquidbounce','NOTICE_clients','dev/unknownnova/fabric/VisualModules.class','dev/unknownnova/fabric/InventoryModules.class','dev/unknownnova/core/features/combined/InventoryRules.class','dev/unknownnova/fabric/mixin/LightmapGammaMixin.class',*extra]:jar.writestr(name,b'fixture-not-java-bytecode')
+                    jar.writestr('nova-client.mixins.json',json.dumps({'required':True,'package':'dev.unknownnova.fabric.mixin','compatibilityLevel':'JAVA_25','client':['PlayerOutlineMixin','LightmapGammaMixin','CameraZoomMixin'],'injectors':{'defaultRequire':1}}))
+                    for name in ['dev/unknownnova/fabric/NovaClient.class','dev/unknownnova/fabric/NovaScreen.class','dev/unknownnova/core/ModuleRegistry.class','LICENSE','LICENSE_donut','dev/unknownnova/core/features/timers/CountdownTimers.class','dev/unknownnova/fabric/TimerScreen.class','dev/unknownnova/fabric/TimerHud.class','dev/unknownnova/fabric/UtilityModules.class','dev/unknownnova/fabric/PlatformKeys.class','dev/unknownnova/fabric/mixin/PlayerOutlineMixin.class','LICENSE_meteor','LICENSE_liquidbounce','NOTICE_clients','dev/unknownnova/fabric/VisualModules.class','dev/unknownnova/fabric/InventoryModules.class','dev/unknownnova/core/features/combined/InventoryRules.class','dev/unknownnova/fabric/mixin/LightmapGammaMixin.class','dev/unknownnova/fabric/mixin/CameraZoomMixin.class','dev/unknownnova/fabric/ViewModules.class','dev/unknownnova/core/features/combined/ViewRules.class',*extra]:jar.writestr(name,b'fixture-not-java-bytecode')
                 if problem=='none':verify.verify(path,'26.2')
                 else:
                     with self.assertRaises(ValueError):verify.verify(path,'26.2')
@@ -86,7 +86,7 @@ class IndependentFoundationContracts(unittest.TestCase):
         for build in [ROOT/'build.gradle',ROOT/'fabric/build.gradle',ROOT/'settings.gradle']:
             self.assertNotIn('donut-client-main',build.read_text())
         self.assertIn('LICENSE_donut',(ROOT/'fabric/build.gradle').read_text())
-        self.assertEqual(json.loads((ROOT/'fabric/src/main/resources/fabric.mod.json').read_text().replace('${version}','fixture').replace('${target}','26.2').replace('${loader}','0.19.3').replace('${api}','0.155.2+26.2'))['custom']['portedModules'],9)
+        self.assertEqual(json.loads((ROOT/'fabric/src/main/resources/fabric.mod.json').read_text().replace('${version}','fixture').replace('${target}','26.2').replace('${loader}','0.19.3').replace('${api}','0.155.2+26.2'))['custom']['portedModules'],11)
 
     def test_runtime_probe_is_separate_and_no_world_acceptance_claimed(self):
         build=(ROOT/'fabric/build.gradle').read_text()
@@ -128,7 +128,7 @@ class CombinedFeatureContracts(unittest.TestCase):
         self.assertIn('src/mc${target}/java',(ROOT/'fabric/build.gradle').read_text())
     def test_allowlisted_render_hooks_no_server_entity_flag_mutation(self):
         config=json.loads((ROOT/'fabric/src/main/resources/nova-client.mixins.json').read_text())
-        self.assertEqual(config['client'],['PlayerOutlineMixin','LightmapGammaMixin']);self.assertEqual(config['injectors']['defaultRequire'],1)
+        self.assertEqual(config['client'],['PlayerOutlineMixin','LightmapGammaMixin','CameraZoomMixin']);self.assertEqual(config['injectors']['defaultRequire'],1)
         code=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/UtilityModules.java').read_text()
         for forbidden in ['setGlowingTag','setSharedFlag','Serverbound','Thread.sleep','clearInventory']:
             self.assertNotIn(forbidden,code)
@@ -144,8 +144,8 @@ class VisualFeatureContracts(unittest.TestCase):
                     content=archive.read('donut-client-main/'+source['path']) if 'archive' in source else (REPO/source['path']).read_bytes()
                     self.assertEqual(hashlib.sha256(content).hexdigest(),source['sha256'])
         worklist=json.loads((REPO/'provenance/module-worklist.json').read_text())
-        self.assertEqual(len(worklist['implemented_canonical_ids']),9)
-        self.assertEqual(len(set(worklist['implemented_canonical_ids'])),9)
+        self.assertEqual(len(worklist['implemented_canonical_ids']),11)
+        self.assertEqual(len(set(worklist['implemented_canonical_ids'])),11)
         client=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/NovaClient.java').read_text()
         for token in ['new VisualModules(modules)','visuals.worldChanged()','visuals.closeRendering()']:self.assertIn(token,client)
 
@@ -209,7 +209,7 @@ class InventoryFeatureContracts(unittest.TestCase):
             self.assertIn(token,smoke)
         self.assertIn('NOT physical input/world/gameplay/render acceptance',smoke)
         config=json.loads((ROOT/'fabric/src/main/resources/nova-client.mixins.json').read_text())
-        self.assertEqual(config['client'],['PlayerOutlineMixin','LightmapGammaMixin'])
+        self.assertEqual(config['client'],['PlayerOutlineMixin','LightmapGammaMixin','CameraZoomMixin'])
 
     def test_display_setup_uses_only_existing_signed_ubuntu_sources(self):
         workflow=(REPO/'.github/workflows/build.yml').read_text()
@@ -240,3 +240,29 @@ class DisposableWorldProbeContracts(unittest.TestCase):
         workflow=(REPO/'.github/workflows/build.yml').read_text()
         for token in ['-PworldSmoke=true', 'UNKNOWN_NOVA_WORLD_SMOKE_PASS:', 'UNKNOWN_NOVA_WORLD_SMOKE_FAIL:', 'nova-world-smoke.log', 'DISPOSABLE-SINGLEPLAYER-NOT-A-RELEASE']:
             self.assertIn(token,workflow)
+
+class ViewFeatureContracts(unittest.TestCase):
+    def test_scoped_camera_hook_and_no_saved_option_or_world_writes(self):
+        view=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/ViewModules.java').read_text()
+        for token in ['active.zoomKey.isDown()', 'active.mc.isWindowActive()', '!active.mc.isPaused()', 'active.mc.gui.screen()==null', 'level.hasChunkAt(pos)', 'LightLayer.BLOCK', 'LightLayer.SKY', 'lines=List.of()', 'Level.OVERWORLD', 'Level.NETHER']:
+            self.assertIn(token,view)
+        for token in ['.fov().set(', '.sensitivity().set(', '.setPos(', 'getChunk(', 'send(', 'setBrightness(', 'Thread(']:
+            self.assertNotIn(token,view)
+        hook=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/mixin/CameraZoomMixin.java').read_text()
+        for token in ['@Mixin(Camera.class)', 'method="calculateFov"', '@At("RETURN")', 'require=1', 'NovaRendering.fov']:
+            self.assertIn(token,hook)
+        bootstrap=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/NovaClient.java').read_text()
+        for token in ['new ViewModules(modules)', 'views.worldChanged()', 'views.closeRendering()']:
+            self.assertIn(token,bootstrap)
+        self.assertIn('check.dependsOn viewContractTest',(ROOT/'core/build.gradle').read_text())
+        self.assertIn('dev.unknownnova.core.ViewContracts',(REPO/'.github/workflows/build.yml').read_text())
+
+    def test_sources_and_connected_runtime_probe_are_explicit(self):
+        data=json.loads((REPO/'provenance/view-features.json').read_text())
+        self.assertEqual([f['id'] for f in data['features']],['zoom','world-info'])
+        for feature in data['features']:
+            for source in feature['sources']:
+                self.assertEqual(hashlib.sha256((REPO/source['path']).read_bytes()).hexdigest(),source['sha256'])
+        world=(ROOT/'fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
+        for token in ['zoomSamples()>zoomBefore', 'hold-to-zoom delegates when key up','saved FOV unchanged','mouse option unchanged','world-info actual coordinates', 'HUD raw light matches actual client world','F1 inherits hidden-HUD gate','disconnect clears HUD snapshot']:
+            self.assertIn(token,world)

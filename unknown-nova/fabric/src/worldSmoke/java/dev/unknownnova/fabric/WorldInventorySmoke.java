@@ -106,6 +106,45 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.waitFor(client->client.player!=null && client.level!=null && client.gui.screen()==null);
                 context.waitTicks(3);
                 context.runOnClient(client->{check(!client.player.isCreative() && !client.player.isSpectator() && client.player.isAlive(),"actual survival fixture");for(var d:modules().definitions())check(modules().state(d.id())==ModuleRegistry.State.DISABLED,"default off on world join: "+d.id());});
+                stage="zoom-camera-hook-and-world-info-hud";
+                double savedFov=context.computeOnClient(client->client.options.fov().get().doubleValue());
+                double savedSensitivity=context.computeOnClient(client->client.options.sensitivity().get());
+                int zoomBefore=context.computeOnClient(client->nova.viewFeatures().zoomSamples());
+                enable("zoom");context.waitTicks(3);
+                context.runOnClient(client->{
+                    check(NovaRendering.fov(80)==80,"hold-to-zoom delegates when key up");
+                    check(nova.viewFeatures().zoomSamples()==zoomBefore,"camera never zooms without held key");
+                });
+                context.getInput().holdKey(options->nova.viewFeatures().zoomBinding());
+                context.waitFor(client->nova.viewFeatures().zoomSamples()>zoomBefore);
+                context.runOnClient(client->{
+                    check(NovaRendering.fov(80)==20,"held zoom factor four");
+                    check(client.options.fov().get().doubleValue()==savedFov,"saved FOV unchanged");
+                    check(client.options.sensitivity().get()==savedSensitivity,"mouse option unchanged");
+                });
+                set("zoom","factor",8d);
+                context.runOnClient(client->check(NovaRendering.fov(80)==10,"live zoom setting"));
+                context.setScreen(()->new NovaScreen(nova.registry(),nova.timerFeature()));
+                context.runOnClient(client->check(NovaRendering.fov(80)==80,"GUI suspends held zoom"));
+                context.getInput().releaseKey(options->nova.viewFeatures().zoomBinding());context.setScreen(()->null);
+                context.runOnClient(client->check(NovaRendering.fov(80)==80,"key release restores zoom immediately"));
+                context.runOnClient(client->modules().disable("zoom"));
+                enable("world-info");
+                context.waitFor(client->nova.viewFeatures().hudFrames()>0);
+                context.runOnClient(client->{
+                    var p=client.player;var lines=nova.viewFeatures().infoLines();
+                    check(lines.contains(dev.unknownnova.core.features.combined.ViewRules.position(p.getX(),p.getY(),p.getZ())),"world-info actual coordinates");
+                    check(lines.stream().anyMatch(line->line.startsWith("Nether XZ")),"overworld linked coordinates");
+                    check(lines.stream().anyMatch(line->line.equals(dev.unknownnova.core.features.combined.ViewRules.light(client.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK,p.blockPosition()),client.level.getBrightness(net.minecraft.world.level.LightLayer.SKY,p.blockPosition())))),"HUD raw light matches actual client world");
+                });
+                context.takeScreenshot("nova-world-info-hud");
+                context.runOnClient(client->client.options.hideGui=true);context.waitTicks(2);
+                int hiddenFrames=context.computeOnClient(client->nova.viewFeatures().hudFrames());context.waitTicks(4);
+                check(context.computeOnClient(client->nova.viewFeatures().hudFrames())==hiddenFrames,"F1 inherits hidden-HUD gate");
+                context.runOnClient(client->client.options.hideGui=false);
+                context.waitFor(client->nova.viewFeatures().hudFrames()>hiddenFrames);
+                set("world-info","linked-position",false);set("world-info","light",false);context.waitTicks(2);
+                context.runOnClient(client->{check(nova.viewFeatures().infoLines().size()==2,"HUD optional rows disabled");modules().disable("world-info");check(nova.viewFeatures().infoLines().isEmpty(),"HUD snapshot cleared on disable");});
                 stage="main-inventory-totem";
                 fixture(false,false,false,false,false);int before=attempts();enable("auto-totem");waitTotem();
                 check(attempts()==before+1,"one actual totem click");assertTotemServer(9,false);
@@ -168,15 +207,17 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.getInput().pressKey(options->nova.workspaceBinding());context.waitForScreen(NovaScreen.class);
                 context.takeScreenshot("nova-world-workspace");context.setScreen(()->null);
                 stage="disconnect-cleanup";
-                context.runOnClient(client->{modules().enable("auto-totem");modules().enable("auto-replenish");modules().enable("fullbright");nova.timerFeature().timers().setDurationSeconds(0,3600);modules().enable("progress-timers");nova.timerFeature().start(0);check(nova.timerFeature().timers().running(0),"timer running before disconnect");});
+                context.runOnClient(client->{modules().enable("auto-totem");modules().enable("auto-replenish");modules().enable("fullbright");modules().enable("zoom");modules().enable("world-info");nova.timerFeature().timers().setDurationSeconds(0,3600);modules().enable("progress-timers");nova.timerFeature().start(0);check(nova.timerFeature().timers().running(0),"timer running before disconnect");});
             }
             world=null;context.waitTicks(2);
             context.runOnClient(client->{
-                for(String id:List.of("auto-totem","auto-replenish","fullbright"))check(modules().state(id)==ModuleRegistry.State.DISABLED,"actual disconnect disables "+id);
+                for(String id:List.of("auto-totem","auto-replenish","fullbright","zoom","world-info"))check(modules().state(id)==ModuleRegistry.State.DISABLED,"actual disconnect disables "+id);
+                check(nova.viewFeatures().infoLines().isEmpty(),"disconnect clears HUD snapshot");
+                check(NovaRendering.fov(80)==80,"disconnect restores FOV bridge");
                 check(!nova.timerFeature().timers().running(0),"actual disconnect pauses timer");
                 check(modules().failures().isEmpty(),"no module fault history");modules().disable("progress-timers");
             });
-            System.out.println("UNKNOWN_NOVA_WORLD_SMOKE_PASS: "+checks+" assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance");
+            System.out.println("UNKNOWN_NOVA_WORLD_SMOKE_PASS: "+checks+" assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance");
         }catch(Throwable error){
             System.err.println("UNKNOWN_NOVA_WORLD_SMOKE_FAIL: stage="+stage+" checks="+checks+" "+error);
             throw new AssertionError("Nova disposable world test failed at "+stage,error);

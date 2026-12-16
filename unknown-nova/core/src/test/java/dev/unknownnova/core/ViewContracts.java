@@ -1,0 +1,40 @@
+package dev.unknownnova.core;
+
+import dev.unknownnova.core.features.combined.ViewRules;
+import java.util.Locale;
+
+public final class ViewContracts {
+    private static int checks;
+    private static void check(boolean valid){checks++;if(!valid)throw new AssertionError("View contract "+checks);}
+    private static void invalid(double factor){try{ViewRules.zoom(90,true,factor);throw new AssertionError("Accepted factor");}catch(IllegalArgumentException expected){checks++;}}
+    public static void main(String[] args){
+        for(int fov=1;fov<=179;fov++)for(int factor=1;factor<=16;factor++){
+            check(ViewRules.zoom(fov,false,factor)==fov);
+            float zoom=ViewRules.zoom(fov,true,factor);
+            check(zoom>=1 && zoom<=fov);
+            check(zoom==Math.max(1f,(float)fov/factor));
+        }
+        for(double v:new double[]{Double.NaN,Double.NEGATIVE_INFINITY,Double.POSITIVE_INFINITY,0,.99,16.01})invalid(v);
+        check(Float.isNaN(ViewRules.zoom(Float.NaN,true,4)));
+        check(ViewRules.zoom(0,true,4)==0);
+        check(ViewRules.zoom(-1,true,4)==-1);
+        check(ViewRules.zoom(Float.POSITIVE_INFINITY,true,4)==Float.POSITIVE_INFINITY);
+        check(ViewRules.zoom(90,false,Double.NaN)==90);
+        Locale old=Locale.getDefault();
+        try{
+            Locale.setDefault(Locale.GERMANY);
+            check(ViewRules.position(-.5,64.9,8.5).equals("XYZ -1 / 64 / 8"));
+            check(ViewRules.linkedPosition(-.5,8.5,false).equals("Nether XZ -1 / 1"));
+            check(ViewRules.linkedPosition(-.5,8.5,true).equals("Overworld XZ -4 / 68"));
+            check(ViewRules.position(0,0,0).equals("XYZ 0 / 0 / 0"));
+            check(ViewRules.position(Double.NaN,0,0).contains("nicht verfügbar"));
+            check(ViewRules.linkedPosition(Double.POSITIVE_INFINITY,0,true).contains("nicht verfügbar"));
+        }finally{Locale.setDefault(old);}
+        for(int block=0;block<=15;block++)for(int sky=0;sky<=15;sky++)check(ViewRules.light(block,sky).equals("Licht · Block "+block+" / Himmel "+sky));
+        for(int value:new int[]{-1,16,Integer.MIN_VALUE,Integer.MAX_VALUE}){
+            try{ViewRules.light(value,0);throw new AssertionError("Bad block light");}catch(IllegalArgumentException expected){checks++;}
+            try{ViewRules.light(0,value);throw new AssertionError("Bad sky light");}catch(IllegalArgumentException expected){checks++;}
+        }
+        System.out.println("PASS "+checks+" view policy assertions; generated FOV/light combinations, not gameplay scenarios");
+    }
+}

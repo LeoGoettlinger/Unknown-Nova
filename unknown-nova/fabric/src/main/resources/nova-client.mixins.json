@@ -4,7 +4,8 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "PlayerOutlineMixin",
-    "LightmapGammaMixin"
+    "LightmapGammaMixin",
+    "CameraZoomMixin"
   ],
   "injectors": {
     "defaultRequire": 1

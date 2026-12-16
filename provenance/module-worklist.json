@@ -9,7 +9,9 @@
     "fullbright",
     "hud-privacy",
     "auto-totem",
-    "auto-replenish"
+    "auto-replenish",
+    "zoom",
+    "world-info"
   ],
   "partial_modules": [
     "sprint",
@@ -20,7 +22,8 @@
     "fullbright (gamma only)",
     "name-hider / hotbar-privacy (HUD suppression only)",
     "auto-totem (guarded vanilla offhand swap only)",
-    "auto-replenish (nonempty hotbar stacks only)"
+    "auto-replenish (nonempty hotbar stacks only)",
+    "zoom (held camera FOV division only)"
   ],
   "donut_pending": [
     "crystal-aura",
@@ -49,7 +52,8 @@
     "session-only favorites",
     "shared boolean/number settings and explicit fault reset",
     "non-destructive Fabric HUD layer visibility delegation",
-    "shared inventory action budget and consecutive-eligibility delays"
+    "shared inventory action budget and consecutive-eligibility delays",
+    "world-info coordinates / dimension scaling / raw local light HUD"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses."
 }

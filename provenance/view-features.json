@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "status": "implemented; local source contracts passed; fresh two-target compile/runtime evidence pending",
+  "features": [
+    {
+      "id": "zoom",
+      "licenses": [
+        "GPL-3.0-only (Meteor)",
+        "GPL-3.0-or-later (LiquidBounce)"
+      ],
+      "sources": [
+        {
+          "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/Zoom.java",
+          "sha256": "a85675b9d6d8510636a60927270a78c41e1774eafaf287ad804abf135d3c350f"
+        },
+        {
+          "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/mixin/CameraMixin.java",
+          "sha256": "7073e336f16b9ee65efb5fefbde90b42579bf615f0721d0e62d9e927cd972a65"
+        },
+        {
+          "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleZoom.kt",
+          "sha256": "49d9aa13e0767f7d23a3c3c148af9f04ce4b022b9735e3175361e7a84dfc2e75"
+        }
+      ],
+      "scope": "One held-key (default C, rebindable) camera FOV division module with factor 1..16, default 4. Optional toggle behavior via hold-key=false. Default off. Gate on connected world/player, no screen, focus/unpaused. No saved FOV, mouse sensitivity or HUD-option writes. No cinematic camera, scroll interception, smooth transition or automatic mouse sensitivity."
+    },
+    {
+      "id": "world-info",
+      "sources": [],
+      "scope": "Own Nova read-only HUD: floored coordinates, Overworld/Nether-only 1:8 linked XZ display, raw local block/sky light if chunk already loaded. F1 inherited. Default off; clear on disable/disconnect. No chunk scans, spawn prediction, light edits, dimension teleport, position edits or packets. Not a Donut LightDebugScanner port; pending scanner remains pending. Coordinates visible in recordings; HUD Privacy does not hide this element."
+    }
+  ],
+  "lifecycle": "World-object changes disable both modules; own HUD element and camera bridge released on shutdown. Test counters contain counts only; no user telemetry.",
+  "evidence": null
+}

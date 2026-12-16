@@ -34,3 +34,10 @@ tasks.register('inventoryContractTest', JavaExec) {
     mainClass = 'dev.unknownnova.core.InventoryContracts'
 }
 check.dependsOn inventoryContractTest
+
+tasks.register('viewContractTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.unknownnova.core.ViewContracts'
+}
+check.dependsOn viewContractTest

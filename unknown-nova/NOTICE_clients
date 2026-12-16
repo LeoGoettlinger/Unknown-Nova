@@ -36,3 +36,11 @@ Inventory subset batch (0.2.0-port.4):
   stacks only. No empty-slot memory, offhand refill, pickup chains or donor inventory manager.
 Shared own guard, delay and action budget, sources/hashes/limits:
 provenance/inventory-features.json. This is not the full donor functionality or a bypass guarantee.
+
+View subset batch (0.2.0-port.5):
+- Zoom: behavior reviewed against Meteor Zoom/CameraMixin and LiquidBounce ModuleZoom.
+  Single own camera FOV return adapter and hold binding; no donor event bus, cinematic
+  camera, scroll interception, smoothing, or saved FOV/mouse/HUD-option edits.
+- World Info: own Nova coordinate/dimension-scaling/local-light display, not a port of
+  Donut's Spectre-derived LightDebugScanner or a spawn-safety/structure scanner.
+References/hashes/scope: provenance/view-features.json. GPL notices remain required.
