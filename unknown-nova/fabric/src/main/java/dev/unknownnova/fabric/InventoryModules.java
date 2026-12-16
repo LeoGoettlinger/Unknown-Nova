@@ -86,7 +86,9 @@ final class InventoryModules {
             }
             if(!delay.ready(action,wait.value()))return;
             ItemStack source=mc.player.getInventory().getItem(action.source()).copy(),destination=target(action).copy();
-            try{swap(action,source,destination);}finally{delay.reset();}
+            // Keep a warmed-up request ready if the other module consumed this tick's budget.
+            // Next tick replans/revalidates; lifecycle faults still reset in onDisable.
+            if(swap(action,source,destination))delay.reset();
         }
     }
     private final class Replenish extends Base {
@@ -113,7 +115,9 @@ final class InventoryModules {
             }
             if(!delay.ready(action,wait.value()))return;
             ItemStack source=mc.player.getInventory().getItem(action.source()).copy(),destination=target(action).copy();
-            try{swap(action,source,destination);}finally{delay.reset();}
+            // Keep a warmed-up request ready if the other module consumed this tick's budget.
+            // Next tick replans/revalidates; lifecycle faults still reset in onDisable.
+            if(swap(action,source,destination))delay.reset();
         }
     }
 }
