@@ -18,6 +18,8 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 public final class NovaClient implements ClientModInitializer {
     private final ModuleRegistry modules = new ModuleRegistry();
     private final ProgressTimerModule timers = new ProgressTimerModule();
+    private dev.unknownnova.core.profiles.ProfileManager profiles;
+    dev.unknownnova.core.profiles.ProfileManager profileFeatures() { return profiles; }
     private Object previousLevel;
     private UtilityModules utilities;
     private VisualModules visuals;
@@ -37,10 +39,12 @@ public final class NovaClient implements ClientModInitializer {
         visuals = new VisualModules(modules); visuals.installRendering();
         inventory = new InventoryModules(modules);
         views = new ViewModules(modules); views.installRendering();
+        profiles = new dev.unknownnova.core.profiles.ProfileManager(modules,timers,NovaScreen.favoriteState(),
+            new dev.unknownnova.core.profiles.ProfileStore(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("unknown-nova/profiles")));
         workspaceKey = KeyMappingHelper.registerKeyMapping(PlatformKeys.workspace());
         ScreenEvents.AFTER_INIT.register((client,screen,w,h) -> {
             if (screen instanceof TitleScreen) ScreenKeyboardEvents.allowKeyPress(screen).register((s,event) -> {
-                if (workspaceKey.matches(event)) { client.gui.setScreen(new NovaScreen(modules,timers)); return false; }
+                if (workspaceKey.matches(event)) { client.gui.setScreen(new NovaScreen(modules,timers,profiles)); return false; }
                 return true;
             });
         });
@@ -48,16 +52,19 @@ public final class NovaClient implements ClientModInitializer {
             if (previousLevel != client.level) { timers.timers().pauseAll(); utilities.worldChanged(); visuals.worldChanged(); inventory.worldChanged(); views.worldChanged(); previousLevel = client.level; }
             // With no world, Vanilla replaces setScreen(null) with TitleScreen immediately.
             // Accept queued bindings there too; the screen event handles physical title input.
-            while (workspaceKey.consumeClick()) if (client.gui.screen() == null || client.gui.screen() instanceof TitleScreen) client.gui.setScreen(new NovaScreen(modules,timers));
+            while (workspaceKey.consumeClick()) if (client.gui.screen() == null || client.gui.screen() instanceof TitleScreen) client.gui.setScreen(new NovaScreen(modules,timers,profiles));
             inventory.beginTick();
             modules.tick();
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { modules.close(); utilities.closeRendering(); visuals.closeRendering(); views.closeRendering(); });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(literal("nova").executes(context -> {
-            Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new NovaScreen(modules, timers)));
+            Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new NovaScreen(modules, timers,profiles)));
             return 1;
         }).then(literal("timers").executes(context -> {
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new TimerScreen(modules, timers)));
+            return 1;
+        })).then(literal("profiles").executes(context -> {
+            Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new ProfileScreen(new NovaScreen(modules,timers,profiles),profiles)));
             return 1;
         }))));
         System.getLogger("UnknownNova").log(System.Logger.Level.INFO, "Independent Nova framework initialized; eleven canonical features; minus opens the workspace. Open /nova or /nova timers.");

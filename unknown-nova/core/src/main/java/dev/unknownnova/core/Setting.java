@@ -3,7 +3,7 @@ package dev.unknownnova.core;
 import java.util.Objects;
 import java.util.function.Predicate;
 
-/** Typed, bounded definitions; applying values does not enable a module. No persistence yet. */
+/** Typed, bounded definitions; applying values does not enable a module. Persistence is explicit and does not change activation. */
 public final class Setting<T> {
     private final Thread owner = Thread.currentThread();
     private void check() { if (Thread.currentThread() != owner) throw new IllegalStateException("Wrong client thread"); }
@@ -23,12 +23,12 @@ public final class Setting<T> {
     public String id() { return id; }
     public String title() { return title; }
     public T value() { check(); return value; }
-    public void set(T candidate) {
+    public void validate(T candidate) {
         check();
         Objects.requireNonNull(candidate);
         if (!valid.test(candidate)) throw new IllegalArgumentException("Invalid setting: " + id);
-        value = candidate;
     }
+    public void set(T candidate) { validate(candidate); value = candidate; }
     public void reset() { set(initial); }
     public static Setting<Boolean> flag(String id, String title, boolean initial) {
         return new Setting<>(id, title, initial, v -> true);

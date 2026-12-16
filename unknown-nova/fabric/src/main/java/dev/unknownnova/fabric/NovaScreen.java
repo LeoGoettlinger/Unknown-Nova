@@ -19,20 +19,23 @@ import net.minecraft.network.chat.Component;
 final class NovaScreen extends Screen {
     private final ModuleRegistry modules;
     private final ProgressTimerModule timers;
+    private final dev.unknownnova.core.profiles.ProfileManager profiles;
     private final List<Button> rows = new ArrayList<>();
     private EditBox search;
     private Category category;
     private int page;
-    // Client-session only: survive reopening the workspace, never load/save donor profiles.
+    // Explicit Nova profiles may snapshot these; no automatic save/load or donor imports.
     // Accessed exclusively by native screen callbacks on the client thread; bounded by registry IDs.
     private static final java.util.Set<String> favorites = new java.util.HashSet<>();
+    static java.util.Set<String> favoriteState() { return favorites; }
     private boolean favoritesOnly;
     private String query = "";
     private int resultCount;
     private Button previous, next;
     private String notice = "[-] Öffnen · Details: Einstellungen · keine Bypass-Garantie";
     NovaScreen(ModuleRegistry modules) { this(modules, null); }
-    NovaScreen(ModuleRegistry modules, ProgressTimerModule timers) { super(Component.literal("Unknown Nova")); this.modules = modules; this.timers = timers; }
+    NovaScreen(ModuleRegistry modules, ProgressTimerModule timers) { this(modules,timers,null); }
+    NovaScreen(ModuleRegistry modules, ProgressTimerModule timers,dev.unknownnova.core.profiles.ProfileManager profiles) { super(Component.literal("Unknown Nova")); this.modules = modules; this.timers = timers; this.profiles=profiles; }
     @Override protected void init() {
         rows.clear();
         int side = Math.min(154, Math.max(88, width / 4));
@@ -50,6 +53,7 @@ final class NovaScreen extends Screen {
         }
         previous = addRenderableWidget(Button.builder(Component.literal("Zurück"), b -> { if (page > 0) page--; refreshRows(); }).bounds(side + 12, height - 52, 72, 20).build());
         next = addRenderableWidget(Button.builder(Component.literal("Weiter"), b -> { page++; refreshRows(); }).bounds(Math.max(side + 88, width - 84), height - 52, 72, 20).build());
+        if(profiles!=null)addRenderableWidget(Button.builder(Component.literal("Profile"),b->minecraft.gui.setScreen(new ProfileScreen(this,profiles))).bounds(10,height-52,side-20,20).build());
         refreshRows();
         setInitialFocus(search);
     }
