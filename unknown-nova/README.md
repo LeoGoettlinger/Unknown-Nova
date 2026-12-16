@@ -1,3 +1,44 @@
+# Lokale Profile: Clipboard-Transfer und Kopien
+
+Über **`-` → Profile → Transfer / Kopie**:
+
+- **Export kopieren:** vorhandenen Profilnamen in **Quelle** eintragen. Kopiert
+  das geprüfte **gespeicherte** Nova-Profil als Text in die lokale Zwischenablage,
+  nicht die ungespeicherten aktuellen Einstellungen. Andere lokale Anwendungen
+  können Clipboardtext lesen; kein automatischer Export/Cloud-/Chatversand.
+- **Import prüfen:** **Neues Ziel** angeben und gültigen Nova-Profiltext in die
+  Zwischenablage kopieren. Der Klick liest den Text genau einmal, prüft Schema,
+  Typen und Grenzen und merkt eine unveränderliche Kopie vor. Erst **Bestätigen**
+  legt eine neue Datei an. Spätere Clipboardänderungen verändern sie nicht.
+- **Kopie prüfen:** gespeichertes Quellprofil und neuen Zielnamen angeben, dann
+  separat bestätigen. Auch hier bleibt der vorgemerkte Inhalt eingefroren.
+
+**Kein Überschreiben:** vorhandene, inzwischen angelegte oder unsichere Ziele
+werden abgelehnt. Bei Feldänderung, Resize, Screenwechsel/Schließen oder erkanntem
+Fokusverlust verfällt die Vorschau; eine Bestätigung wird nur einmal verwendet.
+Die Profileliste wird beim Zurückkehren neu gelesen. Auch der Rückweg aus
+`/nova timers` erhält jetzt die vollständige Nova-Oberfläche, über Zurück und Esc.
+
+Transfer speichert **nur eine Datei**: keine Einstellungsänderung, Aktivierung oder
+Timerunterbrechung. Deshalb auch mit aktiven Modulen möglich; **Laden bleibt
+separat** und verlangt ausgeschaltete/fehlerfreie Module sowie pausierte Timer.
+Weiterhin maximal 32 Profile und 64 KiB ASCII im exakten aktuellen Nova-Format;
+keine Donor-/JSON-/Legacy-/Dateipfad-Imports, Accounts, Keybinds, Beobachtungslisten
+oder automatische Migration. Keine neuen Settings-/Profilfelder/Module.
+
+**Gemeinsam geprüft:** [CI 49897926663](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49897926663),
+Quellstand `fd00683664e91ec04a651cedf037db5ff858bf8f`: **7 ausgewählte Jobs grün**.
+Nur 132 Profil-Core-Prüfungen, beide Builds/JAR-Grenzen, 22 native Screens und je
+274 bestehende Welt-Assertions für **26.2/26.3**. Eigener Transfer-PASS-Marker sowie
+Foundation-/World-PASS jeweils aus beiden Check-Annotationen separat gelesen.
+Lokal 43 Client-Quellprüfungen bestanden. Virtuelles Display/synthetische native
+Buttonaktionen und Clipboard-Roundtrip, keine physische Eingabe-/Clipboard-/
+Fokusverlust-/DPI-/GPU-/Windows-/macOS-/Konto-/Release- oder Gesamtfreigabe.
+Unbetroffene Core-/Installer-/Distributions-/Launcher-/CDN-Matrizen nicht erneut gestartet.
+Details: [local-profiles.json](../provenance/local-profiles.json), Abschnitt `own_transfer_extension`.
+
+---
+
 # Neuer Modulblock: passive Beobachtungen
 
 **15 begrenzte kanonische Einträge** auf eigener Nova-Basis; kein vollständiger

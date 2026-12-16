@@ -4,7 +4,7 @@
 - Prüfung liest Clipboard/Quelldatei einmal; separate Bestätigung schreibt exakt die eingefrorenen Bytes ausschließlich als neue Datei. Nie Überschreiben, kein Auto-Laden/-Aktivieren/-Timerreset. Namen/Typen/Grenzen/exakte Schlüssel, ASCII/64 KiB,32-Profile-/Dateisystemschutz bleiben erhalten.
 - Entwurf bei Feldänderung, Resize, Screenwechsel/Schließen/Fokusverlust verwerfen. Export ausdrücklich gespeicherter statt ungespeicherter Einstellungen; kein Clipboardlesen in Render/Tick/Init. Profileliste beim Rückweg neu lesen; destruktive Bestätigungen verwerfen.
 - `/nova timers` bekommt vollständigen Workspace als Elternscreen; Zurück/Esc nutzen denselben Rückweg statt Funktionen im Teil-Workspace zu verlieren.
-- 43 lokale Client-Quellprüfungen bestanden. Gemeinsame CI vorbereitet: nur Profil-Core-Verträge,26.2/26.3-Builds/native Clipboard-/Screen-Händler und vorhandene abhängige Profil-Load-Welttests. Keine neue Launcher-/Installer-/Distributions-/CDN-Matrix. Java/native Ergebnisse noch ausstehend, keine Gesamtfreigabe.
+- Gemeinsam bestanden: 43 lokale Client-Quellprüfungen; [CI 49897926663](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49897926663), Quellstand `fd00683`, 7 ausgewählte Jobs erfolgreich. Nur 132 Profil-Core-Prüfungen,26.2/26.3-Builds/JAR-Grenzen, 22 native Screens, tatsächliche synthetische Clipboard-/Button-Händler und vorhandene abhängige Profil-Load-Welttests mit je 274 Assertions. Neuer Transfer-PASS-Marker und Foundation-/World-PASS in beiden Checks separat gelesen. Keine neue Launcher-/Installer-/Distributions-/CDN-Matrix oder physische Eingabe-/OS-/Produktions-/Gesamtfreigabe.
 
 ---
 
