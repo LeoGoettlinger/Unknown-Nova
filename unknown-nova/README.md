@@ -1,3 +1,29 @@
+# Fortschritts-HUD jetzt direkt ziehbar
+
+**Bedienung:** `-` → **Progress Timers → Details → Fortschritt → Vorschau**.
+HUD-Karte mit der linken Maustaste am gewünschten Griffpunkt ziehen. Loslassen
+übernimmt die Position für die Sitzung; über die vorhandenen Profile ausdrücklich
+speichern. Ein bloßer Klick ändert keine Prozentwerte. X/Y-Prozentfelder bleiben
+als Alternative erhalten, Profilformat/Setting-Schlüssel unverändert.
+
+Der Zug bleibt im verfügbaren Bildschirmbereich. Esc/Schließen, Screenwechsel,
+Resize und Fokusverlust verwerfen nur den unfertigen Zug; ein zuvor abgeschlossener
+Zug bleibt erhalten. Keine Modulaktivierung, Timerstarts oder automatische Speicherung.
+Eigener Controller im bestehenden Modul, kein neuer Donor-HUD-/Layout-Unterbau.
+Scale, Snapping, frei benannte Stufen und weitere Donor-Funktionen bleiben offen.
+
+[Gezielte CI 49874857018](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49874857018),
+Quellstand `232f93300126e452b5d46adff432339b45f01b2e`: **7 ausgewählte Jobs erfolgreich**.
+Nur Timer-, Milestone- und Profilverträge ausgeführt; beide Builds/JAR-Grenzen und
+native No-World-Vorschauprüfungen grün. Beide eigenen Drag-PASS-Marker separat aus
+den Annotationen gelesen. Synthetische Aufrufe der echten Screen-Maushandler,
+**keine physische Maus-/DPI-/GPU-/Fokusverlust-Abnahme**. Profiltests prüfen
+Rollback sowie ausdrücklich gespeicherte/erneut geladene Positionswerte.
+Inventar-/Server-Welten, Installer und Launcher-Spieltests bewusst übersprungen.
+Kein neuer vollständiger Modulport oder Produktionsrelease daraus abgeleitet.
+
+---
+
 # Neuer Launcher-Nachweis für beide Zielversionen
 
 [CI 49869170470](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49869170470),

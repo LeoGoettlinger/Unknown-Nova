@@ -4,7 +4,7 @@
 - Linksklick innerhalb der Vorschaukarte, Griffpunkt bleibt erhalten; Bewegung begrenzt die vorhandenen X/Y-Prozentwerte auf den verfügbaren Bildschirmbereich.
 - Loslassen übernimmt für die Sitzung. Esc/Schließen, Screenwechsel, Resize und Fokusverlust verwerfen den unfertigen Zug; abgeschlossene Züge bleiben erhalten.
 - Profile bleiben beim bestehenden Layout: keine neuen Schlüssel, kein automatisches Speichern, keine Modulaktivierung oder Timerstarts.
-- Gezielte Vorprüfungen: 6 Progress-/Profil-Quellprüfungen und 30 CI-Auswahl-/Graphprüfungen erfolgreich. Ausstehend: die drei betroffenen Java-Verträge und beide echten nativen No-World-UI-Pfade.
+- Gezielt bestanden: 6 Progress-/Profil-Quellprüfungen, 30 CI-Auswahl-/Graphprüfungen; [CI 49874857018](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49874857018), Quellstand `232f933`: 7 ausgewählte Jobs erfolgreich, nur Timer-/Milestone-/Profilverträge (45/33071/86 Assertions), beide Builds und beide nativen No-World-UI-Pfade. Beide eigenen Drag-PASS-Marker gelesen. Synthetische Handleraufrufe, keine physische Maus-/Fokus-/DPI-Abnahme.
 - Für diesen reinen Positions-/Vorschaublock keine erneuten Inventar-/Server-Welten, Installer oder Launcher-Spieltests; der reale HUD-Zeichner wird bereits von der Vorschau verwendet. Änderungen an tatsächlichen HUD-Layer-/F1-Hooks behalten ihre Welttests.
 
 ---
