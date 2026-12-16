@@ -17,3 +17,12 @@ settings UI, default-off policy, world-change cleanup and platform-specific inpu
 Only documented subsets are implemented. This is not a distribution of three complete clients.
 No donor shader/font/mascot/account-service/framework is embedded. Exact source paths and
 SHA-256 fingerprints are recorded in provenance/combined-features.json in the source repository.
+
+Visual subset batch (0.2.0-port.3):
+- Fullbright: Donut lightmap-only policy, Meteor Fullbright/Lightmap and LiquidBounce
+  FullBright/lightmap-extractor comparisons. Own current-version gamma adapter, no GPU
+  clearing or potion/luminance modes. Original saved gamma is never changed.
+- HUD Privacy: own Fabric layer wrappers, inspired by Donut Hotbar/NameHider and Meteor
+  NoRender sidebar suppression. Whole selected HUD sections hidden, no donor blur,
+  sanitizer or account mappings copied. This is NOT comprehensive name/privacy protection.
+Exact source references/hashes and limitations: provenance/visual-features.json.

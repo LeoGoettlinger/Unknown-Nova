@@ -20,7 +20,9 @@ public final class NovaClient implements ClientModInitializer {
     private final ProgressTimerModule timers = new ProgressTimerModule();
     private Object previousLevel;
     private UtilityModules utilities;
+    private VisualModules visuals;
     private KeyMapping workspaceKey;
+    VisualModules visualFeatures() { return visuals; }
     ModuleRegistry registry() { return modules; }
     ProgressTimerModule timerFeature() { return timers; }
     KeyMapping workspaceBinding() { return workspaceKey; }
@@ -28,6 +30,7 @@ public final class NovaClient implements ClientModInitializer {
         modules.register(timers);
         TimerHud.register(timers);
         utilities = new UtilityModules(modules); utilities.installRendering();
+        visuals = new VisualModules(modules); visuals.installRendering();
         workspaceKey = KeyMappingHelper.registerKeyMapping(PlatformKeys.workspace());
         ScreenEvents.AFTER_INIT.register((client,screen,w,h) -> {
             if (screen instanceof TitleScreen) ScreenKeyboardEvents.allowKeyPress(screen).register((s,event) -> {
@@ -36,13 +39,13 @@ public final class NovaClient implements ClientModInitializer {
             });
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (previousLevel != client.level) { timers.timers().pauseAll(); utilities.worldChanged(); previousLevel = client.level; }
+            if (previousLevel != client.level) { timers.timers().pauseAll(); utilities.worldChanged(); visuals.worldChanged(); previousLevel = client.level; }
             // With no world, Vanilla replaces setScreen(null) with TitleScreen immediately.
             // Accept queued bindings there too; the screen event handles physical title input.
             while (workspaceKey.consumeClick()) if (client.gui.screen() == null || client.gui.screen() instanceof TitleScreen) client.gui.setScreen(new NovaScreen(modules,timers));
             modules.tick();
         });
-        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { modules.close(); utilities.closeRendering(); });
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { modules.close(); utilities.closeRendering(); visuals.closeRendering(); });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(literal("nova").executes(context -> {
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new NovaScreen(modules, timers)));
             return 1;
@@ -50,6 +53,6 @@ public final class NovaClient implements ClientModInitializer {
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new TimerScreen(modules, timers)));
             return 1;
         }))));
-        System.getLogger("UnknownNova").log(System.Logger.Level.INFO, "Independent Nova framework initialized; five canonical features; minus opens the workspace. Open /nova or /nova timers.");
+        System.getLogger("UnknownNova").log(System.Logger.Level.INFO, "Independent Nova framework initialized; seven canonical features; minus opens the workspace. Open /nova or /nova timers.");
     }
 }

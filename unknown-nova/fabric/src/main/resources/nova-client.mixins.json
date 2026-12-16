@@ -2,6 +2,11 @@
   "required": true,
   "package": "dev.unknownnova.fabric.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["PlayerOutlineMixin"],
-  "injectors": {"defaultRequire": 1}
+  "client": [
+    "PlayerOutlineMixin",
+    "LightmapGammaMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

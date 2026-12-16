@@ -5,11 +5,18 @@
     "sprint",
     "auto-tool",
     "auto-respawn",
-    "player-esp"
+    "player-esp",
+    "fullbright",
+    "hud-privacy"
   ],
   "partial_modules": [
+    "sprint",
+    "auto-tool",
+    "auto-respawn",
     "player-esp",
-    "progress-bar (timers only)"
+    "progress-bar (timers only)",
+    "fullbright (gamma only)",
+    "name-hider / hotbar-privacy (HUD suppression only)"
   ],
   "donut_pending": [
     "crystal-aura",
@@ -25,7 +32,6 @@
     "staff-detector",
     "freecam",
     "fly",
-    "fullbright",
     "time-changer",
     "auto-builder",
     "progress-milestones",
@@ -38,7 +44,8 @@
     "minus-key workspace binding",
     "donut-inspired native panels/cards",
     "session-only favorites",
-    "shared boolean/number settings and explicit fault reset"
+    "shared boolean/number settings and explicit fault reset",
+    "non-destructive Fabric HUD layer visibility delegation"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses."
 }

@@ -52,7 +52,7 @@ class IndependentFoundationContracts(unittest.TestCase):
         self.assertIn("mainClass = 'dev.unknownnova.core.CoreContracts'",core_build)
 
     def test_package_boundary_rejects_legacy_names_foreign_code_and_false_port_claims(self):
-        def metadata():return {'id':'unknown-nova','environment':'client','depends':{'minecraft':'=26.2'},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'mixins':['nova-client.mixins.json'],'custom':{'novaFoundation':1,'novaTarget':'26.2','portedModules':5}}
+        def metadata():return {'id':'unknown-nova','environment':'client','depends':{'minecraft':'=26.2'},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'mixins':['nova-client.mixins.json'],'custom':{'novaFoundation':1,'novaTarget':'26.2','portedModules':7}}
         with tempfile.TemporaryDirectory() as tmp:
             for problem in ['none','namespace','legacy','target','entrypoint','mixins','ports','foreign-asset']:
                 meta=metadata();extra=[]
@@ -69,8 +69,8 @@ class IndependentFoundationContracts(unittest.TestCase):
                     jar.writestr('assets/unknown-nova/lang/de_de.json','{}')
                     jar.writestr('assets/unknown-nova/lang/en_us.json','{}')
                     jar.writestr('fabric.mod.json',json.dumps(meta))
-                    jar.writestr('nova-client.mixins.json',json.dumps({'required':True,'package':'dev.unknownnova.fabric.mixin','compatibilityLevel':'JAVA_25','client':['PlayerOutlineMixin'],'injectors':{'defaultRequire':1}}))
-                    for name in ['dev/unknownnova/fabric/NovaClient.class','dev/unknownnova/fabric/NovaScreen.class','dev/unknownnova/core/ModuleRegistry.class','LICENSE','LICENSE_donut','dev/unknownnova/core/features/timers/CountdownTimers.class','dev/unknownnova/fabric/TimerScreen.class','dev/unknownnova/fabric/TimerHud.class','dev/unknownnova/fabric/UtilityModules.class','dev/unknownnova/fabric/PlatformKeys.class','dev/unknownnova/fabric/mixin/PlayerOutlineMixin.class','LICENSE_meteor','LICENSE_liquidbounce','NOTICE_clients',*extra]:jar.writestr(name,b'fixture-not-java-bytecode')
+                    jar.writestr('nova-client.mixins.json',json.dumps({'required':True,'package':'dev.unknownnova.fabric.mixin','compatibilityLevel':'JAVA_25','client':['PlayerOutlineMixin','LightmapGammaMixin'],'injectors':{'defaultRequire':1}}))
+                    for name in ['dev/unknownnova/fabric/NovaClient.class','dev/unknownnova/fabric/NovaScreen.class','dev/unknownnova/core/ModuleRegistry.class','LICENSE','LICENSE_donut','dev/unknownnova/core/features/timers/CountdownTimers.class','dev/unknownnova/fabric/TimerScreen.class','dev/unknownnova/fabric/TimerHud.class','dev/unknownnova/fabric/UtilityModules.class','dev/unknownnova/fabric/PlatformKeys.class','dev/unknownnova/fabric/mixin/PlayerOutlineMixin.class','LICENSE_meteor','LICENSE_liquidbounce','NOTICE_clients','dev/unknownnova/fabric/VisualModules.class','dev/unknownnova/fabric/mixin/LightmapGammaMixin.class',*extra]:jar.writestr(name,b'fixture-not-java-bytecode')
                 if problem=='none':verify.verify(path,'26.2')
                 else:
                     with self.assertRaises(ValueError):verify.verify(path,'26.2')
@@ -85,7 +85,7 @@ class IndependentFoundationContracts(unittest.TestCase):
         for build in [ROOT/'build.gradle',ROOT/'fabric/build.gradle',ROOT/'settings.gradle']:
             self.assertNotIn('donut-client-main',build.read_text())
         self.assertIn('LICENSE_donut',(ROOT/'fabric/build.gradle').read_text())
-        self.assertEqual(json.loads((ROOT/'fabric/src/main/resources/fabric.mod.json').read_text().replace('${version}','fixture').replace('${target}','26.2').replace('${loader}','0.19.3').replace('${api}','0.155.2+26.2'))['custom']['portedModules'],5)
+        self.assertEqual(json.loads((ROOT/'fabric/src/main/resources/fabric.mod.json').read_text().replace('${version}','fixture').replace('${target}','26.2').replace('${loader}','0.19.3').replace('${api}','0.155.2+26.2'))['custom']['portedModules'],7)
 
     def test_runtime_probe_is_separate_and_no_world_acceptance_claimed(self):
         build=(ROOT/'fabric/build.gradle').read_text()
@@ -125,9 +125,46 @@ class CombinedFeatureContracts(unittest.TestCase):
         self.assertIn('GLFW_KEY_MINUS',glfw);self.assertIn('InputConstants.KEY_MINUS',sdl)
         self.assertNotIn('org.lwjgl.glfw',sdl)
         self.assertIn('src/mc${target}/java',(ROOT/'fabric/build.gradle').read_text())
-    def test_one_local_outline_hook_no_server_entity_flag_mutation(self):
+    def test_allowlisted_render_hooks_no_server_entity_flag_mutation(self):
         config=json.loads((ROOT/'fabric/src/main/resources/nova-client.mixins.json').read_text())
-        self.assertEqual(config['client'],['PlayerOutlineMixin']);self.assertEqual(config['injectors']['defaultRequire'],1)
+        self.assertEqual(config['client'],['PlayerOutlineMixin','LightmapGammaMixin']);self.assertEqual(config['injectors']['defaultRequire'],1)
         code=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/UtilityModules.java').read_text()
         for forbidden in ['setGlowingTag','setSharedFlag','Serverbound','Thread.sleep','clearInventory']:
             self.assertNotIn(forbidden,code)
+
+class VisualFeatureContracts(unittest.TestCase):
+    def test_visual_subset_sources_and_registration_are_explicit(self):
+        data=json.loads((REPO/'provenance/visual-features.json').read_text())
+        self.assertEqual([f['id'] for f in data['features']],['fullbright','hud-privacy'])
+        with zipfile.ZipFile(REPO/'donut-client-main.zip') as archive:
+            for feature in data['features']:
+                self.assertTrue(feature['limits']);self.assertTrue(feature['licenses'])
+                for source in feature['sources']:
+                    content=archive.read('donut-client-main/'+source['path']) if 'archive' in source else (REPO/source['path']).read_bytes()
+                    self.assertEqual(hashlib.sha256(content).hexdigest(),source['sha256'])
+        worklist=json.loads((REPO/'provenance/module-worklist.json').read_text())
+        self.assertEqual(len(worklist['implemented_canonical_ids']),7)
+        self.assertEqual(len(set(worklist['implemented_canonical_ids'])),7)
+        client=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/NovaClient.java').read_text()
+        for token in ['new VisualModules(modules)','visuals.worldChanged()','visuals.closeRendering()']:self.assertIn(token,client)
+
+    def test_gamma_is_scoped_to_render_read_not_saved_options_or_effects(self):
+        code=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/VisualModules.java').read_text()
+        hook=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/mixin/LightmapGammaMixin.java').read_text()
+        self.assertIn('LightmapRenderStateExtractor',hook)
+        for token in ['Options;gamma()','Double;floatValue()F','ordinal=0','require=1,allow=1']:self.assertIn(token,hook)
+        for token in ['.gamma().set','addEffect(','removeEffect(','setDayTime(','setGlowingTag','setItem(','Serverbound']:
+            self.assertNotIn(token,code+hook)
+        self.assertIn('publishedGamma=strength.value();super.onEnable(scope)',code)
+        workflow=(REPO/'.github/workflows/build.yml').read_text()
+        self.assertIn('dev.unknownnova.core.VisualContracts',workflow)
+        self.assertIn('check.dependsOn visualContractTest',(ROOT/'core/build.gradle').read_text())
+
+    def test_privacy_delegates_keeps_layers_and_states_its_limits(self):
+        code=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/VisualModules.java').read_text()
+        self.assertEqual(code.count('HudElementRegistry.replaceElement('),6)
+        self.assertIn('original.extractRenderState(graphics,delta)',code)
+        self.assertNotIn('removeElement(',code)
+        self.assertIn('Hände, Chat, Inventar bleiben sichtbar',code)
+        smoke=(ROOT/'fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
+        for token in ['Disabled privacy delegation','Enabled privacy suppression','Privacy cleanup delegation','Gamma restoration','LightmapRenderStateExtractor']:self.assertIn(token,smoke)

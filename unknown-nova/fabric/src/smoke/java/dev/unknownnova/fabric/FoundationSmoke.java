@@ -26,7 +26,7 @@ public final class FoundationSmoke implements ClientModInitializer {
     private NovaScreen workspace;
     private boolean done;
     private String stage="waiting-for-initial-screen";
-    private static final List<String> IDS=List.of("progress-timers","sprint","auto-tool","auto-respawn","player-esp");
+    private static final List<String> IDS=List.of("progress-timers","sprint","auto-tool","auto-respawn","player-esp","fullbright","hud-privacy");
     @Override public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(client->{
             if(done)return;
@@ -43,7 +43,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     if(client.gui.screen() instanceof NovaScreen opened){
                         workspace=opened;screen=opened;frames=0;phase=0;
                         var search=screen.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow();
-                        for(String name:List.of("Progress Timers","Sprint","Auto Tool","Auto Respawn","Player ESP")){
+                        for(String name:List.of("Progress Timers","Sprint","Auto Tool","Auto Respawn","Player ESP","Fullbright","HUD Privacy")){
                             search.setValue(name);
                             if(screen.children().stream().filter(Button.class::isInstance).map(Button.class::cast).noneMatch(b->b.getMessage().getString().startsWith(name+" · DISABLED")))throw new IllegalStateException("Missing searchable feature");
                         }
@@ -86,8 +86,26 @@ public final class FoundationSmoke implements ClientModInitializer {
                         modules.disable(id);
                     }
                     if(!modules.failures().isEmpty())throw new IllegalStateException("Feature failure history");
+                    stage="visual-bridge-and-hud-delegation";
+                    // Force transformation/required-hook validation even without entering a world.
+                    Class.forName("net.minecraft.client.renderer.LightmapRenderStateExtractor");
+                    if(NovaRendering.gamma(.5f)!=.5f)throw new IllegalStateException("Disabled gamma");
+                    modules.enable("fullbright");
+                    if(NovaRendering.gamma(.5f)!=16f)throw new IllegalStateException("Enabled gamma bridge");
+                    modules.disable("fullbright");
+                    if(NovaRendering.gamma(.5f)!=.5f)throw new IllegalStateException("Gamma restoration");
+                    int[] calls={0};
+                    var layers=java.util.Arrays.stream(VisualModules.Surface.values()).map(surface->nova.visualFeatures().wrap(surface,(g,d)->calls[0]++)).toList();
+                    layers.forEach(layer->layer.extractRenderState(null,null));
+                    if(calls[0]!=3)throw new IllegalStateException("Disabled privacy delegation");
+                    modules.enable("hud-privacy");
+                    layers.forEach(layer->layer.extractRenderState(null,null));
+                    if(calls[0]!=3)throw new IllegalStateException("Enabled privacy suppression");
+                    nova.visualFeatures().worldChanged(); // Simulated cleanup, NOT an actual world change.
+                    layers.forEach(layer->layer.extractRenderState(null,null));
+                    if(calls[0]!=6 || modules.state("hud-privacy")!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Privacy cleanup delegation");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual five-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, four themed screens each 30 frames and no-world enable/disable; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual seven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, four themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

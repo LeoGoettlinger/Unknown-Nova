@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "status": "implemented selective subsets; fresh two-target evidence pending",
+  "features": [
+    {
+      "id": "fullbright",
+      "licenses": [
+        "MIT (Donut selection)",
+        "GPL-3.0-only (Meteor)",
+        "GPL-3.0-or-later (LiquidBounce)"
+      ],
+      "limits": "Lightmap-only gamma, adjustable 1..1000; no saved option edits, potion/effect changes, luminance/Xray/night-vision modes, GPU lightmap clearing or shader replacement. New own mandatory extractor hook; no whole donor class copied. World-object change disables.",
+      "sources": [
+        {
+          "archive": "donut-client-main.zip",
+          "path": "src/client/java/dev/donut/client/fullbright/FullbrightController.java",
+          "sha256": "ffa8dabec5856f0543c34fa6848e707e591d550fb9d377e9ef32ed6f2860169c"
+        },
+        {
+          "archive": "donut-client-main.zip",
+          "path": "src/client/java/dev/donut/client/mixin/LightTextureMixin.java",
+          "sha256": "45f6d50016f1fbe46a7bb807750769064557264b7ce9b50953755a278aab8cc6"
+        },
+        {
+          "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/Fullbright.java",
+          "sha256": "836a07136df123ed844cccae5e6413ed118e8b93ba2fc793878744055116a416"
+        },
+        {
+          "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/mixin/LightmapMixin.java",
+          "sha256": "82443e22c819a5dec6e58c518366a65d6425d5b88ef471d13348ba1a499596a7"
+        },
+        {
+          "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleFullBright.kt",
+          "sha256": "bd100b2ec992220e2a66bd6ee08b879202ac47d2f8fdd252096c8bd9164b7553"
+        },
+        {
+          "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/java/net/ccbluex/liquidbounce/injection/mixins/minecraft/render/MixinLightmapRenderStateExtractor.java",
+          "sha256": "d94c453c52d2d68b0c6f499ec84cf74293609e19ccd44efb7fccbfe1475810fa"
+        }
+      ]
+    },
+    {
+      "id": "hud-privacy",
+      "licenses": [
+        "MIT (Donut behavioral comparison only)",
+        "GPL-3.0-only (Meteor comparison)"
+      ],
+      "limits": "Own Fabric HUD layer gating: hotbar+held-item label+spectator bar/tooltip, complete sidebar, player list. No blur, username matching/substitution, hands/models/inventories/chat/narration/log/network/account protection or anonymity guarantee. Not a complete Donut Name Hider/Hotbar Privacy or Meteor NoRender port. No CC0 name-sanitizer code adapted.",
+      "sources": [
+        {
+          "archive": "donut-client-main.zip",
+          "path": "src/client/java/dev/donut/client/mixin/HotbarMixin.java",
+          "sha256": "689339e1b8895664af740271f4c73fd0e13352f9e0dbc89acaab0b653be86d48"
+        },
+        {
+          "archive": "donut-client-main.zip",
+          "path": "src/client/java/dev/donut/client/namehider/NameHiderController.java",
+          "sha256": "63cd7c579a7a44a7e2f4f26c2185e8df3aa1b709bb06dacaed27b596c5d0f272"
+        },
+        {
+          "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/NoRender.java",
+          "sha256": "7144f3f81ee6190a97e898ca226d5121031fa0aa1ca997902e8022e095e8113a"
+        }
+      ]
+    }
+  ]
+}

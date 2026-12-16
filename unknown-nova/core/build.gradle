@@ -22,3 +22,9 @@ tasks.register('combinedContractTest', JavaExec) {
     mainClass = 'dev.unknownnova.core.CombinedContracts'
 }
 check.dependsOn combinedContractTest
+tasks.register('visualContractTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.unknownnova.core.VisualContracts'
+}
+check.dependsOn visualContractTest
