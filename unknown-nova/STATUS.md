@@ -1,3 +1,69 @@
+# Raven-Referenz abgeschlossen; eigener Kamera-/HUD-Block
+
+Auf Nutzerwunsch ist **`raven-bS-master.zip` aus dem aktuellen Projektbaum entfernt**.
+Keine automatische Wiederherstellung, kein weiterer vollständiger Raven-Port als
+Projektziel. Die nützlichen, bereits eigenständig umgesetzten Konzepte bleiben:
+ein gemeinsamer ESP-Hook mit Kategorien und kleine begrenzte Status-/Zündtick-/
+Abbaustufenanzeigen. Keine Raven-Quelltexte, Assets oder Dienste eingebettet.
+Die historischen Hash-/Herkunftsnachweise bleiben erhalten; die Git-Historie ist
+nicht umgeschrieben. [Abschluss der Referenz](../provenance/raven-retirement.json).
+Ältere Abschnitte darunter beschreiben historische Stände und ihre damalige Planung.
+
+## Fortsetzung auf eigener Nova-Basis: 19 kanonische Teileinträge
+
+- **Camera Comfort** unter `-` → Suche → Details: Schadens-/Todestaumeln und
+  Geh-/Handwackeln getrennt ausblenden. Ein Modul statt mehrerer gleichartiger
+  NoHurtCam-/NoBob-Schaltermodule. Nur die beiden Rendertransformationen werden
+  bei ausdrücklicher Aktivierung übersprungen, einschließlich der First-Person-
+  Hände. Keine Kamera-/Spielerposition, gespeicherten Optionen, Gesundheit oder
+  Pakete ändern; insbesondere **kein Schadensschutz**. Kein Nausea-/Portal-/FOV-
+  Effektfilter oder physischer Motion-Sickness-Wirksamkeitsnachweis.
+- **World Info** erweitert statt neuer HUD-Duplikate: acht Himmelsrichtungen mit
+  normalisiertem Blickwinkel; optional lokale horizontale Bewegung in Blöcken
+  pro Tick und nominalen Blöcken/Sekunde sowie Biom-ID aus dem bereits geladenen
+  Spielerchunk. Kein TPS-/Ping-/Servergeschwindigkeitsversprechen, keine Chunk-
+  Anforderung. Eigene X/Y-Prozentposition, begrenzte Kartenbreite und Scissor-
+  Clipping auch für kleine Viewports/lange Dimensions-/Biomnamen.
+- **Status HUD:** Effekte nach kürzester lokaler Restdauer sortieren, unendliche
+  zuletzt, danach Name/Stufe zur stabilen Reihenfolge. Umgebungseffekte optional
+  aus der Anzeige ausfiltern, nicht aus dem Spieler entfernen. Bestehende maximale
+  Zeilenzahl, lokale Tickdauer und begrenzte/geclippte Nova-Karte bleiben erhalten.
+
+Alles standardmäßig ausgeschaltet; Weltobjektwechsel/Disconnect deaktiviert
+Camera Comfort wie die vorhandenen View-Module. F1-/HUD-Sichtbarkeit bleibt an
+Vanilla delegiert. Keine Backend-/Servermod-Abhängigkeit.
+
+**Profile:** neue exakte Settings-/Favoritenschlüssel. Ältere Layouts werden atomar
+abgelehnt; unter neuem Namen ausdrücklich neue Profile speichern. Kein Auto-
+Laden/-Aktivieren/-Migrieren; keine Bewegungs-/Biom-/Effektbeobachtungen speichern.
+
+**Gemeinsam geprüft:** [CI 49911544693](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49911544693),
+Teststand `7c0b69c`, **alle 8 ausgewählten Jobs erfolgreich**: beide Builds/JAR-
+Grenzen, 19 Suchen/27 native Screens und je **385 Standalone-Welt-Assertions**.
+Das sind Assertions der gemeinsamen Suite einschließlich UI-Seitengrenzen, nicht
+385 neue Spielmodi. Neue Comfort-Screen-/World-PASS-Marker und Foundation-/World-
+Abschlussmarker in beiden Zielchecks separat gelesen. Beide Linux-Launcher→Welt-
+Jobs samt Install-/Start-/Testupdate- und netzwerkisoliertem Offline-Neustartschritt
+einzeln erfolgreich geprüft. Keine erfundenen Launcher-Assertionzahlen oder dort
+nicht ausgelesenen PASS-Annotationen.
+
+Für die seit `10742f1` unveränderte Produktimplementierung bereits im Erstlauf
+`49910220073` bestanden: **11.889 View-/Layout-/Richtungsregeln, 150 Profilprüfungen
+und beide Distributionstests**. Diese nach reinen Testkorrekturen nicht wiederholt.
+Das native Testgerüst an die tatsächliche gruppierte Modulreihenfolge angepasst,
+neue World-Info-Optionen/-Seiten berücksichtigt und den Vanilla-Schadensbefehl
+auf einen erlaubten Einzelzielselektor korrigiert. Frühere fehlgeschlagene Läufe
+sind keine Gesamt-/Gameplayfreigabe. Zusätzlicher lokaler Quellvertrag schützt
+jetzt die erwartete View-Modulgruppe und den Einzelziel-Schadensbefehl.
+
+Lokal **50 Client-Quell-, 6 Release-Builder- und 34 CI-Auswahlprüfungen** bestanden.
+Nur virtuelle Linux-Anzeige/Software-Rendering, synthetische Eingaben und neue
+Einzelspielerwelten. Keine neue Drei-OS-/CDN-/physische Motion-/Eingabe-/GPU-/Konto-/
+Multiplayer-/Signierungs-/Release- oder vollständige Donor-Abnahme.
+[Details](../provenance/camera-comfort.json).
+
+---
+
 # Größerer Raven-Vergleichsblock auf eigener Nova-Basis
 
 Die in **diesen Arbeitsbranch** hochgeladene `raven-bS-master.zip` ist jetzt

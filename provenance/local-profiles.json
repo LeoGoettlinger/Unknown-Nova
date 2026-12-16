@@ -125,5 +125,19 @@
     "actual_current_runtime_run": 49906075810,
     "runtime_evidence": "Both target native transfer+settings/bootstrap and actual integrated world profile confirmations passed with 18 canonical entries; each standalone suite totals 307 assertions, not all solely profiles. Both dependent Linux native launcher-world/offline-restart steps passed.",
     "limitations": "No new Windows/macOS filesystem/physical clipboard/account/release approval."
+  },
+  "camera_navigation_effect_extension": {
+    "features": "camera-comfort.json",
+    "canonical_count": 19,
+    "new_id": "camera-comfort",
+    "extended_ids": [
+      "world-info",
+      "status-hud"
+    ],
+    "compatibility": "New exact setting/favorite keys; old layouts rejected atomically. Explicit fresh profile, no automatic migration or activation, no biome/velocity/effect observations serialized.",
+    "core_profile_assertions": 150,
+    "core_run": 49910220073,
+    "actual_current_runtime_run": 49911544693,
+    "scope": "Both native screens and integrated world profile roundtrips pass with current settings, plus both dependent Linux launcher-world/offline-restart steps. Not Windows/macOS/physical clipboard/account/release approval."
   }
 }
