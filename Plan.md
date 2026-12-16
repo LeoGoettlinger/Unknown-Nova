@@ -3,7 +3,7 @@
 - [x] Minus-HUD/Workspace-Keymapping, pro Zielversion passender Eingabeadapter, Vanilla-Rebinding.
 - [x] Größeren Block implementieren: Sprint, Auto Tool, Auto Respawn und Vanilla-Player-Outline neben bestehenden Timern; doppelte Funktionen als kanonische Einträge statt mehrfacher Frameworks.
 - [x] Donut-inspirierte Panels/Karten, Favoriten und gemeinsame Einstellungen implementieren.
-- [ ] Frische 26.2-/26.3-Kompilierung, Herkunft-/Paket-/Regel- und native UI-Prüfungen für diesen Block erfolgreich ausführen.
+- [x] Frische 26.2-/26.3-Kompilierung, Herkunft-/Paket-/Regel- und native UI-Startprüfungen (ohne Welt) erfolgreich: CI 49732211602, Quellstand 477d350; 6/6 Jobs. Physische Eingabe/visuelle Gesamtabnahme bleiben offen.
 - [ ] Reale Welt-/Dimensions-/Disconnect-/Hardcore-/Inventar-/Renderprüfungen und tatsächliche Minus-Tastaturereignisse nachweisen.
 - [ ] Alle übrigen Donut-Module sowie Meteor-/LiquidBounce-Funktionen weiter portieren. Teilumfang und offene Liste in `provenance/module-worklist.json`; vorhandene Referenzdateien oder ähnliche Namen zählen nicht als fertige Integration.
 

@@ -1,11 +1,19 @@
 # Aktueller größerer Integrationsblock (0.2.0-port.2)
 
-- Implementiert, **frische CI noch ausstehend**: Minus-Tastenbelegung für das Nova-HUD/Modulfenster (in der Vanilla-Steuerung änderbar), getrennte GLFW-/SDL-Eingabeadapter für 26.2/26.3.
+- Implementiert, **frische Build-/Start-CI 6/6 erfolgreich**: Minus-Tastenbelegung für das Nova-HUD/Modulfenster (in der Vanilla-Steuerung änderbar), getrennte GLFW-/SDL-Eingabeadapter für 26.2/26.3.
 - Fünf kanonische Registry-Einträge insgesamt: Progress Timers plus **Sprint, Auto Tool, Auto Respawn, Player ESP (Vanilla-Outline)**. Gemeinsame Teilfunktionen von Donut/Meteor/LiquidBounce konsolidiert; keine parallelen Clientframeworks. Bewusst nicht alle Modi/Funktionen dieser Donor-Module implementiert.
 - Eigene Donut-inspirierte dunkle/violette Panels, gerundete Karten, Session-Favoriten, gemeinsame Boolean-/Zahleneinstellungen und expliziter Modulfehler-Reset. Keine fremden Assets oder Ghost-Grafiken.
 - Alle Module starten aus. Neue weltgebundene Module werden beim Weltobjektwechsel deaktiviert; Timer pausieren. Auto Tool gibt manueller Slotwahl Vorrang, Respawn sendet nur einen normalen Respawn pro Todesscreen nach Verzögerung und überspringt Hardcore. Player ESP verändert nur lokale Glow-Abfragen, keine Entity-/Serverflags.
 - Herkunft/Teilumfang/Lizenzen: `../provenance/combined-features.json`, `NOTICE_clients`, `LICENSE_meteor`, `LICENSE_liquidbounce`, `LICENSE_donut`. Offener Rest: `../provenance/module-worklist.json`. Referenzbäume im Repository sind nicht automatisch integrierte Module.
 - **Nicht der vollständige Donut-, Meteor- oder LiquidBounce-Port.** Insbesondere Combat-/Scanner-/Builder-/Shader-/Freecam-/Flight-/Profilmodule und zusätzliche ESP-/AutoTool-Modi bleiben offen. Keine universelle Bypass-, Welt- oder Releasefreigabe.
+
+## Nachweise für diesen Block
+
+- Quellstand `477d35064e06fd8f3856184e16ec72fab7bd5833`, [CI 49732211602](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49732211602): alle sechs Jobs erfolgreich, beide Zielversionen.
+- 42 Framework-, 45 Timer- und 57 kombinierte Regelprüfungen in Java direkt und verpflichtend über Gradle check. 12 Client-Python- und 124 Launcher-Tests lokal erfolgreich.
+- Echter Nova-Bootstrap mit fünf kanonischen Modulen/default-off, synthetisches Minus-Keymapping auf dem Titel-Fallback, alle fünf Suchen, vier Settings-/Workspace-Screens je 30 Frames; ohne Welt aktivieren/ticken/deaktivieren. Linux/Xvfb/Mesa, keine physische Tastatur.
+- Offen: physische Minus-Taste/Titel-Keyboardevent; visuelle/fokus-/narrationsbezogene Abnahme; tatsächliche Sprint-/Tool-/Hardcore-/Tod-/Outline-/HUD-/F1-/Weltenwechseltests sowie Windows/macOS, Auth/Signierung/Veröffentlichung. Es gibt keine Welt-/Releasefreigabe.
+- Frühere Timer-/Foundation-Nachweise unten sind historisch; für den neuen Block gilt ausschließlich der oben verlinkte Stand und sein begrenzter Testumfang.
 
 ---
 

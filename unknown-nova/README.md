@@ -1,17 +1,37 @@
-# Unknown Nova · erster Donut-Funktionsport
+# Unknown Nova · kombinierter Modulblock
 
-Version **0.2.0-port.1**, Minecraft **26.2** und **26.3** als getrennte Builds.
+Version **0.2.0-port.2**, Minecraft **26.2** und **26.3** als getrennte Builds.
 
 **Das eigene Nova-Framework bleibt die Basis.** Der vom Nutzer erneut auf `main` hochgeladene Donut-Quellstand ist Referenz, keine Gradle-Abhängigkeit und kein vollständig eingebundener Quellbaum. Begrenzte abgeleitete Donor-Bestandteile sind laut aktueller Nutzerpräzisierung erlaubt, nicht aber die alte Clientbasis als Unterbau. Herkunft/Lizenzen werden nicht durch Löschen anderer Kopien gegenstandslos.
 
-## Erster Einzelport: Progress Timers
+## Minus-Taste, Oberfläche und kombinierte Module
+
+**`-` öffnet das Modul-/HUD-Fenster**, solange im Spiel kein anderes Fenster offen ist; auch im Titelbildschirm vorgesehen. In der Vanilla-Steuerung unter „Verschiedenes“ änderbar. Separate GLFW-/SDL-Adapter für 26.2/26.3. Alternativ weiterhin `/nova` und `/nova timers`.
+
+Eigene Donut-inspirierte dunkle/violette Panels und gerundete Karten, Kategorien/Metadatensuche, Session-Favoriten und gemeinsame Einstellungen. Keine fremden Fonts, Shader, Maskottchen oder Clientframeworks eingebettet. Einstellungen/Favoriten werden noch nicht auf Platte gespeichert.
+
+| Kanonisches Modul | Implementierter Teilumfang |
+| --- | --- |
+| Sprint | Vorwärts-/optionale omnidirektionale Sprintsteuerung, kein KeepSprint-/Paketmodus |
+| Auto Tool | Geeignetes schnelles Hotbar-Werkzeug, Haltbarkeitsgrenze, bedingtes Zurückwechseln; manuelle Auswahl hat Vorrang |
+| Auto Respawn | Verzögerte einmalige Respawn-Anfrage je Todesscreen, Hardcore ausgeschlossen |
+| Player ESP | Lokaler Vanilla-Player-Outline mit Reichweite/optional Unsichtbaren, keine Box-/Shader-/Farbmodi |
+| Progress Timers | Drei Countdowns wie unten beschrieben |
+
+Neue Module starten aus und werden beim Weltobjektwechsel deaktiviert. Der eine ausdrücklich freigegebene Outline-Mixin verändert lokale Renderabfragen, keine Entity-/Serverflags. Das ist **nicht der vollständige Port aller Donut-/Meteor-/LiquidBounce-Module oder Modi**. Quellen/Hashes/Grenzen: [combined-features.json](../provenance/combined-features.json); offener Rest: [module-worklist.json](../provenance/module-worklist.json). GPL-Lizenzen und Urheberhinweise werden mitgepackt.
+
+**Frische Nachweise dieses Blocks:** [CI 49732211602](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49732211602), Quellstand `477d35064e06fd8f3856184e16ec72fab7bd5833`: **6/6 erfolgreich**. 42 Framework-, 45 Timer- und 57 kombinierte Modulregel-Prüfungen; beide Builds und strenge JAR-Prüfungen. Beide echten Minecraft-Starttests verwenden den tatsächlichen Nova-Bootstrap und prüfen fünf Registrierungen/default-off, synthetisches Minus-Keymapping-Öffnen, alle fünf Suchergebnisse und Workspace/Timer/Boolean-/Zahleneinstellungen über je 30 Extraktionsframes sowie Aktivieren/Ticken/Deaktivieren ohne Welt. Lokal zusätzlich 12 Client-Python- und 124 Launcher-Tests erfolgreich.
+
+Zwei während der Prüfung gefundene Fehler wurden korrigiert: genaue Lokalisierungsverzeichnisse in der JAR-Allowlist und Verarbeitung von Keymapping-Klicks beim Vanilla-Titelbildschirm-Fallback ohne Welt. **Nicht nachgewiesen:** echte physische Minus-Taste/Titel-Keyboardevent, Welt-/Inventar-/Tod-/Hardcore-Verhalten, Outline/HUD/F1, reale GPU und vollständige visuelle/fokusbezogene Abnahme auf allen GUI-Skalierungen. Keine Releasefreigabe oder Bypass-Garantie. Vollständiger Testumfang: [combined-features.json](../provenance/combined-features.json).
+
+## Progress Timers
 
 - Drei unabhängige monotone Echtzeit-Countdowns, jeweils Start/Pause/Reset.
 - Strikte Dauer `HH:MM:SS`, von `00:00:01` bis `99:59:59`; ungültige Eingaben verändern die Dauer nicht.
 - Eigene native Timer-Detailansicht und eigenes HUD; kein Donor-Workspace, keine fremden Widgets/Fonts/Grafiken übernommen.
 - Standardmäßig deaktiviert und pausiert. Aktivieren des Moduls startet keine Uhr. Deaktivieren und Wechsel des Weltobjekts pausieren alle Uhren; Wiederaktivieren setzt sie nicht automatisch fort.
 - Keine Profile, automatische Migration, Datei-/Token-/Serverzugriffe oder Änderungen an der Serverzeit.
-- Noch **kein vollständiger Donut-Progress-Bar-Port**: Milestones, gespeicherte Profile, Timer-Namen/Farben, importierte Konfigurationen und Original-Workspace-UI fehlen. Andere Donut-Module ebenfalls noch nicht portiert.
+- Noch **kein vollständiger Donut-Progress-Bar-Port**: Milestones, gespeicherte Profile, Timer-Namen/Farben, importierte Konfigurationen und Original-Workspace-UI fehlen. Die übrigen offenen Donut-Module stehen in der Worklist.
 
 ### Bedienung
 
@@ -41,9 +61,9 @@ python3 tools/verify-foundation.py --target 26.3
 python3 -m unittest discover -s tools/tests -v
 ```
 
-Ausgaben: `fabric/build/{26.2,26.3}/libs/unknown-nova-0.2.0-port.1+mc{target}.jar`. Kein Universal-JAR. Exakte Minecraft-/API-Metadaten; Loader/API für 26.2: 0.19.3 / 0.155.2+26.2, für 26.3: 0.20.1 / 0.169.0+26.3.
+Ausgaben: `fabric/build/{26.2,26.3}/libs/unknown-nova-0.2.0-port.2+mc{target}.jar`. Kein Universal-JAR. Exakte Minecraft-/API-Metadaten; Loader/API für 26.2: 0.19.3 / 0.155.2+26.2, für 26.3: 0.20.1 / 0.169.0+26.3.
 
-## Neue Nachweise und Grenzen
+## Historische Timer-Nachweise und allgemeine Grenzen
 
 [CI 49727816538](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49727816538), Quellstand `5a282daf9856bcffa63057a73c55e9d86cf53883`: **6/6 erfolgreich**, einschließlich 42 Framework- und 45 Timer-Vertragsprüfungen, beide Builds/JAR-Prüfungen und beide echten Start-/UI-Smokes. Je Ziel Modulsuche und Timer-Detailfenster über mindestens 30 Extraktionsframes sowie isoliertes Timer-Start/Pause/Deaktivieren geprüft.
 

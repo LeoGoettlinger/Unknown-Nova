@@ -1,3 +1,11 @@
+# Kombinierter Modulblock 0.2.0-port.2
+
+Die frühere Null-Port-Grenze unten ist **historisch**. Aktuell sind fünf kanonische Teilmodule registriert: Timer sowie Sprint, Auto Tool, Auto Respawn und Player ESP. Quellen/Hashes, Funktionsgrenzen und GPL-Herkunft der vier neuen Zusammenführungen: [combined-features.json](combined-features.json). Noch offene Donut-/Meteor-/LiquidBounce-Funktionen: [module-worklist.json](module-worklist.json). Kein vollständiger Clientimport, keine automatisierte Namensgleichheits-Fusion und keine fremden Laufzeitframeworks.
+
+Die Oberfläche ist eigene native Zeichen-/Widgetlogik im Donut-inspirierten Stil, ohne fremde Assets. Neu ist genau ein allowlist-geprüfter lokaler Player-Outline-Mixin. Die Paketprüfung lässt nur eigene Klassen, konkrete Metadaten/Sprachdateien und erhaltene Lizenzhinweise zu. Das beweist weder vollständige Donor-Gleichwertigkeit noch In-World-Funktion. Frische CI-Nachweise werden getrennt von den älteren Timer-Nachweisen geführt.
+
+---
+
 # Aktuelle Einzelport-Entscheidungen
 
 Der Nutzer hat denselben Donut-Stand erneut als ZIP auf `main` hochgeladen und die Vorgabe präzisiert: begrenzte abgeleitete Bestandteile sind akzeptabel, aber nicht als Clientbasis. Der Upload bleibt als **Referenzarchiv**; keine Gradle-Abhängigkeit und kein vollständiger Donor-Quellbaum. Das alte Audit unten ist ein historischer Ausschlussstand, nicht automatisch die heutige Einzel-Freigabeliste.
@@ -6,7 +14,7 @@ Aktuelle Datei-/Hash-/Lizenz-/Abhängigkeitsentscheidungen: **[donut-ports.json]
 
 ---
 
-# Herkunftsgrenzen des unabhängigen Neubaus
+# Historischer Foundation-Ausgangsstand (vor den dokumentierten Ports)
 
 ## Was gelöscht wurde
 
