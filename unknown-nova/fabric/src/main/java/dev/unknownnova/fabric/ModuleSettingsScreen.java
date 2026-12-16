@@ -19,7 +19,7 @@ final class ModuleSettingsScreen extends Screen {
         super(Component.literal(definition.title()));this.back=back;this.registry=registry;this.definition=definition;
     }
     @Override protected void init() {
-        int x=Math.max(12,(width-296)/2);int y=58;
+        int x=Math.max(12,(width-296)/2);int y=firstRow();
         for(var setting:definition.settings()) {
             final int row=y;
             if(setting.value() instanceof Boolean) {
@@ -52,10 +52,12 @@ final class ModuleSettingsScreen extends Screen {
         g.fill(0,0,width,height,0xcc0e0d15);NovaTheme.rounded(g,6,6,width-12,height-12,8,NovaTheme.PANEL);
         int x=Math.max(12,(width-296)/2);g.text(font,"UNKNOWN NOVA / "+definition.title(),x,18,NovaTheme.TEXT);
         g.text(font,font.plainSubstrByWidth(definition.description(),width-24),12,36,NovaTheme.MUTED);
-        int y=58;for(var setting:definition.settings()) {if(!(setting.value() instanceof Boolean)) g.text(font,font.plainSubstrByWidth(setting.title(),148),x,y+6,NovaTheme.TEXT);y+=36;}
+        if(definition.id().equals("hud-privacy")) g.text(font,"Chat / Hände / Inventar bleiben sichtbar!",12,50,0xffffca80);
+        int y=firstRow();for(var setting:definition.settings()) {if(!(setting.value() instanceof Boolean)) g.text(font,font.plainSubstrByWidth(setting.title(),148),x,y+6,NovaTheme.TEXT);y+=36;}
         g.text(font,font.plainSubstrByWidth(notice,width-24),12,height-24,NovaTheme.MUTED);
         NovaTheme.prepare(children());super.extractRenderState(g,mouseX,mouseY,delta);NovaTheme.buttons(g,font,children());
     }
+    private int firstRow() { return definition.id().equals("hud-privacy") ? 70 : 58; }
     @Override public void onClose() { minecraft.gui.setScreen(back); }
     @Override public boolean isPauseScreen(){return false;}
 }

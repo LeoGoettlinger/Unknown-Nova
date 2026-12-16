@@ -1,6 +1,7 @@
 package dev.unknownnova.fabric;
 
 import dev.unknownnova.core.ModuleRegistry;
+import dev.unknownnova.core.Setting;
 import dev.unknownnova.core.features.timers.ProgressTimerModule;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
@@ -27,6 +28,10 @@ public final class FoundationSmoke implements ClientModInitializer {
     private boolean done;
     private String stage="waiting-for-initial-screen";
     private static final List<String> IDS=List.of("progress-timers","sprint","auto-tool","auto-respawn","player-esp","fullbright","hud-privacy");
+    @SuppressWarnings("unchecked") private <T> void setSetting(String module,String setting,T value) {
+        var definition=modules.definitions().stream().filter(d->d.id().equals(module)).findFirst().orElseThrow();
+        ((Setting<T>)definition.settings().stream().filter(s->s.id().equals(setting)).findFirst().orElseThrow()).set(value);
+    }
     @Override public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(client->{
             if(done)return;
@@ -78,6 +83,14 @@ public final class FoundationSmoke implements ClientModInitializer {
                     screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);
                     if(screen.children().stream().noneMatch(EditBox.class::isInstance))throw new IllegalStateException("Missing numeric setting");
                     phase=3;
+                }else if(phase==3){
+                    stage="privacy-settings-warning";
+                    var definition=modules.definitions().stream().filter(d->d.id().equals("hud-privacy")).findFirst().orElseThrow();
+                    screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);phase=4;
+                }else if(phase==4){
+                    stage="brightness-settings";
+                    var definition=modules.definitions().stream().filter(d->d.id().equals("fullbright")).findFirst().orElseThrow();
+                    screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);phase=5;
                 }else{
                     stage="no-world-feature-lifecycle";
                     for(String id:IDS){
@@ -90,9 +103,13 @@ public final class FoundationSmoke implements ClientModInitializer {
                     // Force transformation/required-hook validation even without entering a world.
                     Class.forName("net.minecraft.client.renderer.LightmapRenderStateExtractor");
                     if(NovaRendering.gamma(.5f)!=.5f)throw new IllegalStateException("Disabled gamma");
+                    double savedGamma=client.options.gamma().get();
                     modules.enable("fullbright");
                     if(NovaRendering.gamma(.5f)!=16f)throw new IllegalStateException("Enabled gamma bridge");
-                    modules.disable("fullbright");
+                    setSetting("fullbright","gamma",1000d);modules.tick();
+                    if(NovaRendering.gamma(.5f)!=1000f)throw new IllegalStateException("Published gamma setting");
+                    nova.visualFeatures().worldChanged();
+                    if(client.options.gamma().get()!=savedGamma)throw new IllegalStateException("Saved brightness modified");
                     if(NovaRendering.gamma(.5f)!=.5f)throw new IllegalStateException("Gamma restoration");
                     int[] calls={0};
                     var layers=java.util.Arrays.stream(VisualModules.Surface.values()).map(surface->nova.visualFeatures().wrap(surface,(g,d)->calls[0]++)).toList();
@@ -101,11 +118,14 @@ public final class FoundationSmoke implements ClientModInitializer {
                     modules.enable("hud-privacy");
                     layers.forEach(layer->layer.extractRenderState(null,null));
                     if(calls[0]!=3)throw new IllegalStateException("Enabled privacy suppression");
+                    setSetting("hud-privacy","sidebar",false);modules.tick();
+                    layers.forEach(layer->layer.extractRenderState(null,null));
+                    if(calls[0]!=4)throw new IllegalStateException("Selective privacy setting delegation");
                     nova.visualFeatures().worldChanged(); // Simulated cleanup, NOT an actual world change.
                     layers.forEach(layer->layer.extractRenderState(null,null));
-                    if(calls[0]!=6 || modules.state("hud-privacy")!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Privacy cleanup delegation");
+                    if(calls[0]!=7 || modules.state("hud-privacy")!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Privacy cleanup delegation");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual seven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, four themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual seven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, six themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);
