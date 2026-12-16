@@ -31,7 +31,7 @@ public final class FoundationSmoke implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client->{
             if(done)return;
             try {
-                if(++ticks>1200)throw new IllegalStateException("Smoke tick deadline");
+                if(++ticks>1200)throw new IllegalStateException("Smoke tick deadline, screen="+(client.gui.screen()==null?"null":client.gui.screen().getClass().getSimpleName()));
                 if(ticks<40)return;
                 if(nova==null){
                     nova=FabricLoader.getInstance().getEntrypoints("client",ClientModInitializer.class).stream().filter(NovaClient.class::isInstance).map(NovaClient.class::cast).findFirst().orElseThrow();
@@ -50,7 +50,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                         search.setValue("");
                         ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);
                     }else{
-                        stage="synthetic-minus-binding-open";client.gui.setScreen(null);
+                        stage="synthetic-minus-binding-open";client.gui.setScreen(null); // Vanilla selects TitleScreen without a world.
                         KeyMapping.click(KeyMappingHelper.getBoundKeyOf(nova.workspaceBinding()));
                     }
                     return;
@@ -93,7 +93,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);
             }catch(Exception error){
                 done=true;
-                System.err.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_FAIL: "+error.getClass().getSimpleName()+" stage="+stage+" ticks="+ticks+" frames="+frames+" phase="+phase);
+                System.err.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_FAIL: "+error.getClass().getSimpleName()+" detail="+error.getMessage()+" stage="+stage+" ticks="+ticks+" frames="+frames+" phase="+phase);
                 client.stop();
             }
         });
