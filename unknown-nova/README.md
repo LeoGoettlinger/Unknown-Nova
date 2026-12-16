@@ -1,26 +1,35 @@
-# Unknown Nova · erste Donut-Funktionsübernahme
+# Unknown Nova · erster Donut-Funktionsport
 
-Aktuelle Version `0.2.0-port.1`: eigenes Framework mit dem ersten isolierten **Progress-Timers**-Port. Drei monotone Countdown-Uhren mit Start/Pause/Reset, HH:MM:SS-Dauer, eigenem nativen Einstellungsbildschirm und HUD. `/nova` → Details oder `/nova timers`. Standardmäßig deaktiviert/pausiert; keine automatische Profilübernahme oder Speicherung. Abschalten und Weltwechsel pausieren. Noch kein gesamter Donut-Client, keine Milestone-Balken/Profile und keine Original-Workspace-UI portiert.
+Version **0.2.0-port.1**, Minecraft **26.2** und **26.3** als getrennte Builds.
 
-Der erneut hochgeladene ZIP-Stand enthält ausdrücklich abgeleitete Komponenten; einzelne solche Donor-Bestandteile sind laut neuester Nutzerpräzisierung zulässig, aber **nicht als Basis**. Kein blindes Importieren des Archivs oder gesamter Renderer/Mixins. Für die ersten Timer werden nur MIT-Logik und deren eigene Nova-Adaptionen benutzt; `LICENSE_donut` bleibt erhalten. Herkunft: [Portprotokoll](../provenance/donut-ports.json). Aktueller Nachweisstand: [STATUS.md](STATUS.md).
+**Das eigene Nova-Framework bleibt die Basis.** Der vom Nutzer erneut auf `main` hochgeladene Donut-Quellstand ist Referenz, keine Gradle-Abhängigkeit und kein vollständig eingebundener Quellbaum. Begrenzte abgeleitete Donor-Bestandteile sind laut aktueller Nutzerpräzisierung erlaubt, nicht aber die alte Clientbasis als Unterbau. Herkunft/Lizenzen werden nicht durch Löschen anderer Kopien gegenstandslos.
 
-**Neue Port-CI noch ausstehend; historische erfolgreiche Basisnachweise sind keine Freigabe des neuen Ports.**
+## Erster Einzelport: Progress Timers
 
-# Architektur und bisherige Foundation
+- Drei unabhängige monotone Echtzeit-Countdowns, jeweils Start/Pause/Reset.
+- Strikte Dauer `HH:MM:SS`, von `00:00:01` bis `99:59:59`; ungültige Eingaben verändern die Dauer nicht.
+- Eigene native Timer-Detailansicht und eigenes HUD; kein Donor-Workspace, keine fremden Widgets/Fonts/Grafiken übernommen.
+- Standardmäßig deaktiviert und pausiert. Aktivieren des Moduls startet keine Uhr. Deaktivieren und Wechsel des Weltobjekts pausieren alle Uhren; Wiederaktivieren setzt sie nicht automatisch fort.
+- Keine Profile, automatische Migration, Datei-/Token-/Serverzugriffe oder Änderungen an der Serverzeit.
+- Noch **kein vollständiger Donut-Progress-Bar-Port**: Milestones, gespeicherte Profile, Timer-Namen/Farben, importierte Konfigurationen und Original-Workspace-UI fehlen. Andere Donut-Module ebenfalls noch nicht portiert.
 
-Neuer eigenständiger Code. Der bisherige Client samt Quellcode, Assets, Tests und Erweiterungen wurde auf Nutzerwunsch aus dem aktiven Checkout entfernt. Keine Übernahme seiner Basis, keine automatische Konfigurationsmigration und **ein begonnener isolierter Funktionsport: Progress Timers**.
+### Bedienung
 
-## Aufbau
+`/nova` → **Progress Timers** bewusst aktivieren → **Details**, alternativ `/nova timers` im Spiel. Im Timerfenster kann das Modul ebenfalls ein-/ausgeschaltet werden.
 
-- `core`: Java-25-Bibliothek ohne Minecraft-/Fabric-/Renderer-Abhängigkeit. Stabile Modul-IDs, explizite Lifecycle-Zustände, typisierte Settings, LIFO-Ressourcenabbau auch nach fehlgeschlagenem Enable, begrenzter Fehlerverlauf ohne Exceptionnachrichten, exakte typisierte Events und Metadatensuche.
-- `fabric`: dünner gemeinsamer Adapter, je Ziel eigene Artefakte. `/nova` öffnet die selbst implementierte native Oberfläche mit Sidebar, Suche, Kategorien und Seitennavigation. Keine fremden UI-Widgets, Fonts oder Grafiken. Noch keine Donor-Features/Settingseditoren/Profilpersistenz/Right-Shift-Bindung.
-- Module starten ausnahmslos deaktiviert. IDs werden nicht doppelt registriert; ein später zusammengeführtes Modul bekommt eine kanonische Identität, nicht drei konkurrierende Keybinds/Controller.
-- Lifecycle, Events und Ressourcen sind Client-thread-gebunden. Reentrante Registry-Mutationen aus Modulcallbacks werden abgewiesen; defekte Module werden deaktiviert und bereinigt. Das ist keine Sandbox für bösartigen Code und keine Zusage, fatale JVM-Fehler abzufangen.
-- Suche nur über Namen, IDs, Kategorien, Beschreibungen und Setting-Metadaten. Keine Settingwerte/Kontodaten/Weltdaten indexiert.
+**Setzen** übernimmt eine gültige Dauer und pausiert/resettet nur diese Uhr. **Start/Pause** steuert die gewählte Uhr, **Reset** setzt sie zurück und pausiert sie. Schließen des Fensters pausiert laufende Uhren nicht; Ausschalten des Moduls schon. Kein automatisches Speichern über einen Neustart hinweg.
 
-## Bauen
+## Architektur
 
-JDK **25**, Gradle **9.8.0** (26.3-Loom benötigt mindestens diese Version). Der lokale Agent besitzt derzeit keine Java-/Gradle-Toolchain; beide Zielkompilierungen und 42 Core-Vertragsprüfungen wurden in CI erfolgreich ausgeführt; auch beide frischen Runtime-Smokes sind inzwischen erfolgreich (`8fdf050`, Lauf `49645377736`), begrenzt auf Linux-Softwaregrafik ohne Welt.
+- `core`: Java 25 ohne Minecraft/Fabric. Lifecycle, stabile kanonische Modul-IDs, typisierte Settings, begrenzte Eventverteilung, client-thread-gebundene Ressourcen und Metadatensuche. `features/timers` enthält die isolierte Timer-Adaption.
+- `fabric`: dünner Adapter, native Such-/Kategorieoberfläche, Timer-Controls und HUD über die Fabric-HUD-API. Der HUD-Layer erbt die Vanilla-Hidden-Bedingung (F1). Tatsächlicher In-World-Nachweis steht noch aus.
+- Registry verhindert doppelte IDs; Fehler führen zu Deaktivierung/LIFO-Cleanup, nicht zu stillen Wiederholungen. Keine Sandbox für fremden bösartigen Code.
+- Countdown-Parsing und monotones Timerverhalten aus Donut unter MIT adaptiert. Dessen globaler Konfigurationsbaum/WeakHashMap-Singleton und GUI/HUD nicht übernommen. Hinweise in **LICENSE_donut**, Paket GPL-3.0-only + MIT-Teile.
+- Konkrete Datei-/Hash-/Lizenzentscheidungen: [donut-ports.json](../provenance/donut-ports.json). Das ursprüngliche `donut-audit.json` bleibt ein historischer Ausschlussstand, keine heutige globale Importfreigabe.
+
+## Bauen und prüfen
+
+JDK **25**, Gradle **9.8.0**. Kein lokaler Compiler im Agent-Workspace; tatsächliche Java-/Spielprüfungen liefen in CI.
 
 ```sh
 cd unknown-nova
@@ -32,22 +41,18 @@ python3 tools/verify-foundation.py --target 26.3
 python3 -m unittest discover -s tools/tests -v
 ```
 
-`fabric/build/{26.2,26.3}/libs/`. Exakte Zielmetadaten; ein JAR wird nicht für beide Versionen ausgegeben. Loader/API: 26.2 → 0.19.3 / 0.155.2+26.2; 26.3 → 0.20.1 / 0.169.0+26.3. **Kompilierung, JAR-Prüfung und Core-Verträge sind keine erfolgreiche Spiel-/UI-/Hardwareabnahme.** Aktueller Nachweisstand: `STATUS.md`.
+Ausgaben: `fabric/build/{26.2,26.3}/libs/unknown-nova-0.2.0-port.1+mc{target}.jar`. Kein Universal-JAR. Exakte Minecraft-/API-Metadaten; Loader/API für 26.2: 0.19.3 / 0.155.2+26.2, für 26.3: 0.20.1 / 0.169.0+26.3.
 
-## Donut und spätere Kombination
+## Neue Nachweise und Grenzen
 
-Die mitgelieferte Donut-Referenz enthielt selbst abgeleiteten Altcode, einschließlich visueller Komponenten. Daher wurde auch der gemischte Donor-Baum inklusive Archiv entfernt. Nur Pfade/Hashes und ungeprüfter Status stehen in `../provenance/donut-audit.json`; sie sind kein Code und keine Importfreigabe. Ein fehlender Herkunftsname im Quelltext beweist keine Unabhängigkeit.
+[CI 49727816538](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49727816538), Quellstand `5a282daf9856bcffa63057a73c55e9d86cf53883`: **6/6 erfolgreich**, einschließlich 42 Framework- und 45 Timer-Vertragsprüfungen, beide Builds/JAR-Prüfungen und beide echten Start-/UI-Smokes. Je Ziel Modulsuche und Timer-Detailfenster über mindestens 30 Extraktionsframes sowie isoliertes Timer-Start/Pause/Deaktivieren geprüft.
 
-Vor jedem Port: Datei- und Abhängigkeitsherkunft prüfen, Lizenz bewahren, beide APIs separat kompilieren, Default-aus/Reset/Worldwechsel/Fehlerfälle testen und erst dann Registry/UI anbinden. UI-Bedienidee darf ähnlich sein; fremde Assets/Widgets werden nicht ungeprüft kopiert. Noch sind weder Donut noch alle drei Donor-Clients portiert. Keine Bypass-/Serverregel- oder Anti-Cheat-Garantie.
+Die Starttests verwenden Linux/Xvfb/Mesa-Softwaregrafik und eine isolierte Timer-Modulinstanz, keine Welt. Sie testen weder den tatsächlichen `/nova`-Chatbefehl noch In-World-HUD, F1, Welt-/Dimensions-/Disconnectwechsel, physische Tastatur/GPU, Windows/macOS-Spiel, Profile oder Signierung. **Keine Releasefreigabe/Bypass-Garantie**. Veröffentlichungsworkflows bleiben gesperrt. Weitere Details: [STATUS.md](STATUS.md).
 
-Keine eigene Backend-/Servermod. Offline/lokale Nutzung und regulärer Einzelspieler bleiben Ziele; keine Tokens/Anmeldung im neuen Core. GPL-3.0-only für eigenen Code, siehe LICENSE.
-
-## Separater echter Start-/UI-Smoke
-
-CI führt beide Ziele unter einem wegwerfbaren virtuellen Linux-Display mit expliziter Mesa-Softwaregrafik aus; beide Start-/UI-Smokes sind im Lauf [49645377736](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49645377736) erfolgreich. Manuell mit vorbereiteter Grafik und Toolchain:
+Opt-in-Smoke, nur in einer wegwerfbaren Spielinstanz und mit geeigneter Grafik ausführen:
 
 ```sh
 gradle --no-daemon -PnovaTarget=26.2 -PfoundationSmoke=true :fabric:runClient
 ```
 
-Nur dieser opt-in-Build enthält `FoundationSmoke`; eigener Build-/Runpfad, eigener NOT-A-RELEASE-JAR-Name und markierte Testmetadaten. Prüft echten Clientstart, 30 UI-Extraktionsframes und programmatischen Suchwert-Roundtrip mit leerer Registry. Kein Welt-/Tastatur-/Screenshot-/Hardware-/Signierungsnachweis. Der Test beendet die wegwerfbare Spielinstanz selbst. Nicht als Spielmod verteilen.
+Eigene Smoke-Quellen, Testmetadaten sowie getrennte Build-/Runpfade; nicht im Default-JAR enthalten. Der Test beendet seine Spielinstanz selbst. Nicht als regulären Client verteilen.
