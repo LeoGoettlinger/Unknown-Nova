@@ -158,12 +158,16 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 System.out.println("UNKNOWN_NOVA_OBSERVATION_WORLD_PASS: actual received UUID/game-mode transitions and loaded budding/cluster blocks, bounded reads/disable cleanup; disposable integrated world, not hidden-player/geode/physical-input acceptance");
                 stage="raven-independent-telemetry-and-combined-entity-glow";
                 world.getServer().runCommand("summon minecraft:cow 2 200 0");
-                world.getServer().runCommand("summon minecraft:item 1 201 -1 {Item:{id:\"minecraft:diamond\",count:1}}");
+                world.getServer().runCommand("summon minecraft:item 2 201 -2 {Item:{id:\"minecraft:diamond\",count:1},PickupDelay:32767s,NoGravity:1b}");
                 world.getServer().runCommand("summon minecraft:tnt -2 200 1 {fuse:6000}");
                 world.getServer().runCommand("effect give @a minecraft:speed 60 1 true");
                 world.getServer().runCommand("setblock 0 201 2 minecraft:obsidian");
                 world.getServer().runOnServer(server->{var player=server.getPlayerList().getPlayers().getFirst();var tool=new ItemStack(Items.IRON_PICKAXE);tool.setDamageValue(42);player.getInventory().setItem(0,tool);player.getInventory().setSelectedSlot(0);player.inventoryMenu.broadcastChanges();});
-                context.waitFor(client->{boolean mob=false,item=false,tnt=false;for(var entity:client.level.entitiesForRendering()){mob|=entity instanceof net.minecraft.world.entity.Mob;item|=entity instanceof net.minecraft.world.entity.item.ItemEntity;tnt|=entity instanceof net.minecraft.world.entity.item.PrimedTnt;}return mob && item && tnt && !client.player.getActiveEffects().isEmpty() && client.player.getInventory().getItem(0).is(Items.IRON_PICKAXE);});
+                stage="raven-fixture-receive-cow";context.waitFor(client->{for(var entity:client.level.entitiesForRendering())if(entity instanceof net.minecraft.world.entity.Mob)return true;return false;});
+                stage="raven-fixture-receive-drop";context.waitFor(client->{for(var entity:client.level.entitiesForRendering())if(entity instanceof net.minecraft.world.entity.item.ItemEntity)return true;return false;});
+                stage="raven-fixture-receive-tnt";context.waitFor(client->{for(var entity:client.level.entitiesForRendering())if(entity instanceof net.minecraft.world.entity.item.PrimedTnt)return true;return false;});
+                stage="raven-fixture-receive-effect-and-tool";context.waitFor(client->!client.player.getActiveEffects().isEmpty() && client.player.getInventory().getItem(0).is(Items.IRON_PICKAXE));
+                stage="raven-combined-entity-glow";
                 context.runOnClient(client->{
                     client.player.getInventory().setSelectedSlot(0);modules().enable("player-esp");
                     for(var entity:client.level.entitiesForRendering())if(entity instanceof net.minecraft.world.entity.Mob || entity instanceof net.minecraft.world.entity.item.ItemEntity || entity instanceof net.minecraft.world.entity.item.PrimedTnt)check(!client.shouldEntityAppearGlowing(entity),"new ESP categories default off in same canonical module");
@@ -177,6 +181,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     modules().enable("status-hud");modules().enable("tnt-timer");modules().enable("break-progress");
                     client.player.setYRot(0);client.player.setXRot(0);
                 });
+                stage="raven-telemetry-player-effect-and-fuse";
                 context.waitFor(client->!nova.telemetryFeatures().tntSamples().isEmpty() && nova.telemetryFeatures().statusLines().size()>=6 && nova.telemetryFeatures().frames("status-hud")>0 && nova.telemetryFeatures().frames("tnt-timer")>0);
                 context.runOnClient(client->{
                     var telemetry=nova.telemetryFeatures();var p=client.player;
@@ -189,6 +194,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     }
                     check(telemetry.maxEntityReads()>0 && telemetry.maxEntityReads()<=256,"TNT adapter bounds all visited entities");
                 });
+                stage="raven-natural-manual-break-stage";
                 context.getInput().holdKey(options->options.keyAttack);
                 context.waitFor(client->nova.telemetryFeatures().breakStage()>=0 && nova.telemetryFeatures().frames("break-progress")>0);
                 context.runOnClient(client->check(client.gameMode.isDestroying() && nova.telemetryFeatures().breakLines().contains(dev.unknownnova.core.features.combined.HudRules.breaking(nova.telemetryFeatures().breakStage())),"actual vanilla manual breaking stage, no speed modification"));
