@@ -44,7 +44,7 @@ final class NovaScreen extends Screen {
         search.setValue(query);
         search.setHint(Component.literal("Suche: Modul, Kategorie, Einstellung …"));
         search.setResponder(value -> { query = value; page = 0; refreshRows(); });
-        int step = Math.max(14, Math.min(24, (height - 96) / (Category.values().length + 2)));
+        int step = Math.max(14, Math.min(24, (height - 96) / (Category.values().length + (profiles == null ? 2 : 3))));
         addRenderableWidget(Button.builder(Component.literal("Alle Module"), b -> { category = null; favoritesOnly = false; page = 0; refreshRows(); }).bounds(10, 50, side - 20, step - 2).build());
         addRenderableWidget(Button.builder(Component.literal("★ Favoriten"), b -> { favoritesOnly = !favoritesOnly; page = 0; refreshRows(); }).bounds(10, 50 + step, side - 20, step - 2).build());
         int y = 50 + step * 2;

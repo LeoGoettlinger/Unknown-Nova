@@ -56,6 +56,13 @@ public final class ProfileContracts {
             manager.disableAll();check(fixture.registry.state("example")==ModuleRegistry.State.DISABLED);
             fixture.registry.enable("progress-timers");fixture.timers.start(0);byte[] running=manager.snapshot();check(Arrays.equals(running,desired));rejects(()->manager.apply(initial));check(fixture.timers.active() && fixture.timers.timers().running(0));manager.disableAll();
             manager.apply(initial);check(!fixture.timers.timers().running(0) && fixture.timers.timers().durationSeconds(0)==3600 && fixture.favorites.isEmpty());
+            var faulted=new Fixture(temp.resolve("faulted"));
+            faulted.registry.register(new ClientModule(){
+                public ModuleDefinition definition(){return new ModuleDefinition("bad","Bad","Fault fixture",Category.UTILITY,List.of());}
+                public void onEnable(ModuleScope scope){throw new IllegalStateException("Expected fixture fault");}
+            });
+            byte[] faultSnapshot=faulted.manager.snapshot();faulted.registry.enable("bad");rejects(()->faulted.manager.apply(faultSnapshot));
+            check(faulted.registry.state("bad")==ModuleRegistry.State.FAULTED && faulted.registry.failures().size()==1);
             var store=new ProfileStore(temp.resolve("profiles"));byte[] old=store.read("testing");rejects(()->store.save("testing",new byte[]{1,2},true));check(Arrays.equals(old,store.read("testing")));
             manager.save("testing",true);check(Arrays.equals(initial,store.read("testing")));
             for(int i=0;i<31;i++)store.save("profile-"+i,initial,false);
