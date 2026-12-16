@@ -44,3 +44,11 @@ View subset batch (0.2.0-port.5):
 - World Info: own Nova coordinate/dimension-scaling/local-light display, not a port of
   Donut's Spectre-derived LightDebugScanner or a spawn-safety/structure scanner.
 References/hashes/scope: provenance/view-features.json. GPL notices remain required.
+
+Progress extension (0.2.0-port.6, same canonical progress-timers identity):
+- Donut ProgressBarSettings manual completedStages (0..3), basesFound (0..999999)
+  and normalized screen-travel positioning behavior selectively adapted, MIT.
+- Own Nova progress model, editor, preview and rounded/text HUD; existing three
+  instance-owned countdowns reused. No donor ProgressBarHud, shader, texture,
+  drag/input framework, automatic base detection, profile state or disk writes.
+Exact source fingerprint and limitations: provenance/progress-milestones.json.

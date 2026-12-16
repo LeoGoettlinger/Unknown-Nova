@@ -18,7 +18,7 @@
     "auto-tool",
     "auto-respawn",
     "player-esp",
-    "progress-bar (timers only)",
+    "progress-bar (timers, manual milestones/counter and percentage-position editor)",
     "fullbright (gamma only)",
     "name-hider / hotbar-privacy (HUD suppression only)",
     "auto-totem (guarded vanilla offhand swap only)",
@@ -40,7 +40,7 @@
     "fly",
     "time-changer",
     "auto-builder",
-    "progress-milestones",
+    "progress-bar advanced appearance/drag/scale",
     "name-hider",
     "hotbar-privacy",
     "profiles"
@@ -53,7 +53,8 @@
     "shared boolean/number settings and explicit fault reset",
     "non-destructive Fabric HUD layer visibility delegation",
     "shared inventory action budget and consecutive-eligibility delays",
-    "world-info coordinates / dimension scaling / raw local light HUD"
+    "world-info coordinates / dimension scaling / raw local light HUD",
+    "manual progress editor / disabled-module HUD preview / normalized HUD positioning"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses."
 }

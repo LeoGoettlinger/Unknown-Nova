@@ -145,6 +145,46 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.waitFor(client->nova.viewFeatures().hudFrames()>hiddenFrames);
                 set("world-info","linked-position",false);set("world-info","light",false);context.waitTicks(2);
                 context.runOnClient(client->{check(nova.viewFeatures().infoLines().size()==2,"HUD optional rows disabled");modules().disable("world-info");check(nova.viewFeatures().infoLines().isEmpty(),"HUD snapshot cleared on disable");});
+                stage="manual-progress-editor-preview-and-hud";
+                context.setScreen(()->new TimerScreen(nova.registry(),nova.timerFeature()));
+                context.clickScreenButton("Fortschritt");context.waitForScreen(ProgressScreen.class);
+                context.clickScreenButton("3 / 3");
+                context.runOnClient(client->{
+                    var field=client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.EditBox.class::isInstance).map(net.minecraft.client.gui.components.EditBox.class::cast).findFirst().orElseThrow();
+                    field.setValue("7");
+                });
+                context.clickScreenButton("Setzen");
+                context.runOnClient(client->{
+                    check(nova.timerFeature().milestones().completed()==3 && nova.timerFeature().milestones().bases()==7,"editor applies manual milestone and counter");
+                    check(!nova.timerFeature().active() && !nova.timerFeature().timers().running(0),"editor never activates or starts timer");
+                    client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.EditBox.class::isInstance).map(net.minecraft.client.gui.components.EditBox.class::cast).findFirst().orElseThrow().setValue("-1");
+                });
+                context.clickScreenButton("Setzen");
+                context.runOnClient(client->{
+                    check(nova.timerFeature().milestones().bases()==7,"invalid editor counter preserves previous value");
+                    nova.timerFeature().milestones().setXPercent(100);nova.timerFeature().milestones().setYPercent(100);
+                });
+                context.clickScreenButton("Vorschau");context.waitForScreen(ProgressScreen.Preview.class);
+                context.takeScreenshot("nova-progress-preview");
+                context.runOnClient(client->check(!nova.timerFeature().active(),"preview leaves module disabled"));
+                context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE);context.waitForScreen(ProgressScreen.class);
+                context.clickScreenButton("Position zurücksetzen");
+                context.runOnClient(client->{var progress=nova.timerFeature().milestones();check(progress.xPercent()==0 && progress.yPercent()==0 && progress.completed()==3 && progress.bases()==7,"position reset preserves manual progress");});
+                context.setScreen(()->null);int timerFrames=context.computeOnClient(client->TimerHud.frames());enable("progress-timers");
+                context.waitFor(client->TimerHud.frames()>timerFrames);
+                context.runOnClient(client->{
+                    var b=nova.timerFeature().milestones().layout(client.getWindow().getGuiScaledWidth(),client.getWindow().getGuiScaledHeight());
+                    check(b.x()>=0 && b.y()>=0 && b.x()+b.width()<=client.getWindow().getGuiScaledWidth() && b.y()+b.height()<=client.getWindow().getGuiScaledHeight(),"actual progress HUD bounds in viewport");
+                    check(!nova.timerFeature().timers().running(0),"manual progress never auto-starts countdown");
+                });
+                context.takeScreenshot("nova-progress-world-hud");
+                context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitTicks(2);
+                int hiddenTimerFrames=context.computeOnClient(client->TimerHud.frames());context.waitTicks(4);
+                check(context.computeOnClient(client->TimerHud.frames())==hiddenTimerFrames,"progress HUD inherits F1 gate");
+                context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitFor(client->TimerHud.frames()>hiddenTimerFrames);
+                context.runOnClient(client->modules().disable("progress-timers"));context.waitTicks(2);
+                int disabledTimerFrames=context.computeOnClient(client->TimerHud.frames());context.waitTicks(3);
+                check(context.computeOnClient(client->TimerHud.frames())==disabledTimerFrames,"disabled progress HUD stops extraction");
                 stage="main-inventory-totem";
                 fixture(false,false,false,false,false);int before=attempts();enable("auto-totem");waitTotem();
                 check(attempts()==before+1,"one actual totem click");assertTotemServer(9,false);
@@ -212,12 +252,13 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             world=null;context.waitTicks(2);
             context.runOnClient(client->{
                 for(String id:List.of("auto-totem","auto-replenish","fullbright","zoom","world-info"))check(modules().state(id)==ModuleRegistry.State.DISABLED,"actual disconnect disables "+id);
+                check(nova.timerFeature().milestones().completed()==3 && nova.timerFeature().milestones().bases()==7,"manual progress remains session-only across disconnect");
                 check(nova.viewFeatures().infoLines().isEmpty(),"disconnect clears HUD snapshot");
                 check(NovaRendering.fov(80)==80,"disconnect restores FOV bridge");
                 check(!nova.timerFeature().timers().running(0),"actual disconnect pauses timer");
                 check(modules().failures().isEmpty(),"no module fault history");modules().disable("progress-timers");
             });
-            System.out.println("UNKNOWN_NOVA_WORLD_SMOKE_PASS: "+checks+" assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance");
+            System.out.println("UNKNOWN_NOVA_WORLD_SMOKE_PASS: "+checks+" assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation, manual progress editor/preview/HUD/F1, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance");
         }catch(Throwable error){
             System.err.println("UNKNOWN_NOVA_WORLD_SMOKE_FAIL: stage="+stage+" checks="+checks+" "+error);
             throw new AssertionError("Nova disposable world test failed at "+stage,error);

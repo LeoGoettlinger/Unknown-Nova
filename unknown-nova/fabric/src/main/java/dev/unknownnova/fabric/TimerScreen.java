@@ -33,6 +33,7 @@ final class TimerScreen extends Screen {
             label();
         }).bounds(x, 35, 200, 20).build());
         label();
+        addRenderableWidget(Button.builder(Component.literal("Fortschritt"),b->minecraft.gui.setScreen(new ProgressScreen(this,feature))).bounds(x+204,35,96,20).build());
         for (int i = 0; i < CountdownTimers.COUNT; i++) {
             final int index = i; int y = 76 + i * 42;
             EditBox duration = addRenderableWidget(new EditBox(font, x, y, 78, 20, Component.literal("Timer " + (i + 1) + " Dauer HH:MM:SS")));

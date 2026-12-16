@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "canonical_id": "progress-timers",
+  "status": "implemented manual progress extension; local source contracts passed; fresh two-target compile/runtime evidence pending",
+  "license": "MIT (Donut ProgressBarSettings behavior)",
+  "authors": "Donut Client contributors",
+  "sources": [
+    {
+      "archive": "donut-client-main.zip",
+      "path": "src/client/java/dev/donut/client/config/ProgressBarSettings.java",
+      "sha256": "506993364128206e7d77e876330f1b9e317608ec4580268a1c7010dbad6a474e"
+    }
+  ],
+  "scope": [
+    "Three ordered manually completed milestones (Overworld/Nether/End), independent manual found-base counter 0..999999. No automatic detection, dimension-change progress or scanner subscription.",
+    "Existing three countdowns remain same canonical registry entry/engine; changing progress, count or position never starts/resets a timer or enables the module.",
+    "Own native editor, preview and branded HUD, normalized X/Y percentages 0..100 fit available viewport travel; margin limited for tiny windows and contents clipped to panel. Position reset does not reset progress/count/timers.",
+    "Client-session-only manual state; disable/world-object change pause existing countdowns as before, do not silently destroy manual milestones. No profile save/load, auto-resume or import.",
+    "Own text/rounded shapes only. No donor HUD/editor/shader/texture code or assets imported, no arbitrary scale/drag/arrow controls, custom milestone names/icons/colors or animation. F1 conditions inherited from Fabric CHAT layer."
+  ],
+  "evidence": null
+}

@@ -71,7 +71,7 @@ class IndependentFoundationContracts(unittest.TestCase):
                     jar.writestr('assets/unknown-nova/lang/en_us.json','{}')
                     jar.writestr('fabric.mod.json',json.dumps(meta))
                     jar.writestr('nova-client.mixins.json',json.dumps({'required':True,'package':'dev.unknownnova.fabric.mixin','compatibilityLevel':'JAVA_25','client':['PlayerOutlineMixin','LightmapGammaMixin','CameraZoomMixin'],'injectors':{'defaultRequire':1}}))
-                    for name in ['dev/unknownnova/fabric/NovaClient.class','dev/unknownnova/fabric/NovaScreen.class','dev/unknownnova/core/ModuleRegistry.class','LICENSE','LICENSE_donut','dev/unknownnova/core/features/timers/CountdownTimers.class','dev/unknownnova/fabric/TimerScreen.class','dev/unknownnova/fabric/TimerHud.class','dev/unknownnova/fabric/UtilityModules.class','dev/unknownnova/fabric/PlatformKeys.class','dev/unknownnova/fabric/mixin/PlayerOutlineMixin.class','LICENSE_meteor','LICENSE_liquidbounce','NOTICE_clients','dev/unknownnova/fabric/VisualModules.class','dev/unknownnova/fabric/InventoryModules.class','dev/unknownnova/core/features/combined/InventoryRules.class','dev/unknownnova/fabric/mixin/LightmapGammaMixin.class','dev/unknownnova/fabric/mixin/CameraZoomMixin.class','dev/unknownnova/fabric/ViewModules.class','dev/unknownnova/core/features/combined/ViewRules.class',*extra]:jar.writestr(name,b'fixture-not-java-bytecode')
+                    for name in ['dev/unknownnova/fabric/NovaClient.class','dev/unknownnova/fabric/NovaScreen.class','dev/unknownnova/core/ModuleRegistry.class','LICENSE','LICENSE_donut','dev/unknownnova/core/features/timers/CountdownTimers.class','dev/unknownnova/fabric/TimerScreen.class','dev/unknownnova/fabric/TimerHud.class','dev/unknownnova/fabric/ProgressScreen.class','dev/unknownnova/core/features/timers/ProgressMilestones.class','dev/unknownnova/fabric/UtilityModules.class','dev/unknownnova/fabric/PlatformKeys.class','dev/unknownnova/fabric/mixin/PlayerOutlineMixin.class','LICENSE_meteor','LICENSE_liquidbounce','NOTICE_clients','dev/unknownnova/fabric/VisualModules.class','dev/unknownnova/fabric/InventoryModules.class','dev/unknownnova/core/features/combined/InventoryRules.class','dev/unknownnova/fabric/mixin/LightmapGammaMixin.class','dev/unknownnova/fabric/mixin/CameraZoomMixin.class','dev/unknownnova/fabric/ViewModules.class','dev/unknownnova/core/features/combined/ViewRules.class',*extra]:jar.writestr(name,b'fixture-not-java-bytecode')
                 if problem=='none':verify.verify(path,'26.2')
                 else:
                     with self.assertRaises(ValueError):verify.verify(path,'26.2')
@@ -265,4 +265,33 @@ class ViewFeatureContracts(unittest.TestCase):
                 self.assertEqual(hashlib.sha256((REPO/source['path']).read_bytes()).hexdigest(),source['sha256'])
         world=(ROOT/'fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['zoomSamples()>zoomBefore', 'hold-to-zoom delegates when key up','saved FOV unchanged','mouse option unchanged','world-info actual coordinates', 'HUD raw light matches actual client world','F1 inherits hidden-HUD gate','disconnect clears HUD snapshot']:
+            self.assertIn(token,world)
+
+class MilestoneFeatureContracts(unittest.TestCase):
+    def test_source_and_no_duplicate_module_or_donor_artwork(self):
+        data=json.loads((REPO/'provenance/progress-milestones.json').read_text())
+        self.assertEqual(data['canonical_id'],'progress-timers')
+        for source in data['sources']:
+            with zipfile.ZipFile(REPO/source['archive']) as archive:
+                self.assertEqual(hashlib.sha256(archive.read('donut-client-main/'+source['path'])).hexdigest(),source['sha256'])
+        bootstrap=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/NovaClient.java').read_text()
+        self.assertEqual(bootstrap.count('modules.register(timers)'),1)
+        state=(ROOT/'core/src/main/java/dev/unknownnova/core/features/timers/ProgressMilestones.java').read_text()
+        for token in ['MAX_BASES=999999','STAGES=3','Math.round(travelX*xPercent()/100)','Math.round(travelY*yPercent()/100)']:
+            self.assertIn(token,state)
+        hud=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/TimerHud.java').read_text()
+        for token in ['VanillaHudElements.CHAT','g.enableScissor(','finally{g.disableScissor();}','module.timers().formatted(i)','Funde: ']:
+            self.assertIn(token,hud)
+        screen=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/ProgressScreen.java').read_text()
+        for token in ['ClientConfig','ProgressBarShader','textures/','Files.','setCompleted(3)','modules.enable','feature.start']:
+            self.assertNotIn(token,screen)
+        self.assertIn('check.dependsOn milestoneContractTest',(ROOT/'core/build.gradle').read_text())
+        self.assertIn('dev.unknownnova.core.MilestoneContracts',(REPO/'.github/workflows/build.yml').read_text())
+
+    def test_editor_preview_and_live_hud_are_in_opt_in_probes(self):
+        smoke=(ROOT/'fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
+        for token in ['new ProgressScreen(workspace,timers)','new ProgressScreen.Preview(workspace,timers)','twelve themed screens']:
+            self.assertIn(token,smoke)
+        world=(ROOT/'fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
+        for token in ['context.clickScreenButton("Fortschritt")','editor never activates or starts timer','invalid editor counter preserves previous value','preview leaves module disabled','position reset preserves manual progress','actual progress HUD bounds in viewport','progress HUD inherits F1 gate','disabled progress HUD stops extraction','manual progress remains session-only across disconnect']:
             self.assertIn(token,world)

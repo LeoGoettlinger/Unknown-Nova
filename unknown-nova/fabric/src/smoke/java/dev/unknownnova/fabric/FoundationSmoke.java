@@ -101,6 +101,13 @@ public final class FoundationSmoke implements ClientModInitializer {
                     String id=phase==7?"zoom":"world-info";
                     var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();
                     screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);phase++;
+                }else if(phase==9 || phase==10){
+                    stage="progress-editor-and-preview";
+                    screen=phase==9?new ProgressScreen(workspace,timers):new ProgressScreen.Preview(workspace,timers);
+                    client.gui.setScreen(screen);
+                    if(phase==9 && screen.children().stream().filter(EditBox.class::isInstance).count()!=3)throw new IllegalStateException("Progress editor fields");
+                    if(timers.active())throw new IllegalStateException("Editor/preview must not enable timers");
+                    phase++;
                 }else{
                     stage="no-world-feature-lifecycle";
                     for(String id:IDS){
@@ -147,7 +154,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     if(InventoryModules.compatible(net.minecraft.world.item.ItemStack.EMPTY,net.minecraft.world.item.ItemStack.EMPTY))throw new IllegalStateException("Empty component guard");
                     if(!InventoryModules.sameStack(net.minecraft.world.item.ItemStack.EMPTY,net.minecraft.world.item.ItemStack.EMPTY))throw new IllegalStateException("Empty stack guard");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual eleven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, ten themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual eleven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, twelve themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

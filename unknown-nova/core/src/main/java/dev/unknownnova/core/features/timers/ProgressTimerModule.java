@@ -11,11 +11,13 @@ public final class ProgressTimerModule implements ClientModule {
     public static final String ID = "progress-timers";
     private final CountdownTimers timers;
     private boolean active;
+    private final ProgressMilestones milestones = new ProgressMilestones();
     private final ModuleDefinition definition = new ModuleDefinition(ID, "Progress Timers",
-        "Drei unabhängige Echtzeit-Countdowns. Start/Pause/Reset und HH:MM:SS. Keine Serverpakete.", Category.INTERFACE, List.of());
+        "Drei Echtzeit-Timer, manuelle Stufen/Funde und HUD-Position. Nur diese Sitzung; keine automatische Erkennung.", Category.INTERFACE, milestones.settings());
     public ProgressTimerModule() { this(new CountdownTimers()); }
     public ProgressTimerModule(CountdownTimers timers) { this.timers = java.util.Objects.requireNonNull(timers); }
     @Override public ModuleDefinition definition() { return definition; }
+    public ProgressMilestones milestones() { return milestones; }
     public CountdownTimers timers() { return timers; }
     public boolean active() { return active; }
     public void start(int index) { if (!active) throw new IllegalStateException("Enable module explicitly first"); timers.start(index); }
