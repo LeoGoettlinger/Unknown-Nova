@@ -40,6 +40,8 @@ def select(paths, full=False, reason='changed paths'):
             # Provenance is an executable integrity contract, not plain prose.
             if path.startswith('provenance/') and not path.endswith('.md'):
                 plan['source'] = True
+        elif path == 'raven-bS-master.zip':
+            plan['source'] = True  # retired reference archive, never a runtime/build dependency
         elif path.startswith('unknown-nova/core/src/test/java/'):
             name = Path(path).stem
             contracts.update([name] if name in CONTRACTS else CONTRACTS)
@@ -50,7 +52,7 @@ def select(paths, full=False, reason='changed paths'):
                 contracts.add('ProfileContracts')
             elif '/features/' in path and name in FEATURE_CONTRACTS:
                 contracts.add(FEATURE_CONTRACTS[name])
-                if name in ('ObservationRules.java', 'HudRules.java'):
+                if name in ('ObservationRules.java', 'HudRules.java', 'ViewRules.java'):
                     contracts.add('ProfileContracts')  # new canonical settings/favorite keys
                 if name in ('CountdownTimers.java', 'ProgressTimerModule.java', 'ProgressMilestones.java'):
                     contracts.update(['TimerContracts', 'MilestoneContracts', 'ProfileContracts'])

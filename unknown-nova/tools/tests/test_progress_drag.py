@@ -16,7 +16,7 @@ class ProgressDragContracts(unittest.TestCase):
             self.assertNotIn(token,screen)
         data=json.loads((ROOT.parent/'provenance/module-worklist.json').read_text())
         self.assertEqual(data['implemented_canonical_ids'].count('progress-timers'),1)
-        self.assertEqual(len(data['implemented_canonical_ids']),18)
+        self.assertEqual(len(data['implemented_canonical_ids']),19)
     def test_core_and_native_probe_cover_drag_lifecycle_and_explicit_profile_roundtrip(self):
         core=(ROOT/'core/src/test/java/dev/unknownnova/core/MilestoneContracts.java').read_text()
         for token in ['click/release is not a position edit','stationary axis never drifts','resize rolls back unfinished movement','Double.MAX_VALUE','Double.NaN','failed.get() instanceof IllegalStateException']:

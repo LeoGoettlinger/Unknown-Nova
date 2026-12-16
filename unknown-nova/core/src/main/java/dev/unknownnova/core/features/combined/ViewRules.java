@@ -21,6 +21,18 @@ public final class ViewRules {
         if (!Double.isFinite(x * scale) || !Double.isFinite(z * scale)) return "Umrechnung nicht verfügbar";
         return String.format(Locale.ROOT,"%s XZ %.0f / %.0f",nether?"Overworld":"Nether",Math.floor(x*scale),Math.floor(z*scale));
     }
+    public static boolean suppressMotion(boolean active,boolean selected,boolean world,boolean player){return active && selected && world && player;}
+    public static String heading(double yaw){
+        if(!Double.isFinite(yaw))return "Blick nicht verfügbar";
+        double degrees=((yaw%360)+360)%360;
+        String[] points={"Süden","Südwest","Westen","Nordwest","Norden","Nordost","Osten","Südost"};
+        return "Blick: "+points[(int)Math.floor((degrees+22.5)/45)%8]+" · "+Math.round(degrees)%360+"°";
+    }
+    public static String horizontalSpeed(double x,double z){
+        double speed=Math.hypot(x,z);
+        if(!Double.isFinite(speed) || !Double.isFinite(speed*20))return "Bewegung nicht verfügbar";
+        return String.format(Locale.ROOT,"Horizontal %.3f B/Tick (~%.2f B/s)",speed,speed*20);
+    }
     public static String light(int block, int sky) {
         if (block < 0 || block > 15 || sky < 0 || sky > 15) throw new IllegalArgumentException("Light range");
         return "Licht · Block " + block + " / Himmel " + sky;

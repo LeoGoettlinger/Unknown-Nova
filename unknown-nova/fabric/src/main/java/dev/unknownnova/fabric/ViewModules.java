@@ -3,6 +3,7 @@ package dev.unknownnova.fabric;
 import dev.unknownnova.core.*;
 import dev.unknownnova.core.features.combined.ViewRules;
 import dev.unknownnova.core.features.combined.LightSurvey;
+import dev.unknownnova.core.features.combined.HudRules;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -18,9 +19,13 @@ import net.minecraft.world.level.LightLayer;
  * No donor event bus, option mutation, chunk loads or second HUD framework.
  */
 final class ViewModules {
-    static final List<String> IDS=List.of("zoom","world-info");
+    static final List<String> IDS=List.of("zoom","world-info","camera-comfort");
     private final Minecraft mc=Minecraft.getInstance();
     private final ModuleRegistry registry;
+    private final Comfort comfort=new Comfort();
+    private int hurtSuppressed,bobSuppressed;
+    int hurtSuppressed(){return hurtSuppressed;}
+    int bobSuppressed(){return bobSuppressed;}
     private final Zoom zoom=new Zoom();
     private final WorldInfo info=new WorldInfo();
     private final KeyMapping zoomKey;
@@ -29,7 +34,7 @@ final class ViewModules {
     ViewModules(ModuleRegistry registry) {
         this.registry=registry;
         zoomKey=KeyMappingHelper.registerKeyMapping(PlatformKeys.zoom());
-        registry.register(zoom);registry.register(info);
+        registry.register(zoom);registry.register(info);registry.register(comfort);
     }
     void installRendering() {
         owner=this;
@@ -37,10 +42,14 @@ final class ViewModules {
             List<String> lines=info.lines;
             if(!info.enabled || mc.level==null || mc.player==null || lines.isEmpty())return;
             hudFrames++;
-            int y=mc.getWindow().getGuiScaledHeight()-48-lines.size()*12;
             int width=0;for(String line:lines)width=Math.max(width,mc.font.width(line));
-            NovaTheme.rounded(g,6,y-5,width+16,lines.size()*12+10,5,NovaTheme.PANEL);
-            for(String line:lines){g.text(mc.font,line,12,y,NovaTheme.TEXT);y+=12;}
+            var bounds=HudRules.panel(mc.getWindow().getGuiScaledWidth(),mc.getWindow().getGuiScaledHeight(),Math.min(320,width+16),lines.size()*12+16,info.x.value(),info.y.value());
+            g.enableScissor(bounds.x(),bounds.y(),bounds.x()+bounds.width(),bounds.y()+bounds.height());
+            try{
+                NovaTheme.rounded(g,bounds.x(),bounds.y(),bounds.width(),bounds.height(),5,NovaTheme.PANEL);
+                int y=bounds.y()+8;
+                for(String line:lines){g.text(mc.font,mc.font.plainSubstrByWidth(line,Math.max(1,bounds.width()-16)),bounds.x()+8,y,NovaTheme.TEXT);y+=12;}
+            }finally{g.disableScissor();}
         });
     }
     void closeRendering(){if(owner==this)owner=null;}
@@ -62,6 +71,20 @@ final class ViewModules {
         if(apply)active.zoomSamples++;
         return ViewRules.zoom(vanilla,apply,active.zoom.factor.value());
     }
+    static boolean suppressMotion(boolean hurt){
+        var active=owner;if(active==null)return false;
+        boolean selected=hurt?active.comfort.hurt.value():active.comfort.bob.value();
+        boolean result=ViewRules.suppressMotion(active.comfort.enabled,selected,active.mc.level!=null,active.mc.player!=null);
+        if(result){if(hurt)active.hurtSuppressed++;else active.bobSuppressed++;}
+        return result;
+    }
+    private final class Comfort extends Base {
+        final Setting<Boolean> hurt,bob;
+        Comfort(){this(Setting.flag("damage-tilt","Schadens-/Todestaumeln aus",true),Setting.flag("walking-bob","Gehwackeln aus (auch Hände)",true));}
+        Comfort(Setting<Boolean> hurt,Setting<Boolean> bob){
+            super("camera-comfort","Camera Comfort","Eigene Kamera-Ruhe: Schadens-/Todestaumeln und Geh-/Handwackeln getrennt ausblenden. Nur Rendertransformationen, kein Schadensschutz, keine gespeicherten Optionsänderungen.",hurt,bob);this.hurt=hurt;this.bob=bob;
+        }
+    }
     private abstract static class Base implements ClientModule {
         private final ModuleDefinition definition;
         boolean enabled;
@@ -81,6 +104,8 @@ final class ViewModules {
     }
     private final class WorldInfo extends Base {
         final Setting<Boolean> linked,light;
+        final Setting<Boolean> heading=Setting.flag("heading","Blickrichtung",true),speed=Setting.flag("horizontal-speed","Lokale Horizontalbewegung (nominal)",false),biome=Setting.flag("biome","Geladene Biom-ID",false);
+        final Setting<Double> x=Setting.decimal("hud-x","HUD X %",0,0,100),y=Setting.decimal("hud-y","HUD Y %",100,0,100);
         final Setting<Boolean> diagnostics;
         final Setting<Integer> radius;
         final Setting<Integer> threshold;
@@ -91,12 +116,16 @@ final class ViewModules {
         WorldInfo(Setting<Boolean> linked,Setting<Boolean> light,Setting<Boolean> diagnostics,Setting<Integer> radius,Setting<Integer> threshold){
             super("world-info","World Info","Nova-HUD: Koordinaten und lokale Lichtwerte. Sichtbar in Aufnahmen; Lichtraster nur geladene Bereiche, keine Quellen-/Spawnprognose.",linked,light,diagnostics,radius,threshold);this.linked=linked;this.light=light;this.diagnostics=diagnostics;this.radius=radius;this.threshold=threshold;
         }
+        public ModuleDefinition definition(){var base=super.definition();var settings=new ArrayList<Setting<?>>(base.settings());settings.addAll(List.of(heading,speed,biome,x,y));return new ModuleDefinition(base.id(),base.title(),base.description(),base.category(),settings);}
         public void onTick(){
             if(mc.player==null || mc.level==null){lines=List.of();survey.clear();return;}
             var p=mc.player;var level=mc.level;var pos=p.blockPosition();
             var result=new ArrayList<String>();
             result.add("UNKNOWN NOVA / "+level.dimension().identifier());
             result.add(ViewRules.position(p.getX(),p.getY(),p.getZ()));
+            if(heading.value())result.add(ViewRules.heading(p.getYRot()));
+            if(speed.value())result.add(ViewRules.horizontalSpeed(p.getDeltaMovement().x,p.getDeltaMovement().z));
+            if(biome.value())result.add("Biom: "+(level.hasChunkAt(pos)?level.getBiome(pos).unwrapKey().map(key->key.identifier().toString()).orElse("unbekannt"):"nicht geladen"));
             if(linked.value() && (level.dimension().equals(Level.OVERWORLD)||level.dimension().equals(Level.NETHER)))
                 result.add(ViewRules.linkedPosition(p.getX(),p.getZ(),level.dimension().equals(Level.NETHER)));
             // Never load/request a chunk for a HUD read; values are raw client light, not spawn prediction.

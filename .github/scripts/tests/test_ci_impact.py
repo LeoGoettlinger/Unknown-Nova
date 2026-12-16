@@ -65,6 +65,8 @@ class ImpactContracts(unittest.TestCase):
         self.assertEqual(plan['contracts'],impact.CONTRACTS)
     def test_provenance_is_checked_but_prose_does_not_rebuild(self):
         self.selected('provenance/environment-features.json',flags=['source'])
+    def test_retired_raven_archive_does_not_restart_unrelated_suites(self):
+        self.selected('raven-bS-master.zip',flags=['source'])
     def test_raven_display_policies_include_profiles_but_not_launcher(self):
         plan=self.selected('unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/HudRules.java',flags=['source','core','fabric','runtime','runtime_world'])
         self.assertEqual(plan['contracts'],['ViewContracts','ProfileContracts'])

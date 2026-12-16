@@ -63,11 +63,13 @@ final class TelemetryModules {
     }
     private final class Status extends Base {
         private final Setting<Boolean> effects,durability;
+        private final Setting<Boolean> ambient=Setting.flag("ambient-effects","Umgebungseffekte anzeigen",true);
         private final Setting<Integer> rows;
         Status(){this(Setting.flag("effects","Aktive Effekte anzeigen",true),Setting.flag("held-durability","Haltbarkeit in Haupthand",true),Setting.integer("effect-rows","Max. Effektzeilen",4,1,8));}
         Status(Setting<Boolean> effects,Setting<Boolean> durability,Setting<Integer> rows){
             super("status-hud","Status HUD","Eigene Statuskarte: Leben, Hunger/Sättigung, Rüstung und aktive Effekte. Nur Clientwerte; keine fremden Spielerzustände oder Raven-Fonts/Shader.",100,100,effects,durability,rows);this.effects=effects;this.durability=durability;this.rows=rows;
         }
+        public ModuleDefinition definition(){var base=super.definition();var settings=new ArrayList<Setting<?>>(base.settings());settings.add(ambient);return new ModuleDefinition(base.id(),base.title(),base.description(),base.category(),settings);}
         public void onTick(){
             if(!ready()){lines=List.of();return;}
             var p=mc.player;var food=p.getFoodData();var result=new ArrayList<String>();
@@ -79,7 +81,10 @@ final class TelemetryModules {
             if(durability.value() && !held.isEmpty() && held.isDamageableItem())result.add("Haupthand: "+HudRules.durability(held.getDamageValue(),held.getMaxDamage())+" % Haltbarkeit");
             if(effects.value()){
                 int count=0;
-                for(var effect:p.getActiveEffects()){
+                var sorted=p.getActiveEffects().stream().filter(effect->ambient.value() || !effect.isAmbient())
+                    .sorted(Comparator.comparingLong((net.minecraft.world.effect.MobEffectInstance effect)->effect.isInfiniteDuration()?Long.MAX_VALUE:Math.max(0,effect.getDuration()))
+                        .thenComparing(effect->effect.getEffect().value().getDisplayName().getString()).thenComparingInt(net.minecraft.world.effect.MobEffectInstance::getAmplifier)).toList();
+                for(var effect:sorted){
                     if(count++>=rows.value())break;
                     result.add(effect.getEffect().value().getDisplayName().getString()+" "+((long)effect.getAmplifier()+1)+" · "+HudRules.duration(effect.getDuration(),effect.isInfiniteDuration()));
                 }

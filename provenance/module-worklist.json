@@ -18,7 +18,8 @@
     "amethyst-scanner",
     "status-hud",
     "tnt-timer",
-    "break-progress"
+    "break-progress",
+    "camera-comfort"
   ],
   "partial_modules": [
     "sprint",
@@ -38,7 +39,8 @@
     "player-esp expanded as Entity ESP (same ID/hook; optional mobs/drops/TNT)",
     "status-hud (local status/effects/held durability text only)",
     "tnt-timer (bounded local fuse ticks; no server/minigame prediction)",
-    "break-progress (local vanilla stage bands only)"
+    "break-progress (local vanilla stage bands only)",
+    "camera-comfort (render-only damage/death tilt and walking/hand bob suppression)"
   ],
   "donut_pending": [
     "crystal-aura",
@@ -76,14 +78,17 @@
     "shared passive-observation list/history/results screen with pagination and explicit local coordinate clipboard; no auto-chat/save",
     "explicit bounded Nova-only clipboard profile export/import and create-only saved-profile copies; captured validated preview, no activation/overwrites",
     "complete workspace parent for timer command and unified Back/Escape return",
-    "shared clipped percentage-positioned passive telemetry cards; unified existing entity-glow hook instead of duplicate ESP engines"
+    "shared clipped percentage-positioned passive telemetry cards; unified existing entity-glow hook instead of duplicate ESP engines",
+    "clipped positionable World Info card with heading, local horizontal velocity and loaded biome ID",
+    "stable shortest-duration-first status effects and optional ambient filter"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
   "additional_donor": {
     "archive": "raven-bS-master.zip",
     "audit": "raven-audit.json",
     "basis": "Reference only, no license grant established; independent own implementations, not a fourth embedded framework",
-    "pending": "All unmapped Raven modules and remaining modes from the audited inventory remain open.",
-    "features": "raven-features.json"
+    "pending": "Raven full-port scope retired at user request; unmapped entries in historical audit are NOT an active Raven backlog.",
+    "features": "raven-features.json",
+    "retirement": "raven-retirement.json"
   }
 }

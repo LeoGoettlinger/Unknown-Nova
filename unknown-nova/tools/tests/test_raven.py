@@ -11,9 +11,12 @@ spec=importlib.util.spec_from_file_location('raven_audit',ROOT/'unknown-nova/too
 audit=importlib.util.module_from_spec(spec);spec.loader.exec_module(audit)
 
 class RavenDisplayContracts(unittest.TestCase):
-    def test_inventory_is_reproducible_bounded_and_does_not_claim_whole_port(self):
-        result=audit.inventory(ROOT/'raven-bS-master.zip')
-        self.assertEqual(json.loads((ROOT/'provenance/raven-audit.json').read_text()),result)
+    def test_historical_inventory_survives_explicit_archive_retirement(self):
+        result=json.loads((ROOT/'provenance/raven-audit.json').read_text())
+        self.assertFalse((ROOT/'raven-bS-master.zip').exists())
+        retired=json.loads((ROOT/'provenance/raven-retirement.json').read_text())
+        self.assertEqual(retired['archive_sha256'],result['archive_sha256'])
+        self.assertEqual(retired['status'],'removed from current tree; historical audit only')
         self.assertEqual(len(result['modules']),120)
         self.assertEqual(result['license_files'],[])
         self.assertTrue(all(len(m['sha256'])==64 for m in result['modules']))
@@ -45,7 +48,7 @@ class RavenDisplayContracts(unittest.TestCase):
         native=(FABRIC/'smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
         for marker in ('UNKNOWN_NOVA_RAVEN_WORLD_PASS','options.keyAttack','minecraft:tnt','minecraft:cow','minecraft:item','isCurrentlyGlowing()','getFuse()','getActiveEffects()','actual disconnect clears telemetry data','both telemetry cards inherit vanilla F1 hide conditions'):
             self.assertIn(marker,world)
-        for marker in ('UNKNOWN_NOVA_RAVEN_SCREEN_PASS','TelemetryModules.IDS','raven-combined-display-settings','twenty-six themed screens'):
+        for marker in ('UNKNOWN_NOVA_RAVEN_SCREEN_PASS','TelemetryModules.IDS','raven-combined-display-settings','twenty-seven themed screens'):
             self.assertIn(marker,native)
 
 if __name__=='__main__':unittest.main()

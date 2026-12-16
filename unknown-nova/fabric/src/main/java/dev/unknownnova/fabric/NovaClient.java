@@ -83,6 +83,6 @@ public final class NovaClient implements ClientModInitializer {
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new ProfileScreen(new NovaScreen(modules,timers,profiles,sounds,observations),profiles)));
             return 1;
         }))));
-        System.getLogger("UnknownNova").log(System.Logger.Level.INFO, "Independent Nova framework initialized; eighteen canonical features; minus opens the workspace. Open /nova or /nova timers.");
+        System.getLogger("UnknownNova").log(System.Logger.Level.INFO, "Independent Nova framework initialized; nineteen canonical features; minus opens the workspace. Open /nova or /nova timers.");
     }
 }

@@ -8,7 +8,8 @@
     "CameraZoomMixin",
     "VisualEnvironmentAccessor",
     "VisualTimelineMixin",
-    "VisualTimeProbeMixin"
+    "VisualTimeProbeMixin",
+    "CameraComfortMixin"
   ],
   "injectors": {
     "defaultRequire": 1

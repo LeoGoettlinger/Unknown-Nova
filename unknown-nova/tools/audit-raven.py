@@ -24,4 +24,9 @@ def inventory(path):
             relative=name[len(prefix):]
             modules.append({'path':name,'sha256':hashlib.sha256(archive.read(name)).hexdigest(),'nova_id':MAPPED.get(relative),'status':'limited independent behavior implementation; no source copied' if relative in MAPPED else 'pending; not ported'})
         return {'schema':1,'archive':path.name,'archive_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'entries':len(entries),'expanded_bytes':sum(i.file_size for i in entries),'declared_target':'Minecraft 1.8.9 / Forge / Java8 (README and build.gradle.kts)','license_files':licenses,'license_status':'No license grant established; reference only. No code/assets/dependencies/build scripts copied or run.','modules':modules,'limits':['Archive readme privacy statements are not security evidence. No upstream links or endpoints fetched.','No Raven Forge/event/mixin framework, Java scripting API, websocket/network services, shader/fonts/textures or dependencies embedded.','Mapped entries are explicitly limited original Nova implementations/comparisons, not proof of full donor parity. Raven Saturation is a color shader and is NOT represented by food saturation in Status HUD.']}
-if __name__=='__main__':print(json.dumps(inventory(ROOT/'raven-bS-master.zip'),indent=2,ensure_ascii=False))
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser(description='Optional historical offline audit; original ZIP was removed at user request. Never downloads or extracts it.')
+    parser.add_argument('archive',type=Path,help='Explicit externally supplied archive path; no automatic checkout/download')
+    args=parser.parse_args()
+    print(json.dumps(inventory(args.archive),indent=2,ensure_ascii=False))

@@ -95,6 +95,12 @@ public final class ProfileContracts {
             for(var edit:Map.of("setting.status-hud.hud-x","d:NaN","setting.status-hud.hud-y","d:100.1","setting.status-hud.effect-rows","i:9","setting.tnt-timer.range","d:0").entrySet()){
                 rejects(()->display.manager.apply(changed(desiredDisplay,edit.getKey(),edit.getValue())));check(Arrays.equals(desiredDisplay,display.manager.snapshot()));
             }
+            var comfort=Setting.flag("damage-tilt","Damage tilt",true);
+            var bob=Setting.flag("walking-bob","Walking bob",true);byte[] preComfort=display.manager.snapshot();
+            display.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("camera-comfort","Camera Comfort","Render only",Category.VISUAL,List.of(comfort,bob));}});
+            byte[] comfortDefaults=display.manager.snapshot();rejects(()->display.manager.apply(preComfort));check(Arrays.equals(comfortDefaults,display.manager.snapshot()));
+            comfort.set(false);bob.set(false);display.favorites.add("camera-comfort");byte[] wantedComfort=display.manager.snapshot();display.manager.save("comfort",false);
+            comfort.reset();bob.reset();display.favorites.clear();display.manager.load("comfort");check(Arrays.equals(wantedComfort,display.manager.snapshot()));check(display.registry.state("camera-comfort")==ModuleRegistry.State.DISABLED);
             var fixture=new Fixture(temp.resolve("profiles"));var manager=fixture.manager;
             byte[] initial=manager.snapshot();check(Arrays.equals(initial,ProfileCodec.encode(ProfileCodec.decode(initial))));
             check(!Files.exists(temp.resolve("profiles"))); // Construction/snapshot has no disk side effect.

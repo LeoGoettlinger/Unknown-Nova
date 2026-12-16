@@ -50,6 +50,13 @@ public final class ViewContracts {
         check(HudRules.durability(-1,100)==-1 && HudRules.durability(0,0)==-1);
         check(HudRules.near(4096,64) && !HudRules.near(4097,64) && !HudRules.near(Double.NaN,64) && !HudRules.near(-1,64));
         try{HudRules.panel(320,240,228,100,Double.NaN,0);throw new AssertionError("Invalid panel");}catch(IllegalArgumentException expected){checks++;}
+        for(int mask=0;mask<16;mask++)check(ViewRules.suppressMotion((mask&1)!=0,(mask&2)!=0,(mask&4)!=0,(mask&8)!=0)==(mask==15));
+        String[] cardinal={"Süden","Südwest","Westen","Nordwest","Norden","Nordost","Osten","Südost"};
+        for(int i=0;i<8;i++)for(int rotations=-10;rotations<=10;rotations++)check(ViewRules.heading(i*45+rotations*360).contains(cardinal[i]+" · "+(i*45)+"°"));
+        check(ViewRules.heading(-90).contains("Osten"));check(ViewRules.heading(22.499).contains("Süden"));check(ViewRules.heading(22.5).contains("Südwest"));
+        check(ViewRules.heading(Double.NaN).contains("nicht verfügbar"));check(ViewRules.heading(Double.POSITIVE_INFINITY).contains("nicht verfügbar"));
+        check(ViewRules.horizontalSpeed(.3,.4).equals("Horizontal 0.500 B/Tick (~10.00 B/s)"));
+        check(ViewRules.horizontalSpeed(Double.NaN,0).contains("nicht verfügbar"));check(ViewRules.horizontalSpeed(Double.MAX_VALUE,Double.MAX_VALUE).contains("nicht verfügbar"));
         System.out.println("PASS "+checks+" view policy assertions; generated FOV/light combinations, not gameplay scenarios");
     }
 }
