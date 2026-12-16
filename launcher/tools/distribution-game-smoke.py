@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import io
 import os
 from pathlib import Path
 import shutil
@@ -40,6 +41,14 @@ def prepare(bundle,probe,data,target):
         if metadata['id']!='nova-launcher-probe' or metadata['depends']['minecraft']!='='+target:raise ValueError('Wrong companion target')
         classes={n for n in names if n.endswith('.class')}
         if not classes or not any(n.endswith('/LauncherDistributionProbe.class') for n in classes) or any(not n.startswith(('dev/unknownnova/fabric/WorldInventorySmoke','dev/unknownnova/fabric/LauncherDistributionProbe')) for n in classes):raise ValueError('Companion embeds production/foreign classes')
+        nested=metadata.get('jars',[])
+        nested_names=[entry['file'] for entry in nested]
+        if len(nested_names)!=2 or len(set(nested_names))!=2:raise ValueError('Two separate test-only Fabric modules required')
+        ids=set()
+        for name in nested_names:
+            if not name.startswith('META-INF/jars/') or not name.endswith('.jar') or '..' in name or jar.getinfo(name).file_size>2*1024*1024:raise ValueError('Invalid nested test dependency')
+            with zipfile.ZipFile(io.BytesIO(jar.read(name))) as dependency:ids.add(json.loads(dependency.read('fabric.mod.json'))['id'])
+        if ids!={'fabric-client-gametest-api-v1','fabric-gametest-api-v1'}:raise ValueError('Foreign nested test dependency')
     root.mkdir(parents=True)
     (root/'distribution-owned.txt').write_bytes(OWNER)
     shutil.copytree(bundle,root/'bundle')
@@ -103,7 +112,12 @@ def run(binary,data,target,phase,bundle=None,probe=None):
     if marker.exists():raise ValueError('Refuse stale evidence')
     before=(root/'installed.json').read_bytes() if phase=='restart' else None
     env={**os.environ,'NOVA_NATIVE_SMOKE_DIR':str(data),'NOVA_NATIVE_SMOKE_PHASE':native_phase}
-    result=subprocess.run([str(binary),f'--minecraft-target={target}']+(['--offline'] if phase=='restart' else []),env=env,capture_output=True,text=True,errors='replace',timeout=1230)
+    try:
+        result=subprocess.run([str(binary),f'--minecraft-target={target}']+(['--offline'] if phase=='restart' else []),env=env,capture_output=True,text=True,errors='replace',timeout=1230)
+    except subprocess.TimeoutExpired as error:
+        log=root/'instances/default/logs/latest.log'
+        detail=log.read_text(encoding='utf-8',errors='replace')[-18000:] if log.is_file() else 'No game log; native preparation did not reach Minecraft'
+        raise RuntimeError(f'Native distribution {phase} exceeded its time budget: {detail}') from error
     (root/f'{native_phase}.log').write_text(result.stdout+'\n'+result.stderr,encoding='utf-8')
     if result.returncode or not marker.is_file():
         detail=(result.stdout+result.stderr)[-18000:]
@@ -123,4 +137,14 @@ if __name__=='__main__':
     p.add_argument('--binary',type=Path,required=True);p.add_argument('--data',type=Path,required=True)
     p.add_argument('--target',choices=TARGETS,required=True);p.add_argument('--phase',choices=['create','restart'],required=True)
     p.add_argument('--bundle',type=Path);p.add_argument('--probe',type=Path)
-    a=p.parse_args();run(a.binary,a.data,a.target,a.phase,a.bundle,a.probe)
+    a=p.parse_args()
+    try:run(a.binary,a.data,a.target,a.phase,a.bundle,a.probe)
+    except Exception as error:
+        # Test-only local accounts, no credential/environment dump. Retain bounded game
+        # diagnostics as annotations when artifact/log blob hosts cannot be read locally.
+        if os.environ.get('GITHUB_ACTIONS')=='true':
+            text=str(error)[-24000:]
+            for start in range(0,len(text),3000):
+                part=text[start:start+3000].replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+                print('::error::'+part,flush=True)
+        raise

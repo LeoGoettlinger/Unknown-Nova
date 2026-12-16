@@ -2,6 +2,7 @@
 import copy
 import importlib.util
 import json
+import io
 from pathlib import Path
 import tempfile
 import unittest
@@ -18,7 +19,12 @@ class DistributionGameChecks(unittest.TestCase):
         manifest={'minecraft':target,'fabric_loader':probe.TARGETS[target],'version':'0.2.0-test','sequence':7,'files':files,'java_packages':[{'os':'linux','arch':'x64','sha256':'a'*64}]}
         probe.write_json(bundle/'unknown-nova-release.json',manifest)
         with zipfile.ZipFile(jar,'w') as z:
-            z.writestr('fabric.mod.json',json.dumps({'id':'nova-launcher-probe','depends':{'minecraft':'='+target}}))
+            nested=[]
+            for name in ['fabric-client-gametest-api-v1','fabric-gametest-api-v1']:
+                buf=io.BytesIO()
+                with zipfile.ZipFile(buf,'w') as dep:dep.writestr('fabric.mod.json',json.dumps({'id':name}))
+                path='META-INF/jars/'+name+'.jar';nested.append({'file':path});z.writestr(path,buf.getvalue())
+            z.writestr('fabric.mod.json',json.dumps({'id':'nova-launcher-probe','depends':{'minecraft':'='+target},'jars':nested}))
             z.writestr('dev/unknownnova/fabric/LauncherDistributionProbe.class',b'fixture')
         return bundle,jar
     def evidence(self,root,target,phase):

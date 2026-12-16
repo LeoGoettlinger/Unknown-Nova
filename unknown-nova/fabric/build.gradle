@@ -86,14 +86,33 @@ sourceSets {
         compileClasspath = sourceSets.main.output + sourceSets.main.compileClasspath
     }
 }
+// Fabric deliberately excludes the two gametest APIs from the published aggregate
+// JAR (they are dev-only POM dependencies). Nest their exact resolved versions in
+// the TEST companion, not the actual client or the managed fabric-api.jar.
+def launcherTestModules = providers.provider {
+    configurations.compileClasspath.resolvedConfiguration.resolvedArtifacts.findAll {
+        it.moduleVersion.id.group == 'net.fabricmc.fabric-api' &&
+            it.name in ['fabric-client-gametest-api-v1', 'fabric-gametest-api-v1']
+    }.collect { it.file }
+}
 tasks.named('processLauncherProbeResources') {
     inputs.property('target', target)
+    inputs.files(launcherTestModules)
     filesMatching('fabric.mod.json') { expand(target: target) }
+    doLast {
+        def modules = launcherTestModules.get()
+        if (modules.size() != 2) throw new GradleException('Exactly two pinned test-only Fabric gametest modules required')
+        def path = destinationDir.toPath().resolve('fabric.mod.json').toFile()
+        def json = new groovy.json.JsonSlurper().parse(path)
+        json.jars = modules.collect { [file: 'META-INF/jars/' + it.name] }
+        path.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json))
+    }
 }
 tasks.register('launcherProbeJar', Jar) {
     dependsOn tasks.named('launcherProbeClasses')
     archiveFileName = 'nova-launcher-probe.jar'
     destinationDirectory = layout.buildDirectory.dir('launcher-probe')
     from sourceSets.launcherProbe.output
+    from(launcherTestModules) { into 'META-INF/jars' }
     from(rootProject.file('LICENSE'))
 }
