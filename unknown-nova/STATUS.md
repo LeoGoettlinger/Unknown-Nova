@@ -1,26 +1,31 @@
-# Fortschritts-HUD jetzt direkt ziehbar
+# Fortschritts-HUD: präzise verschieben und optional einrasten
 
 **Bedienung:** `-` → **Progress Timers → Details → Fortschritt → Vorschau**.
-HUD-Karte mit der linken Maustaste am gewünschten Griffpunkt ziehen. Loslassen
-übernimmt die Position für die Sitzung; über die vorhandenen Profile ausdrücklich
-speichern. Ein bloßer Klick ändert keine Prozentwerte. X/Y-Prozentfelder bleiben
-als Alternative erhalten, Profilformat/Setting-Schlüssel unverändert.
+- **Linke Maustaste ziehen:** frei positionieren; der Griffpunkt bleibt erhalten.
+- **Pfeiltasten:** 1 logischer GUI-Pixel; **Shift+Pfeiltasten:** 10.
+- **Shift beim Ziehen halten:** an Rand oder Mitte des verfügbaren
+  Bildschirmbereichs einrasten. Magnetband maximal 6 GUI-Pixel, in kleinen
+  Bereichen kleiner. Ohne Shift kein Einrasten; Shift-Klick allein ändert nichts.
 
-Der Zug bleibt im verfügbaren Bildschirmbereich. Esc/Schließen, Screenwechsel,
-Resize und Fokusverlust verwerfen nur den unfertigen Zug; ein zuvor abgeschlossener
-Zug bleibt erhalten. Keine Modulaktivierung, Timerstarts oder automatische Speicherung.
-Eigener Controller im bestehenden Modul, kein neuer Donor-HUD-/Layout-Unterbau.
-Scale, Snapping, frei benannte Stufen und weitere Donor-Funktionen bleiben offen.
+Loslassen übernimmt den Zug für die Sitzung. Esc/Schließen, Screenwechsel,
+Resize und Fokusverlust verwerfen nur den unfertigen Zug. Während des Ziehens
+ändern Pfeiltasten nichts. X/Y-Prozentfelder bleiben als Alternative erhalten.
+Dauerhaft über die vorhandenen Profile **ausdrücklich speichern**; kein neues
+Profilformat, keine automatische Speicherung, Modulaktivierung oder Timerstarts.
+Skalierung, Raster-/Mehr-HUD-Einrasten und freie Gestaltung bleiben offen.
 
-[Gezielte CI 49874857018](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49874857018),
-Quellstand `232f93300126e452b5d46adff432339b45f01b2e`: **7 ausgewählte Jobs erfolgreich**.
-Nur Timer-, Milestone- und Profilverträge ausgeführt; beide Builds/JAR-Grenzen und
-native No-World-Vorschauprüfungen grün. Beide eigenen Drag-PASS-Marker separat aus
-den Annotationen gelesen. Synthetische Aufrufe der echten Screen-Maushandler,
-**keine physische Maus-/DPI-/GPU-/Fokusverlust-Abnahme**. Profiltests prüfen
-Rollback sowie ausdrücklich gespeicherte/erneut geladene Positionswerte.
-Inventar-/Server-Welten, Installer und Launcher-Spieltests bewusst übersprungen.
-Kein neuer vollständiger Modulport oder Produktionsrelease daraus abgeleitet.
+[Gezielte CI 49879372789](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49879372789),
+Quellstand `3cc10a12dd1d670d161330c1bf6ae55550a96dd8`: **7 ausgewählte Jobs erfolgreich**.
+Nur Timer-, Milestone- und Profilverträge (45/33.204/89 Assertions, vorwiegend
+Geometriekombinationen, keine entsprechenden Gameplay-Szenarien), beide
+Builds/JAR-Grenzen und native No-World-Vorschauprüfungen für **26.2 und 26.3**.
+Precision- und Drag-PASS-Marker aus beiden Check-Annotationen separat gelesen.
+Lokal 7 gezielte Progress-/Profil-Quellprüfungen bestanden. Profilverträge prüfen
+auch explizites Speichern/Neuladen nach Einrasten und Tastaturverschiebung.
+Synthetische Aufrufe der echten Screen-Eingabehandler, **keine physische
+Tastatur-/Maus-/DPI-/GPU-/Fokusverlust-Abnahme**. Nicht betroffene Inventar-/Server-
+Welten, Installer und Launcher-Spieltests bewusst übersprungen.
+Kein vollständiger Donorport oder Produktionsrelease daraus abgeleitet.
 
 ---
 

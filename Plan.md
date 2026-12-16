@@ -3,7 +3,7 @@
 - Pfeiltasten verschieben die Vorschau um 1 logischen GUI-Pixel, Shift+Pfeile um 10. Während eines laufenden Mauszuges keine vermischten Tastatureingriffe; Ctrl/Alt bleiben delegiert.
 - Shift+Ziehen rastet an Rand/Mitte ein: maximal 6 GUI-Pixel Magnetband, bei sehr kurzen Achsen proportional kleiner; gleiche Distanz deterministisch zur kleineren Prozentposition. Keine implizite Magnetwirkung ohne Shift.
 - Shift-Klick ohne Zug bleibt wirkungslos; Mitte wird exakt als 50 % gespeichert. Keine neuen Settings-/Profilfelder, automatische Speicherung oder Timeraktivierung.
-- Gezielte Vorprüfung: 7 Progress-/Profil-Quellprüfungen bestanden. Neue Core-/native UI-Nachweise für beide Zielversionen ausstehend; keine erneuten Inventar-/Server-Welten, Launcher-, Installer- oder CDN-Tests.
+- Gezielt bestanden: 7 Progress-/Profil-Quellprüfungen; [CI 49879372789](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49879372789), Quellstand `3cc10a1`: 7 ausgewählte Jobs erfolgreich. Nur Timer-/Milestone-/Profilverträge (45/33204/89 Assertions), beide Builds/JAR-Grenzen und beide nativen No-World-UI-Pfade. Precision- und Drag-PASS-Marker jeweils für 26.2 und 26.3 separat gelesen. Synthetische Handleraufrufe, keine physische Tastatur-/Maus-/DPI-Abnahme. Keine erneuten Inventar-/Server-Welten, Launcher-, Installer- oder CDN-Tests.
 - Skalierung, freie Gestaltung und Raster-/Mehr-HUD-Layout bleiben offen. Weiterhin 13 kanonische begrenzte Einträge, kein vollständiger Donorport.
 
 ---
