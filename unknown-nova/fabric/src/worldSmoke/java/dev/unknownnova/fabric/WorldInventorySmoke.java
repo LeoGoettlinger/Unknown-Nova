@@ -60,6 +60,14 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
         context.waitTick();world.getConnection().waitForClientboundPackets();
         context.runOnClient(client->{
             client.player.getInventory().setSelectedSlot(0);
+            check(shield?client.player.getOffhandItem().is(Items.SHIELD):client.player.getOffhandItem().isEmpty(),"client received authoritative offhand fixture");
+            check(client.player.getInventory().getItem(0).is(selectedTotem?Items.TOTEM_OF_UNDYING:Items.BLAZE_ROD),"client received authoritative selected-slot fixture");
+            if(hotbarTotem)check(client.player.getInventory().getItem(5).is(Items.TOTEM_OF_UNDYING),"client received hotbar reserve");
+            if(refill){
+                check(client.player.getInventory().getItem(1).is(Items.STONE) && client.player.getInventory().getItem(1).getCount()==4,"client received low refill target");
+                check(client.player.getInventory().getItem(9).getCount()==64,"client received reserve count");
+                check((client.player.getInventory().getItem(9).get(DataComponents.CUSTOM_NAME)!=null)==namedOnly,"client received reserve components");
+            }else if(!hotbarTotem && !selectedTotem)check(client.player.getInventory().getItem(9).is(Items.TOTEM_OF_UNDYING),"client received main reserve");
             check(client.player.inventoryMenu.getCarried().isEmpty(),"fixture cursor must be empty");
             check(client.player.containerMenu==client.player.inventoryMenu,"fixture must be own menu");
             check(client.isWindowActive() && !client.isPaused(),"Fabric test window must be focused/unpaused");
@@ -92,9 +100,10 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             try(var created=context.worldBuilder().create()){
                 world=created;
                 world.getServer().runCommand("gamemode survival @a");
+                world.getConnection().waitForClientboundPackets();
                 context.waitFor(client->client.player!=null && client.level!=null && client.gui.screen()==null);
                 context.waitTicks(3);
-                context.runOnClient(client->{for(var d:modules().definitions())check(modules().state(d.id())==ModuleRegistry.State.DISABLED,"default off on world join: "+d.id());});
+                context.runOnClient(client->{check(!client.player.isCreative() && !client.player.isSpectator() && client.player.isAlive(),"actual survival fixture");for(var d:modules().definitions())check(modules().state(d.id())==ModuleRegistry.State.DISABLED,"default off on world join: "+d.id());});
                 stage="main-inventory-totem";
                 fixture(false,false,false,false,false);int before=attempts();enable("auto-totem");waitTotem();
                 check(attempts()==before+1,"one actual totem click");assertTotemServer(9,false);
@@ -106,6 +115,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 stage="selected-main-hand-protection";
                 fixture(false,true,false,false,false);before=attempts();enable("auto-totem");context.waitTicks(12);
                 check(attempts()==before,"never take selected main-hand totem");
+                world.getServer().runOnServer(server->{var p=world.getConnection().getServerPlayer();check(p.getInventory().getItem(0).is(Items.TOTEM_OF_UNDYING) && p.getOffhandItem().isEmpty(),"server selected totem remains in main hand");});
                 stage="hotbar-source-and-opt-out";
                 fixture(true,false,false,false,false);before=attempts();set("auto-totem","include-hotbar",false);enable("auto-totem");context.waitTicks(12);
                 check(attempts()==before,"hotbar opt-out");set("auto-totem","include-hotbar",true);waitTotem();assertTotemServer(5,false);
@@ -134,7 +144,8 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 fixture(false,false,false,false,false);before=attempts();
                 context.setScreen(()->new NovaScreen(nova.registry(),nova.timerFeature()));enable("auto-totem");context.waitTicks(12);
                 check(attempts()==before,"nonpausing Nova screen must block clicks");context.setScreen(()->null);
-                context.getInput().holdKey(options->options.keyUse);context.waitTicks(12);
+                context.getInput().holdKey(options->options.keyUse);
+                context.runOnClient(client->check(client.options.keyUse.isDown(),"actual synthetic held-use key state"));context.waitTicks(12);
                 check(attempts()==before,"held use must block clicks");context.getInput().releaseKey(options->options.keyUse);waitTotem();assertTotemServer(9,false);
                 stage="shared-budget-live-ticks";
                 fixture(false,false,false,true,false);
@@ -155,7 +166,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.getInput().pressKey(context.computeOnClient(client->nova.workspaceBinding()));context.waitForScreen(NovaScreen.class);
                 context.takeScreenshot("nova-world-workspace");context.setScreen(()->null);
                 stage="disconnect-cleanup";
-                context.runOnClient(client->{modules().enable("auto-totem");modules().enable("auto-replenish");modules().enable("fullbright");nova.timerFeature().timers().setDurationSeconds(0,60);modules().enable("progress-timers");nova.timerFeature().start(0);});
+                context.runOnClient(client->{modules().enable("auto-totem");modules().enable("auto-replenish");modules().enable("fullbright");nova.timerFeature().timers().setDurationSeconds(0,3600);modules().enable("progress-timers");nova.timerFeature().start(0);check(nova.timerFeature().timers().running(0),"timer running before disconnect");});
             }
             world=null;context.waitTicks(2);
             context.runOnClient(client->{
