@@ -1,3 +1,18 @@
+# Neuer Nachweis: entbehrliche Einzelspieler-Testwelt (weiter 0.2.0-port.4)
+
+**[CI 49743898567](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49743898567), Quellstand `977c6471e3291d730809bc27e950407b687c30eb`: alle sechs Jobs erfolgreich.** Beide Zielversionen **26.2 und 26.3** bestehen zusätzlich zum bisherigen No-World-Smoke jeweils **116 Welt-Assertions**. Beide PASS-Marker je Runtime-Job wurden in den Check-Annotationen nachgelesen. Keine neuen Module in diesem Prüfschritt.
+
+- Tatsächliche Vanilla-SWAPs aus normalen Nova-Clientticks, mit separaten Prüfungen des autoritativen integrierten Servers: Totem aus Hauptinventar/Hotbar, belegte Offhand standardmäßig erhalten bzw. Schild bei Opt-in zurücktauschen, ausgewähltes Haupt-Hand-Totem erhalten.
+- Echte verbindungsgebundene ItemStacks: Mengen-/Komponentenvergleich, benannte Reserve ablehnen, Replenish 4/64 tauschen und benannten 64er-Stapel erhalten; Gesamtmenge **132** serverseitig unverändert.
+- Tatsächliches Nova-Fenster und synthetisch gehaltenes Benutzen blockieren Aktionen; Tick-Beobachter bestätigt höchstens einen Versuch/Tick, Totem-Priorität und anschließendes Replenish ohne Verhungern.
+- Synthetisches Minus-Eingabeereignis öffnet Nova im Titel und in der Welt. Screenshots als CI-Diagnose gespeichert, **kein Bildvergleich oder physischer Tastaturnachweis**. Tatsächlicher Disconnect deaktiviert beide Inventarmodule und Fullbright, pausiert einen nachweislich laufenden Timer; keine Modulfehler.
+- Test nur mit `-PworldSmoke=true`, eigener Build-/Run-Pfad und NOT-A-RELEASE-Archiv; Testklassen im Default-JAR verboten. Ausschließlich frische entbehrliche Einzelspielerwelt, kein eigener Backend-/dedizierter Server-/Servermod-Release. Fabric 26.2 bietet keine neueren Paket-Barrieren: echte Ticks abwarten und Serverzustand separat prüfen, keine Bestätigung vortäuschen.
+- Weiter offen: Totem-Pop/Schaden/Kampf, externe Server/Lag/Abweisungen, geöffnete Container/nichtleerer Cursor/Fokusverlust/Dimension/zweite Welt, übrige Module im Spiel sowie HUD-/Lightmap-Bildabnahme, Hardware/Windows/macOS und Release. **Kein Schutzversprechen vor Tod/Itemverlust und keine Gesamtfreigabe.**
+
+Lokal **22 Client-Python- und 124 Launcher-Tests** erfolgreich; Java-/Spieltests unter CI-JDK 25. Quellen und präzise Abgrenzung: `provenance/inventory-features.json` → `disposable_world_evidence`. Die folgenden älteren Abschnitte bleiben historische Nachweise ihres jeweiligen Standes.
+
+---
+
 # Inventarblock 0.2.0-port.4
 
 - Implementiert: Auto Totem (vorsichtiger normaler Offhand-SWAP) und Auto Replenish (vorhandene kleine Hotbar-Stapel gegen größere identische Hauptinventar-Reserven tauschen). Zusammen neun kanonische Einträge. Beide neue Module standardmäßig aus, bei Weltobjektwechsel deaktiviert.

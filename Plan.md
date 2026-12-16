@@ -1,3 +1,13 @@
+# Fortsetzung: verbundene Einzelspieler-Inventarprüfung
+
+- [x] Opt-in-Test mit frischer entbehrlicher Welt, isolierten Pfaden/Metadaten und Ausschluss der Testklassen aus dem Default-JAR ergänzen.
+- [x] Beide Zielversionen: echte normale SWAPs, Totem-Quellen/Offhandschutz, komponentensicheres Replenish/Itemerhalt serverseitig, GUI-/Benutzen-Sperre, gemeinsames Tickbudget/Priorität testen.
+- [x] Synthetisches Minus im Titel und im Spiel, tatsächlicher Disconnect samt Inventar-/Fullbright-Deaktivierung und Timerpause prüfen.
+- [x] Je 116 Welt-Assertions plus bestehende Core-/No-World-/Build-/Paketprüfungen: [CI 49743898567](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49743898567), Quellstand `977c6471e3291d730809bc27e950407b687c30eb`, alle 6 Jobs erfolgreich. Lokal 22 Client-Python + 124 Launcher-Python grün.
+- [ ] Totem-Pops/Schaden, offene Container/nichtleerer Cursor/Fokus-/Dimensionswechsel/zweite Welt, weitere Module/Modi und visuelle/physische Abnahme ergänzen. Externe Server und Release ausdrücklich noch nicht freigegeben.
+
+---
+
 # Fortsetzung: gemeinsamer Inventarblock
 
 - [x] Auto Totem aus Donut/Meteor/LiquidBounce zu einem vorsichtigen SWAP-Teilmodul zusammenführen.
