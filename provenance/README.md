@@ -1,4 +1,12 @@
-# Kombinierter Modulblock 0.2.0-port.2
+# Aktuelle Fortsetzung: visueller Block 0.2.0-port.3
+
+Zwei weitere kanonische Teilmodule: **Fullbright** (Gamma-only) und **HUD Privacy** (ausgewählte ganze HUD-Layer ausblenden). Jetzt sieben Einträge und genau zwei freigegebene Render-Mixins: PlayerOutlineMixin sowie LightmapGammaMixin. Keine gespeicherten Gamma-Optionen, Trankeffekte, Inventar-/Scoreboard-Daten oder Weltzeit geändert. Privacy ist **kein umfassender Name-/Anonymitätsschutz**: Chat/Hände/Inventar bleiben sichtbar. Quellen, Hashes, Lizenz- und Funktionsgrenzen stehen in [visual-features.json](visual-features.json). Kein fremder Blur, Namenssanitizer, Shader oder Clientframework importiert.
+
+Die Nachweise des Fünf-Modul-Blocks unten sind historisch; für die Fortsetzung werden eigene Nachweise geführt. [CI 49736044719](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49736044719), Quellstand `3ef0e16a6940b495b717aaec9467cd0fdf9745e9`: alle sechs Jobs erfolgreich. Erweiterte Prüfabdeckung: sieben Einträge/default-off, sechs native Screens je 30 Frames, Lightmap-Mixin-Laden, Gamma-Bridge/Settings ohne Optionsänderung sowie selektive HUD-Delegation und simuliertes Cleanup. Das ersetzt keinen tatsächlichen Welt-/GPU-/F1-/Anonymitätsnachweis.
+
+---
+
+# Vorheriger kombinierter Modulblock 0.2.0-port.2
 
 Die frühere Null-Port-Grenze unten ist **historisch**. Aktuell sind fünf kanonische Teilmodule registriert: Timer sowie Sprint, Auto Tool, Auto Respawn und Player ESP. Quellen/Hashes, Funktionsgrenzen und GPL-Herkunft der vier neuen Zusammenführungen: [combined-features.json](combined-features.json). Noch offene Donut-/Meteor-/LiquidBounce-Funktionen: [module-worklist.json](module-worklist.json). Kein vollständiger Clientimport, keine automatisierte Namensgleichheits-Fusion und keine fremden Laufzeitframeworks.
 

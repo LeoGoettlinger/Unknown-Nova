@@ -1,8 +1,19 @@
 # Unknown Nova · kombinierter Modulblock
 
-Version **0.2.0-port.2**, Minecraft **26.2** und **26.3** als getrennte Builds.
+Version **0.2.0-port.3**, Minecraft **26.2** und **26.3** als getrennte Builds.
 
 **Das eigene Nova-Framework bleibt die Basis.** Der vom Nutzer erneut auf `main` hochgeladene Donut-Quellstand ist Referenz, keine Gradle-Abhängigkeit und kein vollständig eingebundener Quellbaum. Begrenzte abgeleitete Donor-Bestandteile sind laut aktueller Nutzerpräzisierung erlaubt, nicht aber die alte Clientbasis als Unterbau. Herkunft/Lizenzen werden nicht durch Löschen anderer Kopien gegenstandslos.
+
+## Neuer visueller Block (0.2.0-port.3)
+
+Zwei weitere kanonische Teilmodule, insgesamt **sieben**:
+
+- **Fullbright:** Gamma nur beim Auslesen für die Lightmap ändern, Stärke 1–1000 (Standard 16). Die gespeicherte Minecraft-Helligkeit bleibt unverändert; keine Night-Vision-/Trankeffekte, Luminance-/Xray-Modi oder Shader importiert. Pflicht-Mixin exakt auf den Gamma-Konvertierungsaufruf im Lightmap-Extractor begrenzt. Beim Deaktivieren gilt sofort wieder die ursprüngliche Gamma-Rückgabe; Weltobjektwechsel deaktiviert.
+- **HUD Privacy:** wahlweise Hotbar samt Itemname/Spectator-Menü, vollständiges Scoreboard und Spielerliste unterdrücken. Originale Fabric-HUD-Layer bleiben mit ihren IDs/Reihenfolge/F1-Bedingungen erhalten; ausgeschaltet wird an die zuvor registrierte Zeichenfunktion delegiert, nichts am Inventar/Scoreboard geändert. Kein Blur oder echter NameProtect-Port. **Chat, Hände/Modelle, Inventarfenster, Tooltips außerhalb dieser HUD-Layer, Screenshots anderer Clients und Netzwerkdaten bleiben ungeschützt. Keine Anonymitätsgarantie.** Warnung auch im Einstellungsfenster.
+
+Beide starten aus. Quellen/Hashes/Teilumfang: [visual-features.json](../provenance/visual-features.json). Frühere Nachweise unten gelten nur für ihren bezeichneten Quellstand. **Frischer vollständiger Nachweis:** [CI 49736044719](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49736044719), Quellstand `3ef0e16a6940b495b717aaec9467cd0fdf9745e9`, **6/6 Jobs erfolgreich**. Beide Builds/JAR-Prüfungen, 42 Framework-, 45 Timer-, 57 kombinierte und 31 visuelle Regelprüfungen. Beide echten Minecraft-Starts prüfen alle sieben Einträge/default-off/Suchen, sechs native Screens je mindestens 30 Extraktionsframes, Pflicht-Mixin-Anwendung beim Laden des Lightmap-Extractors, Gamma-Bridge samt Setting-Publikation/Erhalt der gespeicherten Helligkeit sowie selektive HUD-Delegation an gezählte Test-Zeichenfunktionen und simuliertes Cleanup. Lokal 16 Client-Python- und 124 Launcher-Tests erfolgreich.
+
+**Grenzen:** keine tatsächliche In-World-Lichtmap-/HUD-/Privacy-/F1-Bildprüfung, keine echten Weltübergänge, physische Tastatur, Fremdmod-Kompatibilität oder vollständige visuelle/fokusbezogene Abnahme. Linux/Xvfb/Mesa statt Hardware-/Windows-/macOS-Spielnachweis. Ein vorheriger 26.3-Lauf scheiterte vor Minecraft beim APT-Anzeigesetup; Paketdownload-Retries und begrenzte Fehlerdiagnostik wurden ergänzt. Die vollständige frische CI oben ist grün. Keine Welt-/Releasefreigabe.
 
 ## Minus-Taste, Oberfläche und kombinierte Module
 
@@ -17,10 +28,12 @@ Eigene Donut-inspirierte dunkle/violette Panels und gerundete Karten, Kategorien
 | Auto Respawn | Verzögerte einmalige Respawn-Anfrage je Todesscreen, Hardcore ausgeschlossen |
 | Player ESP | Lokaler Vanilla-Player-Outline mit Reichweite/optional Unsichtbaren, keine Box-/Shader-/Farbmodi |
 | Progress Timers | Drei Countdowns wie unten beschrieben |
+| Fullbright | Render-Gamma ohne gespeicherte Optionen/Trankeffekte |
+| HUD Privacy | Ausgewählte vollständige HUD-Layer unterdrücken, kein umfassender Namensschutz |
 
 Neue Module starten aus und werden beim Weltobjektwechsel deaktiviert. Der eine ausdrücklich freigegebene Outline-Mixin verändert lokale Renderabfragen, keine Entity-/Serverflags. Das ist **nicht der vollständige Port aller Donut-/Meteor-/LiquidBounce-Module oder Modi**. Quellen/Hashes/Grenzen: [combined-features.json](../provenance/combined-features.json); offener Rest: [module-worklist.json](../provenance/module-worklist.json). GPL-Lizenzen und Urheberhinweise werden mitgepackt.
 
-**Frische Nachweise dieses Blocks:** [CI 49732211602](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49732211602), Quellstand `477d35064e06fd8f3856184e16ec72fab7bd5833`: **6/6 erfolgreich**. 42 Framework-, 45 Timer- und 57 kombinierte Modulregel-Prüfungen; beide Builds und strenge JAR-Prüfungen. Beide echten Minecraft-Starttests verwenden den tatsächlichen Nova-Bootstrap und prüfen fünf Registrierungen/default-off, synthetisches Minus-Keymapping-Öffnen, alle fünf Suchergebnisse und Workspace/Timer/Boolean-/Zahleneinstellungen über je 30 Extraktionsframes sowie Aktivieren/Ticken/Deaktivieren ohne Welt. Lokal zusätzlich 12 Client-Python- und 124 Launcher-Tests erfolgreich.
+**Historische Nachweise des vorherigen Fünf-Modul-Blocks (0.2.0-port.2):** [CI 49732211602](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49732211602), Quellstand `477d35064e06fd8f3856184e16ec72fab7bd5833`: **6/6 erfolgreich**. 42 Framework-, 45 Timer- und 57 kombinierte Modulregel-Prüfungen; beide Builds und strenge JAR-Prüfungen. Beide echten Minecraft-Starttests verwenden den tatsächlichen Nova-Bootstrap und prüfen fünf Registrierungen/default-off, synthetisches Minus-Keymapping-Öffnen, alle fünf Suchergebnisse und Workspace/Timer/Boolean-/Zahleneinstellungen über je 30 Extraktionsframes sowie Aktivieren/Ticken/Deaktivieren ohne Welt. Lokal zusätzlich 12 Client-Python- und 124 Launcher-Tests erfolgreich.
 
 Zwei während der Prüfung gefundene Fehler wurden korrigiert: genaue Lokalisierungsverzeichnisse in der JAR-Allowlist und Verarbeitung von Keymapping-Klicks beim Vanilla-Titelbildschirm-Fallback ohne Welt. **Nicht nachgewiesen:** echte physische Minus-Taste/Titel-Keyboardevent, Welt-/Inventar-/Tod-/Hardcore-Verhalten, Outline/HUD/F1, reale GPU und vollständige visuelle/fokusbezogene Abnahme auf allen GUI-Skalierungen. Keine Releasefreigabe oder Bypass-Garantie. Vollständiger Testumfang: [combined-features.json](../provenance/combined-features.json).
 
@@ -42,7 +55,7 @@ Zwei während der Prüfung gefundene Fehler wurden korrigiert: genaue Lokalisier
 ## Architektur
 
 - `core`: Java 25 ohne Minecraft/Fabric. Lifecycle, stabile kanonische Modul-IDs, typisierte Settings, begrenzte Eventverteilung, client-thread-gebundene Ressourcen und Metadatensuche. `features/timers` enthält die isolierte Timer-Adaption.
-- `fabric`: dünner Adapter, native Such-/Kategorieoberfläche, Timer-Controls und HUD über die Fabric-HUD-API. Der HUD-Layer erbt die Vanilla-Hidden-Bedingung (F1). Tatsächlicher In-World-Nachweis steht noch aus.
+- `fabric`: native Such-/Kategorie-/Einstellungsoberfläche, Timer-HUD, Utility-Adapter sowie zwei gezielt begrenzte Render-Hooks (Player-Outline, Lightmap-Gamma) und nichtdestruktive Privacy-HUD-Wrapper. Der HUD-Layer erbt die Vanilla-Hidden-Bedingung (F1). Tatsächlicher In-World-Nachweis steht noch aus.
 - Registry verhindert doppelte IDs; Fehler führen zu Deaktivierung/LIFO-Cleanup, nicht zu stillen Wiederholungen. Keine Sandbox für fremden bösartigen Code.
 - Countdown-Parsing und monotones Timerverhalten aus Donut unter MIT adaptiert. Dessen globaler Konfigurationsbaum/WeakHashMap-Singleton und GUI/HUD nicht übernommen. Hinweise in **LICENSE_donut**, Paket GPL-3.0-only + MIT-Teile.
 - Konkrete Datei-/Hash-/Lizenzentscheidungen: [donut-ports.json](../provenance/donut-ports.json). Das ursprüngliche `donut-audit.json` bleibt ein historischer Ausschlussstand, keine heutige globale Importfreigabe.
@@ -61,7 +74,7 @@ python3 tools/verify-foundation.py --target 26.3
 python3 -m unittest discover -s tools/tests -v
 ```
 
-Ausgaben: `fabric/build/{26.2,26.3}/libs/unknown-nova-0.2.0-port.2+mc{target}.jar`. Kein Universal-JAR. Exakte Minecraft-/API-Metadaten; Loader/API für 26.2: 0.19.3 / 0.155.2+26.2, für 26.3: 0.20.1 / 0.169.0+26.3.
+Ausgaben: `fabric/build/{26.2,26.3}/libs/unknown-nova-0.2.0-port.3+mc{target}.jar`. Kein Universal-JAR. Exakte Minecraft-/API-Metadaten; Loader/API für 26.2: 0.19.3 / 0.155.2+26.2, für 26.3: 0.20.1 / 0.169.0+26.3.
 
 ## Historische Timer-Nachweise und allgemeine Grenzen
 

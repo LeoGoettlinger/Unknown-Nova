@@ -1,3 +1,14 @@
+# Fortsetzung: visueller Donut-/Meteor-/LiquidBounce-Block
+
+- [x] Fullbright als einen Gamma-only-Eintrag zusammenführen, keine gespeicherten Optionen/Trankeffekte verändern.
+- [x] HUD-Privacy-Teilfunktionen bündeln, Original-Layer erhalten und Grenzen im Einstellungsfenster sichtbar machen.
+- [x] Herkunfts-/Lizenz-/Hashmanifest, sieben kanonische IDs und genau zwei erlaubte Render-Mixins pflegen.
+- [x] 16 Python-Verträge und 124 Launcher-Tests lokal prüfen; beide Zielversionen bauen/JAR-Grenzen prüfen.
+- [x] Erweiterte reale Starttests ohne Welt (sechs Screens, Gamma-Publikation/Optionserhalt, selektive HUD-Delegation an Test-Zeichenfunktionen) auf beiden Zielversionen abschließen: CI 49736044719, Quellstand 3ef0e16, alle 6 Jobs erfolgreich.
+- [ ] In-World-Lichtmap-/F1-/Privacy-Bildausgabe und tatsächliche Übergänge nachweisen; übrige Donut-/Meteor-/LiquidBounce-Module weiter portieren.
+
+---
+
 # Aktueller Auftrag: Batch-Integration und Minus-Taste
 
 - [x] Minus-HUD/Workspace-Keymapping, pro Zielversion passender Eingabeadapter, Vanilla-Rebinding.

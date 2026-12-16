@@ -1,4 +1,16 @@
-# Aktueller größerer Integrationsblock (0.2.0-port.2)
+# Visueller Modulblock 0.2.0-port.3
+
+- Implementiert: Fullbright als Lightmap-Gamma-only-Adaption von Donut/Meteor/LiquidBounce; keine gespeicherte Option und keine Trankeffekte geändert. Eigenes genau begrenztes Pflicht-Hook im aktuellen Lightmap-Extractor.
+- Implementiert: HUD Privacy fasst ausgewählte Donut-Privacy-/Meteor-NoRender-Ziele in einem Modul zusammen: Hotbar/Itemname/Spectator-Bar, ganze Sidebar, Spielerliste. Fabric-Layer werden umschlossen statt gelöscht; ausgeschaltet wird an das Original delegiert. Chat/Hände/Inventar bleiben sichtbar; Warnung in der UI. Kein Blur/NameProtect oder Anonymitätsversprechen.
+- Jetzt sieben kanonische Einträge, beide neu standardmäßig aus und bei Weltobjektwechsel deaktiviert. Quellen und Grenzen: `../provenance/visual-features.json`.
+- **Frische CI [49736044719](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49736044719), Quellstand `3ef0e16a6940b495b717aaec9467cd0fdf9745e9`: alle sechs Jobs erfolgreich.** Beide Builds/JAR-Grenzen, Java-Verträge 42 Framework + 45 Timer + 57 kombiniert + 31 visuell; lokal 16 Client-Python- und 124 Launcher-Tests.
+- Beide echten Minecraft-Starts: sieben Einträge/default-off/Suchen, sechs native Screens je 30 Frames, erzwungene Pflicht-Mixin-Anwendung, Gamma-Bridge und Setting-Publikation ohne Änderung der gespeicherten Helligkeit, selektive HUD-Wrapper-Delegation an Test-Zeichenfunktionen und simuliertes Cleanup. **Keine tatsächliche Lichtmap-/HUD-Bildprüfung oder echten Weltübergänge.**
+- Vorheriges 26.3-APT-Anzeigesetup schlug vor Minecraft mit exit 100 fehl; Download-Retries und begrenzte, erhaltene Fehlerdiagnostik ergänzt. Vollständiger frischer Lauf oben grün. Ausführlicher Testumfang in `../provenance/visual-features.json`.
+- Weiter offen: echte Welt-/Lichtmap-/F1-/Privacy-Bildausgabe, physische Eingabe, visuelle/fokusbezogene Gesamtabnahme, übrige Module und Veröffentlichung. Keine Welt-/Releasefreigabe.
+
+---
+
+# Vorheriger größerer Integrationsblock (0.2.0-port.2)
 
 - Implementiert, **frische Build-/Start-CI 6/6 erfolgreich**: Minus-Tastenbelegung für das Nova-HUD/Modulfenster (in der Vanilla-Steuerung änderbar), getrennte GLFW-/SDL-Eingabeadapter für 26.2/26.3.
 - Fünf kanonische Registry-Einträge insgesamt: Progress Timers plus **Sprint, Auto Tool, Auto Respawn, Player ESP (Vanilla-Outline)**. Gemeinsame Teilfunktionen von Donut/Meteor/LiquidBounce konsolidiert; keine parallelen Clientframeworks. Bewusst nicht alle Modi/Funktionen dieser Donor-Module implementiert.
