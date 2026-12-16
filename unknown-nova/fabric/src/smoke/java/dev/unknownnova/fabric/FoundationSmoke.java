@@ -27,7 +27,7 @@ public final class FoundationSmoke implements ClientModInitializer {
     private NovaScreen workspace;
     private boolean done;
     private String stage="waiting-for-initial-screen";
-    private static final List<String> IDS=List.of("progress-timers","sprint","auto-tool","auto-respawn","player-esp","fullbright","hud-privacy","auto-totem","auto-replenish","zoom","world-info","sound-detector","time-changer","staff-detector","amethyst-scanner");
+    private static final List<String> IDS=List.of("progress-timers","sprint","auto-tool","auto-respawn","player-esp","fullbright","hud-privacy","auto-totem","auto-replenish","zoom","world-info","sound-detector","time-changer","staff-detector","amethyst-scanner","status-hud","tnt-timer","break-progress");
     @SuppressWarnings("unchecked") private <T> void setSetting(String module,String setting,T value) {
         var definition=modules.definitions().stream().filter(d->d.id().equals(module)).findFirst().orElseThrow();
         ((Setting<T>)definition.settings().stream().filter(s->s.id().equals(setting)).findFirst().orElseThrow()).set(value);
@@ -140,7 +140,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     if(client.gui.screen() instanceof NovaScreen opened){
                         workspace=opened;screen=opened;frames=0;phase=0;
                         var search=screen.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow();
-                        for(String name:List.of("Progress Timers","Sprint","Auto Tool","Auto Respawn","Player ESP","Fullbright","HUD Privacy","Auto Totem","Auto Replenish","Zoom","World Info","Sound Detector","Time Changer","Staff Detector","Amethyst Scanner")){
+                        for(String name:List.of("Progress Timers","Sprint","Auto Tool","Auto Respawn","Entity ESP","Fullbright","HUD Privacy","Auto Totem","Auto Replenish","Zoom","World Info","Sound Detector","Time Changer","Staff Detector","Amethyst Scanner","Status HUD","TNT Timer","Break Progress")){
                             search.setValue(name);
                             if(screen.children().stream().filter(Button.class::isInstance).map(Button.class::cast).noneMatch(b->b.getMessage().getString().startsWith(name+" · DISABLED")))throw new IllegalStateException("Missing searchable feature");
                         }
@@ -236,6 +236,11 @@ public final class FoundationSmoke implements ClientModInitializer {
                     testProfileTransfers(client);
                     stage="profile-transfer-screen-layout";
                     screen=new ProfileTransferScreen(workspace,nova.profileFeatures(),"");client.gui.setScreen(screen);phase++;
+                }else if(phase>=21 && phase<=24){
+                    stage="raven-combined-display-settings";
+                    String id=phase==21?"player-esp":TelemetryModules.IDS.get(phase-22);
+                    var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();
+                    screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);phase++;
                 }else{
                     stage="no-world-feature-lifecycle";
                     for(String id:IDS){
@@ -283,9 +288,11 @@ public final class FoundationSmoke implements ClientModInitializer {
                     if(InventoryModules.compatible(net.minecraft.world.item.ItemStack.EMPTY,net.minecraft.world.item.ItemStack.EMPTY))throw new IllegalStateException("Empty component guard");
                     if(!InventoryModules.sameStack(net.minecraft.world.item.ItemStack.EMPTY,net.minecraft.world.item.ItemStack.EMPTY))throw new IllegalStateException("Empty stack guard");
                     if(nova.observationFeatures().result()!=null || nova.observationFeatures().collecting() || !nova.observationFeatures().watch().members().isEmpty())throw new IllegalStateException("No-world observation retained state");
-                    System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: fifteen canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
+                    if(!nova.telemetryFeatures().statusLines().isEmpty() || !nova.telemetryFeatures().tntSamples().isEmpty() || !nova.telemetryFeatures().breakLines().isEmpty() || NovaRendering.outline(null))throw new IllegalStateException("No-world telemetry/outline state leaked");
+                    System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: eighteen canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
+                    System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: eighteen canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual fifteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, twenty-two themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual eighteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, twenty-six themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

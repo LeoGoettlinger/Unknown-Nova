@@ -7,6 +7,11 @@ public final class CombinedContracts {
     private static int checks;
     private static void check(boolean v){checks++;if(!v)throw new AssertionError("Combined contract "+checks);}
     public static void main(String[] args) {
+        for(int mask=0;mask<16;mask++)for(var kind:FeatureRules.EntityKind.values())for(boolean empty:new boolean[]{false,true}){
+            boolean players=(mask&1)!=0,mobs=(mask&2)!=0,items=(mask&4)!=0,tnt=(mask&8)!=0;
+            boolean expected=switch(kind){case PLAYER->players;case MOB->mobs;case ITEM->items && !empty;case TNT->tnt;default->false;};
+            check(FeatureRules.entityTarget(kind,players,mobs,items,tnt,empty)==expected);
+        }
         check(FeatureRules.sprint(1,0,false,false,true,false,false,false,false,20,false));
         check(!FeatureRules.sprint(0,1,false,false,true,false,false,false,false,20,false));
         check(FeatureRules.sprint(0,1,true,false,true,false,false,false,false,20,false));

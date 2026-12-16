@@ -10,6 +10,10 @@ public final class FeatureRules {
         return Float.isFinite(movement) && movement > .8f && !(avoidWater && water)
             && !blocked && !sneaking && !usingItem && !passenger && (food > 6 || creative);
     }
+    public enum EntityKind { PLAYER,MOB,ITEM,TNT,OTHER }
+    public static boolean entityTarget(EntityKind kind,boolean players,boolean mobs,boolean items,boolean tnt,boolean emptyItem){
+        return switch(kind){case PLAYER->players;case MOB->mobs;case ITEM->items && !emptyItem;case TNT->tnt;case OTHER->false;};
+    }
     public static boolean outline(double distanceSquared, double range, boolean self, boolean alive,
                                   boolean spectator, boolean invisible, boolean includeInvisible) {
         return !self && alive && !spectator && (!invisible || includeInvisible)

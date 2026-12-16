@@ -30,7 +30,12 @@ final class UtilityModules {
     void worldChanged() { for (String id : IDS) if (registry.state(id) == ModuleRegistry.State.ENABLED) registry.disable(id); }
     static boolean shouldOutline(Entity entity) {
         UtilityModules owner = renderOwner;
-        if (owner == null || !owner.outline.enabled || owner.mc.player == null || entity.level() != owner.mc.level || !(entity instanceof Player)) return false;
+        if (owner == null || !owner.outline.enabled || owner.mc.player == null || entity==null || entity.level() != owner.mc.level) return false;
+        var kind=entity instanceof Player?FeatureRules.EntityKind.PLAYER:entity instanceof net.minecraft.world.entity.Mob?FeatureRules.EntityKind.MOB:
+            entity instanceof net.minecraft.world.entity.item.ItemEntity?FeatureRules.EntityKind.ITEM:entity instanceof net.minecraft.world.entity.item.PrimedTnt?FeatureRules.EntityKind.TNT:FeatureRules.EntityKind.OTHER;
+        boolean selected=FeatureRules.entityTarget(kind,owner.outline.publishedPlayers,owner.outline.publishedMobs,owner.outline.publishedItems,owner.outline.publishedTnt,
+            entity instanceof net.minecraft.world.entity.item.ItemEntity item && item.getItem().isEmpty());
+        if(!selected)return false;
         return FeatureRules.outline(owner.mc.player.distanceToSqr(entity), owner.outline.publishedRange,
             entity == owner.mc.player, entity.isAlive(), entity.isSpectator(), entity.isInvisible(), owner.outline.publishedInvisible);
     }
@@ -108,13 +113,14 @@ final class UtilityModules {
     }
     private static final class Outline extends Base {
         private final Setting<Double> range;
-        private final Setting<Boolean> invisible;
+        private final Setting<Boolean> invisible,players,mobs,items,tnt;
         volatile double publishedRange=128;
-        volatile boolean publishedInvisible;
-        Outline() { this(Setting.decimal("range","Reichweite in Blöcken",128,16,256),Setting.flag("invisible","Unsichtbare Spieler",false)); }
-        Outline(Setting<Double> range,Setting<Boolean> invisible) {
-            super("player-esp","Player ESP","Donut/Meteor/LiquidBounce zusammengeführt: Vanilla-Glow für Spieler, keine Box-/Shader-/Farbmodi.",Category.VISUAL,range,invisible);this.range=range;this.invisible=invisible;
+        volatile boolean publishedInvisible,publishedMobs,publishedItems,publishedTnt,publishedPlayers=true;
+        Outline() { this(Setting.decimal("range","Reichweite in Blöcken",128,16,256),Setting.flag("invisible","Unsichtbare Entities",false),Setting.flag("players","Spieler",true),Setting.flag("mobs","Mobs (keine Rüstungsständer)",false),Setting.flag("items","Gedroppte Items",false),Setting.flag("primed-tnt","Gezündetes TNT",false)); }
+        Outline(Setting<Double> range,Setting<Boolean> invisible,Setting<Boolean> players,Setting<Boolean> mobs,Setting<Boolean> items,Setting<Boolean> tnt) {
+            super("player-esp","Entity ESP","Player ESP erweitert: ein Vanilla-Glow-Hook für Spieler, optional Mobs, Drops und TNT. Raven-Verhaltensvergleich; kein Raven-Code, keine Boxen/Shader/Serverflags.",Category.VISUAL,range,invisible,players,mobs,items,tnt);this.range=range;this.invisible=invisible;this.players=players;this.mobs=mobs;this.items=items;this.tnt=tnt;
         }
-        public void onTick() { publishedRange=range.value(); publishedInvisible=invisible.value(); }
+        public void onEnable(ModuleScope scope){onTick();super.onEnable(scope);}
+        public void onTick() { publishedRange=range.value(); publishedInvisible=invisible.value();publishedPlayers=players.value();publishedMobs=mobs.value();publishedItems=items.value();publishedTnt=tnt.value(); }
     }
 }

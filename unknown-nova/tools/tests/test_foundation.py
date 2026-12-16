@@ -52,7 +52,7 @@ class IndependentFoundationContracts(unittest.TestCase):
         self.assertIn("mainClass = 'dev.unknownnova.core.CoreContracts'",core_build)
 
     def test_package_boundary_rejects_legacy_names_foreign_code_and_false_port_claims(self):
-        def metadata():return {'license':['AGPL-3.0-only', 'GPL-3.0-only', 'GPL-3.0-or-later', 'MIT'],'id':'unknown-nova','environment':'client','depends':{'minecraft':'=26.2'},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'mixins':['nova-client.mixins.json'],'custom':{'novaFoundation':1,'novaTarget':'26.2','portedModules':15}}
+        def metadata():return {'license':['AGPL-3.0-only', 'GPL-3.0-only', 'GPL-3.0-or-later', 'MIT'],'id':'unknown-nova','environment':'client','depends':{'minecraft':'=26.2'},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'mixins':['nova-client.mixins.json'],'custom':{'novaFoundation':1,'novaTarget':'26.2','portedModules':18}}
         with tempfile.TemporaryDirectory() as tmp:
             for problem in ['none','namespace','legacy','target','entrypoint','mixins','ports','foreign-asset','world-probe','license']:
                 meta=metadata();extra=[]
@@ -87,7 +87,7 @@ class IndependentFoundationContracts(unittest.TestCase):
         for build in [ROOT/'build.gradle',ROOT/'fabric/build.gradle',ROOT/'settings.gradle']:
             self.assertNotIn('donut-client-main',build.read_text())
         self.assertIn('LICENSE_donut',(ROOT/'fabric/build.gradle').read_text())
-        self.assertEqual(json.loads((ROOT/'fabric/src/main/resources/fabric.mod.json').read_text().replace('${version}','fixture').replace('${target}','26.2').replace('${loader}','0.19.3').replace('${api}','0.155.2+26.2'))['custom']['portedModules'],15)
+        self.assertEqual(json.loads((ROOT/'fabric/src/main/resources/fabric.mod.json').read_text().replace('${version}','fixture').replace('${target}','26.2').replace('${loader}','0.19.3').replace('${api}','0.155.2+26.2'))['custom']['portedModules'],18)
 
     def test_runtime_probe_is_separate_and_no_world_acceptance_claimed(self):
         build=(ROOT/'fabric/build.gradle').read_text()
@@ -145,8 +145,8 @@ class VisualFeatureContracts(unittest.TestCase):
                     content=archive.read('donut-client-main/'+source['path']) if 'archive' in source else (REPO/source['path']).read_bytes()
                     self.assertEqual(hashlib.sha256(content).hexdigest(),source['sha256'])
         worklist=json.loads((REPO/'provenance/module-worklist.json').read_text())
-        self.assertEqual(len(worklist['implemented_canonical_ids']),15)
-        self.assertEqual(len(set(worklist['implemented_canonical_ids'])),15)
+        self.assertEqual(len(worklist['implemented_canonical_ids']),18)
+        self.assertEqual(len(set(worklist['implemented_canonical_ids'])),18)
         client=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/NovaClient.java').read_text()
         for token in ['new VisualModules(modules)','visuals.worldChanged()','visuals.closeRendering()']:self.assertIn(token,client)
 
@@ -291,7 +291,7 @@ class MilestoneFeatureContracts(unittest.TestCase):
 
     def test_editor_preview_and_live_hud_are_in_opt_in_probes(self):
         smoke=(ROOT/'fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['new ProgressScreen(workspace,timers)','new ProgressScreen.Preview(workspace,timers)','twenty-two themed screens']:
+        for token in ['new ProgressScreen(workspace,timers)','new ProgressScreen.Preview(workspace,timers)','twenty-six themed screens']:
             self.assertIn(token,smoke)
         world=(ROOT/'fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['context.clickScreenButton("Fortschritt")','editor never activates or starts timer','invalid editor counter preserves previous value','preview leaves module disabled','position reset preserves manual progress','actual progress HUD bounds in viewport','progress HUD inherits F1 gate','disabled progress HUD stops extraction','manual progress remains session-only across disconnect']:

@@ -77,6 +77,24 @@ public final class ProfileContracts {
             interval.reset();radius.reset();refresh.reset();passive.favorites.clear();passive.manager.load("observers");check(Arrays.equals(wantedPassive,passive.manager.snapshot()));
             for(String id:List.of("staff-detector","amethyst-scanner"))check(passive.registry.state(id)==ModuleRegistry.State.DISABLED);
             rejects(()->passive.manager.apply(changed(wantedPassive,"setting.amethyst-scanner.radius","i:9")));check(Arrays.equals(wantedPassive,passive.manager.snapshot()));
+            var display=new Fixture(temp.resolve("display-profiles"));byte[] preDisplay=display.manager.snapshot();
+            var hudX=Setting.decimal("hud-x","HUD X %",100,0,100);var hudY=Setting.decimal("hud-y","HUD Y %",100,0,100);
+            var effects=Setting.flag("effects","Effects",true);var rows=Setting.integer("effect-rows","Rows",4,1,8);
+            display.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("status-hud","Status HUD","Passive status",Category.VISUAL,List.of(hudX,hudY,effects,rows));}});
+            var range=Setting.decimal("range","Range",64,1,128);
+            display.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("tnt-timer","TNT Timer","Local fuse",Category.VISUAL,List.of(range));}});
+            display.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("break-progress","Break Progress","Local stage",Category.VISUAL,List.of());}});
+            byte[] defaultDisplay=display.manager.snapshot();rejects(()->display.manager.apply(preDisplay));check(Arrays.equals(defaultDisplay,display.manager.snapshot()));
+            hudX.set(12.5);hudY.set(80d);effects.set(false);rows.set(8);range.set(128d);display.favorites.add("tnt-timer");
+            for(String id:List.of("status-hud","tnt-timer","break-progress"))display.registry.enable(id);
+            byte[] desiredDisplay=display.manager.snapshot();display.manager.save("cards",false);
+            for(String id:List.of("status-hud","tnt-timer","break-progress"))display.registry.disable(id);
+            hudX.reset();hudY.reset();effects.reset();rows.reset();range.reset();display.favorites.clear();display.manager.load("cards");
+            check(Arrays.equals(desiredDisplay,display.manager.snapshot()));
+            for(String id:List.of("status-hud","tnt-timer","break-progress"))check(display.registry.state(id)==ModuleRegistry.State.DISABLED);
+            for(var edit:Map.of("setting.status-hud.hud-x","d:NaN","setting.status-hud.hud-y","d:100.1","setting.status-hud.effect-rows","i:9","setting.tnt-timer.range","d:0").entrySet()){
+                rejects(()->display.manager.apply(changed(desiredDisplay,edit.getKey(),edit.getValue())));check(Arrays.equals(desiredDisplay,display.manager.snapshot()));
+            }
             var fixture=new Fixture(temp.resolve("profiles"));var manager=fixture.manager;
             byte[] initial=manager.snapshot();check(Arrays.equals(initial,ProfileCodec.encode(ProfileCodec.decode(initial))));
             check(!Files.exists(temp.resolve("profiles"))); // Construction/snapshot has no disk side effect.

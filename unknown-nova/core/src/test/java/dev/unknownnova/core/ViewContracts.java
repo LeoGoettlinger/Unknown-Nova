@@ -1,6 +1,7 @@
 package dev.unknownnova.core;
 
 import dev.unknownnova.core.features.combined.ViewRules;
+import dev.unknownnova.core.features.combined.HudRules;
 import java.util.Locale;
 
 public final class ViewContracts {
@@ -35,6 +36,20 @@ public final class ViewContracts {
             try{ViewRules.light(value,0);throw new AssertionError("Bad block light");}catch(IllegalArgumentException expected){checks++;}
             try{ViewRules.light(0,value);throw new AssertionError("Bad sky light");}catch(IllegalArgumentException expected){checks++;}
         }
+        for(int width:new int[]{1,2,8,64,228,320,1920,Integer.MAX_VALUE})for(int height:new int[]{1,2,16,80,240,1080,Integer.MAX_VALUE})for(int x:new int[]{0,1,50,99,100})for(int y:new int[]{0,1,50,99,100}){
+            var panel=HudRules.panel(width,height,228,184,x,y);
+            check(panel.x()>=0 && panel.y()>=0 && panel.width()>0 && panel.height()>0);
+            check((long)panel.x()+panel.width()<=width && (long)panel.y()+panel.height()<=height);
+        }
+        for(int stage=0;stage<10;stage++)check(HudRules.breaking(stage).startsWith((stage*10)+"–"+(stage*10+9)));
+        for(int invalid:new int[]{-1,10,Integer.MAX_VALUE})try{HudRules.breaking(invalid);throw new AssertionError("Invalid stage");}catch(IllegalArgumentException expected){checks++;}
+        check(HudRules.duration(1,false).equals("0:01"));check(HudRules.duration(1200,false).equals("1:00"));check(HudRules.duration(-1,true).equals("∞"));check(HudRules.duration(-100,false).equals("0:00"));
+        check(HudRules.duration(Integer.MAX_VALUE,false).equals("1789569:43"));
+        check(HudRules.fuse(80).equals("80 Ticks (~4.0 s)"));check(HudRules.fuse(-1).equals("0 Ticks (~0.0 s)"));
+        check(HudRules.durability(0,100)==100 && HudRules.durability(75,100)==25 && HudRules.durability(Integer.MAX_VALUE,100)==0);
+        check(HudRules.durability(-1,100)==-1 && HudRules.durability(0,0)==-1);
+        check(HudRules.near(4096,64) && !HudRules.near(4097,64) && !HudRules.near(Double.NaN,64) && !HudRules.near(-1,64));
+        try{HudRules.panel(320,240,228,100,Double.NaN,0);throw new AssertionError("Invalid panel");}catch(IllegalArgumentException expected){checks++;}
         System.out.println("PASS "+checks+" view policy assertions; generated FOV/light combinations, not gameplay scenarios");
     }
 }

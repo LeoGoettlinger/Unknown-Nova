@@ -15,7 +15,7 @@ FEATURE_CONTRACTS = {
     'CountdownDuration.java': 'TimerContracts', 'ProgressTimerModule.java': 'TimerContracts',
     'CountdownTimers.java': 'TimerContracts', 'ProgressMilestones.java': 'MilestoneContracts',
     'FeatureRules.java': 'CombinedContracts', 'InventoryRules.java': 'InventoryContracts',
-    'VisualRules.java': 'VisualContracts', 'ViewRules.java': 'ViewContracts',
+    'VisualRules.java': 'VisualContracts', 'ViewRules.java': 'ViewContracts', 'HudRules.java': 'ViewContracts',
     'SoundHistory.java': 'SoundContracts', 'LightSurvey.java': 'EnvironmentContracts',
     'VisualClock.java': 'EnvironmentContracts', 'ObservationRules.java': 'EnvironmentContracts',
 }
@@ -50,7 +50,7 @@ def select(paths, full=False, reason='changed paths'):
                 contracts.add('ProfileContracts')
             elif '/features/' in path and name in FEATURE_CONTRACTS:
                 contracts.add(FEATURE_CONTRACTS[name])
-                if name == 'ObservationRules.java':
+                if name in ('ObservationRules.java', 'HudRules.java'):
                     contracts.add('ProfileContracts')  # new canonical settings/favorite keys
                 if name in ('CountdownTimers.java', 'ProgressTimerModule.java', 'ProgressMilestones.java'):
                     contracts.update(['TimerContracts', 'MilestoneContracts', 'ProfileContracts'])

@@ -15,7 +15,10 @@
     "sound-detector",
     "time-changer",
     "staff-detector",
-    "amethyst-scanner"
+    "amethyst-scanner",
+    "status-hud",
+    "tnt-timer",
+    "break-progress"
   ],
   "partial_modules": [
     "sprint",
@@ -32,7 +35,11 @@
     "time-changer (camera visual environment only)",
     "light-debug (bounded loaded light histogram, merged into world-info)",
     "staff-detector (explicit session UUID watchlist; received PlayerInfo only)",
-    "amethyst-scanner (bounded loaded-block cube and coordinate list only)"
+    "amethyst-scanner (bounded loaded-block cube and coordinate list only)",
+    "player-esp expanded as Entity ESP (same ID/hook; optional mobs/drops/TNT)",
+    "status-hud (local status/effects/held durability text only)",
+    "tnt-timer (bounded local fuse ticks; no server/minigame prediction)",
+    "break-progress (local vanilla stage bands only)"
   ],
   "donut_pending": [
     "crystal-aura",
@@ -69,7 +76,14 @@
     "progress preview arrow nudges and optional Shift edge/center snapping; unchanged normalized profile fields",
     "shared passive-observation list/history/results screen with pagination and explicit local coordinate clipboard; no auto-chat/save",
     "explicit bounded Nova-only clipboard profile export/import and create-only saved-profile copies; captured validated preview, no activation/overwrites",
-    "complete workspace parent for timer command and unified Back/Escape return"
+    "complete workspace parent for timer command and unified Back/Escape return",
+    "shared clipped percentage-positioned passive telemetry cards; unified existing entity-glow hook instead of duplicate ESP engines"
   ],
-  "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses."
+  "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
+  "additional_donor": {
+    "archive": "raven-bS-master.zip",
+    "audit": "raven-audit.json",
+    "basis": "Reference only, no license grant established; independent own implementations, not a fourth embedded framework",
+    "pending": "All unmapped Raven modules and remaining modes from the audited inventory remain open."
+  }
 }

@@ -30,7 +30,7 @@ def verify(path,target):
         if metadata.get('mixins') != ['nova-client.mixins.json'] or metadata.get('jars') or metadata.get('accessWidener'): raise ValueError('Unexpected injection/embedded dependency')
         mixins=json.loads(jar.read('nova-client.mixins.json'))
         if mixins != {'required':True,'package':'dev.unknownnova.fabric.mixin','compatibilityLevel':'JAVA_25','client':['PlayerOutlineMixin','LightmapGammaMixin','CameraZoomMixin','VisualEnvironmentAccessor','VisualTimelineMixin','VisualTimeProbeMixin'],'injectors':{'defaultRequire':1}}: raise ValueError('Unexpected mixin contents')
-        if metadata.get('custom')!={'novaFoundation':1,'novaTarget':target,'portedModules':15}: raise ValueError('Unverified port claim')
+        if metadata.get('custom')!={'novaFoundation':1,'novaTarget':target,'portedModules':18}: raise ValueError('Unverified port claim')
         for name in REQUIRED_FILES:
             if name not in names: raise ValueError('Incomplete foundation')
     return metadata
@@ -45,4 +45,4 @@ if __name__=='__main__':
         message=str(error).replace('%','%25').replace('\r','%0D').replace('\n','%0A')
         print('::error::JAR boundary verification failed: '+message,flush=True)
         raise
-    print(f'PASS independent {args.target} JAR boundary; fifteen canonical feature subsets; not a game/world acceptance.')
+    print(f'PASS independent {args.target} JAR boundary; eighteen canonical feature subsets; not a game/world acceptance.')

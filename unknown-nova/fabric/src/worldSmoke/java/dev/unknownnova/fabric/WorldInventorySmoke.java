@@ -156,6 +156,56 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     check(server.overworld().getBlockState(new net.minecraft.core.BlockPos(-1,200,0)).is(net.minecraft.world.level.block.Blocks.AMETHYST_CLUSTER),"scanner did not mine cluster");
                 });
                 System.out.println("UNKNOWN_NOVA_OBSERVATION_WORLD_PASS: actual received UUID/game-mode transitions and loaded budding/cluster blocks, bounded reads/disable cleanup; disposable integrated world, not hidden-player/geode/physical-input acceptance");
+                stage="raven-independent-telemetry-and-combined-entity-glow";
+                world.getServer().runCommand("summon minecraft:cow 2 200 0");
+                world.getServer().runCommand("summon minecraft:item 1 201 -1 {Item:{id:\"minecraft:diamond\",count:1}}");
+                world.getServer().runCommand("summon minecraft:tnt -2 200 1 {fuse:6000}");
+                world.getServer().runCommand("effect give @a minecraft:speed 60 1 true");
+                world.getServer().runCommand("setblock 0 201 2 minecraft:obsidian");
+                world.getServer().runOnServer(server->{var player=server.getPlayerList().getPlayers().getFirst();var tool=new ItemStack(Items.IRON_PICKAXE);tool.setDamageValue(42);player.getInventory().setItem(0,tool);player.getInventory().setSelectedSlot(0);player.inventoryMenu.broadcastChanges();});
+                context.waitFor(client->{boolean mob=false,item=false,tnt=false;for(var entity:client.level.entitiesForRendering()){mob|=entity instanceof net.minecraft.world.entity.Mob;item|=entity instanceof net.minecraft.world.entity.item.ItemEntity;tnt|=entity instanceof net.minecraft.world.entity.item.PrimedTnt;}return mob && item && tnt && !client.player.getActiveEffects().isEmpty() && client.player.getInventory().getItem(0).is(Items.IRON_PICKAXE);});
+                context.runOnClient(client->{
+                    client.player.getInventory().setSelectedSlot(0);modules().enable("player-esp");
+                    for(var entity:client.level.entitiesForRendering())if(entity instanceof net.minecraft.world.entity.Mob || entity instanceof net.minecraft.world.entity.item.ItemEntity || entity instanceof net.minecraft.world.entity.item.PrimedTnt)check(!client.shouldEntityAppearGlowing(entity),"new ESP categories default off in same canonical module");
+                    setting("player-esp","mobs",true);setting("player-esp","items",true);setting("player-esp","primed-tnt",true);
+                });context.waitTicks(2);
+                context.runOnClient(client->{
+                    for(var entity:client.level.entitiesForRendering())if((entity instanceof net.minecraft.world.entity.Mob || entity instanceof net.minecraft.world.entity.item.ItemEntity || entity instanceof net.minecraft.world.entity.item.PrimedTnt) && client.player.distanceToSqr(entity)<=128*128){
+                        check(client.shouldEntityAppearGlowing(entity),"actual Minecraft glow hook selects loaded mob/drop/TNT");
+                        check(!entity.isCurrentlyGlowing(),"render-only outline never mutates synchronized entity glow flag");
+                    }
+                    modules().enable("status-hud");modules().enable("tnt-timer");modules().enable("break-progress");
+                    client.player.setYRot(0);client.player.setXRot(0);
+                });
+                context.waitFor(client->!nova.telemetryFeatures().tntSamples().isEmpty() && nova.telemetryFeatures().statusLines().size()>=6 && nova.telemetryFeatures().frames("status-hud")>0 && nova.telemetryFeatures().frames("tnt-timer")>0);
+                context.runOnClient(client->{
+                    var telemetry=nova.telemetryFeatures();var p=client.player;
+                    check(telemetry.statusLines().contains(String.format(java.util.Locale.ROOT,"Leben %.1f / %.1f · Abs. %.1f",p.getHealth(),p.getMaxHealth(),p.getAbsorptionAmount())),"actual player health/absorption matches status snapshot");
+                    check(telemetry.statusLines().stream().anyMatch(line->line.startsWith("Haupthand:")),"actual held damageable tool durability displayed");
+                    check(p.getActiveEffects().stream().anyMatch(effect->telemetry.statusLines().stream().anyMatch(line->line.startsWith(effect.getEffect().value().getDisplayName().getString()))),"actual received active effect displayed");
+                    for(var sample:telemetry.tntSamples()){
+                        var entity=client.level.getEntity(sample.id());check(entity instanceof net.minecraft.world.entity.item.PrimedTnt,"only actual primed TNT sampled");
+                        int fuse=((net.minecraft.world.entity.item.PrimedTnt)entity).getFuse();check(Math.abs((long)fuse-sample.ticks())<=2,"display uses actual local fuse ticks, no minigame guess");
+                    }
+                    check(telemetry.maxEntityReads()>0 && telemetry.maxEntityReads()<=256,"TNT adapter bounds all visited entities");
+                });
+                context.getInput().holdKey(options->options.keyAttack);
+                context.waitFor(client->nova.telemetryFeatures().breakStage()>=0 && nova.telemetryFeatures().frames("break-progress")>0);
+                context.runOnClient(client->check(client.gameMode.isDestroying() && nova.telemetryFeatures().breakLines().contains(dev.unknownnova.core.features.combined.HudRules.breaking(nova.telemetryFeatures().breakStage())),"actual vanilla manual breaking stage, no speed modification"));
+                context.getInput().releaseKey(options->options.keyAttack);context.waitFor(client->nova.telemetryFeatures().breakLines().isEmpty());
+                context.takeScreenshot("nova-raven-independent-telemetry");
+                context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitTicks(2);
+                int statusFrames=context.computeOnClient(client->nova.telemetryFeatures().frames("status-hud")),tntFrames=context.computeOnClient(client->nova.telemetryFeatures().frames("tnt-timer"));context.waitTicks(3);
+                context.runOnClient(client->{check(nova.telemetryFeatures().frames("status-hud")==statusFrames && nova.telemetryFeatures().frames("tnt-timer")==tntFrames,"both telemetry cards inherit vanilla F1 hide conditions");});
+                context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitFor(client->nova.telemetryFeatures().frames("status-hud")>statusFrames);
+                context.runOnClient(client->{
+                    modules().disable("player-esp");for(String id:TelemetryModules.IDS)modules().disable(id);
+                    check(nova.telemetryFeatures().statusLines().isEmpty() && nova.telemetryFeatures().tntSamples().isEmpty() && nova.telemetryFeatures().breakLines().isEmpty(),"disable clears every telemetry snapshot");
+                    for(var entity:client.level.entitiesForRendering())if(entity instanceof net.minecraft.world.entity.Mob || entity instanceof net.minecraft.world.entity.item.ItemEntity || entity instanceof net.minecraft.world.entity.item.PrimedTnt)check(!client.shouldEntityAppearGlowing(entity),"disable restores all categories to vanilla rendering");
+                });
+                world.getServer().runOnServer(server->check(server.overworld().getBlockState(new net.minecraft.core.BlockPos(0,201,2)).is(net.minecraft.world.level.block.Blocks.OBSIDIAN),"passive break display did not accelerate/mine fixture block"));
+                world.getServer().runCommand("kill @e[type=minecraft:tnt]");world.getServer().runCommand("kill @e[type=minecraft:cow]");world.getServer().runCommand("kill @e[type=minecraft:item]");world.getServer().runCommand("effect clear @a");
+                System.out.println("UNKNOWN_NOVA_RAVEN_WORLD_PASS: actual entity-glow delegation without entity flag writes, player/effect/held-tool snapshots, local TNT fuse, natural manual break stages, F1 and cleanup; own independent code, no Raven/hidden-entity/server timing/physical-input parity claim");
                 stage="camera-only-time-override-and-clock-isolation";
                 world.getServer().runCommand("gamerule minecraft:advance_time false");
                 world.getServer().runCommand("gamerule minecraft:advance_weather false");
@@ -497,13 +547,15 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.getInput().pressKey(options->nova.workspaceBinding());context.waitForScreen(NovaScreen.class);
                 context.takeScreenshot("nova-world-workspace");context.setScreen(()->null);
                 stage="disconnect-cleanup";
-                context.runOnClient(client->{modules().enable("auto-totem");modules().enable("auto-replenish");modules().enable("fullbright");modules().enable("zoom");modules().enable("world-info");modules().enable("sound-detector");modules().enable("time-changer");modules().enable("staff-detector");modules().enable("amethyst-scanner");setting("world-info","light-survey",true);nova.timerFeature().timers().setDurationSeconds(0,3600);modules().enable("progress-timers");nova.timerFeature().start(0);check(nova.timerFeature().timers().running(0),"timer running before disconnect");});
+                context.runOnClient(client->{modules().enable("auto-totem");modules().enable("auto-replenish");modules().enable("fullbright");modules().enable("zoom");modules().enable("world-info");modules().enable("sound-detector");modules().enable("time-changer");modules().enable("staff-detector");modules().enable("amethyst-scanner");for(String id:TelemetryModules.IDS)modules().enable(id);setting("world-info","light-survey",true);nova.timerFeature().timers().setDurationSeconds(0,3600);modules().enable("progress-timers");nova.timerFeature().start(0);check(nova.timerFeature().timers().running(0),"timer running before disconnect");});
                 world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
                 context.waitFor(client->!nova.soundFeatures().observations().isEmpty());
                 context.waitFor(client->nova.timeFeatures().cached() && nova.viewFeatures().lightResult()!=null);
             }
             world=null;context.waitTicks(2);
             context.runOnClient(client->{
+                for(String id:TelemetryModules.IDS)check(modules().state(id)==ModuleRegistry.State.DISABLED,"actual disconnect disables telemetry "+id);
+                check(nova.telemetryFeatures().statusLines().isEmpty() && nova.telemetryFeatures().tntSamples().isEmpty() && nova.telemetryFeatures().breakLines().isEmpty(),"actual disconnect clears telemetry data");
                 check(nova.observationFeatures().watch().members().isEmpty() && nova.observationFeatures().result()==null,"actual disconnect clears all transient roster identities and scan coordinates");
                 for(String id:List.of("auto-totem","auto-replenish","fullbright","zoom","world-info","sound-detector","time-changer","staff-detector","amethyst-scanner"))check(modules().state(id)==ModuleRegistry.State.DISABLED,"actual disconnect disables "+id);
                 check(nova.timerFeature().milestones().completed()==3 && nova.timerFeature().milestones().bases()==7,"manual progress remains session-only across disconnect");
