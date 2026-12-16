@@ -233,7 +233,7 @@ class DisposableWorldProbeContracts(unittest.TestCase):
 
     def test_real_actions_are_not_replaced_by_direct_client_or_fake_acknowledgements(self):
         probe=(ROOT/'fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
-        for token in ['context.worldBuilder().create()', 'world.getServer().runOnServer', 'waitForServerboundPackets()', 'waitForClientboundPackets()', 'server total item count conserved', 'server must accept one offhand totem', 'at most one observed click per real client tick', 'actual disconnect disables', 'custom name mismatch rejected']:
+        for token in ['context.worldBuilder().create()', 'world.getServer().runOnServer', 'server.getPlayerList().getPlayers().getFirst()', 'private void syncAction(){context.waitTicks(3);}', 'server total item count conserved', 'server must accept one offhand totem', 'at most one observed click per real client tick', 'actual disconnect disables', 'custom name mismatch rejected']:
             self.assertIn(token,probe)
         for token in ['createServer(','.handleContainerInput(','.swap(', 'modules().tick()', 'inventoryFeatures().beginTick()', 'new Serverbound', '.getClientPlayer().getInventory().setItem(']:
             self.assertNotIn(token,probe)
