@@ -53,11 +53,12 @@ final class ModuleSettingsScreen extends Screen {
         int x=Math.max(12,(width-296)/2);g.text(font,"UNKNOWN NOVA / "+definition.title(),x,18,NovaTheme.TEXT);
         g.text(font,font.plainSubstrByWidth(definition.description(),width-24),12,36,NovaTheme.MUTED);
         if(definition.id().equals("hud-privacy")) g.text(font,"Chat / Hände / Inventar bleiben sichtbar!",12,50,0xffffca80);
+        if(definition.id().equals("world-info")) g.text(font,"Koordinaten sichtbar! HUD Privacy blendet dies nicht aus.",12,50,0xffffca80);
         int y=firstRow();for(var setting:definition.settings()) {if(!(setting.value() instanceof Boolean)) g.text(font,font.plainSubstrByWidth(setting.title(),148),x,y+6,NovaTheme.TEXT);y+=36;}
         g.text(font,font.plainSubstrByWidth(notice,width-24),12,height-24,NovaTheme.MUTED);
         NovaTheme.prepare(children());super.extractRenderState(g,mouseX,mouseY,delta);NovaTheme.buttons(g,font,children());
     }
-    private int firstRow() { return definition.id().equals("hud-privacy") ? 70 : 58; }
+    private int firstRow() { return definition.id().equals("hud-privacy") || definition.id().equals("world-info") ? 70 : 58; }
     @Override public void onClose() { minecraft.gui.setScreen(back); }
     @Override public boolean isPauseScreen(){return false;}
 }

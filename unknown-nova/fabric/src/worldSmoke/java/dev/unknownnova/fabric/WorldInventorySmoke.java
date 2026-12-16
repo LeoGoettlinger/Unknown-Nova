@@ -138,10 +138,10 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     check(lines.stream().anyMatch(line->line.equals(dev.unknownnova.core.features.combined.ViewRules.light(client.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK,p.blockPosition()),client.level.getBrightness(net.minecraft.world.level.LightLayer.SKY,p.blockPosition())))),"HUD raw light matches actual client world");
                 });
                 context.takeScreenshot("nova-world-info-hud");
-                context.runOnClient(client->client.options.hideGui=true);context.waitTicks(2);
+                context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitTicks(2);
                 int hiddenFrames=context.computeOnClient(client->nova.viewFeatures().hudFrames());context.waitTicks(4);
                 check(context.computeOnClient(client->nova.viewFeatures().hudFrames())==hiddenFrames,"F1 inherits hidden-HUD gate");
-                context.runOnClient(client->client.options.hideGui=false);
+                context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
                 context.waitFor(client->nova.viewFeatures().hudFrames()>hiddenFrames);
                 set("world-info","linked-position",false);set("world-info","light",false);context.waitTicks(2);
                 context.runOnClient(client->{check(nova.viewFeatures().infoLines().size()==2,"HUD optional rows disabled");modules().disable("world-info");check(nova.viewFeatures().infoLines().isEmpty(),"HUD snapshot cleared on disable");});
