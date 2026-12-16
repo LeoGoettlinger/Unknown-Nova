@@ -221,7 +221,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitFor(client->nova.telemetryFeatures().frames("status-hud")>statusFrames);
                 context.runOnClient(client->{
                     modules().disable("player-esp");for(String id:TelemetryModules.IDS)modules().disable(id);
-                    check(modules().state("camera-comfort")==ModuleRegistry.State.DISABLED && !NovaRendering.suppressHurt() && !NovaRendering.suppressBob(),"actual disconnect clears camera comfort gates");
+                    check(modules().state("camera-comfort")==ModuleRegistry.State.DISABLED && !NovaRendering.suppressHurt() && !NovaRendering.suppressBob(),"telemetry cleanup leaves unrelated camera comfort disabled");
                 check(nova.telemetryFeatures().statusLines().isEmpty() && nova.telemetryFeatures().tntSamples().isEmpty() && nova.telemetryFeatures().breakLines().isEmpty(),"disable clears every telemetry snapshot");
                     for(var entity:client.level.entitiesForRendering())if(entity instanceof net.minecraft.world.entity.Mob || entity instanceof net.minecraft.world.entity.item.ItemEntity || entity instanceof net.minecraft.world.entity.item.PrimedTnt)check(!client.shouldEntityAppearGlowing(entity),"disable restores all categories to vanilla rendering");
                 });
@@ -333,7 +333,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 check(context.computeOnClient(client->nova.viewFeatures().hudFrames())==hiddenFrames,"F1 inherits hidden-HUD gate");
                 context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);
                 context.waitFor(client->nova.viewFeatures().hudFrames()>hiddenFrames);
-                set("world-info","linked-position",false);set("world-info","light",false);context.waitTicks(2);
+                set("world-info","linked-position",false);set("world-info","light",false);set("world-info","heading",false);set("world-info","biome",false);set("world-info","horizontal-speed",false);context.waitTicks(2);
                 context.runOnClient(client->{check(nova.viewFeatures().infoLines().size()==2,"HUD optional rows disabled");modules().disable("world-info");check(nova.viewFeatures().infoLines().isEmpty(),"HUD snapshot cleared on disable");});
                 stage="bounded-loaded-light-survey-and-paged-settings";
                 check(context.computeOnClient(client->nova.viewFeatures().lightReads())==0,"light survey defaults off, no sampling reads");
@@ -357,7 +357,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 // Real launcher and Loom have different viewport sizes/GUI scales. Visit all
                 // bounded pages rather than assuming both numeric rows occupy page two.
                 var numericSettings=new java.util.HashSet<String>();
-                for(int page=0;page<5;page++){
+                for(int page=0;page<16;page++){
                     boolean next=context.computeOnClient(client->{
                         var screen=client.gui.screen();
                         var widgets=screen.children().stream().filter(net.minecraft.client.gui.components.AbstractWidget.class::isInstance).map(net.minecraft.client.gui.components.AbstractWidget.class::cast).toList();
@@ -372,7 +372,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 }
                 context.runOnClient(client->{
                     var expected=modules().definitions().stream().filter(d->d.id().equals("world-info")).findFirst().orElseThrow().settings().stream().filter(s->s.value() instanceof Number).map(Setting::title).collect(java.util.stream.Collectors.toSet());
-                    check(expected.size()==2 && numericSettings.equals(expected),"paged World Info settings expose radius and threshold controls across actual viewport pages");
+                    check(expected.size()==4 && numericSettings.equals(expected),"paged World Info settings expose radius and threshold controls across actual viewport pages");
                 });
                 context.takeScreenshot("nova-paged-world-info-settings");context.setScreen(()->null);
                 set("world-info","survey-radius",4);
