@@ -111,7 +111,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 world.getServer().runCommand("gamerule minecraft:advance_weather false");
                 world.getServer().runCommand("weather clear");
                 world.getServer().runCommand("time set 6000");
-                context.waitFor(client->client.level.getDayTime()==6000);
+                context.waitFor(client->client.level.getDefaultClockTime()==6000);
                 context.waitTicks(3);
                 var noon=context.computeOnClient(WorldInventorySmoke::sky);
                 int skyDarken=context.computeOnClient(client->client.level.getSkyDarken());
@@ -123,13 +123,13 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.runOnClient(client->{
                     check(midnight.sun()!=noon.sun() && midnight.stars()>noon.stars() && midnight.light()<noon.light(),"actual camera probe samples selected midnight sun/stars/sky light");
                     check(midnight.sky()!=noon.sky() && midnight.fog()!=noon.fog(),"actual camera sky/fog colors change");
-                    check(client.level.getDayTime()==6000 && client.level.getSkyDarken()==skyDarken,"client synchronized time and gameplay sky darkening unchanged");
+                    check(client.level.getDefaultClockTime()==6000 && client.level.getSkyDarken()==skyDarken,"client synchronized time and gameplay sky darkening unchanged");
                     check(client.level.environmentAttributes().getDimensionValue(net.minecraft.world.attribute.EnvironmentAttributes.SUN_ANGLE)==noon.sun(),"world environment remains noon, only camera differs");
                     check(nova.timeFeatures().cached(),"separate visual environment exists only while sampled");
                 });
-                world.getServer().runOnServer(server->{check(server.overworld().getDayTime()==6000,"visual time never changes authoritative server day time");check(server.overworld().getGameTime()>gameTick,"server simulation keeps advancing");});
+                world.getServer().runOnServer(server->{check(server.overworld().getDefaultClockTime()==6000,"visual time never changes authoritative server day time");check(server.overworld().getGameTime()>gameTick,"server simulation keeps advancing");});
                 context.takeScreenshot("nova-visual-midnight-server-noon");
-                world.getServer().runCommand("time set 12000");context.waitFor(client->client.level.getDayTime()==12000);context.waitTicks(2);
+                world.getServer().runCommand("time set 12000");context.waitFor(client->client.level.getDefaultClockTime()==12000);context.waitTicks(2);
                 check(midnight.equals(context.computeOnClient(WorldInventorySmoke::sky)),"server time update does not overwrite selected visual phase");
                 set("time-changer","time",6000);
                 context.waitFor(client->sky(client).sun()==noon.sun());
@@ -144,7 +144,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 set("time-changer","time",18000);enable("time-changer");context.waitFor(client->nova.timeFeatures().samples()>disabledSamples);
                 check(midnight.equals(context.computeOnClient(WorldInventorySmoke::sky)),"re-enable builds fresh visual environment with current setting");
                 context.runOnClient(client->modules().disable("time-changer"));
-                world.getServer().runOnServer(server->check(server.overworld().getDayTime()==12000,"disable/re-enable leaves latest authoritative time intact"));
+                world.getServer().runOnServer(server->check(server.overworld().getDefaultClockTime()==12000,"disable/re-enable leaves latest authoritative time intact"));
                 stage="zoom-camera-hook-and-world-info-hud";
                 double savedFov=context.computeOnClient(client->client.options.fov().get().doubleValue());
                 double savedSensitivity=context.computeOnClient(client->client.options.sensitivity().get());
@@ -431,7 +431,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
     }
     private record Sky(float sun,float stars,float light,int sky,int fog){}
     private static Sky sky(net.minecraft.client.Minecraft client){
-        var probe=client.gameRenderer.getMainCamera().attributeProbe();
+        var probe=client.gameRenderer.mainCamera().attributeProbe();
         return new Sky(probe.getValue(net.minecraft.world.attribute.EnvironmentAttributes.SUN_ANGLE,1),
             probe.getValue(net.minecraft.world.attribute.EnvironmentAttributes.STAR_BRIGHTNESS,1),
             probe.getValue(net.minecraft.world.attribute.EnvironmentAttributes.SKY_LIGHT_FACTOR,1),

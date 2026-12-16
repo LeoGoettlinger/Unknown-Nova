@@ -46,13 +46,13 @@ public final class TimeChangerModule implements ClientModule {
     public static <V> V sample(EnvironmentAttributeProbe probe,Level level,Vec3 position,SpatialAttributeInterpolator biomes,EnvironmentAttribute<V> attribute){
         TimeChangerModule self=owner;
         if(self==null || !self.mc.isSameThread() || !self.enabled || !VISUAL.contains(attribute) || position==null || !(level instanceof ClientLevel clientLevel))return null;
-        if(self.mc.level!=level || self.mc.player==null || self.mc.gameRenderer.getMainCamera().attributeProbe()!=probe
+        if(self.mc.level!=level || self.mc.player==null || self.mc.gameRenderer.mainCamera().attributeProbe()!=probe
             || level.dimensionType().hasFixedTime() || level.dimensionType().skybox()!=DimensionType.Skybox.OVERWORLD)return null;
         V value=self.environment(clientLevel).getValue(attribute,position,biomes);self.samples++;return value;
     }
     private EnvironmentAttributeSystem environment(ClientLevel level){
         // Preserve timeline day index without ever changing the synchronized world clock.
-        long next=dev.unknownnova.core.features.combined.VisualClock.at(level.getDayTime(),time.value());
+        long next=dev.unknownnova.core.features.combined.VisualClock.at(level.getDefaultClockTime(),time.value());
         if(world!=level){
             visualTime=next;
             var builder=EnvironmentAttributeSystem.builder();((Clock)builder).nova$clock(()->visualTime);

@@ -49,7 +49,7 @@ final class ModuleSettingsScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("<"),b->{page=Math.max(0,page-1);rebuildWidgets();}).bounds(x,height-84,40,20).build());
             addRenderableWidget(Button.builder(Component.literal(">"),b->{page=Math.min(pages()-1,page+1);rebuildWidgets();}).bounds(x+44,height-84,40,20).build());
         }
-        if(definition.id().equals("sound-detector") && sounds!=null)addRenderableWidget(Button.builder(Component.literal("Sound-Verlauf"),b->minecraft.gui.setScreen(new SoundHistoryScreen(this,sounds))).bounds(x+100,height-84,196,20).build());
+        if(definition.id().equals("sound-detector") && sounds!=null)addRenderableWidget(Button.builder(Component.literal("Sound-Verlauf"),b->minecraft.gui.setScreen(new SoundHistoryScreen(this,sounds))).bounds(x+156,height-84,140,20).build());
         addRenderableWidget(Button.builder(Component.literal("Modulfehler zurücksetzen"),b->{
             if(registry.state(definition.id())==ModuleRegistry.State.FAULTED) {registry.resetFault(definition.id());notice="Fehler zurückgesetzt; Modul bleibt aus.";}
             else notice="Kein Modulfehler vorhanden.";
@@ -69,7 +69,7 @@ final class ModuleSettingsScreen extends Screen {
         if(definition.id().equals("hud-privacy")) g.text(font,"Chat / Hände / Inventar bleiben sichtbar!",12,50,0xffffca80);
         if(definition.id().equals("world-info")) g.text(font,"Koordinaten sichtbar! HUD Privacy blendet dies nicht aus.",12,50,0xffffca80);
         if(definition.id().equals("sound-detector"))g.text(font,"Nur lokale Wiedergabe, kein Spieler-/Basisnachweis!",12,50,0xffffca80);
-        if(pages()>1)g.text(font,"Seite "+(page+1)+" / "+pages(),x+100,height-78,NovaTheme.MUTED);
+        if(pages()>1)g.text(font,"Seite "+(page+1)+" / "+pages(),x+88,height-78,NovaTheme.MUTED);
         int y=firstRow();for(var setting:visible()) {if(!(setting.value() instanceof Boolean)) g.text(font,font.plainSubstrByWidth(setting.title(),148),x,y+6,NovaTheme.TEXT);y+=36;}
         g.text(font,font.plainSubstrByWidth(notice,width-24),12,height-24,NovaTheme.MUTED);
         NovaTheme.prepare(children());super.extractRenderState(g,mouseX,mouseY,delta);NovaTheme.buttons(g,font,children());
