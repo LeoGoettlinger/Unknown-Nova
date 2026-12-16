@@ -91,7 +91,10 @@ jobs:
         run: |
           # Transient mirror failures must fail closed, but retain bounded diagnostics.
           log="$RUNNER_TEMP/nova-display-setup.log"
-          if ! (sudo apt-get -o Acquire::Retries=3 update && sudo apt-get -o Acquire::Retries=3 install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libasound2t64) > "$log" 2>&1; then
+          # These packages come from Ubuntu only. Unrelated preinstalled third-party
+          # sources (e.g. Microsoft's feed) must not block a display setup with HTTP 403.
+          # Keep Ubuntu's configured signed sources; do not disable signature validation.
+          if ! (test -r /etc/apt/sources.list.d/ubuntu.sources && sudo apt-get -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=3 update && sudo apt-get -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=3 install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libasound2t64) > "$log" 2>&1; then
             python3 - "$log" <<'PYTHON'
           import pathlib, sys
           text=pathlib.Path(sys.argv[1]).read_text(errors='replace')[-12000:]
