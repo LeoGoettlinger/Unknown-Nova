@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 
 /** Display-only Nova adapters. Zoom behavior reviewed against Meteor/CCBlueX GPLv3 sources.
- * No donor event bus, option mutation, chunk scan or second HUD framework.
+ * No donor event bus, option mutation, chunk loads or second HUD framework.
  */
 final class ViewModules {
     static final List<String> IDS=List.of("zoom","world-info");

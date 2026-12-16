@@ -70,5 +70,35 @@
     "Shared native module settings pages sized to viewport, preserving settings and explicit Setzen semantics; no offscreen footer overlap for supported normal sizes. Unsaved numeric text may be discarded on paging. Physical keyboard/mouse/narration/DPI completeness not implied.",
     "Existing exact profile layouts from port.8 and earlier rejected without partial apply; no schema migration implemented. New settings/favorite save via explicit local profiles, never sampled data or enabled state."
   ],
-  "evidence": null
+  "evidence": null,
+  "comparisons": [
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/TimeChanger.java",
+      "sha256": "f1a878ddeca13b1d5e5fdffec391ff31dae53cea1e71cc69821c2d883d620c4e",
+      "license": "GPL-3.0-only",
+      "decision": "One canonical time-changer; do NOT copy clock writes, packet cancellation or event bus. Confirmed getDefaultClockTime API use."
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/java/net/ccbluex/liquidbounce/injection/mixins/minecraft/client/MixinClientClockInstance.java",
+      "sha256": "2b69f8aec9a3364cc7aa0a95a7930bb9ddea7aaa5e9aacfa597da74917589f7c",
+      "license": "GPL-3.0-or-later",
+      "decision": "Do NOT copy global ClientClockInstance override or tag mixin. Clock API change informs isolated version-specific builder adapters only."
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/customambience/ModuleCustomAmbience.kt",
+      "sha256": "e4d0adc150c0b30e38ea334de6bec12e2f663f96fef288ab89a676eeb0469f63",
+      "license": "GPL-3.0-or-later",
+      "decision": "One visual time module, not second ambience framework. No global clock/weather/fog/lightmap options copied."
+    }
+  ],
+  "api_references": [
+    {
+      "url": "https://github.com/Renekovski/26.2-mcp/blob/main/src/net/minecraft/world/clock/ClockManager.java",
+      "usage": "26.2 ClockManager getTotalTicks signature; API information only, no Minecraft source bundled."
+    },
+    {
+      "url": "https://github.com/0khs/minecraft_source_26.3/blob/main/net/minecraft/world/clock/ClockInstance.java",
+      "usage": "26.3 ClockInstance totalTicks/partialTick/rate/isPaused signatures; API information only, no Minecraft source bundled."
+    }
+  ]
 }

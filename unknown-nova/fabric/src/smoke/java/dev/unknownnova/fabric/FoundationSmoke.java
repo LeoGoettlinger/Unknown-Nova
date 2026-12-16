@@ -65,6 +65,17 @@ public final class FoundationSmoke implements ClientModInitializer {
                     phase=-1;screen=null;return; // Vanilla first-start onboarding may replace a screen.
                 }
                 if(frames<30)return;
+                if(screen instanceof ModuleSettingsScreen){
+                    var widgets=screen.children().stream().filter(net.minecraft.client.gui.components.AbstractWidget.class::isInstance).map(net.minecraft.client.gui.components.AbstractWidget.class::cast).toList();
+                    for(int i=0;i<widgets.size();i++){
+                        var a=widgets.get(i);
+                        if(a.getX()<0 || a.getY()<0 || a.getX()+a.getWidth()>screen.width || a.getY()+a.getHeight()>screen.height)throw new IllegalStateException("Settings widget outside viewport");
+                        for(int j=0;j<i;j++){
+                            var b=widgets.get(j);
+                            if(a.getX()<b.getX()+b.getWidth() && a.getX()+a.getWidth()>b.getX() && a.getY()<b.getY()+b.getHeight() && a.getY()+a.getHeight()>b.getY())throw new IllegalStateException("Settings widgets overlap");
+                        }
+                    }
+                }
                 if(phase==0){
                     stage="timer-settings-and-lifecycle";
                     modules.enable(ProgressTimerModule.ID);timers.timers().setDurationSeconds(0,2);timers.start(0);

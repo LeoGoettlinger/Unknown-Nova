@@ -403,6 +403,23 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.runOnClient(client->{observed.active=false;check(observed.maxDelta==1,"at most one observed click per real client tick");check(observed.order.equals(List.of("true:4","true:64")),"totem priority then nonstarved refill: "+observed.order);disableInventory();});
                 syncAction();assertTotemServer(11,false);
                 world.getServer().runOnServer(server->check(server.getPlayerList().getPlayers().getFirst().getInventory().getItem(1).getCount()==64,"server accepts coordinated refill"));
+                stage="visual-time-dimension-transition-and-nether-delegation";
+                var returnPosition=context.computeOnClient(client->client.player.position());
+                enable("time-changer");context.waitFor(client->nova.timeFeatures().cached());
+                world.getServer().runCommand("gamemode spectator @a");
+                world.getServer().runCommand("execute in minecraft:the_nether run tp @a 0 100 0");
+                context.waitFor(client->client.level.dimension().equals(net.minecraft.world.level.Level.NETHER));context.waitTicks(4);
+                context.runOnClient(client->{
+                    check(modules().state("time-changer")==ModuleRegistry.State.DISABLED && !nova.timeFeatures().cached(),"actual dimension transition disables visual time and drops old world cache");
+                    check(client.level.dimensionType().hasFixedTime() || client.level.dimensionType().skybox()!=net.minecraft.world.level.dimension.DimensionType.Skybox.OVERWORLD,"Nether is outside supported dynamic Overworld sky");
+                });
+                int netherSamples=context.computeOnClient(client->nova.timeFeatures().samples());
+                var netherSky=context.computeOnClient(WorldInventorySmoke::sky);enable("time-changer");context.waitTicks(4);
+                context.runOnClient(client->{check(nova.timeFeatures().samples()==netherSamples && !nova.timeFeatures().cached(),"enabled visual time delegates in real Nether without constructing replacement environment");check(sky(client).equals(netherSky),"Nether camera attributes unchanged");});
+                world.getServer().runCommand("execute in minecraft:overworld run tp @a "+returnPosition.x+" "+returnPosition.y+" "+returnPosition.z);
+                context.waitFor(client->client.level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD));context.waitTicks(4);
+                context.runOnClient(client->check(modules().state("time-changer")==ModuleRegistry.State.DISABLED && !nova.timeFeatures().cached(),"return dimension transition disables unsupported-world activation too"));
+                world.getServer().runCommand("gamemode survival @a");
                 stage="in-world-minus-event-and-screenshot";
                 context.getInput().pressKey(options->nova.workspaceBinding());context.waitForScreen(NovaScreen.class);
                 context.takeScreenshot("nova-world-workspace");context.setScreen(()->null);
@@ -423,7 +440,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 check(!nova.timerFeature().timers().running(0),"actual disconnect pauses timer");
                 check(modules().failures().isEmpty(),"no module fault history");modules().disable("progress-timers");
             });
-            System.out.println("UNKNOWN_NOVA_WORLD_SMOKE_PASS: "+checks+" assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance");
+            System.out.println("UNKNOWN_NOVA_WORLD_SMOKE_PASS: "+checks+" assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation plus actual Nether/return transitions, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance");
         }catch(Throwable error){
             System.err.println("UNKNOWN_NOVA_WORLD_SMOKE_FAIL: stage="+stage+" checks="+checks+" "+error);
             throw new AssertionError("Nova disposable world test failed at "+stage,error);
