@@ -31,7 +31,7 @@ impl Target {
         for args in [vec!["--minecraft-target"],vec!["--minecraft-target="],vec!["--minecraft-target=../26.3"],vec!["--minecraft-target=26.3 "] ,vec!["--minecraft-target=26.3","--minecraft-target=26.2"],vec!["--minecraft-target=26.3","--minecraft-target=26.3"]]{assert!(Target::from_arguments(args.into_iter().map(String::from)).is_err());}
     }
     #[test] fn two_target_workspaces_do_not_share_installed_pointers_worlds_or_mods(){
-        let root=tempfile::tempdir().unwrap();let old=Target::Mc26_2.workspace(root.path());let new=Target::Mc26_3.workspace(root.path());
+        let root=tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap();let old=Target::Mc26_2.workspace(root.path());let new=Target::Mc26_3.workspace(root.path());
         assert_eq!(old,root.path());assert_ne!(old,new);
         for name in ["installed.json","settings.json","instances/default/saves/keep","custom-mods/26.2/keep"]{
             let file=old.join(name);std::fs::create_dir_all(file.parent().unwrap()).unwrap();std::fs::write(&file,b"26.2 unchanged").unwrap();
@@ -84,7 +84,7 @@ pub fn validate_profiles(manifest:&crate::Manifest,fabric:&serde_json::Value,par
         }
     }
     #[test] fn managed_only_26_3_never_ignores_pack_pointers_or_manual_mods(){
-        let root=tempfile::tempdir().unwrap();assert_eq!(standalone_game(root.path()).unwrap(),root.path().join("instances/default"));
+        let root=tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap();assert_eq!(standalone_game(root.path()).unwrap(),root.path().join("instances/default"));
         for name in ["active-modpack.json","selected-pack-instance.json","custom-mods/26.2/keep.jar","pack-instances/keep","instances/default/mods/manual.jar"]{
             let path=root.path().join(name);std::fs::create_dir_all(path.parent().unwrap()).unwrap();std::fs::write(&path,b"never delete").unwrap();
             assert!(standalone_game(root.path()).is_err());assert_eq!(std::fs::read(&path).unwrap(),b"never delete");

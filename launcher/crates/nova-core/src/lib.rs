@@ -292,7 +292,7 @@ mod tests {
         }
     }
     #[tokio::test] async fn target_switch_rejected_before_fetch_and_existing_world_retained(){
-        let root=tempfile::tempdir().unwrap();let first=install_from(root.path(),manifest(),|_|async{Ok(b"a".to_vec())}).await.unwrap();
+        let root=tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap();let first=install_from(root.path(),manifest(),|_|async{Ok(b"a".to_vec())}).await.unwrap();
         let pointer=fs::read(root.path().join("installed.json")).unwrap();let mut other=manifest();other.minecraft="26.3".into();other.fabric_loader="0.20.1".into();other.sequence=2;
         assert!(install_from(root.path(),other.clone(),|_|async{panic!("No cross-target download")}).await.is_err());
         assert_eq!(fs::read(root.path().join("installed.json")).unwrap(),pointer);verify(root.path(),&first).unwrap();

@@ -82,6 +82,20 @@ jobs:
         if: runner.os != 'Linux'
         shell: bash
         run: python3 tools/native-smoke.py --binary "target/debug/unknown-nova-launcher${{ runner.os == 'Windows' && '.exe' || '' }}" --data "$RUNNER_TEMP/nova-native-smoke"
+      - name: Native isolated 26.3 target, IPC guards and local-profile restart (Linux; no game)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 python3 tools/target-smoke.py --binary target/debug/unknown-nova-launcher --data "$RUNNER_TEMP/nova-target-smoke"
+      - name: Native isolated 26.3 target, IPC guards and local-profile restart (Windows and macOS; no game)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: python3 tools/target-smoke.py --binary "target/debug/unknown-nova-launcher${{ runner.os == 'Windows' && '.exe' || '' }}" --data "$RUNNER_TEMP/nova-target-smoke"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nova-target-26.3-${{ runner.os }}-NATIVE-IPC-NOT-GAME-ACCEPTANCE
+          path: ${{ runner.temp }}/nova-target-smoke/targets/26.3/target-smoke-*.json
+          if-no-files-found: warn
       - name: Offline native single-mod replacement and rollback (Linux; synthetic fixtures, no game)
         if: runner.os == 'Linux'
         shell: bash

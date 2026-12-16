@@ -23,6 +23,8 @@ mod cdn_smoke;
 #[cfg(debug_assertions)]
 mod native_smoke;
 #[cfg(debug_assertions)]
+mod target_smoke;
+#[cfg(debug_assertions)]
 mod launch_smoke;
 
 fn preview_channel() -> bool { option_env!("NOVA_RELEASE_CHANNEL") == Some("preview") }
