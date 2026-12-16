@@ -3,6 +3,7 @@
 Minecraft binaries/assets are not bundled; only Mojang's public profile metadata.
 """
 import argparse
+import importlib.util
 import hashlib
 import json
 from pathlib import Path
@@ -14,6 +15,14 @@ import zipfile
 REPO = 'LeoGoettlinger/Unknown-Nova'
 FILES = ('unknown-nova.jar', 'fabric-api.jar', 'fabric-profile.json', 'minecraft-profile.json')
 MAX = 128 * 1024 * 1024
+TARGETS = {'26.2': ('0.19.3','0.155.2+26.2'), '26.3': ('0.20.1','0.169.0+26.3')}
+
+def client_verifier():
+    path=Path(__file__).resolve().parents[2]/'unknown-nova/tools/verify-foundation.py'
+    spec=importlib.util.spec_from_file_location('nova_distribution_boundary',path)
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    return module
+
 
 
 def get(url):
@@ -47,30 +56,21 @@ def artifact(version, path):
             'url': f'https://github.com/{REPO}/releases/download/client-v{version}/{path.name}'}
 
 
-def build(client, out, version, sequence):
+def build(client, out, version, sequence, target="26.2"):
+    if target not in TARGETS: raise ValueError("Unsupported exact Minecraft target")
+    loader, api_version = TARGETS[target]
     if not re.fullmatch(r'\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?', version) or sequence <= 0:
         raise ValueError('Use a release version and positive increasing sequence')
     if out.exists() and any(out.iterdir()):
         raise ValueError('Output directory must be empty (never overwrite another release)')
     out.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(client) as jar:
-        metadata = json.loads(jar.read('fabric.mod.json'))
-        if (metadata.get('id') != 'unknown-nova' or metadata.get('environment') != 'client'
-                or metadata.get('depends', {}).get('minecraft') != '=26.2'
-                or metadata.get('custom', {}).get('novaFoundation') != 1
-                or metadata.get('entrypoints', {}).get('client') != ['dev.unknownnova.fabric.NovaClient']):
-            raise ValueError('Not the independent Unknown Nova 26.2 foundation')
-        names = jar.namelist()
-        if (any('spectre' in name.lower() for name in names)
-                or 'dev/unknownnova/core/ModuleRegistry.class' not in names
-                or 'dev/unknownnova/fabric/NovaClient.class' not in names or 'LICENSE' not in names):
-            raise ValueError('Legacy or incomplete client; independent foundation required')
+    # Use the same current package/license/mixin/test-exclusion boundary as the build CI.
+    client_verifier().verify(client,target)
     shutil.copyfile(client, out / FILES[0])
-    api_version = '0.155.2+26.2'
     api = get(f'https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{api_version}/fabric-api-{api_version}.jar')
     (out / FILES[1]).write_bytes(api)
-    fabric = document('https://meta.fabricmc.net/v2/versions/loader/26.2/0.19.3/profile/json')
-    if fabric.get('inheritsFrom') != '26.2' or fabric.get('mainClass') != 'net.fabricmc.loader.impl.launch.knot.KnotClient':
+    fabric = document(f'https://meta.fabricmc.net/v2/versions/loader/{target}/{loader}/profile/json')
+    if fabric.get('inheritsFrom') != target or fabric.get('mainClass') != 'net.fabricmc.loader.impl.launch.knot.KnotClient':
         raise ValueError('Unexpected Fabric profile')
     # Pin every Fabric library rather than trusting unverified cached jars.
     for library in fabric['libraries']:
@@ -83,11 +83,11 @@ def build(client, out, version, sequence):
         library['downloads'] = {'artifact': {'path': path, 'url': url, 'size': len(contents), 'sha1': hashlib.sha1(contents).hexdigest()}}
     (out / FILES[2]).write_text(json.dumps(fabric, indent=2) + '\n', encoding='utf-8')
     versions = document('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json')['versions']
-    entry = next(v for v in versions if v['id'] == '26.2')
+    entry = next(v for v in versions if v['id'] == target)
     if not entry['url'].startswith('https://piston-meta.mojang.com/'):
         raise ValueError('Unexpected Mojang metadata origin')
     parent = get(entry['url'])
-    if hashlib.sha1(parent).hexdigest() != entry['sha1'] or json.loads(parent)['id'] != '26.2':
+    if hashlib.sha1(parent).hexdigest() != entry['sha1'] or json.loads(parent)['id'] != target:
         raise ValueError('Mojang metadata integrity failure')
     (out / FILES[3]).write_bytes(parent)
     packages = []
@@ -99,7 +99,7 @@ def build(client, out, version, sequence):
             raise ValueError('Unexpected Temurin origin')
         packages.append({'vendor': 'temurin', 'os': os_name, 'arch': arch, 'archive': 'zip' if os_name == 'windows' else 'tar.gz',
                          'major': 25, 'version': assets[0]['version']['openjdk_version'], 'url': package['link'], 'sha256': package['checksum']})
-    manifest = {'schema': 2, 'version': version, 'sequence': sequence, 'minecraft': '26.2', 'fabric_loader': '0.19.3', 'java_major': 25,
+    manifest = {'schema': 2, 'version': version, 'sequence': sequence, 'minecraft': target, 'fabric_loader': loader, 'java_major': 25,
                 'files': [artifact(version, out / name) for name in FILES], 'java_packages': packages}
     target = out / 'unknown-nova-release.json'
     target.write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
@@ -111,6 +111,7 @@ if __name__ == '__main__':
     p.add_argument('--client', required=True, type=Path)
     p.add_argument('--out', required=True, type=Path)
     p.add_argument('--version', required=True)
+    p.add_argument('--target',choices=sorted(TARGETS),default='26.2')
     p.add_argument('--sequence', required=True, type=int)
     args = p.parse_args()
-    build(args.client, args.out, args.version, args.sequence)
+    build(args.client, args.out, args.version, args.sequence,args.target)

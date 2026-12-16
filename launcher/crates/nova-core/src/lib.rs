@@ -1,6 +1,8 @@
 //! Unknown Nova distribution and transactional managed installation.
 //! GPL-3.0-only. Minecraft execution is provided by the retained LiquidLauncher core.
 mod github_catalog;
+pub mod targets;
+use targets::Target;
 pub mod modrinth;
 pub mod profiles;
 pub mod modpacks;
@@ -40,7 +42,7 @@ pub struct JavaPackage {
 pub struct Installed { pub manifest_sha256: String, pub manifest: Manifest }
 impl Manifest {
     pub fn validate(&self) -> Result<()> {
-        ensure!(self.schema == 2 && self.minecraft == "26.2" && self.fabric_loader == "0.19.3" && self.java_major == 25, "Nur neue unabhängige Nova-Distribution (Schema 2) erlaubt; alte Clientbasis wird nicht gestartet/installiert");
+        ensure!(self.schema == 2 && self.fabric_loader == Target::parse(&self.minecraft)?.loader() && self.java_major == 25, "Nur neue unabhängige Nova-Distribution (Schema 2) erlaubt; alte Clientbasis wird nicht gestartet/installiert");
         ensure!(!self.version.is_empty() && self.version.len() <= 64 && self.version.bytes().all(|b| b.is_ascii_alphanumeric() || b".-+".contains(&b)) && self.version.as_bytes()[0].is_ascii_digit(), "Invalid release version");
         ensure!(self.sequence > 0 && self.files.len() == NAMES.len(), "Invalid sequence/file count");
         let mut names = HashSet::new();
@@ -65,6 +67,7 @@ impl Manifest {
         }
         Ok(())
     }
+    pub fn target(&self)->Result<Target>{self.validate()?;Target::parse(&self.minecraft)}
     pub fn digest(&self) -> Result<String> { Ok(sha256(&serde_json::to_vec(self)?)) }
 }
 pub fn sha256(bytes: &[u8]) -> String { base16ct::lower::encode_string(&Sha256::digest(bytes)) }
@@ -93,14 +96,21 @@ pub async fn latest(client: &reqwest::Client) -> Result<Manifest> {
 }
 /// Preview inclusion is explicit; stable launchers never silently opt into previews.
 pub async fn latest_in_channel(client: &reqwest::Client, include_previews: bool) -> Result<Manifest> {
-    manifest_from_catalog(client, include_previews, github_catalog::fetch().await?).await
+    latest_for_target(client, include_previews, Target::Mc26_2).await
 }
 /// Debug-only CI job authorization; never used by the shipped launcher.
 #[cfg(debug_assertions)]
 pub async fn latest_in_channel_for_ci(client: &reqwest::Client, include_previews: bool, authorization: &reqwest::header::HeaderValue) -> Result<Manifest> {
-    manifest_from_catalog(client, include_previews, github_catalog::fetch_for_ci(authorization).await?).await
+    latest_for_target_for_ci(client, include_previews, Target::Mc26_2, authorization).await
 }
-async fn manifest_from_catalog(client: &reqwest::Client, include_previews: bool, releases: Vec<Release>) -> Result<Manifest> {
+pub async fn latest_for_target(client:&reqwest::Client,include_previews:bool,target:Target)->Result<Manifest>{
+    manifest_from_catalog(client,include_previews,target,github_catalog::fetch().await?).await
+}
+#[cfg(debug_assertions)]
+pub async fn latest_for_target_for_ci(client:&reqwest::Client,include_previews:bool,target:Target,authorization:&reqwest::header::HeaderValue)->Result<Manifest>{
+    manifest_from_catalog(client,include_previews,target,github_catalog::fetch_for_ci(authorization).await?).await
+}
+async fn manifest_from_catalog(client: &reqwest::Client, include_previews: bool, target:Target, releases: Vec<Release>) -> Result<Manifest> {
     let mut latest: Option<Manifest> = None;
     for release in releases.into_iter().filter(|r| eligible_release(r, include_previews)) {
         if let Some(asset) = release.assets.iter().find(|a| a.name == MANIFEST_NAME) {
@@ -117,6 +127,8 @@ async fn manifest_from_catalog(client: &reqwest::Client, include_previews: bool,
             if manifest.schema == 1 { continue; }
             manifest.validate()?;
             ensure!(release.tag_name == format!("client-v{}", manifest.version), "Release tag mismatch");
+            if manifest.target()? != target { continue; }
+            if let Some(old)=&latest {ensure!(old.sequence!=manifest.sequence || old.digest()?==manifest.digest()?,"Conflicting release sequence for selected target");}
             if latest.as_ref().is_none_or(|old| manifest.sequence > old.sequence) { latest = Some(manifest); }
         }
     }
@@ -202,6 +214,7 @@ async fn install_from<F, Fut>(root: &Path, manifest: Manifest, fetch: F) -> Resu
 where F: Fn(&Artifact) -> Fut, Fut: std::future::Future<Output = Result<Vec<u8>>> {
     manifest.validate()?;
     if let Some(old) = read_installed(root)? {
+        ensure!(manifest.target()? == old.manifest.target()?, "Minecraft-Zielwechsel benötigt getrenntes Datenverzeichnis");
         ensure!(manifest.sequence >= old.manifest.sequence, "Refusing automatic downgrade");
         ensure!(manifest.sequence != old.manifest.sequence || manifest.digest()? == old.manifest_sha256, "Release sequence was reused with different content");
     }
@@ -261,6 +274,22 @@ mod tests {
         let mut m = valid.clone(); m.files[1] = m.files[0].clone(); assert!(m.validate().is_err());
         let mut m = valid.clone(); m.minecraft = "26.3".into(); assert!(m.validate().is_err());
         let mut m = valid.clone(); m.java_packages[0].url = "https://github.com.evil.test/adoptium/temurin25-binaries/releases/download/a".into(); assert!(m.validate().is_err());
+    }
+    #[test] fn exact_target_loader_pairs_only(){
+        for target in [Target::Mc26_2,Target::Mc26_3]{
+            let mut m=manifest();m.minecraft=target.minecraft().into();m.fabric_loader=target.loader().into();
+            assert_eq!(m.target().unwrap(),target);
+            m.fabric_loader="0.1.0".into();assert!(m.validate().is_err());
+        }
+    }
+    #[tokio::test] async fn target_switch_rejected_before_fetch_and_existing_world_retained(){
+        let root=tempfile::tempdir().unwrap();let first=install_from(root.path(),manifest(),|_|async{Ok(b"a".to_vec())}).await.unwrap();
+        let pointer=fs::read(root.path().join("installed.json")).unwrap();let mut other=manifest();other.minecraft="26.3".into();other.fabric_loader="0.20.1".into();other.sequence=2;
+        assert!(install_from(root.path(),other.clone(),|_|async{panic!("No cross-target download")}).await.is_err());
+        assert_eq!(fs::read(root.path().join("installed.json")).unwrap(),pointer);verify(root.path(),&first).unwrap();
+        let isolated=Target::Mc26_3.workspace(root.path());fs::create_dir_all(&isolated).unwrap();
+        let installed=install_from(&isolated,other,|_|async{Ok(b"a".to_vec())}).await.unwrap();verify(&isolated,&installed).unwrap();
+        assert_eq!(fs::read(root.path().join("installed.json")).unwrap(),pointer);
     }
     #[test] fn lock_and_integrity_and_pointer() {
         let root = tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap(); let _lock = acquire(root.path()).unwrap(); assert!(acquire(root.path()).is_err());
