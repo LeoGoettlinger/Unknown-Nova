@@ -28,9 +28,41 @@ public final class ProfileContracts {
         }
     }
     private static byte[] changed(byte[] source,String key,String value){var map=new HashMap<>(ProfileCodec.decode(source));map.put(key,value);return ProfileCodec.encode(map);}
+    private static void transfers(Path temp)throws Exception{
+        var fixture=new Fixture(temp.resolve("transfers"));var manager=fixture.manager;
+        byte[] initial=manager.snapshot();String text=new String(initial,java.nio.charset.StandardCharsets.US_ASCII);
+        var staged=manager.prepareImport(text);
+        check(staged.size()==initial.length && staged.entries()==ProfileCodec.decode(initial).size());
+        check(!Files.exists(temp.resolve("transfers")) && Arrays.equals(initial,manager.snapshot()));
+        for(String invalid:List.of("", "{}",text+"é",text+"\ud800",text.replace("\n","\r\n"),"x".repeat(65537),"unknown-nova-profile\t9\n"))rejects(()->manager.prepareImport(invalid));
+        rejects(()->manager.prepareImport(null));
+        rejects(()->manager.prepareImport(new String(changed(initial,"setting.example.count","i:99"),java.nio.charset.StandardCharsets.US_ASCII)));
+        rejects(()->manager.prepareImport(new String(changed(initial,"module.example.enabled","b:true"),java.nio.charset.StandardCharsets.US_ASCII)));
+        rejects(()->manager.writeTransfer("../outside",staged));check(!Files.exists(temp.resolve("transfers")));
+        manager.writeTransfer("imported",staged);check(Arrays.equals(initial,Files.readAllBytes(temp.resolve("transfers/imported.nova-profile"))));
+        check(manager.exportText("imported").equals(text));check(Arrays.equals(initial,manager.snapshot()));
+        var copy=manager.prepareCopy("imported");fixture.flag.set(true);manager.save("imported",true);
+        manager.writeTransfer("copy",copy);check(manager.exportText("copy").equals(text));check(fixture.flag.value()); // captured source, not a later file revision
+        rejects(()->manager.writeTransfer("copy",staged));check(manager.exportText("copy").equals(text));
+        var late=manager.prepareCopy("copy");manager.save("late",false);String oldLate=manager.exportText("late");rejects(()->manager.writeTransfer("late",late));check(manager.exportText("late").equals(oldLate));
+        fixture.registry.enable("progress-timers");fixture.timers.start(0);long remaining=fixture.timers.timers().remainingMillis(0);
+        manager.writeTransfer("running",manager.prepareImport(text));manager.exportText("running");manager.writeTransfer("running-copy",manager.prepareCopy("copy"));
+        check(fixture.timers.active() && fixture.timers.timers().running(0) && fixture.timers.timers().durationSeconds(0)==3600 && fixture.timers.timers().remainingMillis(0)<=remaining && fixture.flag.value());
+        fixture.registry.disable("progress-timers");
+        var other=new Fixture(temp.resolve("other-layout"));other.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("other","Other","Other",Category.UTILITY,List.of());}});
+        rejects(()->other.manager.writeTransfer("wrong-layout",staged));check(!Files.exists(temp.resolve("other-layout")));
+        Files.writeString(temp.resolve("transfers/bad.nova-profile"),"{}");rejects(()->manager.exportText("bad"));rejects(()->manager.prepareCopy("bad"));
+        Files.createSymbolicLink(temp.resolve("transfers/link.nova-profile"),temp.resolve("transfers/copy.nova-profile"));rejects(()->manager.writeTransfer("link",staged));rejects(()->manager.exportText("link"));
+        Files.delete(temp.resolve("transfers/link.nova-profile"));Files.delete(temp.resolve("transfers/bad.nova-profile"));
+        for(int i=manager.list().size();i<32;i++)manager.writeTransfer("filler-"+i,staged);
+        check(manager.list().size()==32);rejects(()->manager.writeTransfer("full",staged));check(manager.list().size()==32);
+        var failure=new AtomicReference<Throwable>();var thread=new Thread(()->{try{manager.prepareCopy("copy");}catch(Throwable error){failure.set(error);}});thread.start();thread.join();check(failure.get() instanceof IllegalStateException);
+        failure.set(null);var writer=new Thread(()->{try{manager.writeTransfer("wrong-thread",staged);}catch(Throwable error){failure.set(error);}});writer.start();writer.join();check(failure.get() instanceof IllegalStateException);
+    }
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
+            transfers(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));
             var passive=new Fixture(temp.resolve("passive"));byte[] oldLayout=passive.manager.snapshot();

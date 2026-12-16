@@ -82,6 +82,48 @@ public final class FoundationSmoke implements ClientModInitializer {
         progress.resetPosition();
         System.out.println("UNKNOWN_NOVA_PROGRESS_DRAG_SCREEN_PASS: actual native preview press/drag/release handlers, no-world/default-off, exact click-only percentages, bounded commit, close/resize rollback; synthetic calls, not physical mouse or pixel acceptance");
     }
+    private static Button button(Screen screen,String label){return screen.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getMessage().getString().equals(label)).findFirst().orElseThrow();}
+    private static void press(Screen screen,String label){var b=button(screen,label);if(!b.active || !b.visible)throw new IllegalStateException("Inactive transfer fixture button: "+label);b.onPress(pointer(0,0,0));}
+    private void testProfileTransfers(net.minecraft.client.Minecraft client)throws Exception{
+        stage="profile-transfer-native-handlers-and-timer-navigation";
+        var root=java.nio.file.Files.createTempDirectory("nova-profile-transfer-smoke-");
+        String savedClipboard=client.keyboardHandler.getClipboard();
+        try{
+            var manager=new dev.unknownnova.core.profiles.ProfileManager(modules,timers,new java.util.HashSet<>(),new dev.unknownnova.core.profiles.ProfileStore(root.resolve("profiles")));
+            byte[] initial=manager.snapshot();manager.save("source",false);
+            var transfer=new ProfileTransferScreen(workspace,manager,"source");client.gui.setScreen(transfer);
+            var fields=transfer.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).toList();
+            if(fields.size()!=2 || button(transfer,"Bestätigen").active)throw new IllegalStateException("Transfer defaults must be unarmed");
+            press(transfer,"Export kopieren");String exported=client.keyboardHandler.getClipboard();
+            if(!exported.equals(manager.exportText("source")))throw new IllegalStateException("Native clipboard export mismatch");
+            fields.get(1).setValue("imported");press(transfer,"Import prüfen");
+            if(!button(transfer,"Bestätigen").active || manager.list().size()!=1)throw new IllegalStateException("Preview must not write a file");
+            client.keyboardHandler.setClipboard("changed after preview");press(transfer,"Bestätigen");
+            if(!manager.exportText("imported").equals(exported) || button(transfer,"Bestätigen").active)throw new IllegalStateException("Confirmation must use captured text exactly once");
+            fields.get(1).setValue("edited");press(transfer,"Kopie prüfen");fields.get(1).setValue("changed");
+            if(button(transfer,"Bestätigen").active)throw new IllegalStateException("Target edit must discard pending copy");
+            press(transfer,"Kopie prüfen");fields.get(0).setValue("imported");
+            if(button(transfer,"Bestätigen").active)throw new IllegalStateException("Source edit must discard pending copy");
+            press(transfer,"Kopie prüfen");transfer.resize(transfer.width+1,transfer.height+1);
+            if(button(transfer,"Bestätigen").active || manager.list().size()!=2)throw new IllegalStateException("Resize must discard preview without write");
+            press(transfer,"Kopie prüfen");client.gui.setScreen(workspace);client.gui.setScreen(transfer);
+            if(button(transfer,"Bestätigen").active)throw new IllegalStateException("Reopening must not revive captured profile");
+            fields=transfer.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).toList();fields.get(1).setValue("copy");
+            press(transfer,"Kopie prüfen");press(transfer,"Bestätigen");
+            if(!manager.exportText("copy").equals(exported))throw new IllegalStateException("Native saved-profile copy mismatch");
+            fields.get(1).setValue("source");press(transfer,"Kopie prüfen");press(transfer,"Bestätigen");
+            if(manager.list().size()!=3 || !manager.exportText("source").equals(exported))throw new IllegalStateException("Existing destination must never be replaced");
+            fields.get(1).setValue("invalid");client.keyboardHandler.setClipboard("{}");press(transfer,"Import prüfen");
+            if(button(transfer,"Bestätigen").active || manager.list().size()!=3 || !java.util.Arrays.equals(initial,manager.snapshot()))throw new IllegalStateException("Rejected import changed settings/files or retained preview");
+            for(String id:IDS)if(modules.state(id)!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Transfer activated a module");
+            var commandTimers=nova.timerScreen();client.gui.setScreen(commandTimers);commandTimers.onClose();
+            if(!(client.gui.screen() instanceof NovaScreen) || !button(client.gui.screen(),"Profile").visible)throw new IllegalStateException("Timer command return lost complete workspace context");
+            System.out.println("UNKNOWN_NOVA_PROFILE_TRANSFER_SCREEN_PASS: actual native buttons, clipboard export/captured import, create-only copy, invalid-input/edit/resize/removal cancellation and full timer-command workspace return; synthetic input, not physical clipboard/OS acceptance");
+        }finally{
+            client.gui.setScreen(workspace);client.keyboardHandler.setClipboard(savedClipboard);
+            try(var paths=java.nio.file.Files.walk(root)){for(var path:paths.sorted(java.util.Comparator.reverseOrder()).toList())java.nio.file.Files.deleteIfExists(path);}
+        }
+    }
     @Override public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(client->{
             if(done)return;
@@ -115,7 +157,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     phase=-1;screen=null;return; // Vanilla first-start onboarding may replace a screen.
                 }
                 if(frames<30)return;
-                if(screen instanceof ModuleSettingsScreen || screen instanceof ObservationScreen){
+                if(screen instanceof ModuleSettingsScreen || screen instanceof ObservationScreen || screen instanceof ProfileTransferScreen){
                     var widgets=screen.children().stream().filter(net.minecraft.client.gui.components.AbstractWidget.class::isInstance).map(net.minecraft.client.gui.components.AbstractWidget.class::cast).toList();
                     for(int i=0;i<widgets.size();i++){
                         var a=widgets.get(i);if(!a.visible)continue;
@@ -190,6 +232,10 @@ public final class FoundationSmoke implements ClientModInitializer {
                 }else if(phase>=17 && phase<=19){
                     stage="passive-observation-empty-screens";
                     screen=new ObservationScreen(workspace,nova.observationFeatures(),phase-17);client.gui.setScreen(screen);phase++;
+                }else if(phase==20){
+                    testProfileTransfers(client);
+                    stage="profile-transfer-screen-layout";
+                    screen=new ProfileTransferScreen(workspace,nova.profileFeatures(),"");client.gui.setScreen(screen);phase++;
                 }else{
                     stage="no-world-feature-lifecycle";
                     for(String id:IDS){
@@ -239,7 +285,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     if(nova.observationFeatures().result()!=null || nova.observationFeatures().collecting() || !nova.observationFeatures().watch().members().isEmpty())throw new IllegalStateException("No-world observation retained state");
                     System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: fifteen canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual fifteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, twenty-one themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual fifteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, twenty-two themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

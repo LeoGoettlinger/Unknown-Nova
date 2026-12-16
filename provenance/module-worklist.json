@@ -49,7 +49,7 @@
     "progress-bar advanced appearance/scale/grid or other-HUD snapping",
     "name-hider",
     "hotbar-privacy",
-    "profiles advanced metadata/import/export/keybinds",
+    "profiles advanced metadata/donor migration/file transfer/keybinds",
     "staff-detector persistent server rosters/advanced evidence; no Vanish claims",
     "amethyst-scanner advanced chunk/palette/light/tracer modes"
   ],
@@ -67,7 +67,9 @@
     "shared settings pagination for short viewports",
     "direct progress-HUD preview drag, bounded normalized position, unfinished-gesture rollback; explicit existing profile persistence",
     "progress preview arrow nudges and optional Shift edge/center snapping; unchanged normalized profile fields",
-    "shared passive-observation list/history/results screen with pagination and explicit local coordinate clipboard; no auto-chat/save"
+    "shared passive-observation list/history/results screen with pagination and explicit local coordinate clipboard; no auto-chat/save",
+    "explicit bounded Nova-only clipboard profile export/import and create-only saved-profile copies; captured validated preview, no activation/overwrites",
+    "complete workspace parent for timer command and unified Back/Escape return"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses."
 }

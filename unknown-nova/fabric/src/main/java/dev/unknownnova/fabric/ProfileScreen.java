@@ -20,6 +20,7 @@ final class ProfileScreen extends Screen {
     private void refresh(){try{names=profiles.list();}catch(Exception error){notice=error instanceof java.io.IOException io?ioNotice(io):"Profilordner nicht lesbar: "+error.getClass().getSimpleName();names=List.of();}}
     private int pageSize(){return Math.max(1,Math.min(5,(height-180)/24));}
     @Override protected void init(){
+        armed="";refresh(); // Return from transfer/resize never retains an armed destructive action.
         int x=Math.max(8,(width-300)/2);
         name=addRenderableWidget(new EditBox(font,x,48,212,20,Component.literal("Profilname a-z, 0-9, _ oder -")));
         name.setMaxLength(32);name.setValue(draft);name.setResponder(value->{draft=value;armed="";});
@@ -36,6 +37,7 @@ final class ProfileScreen extends Screen {
             String action=labels[i];addRenderableWidget(Button.builder(Component.literal(action),b->action(action)).bounds(x+i*76,height-76,72,20).build());
         }
         addRenderableWidget(Button.builder(Component.literal("Zurück"),b->onClose()).bounds(x,height-28,90,20).build());
+        addRenderableWidget(Button.builder(Component.literal("Transfer / Kopie"),b->minecraft.gui.setScreen(new ProfileTransferScreen(this,profiles,draft))).bounds(x+104,height-28,196,20).build());
         setInitialFocus(name);
     }
     private void action(String action){

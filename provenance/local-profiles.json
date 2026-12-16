@@ -60,5 +60,25 @@
       "Physical input, GUI/DPI/narration/pixel output/future schema migrations, donor metadata/keybind/remote-config/import/export features and automatic last-profile/autosave are unimplemented or unaccepted.",
       "Actual OS/game process restart, account/signing/injection/external-server/anti-cheat/overall release acceptance."
     ]
+  },
+  "own_transfer_extension": {
+    "implementation": "Own create-only captured Nova ASCII clipboard transfer and saved-profile copy, using the same pure validation plan as profile apply. No new donor code or serializer.",
+    "canonical_ids_unchanged": 15,
+    "behavior": [
+      "Export explicitly reads a named saved profile, validates exact current key/type/range schema and writes canonical Nova version-1 ASCII to local clipboard. Never silently exports unsaved current state.",
+      "Import explicitly reads clipboard once on Import prüfen; saved-profile copy explicitly reads source once on Kopie prüfen. At most64KiB ASCII/1024 entries, exact current schema and existing name/range guards. Non-ASCII/surrogates, donor/legacy/JSON/commands/activation fields and mismatched layouts rejected before disk writes.",
+      "Captured transfer object clones bytes and is not a live file/clipboard reference. Separate Bestätigen writes only a new named local file; no overwrite mode. An existing/late-created destination or full/unsafe store fails using existing secure-directory/lock/atomic staging implementation.",
+      "Field edits, resize/rebuild, screen removal/close and focus loss discard the UI preview. Confirmation consumes it once even on failure; changing clipboard/source after preview does not change captured contents. No auto-import/load/activation, timer reset, arbitrary path or network.",
+      "Transfer does not require disabling modules because it does not apply values; actual load still requires every module disabled/fault-free and timers paused. Runtime settings/favorites/timer activity and source files unchanged. Existing strict schema and profile settings/keys unchanged; no roster/history/account/keybind data added.",
+      "Profile screen refreshes listing and disarms destructive actions on return/resize; new Transfer / Kopie entry. Timer command uses a complete workspace parent; Back and Escape share onClose."
+    ],
+    "limits": [
+      "Only compatible saved Nova text, not donor profiles, file picker, migration, metadata or keybind import/export.",
+      "Existing SecureDirectoryStream support restrictions,32profiles and64KiB bounds unchanged; Windows/macOS game/filesystem/clipboard/hardware acceptance remains open.",
+      "No cloud/account sync, auto application or clipboard reads during render/tick/init. Clipboard contents are public to other local applications; explicit export is user initiated."
+    ],
+    "evidence": {
+      "status": "43 local client source tests passed. Selected ProfileContracts, both target builds/native screens and existing profile-apply integrated-world dependency checks pending; no distribution/native launcher/CDN matrix selected."
+    }
   }
 }

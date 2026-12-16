@@ -1,3 +1,13 @@
+# Fortsetzung: Profiltransfer, Kopien und vollständiger Rückweg
+
+- Drei zusammengehörige eigene Erweiterungen: gespeicherte Nova-Profile ausdrücklich als Text kopieren, geprüften Clipboardtext unter neuem Namen importieren und gespeicherte Profile kopieren. Gemeinsamer validierender Plan mit bestehendem Load, kein neuer Serializer/Schema-/Modulschlüssel.
+- Prüfung liest Clipboard/Quelldatei einmal; separate Bestätigung schreibt exakt die eingefrorenen Bytes ausschließlich als neue Datei. Nie Überschreiben, kein Auto-Laden/-Aktivieren/-Timerreset. Namen/Typen/Grenzen/exakte Schlüssel, ASCII/64 KiB,32-Profile-/Dateisystemschutz bleiben erhalten.
+- Entwurf bei Feldänderung, Resize, Screenwechsel/Schließen/Fokusverlust verwerfen. Export ausdrücklich gespeicherter statt ungespeicherter Einstellungen; kein Clipboardlesen in Render/Tick/Init. Profileliste beim Rückweg neu lesen; destruktive Bestätigungen verwerfen.
+- `/nova timers` bekommt vollständigen Workspace als Elternscreen; Zurück/Esc nutzen denselben Rückweg statt Funktionen im Teil-Workspace zu verlieren.
+- 43 lokale Client-Quellprüfungen bestanden. Gemeinsame CI vorbereitet: nur Profil-Core-Verträge,26.2/26.3-Builds/native Clipboard-/Screen-Händler und vorhandene abhängige Profil-Load-Welttests. Keine neue Launcher-/Installer-/Distributions-/CDN-Matrix. Java/native Ergebnisse noch ausstehend, keine Gesamtfreigabe.
+
+---
+
 # Fortsetzung: gemeinsamer passiver Donut-Beobachtungsblock
 
 - Zwei neue begrenzte kanonische Einträge: `staff-detector` (manuelle UUID-gebundene RAM-Liste, empfangene Profile) und `amethyst-scanner` (geladener Blockwürfel, Radius 1–8, max. 128 Positionen/Tick, nächste 32 Funde).

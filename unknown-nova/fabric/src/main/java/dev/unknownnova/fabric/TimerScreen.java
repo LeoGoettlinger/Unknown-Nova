@@ -51,7 +51,7 @@ final class TimerScreen extends Screen {
             }).bounds(x + 138, y, 96, 20).build());
             addRenderableWidget(Button.builder(Component.literal("Reset"), b -> feature.timers().reset(index)).bounds(x + 238, y, 62, 20).build());
         }
-        addRenderableWidget(Button.builder(Component.literal("Zurück"), b -> minecraft.gui.setScreen(back != null ? back : new NovaScreen(modules, feature))).bounds(x, height - 32, 90, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Zurück"), b -> onClose()).bounds(x, height - 32, 90, 20).build());
     }
     private void label() { toggle.setMessage(Component.literal("Progress Timers · " + modules.state(ProgressTimerModule.ID))); }
     @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
@@ -65,5 +65,6 @@ final class TimerScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
         NovaTheme.buttons(graphics,font,children());
     }
+    @Override public void onClose(){minecraft.gui.setScreen(back!=null?back:new NovaScreen(modules,feature));}
     @Override public boolean isPauseScreen() { return false; }
 }

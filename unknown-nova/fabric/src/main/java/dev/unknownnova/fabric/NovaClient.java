@@ -37,6 +37,7 @@ public final class NovaClient implements ClientModInitializer {
     VisualModules visualFeatures() { return visuals; }
     ModuleRegistry registry() { return modules; }
     ProgressTimerModule timerFeature() { return timers; }
+    TimerScreen timerScreen(){return new TimerScreen(modules,timers,new NovaScreen(modules,timers,profiles,sounds,observations));}
     KeyMapping workspaceBinding() { return workspaceKey; }
     @Override public void onInitializeClient() {
         modules.register(timers);
@@ -70,7 +71,7 @@ public final class NovaClient implements ClientModInitializer {
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new NovaScreen(modules, timers,profiles,sounds,observations)));
             return 1;
         }).then(literal("timers").executes(context -> {
-            Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new TimerScreen(modules, timers)));
+            Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(timerScreen()));
             return 1;
         })).then(literal("observe").executes(context -> {
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new ObservationScreen(new NovaScreen(modules,timers,profiles,sounds,observations),observations,0)));

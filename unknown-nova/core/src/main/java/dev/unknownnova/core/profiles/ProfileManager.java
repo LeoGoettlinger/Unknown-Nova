@@ -3,6 +3,7 @@ package dev.unknownnova.core.profiles;
 import dev.unknownnova.core.*;
 import dev.unknownnova.core.features.timers.*;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /** One explicit snapshot format for Nova settings/favorites/durations. No enabled state,
@@ -46,8 +47,9 @@ public final class ProfileManager {
     @SuppressWarnings("unchecked") private static <T> Runnable prepare(Setting<T> setting,Object value){
         T candidate=(T)value;setting.validate(candidate);return ()->setting.set(candidate);
     }
-    public void apply(byte[] bytes){
-        // Decode, exact-key/type/range validation and safety checks finish BEFORE any setting changes.
+    private record Plan(List<Runnable> changes,Set<String> favorites,int[] durations) {}
+    private Plan validate(byte[] bytes){
+        // The same pure planner protects load, clipboard transfers and stored-profile copies.
         var incoming=ProfileCodec.decode(bytes);var expected=ProfileCodec.decode(snapshot());
         if(!incoming.keySet().equals(expected.keySet()))throw new IllegalArgumentException("Profil passt nicht zu diesen Nova-Settings");
         var changes=new ArrayList<Runnable>();
@@ -59,12 +61,39 @@ public final class ProfileManager {
             durations[i]=(Integer)parse(incoming.get(TIMER_KEYS.get(i)),0);
             if(durations[i]<1 || durations[i]>CountdownTimers.MAX_SECONDS)throw new IllegalArgumentException("Ungültige Timerdauer");
         }
+        return new Plan(changes,nextFavorites,durations);
+    }
+    public void apply(byte[] bytes){
+        var plan=validate(bytes);var durations=plan.durations();
         for(var definition:modules.definitions())if(modules.state(definition.id())!=ModuleRegistry.State.DISABLED)
             throw new IllegalStateException("Vor dem Laden alle Module ausschalten und Fehler explizit zurücksetzen");
         for(int i=0;i<durations.length;i++)if(timers.timers().running(i))throw new IllegalStateException("Vor dem Laden Timer pausieren");
-        changes.forEach(Runnable::run);
+        plan.changes().forEach(Runnable::run);
         for(int i=0;i<durations.length;i++)timers.timers().setDurationSeconds(i,durations[i]);
-        favorites.clear();favorites.addAll(nextFavorites);
+        favorites.clear();favorites.addAll(plan.favorites());
+    }
+    /** Immutable staged bytes, never a live reference to the clipboard/file or a load request. */
+    public static final class Transfer {
+        private final byte[] bytes;
+        private final int entries;
+        private Transfer(byte[] bytes){this.bytes=bytes.clone();entries=ProfileCodec.decode(bytes).size();}
+        public int size(){return bytes.length;}
+        public int entries(){return entries;}
+    }
+    private Transfer transfer(byte[] bytes){validate(bytes);return new Transfer(ProfileCodec.encode(ProfileCodec.decode(bytes)));}
+    public Transfer prepareImport(String text){
+        modules.definitions();
+        if(text==null || text.length()>ProfileCodec.MAX_BYTES)throw new IllegalArgumentException("Profiltext zu groß/fehlend");
+        // Never silently replace non-ASCII characters (including unpaired surrogates) on conversion.
+        for(int i=0;i<text.length();i++)if(text.charAt(i)>127)throw new IllegalArgumentException("Nur Nova-ASCII-Profiltext");
+        return transfer(text.getBytes(StandardCharsets.US_ASCII));
+    }
+    public Transfer prepareCopy(String source)throws IOException{modules.definitions();return transfer(store.read(source));}
+    public String exportText(String source)throws IOException{return new String(prepareCopy(source).bytes,StandardCharsets.US_ASCII);}
+    /** Create only; a destination created since preview must also fail, never be replaced. No apply. */
+    public void writeTransfer(String target,Transfer staged)throws IOException{
+        modules.definitions();ProfileCodec.name(target);Objects.requireNonNull(staged);validate(staged.bytes);
+        store.save(target,staged.bytes,false);
     }
     public void save(String name,boolean replace)throws IOException{store.save(name,snapshot(),replace);}
     public void load(String name)throws IOException{modules.definitions();apply(store.read(name));}
