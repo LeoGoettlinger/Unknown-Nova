@@ -1,3 +1,71 @@
+# Größerer Raven-Vergleichsblock auf eigener Nova-Basis
+
+Die in **diesen Arbeitsbranch** hochgeladene `raven-bS-master.zip` ist jetzt
+berücksichtigt: 493 ZIP-Einträge, 120 Java-Dateien im Modulverzeichnis, ursprüngliches
+Ziel Forge 1.8.9/Java 8. **Keine Lizenzdatei gefunden, keine Übernahmerechte belegt**;
+deshalb kein Raven-Code, keine Assets, Skripte, Abhängigkeiten oder Dienste übernommen.
+[Reproduzierbares Offline-Inventar](provenance/raven-audit.json) mit SHA-256 je
+Moduldatei; nicht zugeordnete Einträge bleiben ausdrücklich offen.
+
+## Gemeinsam implementiert: 18 begrenzte kanonische Einträge
+
+Über **`-` → Suche → Details** konfigurieren und bewusst aktivieren; standardmäßig aus:
+
+- **Entity ESP** erweitert **denselben** bisherigen `player-esp`-Eintrag, statt vier
+  ESP-Engines einzubauen. Spieler bleiben vorausgewählt; **Mobs**, **gedroppte Items**
+  und **gezündetes TNT** sind einzeln zuschaltbar. Ein vorhandener Vanilla-Glow-Hook,
+  keine veränderten Entity-/Serverflags. Keine Rüstungsständer, Boxen, Shader oder
+  nicht empfangenen Serverentities; Selbst-/Lebens-/Spectator-/Unsichtbarkeits-
+  und Distanzschutz bleibt. Vanilla-/Fremdmod-Glow wird nicht unterdrückt.
+- **Status HUD:** eigene Leben/Maximum/Absorption, Hunger/**Nahrungssättigung**,
+  Rüstung, optionale Haupthand-Haltbarkeit und bis zu acht aktive Effekte mit Stufe
+  und lokaler Restdauer. Nahrungssättigung ist **nicht** Ravens gleichnamiger
+  Farbshader; jener ist weiterhin offen. Keine fremden Gesundheitswerte.
+- **TNT Timer:** lokale Zündticks und nominale Sekunden für nahe geladene gezündete
+  TNTs. Höchstens **256 Entities pro Tick**, maximal acht nächste Funde innerhalb
+  der geprüften Teilmenge, Reichweite 1–128 Blöcke. Bei größerer Entitymenge steht
+  sichtbar **„Suchlimit 256 · Liste unvollständig“**. Keine Server-/Lag-/BedWars-
+  oder genaue reale Explosionszeitprognose.
+- **Break Progress:** echte lokale Vanilla-Abbaustufe als **10%-Band**, nicht als
+  erfundene exakte Fertigstellung oder Restzeit. Nur beim eigenen manuellen Abbau,
+  kein FastMine, kein Creative-/Spectatorwert, keine Servererfolgsbestätigung.
+
+Drei neue HUD-Karten im eigenen dunklen/violetten Nova-Stil; unabhängige X/Y-
+Prozentpositionen über Details, an den Bildschirm begrenzt und geclippt. **F1**
+blendet sie über die vorhandene Vanilla-HUD-Bedingung aus. Weltwechsel/Disconnect
+schaltet die drei neuen Module aus und leert ihre Beobachtungen. Kein eigener
+Server oder Backend. Freies Mehr-HUD-Drag-/Skalierungs-/Layoutwerkzeug noch offen.
+
+**Profilgrenze:** neue Modul-/Favoriten-/Setting-Schlüssel ändern das exakte Layout.
+Ältere Profile werden vor jeder Änderung vollständig abgelehnt, nicht automatisch
+migriert. Unter neuem Namen ausdrücklich speichern. Kein automatisches Laden oder
+Aktivieren; Entity-, Effekt-, TNT- und Abbaubeobachtungen bleiben nur im RAM.
+
+**Gemeinsam geprüft:** [CI 49906075810](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49906075810),
+Quellstand `387bcce`: **alle 8 ausgewählten Jobs erfolgreich**. Beide 26.2/26.3-
+Builds/JAR-Grenzen, 18 Suchen/26 native Screens und je **307 Standalone-Welt-
+Assertions**; neue eigene Screen-/World-PASS-Marker sowie Foundation-/World-
+Abschlussmarker in beiden Checks separat gelesen. Beide Linux-Launcher→Welt-
+Jobs samt nativem Install-/Start-/Testupdate- und netzwerkisoliertem Offline-
+Neustartschritt einzeln erfolgreich geprüft. Die unveränderte Produktimplementierung
+bestand bereits im Erstlauf `49904260677` die gezielten Core-Verträge
+(217 ESP-/Funktions-, 11.697 Anzeige-/Layout-, 146 Profilprüfungen) und beide
+Distributionstests; diese nicht noch einmal gestartet. Lokal **47 Client-Quell-,
+6 Release-Builder- und 33 CI-Auswahlprüfungen** bestanden.
+
+Anfangs zu nahen Test-Drop gegen Aufsammeln gesichert. Der dazwischenliegende Lauf
+`49905636668` ließ ausgewählte Weltjobs wegen eines transitiv übersprungenen
+Core-Jobs aus: ausdrücklich **kein Weltnachweis**. Diese CI-Lücke ist behoben und
+für alle nachgelagerten Verbraucher mit Graphverträgen abgesichert; erst der
+obige Endlauf belegt die tatsächlich gelaufenen Weltpfade.
+
+Nur virtuelle Linux-Anzeige/Software-Rendering, synthetische Eingaben und frische
+Einzelspielerwelten. Keine neue Drei-OS-/CDN-/physische Hardware-/Konto-/Multiplayer-/
+Anti-Cheat-/gespeicherte-Welt-Migrations-/Signierungs- oder Releaseabnahme. [Genaue Grenzen/Nachweise](provenance/raven-features.json).
+Kein vollständiger Vier-Client-Port, kein Produktionsrelease, keine Gesamtfreigabe.
+
+---
+
 # Fortsetzung: Profiltransfer, Kopien und vollständiger Rückweg
 
 - Drei zusammengehörige eigene Erweiterungen: gespeicherte Nova-Profile ausdrücklich als Text kopieren, geprüften Clipboardtext unter neuem Namen importieren und gespeicherte Profile kopieren. Gemeinsamer validierender Plan mit bestehendem Load, kein neuer Serializer/Schema-/Modulschlüssel.

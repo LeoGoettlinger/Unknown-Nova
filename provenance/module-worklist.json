@@ -24,7 +24,6 @@
     "sprint",
     "auto-tool",
     "auto-respawn",
-    "player-esp",
     "progress-bar (timers, manual milestones/counter and percentage-position editor)",
     "fullbright (gamma only)",
     "name-hider / hotbar-privacy (HUD suppression only)",
@@ -56,7 +55,7 @@
     "progress-bar advanced appearance/scale/grid or other-HUD snapping",
     "name-hider",
     "hotbar-privacy",
-    "profiles advanced metadata/donor migration/file transfer/keybinds",
+    "profiles advanced metadata/donor migration/direct file import/keybinds",
     "staff-detector persistent server rosters/advanced evidence; no Vanish claims",
     "amethyst-scanner advanced chunk/palette/light/tracer modes"
   ],
@@ -84,6 +83,7 @@
     "archive": "raven-bS-master.zip",
     "audit": "raven-audit.json",
     "basis": "Reference only, no license grant established; independent own implementations, not a fourth embedded framework",
-    "pending": "All unmapped Raven modules and remaining modes from the audited inventory remain open."
+    "pending": "All unmapped Raven modules and remaining modes from the audited inventory remain open.",
+    "features": "raven-features.json"
   }
 }

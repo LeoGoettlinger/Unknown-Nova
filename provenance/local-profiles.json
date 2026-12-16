@@ -110,5 +110,20 @@
         "donor/legacy migration, arbitrary file paths or whole-product completion"
       ]
     }
+  },
+  "telemetry_consumer_extension": {
+    "features": "raven-features.json",
+    "new_canonical_ids": [
+      "status-hud",
+      "tnt-timer",
+      "break-progress"
+    ],
+    "existing_id_extended": "player-esp",
+    "compatibility": "New exact settings/favorite layout, older profile bytes fail atomically; no migration, automatic activation or observation snapshot persistence. Save fresh profile explicitly under new name.",
+    "profile_contract_assertions": 146,
+    "profile_core_run": 49904260677,
+    "actual_current_runtime_run": 49906075810,
+    "runtime_evidence": "Both target native transfer+settings/bootstrap and actual integrated world profile confirmations passed with 18 canonical entries; each standalone suite totals 307 assertions, not all solely profiles. Both dependent Linux native launcher-world/offline-restart steps passed.",
+    "limitations": "No new Windows/macOS filesystem/physical clipboard/account/release approval."
   }
 }

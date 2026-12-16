@@ -28,6 +28,19 @@ JAR-Grenzen und Distributionstests geprüft. Die reine Python-Releasefixture
 `launcher/tools/tests/test_release.py` läuft zusammen mit den Client-Quellprüfungen;
 sie startet nicht die unbetroffene native Drei-OS-Launcher-/CDN-Matrix.
 
+## Ausgelassene transitive Abhängigkeiten dürfen keine ausgewählten Welttests verschlucken
+
+Bei reinen Adapter-/Weltteständerungen wird der unveränderte Core-Job bewusst
+übersprungen. GitHub Actions kann diese Skip-Markierung bis zu Enkeljobs
+weitertragen, selbst wenn der dazwischenliegende Fabric-Build erfolgreich lief.
+Deshalb verwenden die ausgewählten Runtime-/Distributions-/Launcher-Weltjobs eine
+explizite `always() && !cancelled()`-Bedingung **und** verlangen erfolgreiche
+unmittelbare Impact-/Fabric-Jobs. Fehlgeschlagene/abgebrochene Builds bleiben
+blockierend. Der Workflowgraph-Test prüft diese Bedingungen auch für die
+nachgelagerten Verbraucher, nicht nur für Core/Fabric.
+Ein grüner Lauf mit übersprungenen Weltjobs ist weiterhin **kein** Weltnachweis;
+Jobzustände und neue funktionsspezifische PASS-Marker werden separat geprüft.
+
 ## Grenzen und vollständige Abnahme
 
 - Core-Verträge laufen **einmal über Gradle**, nicht zusätzlich noch direkt mit
