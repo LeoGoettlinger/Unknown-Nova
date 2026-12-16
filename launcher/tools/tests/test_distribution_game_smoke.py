@@ -1,0 +1,74 @@
+"""Filesystem/source fixtures only, never actual game evidence."""
+import copy
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+import zipfile
+from test_release import write_client
+FILE=Path(__file__).resolve().parents[1]/'distribution-game-smoke.py'
+spec=importlib.util.spec_from_file_location('distribution_game',FILE);probe=importlib.util.module_from_spec(spec);spec.loader.exec_module(probe)
+class DistributionGameChecks(unittest.TestCase):
+    def inputs(self,base,target):
+        bundle=base/'input';bundle.mkdir();jar=base/'companion.jar'
+        with zipfile.ZipFile(bundle/'unknown-nova.jar','w') as z:write_client(z,target)
+        for name in probe.NAMES-{'unknown-nova.jar'}:(bundle/name).write_bytes(b'fixture metadata, not a real game artifact')
+        files=[{'name':n,'sha256':probe.digest(bundle/n),'size':(bundle/n).stat().st_size,'url':'fixture'} for n in sorted(probe.NAMES)]
+        manifest={'minecraft':target,'fabric_loader':probe.TARGETS[target],'version':'0.2.0-test','sequence':7,'files':files,'java_packages':[{'os':'linux','arch':'x64','sha256':'a'*64}]}
+        probe.write_json(bundle/'unknown-nova-release.json',manifest)
+        with zipfile.ZipFile(jar,'w') as z:
+            z.writestr('fabric.mod.json',json.dumps({'id':'nova-launcher-probe','depends':{'minecraft':'='+target}}))
+            z.writestr('dev/unknownnova/fabric/LauncherDistributionProbe.class',b'fixture')
+        return bundle,jar
+    def evidence(self,root,target,phase):
+        first=phase=='distribution-create';manifest=probe.load(root/('bundle/unknown-nova-release.json' if first else 'bundle-update/unknown-nova-release.json'))
+        updated=probe.load(root/'bundle-update/unknown-nova-release.json');played={'manifest':manifest,'manifest_sha256':('b' if first else 'c')*64};pointer={'manifest':updated,'manifest_sha256':'c'*64}
+        for desc in [played,pointer]:
+            release=root/'releases'/desc['manifest_sha256'];release.mkdir(parents=True,exist_ok=True)
+            for f in desc['manifest']['files']:(release/f['name']).write_bytes((root/'bundle'/f['name']).read_bytes())
+        home=root/'minecraft-cache/runtimes/temurin_25_linux_x64'/('a'*64)/'jdk';(home/'bin').mkdir(parents=True,exist_ok=True);(home/'bin/java').write_bytes(b'fixture')
+        proof={'world_pass':True,'phase':phase,'minecraft':target,'fabric_loader':probe.TARGETS[target],'client_sha256':probe.digest(root/'bundle/unknown-nova.jar'),'client_path':str(root/'releases'/played['manifest_sha256']/'unknown-nova.jar'),'manifest_sha256':played['manifest_sha256'],'java_major':25,'java_home':str(home)}
+        game=root/'instances/default';probe.write_json(game/f'{phase}.json',proof)
+        status={'installed':pointer,'account':{'name':'Nova_World','microsoft':False},'minecraft':target,'fabric_loader':probe.TARGETS[target],'data_path':str(root)}
+        initial={'installed':None if first else played,'account':None if first else status['account']}
+        value={'ipc':{'phase':phase,'launched':True,'initial':initial,'played':played,'status':status},'native_validation_error':None}
+        probe.write_json(root/f'native-{phase}.json',value);probe.write_json(root/'installed.json',pointer)
+        probe.write_json(root/'settings.json',{'offline_mode':True});probe.write_json(root/'profile-selection.json',{'schema':1,'profile':{'kind':'offline','name':'Nova_World'}})
+        return value,proof
+    def test_prepare_and_independent_evidence_validation_both_targets(self):
+        for target in probe.TARGETS:
+            with self.subTest(target=target),tempfile.TemporaryDirectory() as d:
+                base=Path(d).resolve();bundle,jar=self.inputs(base,target);data=base/'data';root=probe.prepare(bundle,jar,data,target)
+                self.assertEqual((root/'distribution-owned.txt').read_bytes(),probe.OWNER)
+                self.assertEqual(probe.load(root/'bundle-update/unknown-nova-release.json')['sequence'],8)
+                for phase in ['distribution-create','distribution-restart']:
+                    self.evidence(root,target,phase);self.assertTrue(probe.validate(root,data,target,phase)['world_pass'])
+                if target=='26.3':self.assertFalse((data/'installed.json').exists())
+                with self.assertRaisesRegex(ValueError,'new disposable'):probe.prepare(bundle,jar,data,target)
+    def test_companion_must_not_embed_the_production_client(self):
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d);bundle,jar=self.inputs(base,'26.3')
+            with zipfile.ZipFile(jar,'a') as z:z.writestr('dev/unknownnova/fabric/NovaClient.class',b'not allowed')
+            with self.assertRaisesRegex(ValueError,'embeds production'):probe.prepare(bundle,jar,base/'data','26.3')
+            self.assertFalse((base/'data').exists())
+    def test_wrong_bundle_or_companion_target_fails_before_creating_data(self):
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d);bundle,jar=self.inputs(base,'26.2')
+            with self.assertRaisesRegex(ValueError,'Wrong bundle'):probe.prepare(bundle,jar,base/'data','26.3')
+            self.assertFalse((base/'data').exists())
+    def test_missing_native_or_jvm_or_managed_runtime_evidence_is_not_success(self):
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d).resolve();bundle,jar=self.inputs(base,'26.3');data=base/'data';root=probe.prepare(bundle,jar,data,'26.3');value,proof=self.evidence(root,'26.3','distribution-create')
+            for field,bad in [('world_pass',False),('client_sha256','0'*64),('java_major',21),('minecraft','26.2'),('manifest_sha256','0'*64),('java_home',str(base))]:
+                changed={**proof,field:bad};probe.write_json(root/'instances/default/distribution-create.json',changed)
+                with self.subTest(field=field),self.assertRaises(ValueError):probe.validate(root,data,'26.3','distribution-create')
+            probe.write_json(root/'instances/default/distribution-create.json',proof)
+            bad=copy.deepcopy(value);bad['native_validation_error']='not started';probe.write_json(root/'native-distribution-create.json',bad)
+            with self.assertRaises(ValueError):probe.validate(root,data,'26.3','distribution-create')
+    def test_shipped_client_rejects_companion_class_even_without_test_entrypoint(self):
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d);bundle,jar=self.inputs(base,'26.2')
+            with zipfile.ZipFile(bundle/'unknown-nova.jar','a') as z:z.writestr('dev/unknownnova/fabric/LauncherDistributionProbe.class',b'not shippable')
+            module=__import__('test_release').release.client_verifier()
+            with self.assertRaisesRegex(ValueError,'Disposable test class'):module.verify(bundle/'unknown-nova.jar','26.2')

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "nova-launcher-probe",
+  "version": "1.0.0",
+  "name": "Unknown Nova disposable launcher-to-world probe — NOT A RELEASE",
+  "environment": "client",
+  "license": "AGPL-3.0-only",
+  "entrypoints": {"fabric-client-gametest": ["dev.unknownnova.fabric.LauncherDistributionProbe"]},
+  "depends": {"unknown-nova": "*", "fabric-api": "*", "minecraft": "=${target}", "java": ">=25"},
+  "custom": {"novaLauncherProbe": true}
+}

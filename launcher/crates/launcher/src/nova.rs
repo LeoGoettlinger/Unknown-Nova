@@ -25,10 +25,14 @@ mod native_smoke;
 #[cfg(debug_assertions)]
 mod target_smoke;
 #[cfg(debug_assertions)]
+mod distribution_game_smoke;
+#[cfg(debug_assertions)]
 mod launch_smoke;
 
 fn preview_channel() -> bool { option_env!("NOVA_RELEASE_CHANNEL") == Some("preview") }
 async fn latest_client(client: &reqwest::Client) -> Result<core::Manifest> {
+    #[cfg(debug_assertions)]
+    if distribution_game_smoke::active() { return distribution_game_smoke::manifest(); }
     #[cfg(debug_assertions)]
     if let Some(authorization) = launch_smoke::catalog_authorization() {
         return core::latest_for_target_for_ci(client, preview_channel(), selected_target()?, authorization).await;
@@ -761,6 +765,8 @@ async fn install_client(window: Window, state: State<'_, NovaState>, repair: boo
     let (sender, cancelled) = oneshot::channel(); *state.cancel_work.lock().unwrap() = Some(sender);
     let result = tokio::select! {
         result = async {
+            #[cfg(debug_assertions)]
+            if distribution_game_smoke::active() { return distribution_game_smoke::install(&path,repair).await; }
             let manifest = if repair {
                 checked_installed(&path)?.context("Noch keine installierte Version für Reparatur")?.manifest
             } else { latest_client(&http).await? };
@@ -870,6 +876,10 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
     #[cfg(debug_assertions)]
     let jvm_args = {
         let mut args = jvm_args;
+        if distribution_game_smoke::active() {
+            let (probe,more)=distribution_game_smoke::launch_arguments(&path,&installed)?;
+            args[0].push_str(separator);args[0].push_str(&probe.to_string_lossy());args.extend(more);
+        }
         if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some()
             && std::env::var("NOVA_NATIVE_SMOKE_PHASE").is_ok_and(|p| p == "game-create" || p == "game-restore") {
             ensure!(path.join("launcher-smoke-owned.txt").is_file(), "Missing disposable smoke ownership marker");

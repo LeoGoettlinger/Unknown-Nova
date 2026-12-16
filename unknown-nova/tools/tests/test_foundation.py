@@ -215,8 +215,8 @@ class InventoryFeatureContracts(unittest.TestCase):
     def test_display_setup_uses_only_existing_signed_ubuntu_sources(self):
         workflow=(REPO/'.github/workflows/build.yml').read_text()
         self.assertIn('test -r /etc/apt/sources.list.d/ubuntu.sources',workflow)
-        self.assertEqual(workflow.count('Dir::Etc::sourcelist=sources.list.d/ubuntu.sources'),2)
-        self.assertEqual(workflow.count('Dir::Etc::sourceparts=-'),2)
+        self.assertEqual(workflow.count('Dir::Etc::sourcelist=sources.list.d/ubuntu.sources'),4)
+        self.assertEqual(workflow.count('Dir::Etc::sourceparts=-'),4)
         self.assertNotIn('allow-unauthenticated',workflow)
         self.assertNotIn('trusted=yes',workflow)
 

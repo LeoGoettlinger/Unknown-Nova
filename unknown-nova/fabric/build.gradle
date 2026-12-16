@@ -76,3 +76,24 @@ if (providers.gradleProperty('worldSmoke').map { it.toBoolean() }.getOrElse(fals
         programArgs '--width', '960', '--height', '600'
     }
 }
+
+// Test companion only: never fold production output into this JAR or change the client entrypoint.
+// It can only run when explicitly added by the DEBUG native launch probe.
+sourceSets {
+    launcherProbe {
+        java.srcDirs = ['src/worldSmoke/java', 'src/launcherProbe/java']
+        resources.srcDirs = ['src/launcherProbe/resources']
+        compileClasspath = sourceSets.main.output + sourceSets.main.compileClasspath
+    }
+}
+tasks.named('processLauncherProbeResources') {
+    inputs.property('target', target)
+    filesMatching('fabric.mod.json') { expand(target: target) }
+}
+tasks.register('launcherProbeJar', Jar) {
+    dependsOn tasks.named('launcherProbeClasses')
+    archiveFileName = 'nova-launcher-probe.jar'
+    destinationDirectory = layout.buildDirectory.dir('launcher-probe')
+    from sourceSets.launcherProbe.output
+    from(rootProject.file('LICENSE'))
+}

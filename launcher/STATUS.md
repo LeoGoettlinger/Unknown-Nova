@@ -62,6 +62,36 @@ Offen bleiben insbesondere echter neuer Launcher→Spiel-Start für beide Ziele,
 26.3-Packport, Microsoft-Eigentümerabnahme, Hardware und signierte Veröffentlichung.
 Der vollständige Donut-/Meteor-/LiquidBounce-Port bleibt ebenfalls offen.
 
+## Laufende Fortsetzung: echter Launcher→Welt-Pfad
+
+Ein neuer `launcher-world`-CI-Pfad für beide Ziele ist implementiert, zunächst
+**noch ohne bestätigtes Laufresultat**. Er verwendet das unveränderte normale
+Client-JAR aus demselben Build, die echte native `nova_install`-/`nova_play`-IPC,
+verwaltetes Java 25 und eine separat gebaute, gehashte Testbegleitmod. Diese prüft
+Codequelle/Clienthash, tatsächliche Minecraft-/Loaderversion und JVM und führt die
+bestehenden integrierten Einzelspieler-Weltprüfungen aus. Der normale Client
+enthält diese Begleitmod nicht; sein Paketprüfer weist deren Klassen zurück.
+
+Nach dem ersten Spielstart wird über die native Installations-IPC ein explizites
+unveröffentlichtes Testupdate (höhere Sequenz, identische reale Clientbytes)
+aktiviert. Ein zweiter Launcherprozess soll dieses Update offline erneut bis in
+die Welt starten, auf Linux in einem Namespace ohne externe Netzwerkschnittstelle.
+Fremde Weltsentinels und das jeweils andere Versionsverzeichnis bleiben erhalten.
+Die Testwelten beider Durchläufe sind neu erzeugte, wegwerfbare Welten; das ist
+**kein Laden derselben gespeicherten Welt** und kein Migrationsnachweis.
+
+Die einzige Ersetzung ist der Transport der noch unveröffentlichten Distribution:
+lokale CI-Bundles statt GitHub-Release-Download. Der zusätzliche Transport und die
+Begleitmod-Einspeisung sind ausschließlich in Debug-Testpfaden mit eigener
+Besitzmarkierung erreichbar. Keine Veröffentlichung, kein Produktions-Importweg,
+keine Aufweichung der normalen 26.3-Modpacksperren. Windows-/macOS-Spielstart,
+physische Hardware und Microsoft-Konten sind damit nicht abgenommen.
+
+Lokale Vorprüfungen dieses Inkrements: **153 Node-, 134 Launcher-Python- und
+34 Client-Python-Tests erfolgreich**, UI-Build erfolgreich. Neue Skripttests und
+Dateisystem-Fixtures sind keine echten JVM-/Weltresultate. Der echte CI-Lauf muss
+separat geprüft werden.
+
 ## Historischer Arbeitsstand vor dem Reset (nicht neue Clientabnahme)
 
 - Aktiver Quell-/Nachweisstand: `0588a778395c1f864a67b34ec879c008d5b4fad9` – `.mrpack`-Index-ZIPs direkt in resourcepacks/ und shaderpacks/ einschließlich erforderlicher und bewusst optionaler Auswahl. Inaktiver SHA-512-Cache, festes CDN ohne Redirects, 128 MiB/Datei, 512 MiB/Gruppe bzw. ausgewähltem Instanzinhalt, 1 GiB/256 Cachedateien. Isolierte Kopie erst mit gebundenem Plan/Bestätigung; keine automatische Auswahl/Spielaktivierung, Standardinstanzänderung, Überschreibung oder stille Zielkollision. Nur Hash-/ZIP-Headerprüfung, **keine vollständige Archiv-/Sicherheits-/Shaderkompatibilitätsprüfung**.
