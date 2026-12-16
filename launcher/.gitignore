@@ -6,3 +6,7 @@
 .DS_Store
 .env
 /target/
+
+__pycache__/
+/ui/src/.app-test.mjs
+/cargo-output.log

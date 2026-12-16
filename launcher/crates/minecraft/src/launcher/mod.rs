@@ -233,6 +233,7 @@ pub async fn launch<D: Send + Sync>(
 
     // Custom Arguments
     command_arguments.extend(launching_parameter.jvm_args.iter().cloned());
+    ensure_macos_main_thread(&mut command_arguments, cfg!(target_os = "macos"));
 
     // Main class
     command_arguments.push(
@@ -313,6 +314,30 @@ pub async fn launch<D: Send + Sync>(
         .await?;
 
     Ok(())
+}
+
+// Cocoa/GLFW must initialize on macOS's first process thread. A mod-loader
+// profile must not accidentally drop this requirement from the base profile.
+fn ensure_macos_main_thread(arguments: &mut Vec<String>, macos: bool) {
+    if macos && !arguments.iter().any(|arg| arg == "-XstartOnFirstThread") {
+        arguments.push("-XstartOnFirstThread".into());
+    }
+}
+
+#[cfg(test)]
+mod platform_argument_tests {
+    use super::*;
+    #[test]
+    fn macos_first_thread_is_present_once_and_does_not_affect_other_platforms() {
+        let mut args = vec!["-Xmx2048M".into(), "-Dfabric.development=false".into()];
+        let original = args.clone();
+        ensure_macos_main_thread(&mut args, false);
+        assert_eq!(args, original);
+        ensure_macos_main_thread(&mut args, true);
+        ensure_macos_main_thread(&mut args, true);
+        assert_eq!(args.iter().filter(|a| a.as_str() == "-XstartOnFirstThread").count(), 1);
+        assert_eq!(&args[..original.len()], &original);
+    }
 }
 
 #[derive(Clone, Serialize, Deserialize, Default)]

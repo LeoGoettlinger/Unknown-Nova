@@ -1,0 +1,252 @@
+name: Unknown Nova Launcher
+on:
+  push:
+    paths: ['launcher/**', '.github/workflows/launcher.yml']
+  pull_request:
+    paths: ['launcher/**', '.github/workflows/launcher.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nova-launcher-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  launcher:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: launcher
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.95.0'
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: launcher
+          cache-on-failure: true
+      # Pure installer/JVM/modpack tests must not wait for WebKit/desktop apt mirrors.
+      - name: Distribution and Minecraft core tests
+        shell: bash
+        run: bash tools/ci-cargo.sh test --locked -p unknown-nova-core -p liquidlauncher-minecraft --features liquidlauncher-minecraft/auth
+      # CI-only reference compiler, not the Minecraft runtime (which remains Java 25).
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Original pinned Fabric predicate differential oracle (not a mod execution)
+        shell: bash
+        run: |
+          python3 tools/fabric-predicate-oracle.py --output "$RUNNER_TEMP/nova-fabric-predicate-oracle.json"
+          NOVA_FABRIC_ORACLE_EVIDENCE="$RUNNER_TEMP/nova-fabric-predicate-oracle.json" bash tools/ci-cargo.sh test --locked -p unknown-nova-core modpacks::dependencies::tests::upstream_fabric_predicate_conformance -- --ignored --exact --nocapture
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nova-fabric-predicate-oracle-${{ runner.os }}-NOT-A-RELEASE
+          path: ${{ runner.temp }}/nova-fabric-predicate-oracle.json
+          if-no-files-found: warn
+      - name: Linux native prerequisites
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdbus-1-dev xvfb
+      - name: UI dependencies
+        run: npm ci --prefix ui --ignore-scripts --no-audit --no-fund
+      - name: UI and release builder tests
+        run: |
+          npm audit --prefix ui --audit-level=moderate
+          npm test --prefix ui
+          python3 -m unittest discover -s tools/tests -v
+      - name: Build UI
+        run: npm run build --prefix ui
+      - name: Check native launcher
+        shell: bash
+        run: bash tools/ci-cargo.sh check --locked -p unknown-nova-launcher
+      - name: Native debug helper unit tests (no account or network)
+        shell: bash
+        run: bash tools/ci-cargo.sh test --locked -p unknown-nova-launcher --bin unknown-nova-launcher
+      - name: Native debug build
+        shell: bash
+        run: bash tools/ci-cargo.sh build --locked -p unknown-nova-launcher
+      - name: Native UI / persistent settings / offline gates (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 python3 tools/native-smoke.py --binary target/debug/unknown-nova-launcher --data "$RUNNER_TEMP/nova-native-smoke"
+      - name: Native UI / persistent settings / offline gates (Windows and macOS)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: python3 tools/native-smoke.py --binary "target/debug/unknown-nova-launcher${{ runner.os == 'Windows' && '.exe' || '' }}" --data "$RUNNER_TEMP/nova-native-smoke"
+      - name: Offline native single-mod replacement and rollback (Linux; synthetic fixtures, no game)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 python3 tools/replacement-smoke.py --binary target/debug/unknown-nova-launcher --data "$RUNNER_TEMP/nova-replacement-smoke"
+      - name: Offline native single-mod replacement and rollback (Windows and macOS; synthetic fixtures, no game)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: python3 tools/replacement-smoke.py --binary "target/debug/unknown-nova-launcher${{ runner.os == 'Windows' && '.exe' || '' }}" --data "$RUNNER_TEMP/nova-replacement-smoke"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nova-offline-replacement-${{ runner.os }}-FIXTURES-NOT-A-RELEASE
+          path: |
+            ${{ runner.temp }}/nova-replacement-smoke/replacement-evidence.json
+            ${{ runner.temp }}/nova-replacement-smoke/replacement-smoke-error.json
+            ${{ runner.temp }}/nova-replacement-smoke/native-smoke-replacement-*.json
+            ${{ runner.temp }}/nova-replacement-smoke/active-modpack.json
+            ${{ runner.temp }}/nova-replacement-smoke/modpacks/*.json
+          if-no-files-found: warn
+      - name: Build and exercise Linux debug installer (not a release)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd crates/launcher && python3 ../../tools/ci-run.py node ../../ui/node_modules/@tauri-apps/cli/tauri.js build --debug --ci --no-sign --bundles deb --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked)
+          package=$(find target/debug/bundle/deb -name '*.deb' -print -quit)
+          test -n "$package"
+          package_name=$(dpkg-deb -f "$package" Package)
+          sudo dpkg --install "$package"
+          xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 python3 tools/native-smoke.py --binary /usr/bin/unknown-nova-launcher --data "$RUNNER_TEMP/nova-installed-smoke"
+          sudo dpkg --remove "$package_name"
+          test "$(cat "$RUNNER_TEMP/nova-installed-smoke/instances/default/saves/foreign-world/sentinel.txt")" = retain-user-data
+      - name: Build and exercise Windows / macOS debug installer (not a release)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = Windows ]; then
+            bundle=nsis
+          else
+            bundle=dmg
+          fi
+          (cd crates/launcher && python3 ../../tools/ci-run.py node ../../ui/node_modules/@tauri-apps/cli/tauri.js build --debug --ci --no-sign --bundles "$bundle" --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked)
+          if [ "$RUNNER_OS" = Windows ]; then
+            package=$(find target/debug/bundle/nsis -name '*-setup.exe' -print -quit)
+          else
+            package=$(find target/debug/bundle/dmg -name '*.dmg' -print -quit)
+          fi
+          test -n "$package"
+          python3 tools/package-smoke.py --package "$package" --install "$RUNNER_TEMP/nova-package-install" --data "$RUNNER_TEMP/nova-installed-smoke"
+      # Separate live proof; never executes the downloaded third-party mod.
+      # Driver owns a new temp root and enables only its dedicated debug phase.
+      - name: Real native Modrinth discovery, draft, CDN transfer and inactive restart (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 python3 tools/modrinth-smoke.py --binary target/debug/unknown-nova-launcher --data "$RUNNER_TEMP/nova-cdn-smoke"
+      - name: Real native Modrinth discovery, draft, CDN transfer and inactive restart (Windows and macOS)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: python3 tools/modrinth-smoke.py --binary "target/debug/unknown-nova-launcher${{ runner.os == 'Windows' && '.exe' || '' }}" --data "$RUNNER_TEMP/nova-cdn-smoke"
+      - name: Real native two-version downloads, targeted switch and offline rollback (Linux; no game)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 python3 tools/live-replacement-smoke.py --binary target/debug/unknown-nova-launcher --data "$RUNNER_TEMP/nova-live-replacement"
+      - name: Real native two-version downloads, targeted switch and offline rollback (Windows and macOS; no game)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: python3 tools/live-replacement-smoke.py --binary "target/debug/unknown-nova-launcher${{ runner.os == 'Windows' && '.exe' || '' }}" --data "$RUNNER_TEMP/nova-live-replacement"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nova-live-replacement-${{ runner.os }}-NOT-A-RELEASE
+          path: |
+            ${{ runner.temp }}/nova-live-replacement/live-replacement-pin.json
+            ${{ runner.temp }}/nova-live-replacement/live-replacement-evidence.json
+            ${{ runner.temp }}/nova-live-replacement/live-replacement-error.json
+            ${{ runner.temp }}/nova-live-replacement/native-smoke-live-replacement-*.json
+            ${{ runner.temp }}/nova-live-replacement/active-modpack.json
+            ${{ runner.temp }}/nova-live-replacement/modpacks/*.json
+            ${{ runner.temp }}/nova-live-replacement/modrinth-receipts/*.json
+            ${{ runner.temp }}/nova-live-replacement/modrinth-packs/*.mrpack
+          if-no-files-found: warn
+      - name: Real native two-project collection and exact navigation (Linux; metadata only)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: xvfb-run -a env WEBKIT_DISABLE_COMPOSITING_MODE=1 python3 tools/modrinth-collection-smoke.py --binary target/debug/unknown-nova-launcher --data "$RUNNER_TEMP/nova-collection-smoke"
+      - name: Real native two-project collection and exact navigation (Windows and macOS; metadata only)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: python3 tools/modrinth-collection-smoke.py --binary "target/debug/unknown-nova-launcher${{ runner.os == 'Windows' && '.exe' || '' }}" --data "$RUNNER_TEMP/nova-collection-smoke"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nova-live-modrinth-collection-${{ runner.os }}-NOT-A-RELEASE
+          path: |
+            ${{ runner.temp }}/nova-collection-smoke/collection-pin.json
+            ${{ runner.temp }}/nova-collection-smoke/collection-evidence.json
+            ${{ runner.temp }}/nova-collection-smoke/modrinth-collections/*.json
+            ${{ runner.temp }}/nova-collection-smoke/collection-smoke-error.json
+            ${{ runner.temp }}/nova-collection-smoke/native-smoke-collection-*.json
+            ${{ runner.temp }}/nova-collection-smoke/modrinth-packs/*.mrpack
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nova-live-modrinth-cdn-evidence-${{ runner.os }}-NOT-A-RELEASE
+          path: |
+            ${{ runner.temp }}/nova-cdn-smoke/cdn-pin.json
+            ${{ runner.temp }}/nova-cdn-smoke/download*.mrpack
+            ${{ runner.temp }}/nova-cdn-smoke/cdn-evidence.json
+            ${{ runner.temp }}/nova-cdn-smoke/modrinth-packs/*.mrpack
+            ${{ runner.temp }}/nova-cdn-smoke/cdn-smoke-error.json
+            ${{ runner.temp }}/nova-cdn-smoke/native-smoke-cdn-*.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nova-native-modpack-evidence-${{ runner.os }}-NOT-A-RELEASE
+          path: |
+            ${{ runner.temp }}/nova-native-smoke/native-smoke-*.json
+            ${{ runner.temp }}/nova-native-smoke/active-modpack.json
+            ${{ runner.temp }}/nova-native-smoke/pack-preparations/*/preparation.json
+            ${{ runner.temp }}/nova-native-smoke/pack-preparations/*/files/config/test.json
+            ${{ runner.temp }}/nova-native-smoke/pack-instances/*/installation.json
+            ${{ runner.temp }}/nova-native-smoke/pack-instances/*/game/config/test.json
+            ${{ runner.temp }}/nova-native-smoke/pack-instances/*/game/config/optional.json
+            ${{ runner.temp }}/nova-native-smoke/pack-instances/*/keep.txt
+            ${{ runner.temp }}/nova-native-smoke/pack-instances/*/game/saves/archive-world/sentinel.txt
+            ${{ runner.temp }}/nova-native-smoke/archived-pack-instances/*/installation.json
+            ${{ runner.temp }}/nova-native-smoke/archived-pack-instances/*/game/config/optional.json
+            ${{ runner.temp }}/nova-native-smoke/import-options.mrpack
+            ${{ runner.temp }}/nova-native-smoke/selected-pack-instance.json
+            ${{ runner.temp }}/nova-installed-smoke/native-smoke-*.json
+            ${{ runner.temp }}/nova-installed-smoke/active-modpack.json
+            ${{ runner.temp }}/nova-installed-smoke/pack-preparations/*/preparation.json
+            ${{ runner.temp }}/nova-installed-smoke/pack-preparations/*/files/config/test.json
+            ${{ runner.temp }}/nova-installed-smoke/pack-instances/*/installation.json
+            ${{ runner.temp }}/nova-installed-smoke/pack-instances/*/game/config/test.json
+            ${{ runner.temp }}/nova-installed-smoke/pack-instances/*/game/config/optional.json
+            ${{ runner.temp }}/nova-installed-smoke/pack-instances/*/keep.txt
+            ${{ runner.temp }}/nova-installed-smoke/pack-instances/*/game/saves/archive-world/sentinel.txt
+            ${{ runner.temp }}/nova-installed-smoke/archived-pack-instances/*/installation.json
+            ${{ runner.temp }}/nova-installed-smoke/archived-pack-instances/*/game/config/optional.json
+            ${{ runner.temp }}/nova-installed-smoke/import-options.mrpack
+            ${{ runner.temp }}/nova-installed-smoke/selected-pack-instance.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nova-launcher-debug-${{ runner.os }}
+          path: |
+            launcher/target/debug/unknown-nova-launcher
+            launcher/target/debug/unknown-nova-launcher.exe
+            launcher/target/debug/bundle/deb/*.deb
+            launcher/target/debug/bundle/nsis/*-setup.exe
+            launcher/target/debug/bundle/dmg/*.dmg
+          if-no-files-found: error
+  target-feasibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read-only Minecraft 26.2 / 26.3 upstream availability (NOT compatibility)
+        run: python3 launcher/tools/check-targets.py --out target-availability.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nova-target-availability-NOT-A-COMPATIBILITY-PROOF
+          path: target-availability.json
+          if-no-files-found: error

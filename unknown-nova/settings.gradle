@@ -1,5 +1,8 @@
 pluginManagement {
+    def target = providers.gradleProperty('novaTarget').getOrElse('26.2')
+    plugins { id 'net.fabricmc.fabric-loom' version (target == '26.3' ? '1.19.7' : '1.17.21') }
     repositories { maven { url = 'https://maven.fabricmc.net/' }; maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }; gradlePluginPortal(); mavenCentral() }
 }
-rootProject.name = 'spectre'
-include 'Spectre-26.2'
+rootProject.name = 'unknown-nova'
+include 'core'
+if (!providers.gradleProperty('coreOnly').map { it.toBoolean() }.getOrElse(false)) include 'fabric'

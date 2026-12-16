@@ -1,45 +1,37 @@
-# Unknown Nova – Entwicklungsplan
+# Unknown Nova – verbindlicher Neustartplan
 
-Projektleitung: SampleCraft. Ziel: ein Fabric-Client für Minecraft **26.2** mit Donuts UI, zusammengeführten Funktionen und einem auf LiquidLauncher basierenden Launcher. Der aktuelle Stand ist ein **unfertiger Entwicklungsstand**, kein fertiger gemeinsamer Client.
+## Neueste Nutzerentscheidung
 
-## Bereits vorhanden
+Die bisherige Clientbasis wird vollständig aus der aktiven Entwicklung entfernt, einschließlich abgeleiteter Implementierungen, Ressourcen und Integrationen. Eigenes, gut strukturiertes modulares Grundgerüst zuerst; danach herkunftsgeprüfte Donut-Ports für **26.2 und 26.3**, anschließend Meteor-/LiquidBounce-Funktionen vergleichen und sinnvoll zusammenführen. Durchsuchbare Donut-inspirierte, aber eigenständig implementierte UI. Keine Annahme, bereits alle Clients portiert zu haben, und keine Bypass-Garantie.
 
-- [x] Spectre 0.9.1 als Client-Basis importiert; angezeigter Modname und Projektleitung angepasst. Interne Mod-ID und Konfigurationen heißen weiterhin `spectre`.
-- [x] Ursprungsprojekte und Lizenztexte entpackt: Donut, Meteor und LiquidBounce unter `upstream/`, LiquidLauncher unter `launcher/`.
-- [x] Spectres Workspace an Donuts Farbpalette angelehnt; noch keine vollständige Donut-UI.
-- [x] Aus Meteor übernommen bzw. adaptiert: Auto Respawn (ohne Todespunkt-Wegpunkt), Air Jump, Parkour als Auto-Jump-Option, Anti Void (nur Sprungmodus), Fast Climb (nur Geschwindigkeitsmodus) und Anti AFK (nur Springen/Schwingen).
-- [x] GitHub-Actions-Build und ein Grenzwerttest für Anti Void eingerichtet. Ein erfolgreicher Build ist kein Nachweis für Funktion im Spiel.
+Die alte Forderung „nur Launcher, noch keine Clientmodule“ wird durch diesen ausdrücklich gewünschten Grundgerüst-Neustart präzisiert: Launcher-Restabnahme parallel weiterführen, neue Basis jetzt aufbauen; keine fertige Launcherfreigabe erfinden.
 
-## 1. Grundlage und Qualität
+## Entfernungen und Herkunft
 
-- [ ] Minecraft 26.2, Java 25, Fabric Loader und Fabric API als verbindliche Zielumgebung dokumentieren und regelmäßig auf Kompatibilität prüfen.
-- [ ] Inventar aller Module und Einstellungen aller drei Client-Quellen erstellen: Ursprung, Version, Abhängigkeiten, Äquivalent, Unterschiede, Portierungs- und Teststatus.
-- [ ] Konflikte für doppelte Module, Keybinds, Mixins, Pakete und Einstellungen analysieren. Gemeinsam nutzbare Funktionen in ein Modul mit klaren Modi integrieren; alte Einstellungen bei Bedarf migrieren.
-- [ ] Automatisierte Modul-, Konfigurations- und Regressionstests ergänzen; isolierte Einzelspieler-Welten für Spieltests verwenden. Besonders Bewegung, Inventar, Netzwerk und konkurrierende Module testen.
-- [ ] Interne Mod-ID, Speicherpfade, Branding und Konfigurationsmigration auf Unknown Nova umstellen. Migrations- und Rollbackpfade testen; parallele Installation mit Spectre erst danach erlauben.
+- [x] Bisheriges Clientprojekt samt Assets, Integrationstests, Dokumentationsgenerator und Altarchiv aus Checkout entfernen.
+- [x] Gemischten Donut-Baum/Archiv entfernen: laut eigenen Herkunftshinweisen sind auch Workspace/Widgets/HUD und weitere Komponenten abgeleitet. Keine indirekte Wiederverwendung durch bloßes Umbenennen.
+- [x] Nur per-Datei-Pfad-/Hash-/Herkunftsstatus als Audit aufbewahren. **Keine Donor-Datei freigegeben**. Git-Geschichte/öffentliche Releases nicht umschreiben.
+- [x] Neue Launcher-Distribution von alten Clients trennen: Schema 2, neue Foundation-Identität, Veröffentlichung blockiert. Benutzerwelten/-daten nicht löschen.
 
-## 2. Donut-UI
+## Eigenes Grundgerüst
 
-- [ ] Donuts UI-Komponenten, Interaktionen, Einstellungseditoren, Suchfunktion, Profile und HUD für 26.2 portieren und an die Spectre-Modulregistrierung anbinden.
-- [ ] Alle Module und Einstellungen aus einer Oberfläche zugänglich machen; Eingabe, Skalierung, Drag-and-drop, Persistenz und Barrierefreiheit testen.
-- [ ] Darstellung und Bedienung mit Donut vergleichen; an mehreren Fenstergrößen und im Spiel prüfen.
+- [x] Plattformfreier Java-Core mit stabilen Modul-IDs, eindeutiger Registrierung, Lifecycle/Fehlerisolierung, Client-thread-Prüfungen und LIFO-Cleanup.
+- [x] Typisierte validierte Settings und Metadatensuche ohne Werte-/Kontenindex.
+- [x] Eigener Eventhub mit deterministischer Reihenfolge, abmeldbaren Listenern, Rekursionsgrenze und isolierten Callbackfehlern.
+- [x] Dünner Fabric-Adapter, exakte getrennte Zielbuilds, eigener nativer Sidebar-/Kategorie-/Such-/Seiten-Screen unter `/nova`.
+- [x] 42 neue Core-Verträge unter JDK 25 sowie beide Adapter und JAR-Grenzen durch CI erfolgreich geprüft. Build ist kein Spielnachweis.
+- [x] Frische echte Minecraft-Starts und eigene native UI mit 30 Extraktionsframes und programmatischem Suchwert für beide Versionen unter Linux-Softwaregrafik erfolgreich (Foundation-CI `49645377736`, Stand `8fdf050`). Keine Welt-/Hardwarefreigabe.
+- [ ] Echte Tastatur-/DPI-/Screenreader-/Weltwechseltests und `/nova` im Spiel für beide Versionen. Right-Shift-Bindung, Settingeditoren, sichere Profile später ergänzen; derzeit **0 Donor-Module**.
 
-## 3. Module zusammenführen
+## Donut zuerst, anschließend Zusammenführung
 
-- [ ] Fehlende Donut-Module und ihre Abhängigkeiten portieren; vorhandene Spectre-Äquivalente auf Funktionsunterschiede prüfen.
-- [ ] Meteor- und LiquidBounce-Module für 26.2 einzeln portieren bzw. mit Äquivalenten kombinieren. Die Ausgangsversionen von Meteor und LiquidBounce zielen auf 26.3, Donut auf 1.21.11; APIs und Mixins müssen angepasst werden.
-- [ ] Teilportierungen vervollständigen (z. B. Meteor Anti AFK, Fast Climb und Anti Void) und das Zusammenspiel von Bewegungs- und Combat-Modulen testen.
-- [ ] Datenflüsse, Netzwerkzugriffe und mitgebrachte Sicherheitsberichte prüfen; externe Dienste transparent dokumentieren und nur bei Bedarf verwenden.
+1. Donor-Datei und transitive Abhängigkeiten prüfen. Fehlender Namensstring allein ist keine Herkunftsfreigabe. Abgeleitete Teile nicht übernehmen; erforderliche Funktionen selbst implementieren.
+2. Eigenständige Donut-Funktionen einzeln portieren, MIT-/sonstige Lizenzhinweise tatsächlich übernommener Teile erhalten. Pro Version separat bauen und im Spiel testen.
+3. Danach Meteor und LiquidBounce: Funktions-/Setting-/Event-/Mixinvergleich pro Modul, eindeutige kanonische ID und geordnete Modi statt konkurrierender Dreifachimplementierung. Keine pauschale Übernahme aller Renderer/Mixins.
+4. Größere kombinierte Module erst nach Default-aus-, Fehler-, World-/Dimension-/Disconnect-, Bedien- und Versionsprüfungen freigeben. Serverautorität bleibt maßgeblich; kein universeller Bypass.
 
-## 4. Launcher
+## Launcher und Veröffentlichung
 
-- [ ] LiquidLauncher als Basis behalten, aber LiquidBounce-spezifische Build-Auswahl, API, Marketplace und Updates nicht als Unknown Nova ausgeben.
-- [ ] Ein echtes Unknown-Nova-Verteilungsformat und vertrauenswürdige Downloadquelle definieren; Client, Fabric Loader und Fabric API passend zu Minecraft 26.2 installieren und aktualisieren.
-- [ ] Microsoft-Anmeldung, Instanzen, Java, Fortschritt, Fehlermeldungen und Offline-Verhalten testen. Bestehende Nutzerdaten und fremde Mods dürfen nicht unbeabsichtigt überschrieben oder gelöscht werden.
-- [ ] Eigenes Branding, isolierte Datenpfade, Build und Tests für unterstützte Betriebssysteme ergänzen. Der derzeitige `launcher/` startet weiterhin LiquidBounce und ist **kein** Unknown-Nova-Launcher.
+Vorheriger Launcher-Funktionsstand ist implementiert, aber nicht vollständig freigegeben. Quellen-/Pack-/ZIP-CDN-/Proxy-/Produktionsfehlerfälle sowie echtes Konto, echte Mac-Grafik, physische Bedienung und eigene Signierung bleiben getrennt nachzuweisen. Frühere Client-/Weltabnahmen sind für den unabhängigen Neubau ungültig. [Launcherstatus](launcher/STATUS.md), [Eigentümerprüfungen](launcher/ACCEPTANCE.md).
 
-## 5. Veröffentlichung
-
-- [ ] Upstream-Copyright, Lizenzen und erforderliche Quellenangebote für alle übernommenen Teile beibehalten; Lizenzverträglichkeit und Drittanbieter-Abhängigkeiten prüfen.
-- [ ] Saubere Builds, automatisierte Tests und dokumentierte Spieltests auf Zielplattformen bestehen lassen.
-- [ ] Erst nach funktionsfähiger Client- und Launcher-Integration versionierte Artefakte und Installationsanleitung veröffentlichen.
+Kein neuer öffentlicher Release, bis neue unabhängige JARs, beide gewünschten Zielversionen und deren tatsächlicher Start-/Spielpfad akzeptiert sind. Keine privaten Schlüssel, Passwörter oder Tokens an den Agenten senden.

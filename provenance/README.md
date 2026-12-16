@@ -1,0 +1,30 @@
+# Herkunftsgrenzen des unabhängigen Neubaus
+
+## Was gelöscht wurde
+
+Die vorherige Clientimplementierung einschließlich Basis, Erweiterungen, Mixins, Renderer/UI, Ressourcen und zugehöriger Tests ist nicht mehr Bestandteil des aktiven Projekts. Auch ihr Archiv ist entfernt. Die damals mitgelieferte Donut-Referenz enthielt ihrerseits ausdrücklich abgeleitete Workspace-/Widget-/HUD-/Builder-/Scannerbestandteile; deshalb wurden auch dieser gemischte Baum und sein Archiv entfernt. Nicht lediglich Namespace/Branding geändert.
+
+Die Git-Historie und öffentliche Alt-Releases wurden nicht umgeschrieben. Alte veröffentlichte Binärdateien sind keine unabhängige Foundation. Der aktuelle Launcher weist ihre Schema-1-Distributionen zurück; bereits veröffentlichte alte Launcher werden dadurch selbstverständlich nicht nachträglich verändert.
+
+## Audit statt Import
+
+`donut-audit.json` enthält Identität des entfernten Ausgangsstands, Dateipfade, Größen, SHA-256 und explizite Alt-Herkunftsmarker. **Jede Datei steht auf `import_approved: false`.** Der Datensatz enthält keinen importierten Donor-Quellcode. Ein Flag ohne Fundstelle ist keine Freigabe und kein Beweis eigenständiger Herkunft. Transitive Abhängigkeiten, Entstehungsgeschichte und Lizenzen müssen vor einem späteren Port einzeln geprüft werden.
+
+## Neue Implementierung
+
+`unknown-nova/core` und `unknown-nova/fabric` wurden unabhängig neu geschrieben. Default-JAR: nur eigener Java-Namespace, Fabric-Metadaten und eigene GPL-Lizenz; keine übernommenen Renderer, Schriften, Bilder oder UI-Widgets. Native Minecraft-Widgets werden über die Ziel-API benutzt. Referenzbäume sind keine Gradle-Abhängigkeiten. Keine Donor-Module registriert und keine automatische Migration alter Einstellungen.
+
+Die CI prüft explizit Paket-/Ressourcengrenzen und null deklarierte Ports. Das erkennt versehentliche Vermischung; es kann keine versteckte Kopie unter neuem Namen juristisch oder semantisch ausschließen. Allgemeine APIs, Buildwerkzeuge und Plattformabhängigkeiten sind von der eigenständigen Clientimplementierung zu unterscheiden.
+
+## Verbleibende Referenzen
+
+Meteor, LiquidBounce und LiquidLauncher bleiben als Referenzen beziehungsweise tatsächliche Launcherbasis vorhanden. Ein zusätzlicher Namens-/Textscan der drei verbliebenen Archive fand keine expliziten Alt-Herkunftsmarker in Pfaden und geprüften Textdateien; **kein vollständiges Herkunftsaudit und keine Modul-Importfreigabe**. Deren eigene Lizenzen bleiben unverändert. Der Launcher wird nicht mit dem entfernten Client verwechselt oder gelöscht.
+
+## Vor einem Port erforderlich
+
+1. Originaldatei plus transitive Abhängigkeiten und Ursprung nachvollziehen.
+2. Abgeleitete Altkomponenten ausschließen; nötige Funktionen gegebenenfalls neu implementieren.
+3. Lizenz und Hinweise des tatsächlich übernommenen Codes erhalten.
+4. Pro Funktion kanonische Nova-Identität bestimmen; unterschiedliche Implementierungen nicht allein nach Namen vereinigen.
+5. Beide Zielversionen kompilieren sowie Lifecycle, Fehlerbereinigung und tatsächliches Spielverhalten prüfen.
+6. Erst danach eine dokumentierte Einzel-Freigabe und Integration. Keine pauschale Donut-/Meteor-/LiquidBounce-Freigabe aus der Buildmatrix ableiten.

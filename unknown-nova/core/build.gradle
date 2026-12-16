@@ -1,0 +1,12 @@
+plugins { id 'java-library' }
+java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 25 }
+tasks.register('contractTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.unknownnova.core.CoreContracts'
+}
+check.dependsOn contractTest
+// These are executable dependency-free contracts, not JUnit-discovered tests.
+// check still requires contractTest above; do not treat the disabled empty JUnit task as evidence.
+tasks.named('test') { enabled = false }

@@ -1,86 +1,45 @@
-# Spectre
+# Unknown Nova · independent foundation
 
-A fully open-source Fabric client for **Minecraft 26.2**, with a custom interface, 114 built-in modules, schematic previews and building, world inspection, media playback, and theme-matched skies.
+Neuer eigenständiger Code. Der bisherige Client samt Quellcode, Assets, Tests und Erweiterungen wurde auf Nutzerwunsch aus dem aktiven Checkout entfernt. Keine Übernahme seiner Basis, keine automatische Konfigurationsmigration und **null portierte Donor-Module**.
 
-**Created by Cody (cody-raves).**
+## Aufbau
 
-**[Download the JAR](https://github.com/cody-raves/Spectre/releases/latest)** · **[Documentation & module guide](https://cody-raves.github.io/Spectre/)** · **[Report an issue](https://github.com/cody-raves/Spectre/issues)**
+- `core`: Java-25-Bibliothek ohne Minecraft-/Fabric-/Renderer-Abhängigkeit. Stabile Modul-IDs, explizite Lifecycle-Zustände, typisierte Settings, LIFO-Ressourcenabbau auch nach fehlgeschlagenem Enable, begrenzter Fehlerverlauf ohne Exceptionnachrichten, exakte typisierte Events und Metadatensuche.
+- `fabric`: dünner gemeinsamer Adapter, je Ziel eigene Artefakte. `/nova` öffnet die selbst implementierte native Oberfläche mit Sidebar, Suche, Kategorien und Seitennavigation. Keine fremden UI-Widgets, Fonts oder Grafiken. Noch keine Donor-Features/Settingseditoren/Profilpersistenz/Right-Shift-Bindung.
+- Module starten ausnahmslos deaktiviert. IDs werden nicht doppelt registriert; ein später zusammengeführtes Modul bekommt eine kanonische Identität, nicht drei konkurrierende Keybinds/Controller.
+- Lifecycle, Events und Ressourcen sind Client-thread-gebunden. Reentrante Registry-Mutationen aus Modulcallbacks werden abgewiesen; defekte Module werden deaktiviert und bereinigt. Das ist keine Sandbox für bösartigen Code und keine Zusage, fatale JVM-Fehler abzufangen.
+- Suche nur über Namen, IDs, Kategorien, Beschreibungen und Setting-Metadaten. Keine Settingwerte/Kontodaten/Weltdaten indexiert.
 
-## Behavior and security
+## Bauen
 
-Read the [behavior report](SECURITY-REPORT.md) for the account-switcher token flow, feature connections, local storage, known weaknesses, and verification limits. Version 0.9.1 removes the Discord invite, Presence integration, and webhook notification features.
-
-## Install
-
-1. Install **Java 25**, **Minecraft 26.2**, and **Fabric Loader 0.19.3 or later**.
-2. Add **Fabric API 0.155.2+26.2 or later compatible with 26.2** to the instance's `mods` folder.
-3. Download `spectre-0.9.1+mc26.2.jar` from Releases and put it in the same folder. The `-sources.jar` is for developers and is not the installable mod.
-4. Launch Minecraft and press **Right Shift** to open Spectre. Left-click a module to toggle it or open its tool; right-click for settings.
-
-## Highlights
-
-- **Base Builder:** import `.schem` and `.litematic` files, position a textured ghost preview, inspect materials, and build in creative single-player with normal movement and placement interactions.
-- **Scaffolding access:** reuse access columns, climb with Jump, connect supported spans between owned towers, then descend and remove temporary scaffolding after a successful build.
-- **Redstone verification:** functional fixtures exercise pistons, sticky pistons, repeater delay, subtract comparators, hoppers, a furnace, a crafter, a dispenser, and a dropper.
-- **World inspection:** Hive Map, Region Map, block/entity overlays, storage outlines, and configurable activity clues from received world data.
-- **Media Player:** YouTube and SoundCloud inside Minecraft, with an optional desktop media HUD.
-- **Spectre Sky:** GUI-matched palettes, nebulae, auroras, stars, a spectral sun, and a ghost moon.
-- **Custom interface:** themed vanilla menus, configurable appearance, profiles, hotkeys, and HUD editing.
-
-The construction executor currently requires **creative single-player** and the relevant items in inventory. Survival resupply and restoration of block-entity contents are not implemented. Importing a schematic does not guarantee every machine or block recipe is supported. See the guide for current limits and tested behavior.
-
-## Build from source
-
-Use a **Java 25 JDK**. On Windows:
-
-```powershell
-.\build.ps1 -JavaHome "C:\path\to\jdk-25"
-```
-
-The script downloads Gradle 9.5.1 with SHA-256 verification, stages the active project outside synced folders, and writes the mod and sources JARs into `dist/`. It does not bundle Minecraft itself.
-
-With Java 25 and Gradle 9.5.1 installed, the standard build is:
+JDK **25**, Gradle **9.8.0** (26.3-Loom benötigt mindestens diese Version). Der lokale Agent besitzt derzeit keine Java-/Gradle-Toolchain; beide Zielkompilierungen und 42 Core-Vertragsprüfungen wurden in CI erfolgreich ausgeführt; auch beide frischen Runtime-Smokes sind inzwischen erfolgreich (`8fdf050`, Lauf `49645377736`), begrenzt auf Linux-Softwaregrafik ohne Welt.
 
 ```sh
-gradle :Spectre-26.2:build
+cd unknown-nova
+gradle --no-daemon -PcoreOnly=true :core:check
+gradle --no-daemon -PnovaTarget=26.2 :fabric:build
+python3 tools/verify-foundation.py --target 26.2
+gradle --no-daemon -PnovaTarget=26.3 :fabric:build
+python3 tools/verify-foundation.py --target 26.3
+python3 -m unittest discover -s tools/tests -v
 ```
 
-The complete active source, assets, test fixtures, and build configuration are in this repository. GitHub's source archives for each release include the build scripts.
+`fabric/build/{26.2,26.3}/libs/`. Exakte Zielmetadaten; ein JAR wird nicht für beide Versionen ausgegeben. Loader/API: 26.2 → 0.19.3 / 0.155.2+26.2; 26.3 → 0.20.1 / 0.169.0+26.3. **Kompilierung, JAR-Prüfung und Core-Verträge sind keine erfolgreiche Spiel-/UI-/Hardwareabnahme.** Aktueller Nachweisstand: `STATUS.md`.
 
-## Validate
+## Donut und spätere Kombination
 
-These opt-in checks launch disposable creative worlds. Their test initializer is excluded from the normal JAR.
+Die mitgelieferte Donut-Referenz enthielt selbst abgeleiteten Altcode, einschließlich visueller Komponenten. Daher wurde auch der gemischte Donor-Baum inklusive Archiv entfernt. Nur Pfade/Hashes und ungeprüfter Status stehen in `../provenance/donut-audit.json`; sie sind kein Code und keine Importfreigabe. Ein fehlender Herkunftsname im Quelltext beweist keine Unabhängigkeit.
 
-```powershell
-.\build.ps1 -BuilderScaffoldTest -JavaHome "C:\path\to\jdk-25"
-.\build.ps1 -BuilderRedstoneDemo -JavaHome "C:\path\to\jdk-25"
-.\build.ps1 -VanillaUiTest -JavaHome "C:\path\to\jdk-25"
-```
+Vor jedem Port: Datei- und Abhängigkeitsherkunft prüfen, Lizenz bewahren, beide APIs separat kompilieren, Default-aus/Reset/Worldwechsel/Fehlerfälle testen und erst dann Registry/UI anbinden. UI-Bedienidee darf ähnlich sein; fremde Assets/Widgets werden nicht ungeprüft kopiert. Noch sind weder Donut noch alle drei Donor-Clients portiert. Keine Bypass-/Serverregel- oder Anti-Cheat-Garantie.
 
-The release's redstone demo is a continuous **1× first-person recording**. Results from the verified build are in `validation/scaffold-smoke-pass.txt` and `validation/builder-redstone/builder-demo-pass.txt`. Detailed local usage notes are in [README.txt](README.txt).
+Keine eigene Backend-/Servermod. Offline/lokale Nutzung und regulärer Einzelspieler bleiben Ziele; keine Tokens/Anmeldung im neuen Core. GPL-3.0-only für eigenen Code, siehe LICENSE.
 
-The GitHub Pages site is static HTML/CSS/JavaScript in `docs/`. Regenerate its module catalog after changing module metadata or settings:
+## Separater echter Start-/UI-Smoke
+
+CI führt beide Ziele unter einem wegwerfbaren virtuellen Linux-Display mit expliziter Mesa-Softwaregrafik aus; beide Start-/UI-Smokes sind im Lauf [49645377736](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49645377736) erfolgreich. Manuell mit vorbereiteter Grafik und Toolchain:
 
 ```sh
-python tools/generate-docs.py
+gradle --no-daemon -PnovaTarget=26.2 -PfoundationSmoke=true :fabric:runClient
 ```
 
-## Open source
-
-Spectre was created by Cody and builds on existing open-source work. The source is public so others can inspect, modify, and build on it.
-
-**GPL-3.0-only.** Applicable license notices are included with the source. GoNuts-derived portions retain their MIT notice, and dependencies retain their respective licenses.
-
-## Verify, don’t just trust
-
-A JAR is a ZIP-based archive: anyone can open it and inspect its resources, metadata, dependencies, and compiled classes. Java bytecode can often be decompiled. Obfuscation makes that code harder to understand, not secret; decompilation does not recover the exact original source or comments.
-
-Do not rely only on the maintainer’s claims. Read the source and dependencies, seek independent review, or build the release tag yourself. Open source enables inspection; it is not an automatic safety guarantee.
-
-Release assets include `SHA256SUMS.txt`. Check your download in PowerShell:
-
-```powershell
-Get-FileHash -Algorithm SHA256 .\spectre-0.9.1+mc26.2.jar
-```
-
-Compare it with the published value. To list the archive contents with a JDK, run `jar tf spectre-0.9.1+mc26.2.jar`, or open it with an archive tool. A checksum verifies that the download matches the published artifact, not that the code is safe. Byte-for-byte reproducible builds have not been established; your local rebuild is not promised to have an identical hash.
+Nur dieser opt-in-Build enthält `FoundationSmoke`; eigener Build-/Runpfad, eigener NOT-A-RELEASE-JAR-Name und markierte Testmetadaten. Prüft echten Clientstart, 30 UI-Extraktionsframes und programmatischen Suchwert-Roundtrip mit leerer Registry. Kein Welt-/Tastatur-/Screenshot-/Hardware-/Signierungsnachweis. Der Test beendet die wegwerfbare Spielinstanz selbst. Nicht als Spielmod verteilen.
