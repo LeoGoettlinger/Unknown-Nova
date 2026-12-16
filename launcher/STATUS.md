@@ -36,9 +36,27 @@ getrennt; kein stiller Kontoimport oder versionsübergreifendes Abmelden.
   Update/Downgradeabwehr/Manipulation/Reparatur prüfen. Letzteres ist bewusst
   **kein tatsächlicher Launcher→JVM→Welt-Start** und veröffentlicht nichts.
 - Lokal: **145 Node-, 129 Launcher-Python- und 34 Client-Python-Tests bestanden**,
-  UI-Produktionsbuild erfolgreich. Neue Rust-/native-/Real-JAR-CI noch nicht als
-  erfolgreich bestätigt; Ergebnisse müssen am jeweiligen Quellstand geprüft
-  werden. Vorherige grüne historische Läufe ersetzen diese Prüfung nicht.
+  UI-Produktionsbuild erfolgreich. Nachfolgend neue CI am exakten Quellstand bestätigt; historische Läufe
+  wurden nicht als Ersatz verwendet.
+
+### Bestätigte neue CI: Quellstand `f8086def94979e13771e5945f6e0776fa6188eae`
+
+- [Launcher 49845699707](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49845699707):
+  **4/4 Jobs erfolgreich**. Windows `153591080707`, macOS `153591080763`,
+  Linux `153591080764`; jeweils neuer echter nativer 26.3-UI/IPC-Neustarttest
+  erfolgreich, zusätzlich Core-/native Helper-/bestehende 26.2-Smokes,
+  Debuginstaller und bestehende Modrinth-Prüfungen. Zielverfügbarkeit
+  `153591079819` ebenfalls erfolgreich; bloße Verfügbarkeit ist kein Spielbeweis.
+- [Client/Distribution 49845699671](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49845699671):
+  **8/8 Jobs erfolgreich**, beide Client-Builds, beide Client-Welt-Smokes und neue
+  Real-JAR-Installerproben 26.3 `153592963977` / 26.2 `153592964204`.
+  Installieren, semantische Profilprüfung, tatsächlicher separater Probeprozess
+  mit Offline-Hashprüfung, Update, Downgradeabwehr, Manipulationsabwehr,
+  Reparatur und Erhalt des fremden Weltsentinels wurden ausgeführt.
+- Ergebnisse/Schrittstatus über GitHub abgefragt. Artefakte gelistet, aber der
+  zusätzliche lokale Archivdownload scheiterte am Blob-Host (EOF); keine lokale
+  Archivinspektion behauptet. Client-Welt-Smokes und Installerprobe bleiben zwei
+  getrennte Pfade, **kein zusammenhängender neuer Launcher→Spiel-Nachweis**.
 
 Offen bleiben insbesondere echter neuer Launcher→Spiel-Start für beide Ziele,
 26.3-Packport, Microsoft-Eigentümerabnahme, Hardware und signierte Veröffentlichung.
