@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "status": "implemented explicit Nova profiles; source contracts passed; fresh compilation/filesystem/gameplay tests pending",
+  "canonical_ids_unchanged": 11,
+  "licenses": [
+    "MIT (Donut behavior reference)",
+    "GPL-3.0-only (Meteor reference)",
+    "GPL-3.0-or-later (LiquidBounce reference)"
+  ],
+  "sources": [
+    {
+      "archive": "donut-client-main.zip",
+      "path": "src/client/java/dev/donut/client/config/ConfigProfileStore.java",
+      "sha256": "3baffe323b5a42302050ff2e12dff4a056ab58da8f9afc272a2a5d46e564b038"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/config/Config.java",
+      "sha256": "7be836b9bbe8f2e6b008231991afaf6d26777bba383d12e20cff39f6732dc406"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/command/commands/client/CommandLocalConfig.kt",
+      "sha256": "cae64b2995691b6c5ba42bdc2b61a62dee9a791b5de7b8d3b90a164265cc6b46"
+    }
+  ],
+  "adaptation": "Behavior comparison only; own dependency-free strict codec/planner/store and native UI. No donor JSON/NBT/Kotlin serializers, config roots, UUID library, keybind snapshots, network/marketplace or automatic config application.",
+  "scope": [
+    "Explicit snapshot includes current supported Boolean/Integer/Double module settings (including progress/count/position), favorite IDs and three configured timer durations. No enabled/fault/running state, remaining timer time, keybinds, game/account data.",
+    "No startup auto-load, shutdown auto-save or automatic last-profile selection. Opening profile UI explicitly lists local directory. Save/load/delete and disable-all require a second matching UI action.",
+    "Loading requires all modules DISABLED and timers paused. Unknown/missing/duplicate keys, schema/type/range errors reject before mutations. No automatic disabling, fault-reset or re-enabling. Successful load resets durations to paused full timers.",
+    "Nova-only version-1 ASCII format, 64 KiB / 1024 entries, at most 32 profiles; strict lower-case ASCII names at most 32 characters and no paths/device names. No donor/legacy/external path import or export UI.",
+    "SecureDirectoryStream-relative NOFOLLOW reads/writes/deletes, regular-file checks, directory identity checks, advisory cooperating-writer lock, random same-directory staged atomic rename. Fail closed on providers without secure directory handles; Windows/macOS/native portability not accepted.",
+    "Store is not a sandbox against malicious same-user processes modifying filesystem parents/ignoring advisory locks or trusted module validators with side effects. No encryption, secret-storage guarantee or power-loss/directory-fsync durability claim. No automatic deletion outside selected profile; root comes only from Fabric config directory."
+  ],
+  "evidence": null
+}

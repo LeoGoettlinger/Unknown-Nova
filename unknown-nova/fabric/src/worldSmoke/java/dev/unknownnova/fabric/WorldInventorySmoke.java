@@ -185,6 +185,41 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.runOnClient(client->modules().disable("progress-timers"));context.waitTicks(2);
                 int disabledTimerFrames=context.computeOnClient(client->TimerHud.frames());context.waitTicks(3);
                 check(context.computeOnClient(client->TimerHud.frames())==disabledTimerFrames,"disabled progress HUD stops extraction");
+                stage="explicit-local-profile-ui-roundtrip";
+                context.runOnClient(client->NovaScreen.favoriteState().add("zoom"));
+                byte[] profileSnapshot=context.computeOnClient(client->nova.profileFeatures().snapshot());
+                context.setScreen(()->new NovaScreen(nova.registry(),nova.timerFeature(),nova.profileFeatures()));
+                context.clickScreenButton("Profile");context.waitForScreen(ProfileScreen.class);
+                context.runOnClient(client->client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.EditBox.class::isInstance).map(net.minecraft.client.gui.components.EditBox.class::cast).findFirst().orElseThrow().setValue("ci-profile"));
+                context.clickScreenButton("Speichern");
+                context.runOnClient(client->check(!nova.profileFeatures().list().contains("ci-profile"),"profile save requires second confirmation"));
+                context.clickScreenButton("Speichern");
+                context.runOnClient(client->{
+                    check(nova.profileFeatures().list().contains("ci-profile"),"profile file listed after explicit save");
+                    nova.timerFeature().milestones().setBases(0);nova.timerFeature().timers().setDurationSeconds(0,17);NovaScreen.favoriteState().clear();
+                    setting("fullbright","gamma",32d);
+                });
+                context.clickScreenButton("Laden");
+                context.runOnClient(client->check(nova.timerFeature().milestones().bases()==0,"profile load requires second confirmation"));
+                context.clickScreenButton("Laden");
+                context.runOnClient(client->{
+                    check(java.util.Arrays.equals(profileSnapshot,nova.profileFeatures().snapshot()),"profile roundtrip restores all settings favorites and durations");
+                    check(!nova.timerFeature().timers().running(0) && nova.timerFeature().timers().durationSeconds(0)==3600,"profile timer duration restored paused, never resumed");
+                    for(var definition:modules().definitions())check(modules().state(definition.id())==ModuleRegistry.State.DISABLED,"profile never activates "+definition.id());
+                    modules().enable("fullbright");nova.timerFeature().milestones().setBases(99);
+                });
+                context.clickScreenButton("Laden");context.clickScreenButton("Laden");
+                context.runOnClient(client->check(modules().state("fullbright")==ModuleRegistry.State.ENABLED && nova.timerFeature().milestones().bases()==99,"active-module profile load refused without partial apply or implicit disable"));
+                context.clickScreenButton("Alle aus");
+                context.runOnClient(client->check(modules().state("fullbright")==ModuleRegistry.State.ENABLED,"disable all requires explicit second confirmation"));
+                context.clickScreenButton("Alle aus");context.clickScreenButton("Laden");context.clickScreenButton("Laden");
+                context.runOnClient(client->check(java.util.Arrays.equals(profileSnapshot,nova.profileFeatures().snapshot()),"profile load succeeds only after explicit module disable"));
+                context.takeScreenshot("nova-local-profiles");
+                context.clickScreenButton("Löschen");
+                context.runOnClient(client->check(nova.profileFeatures().list().contains("ci-profile"),"profile delete requires second confirmation"));
+                context.clickScreenButton("Löschen");
+                context.runOnClient(client->check(!nova.profileFeatures().list().contains("ci-profile"),"confirmed delete removes only test profile"));
+                context.setScreen(()->null);
                 stage="main-inventory-totem";
                 fixture(false,false,false,false,false);int before=attempts();enable("auto-totem");waitTotem();
                 check(attempts()==before+1,"one actual totem click");assertTotemServer(9,false);
@@ -258,7 +293,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 check(!nova.timerFeature().timers().running(0),"actual disconnect pauses timer");
                 check(modules().failures().isEmpty(),"no module fault history");modules().disable("progress-timers");
             });
-            System.out.println("UNKNOWN_NOVA_WORLD_SMOKE_PASS: "+checks+" assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation, manual progress editor/preview/HUD/F1, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance");
+            System.out.println("UNKNOWN_NOVA_WORLD_SMOKE_PASS: "+checks+" assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance");
         }catch(Throwable error){
             System.err.println("UNKNOWN_NOVA_WORLD_SMOKE_FAIL: stage="+stage+" checks="+checks+" "+error);
             throw new AssertionError("Nova disposable world test failed at "+stage,error);

@@ -43,7 +43,7 @@
     "progress-bar advanced appearance/drag/scale",
     "name-hider",
     "hotbar-privacy",
-    "profiles"
+    "profiles advanced metadata/import/export/keybinds"
   ],
   "meteor_liquidbounce_remaining": "Other modules/modes/addons remain unported; reference-tree existence is not integration.",
   "non_module_features_this_batch": [
@@ -54,7 +54,8 @@
     "non-destructive Fabric HUD layer visibility delegation",
     "shared inventory action budget and consecutive-eligibility delays",
     "world-info coordinates / dimension scaling / raw local light HUD",
-    "manual progress editor / disabled-module HUD preview / normalized HUD positioning"
+    "manual progress editor / disabled-module HUD preview / normalized HUD positioning",
+    "explicit local Nova profiles for settings/favorites/durations; no activation state or auto-load"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses."
 }

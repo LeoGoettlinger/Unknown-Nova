@@ -52,3 +52,11 @@ Progress extension (0.2.0-port.6, same canonical progress-timers identity):
   instance-owned countdowns reused. No donor ProgressBarHud, shader, texture,
   drag/input framework, automatic base detection, profile state or disk writes.
 Exact source fingerprint and limitations: provenance/progress-milestones.json.
+
+Local profile extension (0.2.0-port.7, no new module identity):
+- Behavior comparison: Donut ConfigProfileStore (MIT), Meteor Config and LiquidBounce
+  local-config command (GPL notices already retained). Own bounded Nova-only codec,
+  snapshot planner, secure-directory store and UI; no donor config serializers/frameworks.
+- Explicit local settings/favorites/duration snapshots only. No activation state,
+  running/remaining timers, keybinds, accounts, remote configs, marketplace or auto-load.
+Source hashes, filesystem constraints and incomplete scope: provenance/local-profiles.json.

@@ -295,3 +295,32 @@ class MilestoneFeatureContracts(unittest.TestCase):
         world=(ROOT/'fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['context.clickScreenButton("Fortschritt")','editor never activates or starts timer','invalid editor counter preserves previous value','preview leaves module disabled','position reset preserves manual progress','actual progress HUD bounds in viewport','progress HUD inherits F1 gate','disabled progress HUD stops extraction','manual progress remains session-only across disconnect']:
             self.assertIn(token,world)
+
+class LocalProfileContracts(unittest.TestCase):
+    def test_profile_boundary_and_sources(self):
+        data=json.loads((REPO/'provenance/local-profiles.json').read_text())
+        for source in data['sources']:
+            if 'archive' in source:
+                with zipfile.ZipFile(REPO/source['archive']) as archive:content=archive.read('donut-client-main/'+source['path'])
+            else:content=(REPO/source['path']).read_bytes()
+            self.assertEqual(hashlib.sha256(content).hexdigest(),source['sha256'])
+        store=(ROOT/'core/src/main/java/dev/unknownnova/core/profiles/ProfileStore.java').read_text()
+        for token in ['SecureDirectoryStream','NOFOLLOW_LINKS','CREATE_NEW','dir.move(temporary,dir,destination)','channel.tryLock()','MAX_PROFILES=32','ProfileCodec.MAX_BYTES+1']:
+            self.assertIn(token,store)
+        manager=(ROOT/'core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
+        for token in ['incoming.keySet().equals(expected.keySet())','setting.validate(candidate)','ModuleRegistry.State.DISABLED','setDurationSeconds(i,durations[i])']:
+            self.assertIn(token,manager)
+        for token in ['.enable(', '.resetFault(', 'remainingMillis(', 'getBoundKeyOf', 'http', 'Serverbound']:
+            self.assertNotIn(token,manager)
+        self.assertIn('check.dependsOn profileContractTest',(ROOT/'core/build.gradle').read_text())
+        self.assertIn('dev.unknownnova.core.ProfileContracts',(REPO/'.github/workflows/build.yml').read_text())
+
+    def test_explicit_ui_and_no_automatic_startup_or_shutdown_loading(self):
+        bootstrap=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/NovaClient.java').read_text()
+        for token in ['literal("profiles")','getConfigDir().resolve("unknown-nova/profiles")']:
+            self.assertIn(token,bootstrap)
+        for token in ['profiles.load(', 'profiles.save(', 'profiles.list(']:
+            self.assertNotIn(token,bootstrap)
+        world=(ROOT/'fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
+        for token in ['profile save requires second confirmation','profile load requires second confirmation','profile never activates','active-module profile load refused without partial apply','profile delete requires second confirmation','profile roundtrip restores all settings favorites and durations']:
+            self.assertIn(token,world)
