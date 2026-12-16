@@ -1,8 +1,24 @@
 # Unknown Nova · kombinierter Modulblock
 
-Version **0.2.0-port.5**, Minecraft **26.2** und **26.3** als getrennte Builds.
+Version **0.2.0-port.6**, Minecraft **26.2** und **26.3** als getrennte Builds.
 
 **Das eigene Nova-Framework bleibt die Basis.** Der vom Nutzer erneut auf `main` hochgeladene Donut-Quellstand ist Referenz, keine Gradle-Abhängigkeit und kein vollständig eingebundener Quellbaum. Begrenzte abgeleitete Donor-Bestandteile sind laut aktueller Nutzerpräzisierung erlaubt, nicht aber die alte Clientbasis als Unterbau. Herkunft/Lizenzen werden nicht durch Löschen anderer Kopien gegenstandslos.
+
+## Fortschrittsstufen, Fundzähler und HUD-Position (0.2.0-port.6)
+
+**Kein zwölftes Modul:** Der vorhandene **Progress Timers**-Eintrag nutzt weiterhin dieselben drei Countdowns und erhält zusätzliche manuelle Fortschrittsfunktionen.
+
+1. Mit **`-`** Nova öffnen → Progress Timers → Details, alternativ **`/nova timers`**.
+2. **Fortschritt** öffnet den eigenen Editor: 0–3 Stufen (Overworld/Nether/End), **manueller** Fundzähler 0–999999.
+3. X/Y jeweils 0–100 % setzen: relative Position innerhalb des verfügbaren Bildschirmwegs. Position zurücksetzen verändert weder Stufen noch Funde/Timer.
+4. **Vorschau** zeigt die eigene Nova-Karte auch bei ausgeschaltetem Modul; Esc zurück. Weder Editor noch Vorschau aktivieren das Modul oder starten Timer.
+5. Für die tatsächliche Spielanzeige das Modul bewusst aktivieren. F1 blendet die Karte aus. Countdown-Start/Pause bleibt separat wie bisher.
+
+Nur aktuelle Sitzung: keine Datei-/Profilpersistenz oder automatische Basiserkennung/Dimensionsprogression. Modul-Aus und Weltobjektwechsel pausieren Timer; manuelle Werte bleiben bis Sitzungsende erhalten. Kein Donor-Shader/-Texturen/-Workspace-Import, kein Drag-/Scale-/Farb-/Namenseditor. HUD-Geometrie ist an den Viewport gebunden und Inhalte werden begrenzt; das ist noch keine visuelle Freigabe aller GUI-Skalierungen.
+
+**Frischer Nachweis:** [CI 49818290460](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49818290460), Quellstand `7daa1553424b91a81a7b7361af6ab0bd0820e187`, **6/6 erfolgreich**, beide Zielversionen. **32.720 neue reine Core-Assertions** (hauptsächlich generierte HUD-Layoutkombinationen), zwölf native Screen-Smokes und **146 Welt-Assertions je Ziel** einschließlich bisheriger Inventar-/Zoom-/World-Info-Regressionen. Editor-Buttonaktionen mit programmatisch gesetztem Eingabefeld, ungültige Werte, Vorschau ohne Aktivierung, Positionsreset, tatsächliche HUD-Frames/F1/Abschalten und Disconnect getestet. Lokal 26 Client-Python + 124 Launcher-Python grün. Kein physischer Maus-/Tipp-/Bildvergleichs-/Hardware-/Releasebeleg. Quellen/Hash/Teilumfang: [progress-milestones.json](../provenance/progress-milestones.json).
+
+Die folgenden Blöcke dokumentieren ihre früheren Stände; ältere Aussagen „nur Timer, keine Milestones“ gelten nicht mehr für diese Erweiterung.
 
 ## Zoom und World Info (0.2.0-port.5)
 

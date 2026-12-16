@@ -1,3 +1,12 @@
+# Fortsetzung: Donut-Progress-Erweiterung ohne doppeltes Modul
+
+- [x] ProgressBarSettings-Herkunft prüfen/hashpinnen und manuelle Stufen/Zähler/normalisierte Position in bestehende progress-timers-ID integrieren; keine Donor-Shader/-Assets/-Frameworks.
+- [x] Eigene Editor-/Vorschau-Oberfläche und gebrandetes HUD, strikte Grenzen, keine implizite Aktivierung/Timerstarts/-resets, F1-Delegation und Sitzungskonzept.
+- [x] Lokal 26 Client-Python + 124 Launcher-Python; neue 32.720 reine Core-Assertions, beide Builds/JAR-Grenzen, zwölf native Screens und je 146 Welt-Assertions erfolgreich: [CI 49818290460](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49818290460), Quellstand `7daa1553424b91a81a7b7361af6ab0bd0820e187`, **6/6 grün**. Keine einzelnen Spielszenarien aus generierten Layoutfällen behaupten.
+- [ ] Progress-Profile/Persistenz und weitere Donut-/Meteor-/LiquidBounce-Module weiterentwickeln. Physische Eingabe, vollständige visuelle/GUI-Größen-/Hardware-/Releaseabnahme bleiben offen; kein automatischer Basisscanner aus manueller Fundzahl ableiten.
+
+---
+
 # Fortsetzung: Kamera-Zoom und World-Info-HUD
 
 - [x] Meteor-/LiquidBounce-Zoom als einen kanonischen begrenzten Kamerahook zusammenführen; Haltebindung C mit getrennten GLFW-/SDL-Adaptern, keine gespeicherten FOV-/Mausoptionen ändern.

@@ -1,3 +1,16 @@
+# Progress-Erweiterung 0.2.0-port.6 · weiterhin elf kanonische Einträge
+
+- Bestehenden **Progress-Timers-Eintrag** um Donuts manuelle Stufen 0–3, Fundzähler 0–999999 und normalisierte HUD-Position ergänzt. **Kein doppeltes Modul**, dieselben drei Countdown-Instanzen. Quellen/Hash-/MIT-/Abhängigkeitsentscheidung: `provenance/progress-milestones.json`.
+- Eigener nativer Nova-Editor: `/nova timers` → **Fortschritt**, Stufentasten/Fundzahl/X-/Y-Prozent, Positionsreset und **Vorschau auch bei ausgeschaltetem Modul**. Eigene dunkle/violette Karte mit Stufen, drei Timern und Zähler. Keine Donor-Shader/-Texturen/-Widgets; Position über Prozentwerte, kein Drag-/Scale-Editor.
+- Fortschritt/Funde sind **manuell, nur diese Sitzung**; keine automatische Basiserkennung/Dimensionsprogression oder Profildatei. Werte-/Positionsänderungen aktivieren das Modul nicht und starten/resetten keine Timer. Positionsreset erhält Stufen/Zähler. Modul-Aus und Weltobjektwechsel pausieren Countdowns wie zuvor; manuelle Werte bleiben für die Sitzung erhalten. HUD übernimmt F1-Bedingung.
+- **[CI 49818290460](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49818290460), geprüfter Quellstand `7daa1553424b91a81a7b7361af6ab0bd0820e187`: alle sechs Jobs erfolgreich**, 26.2/26.3-Builds/JAR-Grenzen, elf Suchen, zwölf native Screens je mindestens 30 Frames und je **146 Welt-Assertions**. Editor-Schaltflächen/programmatische Eingabefeldwerte, Invalid-Rejection, deaktivierte Vorschau, Positionsreset, echte HUD-Frames/Bounds/F1 und Disconnect geprüft. Vorherige Inventar-/Zoom-/World-Info-Regressionen ebenfalls grün.
+- **32.720 neue Core-Assertions** direkt und verpflichtend über Gradle check: vorwiegend generierte HUD-Bounds für Viewport-/Prozentkombinationen, nicht einzelne Gameplay-Szenarien und kein nativer Editor-/DPI-Nachweis aller Größen. Zusätzlich Validierung, Timerunabhängigkeit, getrennte Sessioninstanzen und Threadgrenze. Lokal **26 Client-Python + 124 Launcher-Python** grün.
+- Weiter offen: automatisches Erkennen (nicht implementiert), Profile/Persistenz, Donor-Grafik-/Drag-/Scale-Modi sowie physische Eingabe, vollständige visuelle/GUI-Skalierungs-/Fremdmod-/Hardwareabnahme. Diagnose-Screenshots kein Bildvergleich; hier nicht visuell geprüft. Kein vollständiger Donut-/Meteor-/LiquidBounce-Port, keine Gesamt-/Releasefreigabe.
+
+Die folgenden älteren Angaben sind historische Nachweise ihres jeweiligen Standes.
+
+---
+
 # Neuer Ansichtsblock 0.2.0-port.5 · elf kanonische Einträge
 
 - **Zoom:** Meteor-/LiquidBounce-Zoom zu einem Kamera-FOV-Teilmodul konsolidiert. Modul bewusst aktivieren und standardmäßig **C halten** (in Vanilla-Steuerung änderbar). Faktor 1–16, Standard 4; optional dauerhaft bei aktivem Modul statt Halten. Kein gespeichertes FOV-/Maus-/HUD-Setting ändern, keine Scroll-Unterdrückung, kein Cinematic-/Glättungsmodus. Bei GUI, fehlendem Fokus/Pause oder ohne Welt unverändert delegieren.

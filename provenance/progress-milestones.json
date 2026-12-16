@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "canonical_id": "progress-timers",
-  "status": "implemented manual progress extension; local source contracts passed; fresh two-target compile/runtime evidence pending",
+  "status": "implemented manual extension in existing canonical entry; fresh two-target build/JAR/no-world/disposable-singleplayer checks passed",
   "license": "MIT (Donut ProgressBarSettings behavior)",
   "authors": "Donut Client contributors",
   "sources": [
@@ -18,5 +18,33 @@
     "Client-session-only manual state; disable/world-object change pause existing countdowns as before, do not silently destroy manual milestones. No profile save/load, auto-resume or import.",
     "Own text/rounded shapes only. No donor HUD/editor/shader/texture code or assets imported, no arbitrary scale/drag/arrow controls, custom milestone names/icons/colors or animation. F1 conditions inherited from Fabric CHAT layer."
   ],
-  "evidence": null
+  "evidence": {
+    "source_commit": "7daa1553424b91a81a7b7361af6ab0bd0820e187",
+    "ci_run": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49818290460",
+    "results": "all six jobs successful; FOUNDATION and WORLD PASS markers read from each runtime check annotation",
+    "runtime_jobs": {
+      "26.2": 153495152787,
+      "26.3": 153495152692
+    },
+    "core_new_assertions": 32720,
+    "core_assertion_scope": "Mostly generated HUD panel bounds for viewport/position combinations, plus stage/counter validation, rejection preserving prior values, timer independence, session-instance isolation and wrong-thread rejection. Test output label says editor-layout policy; geometric enumeration covers HUD Bounds, not actual editor widget layout or physical DPI.",
+    "world_assertions_per_target": 146,
+    "local_python_tests": {
+      "client": 26,
+      "launcher": 124
+    },
+    "runtime_scope": [
+      "Actual eleven-entry canonical bootstrap, all searches/default-off and twelve native screens each at least 30 extraction frames, including own progress editor and inactive-module preview. Required three mixins and prior bridge checks retained.",
+      "Fresh survival singleplayer: open TimerScreen, invoke Fortschritt button, set 3/3 milestone, programmatically edit counter field then invoke Setzen; verify 7 retained after invalid -1. These are Fabric button actions/programmatic EditBox values, not physical mouse/typing acceptance.",
+      "Set normalized position through model, open preview while module disabled, screenshot diagnostic, synthetic Esc returns to editor, position-reset button preserves stage/count. Enabling existing progress module yields actual HUD frames and in-viewport panel bounds, no automatic countdown start.",
+      "Synthetic F1 stops/resumes progress HUD callback; disabling module stops extraction. Actual disconnect pauses previously verified running timer and retains manual stage/count for current session.",
+      "Prior actual inventory SWAP/server-state/item-conservation, camera zoom/options isolation, world-info/F1 and minus/disconnect regressions retained. 146 total assertions per target, not 146 separate gameplay scenarios.",
+      "Screenshots are CI diagnostics, not image-comparison/visual approval; no artifact images inspected in this turn. Local sandbox has no Java; JDK25 compilation/Java contracts/game execution ran in CI."
+    ],
+    "not_verified": [
+      "Automatic progression/base detection (intentionally absent), persistence/profiles, donor shader/assets/drag/scale/advanced appearance (not ported).",
+      "Physical keyboard/mouse, small/large GUI editor layout and DPI/narration/visual pixel correctness, arbitrary HUD overlaps, actual window resize or multiple-mod compatibility.",
+      "Windows/macOS/hardware GPU, totem pop/damage/external server/lag/rejected transactions, overall client/release acceptance."
+    ]
+  }
 }
