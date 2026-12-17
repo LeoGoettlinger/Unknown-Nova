@@ -69,7 +69,7 @@ public final class FoundationSmoke implements ClientModInitializer {
         if(!preview.mouseClicked(pointer(x,y,0),false) || !preview.mouseReleased(pointer(x,y,0)))throw new IllegalStateException("Preview did not handle left press/release");
         if(progress.xPercent()!=37.7 || progress.yPercent()!=62.3)throw new IllegalStateException("Click-only changed saved percentages");
         preview.mouseClicked(pointer(x,y,0),false);
-        if(!preview.mouseDragged(pointer(-100,-100,0),-100,-100) || progress.xPercent()!=0 || progress.yPercent()!=0)throw new IllegalStateException("Native drag must clamp to top/left");
+        if(!preview.mouseDragged(pointer(-100,-100,0),-100,-100) || preview.previewBounds().x()!=4 || preview.previewBounds().y()!=4 || progress.xPercent()!=37.7 || progress.yPercent()!=62.3)throw new IllegalStateException("Native drag must clamp preview without pending setting writes");
         if(!preview.mouseReleased(pointer(100000,100000,0)) || progress.xPercent()!=100 || progress.yPercent()!=100)throw new IllegalStateException("Native release must clamp/commit bottom/right");
         var end=progress.layout(screen.width,screen.height);preview.mouseClicked(pointer(end.x()+2,end.y()+2,0),false);
         preview.mouseDragged(pointer(0,0,0),-100,-100);preview.onClose();
@@ -78,6 +78,9 @@ public final class FoundationSmoke implements ClientModInitializer {
         end=progress.layout(screen.width,screen.height);preview.mouseClicked(pointer(end.x()+2,end.y()+2,0),false);preview.mouseDragged(pointer(0,0,0),-100,-100);
         preview.resize(screen.width+1,screen.height+1);
         if(progress.xPercent()!=100 || progress.yPercent()!=100 || preview.mouseReleased(pointer(0,0,0)))throw new IllegalStateException("Resize must cancel unfinished native gesture");
+        end=progress.layout(preview.width,preview.height);preview.mouseClicked(pointer(end.x()+2,end.y()+2,0),false);preview.mouseDragged(pointer(0,0,0),-100,-100);
+        progress.setXPercent(23d);progress.setYPercent(71d);preview.onClose();
+        if(progress.xPercent()!=23d || progress.yPercent()!=71d)throw new IllegalStateException("Progress cancellation overwrote external position edits");
         if(timers.active() || timers.timers().running(0))throw new IllegalStateException("HUD editing enabled/started timers");
         progress.resetPosition();
         System.out.println("UNKNOWN_NOVA_PROGRESS_DRAG_SCREEN_PASS: actual native preview press/drag/release handlers, no-world/default-off, exact click-only percentages, bounded commit, close/resize rollback; synthetic calls, not physical mouse or pixel acceptance");
@@ -172,7 +175,7 @@ public final class FoundationSmoke implements ClientModInitializer {
             for(String id:HudLayoutScreen.IDS){
                 String title=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow().title();
                 if(!button(editor,"Anzeige: "+title).visible)throw new IllegalStateException("HUD selector cycle");
-                press(editor,"Zentrieren");setSetting(id,"hud-x",37.7d);setSetting(id,"hud-y",62.3d);
+                press(editor,"Zentrieren");setSetting(id,id.equals("sound-detector")?"x-percent":"hud-x",37.7d);setSetting(id,id.equals("sound-detector")?"y-percent":"hud-y",62.3d);
                 var initialBounds=editor.selectedBounds();
                 editor.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT,0,0));
                 if(editor.width>initialBounds.width()+8 && editor.selectedBounds().x()!=initialBounds.x()+1)throw new IllegalStateException("HUD arrow pixel step");
@@ -199,8 +202,9 @@ public final class FoundationSmoke implements ClientModInitializer {
                 press(editor,"Anzeige: "+title);
                 if(!java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("HUD selection switch committed pending gesture");
             }
+            if(HudLayoutScreen.IDS.size()!=6 || !HudLayoutScreen.IDS.containsAll(List.of("progress-timers","sound-detector")))throw new IllegalStateException("Six-card integration missing");
             for(String id:IDS)if(modules.state(id)!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("HUD editor enabled module");
-            System.out.println("UNKNOWN_NOVA_HUD_LAYOUT_SCREEN_PASS: four sample cards, workspace navigation, actual native click/drag/release/buttons, no pending profile writes, bounded release/undo, resize and Back cancellation; no activation, synthetic input not physical/pixel acceptance");
+            System.out.println("UNKNOWN_NOVA_HUD_LAYOUT_SCREEN_PASS: six sample cards, workspace navigation, actual native click/drag/release/buttons, no pending profile writes, bounded release/undo, resize and Back cancellation; no activation, synthetic input not physical/pixel acceptance");
         }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
     }
     private void testHudAlignment(net.minecraft.client.Minecraft client)throws Exception{

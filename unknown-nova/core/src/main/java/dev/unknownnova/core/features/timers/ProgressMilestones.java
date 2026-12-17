@@ -1,6 +1,7 @@
 package dev.unknownnova.core.features.timers;
 
 import dev.unknownnova.core.Setting;
+import dev.unknownnova.core.features.combined.HudPlacement;
 import java.util.List;
 
 /** Donut ProgressBarSettings behavior adapted (MIT); own bounded in-memory state. Explicit Nova profiles may snapshot it.
@@ -59,40 +60,20 @@ public final class ProgressMilestones {
         var bounds=layout(screenWidth,screenHeight);
         positionAt(screenWidth,screenHeight,(double)bounds.x()+dx,(double)bounds.y()+dy);
     }
-    /** One preview-local gesture; no singleton, pixel persistence, or dependency on a game event bus. */
+    /** Same deferred transaction as the shared HUD editor. No pending setting writes or rollback.
+     * External edits win; cancel never restores stale values over another editor/profile action.
+     */
     public static final class Drag {
-        private final ProgressMilestones progress;
-        private boolean active;
-        private int width,height;
-        private double offsetX,offsetY,startX,startY,pointerX,pointerY;
-        private boolean moved;
-        public Drag(ProgressMilestones progress){this.progress=java.util.Objects.requireNonNull(progress);}
-        public boolean active(){return active;}
-        public boolean begin(int width,int height,double mouseX,double mouseY){
-            if(!Double.isFinite(mouseX) || !Double.isFinite(mouseY))throw new IllegalArgumentException("Non-finite pointer");
-            var bounds=progress.layout(width,height);
-            if(active || mouseX<bounds.x() || mouseY<bounds.y() || mouseX>=bounds.x()+bounds.width() || mouseY>=bounds.y()+bounds.height())return false;
-            startX=progress.xPercent();startY=progress.yPercent();
-            this.width=width;this.height=height;offsetX=mouseX-bounds.x();offsetY=mouseY-bounds.y();pointerX=mouseX;pointerY=mouseY;moved=false;active=true;
-            return true;
-        }
+        private final HudPlacement placement;
+        public Drag(ProgressMilestones progress){java.util.Objects.requireNonNull(progress);placement=new HudPlacement(progress.x,progress.y,WIDTH,HEIGHT);}
+        public boolean active(){return placement.active();}
+        public Bounds layout(int width,int height){var b=placement.layout(width,height);return new Bounds(b.x(),b.y(),b.width(),b.height());}
+        public boolean begin(int width,int height,double mouseX,double mouseY){return placement.begin(width,height,mouseX,mouseY);}
         public boolean move(int width,int height,double mouseX,double mouseY){return move(width,height,mouseX,mouseY,false);}
-        public boolean move(int width,int height,double mouseX,double mouseY,boolean snap){
-            if(!active)return false;
-            if(width!=this.width || height!=this.height){cancel();return false;}
-            if(!Double.isFinite(mouseX) || !Double.isFinite(mouseY))throw new IllegalArgumentException("Non-finite pointer");
-            moved=moved || mouseX!=pointerX || mouseY!=pointerY;
-            if(moved)progress.positionAt(width,height,mouseX-offsetX,mouseY-offsetY,snap);
-            return true;
-        }
+        public boolean move(int width,int height,double mouseX,double mouseY,boolean snap){return placement.move(width,height,mouseX,mouseY,snap);}
         public boolean finish(int width,int height,double mouseX,double mouseY){return finish(width,height,mouseX,mouseY,false);}
-        public boolean finish(int width,int height,double mouseX,double mouseY,boolean snap){
-            if(!active)return false;
-            boolean handled=move(width,height,mouseX,mouseY,snap);active=false;return handled;
-        }
-        public void cancel(){
-            if(active){progress.setXPercent(startX);progress.setYPercent(startY);active=false;}
-        }
+        public boolean finish(int width,int height,double mouseX,double mouseY,boolean snap){return placement.finish(width,height,mouseX,mouseY,snap);}
+        public void cancel(){placement.cancel();}
     }
     public Bounds layout(int screenWidth,int screenHeight){
         if(screenWidth<1 || screenHeight<1)throw new IllegalArgumentException("Empty viewport");

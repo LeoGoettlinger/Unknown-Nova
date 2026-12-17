@@ -195,6 +195,56 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.setScreen(()->null);
         }
     }
+    private void testUnifiedHud(PlaybackProbe probe){
+        stage="six-card-progress-sound-layout-live-render-and-isolation";
+        var original=context.computeOnClient(client->dev.unknownnova.core.profiles.ProfileCodec.decode(nova.profileFeatures().snapshot()));
+        context.runOnClient(client->{modules().enable("progress-timers");nova.timerFeature().start(0);nova.soundFeatures().routes().clear();nova.soundFeatures().clearHistory();});
+        playChest(probe);context.waitFor(client->nova.soundFeatures().lastPanel()!=null);
+        long remaining=context.computeOnClient(client->nova.timerFeature().timers().remainingMillis(0));
+        try{
+            context.setScreen(()->new HudLayoutScreen(new NovaScreen(nova.registry(),nova.timerFeature(),nova.profileFeatures()),nova.registry()));
+            for(String title:List.of("World Info","Status HUD","TNT Timer","Break Progress"))context.clickScreenButton("Anzeige: "+title);
+            context.clickScreenButton("Raster: AUS");
+            for(String id:List.of("progress-timers","sound-detector")){
+                context.clickScreenButton("Zentrieren");byte[] centered=context.computeOnClient(client->nova.profileFeatures().snapshot());
+                context.runOnClient(client->{
+                    var editor=(HudLayoutScreen)client.gui.screen();var b=editor.selectedBounds();
+                    check(b.equals(editor.cardBounds(id)),"selector reaches existing shared card "+id);
+                    double x=b.x()+10,y=Math.max(56,b.y()+10);
+                    var down=new net.minecraft.client.input.MouseButtonEvent(x,y,new net.minecraft.client.input.MouseButtonInfo(0,0));
+                    var end=new net.minecraft.client.input.MouseButtonEvent(x+17,y+17,new net.minecraft.client.input.MouseButtonInfo(0,0));
+                    check(editor.mouseClicked(down,false) && editor.mouseDragged(end,17,17),"actual six-card native drag starts "+id);
+                    check(java.util.Arrays.equals(centered,nova.profileFeatures().snapshot()),"six-card pending drag never touches actual profile "+id);
+                    check(editor.mouseReleased(end),"six-card explicit release commits "+id);
+                    check(nova.timerFeature().active() && nova.timerFeature().timers().running(0) && modules().state("sound-detector")==ModuleRegistry.State.ENABLED,"layout move neither pauses running timer nor disables sound listener");
+                });context.waitTicks(3);
+                context.runOnClient(client->{
+                    if(id.equals("progress-timers"))check(TimerHud.lastBounds().equals(nova.timerFeature().milestones().layout(client.getWindow().getGuiScaledWidth(),client.getWindow().getGuiScaledHeight())),"actual progress renderer reads shared-editor committed existing percent fields");
+                    else{
+                        var actual=nova.soundFeatures().lastPanel();var values=dev.unknownnova.core.profiles.ProfileCodec.decode(nova.profileFeatures().snapshot());
+                        var expected=dev.unknownnova.core.features.combined.HudRules.panel(client.getWindow().getGuiScaledWidth(),client.getWindow().getGuiScaledHeight(),actual.width(),actual.height(),Double.parseDouble(values.get("setting.sound-detector.x-percent").substring(2)),Double.parseDouble(values.get("setting.sound-detector.y-percent").substring(2)));
+                        check(actual.equals(expected),"actual received-sound renderer reads shared-editor committed existing percent fields");
+                    }
+                });
+                context.takeScreenshot("nova-unified-hud-"+id);context.clickScreenButton("Rückgängig");
+                context.runOnClient(client->check(java.util.Arrays.equals(centered,nova.profileFeatures().snapshot()),"shared editor exact undo restores existing percent keys "+id));
+                if(id.equals("progress-timers"))context.clickScreenButton("Anzeige: Progress Timers");
+            }
+            context.runOnClient(client->{
+                check(nova.timerFeature().timers().running(0) && nova.timerFeature().timers().remainingMillis(0)>0 && nova.timerFeature().timers().remainingMillis(0)<=remaining,"six-card sample drawing never restarts or pauses timer");
+                check(nova.soundFeatures().registered() && !nova.soundFeatures().hudObservations().isEmpty(),"layout editing preserves actual positional sound observation and listener ownership");
+            });
+            System.out.println("UNKNOWN_NOVA_UNIFIED_HUD_WORLD_PASS: explicit six-card selection, native progress/sound drag previews and release/undo, both actual live renderer positions, no pending profile writes, continued running timer/listener and sound data; representative sample sizes, not collision/scale/physical-input/pixel proof");
+        }finally{
+            context.setScreen(()->null);context.runOnClient(client->{
+                modules().disable("progress-timers");
+                for(String id:List.of("progress-timers","sound-detector"))for(String axis:List.of("x","y")){
+                    String key=id.equals("sound-detector")?axis+"-percent":"hud-"+axis;
+                    setting(id,key,Double.parseDouble(original.get("setting."+id+"."+key).substring(2)));
+                }
+            });
+        }
+    }
     private void testAmethystExpansion(){
         stage="amethyst-growth-filters-extraction-and-stable-copy";
         String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
@@ -837,7 +887,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     enable("sound-detector");world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
                     context.waitFor(client->nova.soundFeatures().accepted()>acceptedAfter);context.waitTicks(2);
                     check(context.computeOnClient(client->nova.soundFeatures().accepted())==acceptedAfter+1,"re-enable registers exactly one listener, not duplicates");
-                    testSoundRoutes(soundProbe);
+                    testSoundRoutes(soundProbe);testUnifiedHud(soundProbe);
                     context.runOnClient(client->modules().disable("sound-detector"));
                 }finally{context.runOnClient(client->client.getSoundManager().removeListener(soundProbe));}
                 stage="main-inventory-totem";

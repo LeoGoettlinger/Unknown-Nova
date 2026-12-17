@@ -20,7 +20,7 @@ class ImpactContracts(unittest.TestCase):
         return plan
     def test_alignment_dependency_is_shared_view_policy(self):
         plan=impact.select(['unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/HudAlignment.java'])
-        self.assertEqual(plan['contracts'],['ViewContracts'])
+        self.assertEqual(plan['contracts'],['ViewContracts','MilestoneContracts','ProfileContracts'])
         self.assertTrue(plan['runtime_world'])
         self.assertEqual(plan['targets'],['26.2','26.3'])
     def test_docs_do_not_retest_product(self):
@@ -83,10 +83,10 @@ class ImpactContracts(unittest.TestCase):
         self.assertEqual(plan['contracts'],['ViewContracts'])
     def test_multi_hud_placement_runs_view_profile_and_real_render_consumers(self):
         plan=self.selected('unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/HudPlacement.java',flags=['source','core','fabric','runtime','runtime_world'])
-        self.assertEqual(plan['contracts'],['ViewContracts','ProfileContracts'])
+        self.assertEqual(plan['contracts'],['ViewContracts','MilestoneContracts','ProfileContracts'])
     def test_raven_display_policies_include_profiles_but_not_launcher(self):
         plan=self.selected('unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/HudRules.java',flags=['source','core','fabric','runtime','runtime_world'])
-        self.assertEqual(plan['contracts'],['ViewContracts','ProfileContracts'])
+        self.assertEqual(plan['contracts'],['ViewContracts','MilestoneContracts','ProfileContracts'])
     def test_passive_observation_rules_include_profile_consumer(self):
         plan=self.selected('unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/ObservationRules.java',flags=['source','core','fabric','runtime','runtime_world'])
         self.assertEqual(plan['contracts'],['ProfileContracts','EnvironmentContracts'])

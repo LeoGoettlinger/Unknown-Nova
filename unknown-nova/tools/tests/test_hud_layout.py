@@ -6,7 +6,7 @@ JAVA=ROOT/'unknown-nova/fabric/src/main/java/dev/unknownnova/fabric'
 class HudLayoutContracts(unittest.TestCase):
     def test_editor_reuses_existing_position_settings_and_never_activates_saves_or_reads_world(self):
         source=(JAVA/'HudLayoutScreen.java').read_text()
-        for token in ['"world-info","status-hud","tnt-timer","break-progress"','position(d,"hud-x")','position(d,"hud-y")','HudPlacement','undo.size()==64','change.afterX','isWindowActive()','void removed()','void onClose()','void init()','MUSTER','HudCards.draw']:
+        for token in ['"world-info","status-hud","tnt-timer","break-progress"','position(d,id.equals("sound-detector")?"x-percent":"hud-x")','position(d,id.equals("sound-detector")?"y-percent":"hud-y")','HudPlacement','undo.size()==64','change.afterX','isWindowActive()','void removed()','void onClose()','void init()','MUSTER','HudCards.draw']:
             self.assertIn(token,source)
         for token in ['.enable(','.disable(','.save(','.load(','.level','getClipboard','new Thread','Setting.decimal','Setting.flag']:
             self.assertNotIn(token,source)

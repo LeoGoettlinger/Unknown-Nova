@@ -22,10 +22,10 @@ public final class MilestoneContracts {
         check(progress.xPercent()==37.7 && progress.yPercent()==62.3); // click/release is not a position edit
         check(drag.begin(480,300,initial.x()+7.25,initial.y()+9.5));
         check(drag.move(480,300,initial.x()+7.25+31,initial.y()+9.5));
-        check(progress.layout(480,300).x()==initial.x()+31 && progress.yPercent()==62.3); // stationary axis never drifts
+        check(drag.layout(480,300).x()==initial.x()+31 && progress.xPercent()==37.7 && progress.yPercent()==62.3); // stationary axis never drifts
         drag.cancel();check(!drag.active() && progress.xPercent()==37.7 && progress.yPercent()==62.3);
         check(drag.begin(480,300,initial.x()+7.25,initial.y()+9.5));
-        check(drag.move(480,300,-100000,-100000));check(progress.xPercent()==0 && progress.yPercent()==0);
+        check(drag.move(480,300,-100000,-100000));check(drag.layout(480,300).x()==4 && drag.layout(480,300).y()==4 && progress.xPercent()==37.7 && progress.yPercent()==62.3);
         check(drag.finish(480,300,100000,100000));check(progress.xPercent()==100 && progress.yPercent()==100);
         drag.cancel();check(progress.xPercent()==100 && progress.yPercent()==100); // release commits
         var last=progress.layout(480,300);check(drag.begin(480,300,last.x(),last.y()));
@@ -46,6 +46,11 @@ public final class MilestoneContracts {
             if(w-bounds.width()-2*Math.min(ProgressMilestones.MARGIN,(w-bounds.width())/2)==0)check(progress.xPercent()==37.7);else check(progress.xPercent()==100);
             if(h-bounds.height()-2*Math.min(ProgressMilestones.MARGIN,(h-bounds.height())/2)==0)check(progress.yPercent()==62.3);else check(progress.yPercent()==100);
         }
+        progress.setXPercent(37.7);progress.setYPercent(62.3);var owned=progress.layout(480,300);
+        check(drag.begin(480,300,owned.x()+5,owned.y()+5));check(drag.move(480,300,40,40));
+        progress.setXPercent(80);progress.setYPercent(20);drag.cancel();check(progress.xPercent()==80 && progress.yPercent()==20); // no stale rollback over external edit
+        owned=progress.layout(480,300);check(drag.begin(480,300,owned.x()+5,owned.y()+5));check(drag.move(480,300,40,40));
+        progress.setXPercent(60);check(!drag.finish(480,300,20,20));check(progress.xPercent()==60 && progress.yPercent()==20 && !drag.active());
         check(progress.completed()==2 && progress.bases()==17);
         var snapshot=progress.layout(480,300);var failed=new AtomicReference<Throwable>();
         var worker=new Thread(()->{try{drag.begin(480,300,snapshot.x(),snapshot.y());}catch(Throwable error){failed.set(error);}});worker.start();worker.join();
@@ -76,7 +81,7 @@ public final class MilestoneContracts {
         check(drag.begin(480,300,near.x()+8,near.y()+8));check(drag.finish(480,300,132+8+2,88+8+2,true));
         check(state.xPercent()==50 && state.yPercent()==50);
         var center=state.layout(480,300);check(drag.begin(480,300,center.x()+8,center.y()+8));
-        drag.move(480,300,4+8+2,4+8+2,true);check(state.xPercent()==0 && state.yPercent()==0);drag.cancel();
+        drag.move(480,300,4+8+2,4+8+2,true);check(drag.layout(480,300).x()==4 && drag.layout(480,300).y()==4 && state.xPercent()==50 && state.yPercent()==50);drag.cancel();
         check(state.xPercent()==50 && state.yPercent()==50); // snapping shares gesture rollback
         for(int w:new int[]{1,216,217,218,219,224,225,480,Integer.MAX_VALUE})for(int h:new int[]{1,124,125,132,240,Integer.MAX_VALUE}){
             state.setXPercent(37.7);state.setYPercent(62.3);var bounds=state.layout(w,h);

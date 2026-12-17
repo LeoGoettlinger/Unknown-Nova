@@ -55,19 +55,24 @@ final class ProgressScreen extends Screen {
         private final ProgressMilestones.Drag drag;
         Preview(Screen back,ProgressTimerModule module){super(Component.literal("Unknown Nova · HUD-Vorschau"));this.back=back;this.module=module;drag=new ProgressMilestones.Drag(module.milestones());}
         @Override protected void init(){drag.cancel();} // resizing cancels only the unfinished gesture
+        ProgressMilestones.Bounds previewBounds(){return drag.layout(width,height);}
         @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubled){
+            if(!minecraft.isWindowActive()){drag.cancel();return false;}
             if(event.button()==0 && drag.begin(width,height,event.x(),event.y()))return true;
             return super.mouseClicked(event,doubled);
         }
         @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){
+            if(!minecraft.isWindowActive()){drag.cancel();return false;}
             if(event.button()==0 && drag.move(width,height,event.x(),event.y(),event.hasShiftDown()))return true;
             return super.mouseDragged(event,dx,dy);
         }
         @Override public boolean mouseReleased(MouseButtonEvent event){
+            if(!minecraft.isWindowActive()){drag.cancel();return false;}
             if(event.button()==0 && drag.finish(width,height,event.x(),event.y(),event.hasShiftDown()))return true;
             return super.mouseReleased(event);
         }
         @Override public boolean keyPressed(KeyEvent event){
+            if(!minecraft.isWindowActive()){drag.cancel();return false;}
             if(!event.hasControlDown() && !event.hasAltDown() && (event.isLeft() || event.isRight() || event.isUp() || event.isDown())){
                 if(!drag.active()){
                     int step=event.hasShiftDown()?10:1;
@@ -82,7 +87,7 @@ final class ProgressScreen extends Screen {
         @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta){
             g.fill(0,0,width,height,0xcc0e0d15);
             if(drag.active() && !minecraft.isWindowActive())drag.cancel();
-            var bounds=module.milestones().layout(width,height);
+            var bounds=previewBounds();
             TimerHud.draw(g,module,bounds);
             boolean hover=mx>=bounds.x() && my>=bounds.y() && mx<bounds.x()+bounds.width() && my<bounds.y()+bounds.height();
             if(hover || drag.active()){

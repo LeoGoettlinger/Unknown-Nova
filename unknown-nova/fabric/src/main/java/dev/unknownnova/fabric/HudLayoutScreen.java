@@ -16,7 +16,7 @@ import net.minecraft.network.chat.Component;
  * touch settings. Back/Escape/removal/resize/focus loss/selection change discard the pending gesture.
  */
 final class HudLayoutScreen extends Screen {
-    static final List<String> IDS=List.of("world-info","status-hud","tnt-timer","break-progress");
+    static final List<String> IDS=List.of("world-info","status-hud","tnt-timer","break-progress","progress-timers","sound-detector");
     private final Screen back;
     private final List<Card> cards;
     private final Deque<Change> undo=new ArrayDeque<>();
@@ -48,14 +48,24 @@ final class HudLayoutScreen extends Screen {
                 case "world-info"->List.of("NOVA / WORLD INFO · MUSTER","XYZ 128 / 64 / -32","Blick: Norden · 180°","Biom: minecraft:plains");
                 case "status-hud"->List.of("NOVA / STATUS · MUSTER","Leben 20.0 / 20.0 · Abs. 0.0","Hunger 20 / 20 · Sättigung 5.0","Rüstung: 0","Haupthand: 85 % Haltbarkeit","Effekt II · 1:30");
                 case "tnt-timer"->List.of("NOVA / TNT · MUSTER","12 m · 80 Ticks (~4.0 s)","Keine echte Zündzeit in Vorschau");
+                case "progress-timers"->List.of("NOVA / PROGRESS · MUSTER");
+                case "sound-detector"->List.of("NOVA / SOUND · MUSTER","minecraft:block.chest.open","12 m · rechts · 128 64 -32");
                 default->List.of("NOVA / ABBAU · MUSTER","40–49 % · lokal");
             };
-            result.add(new Card(id,d.title(),position(d,"hud-x"),position(d,"hud-y"),sample));
+            result.add(new Card(id,d.title(),position(d,id.equals("sound-detector")?"x-percent":"hud-x"),position(d,id.equals("sound-detector")?"y-percent":"hud-y"),sample));
         }
         cards=List.copyOf(result);
     }
     private Card card(){return cards.get(selected);}
-    private HudPlacement placement(Card c){return new HudPlacement(c.x,c.y,HudCards.width(font,c.sample,c.id.equals("world-info")),HudCards.height(c.sample));}
+    private HudPlacement placement(Card c){
+        int w=c.id.equals("progress-timers")?dev.unknownnova.core.features.timers.ProgressMilestones.WIDTH:c.id.equals("sound-detector")?320:HudCards.width(font,c.sample,c.id.equals("world-info"));
+        int h=c.id.equals("progress-timers")?dev.unknownnova.core.features.timers.ProgressMilestones.HEIGHT:HudCards.height(c.sample);
+        return new HudPlacement(c.x,c.y,w,h);
+    }
+    private void draw(GuiGraphicsExtractor g,Card c,HudRules.Panel b){
+        if(c.id.equals("progress-timers"))TimerHud.drawSample(g,new dev.unknownnova.core.features.timers.ProgressMilestones.Bounds(b.x(),b.y(),b.width(),b.height()));
+        else HudCards.draw(g,font,b,c.sample,c.id.equals("world-info"));
+    }
     private HudRules.Panel bounds(Card c){return c==card() && drag!=null?drag.layout(width,height):placement(c).layout(width,height);}
     HudRules.Panel selectedBounds(){return bounds(card());}
     HudRules.Panel cardBounds(String id){return bounds(cards.stream().filter(c->c.id.equals(id)).findFirst().orElseThrow());}
@@ -127,8 +137,8 @@ final class HudLayoutScreen extends Screen {
             for(int x=sx;x<width;x+=sx)g.fill(x,54,x+1,Math.max(54,height-28),0x303e3150);
             for(int y=((54+sy-1)/sy)*sy;y<height-28;y+=sy)g.fill(0,y,width,y+1,0x303e3150);
         }
-        for(var c:cards)if(c!=card())HudCards.draw(g,font,bounds(c),c.sample,c.id.equals("world-info"));
-        var b=bounds(card());HudCards.draw(g,font,b,card().sample,card().id.equals("world-info"));
+        for(var c:cards)if(c!=card())draw(g,c,bounds(c));
+        var b=bounds(card());draw(g,card(),b);
         if(guideX()!=null){int gx=(int)Math.round(guideX());g.fill(gx,54,gx+1,Math.max(54,height-28),0xfff5c678);}
         if(guideY()!=null){int gy=(int)Math.round(guideY());if(gy>=54 && gy<height-28)g.fill(0,gy,width,gy+1,0xfff5c678);}
         int color=drag==null?NovaTheme.ACCENT:NovaTheme.TEXT;

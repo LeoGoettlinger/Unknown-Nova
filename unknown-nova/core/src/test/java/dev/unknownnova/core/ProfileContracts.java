@@ -193,7 +193,7 @@ public final class ProfileContracts {
             var poisoned=new HashMap<>(ProfileCodec.decode(initial));poisoned.put("setting.example.flag","b:true");poisoned.put("timer.duration-c","i:360000");rejects(()->manager.apply(ProfileCodec.encode(poisoned)));check(!fixture.flag.value());
             fixture.flag.set(true);fixture.count.set(9);fixture.factor.set(8d);fixture.favorites.add("example");fixture.timers.milestones().setCompleted(2);fixture.timers.milestones().setBases(7);fixture.timers.timers().setDurationSeconds(0,77);
             var position=fixture.timers.milestones();var gesture=new ProgressMilestones.Drag(position);
-            byte[] beforeDrag=manager.snapshot();check(gesture.begin(480,300,10,10));gesture.move(480,300,300,200);gesture.cancel();
+            byte[] beforeDrag=manager.snapshot();check(gesture.begin(480,300,10,10));gesture.move(480,300,300,200);check(Arrays.equals(beforeDrag,manager.snapshot()));gesture.cancel();
             check(Arrays.equals(beforeDrag,manager.snapshot())); // unfinished gesture cannot leave persisted percent drift
             check(gesture.begin(480,300,10,10));gesture.finish(480,300,100000,100000);
             check(position.xPercent()==100 && position.yPercent()==100 && !fixture.timers.active());
