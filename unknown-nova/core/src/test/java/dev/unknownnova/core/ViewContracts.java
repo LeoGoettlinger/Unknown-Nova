@@ -153,6 +153,13 @@ public final class ViewContracts {
         check(gx.value()==37.7 && gy.value()==62.3);aligned.cancel();check(aligned.guideX()==null && aligned.guideY()==null && gx.value()==37.7);
         check(aligned.begin(320,240,origin.x()+2,origin.y()+2));check(aligned.finish(320,240,105,85,false,16,List.of(target)));
         check(aligned.layout(320,240).x()==100 && aligned.layout(320,240).y()==80);
+        for(int travel:new int[]{1,2,3,4})for(double value:new double[]{1,37.7,62.3,99}){
+            var smallX=Setting.decimal("x","X",value,0,100);var smallY=Setting.decimal("y","Y",value,0,100);
+            var small=new HudPlacement(smallX,smallY,20,20);int viewport=20+travel;var p=small.layout(viewport,viewport);
+            check(small.begin(viewport,viewport,p.x(),p.y()));check(small.finish(viewport,viewport,Double.MAX_VALUE,Double.MAX_VALUE,false));
+            boolean room=viewport-20-2*((viewport-20)/2)>0;
+            check(smallX.value()==(room?100:value) && smallY.value()==(room?100:value));
+        }
         System.out.println("PASS "+checks+" view policy assertions; generated FOV/light combinations, not gameplay scenarios");
     }
 }

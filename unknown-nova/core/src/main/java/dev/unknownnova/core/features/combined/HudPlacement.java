@@ -39,9 +39,11 @@ public final class HudPlacement {
         finite(mouseX,mouseY);moved|=mouseX!=pointerX || mouseY!=pointerY;
         if(moved){
             var initial=HudRules.panel(width,height,cardWidth,cardHeight,startX,startY);
-            var ax=HudAlignment.axis(width,initial.width(),mouseX-offsetX,snap,grid,others,true);
-            var ay=HudAlignment.axis(height,initial.height(),mouseY-offsetY,snap,grid,others,false);
-            nextX=alignedAxis(width,initial.width(),ax.pixel(),initial.x(),startX);nextY=alignedAxis(height,initial.height(),ay.pixel(),initial.y(),startY);
+            double rawX=mouseX-offsetX,rawY=mouseY-offsetY;
+            var ax=HudAlignment.axis(width,initial.width(),rawX,snap,grid,others,true);
+            var ay=HudAlignment.axis(height,initial.height(),rawY,snap,grid,others,false);
+            boolean assisted=snap || grid!=0 || !others.isEmpty();
+            nextX=alignedAxis(width,initial.width(),ax.pixel(),rawX,initial.x(),startX,assisted);nextY=alignedAxis(height,initial.height(),ay.pixel(),rawY,initial.y(),startY,assisted);
             guideX=ax.guide();guideY=ay.guide();
         }
         return true;
@@ -53,8 +55,13 @@ public final class HudPlacement {
         x.validate(px);y.validate(py);x.set(px);y.set(py);return true;
     }
     public void cancel(){active=false;guideX=guideY=null;}
-    private static double alignedAxis(int viewport,int size,double pixel,int original,double percent){
-        return axis(viewport,size,pixel,original,percent,false);
+    private static double alignedAxis(int viewport,int size,double pixel,double raw,int original,double percent,boolean assisted){
+        int margin=Math.min(4,(viewport-size)/2),travel=viewport-size-2*margin;
+        // A clamped/snapped pixel can equal the already-rounded start with nonzero travel.
+        // Only the RAW unchanged axis (no aid) retains exact percentages; movement to an
+        // endpoint must commit 0/100 even if both render at the same pixel in a tiny viewport.
+        if(travel==0 || !assisted && raw==original)return percent;
+        return Math.max(0,Math.min(100,(pixel-margin)/travel*100));
     }
     private static double axis(int viewport,int size,double pixel,int original,double percent,boolean snap){
         int margin=Math.min(4,(viewport-size)/2),travel=viewport-size-2*margin;
