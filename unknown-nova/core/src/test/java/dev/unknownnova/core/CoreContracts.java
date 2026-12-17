@@ -43,7 +43,7 @@ public final class CoreContracts {
         var repeatedCleanup = new ArrayList<Integer>(); repeated.own(() -> repeatedCleanup.add(1));
         repeated.own(() -> { throw same; }); repeated.own(() -> { throw same; });
         try { repeated.close(); throw new AssertionError(); } catch (Exception expected) { check(expected == same && repeatedCleanup.equals(List.of(1))); }
-        var flag = Setting.flag("enabled", "Enabled", false); flag.set(true); flag.reset(); check(!flag.value());
+        var flag = Setting.flag("enabled", "Enabled", false); flag.set(true); check(!flag.initialValue() && flag.value()); flag.reset(); check(!flag.value());
         var decimal = Setting.decimal("power", "Power", 1, 0, 2); rejects(() -> decimal.set(Double.NaN)); rejects(() -> decimal.set(Double.POSITIVE_INFINITY)); rejects(() -> decimal.set(3.0)); check(decimal.value() == 1);
         rejects(() -> definition("../bad")); rejects(() -> new ModuleDefinition("duplicate", "Name", "Description", Category.PLAYER, List.of(flag, flag)));
         var defs = List.of(definition("camera")); check(ModuleSearch.find(defs, "GROSSE kamera", null).size() == 1); check(ModuleSearch.find(defs, "sichtbar", Category.VISUAL).size() == 1);
@@ -54,6 +54,7 @@ public final class CoreContracts {
         nested.enable("nested"); check(nested.state("nested") == ModuleRegistry.State.FAULTED); nested.close();
         var wrongSettingThread = new AtomicReference<Throwable>();
         var thread2 = new Thread(() -> { try { flag.set(true); } catch (Throwable e) { wrongSettingThread.set(e); } }); thread2.start(); thread2.join(); check(wrongSettingThread.get() instanceof IllegalStateException);
+        var defaultReadFailure=new AtomicReference<Throwable>();var defaultThread=new Thread(()->{try{flag.initialValue();}catch(Throwable error){defaultReadFailure.set(error);}});defaultThread.start();defaultThread.join();check(defaultReadFailure.get() instanceof IllegalStateException);
         var eventCleanup = new ModuleScope(); var mutationHub = new EventHub(); var dispatch = new ArrayList<Integer>();
         var later = new AutoCloseable[1];
         eventCleanup.own(mutationHub.listen(String.class, value -> { dispatch.add(1); try { later[0].close(); } catch (Exception e) { throw new IllegalStateException(e); } }));

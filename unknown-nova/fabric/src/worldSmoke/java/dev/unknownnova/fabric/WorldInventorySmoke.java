@@ -336,6 +336,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             });
             byte[] original= context.computeOnClient(client->java.nio.file.Files.readAllBytes(root.resolve("ci-legacy-upgrade.nova-profile")));
             byte[] current=context.computeOnClient(client->nova.profileFeatures().snapshot());
+            var states=context.computeOnClient(client->{var values=new java.util.LinkedHashMap<String,ModuleRegistry.State>();for(var d:modules().definitions())values.put(d.id(),modules().state(d.id()));return values;});
             long remaining=context.computeOnClient(client->nova.timerFeature().timers().remainingMillis(0));
             context.setScreen(()->new ProfileTransferScreen(new NovaScreen(nova.registry(),nova.timerFeature(),nova.profileFeatures()),nova.profileFeatures(),"ci-legacy-upgrade"));
             waypointField("Neues Zielprofil für Import/Kopie","ci-upgraded");context.clickScreenButton("Nova ergänzen: AUS");context.clickScreenButton("Kopie prüfen");context.waitForScreen(ProfileUpgradeScreen.class);
@@ -352,6 +353,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 check(java.util.Arrays.equals(current,nova.profileFeatures().snapshot()),"confirmed upgrade saves a new file without applying its defaults");
                 check(modules().state("world-info")==ModuleRegistry.State.ENABLED && nova.timerFeature().timers().running(0) && nova.timerFeature().timers().remainingMillis(0)>0 && nova.timerFeature().timers().remainingMillis(0)<=remaining,"upgrade confirmation never pauses/restarts timer or toggles live HUD");
                 check(modules().state("auto-tool")==ModuleRegistry.State.DISABLED && modules().state("auto-respawn")==ModuleRegistry.State.DISABLED,"profile upgrade never activates guarded utility modules");
+                for(var entry:states.entrySet())check(modules().state(entry.getKey())==entry.getValue(),"upgrade preserves every registered module state: "+entry.getKey());
             });
             System.out.println("UNKNOWN_NOVA_PROFILE_UPGRADE_WORLD_PASS: actual saved legacy source and explicit native additive review/create-only confirmation, built-in defaults vs current values, unchanged source/session bytes and continued active World Info/timer; no activation, direct load/migration/donor or physical OS proof");
         }finally{

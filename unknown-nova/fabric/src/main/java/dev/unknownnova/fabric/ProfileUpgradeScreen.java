@@ -41,12 +41,13 @@ final class ProfileUpgradeScreen extends Screen {
         }).bounds(12,height-54,Math.max(1,width-116),20).build());confirm.active=pending!=null;
         addRenderableWidget(Button.builder(Component.literal("Zurück"),b->onClose()).bounds(width-92,height-54,80,20).build());bounds();
     }
-    @Override public void tick(){if(pending!=null && !minecraft.isWindowActive()){discard();notice="Fokus verloren; zurück und erneut prüfen";}super.tick();}
+    private void checkFocus(){if(pending!=null && !minecraft.isWindowActive()){discard();notice="Fokus verloren; zurück und erneut prüfen";}}
+    @Override public void tick(){checkFocus();super.tick();}
     @Override public void removed(){discard();super.removed();}
     @Override public void onClose(){discard();minecraft.gui.setScreen(back);}
     @Override public boolean isPauseScreen(){return false;}
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta){
-        if(pending!=null && !minecraft.isWindowActive())discard();
+        checkFocus();
         g.fill(0,0,width,height,0xcc0e0d15);NovaTheme.rounded(g,6,6,width-12,height-12,8,NovaTheme.PANEL);
         g.text(font,"UNKNOWN NOVA / PROFIL ERGÄNZEN",12,16,NovaTheme.TEXT);
         g.text(font,font.plainSubstrByWidth("Neue Datei: "+target+" · "+preview.additions().size()+" eingebaute Standardwerte",width-24),12,34,NovaTheme.MUTED);

@@ -83,7 +83,9 @@ public final class ProfileContracts {
         }
         var old=new java.util.TreeMap<>(defaults);optional.forEach(old::remove);old.put("setting.example.count","i:9");old.put("favorite.auto-tool","b:true");
         String text=new String(ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);var staged=manager.prepareUpgrade(text);
-        check(staged.additions().size()==12);rejects(()->staged.additions().clear());check(Arrays.equals(current,manager.snapshot()));
+        check(staged.additions().size()==12);
+        try{staged.additions().clear();throw new AssertionError("Mutable additions");}catch(UnsupportedOperationException expectedImmutable){checks++;}
+        check(Arrays.equals(current,manager.snapshot()));
         manager.writeTransfer("upgraded",staged);var expected=new java.util.TreeMap<>(old);for(var addition:staged.additions())expected.put(addition.key(),addition.encodedDefault());
         check(manager.exportText("upgraded").equals(new String(ProfileCodec.encode(expected),java.nio.charset.StandardCharsets.US_ASCII)));
         check(Arrays.equals(current,manager.snapshot()));rejects(()->manager.writeTransfer("upgraded",staged));
