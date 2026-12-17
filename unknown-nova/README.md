@@ -1,3 +1,76 @@
+# Gemeinsamer HUD-Layouteditor für vier vorhandene Anzeigen
+
+Über **`-` → HUD Layout** oder **`/nova hud`**: **World Info**, **Status HUD**,
+**TNT Timer** und **Break Progress** gemeinsam positionieren. Kein neues Modul;
+weiterhin **19 kanonische Teileinträge**, kein fremdes HUD-Framework.
+
+- Karte anklicken oder mit **Anzeige: …** durch alle vier Karten wechseln. Die
+  gewählte Karte wird zuletzt gezeichnet und farbig umrandet; die Schaltflächen
+  haben bei Überschneidungen Vorrang. Verdeckt liegende Karten bleiben über den
+  Auswahlknopf erreichbar. **MUSTER** kennzeichnet die repräsentativen Beispieldaten.
+- Mit links ziehen, Griffpunkt bleibt erhalten. Loslassen übernimmt ausschließlich
+  die X/Y-Position für diese Sitzung. **Während des Zuges keine Settings-/Profil-
+  Änderungen.** Klicken ohne Bewegung erhält selbst nicht-runde Prozentwerte exakt.
+- **Pfeile:** ein logischer GUI-Pixel, **Shift+Pfeile:** zehn. Kein Tastatur-Mauseingriff
+  während eines laufenden Zuges. **Shift+Ziehen** rastet an Bildschirmrand/-mitte
+  ein (höchstens sechs GUI-Pixel, bei kurzem Bewegungsraum weniger).
+- **Zentrieren** verschiebt nur die ausgewählte Karte. **Rückgängig** nimmt die
+  letzte abgeschlossene Änderung dieser Editorinstanz zurück (maximal 64 Einträge,
+  auch über Kartenauswahlwechsel). Zwischenzeitlich extern veränderte Werte werden
+  dabei nicht überschrieben. Kein automatisches Zurücksetzen anderer HUDs.
+- **Zurück/Esc**, Screenwechsel/Entfernen, Resize, erkannter Fokusverlust oder
+  Kartenauswahlwechsel verwerfen nur den unfertigen Zug. Abgeschlossene Änderungen
+  bleiben in der Sitzung. Verlust des Fokus wird auch vor Drag-/Release-Ereignissen
+  geprüft; keine Behauptung einer physischen OS-Fokusabnahme.
+
+Vorschau und die vier echten Anzeigen teilen **denselben Kartenzeichner**, dieselben
+Rand-/Clip-/Zeilenhöhenregeln. Live-Inhalte können die Kartengröße verändern: Der
+Editor zeigt repräsentative Muster, keine exakte Vorschau jeder wechselnden TNT-/
+Effekt-/Lichtzeilenzahl. Nur Positionen, keine Skalierung, kein Kollisionsschutz oder
+Einrasten an anderen HUDs. Fortschritts-Timer behalten ihren bestehenden eigenen
+Editor; Sound- und andere HUDs sind noch nicht Teil dieser Mehrkartenansicht.
+
+Kein automatisches Einschalten, Timerstart, Weltlesen, Speichern oder Laden durch
+den Editor. Bereits aktive Anzeigen bleiben aktiv. Bestehende **hud-x/hud-y**-
+Settingfelder werden verwendet: **kein neues Profilschema, keine neuen Schlüssel**
+gegenüber dem unmittelbar vorherigen Kamera-/HUD-Stand. Zum dauerhaften Übernehmen
+unter **Profile** ausdrücklich speichern. Keine neue Migration älterer Layouts.
+
+**Gemeinsam bestanden:** [CI 49988765946](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49988765946),
+UI-/Produktstand `a043d60`: **alle 6 ausgewählten Jobs erfolgreich**, beide Builds/
+JAR-Grenzen, 19 Suchen/28 native Screens, je **391 Assertions der gemeinsamen
+Standalone-Weltsuite**. Eigene HUD-Layout-Screen-/World-PASS-Marker und Foundation-/
+World-Abschlussmarker für beide Ziele separat gelesen. Darunter echte native
+Maus-/Button-/Pfeilhandler, keine Settings-/Profiländerung während eines Zuges,
+Undo/Resize/Zurück/Auswahlwechsel, sowie tatsächliches Zentrieren/Undo am aktiven
+World-Info-Zeichner ohne andere HUDs einzuschalten.
+
+Die seit dem ersten Implementierungsstand unveränderten Platzierungs-/Profilregeln
+bestehen bereits in `49988574710` **12.449 View-/Layout- und 160 Profilprüfungen**.
+Beide Linux-Launcher→Welt-Jobs für denselben gemeinsamen Zeichner/Welt-Teststand
+`a88d2ba` einschließlich Install-/Start-/Testupdate- und netzwerkisoliertem Offline-
+Neustartschritt erfolgreich geprüft; die nachfolgenden Sidebar-/Fokus-UI-Korrekturen
+wurden durch die neueren nativen/Standalone-Checks geprüft, nicht als erneuter
+Launcher-Komplettlauf ausgegeben. Keine Distributionstests gewählt, da keine neue
+Metadaten-/JAR-Grenzdefinition oder Installeränderung. Keine unbetroffene Drei-OS-/
+Frontend-/CDN-Matrix wiederholt.
+
+Ein erster 26.2-No-World-Start erreichte vor dem letzten Screen das alte 60s-
+Ticklimit (kein Gesamt-PASS für diesen Lauf). Für 28 Screens bleibt jeder Screen
+bei **30 echten Renderframes**, das begrenzte Tickbudget wächst auf 120s zusätzlich
+zur unveränderten CI-Wallclockgrenze. [Nur betroffene Startpfade 49989597281](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49989597281)
+für `c2de216`: **alle 6 ausgewählten Jobs erfolgreich**, 28 Screens und neuer
+HUD-Layout-/Foundation-PASS jeweils für 26.2/26.3 separat gelesen. Die integrierten
+Weltschritte wurden nachweislich übersprungen; bereits grüne Welt-/Core-/
+Launcherpfade nicht wiederholt und nicht als neue Tests ausgegeben.
+
+Lokal **53 Client-Quell- und 35 CI-Auswahlprüfungen** bestanden. Nur virtuelle
+Linux-Anzeige/Software-Rendering und synthetische Eingaben/Einzelspielerwelten;
+keine physische Maus-/Fokus-/GPU-/Windows-/macOS-/Konto-/Multiplayer-/Release- oder
+Gesamtfreigabe. [Details](../provenance/hud-layout.json).
+
+---
+
 # Raven-Referenz abgeschlossen; eigener Kamera-/HUD-Block
 
 Auf Nutzerwunsch ist **`raven-bS-master.zip` aus dem aktuellen Projektbaum entfernt**.

@@ -80,7 +80,8 @@
     "complete workspace parent for timer command and unified Back/Escape return",
     "shared clipped percentage-positioned passive telemetry cards; unified existing entity-glow hook instead of duplicate ESP engines",
     "clipped positionable World Info card with heading, local horizontal velocity and loaded biome ID",
-    "stable shortest-duration-first status effects and optional ambient filter"
+    "stable shortest-duration-first status effects and optional ambient filter",
+    "four-card HUD layout editor using existing percentage settings; deferred gesture commit, nudge/snap, center and bounded conflict-aware undo; same clipped live/sample card renderer"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
   "additional_donor": {

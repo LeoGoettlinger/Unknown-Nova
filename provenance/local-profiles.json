@@ -139,5 +139,14 @@
     "core_run": 49910220073,
     "actual_current_runtime_run": 49911544693,
     "scope": "Both native screens and integrated world profile roundtrips pass with current settings, plus both dependent Linux launcher-world/offline-restart steps. Not Windows/macOS/physical clipboard/account/release approval."
+  },
+  "multi_hud_layout_consumer": {
+    "features": "hud-layout.json",
+    "new_module_ids": [],
+    "new_profile_keys": [],
+    "policy": "Existing position settings only. Pending drag does not affect settings/profile snapshot, finish commits just X/Y, explicit existing profile save/load roundtrip. Older pre-camera exact layouts still not migrated. No activation/auto-save.",
+    "profile_core_assertions": 160,
+    "core_run": 49988574710,
+    "native_world_run": 49988765946
   }
 }

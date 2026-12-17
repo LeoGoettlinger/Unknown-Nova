@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "implementation_commit": "a88d2ba6d06e3e860cae385c3454d5146aeff8ce",
+  "ui_refinement_commit": "a043d604733021e16982e57d6b0e49b8d89bf6a6",
+  "source": "Original own Nova code. No donor code/assets/framework introduced.",
+  "ids": [
+    "world-info",
+    "status-hud",
+    "tnt-timer",
+    "break-progress"
+  ],
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_keys": [],
+  "access": [
+    "minus workspace HUD Layout",
+    "/nova hud"
+  ],
+  "behavior": [
+    "Same HudRules panel bounds and HudCards renderer for live world-info/telemetry and editor samples. Explicit sample text; variable live content can change dimensions.",
+    "Editor-local frozen-geometry HudPlacement transaction: settings untouched until finish, click-only exact, bounded logical-pixel nudge, optional edge/center snap.",
+    "Completed edits retained for session; explicit existing profiles for persistence. No activation/timer/save/load/world reads from editor.",
+    "Max64 editor-local undo records; only restores if saved after-values still match, never overwrites newer external setting edits.",
+    "Cancel on resize/removal/Back/Escape/detected focus loss/selection change; external setting changes cancel pending gesture. No rollback writes on cancel.",
+    "Sidebar category spacing fits added navigation; selected card last and toolbar hits first."
+  ],
+  "limits": [
+    "Four existing cards only. Progress timers retain previous editor; Sound HUD has no position fields and is not added implicitly.",
+    "No scale, user font/color, all-HUD composer, collision avoidance, grid/other-card snapping or pixel-exact variable-content preview.",
+    "No new backend, server mod, autosave or migration. Raven scope remains retired."
+  ],
+  "validation": {
+    "local_source_tests": 53,
+    "ci_policy_tests": 35,
+    "core_run": 49988574710,
+    "ViewContracts": 12449,
+    "ProfileContracts": 160,
+    "runtime_run": 49988765946,
+    "status": "success; product/UI/world checks passed and isolated no-world watchdog refinement passed",
+    "scope": "Both Fabric builds/JAR boundaries, native gestures+navigation and shared standalone-world render dependencies; initial changed shared world fixture also tested dependent Linux launcher-world path. No frontend/native three-OS/CDN/distribution change; those suites not rerun.",
+    "core_check_id": 154086607378,
+    "runtime_commit": "a043d604733021e16982e57d6b0e49b8d89bf6a6",
+    "selected_runtime_jobs": 6,
+    "native_screens_per_target": 28,
+    "canonical_searches_per_target": 19,
+    "standalone_world_assertions_per_target": 391,
+    "markers_read_separately_for_both_targets": [
+      "UNKNOWN_NOVA_HUD_LAYOUT_SCREEN_PASS",
+      "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS",
+      "UNKNOWN_NOVA_HUD_LAYOUT_WORLD_PASS",
+      "UNKNOWN_NOVA_WORLD_SMOKE_PASS"
+    ],
+    "standalone_check_ids": {
+      "26.2": 154087558114,
+      "26.3": 154087558035
+    },
+    "launcher_run": 49988574710,
+    "launcher_commit": "a88d2ba6d06e3e860cae385c3454d5146aeff8ce",
+    "launcher_check_ids": {
+      "26.2": 154087436310,
+      "26.3": 154087436407
+    },
+    "launcher_evidence": "Both completed jobs and their actual native install/production-client+separate-companion world/test-update and network-isolated offline-restart steps individually verified successful. Subsequent sidebar/focus-only refinements covered in newer native+standalone tests, not misreported as another complete launcher run.",
+    "initial_failure": "Initial 26.2 no-world screen test reached preexisting 1200-tick budget at phase25 before added editor. Whole initial run is FAILURE, not global green. Product core and both launcher-world checks separately succeeded. Later complete native+standalone both targets green.",
+    "watchdog_run": 49989597281,
+    "watchdog_commit": "c2de216bd4fc43829f697caede496c8b0f687df9",
+    "watchdog_status": "success; all 6 selected jobs passed. Both 28-screen native HUD-layout+Foundation PASS annotations read separately. Integrated world steps explicitly verified skipped; core/world/launcher/distribution not repeated.",
+    "watchdog_check_ids": {
+      "26.2": 154090436358,
+      "26.3": 154090436368
+    }
+  }
+}
