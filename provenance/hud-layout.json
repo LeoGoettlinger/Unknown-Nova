@@ -70,5 +70,6 @@
       "26.3": 154090436368
     }
   },
-  "historical_baseline_notice": "Preserved original four-card editor implementation/evidence and original limits. Current optional grid/card snapping and guide behavior/evidence are in hud-alignment.json; old no-grid limit is historical."
+  "historical_baseline_notice": "Preserved original four-card editor implementation/evidence and original limits. Current optional grid/card snapping and guide behavior/evidence are in hud-alignment.json; old no-grid limit is historical.",
+  "current_extension_notice": "Historical scoped evidence/limits preserved. Current six-card Progress/Sound shared editor and deferred external-edit-safe legacy Progress drag: unified-hud.json. Original four-card/no-Progress/no-Sound or live-drag rollback descriptions are historical, not current acceptance."
 }

@@ -25,7 +25,7 @@
     "sprint",
     "auto-tool (guarded base-speed hotbar selection, durability/drop-tier gates, manual lease across misses and optional restoration)",
     "auto-respawn (focus-aware delayed one attempt per observed player death; no hardcore/world death waypoint modes)",
-    "progress-bar (timers, manual milestones/counter and percentage-position editor)",
+    "progress-bar (timers, manual milestones/counter, deferred percentage editor and shared six-card grid/magnetic placement)",
     "fullbright (gamma only)",
     "name-hider / hotbar-privacy (HUD suppression only)",
     "auto-totem (guarded vanilla offhand swap only)",
@@ -54,7 +54,7 @@
     "freecam",
     "fly",
     "auto-builder",
-    "progress-bar advanced appearance/scale/grid or other-HUD snapping",
+    "progress-bar advanced appearance/scale (shared six-card grid/other-HUD snapping implemented; no arbitrary third-party composer)",
     "name-hider",
     "hotbar-privacy",
     "profiles advanced metadata/donor migration/direct file import/keybinds",
@@ -86,7 +86,8 @@
     "bounded first-match session sound routing, exact/trailing-prefix patterns, per-rule monotonic cooldowns, independent HUD/history paths, bounded history search/stable explicit coordinate copy and normalized clipped directional sound HUD",
     "shared passive observation list snapshot actions, bounded Amethyst kind/coordinate search and view filter; immutable generation-guarded depth-tested marker extraction/submit, no parallel donor renderer",
     "explicit additive own-profile compatibility for twelve allowlisted existing fields; immutable built-in-default preview, captured bytes and separate create-only saving without apply/activation/timer interruption; strict ordinary load unchanged",
-    "four-card HUD editor: local optional 8/16/32 GUI-pixel grid, other-card magnetic edge/center anchors, transient guides and frozen-target cancellation; pending release commit/exact undo, no new profile fields or activation"
+    "four-card HUD editor: local optional 8/16/32 GUI-pixel grid, other-card magnetic edge/center anchors, transient guides and frozen-target cancellation; pending release commit/exact undo, no new profile fields or activation",
+    "shared six-card HUD Layout includes existing Progress and Sound positions; fixed pure Progress/Sound samples, common grid/card anchors and exact undo; legacy Progress drag now pending-only and external-edit safe, no new profile fields"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
   "additional_donor": {

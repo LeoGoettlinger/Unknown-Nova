@@ -1,3 +1,71 @@
+# Gemeinsames HUD Layout: jetzt sechs vorhandene Anzeigen
+
+**`-` → HUD Layout** oder **`/nova hud`** enthält nun zusätzlich **Progress Timers**
+und **Sound Detector**. Über **Anzeige: …** durch alle sechs Karten wechseln:
+World Info → Status HUD → TNT Timer → Break Progress → Progress Timers → Sound
+Detector. Bestehende Einzel-Editoren und Timer-/Soundfunktionen bleiben erhalten.
+
+- Alle sechs Karten verwenden dieselbe transaktionale Positionsbearbeitung mit
+  lokalem **8/16/32-Raster**, magnetischen Kartenankern/Hilfslinien, Pfeilen,
+  Zentrieren, exaktem Rückgängig und unveränderter Shift-Rand-/Mittelausrichtung.
+  Raster und Kartenmodus bleiben standardmäßig aus und ohne Profilpersistenz.
+- Progress verwendet ausschließlich bestehende `setting.progress-timers.hud-x/y`,
+  Sound ausschließlich `setting.sound-detector.x-percent/y-percent` – **kein neues
+  Feld, Format oder Modul**, weiterhin **19 kanonische Teileinträge**.
+- Progress-Muster hat dieselbe **216 × 124 GUI-Pixel**-Geometrie und denselben
+  geklippten Renderer wie der Live-HUD; seine Daten sind klar gekennzeichnete
+  feste Musterwerte (Stufe 1, Funde 7, 45/30/15 Minuten), keine laufenden Timer.
+  Der Editor liest oder startet keine echten Timer, Fortschritts-/Funddaten.
+- Sound-Muster ist wie der Live-HUD **320 GUI-Pixel breit**, an kleinen Viewports
+  begrenzt, mit ausdrücklich beispielhaftem lokalen Chest-Ereignis. Es registriert
+  keinen Listener und erzeugt keine Geräusche oder Verlaufseinträge. Die Livehöhe
+  hängt weiterhin von tatsächlichen Ereignissen/Zeilen ab. Auch andere variable
+  Karten bleiben repräsentativ, keine pixelgenaue Live-/Kollisionsvorschau.
+- Änderungen werden weiterhin erst beim Loslassen in Positionsprozente übernommen;
+  kein Datei-Autosave, Aktivieren/Deaktivieren, Timerstart/-pause/-reset oder Ändern
+  von Sound-Routen. Normale Spielticks/Expiry/GUI-Gates laufen unverändert weiter.
+  Bereits aktive HUDs verwenden ihre echten aktuellen Daten und neuen Positionen.
+
+**Ältere Progress-Einzelvorschau ebenfalls korrigiert:** `Fortschritt → Vorschau`
+verwendet jetzt dieselbe `HudPlacement`-Transaktion statt während des Ziehens
+live Settings zu verändern und beim Abbruch alte Werte zurückzuschreiben. Eigene
+Vorschaugeometrie bis zum Loslassen, unveränderte exakte Klick-/Shift-/Pfeilsemantik,
+Abbruch bei Resize/Entfernen/Back/Fokusverlust. Andere zwischenzeitliche Positions-
+änderungen gewinnen: weder Cancel noch späteres Release überschreibt sie. Die
+Vorschau prüft Fokus auch direkt in Maus-/Tastenhandlers. Dadurch kann ein während
+einer angefangenen Bewegung gespeichertes Profil keine pending Position erfassen.
+
+Die Konfiguration bleibt explizit lokal; nur vorhandene fertige Positionswerte
+können später bewusst über Profile gespeichert werden. Keine automatische
+Welt-/Basiserkennung, freie HUD-Skalierung, Schrift-/Farbkonfiguration,
+Kollisionsvermeidung oder weiteren fremden HUDs in diesem Block.
+
+**Nachgewiesen:** lokal **73 Client-Quell- und 39 CI-Auswahlprüfungen** grün.
+Ein erster Core-Lauf `50134811925` fing einen echten vorhandenen gemeinsamen
+Drag-Randfall ab: Bei nur einem Bewegungspixel konnte ein angeklemmter Randpunkt
+den alten gerundeten Prozentwert behalten. Fix `b438b12` unterscheidet rohe
+stationäre Achse von angeklemmter/gesnappter Bewegung; zusätzliche Tiny-Viewport-
+Regressionen, keine Abschwächung bestehender Tests. [Core-Lauf 50135332547](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50135332547):
+**23.266 View-Assertions, 33.211 Milestone-/Layoutassertionen und 246 Profilverträge**,
+beide damaligen UI-/Weltläufe ebenfalls erfolgreich. Unveränderte Countdownregeln:
+45 individuelle Timerverträge im ersten, insgesamt fehlgeschlagenen Lauf.
+
+[Finaler gemeinsamer Lauf 50136155216](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50136155216)
+für `ec04587`: **alle 8 ausgewählten Jobs erfolgreich** – beide Fabric-/JAR-Builds,
+je **32 native UI-Screens à 30 Frames und 525 Weltassertionen**, beide abhängigen
+**Launcher-Welt-/Offline-Neustartpfade**. Tatsächliche sechs Kartenauswahlen,
+Progress-/Sound-Dragvorschau und Release/Undo, echte Rendererpositionen, kein
+pending Profilschreiben, weiterlaufender Timer und echter Sound-Listener/-Verlauf;
+zusätzlich alte Einzelvorschau mit laufendem Timer und externer Positionsänderung.
+Core ist seit dem genannten bestandenen Lauf unverändert, nicht aus einem
+übersprungenen Job abgeleitet. Assertionzahlen enthalten generierte Policyfälle,
+nicht so viele Gameplayfälle. Der separate Launcher-Workflow prüfte nur die
+betroffene CI-Auswahl, keine unveränderte Frontend-/Drei-OS-Matrix.
+Kein physischer Eingabe-/Fokus-/GPU-/Pixelpass und keine Windows/macOS-/Konto-/
+Signierungs-/Gesamtproduktfreigabe. [Nachweise/Grenzen](provenance/unified-hud.json).
+
+---
+
 # HUD Layout: Raster, Kartenausrichtung und Hilfslinien
 
 **`-` → HUD Layout** oder **`/nova hud`**. Der bestehende Editor für **World Info,

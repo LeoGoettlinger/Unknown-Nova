@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "implementation_commit": "f66fba1091dc97cac594e3681bfb053d322a6cb1",
+  "origin": "Original own editor integration and transaction refactoring on existing Nova code. Existing Donut-derived manual milestone/countdown semantics and notices retained; no new donor code/assets/framework or backend.",
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_keys": [],
+  "cards": [
+    "world-info",
+    "status-hud",
+    "tnt-timer",
+    "break-progress",
+    "progress-timers",
+    "sound-detector"
+  ],
+  "existing_added_position_keys": [
+    "setting.progress-timers.hud-x",
+    "setting.progress-timers.hud-y",
+    "setting.sound-detector.x-percent",
+    "setting.sound-detector.y-percent"
+  ],
+  "semantics": [
+    "Six explicit sample cards in existing shared editor, common deferred placement, optional local grid/card modes and exact undo/ownership/cancellation. Progress WIDTH216 HEIGHT124; Sound320wide, sample height52.",
+    "Progress sample uses same clipped renderer with fixed illustrative completed1/bases7/times45:00,30:00,15:00/fractions.75,.5,.25, never live timer/counter values. Sound representative three-line sample has no event listener or audio side effect.",
+    "Shared editor uses existing registry position fields only, no live world/module/timer/sound service references. Nothing enabled/started/paused/reset/saved automatically. Real renderers consume percentages with their own content dimensions.",
+    "Legacy ProgressMilestones.Drag now delegates to HudPlacement and exposes separate preview bounds; no setting writes until release and no rollback writes. External own-coordinate edit cancels commit; cancellation never overwrites it.",
+    "Progress Preview direct mouse/key callbacks check actual window focus, displays deferred preview bounds, Back/removal/resize/focus cancel. Existing normalized positions, manual stages/count/timers and profile schema retained.",
+    "CI dependency map adds View/Milestone/Profile consumers for shared HudRules/HudAlignment/HudPlacement; timer/milestone direct changes include timer/profile contracts as before."
+  ],
+  "validation": {
+    "source_tests": 73,
+    "ci_policy_tests": 39,
+    "run": 50136155216,
+    "status": "SUCCESS",
+    "scope": "Affected timer/milestone/profile and shared HUD dependency policies, both builds/JAR/native screens and real standalone world; changed shared fixture also native launcher-world/production/offline restart consumers. Shared selector policy only in separate launcher workflow; no unrelated frontend/native3OS/CDN/account matrix.",
+    "commit": "ec045879c876b066acc4a6c4ac2af387d926d7c6",
+    "initial_run": {
+      "id": 50134811925,
+      "status": "FAILURE",
+      "reason": "Existing generated MilestoneContracts caught a real shared-placement edge case: with one pixel of travel, the clamped endpoint matched rounded starting geometry, incorrectly retaining old percentage. Corrected HudPlacement raw-stationary vs clamped/snapped distinction and added View tiny-travel regressions; no test weakened."
+    },
+    "core": {
+      "run": 50135332547,
+      "job": 154593375352,
+      "status": "SUCCESS",
+      "contracts": {
+        "ViewContracts": 23266,
+        "MilestoneContracts": 33211,
+        "ProfileContracts": 246
+      },
+      "note": "Generated policy/viewport combinations, not this many gameplay cases. Unchanged in later additional live-world fixture commit."
+    },
+    "timer": {
+      "run": 50134811925,
+      "job": 154591785394,
+      "status": "SUCCESS (individual task before subsequent unrelated milestone failure)",
+      "TimerContracts": 45,
+      "note": "Countdown code/tests unchanged across later placement correction and additional fixture; whole initial job/run failed and is not overall acceptance."
+    },
+    "intermediate_runtime": {
+      "run": 50135332547,
+      "status": "SUCCESS",
+      "note": "Both runtime/native screens/initial six-card worlds passed; next final shared fixture adds actual running-timer external-edit case and selects both launcher consumers."
+    },
+    "launcher_policy_workflow": {
+      "run": 50134811602,
+      "status": "SUCCESS",
+      "scope": "Only shared CI policy selector selected; unchanged frontend/target/platform jobs skipped, not new product evidence."
+    },
+    "selected_jobs": 8,
+    "skipped_jobs": [
+      "core (unchanged after proven b438b12)",
+      "distribution-smoke (not impacted)"
+    ],
+    "builds": {
+      "26.2": {
+        "job": 154596451249,
+        "status": "SUCCESS"
+      },
+      "26.3": {
+        "job": 154596451346,
+        "status": "SUCCESS"
+      }
+    },
+    "standalone": {
+      "26.2": {
+        "job": 154597249265,
+        "status": "SUCCESS",
+        "native_screens": 32,
+        "real_frames_per_screen": 30,
+        "world_assertions": 525
+      },
+      "26.3": {
+        "job": 154597249300,
+        "status": "SUCCESS",
+        "native_screens": 32,
+        "real_frames_per_screen": 30,
+        "world_assertions": 525
+      }
+    },
+    "launcher_world": {
+      "26.2": {
+        "job": 154597249239,
+        "status": "SUCCESS",
+        "production_install_and_world_step": "SUCCESS",
+        "offline_restart_world_step": "SUCCESS"
+      },
+      "26.3": {
+        "job": 154597249570,
+        "status": "SUCCESS",
+        "production_install_and_world_step": "SUCCESS",
+        "offline_restart_world_step": "SUCCESS"
+      }
+    },
+    "evidence_method": "Verified full final run and all8selected job conclusions, read native six-card layout/legacy preview plus full32screen and525world counts and UNKNOWN_NOVA_UNIFIED_HUD_WORLD_PASS for both standalone targets. Separately verified both native production-world and offline-restart step conclusions. Core View/Milestone/Profile from preceding unchanged b438b12 run; individual unchanged TimerContracts task from initial failed run explicitly not whole-run acceptance. No skipped or missing result treated as proof.",
+    "legacy_marker_note": "Older Progress no-world PASS text says close/resize rollback; current behavior only cancels preview geometry with zero setting rollback writes, separately asserted by core/native/world external-edit cases."
+  },
+  "acceptance_limits": [
+    "All six current Nova cards only; no arbitrary third-party HUD composer, overlap prevention/spacing/scale/fonts/colors.",
+    "Representative editor samples; variable live Sound/WorldInfo/telemetry content can have different sizes. Logical GUI pixels, not physical display pixels.",
+    "Physical clipboard/focus/input/GPU/pixel approval, Windows/macOS/accounts/signing/full release and entire donor combination remain open."
+  ],
+  "placement_endpoint_fix_commit": "b438b121fee3db92dc910748bfe5923b922a5ba2",
+  "live_legacy_fixture_commit": "ec045879c876b066acc4a6c4ac2af387d926d7c6"
+}
