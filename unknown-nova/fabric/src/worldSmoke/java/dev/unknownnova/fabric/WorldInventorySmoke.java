@@ -235,10 +235,10 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             check(context.computeOnClient(client->nova.observationFeatures().overlay().submittedFrames())==frames,"outline opt-out stops new submissions without stopping scanner");
             context.runOnClient(client->check(nova.observationFeatures().result()!=null && !nova.observationFeatures().result().hits().isEmpty(),"outline toggle preserves sampled coordinate list"));
             set("amethyst-scanner","outlines",true);final int resumed=frames;context.waitFor(client->nova.observationFeatures().overlay().submittedFrames()>resumed);
-            context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitFor(client->client.options.hideGui);context.waitTicks(2);
+            context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitFor(client->client.gui.hud.isHidden());context.waitTicks(2);
             frames=context.computeOnClient(client->nova.observationFeatures().overlay().submittedFrames());context.waitTicks(3);
             check(context.computeOnClient(client->nova.observationFeatures().overlay().submittedFrames())==frames,"amethyst world markers respect F1 without changing block data");
-            context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitFor(client->!client.options.hideGui);
+            context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitFor(client->!client.gui.hud.isHidden());
             context.takeScreenshot("nova-amethyst-depth-tested-growth-outlines");
             set("amethyst-scanner","budding",false);set("amethyst-scanner","clusters",false);
             context.waitFor(client->nova.observationFeatures().result()!=null && nova.observationFeatures().result().matches()==3);

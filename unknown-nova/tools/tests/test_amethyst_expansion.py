@@ -12,7 +12,7 @@ class AmethystExpansionContracts(unittest.TestCase):
             self.assertNotIn(token,source)
     def test_marker_draw_reads_only_extracted_primitives_and_not_live_world(self):
         source=(JAVA/'AmethystOverlay.java').read_text()
-        for token in ['LevelExtractionEvents.END_EXTRACTION','LevelRenderEvents.COLLECT_SUBMITS','RenderStateDataKey<Frame>','mc.options.hideGui','mc.level!=context.level()','RenderTypes.lines()','frame.epoch()!=epoch','line.x1()-camera.x','setLineWidth(2)']:
+        for token in ['LevelExtractionEvents.END_EXTRACTION','LevelRenderEvents.COLLECT_SUBMITS','RenderStateDataKey<Frame>','mc.gui.hud.isHidden()','mc.level!=context.level()','RenderTypes.lines()','frame.epoch()!=epoch','line.x1()-camera.x','setLineWidth(2)']:
             self.assertIn(token,source)
         draw=source.split('LevelRenderEvents.COLLECT_SUBMITS.register')[1]
         for token in ['Minecraft.getInstance','getBlockState','mc.player','mc.level','observations.','enable(', 'getChunk(', 'setBlock(', 'setAlwaysOnTop','setDepth','disableDepth']:

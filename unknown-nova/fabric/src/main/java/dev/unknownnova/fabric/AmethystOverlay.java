@@ -24,7 +24,7 @@ final class AmethystOverlay {
         LevelExtractionEvents.END_EXTRACTION.register(context->{
             context.levelState().setData(KEY,EMPTY);
             var mc=Minecraft.getInstance();
-            if(closed || mc.options.hideGui || mc.player==null || mc.level==null || mc.level!=context.level() || !observations.showOutlines())return;
+            if(closed || mc.gui.hud.isHidden() || mc.player==null || mc.level==null || mc.level!=context.level() || !observations.showOutlines())return;
             var lines=observations.markerLines();
             if(!lines.isEmpty())context.levelState().setData(KEY,new Frame(epoch,lines));
         });
