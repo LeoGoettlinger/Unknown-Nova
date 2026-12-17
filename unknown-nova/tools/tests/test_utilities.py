@@ -23,6 +23,8 @@ class UtilitySafetyContracts(unittest.TestCase):
         for token in ['UNKNOWN_NOVA_TOOL_LEASE_WORLD_PASS','UNKNOWN_NOVA_RESPAWN_WORLD_PASS','context.getInput().holdKey(options->options.keyAttack)','world.getServer().runCommand("kill @a")','manual yield survives temporary missed target','server independently confirms actual successful respawn']:
             self.assertIn(token,source)
         self.assertNotIn('nova.utilityFeatures().onTick(',source)
+        release=source.split('private void toolRelease')[1].split('private void testUtilityTools')[0]
+        self.assertIn('context.waitTicks(2)',release)
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
         self.assertIn('UNKNOWN_NOVA_UTILITY_SETTINGS_SCREEN_PASS',native)
         self.assertIn('thirty-one themed screens',native)

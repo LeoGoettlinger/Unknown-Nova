@@ -254,7 +254,12 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
         }
     }
     private void toolAttack(){context.getInput().holdKey(options->options.keyAttack);context.waitFor(client->client.player.getInventory().getSelectedSlot()==3);}
-    private void toolRelease(int selected){context.getInput().releaseKey(options->options.keyAttack);context.waitFor(client->client.player.getInventory().getSelectedSlot()==selected);}
+    private void toolRelease(int selected){
+        context.getInput().releaseKey(options->options.keyAttack);
+        // The selected slot may ALREADY equal this manual/no-restore value. Do not
+        // re-press in the same tick: the client must actually observe release.
+        context.waitTicks(2);context.waitFor(client->client.player.getInventory().getSelectedSlot()==selected);
+    }
     private void testUtilityTools(){
         stage="auto-tool-real-hotbar-lease-and-manual-priority";
         world.getServer().runCommand("setblock 0 201 2 minecraft:obsidian");
