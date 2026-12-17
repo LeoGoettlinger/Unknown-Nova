@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "implementation_commit": "7c40a048dd8a8193eb3d5c4905a3cabb2b240b55",
+  "test_and_focus_refinement_commit": "21a9ee16047ce4dd0f467e2280934da0594f5650",
+  "origin": "Original own bounded additive compatibility on existing Nova profile codec/store; no donor import/code/framework/assets or new storage/backend layer.",
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_keys": [],
+  "allowlisted_existing_keys": [
+    "setting.sound-detector.hud",
+    "setting.sound-detector.x-percent",
+    "setting.sound-detector.y-percent",
+    "setting.sound-detector.hud-rows",
+    "setting.sound-detector.direction",
+    "setting.sound-detector.coordinates",
+    "setting.amethyst-scanner.budding",
+    "setting.amethyst-scanner.clusters",
+    "setting.amethyst-scanner.buds",
+    "setting.amethyst-scanner.outlines",
+    "setting.auto-tool.creative",
+    "setting.auto-respawn.only-focused"
+  ],
+  "semantics": [
+    "Explicit mode defaultOFF; exact apply/load/import/copy/export retain exact schema matching and do not invoke upgrade.",
+    "Accept only otherwise fully valid current Nova v1 keysets missing a nonempty subset of exactly twelve allowlisted existing fields. Reject every extra/unknown/deleted key and every other missing key including favorites/timer durations. No signature/historical-version/authenticity claim.",
+    "New immutable client-thread Setting.initialValue getter reads built-in validated initial state, never resets live settings. Only Boolean/Integer/finite Double encoding as before.",
+    "Merged profile reuses the exact common full validator before constructing immutable cloned bytes plus sorted immutable Addition metadata. No partial application/clamping/removing unknown fields.",
+    "Stored-source and explicit one-time clipboard reads; preview captures bytes/target. Own paginated native review lists every proposed default. Separate focus-gated one-shot create-only save.",
+    "Resize/removal/Back/Escape/focus loss discards pending approval; reopen cannot revive it. Existing/newly-created destination, IO or later schema mismatch fail without overwrite/apply/retry.",
+    "Creation never applies profile values, toggles modules or pauses/resets timers; old source stays unchanged. Ordinary game ticks, expiration and GUI gates still run. Later load remains separate, all modules disabled/timers paused as before.",
+    "Existing ProfileStore bounded directory-relative NOFOLLOW/lock/atomic create path unchanged; no new file chooser/path/network/import engine or startup/shutdown scan."
+  ],
+  "validation": {
+    "source_tests": 68,
+    "ci_policy_tests": 38,
+    "run": 50121992657,
+    "status": "SUCCESS",
+    "initial_run": {
+      "id": 50120470314,
+      "commit": "7c40a048dd8a8193eb3d5c4905a3cabb2b240b55",
+      "status": "FAILURE",
+      "reason": "Immutability assertion routed UnsupportedOperationException through a helper that catches only validation/state/IO errors. Production list was correctly immutable; fixed assertion uses explicit UnsupportedOperationException catch. Failed run and skipped targets not treated as acceptance."
+    },
+    "scope": "Default-getter/profile core contracts, both Fabric/JAR/native screens/real-world paths and changed shared fixture launcher install/world/offline restart consumers. No unrelated three-OS/frontend/CDN/account/release matrix.",
+    "commit": "584d88b1fe66066ea0902e1ff7465d97eab28480",
+    "core": {
+      "run": 50120715141,
+      "job": 154542010924,
+      "status": "SUCCESS",
+      "contracts": {
+        "CoreContracts": 44,
+        "ProfileContracts": 245
+      },
+      "note": "Built-in getter nonmutation/thread ownership, additive whitelist/defaults/strict-path and local secure-filesystem validation; not gameplay cases. Core unchanged by later test-only checked-IO signature fix."
+    },
+    "fixture_compile_failure": {
+      "run": 50120715141,
+      "status": "FAILURE",
+      "reason": "Both production Fabric builds and 32-screen native runs passed, but common world helper omitted checked IOException declaration for Fabric throwing callbacks. Fixed test-only helper signature. Both world consumers failed compilation; no world/launcher acceptance from this run."
+    },
+    "selected_jobs": 8,
+    "skipped_jobs": [
+      "core (unchanged after proven 21a9ee1)",
+      "distribution-smoke (not impacted)"
+    ],
+    "builds": {
+      "26.2": {
+        "job": 154546529418,
+        "status": "SUCCESS"
+      },
+      "26.3": {
+        "job": 154546529395,
+        "status": "SUCCESS"
+      }
+    },
+    "standalone": {
+      "26.2": {
+        "job": 154547332744,
+        "status": "SUCCESS",
+        "native_screens": 32,
+        "real_frames_per_screen": 30,
+        "world_assertions": 499
+      },
+      "26.3": {
+        "job": 154547332767,
+        "status": "SUCCESS",
+        "native_screens": 32,
+        "real_frames_per_screen": 30,
+        "world_assertions": 499
+      }
+    },
+    "launcher_world": {
+      "26.2": {
+        "job": 154547332716,
+        "status": "SUCCESS",
+        "production_install_and_world_step": "SUCCESS",
+        "offline_restart_world_step": "SUCCESS"
+      },
+      "26.3": {
+        "job": 154547332770,
+        "status": "SUCCESS",
+        "production_install_and_world_step": "SUCCESS",
+        "offline_restart_world_step": "SUCCESS"
+      }
+    },
+    "evidence_method": "Read UNKNOWN_NOVA_PROFILE_UPGRADE_SCREEN_PASS, UNKNOWN_NOVA_PROFILE_UPGRADE_WORLD_PASS and full native/world counts for both standalone jobs from check annotations. Independently verified actual production-install/world and offline-restart step conclusions for both launcher targets. No missing or skipped result inferred as acceptance."
+  },
+  "acceptance_limits": [
+    "Only additive own Nova v1 profile fields above; no arbitrary old layout, removed module, donor config, metadata/keybind or direct file import migration.",
+    "No physical clipboard/OS focus/input/GPU/pixel acceptance. Secure directory/file provider behavior still platform-limited/fail-closed.",
+    "Windows/macOS/accounts/hardware/signing and complete product/release approval remain open."
+  ],
+  "fixture_io_fix_commit": "584d88b1fe66066ea0902e1ff7465d97eab28480"
+}

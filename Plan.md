@@ -1,3 +1,72 @@
+# Eigene ältere Nova-Profile ausdrücklich ergänzen
+
+**`-` → Profile → Transfer / Kopie → Nova ergänzen: AN**. Bestehende exakte
+Import-/Kopie-/Export-/Ladepfade bleiben unverändert streng. Der neue Modus ist
+**kein automatischer Versionsmigrator und kein Donor-Konverter**: Er kann nur
+fehlende bekannte Felder in ansonsten vollständig passenden eigenen Nova-Text-
+profilen ergänzen, mit Vorschau und Speicherung unter einem neuen Namen.
+
+- Quelle als gespeicherten Profilnamen wählen und **Kopie prüfen** oder nach
+  ausdrücklichem Clipboard-Import **Import prüfen**. Name des **neuen Zielprofils**
+  ist Pflicht. Kein Dateipicker, beliebiger Dateipfad, Netzwerk- oder Cloudimport.
+- Ergänzbar sind ausschließlich diese **zwölf vorhandenen Setting-Schlüssel**:
+  Sound Detector `hud`, `x-percent`, `y-percent`, `hud-rows`, `direction`,
+  `coordinates`; Amethyst Scanner `budding`, `clusters`, `buds`, `outlines`;
+  Auto Tool `creative`; Auto Respawn `only-focused`.
+  Beliebige Teilmengen davon sind zulässig; das ist keine Herkunfts-/Signatur-
+  oder historische Versionsbestätigung. Ohne fehlende Felder exakt prüfen.
+- Fehlende andere Settings, Favoriten/Modulidentitäten oder Timerdauern,
+  unbekannte/entfernte Schlüssel (auch Aktivierungen/Konten/Befehle), ungültige
+  Typen/Werte und fremde Formate bleiben **vollständig abgelehnt**. Keine stillen
+  Entfernungen, Umbenennungen, Zahlenkorrekturen oder Teilanwendung.
+- Fehlende Felder erhalten die **eingebauten Anfangswerte der installierten
+  Settings**, ausdrücklich nicht aktuelle Sitzungswerte. Alle vorhandenen Werte
+  bleiben erhalten und werden vor der Vorschau noch einmal vollständig validiert.
+  Das Lesen von Standardwerten setzt keine lebende Einstellung zurück.
+- Eine eigene **UNKNOWN NOVA / PROFIL ERGÄNZEN**-Vorschau zeigt jeden ergänzten
+  Schlüssel und seinen typisierten Standardwert, mit Seiten und festgehaltenem
+  Zielnamen. Noch kein Schreibzugriff. Clipboard-/Quelldateiänderungen nach dem
+  Prüfen ersetzen nicht die bereits erfassten Bytes.
+- **Neu speichern** ist eine separate, einmalige Bestätigung: ausschließlich
+  **neue** Zieldatei, niemals Überschreiben. Kein Anwenden der Profilwerte,
+  Aktivieren/Deaktivieren von Modulen oder Anhalten/Zurücksetzen von Timern;
+  normale Spielticks und GUI-Gates laufen weiter. Das neue Profil
+  kann später separat über den normalen, strikt bewachten Ladepfad geladen werden.
+- Zurück/Esc, Screenwechsel/Entfernen, Resize oder erkannter Fokusverlust
+  verwirft die Schreibfreigabe; Wiederöffnen belebt sie nicht wieder. Auch beim
+  Klick wird Fokus erneut geprüft. Existiert das Ziel inzwischen oder schlägt IO
+  fehl, keine automatische Wiederholung; zurück, prüfen und bewusst bestätigen.
+- Normale Prüfung ist weiterhin der Standard (**Nova ergänzen: AUS**). Auch
+  Export bleibt exakt; für eine alte gespeicherte Quelle den neuen Kopie-Prüfpfad
+  benutzen. Keine automatische Dateisuche/-änderung beim Start oder Ende.
+
+Format v1 und bestehende Grenzen bleiben: **64 KiB, 1.024 Werte, 32 lokale
+Profile**, sichere ordnerrelative NOFOLLOW-/Create-only-Zugriffe und bestehende
+Plattform-Fail-closed-Politik. Kein neues Setting-/Profilfeld, kein neues Modul;
+weiterhin **19 kanonische Teileinträge**. Alte anders strukturierte Nova-Stände,
+Donorprofile, Metadaten, Direktdateiimport und Keybindprofile bleiben offen.
+
+**Nachgewiesen:** lokal **68 Client-Quell- und 38 CI-Auswahlprüfungen** grün.
+Core in `50120715141`: **44 Framework-Verträge und 245 Profil-/Dateisystemverträge**.
+Der erste Lauf `50120470314` fand eine falsch zugeordnete Exception in der neuen
+Immutabilitäts-Testassertion (Liste korrekt unveränderlich); danach fehlte im
+Welt-Testhelfer die checked-IO-Deklaration. Beide Testkorrekturen sind dokumentiert,
+kein Erfolg aus fehlgeschlagenen oder übersprungenen Weltjobs abgeleitet.
+
+[Korrigierter gemeinsamer Lauf 50121992657](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50121992657)
+für `584d88b`: **alle 8 ausgewählten Jobs erfolgreich**, beide Fabric-/JAR-Builds,
+jeweils **32 native UI-Screens à 30 Frames und 499 Weltassertionen**, beide
+abhängigen **Launcher-Welt-/Offline-Neustartpfade**. Neue Nachweise: zwölf konkrete
+Ergänzungen, Vorschauseiten, Standard- statt Sitzungswerte, erfasste statt später
+geänderte Clipboarddaten, Create-only-/Quellschutz, Resize-/Screen-/Wiederöffnungs-
+abbruch und unveränderte Settings/alle 19 Modulzustände bei weiterlaufendem HUD
+und Timer. Unveränderte Core-Verträge stammen aus dem genannten vorigen Lauf.
+Kein physischer Clipboard-/Fokus-/Eingabe-/GPU-/Fremdservernachweis;
+Windows/macOS/Konto/Signierung und Gesamtproduktfreigabe bleiben offen.
+[Nachweise und Grenzen](provenance/profile-upgrade.json).
+
+---
+
 # Auto Tool + Auto Respawn: sichere Zustände und echte Spielprüfungen
 
 Bestehende konsolidierte Meteor-/LiquidBounce-Module erweitert, **weiterhin 19

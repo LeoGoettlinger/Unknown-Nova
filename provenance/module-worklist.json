@@ -84,7 +84,8 @@
     "four-card HUD layout editor using existing percentage settings; deferred gesture commit, nudge/snap, center and bounded conflict-aware undo; same clipped live/sample card renderer",
     "64-point PLAY-session waypoint book, explicit current-position mark/rename/filter/clipboard/revision-confirmed delete and selected-target World Info navigation; no new module/settings/persistence",
     "bounded first-match session sound routing, exact/trailing-prefix patterns, per-rule monotonic cooldowns, independent HUD/history paths, bounded history search/stable explicit coordinate copy and normalized clipped directional sound HUD",
-    "shared passive observation list snapshot actions, bounded Amethyst kind/coordinate search and view filter; immutable generation-guarded depth-tested marker extraction/submit, no parallel donor renderer"
+    "shared passive observation list snapshot actions, bounded Amethyst kind/coordinate search and view filter; immutable generation-guarded depth-tested marker extraction/submit, no parallel donor renderer",
+    "explicit additive own-profile compatibility for twelve allowlisted existing fields; immutable built-in-default preview, captured bytes and separate create-only saving without apply/activation/timer interruption; strict ordinary load unchanged"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
   "additional_donor": {
