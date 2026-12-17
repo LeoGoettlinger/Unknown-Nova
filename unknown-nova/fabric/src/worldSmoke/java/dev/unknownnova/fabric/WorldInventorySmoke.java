@@ -677,7 +677,9 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 for(String id:TelemetryModules.IDS)check(modules().state(id)==ModuleRegistry.State.DISABLED,"actual disconnect disables telemetry "+id);
                 check(modules().state("camera-comfort")==ModuleRegistry.State.DISABLED && !NovaRendering.suppressHurt() && !NovaRendering.suppressBob(),"actual disconnect clears camera comfort gates");
                 check(nova.telemetryFeatures().statusLines().isEmpty() && nova.telemetryFeatures().tntSamples().isEmpty() && nova.telemetryFeatures().breakLines().isEmpty(),"actual disconnect clears telemetry data");
-                check(nova.waypointFeatures().book().points().isEmpty() && nova.waypointFeatures().book().selected().isEmpty() && !nova.waypointFeatures().ready(),"actual PLAY disconnect clears all waypoint coordinates and target");
+                check(!nova.waypointFeatures().ready(),"actual PLAY disconnect makes navigation unavailable");
+                check(nova.waypointFeatures().book().points().isEmpty(),"actual PLAY disconnect clears all waypoint coordinates");
+                check(nova.waypointFeatures().book().selected().isEmpty(),"actual PLAY disconnect clears selected waypoint target");
                 System.out.println("UNKNOWN_NOVA_WAYPOINT_CONNECTION_PASS: two real dimension transitions retain per-dimension session points, cross-dimension route refuses conversion, actual PLAY disconnect clears points and selection; no persistent server roster or migration claim");
                 check(nova.observationFeatures().watch().members().isEmpty() && nova.observationFeatures().result()==null,"actual disconnect clears all transient roster identities and scan coordinates");
                 for(String id:List.of("auto-totem","auto-replenish","fullbright","zoom","world-info","sound-detector","time-changer","staff-detector","amethyst-scanner"))check(modules().state(id)==ModuleRegistry.State.DISABLED,"actual disconnect disables "+id);
