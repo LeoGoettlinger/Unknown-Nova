@@ -195,6 +195,64 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.setScreen(()->null);
         }
     }
+    private void testAmethystExpansion(){
+        stage="amethyst-growth-filters-extraction-and-stable-copy";
+        String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
+        try{
+            set("amethyst-scanner","buds",true);
+            context.waitFor(client->nova.observationFeatures().result()!=null && nova.observationFeatures().result().hits().stream().map(dev.unknownnova.core.features.combined.ObservationRules.Hit::kind).distinct().count()==5);
+            context.waitFor(client->nova.observationFeatures().overlay().geometryCalls()>0 && nova.observationFeatures().overlay().lastVertices()==120);
+            byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());
+            context.runOnClient(client->{
+                var observer=nova.observationFeatures();check(observer.result().matches()==5,"actual scanner classifies budding, cluster and all three received bud stages");
+                check(observer.markerLines().size()==60 && observer.markerLines().stream().map(dev.unknownnova.core.features.combined.AmethystMarkers.Line::color).distinct().count()==5,"five actual sample kinds produce bounded distinct-color unit-block geometry");
+                check(observer.overlay().lastVertices()==120,"actual submit callback writes two vertices per each of twelve edges for five hits");
+                check(observer.maxReads()<=128,"growth filters and rendering never exceed scanner tick-read budget");
+            });
+            context.setScreen(()->new ObservationScreen(null,nova.observationFeatures(),1));
+            waypointField("Amethyst-Funde filtern","Mittel");context.clickScreenButton("Kopieren");
+            context.runOnClient(client->{
+                check(client.keyboardHandler.getClipboard().equals("1 200 1"),"filtered copy captures the actual medium-bud coordinate, not original row index");
+                check(java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()),"observation query and displayed kind selection never serialize samples into profiles");
+            });
+            waypointField("Amethyst-Funde filtern","no-match");
+            context.runOnClient(client->check(client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).noneMatch(b->b.getMessage().getString().equals("Kopieren")),"native amethyst query hides unmatched copy targets"));
+            waypointField("Amethyst-Funde filtern","");context.clickScreenButton("Art: alle");
+            context.runOnClient(client->check(client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Kopieren")).count()==1,"budding-only view exposes one stable matching result"));
+            context.clickScreenButton("Art: knospend");context.clickScreenButton("Kopieren");
+            context.runOnClient(client->{
+                check(client.keyboardHandler.getClipboard().equals("-1 200 0"),"cluster view action captures actual cluster rather than moving index");
+                var stale=client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Kopieren")).findFirst().orElseThrow();
+                modules().disable("amethyst-scanner");client.keyboardHandler.setClipboard("CI scan stale sentinel");
+                stale.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(stale.getX()+2,stale.getY()+2,new net.minecraft.client.input.MouseButtonInfo(0,0)),false);
+                check(client.keyboardHandler.getClipboard().equals("CI scan stale sentinel"),"stale amethyst widget refuses cleared/replaced result, not a different row");
+                check(nova.observationFeatures().markerLines().isEmpty(),"disable invalidates extracted marker generation and clears primitives");
+                modules().enable("amethyst-scanner");
+            });
+            context.setScreen(()->null);context.waitFor(client->nova.observationFeatures().result()!=null);
+            set("amethyst-scanner","outlines",false);context.waitTicks(3);
+            int frames=context.computeOnClient(client->nova.observationFeatures().overlay().submittedFrames());context.waitTicks(3);
+            check(context.computeOnClient(client->nova.observationFeatures().overlay().submittedFrames())==frames,"outline opt-out stops new submissions without stopping scanner");
+            context.runOnClient(client->check(nova.observationFeatures().result()!=null && !nova.observationFeatures().result().hits().isEmpty(),"outline toggle preserves sampled coordinate list"));
+            set("amethyst-scanner","outlines",true);final int resumed=frames;context.waitFor(client->nova.observationFeatures().overlay().submittedFrames()>resumed);
+            context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitFor(client->client.options.hideGui);context.waitTicks(2);
+            frames=context.computeOnClient(client->nova.observationFeatures().overlay().submittedFrames());context.waitTicks(3);
+            check(context.computeOnClient(client->nova.observationFeatures().overlay().submittedFrames())==frames,"amethyst world markers respect F1 without changing block data");
+            context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitFor(client->!client.options.hideGui);
+            context.takeScreenshot("nova-amethyst-depth-tested-growth-outlines");
+            set("amethyst-scanner","budding",false);set("amethyst-scanner","clusters",false);
+            context.waitFor(client->nova.observationFeatures().result()!=null && nova.observationFeatures().result().matches()==3);
+            context.runOnClient(client->check(nova.observationFeatures().result().hits().stream().noneMatch(hit->hit.budding() || hit.kind()==dev.unknownnova.core.features.combined.ObservationRules.Kind.CLUSTER),"adapter kind changes restart scan and exclude previously selected block families"));
+            set("amethyst-scanner","buds",false);context.waitTicks(2);
+            int reads=context.computeOnClient(client->nova.observationFeatures().reads());context.waitTicks(3);
+            check(context.computeOnClient(client->nova.observationFeatures().reads())==reads,"all scan kinds disabled performs zero further block samples");
+            context.runOnClient(client->check(nova.observationFeatures().result()==null && nova.observationFeatures().markerLines().isEmpty(),"all kinds off clears result and render generation"));
+            System.out.println("UNKNOWN_NOVA_AMETHYST_EXPANSION_WORLD_PASS: real five block kinds, filter/search/stable captured clipboard actions and stale rejection, actual immutable line submit/vertex bounds, independent outline opt-out and F1, selector restart/zero-read empty selection; no through-wall/pixel/geode/server acceptance");
+        }finally{
+            context.runOnClient(client->client.keyboardHandler.setClipboard(clipboard));
+            set("amethyst-scanner","budding",true);set("amethyst-scanner","clusters",true);set("amethyst-scanner","buds",false);set("amethyst-scanner","outlines",true);context.setScreen(()->null);
+        }
+    }
     @Override public void runTest(ClientGameTestContext context){
         this.context=context;
         try{
@@ -221,6 +279,9 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 world.getServer().runCommand("fill -3 200 -3 3 204 3 minecraft:air");
                 world.getServer().runCommand("setblock 1 200 0 minecraft:budding_amethyst");
                 world.getServer().runCommand("setblock -1 200 0 minecraft:amethyst_cluster");
+                world.getServer().runCommand("setblock 0 200 1 minecraft:small_amethyst_bud");
+                world.getServer().runCommand("setblock 1 200 1 minecraft:medium_amethyst_bud");
+                world.getServer().runCommand("setblock -1 200 1 minecraft:large_amethyst_bud");
                 world.getServer().runCommand("tp @a 0.5 200 0.5");
                 context.waitFor(client->client.player.blockPosition().equals(new net.minecraft.core.BlockPos(0,200,0)) && client.level.getBlockState(new net.minecraft.core.BlockPos(1,200,0)).is(net.minecraft.world.level.block.Blocks.BUDDING_AMETHYST));
                 context.waitTicks(3);
@@ -248,6 +309,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     client.gui.setScreen(new ObservationScreen(null,observer,1));
                 });
                 context.waitForScreen(ObservationScreen.class);context.waitTicks(3);context.takeScreenshot("nova-passive-amethyst-results");context.setScreen(()->null);
+                testAmethystExpansion();
                 world.getServer().runCommand("gamemode spectator @a");
                 context.waitFor(client->nova.observationFeatures().watch().members().getFirst().spectator());
                 context.runOnClient(client->check(nova.observationFeatures().watch().history().getFirst().spectator(),"actual PlayerInfo game-mode update, not invisible/staff inference"));
@@ -255,6 +317,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.runOnClient(client->{
                     var observer=nova.observationFeatures();modules().disable("staff-detector");modules().disable("amethyst-scanner");
                     check(observer.result()==null && !observer.collecting(),"disable clears scan results and work");
+                    check(observer.markerLines().isEmpty(),"disabled scanner retains no marker geometry");
                     check(observer.watch().members().size()==1 && !observer.watch().members().getFirst().sampled() && observer.watch().history().isEmpty(),"disable keeps explicit list but removes observations");
                 });
                 int scanReads=context.computeOnClient(client->nova.observationFeatures().reads());context.waitTicks(3);
@@ -705,6 +768,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.waitFor(client->client.level.dimension().equals(net.minecraft.world.level.Level.NETHER));context.waitTicks(4);
                 context.runOnClient(client->{
                     check(nova.soundFeatures().routes().rules().isEmpty() && nova.soundFeatures().hudObservations().isEmpty(),"dimension world boundary clears session sound rules and both routes");
+                    check(nova.observationFeatures().markerLines().isEmpty(),"actual dimension replacement clears all amethyst marker primitives");
                     var book=nova.waypointFeatures().book();check(book.points().size()==1,"PLAY connection waypoint book survives ClientLevel dimension replacement");book.select(book.points().getFirst().id());
                     check(nova.waypointFeatures().hud().get(1).equals("Andere Dimension: minecraft:overworld"),"cross-dimension target explicitly refuses distance or automatic Nether conversion");
                     check(modules().state("time-changer")==ModuleRegistry.State.DISABLED && !nova.timeFeatures().cached(),"actual dimension transition disables visual time and drops old world cache");
@@ -746,6 +810,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 check(nova.waypointFeatures().book().points().isEmpty(),"actual PLAY disconnect clears all waypoint coordinates");
                 check(nova.waypointFeatures().book().selected().isEmpty(),"actual PLAY disconnect clears selected waypoint target");
                 System.out.println("UNKNOWN_NOVA_WAYPOINT_CONNECTION_PASS: two real dimension transitions retain per-dimension session points, cross-dimension route refuses conversion, actual PLAY disconnect clears points and selection; no persistent server roster or migration claim");
+                check(nova.observationFeatures().markerLines().isEmpty(),"actual disconnect clears amethyst overlay primitives");
                 check(nova.observationFeatures().watch().members().isEmpty() && nova.observationFeatures().result()==null,"actual disconnect clears all transient roster identities and scan coordinates");
                 for(String id:List.of("auto-totem","auto-replenish","fullbright","zoom","world-info","sound-detector","time-changer","staff-detector","amethyst-scanner"))check(modules().state(id)==ModuleRegistry.State.DISABLED,"actual disconnect disables "+id);
                 check(nova.timerFeature().milestones().completed()==3 && nova.timerFeature().milestones().bases()==7,"manual progress remains session-only across disconnect");

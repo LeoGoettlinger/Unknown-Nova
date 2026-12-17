@@ -20,7 +20,7 @@ class PassiveObservationContracts(unittest.TestCase):
         self.assertIn('GPL-3.0-only / Spectre-derived: NOT integrated',json.dumps(data))
     def test_loaded_only_budget_and_lifecycle_are_explicit(self):
         code=(BASE/'ObservationModules.java').read_text()
-        for token in ['level.isOutsideBuildHeight(sample) || !level.hasChunkAt(sample)','Blocks.BUDDING_AMETHYST','Blocks.AMETHYST_CLUSTER','getOnlinePlayers()','p.id(),p.name()','watch.clear();scan.clear()','watch.clearSamples()']:
+        for token in ['level.isOutsideBuildHeight(sample) || !level.hasChunkAt(sample)','Blocks.BUDDING_AMETHYST','Blocks.AMETHYST_CLUSTER','getOnlinePlayers()','p.id(),p.name()','watch.clear();clearScan()','watch.clearSamples()']:
             self.assertIn(token,code)
         self.assertLess(code.index('!level.hasChunkAt(sample)'),code.index('level.getBlockState(sample)'))
         client=(BASE/'NovaClient.java').read_text()

@@ -279,7 +279,15 @@ public final class FoundationSmoke implements ClientModInitializer {
                     screen=new ModuleSettingsScreen(workspace,modules,definition,nova.soundFeatures(),nova.observationFeatures());client.gui.setScreen(screen);phase++;
                 }else if(phase>=17 && phase<=19){
                     stage="passive-observation-empty-screens";
-                    screen=new ObservationScreen(workspace,nova.observationFeatures(),phase-17);client.gui.setScreen(screen);phase++;
+                    screen=new ObservationScreen(workspace,nova.observationFeatures(),phase-17);client.gui.setScreen(screen);
+                    if(phase==18){
+                        var field=screen.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).filter(box->box.getMessage().getString().equals("Amethyst-Funde filtern")).findFirst().orElseThrow();
+                        if(!field.visible)throw new IllegalStateException("Amethyst search must be visible");field.setValue("empty");
+                        press(screen,"Art: alle");press(screen,"Art: knospend");press(screen,"Art: Cluster");press(screen,"Art: Knospen");
+                        if(modules.state("amethyst-scanner")!=ModuleRegistry.State.DISABLED || nova.observationFeatures().result()!=null || !nova.observationFeatures().markerLines().isEmpty())throw new IllegalStateException("No-world filter activated scanner or geometry");
+                        System.out.println("UNKNOWN_NOVA_AMETHYST_SCREEN_PASS: actual bounded search and four kind-filter buttons in empty observation screen; no module activation or world reads; not physical/pixel approval");
+                    }
+                    phase++;
                 }else if(phase==20){
                     testProfileTransfers(client);
                     stage="profile-transfer-screen-layout";

@@ -11,7 +11,7 @@ public final class EnvironmentContracts {
     private static void observations()throws Exception{
         var scan=new ObservationRules.Amethyst();check(scan.result()==null && !scan.collecting() && scan.progress()==0);
         check(scan.step((x,y,z)->{throw new AssertionError("Disabled reader");})==0);
-        for(int radius=1;radius<=8;radius++){
+        for(int radius=1;radius<=16;radius++){
             int r=radius;var unique=new HashSet<String>();scan.begin(-24,40,-31,r);int total=0;
             while(scan.collecting()){
                 int reads=scan.step((x,y,z)->{
@@ -30,9 +30,24 @@ public final class EnvironmentContracts {
         check(scan.result().checked()==0 && scan.result().unavailable()==125 && scan.result().matches()==0);
         scan.begin(0,0,0,8);scan.step((x,y,z)->1);scan.begin(1,2,3,1);
         check(scan.result()==null && scan.progress()==0);scan.step((x,y,z)->0);check(scan.result().matches()==0);
-        for(int r:new int[]{0,9,Integer.MAX_VALUE})invalid(()->scan.begin(0,0,0,r));
+        for(int r:new int[]{0,17,Integer.MAX_VALUE})invalid(()->scan.begin(0,0,0,r));
         invalid(()->scan.begin(Integer.MAX_VALUE,0,0,1));invalid(()->scan.begin(0,Integer.MIN_VALUE,0,1));
-        scan.begin(0,0,0,1);invalid(()->scan.step((x,y,z)->3));check(scan.progress()==0);
+        scan.begin(0,0,0,1);invalid(()->scan.step((x,y,z)->6));check(scan.progress()==0);
+        for(int code=1;code<=5;code++){
+            final int value=code;scan.begin(0,64,0,1);while(scan.collecting())scan.step((x,y,z)->value);
+            check(scan.result().hits().size()==27 && scan.result().hits().stream().allMatch(hit->hit.kind()==ObservationRules.Kind.values()[value-1]));
+        }
+        var allKinds=java.util.Arrays.stream(ObservationRules.Kind.values()).map(kind->new ObservationRules.Hit(-30000000,64,30000000,kind)).toList();
+        var lines=AmethystMarkers.lines(allKinds);check(lines.size()==60);
+        for(var line:lines){
+            double dx=Math.abs(line.x2()-line.x1()),dy=Math.abs(line.y2()-line.y1()),dz=Math.abs(line.z2()-line.z1());
+            check(dx+dy+dz==1 && (dx==1 || dy==1 || dz==1));
+            check(line.x1()>=-30000000 && line.x2()<=-29999999 && line.z1()>=30000000 && line.z2()<=30000001);
+        }
+        check(AmethystMarkers.lines(java.util.Collections.nCopies(32,allKinds.getFirst())).size()==384);
+        invalid(()->AmethystMarkers.lines(java.util.Collections.nCopies(33,allKinds.getFirst())));
+        try{lines.clear();throw new AssertionError("Mutable geometry");}catch(UnsupportedOperationException expected){check(true);}
+        scan.clear();scan.begin(0,0,0,16);int partial=scan.step((x,y,z)->1);check(partial==128 && scan.result()==null && scan.collecting());scan.clear();check(scan.result()==null && !scan.collecting());
         var watch=new ObservationRules.Watch();var id=new java.util.UUID(0,1);var second=new java.util.UUID(0,2);
         check(watch.add("TestPlayer") && !watch.add("testplayer"));
         watch.sample(java.util.List.of());check(watch.history().isEmpty() && watch.members().getFirst().sampled() && !watch.members().getFirst().present());

@@ -61,11 +61,21 @@ public final class ObservationRules {
             }
         }
     }
-    public record Hit(int x,int y,int z,boolean budding) {}
+    public enum Kind {
+        BUDDING("Knospend",0xffc097ff),CLUSTER("Cluster",0xff6ee7ed),SMALL("Klein",0xffffd18a),MEDIUM("Mittel",0xffefabeb),LARGE("Groß",0xffbf8aff);
+        private final String label;private final int color;
+        Kind(String label,int color){this.label=label;this.color=color;}
+        public String label(){return label;}public int color(){return color;}
+    }
+    public record Hit(int x,int y,int z,Kind kind) {
+        public Hit {Objects.requireNonNull(kind);}
+        public Hit(int x,int y,int z,boolean budding){this(x,y,z,budding?Kind.BUDDING:Kind.CLUSTER);}
+        public boolean budding(){return kind==Kind.BUDDING;}
+    }
     public record ScanResult(int x,int y,int z,int radius,int checked,int unavailable,int matches,List<Hit> hits) {
         public ScanResult { hits=List.copyOf(hits); }
     }
-    /** Incremental cube, budget includes unavailable samples. Codes: -1 unavailable, 0 other, 1 budding, 2 cluster. */
+    /** Incremental cube, budget includes unavailable samples. Codes: -1 unavailable, 0 other, 1 budding, 2 cluster, 3/4/5 small/medium/large bud. */
     public static final class Amethyst extends Owned {
         public static final int BUDGET=128,LIMIT=32;
         @FunctionalInterface public interface Reader { int read(int x,int y,int z); }
@@ -74,7 +84,7 @@ public final class ObservationRules {
         private final List<Hit> hits=new ArrayList<>();
         private ScanResult result;
         public void begin(int x,int y,int z,int radius){
-            check();if(radius<1 || radius>8 || x<Integer.MIN_VALUE+8 || x>Integer.MAX_VALUE-8 || y<Integer.MIN_VALUE+8 || y>Integer.MAX_VALUE-8 || z<Integer.MIN_VALUE+8 || z>Integer.MAX_VALUE-8)throw new IllegalArgumentException("Scan bounds");
+            check();if(radius<1 || radius>16 || x<Integer.MIN_VALUE+16 || x>Integer.MAX_VALUE-16 || y<Integer.MIN_VALUE+16 || y>Integer.MAX_VALUE-16 || z<Integer.MIN_VALUE+16 || z>Integer.MAX_VALUE-16)throw new IllegalArgumentException("Scan bounds");
             this.x=x;this.y=y;this.z=z;this.radius=radius;index=missing=matches=0;collecting=true;hits.clear();result=null;
         }
         public boolean centeredAt(int x,int y,int z,int radius){check();return (collecting || result!=null) && this.x==x && this.y==y && this.z==z && this.radius==radius;}
@@ -84,11 +94,11 @@ public final class ObservationRules {
             while(index<total && reads<BUDGET){
                 int i=index,sx=x+i%width-radius,sy=y+i/(width*width)-radius,sz=z+(i/width)%width-radius;
                 int code=reader.read(sx,sy,sz);
-                if(code < -1 || code > 2)throw new IllegalArgumentException("Amethyst sample");
+                if(code < -1 || code > 5)throw new IllegalArgumentException("Amethyst sample");
                 index++;reads++;
                 if(code==-1)missing++;
                 if(code>0){
-                    matches++;hits.add(new Hit(sx,sy,sz,code==1));
+                    matches++;hits.add(new Hit(sx,sy,sz,Kind.values()[code-1]));
                     hits.sort(Comparator.comparingLong(this::distance).thenComparingInt(Hit::x).thenComparingInt(Hit::y).thenComparingInt(Hit::z));
                     if(hits.size()>LIMIT)hits.removeLast();
                 }

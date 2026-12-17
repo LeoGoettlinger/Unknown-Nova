@@ -67,6 +67,9 @@ class ImpactContracts(unittest.TestCase):
         self.selected('provenance/environment-features.json',flags=['source'])
     def test_retired_raven_archive_does_not_restart_unrelated_suites(self):
         self.selected('raven-bS-master.zip',flags=['source'])
+    def test_amethyst_geometry_reuses_environment_contract_and_runtime_consumers(self):
+        plan=self.selected('unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/AmethystMarkers.java',flags=['source','core','fabric','runtime','runtime_world'])
+        self.assertEqual(plan['contracts'],['EnvironmentContracts'])
     def test_sound_routes_only_select_sound_contract_and_runtime_consumers(self):
         plan=self.selected('unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/SoundRoutes.java',flags=['source','core','fabric','runtime','runtime_world'])
         self.assertEqual(plan['contracts'],['SoundContracts'])

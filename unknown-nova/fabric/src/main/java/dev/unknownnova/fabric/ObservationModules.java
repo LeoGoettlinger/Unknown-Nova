@@ -17,7 +17,16 @@ final class ObservationModules {
     private final ObservationRules.Watch watch=new ObservationRules.Watch();
     private final ObservationRules.Amethyst scan=new ObservationRules.Amethyst();
     private int maxReads,reads;
-    ObservationModules(ModuleRegistry registry){this.registry=registry;registry.register(staff);registry.register(scanner);}
+    private final AmethystOverlay overlay;
+    private List<dev.unknownnova.core.features.combined.AmethystMarkers.Line> markerLines=List.of();
+    ObservationRules.ScanResult markedResult;
+    List<dev.unknownnova.core.features.combined.AmethystMarkers.Line> markerLines(){return markerLines;}
+    AmethystOverlay overlay(){return overlay;}
+    boolean showOutlines(){return registry.state("amethyst-scanner")==ModuleRegistry.State.ENABLED && scanner.outlines.value();}
+    void closeRendering(){overlay.close();}
+    private void clearScan(){scan.clear();clearMarkers();}
+    private void clearMarkers(){markerLines=List.of();markedResult=null;overlay.invalidate();}
+    ObservationModules(ModuleRegistry registry){this.registry=registry;registry.register(staff);registry.register(scanner);overlay=new AmethystOverlay(this);}
     ObservationRules.Watch watch(){return watch;}
     ObservationRules.ScanResult result(){return scan.result();}
     boolean collecting(){return scan.collecting();}
@@ -27,7 +36,7 @@ final class ObservationModules {
     ModuleRegistry.State state(String id){return registry.state(id);}
     void worldChanged(){
         for(String id:IDS)if(registry.state(id)==ModuleRegistry.State.ENABLED)registry.disable(id);
-        watch.clear();scan.clear();
+        watch.clear();clearScan();
     }
     private boolean ready(){return mc.level!=null && mc.player!=null && mc.getConnection()!=null;}
     private abstract static class Base implements ClientModule {
@@ -60,26 +69,38 @@ final class ObservationModules {
     }
     private final class Scanner extends Base {
         private final Setting<Integer> radius,refresh;
-        private int cooldown;
-        Scanner(){this(Setting.integer("radius","Würfel-Radius (1–8)",4,1,8),Setting.integer("refresh-ticks","Pause zwischen Scans (Ticks)",40,20,200));}
-        Scanner(Setting<Integer> radius,Setting<Integer> refresh){
-            super("amethyst-scanner","Amethyst Scanner","Nur geladene Blöcke: knospender Amethyst / volle Cluster. Max. 128 Positionen/Tick; Koordinatenliste, keine ESP-Boxen oder Geoden-/Basissuche.",radius,refresh);this.radius=radius;this.refresh=refresh;
+        private final Setting<Boolean> budding,clusters,buds,outlines;
+        private int cooldown,mask=-1;
+        Scanner(){this(Setting.integer("radius","Würfel-Radius (1–16)",4,1,16),Setting.integer("refresh-ticks","Pause zwischen Scans (Ticks)",40,20,200),Setting.flag("budding","Knospender Amethyst",true),Setting.flag("clusters","Volle Cluster",true),Setting.flag("buds","Kleine/mittlere/große Knospen",false),Setting.flag("outlines","Farbige Weltkonturen (Tiefentest)",true));}
+        Scanner(Setting<Integer> radius,Setting<Integer> refresh,Setting<Boolean> budding,Setting<Boolean> clusters,Setting<Boolean> buds,Setting<Boolean> outlines){
+            super("amethyst-scanner","Amethyst Scanner","Geladene Amethyst-Stufen, nächste 32 Treffer, optionale Blockkonturen. Max. 128 Positionen/Tick; zeitversetzte Stichprobe, keine Geoden-/Basiserkennung.",radius,refresh,budding,clusters,buds,outlines);this.radius=radius;this.refresh=refresh;this.budding=budding;this.clusters=clusters;this.buds=buds;this.outlines=outlines;
         }
-        public void onEnable(ModuleScope scope){scan.clear();cooldown=0;}
+        public void onEnable(ModuleScope scope){clearScan();cooldown=0;mask=-1;}
         public void onTick(){
-            if(!ready()){scan.clear();cooldown=0;return;}
+            if(!ready()){clearScan();cooldown=0;return;}
             if(mc.isPaused())return;
+            int selected=(budding.value()?1:0)|(clusters.value()?2:0)|(buds.value()?4:0);
+            if(mask!=selected){clearScan();mask=selected;cooldown=0;}
+            if(selected==0){clearScan();return;}
             var pos=mc.player.blockPosition();
-            if(!scan.centeredAt(pos.getX(),pos.getY(),pos.getZ(),radius.value())){scan.begin(pos.getX(),pos.getY(),pos.getZ(),radius.value());cooldown=0;}
-            else if(!scan.collecting() && ++cooldown>=refresh.value()){scan.begin(pos.getX(),pos.getY(),pos.getZ(),radius.value());cooldown=0;}
+            if(!scan.centeredAt(pos.getX(),pos.getY(),pos.getZ(),radius.value())){scan.begin(pos.getX(),pos.getY(),pos.getZ(),radius.value());clearMarkers();cooldown=0;}
+            else if(!scan.collecting() && ++cooldown>=refresh.value()){scan.begin(pos.getX(),pos.getY(),pos.getZ(),radius.value());clearMarkers();cooldown=0;}
             int count=scan.step((x,y,z)->{
                 var sample=new net.minecraft.core.BlockPos(x,y,z);var level=mc.level;
                 if(level.isOutsideBuildHeight(sample) || !level.hasChunkAt(sample))return -1;
                 var block=level.getBlockState(sample);
-                return block.is(Blocks.BUDDING_AMETHYST)?1:block.is(Blocks.AMETHYST_CLUSTER)?2:0;
+                if(budding.value() && block.is(Blocks.BUDDING_AMETHYST))return 1;
+                if(clusters.value() && block.is(Blocks.AMETHYST_CLUSTER))return 2;
+                if(buds.value()){
+                    if(block.is(Blocks.SMALL_AMETHYST_BUD))return 3;
+                    if(block.is(Blocks.MEDIUM_AMETHYST_BUD))return 4;
+                    if(block.is(Blocks.LARGE_AMETHYST_BUD))return 5;
+                }
+                return 0;
             });
             reads+=count;maxReads=Math.max(maxReads,count);
+            if(scan.result()!=markedResult){markedResult=scan.result();markerLines=markedResult==null?List.of():dev.unknownnova.core.features.combined.AmethystMarkers.lines(markedResult.hits());}
         }
-        public void onDisable(){scan.clear();cooldown=0;}
+        public void onDisable(){clearScan();cooldown=0;mask=-1;}
     }
 }
