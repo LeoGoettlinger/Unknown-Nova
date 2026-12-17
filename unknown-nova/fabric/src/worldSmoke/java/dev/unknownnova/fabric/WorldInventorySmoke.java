@@ -322,6 +322,47 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
         world.getServer().runCommand("tp @a 0.5 200 0.5");context.waitFor(client->client.player.blockPosition().equals(new net.minecraft.core.BlockPos(0,200,0)));
         System.out.println("UNKNOWN_NOVA_RESPAWN_WORLD_PASS: two real vanilla deaths, configured delay, manual cancellation then exactly one automatic request and authoritative living confirmation; no hardcore-world/physical focus/external-server or release proof");
     }
+    private void testProfileUpgrades(){
+        stage="explicit-profile-upgrade-live-module-and-timer-isolation";
+        String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
+        var root=FabricLoader.getInstance().getConfigDir().resolve("unknown-nova/profiles");
+        try{
+            context.runOnClient(client->{
+                var source=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(nova.profileFeatures().snapshot()));
+                source.remove("setting.auto-tool.creative");source.remove("setting.auto-respawn.only-focused");
+                new dev.unknownnova.core.profiles.ProfileStore(root).save("ci-legacy-upgrade",dev.unknownnova.core.profiles.ProfileCodec.encode(source),false);
+                setting("auto-tool","creative",true);setting("auto-respawn","only-focused",false);
+                modules().enable("world-info");modules().enable("progress-timers");nova.timerFeature().start(0);
+            });
+            byte[] original= context.computeOnClient(client->java.nio.file.Files.readAllBytes(root.resolve("ci-legacy-upgrade.nova-profile")));
+            byte[] current=context.computeOnClient(client->nova.profileFeatures().snapshot());
+            long remaining=context.computeOnClient(client->nova.timerFeature().timers().remainingMillis(0));
+            context.setScreen(()->new ProfileTransferScreen(new NovaScreen(nova.registry(),nova.timerFeature(),nova.profileFeatures()),nova.profileFeatures(),"ci-legacy-upgrade"));
+            waypointField("Neues Zielprofil für Import/Kopie","ci-upgraded");context.clickScreenButton("Nova ergänzen: AUS");context.clickScreenButton("Kopie prüfen");context.waitForScreen(ProfileUpgradeScreen.class);
+            context.runOnClient(client->{
+                check(!nova.profileFeatures().list().contains("ci-upgraded"),"actual upgrade preview never creates a file before confirmation");
+                check(modules().state("world-info")==ModuleRegistry.State.ENABLED && nova.timerFeature().timers().running(0),"upgrade preview preserves existing live HUD and running timer");
+                check(java.util.Arrays.equals(current,nova.profileFeatures().snapshot()),"additive preview never resets current settings to defaults");
+            });
+            context.takeScreenshot("nova-explicit-profile-upgrade-defaults");context.clickScreenButton("Neu speichern");
+            context.runOnClient(client->{
+                var saved=dev.unknownnova.core.profiles.ProfileCodec.decode(nova.profileFeatures().exportText("ci-upgraded").getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+                check(saved.get("setting.auto-tool.creative").equals("b:false") && saved.get("setting.auto-respawn.only-focused").equals("b:true"),"actual saved upgrade uses built-in creative/focus defaults, not active session values");
+                check(java.util.Arrays.equals(original,java.nio.file.Files.readAllBytes(root.resolve("ci-legacy-upgrade.nova-profile"))),"explicit create-only upgrade leaves old saved source bytes unchanged");
+                check(java.util.Arrays.equals(current,nova.profileFeatures().snapshot()),"confirmed upgrade saves a new file without applying its defaults");
+                check(modules().state("world-info")==ModuleRegistry.State.ENABLED && nova.timerFeature().timers().running(0) && nova.timerFeature().timers().remainingMillis(0)>0 && nova.timerFeature().timers().remainingMillis(0)<=remaining,"upgrade confirmation never pauses/restarts timer or toggles live HUD");
+                check(modules().state("auto-tool")==ModuleRegistry.State.DISABLED && modules().state("auto-respawn")==ModuleRegistry.State.DISABLED,"profile upgrade never activates guarded utility modules");
+            });
+            System.out.println("UNKNOWN_NOVA_PROFILE_UPGRADE_WORLD_PASS: actual saved legacy source and explicit native additive review/create-only confirmation, built-in defaults vs current values, unchanged source/session bytes and continued active World Info/timer; no activation, direct load/migration/donor or physical OS proof");
+        }finally{
+            context.setScreen(()->null);
+            context.runOnClient(client->{
+                for(String id:List.of("world-info","progress-timers"))if(modules().state(id)==ModuleRegistry.State.ENABLED)modules().disable(id);
+                setting("auto-tool","creative",false);setting("auto-respawn","only-focused",true);client.keyboardHandler.setClipboard(clipboard);
+                for(String name:List.of("ci-legacy-upgrade","ci-upgraded"))if(nova.profileFeatures().list().contains(name))nova.profileFeatures().delete(name);
+            });
+        }
+    }
     @Override public void runTest(ClientGameTestContext context){
         this.context=context;
         try{
@@ -714,6 +755,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.clickScreenButton("Löschen");
                 context.runOnClient(client->check(!nova.profileFeatures().list().contains("ci-profile"),"confirmed delete removes only test profile"));
                 context.setScreen(()->null);
+                testProfileUpgrades();
                 stage="vanilla-sound-listener-real-playback-history";
                 var soundProbe=new PlaybackProbe();
                 context.runOnClient(client->client.getSoundManager().addListener(soundProbe));

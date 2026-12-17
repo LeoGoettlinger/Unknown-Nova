@@ -16,6 +16,7 @@ final class ProfileTransferScreen extends Screen {
     private String notice="Nur neue Zieldateien · kein Laden/Aktivieren · kein Überschreiben.";
     private ProfileManager.Transfer pending;
     private Button confirm;
+    private boolean upgrade;
     ProfileTransferScreen(Screen back,ProfileManager profiles,String source){
         super(Component.literal("Unknown Nova · Profiltransfer"));this.back=back;this.profiles=profiles;this.sourceDraft=source;
     }
@@ -42,6 +43,7 @@ final class ProfileTransferScreen extends Screen {
             catch(java.io.IOException | IllegalArgumentException failure){failed(failure);}
         }).bounds(x+152,top+3*gap+4,148,20).build());confirm.active=false;
         addRenderableWidget(Button.builder(Component.literal("Zurück"),b->onClose()).bounds(x,height-28,90,20).build());
+        addRenderableWidget(Button.builder(Component.literal(upgrade?"Nova ergänzen: AN":"Nova ergänzen: AUS"),b->{upgrade=!upgrade;discard();b.setMessage(Component.literal(upgrade?"Nova ergänzen: AN":"Nova ergänzen: AUS"));notice=upgrade?"Nur 12 bekannte neue Nova-Felder · Vorschau und neue Datei erforderlich":"Exakte Nova-Prüfung · keine Ergänzung";}).bounds(x+104,height-28,196,20).build());
         setInitialFocus(source);
     }
     private void stage(boolean copy){
@@ -49,14 +51,17 @@ final class ProfileTransferScreen extends Screen {
         try{
             String target=ProfileCodec.name(targetDraft);
             // Read clipboard only here, once per explicit Import-prüfen click. Never in render/tick/init.
-            var value=copy?profiles.prepareCopy(sourceDraft):profiles.prepareImport(minecraft.keyboardHandler.getClipboard());
+            ProfileManager.Transfer value;
+            if(copy)value=upgrade?profiles.prepareSavedUpgrade(sourceDraft):profiles.prepareCopy(sourceDraft);
+            else{String text=minecraft.keyboardHandler.getClipboard();value=upgrade?profiles.prepareUpgrade(text):profiles.prepareImport(text);}
+            if(upgrade){minecraft.gui.setScreen(new ProfileUpgradeScreen(this,profiles,target,value));return;}
             pending=value;stagedTarget=target;confirm.active=true;
             notice=(copy?"Kopie":"Import")+" geprüft · "+value.entries()+" Werte / "+value.size()+" Bytes · bestätigen.";
         }catch(java.io.IOException | IllegalArgumentException failure){failed(failure);}
     }
     private void failed(Exception failure){
         notice=failure instanceof java.nio.file.FileAlreadyExistsException?"Ziel existiert bereits. Anderen Namen wählen; nichts überschrieben.":
-            failure instanceof java.io.IOException?"Dateizugriff fehlgeschlagen/nicht unterstützt; keine Aktivierung.":"Ungültiger Name oder unpassendes/beschädigtes Nova-Profil (max. 64 KiB).";
+            failure instanceof java.io.IOException?"Dateizugriff fehlgeschlagen/nicht unterstützt; keine Aktivierung.":"Ungültig/unpassend oder keine bekannte Ergänzung nötig (max. 64 KiB).";
     }
     @Override public void tick(){
         if(pending!=null && !minecraft.isWindowActive()){discard();notice="Vorschau nach Fokusverlust verworfen; erneut prüfen.";}

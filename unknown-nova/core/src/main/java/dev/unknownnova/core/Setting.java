@@ -23,6 +23,8 @@ public final class Setting<T> {
     public String id() { return id; }
     public String title() { return title; }
     public T value() { check(); return value; }
+    /** Immutable typed built-in value; reading defaults never resets current user settings. */
+    public T initialValue() { check(); return initial; }
     public void validate(T candidate) {
         check();
         Objects.requireNonNull(candidate);

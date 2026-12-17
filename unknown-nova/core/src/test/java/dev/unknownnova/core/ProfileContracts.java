@@ -59,6 +59,51 @@ public final class ProfileContracts {
         var failure=new AtomicReference<Throwable>();var thread=new Thread(()->{try{manager.prepareCopy("copy");}catch(Throwable error){failure.set(error);}});thread.start();thread.join();check(failure.get() instanceof IllegalStateException);
         failure.set(null);var writer=new Thread(()->{try{manager.writeTransfer("wrong-thread",staged);}catch(Throwable error){failure.set(error);}});writer.start();writer.join();check(failure.get() instanceof IllegalStateException);
     }
+    private static void upgrades(Path temp)throws Exception{
+        var fixture=new Fixture(temp.resolve("profile-upgrades"));var manager=fixture.manager;
+        var hud=Setting.flag("hud","HUD",true);var x=Setting.decimal("x-percent","X",100,0,100);var y=Setting.decimal("y-percent","Y",0,0,100);
+        var rows=Setting.integer("hud-rows","Rows",4,1,6);var direction=Setting.flag("direction","Direction",true);var coords=Setting.flag("coordinates","Coords",false);var range=Setting.decimal("range","Range",64,1,128);
+        fixture.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("sound-detector","Sound","Sound",Category.WORLD,List.of(hud,x,y,rows,direction,coords,range));}});
+        var budding=Setting.flag("budding","Budding",true);var clusters=Setting.flag("clusters","Clusters",true);var buds=Setting.flag("buds","Buds",false);var outlines=Setting.flag("outlines","Outlines",true);
+        fixture.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("amethyst-scanner","Amethyst","Amethyst",Category.UTILITY,List.of(budding,clusters,buds,outlines));}});
+        var creative=Setting.flag("creative","Creative",false);var focused=Setting.flag("only-focused","Focused",true);
+        fixture.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("auto-tool","Tool","Tool",Category.PLAYER,List.of(creative));}});
+        fixture.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("auto-respawn","Respawn","Respawn",Category.PLAYER,List.of(focused));}});
+        var defaults=ProfileCodec.decode(manager.snapshot());
+        var optional=new java.util.TreeSet<String>();for(String key:defaults.keySet())if(key.startsWith("setting.sound-detector.") && !key.endsWith(".range") || key.startsWith("setting.amethyst-scanner.") || key.equals("setting.auto-tool.creative") || key.equals("setting.auto-respawn.only-focused"))optional.add(key);
+        check(optional.size()==12);
+        hud.set(false);x.set(12d);rows.set(6);buds.set(true);focused.set(false);fixture.flag.set(true);var current=manager.snapshot();
+        check(hud.initialValue() && x.initialValue()==100 && rows.initialValue()==4 && !buds.initialValue() && focused.initialValue());
+        check(!hud.value() && x.value()==12 && rows.value()==6 && buds.value() && !focused.value());
+        for(String key:optional){
+            var old=new java.util.TreeMap<>(defaults);old.remove(key);String text=new String(ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);
+            rejects(()->manager.prepareImport(text));rejects(()->manager.apply(ProfileCodec.encode(old)));
+            var staged=manager.prepareUpgrade(text);check(staged.additions().equals(List.of(new ProfileManager.Addition(key,defaults.get(key)))));
+            check(Arrays.equals(current,manager.snapshot()) && !Files.exists(temp.resolve("profile-upgrades")));
+        }
+        var old=new java.util.TreeMap<>(defaults);optional.forEach(old::remove);old.put("setting.example.count","i:9");old.put("favorite.auto-tool","b:true");
+        String text=new String(ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);var staged=manager.prepareUpgrade(text);
+        check(staged.additions().size()==12);rejects(()->staged.additions().clear());check(Arrays.equals(current,manager.snapshot()));
+        manager.writeTransfer("upgraded",staged);var expected=new java.util.TreeMap<>(old);for(var addition:staged.additions())expected.put(addition.key(),addition.encodedDefault());
+        check(manager.exportText("upgraded").equals(new String(ProfileCodec.encode(expected),java.nio.charset.StandardCharsets.US_ASCII)));
+        check(Arrays.equals(current,manager.snapshot()));rejects(()->manager.writeTransfer("upgraded",staged));
+        Files.write(temp.resolve("profile-upgrades/old.nova-profile"),ProfileCodec.encode(old));var copy=manager.prepareSavedUpgrade("old");
+        manager.writeTransfer("from-file",copy);check(Files.readString(temp.resolve("profile-upgrades/old.nova-profile")).equals(text));
+        check(manager.exportText("from-file").equals(manager.exportText("upgraded")));
+        rejects(()->manager.prepareUpgrade(manager.exportText("upgraded")));rejects(()->manager.prepareCopy("old"));
+        for(String key:List.of("timer.duration-a","favorite.auto-tool","setting.example.flag","setting.sound-detector.range")){
+            var invalid=new java.util.TreeMap<>(old);invalid.remove(key);rejects(()->manager.prepareUpgrade(new String(ProfileCodec.encode(invalid),java.nio.charset.StandardCharsets.US_ASCII)));
+        }
+        for(String key:List.of("module.auto-tool.enabled","account.token","setting.unknown.anything")){
+            var invalid=new java.util.TreeMap<>(old);invalid.put(key,"b:true");rejects(()->manager.prepareUpgrade(new String(ProfileCodec.encode(invalid),java.nio.charset.StandardCharsets.US_ASCII)));
+        }
+        var invalidValue=new java.util.TreeMap<>(old);invalidValue.put("setting.example.count","i:99");rejects(()->manager.prepareUpgrade(new String(ProfileCodec.encode(invalidValue),java.nio.charset.StandardCharsets.US_ASCII)));
+        rejects(()->manager.prepareUpgrade(null));rejects(()->manager.prepareUpgrade("{}"));rejects(()->manager.prepareUpgrade(text+"é"));rejects(()->manager.prepareSavedUpgrade("../old"));
+        fixture.registry.enable("progress-timers");fixture.timers.start(0);long remaining=fixture.timers.timers().remainingMillis(0);
+        manager.writeTransfer("active-copy",manager.prepareUpgrade(text));check(fixture.timers.active() && fixture.timers.timers().running(0) && fixture.timers.timers().remainingMillis(0)<=remaining && Arrays.equals(current,manager.snapshot()));
+        fixture.registry.disable("progress-timers");
+        var failure=new AtomicReference<Throwable>();var thread=new Thread(()->{try{manager.prepareUpgrade(text);}catch(Throwable error){failure.set(error);}});thread.start();thread.join();check(failure.get() instanceof IllegalStateException);
+    }
     private static void utilityProfiles(Path temp)throws Exception{
         var fixture=new Fixture(temp.resolve("utility-profiles"));byte[] previous=fixture.manager.snapshot();
         var creative=Setting.flag("creative","Creative",false);var focused=Setting.flag("only-focused","Focus",true);
@@ -75,7 +120,7 @@ public final class ProfileContracts {
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
-            transfers(temp);utilityProfiles(temp);
+            transfers(temp);utilityProfiles(temp);upgrades(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));
             var passive=new Fixture(temp.resolve("passive"));byte[] oldLayout=passive.manager.snapshot();

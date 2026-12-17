@@ -124,6 +124,44 @@ public final class FoundationSmoke implements ClientModInitializer {
             try(var paths=java.nio.file.Files.walk(root)){for(var path:paths.sorted(java.util.Comparator.reverseOrder()).toList())java.nio.file.Files.deleteIfExists(path);}
         }
     }
+    private void testProfileUpgrades(net.minecraft.client.Minecraft client)throws Exception{
+        stage="profile-additive-upgrade-captured-preview-and-confirmation";
+        var root=java.nio.file.Files.createTempDirectory("nova-profile-upgrade-smoke-");String clipboard=client.keyboardHandler.getClipboard();
+        var manager=new dev.unknownnova.core.profiles.ProfileManager(modules,timers,new java.util.HashSet<>(),new dev.unknownnova.core.profiles.ProfileStore(root.resolve("profiles")));
+        byte[] initial=manager.snapshot();
+        try{
+            manager.save("current",false);var old=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));
+            for(String key:List.of("setting.sound-detector.hud","setting.sound-detector.x-percent","setting.sound-detector.y-percent","setting.sound-detector.hud-rows","setting.sound-detector.direction","setting.sound-detector.coordinates","setting.amethyst-scanner.budding","setting.amethyst-scanner.clusters","setting.amethyst-scanner.buds","setting.amethyst-scanner.outlines","setting.auto-tool.creative","setting.auto-respawn.only-focused"))if(old.remove(key)==null)throw new IllegalStateException("Installed upgrade field missing");
+            String text=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);
+            java.nio.file.Files.writeString(root.resolve("profiles/legacy.nova-profile"),text);
+            setSetting("sound-detector","x-percent",17d);byte[] current=manager.snapshot();
+            var transfer=new ProfileTransferScreen(workspace,manager,"legacy");client.gui.setScreen(transfer);
+            transfer.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).filter(box->box.getMessage().getString().startsWith("Neues Zielprofil")).findFirst().orElseThrow().setValue("upgraded");
+            client.keyboardHandler.setClipboard(text);press(transfer,"Import prüfen");
+            if(button(transfer,"Bestätigen").active || manager.list().size()!=2)throw new IllegalStateException("Strict import must still reject missing fields");
+            press(transfer,"Nova ergänzen: AUS");press(transfer,"Import prüfen");
+            if(!(client.gui.screen() instanceof ProfileUpgradeScreen review) || !button(review,"Neu speichern").active || manager.list().size()!=2)throw new IllegalStateException("Upgrade stage must only open captured review");
+            press(review,">");press(review,"<");client.keyboardHandler.setClipboard("changed after capture");press(review,"Neu speichern");
+            var exported=dev.unknownnova.core.profiles.ProfileCodec.decode(manager.exportText("upgraded").getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+            if(!exported.get("setting.sound-detector.x-percent").equals("d:100.0") || !java.util.Arrays.equals(current,manager.snapshot()) || button(review,"Neu speichern").active)throw new IllegalStateException("Upgrade must use built-in defaults, not current settings or later clipboard, and never apply");
+            if(!java.nio.file.Files.readString(root.resolve("profiles/legacy.nova-profile")).equals(text))throw new IllegalStateException("Upgrade modified source file");
+            press(review,"Zurück");
+            transfer.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).filter(box->box.getMessage().getString().startsWith("Neues Zielprofil")).findFirst().orElseThrow().setValue("from-file");
+            press(transfer,"Kopie prüfen");var resized=(ProfileUpgradeScreen)client.gui.screen();resized.resize(resized.width,resized.height);
+            if(button(resized,"Neu speichern").active || manager.list().contains("from-file"))throw new IllegalStateException("Upgrade resize did not discard staged write");
+            press(resized,"Zurück");press(transfer,"Kopie prüfen");var removed=(ProfileUpgradeScreen)client.gui.screen();client.gui.setScreen(workspace);client.gui.setScreen(removed);
+            if(button(removed,"Neu speichern").active)throw new IllegalStateException("Reopened upgrade resurrected pending bytes");
+            press(removed,"Zurück");
+            transfer.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).filter(box->box.getMessage().getString().startsWith("Neues Zielprofil")).findFirst().orElseThrow().setValue("upgraded");
+            String saved=manager.exportText("upgraded");press(transfer,"Kopie prüfen");var exists=(ProfileUpgradeScreen)client.gui.screen();press(exists,"Neu speichern");
+            if(!manager.exportText("upgraded").equals(saved) || button(exists,"Neu speichern").active)throw new IllegalStateException("Upgrade replaced existing file or retained failed confirmation");
+            for(String id:IDS)if(modules.state(id)!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Upgrade activated module");
+            System.out.println("UNKNOWN_NOVA_PROFILE_UPGRADE_SCREEN_PASS: strict path unchanged, explicit 12-field captured additive review/paging, built-in not current defaults, clipboard replacement ignored, create-only save/source unchanged, resize/removal/reopen/existing-target one-shot rejection; no activation, physical clipboard or OS proof");
+        }finally{
+            client.gui.setScreen(workspace);manager.apply(initial);client.keyboardHandler.setClipboard(clipboard);
+            try(var paths=java.nio.file.Files.walk(root)){for(var path:paths.sorted(java.util.Comparator.reverseOrder()).toList())java.nio.file.Files.deleteIfExists(path);}
+        }
+    }
     private void testHudLayout(net.minecraft.client.Minecraft client)throws Exception{
         stage="multi-hud-native-gesture-transactions";
         byte[] initial=nova.profileFeatures().snapshot();
@@ -205,7 +243,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     phase=-1;screen=null;return; // Vanilla first-start onboarding may replace a screen.
                 }
                 if(frames<30)return;
-                if(screen instanceof ModuleSettingsScreen || screen instanceof ObservationScreen || screen instanceof ProfileTransferScreen || screen instanceof WaypointScreen || screen instanceof SoundRulesScreen || screen instanceof SoundHistoryScreen){
+                if(screen instanceof ModuleSettingsScreen || screen instanceof ObservationScreen || screen instanceof ProfileTransferScreen || screen instanceof WaypointScreen || screen instanceof SoundRulesScreen || screen instanceof SoundHistoryScreen || screen instanceof ProfileUpgradeScreen){
                     var widgets=screen.children().stream().filter(net.minecraft.client.gui.components.AbstractWidget.class::isInstance).map(net.minecraft.client.gui.components.AbstractWidget.class::cast).toList();
                     for(int i=0;i<widgets.size();i++){
                         var a=widgets.get(i);if(!a.visible)continue;
@@ -323,6 +361,11 @@ public final class FoundationSmoke implements ClientModInitializer {
                     if(!modules.definitions().stream().filter(d->d.id().equals("auto-tool")).findFirst().orElseThrow().settings().stream().filter(s->s.id().equals("creative")).findFirst().orElseThrow().value().equals(false))throw new IllegalStateException("Auto Tool creative guard default");
                     if(nova.utilityFeatures().toolSwitches()!=0 || nova.utilityFeatures().respawnRequests()!=0)throw new IllegalStateException("No-world utility action leaked");
                     System.out.println("UNKNOWN_NOVA_UTILITY_SETTINGS_SCREEN_PASS: native Auto Tool and Auto Respawn controls, explicit creative/focus safe defaults, no-world action counters zero; synthetic UI not gameplay/focus approval");phase++;
+                }else if(phase==30){
+                    testProfileUpgrades(client);stage="profile-upgrade-review-render-bounds";
+                    var values=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(nova.profileFeatures().snapshot()));values.remove("setting.auto-tool.creative");
+                    var staged=nova.profileFeatures().prepareUpgrade(new String(dev.unknownnova.core.profiles.ProfileCodec.encode(values),java.nio.charset.StandardCharsets.US_ASCII));
+                    screen=new ProfileUpgradeScreen(workspace,nova.profileFeatures(),"not-saved-preview",staged);client.gui.setScreen(screen);phase++;
                 }else{
                     stage="no-world-feature-lifecycle";
                     for(String id:IDS){
@@ -376,7 +419,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: nineteen canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
                     System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: nineteen canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, thirty-one themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, thirty-two themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

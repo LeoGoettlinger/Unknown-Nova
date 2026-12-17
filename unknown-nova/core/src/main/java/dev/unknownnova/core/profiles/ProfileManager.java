@@ -14,6 +14,12 @@ public final class ProfileManager {
     private final ProgressTimerModule timers;
     private final Set<String> favorites;
     private final ProfileStore store;
+    /** Explicit additive compatibility only; never arbitrary missing keys/modules or donor imports. */
+    private static final Set<String> ADDITIVE_KEYS=Set.of(
+        "setting.sound-detector.hud","setting.sound-detector.x-percent","setting.sound-detector.y-percent",
+        "setting.sound-detector.hud-rows","setting.sound-detector.direction","setting.sound-detector.coordinates",
+        "setting.amethyst-scanner.budding","setting.amethyst-scanner.clusters","setting.amethyst-scanner.buds","setting.amethyst-scanner.outlines",
+        "setting.auto-tool.creative","setting.auto-respawn.only-focused");
     private static final List<String> TIMER_KEYS=List.of("timer.duration-a","timer.duration-b","timer.duration-c");
     public ProfileManager(ModuleRegistry modules,ProgressTimerModule timers,Set<String> favorites,ProfileStore store){
         this.modules=Objects.requireNonNull(modules);this.timers=Objects.requireNonNull(timers);this.favorites=Objects.requireNonNull(favorites);this.store=Objects.requireNonNull(store);
@@ -73,21 +79,44 @@ public final class ProfileManager {
         favorites.clear();favorites.addAll(plan.favorites());
     }
     /** Immutable staged bytes, never a live reference to the clipboard/file or a load request. */
+    public record Addition(String key,String encodedDefault) {}
     public static final class Transfer {
         private final byte[] bytes;
         private final int entries;
-        private Transfer(byte[] bytes){this.bytes=bytes.clone();entries=ProfileCodec.decode(bytes).size();}
+        private final List<Addition> additions;
+        private Transfer(byte[] bytes){this(bytes,List.of());}
+        private Transfer(byte[] bytes,List<Addition> additions){this.bytes=bytes.clone();entries=ProfileCodec.decode(bytes).size();this.additions=List.copyOf(additions);}
+        public List<Addition> additions(){return additions;}
         public int size(){return bytes.length;}
         public int entries(){return entries;}
     }
     private Transfer transfer(byte[] bytes){validate(bytes);return new Transfer(ProfileCodec.encode(ProfileCodec.decode(bytes)));}
-    public Transfer prepareImport(String text){
+    private byte[] importBytes(String text){
         modules.definitions();
         if(text==null || text.length()>ProfileCodec.MAX_BYTES)throw new IllegalArgumentException("Profiltext zu groß/fehlend");
         // Never silently replace non-ASCII characters (including unpaired surrogates) on conversion.
         for(int i=0;i<text.length();i++)if(text.charAt(i)>127)throw new IllegalArgumentException("Nur Nova-ASCII-Profiltext");
-        return transfer(text.getBytes(StandardCharsets.US_ASCII));
+        return text.getBytes(StandardCharsets.US_ASCII);
     }
+    public Transfer prepareImport(String text){return transfer(importBytes(text));}
+    private Transfer upgrade(byte[] bytes){
+        modules.definitions();
+        var incoming=new TreeMap<>(ProfileCodec.decode(bytes));var expected=ProfileCodec.decode(snapshot());
+        if(!expected.keySet().containsAll(incoming.keySet()))throw new IllegalArgumentException("Unbekannte/entfernte Profilschlüssel: keine Ergänzung");
+        var missing=new TreeSet<>(expected.keySet());missing.removeAll(incoming.keySet());
+        if(missing.isEmpty() || !ADDITIVE_KEYS.containsAll(missing))throw new IllegalArgumentException("Keine bekannte ergänzbare Nova-Version; exakt prüfen oder andere Quelle wählen");
+        var installed=settings();var additions=new ArrayList<Addition>();
+        for(String key:missing){
+            var setting=installed.get(key);
+            if(setting==null)throw new IllegalArgumentException("Ergänzung nur für installierte Einstellungen");
+            String value=encode(setting.initialValue());incoming.put(key,value);additions.add(new Addition(key,value));
+        }
+        byte[] merged=ProfileCodec.encode(incoming);validate(merged);
+        return new Transfer(merged,additions);
+    }
+    /** Preview only. Strict apply/load/import paths above remain unchanged. */
+    public Transfer prepareUpgrade(String text){return upgrade(importBytes(text));}
+    public Transfer prepareSavedUpgrade(String source)throws IOException{modules.definitions();return upgrade(store.read(source));}
     public Transfer prepareCopy(String source)throws IOException{modules.definitions();return transfer(store.read(source));}
     public String exportText(String source)throws IOException{return new String(prepareCopy(source).bytes,StandardCharsets.US_ASCII);}
     /** Create only; a destination created since preview must also fail, never be replaced. No apply. */
