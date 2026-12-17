@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "canonical_id": "amethyst-scanner",
+  "canonical_module_count": 19,
+  "implementation_commit": "7630654e31f8f32371822ddda639e93e99aaebeb",
+  "origin": "Original independent Nova growth classification, bounded wire geometry, immutable extraction/submit and list snapshot actions. No donor code/assets/renderer/framework introduced.",
+  "historical_baseline": "passive-observations.json",
+  "new_module_ids": [],
+  "new_profile_setting_keys": [
+    "budding",
+    "clusters",
+    "buds",
+    "outlines"
+  ],
+  "limits": {
+    "radius_max": 16,
+    "radius_default": 4,
+    "max_volume": 35937,
+    "tick_samples_including_unavailable": 128,
+    "min_active_ticks_at_max_radius": 281,
+    "closest_hits": 32,
+    "edges_per_marker": 12,
+    "max_lines": 384,
+    "max_vertices": 768,
+    "query_characters": 64
+  },
+  "semantics": [
+    "Loaded-only guarded reads; unavailable stays distinct from no match. No request/generation/chunk/palette cache or asynchronous task.",
+    "Budding/full cluster defaults retained; optional all three bud growth stages. Mask/center/radius changes restart work and invalidate render data. Empty mask performs no further samples.",
+    "Completed sample is temporal, not atomic/current-world authority. Changes/unloads after sampling may remain until refresh. Moving one block restarts scan, potentially starving large scans.",
+    "Separate view-only query and all/budding/cluster/buds kind filter; capture exact immutable ScanResult and Hit for copy and reject stale replaced result. Staff removal captures stable original input, not shifting row index.",
+    "Bounded unit-block edges by kind; Vanilla RenderTypes.lines with depth test. Not actual voxel shapes or through-walls mode. F1 suppressed.",
+    "Only immutable line primitives plus generation in attached Fabric frame state, no ClientLevel/Entity/player references. Submit callback never reads live world, player, module registry or settings. Double camera-relative subtraction before float vertices.",
+    "Disable/world/dimension/disconnect/shutdown clear/invalidate primitives and pending work; overlays may not resurrect a prior generation.",
+    "Four normal selectors/display flag extend strict explicit profiles. Query, samples, hits/coordinates, render state not serialized. No implicit migration of old incompatible layouts."
+  ],
+  "api_inspection": [
+    "Fabric 0.155.2+26.2 and 0.169.0+26.3 LevelExtractionEvents.END_EXTRACTION / LevelRenderEvents.COLLECT_SUBMITS / immutable RenderStateDataKey API, no implementation copied.",
+    "Public Minecraft source inspection of Vanilla RenderTypes.lines and depth pipeline, SubmitNodeCollector/VertexConsumer signatures; independent unit-edge algorithm, no source transplant."
+  ],
+  "validation": {
+    "local_source_tests": 62,
+    "local_policy_tests": 38,
+    "run": 50001139426,
+    "status": "SUCCESS",
+    "scope": "EnvironmentContracts and dependent ProfileContracts, both target builds/JAR boundaries and native screens/real worlds, changed shared-world launcher install/offline restart consumers. No unrelated three-OS/account/CDN/UI or release suite.",
+    "initial_run": {
+      "id": 50000671028,
+      "status": "FAILURE",
+      "reason": "Both Fabric builds rejected obsolete Options.hideGui access. Core contracts succeeded; native/world/launcher jobs skipped, never treated as evidence."
+    },
+    "core": {
+      "run": 50000671028,
+      "job": 154126082002,
+      "status": "SUCCESS",
+      "contracts": {
+        "EnvironmentContracts": 367489,
+        "ProfileContracts": 165
+      },
+      "note": "Generated cube/light/clock/geometry and profile validation cases, not that many gameplay cases. Core unchanged by HUD visibility API fix."
+    },
+    "commit": "19767d1cb42b75bb3b24174c9034b42b9f4e337f",
+    "selected_jobs": 8,
+    "skipped_jobs": [
+      "core (unchanged since proven 7630654)",
+      "distribution-smoke (not impacted)"
+    ],
+    "builds": {
+      "26.2": {
+        "job": 154127643267,
+        "status": "SUCCESS"
+      },
+      "26.3": {
+        "job": 154127643309,
+        "status": "SUCCESS"
+      }
+    },
+    "standalone": {
+      "26.2": {
+        "job": 154128368044,
+        "status": "SUCCESS",
+        "native_screens": 30,
+        "real_frames_per_screen": 30,
+        "world_assertions": 458
+      },
+      "26.3": {
+        "job": 154128368077,
+        "status": "SUCCESS",
+        "native_screens": 30,
+        "real_frames_per_screen": 30,
+        "world_assertions": 458
+      }
+    },
+    "launcher_world": {
+      "26.2": {
+        "job": 154128368048,
+        "status": "SUCCESS",
+        "production_install_and_world_step": "SUCCESS",
+        "offline_restart_world_step": "SUCCESS"
+      },
+      "26.3": {
+        "job": 154128368112,
+        "status": "SUCCESS",
+        "production_install_and_world_step": "SUCCESS",
+        "offline_restart_world_step": "SUCCESS"
+      }
+    },
+    "evidence_method": "Read per-target UNKNOWN_NOVA_AMETHYST_SCREEN_PASS, UNKNOWN_NOVA_AMETHYST_EXPANSION_WORLD_PASS and full native/world counts from check annotations. Both native launcher install/world and offline restart step conclusions independently SUCCESS. No skipped/absent output inferred as acceptance."
+  },
+  "not_proven": [
+    "Physical input/audio/GPU/pixel/visual acceptance, external-server/anti-cheat parity, Windows/macOS/account/signing/release gates.",
+    "No hidden geodes/bases, chunk/palette/light inference, general Block ESP, tracer or persistence claim."
+  ],
+  "hud_api_fix_commit": "19767d1cb42b75bb3b24174c9034b42b9f4e337f"
+}

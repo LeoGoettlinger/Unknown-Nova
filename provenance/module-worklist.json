@@ -35,7 +35,7 @@
     "time-changer (camera visual environment only)",
     "light-debug (bounded loaded light histogram, merged into world-info)",
     "staff-detector (explicit session UUID watchlist; received PlayerInfo only)",
-    "amethyst-scanner (bounded loaded-block cube and coordinate list only)",
+    "amethyst-scanner (loaded-block cube radius 1–16, optional all growth stages, nearest32, filtered stable-copy list and depth-tested immutable world outlines)",
     "player-esp expanded as Entity ESP (same ID/hook; optional mobs/drops/TNT)",
     "status-hud (local status/effects/held durability text only)",
     "tnt-timer (bounded local fuse ticks; no server/minigame prediction)",
@@ -83,7 +83,8 @@
     "stable shortest-duration-first status effects and optional ambient filter",
     "four-card HUD layout editor using existing percentage settings; deferred gesture commit, nudge/snap, center and bounded conflict-aware undo; same clipped live/sample card renderer",
     "64-point PLAY-session waypoint book, explicit current-position mark/rename/filter/clipboard/revision-confirmed delete and selected-target World Info navigation; no new module/settings/persistence",
-    "bounded first-match session sound routing, exact/trailing-prefix patterns, per-rule monotonic cooldowns, independent HUD/history paths, bounded history search/stable explicit coordinate copy and normalized clipped directional sound HUD"
+    "bounded first-match session sound routing, exact/trailing-prefix patterns, per-rule monotonic cooldowns, independent HUD/history paths, bounded history search/stable explicit coordinate copy and normalized clipped directional sound HUD",
+    "shared passive observation list snapshot actions, bounded Amethyst kind/coordinate search and view filter; immutable generation-guarded depth-tested marker extraction/submit, no parallel donor renderer"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
   "additional_donor": {

@@ -1,3 +1,73 @@
+# Amethyst Scanner: Wachstumsstufen, stabile Ergebnisliste und Weltkonturen
+
+Vorhandenes Modul erweitert, weiterhin **19 kanonische Einträge**, kein neuer
+Donor-Renderer. **`-` → Amethyst Scanner → Einstellungen → Beobachtungen →
+Amethyst-Funde** oder **`/nova observe` → Amethyst-Funde**.
+
+- Drei ausdrückliche Scan-Auswahlen: **Knospender Amethyst**, **volle Cluster**
+  (beide wie bisher standardmäßig an) und **kleine/mittlere/große Knospen**
+  (standardmäßig aus). Veränderte Auswahl startet eine frische Stichprobe.
+  Sind alle drei aus, werden **keine weiteren Blockpositionen gelesen**;
+  Ergebnis und Konturen werden entfernt, ohne andere Module anzufassen.
+- **Würfelradius 1–16**, Standard weiterhin 4. Maximal **128 Positionen pro
+  Clienttick**, einschließlich unbekannter/nicht geladener Positionen, maximal
+  **32 nächste Funde** mit stabiler Distanz-/Koordinatensortierung. Bei Radius 16
+  sind es 35.937 Positionen, mindestens **281 aktive Scanticks** (nominal ca. 14 s
+  bei 20 TPS), danach konfigurierbare Pause. Pause im pausierten Einzelspieler.
+  Bewegung in einen anderen Block oder Radius-/Auswahlwechsel verwirft unfertige
+  Arbeit; große Radien können bei ständiger Bewegung deshalb nie fertig werden.
+- Keine Chunk-Anfrage/Generierung: außerhalb Bauhöhe oder nicht empfangener
+  Chunk bleibt **unbekannt**, niemals stillschweigend „Luft/kein Fund“.
+  Abgeschlossene Ergebnisse sind **zeitversetzte Stichproben**, keine atomaren
+  Weltzustände. Später veränderte/entladene Blöcke können bis zur nächsten
+  Stichprobe noch in Liste/Konturen stehen. Kein permanenter Block-Tracker.
+- Ergebnisliste mit **Suche nach Fundart/Koordinaten** (64 Zeichen), Seiten und
+  **Art: alle / knospend / Cluster / Knospen**. Der Listenfilter ändert nicht die
+  Scan-Auswahl oder die Weltkonturen. Nur Klick auf **Kopieren** übernimmt die
+  erfassten Koordinaten lokal; ein zwischenzeitlich ersetztes/gelöschtes Ergebnis
+  wird abgewiesen statt einen anderen Listenindex zu kopieren. Auch Entfernen
+  aus der Spielerbeobachtungsliste ist nun an den erfassten Eintrag gebunden.
+- **Farbige Weltkonturen** separat schaltbar, bei aktiviertem Modul standardmäßig
+  an: knospend lila, Cluster türkis, kleine Knospen amber, mittlere rosa, große
+  violett. Je Fund **zwölf Kanten eines ganzen Blockwürfels**, bewusst keine
+  tatsächliche Voxel-/Knospenform. Höchstens **384 Linien / 768 Vertices**.
+  Vanilla-Linienpipeline mit Tiefentest: **kein Durch-Wände-/X-Ray-Modus**.
+  F1 blendet die Konturen aus; Ausschalten der Konturen lässt die Liste bestehen.
+- Render-Extraktion überträgt nur unveränderliche Linienprimitive in Fabric-
+  Renderzustände. Der Zeichencallback liest **keine Welt/Spieler/Registry**.
+  Kameraabzug in Double vor Floatkonvertierung; keine globalen GL-/Shader- oder
+  Vanilla-Blockoutline-Ersatzhooks. Generationen verwerfen bereits extrahierte
+  Daten nach Neustart/Abbruch/Disable/Weltwechsel/Clientende.
+
+Welt-/Dimensionswechsel und Disconnect deaktivieren wie bisher die passiven
+Beobachtungsmodule und leeren Ergebnisse, Koordinaten und Geometrie. Keine
+Netzwerk-/Backend-, Chat-, Bewegungs- oder automatische Wegpunktaktion. Vier
+zusätzliche gewöhnliche Einstellungen (`budding`, `clusters`, `buds`, `outlines`)
+können nur über explizite bestehende Nova-Profile gespeichert werden; Ergebnisse,
+Filter und Koordinaten nie. Abweichende alte Profil-Schlüsselsätze werden wie
+bisher strikt abgelehnt, nicht stillschweigend migriert.
+
+**Nachgewiesen:** lokal **62 Client-Quell- und 38 CI-Auswahlprüfungen** grün.
+Core im ersten Lauf: **367.489 Environment-/Raster-/Geometrieassertionen und 165
+Profilverträge**, überwiegend erzeugte Kombinationen, nicht so viele Gameplayfälle.
+Der erste Lauf `50000671028` scheiterte am veralteten `Options.hideGui`-Zugriff;
+Korrektur `19767d1` nutzt das für beide Ziele geprüfte **`gui.hud.isHidden()`**.
+
+[Korrigierter gemeinsamer Lauf 50001139426](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50001139426):
+**alle 8 ausgewählten Jobs erfolgreich**, beide Fabric-/JAR-Builds, jeweils
+**30 native UI-Screens à 30 Frames und 458 echte Weltassertionen**, beide
+abhängigen **Launcher-Welt-/Offline-Neustartpfade**. Neue Fälle: fünf tatsächliche
+Blockarten, Auswahlwechsel/Null-Lesebudget bei leerer Auswahl, Suche/Artfilter,
+stabile und veraltete Clipboardziele, tatsächlicher Linien-/Vertex-Callback,
+separates Abschalten der Konturen/F1, Disable-/Dimensions-/Disconnect-Bereinigung.
+Unveränderte Core-Verträge stammen aus dem ersten Lauf; keine Beweise aus
+übersprungenen Jobs ableiten. Keine Pixel-/physische GPU-/Eingabe-/Fremdserver-
+abnahme; Windows/macOS/Konto/Signierung und Gesamtproduktfreigabe bleiben offen.
+[Nachweise/Grenzen](../provenance/amethyst-expansion.json). Chunk-/Palette-/Licht-
+verfahren, Tracer, allgemeines Block ESP und Geoden-/Basiserkennung bleiben offen.
+
+---
+
 # Sound Detector: lokale Regeln, getrennte Routen und HUD-Ausbau
 
 Bestehendes Modul erweitert, **weiterhin 19 kanonische Einträge**, kein neues
