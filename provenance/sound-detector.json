@@ -43,5 +43,6 @@
       "Generated core range combinations and bounded history edge cases, not actor attribution or separate gameplay scenarios. Existing profile/inventory/server-state/zoom/HUD regressions retained.",
       "No audible physical speaker, physical input, muted logical route, GPU/pixel/foreign mod/external server/anti-cheat/native-platform/release acceptance. Diagnostic screenshots not visually inspected."
     ]
-  }
+  },
+  "historical_baseline_notice": "This file preserves the initial 12-module/15-screen implementation scope and evidence, not current counts or pending routing status. Original own bounded routing and positioned HUD extension documented in sound-routing.json."
 }

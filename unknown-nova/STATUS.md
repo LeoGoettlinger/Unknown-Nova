@@ -1,3 +1,70 @@
+# Sound Detector: lokale Regeln, getrennte Routen und HUD-Ausbau
+
+Bestehendes Modul erweitert, **weiterhin 19 kanonische Einträge**, kein neues
+Donor-Framework. **`-` → Sound Detector → Einstellungen → Sound-Verlauf →
+Sound-Regeln**. Die Regeln ändern ausschließlich Novas Beobachtungen; sie schalten
+kein Modul ein und beeinflussen nicht Lautstärke, Abspielen oder Serverpakete.
+
+- Maximal **16 Regeln**: exakte Sound-ID oder ein Präfix mit genau einem
+  abschließenden `*`, z. B. `minecraft:block.chest.*`. Kein Regex, kein `*` mitten
+  im Muster und kein globales `*`. Muster maximal 160 Zeichen; Duplikate abgelehnt.
+- **Erste passende Regel gewinnt**, in sichtbarer Reihenfolge. Neue Regeln kommen
+  ans Ende; zum Ändern alte Regel entfernen und bewusst neu hinzufügen. Routen:
+  **HUD + Verlauf**, **Nur Verlauf**, **Nur HUD**, **Ignorieren**. Nicht passend:
+  weiterhin beide Routen. Regeln umgehen niemals vorhandene Reichweiten-,
+  Kategorie-, Welt-/Thread-, räumliche oder Audible-Range-Prüfungen.
+- Optionaler Mindestabstand pro Regel: **0 / 250 / 1.000 / 5.000 / 30.000 ms**.
+  Alle Sound-IDs und Positionen derselben Regel teilen ihn. Unterdrückte Ereignisse
+  fallen nicht zur nächsten Regel durch und verlängern die Sperre nicht.
+  Gruppierung nach Sound-ID/Blockposition innerhalb 250 ms bleibt separat bestehen.
+- Zwei unabhängig begrenzte RAM-Listen, **je maximal 32 Ereignisse**, gleicher
+  bestehender Ablauf 1–30 s. Nur-Verlauf-Ereignisse erscheinen nicht im HUD und
+  umgekehrt. Regeländerungen wirken auf **zukünftige** Wiedergabe; alte Einträge
+  laufen aus oder können über **Verlauf leeren** in beiden Routen gelöscht werden.
+- Verlaufsuche nach ID oder Blockkoordinaten, maximal 64 Suchzeichen. **Kopieren**
+  kopiert nur auf Klick die erfasste Sound-ID und abgerundete Wiedergabeposition;
+  veraltete/gelöschte Zeilen kopieren nicht plötzlich einen anderen Listeneintrag.
+  Kein automatischer Chat, Wegpunkt oder Datentransfer.
+- HUD in den normalen Moduleinstellungen separat ausblendbar, X/Y in Prozent,
+  1–6 Ereignisse, Blickrichtung links/rechts/vorne und optional sichtbare
+  Koordinaten. Gemeinsame geclippte `HudCards`-/`HudRules.panel`-Darstellung;
+  auch kleine Viewports bleiben begrenzt. F1 weiterhin von Vanilla delegiert.
+  Der vorhandene Vier-Karten-Drag-Editor wird hier **nicht** um eine fünfte Karte
+  erweitert; Sound-Positionierung erfolgt über seine eigenen X/Y-Felder.
+
+**Lebensdauer:** manuelles Ausschalten leert beide Verläufe und entfernt den
+Listener; Regeln bleiben innerhalb derselben Welt erhalten. Wiedereinschalten
+setzt Regelabstände zurück. **Jeder ClientLevel-/Weltwechsel (auch Nether),
+Disconnect und Neustart** leert Regeln und Verläufe. Anders als die Wegpunkte
+sind Soundregeln bewusst weltbezogen, nicht verbindungsübergreifend.
+Kein Dateispeicher, Backend oder automatisches Aktivieren.
+
+**Profile:** sechs zusätzliche normale Sound-Einstellungen (`hud`, `x-percent`,
+`y-percent`, `hud-rows`, `direction`, `coordinates`) können nur über bestehende
+explizite Nova-Profile gespeichert werden. Sound-IDs, Regeln, Koordinaten,
+Sperrzeiten, Suchtext und Verläufe werden nie ins Profil aufgenommen.
+Ältere Profile mit anderem Setting-Schlüsselsatz bleiben strikt abgelehnt;
+keine stille Teilmigration/Überschreibung. Kein Vollport des Donut-Detektors:
+kein Verursacher-/Spieler-/Basisnachweis, keine Soundunterdrückung,
+logischen stummen Ereignisse, Zonen/Vertrauenslisten/Chimes oder dauerhaften Logs.
+
+**Nachgewiesen:** lokal **59 Client-Quell- und 37 CI-Auswahlprüfungen** grün.
+Gemeinsamer [Lauf 49997045877](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49997045877)
+für `3fdb1cc`: **alle 9 ausgewählten Jobs erfolgreich**. Core: **217.132 Sound-
+Policy-/Rechenassertionen und 165 Profilverträge** (nicht so viele Gameplayfälle).
+Beide Fabric-/JAR-Builds, jeweils **30 native UI-Screens à 30 Frames und 438 echte
+Weltassertionen** grün. Die neuen Weltprüfungen verwenden echte Vanilla-Wiedergabe
+und einen unabhängigen Listener: Regel-UI, Nur-Verlauf/Nur-HUD/Ignorieren,
+Cooldown, Suche, ausdrücklich kopierte/stale abgewiesene Clipboardziele,
+Profilisolation, separate HUD-Abschaltung und Listener-/Weltwechselbereinigung.
+Beide abhängigen **Launcher-Welt- und Offline-Neustartpfade** ebenfalls erfolgreich;
+kein Ergebnis aus übersprungenen Jobs abgeleitet. Kein physischer Audiogeräte-/
+Eingabe-/Clipboard-/GPU-/Fremdservernachweis. Windows/macOS/Konto/Signierung und
+Gesamtproduktfreigabe bleiben offen.
+[Nachweise und Grenzen](../provenance/sound-routing.json).
+
+---
+
 # Eigene Sitzungs-Wegpunkte und World-Info-Navigation
 
 Über **`-` → Wegpunkte** oder **`/nova waypoints`**. Größerer eigener

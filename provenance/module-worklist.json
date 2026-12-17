@@ -31,7 +31,7 @@
     "auto-totem (guarded vanilla offhand swap only)",
     "auto-replenish (nonempty hotbar stacks only)",
     "zoom (held camera FOV division only)",
-    "sound-detector (local positional playback/history only)",
+    "sound-detector (local playback, bounded session routing, separate HUD/history, search/copy and positioned directional HUD)",
     "time-changer (camera visual environment only)",
     "light-debug (bounded loaded light histogram, merged into world-info)",
     "staff-detector (explicit session UUID watchlist; received PlayerInfo only)",
@@ -50,7 +50,7 @@
     "base-finder",
     "light-debug advanced source/geometry/denoise scanner",
     "block-esp",
-    "sound-detector logical routes/rules/attribution/advanced HUD",
+    "sound-detector logical muted-event routes, source attribution, zones/trust lists/chime/persistent logs",
     "freecam",
     "fly",
     "auto-builder",
@@ -82,7 +82,8 @@
     "clipped positionable World Info card with heading, local horizontal velocity and loaded biome ID",
     "stable shortest-duration-first status effects and optional ambient filter",
     "four-card HUD layout editor using existing percentage settings; deferred gesture commit, nudge/snap, center and bounded conflict-aware undo; same clipped live/sample card renderer",
-    "64-point PLAY-session waypoint book, explicit current-position mark/rename/filter/clipboard/revision-confirmed delete and selected-target World Info navigation; no new module/settings/persistence"
+    "64-point PLAY-session waypoint book, explicit current-position mark/rename/filter/clipboard/revision-confirmed delete and selected-target World Info navigation; no new module/settings/persistence",
+    "bounded first-match session sound routing, exact/trailing-prefix patterns, per-rule monotonic cooldowns, independent HUD/history paths, bounded history search/stable explicit coordinate copy and normalized clipped directional sound HUD"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
   "additional_donor": {

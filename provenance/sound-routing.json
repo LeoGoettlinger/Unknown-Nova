@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "canonical_id": "sound-detector",
+  "implementation_commit": "3fdb1cc8c1cbf8a65f57ef4198c6531184f35e1a",
+  "origin": "Original independent Nova implementation extending existing Donut-inspired local playback subset. No donor code/assets/framework, audio mutation, packet hook or backend added.",
+  "historical_baseline": "sound-detector.json",
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_setting_keys": [
+    "hud",
+    "x-percent",
+    "y-percent",
+    "hud-rows",
+    "direction",
+    "coordinates"
+  ],
+  "session_bounds": {
+    "rules": 16,
+    "pattern_characters": 160,
+    "history_filter_characters": 64,
+    "entries_per_route": 32,
+    "routes": 2,
+    "rule_cooldown_millis_choices": [
+      0,
+      250,
+      1000,
+      5000,
+      30000
+    ]
+  },
+  "semantics": [
+    "First matching exact or trailing-star prefix rule chooses BOTH/HISTORY/HUD/IGNORE. No regex or arbitrary wildcard, duplicate patterns rejected. Unmatched accepted sound defaults to BOTH.",
+    "Existing thread/world/category/LINEAR/relative/range/audible checks remain before rules. Rules never influence Vanilla audio, cause attribution or bypass delivery limits.",
+    "Cooldown is per rule, shared across sound IDs/locations, monotonic/wrap-aware. Suppressed events do not fall through or extend cooldown. Changing rules does not retroactively remove old observations.",
+    "Two bounded independently grouped/expiring stores; clear empties both. HUD toggle controls rendering, not collection or history.",
+    "Stable captured rule removal IDs and captured entry copy. Copy rechecks membership/lifetime; no index-based stale target replacement.",
+    "Manual disable retains rules in same world but clears both histories/cooldowns and removes listener. World replacement including dimension, disconnect and process end discard session rules.",
+    "HUD uses shared clipped normalized geometry and card renderer; separate existing settings screen, not a fifth drag-editor card.",
+    "Only six ordinary HUD settings join strict explicit profiles; no rule/event coordinates, cooldowns or filter serialization. Old incompatible profile layouts are rejected, not silently migrated."
+  ],
+  "validation": {
+    "local_source_tests": 59,
+    "local_ci_policy_tests": 37,
+    "run": 49997045877,
+    "status": "SUCCESS",
+    "scope": "SoundContracts/ProfileContracts, both target Fabric/JAR/native/world paths and dependent native launcher-world/offline restarts. No unrelated three-OS/frontend/CDN/account/release matrix.",
+    "selected_jobs": 9,
+    "skipped_jobs": [
+      "distribution-smoke (not impacted)"
+    ],
+    "core": {
+      "job": 154114302778,
+      "status": "SUCCESS",
+      "contracts": {
+        "SoundContracts": 217132,
+        "ProfileContracts": 165
+      },
+      "note": "Mostly generated range and yaw combinations plus bounded rule/history and filesystem/profile policies; not that many independent gameplay cases."
+    },
+    "builds": {
+      "26.2": {
+        "job": 154114738926,
+        "status": "SUCCESS"
+      },
+      "26.3": {
+        "job": 154114738902,
+        "status": "SUCCESS"
+      }
+    },
+    "standalone": {
+      "26.2": {
+        "job": 154115177799,
+        "status": "SUCCESS",
+        "native_screens": 30,
+        "real_frames_per_screen": 30,
+        "world_assertions": 438,
+        "new_markers": [
+          "UNKNOWN_NOVA_SOUND_RULES_SCREEN_PASS",
+          "UNKNOWN_NOVA_SOUND_ROUTES_WORLD_PASS"
+        ]
+      },
+      "26.3": {
+        "job": 154115177812,
+        "status": "SUCCESS",
+        "native_screens": 30,
+        "real_frames_per_screen": 30,
+        "world_assertions": 438,
+        "new_markers": [
+          "UNKNOWN_NOVA_SOUND_RULES_SCREEN_PASS",
+          "UNKNOWN_NOVA_SOUND_ROUTES_WORLD_PASS"
+        ]
+      }
+    },
+    "launcher_world": {
+      "26.2": {
+        "job": 154115177790,
+        "status": "SUCCESS",
+        "production_install_and_world_step": "SUCCESS",
+        "offline_restart_world_step": "SUCCESS"
+      },
+      "26.3": {
+        "job": 154115177768,
+        "status": "SUCCESS",
+        "production_install_and_world_step": "SUCCESS",
+        "offline_restart_world_step": "SUCCESS"
+      }
+    },
+    "evidence_method": "Read standalone native/world PASS markers with full assertion counts from check annotations and actual production-install/world plus offline-restart step conclusions for both launcher jobs. No absent/skipped output is treated as proof. Linux/Xvfb and disposable local worlds only."
+  },
+  "remaining": [
+    "Donut logical/muted-event routes, source identity, zones/trust lists/chimes/persistent logging and rule import/export remain absent.",
+    "Physical audio/clipboard/input/GPU/pixel acceptance, external-server/anti-cheat parity, Windows/macOS/accounts/signing/release gates not proven."
+  ]
+}
