@@ -322,7 +322,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
         world.getServer().runCommand("tp @a 0.5 200 0.5");context.waitFor(client->client.player.blockPosition().equals(new net.minecraft.core.BlockPos(0,200,0)));
         System.out.println("UNKNOWN_NOVA_RESPAWN_WORLD_PASS: two real vanilla deaths, configured delay, manual cancellation then exactly one automatic request and authoritative living confirmation; no hardcore-world/physical focus/external-server or release proof");
     }
-    private void testProfileUpgrades(){
+    private void testProfileUpgrades()throws java.io.IOException{
         stage="explicit-profile-upgrade-live-module-and-timer-isolation";
         String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
         var root=FabricLoader.getInstance().getConfigDir().resolve("unknown-nova/profiles");
