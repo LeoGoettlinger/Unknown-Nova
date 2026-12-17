@@ -69,5 +69,6 @@
       "26.2": 154090436358,
       "26.3": 154090436368
     }
-  }
+  },
+  "historical_baseline_notice": "Preserved original four-card editor implementation/evidence and original limits. Current optional grid/card snapping and guide behavior/evidence are in hud-alignment.json; old no-grid limit is historical."
 }

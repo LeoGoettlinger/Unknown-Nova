@@ -1,3 +1,62 @@
+# HUD Layout: Raster, Kartenausrichtung und Hilfslinien
+
+**`-` → HUD Layout** oder **`/nova hud`**. Der bestehende Editor für **World Info,
+Status HUD, TNT Timer und Break Progress** erhält zusätzliche, ausdrücklich lokale
+Ausrichthilfen. Weiterhin **19 Module**, keine neuen Profil-/Settingfelder.
+
+- **Raster: AUS / 8 / 16 / 32** zyklisch umschalten: Die linke obere Musterecke
+  wird beim Ziehen auf GUI-Pixelraster gelegt. AUS ist Standard. Grenzfälle bleiben
+  innerhalb der vorhandenen Bildschirmränder; ein nicht erreichbarer Rasterpunkt
+  wird nicht erzwungen. Pfeiltasten bleiben bewusst präzise: 1 GUI-Pixel, Shift 10.
+- **Karten: AUS / AN**, ebenfalls standardmäßig AUS: Bei Bewegung maximal sechs
+  GUI-Pixel magnetisch an Ränder/Mitten der drei anderen Musterkarten ausrichten.
+  Eigene linke/Mitte/rechte bzw. obere/Mitte/untere Anker werden mit deren Ankern
+  verglichen. Nächster erreichbarer Kandidat gewinnt; Gleichstand folgt stabiler
+  Karten-/Ankerreihenfolge. X und Y werden unabhängig gewählt. Überlappung bleibt
+  zulässig – keine Kollisionsvermeidung, Stapelautomatik oder automatische Abstände.
+- **Shift-Ziehen** behält ausschließlich die bisherige Bildschirm-Rand-/Mittehilfe
+  und übersteuert Raster **und** Karten. Ohne Shift haben passende Kartenanker
+  Vorrang vor Raster, sonst Raster oder freie Bewegung. Kleine Bewegungsbereiche
+  reduzieren die Magnetdistanz; angeklemmte Karten bleiben erreichbar.
+- Raster wird im Vorschauhintergrund angezeigt, passende Kartenanker als goldene
+  Hilfslinien während des Ziehens. Höchstens 256 Rasterlinien je Achse; auf extrem
+  großen logischen Bildschirmen nur eine ausgedünnte Rasterdarstellung. Das tatsächliche
+  Positionierungsraster bleibt unverändert. Marker sind keine Pixel-/Farbfreigabe.
+- **Bis Loslassen keine Settingänderung**; bloßes Anklicken quantisiert auch mit
+  aktiven Hilfen nichts. Rückgängig stellt die exakten vorherigen Prozentwerte
+  wieder her. Abbrechen, Resize, Fokusverlust, Kartenauswahl und Moduswechsel
+  verwerfen unvollständige Bewegungen ohne Rückschreibzugriff. Ändert sich eine
+  als Anker erfasste andere Mustergeometrie, wird die angefangene Kartengeste
+  ebenfalls verworfen, statt fremde Änderungen zu überschreiben.
+- Raster-/Kartenmodus gelten nur für diese Editorinstanz, werden nicht gespeichert
+  oder auf andere Screens/Profiles übertragen. Ausschließlich die bestehenden
+  Positionsprozente einer abgeschlossenen Bearbeitung können später ausdrücklich
+  im normalen Profil gespeichert werden. Kein Auto-Save oder Modul-Toggle.
+
+Die **Mustergrößen sind keine exakte Live-Inhaltsvorschau**: variable Effektzeilen,
+Koordinaten oder TNT-Daten können später eine andere Panelgröße ergeben. Der echte
+HUD-Renderer verwendet dieselben Prozentpositionen mit seiner eigenen aktuellen
+Größe. Progress-Timer und Sound-HUD bleiben in ihren bisherigen Editoren; deren
+Raster/Karten-Snapping, gemeinsame Skalierung, Schrift/Farben und Voll-HUD-Composer
+sind mit diesem Block **nicht** implementiert.
+
+**Nachgewiesen:** lokal **70 Quelltests und 39 CI-Auswahltests** grün.
+Gemeinsamer [Lauf 50128900756](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50128900756)
+für `a674624`: **alle 9 ausgewählten Jobs erfolgreich**, **23.218 View-Regelassertionen
+und 245 Profilverträge**, beide Fabric-/JAR-Builds, jeweils **32 native UI-Screens à
+30 Frames und 506 Weltassertionen**, beide abhängigen **Launcher-Welt-/Offline-
+Neustartpfade**. Die neuen Prüfungen umfassen native Raster-/Kartenmodusbuttons,
+Rastervorschau/-Release/-Undo, Klickpräzision, magnetische Hilfslinien,
+Ankeränderungs-/Moduswechsel-Abbruch, keine pending Profiländerung, echten
+Live-HUD-Verbrauch der übernommenen Prozente und exakte Rücknahme im Spiel.
+Generierte View-Assertions sind keine 23.218 Gameplayfälle. Der separate Launcher-
+Workflow `50128900953` prüfte nur die betroffene CI-Auswahl; übersprungene Frontend-/
+Plattformjobs sind kein neuer Produktnachweis. Kein physischer Eingabe-/Fokus-/
+GPU-/Pixelpass, keine Windows/macOS-/Konto-/Signierungs- oder Gesamtfreigabe.
+[Nachweise/Grenzen](../provenance/hud-alignment.json).
+
+---
+
 # Eigene ältere Nova-Profile ausdrücklich ergänzen
 
 **`-` → Profile → Transfer / Kopie → Nova ergänzen: AN**. Bestehende exakte

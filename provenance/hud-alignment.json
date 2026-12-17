@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "implementation_commit": "a674624741b3af8b7d53c16dcfeae8bae4cbb410",
+  "origin": "Original own Nova bounded geometry and editor extension; no donor code/assets/framework or network/backend introduced.",
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_keys": [],
+  "existing_cards": [
+    "world-info",
+    "status-hud",
+    "tnt-timer",
+    "break-progress"
+  ],
+  "access": [
+    "minus workspace HUD Layout",
+    "/nova hud"
+  ],
+  "semantics": [
+    "Editor-instance-only grid0/8/16/32 and cardSnap defaultfalse; no settings/profile schema additions. Existing positions only committed after release, explicit existing profiles for persistence.",
+    "Pure HudAlignment candidates bounded to16other panels/9anchor pairs per axis; editor passes3captured panels. Feasible nearest anchors within min(6,travel/4) logical pixels, stable supplied card then target/own anchor tie order.",
+    "Shift viewport edge/center anchors override both card/grid modes and retain existing distance gate. Otherwise card anchors first, then grid upper-left corner quantization, then bounded free movement. Independent axes; no collision detection/avoidance or spacing/layout engine.",
+    "Captured other-panel geometry is checked before drag/release/render; geometry change discards pending gesture. Own setting changes/window resize use existing transaction guard. Mode changes/Back/Escape/focus/selection/removal cancel without rollback writes.",
+    "Click-only exact percentages even when modes active; grid/card preview never writes settings. Existing bounded64 undo, external-value ownership check and exact prior-percentage restoration retained. Arrow nudge remains1pixel/Shift10, no magnetic quantization.",
+    "Bounded raster display max256lines/axis, adaptive thinning only presentation; magnetic anchor guides limited to one per axis. GUI logical pixels, not physical pixels.",
+    "Four explicit sample cards only; actual live content dimensions differ and consume percentages normally. No progress/sound editor changes."
+  ],
+  "validation": {
+    "source_tests": 70,
+    "ci_policy_tests": 39,
+    "run": 50128900756,
+    "status": "SUCCESS",
+    "scope": "Mapped HudAlignment to ViewContracts; shared placement consumer ProfileContracts, both builds/JAR/native UI/standalone world plus changed common launcher world/offline restart consumers. Policy-only launcher workflow also selected by shared CI selector update; no unrelated frontend/native3OS/CDN/account matrix claimed.",
+    "selected_jobs": 9,
+    "skipped_jobs": [
+      "distribution-smoke (not impacted)"
+    ],
+    "core": {
+      "job": 154570847740,
+      "status": "SUCCESS",
+      "contracts": {
+        "ViewContracts": 23218,
+        "ProfileContracts": 245
+      },
+      "note": "Generated platform-free FOV/light/HUD/alignment combinations, not this many gameplay cases."
+    },
+    "builds": {
+      "26.2": {
+        "job": 154571304070,
+        "status": "SUCCESS"
+      },
+      "26.3": {
+        "job": 154571303902,
+        "status": "SUCCESS"
+      }
+    },
+    "standalone": {
+      "26.2": {
+        "job": 154572102315,
+        "status": "SUCCESS",
+        "native_screens": 32,
+        "real_frames_per_screen": 30,
+        "world_assertions": 506
+      },
+      "26.3": {
+        "job": 154572102252,
+        "status": "SUCCESS",
+        "native_screens": 32,
+        "real_frames_per_screen": 30,
+        "world_assertions": 506
+      }
+    },
+    "launcher_world": {
+      "26.2": {
+        "job": 154572102214,
+        "status": "SUCCESS",
+        "production_install_and_world_step": "SUCCESS",
+        "offline_restart_world_step": "SUCCESS"
+      },
+      "26.3": {
+        "job": 154572102281,
+        "status": "SUCCESS",
+        "production_install_and_world_step": "SUCCESS",
+        "offline_restart_world_step": "SUCCESS"
+      }
+    },
+    "launcher_policy_workflow": {
+      "run": 50128900953,
+      "status": "SUCCESS",
+      "scope": "Only shared dependency-selector policy job selected; unchanged launcher UI, platform builds and target-feasibility jobs intentionally skipped, not new product evidence."
+    },
+    "evidence_method": "Verified whole run success and each selected job conclusion; read both target UNKNOWN_NOVA_HUD_ALIGNMENT_SCREEN_PASS / UNKNOWN_NOVA_HUD_ALIGNMENT_WORLD_PASS plus native/world total annotations, independently verified both launcher production-world and offline restart step conclusions. Skipped or absent jobs are not evidence."
+  },
+  "acceptance_limits": [
+    "Sample geometry only, not pixel-exact variable live content alignment; cards can overlap.",
+    "No Progress/Sound grid/card snapping, all-HUD composer/scale/appearance or persistent alignment preferences.",
+    "Physical input/focus/GPU/pixel appearance, Windows/macOS/accounts/signing/release and full product acceptance remain open."
+  ]
+}
