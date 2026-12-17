@@ -101,6 +101,16 @@ public final class ProfileContracts {
             byte[] comfortDefaults=display.manager.snapshot();rejects(()->display.manager.apply(preComfort));check(Arrays.equals(comfortDefaults,display.manager.snapshot()));
             comfort.set(false);bob.set(false);display.favorites.add("camera-comfort");byte[] wantedComfort=display.manager.snapshot();display.manager.save("comfort",false);
             comfort.reset();bob.reset();display.favorites.clear();display.manager.load("comfort");check(Arrays.equals(wantedComfort,display.manager.snapshot()));check(display.registry.state("camera-comfort")==ModuleRegistry.State.DISABLED);
+            var layout=new dev.unknownnova.core.features.combined.HudPlacement(hudX,hudY,228,88);
+            byte[] beforeLayout=display.manager.snapshot();var layoutKeys=ProfileCodec.decode(beforeLayout).keySet();
+            var card=layout.layout(600,400);check(layout.begin(600,400,card.x()+2,card.y()+2));
+            check(layout.move(600,400,0,0,false));check(Arrays.equals(beforeLayout,display.manager.snapshot()));
+            layout.cancel();check(Arrays.equals(beforeLayout,display.manager.snapshot()));
+            check(layout.begin(600,400,card.x()+2,card.y()+2));check(layout.finish(600,400,100000,100000,false));
+            check(ProfileCodec.decode(display.manager.snapshot()).keySet().equals(layoutKeys));
+            check(hudX.value()==100 && hudY.value()==100);display.manager.save("layout",false);
+            hudX.set(0d);hudY.set(0d);display.manager.load("layout");check(hudX.value()==100 && hudY.value()==100);
+            check(display.registry.state("status-hud")==ModuleRegistry.State.DISABLED);
             var fixture=new Fixture(temp.resolve("profiles"));var manager=fixture.manager;
             byte[] initial=manager.snapshot();check(Arrays.equals(initial,ProfileCodec.encode(ProfileCodec.decode(initial))));
             check(!Files.exists(temp.resolve("profiles"))); // Construction/snapshot has no disk side effect.

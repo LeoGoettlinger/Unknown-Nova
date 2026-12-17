@@ -2,6 +2,7 @@ package dev.unknownnova.core;
 
 import dev.unknownnova.core.features.combined.ViewRules;
 import dev.unknownnova.core.features.combined.HudRules;
+import dev.unknownnova.core.features.combined.HudPlacement;
 import java.util.Locale;
 
 public final class ViewContracts {
@@ -57,6 +58,33 @@ public final class ViewContracts {
         check(ViewRules.heading(Double.NaN).contains("nicht verfügbar"));check(ViewRules.heading(Double.POSITIVE_INFINITY).contains("nicht verfügbar"));
         check(ViewRules.horizontalSpeed(.3,.4).equals("Horizontal 0.500 B/Tick (~10.00 B/s)"));
         check(ViewRules.horizontalSpeed(Double.NaN,0).contains("nicht verfügbar"));check(ViewRules.horizontalSpeed(Double.MAX_VALUE,Double.MAX_VALUE).contains("nicht verfügbar"));
+        for(int width:new int[]{1,16,228,320,1920})for(int height:new int[]{1,24,88,240,1080}){
+            var x=Setting.decimal("x","X",37.7,0,100);var y=Setting.decimal("y","Y",62.3,0,100);
+            var drag=new HudPlacement(x,y,228,88);var b=drag.layout(width,height);
+            check(!drag.begin(width,height,-1,-1));check(drag.begin(width,height,b.x(),b.y()));
+            check(!drag.begin(width,height,b.x(),b.y()));check(drag.finish(width,height,b.x(),b.y(),true));
+            check(x.value()==37.7 && y.value()==62.3); // Shift click is not movement
+            check(drag.begin(width,height,b.x(),b.y()));check(drag.move(width,height,-1000,-1000,false));
+            check(x.value()==37.7 && y.value()==62.3);check(drag.x()==(width>228?0:37.7));check(drag.y()==(height>88?0:62.3));
+            drag.cancel();check(!drag.active() && drag.x()==37.7 && drag.y()==62.3);
+            check(drag.begin(width,height,b.x(),b.y()));check(drag.finish(width,height,100000,100000,false));
+            check(x.value()==(width>228?100:37.7));check(y.value()==(height>88?100:62.3));
+            var end=drag.layout(width,height);check(drag.begin(width,height,end.x(),end.y()));
+            x.set(15d);check(!drag.finish(width,height,0,0,false));check(x.value()==15d); // another owner edit wins
+            end=drag.layout(width,height);check(drag.begin(width,height,end.x(),end.y()));
+            check(!drag.move(width+1,height,0,0,false));check(!drag.active() && x.value()==15d);
+            x.set(37.7);y.set(62.3);drag.nudge(width,height,0,0);check(x.value()==37.7 && y.value()==62.3);
+        }
+        var px=Setting.decimal("x","X",10,0,100);var py=Setting.decimal("y","Y",10,0,100);
+        var gesture=new HudPlacement(px,py,228,88);var start=gesture.layout(600,400);
+        check(gesture.begin(600,400,start.x()+5,start.y()+5));
+        var center=HudRules.panel(600,400,228,88,50,50);
+        check(gesture.move(600,400,center.x()+7,center.y()+7,true));check(gesture.x()==50 && gesture.y()==50);
+        check(px.value()==10 && py.value()==10);gesture.nudge(600,400,10,10);check(px.value()==10 && py.value()==10);
+        check(gesture.finish(600,400,center.x()+7,center.y()+7,true));check(px.value()==50 && py.value()==50);
+        gesture.nudge(600,400,1,-1);var after=gesture.layout(600,400);check(after.x()==center.x()+1 && after.y()==center.y()-1);
+        try{gesture.begin(600,400,Double.NaN,0);throw new AssertionError("NaN pointer");}catch(IllegalArgumentException expected){checks++;}
+        try{gesture.nudge(600,400,Integer.MIN_VALUE,0);throw new AssertionError("Bad nudge");}catch(IllegalArgumentException expected){checks++;}
         System.out.println("PASS "+checks+" view policy assertions; generated FOV/light combinations, not gameplay scenarios");
     }
 }

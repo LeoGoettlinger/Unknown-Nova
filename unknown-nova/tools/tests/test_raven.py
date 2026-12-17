@@ -33,7 +33,7 @@ class RavenDisplayContracts(unittest.TestCase):
             self.assertEqual(list(Path(directory).iterdir()),[path])
     def test_passive_bounded_lifecycle_and_shared_render_path_are_explicit(self):
         source=(FABRIC/'main/java/dev/unknownnova/fabric/TelemetryModules.java').read_text()
-        for snippet in ('reads<ENTITY_BUDGET','reads++','entity.level()!=mc.level','HudRules.near','iterator.hasNext()','Suchlimit 256','finally{g.disableScissor();}','VanillaHudElements.CHAT','getFuse()','getDestroyStage()','isDestroying()','isCreative()','isSpectator()'):
+        for snippet in ('reads<ENTITY_BUDGET','reads++','entity.level()!=mc.level','HudRules.near','iterator.hasNext()','Suchlimit 256','HudCards.draw','VanillaHudElements.CHAT','getFuse()','getDestroyStage()','isDestroying()','isCreative()','isSpectator()'):
             self.assertIn(snippet,source)
         for forbidden in ('setHealth(','setSprinting(','setDamageValue(','destroyBlock(','sendCommand(','sendUnsignedCommand(','getChunk(','setRemainingFireTicks(','Thread(','new Socket','http://','https://'):
             self.assertNotIn(forbidden,source)
@@ -48,7 +48,7 @@ class RavenDisplayContracts(unittest.TestCase):
         native=(FABRIC/'smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
         for marker in ('UNKNOWN_NOVA_RAVEN_WORLD_PASS','options.keyAttack','minecraft:tnt','minecraft:cow','minecraft:item','isCurrentlyGlowing()','getFuse()','getActiveEffects()','actual disconnect clears telemetry data','both telemetry cards inherit vanilla F1 hide conditions'):
             self.assertIn(marker,world)
-        for marker in ('UNKNOWN_NOVA_RAVEN_SCREEN_PASS','TelemetryModules.IDS','raven-combined-display-settings','twenty-seven themed screens'):
+        for marker in ('UNKNOWN_NOVA_RAVEN_SCREEN_PASS','TelemetryModules.IDS','raven-combined-display-settings','twenty-eight themed screens'):
             self.assertIn(marker,native)
 
 if __name__=='__main__':unittest.main()

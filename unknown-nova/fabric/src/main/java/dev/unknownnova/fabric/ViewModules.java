@@ -31,6 +31,8 @@ final class ViewModules {
     private final KeyMapping zoomKey;
     private static volatile ViewModules owner;
     private int zoomSamples,hudFrames;
+    private HudRules.Panel lastInfoBounds;
+    HudRules.Panel infoBounds(){return lastInfoBounds;}
     ViewModules(ModuleRegistry registry) {
         this.registry=registry;
         zoomKey=KeyMappingHelper.registerKeyMapping(PlatformKeys.zoom());
@@ -42,14 +44,8 @@ final class ViewModules {
             List<String> lines=info.lines;
             if(!info.enabled || mc.level==null || mc.player==null || lines.isEmpty())return;
             hudFrames++;
-            int width=0;for(String line:lines)width=Math.max(width,mc.font.width(line));
-            var bounds=HudRules.panel(mc.getWindow().getGuiScaledWidth(),mc.getWindow().getGuiScaledHeight(),Math.min(320,width+16),lines.size()*12+16,info.x.value(),info.y.value());
-            g.enableScissor(bounds.x(),bounds.y(),bounds.x()+bounds.width(),bounds.y()+bounds.height());
-            try{
-                NovaTheme.rounded(g,bounds.x(),bounds.y(),bounds.width(),bounds.height(),5,NovaTheme.PANEL);
-                int y=bounds.y()+8;
-                for(String line:lines){g.text(mc.font,mc.font.plainSubstrByWidth(line,Math.max(1,bounds.width()-16)),bounds.x()+8,y,NovaTheme.TEXT);y+=12;}
-            }finally{g.disableScissor();}
+            var bounds=HudRules.panel(mc.getWindow().getGuiScaledWidth(),mc.getWindow().getGuiScaledHeight(),HudCards.width(mc.font,lines,true),HudCards.height(lines),info.x.value(),info.y.value());
+            lastInfoBounds=bounds;HudCards.draw(g,mc.font,bounds,lines,true);
         });
     }
     void closeRendering(){if(owner==this)owner=null;}
@@ -150,6 +146,6 @@ final class ViewModules {
             }else survey.clear();
             lines=List.copyOf(result);
         }
-        public void onDisable(){lines=List.of();survey.clear();cooldown=0;super.onDisable();}
+        public void onDisable(){lines=List.of();survey.clear();cooldown=0;lastInfoBounds=null;super.onDisable();}
     }
 }

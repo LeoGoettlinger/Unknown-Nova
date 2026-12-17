@@ -14,7 +14,7 @@ class ComfortContracts(unittest.TestCase):
         self.assertEqual(source.count('require=1'),2)
         for forbidden in ['send(','setHealth(','setDeltaMovement(','.options.','getChunk(']:self.assertNotIn(forbidden,source)
         view=(JAVA/'ViewModules.java').read_text()
-        for token in ['ViewRules.suppressMotion','finally{g.disableScissor();}','level.hasChunkAt(pos)?level.getBiome(pos)','ViewRules.heading','ViewRules.horizontalSpeed']:
+        for token in ['ViewRules.suppressMotion','HudCards.draw','level.hasChunkAt(pos)?level.getBiome(pos)','ViewRules.heading','ViewRules.horizontalSpeed']:
             self.assertIn(token,view)
     def test_bootstrap_expectation_keeps_view_group_and_entire_canonical_set(self):
         source=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()

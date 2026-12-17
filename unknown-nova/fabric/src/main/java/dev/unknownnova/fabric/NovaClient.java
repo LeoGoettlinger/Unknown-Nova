@@ -79,6 +79,9 @@ public final class NovaClient implements ClientModInitializer {
         })).then(literal("observe").executes(context -> {
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new ObservationScreen(new NovaScreen(modules,timers,profiles,sounds,observations),observations,0)));
             return 1;
+        })).then(literal("hud").executes(context -> {
+            Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new HudLayoutScreen(new NovaScreen(modules,timers,profiles,sounds,observations),modules)));
+            return 1;
         })).then(literal("profiles").executes(context -> {
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new ProfileScreen(new NovaScreen(modules,timers,profiles,sounds,observations),profiles)));
             return 1;

@@ -329,6 +329,20 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     check(lines.stream().anyMatch(line->line.startsWith("Nether XZ")),"overworld linked coordinates");
                     check(lines.stream().anyMatch(line->line.equals(dev.unknownnova.core.features.combined.ViewRules.light(client.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK,p.blockPosition()),client.level.getBrightness(net.minecraft.world.level.LightLayer.SKY,p.blockPosition())))),"HUD raw light matches actual client world");
                 });
+                stage="multi-hud-editor-actual-world-position-and-undo";
+                context.setScreen(()->new NovaScreen(nova.registry(),nova.timerFeature(),nova.profileFeatures()));
+                context.clickScreenButton("HUD Layout");context.waitForScreen(HudLayoutScreen.class);
+                context.clickScreenButton("Zentrieren");
+                context.waitFor(client->{var b=nova.viewFeatures().infoBounds();return b!=null && b.x()==Math.round((client.getWindow().getGuiScaledWidth()-b.width())/2d) && b.y()==Math.round((client.getWindow().getGuiScaledHeight()-b.height())/2d);});
+                context.runOnClient(client->{
+                    check(modules().state("world-info")==ModuleRegistry.State.ENABLED,"layout editor preserves already-active World Info");
+                    for(String id:TelemetryModules.IDS)check(modules().state(id)==ModuleRegistry.State.DISABLED,"layout samples never enable telemetry "+id);
+                    var b=nova.viewFeatures().infoBounds();check(b.x()>=0 && b.y()>=0 && b.x()+b.width()<=client.getWindow().getGuiScaledWidth() && b.y()+b.height()<=client.getWindow().getGuiScaledHeight(),"actual shared card renderer uses bounded editor position");
+                });
+                context.clickScreenButton("Rückgängig");context.clickScreenButton("Zurück");context.waitForScreen(NovaScreen.class);
+                context.setScreen(()->null);context.waitTicks(2);
+                context.runOnClient(client->check(nova.viewFeatures().infoBounds().x()==4,"editor undo restores original actual left margin without toggling HUD"));
+                System.out.println("UNKNOWN_NOVA_HUD_LAYOUT_WORLD_PASS: actual world navigation/editor center/undo, live shared card render bounds, preserves active World Info and disabled telemetry; no auto-save/physical/pixel acceptance");
                 context.takeScreenshot("nova-world-info-hud");
                 context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitTicks(2);
                 int hiddenFrames=context.computeOnClient(client->nova.viewFeatures().hudFrames());context.waitTicks(4);

@@ -67,6 +67,9 @@ class ImpactContracts(unittest.TestCase):
         self.selected('provenance/environment-features.json',flags=['source'])
     def test_retired_raven_archive_does_not_restart_unrelated_suites(self):
         self.selected('raven-bS-master.zip',flags=['source'])
+    def test_multi_hud_placement_runs_view_profile_and_real_render_consumers(self):
+        plan=self.selected('unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/HudPlacement.java',flags=['source','core','fabric','runtime','runtime_world'])
+        self.assertEqual(plan['contracts'],['ViewContracts','ProfileContracts'])
     def test_raven_display_policies_include_profiles_but_not_launcher(self):
         plan=self.selected('unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/HudRules.java',flags=['source','core','fabric','runtime','runtime_world'])
         self.assertEqual(plan['contracts'],['ViewContracts','ProfileContracts'])

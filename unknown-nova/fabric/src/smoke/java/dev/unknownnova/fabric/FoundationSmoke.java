@@ -124,6 +124,43 @@ public final class FoundationSmoke implements ClientModInitializer {
             try(var paths=java.nio.file.Files.walk(root)){for(var path:paths.sorted(java.util.Comparator.reverseOrder()).toList())java.nio.file.Files.deleteIfExists(path);}
         }
     }
+    private void testHudLayout(net.minecraft.client.Minecraft client)throws Exception{
+        stage="multi-hud-native-gesture-transactions";
+        byte[] initial=nova.profileFeatures().snapshot();
+        try{
+            press(workspace,"HUD Layout");
+            if(!(client.gui.screen() instanceof HudLayoutScreen))throw new IllegalStateException("Workspace HUD navigation");
+            var editor=(HudLayoutScreen)client.gui.screen();
+            for(String id:HudLayoutScreen.IDS){
+                String title=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow().title();
+                if(!button(editor,"Anzeige: "+title).visible)throw new IllegalStateException("HUD selector cycle");
+                press(editor,"Zentrieren");setSetting(id,"hud-x",37.7d);setSetting(id,"hud-y",62.3d);
+                var initialBounds=editor.selectedBounds();
+                editor.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT,0,0));
+                if(editor.width>initialBounds.width()+8 && editor.selectedBounds().x()!=initialBounds.x()+1)throw new IllegalStateException("HUD arrow pixel step");
+                press(editor,"Rückgängig");
+                byte[] before=nova.profileFeatures().snapshot();var b=editor.selectedBounds();
+                double x=b.x()+b.width()/2d,y=Math.max(56,Math.min(editor.height-30,b.y()+b.height()/2d));
+                if(!editor.mouseClicked(pointer(x,y,0),false) || !editor.mouseReleased(pointer(x,y,0)))throw new IllegalStateException("HUD native click handlers");
+                if(!java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("HUD click-only precision drift");
+                editor.mouseClicked(pointer(x,y,0),false);editor.mouseDragged(pointer(-100,-100,0),-100,-100);
+                if(!java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("Unfinished HUD drag leaked to profile");
+                editor.mouseReleased(pointer(-100,-100,0));
+                var moved=editor.selectedBounds();
+                if(moved.x()!=Math.min(4,(editor.width-moved.width())/2) || moved.y()!=Math.min(4,(editor.height-moved.height())/2))throw new IllegalStateException("HUD release not clamped");
+                press(editor,"Rückgängig");if(!java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("HUD undo didn't preserve profile bytes");
+                b=editor.selectedBounds();x=b.x()+b.width()/2d;y=Math.max(56,Math.min(editor.height-30,b.y()+b.height()/2d));
+                editor.mouseClicked(pointer(x,y,0),false);editor.mouseDragged(pointer(100000,100000,0),1,1);
+                editor.resize(editor.width,editor.height);
+                if(editor.mouseReleased(pointer(100000,100000,0)) || !java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("HUD resize didn't cancel pending gesture");
+                editor.mouseClicked(pointer(x,y,0),false);editor.mouseDragged(pointer(100000,100000,0),1,1);editor.onClose();
+                if(client.gui.screen()!=workspace || !java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("HUD Back lost parent or committed pending gesture");
+                client.gui.setScreen(editor);press(editor,"Anzeige: "+title);
+            }
+            for(String id:IDS)if(modules.state(id)!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("HUD editor enabled module");
+            System.out.println("UNKNOWN_NOVA_HUD_LAYOUT_SCREEN_PASS: four sample cards, workspace navigation, actual native click/drag/release/buttons, no pending profile writes, bounded release/undo, resize and Back cancellation; no activation, synthetic input not physical/pixel acceptance");
+        }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
+    }
     @Override public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(client->{
             if(done)return;
@@ -241,6 +278,9 @@ public final class FoundationSmoke implements ClientModInitializer {
                     String id=phase==21?"player-esp":phase==25?"camera-comfort":TelemetryModules.IDS.get(phase-22);
                     var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();
                     screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);phase++;
+                }else if(phase==26){
+                    testHudLayout(client);
+                    stage="multi-hud-layout-sample-render";screen=new HudLayoutScreen(workspace,modules);client.gui.setScreen(screen);phase++;
                 }else{
                     stage="no-world-feature-lifecycle";
                     for(String id:IDS){
@@ -294,7 +334,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: nineteen canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
                     System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: nineteen canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, twenty-seven themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, twenty-eight themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

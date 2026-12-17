@@ -28,13 +28,9 @@ final class TelemetryModules {
             if(mc.level==null || mc.player==null)return;
             for(var panel:panels){
                 var lines=panel.lines;if(!panel.active || lines.isEmpty())continue;
-                var b=HudRules.panel(mc.getWindow().getGuiScaledWidth(),mc.getWindow().getGuiScaledHeight(),228,lines.size()*12+16,panel.x.value(),panel.y.value());
+                var b=HudRules.panel(mc.getWindow().getGuiScaledWidth(),mc.getWindow().getGuiScaledHeight(),HudCards.width(mc.font,lines,false),HudCards.height(lines),panel.x.value(),panel.y.value());
                 panel.frames++;
-                g.enableScissor(b.x(),b.y(),b.x()+b.width(),b.y()+b.height());
-                try{
-                    NovaTheme.rounded(g,b.x(),b.y(),b.width(),b.height(),6,NovaTheme.PANEL);
-                    for(int i=0;i<lines.size();i++)g.text(mc.font,mc.font.plainSubstrByWidth(lines.get(i),Math.max(1,b.width()-16)),b.x()+8,b.y()+8+i*12,i==0?NovaTheme.TEXT:NovaTheme.MUTED);
-                }finally{g.disableScissor();}
+                HudCards.draw(g,mc.font,b,lines,false);
             }
         });
     }

@@ -48,7 +48,7 @@ final class NovaScreen extends Screen {
         search.setValue(query);
         search.setHint(Component.literal("Suche: Modul, Kategorie, Einstellung …"));
         search.setResponder(value -> { query = value; page = 0; refreshRows(); });
-        int step = Math.max(14, Math.min(24, (height - 96) / (Category.values().length + (profiles == null ? 2 : 3))));
+        int step = Math.max(14, Math.min(24, (height - 122) / (Category.values().length + (profiles == null ? 2 : 3))));
         addRenderableWidget(Button.builder(Component.literal("Alle Module"), b -> { category = null; favoritesOnly = false; page = 0; refreshRows(); }).bounds(10, 50, side - 20, step - 2).build());
         addRenderableWidget(Button.builder(Component.literal("★ Favoriten"), b -> { favoritesOnly = !favoritesOnly; page = 0; refreshRows(); }).bounds(10, 50 + step, side - 20, step - 2).build());
         int y = 50 + step * 2;
@@ -57,6 +57,7 @@ final class NovaScreen extends Screen {
         }
         previous = addRenderableWidget(Button.builder(Component.literal("Zurück"), b -> { if (page > 0) page--; refreshRows(); }).bounds(side + 12, height - 52, 72, 20).build());
         next = addRenderableWidget(Button.builder(Component.literal("Weiter"), b -> { page++; refreshRows(); }).bounds(Math.max(side + 88, width - 84), height - 52, 72, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("HUD Layout"),b->minecraft.gui.setScreen(new HudLayoutScreen(this,modules))).bounds(10,height-76,side-20,20).build());
         if(profiles!=null)addRenderableWidget(Button.builder(Component.literal("Profile"),b->minecraft.gui.setScreen(new ProfileScreen(this,profiles))).bounds(10,height-52,side-20,20).build());
         refreshRows();
         setInitialFocus(search);
