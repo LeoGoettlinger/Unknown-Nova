@@ -22,6 +22,7 @@ final class ViewModules {
     static final List<String> IDS=List.of("zoom","world-info","camera-comfort");
     private final Minecraft mc=Minecraft.getInstance();
     private final ModuleRegistry registry;
+    private final WaypointService waypoints;
     private final Comfort comfort=new Comfort();
     private int hurtSuppressed,bobSuppressed;
     int hurtSuppressed(){return hurtSuppressed;}
@@ -33,8 +34,8 @@ final class ViewModules {
     private int zoomSamples,hudFrames;
     private HudRules.Panel lastInfoBounds;
     HudRules.Panel infoBounds(){return lastInfoBounds;}
-    ViewModules(ModuleRegistry registry) {
-        this.registry=registry;
+    ViewModules(ModuleRegistry registry,WaypointService waypoints) {
+        this.registry=registry;this.waypoints=waypoints;
         zoomKey=KeyMappingHelper.registerKeyMapping(PlatformKeys.zoom());
         registry.register(zoom);registry.register(info);registry.register(comfort);
     }
@@ -126,6 +127,7 @@ final class ViewModules {
                 result.add(ViewRules.linkedPosition(p.getX(),p.getZ(),level.dimension().equals(Level.NETHER)));
             // Never load/request a chunk for a HUD read; values are raw client light, not spawn prediction.
             if(light.value() && level.hasChunkAt(pos))result.add(ViewRules.light(level.getBrightness(LightLayer.BLOCK,pos),level.getBrightness(LightLayer.SKY,pos)));
+            result.addAll(waypoints.hud());
             if(diagnostics.value()){
                 if(!survey.centeredAt(pos.getX(),pos.getY(),pos.getZ(),radius.value())){survey.begin(pos.getX(),pos.getY(),pos.getZ(),radius.value());cooldown=0;}
                 else if(!survey.collecting() && ++cooldown>=20){survey.begin(pos.getX(),pos.getY(),pos.getZ(),radius.value());cooldown=0;}

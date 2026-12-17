@@ -3,13 +3,51 @@ package dev.unknownnova.core;
 import dev.unknownnova.core.features.combined.ViewRules;
 import dev.unknownnova.core.features.combined.HudRules;
 import dev.unknownnova.core.features.combined.HudPlacement;
+import dev.unknownnova.core.features.combined.WaypointBook;
 import java.util.Locale;
 
 public final class ViewContracts {
     private static int checks;
     private static void check(boolean valid){checks++;if(!valid)throw new AssertionError("View contract "+checks);}
     private static void invalid(double factor){try{ViewRules.zoom(90,true,factor);throw new AssertionError("Accepted factor");}catch(IllegalArgumentException expected){checks++;}}
-    public static void main(String[] args){
+    private static void bad(Runnable operation){try{operation.run();throw new AssertionError("Accepted invalid waypoint");}catch(IllegalArgumentException expected){checks++;}}
+    private static void navigation()throws Exception{
+        var book=new WaypointBook();check(book.points().isEmpty() && book.selected().isEmpty());
+        for(String name:new String[]{null,""," ","bad\nname","\rname","§color","<tag>","a".repeat(33),"a\u202eb"})bad(()->book.add(name,"minecraft:overworld",0,64,0));
+        for(String dim:new String[]{"Overworld","minecraft:","a:b c","a:b\n","x".repeat(129)})bad(()->book.add("Name",dim,0,0,0));
+        bad(()->book.add("TooFar","minecraft:overworld",Integer.MIN_VALUE,0,0));
+        bad(()->book.add("TooFar","minecraft:overworld",0,30000001,0));
+        var home=book.add(" Höhle 1 ","minecraft:overworld",-12,64,-31);check(home.name().equals("Höhle 1"));
+        var nether=book.add("Höhle 1","minecraft:the_nether",2,70,3);
+        bad(()->book.add("HÖHLE 1","minecraft:overworld",99,1,99));
+        book.select(home.id());check(book.selected().orElseThrow().equals(home));
+        var snapshot=book.points();try{snapshot.clear();throw new AssertionError("Mutable book snapshot");}catch(UnsupportedOperationException expected){checks++;}
+        long revision=book.revision();book.rename(home.id(),"Lager");check(!book.remove(home.id(),revision));
+        check(book.selected().orElseThrow().name().equals("Lager") && snapshot.getFirst().name().equals("Höhle 1"));
+        book.select(nether.id());bad(()->book.rename(nether.id(),"bad/name"));
+        check(book.filter("LAGER","minecraft:overworld").size()==1 && book.filter("","minecraft:the_nether").size()==1 && book.filter("-12",null).size()==1);
+        bad(()->book.filter("x".repeat(65),null));bad(()->book.select(999));
+        check(book.remove(nether.id(),book.revision()) && book.selected().isEmpty());
+        book.unselect();long oldId=home.id();book.clear();check(book.points().isEmpty() && book.selected().isEmpty());
+        var after=book.add("New session","minecraft:overworld",0,0,0);check(after.id()>oldId);
+        for(int i=1;i<64;i++)book.add("Point "+i,"minecraft:overworld",i,0,i);
+        bad(()->book.add("overflow","minecraft:overworld",0,0,0));check(book.points().size()==64);
+        var failed=new java.util.concurrent.atomic.AtomicReference<Throwable>();var thread=new Thread(()->{try{book.points();}catch(Throwable error){failed.set(error);}});thread.start();thread.join();check(failed.get() instanceof IllegalStateException);
+        var east=new WaypointBook.Point(1,"East","minecraft:overworld",10,67,0);
+        var route=WaypointBook.route(east,"minecraft:overworld",.5,64,.5,0);
+        check(route.horizontal()==10 && route.vertical()==3 && Math.abs(route.direct()-Math.sqrt(109))<1e-9);
+        check(route.bearing()==-90 && route.turn()==-90 && WaypointBook.routeText(route).endsWith("90° links"));
+        check(WaypointBook.route(east,"minecraft:overworld",.5,64,.5,-90).turn()==0);
+        check(WaypointBook.routeText(WaypointBook.route(east,"minecraft:overworld",10.5,64,.5,123)).endsWith("XZ erreicht"));
+        bad(()->WaypointBook.route(east,"minecraft:the_nether",0,0,0,0));bad(()->WaypointBook.route(east,"minecraft:overworld",Double.NaN,0,0,0));
+        bad(()->WaypointBook.route(east,"minecraft:overworld",0,0,0,Double.POSITIVE_INFINITY));
+        for(int yaw=-720;yaw<=720;yaw++){
+            var r=WaypointBook.route(east,"minecraft:overworld",.5,64,.5,yaw);check(r.turn()>=-180 && r.turn()<180);check(Double.isFinite(r.direct()));
+        }
+        check(WaypointBook.clipboard(east).equals("minecraft:overworld 10 67 0 · East"));
+    }
+    public static void main(String[] args)throws Exception{
+        navigation();
         for(int fov=1;fov<=179;fov++)for(int factor=1;factor<=16;factor++){
             check(ViewRules.zoom(fov,false,factor)==fov);
             float zoom=ViewRules.zoom(fov,true,factor);

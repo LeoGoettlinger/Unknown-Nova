@@ -169,7 +169,7 @@ public final class FoundationSmoke implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client->{
             if(done)return;
             try {
-                // 28 screens still require 30 real extracted frames EACH. Software render speed
+                // 29 screens still require 30 real extracted frames EACH. Software render speed
                 // is not tied to client ticks; keep a bounded 120s tick budget plus CI wall deadline.
                 if(++ticks>2400)throw new IllegalStateException("Smoke tick deadline, screen="+(client.gui.screen()==null?"null":client.gui.screen().getClass().getSimpleName()));
                 if(ticks<40)return;
@@ -182,7 +182,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                 if(phase==-1){
                     if(client.gui.screen() instanceof NovaScreen opened){
                         workspace=opened;screen=opened;frames=0;phase=0;
-                        var layoutButton=button(workspace,"HUD Layout");
+                        var layoutButton=button(workspace,"Wegpunkte");
                         for(var category:dev.unknownnova.core.Category.values()){
                             var categoryButton=button(workspace,category.name());
                             if(categoryButton.getY()+categoryButton.getHeight()>layoutButton.getY())throw new IllegalStateException("HUD navigation overlaps sidebar category at actual viewport");
@@ -205,7 +205,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     phase=-1;screen=null;return; // Vanilla first-start onboarding may replace a screen.
                 }
                 if(frames<30)return;
-                if(screen instanceof ModuleSettingsScreen || screen instanceof ObservationScreen || screen instanceof ProfileTransferScreen){
+                if(screen instanceof ModuleSettingsScreen || screen instanceof ObservationScreen || screen instanceof ProfileTransferScreen || screen instanceof WaypointScreen){
                     var widgets=screen.children().stream().filter(net.minecraft.client.gui.components.AbstractWidget.class::isInstance).map(net.minecraft.client.gui.components.AbstractWidget.class::cast).toList();
                     for(int i=0;i<widgets.size();i++){
                         var a=widgets.get(i);if(!a.visible)continue;
@@ -292,6 +292,13 @@ public final class FoundationSmoke implements ClientModInitializer {
                 }else if(phase==26){
                     testHudLayout(client);
                     stage="multi-hud-layout-sample-render";screen=new HudLayoutScreen(workspace,modules);client.gui.setScreen(screen);phase++;
+                }else if(phase==27){
+                    stage="waypoint-no-world-navigation-and-screen";
+                    press(workspace,"Wegpunkte");screen=client.gui.screen();
+                    if(!(screen instanceof WaypointScreen) || button(screen,"Hier markieren").active || button(screen,"Bestätigen").active)throw new IllegalStateException("No-world waypoints must not mark/confirm");
+                    if(screen.children().stream().filter(EditBox.class::isInstance).count()!=2 || !nova.waypointFeatures().book().points().isEmpty())throw new IllegalStateException("No-world waypoint state/fields");
+                    System.out.println("UNKNOWN_NOVA_WAYPOINT_SCREEN_PASS: actual workspace navigation, empty world-bound book, two bounded fields and disabled mark/confirm without world; no module activation or physical/pixel approval");
+                    phase++;
                 }else{
                     stage="no-world-feature-lifecycle";
                     for(String id:IDS){
@@ -345,7 +352,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: nineteen canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
                     System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: nineteen canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, twenty-eight themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, twenty-nine themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

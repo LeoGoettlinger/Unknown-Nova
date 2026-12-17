@@ -20,6 +20,8 @@ public final class NovaClient implements ClientModInitializer {
     private final ProgressTimerModule timers = new ProgressTimerModule();
     private dev.unknownnova.core.profiles.ProfileManager profiles;
     dev.unknownnova.core.profiles.ProfileManager profileFeatures() { return profiles; }
+    private WaypointService waypoints;
+    WaypointService waypointFeatures(){return waypoints;}
     private TelemetryModules telemetry;
     TelemetryModules telemetryFeatures(){return telemetry;}
     private ObservationModules observations;
@@ -47,7 +49,8 @@ public final class NovaClient implements ClientModInitializer {
         utilities = new UtilityModules(modules); utilities.installRendering();
         visuals = new VisualModules(modules); visuals.installRendering();
         inventory = new InventoryModules(modules);
-        views = new ViewModules(modules); views.installRendering();
+        waypoints = new WaypointService();
+        views = new ViewModules(modules,waypoints); views.installRendering();
         sounds = new SoundDetectorModule(modules); sounds.installHud();
         time = new TimeChangerModule(modules); time.installRendering();
         observations = new ObservationModules(modules);
@@ -69,7 +72,7 @@ public final class NovaClient implements ClientModInitializer {
             inventory.beginTick();
             modules.tick();
         });
-        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { modules.close(); observations.worldChanged(); utilities.closeRendering(); visuals.closeRendering(); views.closeRendering(); time.closeRendering(); });
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { modules.close(); waypoints.close(); observations.worldChanged(); utilities.closeRendering(); visuals.closeRendering(); views.closeRendering(); time.closeRendering(); });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(literal("nova").executes(context -> {
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new NovaScreen(modules, timers,profiles,sounds,observations)));
             return 1;
@@ -81,6 +84,9 @@ public final class NovaClient implements ClientModInitializer {
             return 1;
         })).then(literal("hud").executes(context -> {
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new HudLayoutScreen(new NovaScreen(modules,timers,profiles,sounds,observations),modules)));
+            return 1;
+        })).then(literal("waypoints").executes(context -> {
+            Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new WaypointScreen(new NovaScreen(modules,timers,profiles,sounds,observations),waypoints)));
             return 1;
         })).then(literal("profiles").executes(context -> {
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new ProfileScreen(new NovaScreen(modules,timers,profiles,sounds,observations),profiles)));

@@ -88,6 +88,51 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
         });
         context.runOnClient(client->{check(client.player.getInventory().getSelectedSlot()==0,"selected slot preserved");check(client.player.inventoryMenu.getCarried().isEmpty(),"client cursor unchanged");});
     }
+    private void waypointField(String field,String value){context.runOnClient(client->client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.EditBox.class::isInstance).map(net.minecraft.client.gui.components.EditBox.class::cast).filter(box->box.getMessage().getString().equals(field)).findFirst().orElseThrow().setValue(value));}
+    private void testWaypoints(){
+        stage="session-waypoint-mark-rename-filter-copy-confirm-and-hud";
+        byte[] profileBefore=context.computeOnClient(client->nova.profileFeatures().snapshot());
+        String clipboardBefore=context.computeOnClient(client->client.keyboardHandler.getClipboard());
+        try{
+            context.setScreen(()->new NovaScreen(nova.registry(),nova.timerFeature(),nova.profileFeatures()));context.clickScreenButton("Wegpunkte");context.waitForScreen(WaypointScreen.class);
+            waypointField("Wegpunktname","CI Camp");context.clickScreenButton("Hier markieren");
+            long first=context.computeOnClient(client->nova.waypointFeatures().book().selected().orElseThrow().id());
+            context.runOnClient(client->{
+                var service=nova.waypointFeatures();var point=service.book().selected().orElseThrow();var pos=client.player.blockPosition();
+                check(service.ready() && service.book().points().size()==1 && point.name().equals("CI Camp"),"actual mark button creates one selected session point");
+                check(point.x()==pos.getX() && point.y()==pos.getY() && point.z()==pos.getZ() && point.dimension().equals(client.level.dimension().identifier().toString()),"waypoint captures authoritative received local block and dimension");
+                check(java.util.Arrays.equals(profileBefore,nova.profileFeatures().snapshot()),"waypoint coordinates and selection never enter explicit Nova profiles");
+                check(modules().state("world-info")==ModuleRegistry.State.ENABLED,"mark preserves active World Info without toggling");
+                for(String id:TelemetryModules.IDS)check(modules().state(id)==ModuleRegistry.State.DISABLED,"mark never enables telemetry "+id);
+            });
+            context.clickScreenButton("Ziel kopieren");
+            context.runOnClient(client->check(client.keyboardHandler.getClipboard().equals(dev.unknownnova.core.features.combined.WaypointBook.clipboard(nova.waypointFeatures().book().selected().orElseThrow())),"explicit native clipboard action copies dimension/coordinates/name, not a command"));
+            waypointField("Wegpunktname","CI Renamed");context.clickScreenButton("Umbenennen");
+            context.runOnClient(client->check(nova.waypointFeatures().book().selected().orElseThrow().id()==first && nova.waypointFeatures().book().selected().orElseThrow().name().equals("CI Renamed"),"rename retains stable selected waypoint ID"));
+            waypointField("Wegpunkte filtern","missing");
+            context.runOnClient(client->check(client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).noneMatch(b->b.getMessage().getString().contains("CI Renamed")),"actual filter hides nonmatching point rows"));
+            waypointField("Wegpunkte filtern","Renamed");
+            context.runOnClient(client->check(client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).anyMatch(b->b.getMessage().getString().contains("CI Renamed")),"actual filter restores matching stable point row"));
+            context.clickScreenButton("Ziel löschen …");waypointField("Wegpunktname","Changed pending");
+            context.runOnClient(client->check(!client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Bestätigen")).findFirst().orElseThrow().active,"editing discards destructive waypoint preview"));
+            context.clickScreenButton("Ziel löschen …");context.runOnClient(client->{var screen=client.gui.screen();screen.resize(screen.width,screen.height);});
+            context.runOnClient(client->check(!client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Bestätigen")).findFirst().orElseThrow().active,"resize discards destructive waypoint preview"));
+            context.clickScreenButton("Ziel löschen …");context.clickScreenButton("Bestätigen");
+            context.runOnClient(client->check(nova.waypointFeatures().book().points().isEmpty() && nova.waypointFeatures().book().selected().isEmpty(),"confirmed deletion removes only chosen stable point and route"));
+            waypointField("Wegpunktname","CI Camp");context.clickScreenButton("Hier markieren");
+            context.runOnClient(client->check(nova.waypointFeatures().book().selected().orElseThrow().id()>first,"removed waypoint ID never reused by new mark"));
+            context.clickScreenButton("Zurück");context.waitForScreen(NovaScreen.class);context.setScreen(()->null);
+            context.waitFor(client->nova.viewFeatures().infoLines().contains("NOVA / ZIEL: CI Camp"));
+            context.runOnClient(client->{
+                check(nova.viewFeatures().infoLines().containsAll(nova.waypointFeatures().hud()),"actual World Info card includes selected local route summary");
+                check(nova.waypointFeatures().hud().get(1).contains("ΔY"),"same-dimension navigation includes foot-level vertical delta and direct/XZ distances");
+                check(java.util.Arrays.equals(profileBefore,nova.profileFeatures().snapshot()),"all waypoint UI actions leave profile schema/settings bytes unchanged");
+                nova.waypointFeatures().book().unselect();
+            });context.waitTicks(2);
+            context.runOnClient(client->check(nova.viewFeatures().infoLines().stream().noneMatch(line->line.startsWith("NOVA / ZIEL:")),"target off clears route without removing point or stopping HUD"));
+            System.out.println("UNKNOWN_NOVA_WAYPOINT_WORLD_PASS: actual mark/local block+dimension, stable rename/filter, native clipboard, destructive confirmation cancellation/delete, live World Info route and target off, unchanged profile bytes; no teleport/server probing/physical acceptance");
+        }finally{context.runOnClient(client->client.keyboardHandler.setClipboard(clipboardBefore));}
+    }
     @Override public void runTest(ClientGameTestContext context){
         this.context=context;
         try{
@@ -343,6 +388,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.setScreen(()->null);context.waitTicks(2);
                 context.runOnClient(client->check(nova.viewFeatures().infoBounds().x()==4,"editor undo restores original actual left margin without toggling HUD"));
                 System.out.println("UNKNOWN_NOVA_HUD_LAYOUT_WORLD_PASS: actual world navigation/editor center/undo, live shared card render bounds, preserves active World Info and disabled telemetry; no auto-save/physical/pixel acceptance");
+                testWaypoints();
                 context.takeScreenshot("nova-world-info-hud");
                 context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitTicks(2);
                 int hiddenFrames=context.computeOnClient(client->nova.viewFeatures().hudFrames());context.waitTicks(4);
@@ -594,9 +640,15 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 world.getServer().runCommand("execute in minecraft:the_nether run tp @a 0 100 0");
                 context.waitFor(client->client.level.dimension().equals(net.minecraft.world.level.Level.NETHER));context.waitTicks(4);
                 context.runOnClient(client->{
+                    var book=nova.waypointFeatures().book();check(book.points().size()==1,"PLAY connection waypoint book survives ClientLevel dimension replacement");book.select(book.points().getFirst().id());
+                    check(nova.waypointFeatures().hud().get(1).equals("Andere Dimension: minecraft:overworld"),"cross-dimension target explicitly refuses distance or automatic Nether conversion");
                     check(modules().state("time-changer")==ModuleRegistry.State.DISABLED && !nova.timeFeatures().cached(),"actual dimension transition disables visual time and drops old world cache");
                     check(client.level.dimensionType().hasFixedTime() || client.level.dimensionType().skybox()!=net.minecraft.world.level.dimension.DimensionType.Skybox.OVERWORLD,"Nether is outside supported dynamic Overworld sky");
                 });
+                context.setScreen(()->new WaypointScreen(new NovaScreen(nova.registry(),nova.timerFeature(),nova.profileFeatures()),nova.waypointFeatures()));
+                waypointField("Wegpunktname","Nether Camp");context.clickScreenButton("Hier markieren");context.clickScreenButton("Dimension: alle");
+                context.runOnClient(client->{var book=nova.waypointFeatures().book();check(book.points().size()==2 && book.selected().orElseThrow().dimension().equals("minecraft:the_nether"),"explicit Nether mark belongs to same connection but its own dimension");check(book.filter("","minecraft:the_nether").size()==1,"current-dimension filter never scales or mixes Overworld marker");});
+                context.clickScreenButton("Zurück");context.setScreen(()->null);
                 int netherSamples=context.computeOnClient(client->nova.timeFeatures().samples());
                 context.runOnClient(client->{
                     // Compare within one client task. Vanilla biome/fog sampling may naturally change
@@ -609,6 +661,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 world.getServer().runCommand("execute in minecraft:overworld run tp @a "+returnPosition.x+" "+returnPosition.y+" "+returnPosition.z);
                 context.waitFor(client->client.level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD));context.waitTicks(4);
                 context.runOnClient(client->check(modules().state("time-changer")==ModuleRegistry.State.DISABLED && !nova.timeFeatures().cached(),"return dimension transition disables unsupported-world activation too"));
+                context.runOnClient(client->{check(nova.waypointFeatures().book().points().size()==2 && nova.waypointFeatures().hud().get(1).equals("Andere Dimension: minecraft:the_nether"),"return dimension retains explicit points without server/dimension mixup");nova.waypointFeatures().book().unselect();});
                 world.getServer().runCommand("gamemode survival @a");
                 stage="in-world-minus-event-and-screenshot";
                 context.getInput().pressKey(options->nova.workspaceBinding());context.waitForScreen(NovaScreen.class);
@@ -624,6 +677,8 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 for(String id:TelemetryModules.IDS)check(modules().state(id)==ModuleRegistry.State.DISABLED,"actual disconnect disables telemetry "+id);
                 check(modules().state("camera-comfort")==ModuleRegistry.State.DISABLED && !NovaRendering.suppressHurt() && !NovaRendering.suppressBob(),"actual disconnect clears camera comfort gates");
                 check(nova.telemetryFeatures().statusLines().isEmpty() && nova.telemetryFeatures().tntSamples().isEmpty() && nova.telemetryFeatures().breakLines().isEmpty(),"actual disconnect clears telemetry data");
+                check(nova.waypointFeatures().book().points().isEmpty() && nova.waypointFeatures().book().selected().isEmpty() && !nova.waypointFeatures().ready(),"actual PLAY disconnect clears all waypoint coordinates and target");
+                System.out.println("UNKNOWN_NOVA_WAYPOINT_CONNECTION_PASS: two real dimension transitions retain per-dimension session points, cross-dimension route refuses conversion, actual PLAY disconnect clears points and selection; no persistent server roster or migration claim");
                 check(nova.observationFeatures().watch().members().isEmpty() && nova.observationFeatures().result()==null,"actual disconnect clears all transient roster identities and scan coordinates");
                 for(String id:List.of("auto-totem","auto-replenish","fullbright","zoom","world-info","sound-detector","time-changer","staff-detector","amethyst-scanner"))check(modules().state(id)==ModuleRegistry.State.DISABLED,"actual disconnect disables "+id);
                 check(nova.timerFeature().milestones().completed()==3 && nova.timerFeature().milestones().bases()==7,"manual progress remains session-only across disconnect");

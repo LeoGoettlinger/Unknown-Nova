@@ -111,6 +111,11 @@ public final class ProfileContracts {
             check(hudX.value()==100 && hudY.value()==100);display.manager.save("layout",false);
             hudX.set(0d);hudY.set(0d);display.manager.load("layout");check(hudX.value()==100 && hudY.value()==100);
             check(display.registry.state("status-hud")==ModuleRegistry.State.DISABLED);
+            byte[] beforeWaypoints=display.manager.snapshot();
+            var waypoints=new dev.unknownnova.core.features.combined.WaypointBook();var marker=waypoints.add("Private Cave","minecraft:overworld",12,70,-32);waypoints.select(marker.id());
+            check(Arrays.equals(beforeWaypoints,display.manager.snapshot()));
+            check(!new String(display.manager.snapshot(),java.nio.charset.StandardCharsets.US_ASCII).contains("Private Cave"));
+            waypoints.rename(marker.id(),"Secret Camp");waypoints.clear();check(Arrays.equals(beforeWaypoints,display.manager.snapshot()));
             var fixture=new Fixture(temp.resolve("profiles"));var manager=fixture.manager;
             byte[] initial=manager.snapshot();check(Arrays.equals(initial,ProfileCodec.encode(ProfileCodec.decode(initial))));
             check(!Files.exists(temp.resolve("profiles"))); // Construction/snapshot has no disk side effect.

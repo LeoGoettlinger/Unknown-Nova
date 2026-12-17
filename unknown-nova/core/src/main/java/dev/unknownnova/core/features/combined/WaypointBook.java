@@ -1,0 +1,78 @@
+package dev.unknownnova.core.features.combined;
+
+import java.util.*;
+
+/** Original bounded session navigation model. No IO, world reads, teleport, chat or persistence.
+ * Stable monotonically allocated IDs and revisions protect UI actions across removals/connection resets.
+ */
+public final class WaypointBook {
+    public static final int LIMIT=64,COORDINATE_LIMIT=30_000_000;
+    private final Thread owner=Thread.currentThread();
+    private final List<Point> points=new ArrayList<>();
+    private long nextId=1,revision;
+    private Long selected;
+    public record Point(long id,String name,String dimension,int x,int y,int z){
+        public Point {if(id<1)throw new IllegalArgumentException("Wegpunkt-ID");name=WaypointBook.name(name);dimension=WaypointBook.dimension(dimension);coordinate(x);coordinate(y);coordinate(z);}
+    }
+    public record Route(double horizontal,double direct,int vertical,double bearing,double turn){}
+    private void check(){if(Thread.currentThread()!=owner)throw new IllegalStateException("Wrong client thread");}
+    public static String name(String value){
+        if(value==null || value.chars().anyMatch(Character::isISOControl))throw new IllegalArgumentException("Name fehlt/enthält Steuerzeichen");
+        String name=value.trim();
+        if(!name.matches("[\\p{L}\\p{N} _.-]{1,32}"))throw new IllegalArgumentException("Name: 1–32 Buchstaben/Zahlen, Leerzeichen, _ . -");
+        return name;
+    }
+    public static String dimension(String dimension){
+        if(dimension==null || dimension.length()>128 || !dimension.matches("[a-z0-9_.-]+:[a-z0-9_./-]+"))throw new IllegalArgumentException("Ungültige Dimension");
+        return dimension;
+    }
+    private static void coordinate(int value){if(Math.abs((long)value)>COORDINATE_LIMIT)throw new IllegalArgumentException("Koordinate außerhalb ±30000000");}
+    private void unique(String name,String dimension,long except){
+        if(points.stream().anyMatch(p->p.id()!=except && p.dimension().equals(dimension) && p.name().equalsIgnoreCase(name)))throw new IllegalArgumentException("Name in dieser Dimension bereits vergeben");
+    }
+    public Point add(String name,String dimension,int x,int y,int z){
+        check();name=name(name);dimension=dimension(dimension);coordinate(x);coordinate(y);coordinate(z);unique(name,dimension,0);
+        if(points.size()>=LIMIT || nextId==Long.MAX_VALUE)throw new IllegalArgumentException("Wegpunktliste voll (64)");
+        var point=new Point(nextId++,name,dimension,x,y,z);points.add(point);revision++;return point;
+    }
+    public void rename(long id,String name){
+        check();name=name(name);var previous=find(id);unique(name,previous.dimension(),id);
+        if(previous.name().equals(name))return;
+        int index=points.indexOf(previous);points.set(index,new Point(id,name,previous.dimension(),previous.x(),previous.y(),previous.z()));revision++;
+    }
+    private Point find(long id){return points.stream().filter(p->p.id()==id).findFirst().orElseThrow(()->new IllegalArgumentException("Wegpunkt nicht mehr vorhanden"));}
+    public Point point(long id){check();return find(id);}
+    public void select(long id){check();find(id);if(!Objects.equals(selected,id)){selected=id;revision++;}}
+    public void unselect(){check();if(selected!=null){selected=null;revision++;}}
+    public Optional<Point> selected(){check();return selected==null?Optional.empty():points.stream().filter(p->p.id()==selected).findFirst();}
+    public boolean remove(long id,long expectedRevision){
+        check();if(revision!=expectedRevision)return false;
+        boolean removed=points.removeIf(p->p.id()==id);
+        if(removed){if(Objects.equals(selected,id))selected=null;revision++;}return removed;
+    }
+    public long revision(){check();return revision;}
+    public List<Point> points(){check();return List.copyOf(points);}
+    public List<Point> filter(String query,String dimension){
+        check();if(query==null || query.length()>64)throw new IllegalArgumentException("Filter maximal 64 Zeichen");
+        if(dimension!=null)dimension(dimension);
+        String needle=query.toLowerCase(Locale.ROOT);final String wanted=dimension;
+        return points.stream().filter(p->(wanted==null || p.dimension().equals(wanted)) && (p.name()+" "+p.dimension()+" "+p.x()+" "+p.y()+" "+p.z()).toLowerCase(Locale.ROOT).contains(needle)).toList();
+    }
+    public void clear(){check();points.clear();selected=null;revision++;} // IDs intentionally never reused
+    public static Route route(Point target,String dimension,double x,double y,double z,double yaw){
+        Objects.requireNonNull(target);dimension(dimension);
+        if(!Double.isFinite(x)||!Double.isFinite(y)||!Double.isFinite(z)||!Double.isFinite(yaw) || Math.abs(x)>COORDINATE_LIMIT || Math.abs(y)>COORDINATE_LIMIT || Math.abs(z)>COORDINATE_LIMIT)throw new IllegalArgumentException("Ungültige lokale Position");
+        if(!target.dimension().equals(dimension))throw new IllegalArgumentException("Andere Dimension: keine Entfernung/Umrechnung");
+        // Aim at block centers horizontally, foot-level Y; yaw 0=south, -90=east as in Vanilla.
+        double dx=target.x()+.5-x,dz=target.z()+.5-z,dy=target.y()-y;
+        double horizontal=Math.hypot(dx,dz),direct=Math.hypot(horizontal,dy);
+        double bearing=horizontal<1e-6?0:Math.toDegrees(Math.atan2(-dx,dz));
+        double turn=horizontal<1e-6?0:((bearing-(yaw%360)+540)%360)-180;
+        return new Route(horizontal,direct,(int)Math.round(dy),bearing,turn);
+    }
+    public static String routeText(Route route){
+        String turn=route.horizontal()<.5?"XZ erreicht":Math.abs(route.turn())<=5?"geradeaus":Math.round(Math.abs(route.turn()))+"° "+(route.turn()>0?"rechts":"links");
+        return String.format(Locale.ROOT,"XZ %.1f m · direkt %.1f m · ΔY %+d · %s",route.horizontal(),route.direct(),route.vertical(),turn);
+    }
+    public static String clipboard(Point point){return point.dimension()+" "+point.x()+" "+point.y()+" "+point.z()+" · "+point.name();}
+}
