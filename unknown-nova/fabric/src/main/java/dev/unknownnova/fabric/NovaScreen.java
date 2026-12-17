@@ -48,12 +48,12 @@ final class NovaScreen extends Screen {
         search.setValue(query);
         search.setHint(Component.literal("Suche: Modul, Kategorie, Einstellung …"));
         search.setResponder(value -> { query = value; page = 0; refreshRows(); });
-        int step = Math.max(14, Math.min(24, (height - 122) / (Category.values().length + (profiles == null ? 2 : 3))));
-        addRenderableWidget(Button.builder(Component.literal("Alle Module"), b -> { category = null; favoritesOnly = false; page = 0; refreshRows(); }).bounds(10, 50, side - 20, step - 2).build());
-        addRenderableWidget(Button.builder(Component.literal("★ Favoriten"), b -> { favoritesOnly = !favoritesOnly; page = 0; refreshRows(); }).bounds(10, 50 + step, side - 20, step - 2).build());
+        int step = Math.max(1, Math.min(24, (height - 132) / (Category.values().length + 2)));
+        addRenderableWidget(Button.builder(Component.literal("Alle Module"), b -> { category = null; favoritesOnly = false; page = 0; refreshRows(); }).bounds(10, 50, side - 20, Math.max(1,step - 2)).build());
+        addRenderableWidget(Button.builder(Component.literal("★ Favoriten"), b -> { favoritesOnly = !favoritesOnly; page = 0; refreshRows(); }).bounds(10, 50 + step, side - 20, Math.max(1,step - 2)).build());
         int y = 50 + step * 2;
         for (var item : Category.values()) {
-            addRenderableWidget(Button.builder(Component.literal(item.name()), b -> { category = item; page = 0; refreshRows(); }).bounds(10, y, side - 20, step - 2).build()); y += step;
+            addRenderableWidget(Button.builder(Component.literal(item.name()), b -> { category = item; page = 0; refreshRows(); }).bounds(10, y, side - 20, Math.max(1,step - 2)).build()); y += step;
         }
         previous = addRenderableWidget(Button.builder(Component.literal("Zurück"), b -> { if (page > 0) page--; refreshRows(); }).bounds(side + 12, height - 52, 72, 20).build());
         next = addRenderableWidget(Button.builder(Component.literal("Weiter"), b -> { page++; refreshRows(); }).bounds(Math.max(side + 88, width - 84), height - 52, 72, 20).build());

@@ -86,10 +86,12 @@ final class HudLayoutScreen extends Screen {
         return false;
     }
     @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){
+        if(!minecraft.isWindowActive()){cancel();return false;}
         if(event.button()==0 && drag!=null)return drag.move(width,height,event.x(),event.y(),event.hasShiftDown());
         return super.mouseDragged(event,dx,dy);
     }
     @Override public boolean mouseReleased(MouseButtonEvent event){
+        if(!minecraft.isWindowActive()){cancel();return false;}
         if(event.button()==0 && drag!=null){var c=card();boolean handled=drag.finish(width,height,event.x(),event.y(),event.hasShiftDown());drag=null;if(handled)remember(c,beforeX,beforeY);return handled;}
         return super.mouseReleased(event);
     }

@@ -155,7 +155,11 @@ public final class FoundationSmoke implements ClientModInitializer {
                 if(editor.mouseReleased(pointer(100000,100000,0)) || !java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("HUD resize didn't cancel pending gesture");
                 editor.mouseClicked(pointer(x,y,0),false);editor.mouseDragged(pointer(100000,100000,0),1,1);editor.onClose();
                 if(client.gui.screen()!=workspace || !java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("HUD Back lost parent or committed pending gesture");
-                client.gui.setScreen(editor);press(editor,"Anzeige: "+title);
+                client.gui.setScreen(editor);
+                b=editor.selectedBounds();x=b.x()+b.width()/2d;y=Math.max(56,Math.min(editor.height-30,b.y()+b.height()/2d));
+                editor.mouseClicked(pointer(x,y,0),false);editor.mouseDragged(pointer(-100,-100,0),-100,-100);
+                press(editor,"Anzeige: "+title);
+                if(!java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("HUD selection switch committed pending gesture");
             }
             for(String id:IDS)if(modules.state(id)!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("HUD editor enabled module");
             System.out.println("UNKNOWN_NOVA_HUD_LAYOUT_SCREEN_PASS: four sample cards, workspace navigation, actual native click/drag/release/buttons, no pending profile writes, bounded release/undo, resize and Back cancellation; no activation, synthetic input not physical/pixel acceptance");
@@ -176,6 +180,11 @@ public final class FoundationSmoke implements ClientModInitializer {
                 if(phase==-1){
                     if(client.gui.screen() instanceof NovaScreen opened){
                         workspace=opened;screen=opened;frames=0;phase=0;
+                        var layoutButton=button(workspace,"HUD Layout");
+                        for(var category:dev.unknownnova.core.Category.values()){
+                            var categoryButton=button(workspace,category.name());
+                            if(categoryButton.getY()+categoryButton.getHeight()>layoutButton.getY())throw new IllegalStateException("HUD navigation overlaps sidebar category at actual viewport");
+                        }
                         var search=screen.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow();
                         for(String name:List.of("Progress Timers","Sprint","Auto Tool","Auto Respawn","Entity ESP","Fullbright","HUD Privacy","Auto Totem","Auto Replenish","Zoom","World Info","Sound Detector","Time Changer","Staff Detector","Amethyst Scanner","Status HUD","TNT Timer","Break Progress","Camera Comfort")){
                             search.setValue(name);
