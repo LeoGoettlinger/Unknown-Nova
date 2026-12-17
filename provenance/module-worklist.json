@@ -23,8 +23,8 @@
   ],
   "partial_modules": [
     "sprint",
-    "auto-tool",
-    "auto-respawn",
+    "auto-tool (guarded base-speed hotbar selection, durability/drop-tier gates, manual lease across misses and optional restoration)",
+    "auto-respawn (focus-aware delayed one attempt per observed player death; no hardcore/world death waypoint modes)",
     "progress-bar (timers, manual milestones/counter and percentage-position editor)",
     "fullbright (gamma only)",
     "name-hider / hotbar-privacy (HUD suppression only)",

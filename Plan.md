@@ -1,3 +1,63 @@
+# Auto Tool + Auto Respawn: sichere Zustände und echte Spielprüfungen
+
+Bestehende konsolidierte Meteor-/LiquidBounce-Module erweitert, **weiterhin 19
+kanonische Einträge**, keine neue Framework-/Paketebene. Über **`-` → Auto Tool**
+beziehungsweise **Auto Respawn** bewusst einschalten; Einstellungen separat öffnen.
+
+## Auto Tool
+
+- Nur bei tatsächlichem **Blocktreffer** (`BLOCK`, nicht bloß BlockHitResult/MISS),
+  lebendem Nicht-Spectator-Spieler, aktivem Fenster, ungepaustem Spiel, ohne Screen,
+  aktive Itembenutzung oder Fahrzeug und bei gehaltener Angriffstaste neu wählen.
+  **Kreativmodus standardmäßig aus**, über **Auch im Kreativmodus** explizit wählbar.
+- Ziel muss bereits geladen, innerhalb Bauhöhe/normaler Blockinteraktionsreichweite
+  und mit positiver endlicher Abbauhärte sein. Kein Chunk-Nachladen, kein Wechsel
+  für Luft, unzerstörbare oder sofort abbaubare Blöcke.
+- Höchstens neun Hotbarslots nach **Basis-Abbautempo** vergleichen. Erforderliche
+  Werkzeugstufe und Mindesthaltbarkeit bleiben bindend; unplausible, aufgebrauchte
+  oder zu stark abgenutzte Werkzeuge ausgeschlossen. Gleichstand behält die
+  aktuelle Auswahl; sonst erste passende höhere Bewertung. Keine Vorhersage von
+  Effizienzverzauberungen, Effekten, Wasser-/Luft-Abbautempo oder tatsächlicher Restzeit.
+- Eine Auswahl-Lease merkt den ursprünglichen Slot. Loslassen, ungültiger Kontext,
+  GUI oder Disable kann ausschließlich die noch eigene Auswahl zurücknehmen;
+  **Nach Abbau zurückwechseln** bleibt optional. Manuelles Umwählen hat Vorrang
+  und sperrt erneute Auswahl **bis zum Loslassen der Angriffstaste**, auch über
+  vorübergehende Fehlziele hinweg. Kein Zurückwechseln über einen manuell gewählten
+  anderen Slot. Identische Slotwechsel zwischen zwei Ticks sind nicht erkennbar.
+- Nur ausgewählten Hotbarslot setzen; Vanilla synchronisiert ihn normal. Kein
+  Inventartransport, eigenes Mining, Angriff-/Abbaupaket oder Anti-Break-Input-
+  Abfangen. Bereits in der Hand gehaltene schwache Werkzeuge werden nicht vor
+  Vanilla-Schaden geschützt; kein allgemeines Unzerstörbarkeitsversprechen.
+
+## Auto Respawn
+
+- **0–200 konfigurierte Verzögerungsticks**, wie bisher gerundet, Standard 20.
+  Erst nach zusammenhängend erfülltem Tod-/DeathScreen-/Weltkontext anfordern.
+  **Nur bei aktivem Spielfenster** standardmäßig an; Fokusverlust oder anderer
+  Screen setzt den noch nicht gesendeten Countdown zurück.
+- Ein automatischer Vanilla-Respawnversuch pro beobachtetem Tod desselben
+  lokalen Playerobjekts, nicht mehr pro neu erzeugtem DeathScreen. Screen-/Fokus-
+  wechsel nach dem Senden geben keinen weiteren Versuch frei. Bestätigtes Leben,
+  neues Playerobjekt oder bewusstes Disable setzt den Gate zurück. Kein Timeout-
+  Retry, wenn der Server nicht antwortet; bewusstes Aus-/Einschalten ist ein neuer Versuch.
+- Manueller Respawn vor Ablauf verwirft die ungesendete Anforderung. Kein Respawn
+  in Hardcore oder Spectator; keine Tod-Wegpunkte, Chat-/Serverbefehle oder Eingabe-
+  simulation. Nur der normale `LocalPlayer.respawn()`-Pfad, kein eigener Backenddienst.
+
+Zwei neue normale Profilfelder: `setting.auto-tool.creative` und
+`setting.auto-respawn.only-focused`. Nur über bestehende explizite Profile speichern;
+keine Aktivierung, Lease-/Todesidentität oder Countdownstände im Profil. Ältere
+abweichende Setting-Layouts werden weiterhin strikt abgewiesen, nicht still migriert.
+Weltwechsel/Disconnect deaktiviert die Module und verwirft ihre Laufzustände.
+
+**Prüfstand:** lokal 65 Client-Quell- und 38 CI-Auswahlprüfungen grün; Core im
+[Lauf 50090532820](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50090532820)
+mit 3.394 Combined-Policyassertionen und 170 Profilverträgen bestanden.
+Beide Ziel-/UI-/Welt-/Launcherpfade für `6d87c96` laufen noch; neue Gameplayfreigabe
+noch nicht behauptet. [Nachweise/Grenzen](provenance/utility-safety.json).
+
+---
+
 # Amethyst Scanner: Wachstumsstufen, stabile Ergebnisliste und Weltkonturen
 
 Vorhandenes Modul erweitert, weiterhin **19 kanonische Einträge**, kein neuer

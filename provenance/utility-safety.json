@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "canonical_ids": [
+    "auto-tool",
+    "auto-respawn"
+  ],
+  "canonical_module_count": 19,
+  "implementation_commit": "6d87c96fc657d9dff8833d0f67aaf1525c117aac",
+  "origin": "Own guard, lease and death-state extension on existing consolidated Meteor/LiquidBounce-adapted UtilityModules. Existing GPL notices retained; no new donor code/framework/assets introduced.",
+  "historical_baseline": "combined-features.json",
+  "new_module_ids": [],
+  "new_profile_setting_keys": [
+    "setting.auto-tool.creative",
+    "setting.auto-respawn.only-focused"
+  ],
+  "tool_semantics": [
+    "Only real BLOCK hits; connected local alive/non-spectator, screen/focus/pause/held attack/item use/passenger gates. Creative skipped by default, explicit opt-in setting.",
+    "Loaded/build-height guard before block read; positive finite hardness and ordinary received block interaction reach checked against eye-to-hit distance. No chunk request/generation.",
+    "Nine-slot base destroy-speed ranking only; mandatory required drop tier, finite speed and minimum remaining durability. Invalid/fully used damage rejected. No efficiency/enchantment/effect/water/flying speed prediction.",
+    "Owned original/selected slot lease, conditional restore, optional switch-back. Manual yield survives invalid target/context while attack is held and clears only on release or explicit disable/player boundary.",
+    "Vanilla selected-slot synchronization only; no direct inventory transfer, mining or attack packet hook. Cleanup can restore an owned slot after context cancellation; no general anti-break guarantee or sub-tick manual slot change detection."
+  ],
+  "respawn_semantics": [
+    "Consecutive eligible tick wait 0..200, default20. Standard focus-only setting defaulttrue; world/dead/spectator/screen/hardcore guards remain required.",
+    "One automatic request per observed local-player death, across recreated screens or focus loss. Ineligibility resets only unsent countdown, not sent latch. Living confirmation/new player/explicit disable reset latch. No automatic timeout retry.",
+    "Manual successful respawn before delay cancels pending action; normal LocalPlayer.respawn path, no commands/backend/auto-waypoint."
+  ],
+  "validation": {
+    "local_source_tests": 65,
+    "local_policy_tests": 38,
+    "run": 50091968040,
+    "status": "RUNNING",
+    "core": {
+      "job": 154435415975,
+      "status": "SUCCESS",
+      "contracts": {
+        "CombinedContracts": 3394,
+        "ProfileContracts": 170
+      },
+      "note": "Generated context masks, slot/state transitions and explicit local profile tests, not that many gameplay cases.",
+      "run": 50090532820
+    },
+    "scope": "Changed module/core consumers, both targets/builds/native screens and integrated worlds; changed shared fixture includes native launcher-world/offline-restart consumers. No unrelated three-OS/frontend/CDN/account/signing/distribution matrix.",
+    "initial_run": {
+      "id": 50090532820,
+      "status": "FAILURE",
+      "reason": "World fixture re-pressed attack in same client tick after a no-restore/manual slot already satisfied its wait predicate, so no release was observed. Corrected fixture waits two actual client ticks; production gate unchanged. Both targets build/native31 and Core passed but initial worlds are NOT overall acceptance."
+    },
+    "commit": "32260f120ac3ec24ad504208291f1ce8b3f742dd"
+  },
+  "acceptance_limits": [
+    "Core exhaustively covers boolean context masks including creative/hardcore/focus; no actual hardcore-world or physical OS focus acceptance claimed.",
+    "Synthetic held-key and disposable integrated-world deaths/respawns, not external-server/anti-cheat/account/hardware/GPU approval.",
+    "Full donor modes, enchanted speed, inventory replacement, anti-break input suppression and death-waypoint behavior remain absent.",
+    "Windows/macOS/accounts/signing and full product/release acceptance remain open."
+  ],
+  "input_fixture_fix_commit": "32260f120ac3ec24ad504208291f1ce8b3f742dd"
+}
