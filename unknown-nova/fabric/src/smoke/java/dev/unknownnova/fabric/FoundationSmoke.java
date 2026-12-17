@@ -169,7 +169,9 @@ public final class FoundationSmoke implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client->{
             if(done)return;
             try {
-                if(++ticks>1200)throw new IllegalStateException("Smoke tick deadline, screen="+(client.gui.screen()==null?"null":client.gui.screen().getClass().getSimpleName()));
+                // 28 screens still require 30 real extracted frames EACH. Software render speed
+                // is not tied to client ticks; keep a bounded 120s tick budget plus CI wall deadline.
+                if(++ticks>2400)throw new IllegalStateException("Smoke tick deadline, screen="+(client.gui.screen()==null?"null":client.gui.screen().getClass().getSimpleName()));
                 if(ticks<40)return;
                 if(nova==null){
                     nova=FabricLoader.getInstance().getEntrypoints("client",ClientModInitializer.class).stream().filter(NovaClient.class::isInstance).map(NovaClient.class::cast).findFirst().orElseThrow();
