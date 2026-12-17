@@ -81,7 +81,8 @@
     "shared clipped percentage-positioned passive telemetry cards; unified existing entity-glow hook instead of duplicate ESP engines",
     "clipped positionable World Info card with heading, local horizontal velocity and loaded biome ID",
     "stable shortest-duration-first status effects and optional ambient filter",
-    "four-card HUD layout editor using existing percentage settings; deferred gesture commit, nudge/snap, center and bounded conflict-aware undo; same clipped live/sample card renderer"
+    "four-card HUD layout editor using existing percentage settings; deferred gesture commit, nudge/snap, center and bounded conflict-aware undo; same clipped live/sample card renderer",
+    "64-point PLAY-session waypoint book, explicit current-position mark/rename/filter/clipboard/revision-confirmed delete and selected-target World Info navigation; no new module/settings/persistence"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
   "additional_donor": {

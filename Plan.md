@@ -1,3 +1,71 @@
+# Eigene Sitzungs-Wegpunkte und World-Info-Navigation
+
+Über **`-` → Wegpunkte** oder **`/nova waypoints`**. Größerer eigener
+Nicht-Modulblock, kein weiteres Donor-Framework: weiterhin **19 kanonische
+Teileinträge**, keine neuen Profil-/Setting-Schlüssel.
+
+- Namen eingeben und **Hier markieren**: den eigenen aktuell empfangenen
+  **Blockstandort mit Dimension** ausdrücklich festhalten und als Ziel wählen.
+  Maximal **64 Punkte pro Spielverbindung**, Namen mit 1–32 Buchstaben/Zahlen,
+  Leerzeichen, `_ . -`; Namen innerhalb derselben Dimension eindeutig.
+- Über die Liste Ziele auswählen, **Umbenennen** oder **Ziel aus**. Ziel aus
+  beendet nur die Navigationsanzeige, löscht aber keinen Punkt. Stabile IDs statt
+  wechselnder Listenindizes; entfernte IDs werden auch nach Sitzungsreset nicht
+  wiederverwendet.
+- Suche nach Name, Dimensions-ID oder Koordinaten (max. 64 Filterzeichen),
+  Seiten und **Dimension: alle / hier**. Filter beeinflussen nur die Liste;
+  ein verborgenes gewähltes Ziel bleibt gewählt, bis es ausdrücklich abgewählt wird.
+- **Ziel kopieren** kopiert Dimension, Blockkoordinaten und Namen ausschließlich
+  auf ausdrücklichen Klick lokal in die Zwischenablage. Kein Chat-, Teleport-
+  oder anderer Serverbefehl. Clipboardtext kann von anderen lokalen Apps gelesen werden.
+- **Ziel löschen … → Bestätigen**: separate, an Ziel-ID und Listenrevision gebundene
+  Bestätigung. Eingabe-/Filter-/Auswahländerung, Resize, Screenwechsel/Entfernen,
+  Zurück/Esc oder erkannter Fokus-/Verbindungsverlust verwirft sie. Zwischenzeitliche
+  Änderungen führen nie zum Löschen eines anderen Listenplatzes.
+
+**Navigation im vorhandenen World Info:** das Modul separat bewusst einschalten.
+Markieren/Auswählen schaltet weder World Info noch andere Module ein. Für Ziele
+in derselben Dimension zwei zusätzliche geclippte Zeilen: Name, horizontale
+XZ-Luftlinie, direkte 3D-Luftlinie, Höhenunterschied und notwendige Drehung
+links/rechts/geradeaus. Horizontales Ziel ist die Blockmitte, Y der Fuß-/Blockwert.
+„XZ erreicht“ bedeutet nicht dieselbe Höhe oder sichere Erreichbarkeit.
+Kein Wegfinder, keine Hindernis-/Gefahrenprüfung, keine Bewegung oder Kameradrehung.
+**Andere Dimension** wird ausdrücklich benannt; keine erfundene Entfernung und
+keine automatische 8:1-Nether-Umrechnung des Ziels.
+
+**Sitzungsgrenze:** Fabric-PLAY-Verbindung, nicht einzelne ClientLevel-Objekte.
+Punkte bleiben beim Nether-/Overworld-Wechsel derselben Verbindung erhalten.
+Ein tatsächlicher Disconnect, neuer JOIN oder Clientende leert Liste und Ziel.
+Kein Serveradress-/Kontospeicher, kein Backend, keine Dateien, kein automatisches
+Speichern/Laden/Exportieren. In einer Verbindung unsichtbar umgeschaltete Proxy-
+Unterserver sind technisch **keine erkennbare neue Sitzung**; vor solchen Wechseln
+Ziel abwählen oder Verbindung trennen. Kein Schutzversprechen gegen alle Proxy-
+Weltenwechsel. Persistente serverbezogene Wegpunkte, Todes-/Fund-Automatik,
+Weltmarker/Tracer und Karten bleiben offen.
+
+**Profilkompatibilität:** bestehendes Layout unverändert. Namen, Dimensionen,
+Koordinaten, Zielwahl und Listenfilter werden nicht in Nova-Profilen gespeichert.
+
+**Nachgewiesen:** lokal 56 Client-Quell- und 36 CI-Auswahlprüfungen bestanden.
+Core im ersten Lauf: **15.372 View-Policy-/Rechenassertionen und 163 Profilverträge**;
+keine entsprechende Zahl Gameplayfälle. Der erste Lauf `49992493768` deckte einen
+Disconnect-Aufräumfehler auf und ist insgesamt **fehlgeschlagen**. Korrektur `991144e`
+beobachtet zusätzlich den tatsächlich getrennten Transport am Tickende, ohne bei
+ClientLevel-/Spielerwechseln während Dimensionsreisen zu löschen.
+
+[Gemeinsamer korrigierter Lauf 49993574795](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49993574795)
+für `b0ab154`: **alle 8 ausgewählten Jobs erfolgreich**, beide Fabric-/JAR-Builds,
+je **29 native Screens à 30 Frames und 418 echte Weltassertionen**, einschließlich
+Markieren/Umbenennen/Filter/Clipboard/Bestätigung, World-Info-Route, unveränderte
+Profilbytes, zwei echte Dimensionswechsel und vollständiger Disconnect-Löschung.
+Beide abhängigen **Launcher-Welt-/Offline-Neustartjobs** ebenfalls grün.
+Unveränderte Core-Verträge stammen aus dem genannten ersten Lauf, kein Grün aus
+übersprungenen Jobs ableiten. Kein Fremdserver-/physischer Eingabe-/GPU-Nachweis;
+Windows/macOS/Konto/Signierung und Gesamtproduktfreigabe bleiben offen.
+[Nachweise und Grenzen](provenance/waypoints.json).
+
+---
+
 # Gemeinsamer HUD-Layouteditor für vier vorhandene Anzeigen
 
 Über **`-` → HUD Layout** oder **`/nova hud`**: **World Info**, **Status HUD**,

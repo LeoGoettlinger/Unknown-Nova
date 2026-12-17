@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "implementation_commit": "6316e72c9f41767d072271743e9e05d07d3cec7b",
+  "origin": "Original independent Nova session navigation. No donor source/assets/framework or server/backend dependency.",
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_keys": [],
+  "access": [
+    "minus workspace Wegpunkte",
+    "/nova waypoints"
+  ],
+  "bounds": {
+    "points": 64,
+    "name_characters": 32,
+    "filter_characters": 64,
+    "coordinate_limit_each_axis": 30000000,
+    "visible_rows": 8
+  },
+  "behavior": [
+    "Explicit mark captures received own player block position and dimension; selects target without enabling a module.",
+    "Stable monotonic IDs and immutable snapshots; rename uniqueness is per dimension, bounded substring search includes name/dimension/coordinates.",
+    "Delete requires captured ID+revision and explicit separate confirmation. Field/selection/filter/page/resize/removal/Back/focus/connection changes discard preview; stale revision cannot remove a different row.",
+    "Explicit clipboard text only, no auto copy/chat/teleport/network request.",
+    "Existing World Info appends selected target plus horizontal/direct air distance, vertical delta and relative turn only in same dimension. Aim at block XZ center and foot-level Y, no pathfinding/auto-rotation.",
+    "Only PLAY JOIN/DISCONNECT reset the book, not ClientLevel dimension replacement. Shutdown clear."
+  ],
+  "session_limits": [
+    "RAM only. No server address, account, roster or route storage. No profile observation serialization or automatic import/export.",
+    "Logical proxy subserver changes inside one PLAY connection are not identifiable session resets. User must unselect target/disconnect; no universal cross-server/world privacy guarantee.",
+    "No automatic death/found-block points, persistence, maps, world markers/tracers, path safety, TPS/movement forecast or cross-dimension distance/scaling."
+  ],
+  "validation": {
+    "source_tests": 56,
+    "policy_tests": 36,
+    "core": {
+      "run": 49992493768,
+      "commit": "6316e72c9f41767d072271743e9e05d07d3cec7b",
+      "job": 154099443386,
+      "status": "SUCCESS",
+      "contracts": {
+        "ViewContracts": 15372,
+        "ProfileContracts": 163
+      },
+      "note": "Generated mathematical/policy and local profile/filesystem assertions, not that many gameplay cases. Core unchanged by transport fix."
+    },
+    "initial_run": {
+      "id": 49992493768,
+      "status": "FAILURE",
+      "reason": "Both standalone and both shared launcher-world consumers found retained waypoint coordinates after actual disconnect. Builds, core and 29-screen native tests passed; world partial passes are not full acceptance."
+    },
+    "transport_fix_run": {
+      "id": 49993487311,
+      "commit": "991144eb9a2f7ea3d47e2e89c7f8b260b9a2b897",
+      "status": "SUCCESS",
+      "selected_jobs": 6,
+      "note": "Source/build/native/world for both targets; unchanged core and launcher-world were skipped. No launcher evidence inferred from skipped jobs."
+    },
+    "shared_fixture_run": {
+      "id": 49993574795,
+      "commit": "b0ab154a6372160d7469eb5b9432cb3d87f0bca3",
+      "status": "SUCCESS",
+      "standalone": {
+        "26.2": {
+          "job": 154103338189,
+          "status": "SUCCESS",
+          "native_screens": 29,
+          "real_frames_per_screen": 30,
+          "world_assertions": 418
+        },
+        "26.3": {
+          "job": 154103338239,
+          "status": "SUCCESS",
+          "native_screens": 29,
+          "real_frames_per_screen": 30,
+          "world_assertions": 418
+        }
+      },
+      "launcher_world": {
+        "26.2": {
+          "job": 154103338275,
+          "status": "SUCCESS",
+          "production_install_and_world_step": "SUCCESS",
+          "offline_restart_world_step": "SUCCESS",
+          "note": "Verified actual step conclusions, not inferred from skipped jobs or absent annotations. Linux/Xvfb companion only, no Windows/macOS/account/physical/release approval."
+        },
+        "26.3": {
+          "job": 154103338246,
+          "status": "SUCCESS",
+          "production_install_and_world_step": "SUCCESS",
+          "offline_restart_world_step": "SUCCESS",
+          "note": "Verified actual step conclusions, not inferred from skipped jobs or absent annotations. Linux/Xvfb companion only, no Windows/macOS/account/physical/release approval."
+        }
+      },
+      "note": "Changed common world fixture reruns its native launcher-world consumers, not unrelated OS/CDN/account/release gates.",
+      "selected_jobs": 8,
+      "skipped_jobs": [
+        "core (unchanged since proven 6316e72)",
+        "distribution-smoke (not impacted)"
+      ]
+    },
+    "acceptance_limits": [
+      "Native screens use virtual display and synthetic input; no physical clipboard/keyboard/mouse/DPI or accessibility/pixel approval.",
+      "Disposable integrated worlds exercise received positions, actual mark/rename/filter/copy/delete/route/profile isolation and two actual Nether/Overworld changes. No external server/anti-cheat or physical GPU game acceptance.",
+      "Disconnected transport fallback is checked on END_CLIENT_TICK in addition to Fabric PLAY DISCONNECT. It uses transport connectivity, not transient ClientLevel/player replacement.",
+      "No release approval, no Windows/macOS/account/hardware/signing proof."
+    ]
+  },
+  "transport_cleanup_commit": "991144eb9a2f7ea3d47e2e89c7f8b260b9a2b897",
+  "shared_disconnect_assertion_commit": "b0ab154a6372160d7469eb5b9432cb3d87f0bca3"
+}
