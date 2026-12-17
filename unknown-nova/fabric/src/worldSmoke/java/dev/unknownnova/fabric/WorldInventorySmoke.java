@@ -230,6 +230,18 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.runOnClient(client->check(java.util.Arrays.equals(centered,nova.profileFeatures().snapshot()),"shared editor exact undo restores existing percent keys "+id));
                 if(id.equals("progress-timers"))context.clickScreenButton("Anzeige: Progress Timers");
             }
+            context.setScreen(()->new ProgressScreen.Preview(new NovaScreen(nova.registry(),nova.timerFeature(),nova.profileFeatures()),nova.timerFeature()));
+            byte[] beforeLegacy=context.computeOnClient(client->nova.profileFeatures().snapshot());
+            context.runOnClient(client->{
+                var preview=(ProgressScreen.Preview)client.gui.screen();var b=preview.previewBounds();
+                var down=new net.minecraft.client.input.MouseButtonEvent(b.x()+8,b.y()+8,new net.minecraft.client.input.MouseButtonInfo(0,0));
+                var end=new net.minecraft.client.input.MouseButtonEvent(-100,-100,new net.minecraft.client.input.MouseButtonInfo(0,0));
+                check(preview.mouseClicked(down,false) && preview.mouseDragged(end,-100,-100),"live legacy progress drag uses separate preview geometry");
+                check(java.util.Arrays.equals(beforeLegacy,nova.profileFeatures().snapshot()),"live legacy pending preview never leaks into serializable profile");
+                nova.timerFeature().milestones().setXPercent(23d);nova.timerFeature().milestones().setYPercent(71d);
+                preview.onClose();
+                check(nova.timerFeature().milestones().xPercent()==23d && nova.timerFeature().milestones().yPercent()==71d,"live legacy cancel preserves newer external position values instead of stale rollback");
+            });
             context.runOnClient(client->{
                 check(nova.timerFeature().timers().running(0) && nova.timerFeature().timers().remainingMillis(0)>0 && nova.timerFeature().timers().remainingMillis(0)<=remaining,"six-card sample drawing never restarts or pauses timer");
                 check(nova.soundFeatures().registered() && !nova.soundFeatures().hudObservations().isEmpty(),"layout editing preserves actual positional sound observation and listener ownership");
