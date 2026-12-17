@@ -50,11 +50,26 @@ keine Aktivierung, Lease-/Todesidentität oder Countdownstände im Profil. Älte
 abweichende Setting-Layouts werden weiterhin strikt abgewiesen, nicht still migriert.
 Weltwechsel/Disconnect deaktiviert die Module und verwirft ihre Laufzustände.
 
-**Prüfstand:** lokal 65 Client-Quell- und 38 CI-Auswahlprüfungen grün; Core im
-[Lauf 50090532820](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50090532820)
-mit 3.394 Combined-Policyassertionen und 170 Profilverträgen bestanden.
-Beide Ziel-/UI-/Welt-/Launcherpfade für `6d87c96` laufen noch; neue Gameplayfreigabe
-noch nicht behauptet. [Nachweise/Grenzen](provenance/utility-safety.json).
+**Nachgewiesen:** lokal **65 Client-Quell- und 38 CI-Auswahlprüfungen** grün.
+Core im [ersten Lauf 50090532820](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50090532820):
+**3.394 Combined-Policyassertionen und 170 Profilverträge**, nicht so viele
+Gameplayfälle. Der erste Weltlauf scheiterte an einer zu kurzen synthetischen
+Loslassen-/Neu-Drücken-Sequenz: zwei Eingaben innerhalb desselben Spielticks
+waren für die tickbasierte Lease keine beobachtete Freigabe. Fixturekorrektur
+`32260f1` wartet zwei echte Clientticks; keine Lockerung der Produktionssperre.
+
+[Korrigierter gemeinsamer Lauf 50091968040](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50091968040):
+**alle 8 ausgewählten Jobs erfolgreich**. Beide Fabric-/JAR-Builds, jeweils
+**31 native UI-Screens à 30 Frames und 472 Weltassertionen**, beide abhängigen
+**Launcher-Welt-/Offline-Neustartpfade** grün. Neue Gameplayprüfungen: gehaltener
+Angriff, tatsächliche Werkzeugwahl und Vanilla-Serversynchronisierung,
+Rückwechsel/kein Rückwechsel, manuelle Priorität auch über Fehlziele, GUI-/Disable-
+Bereinigung, zwei echte Tode, manuell vorzeitig abgebrochener und anschließend
+verzögerter einzelner automatischer Respawn mit unabhängiger Server-Lebensprüfung.
+Unveränderte Core-Tests stammen aus dem ersten Lauf, kein Beweis aus übersprungenen
+Jobs. Kein tatsächlicher Hardcore-Welt-/physischer OS-Fokus-/Eingabe-/Fremdserver-
+nachweis; Windows/macOS/Konto/Signierung und Gesamtproduktfreigabe bleiben offen.
+[Nachweise/Grenzen](provenance/utility-safety.json).
 
 ---
 

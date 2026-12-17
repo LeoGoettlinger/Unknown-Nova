@@ -29,7 +29,7 @@
     "local_source_tests": 65,
     "local_policy_tests": 38,
     "run": 50091968040,
-    "status": "RUNNING",
+    "status": "SUCCESS",
     "core": {
       "job": 154435415975,
       "status": "SUCCESS",
@@ -46,7 +46,53 @@
       "status": "FAILURE",
       "reason": "World fixture re-pressed attack in same client tick after a no-restore/manual slot already satisfied its wait predicate, so no release was observed. Corrected fixture waits two actual client ticks; production gate unchanged. Both targets build/native31 and Core passed but initial worlds are NOT overall acceptance."
     },
-    "commit": "32260f120ac3ec24ad504208291f1ce8b3f742dd"
+    "commit": "32260f120ac3ec24ad504208291f1ce8b3f742dd",
+    "selected_jobs": 8,
+    "skipped_jobs": [
+      "core (unchanged since proven 6d87c96)",
+      "distribution-smoke (not impacted)"
+    ],
+    "builds": {
+      "26.2": {
+        "job": 154440510592,
+        "status": "SUCCESS"
+      },
+      "26.3": {
+        "job": 154440510459,
+        "status": "SUCCESS"
+      }
+    },
+    "standalone": {
+      "26.2": {
+        "job": 154441180508,
+        "status": "SUCCESS",
+        "native_screens": 31,
+        "real_frames_per_screen": 30,
+        "world_assertions": 472
+      },
+      "26.3": {
+        "job": 154441180532,
+        "status": "SUCCESS",
+        "native_screens": 31,
+        "real_frames_per_screen": 30,
+        "world_assertions": 472
+      }
+    },
+    "launcher_world": {
+      "26.2": {
+        "job": 154441180489,
+        "status": "SUCCESS",
+        "production_install_and_world_step": "SUCCESS",
+        "offline_restart_world_step": "SUCCESS"
+      },
+      "26.3": {
+        "job": 154441180375,
+        "status": "SUCCESS",
+        "production_install_and_world_step": "SUCCESS",
+        "offline_restart_world_step": "SUCCESS"
+      }
+    },
+    "evidence_method": "Read per-target native/full-world PASS counts and UNKNOWN_NOVA_TOOL_LEASE_WORLD_PASS / UNKNOWN_NOVA_RESPAWN_WORLD_PASS annotations; verified actual production install/world and offline restart step conclusions for both launcher targets. No skipped or missing output is treated as evidence."
   },
   "acceptance_limits": [
     "Core exhaustively covers boolean context masks including creative/hardcore/focus; no actual hardcore-world or physical OS focus acceptance claimed.",
