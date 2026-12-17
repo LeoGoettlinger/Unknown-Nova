@@ -16,7 +16,7 @@ FEATURE_CONTRACTS = {
     'CountdownTimers.java': 'TimerContracts', 'ProgressMilestones.java': 'MilestoneContracts',
     'FeatureRules.java': 'CombinedContracts', 'InventoryRules.java': 'InventoryContracts',
     'VisualRules.java': 'VisualContracts', 'ViewRules.java': 'ViewContracts', 'HudRules.java': 'ViewContracts', 'HudPlacement.java': 'ViewContracts',
-    'SoundHistory.java': 'SoundContracts', 'LightSurvey.java': 'EnvironmentContracts',
+    'SoundRoutes.java': 'SoundContracts', 'SoundHistory.java': 'SoundContracts', 'LightSurvey.java': 'EnvironmentContracts',
     'VisualClock.java': 'EnvironmentContracts', 'ObservationRules.java': 'EnvironmentContracts', 'WaypointBook.java': 'ViewContracts',
 }
 POLICY_FILES = {'.github/workflows/build.yml', '.github/workflows/launcher.yml',

@@ -1,6 +1,7 @@
 package dev.unknownnova.core;
 
 import dev.unknownnova.core.features.combined.SoundHistory;
+import dev.unknownnova.core.features.combined.SoundRoutes;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -8,7 +9,36 @@ public final class SoundContracts {
     private static int checks;
     private static void check(boolean value){checks++;if(!value)throw new AssertionError("Sound contract "+checks);}
     private static void rejects(Runnable action){try{action.run();throw new AssertionError("Accepted invalid request");}catch(RuntimeException expected){checks++;}}
+    private static void routing()throws Exception{
+        var now=new AtomicLong();var routes=new SoundRoutes(now::get);String chest="minecraft:block.chest.open";
+        check(routes.rules().isEmpty() && routes.route(chest)==SoundRoutes.Route.BOTH);
+        for(String invalid:new String[]{null,"","*","minecraft:*","minecraft:block.*.open","minecraft:Block","minecraft:a\n","a".repeat(161),"a:b**"})rejects(()->routes.add(invalid,SoundRoutes.Route.BOTH,0));
+        rejects(()->routes.add(chest,SoundRoutes.Route.HUD,-1));rejects(()->routes.add(chest,SoundRoutes.Route.HUD,30001));
+        check(routes.route(null)==SoundRoutes.Route.IGNORE && routes.route("invalid")==SoundRoutes.Route.IGNORE);
+        var exact=routes.add(chest,SoundRoutes.Route.HISTORY,1000);var prefix=routes.add("minecraft:block.chest.*",SoundRoutes.Route.HUD,0);
+        check(routes.route(chest)==SoundRoutes.Route.HISTORY);check(routes.route(chest)==SoundRoutes.Route.IGNORE);
+        check(routes.route("minecraft:block.chest.close")==SoundRoutes.Route.HUD);
+        now.addAndGet(999999999);check(routes.route(chest)==SoundRoutes.Route.IGNORE);now.incrementAndGet();check(routes.route(chest)==SoundRoutes.Route.HISTORY);
+        now.addAndGet(-500000000);check(routes.route(chest)==SoundRoutes.Route.IGNORE);
+        routes.resetCooldowns();check(routes.route(chest)==SoundRoutes.Route.HISTORY);
+        var frozen=routes.rules();rejects(()->frozen.clear());rejects(()->routes.add(chest,SoundRoutes.Route.IGNORE,0));
+        check(routes.remove(exact.id()) && !routes.remove(exact.id()));check(routes.route(chest)==SoundRoutes.Route.HUD);
+        check(frozen.size()==2 && frozen.getFirst().id()==exact.id());routes.clear();
+        var ignore=routes.add("minecraft:block.*",SoundRoutes.Route.IGNORE,0);routes.add(chest,SoundRoutes.Route.BOTH,0);
+        check(ignore.id()>prefix.id() && routes.route(chest)==SoundRoutes.Route.IGNORE);
+        check(routes.route("minecraft:entity.cat.ambient")==SoundRoutes.Route.BOTH);
+        routes.clear();for(int i=0;i<16;i++)routes.add("minecraft:event."+i,SoundRoutes.Route.BOTH,0);
+        rejects(()->routes.add("minecraft:overflow",SoundRoutes.Route.HUD,0));check(routes.rules().size()==16);
+        var wrapNow=new AtomicLong(Long.MAX_VALUE-100000);var wrap=new SoundRoutes(wrapNow::get);wrap.add(chest,SoundRoutes.Route.HUD,1000);
+        check(wrap.route(chest)==SoundRoutes.Route.HUD);wrapNow.addAndGet(1000000000);check(wrap.route(chest)==SoundRoutes.Route.HUD);
+        check(SoundRoutes.direction(10,0,0).equals("90° links"));check(SoundRoutes.direction(-10,0,0).equals("90° rechts"));
+        check(SoundRoutes.direction(10,0,-90).equals("vorne") && SoundRoutes.direction(0,0,90).equals("hier (XZ)"));
+        check(SoundRoutes.direction(Double.NaN,0,0).equals("Richtung unbekannt"));
+        for(int yaw=-720;yaw<=720;yaw++)check(SoundRoutes.direction(10,0,yaw).equals(SoundRoutes.direction(10,0,yaw+360)));
+        var failure=new AtomicReference<Throwable>();var worker=new Thread(()->{try{routes.route(chest);}catch(Throwable error){failure.set(error);}});worker.start();worker.join();check(failure.get() instanceof IllegalStateException);
+    }
     public static void main(String[] args)throws Exception{
+        routing();
         var now=new AtomicLong();var history=new SoundHistory(now::get);String id="minecraft:block.chest.open";
         for(String invalid:new String[]{null,"","Minecraft:bad","bad\nid","a".repeat(161)})check(!history.add(invalid,0,64,0,8));
         for(double invalid:new double[]{Double.NaN,Double.NEGATIVE_INFINITY,Double.POSITIVE_INFINITY,30000001})check(!history.add(id,invalid,64,0,8));

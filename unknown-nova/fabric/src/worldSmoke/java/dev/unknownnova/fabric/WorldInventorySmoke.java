@@ -133,6 +133,68 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             System.out.println("UNKNOWN_NOVA_WAYPOINT_WORLD_PASS: actual mark/local block+dimension, stable rename/filter, native clipboard, destructive confirmation cancellation/delete, live World Info route and target off, unchanged profile bytes; no teleport/server probing/physical acceptance");
         }finally{context.runOnClient(client->client.keyboardHandler.setClipboard(clipboardBefore));}
     }
+    private void playChest(PlaybackProbe probe){
+        int before=context.computeOnClient(client->probe.chests);
+        world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
+        context.waitFor(client->probe.chests>before);
+    }
+    private void testSoundRoutes(PlaybackProbe probe){
+        stage="sound-route-real-playback-ui-and-profile-isolation";
+        String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
+        byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());
+        try{
+            context.runOnClient(client->{nova.soundFeatures().clearHistory();nova.soundFeatures().routes().clear();});
+            context.setScreen(()->new SoundHistoryScreen(new NovaScreen(nova.registry(),nova.timerFeature()),nova.soundFeatures()));
+            context.clickScreenButton("Sound-Regeln");context.waitForScreen(SoundRulesScreen.class);
+            waypointField("Sound-Regelmuster","minecraft:block.chest.*");context.clickScreenButton("HUD + Verlauf");context.clickScreenButton("Regel hinzufügen");
+            context.runOnClient(client->{
+                var rules=nova.soundFeatures().routes().rules();check(rules.size()==1 && rules.getFirst().route()==dev.unknownnova.core.features.combined.SoundRoutes.Route.HISTORY,"actual bounded rule editor adds explicit history-only prefix rule");
+                check(java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()),"session sound rules never serialize into explicit profile bytes");
+                check(modules().state("sound-detector")==ModuleRegistry.State.ENABLED && nova.soundFeatures().registered(),"rule editor preserves one existing active sound module/listener");
+            });
+            context.clickScreenButton("Zurück");context.waitForScreen(SoundHistoryScreen.class);playChest(probe);
+            context.runOnClient(client->check(!nova.soundFeatures().observations().isEmpty() && nova.soundFeatures().hudObservations().isEmpty(),"real playback follows history-only rule without HUD leakage"));
+            waypointField("Sound-Verlauf filtern","no-match");
+            context.runOnClient(client->check(client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).noneMatch(b->b.getMessage().getString().equals("Kopieren")),"native sound search removes nonmatching copy actions"));
+            waypointField("Sound-Verlauf filtern","chest");context.clickScreenButton("Kopieren");
+            context.runOnClient(client->{
+                var entry=nova.soundFeatures().observations().getFirst();check(client.keyboardHandler.getClipboard().equals(entry.id()+" · "+SoundDetectorModule.coordinateText(entry)),"explicit sound copy uses captured playback position and ID");
+                var old=client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Kopieren")).findFirst().orElseThrow();
+                nova.soundFeatures().clearHistory();client.keyboardHandler.setClipboard("CI stale target sentinel");
+                old.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(old.getX()+2,old.getY()+2,new net.minecraft.client.input.MouseButtonInfo(0,0)),false);
+                check(client.keyboardHandler.getClipboard().equals("CI stale target sentinel"),"stale sound copy widget cannot copy cleared entry or a replacement row");
+            });
+            context.clickScreenButton("Sound-Regeln");context.clickScreenButton("Entfernen");
+            context.runOnClient(client->check(nova.soundFeatures().routes().rules().isEmpty(),"actual remove uses captured rule ID"));
+            context.setScreen(()->null);
+            context.runOnClient(client->nova.soundFeatures().routes().add("minecraft:block.chest.*",dev.unknownnova.core.features.combined.SoundRoutes.Route.IGNORE,0));
+            int accepted=context.computeOnClient(client->nova.soundFeatures().accepted());playChest(probe);
+            final int ignored=accepted;context.runOnClient(client->check(nova.soundFeatures().accepted()==ignored && nova.soundFeatures().observations().isEmpty() && nova.soundFeatures().hudObservations().isEmpty(),"ignore rule rejects both routes while independent vanilla listener still hears playback"));
+            context.runOnClient(client->{nova.soundFeatures().routes().clear();nova.soundFeatures().routes().add("minecraft:block.chest.*",dev.unknownnova.core.features.combined.SoundRoutes.Route.HUD,30000);});
+            playChest(probe);
+            context.runOnClient(client->check(nova.soundFeatures().observations().isEmpty() && nova.soundFeatures().hudObservations().size()==1,"HUD-only prefix rule does not populate history"));
+            accepted=context.computeOnClient(client->nova.soundFeatures().accepted());playChest(probe);
+            final int cooled=accepted;context.runOnClient(client->check(nova.soundFeatures().accepted()==cooled,"per-rule monotonic cooldown suppresses repeat without changing vanilla playback"));
+            context.runOnClient(client->{modules().disable("sound-detector");check(!nova.soundFeatures().registered() && nova.soundFeatures().hudObservations().isEmpty() && nova.soundFeatures().observations().isEmpty(),"disable clears both sound routes and removes listener");check(nova.soundFeatures().routes().rules().size()==1,"manual disable retains explicit rules until world boundary");modules().enable("sound-detector");});
+            playChest(probe);
+            context.runOnClient(client->check(nova.soundFeatures().accepted()>cooled,"re-enable resets per-rule cooldown and owns one listener"));
+            context.runOnClient(client->{nova.soundFeatures().routes().clear();nova.soundFeatures().clearHistory();});
+            set("sound-detector","hud",false);int frames=context.computeOnClient(client->nova.soundFeatures().hudFrames());playChest(probe);context.waitTicks(3);
+            check(context.computeOnClient(client->nova.soundFeatures().hudFrames())==frames,"HUD opt-out does not draw even when both routes collect");
+            context.runOnClient(client->check(!nova.soundFeatures().observations().isEmpty() && !nova.soundFeatures().hudObservations().isEmpty(),"HUD opt-out preserves independently collected events"));
+            set("sound-detector","x-percent",0d);set("sound-detector","y-percent",100d);set("sound-detector","hud-rows",2);set("sound-detector","coordinates",true);set("sound-detector","hud",true);
+            context.waitFor(client->nova.soundFeatures().hudFrames()>frames);
+            context.runOnClient(client->{
+                var panel=nova.soundFeatures().lastPanel();check(panel!=null && panel.x()>=0 && panel.y()>=0 && panel.x()+panel.width()<=client.getWindow().getGuiScaledWidth() && panel.y()+panel.height()<=client.getWindow().getGuiScaledHeight(),"actual sound HUD uses shared clipped normalized panel geometry");
+                var entry=nova.soundFeatures().hudObservations().getFirst();check(nova.soundFeatures().details(entry).contains(SoundDetectorModule.coordinateText(entry)),"explicit coordinate option reaches sound HUD details");
+            });
+            System.out.println("UNKNOWN_NOVA_SOUND_ROUTES_WORLD_PASS: actual rule UI/add/remove, history search/stable copy, real vanilla history-only/HUD-only/ignore routing and cooldown, profile isolation, disable/re-enable ownership, independent HUD opt-out and bounded shared panel; no attribution, physical audio or release proof");
+        }finally{
+            context.runOnClient(client->{nova.soundFeatures().routes().clear();nova.soundFeatures().clearHistory();client.keyboardHandler.setClipboard(clipboard);});
+            set("sound-detector","hud",true);set("sound-detector","x-percent",100d);set("sound-detector","y-percent",0d);set("sound-detector","hud-rows",4);set("sound-detector","coordinates",false);
+            context.setScreen(()->null);
+        }
+    }
     @Override public void runTest(ClientGameTestContext context){
         this.context=context;
         try{
@@ -573,6 +635,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     enable("sound-detector");world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
                     context.waitFor(client->nova.soundFeatures().accepted()>acceptedAfter);context.waitTicks(2);
                     check(context.computeOnClient(client->nova.soundFeatures().accepted())==acceptedAfter+1,"re-enable registers exactly one listener, not duplicates");
+                    testSoundRoutes(soundProbe);
                     context.runOnClient(client->modules().disable("sound-detector"));
                 }finally{context.runOnClient(client->client.getSoundManager().removeListener(soundProbe));}
                 stage="main-inventory-totem";
@@ -634,12 +697,14 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 syncAction();assertTotemServer(11,false);
                 world.getServer().runOnServer(server->check(server.getPlayerList().getPlayers().getFirst().getInventory().getItem(1).getCount()==64,"server accepts coordinated refill"));
                 stage="visual-time-dimension-transition-and-nether-delegation";
+                context.runOnClient(client->nova.soundFeatures().routes().add("minecraft:block.chest.*",dev.unknownnova.core.features.combined.SoundRoutes.Route.IGNORE,0));
                 var returnPosition=context.computeOnClient(client->client.player.position());
                 enable("time-changer");context.waitFor(client->nova.timeFeatures().cached());
                 world.getServer().runCommand("gamemode spectator @a");
                 world.getServer().runCommand("execute in minecraft:the_nether run tp @a 0 100 0");
                 context.waitFor(client->client.level.dimension().equals(net.minecraft.world.level.Level.NETHER));context.waitTicks(4);
                 context.runOnClient(client->{
+                    check(nova.soundFeatures().routes().rules().isEmpty() && nova.soundFeatures().hudObservations().isEmpty(),"dimension world boundary clears session sound rules and both routes");
                     var book=nova.waypointFeatures().book();check(book.points().size()==1,"PLAY connection waypoint book survives ClientLevel dimension replacement");book.select(book.points().getFirst().id());
                     check(nova.waypointFeatures().hud().get(1).equals("Andere Dimension: minecraft:overworld"),"cross-dimension target explicitly refuses distance or automatic Nether conversion");
                     check(modules().state("time-changer")==ModuleRegistry.State.DISABLED && !nova.timeFeatures().cached(),"actual dimension transition disables visual time and drops old world cache");
@@ -685,6 +750,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 for(String id:List.of("auto-totem","auto-replenish","fullbright","zoom","world-info","sound-detector","time-changer","staff-detector","amethyst-scanner"))check(modules().state(id)==ModuleRegistry.State.DISABLED,"actual disconnect disables "+id);
                 check(nova.timerFeature().milestones().completed()==3 && nova.timerFeature().milestones().bases()==7,"manual progress remains session-only across disconnect");
                 check(!nova.soundFeatures().registered() && nova.soundFeatures().observations().isEmpty(),"disconnect removes sound listener and observations");
+                check(nova.soundFeatures().routes().rules().isEmpty() && nova.soundFeatures().hudObservations().isEmpty(),"disconnect clears sound routing rules and HUD history");
                 check(nova.viewFeatures().infoLines().isEmpty() && nova.viewFeatures().lightResult()==null,"disconnect clears HUD snapshot and light survey");
                 check(!nova.timeFeatures().cached(),"disconnect removes visual-time cached environment");
                 check(NovaRendering.fov(80)==80,"disconnect restores FOV bridge");

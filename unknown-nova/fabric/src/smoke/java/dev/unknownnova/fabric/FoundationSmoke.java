@@ -205,7 +205,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     phase=-1;screen=null;return; // Vanilla first-start onboarding may replace a screen.
                 }
                 if(frames<30)return;
-                if(screen instanceof ModuleSettingsScreen || screen instanceof ObservationScreen || screen instanceof ProfileTransferScreen || screen instanceof WaypointScreen){
+                if(screen instanceof ModuleSettingsScreen || screen instanceof ObservationScreen || screen instanceof ProfileTransferScreen || screen instanceof WaypointScreen || screen instanceof SoundRulesScreen || screen instanceof SoundHistoryScreen){
                     var widgets=screen.children().stream().filter(net.minecraft.client.gui.components.AbstractWidget.class::isInstance).map(net.minecraft.client.gui.components.AbstractWidget.class::cast).toList();
                     for(int i=0;i<widgets.size();i++){
                         var a=widgets.get(i);if(!a.visible)continue;
@@ -299,6 +299,14 @@ public final class FoundationSmoke implements ClientModInitializer {
                     if(screen.children().stream().filter(EditBox.class::isInstance).count()!=2 || !nova.waypointFeatures().book().points().isEmpty())throw new IllegalStateException("No-world waypoint state/fields");
                     System.out.println("UNKNOWN_NOVA_WAYPOINT_SCREEN_PASS: actual workspace navigation, empty world-bound book, two bounded fields and disabled mark/confirm without world; no module activation or physical/pixel approval");
                     phase++;
+                }else if(phase==28){
+                    stage="sound-rules-no-world-navigation";
+                    client.gui.setScreen(new SoundHistoryScreen(workspace,nova.soundFeatures()));
+                    press(client.gui.screen(),"Sound-Regeln");screen=client.gui.screen();
+                    if(!(screen instanceof SoundRulesScreen) || button(screen,"Regel hinzufügen").active || screen.children().stream().filter(EditBox.class::isInstance).count()!=1)throw new IllegalStateException("No-world rule editor bounds/guard");
+                    if(!nova.soundFeatures().routes().rules().isEmpty())throw new IllegalStateException("Rule editor must not silently add/enable");
+                    System.out.println("UNKNOWN_NOVA_SOUND_RULES_SCREEN_PASS: actual history/editor navigation, bounded prefix field and no-world disabled add; no audio mutation/auto-activation or physical input proof");
+                    phase++;
                 }else{
                     stage="no-world-feature-lifecycle";
                     for(String id:IDS){
@@ -352,7 +360,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: nineteen canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
                     System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: nineteen canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, twenty-nine themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, thirty themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

@@ -118,6 +118,8 @@ public final class ProfileContracts {
             waypoints.rename(marker.id(),"Secret Camp");waypoints.clear();check(Arrays.equals(beforeWaypoints,display.manager.snapshot()));
             var fixture=new Fixture(temp.resolve("profiles"));var manager=fixture.manager;
             byte[] initial=manager.snapshot();check(Arrays.equals(initial,ProfileCodec.encode(ProfileCodec.decode(initial))));
+            var soundRules=new dev.unknownnova.core.features.combined.SoundRoutes();soundRules.add("minecraft:block.chest.*",dev.unknownnova.core.features.combined.SoundRoutes.Route.IGNORE,1000);
+            check(Arrays.equals(initial,manager.snapshot()));soundRules.route("minecraft:block.chest.open");soundRules.clear();check(Arrays.equals(initial,manager.snapshot()));
             check(!Files.exists(temp.resolve("profiles"))); // Construction/snapshot has no disk side effect.
             for(byte[] invalid:new byte[][]{new byte[]{(byte)255},new byte[65537],"{}".getBytes(),"unknown-nova-profile\t9\n".getBytes(),"unknown-nova-profile\t1\nsetting.a.b\ti:1\nsetting.a.b\ti:2\n".getBytes()})rejects(()->manager.apply(invalid));
             for(var edit:Map.of("setting.example.count","i:11","setting.example.flag","b:TRUE","setting.example.factor","d:NaN","timer.duration-c","i:0","favorite.example","b:1").entrySet()){
