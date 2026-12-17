@@ -5,6 +5,8 @@ import dev.unknownnova.core.features.combined.HudRules;
 import dev.unknownnova.core.features.combined.HudPlacement;
 import dev.unknownnova.core.features.combined.WaypointBook;
 import java.util.Locale;
+import java.util.List;
+import dev.unknownnova.core.features.combined.HudAlignment;
 
 public final class ViewContracts {
     private static int checks;
@@ -123,6 +125,34 @@ public final class ViewContracts {
         gesture.nudge(600,400,1,-1);var after=gesture.layout(600,400);check(after.x()==center.x()+1 && after.y()==center.y()-1);
         try{gesture.begin(600,400,Double.NaN,0);throw new AssertionError("NaN pointer");}catch(IllegalArgumentException expected){checks++;}
         try{gesture.nudge(600,400,Integer.MIN_VALUE,0);throw new AssertionError("Bad nudge");}catch(IllegalArgumentException expected){checks++;}
+        for(int viewport:new int[]{1,16,65,320,1920})for(int desired:new int[]{1,16,64,228})for(int grid:new int[]{0,8,16,32}){
+            int size=Math.min(viewport,desired),margin=Math.min(4,(viewport-size)/2);
+            for(int pixel=-40;pixel<=viewport+40;pixel+=7){
+                var aligned=HudAlignment.axis(viewport,size,pixel,false,grid,List.of(),true);
+                check(aligned.pixel()>=margin && aligned.pixel()<=viewport-size-margin && aligned.guide()==null);
+                if(grid==0)check(aligned.pixel()==Math.max(margin,Math.min(viewport-size-margin,pixel)));
+            }
+        }
+        var target=new HudRules.Panel(100,80,40,20);
+        check(HudAlignment.axis(320,20,103,false,0,List.of(target),true).pixel()==100);
+        check(HudAlignment.axis(320,20,103,false,16,List.of(target),true).guide()==100);
+        check(HudAlignment.axis(320,20,128,false,0,List.of(target),true).pixel()==130); // center to far edge
+        check(HudAlignment.axis(320,20,156,false,16,List.of(target),true).pixel()==160); // out of magnetic range -> grid
+        check(HudAlignment.axis(320,20,103,true,16,List.of(target),true).pixel()==103); // Shift excludes cards/grid
+        check(HudAlignment.axis(320,20,101,false,0,List.of(target),false).pixel()==100);
+        check(HudAlignment.axis(320,20,103,false,16,List.of(target),true).equals(HudAlignment.axis(320,20,103,false,16,List.of(target),true)));
+        for(int bad:new int[]{-1,1,4,64})try{HudAlignment.axis(320,20,10,false,bad,List.of(),true);throw new AssertionError("Bad grid");}catch(IllegalArgumentException expected){checks++;}
+        try{HudAlignment.axis(320,20,10,false,0,java.util.Collections.nCopies(17,target),true);throw new AssertionError("Too many targets");}catch(IllegalArgumentException expected){checks++;}
+        for(var invalid:List.of(new HudRules.Panel(-1,0,10,10),new HudRules.Panel(0,0,0,10),new HudRules.Panel(319,0,10,10)))try{HudAlignment.axis(320,20,10,false,0,List.of(invalid),true);throw new AssertionError("Bad bounds");}catch(IllegalArgumentException expected){checks++;}
+        var gx=Setting.decimal("x","X",37.7,0,100);var gy=Setting.decimal("y","Y",62.3,0,100);
+        var aligned=new HudPlacement(gx,gy,20,20);var origin=aligned.layout(320,240);
+        check(aligned.begin(320,240,origin.x()+2,origin.y()+2));
+        check(aligned.finish(320,240,origin.x()+2,origin.y()+2,false,16,List.of(target)));check(gx.value()==37.7 && gy.value()==62.3); // modes never quantize click-only
+        check(aligned.begin(320,240,origin.x()+2,origin.y()+2));check(aligned.move(320,240,105,85,false,16,List.of(target)));
+        check(aligned.layout(320,240).x()==100 && aligned.layout(320,240).y()==80 && aligned.guideX()==100 && aligned.guideY()==80);
+        check(gx.value()==37.7 && gy.value()==62.3);aligned.cancel();check(aligned.guideX()==null && aligned.guideY()==null && gx.value()==37.7);
+        check(aligned.begin(320,240,origin.x()+2,origin.y()+2));check(aligned.finish(320,240,105,85,false,16,List.of(target)));
+        check(aligned.layout(320,240).x()==100 && aligned.layout(320,240).y()==80);
         System.out.println("PASS "+checks+" view policy assertions; generated FOV/light combinations, not gameplay scenarios");
     }
 }

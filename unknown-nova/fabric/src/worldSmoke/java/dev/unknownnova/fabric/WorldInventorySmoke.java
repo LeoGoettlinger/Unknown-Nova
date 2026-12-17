@@ -622,6 +622,31 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     for(String id:TelemetryModules.IDS)check(modules().state(id)==ModuleRegistry.State.DISABLED,"layout samples never enable telemetry "+id);
                     var b=nova.viewFeatures().infoBounds();check(b.x()>=0 && b.y()>=0 && b.x()+b.width()<=client.getWindow().getGuiScaledWidth() && b.y()+b.height()<=client.getWindow().getGuiScaledHeight(),"actual shared card renderer uses bounded editor position");
                 });
+                stage="hud-grid-real-world-preview-release-and-live-render";
+                byte[] beforeGrid=context.computeOnClient(client->nova.profileFeatures().snapshot());
+                context.clickScreenButton("Raster: AUS");
+                context.runOnClient(client->{
+                    var editor=(HudLayoutScreen)client.gui.screen();var b=editor.selectedBounds();
+                    double mx=b.x()+10,my=Math.max(56,b.y()+10);
+                    var down=new net.minecraft.client.input.MouseButtonEvent(mx,my,new net.minecraft.client.input.MouseButtonInfo(0,0));
+                    var end=new net.minecraft.client.input.MouseButtonEvent(mx+21,my+21,new net.minecraft.client.input.MouseButtonInfo(0,0));
+                    check(editor.mouseClicked(down,false) && editor.mouseDragged(end,21,21),"actual world raster native press/drag handled");
+                    check(java.util.Arrays.equals(beforeGrid,nova.profileFeatures().snapshot()),"world raster preview never writes profile before release");
+                    var preview=editor.selectedBounds();int marginX=Math.min(4,(editor.width-preview.width())/2),marginY=Math.min(4,(editor.height-preview.height())/2);
+                    check((preview.x()%8==0 || preview.x()==marginX || preview.x()==editor.width-preview.width()-marginX) && (preview.y()%8==0 || preview.y()==marginY || preview.y()==editor.height-preview.height()-marginY),"world sample raster preview aligned or bounded at margins");
+                    check(editor.mouseReleased(end),"actual world raster release commits gesture");
+                    check(modules().state("world-info")==ModuleRegistry.State.ENABLED,"raster operation preserves already-enabled HUD");
+                });
+                context.waitTicks(3);
+                context.runOnClient(client->{
+                    var actual=nova.viewFeatures().infoBounds();var d=modules().definitions().stream().filter(def->def.id().equals("world-info")).findFirst().orElseThrow();
+                    double x=(Double)d.settings().stream().filter(v->v.id().equals("hud-x")).findFirst().orElseThrow().value(),y=(Double)d.settings().stream().filter(v->v.id().equals("hud-y")).findFirst().orElseThrow().value();
+                    var expected=dev.unknownnova.core.features.combined.HudRules.panel(client.getWindow().getGuiScaledWidth(),client.getWindow().getGuiScaledHeight(),actual.width(),actual.height(),x,y);
+                    check(actual.equals(expected),"live world HUD consumes raster percentage commit using its own current content size");
+                });
+                context.takeScreenshot("nova-world-hud-grid-layout");context.clickScreenButton("Rückgängig");
+                context.runOnClient(client->check(java.util.Arrays.equals(beforeGrid,nova.profileFeatures().snapshot()),"actual world raster undo restores exact pre-drag profile bytes"));
+                System.out.println("UNKNOWN_NOVA_HUD_ALIGNMENT_WORLD_PASS: explicit grid control, actual native press/drag/preview/release in integrated world, unchanged pending profile bytes, live HUD percentage consumption and exact undo without activation; sample sizes not live collision or physical-input/pixel proof");
                 context.clickScreenButton("Rückgängig");context.clickScreenButton("Zurück");context.waitForScreen(NovaScreen.class);
                 context.setScreen(()->null);context.waitTicks(2);
                 context.runOnClient(client->check(nova.viewFeatures().infoBounds().x()==4,"editor undo restores original actual left margin without toggling HUD"));

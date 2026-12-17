@@ -203,6 +203,34 @@ public final class FoundationSmoke implements ClientModInitializer {
             System.out.println("UNKNOWN_NOVA_HUD_LAYOUT_SCREEN_PASS: four sample cards, workspace navigation, actual native click/drag/release/buttons, no pending profile writes, bounded release/undo, resize and Back cancellation; no activation, synthetic input not physical/pixel acceptance");
         }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
     }
+    private void testHudAlignment(net.minecraft.client.Minecraft client)throws Exception{
+        stage="hud-grid-card-guides-transaction-and-mode-cancellation";
+        byte[] initial=nova.profileFeatures().snapshot();
+        try{
+            setSetting("world-info","hud-x",37.7d);setSetting("world-info","hud-y",62.3d);
+            var editor=new HudLayoutScreen(workspace,modules);client.gui.setScreen(editor);editor.resize(800,480);
+            press(editor,"Raster: AUS"); // explicit 8px, card alignment remains default off
+            byte[] before=nova.profileFeatures().snapshot();var b=editor.selectedBounds();double x=b.x()+10,y=b.y()+10;
+            if(!editor.mouseClicked(pointer(x,y,0),false) || !editor.mouseReleased(pointer(x,y,0)))throw new IllegalStateException("Grid click handlers");
+            if(!java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("Grid click-only quantized profile");
+            editor.mouseClicked(pointer(x,y,0),false);editor.mouseDragged(pointer(108,108,0),1,1); // raw top-left98 -> grid96
+            if(editor.selectedBounds().x()!=96 || editor.selectedBounds().y()!=96 || !java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("Native raster preview not 8px or wrote pending settings");
+            editor.mouseReleased(pointer(108,108,0));if(editor.selectedBounds().x()!=96 || editor.selectedBounds().y()!=96)throw new IllegalStateException("Native raster release mismatch");
+            press(editor,"Rückgängig");if(!java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("Raster undo changed schema/values");
+            press(editor,"Raster: 8");press(editor,"Raster: 16");press(editor,"Raster: 32");press(editor,"Karten: AUS");
+            setSetting("status-hud","hud-x",0d);setSetting("status-hud","hud-y",50d);before=nova.profileFeatures().snapshot();
+            var target=editor.cardBounds("status-hud");b=editor.selectedBounds();x=b.x()+10;y=b.y()+10;
+            editor.mouseClicked(pointer(x,y,0),false);editor.mouseDragged(pointer(target.x()+11,target.y()+11,0),1,1);
+            if(editor.guideX()==null || editor.guideY()==null || editor.selectedBounds().x()!=target.x() || editor.selectedBounds().y()!=target.y())throw new IllegalStateException("Native card edge guides absent or not magnetic");
+            if(!java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("Card guides committed pending layout");
+            setSetting("status-hud","hud-y",25d);byte[] externallyChanged=nova.profileFeatures().snapshot();
+            if(editor.mouseReleased(pointer(target.x()+11,target.y()+11,0)) || editor.guideX()!=null || !java.util.Arrays.equals(externallyChanged,nova.profileFeatures().snapshot()))throw new IllegalStateException("Changed target must invalidate frozen card gesture without overwriting external edit");
+            b=editor.selectedBounds();x=b.x()+10;y=b.y()+10;editor.mouseClicked(pointer(x,y,0),false);editor.mouseDragged(pointer(106,106,0),1,1);
+            press(editor,"Karten: AN");if(editor.mouseReleased(pointer(106,106,0)) || !java.util.Arrays.equals(externallyChanged,nova.profileFeatures().snapshot()))throw new IllegalStateException("Mode switch must discard gesture");
+            for(String id:IDS)if(modules.state(id)!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Alignment enabled a module");
+            System.out.println("UNKNOWN_NOVA_HUD_ALIGNMENT_SCREEN_PASS: actual 8px raster preview/release/undo, click precision, mode cycle, other-card magnetic guides, frozen-target invalidation and mode-switch cancellation; unchanged schema/default-off modules, synthetic input not pixel/physical proof");
+        }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
+    }
     @Override public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(client->{
             if(done)return;
@@ -336,7 +364,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();
                     screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);phase++;
                 }else if(phase==26){
-                    testHudLayout(client);
+                    testHudLayout(client);testHudAlignment(client);
                     stage="multi-hud-layout-sample-render";screen=new HudLayoutScreen(workspace,modules);client.gui.setScreen(screen);phase++;
                 }else if(phase==27){
                     stage="waypoint-no-world-navigation-and-screen";

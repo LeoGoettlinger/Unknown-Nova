@@ -2,6 +2,7 @@ package dev.unknownnova.core.features.combined;
 
 import dev.unknownnova.core.Setting;
 import java.util.Objects;
+import java.util.List;
 
 /** One editor-local transaction over EXISTING percentage settings. No writes until release.
  * Cancel never rolls back someone else's later setting edits. Geometry is frozen during a drag.
@@ -10,6 +11,8 @@ public final class HudPlacement {
     private final Setting<Double> x,y;
     private final int cardWidth,cardHeight;
     private boolean active,moved;
+    private Double guideX,guideY;
+    public Double guideX(){return guideX;}public Double guideY(){return guideY;}
     private int width,height;
     private double startX,startY,nextX,nextY,offsetX,offsetY,pointerX,pointerY;
     public HudPlacement(Setting<Double> x,Setting<Double> y,int cardWidth,int cardHeight){
@@ -27,25 +30,32 @@ public final class HudPlacement {
         var bounds=layout(width,height);
         if(mouseX<bounds.x() || mouseY<bounds.y() || mouseX>=bounds.x()+bounds.width() || mouseY>=bounds.y()+bounds.height())return false;
         this.width=width;this.height=height;startX=nextX=x.value();startY=nextY=y.value();
-        offsetX=mouseX-bounds.x();offsetY=mouseY-bounds.y();pointerX=mouseX;pointerY=mouseY;moved=false;active=true;return true;
+        offsetX=mouseX-bounds.x();offsetY=mouseY-bounds.y();pointerX=mouseX;pointerY=mouseY;moved=false;guideX=guideY=null;active=true;return true;
     }
-    public boolean move(int width,int height,double mouseX,double mouseY,boolean snap){
+    public boolean move(int width,int height,double mouseX,double mouseY,boolean snap){return move(width,height,mouseX,mouseY,snap,0,List.of());}
+    public boolean move(int width,int height,double mouseX,double mouseY,boolean snap,int grid,List<HudRules.Panel> others){
         if(!active)return false;
         if(width!=this.width || height!=this.height || !Objects.equals(x.value(),startX) || !Objects.equals(y.value(),startY)){cancel();return false;}
         finite(mouseX,mouseY);moved|=mouseX!=pointerX || mouseY!=pointerY;
         if(moved){
             var initial=HudRules.panel(width,height,cardWidth,cardHeight,startX,startY);
-            nextX=axis(width,initial.width(),mouseX-offsetX,initial.x(),startX,snap);
-            nextY=axis(height,initial.height(),mouseY-offsetY,initial.y(),startY,snap);
+            var ax=HudAlignment.axis(width,initial.width(),mouseX-offsetX,snap,grid,others,true);
+            var ay=HudAlignment.axis(height,initial.height(),mouseY-offsetY,snap,grid,others,false);
+            nextX=alignedAxis(width,initial.width(),ax.pixel(),initial.x(),startX);nextY=alignedAxis(height,initial.height(),ay.pixel(),initial.y(),startY);
+            guideX=ax.guide();guideY=ay.guide();
         }
         return true;
     }
-    public boolean finish(int width,int height,double mouseX,double mouseY,boolean snap){
-        if(!move(width,height,mouseX,mouseY,snap))return false;
+    public boolean finish(int width,int height,double mouseX,double mouseY,boolean snap){return finish(width,height,mouseX,mouseY,snap,0,List.of());}
+    public boolean finish(int width,int height,double mouseX,double mouseY,boolean snap,int grid,List<HudRules.Panel> others){
+        if(!move(width,height,mouseX,mouseY,snap,grid,others))return false;
         double px=nextX,py=nextY;active=false;
         x.validate(px);y.validate(py);x.set(px);y.set(py);return true;
     }
-    public void cancel(){active=false;}
+    public void cancel(){active=false;guideX=guideY=null;}
+    private static double alignedAxis(int viewport,int size,double pixel,int original,double percent){
+        return axis(viewport,size,pixel,original,percent,false);
+    }
     private static double axis(int viewport,int size,double pixel,int original,double percent,boolean snap){
         int margin=Math.min(4,(viewport-size)/2),travel=viewport-size-2*margin;
         if(travel==0)return percent;

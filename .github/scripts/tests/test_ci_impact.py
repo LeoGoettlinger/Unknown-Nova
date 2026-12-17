@@ -18,6 +18,11 @@ class ImpactContracts(unittest.TestCase):
         plan=impact.select(paths)
         self.assertEqual({key for key in impact.FLAGS if plan[key]},set(flags),plan)
         return plan
+    def test_alignment_dependency_is_shared_view_policy(self):
+        plan=impact.select(['unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/HudAlignment.java'])
+        self.assertEqual(plan['contracts'],['ViewContracts'])
+        self.assertTrue(plan['runtime_world'])
+        self.assertEqual(plan['targets'],['26.2','26.3'])
     def test_docs_do_not_retest_product(self):
         self.selected('README.md','Plan.md','unknown-nova/STATUS.md','launcher/README.md','provenance/README.md',flags=[])
     def test_ci_policy_edits_only_test_policy_not_the_product(self):
