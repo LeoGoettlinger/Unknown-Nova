@@ -6,7 +6,7 @@ JAVA=ROOT/'unknown-nova/fabric/src/main/java/dev/unknownnova/fabric'
 class WaypointContracts(unittest.TestCase):
     def test_passive_session_service_uses_play_connection_not_dimension_boundaries(self):
         service=(JAVA/'WaypointService.java').read_text()
-        for token in ['ClientPlayConnectionEvents.JOIN','ClientPlayConnectionEvents.DISCONNECT','connection==handler','mc.getConnection()==connection','book.clear()','mc.player.blockPosition()','Andere Dimension:']:
+        for token in ['ClientPlayConnectionEvents.JOIN','ClientPlayConnectionEvents.DISCONNECT','connection==handler','mc.getConnection()==connection','book.clear()','mc.player.blockPosition()','Andere Dimension:','!connection.getConnection().isConnected()','ClientTickEvents.END_CLIENT_TICK']:
             self.assertIn(token,service)
         for token in ['Files.','getServerData','sendCommand','sendUnsignedCommand','getChunk(','Thread(','setPos(','ServerLevel','Setting.']:
             self.assertNotIn(token,service)

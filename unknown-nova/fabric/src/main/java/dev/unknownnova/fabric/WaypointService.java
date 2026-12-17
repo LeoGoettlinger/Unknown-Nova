@@ -3,6 +3,7 @@ package dev.unknownnova.fabric;
 import dev.unknownnova.core.features.combined.WaypointBook;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 
@@ -17,7 +18,11 @@ final class WaypointService {
     WaypointService(){
         current=this;
         ClientPlayConnectionEvents.JOIN.register((handler,sender,client)->{book.clear();connection=handler;});
-        ClientPlayConnectionEvents.DISCONNECT.register((handler,client)->{if(connection==handler){book.clear();connection=null;}});
+        ClientPlayConnectionEvents.DISCONNECT.register((handler,client)->{if(connection==handler)reset();});
+        // Vanilla local teardown may stop ticking the old listener before Fabric delivers
+        // its disconnect callback. Observe the transport, never transient player/level
+        // replacement: dimension travel must not discard this connection's points.
+        ClientTickEvents.END_CLIENT_TICK.register(client->{if(connection!=null && !connection.getConnection().isConnected())reset();});
     }
     static WaypointService current(){return java.util.Objects.requireNonNull(current,"Nova navigation not initialized");}
     WaypointBook book(){return book;}
@@ -35,5 +40,6 @@ final class WaypointService {
         try{return List.of("NOVA / ZIEL: "+point.name(),WaypointBook.routeText(WaypointBook.route(point,dimension(),p.getX(),p.getY(),p.getZ(),p.getYRot())));}
         catch(IllegalArgumentException invalid){return List.of("NOVA / ZIEL: "+point.name(),"Lokale Position außerhalb Navigationsgrenzen");}
     }
-    void close(){book.clear();connection=null;if(current==this)current=null;}
+    private void reset(){book.clear();connection=null;}
+    void close(){reset();if(current==this)current=null;}
 }
