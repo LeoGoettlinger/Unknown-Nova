@@ -315,6 +315,14 @@ public final class FoundationSmoke implements ClientModInitializer {
                     if(!nova.soundFeatures().routes().rules().isEmpty())throw new IllegalStateException("Rule editor must not silently add/enable");
                     System.out.println("UNKNOWN_NOVA_SOUND_RULES_SCREEN_PASS: actual history/editor navigation, bounded prefix field and no-world disabled add; no audio mutation/auto-activation or physical input proof");
                     phase++;
+                }else if(phase==29){
+                    stage="auto-respawn-settings-and-safe-utility-defaults";
+                    var definition=modules.definitions().stream().filter(d->d.id().equals("auto-respawn")).findFirst().orElseThrow();
+                    screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);
+                    if(!definition.settings().stream().filter(s->s.id().equals("only-focused")).findFirst().orElseThrow().value().equals(true))throw new IllegalStateException("Respawn focus guard default");
+                    if(!modules.definitions().stream().filter(d->d.id().equals("auto-tool")).findFirst().orElseThrow().settings().stream().filter(s->s.id().equals("creative")).findFirst().orElseThrow().value().equals(false))throw new IllegalStateException("Auto Tool creative guard default");
+                    if(nova.utilityFeatures().toolSwitches()!=0 || nova.utilityFeatures().respawnRequests()!=0)throw new IllegalStateException("No-world utility action leaked");
+                    System.out.println("UNKNOWN_NOVA_UTILITY_SETTINGS_SCREEN_PASS: native Auto Tool and Auto Respawn controls, explicit creative/focus safe defaults, no-world action counters zero; synthetic UI not gameplay/focus approval");phase++;
                 }else{
                     stage="no-world-feature-lifecycle";
                     for(String id:IDS){
@@ -368,7 +376,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: nineteen canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
                     System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: nineteen canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, thirty themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, thirty-one themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

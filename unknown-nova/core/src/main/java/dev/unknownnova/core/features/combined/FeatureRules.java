@@ -20,26 +20,43 @@ public final class FeatureRules {
             && Double.isFinite(distanceSquared) && distanceSquared >= 0 && Double.isFinite(range)
             && range >= 16 && range <= 256 && distanceSquared <= range * range;
     }
+    public static boolean toolContext(boolean alive,boolean spectator,boolean creative,boolean allowCreative,boolean screen,
+                                      boolean focused,boolean paused,boolean attack,boolean usingItem,boolean passenger,boolean blockHit){
+        return alive && !spectator && (!creative || allowCreative) && !screen && focused && !paused && attack && !usingItem && !passenger && blockHit;
+    }
+    public static boolean toolTarget(boolean loaded,boolean air,float hardness,double distanceSquared,double reach){
+        return loaded && !air && Float.isFinite(hardness) && hardness>0 && Double.isFinite(distanceSquared) && distanceSquared>=0
+            && Double.isFinite(reach) && reach>0 && distanceSquared<=reach*reach;
+    }
+    public static boolean respawnContext(boolean world,boolean dead,boolean spectator,boolean deathScreen,boolean hardcore,boolean focused,boolean requireFocus){
+        return world && dead && !spectator && deathScreen && !hardcore && (!requireFocus || focused);
+    }
     public static double toolScore(float speed, boolean correct, boolean requiresCorrect,
                                    boolean damageable, int damage, int maxDamage, double minimumPercent) {
+        if(!Double.isFinite(minimumPercent) || minimumPercent<0 || minimumPercent>100)throw new IllegalArgumentException("Invalid durability threshold");
         if (!Float.isFinite(speed) || speed < 0 || requiresCorrect && !correct) return -1;
-        if (damageable && (maxDamage <= 0 || (maxDamage - (long)damage) * 100.0 / maxDamage < minimumPercent)) return -1;
+        if (damageable && (maxDamage <= 0 || damage<0 || damage>=maxDamage || (maxDamage - (long)damage) * 100.0 / maxDamage < minimumPercent)) return -1;
         return speed;
     }
-    /** One request per death screen; a manual respawn cancels the pending request. */
+    /** One automatic request per observed player death, even if its screen is recreated.
+     * Focus/screen interruptions reset the unsent countdown, never a sent attempt.
+     * Confirmed living/new player or explicit module disable resets the gate.
+     */
     public static final class RespawnGate {
-        private Object screen;
+        private Object owner,screen;
         private int waited;
         private boolean sent;
-        public boolean tick(Object next, boolean eligible, int delay) {
+        public boolean tick(Object player,Object next,boolean dead,boolean eligible,int delay) {
             if (delay < 0 || delay > 200) throw new IllegalArgumentException("Invalid respawn delay");
-            if (!eligible || next == null) { reset(); return false; }
-            if (next != screen) { screen = next; waited = 0; sent = false; }
-            if (sent) return false;
-            if (waited++ < delay) return false;
-            sent = true; return true;
+            if(player==null || !dead){reset();return false;}
+            if(player!=owner){reset();owner=player;}
+            if(!eligible || next==null){screen=null;waited=0;return false;}
+            if(sent)return false;
+            if(next!=screen){screen=next;waited=0;}
+            if(waited++<delay)return false;
+            sent=true;return true;
         }
-        public void reset() { screen = null; waited = 0; sent = false; }
+        public void reset(){owner=screen=null;waited=0;sent=false;}
     }
     /** Yield to manual scrolling until attack is released. Never restore over a user's new selection. */
     public static final class ToolLease {
@@ -55,7 +72,12 @@ public final class FeatureRules {
             if (original < 0) original = previous;
             selected = next;
         }
+        public int suspend(int current,boolean restore,boolean attackHeld){
+            maySelect(current);boolean keep=yielded && attackHeld;
+            int target=release(current,restore);yielded=keep;return target;
+        }
         public int release(int current, boolean restore) {
+            if(current<0 || current>8)throw new IllegalArgumentException("Invalid hotbar slot");
             int result = restore && !yielded && current == selected && original >= 0 ? original : current;
             original = selected = -1; yielded = false; return result;
         }

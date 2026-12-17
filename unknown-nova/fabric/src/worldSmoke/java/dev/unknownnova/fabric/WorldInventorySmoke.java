@@ -253,6 +253,70 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             set("amethyst-scanner","budding",true);set("amethyst-scanner","clusters",true);set("amethyst-scanner","buds",false);set("amethyst-scanner","outlines",true);context.setScreen(()->null);
         }
     }
+    private void toolAttack(){context.getInput().holdKey(options->options.keyAttack);context.waitFor(client->client.player.getInventory().getSelectedSlot()==3);}
+    private void toolRelease(int selected){context.getInput().releaseKey(options->options.keyAttack);context.waitFor(client->client.player.getInventory().getSelectedSlot()==selected);}
+    private void testUtilityTools(){
+        stage="auto-tool-real-hotbar-lease-and-manual-priority";
+        world.getServer().runCommand("setblock 0 201 2 minecraft:obsidian");
+        world.getServer().runCommand("tp @a 0.5 200 0.5 0 0");
+        world.getServer().runOnServer(server->{
+            var player=server.getPlayerList().getPlayers().getFirst();var inv=player.getInventory();
+            for(int slot=0;slot<9;slot++)inv.setItem(slot,ItemStack.EMPTY);
+            inv.setItem(0,new ItemStack(Items.BLAZE_ROD));inv.setItem(1,new ItemStack(Items.IRON_PICKAXE));
+            var worn=new ItemStack(Items.NETHERITE_PICKAXE);worn.setDamageValue(worn.getMaxDamage()-1);inv.setItem(2,worn);
+            inv.setItem(3,new ItemStack(Items.DIAMOND_PICKAXE));inv.setItem(4,new ItemStack(Items.BLAZE_ROD));player.inventoryMenu.broadcastChanges();
+        });
+        context.waitFor(client->client.player.getInventory().getItem(3).is(Items.DIAMOND_PICKAXE) && client.player.getInventory().getItem(2).getDamageValue()>100);
+        context.runOnClient(client->{client.player.getInventory().setSelectedSlot(0);client.player.setYRot(0);client.player.setXRot(0);});
+        context.waitFor(client->client.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit && hit.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK && hit.getBlockPos().equals(new net.minecraft.core.BlockPos(0,201,2)));
+        int initial=context.computeOnClient(client->nova.utilityFeatures().toolSwitches());
+        try{
+            enable("auto-tool");toolAttack();context.waitTicks(2);
+            context.runOnClient(client->check(nova.utilityFeatures().toolSwitches()==initial+1 && client.player.getMainHandItem().is(Items.DIAMOND_PICKAXE),"actual held attack selects correct viable hotbar tool, skips wrong-tier iron and near-broken faster netherite"));
+            world.getServer().runOnServer(server->check(server.getPlayerList().getPlayers().getFirst().getInventory().getSelectedSlot()==3,"vanilla selected-item synchronization reaches authoritative server without custom packet"));
+            toolRelease(0);
+            context.runOnClient(client->check(nova.utilityFeatures().toolRestores()>0,"actual release restores original slot when still owned"));
+            set("auto-tool","switch-back",false);toolAttack();toolRelease(3);
+            context.waitTicks(2);context.runOnClient(client->check(client.player.getInventory().getSelectedSlot()==3,"explicit no-restore retains automatically chosen tool"));
+            set("auto-tool","switch-back",true);context.runOnClient(client->client.player.getInventory().setSelectedSlot(0));
+            toolAttack();context.runOnClient(client->client.player.getInventory().setSelectedSlot(4));context.waitTicks(3);
+            context.runOnClient(client->{check(client.player.getInventory().getSelectedSlot()==4,"manual hotbar selection wins during held attack");client.player.setYRot(180);});context.waitTicks(3);
+            context.runOnClient(client->client.player.setYRot(0));context.waitTicks(3);
+            context.runOnClient(client->check(client.player.getInventory().getSelectedSlot()==4,"manual yield survives temporary missed target until actual attack release"));
+            toolRelease(4);toolAttack();toolRelease(4);
+            context.runOnClient(client->client.player.getInventory().setSelectedSlot(0));toolAttack();
+            context.setScreen(()->new NovaScreen(nova.registry(),nova.timerFeature()));context.waitFor(client->client.player.getInventory().getSelectedSlot()==0);
+            context.runOnClient(client->check(client.player.getInventory().getSelectedSlot()==0,"nonpausing Nova GUI cancels tool lease and restores owned slot"));
+            context.getInput().releaseKey(options->options.keyAttack);context.setScreen(()->null);
+            toolAttack();context.runOnClient(client->{modules().disable("auto-tool");check(client.player.getInventory().getSelectedSlot()==0,"explicit disable restores only current owned selection");});
+            world.getServer().runOnServer(server->check(server.overworld().getBlockState(new net.minecraft.core.BlockPos(0,201,2)).is(net.minecraft.world.level.block.Blocks.OBSIDIAN),"tool selection never directly mines or rewrites authoritative block"));
+            System.out.println("UNKNOWN_NOVA_TOOL_LEASE_WORLD_PASS: actual held attack and vanilla server-selected item, correct-tier/durability selection, release/no-restore, manual priority across miss, GUI and disable cleanup; not efficiency/enchanted speed/external-server/physical input acceptance");
+        }finally{
+            context.getInput().releaseKey(options->options.keyAttack);context.setScreen(()->null);
+            context.runOnClient(client->{if(modules().state("auto-tool")==ModuleRegistry.State.ENABLED)modules().disable("auto-tool");});set("auto-tool","switch-back",true);
+        }
+    }
+    private void testUtilityRespawn(){
+        stage="auto-respawn-real-death-delay-and-manual-cancellation";
+        int before=context.computeOnClient(client->nova.utilityFeatures().respawnRequests());
+        set("auto-respawn","delay-ticks",200d);enable("auto-respawn");
+        world.getServer().runCommand("kill @a");context.waitForScreen(net.minecraft.client.gui.screens.DeathScreen.class);context.waitTicks(4);
+        check(context.computeOnClient(client->nova.utilityFeatures().respawnRequests())==before,"actual death screen does not bypass configured consecutive delay");
+        context.runOnClient(client->{client.player.respawn();client.gui.setScreen(null);});
+        context.waitFor(client->client.player!=null && client.player.isAlive() && !client.player.isDeadOrDying() && !(client.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen));context.waitTicks(4);
+        check(context.computeOnClient(client->nova.utilityFeatures().respawnRequests())==before,"real manual respawn cancels unsent automatic request");
+        world.getServer().runCommand("tp @a 0.5 200 0.5");context.waitTicks(3);
+        context.runOnClient(client->{if(modules().state("auto-respawn")==ModuleRegistry.State.DISABLED)modules().enable("auto-respawn");});
+        set("auto-respawn","delay-ticks",40d);
+        world.getServer().runCommand("kill @a");context.waitForScreen(net.minecraft.client.gui.screens.DeathScreen.class);context.waitTicks(4);
+        check(context.computeOnClient(client->nova.utilityFeatures().respawnRequests())==before,"second actual death starts a fresh nonzero countdown");
+        context.waitFor(client->nova.utilityFeatures().respawnRequests()==before+1 && client.player!=null && client.player.isAlive() && !client.player.isDeadOrDying() && !(client.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen),1200);
+        context.waitTicks(5);check(context.computeOnClient(client->nova.utilityFeatures().respawnRequests())==before+1,"actual automatic respawn sends exactly one request and does not loop after living confirmation");
+        world.getServer().runOnServer(server->check(server.getPlayerList().getPlayers().getFirst().isAlive(),"server independently confirms actual successful respawn"));
+        context.runOnClient(client->{if(modules().state("auto-respawn")==ModuleRegistry.State.ENABLED)modules().disable("auto-respawn");});set("auto-respawn","delay-ticks",20d);
+        world.getServer().runCommand("tp @a 0.5 200 0.5");context.waitFor(client->client.player.blockPosition().equals(new net.minecraft.core.BlockPos(0,200,0)));
+        System.out.println("UNKNOWN_NOVA_RESPAWN_WORLD_PASS: two real vanilla deaths, configured delay, manual cancellation then exactly one automatic request and authoritative living confirmation; no hardcore-world/physical focus/external-server or release proof");
+    }
     @Override public void runTest(ClientGameTestContext context){
         this.context=context;
         try{
@@ -327,6 +391,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     check(server.overworld().getBlockState(new net.minecraft.core.BlockPos(-1,200,0)).is(net.minecraft.world.level.block.Blocks.AMETHYST_CLUSTER),"scanner did not mine cluster");
                 });
                 System.out.println("UNKNOWN_NOVA_OBSERVATION_WORLD_PASS: actual received UUID/game-mode transitions and loaded budding/cluster blocks, bounded reads/disable cleanup; disposable integrated world, not hidden-player/geode/physical-input acceptance");
+                testUtilityTools();
                 stage="raven-independent-telemetry-and-combined-entity-glow";
                 world.getServer().runCommand("summon minecraft:cow 2 200 0");
                 world.getServer().runCommand("summon minecraft:item 2 201 -2 {Item:{id:\"minecraft:diamond\",count:1},PickupDelay:32767s,NoGravity:1b}");
@@ -792,6 +857,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.runOnClient(client->check(modules().state("time-changer")==ModuleRegistry.State.DISABLED && !nova.timeFeatures().cached(),"return dimension transition disables unsupported-world activation too"));
                 context.runOnClient(client->{check(nova.waypointFeatures().book().points().size()==2 && nova.waypointFeatures().hud().get(1).equals("Andere Dimension: minecraft:the_nether"),"return dimension retains explicit points without server/dimension mixup");nova.waypointFeatures().book().unselect();});
                 world.getServer().runCommand("gamemode survival @a");
+                testUtilityRespawn();
                 stage="in-world-minus-event-and-screenshot";
                 context.getInput().pressKey(options->nova.workspaceBinding());context.waitForScreen(NovaScreen.class);
                 context.takeScreenshot("nova-world-workspace");context.setScreen(()->null);

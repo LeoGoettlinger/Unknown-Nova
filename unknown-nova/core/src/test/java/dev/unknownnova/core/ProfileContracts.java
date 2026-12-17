@@ -59,10 +59,23 @@ public final class ProfileContracts {
         var failure=new AtomicReference<Throwable>();var thread=new Thread(()->{try{manager.prepareCopy("copy");}catch(Throwable error){failure.set(error);}});thread.start();thread.join();check(failure.get() instanceof IllegalStateException);
         failure.set(null);var writer=new Thread(()->{try{manager.writeTransfer("wrong-thread",staged);}catch(Throwable error){failure.set(error);}});writer.start();writer.join();check(failure.get() instanceof IllegalStateException);
     }
+    private static void utilityProfiles(Path temp)throws Exception{
+        var fixture=new Fixture(temp.resolve("utility-profiles"));byte[] previous=fixture.manager.snapshot();
+        var creative=Setting.flag("creative","Creative",false);var focused=Setting.flag("only-focused","Focus",true);
+        var delay=Setting.decimal("delay-ticks","Delay",20,0,200);var minimum=Setting.decimal("minimum-durability","Durability",10,0,100);var restore=Setting.flag("switch-back","Restore",true);
+        fixture.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("auto-tool","Auto Tool","Tool",Category.PLAYER,List.of(creative,minimum,restore));}});
+        fixture.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("auto-respawn","Auto Respawn","Respawn",Category.PLAYER,List.of(focused,delay));}});
+        byte[] defaults=fixture.manager.snapshot();rejects(()->fixture.manager.apply(previous));check(Arrays.equals(defaults,fixture.manager.snapshot()));
+        creative.set(true);focused.set(false);delay.set(40d);minimum.set(25d);restore.set(false);byte[] wanted=fixture.manager.snapshot();fixture.manager.save("utilities",false);
+        creative.reset();focused.reset();delay.reset();minimum.reset();restore.reset();fixture.manager.load("utilities");check(Arrays.equals(wanted,fixture.manager.snapshot()));
+        check(fixture.registry.state("auto-tool")==ModuleRegistry.State.DISABLED && fixture.registry.state("auto-respawn")==ModuleRegistry.State.DISABLED);
+        var gate=new dev.unknownnova.core.features.combined.FeatureRules.RespawnGate();gate.tick(new Object(),new Object(),true,true,0);
+        var lease=new dev.unknownnova.core.features.combined.FeatureRules.ToolLease();lease.selected(0,3);check(Arrays.equals(wanted,fixture.manager.snapshot()));
+    }
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
-            transfers(temp);
+            transfers(temp);utilityProfiles(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));
             var passive=new Fixture(temp.resolve("passive"));byte[] oldLayout=passive.manager.snapshot();

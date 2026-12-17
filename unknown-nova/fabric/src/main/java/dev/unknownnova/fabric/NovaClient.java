@@ -32,6 +32,7 @@ public final class NovaClient implements ClientModInitializer {
     SoundDetectorModule soundFeatures() { return sounds; }
     private Object previousLevel;
     private UtilityModules utilities;
+    UtilityModules utilityFeatures(){return utilities;}
     private VisualModules visuals;
     private ViewModules views;
     ViewModules viewFeatures() { return views; }

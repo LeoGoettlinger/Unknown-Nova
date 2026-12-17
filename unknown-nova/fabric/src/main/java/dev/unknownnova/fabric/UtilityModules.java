@@ -19,6 +19,8 @@ final class UtilityModules {
     private final Minecraft mc = Minecraft.getInstance();
     private final ModuleRegistry registry;
     private final Outline outline;
+    private int toolSwitches,toolRestores,respawnRequests;
+    int toolSwitches(){return toolSwitches;}int toolRestores(){return toolRestores;}int respawnRequests(){return respawnRequests;}
     private static volatile UtilityModules renderOwner;
     UtilityModules(ModuleRegistry registry) {
         this.registry = registry;
@@ -70,44 +72,54 @@ final class UtilityModules {
         public void onDisable() { release(); player = null; super.onDisable(); }
     }
     private final class AutoTool extends Base {
-        private final Setting<Boolean> restore;
+        private final Setting<Boolean> restore,creative;
         private final Setting<Double> minimum;
         private final FeatureRules.ToolLease lease = new FeatureRules.ToolLease();
         private LocalPlayer player;
-        AutoTool() { this(Setting.flag("switch-back","Nach Abbau zurückwechseln",true),Setting.decimal("minimum-durability","Mindesthaltbarkeit %",10,0,100)); }
-        AutoTool(Setting<Boolean> restore, Setting<Double> minimum) {
-            super("auto-tool","Auto Tool","Meteor + LiquidBounce: schnellstes geeignetes Hotbar-Werkzeug; manuelle Auswahl hat Vorrang.",Category.PLAYER,restore,minimum);this.restore=restore;this.minimum=minimum;
+        AutoTool() { this(Setting.flag("switch-back","Nach Abbau zurückwechseln",true),Setting.decimal("minimum-durability","Mindesthaltbarkeit %",10,0,100),Setting.flag("creative","Auch im Kreativmodus",false)); }
+        AutoTool(Setting<Boolean> restore, Setting<Double> minimum,Setting<Boolean> creative) {
+            super("auto-tool","Auto Tool","Geeignete Hotbar nach Basis-Abbautempo; manuelle Auswahl hat Vorrang. Nur geladene erreichbare Abbaublöcke; keine Effizienz-/Verzauberungsprognose.",Category.PLAYER,restore,minimum,creative);this.restore=restore;this.minimum=minimum;this.creative=creative;
         }
         public void onTick() {
-            if (player != mc.player) { release(); player = mc.player; }
+            if (player != mc.player) { release(false); player = mc.player; }
             if (player == null || mc.level == null) return;
-            if (mc.gui.screen() != null || !mc.options.keyAttack.isDown() || !player.isAlive() || player.isSpectator() || !(mc.hitResult instanceof BlockHitResult hit)) { release(); return; }
+            boolean blockHit=mc.hitResult instanceof BlockHitResult && mc.hitResult.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK;
+            if(!FeatureRules.toolContext(player.isAlive(),player.isSpectator(),player.isCreative(),creative.value(),mc.gui.screen()!=null,
+                mc.isWindowActive(),mc.isPaused(),mc.options.keyAttack.isDown(),player.isUsingItem(),player.isPassenger(),blockHit)){release();return;}
+            var hit=(BlockHitResult)mc.hitResult;var pos=hit.getBlockPos();
+            // hasChunkAt before getBlockState: never request or generate a target chunk.
+            if(mc.level.isOutsideBuildHeight(pos) || !mc.level.hasChunkAt(pos)){release();return;}
+            var state=mc.level.getBlockState(pos);
+            if(!FeatureRules.toolTarget(true,state.isAir(),state.getDestroySpeed(mc.level,pos),player.getEyePosition().distanceToSqr(hit.getLocation()),player.blockInteractionRange())){release();return;}
             var inventory = player.getInventory(); int current = inventory.getSelectedSlot();
             if (!lease.maySelect(current)) return;
-            var state = mc.level.getBlockState(hit.getBlockPos()); if (state.isAir()) { release(); return; }
             int best = current; double score = score(inventory.getItem(current),state);
             for (int i=0;i<9;i++) { double candidate=score(inventory.getItem(i),state); if (candidate>score) { best=i; score=candidate; } }
-            if (best!=current) { lease.selected(current,best); inventory.setSelectedSlot(best); }
+            if (best!=current) { lease.selected(current,best); inventory.setSelectedSlot(best);toolSwitches++; }
         }
         private double score(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.block.state.BlockState state) {
             return FeatureRules.toolScore(stack.getDestroySpeed(state),stack.isCorrectToolForDrops(state),state.requiresCorrectToolForDrops(),stack.isDamageableItem(),stack.getDamageValue(),stack.getMaxDamage(),minimum.value());
         }
-        private void release() {
-            if (player != null && mc.player == player) { var inventory=player.getInventory(); inventory.setSelectedSlot(lease.release(inventory.getSelectedSlot(),restore.value())); }
+        private void release(){release(true);}
+        private void release(boolean gesture) {
+            if (player != null && mc.player == player) { var inventory=player.getInventory();int current=inventory.getSelectedSlot(),target=gesture?lease.suspend(current,restore.value(),mc.options.keyAttack.isDown()):lease.release(current,restore.value());if(target!=current){inventory.setSelectedSlot(target);toolRestores++;} }
             else lease.release(0,false);
         }
-        public void onDisable() { release(); player=null; super.onDisable(); }
+        public void onDisable() { release(false); player=null; super.onDisable(); }
     }
     private final class AutoRespawn extends Base {
         private final Setting<Double> delay;
+        private final Setting<Boolean> focused;
         private final FeatureRules.RespawnGate gate = new FeatureRules.RespawnGate();
-        AutoRespawn() { this(Setting.decimal("delay-ticks","Verzögerung in Ticks",20,0,200)); }
-        AutoRespawn(Setting<Double> delay) {
-            super("auto-respawn","Auto Respawn","Meteor + LiquidBounce: verzögerter einmaliger Respawn; keine Tod-Wegpunkte/Chatbefehle.",Category.PLAYER,delay);this.delay=delay;
+        AutoRespawn() { this(Setting.decimal("delay-ticks","Verzögerung in Ticks",20,0,200),Setting.flag("only-focused","Nur bei aktivem Spielfenster",true)); }
+        AutoRespawn(Setting<Double> delay,Setting<Boolean> focused) {
+            super("auto-respawn","Auto Respawn","Ein automatischer Versuch pro beobachtetem Tod, erst nach ununterbrochener Wartezeit. Kein Hardcore-Respawn, keine Tod-Wegpunkte/Chatbefehle.",Category.PLAYER,delay,focused);this.delay=delay;this.focused=focused;
         }
         public void onTick() {
-            boolean eligible = mc.player != null && mc.level != null && mc.player.isDeadOrDying() && !mc.player.isSpectator() && mc.gui.screen() instanceof DeathScreen && !mc.level.getLevelData().isHardcore();
-            if (gate.tick(mc.gui.screen(),eligible,(int)Math.round(delay.value()))) { mc.player.respawn(); mc.gui.setScreen(null); }
+            boolean dead=mc.player!=null && mc.player.isDeadOrDying();
+            boolean eligible=FeatureRules.respawnContext(mc.player!=null && mc.level!=null,dead,mc.player!=null && mc.player.isSpectator(),
+                mc.gui.screen() instanceof DeathScreen,mc.level!=null && mc.level.getLevelData().isHardcore(),mc.isWindowActive(),focused.value());
+            if(gate.tick(mc.player,mc.gui.screen(),dead,eligible,(int)Math.round(delay.value()))){mc.player.respawn();respawnRequests++;mc.gui.setScreen(null);}
         }
         public void onDisable() { gate.reset(); super.onDisable(); }
     }

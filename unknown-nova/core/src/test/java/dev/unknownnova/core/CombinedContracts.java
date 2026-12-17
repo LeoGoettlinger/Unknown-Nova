@@ -36,14 +36,41 @@ public final class CombinedContracts {
         check(FeatureRules.toolScore(8,true,true,true,91,100,10)<0);
         check(FeatureRules.toolScore(8,false,true,false,0,0,10)<0);
         check(FeatureRules.toolScore(Float.NaN,true,false,false,0,0,0)<0);
-        var gate=new FeatureRules.RespawnGate();var death=new Object();
-        check(!gate.tick(death,true,2));check(!gate.tick(death,true,2));check(gate.tick(death,true,2));
-        for(int i=0;i<20;i++)check(!gate.tick(death,true,2));
-        check(!gate.tick(null,false,2));check(gate.tick(new Object(),true,0));
-        gate.reset();check(!gate.tick(death,false,0));
+        for(int mask=0;mask<2048;mask++){
+            boolean[] b=new boolean[11];for(int i=0;i<11;i++)b[i]=(mask&(1<<i))!=0;
+            check(FeatureRules.toolContext(b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7],b[8],b[9],b[10])==(b[0] && !b[1] && (!b[2] || b[3]) && !b[4] && b[5] && !b[6] && b[7] && !b[8] && !b[9] && b[10]));
+        }
+        check(FeatureRules.toolTarget(true,false,1,20.25,4.5));check(!FeatureRules.toolTarget(true,false,1,20.26,4.5));
+        for(float hardness:new float[]{-1,0,Float.NaN,Float.POSITIVE_INFINITY})check(!FeatureRules.toolTarget(true,false,hardness,1,4.5));
+        check(!FeatureRules.toolTarget(false,false,1,1,4.5) && !FeatureRules.toolTarget(true,true,1,1,4.5));
+        check(!FeatureRules.toolTarget(true,false,1,-1,4.5) && !FeatureRules.toolTarget(true,false,1,Double.NaN,4.5));
+        for(int damage:new int[]{-1,100,101,Integer.MAX_VALUE})check(FeatureRules.toolScore(8,true,false,true,damage,100,0)<0);
+        for(double invalid:new double[]{-1,101,Double.NaN,Double.POSITIVE_INFINITY})try{FeatureRules.toolScore(8,true,false,false,0,0,invalid);throw new AssertionError("Invalid threshold");}catch(IllegalArgumentException expected){checks++;}
+        for(int mask=0;mask<128;mask++){
+            boolean[] b=new boolean[7];for(int i=0;i<7;i++)b[i]=(mask&(1<<i))!=0;
+            check(FeatureRules.respawnContext(b[0],b[1],b[2],b[3],b[4],b[5],b[6])==(b[0] && b[1] && !b[2] && b[3] && !b[4] && (!b[6] || b[5])));
+        }
+        var gate=new FeatureRules.RespawnGate();var death=new Object();var player=new Object();
+        check(!gate.tick(player,death,true,true,2));check(!gate.tick(player,death,true,true,2));check(gate.tick(player,death,true,true,2));
+        for(int i=0;i<20;i++){check(!gate.tick(player,new Object(),true,true,0));check(!gate.tick(player,null,true,false,0));}
+        check(!gate.tick(player,death,false,false,2));check(gate.tick(player,new Object(),true,true,0));
+        check(gate.tick(new Object(),death,true,true,0));gate.reset();
+        check(!gate.tick(player,death,true,true,2));check(!gate.tick(player,death,true,false,2));
+        check(!gate.tick(player,death,true,true,2));check(!gate.tick(player,death,true,true,2));check(gate.tick(player,death,true,true,2));
+        for(int delay:new int[]{0,1,20,200}){
+            gate.reset();for(int i=0;i<delay;i++)check(!gate.tick(player,death,true,true,delay));check(gate.tick(player,death,true,true,delay));
+        }
         var lease=new FeatureRules.ToolLease();check(lease.maySelect(0));lease.selected(0,3);check(lease.maySelect(3));check(lease.release(3,true)==0);
         lease.selected(2,4);check(!lease.maySelect(7));check(lease.release(7,true)==7);check(lease.maySelect(7));
         lease.selected(7,2);check(lease.release(2,false)==2);
+        lease.selected(1,3);check(!lease.maySelect(7));check(lease.suspend(7,true,true)==7);check(!lease.maySelect(7));
+        check(lease.suspend(7,true,false)==7 && lease.maySelect(7));
+        lease.selected(1,3);check(lease.suspend(3,true,true)==1 && lease.maySelect(1));
+        for(int original=0;original<9;original++)for(int chosen=0;chosen<9;chosen++)for(int current=0;current<9;current++){
+            var candidate=new FeatureRules.ToolLease();candidate.selected(original,chosen);candidate.maySelect(current);
+            check(candidate.release(current,true)==(current==chosen?original:current));
+        }
+        try{lease.release(9,true);throw new AssertionError("Invalid release slot");}catch(IllegalArgumentException expected){checks++;}
         System.out.println("PASS "+checks+" combined feature rule checks; no in-world acceptance");
     }
 }
