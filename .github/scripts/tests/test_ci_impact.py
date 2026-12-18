@@ -78,6 +78,10 @@ class ImpactContracts(unittest.TestCase):
     def test_sound_routes_only_select_sound_contract_and_runtime_consumers(self):
         plan=self.selected('unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/SoundRoutes.java',flags=['source','core','fabric','runtime','runtime_world'])
         self.assertEqual(plan['contracts'],['SoundContracts'])
+    def test_waypoint_exchange_is_a_bounded_view_dependency(self):
+        plan=impact.select(['unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/WaypointExchange.java'])
+        self.assertEqual(plan['contracts'],['ViewContracts'])
+        self.assertTrue(plan['runtime_world'])
     def test_waypoint_policies_reuse_view_contracts_without_new_settings(self):
         plan=self.selected('unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/WaypointBook.java',flags=['source','core','fabric','runtime','runtime_world'])
         self.assertEqual(plan['contracts'],['ViewContracts'])

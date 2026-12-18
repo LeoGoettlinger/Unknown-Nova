@@ -48,6 +48,9 @@ final class WaypointScreen extends Screen {
             if(pendingId>=0 && service.ready() && minecraft.isWindowActive())notice=book.remove(pendingId,pendingRevision)?"Wegpunkt gelöscht":"Zwischenzeitlich geändert; nichts gelöscht";
             discard();refresh();
         }).bounds(16+half,height-62,half,20).build());confirm.active=false;
+        int nav=Math.max(1,(width-116)/2);
+        addRenderableWidget(Button.builder(Component.literal("Koordinaten"),b->minecraft.gui.setScreen(new WaypointEntryScreen(this,service))).bounds(12,height-26,nav,20).build());
+        addRenderableWidget(Button.builder(Component.literal("Transfer"),b->minecraft.gui.setScreen(new WaypointTransferScreen(this,service))).bounds(16+nav,height-26,nav,20).build());
         addRenderableWidget(Button.builder(Component.literal("Zurück"),b->onClose()).bounds(width-92,height-26,80,20).build());
         refresh();setInitialFocus(label);
     }
@@ -81,7 +84,7 @@ final class WaypointScreen extends Screen {
         g.text(font,"UNKNOWN NOVA / WEGPUNKTE",12,16,NovaTheme.TEXT);
         g.text(font,font.plainSubstrByWidth(book.points().size()+" / 64 · Seite "+(page+1)+" · "+(service.ready()?service.dimension():"keine Welt"),width-24),12,height-101,NovaTheme.MUTED);
         g.text(font,font.plainSubstrByWidth(notice,width-24),12,height-37,NovaTheme.MUTED);
-        g.text(font,"RAM · kein Auto-Speichern",12,height-19,NovaTheme.MUTED);
+
         NovaTheme.prepare(children());super.extractRenderState(g,mx,my,delta);NovaTheme.buttons(g,font,children());
     }
     @Override public void removed(){discard();super.removed();}

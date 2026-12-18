@@ -133,6 +133,48 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             System.out.println("UNKNOWN_NOVA_WAYPOINT_WORLD_PASS: actual mark/local block+dimension, stable rename/filter, native clipboard, destructive confirmation cancellation/delete, live World Info route and target off, unchanged profile bytes; no teleport/server probing/physical acceptance");
         }finally{context.runOnClient(client->client.keyboardHandler.setClipboard(clipboardBefore));}
     }
+    private boolean waypointConfirm(){return context.computeOnClient(client->client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Bestätigen")).findFirst().orElseThrow().active);}
+    private void testWaypointExchange(){
+        stage="waypoint-manual-coordinates-and-captured-session-exchange";
+        String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
+        byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());
+        var existing=context.computeOnClient(client->nova.waypointFeatures().book().points());
+        long original=existing.getFirst().id();
+        context.runOnClient(client->nova.waypointFeatures().book().select(original));
+        var position=context.computeOnClient(client->client.player.blockPosition());
+        try{
+            context.setScreen(()->new WaypointScreen(new NovaScreen(nova.registry(),nova.timerFeature(),nova.profileFeatures()),nova.waypointFeatures()));
+            context.clickScreenButton("Koordinaten");context.waitForScreen(WaypointEntryScreen.class);
+            waypointField("Neuer Wegpunktname","Manual Camp");waypointField("Dimension-ID","minecraft:the_end");waypointField("Block X","-120");waypointField("Block Y","80");waypointField("Block Z","300");
+            context.clickScreenButton("Prüfen");
+            context.runOnClient(client->check(nova.waypointFeatures().book().points().size()==existing.size() && waypointConfirmUnsafe(client),"manual coordinate preview requires separate confirmation without adding point"));
+            waypointField("Block X","-121");check(!waypointConfirm(),"coordinate edit cancels pending manual append");context.clickScreenButton("Prüfen");context.clickScreenButton("Bestätigen");
+            context.runOnClient(client->{var book=nova.waypointFeatures().book();var p=book.points().getLast();check(p.name().equals("Manual Camp") && p.dimension().equals("minecraft:the_end") && p.x()==-121 && p.y()==80 && p.z()==300,"manual absolute coordinates/dimension used without world lookup or Nether scaling");check(book.selected().orElseThrow().id()==original && client.player.blockPosition().equals(position),"manual append preserves original route and actual player position");});
+            context.clickScreenButton("Zurück");context.clickScreenButton("Transfer");context.waitForScreen(WaypointTransferScreen.class);
+            context.runOnClient(client->client.keyboardHandler.setClipboard("keep before explicit export"));context.clickScreenButton("Export prüfen");
+            context.runOnClient(client->check(client.keyboardHandler.getClipboard().equals("keep before explicit export"),"export preview never overwrites clipboard before confirmation"));
+            context.clickScreenButton("Bestätigen");
+            context.runOnClient(client->{var drafts=dev.unknownnova.core.features.combined.WaypointExchange.decode(client.keyboardHandler.getClipboard());check(drafts.size()==existing.size()+1 && drafts.getLast().name().equals("Manual Camp"),"confirmed export includes original and cross-dimension manually added points only");});
+            var incoming=new dev.unknownnova.core.features.combined.WaypointBook();incoming.add("Imported Höhle","minecraft:overworld",12,65,-31);incoming.add("Imported Portal","minecraft:the_nether",2,70,3);
+            String text=dev.unknownnova.core.features.combined.WaypointExchange.encode(incoming.points());
+            context.runOnClient(client->client.keyboardHandler.setClipboard(text));context.clickScreenButton("Import prüfen");
+            context.runOnClient(client->client.keyboardHandler.setClipboard("changed after preview"));context.clickScreenButton("Bestätigen");
+            context.runOnClient(client->{var book=nova.waypointFeatures().book();check(book.points().size()==existing.size()+3 && book.filter("Imported",null).size()==2,"confirmed import uses captured valid Unicode points, not later clipboard text");check(book.selected().orElseThrow().id()==original && !waypointConfirmUnsafe(client),"import appends once with fresh IDs, keeps selected route and consumes confirmation");});
+            context.runOnClient(client->client.keyboardHandler.setClipboard(text));context.clickScreenButton("Import prüfen");check(!waypointConfirm(),"duplicate import batch rejected without overwriting existing points");
+            context.runOnClient(client->client.keyboardHandler.setClipboard("{}"));context.clickScreenButton("Import prüfen");check(!waypointConfirm(),"non-Nova clipboard rejected without partial application");
+            context.clickScreenButton("Export prüfen");context.runOnClient(client->{var view=client.gui.screen();view.resize(view.width,view.height);});check(!waypointConfirm(),"waypoint transfer resize invalidates captured approval");
+            context.clickScreenButton("Export prüfen");context.runOnClient(client->nova.waypointFeatures().book().rename(original,"Temporary changed route"));context.waitTicks(2);check(!waypointConfirm(),"waypoint book revision change invalidates transfer approval");
+            context.runOnClient(client->{var book=nova.waypointFeatures().book();book.rename(original,existing.getFirst().name());check(java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()),"manual/transfer coordinates never enter explicit settings profiles");check(modules().state("world-info")==ModuleRegistry.State.ENABLED && book.selected().orElseThrow().id()==original,"waypoint exchange never toggles existing HUD or selects imported target");});
+            context.takeScreenshot("nova-waypoint-transfer-review");
+            System.out.println("UNKNOWN_NOVA_WAYPOINT_EXCHANGE_WORLD_PASS: actual five-field manual/cross-dimension coordinate append, edit confirmation invalidation, explicit captured export/import with Unicode and no clipboard write before confirmation, duplicate/foreign format rejection, resize/revision cancellation, unchanged route/player/profile/HUD; no teleport/file/server/physical clipboard acceptance");
+        }finally{
+            context.setScreen(()->null);context.runOnClient(client->{
+                var book=nova.waypointFeatures().book();for(var point:book.points())if(existing.stream().noneMatch(old->old.id()==point.id()))book.remove(point.id(),book.revision());
+                book.rename(original,existing.getFirst().name());book.unselect();client.keyboardHandler.setClipboard(clipboard);
+            });
+        }
+    }
+    private static boolean waypointConfirmUnsafe(net.minecraft.client.Minecraft client){return client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Bestätigen")).findFirst().orElseThrow().active;}
     private void playChest(PlaybackProbe probe){
         int before=context.computeOnClient(client->probe.chests);
         world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
@@ -765,7 +807,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.setScreen(()->null);context.waitTicks(2);
                 context.runOnClient(client->check(nova.viewFeatures().infoBounds().x()==4,"editor undo restores original actual left margin without toggling HUD"));
                 System.out.println("UNKNOWN_NOVA_HUD_LAYOUT_WORLD_PASS: actual world navigation/editor center/undo, live shared card render bounds, preserves active World Info and disabled telemetry; no auto-save/physical/pixel acceptance");
-                testWaypoints();
+                testWaypoints();testWaypointExchange();
                 context.takeScreenshot("nova-world-info-hud");
                 context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitTicks(2);
                 int hiddenFrames=context.computeOnClient(client->nova.viewFeatures().hudFrames());context.waitTicks(4);

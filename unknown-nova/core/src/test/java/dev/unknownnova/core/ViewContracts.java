@@ -4,6 +4,7 @@ import dev.unknownnova.core.features.combined.ViewRules;
 import dev.unknownnova.core.features.combined.HudRules;
 import dev.unknownnova.core.features.combined.HudPlacement;
 import dev.unknownnova.core.features.combined.WaypointBook;
+import dev.unknownnova.core.features.combined.WaypointExchange;
 import java.util.Locale;
 import java.util.List;
 import dev.unknownnova.core.features.combined.HudAlignment;
@@ -48,7 +49,38 @@ public final class ViewContracts {
         }
         check(WaypointBook.clipboard(east).equals("minecraft:overworld 10 67 0 · East"));
     }
+    private static void waypointExchanges()throws Exception{
+        var source=new WaypointBook();var first=source.add(" Höhle 1 ","minecraft:overworld",-30000000,-64,30000000);source.add("Portal","minecraft:the_nether",0,70,-12);
+        String text=WaypointExchange.encode(source.points());var drafts=WaypointExchange.decode(text);
+        check(drafts.size()==2 && drafts.getFirst().name().equals("Höhle 1") && drafts.getFirst().x()==-30000000 && drafts.getLast().dimension().equals("minecraft:the_nether"));
+        try{drafts.clear();throw new AssertionError("Mutable decoded list");}catch(UnsupportedOperationException expected){checks++;}
+        var target=new WaypointBook();var home=target.add("Home","minecraft:overworld",0,64,0);target.select(home.id());
+        long rev=target.revision();var pending=target.prepareImport(drafts);check(pending.current() && target.revision()==rev && target.points().size()==1);
+        check(target.append(pending) && !pending.current() && !target.append(pending));
+        check(target.points().size()==3 && target.selected().orElseThrow().id()==home.id() && target.point(home.id()).name().equals("Home"));
+        check(target.points().get(1).id()>home.id() && target.points().get(2).id()>target.points().get(1).id());
+        var snapshot=target.points();rev=target.revision();bad(()->target.prepareImport(drafts));check(target.points().equals(snapshot) && target.revision()==rev);
+        var extra=new WaypointBook.Draft("New","minecraft:overworld",1,2,3);var duplicate=new WaypointBook.Draft("new","minecraft:overworld",2,3,4);
+        bad(()->target.prepareImport(List.of(extra,duplicate)));bad(()->target.prepareImport(List.of(extra,extra)));check(target.points().equals(snapshot));
+        var foreign=source.prepareImport(List.of(extra));bad(()->target.append(foreign));check(target.points().equals(snapshot));
+        pending=target.prepareImport(List.of(extra));target.unselect();check(!target.append(pending) && target.points().equals(snapshot));
+        pending=target.prepareImport(List.of(extra));target.clear();check(!target.append(pending) && target.points().isEmpty());
+        var fresh=target.prepareImport(List.of(extra));check(target.append(fresh));check(target.points().getFirst().id()>snapshot.getLast().id() && target.selected().isEmpty());
+        var mutable=new java.util.ArrayList<WaypointBook.Draft>();mutable.add(new WaypointBook.Draft("Captured","minecraft:the_end",9,10,11));var captured=target.prepareImport(mutable);mutable.clear();check(captured.points().size()==1 && target.append(captured));
+        var full=new WaypointBook();for(int i=0;i<63;i++)full.add("Point "+i,"minecraft:overworld",i,0,i);
+        var before=full.points();long revision=full.revision();bad(()->full.prepareImport(List.of(extra,new WaypointBook.Draft("More","minecraft:overworld",1,2,3))));check(full.points().equals(before) && full.revision()==revision);
+        check(full.append(full.prepareImport(List.of(extra))) && full.points().size()==64);bad(()->full.prepareImport(List.of(new WaypointBook.Draft("More","minecraft:overworld",1,2,3))));
+        var all=WaypointExchange.decode(WaypointExchange.encode(full.points()));check(all.size()==64);
+        for(String invalid:List.of("", "{}",text.substring(0,text.length()-1),text.replace("\n","\r\n"),text+"\n",text.replace("-30000000","-30000001"),text.replace("-64","+64"),text.replace("-64","-0"),text.replace("-64","01"),text.replace("Höhle 1","bad/name"),text.replace("Höhle 1"," Höhle 1"),text.replace("Höhle 1","bad\ud800"),text.replace("Höhle 1","bad\tname"),"x".repeat(WaypointExchange.MAX_BYTES+1))){bad(()->WaypointExchange.decode(invalid));}
+        bad(()->WaypointExchange.decode(null));bad(()->WaypointExchange.decode("unknown-nova-waypoints\t1\n"));bad(()->WaypointExchange.decode("unknown-nova-waypoints\t2\n"));
+        bad(()->WaypointExchange.encode(List.of()));bad(()->WaypointExchange.encode(null));bad(()->WaypointExchange.encode(java.util.Collections.nCopies(65,first)));
+        bad(()->target.prepareImport(List.of()));bad(()->target.prepareImport(null));bad(()->target.prepareImport(java.util.Arrays.asList((WaypointBook.Draft)null)));bad(()->target.append(null));
+        for(String invalid:List.of("~1","^0","1.0"," 1","1 ","30000001","-30000001","999999999","NaN"))bad(()->WaypointExchange.coordinateText(invalid));
+        for(String valid:List.of("0","-1","30000000","-30000000"))check(WaypointExchange.coordinateText(valid)==Integer.parseInt(valid));
+        var failure=new java.util.concurrent.atomic.AtomicReference<Throwable>();var worker=new Thread(()->{try{target.prepareImport(List.of(extra));}catch(Throwable error){failure.set(error);}});worker.start();worker.join();check(failure.get() instanceof IllegalStateException);
+    }
     public static void main(String[] args)throws Exception{
+        waypointExchanges();
         navigation();
         for(int fov=1;fov<=179;fov++)for(int factor=1;factor<=16;factor++){
             check(ViewRules.zoom(fov,false,factor)==fov);

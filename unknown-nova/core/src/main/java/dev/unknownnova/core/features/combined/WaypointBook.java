@@ -14,6 +14,33 @@ public final class WaypointBook {
     public record Point(long id,String name,String dimension,int x,int y,int z){
         public Point {if(id<1)throw new IllegalArgumentException("Wegpunkt-ID");name=WaypointBook.name(name);dimension=WaypointBook.dimension(dimension);coordinate(x);coordinate(y);coordinate(z);}
     }
+    public record Draft(String name,String dimension,int x,int y,int z){
+        public Draft {name=WaypointBook.name(name);dimension=WaypointBook.dimension(dimension);coordinate(x);coordinate(y);coordinate(z);}
+    }
+    /** Book-bound immutable append plan. Revision includes target selection and connection clear. */
+    public static final class Import {
+        private final WaypointBook owner;private final long revision;private final List<Draft> points;
+        private Import(WaypointBook owner,long revision,List<Draft> points){this.owner=owner;this.revision=revision;this.points=List.copyOf(points);}
+        public List<Draft> points(){return points;}
+        public boolean current(){owner.check();return owner.revision==revision;}
+    }
+    public Import prepareImport(List<Draft> drafts){
+        check();if(drafts==null || drafts.isEmpty() || drafts.size()>LIMIT || points.size()>LIMIT-drafts.size() || nextId>Long.MAX_VALUE-drafts.size())throw new IllegalArgumentException("Wegpunktliste fehlt/voll (64)");
+        for(int i=0;i<drafts.size();i++){
+            var point=drafts.get(i);if(point==null)throw new IllegalArgumentException("Fehlender Wegpunkt");
+            unique(point.name(),point.dimension(),0);
+            for(int j=0;j<i;j++){var previous=drafts.get(j);if(previous.dimension().equals(point.dimension()) && previous.name().equalsIgnoreCase(point.name()))throw new IllegalArgumentException("Doppelter Name im Import");}
+        }
+        return new Import(this,revision,drafts);
+    }
+    public boolean append(Import staged){
+        check();if(staged==null || staged.owner!=this)throw new IllegalArgumentException("Fremde/fehlende Vorschau");
+        if(!staged.current())return false;
+        // Validate everything before allocating IDs or mutating this book. Selection stays unchanged.
+        prepareImport(staged.points);
+        for(var p:staged.points)points.add(new Point(nextId++,p.name(),p.dimension(),p.x(),p.y(),p.z()));
+        revision++;return true;
+    }
     public record Route(double horizontal,double direct,int vertical,double bearing,double turn){}
     private void check(){if(Thread.currentThread()!=owner)throw new IllegalStateException("Wrong client thread");}
     public static String name(String value){
