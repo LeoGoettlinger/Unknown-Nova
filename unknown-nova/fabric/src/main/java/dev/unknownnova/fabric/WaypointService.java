@@ -15,9 +15,18 @@ final class WaypointService {
     private final Minecraft mc=Minecraft.getInstance();
     private final WaypointBook book=new WaypointBook();
     private ClientPacketListener connection;
+    private long session;
+    record Observation(WaypointService owner,long session,net.minecraft.client.multiplayer.ClientLevel level,WaypointBook.Draft point){}
+    Observation observe(String name,double x,double y,double z){
+        if(!ready())throw new IllegalArgumentException("Keine aktive Welt für Fundposition");
+        return new Observation(this,session,mc.level,WaypointBook.observed(name,dimension(),x,y,z));
+    }
+    boolean accepts(Observation observation){
+        return observation!=null && observation.owner()==this && observation.session()==session && ready() && observation.level()==mc.level;
+    }
     WaypointService(){
         current=this;
-        ClientPlayConnectionEvents.JOIN.register((handler,sender,client)->{book.clear();connection=handler;});
+        ClientPlayConnectionEvents.JOIN.register((handler,sender,client)->{book.clear();session++;connection=handler;});
         ClientPlayConnectionEvents.DISCONNECT.register((handler,client)->{if(connection==handler)reset();});
         // Vanilla local teardown may stop ticking the old listener before Fabric delivers
         // its disconnect callback. Observe the transport, never transient player/level
@@ -40,6 +49,6 @@ final class WaypointService {
         try{return List.of("NOVA / ZIEL: "+point.name(),WaypointBook.routeText(WaypointBook.route(point,dimension(),p.getX(),p.getY(),p.getZ(),p.getYRot())));}
         catch(IllegalArgumentException invalid){return List.of("NOVA / ZIEL: "+point.name(),"Lokale Position außerhalb Navigationsgrenzen");}
     }
-    private void reset(){book.clear();connection=null;}
+    private void reset(){book.clear();session++;connection=null;}
     void close(){reset();if(current==this)current=null;}
 }

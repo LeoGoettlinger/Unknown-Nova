@@ -62,6 +62,16 @@ final class ObservationScreen extends Screen {
                 else if(minecraft.level!=null && observations.result()==captured){minecraft.keyboardHandler.setClipboard(hit.x()+" "+hit.y()+" "+hit.z());scanNotice="Erfasste Blockkoordinaten lokal kopiert; nicht als Chat gesendet.";}
                 else scanNotice="Scan zwischenzeitlich ersetzt/gelöscht; nichts kopiert.";
             }).bounds(width-96,100+(index%rows())*26,84,20).build()));
+            if(tab==1){
+                final var sourceLevel=minecraft.level;
+                var waypoint=Button.builder(Component.literal("Wegpunkt …"),b->{
+                    if(tab!=actionTab || minecraft.level==null || minecraft.level!=sourceLevel || observations.result()!=captured){scanNotice="Scan/Welt geändert · Fund erneut wählen";return;}
+                    var service=WaypointService.current();
+                    try{minecraft.gui.setScreen(new WaypointEntryScreen(this,service,service.observe("Amethyst",hit.x(),hit.y(),hit.z())));}
+                    catch(IllegalArgumentException invalid){scanNotice="Fund kann nicht als Wegpunkt vorbereitet werden";}
+                }).bounds(width-192,100+(index%rows())*26,92,20).build();
+                waypoint.active=WaypointService.current().ready();actions.add(addRenderableWidget(waypoint));
+            }
         }
         add.active=minecraft.level!=null && tab==0;previous.active=page>0;next.active=(page+1)*rows()<total();
     }
@@ -80,7 +90,7 @@ final class ObservationScreen extends Screen {
             if(tab==0){var m=shownMembers.get(index);label=(m.name().isEmpty()?m.input():m.name())+" · "+(!m.sampled()?"unbekannt":!m.present()?"nicht im Profilbestand":m.spectator()?"Profil: Spectator":"Profil empfangen");}
             else if(tab==1){var hit=shownHits.get(index);label=hit.kind().label()+" · "+hit.x()+" "+hit.y()+" "+hit.z();}
             else {var event=shownHistory.get(index);label=event.name()+" · "+(!event.present()?"Profil nicht mehr empfangen":event.spectator()?"Profil: Spectator":"Profil empfangen");}
-            g.text(font,font.plainSubstrByWidth(label,Math.max(1,width-(tab==2?24:120))),12,106+(index%rows())*26,NovaTheme.TEXT);
+            g.text(font,font.plainSubstrByWidth(label,Math.max(1,width-(tab==2?24:tab==1?208:120))),12,106+(index%rows())*26,NovaTheme.TEXT);
         }
         if(total()==0)g.text(font,tab==1?"Keine passenden abgeschlossenen Funde.":"Noch keine Einträge.",12,106,NovaTheme.MUTED);
         String footer=tab==1?scanNotice:notice;

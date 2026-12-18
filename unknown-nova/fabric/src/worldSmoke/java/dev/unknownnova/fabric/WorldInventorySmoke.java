@@ -26,6 +26,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
     private NovaClient nova;
+    private WaypointService.Observation disconnectObservation;
     private String stage="bootstrap";
     private int checks;
     private void check(boolean result,String message){checks++;if(!result)throw new AssertionError(stage+": "+message);}
@@ -175,6 +176,42 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
         }
     }
     private static boolean waypointConfirmUnsafe(net.minecraft.client.Minecraft client){return client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Bestätigen")).findFirst().orElseThrow().active;}
+    private void testObservedWaypoint(dev.unknownnova.core.features.combined.WaypointBook.Draft expected,boolean sound){
+        var original=context.computeOnClient(client->nova.waypointFeatures().book().points());
+        var selected=context.computeOnClient(client->nova.waypointFeatures().book().selected());
+        byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());
+        var position=context.computeOnClient(client->client.player.position());
+        String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
+        var parent=context.computeOnClient(client->client.gui.screen());
+        context.clickScreenButton("Wegpunkt …");context.waitForScreen(WaypointEntryScreen.class);
+        try{
+            context.runOnClient(client->{
+                String[] labels={"Neuer Wegpunktname","Dimension-ID","Block X","Block Y","Block Z"};
+                String[] values={expected.name(),expected.dimension(),Integer.toString(expected.x()),Integer.toString(expected.y()),Integer.toString(expected.z())};
+                for(int i=0;i<labels.length;i++){
+                    final String label=labels[i];var field=client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.EditBox.class::isInstance).map(net.minecraft.client.gui.components.EditBox.class::cast).filter(f->f.getMessage().getString().equals(label)).findFirst().orElseThrow();
+                    check(field.getValue().equals(values[i]),"observation prefill captures field "+label);
+                }
+                check(nova.waypointFeatures().book().points().equals(original) && !waypointConfirmUnsafe(client),"opening observation coordinate preview never appends or prepares confirmation");
+                // Source may expire/refresh AFTER explicit capture; copied primitives stay intentional.
+                if(sound)nova.soundFeatures().clearHistory();else modules().disable("amethyst-scanner");
+            });
+            waypointField("Neuer Wegpunktname",sound?"CI Sound Fund":"CI Amethyst Fund");
+            context.clickScreenButton("Prüfen");check(waypointConfirm(),"captured observation remains usable after source history/scan clear in same world");
+            context.clickScreenButton("Bestätigen");
+            context.runOnClient(client->{
+                var book=nova.waypointFeatures().book();var added=book.points().getLast();
+                check(book.points().size()==original.size()+1 && added.dimension().equals(expected.dimension()) && added.x()==expected.x() && added.y()==expected.y() && added.z()==expected.z(),"confirmed observed point appends original floored position and dimension only");
+                check(book.selected().equals(selected) && client.player.position().equals(position),"observed append never changes route or actual player position");
+                check(java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()) && client.keyboardHandler.getClipboard().equals(clipboard),"observation handoff has zero profile or clipboard IO");
+            });
+            context.clickScreenButton("Prüfen");check(!waypointConfirm(),"same observed name/dimension duplicate cannot overwrite an existing waypoint");
+            context.clickScreenButton("Zurück");context.runOnClient(client->check(client.gui.screen()==parent,"observation coordinate Back returns to exact filtered source screen"));
+            System.out.println("UNKNOWN_NOVA_OBSERVED_WAYPOINT_"+(sound?"SOUND":"AMETHYST")+"_WORLD_PASS: actual filtered row capture, five-field prefill, no append on open, survives source clear after capture, separate check/confirm, no route/player/profile/clipboard mutation, duplicate rejection and exact parent return; playback position is NOT actor attribution");
+        }finally{
+            context.runOnClient(client->{var book=nova.waypointFeatures().book();for(var point:book.points())if(original.stream().noneMatch(p->p.id()==point.id()))book.remove(point.id(),book.revision());if(!sound)modules().enable("amethyst-scanner");});
+        }
+    }
     private void playChest(PlaybackProbe probe){
         int before=context.computeOnClient(client->probe.chests);
         world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
@@ -198,11 +235,16 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.runOnClient(client->check(!nova.soundFeatures().observations().isEmpty() && nova.soundFeatures().hudObservations().isEmpty(),"real playback follows history-only rule without HUD leakage"));
             waypointField("Sound-Verlauf filtern","no-match");
             context.runOnClient(client->check(client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).noneMatch(b->b.getMessage().getString().equals("Kopieren")),"native sound search removes nonmatching copy actions"));
-            waypointField("Sound-Verlauf filtern","chest");context.clickScreenButton("Kopieren");
+            waypointField("Sound-Verlauf filtern","chest");
+            var soundPoint=context.computeOnClient(client->{var entry=nova.soundFeatures().observations().getFirst();return dev.unknownnova.core.features.combined.WaypointBook.observed("Sound",nova.waypointFeatures().dimension(),entry.x(),entry.y(),entry.z());});
+            testObservedWaypoint(soundPoint,true);playChest(probe);context.clickScreenButton("Kopieren");
             context.runOnClient(client->{
                 var entry=nova.soundFeatures().observations().getFirst();check(client.keyboardHandler.getClipboard().equals(entry.id()+" · "+SoundDetectorModule.coordinateText(entry)),"explicit sound copy uses captured playback position and ID");
                 var old=client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Kopieren")).findFirst().orElseThrow();
-                nova.soundFeatures().clearHistory();client.keyboardHandler.setClipboard("CI stale target sentinel");
+                var staleWaypoint=client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Wegpunkt …")).findFirst().orElseThrow();
+                var sourceScreen=client.gui.screen();nova.soundFeatures().clearHistory();client.keyboardHandler.setClipboard("CI stale target sentinel");
+                staleWaypoint.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(staleWaypoint.getX()+2,staleWaypoint.getY()+2,new net.minecraft.client.input.MouseButtonInfo(0,0)),false);
+                check(client.gui.screen()==sourceScreen,"stale sound waypoint widget rejects cleared entry without opening a replacement coordinate screen");
                 old.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(old.getX()+2,old.getY()+2,new net.minecraft.client.input.MouseButtonInfo(0,0)),false);
                 check(client.keyboardHandler.getClipboard().equals("CI stale target sentinel"),"stale sound copy widget cannot copy cleared entry or a replacement row");
             });
@@ -371,6 +413,8 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 check(client.keyboardHandler.getClipboard().equals("1 200 1"),"filtered copy captures the actual medium-bud coordinate, not original row index");
                 check(java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()),"observation query and displayed kind selection never serialize samples into profiles");
             });
+            testObservedWaypoint(new dev.unknownnova.core.features.combined.WaypointBook.Draft("Amethyst","minecraft:overworld",1,200,1),false);
+            context.waitFor(client->nova.observationFeatures().result()!=null);context.waitTicks(2);
             waypointField("Amethyst-Funde filtern","no-match");
             context.runOnClient(client->check(client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).noneMatch(b->b.getMessage().getString().equals("Kopieren")),"native amethyst query hides unmatched copy targets"));
             waypointField("Amethyst-Funde filtern","");context.clickScreenButton("Art: alle");
@@ -379,7 +423,10 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.runOnClient(client->{
                 check(client.keyboardHandler.getClipboard().equals("-1 200 0"),"cluster view action captures actual cluster rather than moving index");
                 var stale=client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Kopieren")).findFirst().orElseThrow();
-                modules().disable("amethyst-scanner");client.keyboardHandler.setClipboard("CI scan stale sentinel");
+                var staleWaypoint=client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Wegpunkt …")).findFirst().orElseThrow();
+                var sourceScreen=client.gui.screen();modules().disable("amethyst-scanner");client.keyboardHandler.setClipboard("CI scan stale sentinel");
+                staleWaypoint.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(staleWaypoint.getX()+2,staleWaypoint.getY()+2,new net.minecraft.client.input.MouseButtonInfo(0,0)),false);
+                check(client.gui.screen()==sourceScreen,"stale amethyst waypoint widget rejects cleared/replaced scan instead of rebinding a row");
                 stale.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(stale.getX()+2,stale.getY()+2,new net.minecraft.client.input.MouseButtonInfo(0,0)),false);
                 check(client.keyboardHandler.getClipboard().equals("CI scan stale sentinel"),"stale amethyst widget refuses cleared/replaced result, not a different row");
                 check(nova.observationFeatures().markerLines().isEmpty(),"disable invalidates extracted marker generation and clears primitives");
@@ -1057,6 +1104,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 stage="visual-time-dimension-transition-and-nether-delegation";
                 context.runOnClient(client->nova.soundFeatures().routes().add("minecraft:block.chest.*",dev.unknownnova.core.features.combined.SoundRoutes.Route.IGNORE,0));
                 var returnPosition=context.computeOnClient(client->client.player.position());
+                var capturedFund=context.computeOnClient(client->nova.waypointFeatures().observe("Alter Fund",-1.2,64.1,2.9));
                 enable("time-changer");context.waitFor(client->nova.timeFeatures().cached());
                 world.getServer().runCommand("gamemode spectator @a");
                 world.getServer().runCommand("execute in minecraft:the_nether run tp @a 0 100 0");
@@ -1068,6 +1116,12 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     check(nova.waypointFeatures().hud().get(1).equals("Andere Dimension: minecraft:overworld"),"cross-dimension target explicitly refuses distance or automatic Nether conversion");
                     check(modules().state("time-changer")==ModuleRegistry.State.DISABLED && !nova.timeFeatures().cached(),"actual dimension transition disables visual time and drops old world cache");
                     check(client.level.dimensionType().hasFixedTime() || client.level.dimensionType().skybox()!=net.minecraft.world.level.dimension.DimensionType.Skybox.OVERWORLD,"Nether is outside supported dynamic Overworld sky");
+                });
+                context.setScreen(()->new WaypointEntryScreen(null,nova.waypointFeatures(),capturedFund));
+                context.runOnClient(client->{
+                    check(!nova.waypointFeatures().accepts(capturedFund),"actual dimension transition invalidates captured observation world identity although PLAY book persists");
+                    check(client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Prüfen")).noneMatch(b->b.active),"old-world observed coordinates cannot be prepared after dimension replacement");
+                    check(!waypointConfirmUnsafe(client),"old-world observed confirmation remains unavailable");
                 });
                 context.setScreen(()->new WaypointScreen(new NovaScreen(nova.registry(),nova.timerFeature(),nova.profileFeatures()),nova.waypointFeatures()));
                 waypointField("Wegpunktname","Nether Camp");context.clickScreenButton("Hier markieren");context.clickScreenButton("Dimension: alle");
@@ -1092,6 +1146,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.getInput().pressKey(options->nova.workspaceBinding());context.waitForScreen(NovaScreen.class);
                 context.takeScreenshot("nova-world-workspace");context.setScreen(()->null);
                 stage="disconnect-cleanup";
+                disconnectObservation=context.computeOnClient(client->nova.waypointFeatures().observe("Disconnect Fund",0,64,0));
                 context.runOnClient(client->{modules().enable("auto-totem");modules().enable("auto-replenish");modules().enable("fullbright");modules().enable("zoom");modules().enable("world-info");modules().enable("sound-detector");modules().enable("time-changer");modules().enable("staff-detector");modules().enable("amethyst-scanner");for(String id:TelemetryModules.IDS)modules().enable(id);modules().enable("camera-comfort");setting("world-info","light-survey",true);nova.timerFeature().timers().setDurationSeconds(0,3600);modules().enable("progress-timers");nova.timerFeature().start(0);check(nova.timerFeature().timers().running(0),"timer running before disconnect");});
                 world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
                 context.waitFor(client->!nova.soundFeatures().observations().isEmpty());
@@ -1103,6 +1158,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 check(modules().state("camera-comfort")==ModuleRegistry.State.DISABLED && !NovaRendering.suppressHurt() && !NovaRendering.suppressBob(),"actual disconnect clears camera comfort gates");
                 check(nova.telemetryFeatures().statusLines().isEmpty() && nova.telemetryFeatures().tntSamples().isEmpty() && nova.telemetryFeatures().breakLines().isEmpty(),"actual disconnect clears telemetry data");
                 check(!nova.waypointFeatures().ready(),"actual PLAY disconnect makes navigation unavailable");
+                check(!nova.waypointFeatures().accepts(disconnectObservation),"actual PLAY disconnect invalidates captured observation session token");
                 check(nova.waypointFeatures().book().points().isEmpty(),"actual PLAY disconnect clears all waypoint coordinates");
                 check(nova.waypointFeatures().book().selected().isEmpty(),"actual PLAY disconnect clears selected waypoint target");
                 System.out.println("UNKNOWN_NOVA_WAYPOINT_CONNECTION_PASS: two real dimension transitions retain per-dimension session points, cross-dimension route refuses conversion, actual PLAY disconnect clears points and selection; no persistent server roster or migration claim");

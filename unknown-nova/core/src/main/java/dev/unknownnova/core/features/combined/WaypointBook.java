@@ -17,6 +17,16 @@ public final class WaypointBook {
     public record Draft(String name,String dimension,int x,int y,int z){
         public Draft {name=WaypointBook.name(name);dimension=WaypointBook.dimension(dimension);coordinate(x);coordinate(y);coordinate(z);}
     }
+    /** Captured received playback/scan position, floored like blockPosition (not truncation).
+     * No source/actor attribution, lookup, clamping or implicit append/target selection.
+     */
+    public static Draft observed(String name,String dimension,double x,double y,double z){
+        return new Draft(name,dimension,observedCoordinate(x),observedCoordinate(y),observedCoordinate(z));
+    }
+    private static int observedCoordinate(double value){
+        if(!Double.isFinite(value) || Math.abs(value)>COORDINATE_LIMIT)throw new IllegalArgumentException("Ungültige Fundposition");
+        return (int)Math.floor(value);
+    }
     /** Book-bound immutable append plan. Revision includes target selection and connection clear. */
     public static final class Import {
         private final WaypointBook owner;private final long revision;private final List<Draft> points;

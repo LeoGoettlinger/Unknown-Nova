@@ -79,7 +79,29 @@ public final class ViewContracts {
         for(String valid:List.of("0","-1","30000000","-30000000"))check(WaypointExchange.coordinateText(valid)==Integer.parseInt(valid));
         var failure=new java.util.concurrent.atomic.AtomicReference<Throwable>();var worker=new Thread(()->{try{target.prepareImport(List.of(extra));}catch(Throwable error){failure.set(error);}});worker.start();worker.join();check(failure.get() instanceof IllegalStateException);
     }
+    private static void observedWaypoints(){
+        var p=WaypointBook.observed("Sound","minecraft:overworld",-.01,64.99,-12.9);
+        check(p.x()==-1 && p.y()==64 && p.z()==-13);
+        for(double value:new double[]{Double.NaN,Double.POSITIVE_INFINITY,Double.NEGATIVE_INFINITY,Math.nextUp(30000000d),Math.nextDown(-30000000d),Double.MAX_VALUE}){
+            bad(()->WaypointBook.observed("Sound","minecraft:overworld",value,0,0));
+            bad(()->WaypointBook.observed("Sound","minecraft:overworld",0,value,0));
+            bad(()->WaypointBook.observed("Sound","minecraft:overworld",0,0,value));
+        }
+        for(double value:new double[]{-30000000,-100.99,-1,-.1,-0d,0,.99,1,30000000}){
+            var draft=WaypointBook.observed("Amethyst","minecraft:the_nether",value,value,value);
+            check(draft.x()==Math.floor(value) && draft.y()==draft.x() && draft.z()==draft.x());
+            check(draft.dimension().equals("minecraft:the_nether"));
+        }
+        bad(()->WaypointBook.observed("bad\nname","minecraft:overworld",0,0,0));
+        bad(()->WaypointBook.observed("Sound","unknown dimension",0,0,0));
+        var book=new WaypointBook();var route=book.add("Route","minecraft:overworld",0,64,0);book.select(route.id());long revision=book.revision();
+        var captured=WaypointBook.observed("Sound","minecraft:overworld",-1.2,64.5,3.6);
+        check(book.revision()==revision && book.points().size()==1);
+        check(book.append(book.prepareImport(List.of(captured))) && book.selected().orElseThrow().equals(route));
+        bad(()->book.prepareImport(List.of(captured)));check(book.points().size()==2);
+    }
     public static void main(String[] args)throws Exception{
+        observedWaypoints();
         waypointExchanges();
         navigation();
         for(int fov=1;fov<=179;fov++)for(int factor=1;factor<=16;factor++){

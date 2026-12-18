@@ -40,6 +40,14 @@ final class SoundHistoryScreen extends Screen {
                 if(sounds.observations().contains(entry) && minecraft.level!=null){minecraft.keyboardHandler.setClipboard(entry.id()+" · "+SoundDetectorModule.coordinateText(entry));notice="Empfangene Wiedergabeposition lokal kopiert; kein Verursachernachweis";}
                 else notice="Ereignis abgelaufen/verändert; nichts kopiert";
             }).bounds(width-92,78+(i%pageSize())*34,80,20).build()));
+            final var sourceLevel=minecraft.level;
+            var waypoint=Button.builder(Component.literal("Wegpunkt …"),b->{
+                if(minecraft.level==null || minecraft.level!=sourceLevel || !sounds.observations().contains(entry)){notice="Ereignis/Welt geändert · nichts vorbereitet";return;}
+                var service=WaypointService.current();
+                try{minecraft.gui.setScreen(new WaypointEntryScreen(this,service,service.observe("Sound",entry.x(),entry.y(),entry.z())));}
+                catch(IllegalArgumentException invalid){notice="Wiedergabeposition außerhalb Wegpunktgrenzen";}
+            }).bounds(width-188,78+(i%pageSize())*34,92,20).build();
+            waypoint.active=WaypointService.current().ready();copies.add(addRenderableWidget(waypoint));
         }
         previous.active=page>0;next.active=(page+1)*pageSize()<shown.size();
     }
@@ -52,8 +60,8 @@ final class SoundHistoryScreen extends Screen {
         if(shown.isEmpty())g.text(font,"Keine passenden aktuellen Ereignisse.",12,82,NovaTheme.MUTED);
         for(int i=page*pageSize();i<Math.min(shown.size(),(page+1)*pageSize());i++){
             var entry=shown.get(i);int y=78+(i%pageSize())*34;
-            g.text(font,font.plainSubstrByWidth(entry.id(),Math.max(1,width-116)),12,y,NovaTheme.TEXT);
-            g.text(font,font.plainSubstrByWidth(sounds.details(entry)+" · "+SoundDetectorModule.coordinateText(entry),Math.max(1,width-116)),12,y+12,NovaTheme.MUTED);
+            g.text(font,font.plainSubstrByWidth(entry.id(),Math.max(1,width-212)),12,y,NovaTheme.TEXT);
+            g.text(font,font.plainSubstrByWidth(sounds.details(entry)+" · "+SoundDetectorModule.coordinateText(entry),Math.max(1,width-212)),12,y+12,NovaTheme.MUTED);
         }
         g.text(font,font.plainSubstrByWidth(shown.size()+" / 32 · Seite "+(page+1)+" · "+notice,Math.max(1,width-112)),12,height-22,NovaTheme.MUTED);
         NovaTheme.prepare(children());super.extractRenderState(g,mx,my,delta);NovaTheme.buttons(g,font,children());
