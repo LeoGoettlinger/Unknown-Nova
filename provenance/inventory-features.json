@@ -150,5 +150,6 @@
       "Initial test compile failed because moving Fabric branch API differed from pinned 26.2 dependency; removed unavailable getConnection helpers and selected server player only inside server-thread callbacks.",
       "Disambiguated overloaded pressKey via Function<Options,KeyMapping> getter. These were test-only errors; normal target builds passed throughout."
     ]
-  }
+  },
+  "later_extension": "replenish-modes.json: original coordinator now also supports default-off nonempty-offhand and transient observed-empty-hotbar replenishment, plus shared manual drop/hand-swap gates. This file retains historical baseline semantics/reference hashes and limited evidence."
 }

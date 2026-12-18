@@ -1,3 +1,109 @@
+# Auto Replenish: Offhand-Stapel und ausdrücklich gewählte Hotbar-Vorlagen
+
+**`-` → Auto Replenish → Details** (bei kleinen Fenstern `<` / `>`).
+Zwei neue, unabhängig wählbare Optionen im **bestehenden** Modul, beide
+**standardmäßig false**; weiterhin **19 kanonische Teileinträge**, kein zweiter
+Inventar-/SWAP-Manager und keine automatischen Tastendrücke oder eigene Pakete.
+
+## Vorhandene Offhand-Stapel
+
+**Vorhandene Offhand-Stapel** tauscht einen noch vorhandenen kleinen,
+stapelbaren Offhand-Stapel gegen eine größere exakt passende Reserve aus dem
+Hauptinventar **9–35**. Dieselbe Restmengen-Schwelle **1–63** (Standard 8),
+Reserve muss zusätzlich über dieser Schwelle liegen. Items **und sämtliche
+Datenkomponenten** müssen übereinstimmen, nicht nur Item-ID/Anzeigename.
+Der kleine Stapel verbleibt im Quellslot; keine Merge-/Cursor-Klickfolge.
+**Keine leere Offhand auffüllen/merken**, keine Schilde/Totems/Werkzeuge als
+Stapel behandeln und keine Hotbar als Reserve nehmen. Bestehende geeignete
+Hotbar-Ziele gehen vor, **Auto Totem behält erste Budgetpriorität**. Ein durch
+Totem ersetztes Offhand-Ziel darf keinen alten Stack-Nachfüllklick auslösen.
+
+## Leere Hotbar aus RAM-Vorlage
+
+Diese Option merkt nur **während des aktivierten Moduls tatsächlich beobachtete
+nichtleere stapelbare Hotbar-Items**, höchstens **9 private Kopien mit Count 1**,
+einschließlich ihrer Komponenten. Wird ein solcher Slot später leer, darf eine
+exakt passende größere Hauptinventarreserve dort per normalem SWAP hinein.
+Auch hier muss die Reserve über der Restmengenschwelle liegen; unbekannte leere
+Slots werden **nie** aus Reserveinhalten erraten. Keine Werkzeug-/Rüstungs-
+Vorlagen; beobachteter nichtstapelbarer Ersatz verwirft den alten Slottyp.
+Beobachteter anderer stapelbarer Ersatz ersetzt die Vorlage bewusst.
+
+- **Aktiven Hotbar-Slot auslassen** bleibt standardmäßig true und gilt auch für
+  leere Slots. Nach letztem Verbrauch im aktiven Slot zunächst selbst einen
+  anderen Slot wählen oder diese vorhandene Schutzoption bewusst ausschalten;
+  Nova wechselt niemals automatisch den ausgewählten Slot.
+- **GUI öffnen** (auch nicht pausierendes Nova-UI), fremdes Menü, belegter Cursor,
+  Fokusverlust, Pause, Tod/Spectator/fehlender Spielkontext, Spielerwechsel,
+  Modul-Aus/Fault/Weltwechsel verwerfen alle Vorlagen. Nach GUI-Schließen nur
+  die dann vorhandenen Stapel neu lernen, keine vormals manuell geleerten Slots
+  wiederherstellen. Ausschalten der Option leert den Cache beim nächsten Tick.
+- Halten von **Drop/Q** oder **Handtausch/F** verwirft Vorlagen und blockiert
+  **beide** gemeinsamen Inventarautomatiken. Die konfigurierte Vanilla-Belegung
+  wird gelesen, keine festen Tasten simuliert. Das ist kein Beweis, dass jeder
+  kurze physische Tastendruck oder jede fremde Mod-Inventaraktion erkannt wird.
+- Normale Use-/Attack-/Platzierungseingabe darf Vorlagen erhalten, blockiert aber
+  weiterhin **jede automatische Aktion**. Erst nach Freigabe und frischer
+  ununterbrochener Wartezeit darf nachgefüllt werden. Kein Hintergrund-Countdown
+  über Kontextunterbrechungen hinweg.
+
+**Keine Ursachenerkennung:** Ein leerer Slot kann durch Verbrauch, serverseitige
+Änderung oder eine außerhalb der erkannten GUI-/Tasten-Guards ausgeführte Aktion
+entstehen. Bei eingeschalteter Option zählt der beobachtete Slotzustand, kein
+angeblich belegter Verbrauchsvorgang. Wer dies nicht möchte, lässt sie aus.
+Keine Vorlagen-/Item-/Komponentendaten in Profilen, Dateien oder Clipboard,
+keine Wiederherstellung nach Disconnect. Nur die zwei booleschen Optionen sind
+über den bestehenden ausdrücklichen Profilweg speicherbar.
+
+## Gemeinsame Grenzen und Profilkompatibilität
+
+Weiter **höchstens ein versuchter Vanilla-SWAP pro Clienttick insgesamt**, reserviert
+vor dem Klick. Eigene normale Inventarmenü-ID 0, leerer Cursor, lebender Nicht-
+Spectator, kein Screen/Use/Attack/Use-Key, Fokus und unpausiertes Spiel; Quelle und
+Ziel mit exakten Counts/Komponenten in Inventar **und** Menü unmittelbar erneut
+prüfen. Verzögerung **1–100 aufeinanderfolgende erlaubte Ticks**, Standard 10.
+Gesperrtes Budget erhält bereite Kandidaten, nächste Ticks planen erneut; kein
+Bypass-/Transaktions-/Serverakzeptanzversprechen und kein Totem-Pop-Modus.
+
+Neue Keys `setting.auto-replenish.empty-hotbar` und
+`setting.auto-replenish.offhand-stacks`. Normales Laden/Importieren alter Layouts
+bleibt exakt/abweisend ohne Teilanwendung. Über **Profile → Transfer → Nova ergänzen
+→ Vorschau → Neu speichern** können bekannte fehlende Felder mit eingebautem
+**false** ausdrücklich unter neuem Namen ergänzt werden, unabhängig von aktuell
+true gewählten Optionen. Enge Positivliste jetzt **21 bekannte optionale Felder**,
+keine beliebigen neuen Modul-/Favoriten-/Donorkeys, kein Auto-Load oder Aktivieren.
+
+**Nachgewiesen:** **88 Client-Quellprüfungen** grün. Unveränderte Core-
+Verträge aus [Lauf 50384525542](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50384525542)
+bei `5ab0730`: **22.556 Inventar-Regelprüfungen und 312 Profilverträge** bestanden
+(generierte Planer-/Guardfälle sind nicht entsprechend viele Gameplay-Szenarien).
+[Weltlauf 50385767962](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50385767962)
+für Fixturekorrektur `c08f8d5`: **alle 8 ausgewählten Jobs erfolgreich**, beide
+Fabric-/JAR-Builds, je **34 native Screens à 30 Frames und 731 Weltassertionen**,
+beide **Launcher-Welt-/Offline-Neustartpfade**. Neue PASS-Marker pro Ziel bestätigen
+native Moduswahl/21-Feld-Upgrade-UI und echte akzeptierte Offhand-/Leerslot-SWAPs,
+Komponenten-/Count-/Erhaltungsschutz, keine unbekannten Vorlagen, aktive Slot-
+Sperre, GUI-Verwerfen, Use-Retention ohne Aktion bis Freigabe, Drop-Eingabe,
+nichtstapelbaren Ersatz, Profilisolierung, Totem-Priorität und Dimensions-Cleanup.
+
+Der erste Lauf scheiterte nach bestandenem Core/Build/No-World-UI in allen
+Weltverbrauchern am GUI-Test: Die serverseitige Slot-Leerung war beim vorzeitigen
+GUI-Schließen noch nicht am Client angekommen, daher wurde der noch sichtbare
+alte Stapel neu gelernt. Die Fixture wartet jetzt bei weiterhin geöffnetem GUI
+auf den empfangenen leeren Slot und prüft dort erneut Null-Vorlagen, bevor sie
+schließt; die anschließende Nicht-Nachfüllprüfung bleibt unverändert. Keine
+Prüfung entfernt/abgeschwächt und keine Produktionslogik geändert. Unveränderte
+Core-Verträge wurden für diese Synchronisationskorrektur bewusst nicht erneut
+ausgeführt. Distribution und unbetroffene Launcher-Frontend-/Drei-OS-/CDN-Pfade
+wurden nicht neu abgenommen; ausgelassene Jobs sind kein Erfolgsnachweis.
+[Herkunft/Nachweise/Grenzen](provenance/replenish-modes.json).
+Die neuen Leerslot-Welttests entfernen Items gezielt als Fixture auf dem echten
+integrierten Server; **kein Nachweis natürlichen Essens/Blockplatzierens/Totem-Pops,
+externer Server oder physischer Eingabe**. Windows/macOS/Konten/Signierung/GPU-
+Pixel-/Gesamtproduktfreigabe und übriger Donor-/Launcherumfang bleiben offen.
+
+---
+
 # Block ESP und Amethyst: ein gemeinsamer begrenzter Scanner
 
 **`-` → Suche „Block ESP“ oder „Amethyst“ → Details.** Der bisherige Eintrag

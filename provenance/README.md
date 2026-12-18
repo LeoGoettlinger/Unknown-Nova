@@ -1,3 +1,23 @@
+# Aktuelle Inventar-Erweiterung: zwei optionale Replenish-Modi
+
+[replenish-modes.json](replenish-modes.json) dokumentiert die eigene Erweiterung
+desselben SWAP-Koordinators: vorhandene Offhand-Stapel und beobachtete leere
+Hotbar-Slots aus maximal neun flüchtigen exakten Vorlagen, beide standardmäßig
+aus, keine unbekannte Slottyp-Inferenz oder Itemdatenpersistenz. Gemeinsame
+Drop-/Handtausch-Sperre, aktive Slot-Sperre und Totem-Priorität bleiben klar.
+[Lauf 50385767962](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50385767962)
+bei `c08f8d5`: alle 8 ausgewählten Jobs erfolgreich, beide Builds, je 34 native
+Screens/731 Weltassertionen und beide Launcher-Welt-/Offline-Neustartpfade.
+Unveränderter Core aus Lauf 50384525542 bei `5ab0730`: 22.556 Inventar-Regel- und
+312 Profilverträge. 88 Quellprüfungen. Explizite Profilergänzung jetzt 21 bekannte
+optionale Felder, eingebautes false für neue Modi, keine automatische Anwendung.
+Die kontrollierte serverseitige Slot-Leerung ist Fixture, kein Nachweis natürlicher
+Verbrauchs-/Totem-Pop-/physischer Eingabe-/externer Server-/Releasefreigabe.
+
+Die folgenden Abschnitte dokumentieren historische Stände und deren Nachweise.
+
+---
+
 # Aktuelle Scanner-Erweiterung: Block ESP / Amethyst
 
 Die eigene Zusammenführung in den vorhandenen `amethyst-scanner`-Eintrag ist in
