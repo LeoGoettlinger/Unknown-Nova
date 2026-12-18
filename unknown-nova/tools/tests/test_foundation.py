@@ -164,10 +164,10 @@ class VisualFeatureContracts(unittest.TestCase):
 
     def test_privacy_delegates_keeps_layers_and_states_its_limits(self):
         code=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/VisualModules.java').read_text()
-        self.assertEqual(code.count('HudElementRegistry.replaceElement('),6)
+        self.assertEqual(code.count('HudElementRegistry.replaceElement('),10)
         self.assertIn('original.extractRenderState(graphics,delta)',code)
         self.assertNotIn('removeElement(',code)
-        self.assertIn('Hände, Chat, Inventar bleiben sichtbar',code)
+        self.assertIn('Hände, Welt-Namen, Inventar und geöffnete Screens bleiben sichtbar',code)
         smoke=(ROOT/'fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
         for token in ['Disabled privacy delegation','Enabled privacy suppression','Privacy cleanup delegation','Gamma restoration','LightmapRenderStateExtractor']:self.assertIn(token,smoke)
 

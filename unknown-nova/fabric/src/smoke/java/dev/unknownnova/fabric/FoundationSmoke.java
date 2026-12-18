@@ -134,7 +134,7 @@ public final class FoundationSmoke implements ClientModInitializer {
         byte[] initial=manager.snapshot();
         try{
             manager.save("current",false);var old=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));
-            for(String key:List.of("setting.sound-detector.hud","setting.sound-detector.x-percent","setting.sound-detector.y-percent","setting.sound-detector.hud-rows","setting.sound-detector.direction","setting.sound-detector.coordinates","setting.amethyst-scanner.budding","setting.amethyst-scanner.clusters","setting.amethyst-scanner.buds","setting.amethyst-scanner.outlines","setting.auto-tool.creative","setting.auto-respawn.only-focused"))if(old.remove(key)==null)throw new IllegalStateException("Installed upgrade field missing");
+            for(String key:List.of("setting.sound-detector.hud","setting.sound-detector.x-percent","setting.sound-detector.y-percent","setting.sound-detector.hud-rows","setting.sound-detector.direction","setting.sound-detector.coordinates","setting.amethyst-scanner.budding","setting.amethyst-scanner.clusters","setting.amethyst-scanner.buds","setting.amethyst-scanner.outlines","setting.auto-tool.creative","setting.auto-respawn.only-focused","setting.hud-privacy.chat","setting.hud-privacy.boss-bars","setting.hud-privacy.messages","setting.hud-privacy.nova-hud"))if(old.remove(key)==null)throw new IllegalStateException("Installed upgrade field missing");
             String text=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);
             java.nio.file.Files.writeString(root.resolve("profiles/legacy.nova-profile"),text);
             setSetting("sound-detector","x-percent",17d);byte[] current=manager.snapshot();
@@ -159,7 +159,7 @@ public final class FoundationSmoke implements ClientModInitializer {
             String saved=manager.exportText("upgraded");press(transfer,"Kopie prüfen");var exists=(ProfileUpgradeScreen)client.gui.screen();press(exists,"Neu speichern");
             if(!manager.exportText("upgraded").equals(saved) || button(exists,"Neu speichern").active)throw new IllegalStateException("Upgrade replaced existing file or retained failed confirmation");
             for(String id:IDS)if(modules.state(id)!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Upgrade activated module");
-            System.out.println("UNKNOWN_NOVA_PROFILE_UPGRADE_SCREEN_PASS: strict path unchanged, explicit 12-field captured additive review/paging, built-in not current defaults, clipboard replacement ignored, create-only save/source unchanged, resize/removal/reopen/existing-target one-shot rejection; no activation, physical clipboard or OS proof");
+            System.out.println("UNKNOWN_NOVA_PROFILE_UPGRADE_SCREEN_PASS: strict path unchanged, explicit 16-field captured additive review/paging, built-in not current defaults, clipboard replacement ignored, create-only save/source unchanged, resize/removal/reopen/existing-target one-shot rejection; no activation, physical clipboard or OS proof");
         }finally{
             client.gui.setScreen(workspace);manager.apply(initial);client.keyboardHandler.setClipboard(clipboard);
             try(var paths=java.nio.file.Files.walk(root)){for(var path:paths.sorted(java.util.Comparator.reverseOrder()).toList())java.nio.file.Files.deleteIfExists(path);}
@@ -235,6 +235,35 @@ public final class FoundationSmoke implements ClientModInitializer {
             System.out.println("UNKNOWN_NOVA_HUD_ALIGNMENT_SCREEN_PASS: actual 8px raster preview/release/undo, click precision, mode cycle, other-card magnetic guides, frozen-target invalidation and mode-switch cancellation; unchanged schema/default-off modules, synthetic input not pixel/physical proof");
         }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
     }
+    private void testPrivacySelectors(net.minecraft.client.Minecraft client)throws Exception{
+        stage="privacy-seven-surface-published-mask-and-native-paging";
+        byte[] initial=nova.profileFeatures().snapshot();
+        var ids=List.of("hotbar","sidebar","player-list","chat","boss-bars","messages","nova-hud");
+        try{
+            var definition=modules.definitions().stream().filter(d->d.id().equals("hud-privacy")).findFirst().orElseThrow();
+            if(definition.settings().size()!=7 || VisualModules.Surface.values().length!=7)throw new IllegalStateException("Privacy surfaces/settings differ");
+            var editor=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(editor);editor.resize(320,240);
+            var seen=new java.util.HashSet<String>();
+            for(int page=0;page<7;page++){
+                for(var setting:definition.settings())if(editor.children().stream().filter(Button.class::isInstance).map(Button.class::cast).anyMatch(b->b.getMessage().getString().equals(setting.title()+": true")))seen.add(setting.id());
+                press(editor,">");
+            }
+            if(!seen.containsAll(ids))throw new IllegalStateException("Privacy settings inaccessible via native paging");
+            modules.enable("hud-privacy");
+            for(int mask=0;mask<128;mask++){
+                for(int i=0;i<ids.size();i++)setSetting("hud-privacy",ids.get(i),(mask&(1<<i))!=0);
+                modules.tick();
+                for(var surface:VisualModules.Surface.values()){
+                    int[] calls={0};var layer=nova.visualFeatures().wrap(surface,(g,d)->calls[0]++);layer.extractRenderState(null,null);
+                    if(calls[0]!=((mask&(1<<surface.ordinal()))==0?1:0))throw new IllegalStateException("Privacy selector mask mismatch "+mask+" "+surface);
+                }
+            }
+            modules.disable("hud-privacy");
+            int[] delegated={0};VisualModules.novaHud((g,d)->delegated[0]++).extractRenderState(null,null);
+            if(delegated[0]!=1)throw new IllegalStateException("Disabled Nova HUD privacy did not delegate");
+            System.out.println("UNKNOWN_NOVA_PRIVACY_SELECTORS_SCREEN_PASS: seven existing-module selectors, native paged reachability, all128 boolean masks over seven surfaces, disabled Nova delegation; synthetic callbacks not in-world render or anonymity proof");
+        }finally{if(modules.state("hud-privacy")==ModuleRegistry.State.ENABLED)modules.disable("hud-privacy");client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
+    }
     @Override public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(client->{
             if(done)return;
@@ -305,6 +334,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     if(screen.children().stream().noneMatch(EditBox.class::isInstance))throw new IllegalStateException("Missing numeric setting");
                     phase=3;
                 }else if(phase==3){
+                    testPrivacySelectors(client);
                     stage="privacy-settings-warning";
                     var definition=modules.definitions().stream().filter(d->d.id().equals("hud-privacy")).findFirst().orElseThrow();
                     screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);phase=4;
@@ -427,16 +457,17 @@ public final class FoundationSmoke implements ClientModInitializer {
                     int[] calls={0};
                     var layers=java.util.Arrays.stream(VisualModules.Surface.values()).map(surface->nova.visualFeatures().wrap(surface,(g,d)->calls[0]++)).toList();
                     layers.forEach(layer->layer.extractRenderState(null,null));
-                    if(calls[0]!=3)throw new IllegalStateException("Disabled privacy delegation");
+                    int surfaces=VisualModules.Surface.values().length;
+                    if(calls[0]!=surfaces)throw new IllegalStateException("Disabled privacy delegation");
                     modules.enable("hud-privacy");
                     layers.forEach(layer->layer.extractRenderState(null,null));
-                    if(calls[0]!=3)throw new IllegalStateException("Enabled privacy suppression");
+                    if(calls[0]!=surfaces)throw new IllegalStateException("Enabled privacy suppression");
                     setSetting("hud-privacy","sidebar",false);modules.tick();
                     layers.forEach(layer->layer.extractRenderState(null,null));
-                    if(calls[0]!=4)throw new IllegalStateException("Selective privacy setting delegation");
+                    if(calls[0]!=surfaces+1)throw new IllegalStateException("Selective privacy setting delegation");
                     nova.visualFeatures().worldChanged(); // Simulated cleanup, NOT an actual world change.
                     layers.forEach(layer->layer.extractRenderState(null,null));
-                    if(calls[0]!=7 || modules.state("hud-privacy")!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Privacy cleanup delegation");
+                    if(calls[0]!=2*surfaces+1 || modules.state("hud-privacy")!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Privacy cleanup delegation");
                     stage="inventory-no-world-and-empty-stack-guards";
                     if(nova.inventoryFeatures().attempts()!=0)throw new IllegalStateException("Inventory click without a world");
                     // 26.2/26.3 item default components are bound by a world connection.

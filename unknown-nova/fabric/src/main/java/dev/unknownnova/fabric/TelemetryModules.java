@@ -24,7 +24,7 @@ final class TelemetryModules {
     record TntSample(int id,int ticks,double distanceSquared) {}
     TelemetryModules(ModuleRegistry registry){this.registry=registry;for(var panel:panels)registry.register(panel);}
     void installHud(){
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath("unknown-nova","telemetry"),(g,delta)->{
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath("unknown-nova","telemetry"),VisualModules.novaHud((g,delta)->{
             if(mc.level==null || mc.player==null)return;
             for(var panel:panels){
                 var lines=panel.lines;if(!panel.active || lines.isEmpty())continue;
@@ -32,7 +32,7 @@ final class TelemetryModules {
                 panel.frames++;
                 HudCards.draw(g,mc.font,b,lines,false);
             }
-        });
+        }));
     }
     void worldChanged(){for(String id:IDS)if(registry.state(id)==ModuleRegistry.State.ENABLED)registry.disable(id);}
     List<String> statusLines(){return status.lines;}

@@ -257,6 +257,58 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             });
         }
     }
+    private int[] privacyFrames(){return context.computeOnClient(client->new int[]{TimerHud.frames(),nova.viewFeatures().hudFrames(),nova.telemetryFeatures().frames("status-hud"),nova.telemetryFeatures().frames("tnt-timer"),nova.telemetryFeatures().frames("break-progress"),nova.soundFeatures().hudFrames()});}
+    private void testPrivacy(PlaybackProbe probe){
+        stage="privacy-real-fabric-layer-extraction-and-live-nova-data-isolation";
+        context.setScreen(()->null);
+        context.runOnClient(client->{
+            for(String id:List.of("progress-timers","world-info","status-hud"))modules().enable(id);
+            nova.timerFeature().start(0);client.gui.hud.getChat().addRecentChat("nova-privacy-fixture");
+            client.gui.hud.getChat().addClientSystemMessage(Component.literal("Nova local privacy fixture"));
+        });
+        world.getServer().runCommand("tellraw @a {\"text\":\"Nova privacy server fixture\"}");
+        world.getServer().runCommand("bossbar add unknown_nova:privacy {\"text\":\"Nova privacy fixture\"}");world.getServer().runCommand("bossbar set unknown_nova:privacy players @a");
+        world.getServer().runCommand("title @a times 0 200 0");world.getServer().runCommand("title @a title {\"text\":\"Nova privacy fixture\"}");world.getServer().runCommand("title @a actionbar {\"text\":\"Nova privacy fixture\"}");
+        playChest(probe);context.waitFor(client->TimerHud.lastBounds()!=null && nova.viewFeatures().infoBounds()!=null && !nova.telemetryFeatures().statusLines().isEmpty() && nova.soundFeatures().lastPanel()!=null);
+        byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());
+        long remaining=context.computeOnClient(client->nova.timerFeature().timers().remainingMillis(0));
+        try{
+            var surfaces=List.of(VisualModules.Surface.CHAT,VisualModules.Surface.BOSS_BARS,VisualModules.Surface.MESSAGES,VisualModules.Surface.NOVA);
+            long[] hidden=context.computeOnClient(client->surfaces.stream().mapToLong(s->nova.visualFeatures().suppressed(s)).toArray());
+            enable("hud-privacy");context.waitFor(client->{for(int i=0;i<surfaces.size();i++)if(nova.visualFeatures().suppressed(surfaces.get(i))<=hidden[i])return false;return true;});
+            context.waitTicks(2);int[] frames=privacyFrames();context.waitTicks(5);
+            check(java.util.Arrays.equals(frames,privacyFrames()),"privacy suppresses all six Nova HUD frame callbacks without disabling modules");
+            int accepted=context.computeOnClient(client->nova.soundFeatures().accepted());playChest(probe);
+            context.runOnClient(client->{
+                check(nova.soundFeatures().accepted()>accepted && !nova.soundFeatures().hudObservations().isEmpty(),"hidden sound HUD still collects real vanilla playback without listener cancellation");
+                check(nova.timerFeature().timers().running(0) && nova.timerFeature().timers().remainingMillis(0)>0 && nova.timerFeature().timers().remainingMillis(0)<=remaining,"HUD Privacy never pauses or restarts running countdown");
+                check(!nova.viewFeatures().infoLines().isEmpty() && !nova.telemetryFeatures().statusLines().isEmpty(),"hidden Nova HUD snapshots remain available and tick normally");
+                check(client.gui.hud.getChat().getRecentChat().contains("nova-privacy-fixture"),"privacy leaves actual local typed-chat history intact");
+                check(java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()),"privacy enable does not change stored settings favorites durations or live manual progress");
+                for(String id:List.of("progress-timers","world-info","status-hud","sound-detector"))check(modules().state(id)==ModuleRegistry.State.ENABLED,"privacy preserves active module "+id);
+            });
+            context.takeScreenshot("nova-privacy-hidden-hud");
+            set("hud-privacy","nova-hud",false);
+            context.waitFor(client->TimerHud.frames()>frames[0] && nova.viewFeatures().hudFrames()>frames[1] && nova.telemetryFeatures().frames("status-hud")>frames[2] && nova.soundFeatures().hudFrames()>frames[5]);
+            context.runOnClient(client->check(modules().state("hud-privacy")==ModuleRegistry.State.ENABLED,"selective Nova display returns while vanilla chat remains selected for suppression"));
+            long[] delegated=context.computeOnClient(client->surfaces.stream().mapToLong(s->nova.visualFeatures().delegated(s)).toArray());
+            for(String id:List.of("chat","boss-bars","messages"))set("hud-privacy",id,false);
+            context.waitFor(client->{for(int i=0;i<3;i++)if(nova.visualFeatures().delegated(surfaces.get(i))<=delegated[i])return false;return true;});
+            context.runOnClient(client->check(client.gui.hud.getChat().getRecentChat().contains("nova-privacy-fixture"),"selective vanilla-layer delegation does not purge chat history"));
+            for(String id:List.of("chat","boss-bars","messages","nova-hud"))set("hud-privacy",id,true);
+            context.runOnClient(client->modules().disable("hud-privacy"));int resume=context.computeOnClient(client->TimerHud.frames());
+            context.waitFor(client->TimerHud.frames()>resume && nova.soundFeatures().registered());
+            System.out.println("UNKNOWN_NOVA_PRIVACY_WORLD_PASS: actual Fabric chat/boss/title/actionbar extraction gates and selective original delegation, all-Nova callback suppression/recovery, continued real sound events/running timer/status-world snapshots and typed-chat history; no data deletion, name/anonymity or physical/pixel/third-party coverage proof");
+        }finally{
+            context.runOnClient(client->{
+                if(modules().state("hud-privacy")==ModuleRegistry.State.ENABLED)modules().disable("hud-privacy");
+                for(String id:List.of("progress-timers","world-info","status-hud"))if(modules().state(id)==ModuleRegistry.State.ENABLED)modules().disable(id);
+                for(String id:List.of("chat","boss-bars","messages","nova-hud"))setting("hud-privacy",id,true);
+                client.gui.hud.getChat().getRecentChat().remove("nova-privacy-fixture");
+            });
+            world.getServer().runCommand("bossbar remove unknown_nova:privacy");world.getServer().runCommand("title @a clear");
+        }
+    }
     private void testAmethystExpansion(){
         stage="amethyst-growth-filters-extraction-and-stable-copy";
         String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
@@ -899,7 +951,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     enable("sound-detector");world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
                     context.waitFor(client->nova.soundFeatures().accepted()>acceptedAfter);context.waitTicks(2);
                     check(context.computeOnClient(client->nova.soundFeatures().accepted())==acceptedAfter+1,"re-enable registers exactly one listener, not duplicates");
-                    testSoundRoutes(soundProbe);testUnifiedHud(soundProbe);
+                    testSoundRoutes(soundProbe);testUnifiedHud(soundProbe);testPrivacy(soundProbe);
                     context.runOnClient(client->modules().disable("sound-detector"));
                 }finally{context.runOnClient(client->client.getSoundManager().removeListener(soundProbe));}
                 stage="main-inventory-totem";

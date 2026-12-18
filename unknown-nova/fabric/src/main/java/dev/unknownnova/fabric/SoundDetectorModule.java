@@ -82,7 +82,7 @@ final class SoundDetectorModule implements ClientModule,SoundEventListener {
     }
     static String coordinateText(SoundHistory.Entry entry){return (int)Math.floor(entry.x())+" "+(int)Math.floor(entry.y())+" "+(int)Math.floor(entry.z());}
     void installHud(){
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath("unknown-nova",ID),(g,delta)->{
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath("unknown-nova",ID),VisualModules.novaHud((g,delta)->{
             if(!active || !hud.value() || mc.level==null || mc.player==null)return;
             var entries=hudObservations();if(entries.isEmpty())return;
             var lines=new java.util.ArrayList<String>();lines.add("NOVA / SOUND · lokale Wiedergabe");
@@ -92,6 +92,6 @@ final class SoundDetectorModule implements ClientModule,SoundEventListener {
             int viewportWidth=mc.getWindow().getGuiScaledWidth(),viewportHeight=mc.getWindow().getGuiScaledHeight();
             var panel=HudRules.panel(viewportWidth,viewportHeight,320,HudCards.height(lines),x.value(),y.value());
             HudCards.draw(g,mc.font,panel,lines,false);lastPanel=panel;hudFrames++;
-        });
+        }));
     }
 }

@@ -19,7 +19,8 @@ public final class ProfileManager {
         "setting.sound-detector.hud","setting.sound-detector.x-percent","setting.sound-detector.y-percent",
         "setting.sound-detector.hud-rows","setting.sound-detector.direction","setting.sound-detector.coordinates",
         "setting.amethyst-scanner.budding","setting.amethyst-scanner.clusters","setting.amethyst-scanner.buds","setting.amethyst-scanner.outlines",
-        "setting.auto-tool.creative","setting.auto-respawn.only-focused");
+        "setting.auto-tool.creative","setting.auto-respawn.only-focused",
+        "setting.hud-privacy.chat","setting.hud-privacy.boss-bars","setting.hud-privacy.messages","setting.hud-privacy.nova-hud");
     private static final List<String> TIMER_KEYS=List.of("timer.duration-a","timer.duration-b","timer.duration-c");
     public ProfileManager(ModuleRegistry modules,ProgressTimerModule timers,Set<String> favorites,ProfileStore store){
         this.modules=Objects.requireNonNull(modules);this.timers=Objects.requireNonNull(timers);this.favorites=Objects.requireNonNull(favorites);this.store=Objects.requireNonNull(store);

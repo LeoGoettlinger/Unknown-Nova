@@ -43,7 +43,7 @@ final class ProfileTransferScreen extends Screen {
             catch(java.io.IOException | IllegalArgumentException failure){failed(failure);}
         }).bounds(x+152,top+3*gap+4,148,20).build());confirm.active=false;
         addRenderableWidget(Button.builder(Component.literal("Zurück"),b->onClose()).bounds(x,height-28,90,20).build());
-        addRenderableWidget(Button.builder(Component.literal(upgrade?"Nova ergänzen: AN":"Nova ergänzen: AUS"),b->{upgrade=!upgrade;discard();b.setMessage(Component.literal(upgrade?"Nova ergänzen: AN":"Nova ergänzen: AUS"));notice=upgrade?"Nur 12 bekannte neue Nova-Felder · Vorschau und neue Datei erforderlich":"Exakte Nova-Prüfung · keine Ergänzung";}).bounds(x+104,height-28,196,20).build());
+        addRenderableWidget(Button.builder(Component.literal(upgrade?"Nova ergänzen: AN":"Nova ergänzen: AUS"),b->{upgrade=!upgrade;discard();b.setMessage(Component.literal(upgrade?"Nova ergänzen: AN":"Nova ergänzen: AUS"));notice=upgrade?"Nur 16 bekannte neue Nova-Felder · Vorschau und neue Datei erforderlich":"Exakte Nova-Prüfung · keine Ergänzung";}).bounds(x+104,height-28,196,20).build());
         setInitialFocus(source);
     }
     private void stage(boolean copy){

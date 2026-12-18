@@ -13,12 +13,17 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
  * Own adapters: no donor renderer, blur pass, account/name service or configuration singleton.
  */
 final class VisualModules {
-    enum Surface { HOTBAR, SIDEBAR, PLAYER_LIST }
+    enum Surface { HOTBAR, SIDEBAR, PLAYER_LIST, CHAT, BOSS_BARS, MESSAGES, NOVA }
     static final List<String> IDS = List.of("fullbright", "hud-privacy");
     private final ModuleRegistry registry;
     private final Brightness brightness = new Brightness();
     private final Privacy privacy = new Privacy();
     private static volatile VisualModules owner;
+    private final long[] suppressed=new long[Surface.values().length],delegated=new long[Surface.values().length];
+    long suppressed(Surface surface){return suppressed[surface.ordinal()];}long delegated(Surface surface){return delegated[surface.ordinal()];}
+    private boolean hidden(Surface surface){boolean hide=privacy.hidden(surface);if(hide)suppressed[surface.ordinal()]++;else delegated[surface.ordinal()]++;return hide;}
+    /** Only actual in-world HUD extraction; editor/screen previews deliberately remain visible. */
+    static HudElement novaHud(HudElement original){return gate(original,()->{var active=owner;return active!=null && active.hidden(Surface.NOVA);});}
     VisualModules(ModuleRegistry registry) {
         this.registry=registry;
         registry.register(brightness); registry.register(privacy);
@@ -33,13 +38,13 @@ final class VisualModules {
         HudElementRegistry.replaceElement(VanillaHudElements.SPECTATOR_TOOLTIP, original -> wrap(Surface.HOTBAR,original));
         HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, original -> wrap(Surface.SIDEBAR,original));
         HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, original -> wrap(Surface.PLAYER_LIST,original));
+        HudElementRegistry.replaceElement(VanillaHudElements.CHAT, original -> wrap(Surface.CHAT,original));
+        HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, original -> wrap(Surface.BOSS_BARS,original));
+        HudElementRegistry.replaceElement(VanillaHudElements.OVERLAY_MESSAGE, original -> wrap(Surface.MESSAGES,original));
+        HudElementRegistry.replaceElement(VanillaHudElements.TITLE_AND_SUBTITLE, original -> wrap(Surface.MESSAGES,original));
     }
     HudElement wrap(Surface surface,HudElement original) {
-        return gate(original,switch(surface) {
-            case HOTBAR -> privacy::hotbar;
-            case SIDEBAR -> privacy::sidebar;
-            case PLAYER_LIST -> privacy::playerList;
-        });
+        return gate(original,()->hidden(surface));
     }
     static HudElement gate(HudElement original,BooleanSupplier hide) {
         Objects.requireNonNull(original); Objects.requireNonNull(hide);
@@ -73,17 +78,16 @@ final class VisualModules {
         public void onTick(){publishedGamma=strength.value();}
     }
     private static final class Privacy extends Base {
-        private final Setting<Boolean> bar,board,tab;
-        private volatile boolean hideBar=true,hideBoard=true,hideTab=true;
-        Privacy(){this(Setting.flag("hotbar","Hotbar + Itemname ausblenden",true),Setting.flag("sidebar","Scoreboard ausblenden",true),Setting.flag("player-list","Spielerliste ausblenden",true));}
-        Privacy(Setting<Boolean> bar,Setting<Boolean> board,Setting<Boolean> tab){
-            super("hud-privacy","HUD Privacy","Donut-Privacy + Meteor NoRender: ganze HUD-Bereiche ausblenden, kein Blur/NameProtect. Hände, Chat, Inventar bleiben sichtbar!",bar,board,tab);
-            this.bar=bar;this.board=board;this.tab=tab;
+        private final Setting<Boolean> bar,board,tab,chat,boss,messages,nova;
+        private volatile boolean hideBar=true,hideBoard=true,hideTab=true,hideChat=true,hideBoss=true,hideMessages=true,hideNova=true;
+        Privacy(){this(Setting.flag("hotbar","Hotbar + Itemname ausblenden",true),Setting.flag("sidebar","Scoreboard ausblenden",true),Setting.flag("player-list","Spielerliste ausblenden",true),
+            Setting.flag("chat","Chat-HUD ausblenden (Verlauf bleibt)",true),Setting.flag("boss-bars","Bossleisten ausblenden",true),Setting.flag("messages","Titel/Untertitel + Aktionsleiste aus",true),Setting.flag("nova-hud","Alle sechs Nova-HUDs ausblenden",true));}
+        Privacy(Setting<Boolean> bar,Setting<Boolean> board,Setting<Boolean> tab,Setting<Boolean> chat,Setting<Boolean> boss,Setting<Boolean> messages,Setting<Boolean> nova){
+            super("hud-privacy","HUD Privacy","Nur gewählte HUD-Darstellung aus. Kein NameProtect/Blur/Vollschutz: Hände, Welt-Namen, Inventar und geöffnete Screens bleiben sichtbar! Chatverlauf, Sound, Timer bleiben unverändert.",bar,board,tab,chat,boss,messages,nova);
+            this.bar=bar;this.board=board;this.tab=tab;this.chat=chat;this.boss=boss;this.messages=messages;this.nova=nova;
         }
         public void onEnable(ModuleScope scope){onTick();super.onEnable(scope);}
-        public void onTick(){hideBar=bar.value();hideBoard=board.value();hideTab=tab.value();}
-        boolean hotbar(){return VisualRules.hide(enabled,hideBar);}
-        boolean sidebar(){return VisualRules.hide(enabled,hideBoard);}
-        boolean playerList(){return VisualRules.hide(enabled,hideTab);}
+        public void onTick(){hideBar=bar.value();hideBoard=board.value();hideTab=tab.value();hideChat=chat.value();hideBoss=boss.value();hideMessages=messages.value();hideNova=nova.value();}
+        boolean hidden(Surface surface){return VisualRules.hide(enabled,switch(surface){case HOTBAR->hideBar;case SIDEBAR->hideBoard;case PLAYER_LIST->hideTab;case CHAT->hideChat;case BOSS_BARS->hideBoss;case MESSAGES->hideMessages;case NOVA->hideNova;});}
     }
 }

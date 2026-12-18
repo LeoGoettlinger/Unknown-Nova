@@ -41,13 +41,13 @@ final class ViewModules {
     }
     void installRendering() {
         owner=this;
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath("unknown-nova","world-info"),(g,delta)->{
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath("unknown-nova","world-info"),VisualModules.novaHud((g,delta)->{
             List<String> lines=info.lines;
             if(!info.enabled || mc.level==null || mc.player==null || lines.isEmpty())return;
             hudFrames++;
             var bounds=HudRules.panel(mc.getWindow().getGuiScaledWidth(),mc.getWindow().getGuiScaledHeight(),HudCards.width(mc.font,lines,true),HudCards.height(lines),info.x.value(),info.y.value());
             lastInfoBounds=bounds;HudCards.draw(g,mc.font,bounds,lines,true);
-        });
+        }));
     }
     void closeRendering(){if(owner==this)owner=null;}
     void worldChanged(){for(String id:IDS)if(registry.state(id)==ModuleRegistry.State.ENABLED)registry.disable(id);}

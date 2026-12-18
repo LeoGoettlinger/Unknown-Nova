@@ -17,13 +17,13 @@ final class TimerHud {
     static ProgressMilestones.Bounds lastBounds(){return lastBounds;}
     static int frames(){return frames;}
     static void register(ProgressTimerModule module) {
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("unknown-nova", "progress-timers"), (graphics, delta) -> {
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("unknown-nova", "progress-timers"), VisualModules.novaHud((graphics, delta) -> {
             var client = Minecraft.getInstance();
             if (!module.active() || client.level == null || client.player == null) return;
             frames++;
             lastBounds=module.milestones().layout(client.getWindow().getGuiScaledWidth(),client.getWindow().getGuiScaledHeight());
             draw(graphics,module,lastBounds);
-        });
+        }));
     }
     static void draw(GuiGraphicsExtractor g,ProgressTimerModule module,ProgressMilestones.Bounds bounds){
         String[] times=new String[CountdownTimers.COUNT];double[] fractions=new double[CountdownTimers.COUNT];

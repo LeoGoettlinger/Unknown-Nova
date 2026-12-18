@@ -71,8 +71,8 @@ final class ModuleSettingsScreen extends Screen {
         g.fill(0,0,width,height,0xcc0e0d15);NovaTheme.rounded(g,6,6,width-12,height-12,8,NovaTheme.PANEL);
         int x=Math.max(12,(width-296)/2);g.text(font,"UNKNOWN NOVA / "+definition.title(),x,18,NovaTheme.TEXT);
         g.text(font,font.plainSubstrByWidth(definition.description(),width-24),12,36,NovaTheme.MUTED);
-        if(definition.id().equals("hud-privacy")) g.text(font,"Chat / Hände / Inventar bleiben sichtbar!",12,50,0xffffca80);
-        if(definition.id().equals("world-info")) g.text(font,"Koordinaten sichtbar! HUD Privacy blendet dies nicht aus.",12,50,0xffffca80);
+        if(definition.id().equals("hud-privacy")) g.text(font,"Kein Vollschutz: Welt-Namen / Hände / Screens sichtbar!",12,50,0xffffca80);
+        if(definition.id().equals("world-info")) g.text(font,"Koordinaten sichtbar! HUD Privacy → Nova-HUD zum Ausblenden.",12,50,0xffffca80);
         if(definition.id().equals("sound-detector"))g.text(font,"Nur lokale Wiedergabe, kein Spieler-/Basisnachweis!",12,50,0xffffca80);
         if(pages()>1)g.text(font,"Seite "+(page+1)+" / "+pages(),x+88,height-78,NovaTheme.MUTED);
         int y=firstRow();for(var setting:visible()) {if(!(setting.value() instanceof Boolean)) g.text(font,font.plainSubstrByWidth(setting.title(),148),x,y+6,NovaTheme.TEXT);y+=36;}
