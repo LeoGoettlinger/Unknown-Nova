@@ -237,7 +237,11 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.runOnClient(client->check(client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).noneMatch(b->b.getMessage().getString().equals("Kopieren")),"native sound search removes nonmatching copy actions"));
             waypointField("Sound-Verlauf filtern","chest");
             var soundPoint=context.computeOnClient(client->{var entry=nova.soundFeatures().observations().getFirst();return dev.unknownnova.core.features.combined.WaypointBook.observed("Sound",nova.waypointFeatures().dimension(),entry.x(),entry.y(),entry.z());});
-            testObservedWaypoint(soundPoint,true);playChest(probe);context.clickScreenButton("Kopieren");
+            testObservedWaypoint(soundPoint,true);playChest(probe);
+            // Playback listeners run before the Screen's next refresh. Wait for the actual
+            // repopulated UI row, not merely the independent vanilla playback listener.
+            context.waitFor(client->client.gui.screen() instanceof SoundHistoryScreen && client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).anyMatch(b->b.active && b.getMessage().getString().equals("Kopieren")));
+            context.clickScreenButton("Kopieren");
             context.runOnClient(client->{
                 var entry=nova.soundFeatures().observations().getFirst();check(client.keyboardHandler.getClipboard().equals(entry.id()+" · "+SoundDetectorModule.coordinateText(entry)),"explicit sound copy uses captured playback position and ID");
                 var old=client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Kopieren")).findFirst().orElseThrow();
