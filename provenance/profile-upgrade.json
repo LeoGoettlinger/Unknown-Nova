@@ -110,5 +110,6 @@
     "No physical clipboard/OS focus/input/GPU/pixel acceptance. Secure directory/file provider behavior still platform-limited/fail-closed.",
     "Windows/macOS/accounts/hardware/signing and complete product/release approval remain open."
   ],
-  "fixture_io_fix_commit": "584d88b1fe66066ea0902e1ff7465d97eab28480"
+  "fixture_io_fix_commit": "584d88b1fe66066ea0902e1ff7465d97eab28480",
+  "current_privacy_extension_notice": "Historical evidence/limits preserved. Current seven-selector HUD Privacy (incl Chat/Boss/title+actionbar/six Nova HUDs) and16-field explicit additive profile compatibility are in privacy-expansion.json; old chat/Nova-always-visible or12-field-only limits are historical."
 }

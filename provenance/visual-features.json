@@ -97,5 +97,6 @@
       "Windows/macOS game, accounts/signing/injection/publication"
     ],
     "ci_infrastructure_note": "Previous run 49735260259 passed 26.2 smoke but failed 26.3 APT virtual-display setup before game launch. Added bounded package-download retries and retained fail-closed setup diagnostics; fresh complete run above passed both."
-  }
+  },
+  "current_privacy_extension_notice": "Historical evidence/limits preserved. Current seven-selector HUD Privacy (incl Chat/Boss/title+actionbar/six Nova HUDs) and16-field explicit additive profile compatibility are in privacy-expansion.json; old chat/Nova-always-visible or12-field-only limits are historical."
 }

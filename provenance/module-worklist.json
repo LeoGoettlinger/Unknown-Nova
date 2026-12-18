@@ -27,7 +27,7 @@
     "auto-respawn (focus-aware delayed one attempt per observed player death; no hardcore/world death waypoint modes)",
     "progress-bar (timers, manual milestones/counter, deferred percentage editor and shared six-card grid/magnetic placement)",
     "fullbright (gamma only)",
-    "name-hider / hotbar-privacy (HUD suppression only)",
+    "name-hider / hotbar-privacy (seven-selectable vanilla/Nova HUD render gates only; no world names/hands/inventory/text redaction)",
     "auto-totem (guarded vanilla offhand swap only)",
     "auto-replenish (nonempty hotbar stacks only)",
     "zoom (held camera FOV division only)",
@@ -87,7 +87,8 @@
     "shared passive observation list snapshot actions, bounded Amethyst kind/coordinate search and view filter; immutable generation-guarded depth-tested marker extraction/submit, no parallel donor renderer",
     "explicit additive own-profile compatibility for twelve allowlisted existing fields; immutable built-in-default preview, captured bytes and separate create-only saving without apply/activation/timer interruption; strict ordinary load unchanged",
     "four-card HUD editor: local optional 8/16/32 GUI-pixel grid, other-card magnetic edge/center anchors, transient guides and frozen-target cancellation; pending release commit/exact undo, no new profile fields or activation",
-    "shared six-card HUD Layout includes existing Progress and Sound positions; fixed pure Progress/Sound samples, common grid/card anchors and exact undo; legacy Progress drag now pending-only and external-edit safe, no new profile fields"
+    "shared six-card HUD Layout includes existing Progress and Sound positions; fixed pure Progress/Sound samples, common grid/card anchors and exact undo; legacy Progress drag now pending-only and external-edit safe, no new profile fields",
+    "expanded HUD Privacy: independent chat/boss/title+actionbar and six-Nova-HUD extraction gates, no state/data/timer/listener changes; explicit16-known-field profile compatibility and paged seven-selector settings"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
   "additional_donor": {

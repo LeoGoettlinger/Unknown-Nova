@@ -1,3 +1,70 @@
+# HUD Privacy: selektive Vanilla- und Nova-Darstellung
+
+**`-` → HUD Privacy → Einstellungen**. Das bestehende Modul erhält vier weitere
+Schalter, insgesamt sieben: **Hotbar + Itemname**, **Scoreboard**, **Spielerliste**,
+**Chat-HUD**, **Bossleisten**, **Titel/Untertitel + Aktionsleiste**, **alle sechs
+Nova-HUDs**. Das Modul bleibt standardmäßig **aus**; seine sieben ausgewählten
+Bereiche sind standardmäßig **an** (werden erst bei aktiviertem Modul verborgen).
+Alle Schalter sind über den vorhandenen paginierten Einstellungsdialog erreichbar.
+
+- Vanilla-Bereiche werden über bestehende Fabric-HUD-Layer gewrappt, nicht
+  entfernt. Unselektiert oder Modul aus delegiert an die originale Extraktion;
+  Layer-IDs, Reihenfolge und übergeordnete Vanilla-/F1-Sichtbarkeit bleiben erhalten.
+  Chat kann verborgen bleiben, während Nova-Anzeigen ausdrücklich wieder sichtbar
+  sind – die Nova-Gates hängen nicht vom Inhalt der Chat-Extraktion ab.
+- Der gemeinsame Nova-Schalter unterdrückt ausschließlich die tatsächlichen
+  HUD-Callbacks für **Progress Timers, World Info, Status HUD, TNT Timer,
+  Break Progress und Sound Detector**. Keine Aktivierung/Deaktivierung dieser
+  Module, kein Timerstart/-pause/-reset, keine Änderung von Koordinaten, manuellen
+  Fortschrittswerten, Sound-Routen oder vorhandenen Daten. Normale Ticks und
+  Ablaufzeiten laufen weiter; versteckte Sound-Anzeigen sammeln weiterhin lokale
+  Wiedergaben, solange ihr eigenes Modul aktiv ist. Wiedergabe selbst bleibt hörbar.
+- **Kein Löschen/Redigieren:** Chatverlauf, Chatempfang, Server-Bossereignisse,
+  Titelzustände oder lokale Soundhistorie werden nicht bereinigt. Wiederanzeigen
+  zeigt noch nicht normal abgelaufene Inhalte. Kein Maskieren von Strings,
+  Namensersatz, Blur, fremde HUD-Mods oder Schutz gespeicherter Logs/Screenshots.
+- **Kein Vollschutz/NameProtect:** Welt-Namensschilder, Amethyst-Weltkonturen,
+  Hände, sichtbare Entities, Inventare/Tooltips, geöffnete Screens (auch Workspace,
+  Layout-/Progress-Vorschauen und Verlauf-/Koordinatenlisten), Chat-Eingabe sowie
+  sonstige nicht ausgewählte Vanilla-Bereiche können weiterhin Daten zeigen.
+  Beispiel: Der Layouteditor bleibt absichtlich als Editor benutzbar. Nicht als
+  vollständigen Streamer-/Anonymitäts-/Screenshot-Sicherheitsmodus verwenden.
+- Welt-/Verbindungswechsel deaktiviert Privacy wie bisher; danach kehrt normale
+  Darstellung zurück. Kein gespeicherter Privacy-Aktivierungszustand, kein
+  Schutzversprechen über Reconnect/Spielstart hinweg. Vollständiger F1-Modus
+  bleibt eine unabhängige Vanilla-Entscheidung, nicht durch Privacy überschrieben.
+
+Neue normale boolesche Profilfelder: `setting.hud-privacy.chat`, `.boss-bars`,
+`.messages`, `.nova-hud`. Speichern nur ausdrücklich im vorhandenen Profilpfad.
+Normales Laden bleibt streng: Vorherige Layouts mit fehlenden Feldern werden nicht
+still geladen. **Profile → Transfer / Kopie → Nova ergänzen: AN** kann nun auch
+fehlende Teilmengen dieser vier bekannten Felder mit eingebauten `true`-Defaults
+vorschlagen (insgesamt **16** erlaubte additive Nova-Felder). Eigene paginierte
+Vorschau, separate Create-only-Bestätigung, keine Quelle überschreiben/anwenden
+oder Module aktivieren. Alle übrigen Format-/Schlüssel-/Wertprüfungen unverändert.
+
+Weiterhin **19 kanonische Module**, kein neuer Mixin, Backend oder Servermod.
+NameProtect, Hand-/Inventar-/Welt-Redaktion, Blur und fremde Renderflächen bleiben
+nicht implementiert. Profil-Sicherheitszugriff bleibt plattformabhängig/fail-closed.
+
+**Nachgewiesen:** lokal **76 Client-Quell- und 39 CI-Auswahlprüfungen** grün.
+[Gemeinsamer Lauf 50239453374](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50239453374)
+für `9afb60b`: **alle 9 ausgewählten Jobs erfolgreich**, **262 Profil-/Dateisystem-
+verträge**, beide Fabric-/JAR-Builds, je **32 native UI-Screens à 30 Frames und
+537 Weltassertionen**, beide abhängigen **Launcher-Welt-/Offline-Neustartpfade**.
+Sieben native paginierte Schalter in **128 booleschen Masken × sieben Flächen**
+geprüft (synthetische Callbackfälle, nicht 896 Gameplayfälle); 16-Feld-Ergänzung
+mit unveränderten strikten Pfaden. Im Spiel tatsächliche Vanilla-Extraktionsgates
+für Chat/Bossleisten/Titel-Aktionsgruppe, selektive Delegation, Nova-HUD-Stop/
+Wiederaufnahme unabhängig von Chat, weiterlaufender echter Timer/Soundempfang,
+Status-/WorldInfo-Snapshots und unveränderter eigener Chat-Historyeintrag.
+TNT/Break hängen am selben vorgezogenen Telemetrie-Gate; keine zusätzliche
+aktive TNT-/Mining-Privacyfixture behauptet. Kein Pixel-/Leak-/Anonymitätsaudit,
+physischer Eingabe-/Audio-/GPU-Nachweis oder Windows/macOS-/Konto-/Signierungs-/
+Gesamtproduktpass. [Nachweise/Grenzen](provenance/privacy-expansion.json).
+
+---
+
 # Gemeinsames HUD Layout: jetzt sechs vorhandene Anzeigen
 
 **`-` → HUD Layout** oder **`/nova hud`** enthält nun zusätzlich **Progress Timers**
