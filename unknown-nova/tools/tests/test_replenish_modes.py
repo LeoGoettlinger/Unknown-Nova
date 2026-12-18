@@ -38,7 +38,7 @@ class ReplenishModeContracts(unittest.TestCase):
         for token in ['UNKNOWN_NOVA_REPLENISH_MODES_SCREEN_PASS','Replenish upgrade default must stay false','explicit 21-field']:
             self.assertIn(token,native)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
-        for token in ['testReplenishModes();','UNKNOWN_NOVA_REPLENISH_MODES_WORLD_PASS','server accepts offhand refill','all128 post-fixture items conserved','unobserved empty hotbar and empty offhand never infer','selected empty hotbar remains protected','GUI-cleared slot cannot resurrect','held use suppresses refill','actual held drop input clears','observed nonstackable replacement cancels','actual dimension replacement clears refill templates','Auto Totem priority prevents any stale competing offhand refill','actual explicit refill upgrade writes built-in false']:
+        for token in ['testReplenishModes();','UNKNOWN_NOVA_REPLENISH_MODES_WORLD_PASS','server accepts offhand refill','all128 post-fixture items conserved','unobserved empty hotbar and empty offhand never infer','selected empty hotbar remains protected','GUI-cleared slot cannot resurrect','GUI fixture observes authoritative empty slot before close','held use suppresses refill','actual held drop input clears','observed nonstackable replacement cancels','actual dimension replacement clears refill templates','Auto Totem priority prevents any stale competing offhand refill','actual explicit refill upgrade writes built-in false']:
             self.assertIn(token,world)
 
 if __name__=='__main__':unittest.main()

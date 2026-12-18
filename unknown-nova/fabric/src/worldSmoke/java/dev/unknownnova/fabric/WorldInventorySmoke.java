@@ -171,7 +171,13 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.runOnClient(client->client.player.getInventory().setSelectedSlot(0));context.waitFor(client->client.player.getInventory().getItem(1).getCount()==64);syncAction();check(attempts()==before+1,"explicit manual selection away permits remembered refill without automatic slot selection");
             restockFixture(16,0,false);set("auto-replenish","empty-hotbar",true);before=attempts();enable("auto-replenish");context.waitTicks(2);
             context.setScreen(()->new NovaScreen(nova.registry(),nova.timerFeature()));context.waitTicks(2);check(context.computeOnClient(client->nova.inventoryFeatures().rememberedSlots())==0,"opening nonpausing GUI discards templates rather than restoring a manual inventory edit");
-            emptyRestockSlot();context.setScreen(()->null);context.waitTicks(10);check(attempts()==before,"GUI-cleared slot cannot resurrect a pre-GUI template after close");
+            emptyRestockSlot();
+            // The server callback/broadcast is not a client packet barrier. Keep the
+            // GUI open until the authoritative removal is actually observed there;
+            // closing earlier would correctly relearn the still-visible old stack.
+            context.waitFor(client->client.gui.screen() instanceof NovaScreen && client.player.getInventory().getItem(1).isEmpty());
+            context.runOnClient(client->check(nova.inventoryFeatures().rememberedSlots()==0,"GUI fixture observes authoritative empty slot before close, with zero retained templates"));
+            context.setScreen(()->null);context.waitTicks(10);check(attempts()==before,"GUI-cleared slot cannot resurrect a pre-GUI template after close");
             restockFixture(16,0,false);set("auto-replenish","empty-hotbar",true);before=attempts();enable("auto-replenish");context.waitTicks(2);
             context.getInput().holdKey(options->options.keyUse);emptyRestockSlot();context.waitTicks(10);check(attempts()==before,"held use suppresses refill while preserving the previous exact template");
             context.getInput().releaseKey(options->options.keyUse);context.waitFor(client->client.player.getInventory().getItem(1).getCount()==64);syncAction();check(attempts()==before+1,"release of held use allows retained-template refill after fresh consecutive delay");
