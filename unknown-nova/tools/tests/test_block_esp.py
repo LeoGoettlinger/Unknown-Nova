@@ -34,14 +34,14 @@ class BlockEspContracts(unittest.TestCase):
         for token in ['incoming.keySet().equals(expected.keySet())','!ADDITIVE_KEYS.containsAll(missing)','setting.initialValue()']:
             self.assertIn(token,manager)
         profile=(ROOT/'unknown-nova/core/src/test/java/dev/unknownnova/core/ProfileContracts.java').read_text()
-        self.assertIn('optional.size()==19',profile)
+        self.assertIn('optional.size()==21',profile)
         self.assertIn('mask<8',profile)
         self.assertIn('a.encodedDefault().equals("b:false")',profile)
 
     def test_real_native_and_world_consumers_test_families_not_just_tokens(self):
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
-        for token in ['UNKNOWN_NOVA_BLOCK_ESP_SCREEN_PASS','found.size()!=3','explicit 19-field','Scanner upgrade default must stay false']:
+        for token in ['UNKNOWN_NOVA_BLOCK_ESP_SCREEN_PASS','found.size()!=3','explicit 21-field','Scanner upgrade default must stay false']:
             self.assertIn(token,native)
         for token in ['testAmethystExpansion();testBlockEsp();','UNKNOWN_NOVA_BLOCK_ESP_WORLD_PASS','actual fourteen block kinds','one shared 128-position tick budget','countBlockRowActions()==7','countBlockRowActions()==5','countBlockRowActions()==18','all six families off performs zero reads','"BLOCK"','actual scanner never opens/mutates a received container']:
             self.assertIn(token,world)

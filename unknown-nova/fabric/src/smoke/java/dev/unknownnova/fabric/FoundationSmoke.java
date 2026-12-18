@@ -134,10 +134,10 @@ public final class FoundationSmoke implements ClientModInitializer {
         byte[] initial=manager.snapshot();
         try{
             manager.save("current",false);var old=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));
-            for(String key:List.of("setting.sound-detector.hud","setting.sound-detector.x-percent","setting.sound-detector.y-percent","setting.sound-detector.hud-rows","setting.sound-detector.direction","setting.sound-detector.coordinates","setting.amethyst-scanner.budding","setting.amethyst-scanner.clusters","setting.amethyst-scanner.buds","setting.amethyst-scanner.outlines","setting.amethyst-scanner.storage","setting.amethyst-scanner.ores","setting.amethyst-scanner.spawners","setting.auto-tool.creative","setting.auto-respawn.only-focused","setting.hud-privacy.chat","setting.hud-privacy.boss-bars","setting.hud-privacy.messages","setting.hud-privacy.nova-hud"))if(old.remove(key)==null)throw new IllegalStateException("Installed upgrade field missing");
+            for(String key:List.of("setting.sound-detector.hud","setting.sound-detector.x-percent","setting.sound-detector.y-percent","setting.sound-detector.hud-rows","setting.sound-detector.direction","setting.sound-detector.coordinates","setting.amethyst-scanner.budding","setting.amethyst-scanner.clusters","setting.amethyst-scanner.buds","setting.amethyst-scanner.outlines","setting.amethyst-scanner.storage","setting.amethyst-scanner.ores","setting.amethyst-scanner.spawners","setting.auto-tool.creative","setting.auto-respawn.only-focused","setting.auto-replenish.empty-hotbar","setting.auto-replenish.offhand-stacks","setting.hud-privacy.chat","setting.hud-privacy.boss-bars","setting.hud-privacy.messages","setting.hud-privacy.nova-hud"))if(old.remove(key)==null)throw new IllegalStateException("Installed upgrade field missing");
             String text=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);
             java.nio.file.Files.writeString(root.resolve("profiles/legacy.nova-profile"),text);
-            setSetting("sound-detector","x-percent",17d);for(String key:List.of("storage","ores","spawners"))setSetting("amethyst-scanner",key,true);byte[] current=manager.snapshot();
+            for(String key:List.of("empty-hotbar","offhand-stacks"))setSetting("auto-replenish",key,true);setSetting("sound-detector","x-percent",17d);for(String key:List.of("storage","ores","spawners"))setSetting("amethyst-scanner",key,true);byte[] current=manager.snapshot();
             var transfer=new ProfileTransferScreen(workspace,manager,"legacy");client.gui.setScreen(transfer);
             transfer.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).filter(box->box.getMessage().getString().startsWith("Neues Zielprofil")).findFirst().orElseThrow().setValue("upgraded");
             client.keyboardHandler.setClipboard(text);press(transfer,"Import prüfen");
@@ -147,6 +147,7 @@ public final class FoundationSmoke implements ClientModInitializer {
             press(review,">");press(review,"<");client.keyboardHandler.setClipboard("changed after capture");press(review,"Neu speichern");
             var exported=dev.unknownnova.core.profiles.ProfileCodec.decode(manager.exportText("upgraded").getBytes(java.nio.charset.StandardCharsets.US_ASCII));
             if(!exported.get("setting.sound-detector.x-percent").equals("d:100.0") || !java.util.Arrays.equals(current,manager.snapshot()) || button(review,"Neu speichern").active)throw new IllegalStateException("Upgrade must use built-in defaults, not current settings or later clipboard, and never apply");
+            for(String key:List.of("empty-hotbar","offhand-stacks"))if(!exported.get("setting.auto-replenish."+key).equals("b:false"))throw new IllegalStateException("Replenish upgrade default must stay false, not current enabled mode");
             for(String key:List.of("storage","ores","spawners"))if(!exported.get("setting.amethyst-scanner."+key).equals("b:false"))throw new IllegalStateException("Scanner upgrade default must stay false, not current enabled selector");
             if(!java.nio.file.Files.readString(root.resolve("profiles/legacy.nova-profile")).equals(text))throw new IllegalStateException("Upgrade modified source file");
             press(review,"Zurück");
@@ -160,11 +161,23 @@ public final class FoundationSmoke implements ClientModInitializer {
             String saved=manager.exportText("upgraded");press(transfer,"Kopie prüfen");var exists=(ProfileUpgradeScreen)client.gui.screen();press(exists,"Neu speichern");
             if(!manager.exportText("upgraded").equals(saved) || button(exists,"Neu speichern").active)throw new IllegalStateException("Upgrade replaced existing file or retained failed confirmation");
             for(String id:IDS)if(modules.state(id)!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Upgrade activated module");
-            System.out.println("UNKNOWN_NOVA_PROFILE_UPGRADE_SCREEN_PASS: strict path unchanged, explicit 19-field captured additive review/paging, built-in not current defaults, clipboard replacement ignored, create-only save/source unchanged, resize/removal/reopen/existing-target one-shot rejection; no activation, physical clipboard or OS proof");
+            System.out.println("UNKNOWN_NOVA_PROFILE_UPGRADE_SCREEN_PASS: strict path unchanged, explicit 21-field captured additive review/paging, built-in not current defaults, clipboard replacement ignored, create-only save/source unchanged, resize/removal/reopen/existing-target one-shot rejection; no activation, physical clipboard or OS proof");
         }finally{
             client.gui.setScreen(workspace);manager.apply(initial);client.keyboardHandler.setClipboard(clipboard);
             try(var paths=java.nio.file.Files.walk(root)){for(var path:paths.sorted(java.util.Comparator.reverseOrder()).toList())java.nio.file.Files.deleteIfExists(path);}
         }
+    }
+    private void testReplenishSettings(net.minecraft.client.Minecraft client,dev.unknownnova.core.ModuleDefinition definition){
+        byte[] before=nova.profileFeatures().snapshot();var found=new java.util.HashSet<String>();
+        var settings=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(settings);
+        for(int page=0;page<5;page++){
+            for(var setting:definition.settings())if(List.of("empty-hotbar","offhand-stacks").contains(setting.id())){
+                if(settings.children().stream().filter(Button.class::isInstance).map(Button.class::cast).anyMatch(b->b.visible && b.getMessage().getString().equals(setting.title()+": false"))){press(settings,setting.title()+": false");press(settings,setting.title()+": true");found.add(setting.id());}
+            }
+            if(found.size()==2)break;press(settings,">");
+        }
+        if(found.size()!=2 || !java.util.Arrays.equals(before,nova.profileFeatures().snapshot()) || modules.state("auto-replenish")!=ModuleRegistry.State.DISABLED || nova.inventoryFeatures().rememberedSlots()!=0)throw new IllegalStateException("Replenish paged modes inaccessible, default-on or created no-world templates");
+        System.out.println("UNKNOWN_NOVA_REPLENISH_MODES_SCREEN_PASS: two default-off modes reached through native settings paging, toggle/restore and warning; no-world zero templates/actions, same registry and guarded SWAP path");
     }
     private void testBlockScannerSettings(net.minecraft.client.Minecraft client,dev.unknownnova.core.ModuleDefinition definition){
         byte[] before=nova.profileFeatures().snapshot();var found=new java.util.HashSet<String>();
@@ -360,6 +373,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     stage="inventory-module-settings";
                     String id=phase==5?"auto-totem":"auto-replenish";
                     var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();
+                    if(phase==6)testReplenishSettings(client,definition);
                     screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);phase++;
                 }else if(phase==7 || phase==8){
                     stage="view-module-settings";

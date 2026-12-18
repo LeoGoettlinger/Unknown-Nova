@@ -11,7 +11,8 @@ public final class InventoryContracts {
     private static InventoryRules.Context context(boolean[] v){return new InventoryRules.Context(v[0],v[1],v[2],v[3],v[4],v[5],v[6],v[7],v[8],v[9],v[10]);}
     public static void main(String[] args){
         boolean[] good={true,true,false,false,true,true,false,false,false,true,false};
-        check(context(good).allowed());
+        check(context(good).allowed() && context(good).retainTemplates(false) && !context(good).retainTemplates(true));
+        for(int i=0;i<good.length;i++){boolean[] changed=good.clone();changed[i]=!changed[i];check(context(changed).retainTemplates(false)==(i==6 || i==7 || i==8));}
         for(int i=0;i<good.length;i++){boolean[] bad=good.clone();bad[i]=!bad[i];check(!context(bad).allowed());}
         for(int source=0;source<36;source++){
             var offhand=new InventoryRules.Swap(source,40);check(offhand.menuSlot()==(source<9?36+source:source));
@@ -39,6 +40,17 @@ public final class InventoryContracts {
         compatible[9]=true;counts[9]=32;counts[35]=64;check(InventoryRules.replenishSource(1,64,8,compatible,counts)==35);
         for(int threshold=1;threshold<=63;threshold++)for(int amount=1;amount<=64;amount++)check((InventoryRules.replenishSource(amount,64,threshold,compatible,counts)>=0)==(amount<=threshold));
         invalid(()->InventoryRules.replenishSource(1,64,0,compatible,counts));invalid(()->InventoryRules.replenishSource(1,64,64,compatible,counts));
+        for(int threshold=1;threshold<=63;threshold++)for(int max:new int[]{1,16,64}){
+            boolean[] matches=new boolean[36];int[] reserves=new int[36];
+            matches[0]=true;reserves[0]=max;check(InventoryRules.emptySource(max,threshold,matches,reserves)==-1); // never hotbar source
+            for(int count=0;count<=65;count++){
+                matches[9]=true;reserves[9]=count;
+                check((InventoryRules.emptySource(max,threshold,matches,reserves)==9)==(max>1 && count>threshold && count<=max));
+            }
+        }
+        boolean[] exact=new boolean[36];int[] reserves=new int[36];exact[10]=exact[11]=true;reserves[10]=reserves[11]=64;
+        check(InventoryRules.emptySource(64,8,exact,reserves)==10);exact[10]=false;check(InventoryRules.emptySource(64,8,exact,reserves)==11);
+        invalid(()->InventoryRules.emptySource(64,0,exact,reserves));invalid(()->InventoryRules.emptySource(64,64,exact,reserves));
         var first=new InventoryRules.Swap(9,40);var second=new InventoryRules.Swap(10,0);var delay=new InventoryRules.Delay();
         check(!delay.ready(first,3));check(!delay.ready(first,3));check(delay.ready(first,3));
         check(!delay.ready(second,3));check(!delay.ready(null,3));check(!delay.ready(second,3));check(!delay.ready(second,3));check(delay.ready(second,3));

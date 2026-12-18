@@ -2,12 +2,19 @@ package dev.unknownnova.core.features.combined;
 
 import java.util.Objects;
 
-/** Shared conservative inventory policies. No packets, game globals or remembered item templates. */
+/** Shared conservative inventory policies. No packets, game globals or item data; transient templates belong to the adapter. */
 public final class InventoryRules {
     private InventoryRules() {}
     public record Context(boolean worldReady, boolean alive, boolean spectator, boolean screenOpen,
                           boolean ownMenu, boolean cursorEmpty, boolean usingItem, boolean attacking,
                           boolean usingKey, boolean focused, boolean paused) {
+        /** Preserve observed hotbar templates during real consumption/placement, not
+         * across inventory editing, lost context/focus, pause or manual drop/hand-swap.
+         */
+        public boolean retainTemplates(boolean manualInventoryKey){
+            return worldReady && alive && !spectator && !screenOpen && ownMenu && cursorEmpty
+                && focused && !paused && !manualInventoryKey;
+        }
         public boolean allowed() {
             return worldReady && alive && !spectator && !screenOpen && ownMenu && cursorEmpty
                 && !usingItem && !attacking && !usingKey && focused && !paused;
@@ -40,6 +47,12 @@ public final class InventoryRules {
         int best=-1,largest=Math.max(current,threshold);
         for(int i=9;i<36;i++) if(compatible[i] && counts[i]>largest && counts[i]<=max){best=i;largest=counts[i];}
         return best;
+    }
+    /** Empty targets require a separately opted-in, previously observed exact template.
+     * Never infer a type from reserves. Same threshold/size/order policy as a low stack.
+     */
+    public static int emptySource(int templateMax,int threshold,boolean[] compatible,int[] counts){
+        return replenishSource(1,templateMax,threshold,compatible,counts);
     }
     /** Warm-up restarts on interruption or a changed source/target, no background countdown. */
     public static final class Delay {

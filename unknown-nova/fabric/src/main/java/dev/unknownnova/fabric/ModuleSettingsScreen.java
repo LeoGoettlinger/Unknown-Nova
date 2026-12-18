@@ -73,6 +73,7 @@ final class ModuleSettingsScreen extends Screen {
         g.text(font,font.plainSubstrByWidth(definition.description(),width-24),12,36,NovaTheme.MUTED);
         if(definition.id().equals("hud-privacy")) g.text(font,"Kein Vollschutz: Welt-Namen / Hände / Screens sichtbar!",12,50,0xffffca80);
         if(definition.id().equals("world-info")) g.text(font,"Koordinaten sichtbar! HUD Privacy → Nova-HUD zum Ausblenden.",12,50,0xffffca80);
+        if(definition.id().equals("auto-replenish"))g.text(font,font.plainSubstrByWidth("RAM-Vorlagen bei GUI/Fokusverlust weg · keine Ursachenerkennung",width-24),12,50,0xffffca80);
         if(definition.id().equals("amethyst-scanner"))g.text(font,font.plainSubstrByWidth("Geladene Stichprobe · kein Basis-/Serverdatenbeweis!",width-24),12,50,0xffffca80);
         if(definition.id().equals("sound-detector"))g.text(font,"Nur lokale Wiedergabe, kein Spieler-/Basisnachweis!",12,50,0xffffca80);
         if(pages()>1)g.text(font,"Seite "+(page+1)+" / "+pages(),x+88,height-78,NovaTheme.MUTED);
@@ -80,7 +81,7 @@ final class ModuleSettingsScreen extends Screen {
         g.text(font,font.plainSubstrByWidth(notice,width-24),12,height-24,NovaTheme.MUTED);
         NovaTheme.prepare(children());super.extractRenderState(g,mouseX,mouseY,delta);NovaTheme.buttons(g,font,children());
     }
-    private int firstRow() { return definition.id().equals("hud-privacy") || definition.id().equals("world-info") || definition.id().equals("sound-detector") || definition.id().equals("amethyst-scanner") ? 70 : 58; }
+    private int firstRow() { return definition.id().equals("hud-privacy") || definition.id().equals("world-info") || definition.id().equals("sound-detector") || definition.id().equals("amethyst-scanner") || definition.id().equals("auto-replenish") ? 70 : 58; }
     @Override public void onClose() { minecraft.gui.setScreen(back); }
     @Override public boolean isPauseScreen(){return false;}
 }

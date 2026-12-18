@@ -73,6 +73,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             check(client.player.containerMenu==client.player.inventoryMenu,"fixture must be own menu");
             check(client.isWindowActive() && !client.isPaused(),"Fabric test window must be focused/unpaused");
             setting("auto-totem","delay-ticks",4);setting("auto-totem","replace-offhand",false);setting("auto-totem","include-hotbar",true);
+            setting("auto-replenish","empty-hotbar",false);setting("auto-replenish","offhand-stacks",false);
             setting("auto-replenish","delay-ticks",4);setting("auto-replenish","threshold",8);setting("auto-replenish","skip-selected",true);
         });
     }
@@ -135,6 +136,62 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
         }finally{context.runOnClient(client->client.keyboardHandler.setClipboard(clipboardBefore));}
     }
     private boolean waypointConfirm(){return context.computeOnClient(client->client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Bestätigen")).findFirst().orElseThrow().active);}
+    private void restockFixture(int hotbar,int offhand,boolean namedReserve){
+        fixture(false,false,false,true,namedReserve);
+        world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.getInventory().setItem(1,hotbar==0?ItemStack.EMPTY:new ItemStack(Items.STONE,hotbar));p.setItemSlot(EquipmentSlot.OFFHAND,offhand==0?ItemStack.EMPTY:new ItemStack(Items.STONE,offhand));p.inventoryMenu.broadcastChanges();});
+        context.waitFor(client->client.player.getInventory().getItem(1).getCount()==hotbar && client.player.getOffhandItem().getCount()==offhand);
+    }
+    private void emptyRestockSlot(){
+        // Controlled authoritative removal is fixture setup, not a natural consumption proof.
+        world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.getInventory().setItem(1,ItemStack.EMPTY);p.inventoryMenu.broadcastChanges();});
+    }
+    private void testReplenishModes(){
+        stage="replenish-offhand-and-opt-in-observed-empty-hotbar";
+        try{
+            restockFixture(0,4,false);int before=attempts();enable("auto-replenish");context.waitTicks(10);
+            check(attempts()==before && context.computeOnClient(client->nova.inventoryFeatures().rememberedSlots())==0,"both new modes default off: no offhand refill, empty inference or remembered templates");
+            set("auto-replenish","offhand-stacks",true);context.waitFor(client->client.player.getOffhandItem().getCount()==64);syncAction();
+            check(attempts()==before+1,"one actual nonempty offhand refill through existing SWAP path");
+            world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();check(p.getOffhandItem().is(Items.STONE) && p.getOffhandItem().getCount()==64 && p.getInventory().getItem(9).getCount()==4,"server accepts offhand refill and keeps displaced low stack in reserve");check(p.getInventory().getItem(10).getCount()==64 && p.getInventory().getItem(10).get(DataComponents.CUSTOM_NAME)!=null,"offhand refill preserves named mismatch reserve and total132 items");});
+            context.runOnClient(client->check(client.player.getInventory().getSelectedSlot()==0 && client.player.inventoryMenu.getCarried().isEmpty(),"offhand refill never changes selected slot or cursor"));
+            restockFixture(0,4,true);set("auto-replenish","offhand-stacks",true);before=attempts();enable("auto-replenish");context.waitTicks(10);check(attempts()==before,"offhand refill rejects different data components");
+            restockFixture(0,0,false);set("auto-replenish","offhand-stacks",true);set("auto-replenish","empty-hotbar",true);before=attempts();enable("auto-replenish");context.waitTicks(10);
+            check(attempts()==before,"unobserved empty hotbar and empty offhand never infer a type from reserves");
+            restockFixture(16,0,false);set("auto-replenish","empty-hotbar",true);before=attempts();enable("auto-replenish");context.waitTicks(2);
+            context.runOnClient(client->check(nova.inventoryFeatures().rememberedSlots()>0 && nova.inventoryFeatures().rememberedSlots()<=9,"enabled empty mode keeps at most nine copied nonempty hotbar templates"));
+            byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());
+            emptyRestockSlot();context.waitFor(client->client.player.getInventory().getItem(1).getCount()==64);syncAction();
+            check(attempts()==before+1,"observed empty slot refilled exactly once after normal warmup");
+            world.getServer().runOnServer(server->{var inv=server.getPlayerList().getPlayers().getFirst().getInventory();check(inv.getItem(1).getCount()==64 && inv.getItem(9).isEmpty() && inv.getItem(10).getCount()==64,"server accepts exact empty-slot swap; all128 post-fixture items conserved, mismatched named reserve untouched");});
+            context.runOnClient(client->check(java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()),"remembering and using exact stack templates never serializes item data into profiles"));
+            restockFixture(16,0,true);set("auto-replenish","empty-hotbar",true);before=attempts();enable("auto-replenish");context.waitTicks(2);emptyRestockSlot();context.waitTicks(10);check(attempts()==before,"remembered plain template cannot be replaced by named reserve");
+            restockFixture(16,0,false);set("auto-replenish","empty-hotbar",true);before=attempts();
+            context.runOnClient(client->client.player.getInventory().setSelectedSlot(1));enable("auto-replenish");context.waitTicks(2);emptyRestockSlot();context.waitTicks(10);
+            check(attempts()==before,"selected empty hotbar remains protected even with a known template");
+            context.runOnClient(client->client.player.getInventory().setSelectedSlot(0));context.waitFor(client->client.player.getInventory().getItem(1).getCount()==64);syncAction();check(attempts()==before+1,"explicit manual selection away permits remembered refill without automatic slot selection");
+            restockFixture(16,0,false);set("auto-replenish","empty-hotbar",true);before=attempts();enable("auto-replenish");context.waitTicks(2);
+            context.setScreen(()->new NovaScreen(nova.registry(),nova.timerFeature()));context.waitTicks(2);check(context.computeOnClient(client->nova.inventoryFeatures().rememberedSlots())==0,"opening nonpausing GUI discards templates rather than restoring a manual inventory edit");
+            emptyRestockSlot();context.setScreen(()->null);context.waitTicks(10);check(attempts()==before,"GUI-cleared slot cannot resurrect a pre-GUI template after close");
+            restockFixture(16,0,false);set("auto-replenish","empty-hotbar",true);before=attempts();enable("auto-replenish");context.waitTicks(2);
+            context.getInput().holdKey(options->options.keyUse);emptyRestockSlot();context.waitTicks(10);check(attempts()==before,"held use suppresses refill while preserving the previous exact template");
+            context.getInput().releaseKey(options->options.keyUse);context.waitFor(client->client.player.getInventory().getItem(1).getCount()==64);syncAction();check(attempts()==before+1,"release of held use allows retained-template refill after fresh consecutive delay");
+            restockFixture(16,0,false);set("auto-replenish","empty-hotbar",true);before=attempts();enable("auto-replenish");context.waitTicks(2);
+            context.getInput().holdKey(options->options.keyDrop);context.waitTicks(2);check(context.computeOnClient(client->nova.inventoryFeatures().rememberedSlots())==0 && attempts()==before,"actual held drop input clears all templates and blocks automatic clicks");context.getInput().releaseKey(options->options.keyDrop);
+            restockFixture(16,0,false);set("auto-replenish","empty-hotbar",true);before=attempts();enable("auto-replenish");context.waitTicks(2);
+            world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.getInventory().setItem(1,new ItemStack(Items.DIAMOND_PICKAXE));p.inventoryMenu.broadcastChanges();});
+            context.waitFor(client->client.player.getInventory().getItem(1).is(Items.DIAMOND_PICKAXE));context.waitTicks(2);emptyRestockSlot();context.waitTicks(10);check(attempts()==before,"observed nonstackable replacement cancels the old slot template");
+            // A ready Totem change invalidates the competing low-offhand candidate.
+            restockFixture(0,4,false);set("auto-replenish","offhand-stacks",true);set("auto-totem","replace-offhand",true);
+            world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.getInventory().setItem(11,new ItemStack(Items.TOTEM_OF_UNDYING));p.inventoryMenu.broadcastChanges();});context.waitTicks(3);
+            before=attempts();context.runOnClient(client->{modules().enable("auto-totem");modules().enable("auto-replenish");});waitTotem();context.waitTicks(5);
+            check(attempts()==before+1,"Auto Totem priority prevents any stale competing offhand refill click");
+            world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();check(p.getOffhandItem().is(Items.TOTEM_OF_UNDYING) && p.getInventory().getItem(9).getCount()==64 && p.getInventory().getItem(11).getCount()==4,"authoritative Totem replaces offhand once; stack reserve remains untouched");});
+            System.out.println("UNKNOWN_NOVA_REPLENISH_MODES_WORLD_PASS: default-off offhand/empty modes, actual accepted nonempty offhand and observed-empty hotbar SWAP, exact component/count/conservation checks, no unknown-slot inference, selected protection/manual release, GUI discard, held-use retain/no action then refill, actual drop-key clear, nonstackable replacement, no profile item data and Totem priority; controlled server emptying is fixture setup, NOT natural consumption/pop/external-server/physical-input acceptance");
+        }finally{
+            context.getInput().releaseKey(options->options.keyUse);context.getInput().releaseKey(options->options.keyDrop);context.setScreen(()->null);
+            context.runOnClient(client->{disableInventory();setting("auto-replenish","empty-hotbar",false);setting("auto-replenish","offhand-stacks",false);client.player.getInventory().setSelectedSlot(0);check(nova.inventoryFeatures().rememberedSlots()==0,"module disable clears all copied templates");});
+        }
+    }
     private void testWaypointExchange(){
         stage="waypoint-manual-coordinates-and-captured-session-exchange";
         String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
@@ -609,9 +666,9 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
         try{
             context.runOnClient(client->{
                 var source=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(nova.profileFeatures().snapshot()));
-                source.remove("setting.auto-tool.creative");source.remove("setting.auto-respawn.only-focused");
+                source.remove("setting.auto-tool.creative");source.remove("setting.auto-respawn.only-focused");source.remove("setting.auto-replenish.empty-hotbar");source.remove("setting.auto-replenish.offhand-stacks");
                 new dev.unknownnova.core.profiles.ProfileStore(root).save("ci-legacy-upgrade",dev.unknownnova.core.profiles.ProfileCodec.encode(source),false);
-                setting("auto-tool","creative",true);setting("auto-respawn","only-focused",false);
+                setting("auto-tool","creative",true);setting("auto-respawn","only-focused",false);setting("auto-replenish","empty-hotbar",true);setting("auto-replenish","offhand-stacks",true);
                 modules().enable("world-info");modules().enable("progress-timers");nova.timerFeature().start(0);
             });
             byte[] original= context.computeOnClient(client->java.nio.file.Files.readAllBytes(root.resolve("ci-legacy-upgrade.nova-profile")));
@@ -629,6 +686,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.runOnClient(client->{
                 var saved=dev.unknownnova.core.profiles.ProfileCodec.decode(nova.profileFeatures().exportText("ci-upgraded").getBytes(java.nio.charset.StandardCharsets.US_ASCII));
                 check(saved.get("setting.auto-tool.creative").equals("b:false") && saved.get("setting.auto-respawn.only-focused").equals("b:true"),"actual saved upgrade uses built-in creative/focus defaults, not active session values");
+                check(saved.get("setting.auto-replenish.empty-hotbar").equals("b:false") && saved.get("setting.auto-replenish.offhand-stacks").equals("b:false"),"actual explicit refill upgrade writes built-in false defaults, never live true modes");
                 check(java.util.Arrays.equals(original,java.nio.file.Files.readAllBytes(root.resolve("ci-legacy-upgrade.nova-profile"))),"explicit create-only upgrade leaves old saved source bytes unchanged");
                 check(java.util.Arrays.equals(current,nova.profileFeatures().snapshot()),"confirmed upgrade saves a new file without applying its defaults");
                 check(modules().state("world-info")==ModuleRegistry.State.ENABLED && nova.timerFeature().timers().running(0) && nova.timerFeature().timers().remainingMillis(0)>0 && nova.timerFeature().timers().remainingMillis(0)<=remaining,"upgrade confirmation never pauses/restarts timer or toggles live HUD");
@@ -640,7 +698,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.setScreen(()->null);
             context.runOnClient(client->{
                 for(String id:List.of("world-info","progress-timers"))if(modules().state(id)==ModuleRegistry.State.ENABLED)modules().disable(id);
-                setting("auto-tool","creative",false);setting("auto-respawn","only-focused",true);client.keyboardHandler.setClipboard(clipboard);
+                setting("auto-tool","creative",false);setting("auto-respawn","only-focused",true);setting("auto-replenish","empty-hotbar",false);setting("auto-replenish","offhand-stacks",false);client.keyboardHandler.setClipboard(clipboard);
                 for(String name:List.of("ci-legacy-upgrade","ci-upgraded"))if(nova.profileFeatures().list().contains(name))nova.profileFeatures().delete(name);
             });
         }
@@ -1156,6 +1214,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 stage="named-only-reserve-rejected";
                 fixture(false,false,false,true,true);before=attempts();enable("auto-replenish");context.waitTicks(12);
                 check(attempts()==before,"named reserve cannot replace plain hotbar stack");
+                testReplenishModes();
                 stage="gui-and-held-use-input-gates";
                 fixture(false,false,false,false,false);before=attempts();
                 context.setScreen(()->new NovaScreen(nova.registry(),nova.timerFeature()));enable("auto-totem");context.waitTicks(12);
@@ -1181,12 +1240,15 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 stage="visual-time-dimension-transition-and-nether-delegation";
                 context.runOnClient(client->nova.soundFeatures().routes().add("minecraft:block.chest.*",dev.unknownnova.core.features.combined.SoundRoutes.Route.IGNORE,0));
                 var returnPosition=context.computeOnClient(client->client.player.position());
+                set("auto-replenish","empty-hotbar",true);enable("auto-replenish");context.waitTicks(2);
+                context.runOnClient(client->check(nova.inventoryFeatures().rememberedSlots()>0,"real hotbar templates retained before dimension transition"));
                 var capturedFund=context.computeOnClient(client->nova.waypointFeatures().observe("Alter Fund",-1.2,64.1,2.9));
                 enable("time-changer");context.waitFor(client->nova.timeFeatures().cached());
                 world.getServer().runCommand("gamemode spectator @a");
                 world.getServer().runCommand("execute in minecraft:the_nether run tp @a 0 100 0");
                 context.waitFor(client->client.level.dimension().equals(net.minecraft.world.level.Level.NETHER));context.waitTicks(4);
                 context.runOnClient(client->{
+                    check(nova.inventoryFeatures().rememberedSlots()==0 && modules().state("auto-replenish")==ModuleRegistry.State.DISABLED,"actual dimension replacement clears refill templates and disables owner");setting("auto-replenish","empty-hotbar",false);
                     check(nova.soundFeatures().routes().rules().isEmpty() && nova.soundFeatures().hudObservations().isEmpty(),"dimension world boundary clears session sound rules and both routes");
                     check(nova.observationFeatures().markerLines().isEmpty(),"actual dimension replacement clears all amethyst marker primitives");
                     var book=nova.waypointFeatures().book();check(book.points().size()==1,"PLAY connection waypoint book survives ClientLevel dimension replacement");book.select(book.points().getFirst().id());
