@@ -89,7 +89,8 @@
     "four-card HUD editor: local optional 8/16/32 GUI-pixel grid, other-card magnetic edge/center anchors, transient guides and frozen-target cancellation; pending release commit/exact undo, no new profile fields or activation",
     "shared six-card HUD Layout includes existing Progress and Sound positions; fixed pure Progress/Sound samples, common grid/card anchors and exact undo; legacy Progress drag now pending-only and external-edit safe, no new profile fields",
     "expanded HUD Privacy: independent chat/boss/title+actionbar and six-Nova-HUD extraction gates, no state/data/timer/listener changes; explicit16-known-field profile compatibility and paged seven-selector settings",
-    "session waypoints: five-field absolute manual coordinate entry, immutable book/revision-bound append plan and strict32KiB/64point Unicode Nova clipboard exchange with explicit capture/preview/confirmation; no overwrite/auto-route/teleport/profile or file persistence"
+    "session waypoints: five-field absolute manual coordinate entry, immutable book/revision-bound append plan and strict32KiB/64point Unicode Nova clipboard exchange with explicit capture/preview/confirmation; no overwrite/auto-route/teleport/profile or file persistence",
+    "captured Amethyst result and positioned Sound history row → shared five-field waypoint entry; explicit check/confirm and append-only, floored block coordinates, owner/PLAY/world-bound capture, source-stale widget rejection and exact filtered parent return; no clipboard/profile IO, new scanner, actor attribution or route activation"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
   "additional_donor": {

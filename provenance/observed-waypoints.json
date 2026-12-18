@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "implementation_commit": "bbb9de2ea9d4e21d697838d3edd76b5ddbbd9bae",
+  "origin": "Original Nova integration of existing bounded local observations with the existing coordinate entry screen and session waypoint owner. No donor code, assets, framework, server mod or backend introduced.",
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_keys": [],
+  "access": [
+    "minus → Beobachtungen → Amethyst-Funde → filtered row Wegpunkt …",
+    "minus → Sound-Verlauf → filtered row Wegpunkt …"
+  ],
+  "semantics": [
+    "Amethyst action closes over immutable hit and ScanResult identity plus originating ClientLevel. Rejects replaced/cleared scan before capture; no fresh block/chunk/network reads. Existing Kopieren action preserved.",
+    "Sound action closes over immutable positioned Entry and originating ClientLevel. Requires entry still in existing bounded/pruned history, rejects expired/cleared/grouped-replaced rows instead of following row index. No inferred unpositioned/relative sound coordinates, actor/base evidence or new listener.",
+    "Shared service observe captures valid Draft with originating service, monotonically advancing PLAY session token and actual ClientLevel. Screen permanently invalidates a source if these cease to match. Dimension change preserves waypoint book but invalidates observation-derived preparation.",
+    "Sound double positions checked finite/±30000000 then Math.floor before int cast, preserving negative block coordinates. No clamping/rounding-to-nearest/truncation or silent Nether conversion. Amethyst block coordinates pass through same pure helper.",
+    "Opening only prefills existing editable five fields with generic Amethyst/Sound name and captured dimension/XYZ. No prepare/append/clipboard IO. Separate Prüfen and Bestätigen uses existing book-owned/revision-bound atomic append with duplicate/capacity checks. Existing target/player/profile/module activation unchanged; suggestion names intentionally need manual rename for multiple same-dimension defaults.",
+    "After successful explicit capture, later source refresh/expiry/clear in same world does not alter/rebind captured primitives. Existing edit/resize/screen/focus/book-revision pending-confirm guards preserved. Exact original filtered/paged parent Screen reused on Back.",
+    "No persistent provenance/observation data or server roster. Opened source/coordinate screens are not HUD Privacy redacted. Existing book is RAM-only per PLAY connection, clears on disconnect."
+  ],
+  "validation": {
+    "source_tests": 82,
+    "ci_policy_tests": 40,
+    "run": 50329994051,
+    "status": "SUCCESS",
+    "scope": "ViewContracts for pure bounded observed-position conversion, both Fabric builds/JAR/native34screens, both integrated-world filtered row handoffs, stale widget/source clear, duplicate/profile/route/player/clipboard isolation and dimension/disconnect capture rejection; common world fixture also selects both launcher-world consumers. No unrelated launcher frontend/nativeOS/CDN/distribution claimed.",
+    "prior_run": {
+      "run": 50328463934,
+      "status": "FAILURE",
+      "core_job": 155249681461,
+      "view_contract_assertions": 23370,
+      "build_jobs": {
+        "26.2": 155250277553,
+        "26.3": 155250277665
+      },
+      "note": "Both builds/core/native34screens and both new observed handoffs reached PASS. All4worldconsumers then failed the same new test sequence: after the helper intentionally cleared sound history, playback listener fired before SoundHistoryScreen refreshed its empty row widgets; immediate pre-existing Kopieren click could not find its button. Fixed fixture to await actual active repopulated Kopieren row; did not remove/weaken copy or stale tests. Launcher heuristic graphics hint was not treated as causal; actual test stack is sound UI readiness."
+    },
+    "core": {
+      "run": 50328463934,
+      "job": 155249681461,
+      "status": "SUCCESS",
+      "contracts": {
+        "ViewContracts": 23370
+      },
+      "note": "Core unchanged by fixture-only followup; correctly skipped in followup run. Generated policy assertions, not this many gameplay scenarios."
+    },
+    "selected_jobs": 8,
+    "skipped_jobs": [
+      "core (unchanged; prior ViewContracts evidence retained)",
+      "distribution-smoke (not impacted)"
+    ],
+    "builds": {
+      "26.2": {
+        "job": 155255047968,
+        "status": "SUCCESS"
+      },
+      "26.3": {
+        "job": 155255047997,
+        "status": "SUCCESS"
+      }
+    },
+    "standalone": {
+      "26.2": {
+        "job": 155255588253,
+        "status": "SUCCESS",
+        "native_screens": 34,
+        "real_frames_per_screen": 30,
+        "world_assertions": 581
+      },
+      "26.3": {
+        "job": 155255588303,
+        "status": "SUCCESS",
+        "native_screens": 34,
+        "real_frames_per_screen": 30,
+        "world_assertions": 581
+      }
+    },
+    "launcher_world": {
+      "26.2": {
+        "job": 155255588356,
+        "status": "SUCCESS",
+        "production_install_and_world_step": "SUCCESS",
+        "offline_restart_world_step": "SUCCESS"
+      },
+      "26.3": {
+        "job": 155255588508,
+        "status": "SUCCESS",
+        "production_install_and_world_step": "SUCCESS",
+        "offline_restart_world_step": "SUCCESS"
+      }
+    },
+    "evidence_method": "Verified whole run and all8selected job conclusions, read per-target UNKNOWN_NOVA_OBSERVED_WAYPOINT_AMETHYST_WORLD_PASS and SOUND_WORLD_PASS plus native34/world581 totals in check annotations; independently checked both native launcher production-world and offline restart step success. Prior core success has23370Viewassertions and was unchanged/skipped after fixture-only sync fix. No absent/skipped test treated as acceptance."
+  },
+  "acceptance_limits": [
+    "No physical input/focus/GPU/pixel/clipboard or external multiplayer acceptance; synthetic clicks and disposable integrated world only.",
+    "No new scanner or hidden-source discovery; sound position is playback position, not an actor/base claim. Amethyst is a time-offset loaded-block sample, not guaranteed current.",
+    "No persistence/automatic navigation/teleport/file import/overwrite/new settings. Windows/macOS/account/signing/release/full donor combination remain open."
+  ],
+  "fixture_fix_commit": "77259f3d16ab29222a51c6896088b09c6c77e862"
+}

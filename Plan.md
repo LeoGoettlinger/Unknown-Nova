@@ -1,3 +1,68 @@
+# Fundlisten → Wegpunkte: Amethyst und Sound ohne Abschreiben
+
+In **`-` → Beobachtungen → Amethyst-Funde** und **Sound-Verlauf** hat jede
+passende Ergebniszeile jetzt **Wegpunkt …** neben dem bisherigen Kopieren.
+Such-/Artfilter bleiben erhalten, Seiten werden weiter begrenzt paginiert; der Rückweg führt zur konkreten
+Fundliste, nicht zu einem neu erzeugten Workspace.
+
+- Der Klick erfasst **genau den angezeigten Fund** (nicht Listenindex oder
+  Spielerposition) und öffnet die vorhandene **Koordinaten**-Maske mit fünf
+  vorausgefüllten, weiterhin editierbaren Feldern. Vorschlagsnamen sind
+  `Amethyst` bzw. `Sound`; bei mehrfachen gleichnamigen Funden bewusst umbenennen.
+- Sound übernimmt ausschließlich die bereits empfangene **positionierte lokale
+  Wiedergabe**. Relative/unpositionierte Sounds gelangen weiterhin nicht in den
+  bestehenden Sound-Verlauf; es wird keine Position ergänzt/geraten. Fließwerte
+  werden **abgerundet wie Blockpositionen**, auch bei negativen Zahlen
+  (`-0,1 → -1`, nicht `0`). Kein Verursacher-/Spieler-/Basisnachweis.
+- Amethyst übernimmt vorhandene geladene Scannerfunde, ohne weiteren Scan oder
+  Block-/Chunkzugriff. Ein zeitversetzter Fund beweist nicht, dass der Block
+  noch vorhanden ist. Keine neue Such-/Röntgen-/Geodenfunktion.
+- **Noch kein Punkt beim Öffnen.** Name/Dimension/XYZ prüfen bzw. bearbeiten,
+  anschließend **Prüfen → Bestätigen**. Erst dann ausschließlich anhängen mit
+  frischer ID; bestehendes Navigationsziel, Module und Spielerposition bleiben
+  unverändert. Abbrechen/Zurück legt nichts an. Kein Clipboardlesen/-schreiben,
+  Serverbefehl, Profil-/Dateispeichern oder automatische World-Info-Aktivierung.
+- Die Ergebnis-Buttons prüfen vor dem Öffnen ihre **erfasste Quelle**: gelöschter,
+  abgelaufener, gruppierter/ersetzter Sound oder neuer/gelöschter Scan darf keinen
+  anderen Eintrag unter derselben Zeile auswählen. Eine **nach dem Klick**
+  aktualisierte/geleerte Quellliste verwirft die bewusst erfassten Koordinaten
+  dagegen nicht: Diese Momentaufnahme bleibt in derselben Welt bearbeitbar.
+- Erfasste Fundvorschläge sind an **Service, PLAY-Sitzung und konkrete Clientwelt**
+  gebunden. Dimension-/Welt-/Verbindungswechsel macht sie unbrauchbar, auch wenn
+  das Sitzung-Wegpunktbuch bei Dimensionwechsel bestehen bleibt. Nicht still in
+  die neue Dimension umetikettieren: Fundliste dort erneut öffnen. Die bisherigen
+  Edit-/Resize-/Screen-/Fokus-/Buchrevisions-Guards für eine vorbereitete
+  Bestätigung gelten unverändert. ±30 Mio. pro Achse, Duplikat-/64-Punkte-Grenzen
+  bleiben strikt; weder Abschneiden noch Überschreiben.
+
+**Privat:** Fundmasken zeigen Koordinaten. HUD Privacy redigiert diese geöffneten
+Screens nicht. Keine dauerhaften Quell-IDs, Soundereignisse oder Blockdaten in
+Profilen; weiterhin **19 kanonische Teileinträge und keine neuen Profilkeys**.
+Unveränderte Session-Wegpunkte werden beim Disconnect vollständig geleert.
+
+**Nachgewiesen:** lokal **82 Client-Quell- und 40 CI-Auswahlprüfungen** grün.
+[Welt-/UI-Lauf 50329994051](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50329994051)
+für Fixturekorrektur `77259f3`: **alle 8 ausgewählten Jobs erfolgreich**,
+beide Fabric-/JAR-Builds, je **34 native Screens à 30 Frames und 581 Weltassertionen**,
+beide **Launcher-Welt-/Offline-Neustartpfade**. Per-Ziel-PASS-Marker bestätigen
+beide tatsächlichen gefilterten Fundzeilen-Übergaben, fünf Feldwerte, keine Anlage
+beim Öffnen, erfasste Daten trotz später gelöschter Quelle, getrennte Bestätigung,
+Duplikat-/Stale-Widget-Ablehnung und unveränderte Route/Position/Profile/Clipboard.
+Die Weltprüfungen umfassen außerdem echte Dimensions-/Disconnect-Invalidierung.
+Unveränderte Core-Verträge aus Lauf `50328463934` bei `bbb9de2`: **23.370 View-
+Regelassertionen** bestanden (generierte Regel-/Geometriefälle, nicht Gameplayzahl).
+Dieser erste Lauf erreichte beide neuen Fundübergaben, scheiterte anschließend
+jedoch in allen Weltverbrauchern beim sofortigen Kopierklick nach absichtlich
+geleertem Verlauf und neuem Playback. Die Fixture wartet jetzt auf den tatsächlich
+wieder sichtbaren aktiven Zeilenbutton, nicht nur den unabhängigen Vanilla-
+Playbacklistener. Keine Prüfung entfernt oder abgeschwächt; Core wurde für diese
+reine Fixturesynchronisation korrekt nicht erneut ausgeführt. Distribution und
+unveränderte Launcher-Frontend-/Drei-OS-/CDN-Pfade wurden nicht neu abgenommen.
+[Nachweise/Grenzen](provenance/observed-waypoints.json).
+Keine physische Eingabe-/Fokus-/GPU-/Clipboard-/Pixel- oder Gesamtproduktfreigabe.
+
+---
+
 # Wegpunkte: absolute Koordinaten und bestätigter Sitzungstransfer
 
 **`-` → Wegpunkte** oder **`/nova waypoints`**. Neben **Hier markieren** (aktueller
