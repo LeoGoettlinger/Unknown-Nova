@@ -1,3 +1,19 @@
+# Aktuelle Scanner-Erweiterung: Block ESP / Amethyst
+
+Die eigene Zusammenführung in den vorhandenen `amethyst-scanner`-Eintrag ist in
+[block-esp.json](block-esp.json) dokumentiert: drei Default-off-Familien für Lager,
+ausgewählte Erze und Spawner, 14 Fundarten, ein gemeinsames Lesebudget/nearest32/
+Renderer, sieben Listenfilter und explizite enge Profilkompatibilität. Kein neuer
+Donorcode, Renderer, Hook oder Server/Backend. [Lauf 50361510914](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50361510914)
+für `3d7eb20`: alle 9 ausgewählten Jobs erfolgreich, 295 Profil-/367.822 generierte
+Umwelt-/Scannerassertionen, beide Builds, je 34 native Screens/616 Weltassertionen,
+beide Launcher-Welt-/Offline-Neustartpfade. Tiefentest ist keine Durch-Wand-,
+Hidden-Serverdaten- oder physische Pixelabnahme; keine Gesamt-/Releasefreigabe.
+
+Die folgenden Abschnitte und ihre Modul-/Prüfzahlen sind historische Nachweise.
+
+---
+
 # Darstellung 0.2.0-port.9 · dreizehn kanonische Einträge
 
 - **Time Changer:** `-` → „Time Changer“ → Details → visuelle Phase **0–23999**, Standard 6000; standardmäßig aus. Separate aus den vorhandenen Welt-Layern gebaute Umgebung, nur zehn freigegebene Kameraattribute (Sonne/Mond/Sterne/Himmel/Nebel/Wolken/Lichtfarben). Kein Überschreiben von Client-/Serverzeit, Gameplay-Umgebung, Rohlicht, Wetter oder Optionen; keine Paketunterdrückung. Feste Zeit/Nicht-Overworld-Himmel unverändert. Cache bei Phasen-/Tickänderung aktualisieren, bei Abschalten/Weltwechsel/Clientende freigeben.

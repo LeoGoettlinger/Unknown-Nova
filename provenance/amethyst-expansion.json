@@ -111,5 +111,6 @@
     "Physical input/audio/GPU/pixel/visual acceptance, external-server/anti-cheat parity, Windows/macOS/account/signing/release gates.",
     "No hidden geodes/bases, chunk/palette/light inference, general Block ESP, tracer or persistence claim."
   ],
-  "hud_api_fix_commit": "19767d1cb42b75bb3b24174c9034b42b9f4e337f"
+  "hud_api_fix_commit": "19767d1cb42b75bb3b24174c9034b42b9f4e337f",
+  "later_extension": "block-esp.json: existing amethyst-scanner ID/scan/renderer now also serves default-off storage/selected ores/spawner families. Fund tab renamed Block-Funde. This file preserves historical narrower evidence at its recorded commits."
 }

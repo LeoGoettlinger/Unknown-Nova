@@ -96,5 +96,6 @@
     "No new scanner or hidden-source discovery; sound position is playback position, not an actor/base claim. Amethyst is a time-offset loaded-block sample, not guaranteed current.",
     "No persistence/automatic navigation/teleport/file import/overwrite/new settings. Windows/macOS/account/signing/release/full donor combination remain open."
   ],
-  "fixture_fix_commit": "77259f3d16ab29222a51c6896088b09c6c77e862"
+  "fixture_fix_commit": "77259f3d16ab29222a51c6896088b09c6c77e862",
+  "later_extension": "block-esp.json: existing amethyst-scanner ID/scan/renderer now also serves default-off storage/selected ores/spawner families. Fund tab renamed Block-Funde. This file preserves historical narrower evidence at its recorded commits."
 }

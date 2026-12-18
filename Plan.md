@@ -1,3 +1,91 @@
+# Block ESP und Amethyst: ein gemeinsamer begrenzter Scanner
+
+**`-` → Suche „Block ESP“ oder „Amethyst“ → Details.** Der bisherige Eintrag
+heißt jetzt **Block ESP / Amethyst**, behält aber seine kanonische ID
+`amethyst-scanner`, Favoriten und vorhandenen Einstellungen. Kein paralleles
+Block-ESP-Modul: **weiterhin 19 kanonische Teileinträge**, genau ein Scanner,
+ein Lesebudget, eine gemeinsame nächste-32-Liste und der vorhandene Renderer.
+Das gesamte Modul startet weiter aus; die drei neuen Familien sind zusätzlich
+**standardmäßig aus** und über die paginierten Details einzeln wählbar.
+
+## Gemeinsam verfügbare Blockgruppen
+
+- **Amethyst unverändert:** knospender Amethyst, volle Cluster, optional kleine,
+  mittlere und große Knospen. Erstere zwei weiterhin vorausgewählt, Knospen aus.
+- **Lagerblöcke:** normale/gefangene Truhen (gemeinsame Fundart), Endertruhen,
+  Fässer, ungefärbte und alle gefärbten Shulkerkisten (gemeinsame Fundart), Trichter.
+  **Keine Inhalte**, Füllstände, Besitzer oder gespeicherte Itemdaten lesen.
+- **Ausgewählte Erze:** Diamant- und Smaragderz jeweils einschließlich Tiefenschiefer-
+  Variante sowie Antiker Schrott. Kein beliebiger Block-ID-/Tag-/Donorlistenimport.
+- **Spawner:** nur der empfangene normale Spawnerblock. Keine Trial-Spawner,
+  Mobtypen, Timer, Loot-/Spawn-NBT oder Serveridentität ableiten.
+
+Zusammen **14 Fundarten** mit Farben im vorhandenen Einheitswürfel-Konturpfad.
+Ein Block hat genau eine Fundart; Varianten werden bewusst zusammengefasst.
+Konturen benutzen weiterhin Vanilla-Tiefentest: **keine Zusage, verdeckte Blöcke
+sichtbar zu machen**, keine eigenen Durch-Wand-Shader oder Tracer. Form-/Inventar-
+Modelle werden nicht rekonstruiert; Doppeltruhen bleiben zwei Blockwürfel.
+
+## Ein Scan, eine Liste, ein bewusster Wegpunktpfad
+
+Radius **1–16** (Standard 4), höchstens **128 Positionen pro Clienttick insgesamt**,
+einschließlich nicht verfügbarer Positionen; nicht je aktivierter Familie.
+Bauhöhen- und `hasChunkAt`-Guard vor Blockzustandszugriff. Keine Chunkanfragen,
+Palette-/Region-/Serverabfragen, Worker oder Netzwerk-Probes. Der abgeschlossene
+zeitversetzte Würfelscan hält gemeinsam nur die **nächsten 32** Funde aller
+gewählten Familien; deshalb können häufige Lagerfunde fernere Erze verdrängen.
+Anzeige-Filter ändern weder Quellliste noch Scanauswahl oder Priorität.
+
+**Beobachtungen → Block-Funde** ersetzt den bisherigen Tab „Amethyst-Funde“.
+Suche nach Fundart/Koordinaten und sieben **Art**-Ansichten: alle, knospend,
+Cluster, Knospen, Lager, Erze, Spawner. Der Knospenfilter enthält weiter nur die
+**drei Amethyst-Wachstumsstufen**, keine neuen Blockarten. Kopieren und
+**Wegpunkt … → Prüfen → Bestätigen** bleiben erfasste, gegen Scanersetzung
+geprüfte Einzelaktionen. Nicht-Amethyst-Funde bekommen als editierbaren
+Wegpunktvorschlag ihre Fundart, etwa „Antiker Schrott“; keine automatische
+Zielwahl, Profil-/Clipboardänderung beim Öffnen oder Blockaktion.
+
+Familienwechsel startet den gemeinsamen Scan neu und verwirft alte Ergebnis-/
+Markergenerationen. Alle sechs Familien aus → keine weiteren Positionen lesen,
+Liste/Konturen leeren. Bewegung/Radiuswechsel, F1, Disable und Welt-/Disconnect-
+Cleanup bleiben im vorhandenen Pfad. Empfangene Serverdaten können fehlen,
+veraltet oder durch Anti-Xray ersetzt sein. Ein Fund ist **kein Basis-, Eigentums-,
+Geoden- oder Echtheitsnachweis**. Koordinaten in geöffneten Screens sind privat
+und werden von HUD Privacy nicht redigiert.
+
+## Bestehende Profile bewusst ergänzen
+
+Drei neue boolesche Profilfelder unter `setting.amethyst-scanner`:
+`storage`, `ores`, `spawners`, jeweils eingebauter Standard **false**.
+Das normale exakte Laden/Importieren alter unvollständiger Layouts bleibt strikt
+abweisend, ohne Teilanwendung oder Dateiumschreiben. **Profile → Transfer →
+Nova ergänzen → Vorschau → Neu speichern** darf diese bekannten fehlenden
+Felder ausdrücklich unter neuem Namen ergänzen – selbst wenn die aktuellen
+selektierten Familien true sind, bleiben Ergänzungsdefaults false.
+Die bestehende enge Kompatibilitäts-Positivliste enthält jetzt **19 bekannte
+optionale Felder**, keine beliebigen unbekannten/mangelnden Keys. Keine neuen
+Modul-/Favoritenkeys, Quellpositionen, Inhalte oder aktiven Modulzustände speichern.
+
+**Nachgewiesen:** lokal **85 Client-Quellprüfungen** grün. [Gemeinsamer Lauf
+50361510914](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50361510914)
+für `3d7eb20`: **alle 9 ausgewählten Jobs erfolgreich**, **295 Profilverträge**
+und **367.822 Umwelt-/Scanner-Regelassertionen** (überwiegend generierte
+synthetische Samples, nicht so viele Gameplayfälle), beide Fabric-/JAR-Builds,
+je **34 native UI-Screens à 30 Frames und 616 Weltassertionen**, beide
+**Launcher-Welt-/Offline-Neustartpfade**. Neue PASS-Marker pro Ziel bestätigen
+native paginierte Default-off-Familienwahl/19-Feld-Profilergänzung und tatsächliche
+14 Fundarten aus 18 platzierten Blöcken, Varianten, ein Budget/einen Submit,
+sieben paginierte Listenfilter, Nicht-Amethyst-Kopieren und bestätigten Wegpunkt,
+Null-Lesen bei allen Familien aus sowie unveränderte Server-Erz-/Truhenblöcke.
+Gezielt Environment-/Profilverträge und abhängige Verbraucher gewählt; keine
+Wiederholung unbetroffener Inventar-/Sound-Coreverträge. Distribution und
+unveränderte Launcher-Frontend-/Drei-OS-/CDN-Pfade sind kein neuer Abnahmebeleg.
+[Herkunft/Nachweise/Grenzen](provenance/block-esp.json).
+Keine physische Eingabe-/Pixel-/GPU-/Windows/macOS-/Konto-/Releasefreigabe und
+kein vollständiger Donut-/Meteor-/LiquidBounce-Port.
+
+---
+
 # Fundlisten → Wegpunkte: Amethyst und Sound ohne Abschreiben
 
 In **`-` → Beobachtungen → Amethyst-Funde** und **Sound-Verlauf** hat jede
