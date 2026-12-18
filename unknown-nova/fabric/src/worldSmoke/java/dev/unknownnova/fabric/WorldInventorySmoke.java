@@ -176,7 +176,8 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
         }
     }
     private static boolean waypointConfirmUnsafe(net.minecraft.client.Minecraft client){return client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Bestätigen")).findFirst().orElseThrow().active;}
-    private void testObservedWaypoint(dev.unknownnova.core.features.combined.WaypointBook.Draft expected,boolean sound){
+    private void testObservedWaypoint(dev.unknownnova.core.features.combined.WaypointBook.Draft expected,boolean sound){testObservedWaypoint(expected,sound,sound?"SOUND":"AMETHYST");}
+    private void testObservedWaypoint(dev.unknownnova.core.features.combined.WaypointBook.Draft expected,boolean sound,String source){
         var original=context.computeOnClient(client->nova.waypointFeatures().book().points());
         var selected=context.computeOnClient(client->nova.waypointFeatures().book().selected());
         byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());
@@ -196,7 +197,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 // Source may expire/refresh AFTER explicit capture; copied primitives stay intentional.
                 if(sound)nova.soundFeatures().clearHistory();else modules().disable("amethyst-scanner");
             });
-            waypointField("Neuer Wegpunktname",sound?"CI Sound Fund":"CI Amethyst Fund");
+            waypointField("Neuer Wegpunktname","CI "+source+" Fund");
             context.clickScreenButton("Prüfen");check(waypointConfirm(),"captured observation remains usable after source history/scan clear in same world");
             context.clickScreenButton("Bestätigen");
             context.runOnClient(client->{
@@ -207,7 +208,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             });
             context.clickScreenButton("Prüfen");check(!waypointConfirm(),"same observed name/dimension duplicate cannot overwrite an existing waypoint");
             context.clickScreenButton("Zurück");context.runOnClient(client->check(client.gui.screen()==parent,"observation coordinate Back returns to exact filtered source screen"));
-            System.out.println("UNKNOWN_NOVA_OBSERVED_WAYPOINT_"+(sound?"SOUND":"AMETHYST")+"_WORLD_PASS: actual filtered row capture, five-field prefill, no append on open, survives source clear after capture, separate check/confirm, no route/player/profile/clipboard mutation, duplicate rejection and exact parent return; playback position is NOT actor attribution");
+            System.out.println("UNKNOWN_NOVA_OBSERVED_WAYPOINT_"+source+"_WORLD_PASS: actual filtered row capture, five-field prefill, no append on open, survives source clear after capture, separate check/confirm, no route/player/profile/clipboard mutation, duplicate rejection and exact parent return; playback position is NOT actor attribution");
         }finally{
             context.runOnClient(client->{var book=nova.waypointFeatures().book();for(var point:book.points())if(original.stream().noneMatch(p->p.id()==point.id()))book.remove(point.id(),book.revision());if(!sound)modules().enable("amethyst-scanner");});
         }
@@ -412,16 +413,16 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 check(observer.maxReads()<=128,"growth filters and rendering never exceed scanner tick-read budget");
             });
             context.setScreen(()->new ObservationScreen(null,nova.observationFeatures(),1));
-            waypointField("Amethyst-Funde filtern","Mittel");context.clickScreenButton("Kopieren");
+            waypointField("Block-Funde filtern","Mittel");context.clickScreenButton("Kopieren");
             context.runOnClient(client->{
                 check(client.keyboardHandler.getClipboard().equals("1 200 1"),"filtered copy captures the actual medium-bud coordinate, not original row index");
                 check(java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()),"observation query and displayed kind selection never serialize samples into profiles");
             });
             testObservedWaypoint(new dev.unknownnova.core.features.combined.WaypointBook.Draft("Amethyst","minecraft:overworld",1,200,1),false);
             context.waitFor(client->nova.observationFeatures().result()!=null);context.waitTicks(2);
-            waypointField("Amethyst-Funde filtern","no-match");
+            waypointField("Block-Funde filtern","no-match");
             context.runOnClient(client->check(client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).noneMatch(b->b.getMessage().getString().equals("Kopieren")),"native amethyst query hides unmatched copy targets"));
-            waypointField("Amethyst-Funde filtern","");context.clickScreenButton("Art: alle");
+            waypointField("Block-Funde filtern","");context.clickScreenButton("Art: alle");
             context.runOnClient(client->check(client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Kopieren")).count()==1,"budding-only view exposes one stable matching result"));
             context.clickScreenButton("Art: knospend");context.clickScreenButton("Kopieren");
             context.runOnClient(client->{
@@ -458,6 +459,78 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
         }finally{
             context.runOnClient(client->client.keyboardHandler.setClipboard(clipboard));
             set("amethyst-scanner","budding",true);set("amethyst-scanner","clusters",true);set("amethyst-scanner","buds",false);set("amethyst-scanner","outlines",true);context.setScreen(()->null);
+        }
+    }
+    private int countBlockRowActions(){
+        int total=0;
+        for(int page=0;page<32;page++){
+            total+=context.computeOnClient(client->(int)client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Wegpunkt …")).count());
+            boolean next=context.computeOnClient(client->client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).anyMatch(b->b.active && b.getMessage().getString().equals(">")));
+            if(!next)return total;context.clickScreenButton(">");
+        }
+        throw new AssertionError("Block result pagination unbounded");
+    }
+    private void testBlockEsp(){
+        stage="combined-block-esp-families-budget-filters-and-observed-waypoint";
+        String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
+        byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());
+        String[][] blocks={
+            {"2 200 0","chest"},{"-2 200 0","trapped_chest"},{"0 200 2","ender_chest"},{"2 200 1","barrel"},
+            {"-2 200 1","red_shulker_box"},{"2 200 -1","shulker_box"},{"-2 200 -1","hopper"},
+            {"1 200 2","diamond_ore"},{"-1 200 2","deepslate_diamond_ore"},{"2 200 2","emerald_ore"},{"-2 200 2","deepslate_emerald_ore"},
+            {"1 200 -2","ancient_debris"},{"-1 200 -2","spawner{SpawnCount:0s,Delay:32767s}"}
+        };
+        try{
+            context.runOnClient(client->{
+                var definition=modules().definitions().stream().filter(d->d.id().equals("amethyst-scanner")).findFirst().orElseThrow();
+                for(String key:List.of("storage","ores","spawners"))check(definition.settings().stream().filter(f->f.id().equals(key)).noneMatch(f->(Boolean)f.value()),"new block family default off: "+key);
+                check(modules().definitions().stream().noneMatch(d->d.id().equals("block-esp")),"Block ESP merged into original scanner identity, not parallel registry/event paths");
+            });
+            for(var block:blocks)world.getServer().runCommand("setblock "+block[0]+" minecraft:"+block[1]);
+            context.waitFor(client->client.level.getBlockState(new net.minecraft.core.BlockPos(-1,200,-2)).is(net.minecraft.world.level.block.Blocks.SPAWNER));
+            set("amethyst-scanner","radius",3);
+            context.waitFor(client->nova.observationFeatures().result()!=null && nova.observationFeatures().result().radius()==3);
+            context.runOnClient(client->check(nova.observationFeatures().result().matches()==2 && nova.observationFeatures().result().hits().stream().allMatch(h->h.kind().amethyst()),"default scanner ignores actual storage/ore/spawner fixtures until explicitly selected"));
+            set("amethyst-scanner","buds",true);for(String key:List.of("storage","ores","spawners"))set("amethyst-scanner",key,true);
+            context.waitFor(client->nova.observationFeatures().result()!=null && nova.observationFeatures().result().matches()==18);
+            context.waitFor(client->nova.observationFeatures().overlay().lastVertices()==432);
+            context.runOnClient(client->{
+                var observer=nova.observationFeatures();var result=observer.result();
+                check(result.hits().stream().map(dev.unknownnova.core.features.combined.ObservationRules.Hit::kind).distinct().count()==14,"actual fourteen block kinds include all old Amethyst and selected storage/ore/spawner families");
+                check(result.checked()+result.unavailable()==343 && observer.maxReads()<=128,"all block families use one cube and one shared 128-position tick budget");
+                check(result.hits().stream().filter(h->h.kind()==dev.unknownnova.core.features.combined.ObservationRules.Kind.CHEST).count()==2,"normal and trapped chests share explicit storage kind");
+                check(result.hits().stream().filter(h->h.kind()==dev.unknownnova.core.features.combined.ObservationRules.Kind.SHULKER).count()==2,"colored and uncolored shulkers classified by existing block type, no inventory reads");
+                check(result.hits().stream().filter(h->h.kind()==dev.unknownnova.core.features.combined.ObservationRules.Kind.DIAMOND).count()==2 && result.hits().stream().filter(h->h.kind()==dev.unknownnova.core.features.combined.ObservationRules.Kind.EMERALD).count()==2,"deepslate and regular ore variants share their semantic kinds");
+                check(observer.markerLines().size()==216 && observer.overlay().lastVertices()==432,"actual shared depth-tested submit emits only twelve edges per retained block, not one renderer per family");
+            });
+            context.setScreen(()->new ObservationScreen(null,nova.observationFeatures(),1));
+            waypointField("Block-Funde filtern","Antiker");context.clickScreenButton("Kopieren");
+            context.runOnClient(client->check(client.keyboardHandler.getClipboard().equals("1 200 -2"),"filtered non-Amethyst block copies exact captured coordinate"));
+            testObservedWaypoint(new dev.unknownnova.core.features.combined.WaypointBook.Draft("Antiker Schrott","minecraft:overworld",1,200,-2),false,"BLOCK");
+            context.waitFor(client->nova.observationFeatures().result()!=null && nova.observationFeatures().result().matches()==18);context.waitTicks(2);
+            waypointField("Block-Funde filtern","");
+            context.clickScreenButton("Art: alle");check(countBlockRowActions()==1,"budding view excludes all extra block families");
+            context.clickScreenButton("Art: knospend");check(countBlockRowActions()==1,"cluster view excludes storage and ores");
+            context.clickScreenButton("Art: Cluster");check(countBlockRowActions()==3,"bud view contains only three growth stages, never new block kinds");
+            context.clickScreenButton("Art: Knospen");check(countBlockRowActions()==7,"paged storage view exposes seven actual chest/barrel/shulker/hopper samples");
+            context.clickScreenButton("Art: Lager");check(countBlockRowActions()==5,"paged ore view exposes regular/deepslate variants and ancient debris");
+            context.clickScreenButton("Art: Erze");check(countBlockRowActions()==1,"spawner view contains only received spawner block, no spawn/NBT inference");
+            context.clickScreenButton("Art: Spawner");check(countBlockRowActions()==18,"all view restores shared bounded result without rescanning per family");
+            context.setScreen(()->null);
+            for(String key:List.of("budding","clusters","buds","storage","ores","spawners"))set("amethyst-scanner",key,false);
+            context.waitTicks(2);int reads=context.computeOnClient(client->nova.observationFeatures().reads());context.waitTicks(3);
+            context.runOnClient(client->check(nova.observationFeatures().reads()==reads && nova.observationFeatures().result()==null && nova.observationFeatures().markerLines().isEmpty(),"all six families off performs zero reads and clears shared result/marker generation"));
+            world.getServer().runOnServer(server->{
+                check(server.overworld().getBlockState(new net.minecraft.core.BlockPos(1,200,-2)).is(net.minecraft.world.level.block.Blocks.ANCIENT_DEBRIS),"actual scan/list/waypoint operations never mine or mutate ore on server");
+                check(server.overworld().getBlockState(new net.minecraft.core.BlockPos(2,200,0)).is(net.minecraft.world.level.block.Blocks.CHEST),"actual scanner never opens/mutates a received container");
+            });
+            System.out.println("UNKNOWN_NOVA_BLOCK_ESP_WORLD_PASS: actual fourteen kinds/eighteen blocks with default-off storage/ores/spawner families, shared128 reads/nearest32/one marker submit, deepslate/trapped/colored variants, seven native filtered and paginated views, non-Amethyst stable copy and confirmed captured waypoint, all-families-off zero reads; no through-wall pixel/hidden server data/container contents/spawner identity/base claims");
+        }finally{
+            context.setScreen(()->null);
+            for(var block:blocks)world.getServer().runCommand("setblock "+block[0]+" minecraft:air");
+            for(String key:List.of("storage","ores","spawners","buds"))set("amethyst-scanner",key,false);
+            set("amethyst-scanner","budding",true);set("amethyst-scanner","clusters",true);set("amethyst-scanner","radius",2);
+            context.runOnClient(client->{check(java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()),"restored block family controls leave no samples/source data in profile bytes");client.keyboardHandler.setClipboard(clipboard);});
         }
     }
     private void toolAttack(){context.getInput().holdKey(options->options.keyAttack);context.waitFor(client->client.player.getInventory().getSelectedSlot()==3);}
@@ -628,7 +701,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     client.gui.setScreen(new ObservationScreen(null,observer,1));
                 });
                 context.waitForScreen(ObservationScreen.class);context.waitTicks(3);context.takeScreenshot("nova-passive-amethyst-results");context.setScreen(()->null);
-                testAmethystExpansion();
+                testAmethystExpansion();testBlockEsp();
                 world.getServer().runCommand("gamemode spectator @a");
                 context.waitFor(client->nova.observationFeatures().watch().members().getFirst().spectator());
                 context.runOnClient(client->check(nova.observationFeatures().watch().history().getFirst().spectator(),"actual PlayerInfo game-mode update, not invisible/staff inference"));

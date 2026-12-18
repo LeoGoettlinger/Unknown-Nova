@@ -32,13 +32,27 @@ public final class EnvironmentContracts {
         check(scan.result()==null && scan.progress()==0);scan.step((x,y,z)->0);check(scan.result().matches()==0);
         for(int r:new int[]{0,17,Integer.MAX_VALUE})invalid(()->scan.begin(0,0,0,r));
         invalid(()->scan.begin(Integer.MAX_VALUE,0,0,1));invalid(()->scan.begin(0,Integer.MIN_VALUE,0,1));
-        scan.begin(0,0,0,1);invalid(()->scan.step((x,y,z)->6));check(scan.progress()==0);
-        for(int code=1;code<=5;code++){
+        scan.begin(0,0,0,1);invalid(()->scan.step((x,y,z)->ObservationRules.Kind.values().length+1));check(scan.progress()==0);
+        for(int code=1;code<=ObservationRules.Kind.values().length;code++){
             final int value=code;scan.begin(0,64,0,1);while(scan.collecting())scan.step((x,y,z)->value);
             check(scan.result().hits().size()==27 && scan.result().hits().stream().allMatch(hit->hit.kind()==ObservationRules.Kind.values()[value-1]));
         }
+        var colors=new HashSet<Integer>();
+        for(var kind:ObservationRules.Kind.values()){
+            check(kind.code()==kind.ordinal()+1 && colors.add(kind.color()));
+            int selected=0;for(int filter=1;filter<=6;filter++)if(kind.matches(filter))selected++;
+            check(kind.matches(0) && selected==1);
+            check(kind.amethyst()==(kind.matches(1) || kind.matches(2) || kind.matches(3)));
+            invalid(()->kind.matches(-1));invalid(()->kind.matches(7));
+        }
+        scan.begin(0,0,0,1);invalid(()->scan.step((x,y,z)->-2));check(scan.progress()==0);
+        // All families share one nearest32 list and one budget, not 128 per family.
+        scan.begin(0,0,0,3);int mixed=0;
+        while(scan.collecting()){int read=scan.step((x,y,z)->Math.floorMod(x+y+z,ObservationRules.Kind.values().length)+1);check(read<=128);mixed+=read;}
+        check(mixed==343 && scan.result().matches()==343 && scan.result().hits().size()==32);
+        long last=-1;for(var hit:scan.result().hits()){long distance=(long)hit.x()*hit.x()+(long)hit.y()*hit.y()+(long)hit.z()*hit.z();check(distance>=last);last=distance;}
         var allKinds=java.util.Arrays.stream(ObservationRules.Kind.values()).map(kind->new ObservationRules.Hit(-30000000,64,30000000,kind)).toList();
-        var lines=AmethystMarkers.lines(allKinds);check(lines.size()==60);
+        var lines=AmethystMarkers.lines(allKinds);check(lines.size()==ObservationRules.Kind.values().length*12);
         for(var line:lines){
             double dx=Math.abs(line.x2()-line.x1()),dy=Math.abs(line.y2()-line.y1()),dz=Math.abs(line.z2()-line.z1());
             check(dx+dy+dz==1 && (dx==1 || dy==1 || dz==1));

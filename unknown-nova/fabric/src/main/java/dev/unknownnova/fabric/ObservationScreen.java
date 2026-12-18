@@ -24,10 +24,10 @@ final class ObservationScreen extends Screen {
     ObservationScreen(Screen back,ObservationModules observations,int tab){super(Component.literal("Unknown Nova · Beobachtungen"));this.back=back;this.observations=observations;this.tab=Math.max(0,Math.min(2,tab));}
     private int rows(){return Math.max(1,Math.min(8,(height-156)/26));}
     private int total(){return tab==0?shownMembers.size():tab==1?shownHits.size():shownHistory.size();}
-    private String kindTitle(){return new String[]{"Art: alle","Art: knospend","Art: Cluster","Art: Knospen"}[kindFilter];}
+    private String kindTitle(){return new String[]{"Art: alle","Art: knospend","Art: Cluster","Art: Knospen","Art: Lager","Art: Erze","Art: Spawner"}[kindFilter];}
     @Override protected void init(){
         actions.clear();int buttonWidth=Math.max(40,(width-32)/3);
-        String[] titles={"Beobachtungsliste","Amethyst-Funde","Profil-Verlauf"};
+        String[] titles={"Beobachtungsliste","Block-Funde","Profil-Verlauf"};
         for(int i=0;i<3;i++){final int target=i;addRenderableWidget(Button.builder(Component.literal(titles[i]),b->{tab=target;page=0;rebuildWidgets();}).bounds(12+i*(buttonWidth+4),34,buttonWidth,20).build());}
         input=addRenderableWidget(new EditBox(font,12,60,Math.max(40,width-116),20,Component.literal("Minecraft-Name oder UUID")));
         input.setMaxLength(36);input.setValue(draft);input.setHint(Component.literal("Name oder UUID · nur für diese Welt"));input.setResponder(value->draft=value);input.visible=tab==0;
@@ -35,9 +35,9 @@ final class ObservationScreen extends Screen {
             if(minecraft.level==null){notice="Welt beitreten; keine weltübergreifende Liste.";return;}
             try{notice=observations.watch().add(draft)?"Hinzugefügt · Erkennung erst nach empfangenem Profil.":"Bereits in der Liste.";input.setValue("");}catch(IllegalArgumentException invalid){notice=invalid.getMessage();}refresh();
         }).bounds(width-96,60,84,20).build());add.visible=tab==0;
-        var filter=addRenderableWidget(new EditBox(font,12,60,Math.max(1,width-152),20,Component.literal("Amethyst-Funde filtern")));
+        var filter=addRenderableWidget(new EditBox(font,12,60,Math.max(1,width-152),20,Component.literal("Block-Funde filtern")));
         filter.setMaxLength(64);filter.setValue(query);filter.setHint(Component.literal("Fundart oder Koordinaten suchen"));filter.setResponder(value->{query=value;page=0;refresh();});filter.visible=tab==1;
-        var kind=addRenderableWidget(Button.builder(Component.literal(kindTitle()),b->{kindFilter=(kindFilter+1)%4;page=0;b.setMessage(Component.literal(kindTitle()));refresh();}).bounds(width-136,60,124,20).build());kind.visible=tab==1;
+        var kind=addRenderableWidget(Button.builder(Component.literal(kindTitle()),b->{kindFilter=(kindFilter+1)%7;page=0;b.setMessage(Component.literal(kindTitle()));refresh();}).bounds(width-136,60,124,20).build());kind.visible=tab==1;
         previous=addRenderableWidget(Button.builder(Component.literal("<"),b->{page--;refresh();}).bounds(12,height-54,36,20).build());
         next=addRenderableWidget(Button.builder(Component.literal(">"),b->{page++;refresh();}).bounds(52,height-54,36,20).build());
         addRenderableWidget(Button.builder(Component.literal("Verlauf leeren"),b->{observations.watch().clearHistory();refresh();}).bounds(96,height-54,116,20).build());
@@ -49,7 +49,7 @@ final class ObservationScreen extends Screen {
         for(var action:actions)removeWidget(action);actions.clear();
         shownMembers=observations.watch().members();shownHistory=observations.watch().history();shownResult=observations.result();
         String needle=query.toLowerCase(Locale.ROOT);
-        shownHits=shownResult==null?List.of():shownResult.hits().stream().filter(hit->kindFilter==0 || (kindFilter==1?hit.budding():kindFilter==2?hit.kind()==ObservationRules.Kind.CLUSTER:!hit.budding() && hit.kind()!=ObservationRules.Kind.CLUSTER)).filter(hit->(hit.kind().label()+" "+hit.x()+" "+hit.y()+" "+hit.z()).toLowerCase(Locale.ROOT).contains(needle)).toList();
+        shownHits=shownResult==null?List.of():shownResult.hits().stream().filter(hit->hit.kind().matches(kindFilter)).filter(hit->(hit.kind().label()+" "+hit.x()+" "+hit.y()+" "+hit.z()).toLowerCase(Locale.ROOT).contains(needle)).toList();
         page=Math.max(0,Math.min(page,Math.max(0,(total()-1)/rows())));
         for(int index=page*rows();index<Math.min(total(),(page+1)*rows());index++){
             if(tab==2)break;
@@ -67,7 +67,7 @@ final class ObservationScreen extends Screen {
                 var waypoint=Button.builder(Component.literal("Wegpunkt …"),b->{
                     if(tab!=actionTab || minecraft.level==null || minecraft.level!=sourceLevel || observations.result()!=captured){scanNotice="Scan/Welt geändert · Fund erneut wählen";return;}
                     var service=WaypointService.current();
-                    try{minecraft.gui.setScreen(new WaypointEntryScreen(this,service,service.observe("Amethyst",hit.x(),hit.y(),hit.z())));}
+                    try{minecraft.gui.setScreen(new WaypointEntryScreen(this,service,service.observe(hit.kind().amethyst()?"Amethyst":hit.kind().label(),hit.x(),hit.y(),hit.z())));}
                     catch(IllegalArgumentException invalid){scanNotice="Fund kann nicht als Wegpunkt vorbereitet werden";}
                 }).bounds(width-192,100+(index%rows())*26,92,20).build();
                 waypoint.active=WaypointService.current().ready();actions.add(addRenderableWidget(waypoint));
@@ -82,7 +82,7 @@ final class ObservationScreen extends Screen {
         g.text(font,"UNKNOWN NOVA / BEOBACHTUNGEN",12,16,NovaTheme.TEXT);
         String status;
         if(tab==0)status="Staff Detector: "+observations.state("staff-detector")+" · keine Rangprüfung";
-        else if(tab==1){var r=shownResult;status="Amethyst: "+observations.state("amethyst-scanner")+" · "+(r==null?(observations.collecting()?"Scan läuft: "+observations.progress():"noch kein Ergebnis"):r.matches()+" Treffer · "+r.checked()+" gelesen · "+r.unavailable()+" unbekannt");}
+        else if(tab==1){var r=shownResult;status="Block ESP / Amethyst: "+observations.state("amethyst-scanner")+" · "+(r==null?(observations.collecting()?"Scan läuft: "+observations.progress():"noch kein Ergebnis"):r.matches()+" Treffer · "+r.checked()+" gelesen · "+r.unavailable()+" unbekannt");}
         else status="Nur Profiländerungen · Abwesend bedeutet nicht offline oder vanished";
         g.text(font,font.plainSubstrByWidth(status,width-24),12,tab==2?64:86,NovaTheme.MUTED);
         for(int index=page*rows();index<Math.min(total(),(page+1)*rows());index++){

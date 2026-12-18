@@ -69,17 +69,17 @@ final class ObservationModules {
     }
     private final class Scanner extends Base {
         private final Setting<Integer> radius,refresh;
-        private final Setting<Boolean> budding,clusters,buds,outlines;
+        private final Setting<Boolean> budding,clusters,buds,outlines,storage,ores,spawners;
         private int cooldown,mask=-1;
-        Scanner(){this(Setting.integer("radius","Würfel-Radius (1–16)",4,1,16),Setting.integer("refresh-ticks","Pause zwischen Scans (Ticks)",40,20,200),Setting.flag("budding","Knospender Amethyst",true),Setting.flag("clusters","Volle Cluster",true),Setting.flag("buds","Kleine/mittlere/große Knospen",false),Setting.flag("outlines","Farbige Weltkonturen (Tiefentest)",true));}
-        Scanner(Setting<Integer> radius,Setting<Integer> refresh,Setting<Boolean> budding,Setting<Boolean> clusters,Setting<Boolean> buds,Setting<Boolean> outlines){
-            super("amethyst-scanner","Amethyst Scanner","Geladene Amethyst-Stufen, nächste 32 Treffer, optionale Blockkonturen. Max. 128 Positionen/Tick; zeitversetzte Stichprobe, keine Geoden-/Basiserkennung.",radius,refresh,budding,clusters,buds,outlines);this.radius=radius;this.refresh=refresh;this.budding=budding;this.clusters=clusters;this.buds=buds;this.outlines=outlines;
+        Scanner(){this(Setting.integer("radius","Würfel-Radius (1–16)",4,1,16),Setting.integer("refresh-ticks","Pause zwischen Scans (Ticks)",40,20,200),Setting.flag("budding","Knospender Amethyst",true),Setting.flag("clusters","Volle Cluster",true),Setting.flag("buds","Kleine/mittlere/große Knospen",false),Setting.flag("outlines","Farbige Weltkonturen (Tiefentest)",true),Setting.flag("storage","Lagerblöcke",false),Setting.flag("ores","Diamant/Smaragd/Antiker Schrott",false),Setting.flag("spawners","Spawner",false));}
+        Scanner(Setting<Integer> radius,Setting<Integer> refresh,Setting<Boolean> budding,Setting<Boolean> clusters,Setting<Boolean> buds,Setting<Boolean> outlines,Setting<Boolean> storage,Setting<Boolean> ores,Setting<Boolean> spawners){
+            super("amethyst-scanner","Block ESP / Amethyst","Geladene Lager-/Erz-/Spawner- und Amethyst-Funde, nächste 32 gemeinsam. Max. 128 Positionen/Tick; Tiefentest, keine Geoden-/Basis- oder Serverdaten-Garantie.",radius,refresh,budding,clusters,buds,outlines,storage,ores,spawners);this.radius=radius;this.refresh=refresh;this.budding=budding;this.clusters=clusters;this.buds=buds;this.outlines=outlines;this.storage=storage;this.ores=ores;this.spawners=spawners;
         }
         public void onEnable(ModuleScope scope){clearScan();cooldown=0;mask=-1;}
         public void onTick(){
             if(!ready()){clearScan();cooldown=0;return;}
             if(mc.isPaused())return;
-            int selected=(budding.value()?1:0)|(clusters.value()?2:0)|(buds.value()?4:0);
+            int selected=(budding.value()?1:0)|(clusters.value()?2:0)|(buds.value()?4:0)|(storage.value()?8:0)|(ores.value()?16:0)|(spawners.value()?32:0);
             if(mask!=selected){clearScan();mask=selected;cooldown=0;}
             if(selected==0){clearScan();return;}
             var pos=mc.player.blockPosition();
@@ -96,6 +96,19 @@ final class ObservationModules {
                     if(block.is(Blocks.MEDIUM_AMETHYST_BUD))return 4;
                     if(block.is(Blocks.LARGE_AMETHYST_BUD))return 5;
                 }
+                if(storage.value()){
+                    if(block.is(Blocks.CHEST) || block.is(Blocks.TRAPPED_CHEST))return ObservationRules.Kind.CHEST.code();
+                    if(block.is(Blocks.ENDER_CHEST))return ObservationRules.Kind.ENDER_CHEST.code();
+                    if(block.is(Blocks.BARREL))return ObservationRules.Kind.BARREL.code();
+                    if(block.getBlock() instanceof net.minecraft.world.level.block.ShulkerBoxBlock)return ObservationRules.Kind.SHULKER.code();
+                    if(block.is(Blocks.HOPPER))return ObservationRules.Kind.HOPPER.code();
+                }
+                if(ores.value()){
+                    if(block.is(Blocks.DIAMOND_ORE) || block.is(Blocks.DEEPSLATE_DIAMOND_ORE))return ObservationRules.Kind.DIAMOND.code();
+                    if(block.is(Blocks.EMERALD_ORE) || block.is(Blocks.DEEPSLATE_EMERALD_ORE))return ObservationRules.Kind.EMERALD.code();
+                    if(block.is(Blocks.ANCIENT_DEBRIS))return ObservationRules.Kind.ANCIENT_DEBRIS.code();
+                }
+                if(spawners.value() && block.is(Blocks.SPAWNER))return ObservationRules.Kind.SPAWNER.code();
                 return 0;
             });
             reads+=count;maxReads=Math.max(maxReads,count);

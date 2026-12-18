@@ -61,11 +61,22 @@ public final class ObservationRules {
             }
         }
     }
+    /** One taxonomy shared by bounded sampling, list filters, markers and captured waypoint actions.
+     * Stable first five sample codes preserve the original Amethyst reader contract.
+     */
     public enum Kind {
-        BUDDING("Knospend",0xffc097ff),CLUSTER("Cluster",0xff6ee7ed),SMALL("Klein",0xffffd18a),MEDIUM("Mittel",0xffefabeb),LARGE("Groß",0xffbf8aff);
-        private final String label;private final int color;
-        Kind(String label,int color){this.label=label;this.color=color;}
+        BUDDING("Knospend",0xffc097ff,1),CLUSTER("Cluster",0xff6ee7ed,2),SMALL("Klein",0xffffd18a,3),MEDIUM("Mittel",0xffefabeb,3),LARGE("Groß",0xffbf8aff,3),
+        CHEST("Truhe",0xffffc56e,4),ENDER_CHEST("Endertruhe",0xff8ce8c9,4),BARREL("Fass",0xffcba877,4),SHULKER("Shulkerkiste",0xffc8a2ef,4),HOPPER("Trichter",0xffb1bec9,4),
+        DIAMOND("Diamanterz",0xff52e8ef,5),EMERALD("Smaragderz",0xff65e991,5),ANCIENT_DEBRIS("Antiker Schrott",0xffdf9b85,5),SPAWNER("Spawner",0xffff8b8b,6);
+        private final String label;private final int color,group;
+        Kind(String label,int color,int group){this.label=label;this.color=color;this.group=group;}
         public String label(){return label;}public int color(){return color;}
+        public int code(){return ordinal()+1;}
+        public boolean amethyst(){return group<=3;}
+        public boolean matches(int filter){
+            if(filter<0 || filter>6)throw new IllegalArgumentException("Block fund filter");
+            return filter==0 || group==filter;
+        }
     }
     public record Hit(int x,int y,int z,Kind kind) {
         public Hit {Objects.requireNonNull(kind);}
@@ -75,9 +86,10 @@ public final class ObservationRules {
     public record ScanResult(int x,int y,int z,int radius,int checked,int unavailable,int matches,List<Hit> hits) {
         public ScanResult { hits=List.copyOf(hits); }
     }
-    /** Incremental cube, budget includes unavailable samples. Codes: -1 unavailable, 0 other, 1 budding, 2 cluster, 3/4/5 small/medium/large bud. */
+    /** Incremental cube, budget includes unavailable samples. Codes: -1 unavailable, 0 other, positive Kind.code(); one shared 128-position budget for all selected families. */
     public static final class Amethyst extends Owned {
         public static final int BUDGET=128,LIMIT=32;
+        private static final Kind[] KINDS=Kind.values();
         @FunctionalInterface public interface Reader { int read(int x,int y,int z); }
         private int x,y,z,radius,index,missing,matches;
         private boolean collecting;
@@ -94,11 +106,11 @@ public final class ObservationRules {
             while(index<total && reads<BUDGET){
                 int i=index,sx=x+i%width-radius,sy=y+i/(width*width)-radius,sz=z+(i/width)%width-radius;
                 int code=reader.read(sx,sy,sz);
-                if(code < -1 || code > 5)throw new IllegalArgumentException("Amethyst sample");
+                if(code < -1 || code > KINDS.length)throw new IllegalArgumentException("Block sample");
                 index++;reads++;
                 if(code==-1)missing++;
                 if(code>0){
-                    matches++;hits.add(new Hit(sx,sy,sz,Kind.values()[code-1]));
+                    matches++;hits.add(new Hit(sx,sy,sz,KINDS[code-1]));
                     hits.sort(Comparator.comparingLong(this::distance).thenComparingInt(Hit::x).thenComparingInt(Hit::y).thenComparingInt(Hit::z));
                     if(hits.size()>LIMIT)hits.removeLast();
                 }
