@@ -30,12 +30,12 @@ class ReplenishModeContracts(unittest.TestCase):
         self.assertNotIn('!usingItem',retain)
         self.assertIn('replenishSource(1,templateMax,threshold,compatible,counts)',model)
         profiles=(ROOT/'unknown-nova/core/src/test/java/dev/unknownnova/core/ProfileContracts.java').read_text()
-        self.assertIn('optional.size()==21',profiles)
+        self.assertIn('optional.size()==22',profiles)
         self.assertIn('refillKeys=List.of(',profiles)
 
     def test_real_native_and_world_fixture_cover_refill_not_only_planning(self):
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['UNKNOWN_NOVA_REPLENISH_MODES_SCREEN_PASS','Replenish upgrade default must stay false','explicit 21-field']:
+        for token in ['UNKNOWN_NOVA_REPLENISH_MODES_SCREEN_PASS','Replenish upgrade default must stay false','explicit 22-field']:
             self.assertIn(token,native)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['testReplenishModes();','UNKNOWN_NOVA_REPLENISH_MODES_WORLD_PASS','server accepts offhand refill','all128 post-fixture items conserved','unobserved empty hotbar and empty offhand never infer','selected empty hotbar remains protected','GUI-cleared slot cannot resurrect','GUI fixture observes authoritative empty slot before close','held use suppresses refill','actual held drop input clears','observed nonstackable replacement cancels','actual dimension replacement clears refill templates','Auto Totem priority prevents any stale competing offhand refill','actual explicit refill upgrade writes built-in false']:

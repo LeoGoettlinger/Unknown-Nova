@@ -14,7 +14,7 @@ FLAGS = ['source', 'core', 'fabric', 'runtime', 'runtime_world', 'distribution',
 FEATURE_CONTRACTS = {
     'CountdownDuration.java': 'TimerContracts', 'ProgressTimerModule.java': 'TimerContracts',
     'CountdownTimers.java': 'TimerContracts', 'ProgressMilestones.java': 'MilestoneContracts',
-    'FeatureRules.java': 'CombinedContracts', 'InventoryRules.java': 'InventoryContracts',
+    'FeatureRules.java': 'CombinedContracts', 'RespawnHistory.java': 'CombinedContracts', 'InventoryRules.java': 'InventoryContracts',
     'VisualRules.java': 'VisualContracts', 'ViewRules.java': 'ViewContracts', 'HudRules.java': 'ViewContracts', 'HudPlacement.java': 'ViewContracts', 'HudAlignment.java': 'ViewContracts',
     'SoundRoutes.java': 'SoundContracts', 'SoundHistory.java': 'SoundContracts', 'LightSurvey.java': 'EnvironmentContracts',
     'VisualClock.java': 'EnvironmentContracts', 'AmethystMarkers.java': 'EnvironmentContracts', 'ObservationRules.java': 'EnvironmentContracts', 'WaypointBook.java': 'ViewContracts', 'WaypointExchange.java': 'ViewContracts',

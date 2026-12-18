@@ -646,24 +646,88 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
     }
     private void testUtilityRespawn(){
         stage="auto-respawn-real-death-delay-and-manual-cancellation";
+        String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
+        var original=context.computeOnClient(client->nova.waypointFeatures().book().points());
+        var previousSelection=context.computeOnClient(client->nova.waypointFeatures().book().selected());
+        context.runOnClient(client->nova.waypointFeatures().book().select(original.getFirst().id()));
+        var selected=context.computeOnClient(client->nova.waypointFeatures().book().selected());
         int before=context.computeOnClient(client->nova.utilityFeatures().respawnRequests());
-        set("auto-respawn","delay-ticks",200d);enable("auto-respawn");
-        world.getServer().runCommand("kill @a");context.waitForScreen(net.minecraft.client.gui.screens.DeathScreen.class);context.waitTicks(4);
-        check(context.computeOnClient(client->nova.utilityFeatures().respawnRequests())==before,"actual death screen does not bypass configured consecutive delay");
-        context.runOnClient(client->{client.player.respawn();client.gui.setScreen(null);});
-        context.waitFor(client->client.player!=null && client.player.isAlive() && !client.player.isDeadOrDying() && !(client.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen));context.waitTicks(4);
-        check(context.computeOnClient(client->nova.utilityFeatures().respawnRequests())==before,"real manual respawn cancels unsent automatic request");
-        world.getServer().runCommand("tp @a 0.5 200 0.5");context.waitTicks(3);
-        context.runOnClient(client->{if(modules().state("auto-respawn")==ModuleRegistry.State.DISABLED)modules().enable("auto-respawn");});
-        set("auto-respawn","delay-ticks",40d);
-        world.getServer().runCommand("kill @a");context.waitForScreen(net.minecraft.client.gui.screens.DeathScreen.class);context.waitTicks(4);
-        check(context.computeOnClient(client->nova.utilityFeatures().respawnRequests())==before,"second actual death starts a fresh nonzero countdown");
-        context.waitFor(client->nova.utilityFeatures().respawnRequests()==before+1 && client.player!=null && client.player.isAlive() && !client.player.isDeadOrDying() && !(client.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen),1200);
-        context.waitTicks(5);check(context.computeOnClient(client->nova.utilityFeatures().respawnRequests())==before+1,"actual automatic respawn sends exactly one request and does not loop after living confirmation");
-        world.getServer().runOnServer(server->check(server.getPlayerList().getPlayers().getFirst().isAlive(),"server independently confirms actual successful respawn"));
-        context.runOnClient(client->{if(modules().state("auto-respawn")==ModuleRegistry.State.ENABLED)modules().disable("auto-respawn");});set("auto-respawn","delay-ticks",20d);
-        world.getServer().runCommand("tp @a 0.5 200 0.5");context.waitFor(client->client.player.blockPosition().equals(new net.minecraft.core.BlockPos(0,200,0)));
-        System.out.println("UNKNOWN_NOVA_RESPAWN_WORLD_PASS: two real vanilla deaths, configured delay, manual cancellation then exactly one automatic request and authoritative living confirmation; no hardcore-world/physical focus/external-server or release proof");
+        try{
+            context.runOnClient(client->nova.utilityFeatures().respawns().clear());
+            set("auto-respawn","delay-ticks",200d);enable("auto-respawn");
+            world.getServer().runCommand("kill @a");context.waitForScreen(net.minecraft.client.gui.screens.DeathScreen.class);context.waitTicks(4);
+            check(context.computeOnClient(client->nova.utilityFeatures().respawnRequests())==before,"actual death screen does not bypass configured consecutive delay");
+            context.runOnClient(client->{client.player.respawn();client.gui.setScreen(null);});
+            context.waitFor(client->client.player!=null && client.player.isAlive() && !client.player.isDeadOrDying() && !(client.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen));context.waitTicks(4);
+            check(context.computeOnClient(client->nova.utilityFeatures().respawnRequests())==before,"real manual respawn cancels unsent automatic request");
+            context.runOnClient(client->check(nova.utilityFeatures().respawns().entries().isEmpty() && nova.waypointFeatures().book().points().equals(original),"manual cancellation creates neither attempt history nor death waypoint"));
+            world.getServer().runCommand("tp @a 0.5 200 0.5");context.waitTicks(3);
+            context.runOnClient(client->{if(modules().state("auto-respawn")==ModuleRegistry.State.DISABLED)modules().enable("auto-respawn");});
+            set("auto-respawn","delay-ticks",40d);
+            world.getServer().runCommand("kill @a");context.waitForScreen(net.minecraft.client.gui.screens.DeathScreen.class);context.waitTicks(4);
+            check(context.computeOnClient(client->nova.utilityFeatures().respawnRequests())==before,"second actual death starts a fresh nonzero countdown");
+            final int firstRequest=before+1;
+            context.waitFor(client->nova.utilityFeatures().respawnRequests()==firstRequest && client.player!=null && client.player.isAlive() && !client.player.isDeadOrDying() && !(client.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen),1200);
+            context.waitTicks(5);check(context.computeOnClient(client->nova.utilityFeatures().respawnRequests())==before+1,"actual automatic respawn sends exactly one request and does not loop after living confirmation");
+            world.getServer().runOnServer(server->check(server.getPlayerList().getPlayers().getFirst().isAlive(),"server independently confirms actual successful respawn"));
+            context.runOnClient(client->{
+                var history=nova.utilityFeatures().respawns();var entry=history.entries().getFirst();
+                check(history.entries().size()==1 && entry.waypoint()==dev.unknownnova.core.features.combined.RespawnHistory.Waypoint.OFF && entry.point().x()==0 && entry.point().y()==200 && entry.point().z()==0,"default-off automatic request logs received death position but adds no point");
+                check(nova.waypointFeatures().book().points().equals(original),"default death-waypoint flag leaves book unchanged");
+                nova.waypointFeatures().book().add("tOD "+(entry.id()+1),"minecraft:overworld",9,64,9);
+            });
+            set("auto-respawn","death-waypoint",true);set("auto-respawn","delay-ticks",20d);
+            byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());
+            world.getServer().runCommand("tp @a 0.5 200 0.5");context.waitFor(client->client.player.blockPosition().equals(new net.minecraft.core.BlockPos(0,200,0)));
+            world.getServer().runCommand("kill @a");final int secondRequest=before+2;
+            context.waitFor(client->nova.utilityFeatures().respawnRequests()==secondRequest && client.player!=null && client.player.isAlive() && !client.player.isDeadOrDying() && !(client.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen),1200);context.waitTicks(4);
+            context.runOnClient(client->{
+                var entry=nova.utilityFeatures().respawns().entries().getFirst();var book=nova.waypointFeatures().book();var point=book.points().getLast();
+                check(entry.waypoint()==dev.unknownnova.core.features.combined.RespawnHistory.Waypoint.CREATED && point.name().equals("Tod "+entry.id()+"_2"),"opted-in death point uses fresh case-insensitive collision-free name without overwrite");
+                check(point.x()==0 && point.y()==200 && point.z()==0 && point.dimension().equals("minecraft:overworld"),"automatic waypoint uses first received dead-position snapshot, not new spawn location");
+                check(book.selected().equals(selected) && java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()),"death point keeps route and profile bytes unchanged");
+                for(int i=book.points().size();i<64;i++)book.add("CI Full "+i,"minecraft:overworld",i,64,i);
+            });
+            world.getServer().runCommand("tp @a 0.5 200 0.5");context.waitFor(client->client.player.blockPosition().equals(new net.minecraft.core.BlockPos(0,200,0)));
+            world.getServer().runCommand("kill @a");final int fullRequest=before+3;
+            context.waitFor(client->nova.utilityFeatures().respawnRequests()==fullRequest && client.player!=null && client.player.isAlive() && !client.player.isDeadOrDying() && !(client.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen),1200);context.waitTicks(4);
+            context.runOnClient(client->{
+                var book=nova.waypointFeatures().book();var history=nova.utilityFeatures().respawns();
+                check(book.points().size()==64 && history.entries().size()==3 && history.entries().getFirst().waypoint()==dev.unknownnova.core.features.combined.RespawnHistory.Waypoint.UNAVAILABLE,"full book skips automatic point without blocking actual respawn or overwriting points");
+                for(var point:book.points())if(point.name().startsWith("CI Full "))book.remove(point.id(),book.revision());
+                modules().disable("auto-respawn");check(history.entries().size()==3,"manual disable retains bounded local attempt log until explicit clear/world change");
+            });
+            context.setScreen(()->new ModuleSettingsScreen(new NovaScreen(nova.registry(),nova.timerFeature()),modules(),modules().definitions().stream().filter(d->d.id().equals("auto-respawn")).findFirst().orElseThrow()));
+            context.clickScreenButton("Respawn-Verlauf");context.waitForScreen(RespawnHistoryScreen.class);context.clickScreenButton("Kopieren");
+            var latest=context.computeOnClient(client->nova.utilityFeatures().respawns().entries().getFirst());
+            context.runOnClient(client->check(client.keyboardHandler.getClipboard().contains("minecraft:overworld 0 200 0"),"explicit history copy uses captured death coordinate rather than current spawn"));
+            context.clickScreenButton("Wegpunkt …");context.waitForScreen(WaypointEntryScreen.class);
+            waypointField("Neuer Wegpunktname","CI Todkopie");context.clickScreenButton("Prüfen");context.clickScreenButton("Bestätigen");context.clickScreenButton("Zurück");context.waitForScreen(RespawnHistoryScreen.class);
+            context.runOnClient(client->{
+                var book=nova.waypointFeatures().book();check(book.points().getLast().name().equals("CI Todkopie") && book.points().getLast().y()==200 && book.selected().equals(selected),"history manual waypoint handoff uses existing separate confirmation without changing route");
+                var screen=client.gui.screen();var buttons=screen.children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).toList();
+                var copy=buttons.stream().filter(b->b.getMessage().getString().equals("Kopieren")).findFirst().orElseThrow();var waypoint=buttons.stream().filter(b->b.getMessage().getString().equals("Wegpunkt …")).findFirst().orElseThrow();
+                int points=book.points().size();nova.utilityFeatures().respawns().clear();client.keyboardHandler.setClipboard("CI stale death sentinel");
+                copy.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(copy.getX()+2,copy.getY()+2,new net.minecraft.client.input.MouseButtonInfo(0,0)),false);
+                waypoint.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(waypoint.getX()+2,waypoint.getY()+2,new net.minecraft.client.input.MouseButtonInfo(0,0)),false);
+                check(client.keyboardHandler.getClipboard().equals("CI stale death sentinel") && client.gui.screen()==screen && !nova.utilityFeatures().respawns().contains(latest),"cleared history invalidates captured copy/waypoint widgets rather than rebinding another row");
+                check(book.points().size()==points && java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()),"clearing history never deletes independent waypoints or saves/applies profile data");
+            });
+            // Retain one real local attempt for the later actual PLAY disconnect check.
+            context.setScreen(()->null);set("auto-respawn","death-waypoint",false);enable("auto-respawn");
+            world.getServer().runCommand("tp @a 0.5 200 0.5");context.waitFor(client->client.player.blockPosition().equals(new net.minecraft.core.BlockPos(0,200,0)));
+            world.getServer().runCommand("kill @a");final int lastRequest=before+4;
+            context.waitFor(client->nova.utilityFeatures().respawnRequests()==lastRequest && client.player!=null && client.player.isAlive() && !client.player.isDeadOrDying() && !(client.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen),1200);context.waitTicks(4);
+            context.runOnClient(client->check(nova.utilityFeatures().respawns().entries().size()==1,"real post-clear automatic attempt retained for actual disconnect cleanup"));
+            System.out.println("UNKNOWN_NOVA_RESPAWN_HISTORY_WORLD_PASS: five real deaths, manual cancellation/no log, default-off then opted-in death snapshot before request, collision-free append without route/profile mutation, full-book nonblocking skip, bounded local attempt log retained on disable, actual history navigation/copy/confirmed manual waypoint and stale clear guards; log is NOT server success acknowledgement or fatal-hit attribution");
+            System.out.println("UNKNOWN_NOVA_RESPAWN_WORLD_PASS: actual vanilla deaths, configured delay, manual cancellation then one automatic request per observed death and authoritative living confirmation; no hardcore-world/physical focus/external-server or release proof");
+        }finally{
+            context.setScreen(()->null);context.runOnClient(client->{
+                if(modules().state("auto-respawn")==ModuleRegistry.State.ENABLED)modules().disable("auto-respawn");setting("auto-respawn","death-waypoint",false);setting("auto-respawn","delay-ticks",20d);
+                var book=nova.waypointFeatures().book();for(var point:book.points())if(original.stream().noneMatch(p->p.id()==point.id()))book.remove(point.id(),book.revision());if(previousSelection.isPresent())book.select(previousSelection.get().id());else book.unselect();client.keyboardHandler.setClipboard(clipboard);
+            });
+            world.getServer().runCommand("tp @a 0.5 200 0.5");context.waitFor(client->client.player.blockPosition().equals(new net.minecraft.core.BlockPos(0,200,0)));
+        }
     }
     private void testProfileUpgrades()throws java.io.IOException{
         stage="explicit-profile-upgrade-live-module-and-timer-isolation";
@@ -672,9 +736,9 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
         try{
             context.runOnClient(client->{
                 var source=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(nova.profileFeatures().snapshot()));
-                source.remove("setting.auto-tool.creative");source.remove("setting.auto-respawn.only-focused");source.remove("setting.auto-replenish.empty-hotbar");source.remove("setting.auto-replenish.offhand-stacks");
+                source.remove("setting.auto-tool.creative");source.remove("setting.auto-respawn.only-focused");source.remove("setting.auto-respawn.death-waypoint");source.remove("setting.auto-replenish.empty-hotbar");source.remove("setting.auto-replenish.offhand-stacks");
                 new dev.unknownnova.core.profiles.ProfileStore(root).save("ci-legacy-upgrade",dev.unknownnova.core.profiles.ProfileCodec.encode(source),false);
-                setting("auto-tool","creative",true);setting("auto-respawn","only-focused",false);setting("auto-replenish","empty-hotbar",true);setting("auto-replenish","offhand-stacks",true);
+                setting("auto-tool","creative",true);setting("auto-respawn","only-focused",false);setting("auto-respawn","death-waypoint",true);setting("auto-replenish","empty-hotbar",true);setting("auto-replenish","offhand-stacks",true);
                 modules().enable("world-info");modules().enable("progress-timers");nova.timerFeature().start(0);
             });
             byte[] original= context.computeOnClient(client->java.nio.file.Files.readAllBytes(root.resolve("ci-legacy-upgrade.nova-profile")));
@@ -692,6 +756,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.runOnClient(client->{
                 var saved=dev.unknownnova.core.profiles.ProfileCodec.decode(nova.profileFeatures().exportText("ci-upgraded").getBytes(java.nio.charset.StandardCharsets.US_ASCII));
                 check(saved.get("setting.auto-tool.creative").equals("b:false") && saved.get("setting.auto-respawn.only-focused").equals("b:true"),"actual saved upgrade uses built-in creative/focus defaults, not active session values");
+                check(saved.get("setting.auto-respawn.death-waypoint").equals("b:false"),"actual death-waypoint profile upgrade uses built-in false without activation");
                 check(saved.get("setting.auto-replenish.empty-hotbar").equals("b:false") && saved.get("setting.auto-replenish.offhand-stacks").equals("b:false"),"actual explicit refill upgrade writes built-in false defaults, never live true modes");
                 check(java.util.Arrays.equals(original,java.nio.file.Files.readAllBytes(root.resolve("ci-legacy-upgrade.nova-profile"))),"explicit create-only upgrade leaves old saved source bytes unchanged");
                 check(java.util.Arrays.equals(current,nova.profileFeatures().snapshot()),"confirmed upgrade saves a new file without applying its defaults");
@@ -704,7 +769,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.setScreen(()->null);
             context.runOnClient(client->{
                 for(String id:List.of("world-info","progress-timers"))if(modules().state(id)==ModuleRegistry.State.ENABLED)modules().disable(id);
-                setting("auto-tool","creative",false);setting("auto-respawn","only-focused",true);setting("auto-replenish","empty-hotbar",false);setting("auto-replenish","offhand-stacks",false);client.keyboardHandler.setClipboard(clipboard);
+                setting("auto-tool","creative",false);setting("auto-respawn","only-focused",true);setting("auto-respawn","death-waypoint",false);setting("auto-replenish","empty-hotbar",false);setting("auto-replenish","offhand-stacks",false);client.keyboardHandler.setClipboard(clipboard);
                 for(String name:List.of("ci-legacy-upgrade","ci-upgraded"))if(nova.profileFeatures().list().contains(name))nova.profileFeatures().delete(name);
             });
         }
@@ -1302,6 +1367,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 for(String id:TelemetryModules.IDS)check(modules().state(id)==ModuleRegistry.State.DISABLED,"actual disconnect disables telemetry "+id);
                 check(modules().state("camera-comfort")==ModuleRegistry.State.DISABLED && !NovaRendering.suppressHurt() && !NovaRendering.suppressBob(),"actual disconnect clears camera comfort gates");
                 check(nova.telemetryFeatures().statusLines().isEmpty() && nova.telemetryFeatures().tntSamples().isEmpty() && nova.telemetryFeatures().breakLines().isEmpty(),"actual disconnect clears telemetry data");
+                check(nova.utilityFeatures().respawns().entries().isEmpty(),"actual PLAY disconnect clears retained real respawn attempt coordinates");
                 check(!nova.waypointFeatures().ready(),"actual PLAY disconnect makes navigation unavailable");
                 check(!nova.waypointFeatures().accepts(disconnectObservation),"actual PLAY disconnect invalidates captured observation session token");
                 check(nova.waypointFeatures().book().points().isEmpty(),"actual PLAY disconnect clears all waypoint coordinates");

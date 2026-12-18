@@ -66,17 +66,17 @@ public final class ProfileContracts {
         fixture.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("sound-detector","Sound","Sound",Category.WORLD,List.of(hud,x,y,rows,direction,coords,range));}});
         var budding=Setting.flag("budding","Budding",true);var clusters=Setting.flag("clusters","Clusters",true);var buds=Setting.flag("buds","Buds",false);var outlines=Setting.flag("outlines","Outlines",true);var storage=Setting.flag("storage","Storage",false);var ores=Setting.flag("ores","Ores",false);var spawners=Setting.flag("spawners","Spawners",false);
         fixture.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("amethyst-scanner","Amethyst","Amethyst",Category.UTILITY,List.of(budding,clusters,buds,outlines,storage,ores,spawners));}});
-        var creative=Setting.flag("creative","Creative",false);var focused=Setting.flag("only-focused","Focused",true);
+        var creative=Setting.flag("creative","Creative",false);var focused=Setting.flag("only-focused","Focused",true);var death=Setting.flag("death-waypoint","Death",false);
         fixture.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("auto-tool","Tool","Tool",Category.PLAYER,List.of(creative));}});
-        fixture.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("auto-respawn","Respawn","Respawn",Category.PLAYER,List.of(focused));}});
+        fixture.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("auto-respawn","Respawn","Respawn",Category.PLAYER,List.of(focused,death));}});
         var chat=Setting.flag("chat","Chat",true);var boss=Setting.flag("boss-bars","Boss",true);var messages=Setting.flag("messages","Messages",true);var nova=Setting.flag("nova-hud","Nova",true);
         fixture.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("hud-privacy","Privacy","Rendering only",Category.VISUAL,List.of(chat,boss,messages,nova));}});
         var emptyHotbar=Setting.flag("empty-hotbar","Empty",false);var offhand=Setting.flag("offhand-stacks","Offhand",false);
         fixture.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("auto-replenish","Refill","Refill",Category.PLAYER,List.of(emptyHotbar,offhand));}});
         var defaults=ProfileCodec.decode(manager.snapshot());
-        var optional=new java.util.TreeSet<String>();for(String key:defaults.keySet())if(key.startsWith("setting.sound-detector.") && !key.endsWith(".range") || key.startsWith("setting.amethyst-scanner.") || key.equals("setting.auto-tool.creative") || key.equals("setting.auto-respawn.only-focused") || key.startsWith("setting.hud-privacy.") || key.startsWith("setting.auto-replenish."))optional.add(key);
-        check(optional.size()==21);
-        emptyHotbar.set(true);offhand.set(true);storage.set(true);ores.set(true);spawners.set(true);hud.set(false);x.set(12d);rows.set(6);buds.set(true);focused.set(false);chat.set(false);boss.set(false);messages.set(false);nova.set(false);fixture.flag.set(true);var current=manager.snapshot();
+        var optional=new java.util.TreeSet<String>();for(String key:defaults.keySet())if(key.startsWith("setting.sound-detector.") && !key.endsWith(".range") || key.startsWith("setting.amethyst-scanner.") || key.equals("setting.auto-tool.creative") || key.equals("setting.auto-respawn.only-focused") || key.equals("setting.auto-respawn.death-waypoint") || key.startsWith("setting.hud-privacy.") || key.startsWith("setting.auto-replenish."))optional.add(key);
+        check(optional.size()==22);
+        death.set(true);emptyHotbar.set(true);offhand.set(true);storage.set(true);ores.set(true);spawners.set(true);hud.set(false);x.set(12d);rows.set(6);buds.set(true);focused.set(false);chat.set(false);boss.set(false);messages.set(false);nova.set(false);fixture.flag.set(true);var current=manager.snapshot();
         check(hud.initialValue() && x.initialValue()==100 && rows.initialValue()==4 && !buds.initialValue() && focused.initialValue());
         check(!hud.value() && x.value()==12 && rows.value()==6 && buds.value() && !focused.value());
         for(String key:optional){
@@ -105,7 +105,7 @@ public final class ProfileContracts {
         }
         var old=new java.util.TreeMap<>(defaults);optional.forEach(old::remove);old.put("setting.example.count","i:9");old.put("favorite.auto-tool","b:true");
         String text=new String(ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);var staged=manager.prepareUpgrade(text);
-        check(staged.additions().size()==21);
+        check(staged.additions().size()==22);
         try{staged.additions().clear();throw new AssertionError("Mutable additions");}catch(UnsupportedOperationException expectedImmutable){checks++;}
         check(Arrays.equals(current,manager.snapshot()));
         manager.writeTransfer("upgraded",staged);var expected=new java.util.TreeMap<>(old);for(var addition:staged.additions())expected.put(addition.key(),addition.encodedDefault());

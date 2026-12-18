@@ -21,7 +21,7 @@ public final class ProfileManager {
         "setting.amethyst-scanner.budding","setting.amethyst-scanner.clusters","setting.amethyst-scanner.buds","setting.amethyst-scanner.outlines",
         "setting.amethyst-scanner.storage","setting.amethyst-scanner.ores","setting.amethyst-scanner.spawners",
         "setting.auto-replenish.empty-hotbar","setting.auto-replenish.offhand-stacks",
-        "setting.auto-tool.creative","setting.auto-respawn.only-focused",
+        "setting.auto-tool.creative","setting.auto-respawn.only-focused","setting.auto-respawn.death-waypoint",
         "setting.hud-privacy.chat","setting.hud-privacy.boss-bars","setting.hud-privacy.messages","setting.hud-privacy.nova-hud");
     private static final List<String> TIMER_KEYS=List.of("timer.duration-a","timer.duration-b","timer.duration-c");
     public ProfileManager(ModuleRegistry modules,ProgressTimerModule timers,Set<String> favorites,ProfileStore store){

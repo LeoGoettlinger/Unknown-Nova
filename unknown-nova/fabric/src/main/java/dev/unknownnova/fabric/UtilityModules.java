@@ -19,6 +19,9 @@ final class UtilityModules {
     private final Minecraft mc = Minecraft.getInstance();
     private final ModuleRegistry registry;
     private final Outline outline;
+    private final dev.unknownnova.core.features.combined.RespawnHistory respawns=new dev.unknownnova.core.features.combined.RespawnHistory();
+    dev.unknownnova.core.features.combined.RespawnHistory respawns(){return respawns;}
+    static dev.unknownnova.core.features.combined.RespawnHistory currentRespawns(){return java.util.Objects.requireNonNull(renderOwner,"Nova utilities not initialized").respawns;}
     private int toolSwitches,toolRestores,respawnRequests;
     int toolSwitches(){return toolSwitches;}int toolRestores(){return toolRestores;}int respawnRequests(){return respawnRequests;}
     private static volatile UtilityModules renderOwner;
@@ -28,8 +31,8 @@ final class UtilityModules {
         outline = new Outline(); registry.register(outline);
     }
     void installRendering() { renderOwner = this; }
-    void closeRendering() { if (renderOwner == this) renderOwner = null; }
-    void worldChanged() { for (String id : IDS) if (registry.state(id) == ModuleRegistry.State.ENABLED) registry.disable(id); }
+    void closeRendering() { respawns.clear();if (renderOwner == this) renderOwner = null; }
+    void worldChanged() { respawns.clear();for (String id : IDS) if (registry.state(id) == ModuleRegistry.State.ENABLED) registry.disable(id); }
     static boolean shouldOutline(Entity entity) {
         UtilityModules owner = renderOwner;
         if (owner == null || !owner.outline.enabled || owner.mc.player == null || entity==null || entity.level() != owner.mc.level) return false;
@@ -109,19 +112,33 @@ final class UtilityModules {
     }
     private final class AutoRespawn extends Base {
         private final Setting<Double> delay;
-        private final Setting<Boolean> focused;
+        private final Setting<Boolean> focused,deathWaypoint;
+        private LocalPlayer capturedPlayer;
+        private net.minecraft.client.multiplayer.ClientLevel capturedWorld;
+        private dev.unknownnova.core.features.combined.WaypointBook.Draft captured;
         private final FeatureRules.RespawnGate gate = new FeatureRules.RespawnGate();
-        AutoRespawn() { this(Setting.decimal("delay-ticks","Verzögerung in Ticks",20,0,200),Setting.flag("only-focused","Nur bei aktivem Spielfenster",true)); }
-        AutoRespawn(Setting<Double> delay,Setting<Boolean> focused) {
-            super("auto-respawn","Auto Respawn","Ein automatischer Versuch pro beobachtetem Tod, erst nach ununterbrochener Wartezeit. Kein Hardcore-Respawn, keine Tod-Wegpunkte/Chatbefehle.",Category.PLAYER,delay,focused);this.delay=delay;this.focused=focused;
+        AutoRespawn() { this(Setting.decimal("delay-ticks","Verzögerung in Ticks",20,0,200),Setting.flag("only-focused","Nur bei aktivem Spielfenster",true),Setting.flag("death-waypoint","Tod-Wegpunkt vor Auto-Respawn",false)); }
+        AutoRespawn(Setting<Double> delay,Setting<Boolean> focused,Setting<Boolean> deathWaypoint) {
+            super("auto-respawn","Auto Respawn","Ein lokaler Versuch pro beobachtetem Tod; RAM-Verlauf und optional Tod-Wegpunkt ohne Zielwahl. Kein Hardcore-Respawn oder Servererfolgsversprechen.",Category.PLAYER,delay,focused,deathWaypoint);this.delay=delay;this.focused=focused;this.deathWaypoint=deathWaypoint;
         }
         public void onTick() {
             boolean dead=mc.player!=null && mc.player.isDeadOrDying();
+            if(!dead){capturedPlayer=null;capturedWorld=null;captured=null;}
+            else if(capturedPlayer!=mc.player){
+                capturedPlayer=mc.player;capturedWorld=mc.level;captured=null;
+                if(mc.level!=null)try{captured=dev.unknownnova.core.features.combined.WaypointBook.observed("Tod",mc.level.dimension().identifier().toString(),mc.player.getX(),mc.player.getY(),mc.player.getZ());}
+                catch(IllegalArgumentException unavailable){/* Log unavailable, never invent/clamp a location. */}
+            }
             boolean eligible=FeatureRules.respawnContext(mc.player!=null && mc.level!=null,dead,mc.player!=null && mc.player.isSpectator(),
                 mc.gui.screen() instanceof DeathScreen,mc.level!=null && mc.level.getLevelData().isHardcore(),mc.isWindowActive(),focused.value());
-            if(gate.tick(mc.player,mc.gui.screen(),dead,eligible,(int)Math.round(delay.value()))){mc.player.respawn();respawnRequests++;mc.gui.setScreen(null);}
+            if(gate.tick(mc.player,mc.gui.screen(),dead,eligible,(int)Math.round(delay.value()))){
+                var navigation=WaypointService.current();
+                var point=capturedWorld==mc.level && navigation.ready()?captured:null;
+                respawns.record(point,deathWaypoint.value(),navigation.book());
+                respawnRequests++;mc.player.respawn();mc.gui.setScreen(null);
+            }
         }
-        public void onDisable() { gate.reset(); super.onDisable(); }
+        public void onDisable() { gate.reset();capturedPlayer=null;capturedWorld=null;captured=null;super.onDisable(); }
     }
     private static final class Outline extends Base {
         private final Setting<Double> range;

@@ -14,6 +14,11 @@ def module(path,name):
 impact=module('.github/scripts/ci_impact.py','impact')
 runner=module('unknown-nova/tools/run-core-contracts.py','core_runner')
 class ImpactContracts(unittest.TestCase):
+    def test_respawn_history_uses_combined_contracts_and_consumers(self):
+        plan=impact.select(['unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/RespawnHistory.java'])
+        self.assertEqual(plan['contracts'],['CombinedContracts'])
+        self.assertTrue(plan['runtime_world'])
+
     def selected(self,*paths,flags):
         plan=impact.select(paths)
         self.assertEqual({key for key in impact.FLAGS if plan[key]},set(flags),plan)

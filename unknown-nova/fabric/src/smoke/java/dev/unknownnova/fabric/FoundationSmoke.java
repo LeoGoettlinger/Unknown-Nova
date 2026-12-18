@@ -134,10 +134,10 @@ public final class FoundationSmoke implements ClientModInitializer {
         byte[] initial=manager.snapshot();
         try{
             manager.save("current",false);var old=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));
-            for(String key:List.of("setting.sound-detector.hud","setting.sound-detector.x-percent","setting.sound-detector.y-percent","setting.sound-detector.hud-rows","setting.sound-detector.direction","setting.sound-detector.coordinates","setting.amethyst-scanner.budding","setting.amethyst-scanner.clusters","setting.amethyst-scanner.buds","setting.amethyst-scanner.outlines","setting.amethyst-scanner.storage","setting.amethyst-scanner.ores","setting.amethyst-scanner.spawners","setting.auto-tool.creative","setting.auto-respawn.only-focused","setting.auto-replenish.empty-hotbar","setting.auto-replenish.offhand-stacks","setting.hud-privacy.chat","setting.hud-privacy.boss-bars","setting.hud-privacy.messages","setting.hud-privacy.nova-hud"))if(old.remove(key)==null)throw new IllegalStateException("Installed upgrade field missing");
+            for(String key:List.of("setting.sound-detector.hud","setting.sound-detector.x-percent","setting.sound-detector.y-percent","setting.sound-detector.hud-rows","setting.sound-detector.direction","setting.sound-detector.coordinates","setting.amethyst-scanner.budding","setting.amethyst-scanner.clusters","setting.amethyst-scanner.buds","setting.amethyst-scanner.outlines","setting.amethyst-scanner.storage","setting.amethyst-scanner.ores","setting.amethyst-scanner.spawners","setting.auto-tool.creative","setting.auto-respawn.only-focused","setting.auto-respawn.death-waypoint","setting.auto-replenish.empty-hotbar","setting.auto-replenish.offhand-stacks","setting.hud-privacy.chat","setting.hud-privacy.boss-bars","setting.hud-privacy.messages","setting.hud-privacy.nova-hud"))if(old.remove(key)==null)throw new IllegalStateException("Installed upgrade field missing");
             String text=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);
             java.nio.file.Files.writeString(root.resolve("profiles/legacy.nova-profile"),text);
-            for(String key:List.of("empty-hotbar","offhand-stacks"))setSetting("auto-replenish",key,true);setSetting("sound-detector","x-percent",17d);for(String key:List.of("storage","ores","spawners"))setSetting("amethyst-scanner",key,true);byte[] current=manager.snapshot();
+            setSetting("auto-respawn","death-waypoint",true);for(String key:List.of("empty-hotbar","offhand-stacks"))setSetting("auto-replenish",key,true);setSetting("sound-detector","x-percent",17d);for(String key:List.of("storage","ores","spawners"))setSetting("amethyst-scanner",key,true);byte[] current=manager.snapshot();
             var transfer=new ProfileTransferScreen(workspace,manager,"legacy");client.gui.setScreen(transfer);
             transfer.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).filter(box->box.getMessage().getString().startsWith("Neues Zielprofil")).findFirst().orElseThrow().setValue("upgraded");
             client.keyboardHandler.setClipboard(text);press(transfer,"Import prüfen");
@@ -147,6 +147,7 @@ public final class FoundationSmoke implements ClientModInitializer {
             press(review,">");press(review,"<");client.keyboardHandler.setClipboard("changed after capture");press(review,"Neu speichern");
             var exported=dev.unknownnova.core.profiles.ProfileCodec.decode(manager.exportText("upgraded").getBytes(java.nio.charset.StandardCharsets.US_ASCII));
             if(!exported.get("setting.sound-detector.x-percent").equals("d:100.0") || !java.util.Arrays.equals(current,manager.snapshot()) || button(review,"Neu speichern").active)throw new IllegalStateException("Upgrade must use built-in defaults, not current settings or later clipboard, and never apply");
+            if(!exported.get("setting.auto-respawn.death-waypoint").equals("b:false"))throw new IllegalStateException("Death waypoint upgrade must use built-in false without applying");
             for(String key:List.of("empty-hotbar","offhand-stacks"))if(!exported.get("setting.auto-replenish."+key).equals("b:false"))throw new IllegalStateException("Replenish upgrade default must stay false, not current enabled mode");
             for(String key:List.of("storage","ores","spawners"))if(!exported.get("setting.amethyst-scanner."+key).equals("b:false"))throw new IllegalStateException("Scanner upgrade default must stay false, not current enabled selector");
             if(!java.nio.file.Files.readString(root.resolve("profiles/legacy.nova-profile")).equals(text))throw new IllegalStateException("Upgrade modified source file");
@@ -161,7 +162,7 @@ public final class FoundationSmoke implements ClientModInitializer {
             String saved=manager.exportText("upgraded");press(transfer,"Kopie prüfen");var exists=(ProfileUpgradeScreen)client.gui.screen();press(exists,"Neu speichern");
             if(!manager.exportText("upgraded").equals(saved) || button(exists,"Neu speichern").active)throw new IllegalStateException("Upgrade replaced existing file or retained failed confirmation");
             for(String id:IDS)if(modules.state(id)!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Upgrade activated module");
-            System.out.println("UNKNOWN_NOVA_PROFILE_UPGRADE_SCREEN_PASS: strict path unchanged, explicit 21-field captured additive review/paging, built-in not current defaults, clipboard replacement ignored, create-only save/source unchanged, resize/removal/reopen/existing-target one-shot rejection; no activation, physical clipboard or OS proof");
+            System.out.println("UNKNOWN_NOVA_PROFILE_UPGRADE_SCREEN_PASS: strict path unchanged, explicit 22-field captured additive review/paging, built-in not current defaults, clipboard replacement ignored, create-only save/source unchanged, resize/removal/reopen/existing-target one-shot rejection; no activation, physical clipboard or OS proof");
         }finally{
             client.gui.setScreen(workspace);manager.apply(initial);client.keyboardHandler.setClipboard(clipboard);
             try(var paths=java.nio.file.Files.walk(root)){for(var path:paths.sorted(java.util.Comparator.reverseOrder()).toList())java.nio.file.Files.deleteIfExists(path);}
@@ -331,7 +332,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     phase=-1;screen=null;return; // Vanilla first-start onboarding may replace a screen.
                 }
                 if(frames<30)return;
-                if(screen instanceof ModuleSettingsScreen || screen instanceof ObservationScreen || screen instanceof ProfileTransferScreen || screen instanceof WaypointScreen || screen instanceof SoundRulesScreen || screen instanceof SoundHistoryScreen || screen instanceof ProfileUpgradeScreen || screen instanceof WaypointEntryScreen || screen instanceof WaypointTransferScreen){
+                if(screen instanceof ModuleSettingsScreen || screen instanceof ObservationScreen || screen instanceof ProfileTransferScreen || screen instanceof WaypointScreen || screen instanceof SoundRulesScreen || screen instanceof SoundHistoryScreen || screen instanceof ProfileUpgradeScreen || screen instanceof WaypointEntryScreen || screen instanceof WaypointTransferScreen || screen instanceof RespawnHistoryScreen){
                     var widgets=screen.children().stream().filter(net.minecraft.client.gui.components.AbstractWidget.class::isInstance).map(net.minecraft.client.gui.components.AbstractWidget.class::cast).toList();
                     for(int i=0;i<widgets.size();i++){
                         var a=widgets.get(i);if(!a.visible)continue;
@@ -467,6 +468,18 @@ public final class FoundationSmoke implements ClientModInitializer {
                     var navigation=new WaypointScreen(workspace,nova.waypointFeatures());client.gui.setScreen(navigation);press(navigation,"Transfer");screen=client.gui.screen();
                     if(!(screen instanceof WaypointTransferScreen) || button(screen,"Import prüfen").active || button(screen,"Export prüfen").active || button(screen,"Bestätigen").active || !nova.waypointFeatures().book().points().isEmpty())throw new IllegalStateException("Waypoint transfer no-world suppression");
                     System.out.println("UNKNOWN_NOVA_WAYPOINT_EXCHANGE_SCREEN_PASS: actual navigation to five bounded coordinate fields and captured transfer preview, no-world preparation/confirmation disabled, no clipboard read or mutation on open; synthetic input not physical OS approval");phase++;
+                }else if(phase==33){
+                    stage="respawn-attempt-history-no-world";
+                    var definition=modules.definitions().stream().filter(d->d.id().equals("auto-respawn")).findFirst().orElseThrow();
+                    var settings=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(settings);
+                    // Reach option on its ordinary settings page, without enabling module.
+                    boolean found=false;for(int page=0;page<3;page++){
+                        if(settings.children().stream().filter(Button.class::isInstance).map(Button.class::cast).anyMatch(b->b.getMessage().getString().equals("Tod-Wegpunkt vor Auto-Respawn: false"))){press(settings,"Tod-Wegpunkt vor Auto-Respawn: false");press(settings,"Tod-Wegpunkt vor Auto-Respawn: true");found=true;break;}press(settings,">");
+                    }
+                    if(!found)throw new IllegalStateException("Death waypoint default-off control inaccessible");
+                    press(settings,"Respawn-Verlauf");screen=client.gui.screen();
+                    if(!(screen instanceof RespawnHistoryScreen) || !nova.utilityFeatures().respawns().entries().isEmpty() || nova.utilityFeatures().respawnRequests()!=0 || !nova.waypointFeatures().book().points().isEmpty())throw new IllegalStateException("No-world history must stay empty and passive");
+                    System.out.println("UNKNOWN_NOVA_RESPAWN_HISTORY_SCREEN_PASS: native paged default-off death waypoint toggle/restore and history navigation, empty no-world log and no respawn/point mutation; local attempts not server acknowledgements");phase++;
                 }else{
                     stage="no-world-feature-lifecycle";
                     for(String id:IDS){
@@ -521,7 +534,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: nineteen canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
                     System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: nineteen canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, thirty-four themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, thirty-five themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);
