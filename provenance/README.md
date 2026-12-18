@@ -1,3 +1,21 @@
+# Aktuelle Respawn-Erweiterung: lokaler Verlauf und optionaler Tod-Wegpunkt
+
+[respawn-history.json](respawn-history.json) beschreibt die eigene Erweiterung
+des bestehenden Auto Respawn: maximal 16 RAM-Versuche, unveränderter Gate-Pfad,
+default-off vor Anforderung angehängter Todpunkt, keine Zielwahl/Überschreibung,
+native explizite Verlauf-/Clipboard-/bestätigte Wegpunktaktionen und 22 bekannte
+optionale Profilergänzungen. Kein Servererfolgs-/Todesursachen-/Killernachweis;
+Koordinaten-Screens nicht durch HUD Privacy verdeckt. Lokale 91 Quell-/41
+CI-Auswahltests grün. [CI 50396525086](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50396525086)
+alle 9 ausgewählten Jobs grün: 3405 Combined-/316 Profilverträge, beide Builds,
+je 35 native Screens × 30 Frames / 746 Welt-Assertions, beide Linux-Launcher→Welt-
+und netzwerkisolierten Offline-Neustartpfade; unbetroffene Distribution übersprungen.
+Historische
+Donorquellen/-Hashes in combined-features.json bleiben erhalten; keine neuen
+Donorarchive oder Frameworks. Gesamtes Produkt/Launcher weiter unvollständig.
+
+---
+
 # Aktuelle Inventar-Erweiterung: zwei optionale Replenish-Modi
 
 [replenish-modes.json](replenish-modes.json) dokumentiert die eigene Erweiterung

@@ -24,7 +24,7 @@
   "partial_modules": [
     "sprint",
     "auto-tool (guarded base-speed hotbar selection, durability/drop-tier gates, manual lease across misses and optional restoration)",
-    "auto-respawn (focus-aware delayed one attempt per observed player death; no hardcore/world death waypoint modes)",
+    "auto-respawn (focus-aware delayed one local attempt per observed player death, bounded16 RAM attempt history and default-off append-only death waypoint; no hardcore/commands/server-success inference)",
     "progress-bar (timers, manual milestones/counter, deferred percentage editor and shared six-card grid/magnetic placement)",
     "fullbright (gamma only)",
     "name-hider / hotbar-privacy (seven-selectable vanilla/Nova HUD render gates only; no world names/hands/inventory/text redaction)",
@@ -92,7 +92,8 @@
     "session waypoints: five-field absolute manual coordinate entry, immutable book/revision-bound append plan and strict32KiB/64point Unicode Nova clipboard exchange with explicit capture/preview/confirmation; no overwrite/auto-route/teleport/profile or file persistence",
     "captured Amethyst result and positioned Sound history row → shared five-field waypoint entry; explicit check/confirm and append-only, floored block coordinates, owner/PLAY/world-bound capture, source-stale widget rejection and exact filtered parent return; no clipboard/profile IO, new scanner, actor attribution or route activation",
     "unified Block ESP / Amethyst result taxonomy with seven kind filters and existing stable copy/captured waypoint actions; nine paged scanner controls, three default-off family settings and explicit19-known-field profile compatibility, same scanner/registry/renderer/budget",
-    "existing inventory coordinator gains two default-off replenishment modes, strict transient9-slot template lifecycle and manual drop/hand-swap guards for both inventory modules; native paged options/warning and explicit21-known-field built-in-false compatibility, no item data persistence"
+    "existing inventory coordinator gains two default-off replenishment modes, strict transient9-slot template lifecycle and manual drop/hand-swap guards for both inventory modules; native paged options/warning and explicit21-known-field built-in-false compatibility, no item data persistence",
+    "existing Auto Respawn gains bounded16 client-thread RAM local-attempt history and default-off frozen received-death-position waypoint; original gate and19 IDs, collision-free capacity-bounded append without route change, native history/copy/explicit captured waypoint review,22-known-field profile compatibility; no server acknowledgement or fatal-hit attribution"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
   "additional_donor": {

@@ -46,7 +46,8 @@
           "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleAutoRespawn.kt",
           "sha256": "d18674a230b157b448c42f9a615d8bc6c8233b712a9b37d2fc41f40d308b73a8"
         }
-      ]
+      ],
+      "extension": "respawn-history.json: original bounded local attempt history and optional default-off append-only death waypoint; historical initial limits above are not current full subset"
     },
     {
       "id": "player-esp",

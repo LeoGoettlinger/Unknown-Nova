@@ -1,3 +1,55 @@
+# Auto Respawn: lokaler Versuchsverlauf und optionaler Tod-Wegpunkt
+
+**`-` → Auto Respawn → Details → Respawn-Verlauf**. Weiterhin **19 kanonische
+Teileinträge**; kein zweites Respawn-/Wegpunktframework. Die bestehende Wartezeit
+(0–200 Ticks, Standard 20), DeathScreen-/Hardcore-/Spectator- und Fokus-Guards
+bleiben erhalten. **Nur ein lokaler automatischer Versuch pro beobachtetem Tod**,
+keine Chatbefehle und kein Wiederholungsversprechen bei Serverablehnung.
+
+- **RAM-Verlauf mit höchstens 16 Einträgen**, neueste zuerst und paginiert:
+  lokale Anforderung, eingefrorene erste empfangene Totposition und Ergebnis der
+  optionalen Wegpunktanlage. **Kein Servererfolgsnachweis**, keine Todesursache,
+  kein Killernachweis und nicht zwingend die exakte Position des tödlichen Treffers.
+  Manuelles Respawnen vor Ablauf legt weder Verlaufseintrag noch Tod-Wegpunkt an.
+- **Tod-Wegpunkt vor Auto-Respawn** ist **standardmäßig false**. Nur bei einem
+  tatsächlich anstehenden automatischen Versuch: eingefrorene Blockkoordinaten
+  (auch negative Werte abgerundet), eigene Namen `Tod <ID>` mit kollisionsfreiem
+  Suffix, normale 64er-Buchgrenze. Kein Überschreiben und **keine Zielwahl**.
+  Volles Buch/fehlende Position überspringt nur den Punkt, nicht das Respawnen.
+- **Kopieren** und **Wegpunkt …** sind ausdrückliche Aktionen auf dem erfassten
+  Eintrag, keine wandernden Zeilenindizes. Die zweite Aktion öffnet die vorhandene
+  Fünf-Feld-Eingabe: **Prüfen → Bestätigen**, nur anhängen, kein Teleport oder
+  Navigationswechsel. Ein vorher gelöschter/verdrängter Eintrag darf nichts mehr
+  kopieren/vorbereiten; nach Erfassung gilt die bestehende Welt-/Sitzungsbindung.
+- Modul-Aus erhält den Verlauf; **Verlauf leeren**, Welt-/Dimensionswechsel,
+  Disconnect und Clientende verwerfen ihn. Leeren entfernt **keine** bereits
+  unabhängig angelegten Wegpunkte. Diese bleiben nach den bestehenden Regeln bis
+  zum Verbindungsende im RAM. **Koordinaten auf diesen Screens sichtbar** –
+  HUD Privacy verdeckt sie nicht. Keine automatische Datei-/Clipboard-/Chat-Ausgabe.
+- Nur `setting.auto-respawn.death-waypoint` wird ausdrücklich im Profil gespeichert,
+  nie Verlauf oder Koordinaten. Normales Laden/Import bleibt strikt. Ältere eigene
+  Profile über den bestehenden **Kopie prüfen**-Upgradeweg prüfen und unter neuem
+  Namen speichern: jetzt **22 bekannte optionale Ergänzungen**, neuer Wert immer
+  eingebautes `false`, selbst wenn live `true`. Kein Auto-Upgrade/Aktivieren.
+
+**Verifiziert:** [CI 50396525086](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50396525086)
+**alle 9 ausgewählten Jobs grün**: 3.405 reine Combined-/316 Profilverträge,
+beide Zielbuilds/JAR-Grenzen, je **35 native Screens × 30 Frames / 746
+Welt-Assertions** sowie beide Linux-Launcher→Produktionsclient-Weltpfade und
+netzwerkisolierte Offline-Neustarts. Fünf echte Tode im gemeinsamen Fixture:
+manueller Abbruch ohne Eintrag, default-off und eingeschalteter Todpunkt,
+Namenskollision/volles Buch, explizites Kopieren/bestätigte Wegpunktübernahme,
+alte Widgets nach Leeren gesperrt und tatsächlicher Disconnect-Cleanup.
+RAM-Limit/Eviction/Threadbindung werden separat in reinen Verträgen geprüft;
+Server-Lebendigbestätigung ist eine unabhängige Testassertion, **kein Logstatus**.
+Lokal **91 Client-Quell-/41 CI-Auswahltests** grün. Unbetroffene Distribution und
+andere Core-Suiten nicht erneut gestartet; Skips nicht als bestanden gezählt.
+[Herkunft, genaue Semantik und Nachweisstatus](provenance/respawn-history.json).
+Die Gesamtzusammenführung und der Launcher sind **weiter unfertig**; keine
+Produktionsfreigabe, kein Windows-/macOS-/Konto-/Hardware-/Anti-Cheat-Versprechen.
+
+---
+
 # Auto Replenish: Offhand-Stapel und ausdrücklich gewählte Hotbar-Vorlagen
 
 **`-` → Auto Replenish → Details** (bei kleinen Fenstern `<` / `>`).

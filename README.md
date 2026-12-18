@@ -4,6 +4,22 @@
 
 Auf Nutzerwunsch wurden die alte Clientimplementierung samt Assets/Tests und der gemischt hergeleitete Donut-Referenzbaum aus dem aktiven Checkout gelöscht. Der Donut-Quellstand wurde anschließend vom Nutzer erneut als ZIP hochgeladen und liegt nun ausschließlich als geprüfte Referenz vor, nicht als Projektbasis. Git-Historie und bereits veröffentlichte Releases wurden nicht umgeschrieben; sie sind **keine empfohlene Installation des neuen Clients**.
 
+## Aktuell: Auto-Respawn-Verlauf und optionaler Tod-Wegpunkt
+
+Bestehendes Auto Respawn erweitert, kein neues Modul: maximal 16 lokale Versuche
+im RAM; default-off Tod-Wegpunkt vor der normalen Anforderung, kollisionsfreies
+Anhängen ohne Zielwechsel. Native Verlaufsliste mit explizitem Kopieren und
+vorhandener separater Wegpunktprüfung/-bestätigung; Weltwechsel leert Verlauf,
+Modul-Aus erhält ihn. **Versuch ist keine Serverbestätigung**, Position ist die
+erste empfangene Totposition, kein Treffer-/Killernachweis. Neue boolesche
+Profileinstellung mit explizitem 22-Feld-Upgrade; keine Positionspersistenz.
+[CI 50396525086](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50396525086):
+**9 ausgewählte Jobs grün**, 3.405 Combined-/316 Profilverträge, beide Builds,
+je 35 native Screens × 30 Frames / 746 Welt-Assertions, beide Linux-Launcher→Welt-
+und netzwerkisolierte Offline-Neustartpfade. Lokal 91 Quell-/41 CI-Auswahltests grün;
+unbetroffene Distribution nicht erneut gestartet. Keine Gesamtfreigabe.
+[Bedienung/Grenzen](unknown-nova/README.md), [Nachweise](provenance/respawn-history.json).
+
 ## Gesamtstatus: nicht vollständig
 
 **Weder sind Donut, Meteor und LiquidBounce vollständig kombiniert, noch ist der Launcher vollständig fertig oder freigegeben.** 19 kanonische Feature-Implementierungen auf eigener Nova-Basis sind überwiegend Teilumfänge, keine drei vollständig integrierten Clients. Noch große Funktionsblöcke fehlen: [Modul-Arbeitsliste](provenance/module-worklist.json). Der LiquidLauncher-basierte Launcher besitzt eigene implementierte Teilpfade; der neue Linux-Pfad installiert/startet inzwischen beide Zielversionen bis in echte Wegwerf-Welten, aktualisiert einen unveröffentlichten Testdescriptor und startet anschließend netzwerkisoliert offline neu ([10/10 CI-Jobs](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49869170470)). Lokaler CI-Transport und separate Testbegleitmod, keine veröffentlichte Distribution oder Gesamtfreigabe. Windows-/macOS-Spielstarts der neuen Basis, 26.3-Modpacks, echte Konto-/Hardware-/Signierungsabnahmen und weitere Produktfunktionen bleiben offen: [Launcherstatus](launcher/STATUS.md). Grüne Teil-CI ist keine Gesamtfertigmeldung.
