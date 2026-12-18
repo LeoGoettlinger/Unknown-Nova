@@ -106,5 +106,6 @@
     ]
   },
   "transport_cleanup_commit": "991144eb9a2f7ea3d47e2e89c7f8b260b9a2b897",
-  "shared_disconnect_assertion_commit": "b0ab154a6372160d7469eb5b9432cb3d87f0bca3"
+  "shared_disconnect_assertion_commit": "b0ab154a6372160d7469eb5b9432cb3d87f0bca3",
+  "current_extension_notice": "Historical initial waypoint scope/evidence preserved. Current explicit manual absolute coordinates and bounded captured clipboard append/export are in waypoint-exchange.json; old no-exchange/manual-entry limits are historical, RAM/connection lifetime unchanged."
 }

@@ -1,3 +1,79 @@
+# Wegpunkte: absolute Koordinaten und bestätigter Sitzungstransfer
+
+**`-` → Wegpunkte** oder **`/nova waypoints`**. Neben **Hier markieren** (aktueller
+Block mit bewusster Zielwahl) gibt es jetzt **Koordinaten** und **Transfer**.
+Weiterhin **nur RAM pro PLAY-Verbindung**: Dimensionwechsel erhält die Liste,
+Disconnect/Spielende löscht sie. Kein Dateispeichern, Backend oder Servermod.
+
+## Koordinaten
+
+Name, explizite Dimension-ID und **absolute ganzzahlige Block-X/Y/Z** eingeben.
+Die aktuelle Dimension wird beim Öffnen vorgeschlagen, sonst Overworld; keine
+Welt-/Chunk-/Blockprüfung, Netherumrechnung oder Teleportfunktion. Werte müssen
+in **±30.000.000** liegen; Y ist eine gespeicherte Koordinate, **keine Zusicherung
+von Bauhöhe/Erreichbarkeit**. Keine relativen `~`-/`^`-Werte, Kommazahlen,
+Leerzeichen, Pluszeichen oder führenden Nullen. Namen wie bisher 1–32 erlaubte
+Buchstaben/Zahlen/Leerzeichen/`_ . -`, ohne Steuerzeichen; außen getrimmt.
+
+**Prüfen → Bestätigen**: Ein neuer Punkt wird angehängt, vorhandenes Navigationsziel
+bleibt unverändert. Bearbeiten eines Felds verwirft die Freigabe. Ein Name darf
+in derselben Dimension nicht bereits existieren (ohne Beachtung Groß/Klein);
+dieselben Namen in unterschiedlichen Dimensionen sind weiterhin erlaubt.
+
+## Transfer
+
+- **Export prüfen** erfasst **alle** Sitzungspunkte, einschließlich anderer
+  Dimensionen, als Nova-Wegpunkttext. Noch kein Clipboardschreiben. Die paginierte
+  Vorschau zeigt Namen, Dimensionen und Koordinaten. Erst **Bestätigen** ersetzt
+  den lokalen Clipboardinhalt ausdrücklich. Keine Chat-/Cloudübertragung.
+- **Import prüfen** liest Clipboard einmalig auf diesen Klick. Nur eigenes Format
+  `unknown-nova-waypoints` Version 1, UTF-8-kompatibler Text mit LF-Zeilenenden,
+  **1–64 Punkte und maximal 32 KiB**. Pro Zeile Dimension, X, Y, Z und Name durch
+  Tab getrennt; strikte Typ-/Wert-/Strukturprüfung, keine JSON-/Donor-/Dateiimporte.
+  Unicode-Namen bleiben erhalten, kaputte Unicode-Sequenzen werden abgewiesen.
+- Separate **Bestätigung** übernimmt nur die erfassten Daten, nicht später
+  geändertes Clipboard. **Nur anhängen**, nie vorhandene Punkte/Koordinaten
+  ersetzen, kein Import vorhandener IDs, keine automatische Zielwahl und keine
+  Aktivierung von World Info. Neue monoton vergebene IDs, bisheriges Ziel bleibt.
+- Doppelte Namen in gleicher Dimension (auch innerhalb des Imports), nicht
+  passende Werte oder Überschreiten von **64 Punkten insgesamt** lehnen die
+  gesamte Übernahme ab. Keine Teilanwendung, Zahlenkorrektur oder stilles Kürzen.
+- Größen-/Screen-/Fokusänderung, Zurück/Esc, Sessionwechsel und jede Änderung der
+  Buchrevision (auch Zielwahl) verwerfen die Vorschau. Anfügepläne sind zudem an
+  die konkrete Buchinstanz gebunden und können nur einmal erfolgreich gelten.
+  Vor Bestätigung werden Session/Fokus/Revision erneut geprüft. Keine automatische
+  Wiederholung und kein Autotransfer beim Öffnen, Rendern, Tick oder Beenden.
+
+**Koordinaten sind private Daten.** HUD Privacy redigiert keine geöffneten
+Wegpunkt-/Transfer-/Clipboard-Screens oder Texte; Clipboard kann anderen Anwendungen
+zugänglich sein. Nicht als sichere Speicherung/Ende-zu-Ende-Austausch oder
+vollständigen Datenschutzmodus behandeln. Der bestehende Einzelpunkt-Button
+**Ziel kopieren** bleibt unverändert ein direkt bestätigter lokaler Kopierklick.
+
+Keine neuen Modul-/Profilfelder, weiterhin **19 kanonische Teileinträge**.
+Wegpunkte, Zielwahl und Transfer-Vorschauen werden nie in Einstellungsprofilen
+serialisiert. Persistente serverbezogene Bücher, Dateipicker, Teleport, Auto-Walk,
+geteilte Servernavigation und fremde Formate bleiben nicht implementiert.
+
+**Nachgewiesen:** lokal **79 Client-Quell- und 40 CI-Auswahlprüfungen** grün.
+[Gemeinsamer Lauf 50241176778](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50241176778)
+für `aa3d49f`: **alle 9 ausgewählten Jobs erfolgreich**, **23.327 View-Regelassertionen**,
+beide Fabric-/JAR-Builds, je **34 native UI-Screens à 30 Frames und 551 Weltassertionen**,
+beide abhängigen **Launcher-Welt-/Offline-Neustartpfade**. Neue Prüfungen umfassen
+Core-Format-/Kapazitäts-/Stale-/Thread-/Duplikat-/ID-/Unicode-/Atomizitätsverträge,
+native fünf Felder und No-world-Guards, tatsächliche absolute Cross-Dimension-
+Eingabe/Bestätigung, erfassten Clipboard-Export/-Import mit Unicode, spätere
+Clipboardänderung, Duplikat-/Fremdformatablehnung, Resize-/Revisionsabbruch sowie
+unverändertes bestehendes Ziel, Spielerposition, Profile und aktiven World-Info-HUD.
+View-Zahl enthält generierte Policyfälle, nicht so viele Gameplayfälle. Der separate
+Launcher-Workflow `50241176828` prüfte nur die gemeinsame CI-Auswahl; übersprungene
+Frontend-/Drei-OS-/Zielverfügbarkeitsjobs sind kein neuer Produktbeleg.
+Keine physische Clipboard-/Fokus-/Eingabe-/GPU-/Pixelprüfung und keine
+Windows/macOS-/Konto-/Signierungs-/Gesamtfreigabe.
+[Nachweise/Grenzen](../provenance/waypoint-exchange.json).
+
+---
+
 # HUD Privacy: selektive Vanilla- und Nova-Darstellung
 
 **`-` → HUD Privacy → Einstellungen**. Das bestehende Modul erhält vier weitere

@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "implementation_commit": "aa3d49f09f21d5a1d646d45b2d0daa91eba85421",
+  "origin": "Original own Nova bounded clipboard codec and coordinate/transfer screens; no donor code/assets/framework/backend introduced. Existing connection-scoped navigation owner reused.",
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_keys": [],
+  "access": [
+    "minus workspace Wegpunkte → Koordinaten",
+    "minus workspace Wegpunkte → Transfer",
+    "/nova waypoints"
+  ],
+  "semantics": [
+    "Book-owned immutable Draft/Import append plan captures revision, validates capacity and duplicate names (same dimension/case-insensitive), rejects foreign book plans, revalidates before fresh ID allocation and atomic append. Selected route unchanged. Reuse rejected by revision.",
+    "Manual five bounded fields name/dimension/absolute intXYZ, two-step prepare/confirm. Current dimension suggestion only, no target-world/chunk/block validation, Nether scaling, teleport/network command or automatic route choice. All axes±30000000, Y storage not build-height/reachability guarantee.",
+    "Nova-only versioned tab/LF clipboard text, max32768UTF-8bytes/max64points. Strict Unicode encoder rejects malformed surrogate input; bounded read before split, canonical decimal ints, exactly5fields/nonblank lines, required final LF, immutable decoded drafts. No IDs/session/server addresses/activation state encoded.",
+    "Export captures all session points incl cross-dimension and only writes clipboard after separate confirmation. Import reads clipboard once on explicit prepare and commits captured points, not later text. Paged preview has name/dimension/coordinates.",
+    "Create/append only, no overwrite/rename/delete/clear on import. Any duplicate/unknown format/out-of-range/full batch rejected without partial application. No disk/path/file-picker/JSON/donor format/remote import or startup/shutdown auto-transfer.",
+    "Screen/resize/back/removal/focus/session/book-revision changes invalidate approval, including target selection edits. Ready and focus rechecked in confirmation; strict book current/owner enforced.",
+    "Existing PLAY connection lifecycle unchanged: dimension survives, disconnect clears all points and invalidates plans, stable IDs never reused during book lifetime. Profiles/session sound/timers/module activation untouched by exchange.",
+    "Opened coordinate/transfer screens and clipboard expose coordinates; HUD Privacy intentionally does not redact them. No physical clipboard confidentiality/secure storage/sharing guarantee."
+  ],
+  "validation": {
+    "source_tests": 79,
+    "ci_policy_tests": 40,
+    "run": 50241176778,
+    "status": "SUCCESS",
+    "scope": "Waypoint codec/book ViewContracts, both targets/builds/JAR/native34screens and integrated world UI route/profile/position invariants; changed common fixture includes both native launcher production-world/offline restart consumers. Shared CI selector policy only in separate launcher workflow; unrelated frontend/threeOS/CDN/account/distribution not acceptance.",
+    "selected_jobs": 9,
+    "skipped_jobs": [
+      "distribution-smoke (not impacted)"
+    ],
+    "core": {
+      "job": 154954095720,
+      "status": "SUCCESS",
+      "contracts": {
+        "ViewContracts": 23327
+      },
+      "note": "Generated view/navigation/geometry/clipboard cases, not this many gameplay scenarios. No settings/profile schema changed; integration checks profile byte isolation in actual world."
+    },
+    "builds": {
+      "26.2": {
+        "job": 154954413471,
+        "status": "SUCCESS"
+      },
+      "26.3": {
+        "job": 154954413440,
+        "status": "SUCCESS"
+      }
+    },
+    "standalone": {
+      "26.2": {
+        "job": 154954893630,
+        "status": "SUCCESS",
+        "native_screens": 34,
+        "real_frames_per_screen": 30,
+        "world_assertions": 551
+      },
+      "26.3": {
+        "job": 154954893692,
+        "status": "SUCCESS",
+        "native_screens": 34,
+        "real_frames_per_screen": 30,
+        "world_assertions": 551
+      }
+    },
+    "launcher_world": {
+      "26.2": {
+        "job": 154954893676,
+        "status": "SUCCESS",
+        "production_install_and_world_step": "SUCCESS",
+        "offline_restart_world_step": "SUCCESS"
+      },
+      "26.3": {
+        "job": 154954893651,
+        "status": "SUCCESS",
+        "production_install_and_world_step": "SUCCESS",
+        "offline_restart_world_step": "SUCCESS"
+      }
+    },
+    "launcher_policy_workflow": {
+      "run": 50241176828,
+      "status": "SUCCESS",
+      "scope": "Only shared CI selector policy selected; unchanged UI/native platform/target feasibility jobs skipped, not new product evidence."
+    },
+    "evidence_method": "Verified whole run/all9selected job conclusions, read per-target UNKNOWN_NOVA_WAYPOINT_EXCHANGE_SCREEN_PASS, UNKNOWN_NOVA_WAYPOINT_EXCHANGE_WORLD_PASS and native34/world551 totals from annotations, independently checked both launcher production-world and offline restart step success. No skipped or absent output treated as acceptance."
+  },
+  "acceptance_limits": [
+    "No disk persistence, server-address association, automatic matching/navigation, teleport/pathfinding or arbitrary donor/JSON import.",
+    "No physical clipboard/input/focus/GPU/pixel leak audit; generated policy assertions not equivalent gameplay counts.",
+    "Windows/macOS/accounts/signing/full release and complete donor combination remain open."
+  ]
+}
