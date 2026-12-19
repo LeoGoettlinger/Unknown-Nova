@@ -332,7 +332,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     phase=-1;screen=null;return; // Vanilla first-start onboarding may replace a screen.
                 }
                 if(frames<30)return;
-                if(screen instanceof ModuleSettingsScreen || screen instanceof ObservationScreen || screen instanceof ProfileTransferScreen || screen instanceof WaypointScreen || screen instanceof SoundRulesScreen || screen instanceof SoundHistoryScreen || screen instanceof ProfileUpgradeScreen || screen instanceof WaypointEntryScreen || screen instanceof WaypointTransferScreen || screen instanceof RespawnHistoryScreen || screen instanceof SessionTransferScreen || screen instanceof SoundRuleEditScreen){
+                if(screen instanceof ModuleSettingsScreen || screen instanceof ObservationScreen || screen instanceof ProfileTransferScreen || screen instanceof WaypointScreen || screen instanceof SoundRulesScreen || screen instanceof SoundHistoryScreen || screen instanceof ProfileUpgradeScreen || screen instanceof WaypointEntryScreen || screen instanceof WaypointTransferScreen || screen instanceof RespawnHistoryScreen || screen instanceof SessionTransferScreen || screen instanceof SoundRuleEditScreen || screen instanceof ModuleBindingsScreen || screen instanceof ProfileLoadScreen){
                     var widgets=screen.children().stream().filter(net.minecraft.client.gui.components.AbstractWidget.class::isInstance).map(net.minecraft.client.gui.components.AbstractWidget.class::cast).toList();
                     for(int i=0;i<widgets.size();i++){
                         var a=widgets.get(i);if(!a.visible)continue;
@@ -497,6 +497,36 @@ public final class FoundationSmoke implements ClientModInitializer {
                     press(screen,"Höher");press(screen,"Tiefer");
                     if(!model.rules().equals(List.of(rule)) || !nova.soundFeatures().routes().rules().isEmpty())throw new IllegalStateException("No-world priority drafts changed routing");
                     System.out.println("UNKNOWN_NOVA_SESSION_TOOLS_SCREEN_PASS: actual no-world navigation to both definition-only transfers; separate synthetic edit model with three bounded fields and passive priority buttons; no-world import/export/confirm disabled, no auto-activation or physical clipboard proof");phase++;
+                }else if(phase==37){
+                    stage="workspace-state-sort-and-module-bindings";
+                    client.gui.setScreen(workspace);
+                    var search=workspace.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow();search.setValue("Fullbright");
+                    press(workspace,"Status: alle");
+                    if(workspace.children().stream().filter(Button.class::isInstance).map(Button.class::cast).anyMatch(b->b.getMessage().getString().startsWith("Fullbright ·")))throw new IllegalStateException("Enabled-only view leaked disabled module");
+                    press(workspace,"Status: an");
+                    if(!button(workspace,"Fullbright · DISABLED").active)throw new IllegalStateException("Disabled state/search composition");
+                    press(workspace,"Sort: Liste");press(workspace,"Sort: Name");press(workspace,"Sort: ★ zuerst");press(workspace,"Alle Module");search.setValue("");
+                    var bindings=nova.bindingFeatures();for(String id:IDS)if(bindings.bound(id))throw new IllegalStateException("Module hotkey must default unbound");
+                    var key=bindings.mapping("fullbright");var saved=KeyMappingHelper.getBoundKeyOf(key);
+                    try{
+                        key.setKey(KeyMappingHelper.getBoundKeyOf(nova.workspaceBinding()));KeyMapping.resetMapping();
+                        if(!bindings.conflict("fullbright"))throw new IllegalStateException("Vanilla workspace key conflict not detected");
+                        KeyMapping.click(KeyMappingHelper.getBoundKeyOf(key));bindings.tick();
+                        if(key.consumeClick() || modules.state("fullbright")!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("No-world press must drain, never toggle");
+                    }finally{key.setKey(saved);KeyMapping.resetMapping();bindings.worldChanged();}
+                    press(workspace,"Modul-Tasten");screen=client.gui.screen();
+                    if(!(screen instanceof ModuleBindingsScreen) || !button(screen,"Vanilla-Steuerung").active)throw new IllegalStateException("Bindings navigation missing");phase++;
+                }else if(phase==38){
+                    stage="captured-profile-load-review";
+                    var profiles=nova.profileFeatures();profiles.save("ci-native-load-review",false);
+                    try{
+                        screen=new ProfileLoadScreen(workspace,profiles,profiles.prepareLoad("ci-native-load-review"));client.gui.setScreen(screen);
+                        if(!button(screen,"Erfasstes Profil laden").active)throw new IllegalStateException("Valid no-world local review should be available");
+                        modules.enable("fullbright");screen.tick();if(button(screen,"Erfasstes Profil laden").active)throw new IllegalStateException("Busy review enabled");modules.disable("fullbright");
+                        // Reopen after lifecycle change; resize/remove invalidates the old review.
+                        screen=new ProfileLoadScreen(workspace,profiles,profiles.prepareLoad("ci-native-load-review"));client.gui.setScreen(screen);
+                    }finally{profiles.delete("ci-native-load-review");}
+                    System.out.println("UNKNOWN_NOVA_WORKSPACE_TOOLS_SCREEN_PASS: native status/search composition, stable sort controls, all module keys default unbound, Vanilla conflict/draining checks and frozen profile load review; synthetic callbacks not physical input/focus proof");phase++;
                 }else{
                     stage="no-world-feature-lifecycle";
                     for(String id:IDS){
@@ -551,7 +581,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: nineteen canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
                     System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: nineteen canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, thirty-eight themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, forty themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

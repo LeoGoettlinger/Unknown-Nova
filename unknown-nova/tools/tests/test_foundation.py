@@ -291,7 +291,7 @@ class MilestoneFeatureContracts(unittest.TestCase):
 
     def test_editor_preview_and_live_hud_are_in_opt_in_probes(self):
         smoke=(ROOT/'fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['new ProgressScreen(workspace,timers)','new ProgressScreen.Preview(workspace,timers)','thirty-eight themed screens']:
+        for token in ['new ProgressScreen(workspace,timers)','new ProgressScreen.Preview(workspace,timers)','forty themed screens']:
             self.assertIn(token,smoke)
         world=(ROOT/'fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['context.clickScreenButton("Fortschritt")','editor never activates or starts timer','invalid editor counter preserves previous value','preview leaves module disabled','position reset preserves manual progress','actual progress HUD bounds in viewport','progress HUD inherits F1 gate','disabled progress HUD stops extraction','manual progress remains session-only across disconnect']:
@@ -320,7 +320,7 @@ class LocalProfileContracts(unittest.TestCase):
         bootstrap=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/NovaClient.java').read_text()
         for token in ['literal("profiles")','getConfigDir().resolve("unknown-nova/profiles")']:
             self.assertIn(token,bootstrap)
-        for token in ['profiles.load(', 'profiles.save(', 'profiles.list(']:
+        for token in ['profiles.load(', 'profiles.prepareLoad(', 'profiles.save(', 'profiles.list(']:
             self.assertNotIn(token,bootstrap)
         world=(ROOT/'fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['profile save requires second confirmation','profile load requires second confirmation','profile never activates','active-module profile load refused without partial apply','profile delete requires second confirmation','profile roundtrip restores all settings favorites and durations']:
@@ -394,3 +394,31 @@ class EnvironmentFeatureContracts(unittest.TestCase):
         self.assertEqual((ROOT/'LICENSE').read_bytes(),(REPO/'LICENSE').read_bytes())
         self.assertIn('GNU AFFERO GENERAL PUBLIC LICENSE',(ROOT/'LICENSE').read_text())
         self.assertIn('does not relicense donor work',(ROOT/'NOTICE_clients').read_text())
+
+
+class WorkspaceToolsContracts(unittest.TestCase):
+    def test_explicit_profile_review_is_captured_and_one_shot(self):
+        base=ROOT/'fabric/src/main/java/dev/unknownnova/fabric'
+        ui=(base/'ProfileScreen.java').read_text()
+        self.assertIn('profiles.prepareLoad(draft)',ui)
+        self.assertNotIn('profiles.load(',ui)
+        review=(base/'ProfileLoadScreen.java').read_text()
+        for token in ['profiles.applyReview(captured)','!review.current()','!minecraft.isWindowActive()','void removed()','profiles.canApply()']:
+            self.assertIn(token,review)
+        core=(ROOT/'core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
+        for token in ['baseline.clone()','source.clone()','review.used=true','apply(review.source)','List.copyOf(result)']:
+            self.assertIn(token,core)
+
+    def test_hotkeys_use_vanilla_storage_and_workspace_composition(self):
+        base=ROOT/'fabric/src/main/java/dev/unknownnova/fabric'
+        bindings=(base/'ModuleBindings.java').read_text()
+        for token in ['registerKeyMapping','mc.options.keyMappings','while(key.consumeClick())','mc.isWindowActive()','!mc.isPaused()','mc.gui.screen()==null','State.DISABLED','State.ENABLED']:
+            self.assertIn(token,bindings)
+        for token in ['Files.','profiles.load','resetFault(','KeyboardHandler','Serverbound']:
+            self.assertNotIn(token,bindings)
+        for target in ['26.2','26.3']:
+            platform=(ROOT/f'fabric/src/mc{target}/java/dev/unknownnova/fabric/PlatformKeys.java').read_text()
+            self.assertIn('InputConstants.UNKNOWN.getValue()',platform)
+        workspace=(base/'NovaScreen.java').read_text()
+        self.assertIn('WorkspaceQuery.find(',workspace)
+        self.assertIn('shownStates.equals(states())',workspace)

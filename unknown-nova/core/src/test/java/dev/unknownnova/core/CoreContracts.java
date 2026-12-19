@@ -2,6 +2,7 @@ package dev.unknownnova.core;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
 /** Dependency-free executable contracts. No Minecraft/game evidence is implied. */
@@ -18,7 +19,35 @@ public final class CoreContracts {
         public void onTick() { ticks++; if (failTick) throw new IllegalArgumentException("sensitive-message"); }
         public void onDisable() { disabled++; if (failDisable) throw new IllegalArgumentException("sensitive-message"); }
     }
+    private static void workspaceAndPresses(){
+        var gate=new ToggleGate();check(!gate.tick("f6",false,false,true));check(gate.tick("f6",true,true,true));
+        for(int i=0;i<100;i++)check(!gate.tick("f6",true,true,true));
+        check(!gate.tick("f6",false,false,true));check(gate.tick("f6",false,true,true)); // A complete short press between ticks.
+        check(!gate.tick("f6",true,true,false));check(!gate.tick("f6",true,true,true));check(!gate.tick("f6",false,false,true));check(gate.tick("f6",true,true,true));
+        check(!gate.tick("f7",true,true,true));check(!gate.tick("f7",true,true,true));check(!gate.tick("f7",false,false,true));check(gate.tick("f7",true,true,true));
+        gate.reset();check(!gate.tick("f7",true,true,true));check(!gate.tick("f7",false,false,true));check(gate.tick("f7",false,true,true));rejects(()->gate.tick(null,false,false,true));
+        for(int sequence=0;sequence<4096;sequence++){
+            var candidate=new ToggleGate();candidate.tick("key",false,false,true);boolean down=false;int fires=0,transitions=0;
+            for(int i=0;i<12;i++){boolean next=(sequence&(1<<i))!=0;if(next && !down)transitions++;if(candidate.tick("key",next,next,true))fires++;down=next;}
+            check(fires==transitions);
+        }
+        var a=new ModuleDefinition("zeta","Alpha","Tools",Category.VISUAL,List.of(Setting.flag("foo","Größe",false)));
+        var b=new ModuleDefinition("alpha","Alpha","Tools",Category.PLAYER,List.of());var c=new ModuleDefinition("beta","Beta","Tools",Category.VISUAL,List.of());
+        var source=List.of(c,a,b);var favorites=Set.of("beta");
+        for(var first:ModuleRegistry.State.values())for(var second:ModuleRegistry.State.values())for(var third:ModuleRegistry.State.values())for(var filter:WorkspaceQuery.Filter.values())for(var sort:WorkspaceQuery.Sort.values())for(boolean fav:new boolean[]{true,false}){
+            var states=Map.of("zeta",first,"alpha",second,"beta",third);
+            var found=WorkspaceQuery.find(source,"",null,fav,favorites,states,filter,sort);
+            var expected=new ArrayList<ModuleDefinition>();
+            for(var d:source){var state=states.get(d.id());boolean eligible=switch(filter){case ALL->true;case ENABLED->state==ModuleRegistry.State.ENABLED;case DISABLED->state==ModuleRegistry.State.DISABLED;case FAULTED->state==ModuleRegistry.State.FAULTED;};if(eligible && (!fav || favorites.contains(d.id())))expected.add(d);}
+            if(sort!=WorkspaceQuery.Sort.REGISTRY){expected.sort(Comparator.comparing((ModuleDefinition d)->sort==WorkspaceQuery.Sort.FAVORITES && !favorites.contains(d.id())).thenComparing(d->d.title().toLowerCase(Locale.ROOT)).thenComparing(ModuleDefinition::id));}
+            check(found.equals(expected));rejects(()->found.clear());
+        }
+        var states=Map.of("zeta",ModuleRegistry.State.DISABLED,"alpha",ModuleRegistry.State.DISABLED,"beta",ModuleRegistry.State.ENABLED);
+        check(WorkspaceQuery.find(source,"grosse",Category.VISUAL,false,Set.of(),states,WorkspaceQuery.Filter.ALL,WorkspaceQuery.Sort.NAME).equals(List.of(a)));
+        rejects(()->WorkspaceQuery.find(source,"",null,false,Set.of(),Map.of(),WorkspaceQuery.Filter.ALL,WorkspaceQuery.Sort.NAME));
+    }
     public static void main(String[] args) throws Exception {
+        workspaceAndPresses();
         var registry = new ModuleRegistry(); var first = new Probe("first"); var second = new Probe("second");
         registry.register(first); registry.register(second); rejects(() -> registry.register(new Probe("first")));
         check(registry.state("first") == ModuleRegistry.State.DISABLED); registry.tick(); check(first.ticks == 0);

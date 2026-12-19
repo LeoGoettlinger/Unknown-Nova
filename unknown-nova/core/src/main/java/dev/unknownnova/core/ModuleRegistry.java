@@ -20,6 +20,8 @@ public final class ModuleRegistry implements AutoCloseable {
     private final LinkedHashMap<String, Entry> entries = new LinkedHashMap<>();
     private final List<Failure> failures = new ArrayList<>();
     private boolean closed;
+    private long revision;
+    public long revision(){check();return revision;}
     private int callbackDepth;
     @FunctionalInterface private interface Callback { void run() throws Exception; }
     private void call(Callback callback) throws Exception { callbackDepth++; try { callback.run(); } finally { callbackDepth--; } }
@@ -34,6 +36,7 @@ public final class ModuleRegistry implements AutoCloseable {
         var entry = new Entry(module, definition);
         if (entries.size() >= 1024 || entries.putIfAbsent(entry.definition.id(), entry) != null)
             throw new IllegalArgumentException("Duplicate ID or registry full");
+        revision++;
     }
     public List<ModuleDefinition> definitions() { check(); return entries.values().stream().map(e -> e.definition).toList(); }
     private Entry entry(String id) { var result = entries.get(id); if (result == null) throw new IllegalArgumentException("Unknown module"); return result; }
@@ -44,7 +47,7 @@ public final class ModuleRegistry implements AutoCloseable {
         var entry = entry(id);
         if (entry.state == State.ENABLED) return;
         if (entry.state != State.DISABLED) throw new IllegalStateException("Module must be disabled/reset first");
-        entry.state = State.ENABLING; entry.scope = new ModuleScope();
+        revision++; entry.state = State.ENABLING; entry.scope = new ModuleScope();
         try { call(() -> entry.module.onEnable(entry.scope)); entry.state = State.ENABLED; }
         catch (Exception error) { stop(entry, error); }
     }
@@ -57,10 +60,10 @@ public final class ModuleRegistry implements AutoCloseable {
     public void resetFault(String id) {
         mutation(); var entry = entry(id);
         if (entry.state != State.FAULTED) throw new IllegalStateException("No fault to reset");
-        entry.state = State.DISABLED;
+        revision++; entry.state = State.DISABLED;
     }
     private void stop(Entry entry, Exception original) {
-        entry.state = State.DISABLING;
+        revision++; entry.state = State.DISABLING;
         Exception failure = original;
         try { call(entry.module::onDisable); } catch (Exception error) { if (failure == null) failure = error; }
         try { if (entry.scope != null) call(entry.scope::close); } catch (Exception error) { if (failure == null) failure = error; }
@@ -80,7 +83,7 @@ public final class ModuleRegistry implements AutoCloseable {
     @Override public void close() {
         mutation(); if (closed) return;
         // Mark closed first so shutdown callbacks cannot turn other modules back on.
-        closed = true;
+        closed = true; revision++;
         for (var entry : entries.values().stream().toList().reversed()) if (entry.state == State.ENABLED) stop(entry, null);
     }
 }

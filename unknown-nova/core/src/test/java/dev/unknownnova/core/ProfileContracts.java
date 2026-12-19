@@ -19,7 +19,7 @@ public final class ProfileContracts {
         final Setting<Boolean> flag=Setting.flag("flag","Flag",false);
         final Setting<Integer> count=Setting.integer("count","Count",3,0,10);
         final Setting<Double> factor=Setting.decimal("factor","Factor",4,1,16);
-        final Set<String> favorites=new HashSet<>();
+        final Set<String> favorites=new RevisionSet<>();
         final ProfileManager manager;
         Fixture(Path root){
             registry.register(timers);
@@ -28,6 +28,25 @@ public final class ProfileContracts {
         }
     }
     private static byte[] changed(byte[] source,String key,String value){var map=new HashMap<>(ProfileCodec.decode(source));map.put(key,value);return ProfileCodec.encode(map);}
+    private static void loadReviews(Path temp)throws Exception{
+        var f=new Fixture(temp.resolve("load-reviews"));var m=f.manager;byte[] target=m.snapshot();m.save("target",false);
+        f.count.set(9);f.flag.set(true);f.favorites.add("example");byte[] before=m.snapshot();
+        var review=m.prepareLoad("target");check(review.current() && Arrays.equals(before,m.snapshot()) && review.differences().size()==3);
+        check(review.differences().stream().map(ProfileManager.Difference::key).toList().equals(List.of("favorite.example","setting.example.count","setting.example.flag")));
+        try{review.differences().clear();throw new AssertionError("Mutable differences");}catch(UnsupportedOperationException expected){checks++;}rejects(()->new Fixture(temp.resolve("other-load")).manager.applyReview(review));
+        f.count.set(8);f.count.set(9);check(!review.current() && !m.applyReview(review));f.count.set(8);check(!review.current() && !m.applyReview(review) && f.count.value()==8);f.count.set(9);check(!m.applyReview(review));
+        var captured=m.prepareLoad("target");Files.write(temp.resolve("load-reviews/target.nova-profile"),before);
+        check(captured.current() && m.applyReview(captured) && Arrays.equals(target,m.snapshot()) && !m.applyReview(captured));
+        f.count.set(6);var busy=m.prepareLoad("target");f.registry.enable("example");check(!m.canApply());check(!m.applyReview(busy));check(f.count.value()==6 && f.registry.state("example")==ModuleRegistry.State.ENABLED);
+        f.registry.disable("example");check(!m.applyReview(busy));m.save("timer-target",false);
+        var aba=m.prepareLoad("timer-target");f.favorites.add("example");f.favorites.remove("example");check(!aba.current());
+        var lifecycle=m.prepareLoad("timer-target");f.registry.enable("example");f.registry.disable("example");check(!lifecycle.current());
+        var world=m.prepareLoad("timer-target");m.invalidateLoadReviews();check(!world.current());
+        var timers=m.prepareLoad("timer-target");f.timers.timers().start(0);check(!m.canApply());check(!m.applyReview(timers));check(f.timers.timers().running(0));f.timers.timers().pauseAll();
+        var reset=m.prepareLoad("timer-target");check(reset.differences().isEmpty() && m.canApply() && m.applyReview(reset));check(f.timers.timers().remainingMillis(0)==f.timers.timers().durationSeconds(0)*1000L);
+        var wrongThread=m.prepareLoad("timer-target");var failure=new AtomicReference<Throwable>();var worker=new Thread(()->{try{m.applyReview(wrongThread);}catch(Throwable e){failure.set(e);}});worker.start();worker.join();check(failure.get() instanceof IllegalStateException && wrongThread.current());
+        Files.writeString(temp.resolve("load-reviews/bad.nova-profile"),"{}");rejects(()->m.prepareLoad("bad"));check(f.count.value()==6);
+    }
     private static void transfers(Path temp)throws Exception{
         var fixture=new Fixture(temp.resolve("transfers"));var manager=fixture.manager;
         byte[] initial=manager.snapshot();String text=new String(initial,java.nio.charset.StandardCharsets.US_ASCII);
@@ -144,7 +163,7 @@ public final class ProfileContracts {
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
-            transfers(temp);utilityProfiles(temp);upgrades(temp);
+            loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));
             var passive=new Fixture(temp.resolve("passive"));byte[] oldLayout=passive.manager.snapshot();

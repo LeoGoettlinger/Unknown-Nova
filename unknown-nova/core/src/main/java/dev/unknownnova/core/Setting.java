@@ -12,6 +12,8 @@ public final class Setting<T> {
     private final T initial;
     private final Predicate<T> valid;
     private T value;
+    private long revision;
+    public long revision(){check();return revision;}
 
     public Setting(String id, String title, T initial, Predicate<T> valid) {
         this.id = ModuleDefinition.id(id);
@@ -30,7 +32,7 @@ public final class Setting<T> {
         Objects.requireNonNull(candidate);
         if (!valid.test(candidate)) throw new IllegalArgumentException("Invalid setting: " + id);
     }
-    public void set(T candidate) { validate(candidate); value = candidate; }
+    public void set(T candidate) { validate(candidate); if(!Objects.equals(value,candidate))revision++; value = candidate; }
     public void reset() { set(initial); }
     public static Setting<Boolean> flag(String id, String title, boolean initial) {
         return new Setting<>(id, title, initial, v -> true);

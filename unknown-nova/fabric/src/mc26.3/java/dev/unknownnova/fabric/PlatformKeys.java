@@ -6,6 +6,8 @@ import net.minecraft.client.KeyMapping;
 /** 26.3 SDL/scancode adapter; no GLFW dependency. Rebindable in vanilla controls. */
 final class PlatformKeys {
     private PlatformKeys() {}
+    static KeyMapping moduleToggle(String id) { return new KeyMapping("key.unknown-nova.module."+id, InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), KeyMapping.Category.MISC); }
+    static InputConstants.Key bindingKey(int code) { return InputConstants.Type.KEYBOARD.getOrCreate(code); }
     static KeyMapping workspace() { return new KeyMapping("key.unknown-nova.workspace", InputConstants.Type.KEYBOARD, InputConstants.KEY_MINUS, KeyMapping.Category.MISC); }
     static KeyMapping zoom() { return new KeyMapping("key.unknown-nova.zoom", InputConstants.Type.KEYBOARD, InputConstants.KEY_C, KeyMapping.Category.MISC); }
 }

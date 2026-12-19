@@ -14,6 +14,15 @@ public final class ProfileManager {
     private final ProgressTimerModule timers;
     private final Set<String> favorites;
     private final ProfileStore store;
+    private long loadGeneration;
+    /** Invalidate pending local reviews at connection/world lifecycle boundaries. */
+    public void invalidateLoadReviews(){modules.definitions();loadGeneration++;}
+    private List<Long> loadStamp(){
+        var stamp=new ArrayList<Long>();stamp.add(loadGeneration);stamp.add(modules.revision());stamp.add(timers.timers().revision());
+        settings().values().forEach(s->stamp.add(s.revision()));
+        if(favorites instanceof RevisionSet<?> tracked)stamp.add(tracked.revision());
+        return List.copyOf(stamp);
+    }
     /** Explicit additive compatibility only; never arbitrary missing keys/modules or donor imports. */
     private static final Set<String> ADDITIVE_KEYS=Set.of(
         "setting.sound-detector.hud","setting.sound-detector.x-percent","setting.sound-detector.y-percent",
@@ -80,6 +89,36 @@ public final class ProfileManager {
         plan.changes().forEach(Runnable::run);
         for(int i=0;i<durations.length;i++)timers.timers().setDurationSeconds(i,durations[i]);
         favorites.clear();favorites.addAll(plan.favorites());
+    }
+    public record Difference(String key,String before,String after){}
+    /** Captured strict source and current baseline, bound to this manager. No file reread on apply. */
+    public static final class LoadReview {
+        private final ProfileManager owner;private final byte[] baseline,source;
+        private final List<Difference> differences;
+        private final List<Long> stamp;
+        private boolean used;
+        private LoadReview(ProfileManager owner,byte[] baseline,byte[] source){
+            this.owner=owner;this.baseline=baseline.clone();this.source=source.clone();this.stamp=owner.loadStamp();
+            var before=ProfileCodec.decode(baseline);var after=ProfileCodec.decode(source);var result=new ArrayList<Difference>();
+            for(var key:new TreeSet<>(before.keySet()))if(!before.get(key).equals(after.get(key)))result.add(new Difference(key,before.get(key),after.get(key)));
+            differences=List.copyOf(result);
+        }
+        public List<Difference> differences(){return differences;}
+        public boolean current(){owner.modules.definitions();if(!used && (!stamp.equals(owner.loadStamp()) || !Arrays.equals(baseline,owner.snapshot())))used=true;return !used;}
+    }
+    public LoadReview prepareLoad(String source)throws IOException{
+        modules.definitions();var captured=transfer(store.read(source));return new LoadReview(this,snapshot(),captured.bytes);
+    }
+    public boolean canApply(){
+        for(var definition:modules.definitions())if(modules.state(definition.id())!=ModuleRegistry.State.DISABLED)return false;
+        for(int i=0;i<CountdownTimers.COUNT;i++)if(timers.timers().running(i))return false;
+        return true;
+    }
+    /** One-shot, strict and conflict-aware. Busy failures never disable modules or pause timers. */
+    public boolean applyReview(LoadReview review){
+        modules.definitions();if(review==null || review.owner!=this)throw new IllegalArgumentException("Fremde/fehlende Ladeprüfung");
+        boolean current=review.current();review.used=true;if(!current)return false;
+        apply(review.source);return true;
     }
     /** Immutable staged bytes, never a live reference to the clipboard/file or a load request. */
     public record Addition(String key,String encodedDefault) {}

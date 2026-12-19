@@ -41,13 +41,19 @@ final class ProfileScreen extends Screen {
         setInitialFocus(name);
     }
     private void action(String action){
+        if(action.equals("Laden")){
+            armed="";
+            try{minecraft.gui.setScreen(new ProfileLoadScreen(this,profiles,profiles.prepareLoad(draft)));}
+            catch(IllegalArgumentException invalid){notice="Profil ungültig/unpassend · nichts geladen";}
+            catch(java.io.IOException error){notice=ioNotice(error);}
+            return;
+        }
         String token=action+":"+draft;
         if(!armed.equals(token)){armed=token;notice="Nochmals "+action+": "+(action.equals("Alle aus")?"alle Module aus":draft)+(action.equals("Speichern")?" · ersetzt vorhandenes Profil":"");return;}
         armed="";
         try{
             switch(action){
                 case "Speichern" -> {profiles.save(draft,true);notice="Gespeichert: "+draft+". Keine Aktivierungen gespeichert.";}
-                case "Laden" -> {profiles.load(draft);notice="Geladen: "+draft+". Module aus; Timer zurückgesetzt/pausiert.";}
                 case "Löschen" -> {profiles.delete(draft);notice="Gelöscht: "+draft;}
                 case "Alle aus" -> {profiles.disableAll();notice="Module ausgeschaltet. Fehler bleiben bis explizitem Reset erhalten.";}
                 default -> throw new IllegalArgumentException("Unbekannte Aktion");

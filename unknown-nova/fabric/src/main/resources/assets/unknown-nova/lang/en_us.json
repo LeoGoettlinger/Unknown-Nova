@@ -1,1 +1,23 @@
-{"key.unknown-nova.workspace": "Unknown Nova · Open HUD / modules (-)", "key.unknown-nova.zoom": "Unknown Nova · Hold zoom (C)"}
+{
+  "key.unknown-nova.workspace": "Unknown Nova · Open HUD / modules (-)",
+  "key.unknown-nova.zoom": "Unknown Nova · Hold zoom (C)",
+  "key.unknown-nova.module.progress-timers": "Unknown Nova · Toggle: progress-timers",
+  "key.unknown-nova.module.sprint": "Unknown Nova · Toggle: sprint",
+  "key.unknown-nova.module.auto-tool": "Unknown Nova · Toggle: auto-tool",
+  "key.unknown-nova.module.auto-respawn": "Unknown Nova · Toggle: auto-respawn",
+  "key.unknown-nova.module.player-esp": "Unknown Nova · Toggle: player-esp",
+  "key.unknown-nova.module.fullbright": "Unknown Nova · Toggle: fullbright",
+  "key.unknown-nova.module.hud-privacy": "Unknown Nova · Toggle: hud-privacy",
+  "key.unknown-nova.module.auto-totem": "Unknown Nova · Toggle: auto-totem",
+  "key.unknown-nova.module.auto-replenish": "Unknown Nova · Toggle: auto-replenish",
+  "key.unknown-nova.module.zoom": "Unknown Nova · Toggle: zoom",
+  "key.unknown-nova.module.world-info": "Unknown Nova · Toggle: world-info",
+  "key.unknown-nova.module.sound-detector": "Unknown Nova · Toggle: sound-detector",
+  "key.unknown-nova.module.time-changer": "Unknown Nova · Toggle: time-changer",
+  "key.unknown-nova.module.staff-detector": "Unknown Nova · Toggle: staff-detector",
+  "key.unknown-nova.module.amethyst-scanner": "Unknown Nova · Toggle: amethyst-scanner",
+  "key.unknown-nova.module.status-hud": "Unknown Nova · Toggle: status-hud",
+  "key.unknown-nova.module.tnt-timer": "Unknown Nova · Toggle: tnt-timer",
+  "key.unknown-nova.module.break-progress": "Unknown Nova · Toggle: break-progress",
+  "key.unknown-nova.module.camera-comfort": "Unknown Nova · Toggle: camera-comfort"
+}

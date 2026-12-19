@@ -885,6 +885,35 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             });
         }
     }
+    private void testModuleBindings(){
+        stage="module-hotkey-gameplay-and-boundaries";
+        context.runOnClient(client->{
+            var bindings=nova.bindingFeatures();var key=bindings.mapping("fullbright");var other=bindings.mapping("zoom");
+            var original=net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.getBoundKeyOf(key);
+            var otherOriginal=net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.getBoundKeyOf(other);
+            byte[] profile=nova.profileFeatures().snapshot();
+            var assigned=PlatformKeys.bindingKey(com.mojang.blaze3d.platform.InputConstants.KEY_F8);
+            try{
+                key.setKey(assigned);net.minecraft.client.KeyMapping.resetMapping();check(!bindings.conflict("fullbright"),"isolated fixture hotkey has no Vanilla conflict");
+                bindings.worldChanged();key.setDown(false);bindings.tick();bindings.tick();
+                key.setDown(true);net.minecraft.client.KeyMapping.click(assigned);bindings.tick();check(modules().state("fullbright")==ModuleRegistry.State.ENABLED,"fresh gameplay binding toggles module on");
+                for(int i=0;i<12;i++){net.minecraft.client.KeyMapping.click(assigned);bindings.tick();}
+                check(modules().state("fullbright")==ModuleRegistry.State.ENABLED,"held/repeated queued module key cannot oscillate");
+                key.setDown(false);bindings.tick();key.setDown(true);net.minecraft.client.KeyMapping.click(assigned);bindings.tick();check(modules().state("fullbright")==ModuleRegistry.State.DISABLED,"release and fresh press toggles module off");
+                key.setDown(false);bindings.tick();other.setKey(assigned);net.minecraft.client.KeyMapping.resetMapping();check(bindings.conflict("fullbright") && bindings.conflict("zoom"),"duplicate module mappings conflict symmetrically");
+                key.setDown(true);net.minecraft.client.KeyMapping.click(assigned);bindings.tick();check(modules().state("fullbright")==ModuleRegistry.State.DISABLED && modules().state("zoom")==ModuleRegistry.State.DISABLED,"conflict blocks both toggles");
+                other.setKey(otherOriginal);net.minecraft.client.KeyMapping.resetMapping();bindings.tick();check(modules().state("fullbright")==ModuleRegistry.State.DISABLED,"resolving conflict while held never defers activation");
+                key.setDown(false);bindings.tick();client.gui.setScreen(new NovaScreen(modules(),nova.timerFeature(),nova.profileFeatures()));
+                key.setDown(true);net.minecraft.client.KeyMapping.click(assigned);bindings.tick();client.gui.setScreen(null);bindings.tick();check(!key.consumeClick() && modules().state("fullbright")==ModuleRegistry.State.DISABLED,"screen boundary drains presses without replay on return");
+                check(java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()),"Vanilla module bindings stay outside Nova profile schema and bytes");
+                key.setDown(false);bindings.tick();net.minecraft.client.KeyMapping.click(assigned);bindings.worldChanged();bindings.tick();check(modules().state("fullbright")==ModuleRegistry.State.DISABLED,"world boundary drains pending hotkey");
+            }finally{
+                client.gui.setScreen(null);key.setDown(false);other.setDown(false);key.setKey(original);other.setKey(otherOriginal);net.minecraft.client.KeyMapping.resetMapping();bindings.worldChanged();
+                if(modules().state("fullbright")==ModuleRegistry.State.ENABLED)modules().disable("fullbright");if(modules().state("zoom")==ModuleRegistry.State.ENABLED)modules().disable("zoom");
+            }
+        });
+        System.out.println("UNKNOWN_NOVA_MODULE_BINDINGS_WORLD_PASS: real gameplay context with synthetic Vanilla key queue/down flags, fresh toggle/release, repeat suppression, exact mapping conflicts, screen/world drain and unchanged profile bytes; not physical keyboard/OS-focus proof");
+    }
     @Override public void runTest(ClientGameTestContext context){
         this.context=context;
         try{
@@ -903,6 +932,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.waitFor(client->client.player!=null && client.level!=null && client.gui.screen()==null);
                 context.waitTicks(3);
                 context.runOnClient(client->{check(!client.player.isCreative() && !client.player.isSpectator() && client.player.isAlive(),"actual survival fixture");for(var d:modules().definitions())check(modules().state(d.id())==ModuleRegistry.State.DISABLED,"default off on world join: "+d.id());});
+                testModuleBindings();
                 context.runOnClient(client->check(!NovaRendering.suppressHurt() && !NovaRendering.suppressBob(),"camera comfort leaves actual initial world motion vanilla until enabled"));
                 stage="passive-observation-profile-identity-and-loaded-blocks";
                 // Fixture setup only: explicitly load the four test chunks, never in production scanner code.
@@ -1287,23 +1317,23 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     nova.timerFeature().milestones().setBases(0);nova.timerFeature().timers().setDurationSeconds(0,17);NovaScreen.favoriteState().clear();
                     setting("fullbright","gamma",32d);
                 });
-                context.clickScreenButton("Laden");
+                context.clickScreenButton("Laden");context.waitForScreen(ProfileLoadScreen.class);
                 context.runOnClient(client->check(nova.timerFeature().milestones().bases()==0,"profile load requires second confirmation"));
-                context.clickScreenButton("Laden");
+                context.clickScreenButton("Erfasstes Profil laden");
                 context.runOnClient(client->{
                     check(java.util.Arrays.equals(profileSnapshot,nova.profileFeatures().snapshot()),"profile roundtrip restores all settings favorites and durations");
                     check(!nova.timerFeature().timers().running(0) && nova.timerFeature().timers().durationSeconds(0)==3600,"profile timer duration restored paused, never resumed");
                     for(var definition:modules().definitions())check(modules().state(definition.id())==ModuleRegistry.State.DISABLED,"profile never activates "+definition.id());
                     modules().enable("fullbright");nova.timerFeature().milestones().setBases(99);
                 });
-                context.clickScreenButton("Laden");context.clickScreenButton("Laden");
-                context.runOnClient(client->check(modules().state("fullbright")==ModuleRegistry.State.ENABLED && nova.timerFeature().milestones().bases()==99,"active-module profile load refused without partial apply or implicit disable"));
-                context.clickScreenButton("Alle aus");
+                context.clickScreenButton("Zurück");context.clickScreenButton("Laden");context.waitForScreen(ProfileLoadScreen.class);
+                context.runOnClient(client->{check(!client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Erfasstes Profil laden")).findFirst().orElseThrow().active,"busy review confirmation disabled");check(modules().state("fullbright")==ModuleRegistry.State.ENABLED && nova.timerFeature().milestones().bases()==99,"active-module profile load refused without partial apply or implicit disable");});
+                context.clickScreenButton("Zurück");context.clickScreenButton("Alle aus");
                 context.runOnClient(client->check(modules().state("fullbright")==ModuleRegistry.State.ENABLED,"disable all requires explicit second confirmation"));
-                context.clickScreenButton("Alle aus");context.clickScreenButton("Laden");context.clickScreenButton("Laden");
+                context.clickScreenButton("Alle aus");context.clickScreenButton("Laden");context.waitForScreen(ProfileLoadScreen.class);context.clickScreenButton("Erfasstes Profil laden");
                 context.runOnClient(client->check(java.util.Arrays.equals(profileSnapshot,nova.profileFeatures().snapshot()),"profile load succeeds only after explicit module disable"));
                 context.takeScreenshot("nova-local-profiles");
-                context.clickScreenButton("Löschen");
+                context.clickScreenButton("Zurück");context.clickScreenButton("Löschen");
                 context.runOnClient(client->check(nova.profileFeatures().list().contains("ci-profile"),"profile delete requires second confirmation"));
                 context.clickScreenButton("Löschen");
                 context.runOnClient(client->check(!nova.profileFeatures().list().contains("ci-profile"),"confirmed delete removes only test profile"));

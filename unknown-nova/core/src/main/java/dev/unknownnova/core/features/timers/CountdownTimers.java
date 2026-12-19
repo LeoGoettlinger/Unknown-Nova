@@ -9,6 +9,8 @@ import java.util.function.LongSupplier;
  */
 public final class CountdownTimers {
     public static final int COUNT = 3, MAX_SECONDS = 359999;
+    private long revision;
+    public long revision(){check(0);return revision;}
     private final Thread owner = Thread.currentThread();
     private final LongSupplier nanos;
     private final int[] durations = {3600, 3600, 3600};
@@ -28,7 +30,7 @@ public final class CountdownTimers {
             long elapsed = Math.max(0, (nanos.getAsLong() - started[index]) / 1_000_000L);
             // An injected backwards clock must never increase a running countdown.
             remaining[index] = Math.min(remaining[index], Math.max(0, atStart[index] - elapsed));
-            if (remaining[index] == 0) running[index] = false;
+            if (remaining[index] == 0) {running[index] = false; revision++;}
         }
         return remaining[index];
     }
@@ -39,10 +41,10 @@ public final class CountdownTimers {
         remainingMillis(index);
         if (running[index]) return;
         if (remaining[index] == 0) remaining[index] = durations[index] * 1000L;
-        atStart[index] = remaining[index]; started[index] = nanos.getAsLong(); running[index] = true;
+        revision++; atStart[index] = remaining[index]; started[index] = nanos.getAsLong(); running[index] = true;
     }
-    public void pause(int index) { remainingMillis(index); running[index] = false; }
-    public void reset(int index) { check(index); running[index] = false; remaining[index] = durations[index] * 1000L; }
+    public void pause(int index) { remainingMillis(index); if(running[index])revision++; running[index] = false; }
+    public void reset(int index) { check(index); revision++; running[index] = false; remaining[index] = durations[index] * 1000L; }
     public void setDurationSeconds(int index, int seconds) {
         check(index);
         if (seconds < 1 || seconds > MAX_SECONDS) throw new IllegalArgumentException("Duration outside 1..99:59:59");
