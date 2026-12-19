@@ -907,6 +907,12 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 stage="passive-observation-profile-identity-and-loaded-blocks";
                 // Fixture setup only: explicitly load the four test chunks, never in production scanner code.
                 world.getServer().runOnServer(server->{for(int x=-1;x<=0;x++)for(int z=-1;z<=0;z++)server.overworld().getChunk(x,z);});
+                // Disposable classifier fixture, not a natural-growth test: random ticks
+                // can create extra buds on the budding block while slower launcher/UI
+                // screenshots run, invalidating the fixed five/three-kind expectations.
+                // Freeze random block growth BEFORE placing that fixture; keep the exact
+                // scanner assertions, budgets and production world behavior unchanged.
+                world.getServer().runCommand("gamerule minecraft:random_tick_speed 0");
                 world.getServer().runCommand("fill -3 199 -3 3 199 3 minecraft:stone");
                 world.getServer().runCommand("fill -3 200 -3 3 204 3 minecraft:air");
                 world.getServer().runCommand("setblock 1 200 0 minecraft:budding_amethyst");
