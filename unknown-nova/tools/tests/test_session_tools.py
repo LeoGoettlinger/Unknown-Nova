@@ -34,6 +34,9 @@ class SessionToolContracts(unittest.TestCase):
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['testSessionTools(soundProbe)','UNKNOWN_NOVA_SOUND_MANAGEMENT_WORLD_PASS','UNKNOWN_NOVA_WATCH_EXCHANGE_WORLD_PASS','UNKNOWN_NOVA_SESSION_EXCHANGE_BOUNDARY_PASS','real chest now follows higher-priority exact history rule','captured edit confirm rejects intervening structural revision','watch export contains only explicit user inputs','actual PLAY disconnect invalidates captured watch export','actual return dimension transition invalidates prepared watch import','actual dimension transition invalidates prepared sound export','all three session tools leave exact profile bytes']:
             self.assertIn(token,world)
+        stale=world.split('private static void clickSessionButton(')[1].split('private void testSessionTools(')[0]
+        self.assertIn('button.onPress(',stale)
+        self.assertNotIn('button.mouseClicked(',stale)
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
         self.assertIn('UNKNOWN_NOVA_SESSION_TOOLS_SCREEN_PASS',native)
         self.assertIn('thirty-eight themed screens',native)

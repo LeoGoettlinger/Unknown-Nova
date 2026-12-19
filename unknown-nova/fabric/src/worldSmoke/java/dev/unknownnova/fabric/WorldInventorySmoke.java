@@ -287,7 +287,10 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
         return client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals(label)).findFirst().orElseThrow();
     }
     private static void clickSessionButton(net.minecraft.client.gui.components.Button button){
-        button.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(button.getX()+2,button.getY()+2,new net.minecraft.client.input.MouseButtonInfo(0,0)),false);
+        // Invoke the actual native press callback directly, including when a captured old
+        // widget has been disabled. mouseClicked alone may only arm a release-triggered
+        // button and would not exercise the adversarial stale-callback path at all.
+        button.onPress(new net.minecraft.client.input.MouseButtonEvent(button.getX()+2,button.getY()+2,new net.minecraft.client.input.MouseButtonInfo(0,0)));
     }
     private void testSessionTools(PlaybackProbe probe){
         stage="three-session-tools-real-edit-priority-exchange-and-passive-watch-import";
