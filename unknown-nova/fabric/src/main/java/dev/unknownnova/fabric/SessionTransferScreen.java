@@ -78,7 +78,20 @@ final class SessionTransferScreen extends Screen {
         }catch(IllegalArgumentException invalid){discard();notice="Ungültig, doppelt, falscher Typ/Version oder Liste voll";}
         paging();
     }
-    private void paging(){if(previous==null)return;int size=pending==null?0:pending.rows().size();page=Math.max(0,Math.min(page,Math.max(0,(size-1)/rows())));previous.active=page>0;next.active=(page+1)*rows()<size;}
+    /** Wrap captured definitions by actual font width; never hide a long pattern suffix
+     * behind clipping in a confirmation preview. Returned lines are immutable test/read data. */
+    List<String> previewLines(){
+        if(pending==null)return List.of();var result=new ArrayList<String>();
+        for(String line:pending.rows()){
+            while(!line.isEmpty()){
+                String part=font.plainSubstrByWidth(line,Math.max(1,width-24));
+                if(part.isEmpty())part=line.substring(0,1);
+                result.add(part);line=line.substring(part.length());
+            }
+        }
+        return List.copyOf(result);
+    }
+    private void paging(){if(previous==null)return;int size=previewLines().size();page=Math.max(0,Math.min(page,Math.max(0,(size-1)/rows())));previous.active=page>0;next.active=(page+1)*rows()<size;}
     private void guard(){
         if(pending!=null && (!current() || !minecraft.isWindowActive())){discard();notice="Vorschau verworfen · Welt/Liste/Fokus geändert";paging();}
         if(importButton!=null){importButton.active=ready();exportButton.active=ready() && !source.empty();}
@@ -91,7 +104,7 @@ final class SessionTransferScreen extends Screen {
         guard();g.fill(0,0,width,height,0xcc0e0d15);NovaTheme.rounded(g,6,6,width-12,height-12,8,NovaTheme.PANEL);
         g.text(font,font.plainSubstrByWidth("UNKNOWN NOVA / "+source.title(),width-24),12,16,NovaTheme.TEXT);
         g.text(font,font.plainSubstrByWidth(source.warning(),width-24),12,72,0xffffca80);
-        var lines=pending==null?List.<String>of():pending.rows();
+        var lines=previewLines();
         for(int i=page*rows();i<Math.min(lines.size(),(page+1)*rows());i++)g.text(font,font.plainSubstrByWidth(lines.get(i),width-24),12,90+(i%rows())*14,NovaTheme.TEXT);
         g.text(font,"Vorschauzeilen "+lines.size()+" · Seite "+(page+1),100,height-76,NovaTheme.MUTED);
         g.text(font,font.plainSubstrByWidth(notice,width-24),12,height-24,NovaTheme.MUTED);

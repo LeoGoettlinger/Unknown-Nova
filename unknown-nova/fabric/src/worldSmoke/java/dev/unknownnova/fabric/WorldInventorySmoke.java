@@ -336,6 +336,19 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.runOnClient(client->check(client.keyboardHandler.getClipboard().equals(soundWire),"confirmed sound export contains only canonical ordered definitions, no IDs/timing/history"));
             context.clickScreenButton("Import prüfen");check(!waypointConfirm(),"duplicate sound import rejected without overwrite");
             context.runOnClient(client->check(nova.soundFeatures().routes().rules().size()==2,"duplicate sound import is atomic"));
+            var longRules=java.util.stream.IntStream.range(0,6).mapToObj(i->new dev.unknownnova.core.features.combined.SoundRoutes.Draft("minecraft:"+"a".repeat(149)+i,dev.unknownnova.core.features.combined.SoundRoutes.Route.BOTH,30000)).toList();
+            context.runOnClient(client->client.keyboardHandler.setClipboard(dev.unknownnova.core.features.combined.SessionExchange.sounds(longRules)));context.clickScreenButton("Import prüfen");
+            context.runOnClient(client->{
+                var screen=(SessionTransferScreen)client.gui.screen();screen.resize(320,240);
+                check(!waypointConfirmUnsafe(client),"transfer resize cancels captured import before rendering new width");
+            });
+            context.clickScreenButton("Import prüfen");
+            context.runOnClient(client->{
+                var lines=((SessionTransferScreen)client.gui.screen()).previewLines();String combined=String.join("",lines);
+                check(lines.size()>longRules.size()*2 && longRules.stream().allMatch(r->combined.contains(r.pattern())),"actual 320px preview wraps entire 160-character sound patterns instead of hiding suffixes");
+                check(sessionButton(client,">").active && nova.soundFeatures().routes().rules().size()==2,"long sound import preview paginates without mutating live rules");
+            });context.clickScreenButton(">");context.clickScreenButton("<");
+            context.runOnClient(client->{var screen=client.gui.screen();screen.resize(client.getWindow().getGuiScaledWidth(),client.getWindow().getGuiScaledHeight());});check(!waypointConfirm(),"long pattern preview resize invalidates pending import");
             context.clickScreenButton("Export prüfen");context.runOnClient(client->{var screen=client.gui.screen();screen.resize(screen.width,screen.height);});check(!waypointConfirm(),"sound transfer resize discards export bytes");
             context.clickScreenButton("Export prüfen");context.runOnClient(client->{
                 var confirm=sessionButton(client,"Bestätigen");nova.soundFeatures().routes().add("minecraft:changed.fixture",dev.unknownnova.core.features.combined.SoundRoutes.Route.HUD,0);client.keyboardHandler.setClipboard("stale export sentinel");clickSessionButton(confirm);

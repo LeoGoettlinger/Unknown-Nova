@@ -50,6 +50,10 @@ public final class SoundContracts {
             var snapshot=routes.rules();long rev=routes.revision();rejects(()->routes.prepareImport(drafts));check(routes.rules().equals(snapshot) && routes.revision()==rev);
             rejects(()->new SoundRoutes().append(plan));routes.clear();check(!routes.append(plan));
         }
+        for(int length=1;length<=150;length++){
+            var longest=List.of(new SoundRoutes.Draft("minecraft:"+"a".repeat(length),SoundRoutes.Route.BOTH,30000));
+            check(SessionExchange.sounds(SessionExchange.sounds(longest)).equals(longest));
+        }
         String wire="unknown-nova-sound-rules\t1\nminecraft:block.chest.*\tHISTORY\t250\n";
         for(String bad:new String[]{null,"",wire.replace("\t1","\t2"),wire.replace("\n","\r\n"),wire.substring(0,wire.length()-1),wire+"\n",wire.replace("HISTORY","history"),wire.replace("250","030"),wire.replace("250","30001"),wire.replace("250","-1"),wire.replace("minecraft:","MINECRAFT:"),wire.replace("chest.*","chest.*.bad"),wire+"minecraft:block.chest.*\tHUD\t0\n","x".repeat(8193),wire+"é",wire.replace("HISTORY","HIS\u0000TORY"),"unknown-nova-watch\t1\nAlice\n"})rejects(()->SessionExchange.sounds(bad));
         rejects(()->SessionExchange.sounds(List.of()));rejects(()->SessionExchange.sounds(Collections.nCopies(17,new SoundRoutes.Draft("minecraft:a",SoundRoutes.Route.BOTH,0))));
