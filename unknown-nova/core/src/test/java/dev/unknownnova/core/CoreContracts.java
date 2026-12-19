@@ -48,8 +48,24 @@ public final class CoreContracts {
         check(WorkspaceQuery.find(source,"grosse",Category.VISUAL,false,Set.of(),states,WorkspaceQuery.Filter.ALL,WorkspaceQuery.Sort.NAME).equals(List.of(a)));
         rejects(()->WorkspaceQuery.find(source,"",null,false,Set.of(),Map.of(),WorkspaceQuery.Filter.ALL,WorkspaceQuery.Sort.NAME));
     }
+    private static void resetContracts()throws Exception{
+        var registry=new ModuleRegistry();var flag=Setting.flag("flag","Flag",false);var count=Setting.integer("count","Count",5,0,10);
+        registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("reset-test","Reset test","Defaults only",Category.UTILITY,List.of(flag,count));}});
+        flag.set(true);count.set(9);var plan=SettingsReset.prepare(registry,"reset-test");
+        check(plan.current() && plan.allowed() && flag.value() && count.value()==9 && plan.differences().size()==2);
+        rejects(()->plan.differences().clear());check(plan.differences().get(0).before().equals("true") && plan.differences().get(0).after().equals("false"));
+        count.set(8);count.set(9);check(!plan.current() && !plan.apply() && flag.value());
+        var good=SettingsReset.prepare(registry,"reset-test");check(good.apply() && !good.apply() && !flag.value() && count.value()==5 && registry.state("reset-test")==ModuleRegistry.State.DISABLED);
+        check(SettingsReset.prepare(registry,"reset-test").differences().isEmpty());rejects(()->SettingsReset.prepare(registry,"missing"));
+        registry.enable("reset-test");flag.set(true);var busy=SettingsReset.prepare(registry,"reset-test");check(!busy.allowed());rejects(busy::apply);check(flag.value() && registry.state("reset-test")==ModuleRegistry.State.ENABLED);registry.disable("reset-test");check(!busy.apply());
+        var stale=SettingsReset.prepare(registry,"reset-test");registry.enable("reset-test");registry.disable("reset-test");check(!stale.apply());
+        var threadPlan=SettingsReset.prepare(registry,"reset-test");var error=new AtomicReference<Throwable>();var worker=new Thread(()->{try{threadPlan.apply();}catch(Throwable e){error.set(e);}});worker.start();worker.join();check(error.get() instanceof IllegalStateException && threadPlan.current());
+        var invalid=new ModuleRegistry();var accepts=new boolean[]{true};var first=Setting.flag("first","First",false);var second=new Setting<Integer>("second","Second",1,v->v==2 || accepts[0]);
+        invalid.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("invalid","Invalid","Dynamic predicate fixture",Category.UTILITY,List.of(first,second));}});first.set(true);second.set(2);var strict=SettingsReset.prepare(invalid,"invalid");accepts[0]=false;rejects(strict::apply);check(first.value() && second.value()==2 && !strict.apply());
+        var faulty=new ModuleRegistry();faulty.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("faulty","Faulty","Fixture",Category.UTILITY,List.of());}public void onEnable(ModuleScope scope){throw new IllegalStateException("private");}});faulty.enable("faulty");var fault=SettingsReset.prepare(faulty,"faulty");check(!fault.allowed());rejects(fault::apply);check(faulty.state("faulty")==ModuleRegistry.State.FAULTED);
+    }
     public static void main(String[] args) throws Exception {
-        workspaceAndPresses();
+        workspaceAndPresses();resetContracts();
         var registry = new ModuleRegistry(); var first = new Probe("first"); var second = new Probe("second");
         registry.register(first); registry.register(second); rejects(() -> registry.register(new Probe("first")));
         check(registry.state("first") == ModuleRegistry.State.DISABLED); registry.tick(); check(first.ticks == 0);

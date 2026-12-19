@@ -28,6 +28,35 @@ public final class ProfileContracts {
         }
     }
     private static byte[] changed(byte[] source,String key,String value){var map=new HashMap<>(ProfileCodec.decode(source));map.put(key,value);return ProfileCodec.encode(map);}
+    private static void fileReviewsAndComparisons(Path temp)throws Exception{
+        var root=temp.resolve("file-reviews");var f=new Fixture(root);var m=f.manager;byte[] initial=m.snapshot();
+        var save=m.prepareSave("alpha");check(!save.replacing() && !save.deleting() && save.previousBytes()==0 && save.nextBytes()==initial.length && m.list().isEmpty());
+        check(m.commitFileReview(save) && !m.commitFileReview(save) && Arrays.equals(initial,Files.readAllBytes(root.resolve("alpha.nova-profile"))));
+        f.flag.set(true);f.count.set(7);m.save("beta",false);byte[] live=m.snapshot();
+        var compare=m.compareSaved("alpha","beta");check(compare.differences().size()==2 && compare.left().equals("alpha") && compare.right().equals("beta"));
+        check(compare.differences().get(0).key().equals("setting.example.count") && compare.differences().get(0).before().equals("i:3") && compare.differences().get(0).after().equals("i:7"));
+        try{compare.differences().clear();throw new AssertionError("Mutable comparison");}catch(UnsupportedOperationException expected){checks++;}
+        check(m.compareSaved("alpha","alpha").differences().isEmpty());f.count.set(8);m.save("beta",true);check(compare.differences().get(0).after().equals("i:7"));
+        var rewrite=m.prepareSave("alpha");check(rewrite.replacing() && rewrite.differences().size()==2 && !rewrite.deleting());f.count.set(9);f.count.set(8);check(!rewrite.current() && !m.commitFileReview(rewrite) && Arrays.equals(initial,Files.readAllBytes(root.resolve("alpha.nova-profile"))));
+        rewrite=m.prepareSave("alpha");check(m.commitFileReview(rewrite) && Arrays.equals(m.snapshot(),Files.readAllBytes(root.resolve("alpha.nova-profile"))));
+        var changedFile=m.prepareDelete("alpha");Files.setLastModifiedTime(root.resolve("alpha.nova-profile"),java.nio.file.attribute.FileTime.fromMillis(1000));rejects(()->m.commitFileReview(changedFile));check(Files.exists(root.resolve("alpha.nova-profile")) && !m.commitFileReview(changedFile));
+        var identity=m.prepareDelete("alpha");Files.write(root.resolve("replacement"),m.snapshot());Files.move(root.resolve("replacement"),root.resolve("alpha.nova-profile"),StandardCopyOption.REPLACE_EXISTING);rejects(()->m.commitFileReview(identity));check(Files.exists(root.resolve("alpha.nova-profile")));
+        var absent=m.prepareSave("new");m.save("new",false);rejects(()->m.commitFileReview(absent));check(Arrays.equals(m.snapshot(),Files.readAllBytes(root.resolve("new.nova-profile"))));
+        var removed=m.prepareDelete("new");m.delete("new");rejects(()->m.commitFileReview(removed));rejects(()->m.prepareDelete("missing"));
+        m.save("locked",false);var locked=m.prepareDelete("locked");try(var channel=FileChannel.open(root.resolve(".writer-lock"),StandardOpenOption.WRITE);var lock=channel.lock()){rejects(()->m.commitFileReview(locked));}check(m.list().contains("locked") && !m.commitFileReview(locked));
+        Files.writeString(root.resolve("corrupt.nova-profile"),"not a Nova profile");rejects(()->m.compareSaved("alpha","corrupt"));check(m.prepareDelete("corrupt").previousBytes()==18);
+        var corrupt=m.prepareDelete("corrupt");check(m.commitFileReview(corrupt) && !Files.exists(root.resolve("corrupt.nova-profile")));
+        Files.writeString(root.resolve("corrupt.nova-profile"),"bad");var replaceCorrupt=m.prepareSave("corrupt");check(replaceCorrupt.replacing() && replaceCorrupt.differences().isEmpty() && m.commitFileReview(replaceCorrupt));check(m.compareSaved("corrupt","alpha").differences().isEmpty());
+        var foreign=m.prepareDelete("corrupt");rejects(()->new Fixture(temp.resolve("foreign-file")).manager.commitFileReview(foreign));check(foreign.current());
+        var error=new AtomicReference<Throwable>();var worker=new Thread(()->{try{m.commitFileReview(foreign);}catch(Throwable e){error.set(e);}});worker.start();worker.join();check(error.get() instanceof IllegalStateException && foreign.current());
+        var world=m.prepareDelete("corrupt");m.invalidateLoadReviews();check(!m.commitFileReview(world));
+        var link=m.prepareDelete("corrupt");Files.delete(root.resolve("corrupt.nova-profile"));Files.createSymbolicLink(root.resolve("corrupt.nova-profile"),root.resolve("alpha.nova-profile"));rejects(()->m.commitFileReview(link));check(Arrays.equals(m.snapshot(),Files.readAllBytes(root.resolve("alpha.nova-profile"))));Files.delete(root.resolve("corrupt.nova-profile"));
+        f.registry.enable("progress-timers");f.timers.start(0);long remaining=f.timers.timers().remainingMillis(0);byte[] before=m.snapshot();var running=m.prepareSave("running");check(m.commitFileReview(running) && Arrays.equals(before,m.snapshot()) && f.timers.timers().running(0) && f.registry.state("progress-timers")==ModuleRegistry.State.ENABLED && f.timers.timers().remainingMillis(0)<=remaining);f.timers.timers().pauseAll();f.registry.disable("progress-timers");
+        var store=new ProfileStore(root);var token=store.capture("alpha");rejects(()->new ProfileStore(root).commit(token,null));rejects(()->store.commit(token,"bad".getBytes(java.nio.charset.StandardCharsets.US_ASCII)));check(Files.exists(root.resolve("alpha.nova-profile")));
+        var fullRoot=temp.resolve("captured-full");var full=new ProfileStore(fullRoot);for(int i=0;i<32;i++)full.save("p"+i,initial,false);var fullPlan=full.capture("overflow");rejects(()->full.commit(fullPlan,initial));check(full.list().size()==32);full.commit(full.capture("p0"),initial);check(full.list().size()==32);
+        Files.write(root.resolve("huge.nova-profile"),new byte[ProfileCodec.MAX_BYTES+1]);rejects(()->m.prepareDelete("huge"));check(Files.size(root.resolve("huge.nova-profile"))==ProfileCodec.MAX_BYTES+1);
+        rejects(()->m.prepareSave("../escape"));rejects(()->m.compareSaved("alpha","missing"));check(!Files.exists(temp.resolve("escape.nova-profile")));
+    }
     private static void loadReviews(Path temp)throws Exception{
         var f=new Fixture(temp.resolve("load-reviews"));var m=f.manager;byte[] target=m.snapshot();m.save("target",false);
         f.count.set(9);f.flag.set(true);f.favorites.add("example");byte[] before=m.snapshot();
@@ -164,7 +193,7 @@ public final class ProfileContracts {
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
-            loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);
+            fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));
             var passive=new Fixture(temp.resolve("passive"));byte[] oldLayout=passive.manager.snapshot();

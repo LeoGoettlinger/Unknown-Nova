@@ -885,6 +885,36 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             });
         }
     }
+    private net.minecraft.client.gui.components.Button valueButton(net.minecraft.client.gui.screens.Screen screen,String label){return screen.children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals(label)).findFirst().orElseThrow();}
+    private void testValueTools(){
+        stage="captured-defaults-comparison-and-file-review";
+        context.runOnClient(client->{
+            byte[] initial=nova.profileFeatures().snapshot();var profiles=nova.profileFeatures();
+            var back=new NovaScreen(modules(),nova.timerFeature(),profiles);
+            try{
+                var definition=modules().definitions().stream().filter(d->d.id().equals("fullbright")).findFirst().orElseThrow();
+                setting("fullbright","gamma",32d);var settings=new ModuleSettingsScreen(back,modules(),definition);client.gui.setScreen(settings);
+                var click=new net.minecraft.client.input.MouseButtonEvent(0,0,new net.minecraft.client.input.MouseButtonInfo(0,0));
+                valueButton(settings,"Standards prüfen").onPress(click);var reset=client.gui.screen();check(reset instanceof ValueReviewScreen,"module defaults reached through actual settings navigation");
+                check(definition.settings().getFirst().value().equals(32d),"default review never applies on open");
+                valueButton(reset,"Standards übernehmen").onPress(click);check(definition.settings().getFirst().value().equals(16d) && modules().state("fullbright")==ModuleRegistry.State.DISABLED,"captured default confirmation changes only disabled module settings");
+                check(java.util.Arrays.equals(initial,profiles.snapshot()),"default reset leaves favorites all other settings and timer durations intact");
+                client.gui.setScreen(ValueReviewScreen.reset(back,modules(),"fullbright"));var stale=client.gui.screen();var staleButton=valueButton(stale,"Standards übernehmen");setting("fullbright","gamma",48d);setting("fullbright","gamma",16d);staleButton.onPress(click);check(!staleButton.active && java.util.Arrays.equals(initial,profiles.snapshot()),"actual stale defaults callback rejects changed-and-restored values");
+                profiles.save("ci-value-left",false);setting("fullbright","gamma",32d);profiles.save("ci-value-right",false);setting("fullbright","gamma",16d);
+                var compare=new ProfileCompareScreen(back,profiles,"ci-value-left");client.gui.setScreen(compare);
+                var fields=compare.children().stream().filter(net.minecraft.client.gui.components.EditBox.class::isInstance).map(net.minecraft.client.gui.components.EditBox.class::cast).toList();fields.get(1).setValue("ci-value-right");valueButton(compare,"Vergleich erfassen").onPress(click);
+                check(client.gui.screen() instanceof ValueReviewScreen && client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).count()==3,"saved profile comparison has paging and Back only, no apply button");check(java.util.Arrays.equals(initial,profiles.snapshot()),"actual comparison never loads either saved profile");
+                client.gui.setScreen(ValueReviewScreen.file(back,profiles,profiles.prepareDelete("ci-value-right")));var delete=client.gui.screen();var confirm=valueButton(delete,"Löschen bestätigen");profiles.save("ci-value-right",true);byte[] rewritten=java.nio.file.Files.readAllBytes(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("unknown-nova/profiles/ci-value-right.nova-profile"));confirm.onPress(click);
+                check(profiles.list().contains("ci-value-right") && java.util.Arrays.equals(rewritten,java.nio.file.Files.readAllBytes(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("unknown-nova/profiles/ci-value-right.nova-profile"))),"actual captured delete callback refuses replaced file revision");
+                client.gui.setScreen(ValueReviewScreen.file(back,profiles,profiles.prepareSave("ci-value-fresh")));var save=client.gui.screen();var captured=valueButton(save,"Speichern bestätigen");save.resize(320,240);captured.onPress(click);check(!profiles.list().contains("ci-value-fresh"),"resize cancels captured save even via obsolete native button callback");
+                check(java.util.Arrays.equals(initial,profiles.snapshot()),"file reviews preserve session settings/favorites/durations and never activate");
+            }finally{
+                client.gui.setScreen(null);profiles.apply(initial);
+                for(String name:List.of("ci-value-left","ci-value-right","ci-value-fresh"))if(profiles.list().contains(name))profiles.delete(name);
+            }
+        });
+        System.out.println("UNKNOWN_NOVA_VALUE_TOOLS_WORLD_PASS: actual module defaults navigation/confirm/ABA stale callback, two-saved-file comparison with no apply, captured deletion rejects replacement and resize rejects old save widget; no activation/profile schema change or physical OS proof");
+    }
     private void testModuleBindings(){
         stage="module-hotkey-gameplay-and-boundaries";
         context.runOnClient(client->{
@@ -932,7 +962,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.waitFor(client->client.player!=null && client.level!=null && client.gui.screen()==null);
                 context.waitTicks(3);
                 context.runOnClient(client->{check(!client.player.isCreative() && !client.player.isSpectator() && client.player.isAlive(),"actual survival fixture");for(var d:modules().definitions())check(modules().state(d.id())==ModuleRegistry.State.DISABLED,"default off on world join: "+d.id());});
-                testModuleBindings();
+                testModuleBindings();testValueTools();
                 context.runOnClient(client->check(!NovaRendering.suppressHurt() && !NovaRendering.suppressBob(),"camera comfort leaves actual initial world motion vanilla until enabled"));
                 stage="passive-observation-profile-identity-and-loaded-blocks";
                 // Fixture setup only: explicitly load the four test chunks, never in production scanner code.
@@ -1309,9 +1339,9 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.setScreen(()->new NovaScreen(nova.registry(),nova.timerFeature(),nova.profileFeatures()));
                 context.clickScreenButton("Profile");context.waitForScreen(ProfileScreen.class);
                 context.runOnClient(client->client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.EditBox.class::isInstance).map(net.minecraft.client.gui.components.EditBox.class::cast).findFirst().orElseThrow().setValue("ci-profile"));
-                context.clickScreenButton("Speichern");
+                context.clickScreenButton("Speichern");context.waitForScreen(ValueReviewScreen.class);
                 context.runOnClient(client->check(!nova.profileFeatures().list().contains("ci-profile"),"profile save requires second confirmation"));
-                context.clickScreenButton("Speichern");
+                context.clickScreenButton("Speichern bestätigen");context.clickScreenButton("Zurück");
                 context.runOnClient(client->{
                     check(nova.profileFeatures().list().contains("ci-profile"),"profile file listed after explicit save");
                     nova.timerFeature().milestones().setBases(0);nova.timerFeature().timers().setDurationSeconds(0,17);NovaScreen.favoriteState().clear();
@@ -1335,7 +1365,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.takeScreenshot("nova-local-profiles");
                 context.clickScreenButton("Zurück");context.clickScreenButton("Löschen");
                 context.runOnClient(client->check(nova.profileFeatures().list().contains("ci-profile"),"profile delete requires second confirmation"));
-                context.clickScreenButton("Löschen");
+                context.clickScreenButton("Löschen bestätigen");
                 context.runOnClient(client->check(!nova.profileFeatures().list().contains("ci-profile"),"confirmed delete removes only test profile"));
                 context.setScreen(()->null);
                 testProfileUpgrades();

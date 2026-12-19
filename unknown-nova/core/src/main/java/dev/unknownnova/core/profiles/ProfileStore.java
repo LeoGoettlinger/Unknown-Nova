@@ -67,6 +67,70 @@ public final class ProfileStore {
             }
         }
     }
+    /** Opaque bounded file revision, only usable by its originating store/name. */
+    public static final class Captured {
+        private final ProfileStore owner;
+        private final String name;
+        private final BasicFileAttributes attributes;
+        private final byte[] bytes;
+        private Captured(ProfileStore owner,String name,BasicFileAttributes attributes,byte[] bytes){this.owner=owner;this.name=name;this.attributes=attributes;this.bytes=bytes.clone();}
+        public boolean present(){return attributes!=null;}
+        public int size(){return bytes.length;}
+        byte[] bytes(){return bytes.clone();}
+    }
+    private static BasicFileAttributes attributes(SecureDirectoryStream<Path> dir,Path path)throws IOException{
+        try{
+            var result=dir.getFileAttributeView(path,BasicFileAttributeView.class,NOFOLLOW_LINKS).readAttributes();
+            if(!result.isRegularFile() || result.isSymbolicLink() || result.fileKey()==null)throw new IOException("Kein sicheres reguläres Profil");
+            return result;
+        }catch(NoSuchFileException missing){return null;}
+    }
+    private static boolean same(BasicFileAttributes a,BasicFileAttributes b){
+        if(a==null || b==null)return a==b;
+        return a.fileKey().equals(b.fileKey()) && a.size()==b.size() && a.lastModifiedTime().equals(b.lastModifiedTime());
+    }
+    private Captured capture(SecureDirectoryStream<Path> dir,String name)throws IOException{
+        var path=file(name);var before=attributes(dir,path);
+        if(before==null)return new Captured(this,name,null,new byte[0]);
+        byte[] bytes;
+        try(var input=dir.newByteChannel(path,Set.of(READ,NOFOLLOW_LINKS))){
+            var buffer=ByteBuffer.allocate(ProfileCodec.MAX_BYTES+1);
+            while(buffer.hasRemaining() && input.read(buffer)!=-1){}
+            if(buffer.position()>ProfileCodec.MAX_BYTES)throw new IOException("Profil zu groß");
+            bytes=Arrays.copyOf(buffer.array(),buffer.position());
+        }
+        if(!same(before,attributes(dir,path)))throw new IOException("Profil während Erfassung geändert");
+        return new Captured(this,name,before,bytes);
+    }
+    public Captured capture(String name)throws IOException{ProfileCodec.name(name);try(var dir=open()){return capture(dir,name);}}
+    /** Compare captured identity/mtime/size AND exact bytes under the existing writer lock.
+     * Advisory lock coordinates Nova writers, not malicious noncooperating OS processes.
+     */
+    public void commit(Captured expected,byte[] replacement)throws IOException{
+        if(expected==null || expected.owner!=this)throw new IllegalArgumentException("Fremde/fehlende Dateiprüfung");
+        byte[] frozen=replacement==null?null:replacement.clone();
+        if(frozen!=null)ProfileCodec.decode(frozen);
+        try(var dir=open();var channel=lockChannel(dir);var lock=channel.tryLock()){
+            if(lock==null)throw new IOException("Profilordner belegt");
+            var actual=capture(dir,expected.name);
+            if(!same(expected.attributes,actual.attributes) || !Arrays.equals(expected.bytes,actual.bytes))throw new IOException("Profil seit Vorschau geändert");
+            if(frozen==null){if(!actual.present())throw new NoSuchFileException(expected.name);dir.deleteFile(file(expected.name));}
+            else{
+                if(!actual.present() && list(dir).size()>=MAX_PROFILES)throw new IOException("Maximal 32 Profile");
+                stage(dir,file(expected.name),frozen);
+            }
+        }catch(java.nio.channels.OverlappingFileLockException busy){throw new IOException("Profilordner belegt",busy);}
+    }
+    private static void stage(SecureDirectoryStream<Path> dir,Path destination,byte[] bytes)throws IOException{
+        Path temporary=Path.of(".nova-"+UUID.randomUUID()+".tmp");boolean staged=false;
+        try{
+            try(var output=dir.newByteChannel(temporary,Set.of(CREATE_NEW,WRITE,NOFOLLOW_LINKS))){
+                staged=true;var data=ByteBuffer.wrap(bytes);while(data.hasRemaining())output.write(data);
+                if(output instanceof FileChannel file)file.force(true);
+            }
+            dir.move(temporary,dir,destination);
+        }finally{if(staged)try{dir.deleteFile(temporary);}catch(NoSuchFileException alreadyMoved){}}
+    }
     private static FileChannel lockChannel(SecureDirectoryStream<Path> dir)throws IOException{
         exists(dir,Path.of(".writer-lock")); // Reject pre-existing links/devices/directories before opening.
         SeekableByteChannel channel=dir.newByteChannel(Path.of(".writer-lock"),Set.of(CREATE,WRITE,NOFOLLOW_LINKS));
@@ -82,19 +146,7 @@ public final class ProfileStore {
             boolean present=exists(dir,destination);
             if(present && !replace)throw new FileAlreadyExistsException(name);
             if(!present && list(dir).size()>=MAX_PROFILES)throw new IOException("Maximal 32 Profile");
-            Path temporary=Path.of(".nova-"+UUID.randomUUID()+".tmp");
-            boolean staged=false;
-            try{
-                try(var output=dir.newByteChannel(temporary,Set.of(CREATE_NEW,WRITE,NOFOLLOW_LINKS))){
-                    staged=true;
-                    var data=ByteBuffer.wrap(bytes);while(data.hasRemaining())output.write(data);
-                    if(output instanceof FileChannel file)file.force(true);
-                }
-                // SecureDirectoryStream.move is atomic, relative to these open directory handles.
-                dir.move(temporary,dir,destination);
-            }finally{
-                if(staged)try{dir.deleteFile(temporary);}catch(NoSuchFileException alreadyMoved){}
-            }
+            stage(dir,destination,bytes);
         }catch(java.nio.channels.OverlappingFileLockException busy){throw new IOException("Profilordner belegt",busy);}
     }
     public void delete(String name)throws IOException{

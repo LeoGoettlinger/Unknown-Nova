@@ -120,6 +120,60 @@ public final class ProfileManager {
         boolean current=review.current();review.used=true;if(!current)return false;
         apply(review.source);return true;
     }
+    /** Immutable comparison of two validated saved snapshots; no session baseline or application. */
+    public record Comparison(String left,String right,List<Difference> differences){
+        public Comparison{ProfileCodec.name(left);ProfileCodec.name(right);differences=List.copyOf(differences);}
+    }
+    private static List<Difference> differences(byte[] left,byte[] right){
+        var a=ProfileCodec.decode(left);var b=ProfileCodec.decode(right);var result=new ArrayList<Difference>();
+        for(var key:new TreeSet<>(a.keySet()))if(!a.get(key).equals(b.get(key)))result.add(new Difference(key,a.get(key),b.get(key)));
+        return List.copyOf(result);
+    }
+    public Comparison compareSaved(String left,String right)throws IOException{
+        modules.definitions();var leftFile=store.capture(left);var rightFile=left.equals(right)?leftFile:store.capture(right);
+        if(!leftFile.present() || !rightFile.present())throw new java.nio.file.NoSuchFileException("Vergleichsprofil fehlt");
+        var a=transfer(leftFile.bytes());var b=leftFile==rightFile?a:transfer(rightFile.bytes());
+        return new Comparison(left,right,differences(a.bytes,b.bytes));
+    }
+    /** One-shot save/delete plan, captured destination revision and source bytes; never a load. */
+    public static final class FileReview {
+        private final ProfileManager owner;
+        private final ProfileStore.Captured file;
+        private final byte[] replacement,baseline;
+        private final List<Long> stamp;
+        private final List<Difference> differences;
+        private final String name;
+        private boolean used;
+        private FileReview(ProfileManager owner,String name,ProfileStore.Captured file,byte[] replacement){
+            this.owner=owner;this.name=name;this.file=file;this.replacement=replacement==null?null:replacement.clone();
+            baseline=owner.snapshot();stamp=owner.loadStamp();
+            List<Difference> diff=List.of();
+            // A bounded corrupt/legacy file may be explicitly removed/replaced, never loaded.
+            if(file.present() && replacement!=null)try{owner.validate(file.bytes());diff=ProfileManager.differences(file.bytes(),replacement);}catch(IllegalArgumentException invalid){}
+            differences=diff;
+        }
+        public String name(){return name;}
+        public boolean deleting(){return replacement==null;}
+        public boolean replacing(){return file.present() && replacement!=null;}
+        public int previousBytes(){return file.size();}
+        public int nextBytes(){return replacement==null?0:replacement.length;}
+        public List<Difference> differences(){return differences;}
+        public boolean current(){
+            owner.modules.definitions();if(!used && (!stamp.equals(owner.loadStamp()) || !Arrays.equals(baseline,owner.snapshot())))used=true;
+            return !used;
+        }
+    }
+    public FileReview prepareSave(String name)throws IOException{modules.definitions();ProfileCodec.name(name);return new FileReview(this,name,store.capture(name),snapshot());}
+    public FileReview prepareDelete(String name)throws IOException{
+        modules.definitions();ProfileCodec.name(name);var captured=store.capture(name);
+        if(!captured.present())throw new java.nio.file.NoSuchFileException(name);
+        return new FileReview(this,name,captured,null);
+    }
+    public boolean commitFileReview(FileReview review)throws IOException{
+        modules.definitions();if(review==null || review.owner!=this)throw new IllegalArgumentException("Fremde/fehlende Dateiprüfung");
+        boolean current=review.current();review.used=true;if(!current)return false;
+        store.commit(review.file,review.replacement);return true;
+    }
     /** Immutable staged bytes, never a live reference to the clipboard/file or a load request. */
     public record Addition(String key,String encodedDefault) {}
     public static final class Transfer {

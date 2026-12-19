@@ -37,7 +37,8 @@ final class ProfileScreen extends Screen {
             String action=labels[i];addRenderableWidget(Button.builder(Component.literal(action),b->action(action)).bounds(x+i*76,height-76,72,20).build());
         }
         addRenderableWidget(Button.builder(Component.literal("Zurück"),b->onClose()).bounds(x,height-28,90,20).build());
-        addRenderableWidget(Button.builder(Component.literal("Transfer / Kopie"),b->minecraft.gui.setScreen(new ProfileTransferScreen(this,profiles,draft))).bounds(x+104,height-28,196,20).build());
+        addRenderableWidget(Button.builder(Component.literal("Transfer / Kopie"),b->minecraft.gui.setScreen(new ProfileTransferScreen(this,profiles,draft))).bounds(x+104,height-28,98,20).build());
+        addRenderableWidget(Button.builder(Component.literal("Vergleichen"),b->minecraft.gui.setScreen(new ProfileCompareScreen(this,profiles,draft))).bounds(x+206,height-28,94,20).build());
         setInitialFocus(name);
     }
     private void action(String action){
@@ -48,21 +49,28 @@ final class ProfileScreen extends Screen {
             catch(java.io.IOException error){notice=ioNotice(error);}
             return;
         }
+        if(action.equals("Speichern") || action.equals("Löschen")){
+            armed="";
+            if(!minecraft.isWindowActive())return;
+            try{minecraft.gui.setScreen(ValueReviewScreen.file(this,profiles,action.equals("Speichern")?profiles.prepareSave(draft):profiles.prepareDelete(draft)));}
+            catch(IllegalArgumentException invalid){notice="Ungültiger Profilname/-werte · nichts geändert";}
+            catch(java.io.IOException error){notice=ioNotice(error);}
+            return;
+        }
         String token=action+":"+draft;
         if(!armed.equals(token)){armed=token;notice="Nochmals "+action+": "+(action.equals("Alle aus")?"alle Module aus":draft)+(action.equals("Speichern")?" · ersetzt vorhandenes Profil":"");return;}
         armed="";
         try{
             switch(action){
-                case "Speichern" -> {profiles.save(draft,true);notice="Gespeichert: "+draft+". Keine Aktivierungen gespeichert.";}
-                case "Löschen" -> {profiles.delete(draft);notice="Gelöscht: "+draft;}
                 case "Alle aus" -> {profiles.disableAll();notice="Module ausgeschaltet. Fehler bleiben bis explizitem Reset erhalten.";}
                 default -> throw new IllegalArgumentException("Unbekannte Aktion");
             }
             refresh();rebuildWidgets();
         }catch(IllegalStateException busy){notice="Laden nur mit allen Modulen aus/fehlerfrei und Timern pausiert.";}
         catch(IllegalArgumentException invalid){notice="Ungültiger Name oder unpassende/beschädigte Profilwerte.";}
-        catch(java.io.IOException error){notice=ioNotice(error);}
     }
+    @Override public void tick(){if(!minecraft.isWindowActive())armed="";super.tick();}
+    @Override public void removed(){armed="";super.removed();}
     private static String ioNotice(java.io.IOException error){
         return error.getMessage()!=null && error.getMessage().contains("nicht unterstützt")
             ?"Profile hier nicht unterstützt: sicherer Dateizugriff fehlt."

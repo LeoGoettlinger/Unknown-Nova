@@ -332,7 +332,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     phase=-1;screen=null;return; // Vanilla first-start onboarding may replace a screen.
                 }
                 if(frames<30)return;
-                if(screen instanceof ModuleSettingsScreen || screen instanceof ObservationScreen || screen instanceof ProfileTransferScreen || screen instanceof WaypointScreen || screen instanceof SoundRulesScreen || screen instanceof SoundHistoryScreen || screen instanceof ProfileUpgradeScreen || screen instanceof WaypointEntryScreen || screen instanceof WaypointTransferScreen || screen instanceof RespawnHistoryScreen || screen instanceof SessionTransferScreen || screen instanceof SoundRuleEditScreen || screen instanceof ModuleBindingsScreen || screen instanceof ProfileLoadScreen){
+                if(screen instanceof ModuleSettingsScreen || screen instanceof ObservationScreen || screen instanceof ProfileTransferScreen || screen instanceof WaypointScreen || screen instanceof SoundRulesScreen || screen instanceof SoundHistoryScreen || screen instanceof ProfileUpgradeScreen || screen instanceof WaypointEntryScreen || screen instanceof WaypointTransferScreen || screen instanceof RespawnHistoryScreen || screen instanceof SessionTransferScreen || screen instanceof SoundRuleEditScreen || screen instanceof ModuleBindingsScreen || screen instanceof ProfileLoadScreen || screen instanceof ValueReviewScreen || screen instanceof ProfileCompareScreen){
                     var widgets=screen.children().stream().filter(net.minecraft.client.gui.components.AbstractWidget.class::isInstance).map(net.minecraft.client.gui.components.AbstractWidget.class::cast).toList();
                     for(int i=0;i<widgets.size();i++){
                         var a=widgets.get(i);if(!a.visible)continue;
@@ -527,6 +527,27 @@ public final class FoundationSmoke implements ClientModInitializer {
                         screen=new ProfileLoadScreen(workspace,profiles,profiles.prepareLoad("ci-native-load-review"));client.gui.setScreen(screen);
                     }finally{profiles.delete("ci-native-load-review");}
                     System.out.println("UNKNOWN_NOVA_WORKSPACE_TOOLS_SCREEN_PASS: native status/search composition, stable sort controls, all module keys default unbound, Vanilla conflict/draining checks and frozen profile load review; synthetic callbacks not physical input/focus proof");phase++;
+                }else if(phase==39){
+                    stage="defaults-review-no-world-and-bounds";
+                    var definition=modules.definitions().stream().filter(d->d.id().equals("fullbright")).findFirst().orElseThrow();
+                    var settings=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(settings);press(settings,"Standards prüfen");screen=client.gui.screen();
+                    if(!(screen instanceof ValueReviewScreen) || !button(screen,"Standards übernehmen").active || modules.state("fullbright")!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Defaults review unavailable or activated module");phase++;
+                }else if(phase==40){
+                    stage="saved-profile-comparison-entry";
+                    var profiles=nova.profileFeatures();profiles.save("ci-native-compare-left",false);profiles.save("ci-native-compare-right",false);
+                    var profileScreen=new ProfileScreen(workspace,profiles);client.gui.setScreen(profileScreen);press(profileScreen,"Vergleichen");screen=client.gui.screen();
+                    if(!(screen instanceof ProfileCompareScreen))throw new IllegalStateException("Comparison entry not reachable");
+                    var fields=screen.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).toList();fields.get(0).setValue("ci-native-compare-left");fields.get(1).setValue("ci-native-compare-right");phase++;
+                }else if(phase==41){
+                    stage="saved-profile-comparison-wrapped-review";
+                    byte[] before=nova.profileFeatures().snapshot();press(screen,"Vergleich erfassen");screen=client.gui.screen();
+                    if(!(screen instanceof ValueReviewScreen) || screen.children().stream().filter(Button.class::isInstance).count()!=3 || !java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("Comparison applied or exposes confirm button");
+                    nova.profileFeatures().delete("ci-native-compare-left");nova.profileFeatures().delete("ci-native-compare-right");phase++;
+                }else if(phase==42){
+                    stage="captured-profile-file-review-no-world";
+                    var profiles=nova.profileFeatures();screen=ValueReviewScreen.file(workspace,profiles,profiles.prepareSave("ci-native-file-review"));client.gui.setScreen(screen);
+                    if(!button(screen,"Speichern bestätigen").active || profiles.list().contains("ci-native-file-review"))throw new IllegalStateException("Save preview wrote before confirmation");
+                    System.out.println("UNKNOWN_NOVA_VALUE_TOOLS_SCREEN_PASS: shared wrapped/paginated defaults and file reviews, native settings/profile navigation and read-only two-snapshot comparison; no automatic mutation, physical input/focus not proven");phase++;
                 }else{
                     stage="no-world-feature-lifecycle";
                     for(String id:IDS){
@@ -581,7 +602,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: nineteen canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
                     System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: nineteen canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, forty themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, forty-four themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

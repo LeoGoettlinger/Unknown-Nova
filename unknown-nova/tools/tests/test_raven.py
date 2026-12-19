@@ -48,7 +48,7 @@ class RavenDisplayContracts(unittest.TestCase):
         native=(FABRIC/'smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
         for marker in ('UNKNOWN_NOVA_RAVEN_WORLD_PASS','options.keyAttack','minecraft:tnt','minecraft:cow','minecraft:item','isCurrentlyGlowing()','getFuse()','getActiveEffects()','actual disconnect clears telemetry data','both telemetry cards inherit vanilla F1 hide conditions'):
             self.assertIn(marker,world)
-        for marker in ('UNKNOWN_NOVA_RAVEN_SCREEN_PASS','TelemetryModules.IDS','raven-combined-display-settings','forty themed screens'):
+        for marker in ('UNKNOWN_NOVA_RAVEN_SCREEN_PASS','TelemetryModules.IDS','raven-combined-display-settings','forty-four themed screens'):
             self.assertIn(marker,native)
 
 if __name__=='__main__':unittest.main()

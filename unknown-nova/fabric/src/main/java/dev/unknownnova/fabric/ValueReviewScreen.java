@@ -1,0 +1,88 @@
+package dev.unknownnova.fabric;
+
+import dev.unknownnova.core.*;
+import dev.unknownnova.core.profiles.ProfileManager;
+import java.util.*;
+import java.util.function.BooleanSupplier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+/** Shared fully wrapped, paginated, frozen value review. No clipboard or automatic writes. */
+final class ValueReviewScreen extends Screen {
+    @FunctionalInterface private interface Commit{String run()throws java.io.IOException;}
+    private final Screen back;
+    private final List<String> source;
+    private List<String> lines=List.of();
+    private final BooleanSupplier current,allowed;
+    private final Commit commit;
+    private final String action;
+    private final Object level=Minecraft.getInstance().level,connection=Minecraft.getInstance().getConnection();
+    private boolean initialized,live=true;
+    private int page;
+    private Button confirm,previous,next;
+    private String notice;
+    private ValueReviewScreen(Screen back,String title,List<String> source,String notice,String action,BooleanSupplier current,BooleanSupplier allowed,Commit commit){
+        super(Component.literal(title));this.back=back;this.source=List.copyOf(source);this.notice=notice;this.action=action;this.current=current;this.allowed=allowed;this.commit=commit;
+    }
+    static ValueReviewScreen reset(Screen back,ModuleRegistry registry,String id){
+        var plan=SettingsReset.prepare(registry,id);var rows=new ArrayList<String>();
+        rows.add("Nur Einstellungen von "+id+" · "+plan.differences().size()+" Änderungen");
+        for(var d:plan.differences()){rows.add(d.title()+" ["+d.id()+"]");rows.add(d.before()+" → "+d.after());}
+        if(plan.differences().isEmpty())rows.add("Alle Einstellungen bereits auf eingebauten Standardwerten.");
+        rows.add("Keine Timerdauer/Restzeit, Favoriten, Tasten, Sessionlisten oder Modulaktivierung ändern.");
+        return new ValueReviewScreen(back,"Nova · Standardwerte",rows,"Modul muss aus/fehlerfrei sein · keine Aktivierung","Standards übernehmen",plan::current,plan::allowed,()->plan.apply()?"Standards übernommen · Modul bleibt aus":"Prüfung veraltet · erneut öffnen");
+    }
+    static ValueReviewScreen file(Screen back,ProfileManager manager,ProfileManager.FileReview plan){
+        var rows=new ArrayList<String>();rows.add("Profil: "+plan.name());
+        rows.add(plan.deleting()?"Datei endgültig löschen · keine Papierkorbfunktion":plan.replacing()?"Vorhandene Datei ersetzen":"Neue Datei erstellen");
+        rows.add("Erfasste Dateigröße: "+plan.previousBytes()+" Bytes · danach "+plan.nextBytes()+" Bytes");
+        rows.add("Exakte Dateirevision wird unter Nova-Schreibsperre erneut geprüft.");
+        for(var d:plan.differences()){rows.add(d.key());rows.add(d.before()+" → "+d.after());}
+        if(!plan.deleting() && plan.differences().isEmpty())rows.add("Keine darstellbaren Wertunterschiede: neue, gleiche oder nicht aktuell lesbare Nova-Datei. Die obige Dateiaufgabe gilt trotzdem.");
+        rows.add("Keine Aktivierung, kein Laden, keine Timeränderung.");
+        return new ValueReviewScreen(back,"Nova · Dateiaufgabe prüfen",rows,"Erfasste Daten · geändert = Abbruch",plan.deleting()?"Löschen bestätigen":"Speichern bestätigen",plan::current,()->true,()->manager.commitFileReview(plan)?"Dateiaufgabe abgeschlossen · Sitzung unverändert":"Sitzung geändert · nichts geschrieben/gelöscht");
+    }
+    static ValueReviewScreen comparison(Screen back,ProfileManager.Comparison comparison){
+        var rows=new ArrayList<String>();rows.add("Links: "+comparison.left());rows.add("Rechts: "+comparison.right());rows.add(comparison.differences().size()+" Unterschiede · erfasste Dateien, keine Liveansicht");
+        for(var d:comparison.differences()){rows.add(d.key());rows.add(d.before()+" → "+d.after());}
+        if(comparison.differences().isEmpty())rows.add("Identische validierte Profilwerte.");
+        return new ValueReviewScreen(back,"Nova · Profilvergleich",rows,"Nur lesen · kein Laden, Kopieren oder Speichern",null,()->true,()->false,null);
+    }
+    private int rows(){return Math.max(1,(height-132)/14);}
+    private void discard(){live=false;if(confirm!=null)confirm.active=false;}
+    private void guard(){
+        if(commit==null)return;
+        if(live && (!minecraft.isWindowActive() || minecraft.level!=level || minecraft.getConnection()!=connection || !current.getAsBoolean())){discard();notice="Prüfung verworfen · Fokus/Welt/Werte geändert";}
+        if(confirm!=null)confirm.active=live && allowed.getAsBoolean();
+    }
+    @Override protected void init(){
+        if(initialized && commit!=null)discard();initialized=true;
+        var wrapped=new ArrayList<String>();
+        for(String value:source){String rest=value;while(!rest.isEmpty()){String part=font.plainSubstrByWidth(rest,Math.max(1,width-24));if(part.isEmpty())part=rest.substring(0,1);wrapped.add(part);rest=rest.substring(part.length());}}
+        lines=List.copyOf(wrapped);
+        previous=addRenderableWidget(Button.builder(Component.literal("<"),b->{page--;paging();}).bounds(12,42,36,20).build());
+        next=addRenderableWidget(Button.builder(Component.literal(">"),b->{page++;paging();}).bounds(52,42,36,20).build());
+        if(commit!=null)confirm=addRenderableWidget(Button.builder(Component.literal(action),b->{
+            guard();if(!live || !allowed.getAsBoolean())return;discard();
+            try{notice=commit.run();}catch(java.io.IOException failure){notice="Datei geändert/belegt oder IO abgelehnt · neue Prüfung nötig";}
+            catch(IllegalStateException | IllegalArgumentException invalid){notice="Nicht ausgeführt · Zustand/Standardwerte unpassend";}
+        }).bounds(12,height-54,Math.min(188,width-112),20).build());
+        addRenderableWidget(Button.builder(Component.literal("Zurück"),b->onClose()).bounds(width-92,height-54,80,20).build());paging();guard();
+    }
+    private void paging(){page=Math.max(0,Math.min(page,Math.max(0,(lines.size()-1)/rows())));previous.active=page>0;next.active=(page+1)*rows()<lines.size();}
+    @Override public void tick(){guard();super.tick();}
+    @Override public void removed(){discard();super.removed();}
+    @Override public void onClose(){discard();minecraft.gui.setScreen(back);}
+    @Override public boolean isPauseScreen(){return false;}
+    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta){
+        guard();g.fill(0,0,width,height,0xcc0e0d15);NovaTheme.rounded(g,6,6,width-12,height-12,8,NovaTheme.PANEL);
+        g.text(font,font.plainSubstrByWidth(title.getString(),width-24),12,16,NovaTheme.TEXT);
+        g.text(font,"Seite "+(page+1)+" / "+Math.max(1,(lines.size()+rows()-1)/rows()),100,48,NovaTheme.MUTED);
+        for(int i=page*rows();i<Math.min(lines.size(),(page+1)*rows());i++)g.text(font,lines.get(i),12,74+(i%rows())*14,NovaTheme.TEXT);
+        g.text(font,font.plainSubstrByWidth(notice,width-24),12,height-24,NovaTheme.MUTED);
+        NovaTheme.prepare(children());super.extractRenderState(g,mx,my,delta);NovaTheme.buttons(g,font,children());
+    }
+}

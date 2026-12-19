@@ -59,8 +59,9 @@ final class ModuleSettingsScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Modulfehler zurücksetzen"),b->{
             if(registry.state(definition.id())==ModuleRegistry.State.FAULTED) {registry.resetFault(definition.id());notice="Fehler zurückgesetzt; Modul bleibt aus.";}
             else notice="Kein Modulfehler vorhanden.";
-        }).bounds(x,height-58,212,20).build());
-        addRenderableWidget(Button.builder(Component.literal("Zurück"),b->minecraft.gui.setScreen(back)).bounds(x+216,height-58,80,20).build());
+        }).bounds(x,height-58,136,20).build());
+        addRenderableWidget(Button.builder(Component.literal("Standards prüfen"),b->minecraft.gui.setScreen(ValueReviewScreen.reset(this,registry,definition.id()))).bounds(x+140,height-58,156,20).build());
+        addRenderableWidget(Button.builder(Component.literal("Zurück"),b->minecraft.gui.setScreen(back)).bounds(x,height-32,80,20).build());
     }
     @SuppressWarnings("unchecked") private static void setBoolean(Setting<?> setting) {((Setting<Boolean>)setting).set(!((Boolean)setting.value()));}
     @SuppressWarnings("unchecked") private static void setNumber(Setting<?> setting,String text) {
@@ -80,7 +81,7 @@ final class ModuleSettingsScreen extends Screen {
         if(definition.id().equals("sound-detector"))g.text(font,"Nur lokale Wiedergabe, kein Spieler-/Basisnachweis!",12,50,0xffffca80);
         if(pages()>1)g.text(font,"Seite "+(page+1)+" / "+pages(),x+88,height-78,NovaTheme.MUTED);
         int y=firstRow();for(var setting:visible()) {if(!(setting.value() instanceof Boolean)) g.text(font,font.plainSubstrByWidth(setting.title(),148),x,y+6,NovaTheme.TEXT);y+=36;}
-        g.text(font,font.plainSubstrByWidth(notice,width-24),12,height-24,NovaTheme.MUTED);
+        g.text(font,font.plainSubstrByWidth(notice,208),x+88,height-26,NovaTheme.MUTED);
         NovaTheme.prepare(children());super.extractRenderState(g,mouseX,mouseY,delta);NovaTheme.buttons(g,font,children());
     }
     private int firstRow() { return definition.id().equals("hud-privacy") || definition.id().equals("world-info") || definition.id().equals("sound-detector") || definition.id().equals("amethyst-scanner") || definition.id().equals("auto-replenish") || definition.id().equals("auto-respawn") ? 70 : 58; }
