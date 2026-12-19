@@ -1,3 +1,28 @@
+# Neuer gemeinsamer Dreierblock: Modul-Tasten, Workspace und Profil-Ladeprüfung
+
+1. **Modul-Tasten:** 19 standardmäßig unbelegte Vanilla-Umschaltbelegungen,
+   native Steuerungsseite, Konflikt-/Repeat-/Gameplay-Guards; nicht in Nova-Profilen.
+2. **Workspace:** kombinierbarer Statusfilter und stabile Listen-/Namens-/
+   Favoritensortierung zusätzlich zu Suche, Kategorie und Favoritenansicht.
+3. **Profilprüfung:** eigene paginierte Differenzansicht, eingefrorene Dateibytes,
+   separate einmalige Bestätigung; Revisionen verwerfen auch zurückgeänderte
+   Werte. Kein automatisches Deaktivieren/Pausieren/Aktivieren oder Schemawechsel.
+
+**Gemeinsam grün:** [50494838492](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50494838492)
+mit 9 ausgewählten Jobs, beiden Builds, je **40 nativen Screens × 30 Frames /
+796 Welt-Assertions** sowie beiden Linux-Launcher-Weltpfaden und isolierten
+Offline-Neustarts. Reiner Test-Folgelauf
+[50495360794](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50495360794)
+mit 7 ausgewählten Jobs: **10.264 Framework-/344 Profilverträge**, beide Builds
+und je 40 × 30 native Frames. Unveränderte Welt-/Launcherprüfungen im Folgelauf
+und Distribution in beiden Läufen übersprungen, nicht als neue Passes gezählt.
+Lokal **97 Quell-/42 CI-Auswahltests** bestanden. Weiter 19 kanonische Teileinträge,
+22 bekannte additive Profilfelder; Gesamtclient/Launcher bleiben unvollständig.
+Keine physische Tastatur-/Fokus-/GPU-Abnahme oder Windows/macOS-/Account-/Releasefreigabe.
+[Bedienung und Grenzen](WORKSPACE-TOOLS.md), [genaue Herkunft/Nachweise](../provenance/workspace-tools.json).
+
+---
+
 # Gemeinsamer Dreierblock: Sound-Regeln und Beobachtungslisten
 
 Drei vollständige Erweiterungen vor der gemeinsamen Testserie:

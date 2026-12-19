@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "implementation_commit": "55219cf65a89358b084f08b9b3f59b0d27fd722e",
+  "test_followup_commit": "eb97b8e0a667d228efe819e0d1fa9c36406622a8",
+  "origin": "Original Nova workspace/controller/profile extensions. No new donor source, assets, framework, network hook or profile schema. Existing licenses/notices remain unchanged.",
+  "features": [
+    "Default-unbound Vanilla module toggle mappings with conflict, repeat and gameplay-context guards",
+    "Composable workspace metadata search/category/favorites/status filters and deterministic ordering",
+    "Captured strict profile load diff with explicit one-shot, owner/revision/lifecycle-bound confirmation"
+  ],
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_setting_keys": [],
+  "explicit_known_additive_profile_fields_unchanged": 22,
+  "boundaries": [
+    "Vanilla owns module key remapping and options persistence. All nineteen toggle mappings default unbound and are excluded from Nova profiles. Only DISABLED/ENABLED toggles; no fault reset/retry, timer start or profile load.",
+    "Exact conflicts against every mapping in Vanilla options block only the Nova toggle, not Vanilla behavior. No assertion about third-party chords/macros/OS hotkeys. Press queues drain outside live, non-spectator, unpaused, focused gameplay with no screen; first/rebound/world-boundary tick drains. Held/repeated presses require release before next toggle.",
+    "Workspace status ALL/ENABLED/DISABLED/FAULTED composes with existing bounded metadata-only search/category/favorites. Registry order or lowercase ROOT title then stable ID; favorite-first uses same title/ID tie order. No state/setting mutation by filtering. External state/favorite changes rebuild results and clamp pages.",
+    "Load review captures validated canonical source bytes and before/after values without applying. Confirmation never rereads file. It is one-shot and bound to owner, current snapshot, setting/module/timer revisions, world generation and production RevisionSet favorites. Ordinary external Set callers have snapshot-only favorite-change detection; production UI uses RevisionSet.",
+    "Changed-and-restored setting/module/timer/production favorite values invalidate review. UI removal, resize, close and observed focus loss discard review. All modules must be disabled and timers paused at commit; busy refusal never disables/pauses or resets faults. Successful explicit load retains existing paused timer reset behavior even when diff empty.",
+    "No new module/profile keys, migration, automatic loading or enabled-state persistence. Existing strict source validation and explicit additive upgrade remain separate. Existing nineteen modules, sound/watch/session and waypoint lifetimes unchanged."
+  ],
+  "validation": {
+    "status": "SUCCESS",
+    "source_tests": 97,
+    "ci_policy_tests": 42,
+    "initial_joint_run": {
+      "run": 50494838492,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50494838492",
+      "status": "SUCCESS",
+      "selected_jobs_passed": 9,
+      "impact": 155805224055,
+      "source": 155805263880,
+      "core": {
+        "job": 155805336337,
+        "CoreContracts": 10258,
+        "TimerContracts": 45,
+        "CombinedContracts": 3405,
+        "VisualContracts": 31,
+        "InventoryContracts": 22556,
+        "ViewContracts": 23370,
+        "MilestoneContracts": 33211,
+        "ProfileContracts": 339,
+        "SoundContracts": 222595,
+        "EnvironmentContracts": 368104
+      },
+      "build_26_2": 155805529345,
+      "build_26_3": 155805529300,
+      "runtime_26_2": {
+        "job": 155805745349,
+        "native_screens": 40,
+        "frames_each": 30,
+        "world_assertions": 796
+      },
+      "runtime_26_3": {
+        "job": 155805745392,
+        "native_screens": 40,
+        "frames_each": 30,
+        "world_assertions": 796
+      },
+      "launcher_26_2": {
+        "job": 155805745323,
+        "production_world": "SUCCESS",
+        "isolated_offline_restart_world": "SUCCESS"
+      },
+      "launcher_26_3": {
+        "job": 155805745446,
+        "production_world": "SUCCESS",
+        "isolated_offline_restart_world": "SUCCESS"
+      },
+      "distribution_smoke": "SKIPPED_UNAFFECTED"
+    },
+    "focused_test_followup": {
+      "run": 50495360794,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50495360794",
+      "status": "SUCCESS",
+      "selected_jobs_passed": 7,
+      "impact": 155806817779,
+      "source": 155806865237,
+      "core": {
+        "job": 155806921117,
+        "CoreContracts": 10264,
+        "ProfileContracts": 344,
+        "other_contracts": "SKIPPED_UNCHANGED; passed initial joint run"
+      },
+      "build_26_2": 155807102095,
+      "build_26_3": 155807102234,
+      "runtime_26_2": {
+        "job": 155807286512,
+        "native_screens": 40,
+        "frames_each": 30
+      },
+      "runtime_26_3": {
+        "job": 155807286565,
+        "native_screens": 40,
+        "frames_each": 30
+      },
+      "world_and_launcher": "SKIPPED_UNCHANGED; passed initial joint run",
+      "distribution_smoke": "SKIPPED_UNAFFECTED",
+      "changes": "Adds direct RevisionSet no-op/iterator/removeIf checks and captured-while-busy profile refusal/consumption checks. Explicitly drains synthetic workspace-minus queue after conflict test. No production code change."
+    },
+    "evidence_source": "GitHub run/job conclusions, exact successful launcher install/world and isolated offline restart step conclusions, and ci-command check-run annotations containing core counts and native/world PASS markers. Raw redirected job logs were not available through the outbound host allowlist.",
+    "not_proven": [
+      "Full Donut/Meteor/LiquidBounce combination or full launcher completion",
+      "Physical keyboard/mouse/OS-focus events or third-party chord compatibility",
+      "Hardware GPU/DPI/accessibility approval or external-server acceptance",
+      "Windows/macOS/accounts/signing/distribution/production release"
+    ]
+  }
+}

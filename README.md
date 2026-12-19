@@ -1,5 +1,10 @@
 # Unknown Nova
 
+**Neuer verifizierter Dreierblock:** Vanilla-Modul-Tasten (standardmäßig unbelegt),
+Workspace-Statusfilter/stabile Sortierung und separate erfasste Profil-Ladeprüfung.
+[Bedienung und CI-Nachweise](unknown-nova/WORKSPACE-TOOLS.md).
+Gesamtzusammenführung/Launcher weiterhin unvollständig, keine Produktionsfreigabe.
+
 **Richtungsänderung: unabhängiger modularer Neubau, ohne die bisherige Clientbasis.**
 
 Auf Nutzerwunsch wurden die alte Clientimplementierung samt Assets/Tests und der gemischt hergeleitete Donut-Referenzbaum aus dem aktiven Checkout gelöscht. Der Donut-Quellstand wurde anschließend vom Nutzer erneut als ZIP hochgeladen und liegt nun ausschließlich als geprüfte Referenz vor, nicht als Projektbasis. Git-Historie und bereits veröffentlichte Releases wurden nicht umgeschrieben; sie sind **keine empfohlene Installation des neuen Clients**.
