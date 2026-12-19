@@ -886,7 +886,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
         }
     }
     private net.minecraft.client.gui.components.Button valueButton(net.minecraft.client.gui.screens.Screen screen,String label){return screen.children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals(label)).findFirst().orElseThrow();}
-    private void testValueTools(){
+    private void testValueTools()throws Exception{
         stage="captured-defaults-comparison-and-file-review";
         context.runOnClient(client->{
             byte[] initial=nova.profileFeatures().snapshot();var profiles=nova.profileFeatures();
