@@ -513,7 +513,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                         if(!bindings.conflict("fullbright"))throw new IllegalStateException("Vanilla workspace key conflict not detected");
                         KeyMapping.click(KeyMappingHelper.getBoundKeyOf(key));bindings.tick();
                         if(key.consumeClick() || modules.state("fullbright")!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("No-world press must drain, never toggle");
-                    }finally{key.setKey(saved);KeyMapping.resetMapping();bindings.worldChanged();}
+                    }finally{while(nova.workspaceBinding().consumeClick()){}key.setKey(saved);KeyMapping.resetMapping();bindings.worldChanged();}
                     press(workspace,"Modul-Tasten");screen=client.gui.screen();
                     if(!(screen instanceof ModuleBindingsScreen) || !button(screen,"Vanilla-Steuerung").active)throw new IllegalStateException("Bindings navigation missing");phase++;
                 }else if(phase==38){

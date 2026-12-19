@@ -38,11 +38,12 @@ public final class ProfileContracts {
         var captured=m.prepareLoad("target");Files.write(temp.resolve("load-reviews/target.nova-profile"),before);
         check(captured.current() && m.applyReview(captured) && Arrays.equals(target,m.snapshot()) && !m.applyReview(captured));
         f.count.set(6);var busy=m.prepareLoad("target");f.registry.enable("example");check(!m.canApply());check(!m.applyReview(busy));check(f.count.value()==6 && f.registry.state("example")==ModuleRegistry.State.ENABLED);
+        var busyAtCapture=m.prepareLoad("target");check(busyAtCapture.current());rejects(()->m.applyReview(busyAtCapture));check(!busyAtCapture.current() && f.count.value()==6);
         f.registry.disable("example");check(!m.applyReview(busy));m.save("timer-target",false);
         var aba=m.prepareLoad("timer-target");f.favorites.add("example");f.favorites.remove("example");check(!aba.current());
         var lifecycle=m.prepareLoad("timer-target");f.registry.enable("example");f.registry.disable("example");check(!lifecycle.current());
         var world=m.prepareLoad("timer-target");m.invalidateLoadReviews();check(!world.current());
-        var timers=m.prepareLoad("timer-target");f.timers.timers().start(0);check(!m.canApply());check(!m.applyReview(timers));check(f.timers.timers().running(0));f.timers.timers().pauseAll();
+        var timers=m.prepareLoad("timer-target");f.timers.timers().start(0);check(!m.canApply());check(!m.applyReview(timers));check(f.timers.timers().running(0));var runningAtCapture=m.prepareLoad("timer-target");rejects(()->m.applyReview(runningAtCapture));check(f.timers.timers().running(0));f.timers.timers().pauseAll();
         var reset=m.prepareLoad("timer-target");check(reset.differences().isEmpty() && m.canApply() && m.applyReview(reset));check(f.timers.timers().remainingMillis(0)==f.timers.timers().durationSeconds(0)*1000L);
         var wrongThread=m.prepareLoad("timer-target");var failure=new AtomicReference<Throwable>();var worker=new Thread(()->{try{m.applyReview(wrongThread);}catch(Throwable e){failure.set(e);}});worker.start();worker.join();check(failure.get() instanceof IllegalStateException && wrongThread.current());
         Files.writeString(temp.resolve("load-reviews/bad.nova-profile"),"{}");rejects(()->m.prepareLoad("bad"));check(f.count.value()==6);

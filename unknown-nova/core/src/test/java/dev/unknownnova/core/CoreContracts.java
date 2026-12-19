@@ -20,6 +20,8 @@ public final class CoreContracts {
         public void onDisable() { disabled++; if (failDisable) throw new IllegalArgumentException("sensitive-message"); }
     }
     private static void workspaceAndPresses(){
+        var tracked=new RevisionSet<String>();long revision=tracked.revision();check(tracked.add("a") && tracked.revision()>revision);revision=tracked.revision();check(!tracked.add("a") && !tracked.remove("missing") && tracked.revision()==revision);
+        tracked.add("b");revision=tracked.revision();var iterator=tracked.iterator();check(iterator.hasNext() && iterator.next().equals("a"));iterator.remove();check(tracked.revision()>revision && tracked.equals(Set.of("b")));revision=tracked.revision();tracked.removeIf(v->true);check(tracked.isEmpty() && tracked.revision()>revision);rejects(()->tracked.add(null));
         var gate=new ToggleGate();check(!gate.tick("f6",false,false,true));check(gate.tick("f6",true,true,true));
         for(int i=0;i<100;i++)check(!gate.tick("f6",true,true,true));
         check(!gate.tick("f6",false,false,true));check(gate.tick("f6",false,true,true)); // A complete short press between ticks.
