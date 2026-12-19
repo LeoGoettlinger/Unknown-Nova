@@ -1,3 +1,21 @@
+# Aktuell: Drei-Feature-Sitzungsblock
+
+[session-tools.json](session-tools.json) dokumentiert gemeinsam implementierte
+Sound-Regelbearbeitung/Prioritäten, Sound-Regeltransfer und Definitionstransfer
+der Staff-Beobachtungsliste. Original Nova, keine neuen Donorarchive/Frameworks,
+Modul-IDs oder Profileinstellungen. Bounded captured previews, atomic append,
+keine importierten Beobachtungs-/Staffbehauptungen, kein Audio-/Netzwerkeingriff.
+95 lokale Quell-/42 CI-Auswahltests grün.
+[CI 50461700741](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50461700741)
+alle 8 ausgewählten Jobs grün: beide Builds, je 38 native Screens ×30 Frames /
+785 Welt-Assertions, beide Linux-Launcher→Produktionswelt-/Offline-Neustartpfade.
+Reine Core-Verträge separat belegt (222595 Sound, 368104 Environment, 316 Profil),
+zuletzt unverändert übersprungen; unbetroffene Distribution nicht erneut gestartet.
+Frühere 26.3-Callback-Fixturefehler sowie der spätere alte Amethyst-Fixturetimeout
+und deren Korrekturen bleiben ausdrücklich dokumentiert. [Bedienung](../unknown-nova/SESSION-TOOLS.md).
+
+---
+
 # Aktuelle Respawn-Erweiterung: lokaler Verlauf und optionaler Tod-Wegpunkt
 
 [respawn-history.json](respawn-history.json) beschreibt die eigene Erweiterung

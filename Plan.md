@@ -1,3 +1,41 @@
+# Gemeinsamer Dreierblock: Sound-Regeln und Beobachtungslisten
+
+Drei vollständige Erweiterungen vor der gemeinsamen Testserie:
+
+1. **Sound-Regeln bearbeiten/priorisieren:** Muster, Route, Abstand 0–30000 ms
+   und Priorität ändern; stabile Regel-ID, Entwurf → Prüfen → Bestätigen.
+2. **Sound-Regeln importieren/exportieren:** eigenes geordnetes Nova-v1-Format,
+   maximal 16 Regeln / 8 KiB, eingefrorene Vorschau und nur atomar anhängen.
+3. **Staff-Beobachtungsliste importieren/exportieren:** maximal 32 ursprüngliche
+   Namen/UUIDs / 8 KiB; keine kopierten Profil-/Anwesenheits-/Staff-Behauptungen.
+
+Kein neues Modul, weiter **19 kanonische Teileinträge**, **keine neuen
+Profileinstellungen** und kein automatisches Speichern, Laden oder Aktivieren.
+Bestätigungen sind an Liste/Welt/Verbindung gebunden; Entwurfsänderung,
+Fokusverlust, Resize und Verlassen verwerfen sie. Gleiche RAM-Lebensdauer wie
+bisher; bewusst kopierte Clipboardtexte müssen selbst verwaltet werden.
+
+**Verifiziert:** [CI 50461700741](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50461700741)
+**alle 8 ausgewählten Jobs grün**: beide Zielbuilds/JAR-Grenzen, je **38 native
+Screens × 30 Frames / 785 Welt-Assertions** sowie beide Linux-Launcher→
+Produktionsclient-Weltpfade und netzwerkisolierte Offline-Neustarts. Echte
+Wiedergabe vor/nach Prioritätsänderung, volle 160-Zeichen-Muster im paginierten
+320px-Review, eingefrorene Importe/Exporte, veraltete Callback-/Listen-/Welt-/
+Disconnect-Guards und unveränderte Profilbytes geprüft.
+**Reine Core-Verträge:** 222.595 Soundprüfungen im dokumentierten Wrap-Folgelauf;
+368.104 Environment-/316 Profilprüfungen bereits im Erstlauf grün. Unveränderte
+Core-Suiten im letzten Fixturelauf und unbetroffene Distribution übersprungen,
+nicht als neue Passes gezählt. Lokal **95 Client-Quell-/42 CI-Auswahltests** grün.
+Die anfängliche 26.3-Button-Testansteuerung wurde auf echte native Callbacks
+korrigiert; zufällige Blockticks nur im alten festen Amethyst-Testaufbau
+abgestellt. Keine Produktschutzprüfungen oder exakten Scannererwartungen gelockert;
+fehlgeschlagene und korrigierte Läufe sind im Nachweis erhalten.
+[Bedienung, Formate und Grenzen](unknown-nova/SESSION-TOOLS.md),
+[Herkunft und Nachweise](provenance/session-tools.json).
+Gesamtzusammenführung/Launcher bleiben unvollständig, keine Produktionsfreigabe.
+
+---
+
 # Auto Respawn: lokaler Versuchsverlauf und optionaler Tod-Wegpunkt
 
 **`-` → Auto Respawn → Details → Respawn-Verlauf**. Weiterhin **19 kanonische

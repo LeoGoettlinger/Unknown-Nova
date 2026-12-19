@@ -108,7 +108,8 @@
     "evidence_method": "Read standalone native/world PASS markers with full assertion counts from check annotations and actual production-install/world plus offline-restart step conclusions for both launcher jobs. No absent/skipped output is treated as proof. Linux/Xvfb and disposable local worlds only."
   },
   "remaining": [
-    "Donut logical/muted-event routes, source identity, zones/trust lists/chimes/persistent logging and rule import/export remain absent.",
+    "Donut logical/muted-event routes, source identity, zones/trust lists/chimes/persistent logging and donor rule import/export remain absent. Own explicit Nova rule editing/priority and clipboard exchange were subsequently implemented; see session-tools.json.",
     "Physical audio/clipboard/input/GPU/pixel acceptance, external-server/anti-cheat parity, Windows/macOS/accounts/signing/release gates not proven."
-  ]
+  ],
+  "session_management_extension": "session-tools.json: original captured sound rule edit/priority, definition-only sound/watch clipboard exchange; historical implementation/evidence above remains scoped to its original batch"
 }

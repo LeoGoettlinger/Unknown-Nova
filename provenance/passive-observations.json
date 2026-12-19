@@ -46,7 +46,7 @@
   "limits": [
     "No rank heuristics, staff verification, hidden-player inference, vanish/offline detection or active packet/command probes.",
     "No Spectre/Donut chunk scanner, palette leak/Bypass/ANBS+/light inference, geode/base detector, tracers or ESP boxes. Natural non-budding amethyst/small/medium/large buds are not selected.",
-    "No persistence/import/export/remote roster, background thread, forced chunk load, server mod/backend or external service.",
+    "At this historical batch no import/export. Own explicit-input-only watch clipboard exchange subsequently added in session-tools.json. Still no file persistence/remote roster, background thread, forced chunk load, server mod/backend or external service.",
     "No physical input/clipboard/GUI-scale/GPU/OS/server/anti-cheat/release acceptance from synthetic tests."
   ],
   "evidence": {
@@ -97,5 +97,6 @@
       "production release/CDN/signing, saved-world migration or whole donor/client/launcher completion"
     ]
   },
-  "historical_baseline_notice": "Preserved initial observation implementation/evidence, not current Amethyst radius/kind/render scope. Original own extension and current evidence in amethyst-expansion.json."
+  "historical_baseline_notice": "Preserved initial observation implementation/evidence, not current Amethyst radius/kind/render scope. Original own extension and current evidence in amethyst-expansion.json.",
+  "session_management_extension": "session-tools.json: original captured sound rule edit/priority, definition-only sound/watch clipboard exchange; historical implementation/evidence above remains scoped to its original batch"
 }

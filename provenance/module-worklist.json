@@ -31,10 +31,10 @@
     "auto-totem (guarded vanilla offhand swap only)",
     "auto-replenish (component-exact low hotbar stacks, optional nonempty offhand and opt-in9-slot transient observed-empty hotbar refill; shared SWAP budget/guards, no merge/natural-consumption inference)",
     "zoom (held camera FOV division only)",
-    "sound-detector (local playback, bounded session routing, separate HUD/history, search/copy and positioned directional HUD)",
+    "sound-detector (local playback, bounded session routing with captured rule editor/priority and explicit ordered definition clipboard exchange, separate HUD/history/search/copy/directional HUD)",
     "time-changer (camera visual environment only)",
     "light-debug (bounded loaded light histogram, merged into world-info)",
-    "staff-detector (explicit session UUID watchlist; received PlayerInfo only)",
+    "staff-detector (explicit session watchlist with definition-only captured clipboard exchange; received PlayerInfo only, no automatic identity export or rank evidence)",
     "block-esp / amethyst-scanner (single original ID, shared128-read cube/radius1–16/nearest32; fourteen received kinds from Amethyst plus default-off storage/selected ores/spawner; depth-tested markers only, no through-wall/hidden data guarantee)",
     "player-esp expanded as Entity ESP (same ID/hook; optional mobs/drops/TNT)",
     "status-hud (local status/effects/held durability text only)",
@@ -93,7 +93,8 @@
     "captured Amethyst result and positioned Sound history row → shared five-field waypoint entry; explicit check/confirm and append-only, floored block coordinates, owner/PLAY/world-bound capture, source-stale widget rejection and exact filtered parent return; no clipboard/profile IO, new scanner, actor attribution or route activation",
     "unified Block ESP / Amethyst result taxonomy with seven kind filters and existing stable copy/captured waypoint actions; nine paged scanner controls, three default-off family settings and explicit19-known-field profile compatibility, same scanner/registry/renderer/budget",
     "existing inventory coordinator gains two default-off replenishment modes, strict transient9-slot template lifecycle and manual drop/hand-swap guards for both inventory modules; native paged options/warning and explicit21-known-field built-in-false compatibility, no item data persistence",
-    "existing Auto Respawn gains bounded16 client-thread RAM local-attempt history and default-off frozen received-death-position waypoint; original gate and19 IDs, collision-free capacity-bounded append without route change, native history/copy/explicit captured waypoint review,22-known-field profile compatibility; no server acknowledgement or fatal-hit attribution"
+    "existing Auto Respawn gains bounded16 client-thread RAM local-attempt history and default-off frozen received-death-position waypoint; original gate and19 IDs, collision-free capacity-bounded append without route change, native history/copy/explicit captured waypoint review,22-known-field profile compatibility; no server acknowledgement or fatal-hit attribution",
+    "three-feature session management bundle: stable-ID/revision-confirmed sound pattern/route/cooldown/priority editor; strict ordered16-rule sound and32-input watch clipboard exchange with captured paginated review/atomic append/8KiB formats, unchanged19 IDs/profile schema/activation, actual world/connection cleanup and no imported status claims"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
   "additional_donor": {

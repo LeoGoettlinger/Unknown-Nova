@@ -4,7 +4,21 @@
 
 Auf Nutzerwunsch wurden die alte Clientimplementierung samt Assets/Tests und der gemischt hergeleitete Donut-Referenzbaum aus dem aktiven Checkout gelöscht. Der Donut-Quellstand wurde anschließend vom Nutzer erneut als ZIP hochgeladen und liegt nun ausschließlich als geprüfte Referenz vor, nicht als Projektbasis. Git-Historie und bereits veröffentlichte Releases wurden nicht umgeschrieben; sie sind **keine empfohlene Installation des neuen Clients**.
 
-## Aktuell: Auto-Respawn-Verlauf und optionaler Tod-Wegpunkt
+## Aktuell: drei zusammenhängende Sitzungswerkzeuge
+
+**Sound-Regel-Editor mit Prioritäten**, **geordneter Sound-Regeltransfer** und
+**Beobachtungslistentransfer** gemeinsam implementiert: separate eingefrorene
+Vorschau/Bestätigung, atomar anhängen, eigene begrenzte Clipboardformate,
+keine Aktivierung oder importierten Profil-/Staff-Behauptungen. Weiter 19
+kanonische Einträge und unverändertes Profillayout. Lokal 95 Quell-/42
+CI-Auswahltests grün. [CI 50461700741](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50461700741):
+**8 ausgewählte Jobs grün**, beide Builds, je **38 native Screens / 785
+Welt-Assertions**, beide Linux-Launcher→Welt-/Offline-Neustartpfade. Core-Verträge
+separat grün dokumentiert; unveränderte Core-Suiten/unbetroffene Distribution
+zuletzt übersprungen. Gesamtprodukt/Launcher weiterhin nicht vollständig.
+[Bedienung/Formate](unknown-nova/SESSION-TOOLS.md), [Nachweise](provenance/session-tools.json).
+
+## Vorheriger Block: Auto-Respawn-Verlauf und optionaler Tod-Wegpunkt
 
 Bestehendes Auto Respawn erweitert, kein neues Modul: maximal 16 lokale Versuche
 im RAM; default-off Tod-Wegpunkt vor der normalen Anforderung, kollisionsfreies
