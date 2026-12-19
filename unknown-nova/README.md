@@ -1,3 +1,28 @@
+# Neuer Dreierblock: Standardwerte, Profilvergleich und sichere Dateiaufgaben
+
+1. **Modul-Standardwerte:** erfasste Vorschau der Abweichungen, separate einmalige
+   Bestätigung nur bei ausgeschaltetem/fehlerfreiem Modul; keine Aktivierung.
+2. **Gespeicherte Profile vergleichen:** zwei streng validierte eingefrorene
+   Dateisnapshots mit paginierten Differenzen – ohne Laden oder Schreibbutton.
+3. **Speichern/Löschen:** eigene Bestätigung mit Dateiaufgabe/Bytegrößen und
+   erfasster Dateirevision; Änderung/Ersetzung blockiert den Auftrag. Bestehende
+   sichere Directory-/NOFOLLOW-/Kapazitätsgrenzen und advisory Schreibsperre bleiben.
+
+**Verifiziert:** [50538258659](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50538258659),
+8 ausgewählte Jobs grün; beide Builds und je **44 native Screens × 30 Frames /
+822 Welt-Assertions**, beide Linux-Launcher-Weltpfade und isolierte Offline-
+Neustarts. **10.282 Framework-/387 Profilverträge** und alle übrigen Core-Suiten
+bereits im Erstlauf grün; dieser scheiterte am fehlenden checked-IO-`throws`
+des neuen Test-Helfers. Nur Testdeklaration korrigiert; unveränderte Core-Suiten
+im finalen Lauf und Distribution übersprungen, nicht als neue Passes gezählt.
+Lokal **100 Quell-/42 CI-Auswahltests** bestanden. Keine neuen Module/Profilfelder,
+weiter 19 kanonische Teileinträge/22 bekannte additive Felder. Kein OS-atomarer
+Compare-and-Swap gegen fremde Prozesse; keine Hardware-/Account-/Releasefreigabe.
+Gesamtzusammenführung/Launcher bleiben unvollständig.
+[Bedienung und Grenzen](PROFILE-REVIEWS.md), [genaue Nachweise](../provenance/value-tools.json).
+
+---
+
 # Neuer gemeinsamer Dreierblock: Modul-Tasten, Workspace und Profil-Ladeprüfung
 
 1. **Modul-Tasten:** 19 standardmäßig unbelegte Vanilla-Umschaltbelegungen,

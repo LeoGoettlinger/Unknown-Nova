@@ -1,5 +1,9 @@
 # Unknown Nova
 
+**Aktueller Dreierblock:** erfasster Modul-Standardreset, schreibgeschützter
+Vergleich gespeicherter Profile und revisionsgeprüfte Speicher-/Löschaufträge.
+[Bedienung, Grenzen und gemeinsame CI-Nachweise](unknown-nova/PROFILE-REVIEWS.md).
+
 **Neuer verifizierter Dreierblock:** Vanilla-Modul-Tasten (standardmäßig unbelegt),
 Workspace-Statusfilter/stabile Sortierung und separate erfasste Profil-Ladeprüfung.
 [Bedienung und CI-Nachweise](unknown-nova/WORKSPACE-TOOLS.md).

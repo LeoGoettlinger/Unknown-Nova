@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "implementation_commit": "6960501239d32a3f845de3ac0d803ef5d33054ab",
+  "fixture_fix_commit": "e626f0def24ee16f42dcbb896103d9056562a4ae",
+  "origin": "Three original Nova extensions of existing typed module settings and secure local profiles. No new donor code/assets/framework, packet/render hooks, module identity, profile field or persistence backend. Existing licenses/notices remain unchanged.",
+  "features": [
+    "Captured per-module built-in-default review with explicit one-shot commit",
+    "Read-only comparison of two captured strict saved Nova profiles",
+    "Captured save/delete review bound to exact destination revision under existing advisory writer lock"
+  ],
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_setting_keys": [],
+  "explicit_known_additive_profile_fields_unchanged": 22,
+  "limits": {
+    "profiles": 32,
+    "profile_bytes": 65536,
+    "profile_entries": 1024,
+    "profile_name_characters": 32,
+    "module_settings": 64,
+    "native_minimum_tested_logical_viewport": [
+      320,
+      240
+    ]
+  },
+  "semantics": [
+    "Default review uses ONE registered module immutable built-in typed defaults, captures selected setting revisions and registry lifecycle revision, requires that module DISABLED and revalidates all defaults before first mutation. One-shot, client-thread checked; no fault reset/activation, other-module settings, timer durations/remaining, favorites, key mappings or session-list mutation. Existing special timer/progress editor remains a separate navigation path.",
+    "Comparison captures both saved files independently and validates against current strict Nova profile schema. Same-name comparison reuses one capture. Immutable stable-key-ordered before/after values; later file/session changes do not rewrite the report. No load/apply/copy/write control or automatic additive upgrade. Not a cross-file simultaneous transaction.",
+    "File review captures normalized destination name, file identity/mtime/size and exact bounded raw bytes, current source snapshot and owner/session revision stamp. Explicit save uses captured bytes only. Existing supported profile values can display diffs; new/same/unsupported old content can have no displayable differences but the complete-file task and byte counts remain explicit. Corrupt/legacy bounded regular files may be explicitly replaced/deleted without being applied. Oversized/symlink/nonregular targets fail closed.",
+    "Commit compares expected destination identity/mtime/size AND bytes under existing advisory Nova writer lock, then stages same-directory write/atomic move or deletes the captured regular file. Absent target created since preview rejects original create request. Existing strict names/32-file capacity/64KiB/NOFOLLOW/secure directory handles retained. Public old save/delete APIs remain for existing explicit programmatic consumers; ProfileScreen uses captured review APIs.",
+    "Advisory lock coordinates Nova writers, NOT malicious noncooperating processes. This is not an OS atomic compare-and-swap. External edits restoring the exact identity, metadata and bytes cannot be historically detected. Directory-relative access/NOFOLLOW limits and unsupported-provider refusal remain; no unsafe Windows fallback.",
+    "Confirmation checks owner/client-thread, values/revisions/lifecycle, focused window and captured world/connection. Changed-and-restored production settings/favorites/lifecycle/timer actions invalidate reviews; ordinary external Set favorites have the previously documented snapshot-only fallback. Resize/removal/Back cancels old widget callbacks. One-shot even after IO/lock refusal; no retry, implicit loading, module disable or timer pause/reset.",
+    "Shared native review wraps all source rows by actual font width and paginates; settings defaults, file operation review and read-only comparison share this view. No clipboard/network access added. Existing Nova format/additive upgrade, hotkeys outside profiles and module/session lifetimes unchanged."
+  ],
+  "validation": {
+    "status": "SUCCESS",
+    "source_tests": 100,
+    "ci_policy_tests": 42,
+    "core": {
+      "run": 50537845907,
+      "job": 155938766795,
+      "status": "SUCCESS",
+      "CoreContracts": 10282,
+      "ProfileContracts": 387,
+      "TimerContracts": 45,
+      "CombinedContracts": 3405,
+      "VisualContracts": 31,
+      "InventoryContracts": 22556,
+      "ViewContracts": 23370,
+      "MilestoneContracts": 33211,
+      "SoundContracts": 222595,
+      "EnvironmentContracts": 368104,
+      "note": "All ten executable Java25 core suites passed in initial joint run; generated/deterministic assertions, not gameplay scenarios."
+    },
+    "initial_joint_run": {
+      "run": 50537845907,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50537845907",
+      "status": "FAILURE",
+      "impact": 155938686210,
+      "source": 155938731540,
+      "core": "SUCCESS",
+      "build_26_2": 155939009419,
+      "build_26_3": 155939009375,
+      "failed_runtime_jobs": [
+        155939265029,
+        155939265043
+      ],
+      "failed_launcher_jobs": [
+        155939265049,
+        155939265033
+      ],
+      "failure": "New testValueTools helper omitted throws Exception for checked IOException propagated by ClientGameTestContext.runOnClient. Both production builds and core passed; shared world/launcher companion compilation failed. Corrected helper declaration only; no product code or guard change. Initial run is not combined acceptance."
+    },
+    "final_run": {
+      "run": 50538258659,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50538258659",
+      "status": "SUCCESS",
+      "selected_jobs_passed": 8,
+      "impact": 155939969399,
+      "source": 155940010481,
+      "build_26_2": 155940064256,
+      "build_26_3": 155940064270,
+      "runtime_26_2": {
+        "job": 155940364797,
+        "native_screens": 44,
+        "frames_each": 30,
+        "world_assertions_observed": 822,
+        "new_markers": [
+          "UNKNOWN_NOVA_VALUE_TOOLS_SCREEN_PASS",
+          "UNKNOWN_NOVA_VALUE_TOOLS_WORLD_PASS"
+        ]
+      },
+      "runtime_26_3": {
+        "job": 155940364807,
+        "native_screens": 44,
+        "frames_each": 30,
+        "world_assertions_observed": 822,
+        "new_markers": [
+          "UNKNOWN_NOVA_VALUE_TOOLS_SCREEN_PASS",
+          "UNKNOWN_NOVA_VALUE_TOOLS_WORLD_PASS"
+        ]
+      },
+      "launcher_26_2": {
+        "job": 155940364795,
+        "production_client_world": "SUCCESS",
+        "isolated_offline_restart_world": "SUCCESS"
+      },
+      "launcher_26_3": {
+        "job": 155940364770,
+        "production_client_world": "SUCCESS",
+        "isolated_offline_restart_world": "SUCCESS"
+      },
+      "core": "SKIPPED_UNCHANGED; passed initial joint run",
+      "distribution_smoke": "SKIPPED_UNAFFECTED"
+    },
+    "evidence_source": "GitHub run/job/step conclusions and ci-command check-run annotations with all core counts,44x30 native PASS,822world PASS and both new value-tool PASS markers. Launcher install/production-world and actual isolated offline restart step conclusions checked for both targets.",
+    "not_proven": [
+      "Physical keyboard/mouse/OS-focus/clipboard or GPU/DPI/accessibility acceptance",
+      "Windows/macOS/account/signing/distribution/production release",
+      "Atomic compare-and-swap against noncooperating OS processes or undetectable restored file history",
+      "Complete Donut/Meteor/LiquidBounce combination or completed launcher"
+    ]
+  }
+}
