@@ -19,6 +19,7 @@ public final class ObservationRules {
     public static final class Watch extends Owned {
         public static final int LIMIT=32,HISTORY=64,MAX_PROFILES=1024;
         private final List<Member> members=new ArrayList<>();
+        private long revision;
         private final Deque<Change> history=new ArrayDeque<>();
         public boolean add(String input){
             check();String value=Objects.requireNonNull(input).trim();UUID id=null;
@@ -29,14 +30,40 @@ public final class ObservationRules {
             final UUID candidate=id;final String key=value;
             if(members.stream().anyMatch(m->candidate!=null?candidate.equals(m.id()):key.equalsIgnoreCase(m.name()) || key.equalsIgnoreCase(m.input())))return false;
             if(members.size()>=LIMIT)throw new IllegalArgumentException("Beobachtungsliste voll (32)");
-            members.add(new Member(value,id,id==null?value:"",false,false,false));return true;
+            members.add(new Member(value,id,id==null?value:"",false,false,false));revision++;return true;
         }
-        public void remove(String input){check();members.removeIf(m->m.input().equals(input));history.clear();}
+        public void remove(String input){check();if(members.removeIf(m->m.input().equals(input)))revision++;history.clear();}
         public List<Member> members(){check();return List.copyOf(members);}
         public List<Change> history(){check();return List.copyOf(history);}
         public void clearHistory(){check();history.clear();}
         public void clearSamples(){check();for(int i=0;i<members.size();i++){var m=members.get(i);members.set(i,new Member(m.input(),m.id(),m.name(),false,false,false));}history.clear();}
-        public void clear(){check();members.clear();history.clear();}
+        public void clear(){check();members.clear();history.clear();revision++;}
+        public long revision(){check();return revision;}
+        /** Only explicit input definitions, never observed UUID/name/status/history data. */
+        public List<String> inputs(){check();return members.stream().map(Member::input).toList();}
+        public static String input(String value){
+            if(value==null)throw new IllegalArgumentException("Name/UUID fehlt");
+            var scratch=new Watch();scratch.add(value);return scratch.members.getFirst().input();
+        }
+        public static final class Import {
+            private final Watch owner;private final long revision;private final List<String> entries;
+            private Import(Watch owner,List<String> entries){this.owner=owner;revision=owner.revision;this.entries=List.copyOf(entries);}
+            public List<String> entries(){return entries;}
+            public boolean current(){owner.check();return revision==owner.revision;}
+        }
+        public Import prepareImport(List<String> entries){
+            check();if(entries==null || entries.isEmpty() || entries.size()>LIMIT-members.size())throw new IllegalArgumentException("Beobachtungsliste fehlt/voll (32)");
+            // Validate against current resolved identities without exporting or trusting them.
+            var scratch=new Watch();scratch.members.addAll(members);var normalized=new ArrayList<String>();
+            for(var entry:entries){String value=input(entry);if(!scratch.add(value))throw new IllegalArgumentException("Doppelter Name/UUID");normalized.add(value);}
+            return new Import(this,normalized);
+        }
+        public boolean append(Import plan){
+            check();if(plan==null || plan.owner!=this)throw new IllegalArgumentException("Fremde/fehlende Beobachtungsvorschau");if(!plan.current())return false;
+            // Sampling can bind a name to a UUID after preview. Revalidate the ENTIRE batch
+            // before mutation, rejecting newly known aliases atomically.
+            var fresh=prepareImport(plan.entries);for(var entry:fresh.entries)add(entry);return true;
+        }
         public void sample(List<Profile> profiles){
             check();Objects.requireNonNull(profiles);
             if(profiles.size()>MAX_PROFILES)throw new IllegalArgumentException("PlayerInfo snapshot too large");
@@ -52,7 +79,7 @@ public final class ObservationRules {
                 var m=members.get(i);String key=m.name().toLowerCase(Locale.ROOT);
                 var p=m.id()!=null?byId.get(m.id()):ambiguous.contains(key)?null:byName.get(key);
                 UUID id=p!=null?p.id():m.id();String name=p!=null?p.name():m.name();
-                if(id!=null && !bound.add(id)){members.remove(i--);continue;}
+                if(id!=null && !bound.add(id)){members.remove(i--);revision++;continue;}
                 boolean present=p!=null,spectator=present && p.spectator();
                 members.set(i,new Member(m.input(),id,name,true,present,spectator));
                 if(id!=null && ((!m.sampled() && present) || (m.sampled() && (m.present()!=present || m.spectator()!=spectator)))){

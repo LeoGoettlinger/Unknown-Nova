@@ -16,7 +16,7 @@ FEATURE_CONTRACTS = {
     'CountdownTimers.java': 'TimerContracts', 'ProgressMilestones.java': 'MilestoneContracts',
     'FeatureRules.java': 'CombinedContracts', 'RespawnHistory.java': 'CombinedContracts', 'InventoryRules.java': 'InventoryContracts',
     'VisualRules.java': 'VisualContracts', 'ViewRules.java': 'ViewContracts', 'HudRules.java': 'ViewContracts', 'HudPlacement.java': 'ViewContracts', 'HudAlignment.java': 'ViewContracts',
-    'SoundRoutes.java': 'SoundContracts', 'SoundHistory.java': 'SoundContracts', 'LightSurvey.java': 'EnvironmentContracts',
+    'SoundRoutes.java': 'SoundContracts', 'SessionExchange.java': 'SoundContracts', 'SoundHistory.java': 'SoundContracts', 'LightSurvey.java': 'EnvironmentContracts',
     'VisualClock.java': 'EnvironmentContracts', 'AmethystMarkers.java': 'EnvironmentContracts', 'ObservationRules.java': 'EnvironmentContracts', 'WaypointBook.java': 'ViewContracts', 'WaypointExchange.java': 'ViewContracts',
 }
 POLICY_FILES = {'.github/workflows/build.yml', '.github/workflows/launcher.yml',
@@ -52,6 +52,8 @@ def select(paths, full=False, reason='changed paths'):
                 contracts.add('ProfileContracts')
             elif '/features/' in path and name in FEATURE_CONTRACTS:
                 contracts.add(FEATURE_CONTRACTS[name])
+                if name == 'SessionExchange.java':
+                    contracts.add('EnvironmentContracts')  # same strict codec also transfers explicit watch definitions
                 if name in ('HudPlacement.java','HudAlignment.java','HudRules.java'):
                     contracts.update(['ViewContracts','MilestoneContracts','ProfileContracts'])  # progress Drag shares placement/layout
                 if name in ('ObservationRules.java', 'HudRules.java', 'ViewRules.java', 'HudPlacement.java'):

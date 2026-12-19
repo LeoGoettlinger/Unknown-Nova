@@ -8,6 +8,31 @@ public final class EnvironmentContracts {
     private static int checks;
     private static void check(boolean value){checks++;if(!value)throw new AssertionError("Environment contract "+checks);}
     private static void invalid(Runnable task){try{task.run();throw new AssertionError("Accepted invalid bounds");}catch(IllegalArgumentException expected){checks++;}}
+    private static void watchExchange()throws Exception{
+        for(int count=1;count<=32;count++){
+            var entries=new java.util.ArrayList<String>();for(int i=0;i<count;i++)entries.add("Player_"+i);
+            String wire=SessionExchange.watch(entries);check(SessionExchange.watch(wire).equals(entries));
+            var watch=new ObservationRules.Watch();var plan=watch.prepareImport(SessionExchange.watch(wire));check(watch.members().isEmpty() && plan.current());
+            check(watch.append(plan) && !watch.append(plan) && watch.inputs().equals(entries));
+            try{plan.entries().clear();throw new AssertionError("Mutable watch plan");}catch(UnsupportedOperationException expected){check(true);}
+            var before=watch.members();long rev=watch.revision();invalid(()->watch.prepareImport(entries));check(watch.members().equals(before) && watch.revision()==rev);
+            invalid(()->new ObservationRules.Watch().append(plan));watch.clear();check(!watch.append(plan));
+        }
+        var id=java.util.UUID.fromString("12345678-abcd-4567-89ab-123456789abc");String wire="unknown-nova-watch\t1\nAlice\n";
+        for(String bad:new String[]{null,"",wire.replace("\t1","\t2"),wire.replace("\n","\r\n"),wire.substring(0,wire.length()-1),wire+"\n",wire+"alice\n",wire.replace("Alice"," Alice"),wire.replace("Alice","é"),wire.replace("Alice","A\tB"),wire.replace("Alice","a".repeat(17)),wire.replace("Alice",id.toString().toUpperCase(java.util.Locale.ROOT)),"x".repeat(8193),"unknown-nova-sound-rules\t1\nminecraft:a\tHUD\t0\n"})invalid(()->SessionExchange.watch(bad));
+        invalid(()->SessionExchange.watch(java.util.List.of()));invalid(()->SessionExchange.watch(java.util.Collections.nCopies(33,"Alice")));
+        var watch=new ObservationRules.Watch();watch.add("Alice");
+        var batch=watch.prepareImport(java.util.List.of("Bob",id.toString()));
+        watch.sample(java.util.List.of(new ObservationRules.Profile(id,"Alice",true)));
+        check(batch.current());var before=watch.members();invalid(()->watch.append(batch));check(watch.members().equals(before) && watch.history().size()==1); // Atomic late alias rejection, no Bob added.
+        check(watch.inputs().equals(java.util.List.of("Alice")) && SessionExchange.watch(watch.inputs()).equals(wire));
+        var other=java.util.UUID.fromString("22345678-abcd-4567-89ab-123456789abc");var plan=watch.prepareImport(java.util.List.of(other.toString(),"Bob"));
+        watch.sample(java.util.List.of(new ObservationRules.Profile(id,"Alice",false)));check(plan.current() && watch.append(plan));
+        var imported=watch.members().get(1);check(!imported.sampled() && !imported.present() && !imported.spectator() && imported.name().isEmpty());
+        var stale=watch.prepareImport(java.util.List.of("Carol"));watch.remove("Bob");check(!watch.append(stale));
+        var after=watch.prepareImport(java.util.List.of("Carol"));watch.clearSamples();check(after.current());watch.clear();check(!watch.append(after));
+        var failure=new java.util.concurrent.atomic.AtomicReference<Throwable>();var worker=new Thread(()->{try{after.current();}catch(Throwable e){failure.set(e);}});worker.start();worker.join();check(failure.get() instanceof IllegalStateException);
+    }
     private static void observations()throws Exception{
         var scan=new ObservationRules.Amethyst();check(scan.result()==null && !scan.collecting() && scan.progress()==0);
         check(scan.step((x,y,z)->{throw new AssertionError("Disabled reader");})==0);
@@ -87,6 +112,7 @@ public final class EnvironmentContracts {
         rejected.set(false);Thread scanThread=new Thread(()->{try{scan.clear();}catch(IllegalStateException expected){rejected.set(true);}});scanThread.start();scanThread.join();check(rejected.get());
     }
     public static void main(String[] args)throws Exception{
+        watchExchange();
         observations();
         var survey=new LightSurvey();check(survey.result()==null && !survey.collecting());check(survey.step((x,y,z)->{throw new AssertionError("Unexpected read");})==0);
         for(int r=1;r<=4;r++)for(int encoded=0;encoded<256;encoded++){

@@ -2,6 +2,8 @@ package dev.unknownnova.core;
 
 import dev.unknownnova.core.features.combined.SoundHistory;
 import dev.unknownnova.core.features.combined.SoundRoutes;
+import dev.unknownnova.core.features.combined.SessionExchange;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -37,8 +39,42 @@ public final class SoundContracts {
         for(int yaw=-720;yaw<=720;yaw++)check(SoundRoutes.direction(10,0,yaw).equals(SoundRoutes.direction(10,0,yaw+360)));
         var failure=new AtomicReference<Throwable>();var worker=new Thread(()->{try{routes.route(chest);}catch(Throwable error){failure.set(error);}});worker.start();worker.join();check(failure.get() instanceof IllegalStateException);
     }
+    private static void definitionManagement()throws Exception{
+        String chest="minecraft:block.chest.open";
+        for(int count=1;count<=16;count++){
+            var drafts=new ArrayList<SoundRoutes.Draft>();for(int i=0;i<count;i++)drafts.add(new SoundRoutes.Draft("minecraft:event."+i,SoundRoutes.Route.values()[i%4],i*2000));
+            String wire=SessionExchange.sounds(drafts);check(SessionExchange.sounds(wire).equals(drafts));
+            var routes=new SoundRoutes();var plan=routes.prepareImport(SessionExchange.sounds(wire));check(routes.rules().isEmpty() && plan.current());rejects(()->plan.entries().clear());
+            check(routes.append(plan) && !plan.current() && !routes.append(plan));check(routes.rules().size()==count);
+            check(SessionExchange.sounds(routes.rules().stream().map(r->new SoundRoutes.Draft(r.pattern(),r.route(),r.cooldownMillis())).toList()).equals(wire));
+            var snapshot=routes.rules();long rev=routes.revision();rejects(()->routes.prepareImport(drafts));check(routes.rules().equals(snapshot) && routes.revision()==rev);
+            rejects(()->new SoundRoutes().append(plan));routes.clear();check(!routes.append(plan));
+        }
+        String wire="unknown-nova-sound-rules\t1\nminecraft:block.chest.*\tHISTORY\t250\n";
+        for(String bad:new String[]{null,"",wire.replace("\t1","\t2"),wire.replace("\n","\r\n"),wire.substring(0,wire.length()-1),wire+"\n",wire.replace("HISTORY","history"),wire.replace("250","030"),wire.replace("250","30001"),wire.replace("250","-1"),wire.replace("minecraft:","MINECRAFT:"),wire.replace("chest.*","chest.*.bad"),wire+"minecraft:block.chest.*\tHUD\t0\n","x".repeat(8193),wire+"é",wire.replace("HISTORY","HIS\u0000TORY"),"unknown-nova-watch\t1\nAlice\n"})rejects(()->SessionExchange.sounds(bad));
+        rejects(()->SessionExchange.sounds(List.of()));rejects(()->SessionExchange.sounds(Collections.nCopies(17,new SoundRoutes.Draft("minecraft:a",SoundRoutes.Route.BOTH,0))));
+        for(int from=0;from<16;from++)for(int to=0;to<16;to++)for(var route:SoundRoutes.Route.values()){
+            var routes=new SoundRoutes();for(int i=0;i<16;i++)routes.add("minecraft:item."+i,SoundRoutes.Route.BOTH,0);
+            var rule=routes.rules().get(from);var ids=routes.rules().stream().map(SoundRoutes.Rule::id).toList();long revision=routes.revision();
+            var plan=routes.prepareEdit(rule.id(),"minecraft:changed",route,12345,to);check(routes.rules().get(from).equals(rule) && routes.revision()==revision);
+            check(routes.apply(plan) && !routes.apply(plan));var changed=routes.rules().get(to);check(changed.id()==rule.id() && changed.route()==route && changed.cooldownMillis()==12345);
+            var expected=new ArrayList<>(ids);expected.remove(from);expected.add(to,rule.id());check(routes.rules().stream().map(SoundRoutes.Rule::id).toList().equals(expected));
+            check(new HashSet<>(routes.rules().stream().map(SoundRoutes.Rule::id).toList()).size()==16);
+        }
+        var clock=new AtomicLong();var routes=new SoundRoutes(clock::get);var prefix=routes.add("minecraft:block.chest.*",SoundRoutes.Route.HUD,1000);var exact=routes.add(chest,SoundRoutes.Route.HISTORY,0);
+        check(routes.route(chest)==SoundRoutes.Route.HUD);check(routes.route(chest)==SoundRoutes.Route.IGNORE);
+        var unchanged=routes.rules();rejects(()->routes.prepareEdit(exact.id(),prefix.pattern(),exact.route(),0,1));check(routes.rules().equals(unchanged));
+        var reorder=routes.prepareEdit(prefix.id(),prefix.pattern(),prefix.route(),prefix.cooldownMillis(),1);check(routes.apply(reorder) && routes.route(chest)==SoundRoutes.Route.HISTORY);
+        check(routes.route("minecraft:block.chest.close")==SoundRoutes.Route.IGNORE); // Pure reorder preserved prefix cooldown.
+        var edit=routes.prepareEdit(prefix.id(),prefix.pattern(),SoundRoutes.Route.BOTH,1000,1);check(routes.apply(edit) && routes.route("minecraft:block.chest.close")==SoundRoutes.Route.BOTH);
+        long revision=routes.revision();var noop=routes.prepareEdit(exact.id(),exact.pattern(),exact.route(),exact.cooldownMillis(),0);check(routes.apply(noop) && routes.revision()==revision);
+        var pending=routes.prepareEdit(exact.id(),exact.pattern(),exact.route(),0,1);routes.remove(prefix.id());check(!routes.apply(pending));
+        rejects(()->routes.prepareEdit(exact.id(),chest,SoundRoutes.Route.BOTH,0,1));rejects(()->routes.prepareEdit(999,chest,SoundRoutes.Route.BOTH,0,0));
+        rejects(()->new SoundRoutes().apply(noop));var stale=routes.prepareImport(List.of(new SoundRoutes.Draft("minecraft:future",SoundRoutes.Route.HUD,0)));routes.clear();check(!routes.append(stale));
+        var failure=new AtomicReference<Throwable>();var worker=new Thread(()->{try{stale.current();}catch(Throwable e){failure.set(e);}});worker.start();worker.join();check(failure.get() instanceof IllegalStateException);
+    }
     public static void main(String[] args)throws Exception{
-        routing();
+        routing();definitionManagement();
         var now=new AtomicLong();var history=new SoundHistory(now::get);String id="minecraft:block.chest.open";
         for(String invalid:new String[]{null,"","Minecraft:bad","bad\nid","a".repeat(161)})check(!history.add(invalid,0,64,0,8));
         for(double invalid:new double[]{Double.NaN,Double.NEGATIVE_INFINITY,Double.POSITIVE_INFINITY,30000001})check(!history.add(id,invalid,64,0,8));

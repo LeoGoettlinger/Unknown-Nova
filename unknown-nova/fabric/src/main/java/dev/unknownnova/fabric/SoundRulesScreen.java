@@ -31,6 +31,7 @@ final class SoundRulesScreen extends Screen {
         }).bounds(20+2*third,78,third,20).build());
         previous=addRenderableWidget(Button.builder(Component.literal("<"),b->{page--;refresh();}).bounds(12,height-52,36,20).build());
         next=addRenderableWidget(Button.builder(Component.literal(">"),b->{page++;refresh();}).bounds(52,height-52,36,20).build());
+        addRenderableWidget(Button.builder(Component.literal("Transfer"),b->minecraft.gui.setScreen(SessionTransferScreen.sounds(this,sounds))).bounds(100,height-52,112,20).build());
         addRenderableWidget(Button.builder(Component.literal("Zurück"),b->onClose()).bounds(width-92,height-52,80,20).build());
         refresh();setInitialFocus(input);
     }
@@ -38,7 +39,12 @@ final class SoundRulesScreen extends Screen {
         for(var button:removals)removeWidget(button);removals.clear();shown=sounds.routes().rules();
         page=Math.max(0,Math.min(page,Math.max(0,(shown.size()-1)/rows())));
         for(int i=page*rows();i<Math.min(shown.size(),(page+1)*rows());i++){
-            final long id=shown.get(i).id();
+            final var rule=shown.get(i);final long id=rule.id();
+            var level=minecraft.level;long revision=sounds.routes().revision();
+            removals.add(addRenderableWidget(Button.builder(Component.literal("Bearbeiten"),b->{
+                if(level==null || minecraft.level!=level || sounds.routes().revision()!=revision){notice="Regel/Welt geändert · erneut wählen";return;}
+                minecraft.gui.setScreen(new SoundRuleEditScreen(this,sounds.routes(),rule));
+            }).bounds(width-188,126+(i%rows())*26,88,20).build()));
             removals.add(addRenderableWidget(Button.builder(Component.literal("Entfernen"),b->{sounds.routes().remove(id);refresh();}).bounds(width-96,126+(i%rows())*26,84,20).build()));
         }
         add.active=minecraft.level!=null && shown.size()<SoundRoutes.LIMIT;previous.active=page>0;next.active=(page+1)*rows()<shown.size();
@@ -52,9 +58,9 @@ final class SoundRulesScreen extends Screen {
         g.text(font,font.plainSubstrByWidth("Ohne Treffer: HUD + Verlauf · kein Einfluss auf Audiowiedergabe",width-24),12,108,NovaTheme.MUTED);
         for(int i=page*rows();i<Math.min(shown.size(),(page+1)*rows());i++){
             var rule=shown.get(i);String text=(i+1)+". "+rule.pattern()+" · "+rule.route().label()+" · "+rule.cooldownMillis()+" ms";
-            g.text(font,font.plainSubstrByWidth(text,Math.max(1,width-120)),12,132+(i%rows())*26,NovaTheme.TEXT);
+            g.text(font,font.plainSubstrByWidth(text,Math.max(1,width-212)),12,132+(i%rows())*26,NovaTheme.TEXT);
         }
-        g.text(font,shown.size()+" / 16 · Seite "+(page+1),100,height-46,NovaTheme.MUTED);
+        g.text(font,shown.size()+" / 16 · Seite "+(page+1),12,height-72,NovaTheme.MUTED);
         g.text(font,font.plainSubstrByWidth(notice,width-24),12,height-22,NovaTheme.MUTED);
         NovaTheme.prepare(children());super.extractRenderState(g,mx,my,delta);NovaTheme.buttons(g,font,children());
     }

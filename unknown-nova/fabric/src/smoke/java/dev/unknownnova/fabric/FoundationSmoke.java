@@ -332,7 +332,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     phase=-1;screen=null;return; // Vanilla first-start onboarding may replace a screen.
                 }
                 if(frames<30)return;
-                if(screen instanceof ModuleSettingsScreen || screen instanceof ObservationScreen || screen instanceof ProfileTransferScreen || screen instanceof WaypointScreen || screen instanceof SoundRulesScreen || screen instanceof SoundHistoryScreen || screen instanceof ProfileUpgradeScreen || screen instanceof WaypointEntryScreen || screen instanceof WaypointTransferScreen || screen instanceof RespawnHistoryScreen){
+                if(screen instanceof ModuleSettingsScreen || screen instanceof ObservationScreen || screen instanceof ProfileTransferScreen || screen instanceof WaypointScreen || screen instanceof SoundRulesScreen || screen instanceof SoundHistoryScreen || screen instanceof ProfileUpgradeScreen || screen instanceof WaypointEntryScreen || screen instanceof WaypointTransferScreen || screen instanceof RespawnHistoryScreen || screen instanceof SessionTransferScreen || screen instanceof SoundRuleEditScreen){
                     var widgets=screen.children().stream().filter(net.minecraft.client.gui.components.AbstractWidget.class::isInstance).map(net.minecraft.client.gui.components.AbstractWidget.class::cast).toList();
                     for(int i=0;i<widgets.size();i++){
                         var a=widgets.get(i);if(!a.visible)continue;
@@ -480,6 +480,23 @@ public final class FoundationSmoke implements ClientModInitializer {
                     press(settings,"Respawn-Verlauf");screen=client.gui.screen();
                     if(!(screen instanceof RespawnHistoryScreen) || !nova.utilityFeatures().respawns().entries().isEmpty() || nova.utilityFeatures().respawnRequests()!=0 || !nova.waypointFeatures().book().points().isEmpty())throw new IllegalStateException("No-world history must stay empty and passive");
                     System.out.println("UNKNOWN_NOVA_RESPAWN_HISTORY_SCREEN_PASS: native paged default-off death waypoint toggle/restore and history navigation, empty no-world log and no respawn/point mutation; local attempts not server acknowledgements");phase++;
+                }else if(phase==34){
+                    stage="sound-transfer-no-world";
+                    var editor=new SoundRulesScreen(workspace,nova.soundFeatures());client.gui.setScreen(editor);press(editor,"Transfer");screen=client.gui.screen();
+                    if(!(screen instanceof SessionTransferScreen) || button(screen,"Import prüfen").active || button(screen,"Export prüfen").active || button(screen,"Bestätigen").active || !nova.soundFeatures().routes().rules().isEmpty())throw new IllegalStateException("No-world sound transfer must remain passive");phase++;
+                }else if(phase==35){
+                    stage="watch-transfer-no-world";
+                    var editor=new ObservationScreen(workspace,nova.observationFeatures(),0);client.gui.setScreen(editor);press(editor,"Liste transferieren");screen=client.gui.screen();
+                    if(!(screen instanceof SessionTransferScreen) || button(screen,"Import prüfen").active || button(screen,"Export prüfen").active || button(screen,"Bestätigen").active || !nova.observationFeatures().watch().members().isEmpty())throw new IllegalStateException("No-world watch transfer must remain passive");phase++;
+                }else if(phase==36){
+                    stage="sound-rule-edit-no-world-bounds";
+                    // Separate synthetic model, not live sound routes; actual row navigation is a world test.
+                    var model=new dev.unknownnova.core.features.combined.SoundRoutes();var rule=model.add("minecraft:block.chest.*",dev.unknownnova.core.features.combined.SoundRoutes.Route.HISTORY,250);
+                    screen=new SoundRuleEditScreen(workspace,model,rule);client.gui.setScreen(screen);
+                    if(screen.children().stream().filter(EditBox.class::isInstance).count()!=3 || button(screen,"Prüfen").active || button(screen,"Bestätigen").active)throw new IllegalStateException("No-world edit controls/guards");
+                    press(screen,"Höher");press(screen,"Tiefer");
+                    if(!model.rules().equals(List.of(rule)) || !nova.soundFeatures().routes().rules().isEmpty())throw new IllegalStateException("No-world priority drafts changed routing");
+                    System.out.println("UNKNOWN_NOVA_SESSION_TOOLS_SCREEN_PASS: actual no-world navigation to both definition-only transfers; separate synthetic edit model with three bounded fields and passive priority buttons; no-world import/export/confirm disabled, no auto-activation or physical clipboard proof");phase++;
                 }else{
                     stage="no-world-feature-lifecycle";
                     for(String id:IDS){
@@ -534,7 +551,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: nineteen canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
                     System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: nineteen canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, thirty-five themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, thirty-eight themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

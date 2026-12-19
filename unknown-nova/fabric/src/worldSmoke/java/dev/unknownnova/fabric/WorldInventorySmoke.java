@@ -27,6 +27,8 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
     private TestSingleplayerContext world;
     private NovaClient nova;
     private WaypointService.Observation disconnectObservation;
+    private net.minecraft.client.gui.components.Button disconnectTransferConfirm;
+    private String disconnectClipboard;
     private String stage="bootstrap";
     private int checks;
     private void check(boolean result,String message){checks++;if(!result)throw new AssertionError(stage+": "+message);}
@@ -280,6 +282,99 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
         int before=context.computeOnClient(client->probe.chests);
         world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
         context.waitFor(client->probe.chests>before);
+    }
+    private static net.minecraft.client.gui.components.Button sessionButton(net.minecraft.client.Minecraft client,String label){
+        return client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals(label)).findFirst().orElseThrow();
+    }
+    private static void clickSessionButton(net.minecraft.client.gui.components.Button button){
+        button.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(button.getX()+2,button.getY()+2,new net.minecraft.client.input.MouseButtonInfo(0,0)),false);
+    }
+    private void testSessionTools(PlaybackProbe probe){
+        stage="three-session-tools-real-edit-priority-exchange-and-passive-watch-import";
+        String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
+        byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());
+        var originalWatch=context.computeOnClient(client->nova.observationFeatures().watch().inputs());
+        var rows=List.of(new dev.unknownnova.core.features.combined.SoundRoutes.Draft("minecraft:block.chest.*",dev.unknownnova.core.features.combined.SoundRoutes.Route.HISTORY,0),new dev.unknownnova.core.features.combined.SoundRoutes.Draft("minecraft:entity.cat.*",dev.unknownnova.core.features.combined.SoundRoutes.Route.HUD,250));
+        String soundWire=dev.unknownnova.core.features.combined.SessionExchange.sounds(rows);
+        String watchWire=dev.unknownnova.core.features.combined.SessionExchange.watch(List.of("Nova_CI_A","Nova_CI_B"));
+        try{
+            context.runOnClient(client->{
+                check(modules().state("sound-detector")==ModuleRegistry.State.ENABLED && modules().state("staff-detector")==ModuleRegistry.State.DISABLED,"session tools preserve existing independent activation states");
+                var routes=nova.soundFeatures().routes();routes.clear();nova.soundFeatures().clearHistory();
+                routes.add("minecraft:block.chest.*",dev.unknownnova.core.features.combined.SoundRoutes.Route.IGNORE,0);routes.add("minecraft:block.chest.open",dev.unknownnova.core.features.combined.SoundRoutes.Route.HISTORY,0);
+            });
+            playChest(probe);context.runOnClient(client->check(nova.soundFeatures().observations().isEmpty() && nova.soundFeatures().hudObservations().isEmpty(),"prefix first-match ignores real chest before priority edit, independent playback probe still receives it"));
+            var before=context.computeOnClient(client->nova.soundFeatures().routes().rules());
+            context.setScreen(()->new SoundRulesScreen(null,nova.soundFeatures()));context.clickScreenButton("Bearbeiten");context.waitForScreen(SoundRuleEditScreen.class);
+            context.clickScreenButton("Ignorieren");context.clickScreenButton("Tiefer");waypointField("Regelabstand ms","250");
+            context.runOnClient(client->check(nova.soundFeatures().routes().rules().equals(before),"native rule drafts and priority buttons do not alter live routing"));
+            context.clickScreenButton("Prüfen");check(waypointConfirm(),"valid sound edit has separate confirmation");
+            waypointField("Regelabstand ms","500");check(!waypointConfirm(),"sound edit field change invalidates prepared confirmation");
+            context.clickScreenButton("Prüfen");context.runOnClient(client->{var screen=client.gui.screen();screen.resize(screen.width,screen.height);});check(!waypointConfirm(),"sound edit resize discards prepared change");
+            context.clickScreenButton("Prüfen");context.clickScreenButton("Bestätigen");
+            context.runOnClient(client->{
+                var rules=nova.soundFeatures().routes().rules();check(rules.getFirst().id()==before.get(1).id() && rules.getLast().id()==before.getFirst().id(),"confirmed priority change moves captured stable ID without replacing other rules");
+                check(rules.getLast().route()==dev.unknownnova.core.features.combined.SoundRoutes.Route.BOTH && rules.getLast().cooldownMillis()==500,"confirmed route/cooldown draft becomes actual rule");nova.soundFeatures().clearHistory();
+            });
+            playChest(probe);context.runOnClient(client->check(!nova.soundFeatures().observations().isEmpty() && nova.soundFeatures().hudObservations().isEmpty(),"real chest now follows higher-priority exact history rule rather than edited BOTH prefix"));
+            context.clickScreenButton("Zurück");context.waitForScreen(SoundRulesScreen.class);context.clickScreenButton("Bearbeiten");context.clickScreenButton("Prüfen");
+            context.runOnClient(client->{
+                var confirm=sessionButton(client,"Bestätigen");var rules=nova.soundFeatures().routes();rules.add("minecraft:stale.fixture",dev.unknownnova.core.features.combined.SoundRoutes.Route.IGNORE,0);var snapshot=rules.rules();clickSessionButton(confirm);
+                check(rules.rules().equals(snapshot) && !confirm.active,"captured edit confirm rejects intervening structural revision even before next screen tick");
+            });
+            context.clickScreenButton("Zurück");context.runOnClient(client->{nova.soundFeatures().routes().clear();nova.soundFeatures().clearHistory();});
+            context.clickScreenButton("Transfer");context.waitForScreen(SessionTransferScreen.class);
+            context.runOnClient(client->client.keyboardHandler.setClipboard(soundWire));context.clickScreenButton("Import prüfen");
+            context.runOnClient(client->{check(nova.soundFeatures().routes().rules().isEmpty(),"sound import preview is non-mutating");client.keyboardHandler.setClipboard("changed after capture");});
+            context.clickScreenButton("Bestätigen");
+            context.runOnClient(client->{var actual=nova.soundFeatures().routes().rules();check(actual.size()==2 && actual.getFirst().pattern().equals(rows.getFirst().pattern()) && actual.getLast().route()==rows.getLast().route(),"sound transfer appends captured ordered definitions, not later clipboard");check(!waypointConfirmUnsafe(client),"sound transfer confirmation is one shot");});
+            playChest(probe);context.runOnClient(client->check(!nova.soundFeatures().observations().isEmpty() && nova.soundFeatures().hudObservations().isEmpty(),"imported first-match rule drives actual sound event routing without audio suppression"));
+            context.clickScreenButton("Export prüfen");context.runOnClient(client->client.keyboardHandler.setClipboard("sound export sentinel"));context.clickScreenButton("Bestätigen");
+            context.runOnClient(client->check(client.keyboardHandler.getClipboard().equals(soundWire),"confirmed sound export contains only canonical ordered definitions, no IDs/timing/history"));
+            context.clickScreenButton("Import prüfen");check(!waypointConfirm(),"duplicate sound import rejected without overwrite");
+            context.runOnClient(client->check(nova.soundFeatures().routes().rules().size()==2,"duplicate sound import is atomic"));
+            context.clickScreenButton("Export prüfen");context.runOnClient(client->{var screen=client.gui.screen();screen.resize(screen.width,screen.height);});check(!waypointConfirm(),"sound transfer resize discards export bytes");
+            context.clickScreenButton("Export prüfen");context.runOnClient(client->{
+                var confirm=sessionButton(client,"Bestätigen");nova.soundFeatures().routes().add("minecraft:changed.fixture",dev.unknownnova.core.features.combined.SoundRoutes.Route.HUD,0);client.keyboardHandler.setClipboard("stale export sentinel");clickSessionButton(confirm);
+                check(client.keyboardHandler.getClipboard().equals("stale export sentinel") && !confirm.active,"stale sound export cannot write clipboard after rule change");
+            });
+            context.clickScreenButton("Zurück");context.waitForScreen(SoundRulesScreen.class);
+            System.out.println("UNKNOWN_NOVA_SOUND_MANAGEMENT_WORLD_PASS: actual stable-ID rule editor, deferred route/cooldown/priority change, edit/resize/revision invalidation, real first-match chest playback before/after; captured append-only sound import/export and duplicate/stale guards, no audio changes or activation");
+
+            context.setScreen(()->new ObservationScreen(null,nova.observationFeatures(),0));context.clickScreenButton("Liste transferieren");context.waitForScreen(SessionTransferScreen.class);
+            context.clickScreenButton("Export prüfen");context.runOnClient(client->client.keyboardHandler.setClipboard("watch export sentinel"));context.clickScreenButton("Bestätigen");
+            context.runOnClient(client->check(dev.unknownnova.core.features.combined.SessionExchange.watch(client.keyboardHandler.getClipboard()).equals(originalWatch),"watch export contains only explicit user inputs, not bound profile UUID/presence/history"));
+            context.runOnClient(client->client.keyboardHandler.setClipboard(soundWire));context.clickScreenButton("Import prüfen");check(!waypointConfirm(),"watch transfer rejects sound format without mutation");
+            context.runOnClient(client->client.keyboardHandler.setClipboard(watchWire));context.clickScreenButton("Import prüfen");
+            context.runOnClient(client->{check(nova.observationFeatures().watch().inputs().equals(originalWatch),"watch import preview does not add entries");client.keyboardHandler.setClipboard("changed watch clipboard");});
+            context.clickScreenButton("Bestätigen");
+            context.runOnClient(client->{
+                var members=nova.observationFeatures().watch().members();check(members.size()==originalWatch.size()+2 && members.getLast().input().equals("Nova_CI_B"),"watch transfer appends captured explicit inputs atomically");
+                for(var member:members)check(!member.sampled() && !member.present() && !member.spectator(),"disabled watch imports cannot invent sampled/present/staff observations");
+                check(modules().state("staff-detector")==ModuleRegistry.State.DISABLED && modules().state("sound-detector")==ModuleRegistry.State.ENABLED,"both transfers preserve independent activation state and one listener");
+            });
+            context.runOnClient(client->client.keyboardHandler.setClipboard(watchWire));context.clickScreenButton("Import prüfen");check(!waypointConfirm(),"duplicate watch batch rejected before mutation");
+            context.clickScreenButton("Export prüfen");context.clickScreenButton("Zurück");context.waitForScreen(ObservationScreen.class);context.clickScreenButton("Liste transferieren");check(!waypointConfirm(),"leaving/reopening watch transfer cannot resurrect pending export");
+            context.runOnClient(client->client.keyboardHandler.setClipboard(dev.unknownnova.core.features.combined.SessionExchange.watch(List.of("Nova_CI_C"))));context.clickScreenButton("Import prüfen");
+            context.runOnClient(client->{
+                var confirm=sessionButton(client,"Bestätigen");nova.observationFeatures().watch().add("Nova_CI_D");clickSessionButton(confirm);
+                check(nova.observationFeatures().watch().inputs().stream().noneMatch(s->s.equals("Nova_CI_C")),"captured watch import rejects an intervening definition change without partial append");
+                check(java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()),"all three session tools leave exact profile bytes and settings unchanged");
+            });
+            context.clickScreenButton("Zurück");context.setScreen(()->null);enable("staff-detector");
+            context.waitFor(client->nova.observationFeatures().watch().members().stream().allMatch(dev.unknownnova.core.features.combined.ObservationRules.Member::sampled));
+            context.runOnClient(client->{
+                var imported=nova.observationFeatures().watch().members().stream().filter(m->m.input().startsWith("Nova_CI_")).toList();
+                check(imported.stream().noneMatch(m->m.present() || m.spectator() || m.id()!=null),"only later actual received-profile sampling can mark imported definitions sampled; absent is not vanished/staff proof");modules().disable("staff-detector");
+            });
+            System.out.println("UNKNOWN_NOVA_WATCH_EXCHANGE_WORLD_PASS: actual observation-list navigation and definition-only captured export/import, wrong type/duplicate/revision/removal guards, no forged profile observations or activation, later independent received PlayerInfo sampling, unchanged exact profile bytes; no network identity lookup/persistent roster/staff inference");
+        }finally{
+            context.setScreen(()->null);context.runOnClient(client->{
+                if(modules().state("staff-detector")==ModuleRegistry.State.ENABLED)modules().disable("staff-detector");
+                var watch=nova.observationFeatures().watch();watch.clear();for(var input:originalWatch)watch.add(input);
+                nova.soundFeatures().routes().clear();nova.soundFeatures().clearHistory();client.keyboardHandler.setClipboard(clipboard);
+            });
+        }
     }
     private void testSoundRoutes(PlaybackProbe probe){
         stage="sound-route-real-playback-ui-and-profile-isolation";
@@ -1246,7 +1341,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     enable("sound-detector");world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
                     context.waitFor(client->nova.soundFeatures().accepted()>acceptedAfter);context.waitTicks(2);
                     check(context.computeOnClient(client->nova.soundFeatures().accepted())==acceptedAfter+1,"re-enable registers exactly one listener, not duplicates");
-                    testSoundRoutes(soundProbe);testUnifiedHud(soundProbe);testPrivacy(soundProbe);
+                    testSoundRoutes(soundProbe);testSessionTools(soundProbe);testUnifiedHud(soundProbe);testPrivacy(soundProbe);
                     context.runOnClient(client->modules().disable("sound-detector"));
                 }finally{context.runOnClient(client->client.getSoundManager().removeListener(soundProbe));}
                 stage="main-inventory-totem";
@@ -1315,10 +1410,15 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.runOnClient(client->check(nova.inventoryFeatures().rememberedSlots()>0,"real hotbar templates retained before dimension transition"));
                 var capturedFund=context.computeOnClient(client->nova.waypointFeatures().observe("Alter Fund",-1.2,64.1,2.9));
                 enable("time-changer");context.waitFor(client->nova.timeFeatures().cached());
+                String dimensionClipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
+                context.setScreen(()->SessionTransferScreen.sounds(null,nova.soundFeatures()));context.clickScreenButton("Export prüfen");
+                var dimensionSoundConfirm=context.computeOnClient(client->sessionButton(client,"Bestätigen"));
+                context.runOnClient(client->client.keyboardHandler.setClipboard("dimension sound sentinel"));
                 world.getServer().runCommand("gamemode spectator @a");
                 world.getServer().runCommand("execute in minecraft:the_nether run tp @a 0 100 0");
                 context.waitFor(client->client.level.dimension().equals(net.minecraft.world.level.Level.NETHER));context.waitTicks(4);
                 context.runOnClient(client->{
+                    clickSessionButton(dimensionSoundConfirm);check(client.keyboardHandler.getClipboard().equals("dimension sound sentinel") && !dimensionSoundConfirm.active,"actual dimension transition invalidates prepared sound export and stale confirm widget");
                     check(nova.inventoryFeatures().rememberedSlots()==0 && modules().state("auto-replenish")==ModuleRegistry.State.DISABLED,"actual dimension replacement clears refill templates and disables owner");setting("auto-replenish","empty-hotbar",false);
                     check(nova.soundFeatures().routes().rules().isEmpty() && nova.soundFeatures().hudObservations().isEmpty(),"dimension world boundary clears session sound rules and both routes");
                     check(nova.observationFeatures().markerLines().isEmpty(),"actual dimension replacement clears all amethyst marker primitives");
@@ -1346,10 +1446,15 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 });
                 context.waitTicks(4);
                 context.runOnClient(client->check(nova.timeFeatures().samples()==netherSamples && !nova.timeFeatures().cached(),"enabled visual time delegates in real Nether without constructing replacement environment"));
+                context.setScreen(()->SessionTransferScreen.watch(null,nova.observationFeatures()));
+                context.runOnClient(client->client.keyboardHandler.setClipboard(dev.unknownnova.core.features.combined.SessionExchange.watch(List.of("Nova_OldWorld"))));context.clickScreenButton("Import prüfen");
+                var dimensionWatchConfirm=context.computeOnClient(client->sessionButton(client,"Bestätigen"));
                 world.getServer().runCommand("execute in minecraft:overworld run tp @a "+returnPosition.x+" "+returnPosition.y+" "+returnPosition.z);
                 context.waitFor(client->client.level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD));context.waitTicks(4);
                 context.runOnClient(client->check(modules().state("time-changer")==ModuleRegistry.State.DISABLED && !nova.timeFeatures().cached(),"return dimension transition disables unsupported-world activation too"));
                 context.runOnClient(client->{check(nova.waypointFeatures().book().points().size()==2 && nova.waypointFeatures().hud().get(1).equals("Andere Dimension: minecraft:the_nether"),"return dimension retains explicit points without server/dimension mixup");nova.waypointFeatures().book().unselect();});
+                context.runOnClient(client->{clickSessionButton(dimensionWatchConfirm);check(nova.observationFeatures().watch().members().isEmpty() && !dimensionWatchConfirm.active,"actual return dimension transition invalidates prepared watch import with no cross-world append");client.keyboardHandler.setClipboard(dimensionClipboard);});context.setScreen(()->null);
+                System.out.println("UNKNOWN_NOVA_SESSION_EXCHANGE_BOUNDARY_PASS: pending sound export and watch import rejected across actual Nether/Overworld ClientLevel changes without clipboard write or cross-world append; existing session cleanup preserved");
                 world.getServer().runCommand("gamemode survival @a");
                 testUtilityRespawn();
                 stage="in-world-minus-event-and-screenshot";
@@ -1361,12 +1466,16 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
                 context.waitFor(client->!nova.soundFeatures().observations().isEmpty());
                 context.waitFor(client->nova.timeFeatures().cached() && nova.viewFeatures().lightResult()!=null);
+                context.runOnClient(client->{disconnectClipboard=client.keyboardHandler.getClipboard();nova.observationFeatures().watch().add("Nova_Disconnect");});
+                context.setScreen(()->SessionTransferScreen.watch(null,nova.observationFeatures()));context.clickScreenButton("Export prüfen");
+                context.runOnClient(client->{disconnectTransferConfirm=sessionButton(client,"Bestätigen");client.keyboardHandler.setClipboard("disconnect transfer sentinel");});
             }
             world=null;context.waitTicks(2);
             context.runOnClient(client->{
                 for(String id:TelemetryModules.IDS)check(modules().state(id)==ModuleRegistry.State.DISABLED,"actual disconnect disables telemetry "+id);
                 check(modules().state("camera-comfort")==ModuleRegistry.State.DISABLED && !NovaRendering.suppressHurt() && !NovaRendering.suppressBob(),"actual disconnect clears camera comfort gates");
                 check(nova.telemetryFeatures().statusLines().isEmpty() && nova.telemetryFeatures().tntSamples().isEmpty() && nova.telemetryFeatures().breakLines().isEmpty(),"actual disconnect clears telemetry data");
+                clickSessionButton(disconnectTransferConfirm);check(client.keyboardHandler.getClipboard().equals("disconnect transfer sentinel") && !disconnectTransferConfirm.active,"actual PLAY disconnect invalidates captured watch export without leaking old inputs");client.keyboardHandler.setClipboard(disconnectClipboard);
                 check(nova.utilityFeatures().respawns().entries().isEmpty(),"actual PLAY disconnect clears retained real respawn attempt coordinates");
                 check(!nova.waypointFeatures().ready(),"actual PLAY disconnect makes navigation unavailable");
                 check(!nova.waypointFeatures().accepts(disconnectObservation),"actual PLAY disconnect invalidates captured observation session token");

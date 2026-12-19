@@ -22,7 +22,7 @@ final class ObservationScreen extends Screen {
     private List<ObservationRules.Hit> shownHits=List.of();
     private ObservationRules.ScanResult shownResult;
     ObservationScreen(Screen back,ObservationModules observations,int tab){super(Component.literal("Unknown Nova · Beobachtungen"));this.back=back;this.observations=observations;this.tab=Math.max(0,Math.min(2,tab));}
-    private int rows(){return Math.max(1,Math.min(8,(height-156)/26));}
+    private int rows(){return Math.max(1,Math.min(8,(height-(tab==0?188:156))/26));}
     private int total(){return tab==0?shownMembers.size():tab==1?shownHits.size():shownHistory.size();}
     private String kindTitle(){return new String[]{"Art: alle","Art: knospend","Art: Cluster","Art: Knospen","Art: Lager","Art: Erze","Art: Spawner"}[kindFilter];}
     @Override protected void init(){
@@ -40,6 +40,7 @@ final class ObservationScreen extends Screen {
         var kind=addRenderableWidget(Button.builder(Component.literal(kindTitle()),b->{kindFilter=(kindFilter+1)%7;page=0;b.setMessage(Component.literal(kindTitle()));refresh();}).bounds(width-136,60,124,20).build());kind.visible=tab==1;
         previous=addRenderableWidget(Button.builder(Component.literal("<"),b->{page--;refresh();}).bounds(12,height-54,36,20).build());
         next=addRenderableWidget(Button.builder(Component.literal(">"),b->{page++;refresh();}).bounds(52,height-54,36,20).build());
+        var transfer=addRenderableWidget(Button.builder(Component.literal("Liste transferieren"),b->minecraft.gui.setScreen(SessionTransferScreen.watch(this,observations))).bounds(12,height-80,152,20).build());transfer.visible=tab==0;
         addRenderableWidget(Button.builder(Component.literal("Verlauf leeren"),b->{observations.watch().clearHistory();refresh();}).bounds(96,height-54,116,20).build());
         addRenderableWidget(Button.builder(Component.literal("Zurück"),b->onClose()).bounds(width-92,height-54,80,20).build());
         refresh();if(tab==0)setInitialFocus(input);else if(tab==1)setInitialFocus(filter);

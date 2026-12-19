@@ -23,7 +23,7 @@ public final class SoundRoutes {
     private final LongSupplier clock;
     private final List<Rule> rules=new ArrayList<>();
     private final Map<Long,Long> emitted=new HashMap<>();
-    private long nextId=1,now;
+    private long nextId=1,now,revision;
     public SoundRoutes(){this(System::nanoTime);}
     public SoundRoutes(LongSupplier clock){this.clock=Objects.requireNonNull(clock);now=clock.getAsLong();}
     private void check(){if(Thread.currentThread()!=owner)throw new IllegalStateException("Wrong client thread");}
@@ -38,12 +38,56 @@ public final class SoundRoutes {
         final String key=pattern;
         if(rules.stream().anyMatch(r->r.pattern().equals(key)))throw new IllegalArgumentException("Muster bereits vorhanden; alte Regel zuerst entfernen");
         if(rules.size()==LIMIT || nextId==Long.MAX_VALUE)throw new IllegalArgumentException("Regelliste voll (16)");
-        var rule=new Rule(nextId++,pattern,route,cooldownMillis);rules.add(rule);return rule;
+        var rule=new Rule(nextId++,pattern,route,cooldownMillis);rules.add(rule);revision++;return rule;
     }
     public List<Rule> rules(){check();return List.copyOf(rules);}
-    public boolean remove(long id){check();emitted.remove(id);return rules.removeIf(r->r.id()==id);}
+    public boolean remove(long id){check();boolean removed=rules.removeIf(r->r.id()==id);if(removed){emitted.remove(id);revision++;}return removed;}
     public void resetCooldowns(){check();emitted.clear();}
-    public void clear(){check();rules.clear();emitted.clear();} // IDs never reused
+    public void clear(){check();rules.clear();emitted.clear();revision++;} // IDs never reused
+    public long revision(){check();return revision;}
+    public record Draft(String pattern,Route route,int cooldownMillis){
+        public Draft {pattern=SoundRoutes.pattern(pattern);Objects.requireNonNull(route);cooldown(cooldownMillis);}
+    }
+    /** Owner/revision-bound immutable append plan; never replace rules or cooldown state. */
+    public static final class Import {
+        private final SoundRoutes owner;private final long revision;private final List<Draft> entries;
+        private Import(SoundRoutes owner,List<Draft> entries){this.owner=owner;this.revision=owner.revision;this.entries=List.copyOf(entries);}
+        public List<Draft> entries(){return entries;}
+        public boolean current(){owner.check();return revision==owner.revision;}
+    }
+    public Import prepareImport(List<Draft> entries){
+        check();if(entries==null || entries.isEmpty() || entries.size()>LIMIT-rules.size() || nextId>Long.MAX_VALUE-entries.size())throw new IllegalArgumentException("Regelliste fehlt/voll (16)");
+        var patterns=new HashSet<String>();for(var r:rules)patterns.add(r.pattern());
+        for(var d:entries)if(d==null || !patterns.add(d.pattern()))throw new IllegalArgumentException("Doppeltes/fehlendes Muster");
+        return new Import(this,entries);
+    }
+    public boolean append(Import plan){
+        check();if(plan==null || plan.owner!=this)throw new IllegalArgumentException("Fremde/fehlende Regelvorschau");if(!plan.current())return false;
+        prepareImport(plan.entries);for(var d:plan.entries)rules.add(new Rule(nextId++,d.pattern(),d.route(),d.cooldownMillis()));revision++;return true;
+    }
+    /** Captures stable rule ID and requested final priority, not a live moving row index. */
+    public static final class Edit {
+        private final SoundRoutes owner;private final long revision;private final Rule rule;private final int index;
+        private Edit(SoundRoutes owner,Rule rule,int index){this.owner=owner;revision=owner.revision;this.rule=rule;this.index=index;}
+        public Rule rule(){return rule;}public int index(){return index;}
+        public boolean current(){owner.check();return owner.revision==revision;}
+    }
+    public Edit prepareEdit(long id,String pattern,Route route,int cooldownMillis,int index){
+        check();var original=rules.stream().filter(r->r.id()==id).findFirst().orElseThrow(()->new IllegalArgumentException("Regel entfernt"));
+        var changed=new Rule(original.id(),pattern,route,cooldownMillis);
+        if(index<0 || index>=rules.size())throw new IllegalArgumentException("Priorität außerhalb Liste");
+        if(rules.stream().anyMatch(r->r.id()!=id && r.pattern().equals(changed.pattern())))throw new IllegalArgumentException("Muster bereits vorhanden");
+        return new Edit(this,changed,index);
+    }
+    public boolean apply(Edit plan){
+        check();if(plan==null || plan.owner!=this)throw new IllegalArgumentException("Fremde/fehlende Regeländerung");if(!plan.current())return false;
+        var desired=plan.rule;var previous=rules.stream().filter(r->r.id()==desired.id()).findFirst().orElseThrow();
+        prepareEdit(desired.id(),desired.pattern(),desired.route(),desired.cooldownMillis(),plan.index);
+        int before=rules.indexOf(previous);if(previous.equals(desired) && before==plan.index)return true;
+        rules.remove(before);rules.add(plan.index,desired);
+        // A pure reorder preserves every cooldown. Definition edits reset only this rule.
+        if(!previous.equals(desired))emitted.remove(desired.id());revision++;return true;
+    }
     public Route route(String sound){
         check();if(sound==null || sound.length()>160 || !sound.matches("[a-z0-9_.-]+:[a-z0-9_./-]+"))return Route.IGNORE;
         long tick=time();
