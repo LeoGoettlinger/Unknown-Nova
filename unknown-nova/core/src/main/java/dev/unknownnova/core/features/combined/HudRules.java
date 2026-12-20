@@ -26,5 +26,24 @@ public final class HudRules {
         if(max<=0 || damage<0)return -1;
         return (int)Math.max(0,Math.min(100,((long)max-damage)*100/max));
     }
+    /** Prefix warning stays visible even in the shared clipped card. No custom item names. */
+    public static String equipment(String slot,int damage,int max,int threshold){
+        if(slot==null || slot.isBlank() || slot.length()>16 || slot.chars().anyMatch(Character::isISOControl) || threshold<0 || threshold>100)throw new IllegalArgumentException("Equipment display bounds");
+        int percent=durability(damage,max);if(percent<0)return "";
+        long remaining=Math.max(0,max-(long)damage);
+        boolean warning=threshold>0 && remaining*100<=((long)max)*threshold;
+        return (warning?"! ":"")+slot+": "+percent+" % ("+remaining+"/"+max+")";
+    }
+    /** Same bounded TNT sample set; selected ordering must not imply global completeness. */
+    public static int compareTnt(int ticksA,double distanceA,int idA,int ticksB,double distanceB,int idB,boolean fuseFirst){
+        if(ticksA<0 || ticksB<0 || !Double.isFinite(distanceA) || distanceA<0 || !Double.isFinite(distanceB) || distanceB<0)throw new IllegalArgumentException("TNT sample bounds");
+        int result=fuseFirst?Integer.compare(ticksA,ticksB):Double.compare(distanceA,distanceB);
+        if(result==0 && fuseFirst)result=Double.compare(distanceA,distanceB);
+        return result==0?Integer.compare(idA,idB):result;
+    }
+    public static String fuseLine(int ticks,int warningTicks){
+        if(warningTicks<0 || warningTicks>2000)throw new IllegalArgumentException("Fuse warning bounds");
+        return (warningTicks>0 && ticks>=0 && ticks<=warningTicks?"! BALD · ":"")+fuse(ticks);
+    }
     public static boolean near(double distanceSquared,double range){return Double.isFinite(distanceSquared) && distanceSquared>=0 && Double.isFinite(range) && range>=1 && range<=128 && distanceSquared<=range*range;}
 }

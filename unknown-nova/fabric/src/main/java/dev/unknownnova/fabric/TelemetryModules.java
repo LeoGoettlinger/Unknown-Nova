@@ -36,6 +36,7 @@ final class TelemetryModules {
     }
     void worldChanged(){for(String id:IDS)if(registry.state(id)==ModuleRegistry.State.ENABLED)registry.disable(id);}
     List<String> statusLines(){return status.lines;}
+    List<String> tntLines(){return tnt.lines;}
     List<String> breakLines(){return breaking.lines;}
     List<TntSample> tntSamples(){return tnt.samples;}
     int frames(String id){return panels.stream().filter(p->p.definition().id().equals(id)).findFirst().orElseThrow().frames;}
@@ -61,11 +62,13 @@ final class TelemetryModules {
         private final Setting<Boolean> effects,durability;
         private final Setting<Boolean> ambient=Setting.flag("ambient-effects","Umgebungseffekte anzeigen",true);
         private final Setting<Integer> rows;
+        private final Setting<Boolean> equipment=Setting.flag("equipment-durability","Rüstung/Nebenhand-Haltbarkeit",false);
+        private final Setting<Integer> warning=Setting.integer("equipment-warning-percent","Haltbarkeitswarnung bis % (0 = aus)",10,0,100);
         Status(){this(Setting.flag("effects","Aktive Effekte anzeigen",true),Setting.flag("held-durability","Haltbarkeit in Haupthand",true),Setting.integer("effect-rows","Max. Effektzeilen",4,1,8));}
         Status(Setting<Boolean> effects,Setting<Boolean> durability,Setting<Integer> rows){
             super("status-hud","Status HUD","Eigene Statuskarte: Leben, Hunger/Sättigung, Rüstung und aktive Effekte. Nur Clientwerte; keine fremden Spielerzustände oder Raven-Fonts/Shader.",100,100,effects,durability,rows);this.effects=effects;this.durability=durability;this.rows=rows;
         }
-        public ModuleDefinition definition(){var base=super.definition();var settings=new ArrayList<Setting<?>>(base.settings());settings.add(ambient);return new ModuleDefinition(base.id(),base.title(),base.description(),base.category(),settings);}
+        public ModuleDefinition definition(){var base=super.definition();var settings=new ArrayList<Setting<?>>(base.settings());settings.addAll(List.of(ambient,equipment,warning));return new ModuleDefinition(base.id(),base.title(),base.description(),base.category(),settings);}
         public void onTick(){
             if(!ready()){lines=List.of();return;}
             var p=mc.player;var food=p.getFoodData();var result=new ArrayList<String>();
@@ -75,6 +78,14 @@ final class TelemetryModules {
             result.add("Rüstung: "+p.getArmorValue());
             var held=p.getMainHandItem();
             if(durability.value() && !held.isEmpty() && held.isDamageableItem())result.add("Haupthand: "+HudRules.durability(held.getDamageValue(),held.getMaxDamage())+" % Haltbarkeit");
+            if(equipment.value()){
+                var slots=List.of(net.minecraft.world.entity.EquipmentSlot.HEAD,net.minecraft.world.entity.EquipmentSlot.CHEST,net.minecraft.world.entity.EquipmentSlot.LEGS,net.minecraft.world.entity.EquipmentSlot.FEET,net.minecraft.world.entity.EquipmentSlot.OFFHAND);
+                String[] labels={"Kopf","Brust","Beine","Füße","Nebenhand"};
+                for(int i=0;i<slots.size();i++){
+                    var stack=p.getItemBySlot(slots.get(i));if(stack.isEmpty() || !stack.isDamageableItem())continue;
+                    String line=HudRules.equipment(labels[i],stack.getDamageValue(),stack.getMaxDamage(),warning.value());if(!line.isEmpty())result.add(line);
+                }
+            }
             if(effects.value()){
                 int count=0;
                 var sorted=p.getActiveEffects().stream().filter(effect->ambient.value() || !effect.isAmbient())
@@ -93,10 +104,13 @@ final class TelemetryModules {
         private final Setting<Integer> rows;
         List<TntSample> samples=List.of();
         int maxReads;
+        private final Setting<Boolean> fuseFirst=Setting.flag("fuse-first","Kurze Restzündzeit zuerst",false);
+        private final Setting<Integer> warning=Setting.integer("warning-ticks","Zündwarnung bis Ticks (0 = aus)",0,0,2000);
         Tnt(){this(Setting.decimal("range","Reichweite in Blöcken",64,1,128),Setting.integer("rows","Max. TNT-Zeilen",4,1,8));}
         Tnt(Setting<Double> range,Setting<Integer> rows){
             super("tnt-timer","TNT Timer","Geladene gezündete TNTs: lokale Spielticks, nominale Sekunden. Max. 256 Entities/Tick, nächste 1–8 Funde. Keine Server-/Lag-/BedWars-Prognose.",50,0,range,rows);this.range=range;this.rows=rows;
         }
+        public ModuleDefinition definition(){var base=super.definition();var settings=new ArrayList<Setting<?>>(base.settings());settings.addAll(List.of(fuseFirst,warning));return new ModuleDefinition(base.id(),base.title(),base.description(),base.category(),settings);}
         public void onTick(){
             if(!ready()){samples=List.of();lines=List.of();return;}
             var nearest=new ArrayList<TntSample>();var iterator=mc.level.entitiesForRendering().iterator();int reads=0;
@@ -106,13 +120,13 @@ final class TelemetryModules {
                 double distance=mc.player.distanceToSqr(entity);
                 if(!HudRules.near(distance,range.value()))continue;
                 nearest.add(new TntSample(entity.getId(),Math.max(0,primed.getFuse()),distance));
-                nearest.sort(Comparator.comparingDouble(TntSample::distanceSquared).thenComparingInt(TntSample::id));
+                nearest.sort((a,b)->HudRules.compareTnt(a.ticks(),a.distanceSquared(),a.id(),b.ticks(),b.distanceSquared(),b.id(),fuseFirst.value()));
                 if(nearest.size()>rows.value())nearest.removeLast();
             }
             boolean truncated=iterator.hasNext();maxReads=Math.max(maxReads,reads);samples=List.copyOf(nearest);
             if(nearest.isEmpty() && !truncated){lines=List.of();return;}
-            var result=new ArrayList<String>();result.add("NOVA / TNT · lokale Spielticks");
-            for(var sample:nearest)result.add(Math.round(Math.sqrt(sample.distanceSquared()))+" m · "+HudRules.fuse(sample.ticks()));
+            var result=new ArrayList<String>();result.add(fuseFirst.value()?"NOVA / TNT · Zündzeit (lokal)":"NOVA / TNT · lokale Spielticks");
+            for(var sample:nearest)result.add(warning.value()==0?Math.round(Math.sqrt(sample.distanceSquared()))+" m · "+HudRules.fuse(sample.ticks()):HudRules.fuseLine(sample.ticks(),warning.value())+" · "+Math.round(Math.sqrt(sample.distanceSquared()))+" m");
             if(truncated)result.add("Suchlimit 256 · Liste unvollständig");
             lines=List.copyOf(result);
         }

@@ -847,8 +847,10 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
         try{
             context.runOnClient(client->{
                 var source=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(nova.profileFeatures().snapshot()));
+                for(String key:List.of("setting.zoom.transition-millis","setting.status-hud.equipment-durability","setting.status-hud.equipment-warning-percent","setting.tnt-timer.fuse-first","setting.tnt-timer.warning-ticks"))source.remove(key);
                 source.remove("setting.auto-tool.creative");source.remove("setting.auto-respawn.only-focused");source.remove("setting.auto-respawn.death-waypoint");source.remove("setting.auto-replenish.empty-hotbar");source.remove("setting.auto-replenish.offhand-stacks");
                 new dev.unknownnova.core.profiles.ProfileStore(root).save("ci-legacy-upgrade",dev.unknownnova.core.profiles.ProfileCodec.encode(source),false);
+                setting("zoom","transition-millis",500);setting("status-hud","equipment-durability",true);setting("status-hud","equipment-warning-percent",50);setting("tnt-timer","fuse-first",true);setting("tnt-timer","warning-ticks",200);
                 setting("auto-tool","creative",true);setting("auto-respawn","only-focused",false);setting("auto-respawn","death-waypoint",true);setting("auto-replenish","empty-hotbar",true);setting("auto-replenish","offhand-stacks",true);
                 modules().enable("world-info");modules().enable("progress-timers");nova.timerFeature().start(0);
             });
@@ -869,6 +871,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 check(saved.get("setting.auto-tool.creative").equals("b:false") && saved.get("setting.auto-respawn.only-focused").equals("b:true"),"actual saved upgrade uses built-in creative/focus defaults, not active session values");
                 check(saved.get("setting.auto-respawn.death-waypoint").equals("b:false"),"actual death-waypoint profile upgrade uses built-in false without activation");
                 check(saved.get("setting.auto-replenish.empty-hotbar").equals("b:false") && saved.get("setting.auto-replenish.offhand-stacks").equals("b:false"),"actual explicit refill upgrade writes built-in false defaults, never live true modes");
+                check(saved.get("setting.zoom.transition-millis").equals("i:0") && saved.get("setting.status-hud.equipment-durability").equals("b:false") && saved.get("setting.status-hud.equipment-warning-percent").equals("i:10") && saved.get("setting.tnt-timer.fuse-first").equals("b:false") && saved.get("setting.tnt-timer.warning-ticks").equals("i:0"),"actual gameplay display upgrade uses all five built-in defaults, never active values");
                 check(java.util.Arrays.equals(original,java.nio.file.Files.readAllBytes(root.resolve("ci-legacy-upgrade.nova-profile"))),"explicit create-only upgrade leaves old saved source bytes unchanged");
                 check(java.util.Arrays.equals(current,nova.profileFeatures().snapshot()),"confirmed upgrade saves a new file without applying its defaults");
                 check(modules().state("world-info")==ModuleRegistry.State.ENABLED && nova.timerFeature().timers().running(0) && nova.timerFeature().timers().remainingMillis(0)>0 && nova.timerFeature().timers().remainingMillis(0)<=remaining,"upgrade confirmation never pauses/restarts timer or toggles live HUD");
@@ -880,12 +883,47 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.setScreen(()->null);
             context.runOnClient(client->{
                 for(String id:List.of("world-info","progress-timers"))if(modules().state(id)==ModuleRegistry.State.ENABLED)modules().disable(id);
+                setting("zoom","transition-millis",0);setting("status-hud","equipment-durability",false);setting("status-hud","equipment-warning-percent",10);setting("tnt-timer","fuse-first",false);setting("tnt-timer","warning-ticks",0);
                 setting("auto-tool","creative",false);setting("auto-respawn","only-focused",true);setting("auto-respawn","death-waypoint",false);setting("auto-replenish","empty-hotbar",false);setting("auto-replenish","offhand-stacks",false);client.keyboardHandler.setClipboard(clipboard);
                 for(String name:List.of("ci-legacy-upgrade","ci-upgraded"))if(nova.profileFeatures().list().contains(name))nova.profileFeatures().delete(name);
             });
         }
     }
     private net.minecraft.client.gui.components.Button valueButton(net.minecraft.client.gui.screens.Screen screen,String label){return screen.children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals(label)).findFirst().orElseThrow();}
+    private void testEquipmentAndUrgency(){
+        stage="received-equipment-durability-and-tnt-urgency";
+        var saved=new java.util.concurrent.atomic.AtomicReference<List<ItemStack>>();var urgent=new java.util.concurrent.atomic.AtomicInteger();var nearest=new java.util.concurrent.atomic.AtomicInteger();
+        world.getServer().runOnServer(server->{
+            var p=server.getPlayerList().getPlayers().getFirst();saved.set(List.of(p.getItemBySlot(EquipmentSlot.HEAD).copy(),p.getItemBySlot(EquipmentSlot.OFFHAND).copy()));
+            var helmet=new ItemStack(Items.DIAMOND_HELMET);helmet.setDamageValue(helmet.getMaxDamage()-5);var shield=new ItemStack(Items.SHIELD);shield.setDamageValue(shield.getMaxDamage()-10);p.setItemSlot(EquipmentSlot.HEAD,helmet);p.setItemSlot(EquipmentSlot.OFFHAND,shield);p.inventoryMenu.broadcastChanges();
+            var entities=server.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.PrimedTnt.class,new net.minecraft.world.phys.AABB(-30,180,-30,30,220,30));check(entities.size()>=2,"authoritative urgency fixture has two TNT entities");
+            for(int i=0;i<entities.size();i++){var t=entities.get(i);t.setPos(p.getX()+2+i*10,p.getY(),p.getZ()+1);t.setFuse(i==entities.size()-1?300:600);}
+            nearest.set(entities.getFirst().getId());urgent.set(entities.getLast().getId());
+        });
+        try{
+            context.waitFor(client->client.player.getItemBySlot(EquipmentSlot.HEAD).is(Items.DIAMOND_HELMET) && client.player.getOffhandItem().is(Items.SHIELD) && client.player.getItemBySlot(EquipmentSlot.HEAD).getMaxDamage()-client.player.getItemBySlot(EquipmentSlot.HEAD).getDamageValue()==5);
+            context.runOnClient(client->{check(nova.telemetryFeatures().statusLines().stream().noneMatch(l->l.contains("Kopf:") || l.contains("Nebenhand:")),"new equipment rows remain absent by default");setting("status-hud","equipment-durability",true);setting("status-hud","equipment-warning-percent",10);setting("tnt-timer","rows",1);});context.waitTicks(3);
+            context.waitFor(client->nova.telemetryFeatures().tntSamples().size()==1 && nova.telemetryFeatures().tntSamples().getFirst().id()==nearest.get());
+            context.runOnClient(client->{
+                var head=client.player.getItemBySlot(EquipmentSlot.HEAD);var shield=client.player.getOffhandItem();var lines=nova.telemetryFeatures().statusLines();
+                check(lines.contains("! Kopf: "+((head.getMaxDamage()-head.getDamageValue())*100/head.getMaxDamage())+" % (5/"+head.getMaxDamage()+")"),"actual received helmet exact durability and threshold warning displayed");
+                check(lines.stream().anyMatch(l->l.startsWith("! Nebenhand:") && l.contains("(10/"+shield.getMaxDamage()+")")),"actual received shield durability displayed without mainhand duplication");
+                check(head.getMaxDamage()-head.getDamageValue()==5 && shield.getMaxDamage()-shield.getDamageValue()==10,"read-only equipment display never repairs or damages stacks");
+                setting("status-hud","equipment-warning-percent",0);setting("tnt-timer","fuse-first",true);setting("tnt-timer","warning-ticks",2000);
+            });
+            context.waitFor(client->nova.telemetryFeatures().tntSamples().size()==1 && nova.telemetryFeatures().tntSamples().getFirst().id()==urgent.get() && nova.telemetryFeatures().tntLines().stream().anyMatch(l->l.startsWith("! BALD")));
+            context.runOnClient(client->{
+                check(nova.telemetryFeatures().statusLines().stream().anyMatch(l->l.startsWith("Kopf:")) && nova.telemetryFeatures().statusLines().stream().noneMatch(l->l.startsWith("! Kopf:")),"zero equipment threshold hides warning but keeps actual row");
+                check(nova.telemetryFeatures().maxEntityReads()<=256,"fuse-priority mode preserves shared 256-entity sample budget");setting("tnt-timer","warning-ticks",0);
+            });context.waitTicks(2);
+            context.runOnClient(client->check(nova.telemetryFeatures().tntLines().stream().noneMatch(l->l.startsWith("! BALD")) && nova.telemetryFeatures().tntSamples().getFirst().id()==urgent.get(),"zero TNT warning leaves fuse-first ordering without marker"));
+            context.takeScreenshot("nova-equipment-and-tnt-urgency");
+            System.out.println("UNKNOWN_NOVA_GAMEPLAY_DISPLAYS_WORLD_PASS: received damaged armor/offhand read-only status, exact threshold warning/zero disable, authoritative distant-shorter-fuse vs nearest fixture, same bounded TNT sample/sort and optional warning; no server/wall-clock explosion or physical HUD proof");
+        }finally{
+            context.runOnClient(client->{setting("status-hud","equipment-durability",false);setting("status-hud","equipment-warning-percent",10);setting("tnt-timer","rows",4);setting("tnt-timer","fuse-first",false);setting("tnt-timer","warning-ticks",0);});
+            world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.setItemSlot(EquipmentSlot.HEAD,saved.get().get(0));p.setItemSlot(EquipmentSlot.OFFHAND,saved.get().get(1));p.inventoryMenu.broadcastChanges();for(var t:server.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.PrimedTnt.class,new net.minecraft.world.phys.AABB(-60,170,-60,60,230,60)))t.setFuse(6000);});
+        }
+    }
     private void testValueTools()throws Exception{
         stage="captured-defaults-comparison-and-file-review";
         context.runOnClient(client->{
@@ -1079,6 +1117,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     check(nova.telemetryFeatures().statusLines().stream().noneMatch(line->line.startsWith(label)),"ambient filter hides row without removing received effect");
                     setting("status-hud","ambient-effects",true);
                 });
+                testEquipmentAndUrgency();
                 stage="raven-natural-manual-break-stage";
                 context.getInput().holdKey(options->options.keyAttack);
                 context.waitFor(client->nova.telemetryFeatures().breakStage()>=0 && nova.telemetryFeatures().frames("break-progress")>0);
@@ -1182,6 +1221,17 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.getInput().releaseKey(options->nova.viewFeatures().zoomBinding());context.setScreen(()->null);
                 context.runOnClient(client->check(NovaRendering.fov(80)==80,"key release restores zoom immediately"));
                 context.runOnClient(client->modules().disable("zoom"));
+                stage="optional-smooth-zoom-render-gates";
+                context.runOnClient(client->{
+                    setting("zoom","factor",4d);setting("zoom","transition-millis",200);setting("zoom","hold-key",false);modules().enable("zoom");check(NovaRendering.fov(80)==80,"smooth zoom begins at exact Vanilla FOV inside enable callback");
+                });context.waitFor(client->NovaRendering.fov(80)==20);
+                context.runOnClient(client->{
+                    check(client.options.fov().get().doubleValue()==savedFov && client.options.sensitivity().get()==savedSensitivity,"smooth render transition never changes stored FOV or mouse options");
+                    setting("zoom","hold-key",true);check(NovaRendering.fov(80)==80,"smooth mode key release restores Vanilla immediately");setting("zoom","hold-key",false);check(NovaRendering.fov(80)==80,"re-eligible smooth zoom starts fresh after release");
+                });context.waitFor(client->NovaRendering.fov(80)==20);
+                context.setScreen(()->new NovaScreen(modules(),nova.timerFeature()));context.runOnClient(client->check(NovaRendering.fov(80)==80,"smooth mode screen boundary resets instantly"));context.setScreen(()->null);
+                context.runOnClient(client->{modules().disable("zoom");check(NovaRendering.fov(80)==80,"smooth mode disable delegates immediately");setting("zoom","factor",8d);setting("zoom","transition-millis",0);setting("zoom","hold-key",true);});
+                System.out.println("UNKNOWN_NOVA_SMOOTH_ZOOM_WORLD_PASS: actual render bridge with optional timed entry, exact Vanilla start/target, key/screen/disable immediate reset and unchanged FOV/sensitivity options; pure fake-clock contracts cover intermediate trajectory, not physical input/focus/GPU proof");
                 set("world-info","biome",true);set("world-info","horizontal-speed",true);
                 enable("world-info");
                 context.waitFor(client->nova.viewFeatures().hudFrames()>0);

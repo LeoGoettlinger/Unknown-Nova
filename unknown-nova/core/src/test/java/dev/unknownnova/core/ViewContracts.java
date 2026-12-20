@@ -1,6 +1,7 @@
 package dev.unknownnova.core;
 
 import dev.unknownnova.core.features.combined.ViewRules;
+import dev.unknownnova.core.features.combined.ZoomTransition;
 import dev.unknownnova.core.features.combined.HudRules;
 import dev.unknownnova.core.features.combined.HudPlacement;
 import dev.unknownnova.core.features.combined.WaypointBook;
@@ -14,6 +15,32 @@ public final class ViewContracts {
     private static void check(boolean valid){checks++;if(!valid)throw new AssertionError("View contract "+checks);}
     private static void invalid(double factor){try{ViewRules.zoom(90,true,factor);throw new AssertionError("Accepted factor");}catch(IllegalArgumentException expected){checks++;}}
     private static void bad(Runnable operation){try{operation.run();throw new AssertionError("Accepted invalid waypoint");}catch(IllegalArgumentException expected){checks++;}}
+    private static void gameplayDisplays(){
+        var clock=new java.util.concurrent.atomic.AtomicLong();var zoom=new ZoomTransition(clock::get);
+        check(zoom.sample(true,4,200)==1);clock.set(100_000_000);check(zoom.sample(true,4,200)==2.5);check(zoom.sample(true,4,200)==2.5);
+        clock.set(50_000_000);check(zoom.sample(true,4,200)==2.5);clock.set(200_000_000);check(zoom.sample(true,4,200)==4);
+        check(zoom.sample(false,4,200)==1 && zoom.sample(true,4,200)==1);clock.addAndGet(100_000_000);double before=zoom.sample(true,4,200);check(before==2.5 && zoom.sample(true,8,200)==before);clock.addAndGet(200_000_000);check(zoom.sample(true,8,200)==8);
+        check(zoom.sample(true,4,0)==4);zoom.reset();check(zoom.sample(true,4,0)==4);check(zoom.sample(false,4,0)==1);
+        for(double factor:new double[]{1,2,4,16})for(int millis:new int[]{0,1,50,1000}){
+            zoom.reset();clock.set(0);double previous=1;
+            for(int step=0;step<=100;step++){clock.set(millis*1_000_000L*step/100);double value=zoom.sample(true,factor,millis);check(value>=previous && value<=factor && value>=1);previous=value;}
+            check(previous==factor && zoom.sample(false,factor,millis)==1);
+        }
+        for(double factor:new double[]{Double.NaN,Double.POSITIVE_INFINITY,0,17})bad(()->zoom.sample(true,factor,100));bad(()->zoom.sample(true,4,-1));bad(()->zoom.sample(true,4,1001));
+        clock.set(Long.MIN_VALUE);zoom.reset();zoom.sample(true,16,1000);clock.set(Long.MAX_VALUE);check(zoom.sample(true,16,1000)==16);
+        for(int max:new int[]{1,10,101,1000,Integer.MAX_VALUE})for(int threshold:new int[]{0,1,10,50,100})for(int step=0;step<=100;step++){
+            int damage=(int)((long)max*step/100);String line=HudRules.equipment("Kopf",damage,max,threshold);long remaining=max-(long)damage;
+            check(line.startsWith("! ")==(threshold>0 && remaining*100<=(long)max*threshold));check(line.contains(HudRules.durability(damage,max)+" %"));
+        }
+        check(!HudRules.equipment("Kopf",89,101,10).startsWith("! "));check(HudRules.equipment("Kopf",91,101,10).startsWith("! "));check(HudRules.equipment("Kopf",-1,10,10).isEmpty());check(HudRules.equipment("Kopf",10,0,10).isEmpty());
+        bad(()->HudRules.equipment("Kopf",0,10,101));bad(()->HudRules.equipment("bad\n",0,10,10));
+        for(boolean urgency:new boolean[]{false,true})for(int ticksA:new int[]{0,20,100})for(int ticksB:new int[]{0,20,100})for(double distanceA:new double[]{0,4,100})for(double distanceB:new double[]{0,4,100}){
+            int forward=HudRules.compareTnt(ticksA,distanceA,1,ticksB,distanceB,2,urgency),back=HudRules.compareTnt(ticksB,distanceB,2,ticksA,distanceA,1,urgency);
+            check(Integer.signum(forward)==-Integer.signum(back));int expected=urgency && ticksA!=ticksB?Integer.compare(ticksA,ticksB):distanceA!=distanceB?Double.compare(distanceA,distanceB):-1;check(Integer.signum(forward)==Integer.signum(expected));
+        }
+        for(int threshold:new int[]{0,1,40,2000})for(int ticks=0;ticks<2100;ticks++)check(HudRules.fuseLine(ticks,threshold).startsWith("! BALD")==(threshold>0 && ticks<=threshold));
+        bad(()->HudRules.compareTnt(-1,0,0,0,0,0,true));bad(()->HudRules.compareTnt(0,Double.NaN,0,0,0,0,true));bad(()->HudRules.fuseLine(1,2001));
+    }
     private static void navigation()throws Exception{
         var book=new WaypointBook();check(book.points().isEmpty() && book.selected().isEmpty());
         for(String name:new String[]{null,""," ","bad\nname","\rname","§color","<tag>","a".repeat(33),"a\u202eb"})bad(()->book.add(name,"minecraft:overworld",0,64,0));
@@ -101,6 +128,7 @@ public final class ViewContracts {
         bad(()->book.prepareImport(List.of(captured)));check(book.points().size()==2);
     }
     public static void main(String[] args)throws Exception{
+        gameplayDisplays();
         observedWaypoints();
         waypointExchanges();
         navigation();

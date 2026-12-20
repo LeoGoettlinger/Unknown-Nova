@@ -25,6 +25,8 @@ public final class ProfileManager {
     }
     /** Explicit additive compatibility only; never arbitrary missing keys/modules or donor imports. */
     private static final Set<String> ADDITIVE_KEYS=Set.of(
+        "setting.zoom.transition-millis","setting.status-hud.equipment-durability","setting.status-hud.equipment-warning-percent",
+        "setting.tnt-timer.fuse-first","setting.tnt-timer.warning-ticks",
         "setting.sound-detector.hud","setting.sound-detector.x-percent","setting.sound-detector.y-percent",
         "setting.sound-detector.hud-rows","setting.sound-detector.direction","setting.sound-detector.coordinates",
         "setting.amethyst-scanner.budding","setting.amethyst-scanner.clusters","setting.amethyst-scanner.buds","setting.amethyst-scanner.outlines",

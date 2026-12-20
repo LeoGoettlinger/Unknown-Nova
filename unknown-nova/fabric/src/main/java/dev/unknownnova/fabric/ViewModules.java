@@ -66,7 +66,8 @@ final class ViewModules {
             && active.mc.gui.screen()==null && active.mc.isWindowActive() && !active.mc.isPaused()
             && (!active.zoom.hold.value() || active.zoomKey.isDown());
         if(apply)active.zoomSamples++;
-        return ViewRules.zoom(vanilla,apply,active.zoom.factor.value());
+        double factor=active.zoom.transition.sample(apply,active.zoom.factor.value(),active.zoom.millis.value());
+        return ViewRules.zoom(vanilla,apply,factor);
     }
     static boolean suppressMotion(boolean hurt){
         var active=owner;if(active==null)return false;
@@ -93,11 +94,16 @@ final class ViewModules {
     private final class Zoom extends Base {
         final Setting<Double> factor;
         final Setting<Boolean> hold;
+        final Setting<Integer> millis=Setting.integer("transition-millis","Hineinzoomen in ms (0 = sofort)",0,0,1000);
+        final dev.unknownnova.core.features.combined.ZoomTransition transition=new dev.unknownnova.core.features.combined.ZoomTransition();
         Zoom(){this(Setting.decimal("factor","Zoom-Faktor",4,1,16),Setting.flag("hold-key","Nur bei gehaltener C-Taste",true));}
         Zoom(Setting<Double> factor,Setting<Boolean> hold){
             super("zoom","Zoom","Meteor + LiquidBounce: Kamera-Zoom. C halten; Taste in Steuerung änderbar. Keine Maus-/Optionsänderung.",factor,hold);
             this.factor=factor;this.hold=hold;
         }
+        public ModuleDefinition definition(){var base=super.definition();var settings=new ArrayList<Setting<?>>(base.settings());settings.add(millis);return new ModuleDefinition(base.id(),base.title(),base.description(),base.category(),settings);}
+        public void onEnable(ModuleScope scope){transition.reset();super.onEnable(scope);}
+        public void onDisable(){transition.reset();super.onDisable();}
     }
     private final class WorldInfo extends Base {
         final Setting<Boolean> linked,light;
