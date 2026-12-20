@@ -894,15 +894,15 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
         stage="received-equipment-durability-and-tnt-urgency";
         var saved=new java.util.concurrent.atomic.AtomicReference<List<ItemStack>>();var urgent=new java.util.concurrent.atomic.AtomicInteger();var nearest=new java.util.concurrent.atomic.AtomicInteger();
         // Disposable fixture only. Older free-falling TNT may already be outside a fixed Y box.
-        // Use exactly two fresh player-relative tagged, non-gravity samples, never old coordinates.
+        // Use exactly two fresh player-relative non-gravity samples, never old coordinates.
         world.getServer().runCommand("kill @e[type=minecraft:tnt]");
-        world.getServer().runCommand("execute at @a run summon minecraft:tnt ~2 ~ ~ {fuse:6000,NoGravity:1b,Tags:[\"nova-urgency-near\"]}");
-        world.getServer().runCommand("execute at @a run summon minecraft:tnt ~12 ~ ~ {fuse:1200,NoGravity:1b,Tags:[\"nova-urgency-far\"]}");
+        world.getServer().runCommand("execute at @a run summon minecraft:tnt ~2 ~ ~ {fuse:6000,NoGravity:1b}");
+        world.getServer().runCommand("execute at @a run summon minecraft:tnt ~12 ~ ~ {fuse:1200,NoGravity:1b}");
         world.getServer().runOnServer(server->{
             var p=server.getPlayerList().getPlayers().getFirst();saved.set(List.of(p.getItemBySlot(EquipmentSlot.HEAD).copy(),p.getItemBySlot(EquipmentSlot.OFFHAND).copy()));
             var helmet=new ItemStack(Items.DIAMOND_HELMET);helmet.setDamageValue(helmet.getMaxDamage()-5);var shield=new ItemStack(Items.SHIELD);shield.setDamageValue(shield.getMaxDamage()-10);p.setItemSlot(EquipmentSlot.HEAD,helmet);p.setItemSlot(EquipmentSlot.OFFHAND,shield);p.inventoryMenu.broadcastChanges();
-            var entities=server.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.PrimedTnt.class,new net.minecraft.world.phys.AABB(p.getX()-32,p.getY()-32,p.getZ()-32,p.getX()+32,p.getY()+32,p.getZ()+32)).stream().filter(t->t.getTags().contains("nova-urgency-near") || t.getTags().contains("nova-urgency-far")).toList();check(entities.size()==2,"authoritative urgency fixture has two TNT entities");
-            for(var t:entities){boolean far=t.getTags().contains("nova-urgency-far");t.setNoGravity(true);t.setDeltaMovement(0,0,0);t.setPos(p.getX()+(far?12:2),p.getY(),p.getZ()+1);t.setFuse(far?1200:6000);if(far)urgent.set(t.getId());else nearest.set(t.getId());}
+            var entities=server.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.PrimedTnt.class,new net.minecraft.world.phys.AABB(p.getX()-32,p.getY()-32,p.getZ()-32,p.getX()+32,p.getY()+32,p.getZ()+32)).stream().sorted(java.util.Comparator.comparingDouble((net.minecraft.world.entity.item.PrimedTnt t)->p.distanceToSqr(t)).thenComparingInt(net.minecraft.world.entity.Entity::getId)).toList();check(entities.size()==2,"authoritative urgency fixture has two TNT entities");
+            for(int i=0;i<entities.size();i++){var t=entities.get(i);boolean far=i==1;t.setNoGravity(true);t.setDeltaMovement(0,0,0);t.setPos(p.getX()+(far?12:2),p.getY(),p.getZ()+1);t.setFuse(far?1200:6000);if(far)urgent.set(t.getId());else nearest.set(t.getId());}
         });
         try{
             context.waitFor(client->client.player.getItemBySlot(EquipmentSlot.HEAD).is(Items.DIAMOND_HELMET) && client.player.getOffhandItem().is(Items.SHIELD) && client.player.getItemBySlot(EquipmentSlot.HEAD).getMaxDamage()-client.player.getItemBySlot(EquipmentSlot.HEAD).getDamageValue()==5);
@@ -925,7 +925,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             System.out.println("UNKNOWN_NOVA_GAMEPLAY_DISPLAYS_WORLD_PASS: received damaged armor/offhand read-only status, exact threshold warning/zero disable, authoritative distant-shorter-fuse vs nearest fixture, same bounded TNT sample/sort and optional warning; no server/wall-clock explosion or physical HUD proof");
         }finally{
             context.runOnClient(client->{setting("status-hud","equipment-durability",false);setting("status-hud","equipment-warning-percent",10);setting("tnt-timer","rows",4);setting("tnt-timer","fuse-first",false);setting("tnt-timer","warning-ticks",0);});
-            world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.setItemSlot(EquipmentSlot.HEAD,saved.get().get(0));p.setItemSlot(EquipmentSlot.OFFHAND,saved.get().get(1));p.inventoryMenu.broadcastChanges();for(var t:server.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.PrimedTnt.class,new net.minecraft.world.phys.AABB(-60,170,-60,60,230,60)))t.setFuse(6000);});
+            world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.setItemSlot(EquipmentSlot.HEAD,saved.get().get(0));p.setItemSlot(EquipmentSlot.OFFHAND,saved.get().get(1));p.inventoryMenu.broadcastChanges();for(var t:server.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.PrimedTnt.class,new net.minecraft.world.phys.AABB(p.getX()-64,p.getY()-64,p.getZ()-64,p.getX()+64,p.getY()+64,p.getZ()+64)))t.setFuse(6000);});
         }
     }
     private void testValueTools()throws Exception{
