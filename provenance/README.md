@@ -1,3 +1,20 @@
+# Aktuell: Drei optionale Diagnoseanzeigen
+
+[diagnostic-displays.json](diagnostic-displays.json): World Info mit geladenem
+Vanilla-Zielblock, Status HUD mit eigenen Luft-/lokalen Feuerticks und Hunger-
+warnung, Lichtraster mit deterministischen gemessenen Blocklicht-Extrempositionen.
+Keine zusätzlichen Module/Renderer; unverändertes 27-Positionen/Tick-Lesebudget.
+Vier default-off Einstellungen, nun31 bekannte explizite Profilergänzungen.
+[Bedienung/Grenzen](../unknown-nova/DIAGNOSTIC-DISPLAYS.md).
+Gemeinsam grün: [50662666436](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50662666436),
+beide Builds, je44 native Screens ×30 Frames /884 Welt-Assertions und beide
+Linux-Launcher-Welt-/isolierten Offline-Neustartpfade. Betroffene vier Core-Suiten
+im Erstlauf bestanden; anschließender Lichtvergleich-Fixturefehler und reine
+Reihenfolgekorrektur separat dokumentiert. Keine physische/OS-/Releasefreigabe;
+Gesamtzusammenführung weiterhin unvollständig.
+
+---
+
 # Aktuell: Drei-Feature-Sitzungsblock
 
 [session-tools.json](session-tools.json) dokumentiert gemeinsam implementierte

@@ -1,10 +1,18 @@
 # Unknown Nova
 
-**Aktueller Gameplay-Dreierblock:** optional weiches Hineinzoomen, eigene
+**Aktueller Diagnose-Dreierblock:** geladener Vanilla-Zielblock mit Kontext-/
+Reichweitengrenzen, eigene Luft-/lokale Feuerticks mit Hungerwarnung und optionale
+Lichtraster-Extrempositionen im unveränderten 27-Positionen/Tick-Scan. Alle vier
+Settings standardmäßig aus; 31 ausdrücklich ergänzbare Profilfelder, weiter
+19 Module. Beide Ziele mit je 44 nativen Screens ×30 Frames / 884 Weltprüfungen
+und beiden Linux-Launcher-/Offline-Neustartpfaden verifiziert.
+[Bedienung, Grenzen und genaue CI-Belege](unknown-nova/DIAGNOSTIC-DISPLAYS.md).
+
+**Vorheriger Gameplay-Dreierblock:** optional weiches Hineinzoomen, eigene
 Ausrüstungs-Haltbarkeit und TNT-Zündzeitpriorität im vorhandenen Framework.
 [Bedienung, explizite Profilergänzung und CI-Nachweise](unknown-nova/GAMEPLAY-DISPLAYS.md).
 
-**Aktueller Dreierblock:** erfasster Modul-Standardreset, schreibgeschützter
+**Vorheriger Dreierblock:** erfasster Modul-Standardreset, schreibgeschützter
 Vergleich gespeicherter Profile und revisionsgeprüfte Speicher-/Löschaufträge.
 [Bedienung, Grenzen und gemeinsame CI-Nachweise](unknown-nova/PROFILE-REVIEWS.md).
 

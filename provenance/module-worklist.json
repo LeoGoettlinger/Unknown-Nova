@@ -33,11 +33,11 @@
     "zoom (held camera FOV division plus optional0–1000ms factor entry transition; immediate release/context reset, no sensitivity/options changes)",
     "sound-detector (local playback, bounded session routing with captured rule editor/priority and explicit ordered definition clipboard exchange, separate HUD/history/search/copy/directional HUD)",
     "time-changer (camera visual environment only)",
-    "light-debug (bounded loaded light histogram, merged into world-info)",
+    "light-debug (bounded loaded light histogram and optional deterministic sampled block-light extrema positions; guarded Vanilla target block ID/position also merged into world-info)",
     "staff-detector (explicit session watchlist with definition-only captured clipboard exchange; received PlayerInfo only, no automatic identity export or rank evidence)",
     "block-esp / amethyst-scanner (single original ID, shared128-read cube/radius1–16/nearest32; fourteen received kinds from Amethyst plus default-off storage/selected ores/spawner; depth-tested markers only, no through-wall/hidden data guarantee)",
     "player-esp expanded as Entity ESP (same ID/hook; optional mobs/drops/TNT)",
-    "status-hud (local status/effects/held durability plus default-off own five-slot armor/offhand durability with exact warning threshold; same clipped card)",
+    "status-hud (local status/effects/held durability plus default-off own five-slot armor/offhand durability with exact warning threshold; optional own air/local fire ticks and inclusive food warning; same clipped card)",
     "tnt-timer (same256 visited entities/range/top1–8, optional local-fuse-first order and warning; no server/minigame/wall-clock explosion prediction)",
     "break-progress (local vanilla stage bands only)",
     "camera-comfort (render-only damage/death tilt and walking/hand bob suppression)"
@@ -96,7 +96,8 @@
     "existing Auto Respawn gains bounded16 client-thread RAM local-attempt history and default-off frozen received-death-position waypoint; original gate and19 IDs, collision-free capacity-bounded append without route change, native history/copy/explicit captured waypoint review,22-known-field profile compatibility; no server acknowledgement or fatal-hit attribution",
     "three-feature session management bundle: stable-ID/revision-confirmed sound pattern/route/cooldown/priority editor; strict ordered16-rule sound and32-input watch clipboard exchange with captured paginated review/atomic append/8KiB formats, unchanged19 IDs/profile schema/activation, actual world/connection cleanup and no imported status claims",
     "default-unbound Vanilla module toggle mappings with exact conflict/repeat/gameplay/world guards, composable workspace status filters and deterministic sorting, captured owner/revision-bound profile load diff; unchanged19 IDs/22 additive keys and key mappings outside profiles (workspace-tools.json)",
-    "per-module immutable built-in default review/one-shot typed reset, read-only captured strict two-saved-profile comparison, captured source/destination-revision save/delete review under existing advisory secure directory writer lock; shared full-width wrapping/pagination, no activation/timer changes or new profile fields (value-tools.json)"
+    "per-module immutable built-in default review/one-shot typed reset, read-only captured strict two-saved-profile comparison, captured source/destination-revision save/delete review under existing advisory secure directory writer lock; shared full-width wrapping/pagination, no activation/timer changes or new profile fields (value-tools.json)",
+    "three optional diagnostic extensions: current loaded Vanilla target block ID/position with normal context/reach gates, own air/local fire ticks and inclusive food warning, deterministic sampled block-light extrema within original27-read/tick survey; same19 modules/cards/privacy,31 explicitly additive profile fields (diagnostic-displays.json)"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
   "additional_donor": {
@@ -124,5 +125,23 @@
       "setting.tnt-timer.fuse-first": "b:false",
       "setting.tnt-timer.warning-ticks": "i:0"
     }
+  },
+  "diagnostic_display_extensions": {
+    "proof": "diagnostic-displays.json",
+    "new_profile_fields": [
+      "setting.world-info.target-block",
+      "setting.world-info.light-extrema",
+      "setting.status-hud.survival-status",
+      "setting.status-hud.low-food-warning"
+    ],
+    "known_additive_fields": 31,
+    "defaults": {
+      "setting.world-info.target-block": "b:false",
+      "setting.world-info.light-extrema": "b:false",
+      "setting.status-hud.survival-status": "b:false",
+      "setting.status-hud.low-food-warning": "i:0"
+    },
+    "bounded_light_positions_per_tick": 27,
+    "note": "Original extensions of existing World Info and Status HUD only; no new module/renderer, loaded-source/air/fire/server prediction, chunk load or automatic profile migration."
   }
 }

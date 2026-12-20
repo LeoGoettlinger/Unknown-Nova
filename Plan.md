@@ -1,3 +1,32 @@
+# Neuer Diagnose-Dreierblock: Zielblock, Überlebenswerte und Lichtextrema
+
+1. **World Info:** optional Registry-ID/Position des vorhandenen Vanilla-
+   Blocktreffers; Fokus-/Screen-/Pause-/Lebens-/Zuschauer-/Reichweiten-Guards,
+   Bauhöhe und geladener Chunk vor Zugriff. Keine eigene Suche/Strahlverfolgung.
+2. **Status HUD:** optionale eigene Luft-/lokale Feuerticks und separate
+   inklusive Hungerwarnschwelle (0 = aus). Keine Statusänderung/Serverprognose.
+3. **Lichtraster:** optionale Positionen des kleinsten/größten gemessenen
+   Blocklichts, deterministische Gleichstände, **derselbe 27-Positionen/Tick-Scan**;
+   keine zweite Suche, Lichtquellen- oder Spawnprognose.
+
+Weiter **19 kanonische Teileinträge** und dieselben Karten/Privacy-/F1-Pfade.
+Vier neue Settings standardmäßig aus; ausdrücklich ergänzbare Profilfelder nun
+**31**. Striktes Laden/Importieren/Vergleichen, Quelle und Sitzung bleiben geschützt.
+
+**Gemeinsam grün:** [50662666436](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50662666436),
+8 ausgewählte Jobs: beide Builds, je **44 native Screens × 30 Frames / 884 Welt-
+Assertions**, beide Linux-Launcher-Weltpfade samt isoliertem Offline-Neustart.
+Vier betroffene Core-Suiten im Erstlauf grün: **39.856 View / 33.211 Milestone /
+673 Profil / 369.134 Environment**. Erstlauf scheiterte danach am exakten
+Lichtvergleich nach neuer Block-Fixture; nur Testreihenfolge korrigiert, keine
+Produktprüfung gelockert. Unveränderte Core-Suiten und unbetroffene Distribution
+im Folgelauf übersprungen, nicht neu gezählt. Lokal **107 Quell-/42 CI-Auswahltests**.
+Keine physische Eingabe-/Fokus-/GPU-/Windows/macOS-/Account-/Releaseabnahme;
+Gesamtclient und Launcher weiter unvollständig.
+[Bedienung und Grenzen](unknown-nova/DIAGNOSTIC-DISPLAYS.md), [genauer Nachweis](provenance/diagnostic-displays.json).
+
+---
+
 # Neuer Gameplay-Dreierblock: Zoom, Ausrüstung und TNT-Priorität
 
 1. **Zoom:** optionale 0–1000-ms-Einfahrt im bestehenden FOV-Hook; Loslassen,

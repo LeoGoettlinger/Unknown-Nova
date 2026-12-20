@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "implementation_commit": "4aba94e5e3903270cc91a63542ce5cbbc612005d",
+  "fixture_followups": [
+    "bb79d38a4f9b738e848a84432d31a58b5910daa4"
+  ],
+  "origin": "Original Nova extensions of existing World Info and Status HUD. No new donor source/assets/framework, canonical module ID, HUD renderer, mixin, packet action, world mutation or persistence backend in product code. Existing licenses/notices unchanged.",
+  "features": [
+    "Opt-in current Vanilla block-hit identifier/position with focus/screen/pause/alive/spectator/reach/build-height/loaded-chunk gates, no raycast or scan of its own",
+    "Opt-in own air/local fire tick rows and independent inclusive current-food prefix warning with zero disabled",
+    "Opt-in deterministic sampled block-light extrema positions inside the existing bounded light survey; no retained per-position list or second scan"
+  ],
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_setting_keys": [
+    "setting.world-info.target-block",
+    "setting.world-info.light-extrema",
+    "setting.status-hud.survival-status",
+    "setting.status-hud.low-food-warning"
+  ],
+  "new_builtin_encoded_defaults": {
+    "setting.world-info.target-block": "b:false",
+    "setting.world-info.light-extrema": "b:false",
+    "setting.status-hud.survival-status": "b:false",
+    "setting.status-hud.low-food-warning": "i:0"
+  },
+  "explicit_known_additive_profile_fields": 31,
+  "profile_header": "unchanged own Nova v1; ordinary load/import/compare remain strict; explicit captured built-in-default create-only upgrade, no apply or activation",
+  "limits": {
+    "light_radius": [
+      1,
+      4
+    ],
+    "light_vertical_offset": [
+      -1,
+      1
+    ],
+    "light_positions_per_tick": 27,
+    "light_total_positions": [
+      27,
+      243
+    ],
+    "light_refresh_ticks": 20,
+    "extremum_order": "block-light value, then squared distance to center, then ascending X/Y/Z; unknown excluded; null extrema when no available samples",
+    "light_snapshot": "multiple ticks possible; immutable completed histogram with at most two retained sample positions, reset on begin/clear/disable/world change",
+    "target": "existing Vanilla block hit only; no own raycast, remote contents, names, chunk request or tool/mining prediction; invalid/missing context clears rows next module tick",
+    "survival": "own client snapshot only; air display clamped0..maximum or unavailable; negative local fire shown0; no conversion to guaranteed server seconds/damage",
+    "food_threshold": [
+      0,
+      20
+    ],
+    "food_zero": "disables warning even at food0",
+    "hud": "existing clipped cards/F1/selective Nova privacy and percentage placement; no new scrolling or adaptive card layout"
+  },
+  "verification": {
+    "local_source_tests": 107,
+    "local_ci_policy_tests": 42,
+    "diff_check": "PASS",
+    "local_java_runtime": "Java25/Minecraft not installed locally; executable Java contracts and production builds/runtime exercised by CI",
+    "core_execution": {
+      "run": 50661887356,
+      "job": 156326404973,
+      "status": "SUCCESS",
+      "ViewContracts": 39856,
+      "MilestoneContracts": 33211,
+      "ProfileContracts": 673,
+      "EnvironmentContracts": 369134,
+      "note": "Exactly four affected executable suites selected and passed. All Java test sources compiled; six other suites not rerun in this batch. Generated policy checks are not gameplay scenarios."
+    },
+    "initial_joint_run": {
+      "run": 50661887356,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50661887356",
+      "status": "FAILURE",
+      "impact": 156326299285,
+      "source": 156326345217,
+      "build_26_2": 156326727511,
+      "build_26_3": 156326727491,
+      "core_and_both_builds": "SUCCESS",
+      "failed_runtime_jobs": [
+        156327095782,
+        156327095799
+      ],
+      "failed_launcher_jobs": [
+        156327095844,
+        156327095770
+      ],
+      "failure": "All four world consumers failed unchanged exact loaded-light histogram comparison at264 checks after new block placement/restoration fixture. No individual mismatching values logged, so no exact transient-light trajectory claimed. Native44x30 screen smokes and new target/survival marker passed. Move block fixture after stable histogram/extrema checks; fixture-order-only correction, no product, equality or budget relaxation."
+    },
+    "final_run": {
+      "run": 50662666436,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50662666436",
+      "status": "SUCCESS",
+      "selected_jobs_passed": 8,
+      "impact": 156328721374,
+      "source": 156328771902,
+      "build_26_2": 156328851266,
+      "build_26_3": 156328851316,
+      "runtime_26_2": {
+        "job": 156329127366,
+        "native_screens": 44,
+        "frames_each": 30,
+        "world_assertions_observed": 884
+      },
+      "runtime_26_3": {
+        "job": 156329127409,
+        "native_screens": 44,
+        "frames_each": 30,
+        "world_assertions_observed": 884
+      },
+      "markers_confirmed_both_targets": [
+        "UNKNOWN_NOVA_DIAGNOSTIC_DISPLAYS_WORLD_PASS",
+        "UNKNOWN_NOVA_LIGHT_EXTREMA_WORLD_PASS",
+        "UNKNOWN_NOVA_GAMEPLAY_OPTIONS_SCREEN_PASS"
+      ],
+      "launcher_26_2": {
+        "job": 156329127375,
+        "production_client_world": "SUCCESS",
+        "isolated_offline_restart_world": "SUCCESS"
+      },
+      "launcher_26_3": {
+        "job": 156329127445,
+        "production_client_world": "SUCCESS",
+        "isolated_offline_restart_world": "SUCCESS"
+      },
+      "core": {
+        "job": 156328851870,
+        "status": "SKIPPED unchanged; use initial affected core execution above"
+      },
+      "distribution": {
+        "job": 156329130298,
+        "status": "SKIPPED unaffected; not a new pass"
+      }
+    }
+  },
+  "not_proven": [
+    "Physical mouse/keyboard/focus or GPU/pixel/hardware acceptance; synthetic native UI/camera fixture and software-rendered Linux only",
+    "Natural drowning/ignition progression, damage prediction, fire resistance or remote-server timing",
+    "Source/spawn/base detection, unloaded blocks/chunks or completeness outside bounded samples",
+    "Windows/macOS, accounts, signing, distribution or production release acceptance",
+    "Full intended client/launcher combination remains unfinished"
+  ]
+}
