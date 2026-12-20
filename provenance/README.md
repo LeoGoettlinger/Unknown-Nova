@@ -219,3 +219,5 @@ Meteor, LiquidBounce und LiquidLauncher bleiben als Referenzen beziehungsweise t
 4. Pro Funktion kanonische Nova-Identität bestimmen; unterschiedliche Implementierungen nicht allein nach Namen vereinigen.
 5. Beide Zielversionen kompilieren sowie Lifecycle, Fehlerbereinigung und tatsächliches Spielverhalten prüfen.
 6. Erst danach eine dokumentierte Einzel-Freigabe und Integration. Keine pauschale Donut-/Meteor-/LiquidBounce-Freigabe aus der Buildmatrix ableiten.
+
+- [Gameplay-Displays](gameplay-displays.json): optionale Erweiterungen von Zoom, Status HUD und TNT Timer; fünf explizite Profilergänzungen, genaue gemeinsame CI-/Fixturehistorie.

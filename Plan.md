@@ -1,3 +1,29 @@
+# Neuer Gameplay-Dreierblock: Zoom, Ausrüstung und TNT-Priorität
+
+1. **Zoom:** optionale 0–1000-ms-Einfahrt im bestehenden FOV-Hook; Loslassen,
+   Screen/Fokus/Pause und Disable geben sofort Vanilla zurück. Standard 0 bleibt sofort.
+2. **Status HUD:** optionale eigene Rüstungs-/Nebenhand-Haltbarkeit, exakte
+   Warnschwelle mit vorderem `!`; kein Itemname, kein Inventarzugriff auf andere Spieler.
+3. **TNT Timer:** optional Restzündzeit zuerst und Warnmarkierung, weiterhin
+   höchstens 256 besuchte Entities/Tick und 1–8 Zeilen; keine Serverzeitprognose.
+
+Weiter **19 kanonische Teileinträge**. Fünf neue Settings mit konservativen Defaults;
+explizite eigene Profilergänzung jetzt **27 bekannte additive Felder**. Kein neuer
+Formatheader, kein automatisches Upgrade/Laden oder Aktivieren. Alle 31 nichtleeren
+Kombinationen der fünf Ergänzungen geprüft; Quelle und Sitzung bleiben unverändert.
+
+**Gemeinsam grün:** [50610084990](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50610084990),
+8 ausgewählte Jobs: beide Builds, je **44 native Screens × 30 Frames / 838 Welt-
+Assertions**, beide Linux-Launcher-Weltpfade und isolierte Offline-Neustarts.
+Alle zehn Core-Suiten bereits im Erstlauf grün (**38.803 View-/580 Profilverträge**).
+Zwei neue TNT-Fixtureprobleme korrigiert, keine Produktprüfung gelockert; Core im
+finalen Lauf unverändert und Distribution unbetroffen übersprungen, nicht neu gezählt.
+Lokal **103 Quell-/42 CI-Auswahltests** grün. Keine physische Eingabe-/Fokus-/GPU-
+oder Windows/macOS-/Account-/Releaseabnahme; Gesamtclient/Launcher weiterhin unvollständig.
+[Bedienung und Grenzen](unknown-nova/GAMEPLAY-DISPLAYS.md), [vollständiger Nachweis](provenance/gameplay-displays.json).
+
+---
+
 # Neuer Dreierblock: Standardwerte, Profilvergleich und sichere Dateiaufgaben
 
 1. **Modul-Standardwerte:** erfasste Vorschau der Abweichungen, separate einmalige

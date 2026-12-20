@@ -1,5 +1,9 @@
 # Unknown Nova
 
+**Aktueller Gameplay-Dreierblock:** optional weiches Hineinzoomen, eigene
+Ausrüstungs-Haltbarkeit und TNT-Zündzeitpriorität im vorhandenen Framework.
+[Bedienung, explizite Profilergänzung und CI-Nachweise](unknown-nova/GAMEPLAY-DISPLAYS.md).
+
 **Aktueller Dreierblock:** erfasster Modul-Standardreset, schreibgeschützter
 Vergleich gespeicherter Profile und revisionsgeprüfte Speicher-/Löschaufträge.
 [Bedienung, Grenzen und gemeinsame CI-Nachweise](unknown-nova/PROFILE-REVIEWS.md).

@@ -30,15 +30,15 @@
     "name-hider / hotbar-privacy (seven-selectable vanilla/Nova HUD render gates only; no world names/hands/inventory/text redaction)",
     "auto-totem (guarded vanilla offhand swap only)",
     "auto-replenish (component-exact low hotbar stacks, optional nonempty offhand and opt-in9-slot transient observed-empty hotbar refill; shared SWAP budget/guards, no merge/natural-consumption inference)",
-    "zoom (held camera FOV division only)",
+    "zoom (held camera FOV division plus optional0–1000ms factor entry transition; immediate release/context reset, no sensitivity/options changes)",
     "sound-detector (local playback, bounded session routing with captured rule editor/priority and explicit ordered definition clipboard exchange, separate HUD/history/search/copy/directional HUD)",
     "time-changer (camera visual environment only)",
     "light-debug (bounded loaded light histogram, merged into world-info)",
     "staff-detector (explicit session watchlist with definition-only captured clipboard exchange; received PlayerInfo only, no automatic identity export or rank evidence)",
     "block-esp / amethyst-scanner (single original ID, shared128-read cube/radius1–16/nearest32; fourteen received kinds from Amethyst plus default-off storage/selected ores/spawner; depth-tested markers only, no through-wall/hidden data guarantee)",
     "player-esp expanded as Entity ESP (same ID/hook; optional mobs/drops/TNT)",
-    "status-hud (local status/effects/held durability text only)",
-    "tnt-timer (bounded local fuse ticks; no server/minigame prediction)",
+    "status-hud (local status/effects/held durability plus default-off own five-slot armor/offhand durability with exact warning threshold; same clipped card)",
+    "tnt-timer (same256 visited entities/range/top1–8, optional local-fuse-first order and warning; no server/minigame/wall-clock explosion prediction)",
     "break-progress (local vanilla stage bands only)",
     "camera-comfort (render-only damage/death tilt and walking/hand bob suppression)"
   ],
@@ -106,5 +106,23 @@
     "pending": "Raven full-port scope retired at user request; unmapped entries in historical audit are NOT an active Raven backlog.",
     "features": "raven-features.json",
     "retirement": "raven-retirement.json"
+  },
+  "gameplay_display_extensions": {
+    "proof": "gameplay-displays.json",
+    "new_profile_fields": [
+      "setting.zoom.transition-millis",
+      "setting.status-hud.equipment-durability",
+      "setting.status-hud.equipment-warning-percent",
+      "setting.tnt-timer.fuse-first",
+      "setting.tnt-timer.warning-ticks"
+    ],
+    "known_additive_fields": 27,
+    "defaults": {
+      "setting.zoom.transition-millis": "i:0",
+      "setting.status-hud.equipment-durability": "b:false",
+      "setting.status-hud.equipment-warning-percent": "i:10",
+      "setting.tnt-timer.fuse-first": "b:false",
+      "setting.tnt-timer.warning-ticks": "i:0"
+    }
   }
 }
