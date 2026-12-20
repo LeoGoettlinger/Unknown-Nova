@@ -1343,7 +1343,6 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.waitFor(client->nova.viewFeatures().hudFrames()>hiddenFrames);
                 set("world-info","linked-position",false);set("world-info","light",false);set("world-info","heading",false);set("world-info","biome",false);set("world-info","horizontal-speed",false);context.waitTicks(2);
                 context.runOnClient(client->{check(nova.viewFeatures().infoLines().size()==2,"HUD optional rows disabled");modules().disable("world-info");check(nova.viewFeatures().infoLines().isEmpty(),"HUD snapshot cleared on disable");});
-                testDiagnosticDisplays();
                 stage="bounded-loaded-light-survey-and-paged-settings";
                 check(context.computeOnClient(client->nova.viewFeatures().lightReads())==0,"light survey defaults off, no sampling reads");
                 enable("world-info");set("world-info","light-survey",true);set("world-info","survey-radius",1);
@@ -1405,6 +1404,9 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 set("world-info","light-survey",false);context.waitTicks(2);
                 int readsAfter=context.computeOnClient(client->nova.viewFeatures().lightReads());context.waitTicks(4);
                 context.runOnClient(client->{check(nova.viewFeatures().lightResult()==null && nova.viewFeatures().lightReads()==readsAfter,"survey toggle clears result and stops reads");check(nova.viewFeatures().infoLines().stream().noneMatch(line->line.contains("LICHTRASTER")),"survey toggle removes diagnostic HUD rows");modules().disable("world-info");});
+                // Keep block placement/restoration after the stable light comparison: received
+                // block updates and the light engine need not become visible simultaneously.
+                testDiagnosticDisplays();
                 stage="manual-progress-editor-preview-and-hud";
                 context.setScreen(()->new TimerScreen(nova.registry(),nova.timerFeature()));
                 context.clickScreenButton("Fortschritt");context.waitForScreen(ProgressScreen.class);
