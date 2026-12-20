@@ -122,13 +122,17 @@ public final class ProfileContracts {
         fixture.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("hud-privacy","Privacy","Rendering only",Category.VISUAL,List.of(chat,boss,messages,nova));}});
         var emptyHotbar=Setting.flag("empty-hotbar","Empty",false);var offhand=Setting.flag("offhand-stacks","Offhand",false);
         fixture.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("auto-replenish","Refill","Refill",Category.PLAYER,List.of(emptyHotbar,offhand));}});
+        var survival=Setting.flag("survival-status","Survival",false);var lowFood=Setting.integer("low-food-warning","Food",0,0,20);
         var zoomMillis=Setting.integer("transition-millis","Zoom ms",0,0,1000);var equipment=Setting.flag("equipment-durability","Equipment",false);var equipmentWarning=Setting.integer("equipment-warning-percent","Warning",10,0,100);var fuseFirst=Setting.flag("fuse-first","Fuse first",false);var fuseWarning=Setting.integer("warning-ticks","Ticks",0,0,2000);
         fixture.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("zoom","Zoom","Zoom",Category.VISUAL,List.of(zoomMillis));}});
-        fixture.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("status-hud","Status","Status",Category.VISUAL,List.of(equipment,equipmentWarning));}});
+        fixture.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("status-hud","Status","Status",Category.VISUAL,List.of(equipment,equipmentWarning,survival,lowFood));}});
         fixture.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("tnt-timer","TNT","TNT",Category.VISUAL,List.of(fuseFirst,fuseWarning));}});
+        var targetBlock=Setting.flag("target-block","Target",false);var extrema=Setting.flag("light-extrema","Extrema",false);
+        fixture.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("world-info","Info","Info",Category.VISUAL,List.of(targetBlock,extrema));}});
         var defaults=ProfileCodec.decode(manager.snapshot());
-        var optional=new java.util.TreeSet<String>();for(String key:defaults.keySet())if(key.startsWith("setting.sound-detector.") && !key.endsWith(".range") || key.startsWith("setting.amethyst-scanner.") || key.equals("setting.auto-tool.creative") || key.equals("setting.auto-respawn.only-focused") || key.equals("setting.auto-respawn.death-waypoint") || key.startsWith("setting.hud-privacy.") || key.startsWith("setting.auto-replenish.") || key.startsWith("setting.zoom.") || key.startsWith("setting.status-hud.") || key.startsWith("setting.tnt-timer."))optional.add(key);
-        check(optional.size()==27);
+        var optional=new java.util.TreeSet<String>();for(String key:defaults.keySet())if(key.startsWith("setting.sound-detector.") && !key.endsWith(".range") || key.startsWith("setting.amethyst-scanner.") || key.equals("setting.auto-tool.creative") || key.equals("setting.auto-respawn.only-focused") || key.equals("setting.auto-respawn.death-waypoint") || key.startsWith("setting.hud-privacy.") || key.startsWith("setting.auto-replenish.") || key.startsWith("setting.zoom.") || key.startsWith("setting.status-hud.") || key.startsWith("setting.tnt-timer.") || key.startsWith("setting.world-info."))optional.add(key);
+        check(optional.size()==31);
+        targetBlock.set(true);extrema.set(true);survival.set(true);lowFood.set(10);
         zoomMillis.set(500);equipment.set(true);equipmentWarning.set(50);fuseFirst.set(true);fuseWarning.set(200);
         death.set(true);emptyHotbar.set(true);offhand.set(true);storage.set(true);ores.set(true);spawners.set(true);hud.set(false);x.set(12d);rows.set(6);buds.set(true);focused.set(false);chat.set(false);boss.set(false);messages.set(false);nova.set(false);fixture.flag.set(true);var current=manager.snapshot();
         check(hud.initialValue() && x.initialValue()==100 && rows.initialValue()==4 && !buds.initialValue() && focused.initialValue());
@@ -163,9 +167,14 @@ public final class ProfileContracts {
             rejects(()->manager.apply(ProfileCodec.encode(legacy)));var upgraded=manager.prepareUpgrade(new String(ProfileCodec.encode(legacy),java.nio.charset.StandardCharsets.US_ASCII));
             check(upgraded.additions().size()==Integer.bitCount(mask));for(var addition:upgraded.additions())check(addition.encodedDefault().equals(defaults.get(addition.key())));check(Arrays.equals(current,manager.snapshot()));
         }
+        var diagnostics=List.of("setting.world-info.target-block","setting.world-info.light-extrema","setting.status-hud.survival-status","setting.status-hud.low-food-warning");
+        for(int mask=1;mask<16;mask++){
+            var legacy=new java.util.TreeMap<>(defaults);for(int i=0;i<4;i++)if((mask&(1<<i))!=0)legacy.remove(diagnostics.get(i));rejects(()->manager.apply(ProfileCodec.encode(legacy)));
+            var upgraded=manager.prepareUpgrade(new String(ProfileCodec.encode(legacy),java.nio.charset.StandardCharsets.US_ASCII));check(upgraded.additions().size()==Integer.bitCount(mask));for(var addition:upgraded.additions())check(addition.encodedDefault().equals(defaults.get(addition.key())));check(Arrays.equals(current,manager.snapshot()));
+        }
         var old=new java.util.TreeMap<>(defaults);optional.forEach(old::remove);old.put("setting.example.count","i:9");old.put("favorite.auto-tool","b:true");
         String text=new String(ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);var staged=manager.prepareUpgrade(text);
-        check(staged.additions().size()==27);
+        check(staged.additions().size()==31);
         try{staged.additions().clear();throw new AssertionError("Mutable additions");}catch(UnsupportedOperationException expectedImmutable){checks++;}
         check(Arrays.equals(current,manager.snapshot()));
         manager.writeTransfer("upgraded",staged);var expected=new java.util.TreeMap<>(old);for(var addition:staged.additions())expected.put(addition.key(),addition.encodedDefault());

@@ -64,17 +64,20 @@ final class TelemetryModules {
         private final Setting<Integer> rows;
         private final Setting<Boolean> equipment=Setting.flag("equipment-durability","Rüstung/Nebenhand-Haltbarkeit",false);
         private final Setting<Integer> warning=Setting.integer("equipment-warning-percent","Haltbarkeitswarnung bis % (0 = aus)",10,0,100);
+        private final Setting<Boolean> survival=Setting.flag("survival-status","Luft-/Feuerticks anzeigen",false);
+        private final Setting<Integer> lowFood=Setting.integer("low-food-warning","Hungerwarnung bis (0 = aus)",0,0,20);
         Status(){this(Setting.flag("effects","Aktive Effekte anzeigen",true),Setting.flag("held-durability","Haltbarkeit in Haupthand",true),Setting.integer("effect-rows","Max. Effektzeilen",4,1,8));}
         Status(Setting<Boolean> effects,Setting<Boolean> durability,Setting<Integer> rows){
             super("status-hud","Status HUD","Eigene Statuskarte: Leben, Hunger/Sättigung, Rüstung und aktive Effekte. Nur Clientwerte; keine fremden Spielerzustände oder Raven-Fonts/Shader.",100,100,effects,durability,rows);this.effects=effects;this.durability=durability;this.rows=rows;
         }
-        public ModuleDefinition definition(){var base=super.definition();var settings=new ArrayList<Setting<?>>(base.settings());settings.addAll(List.of(ambient,equipment,warning));return new ModuleDefinition(base.id(),base.title(),base.description(),base.category(),settings);}
+        public ModuleDefinition definition(){var base=super.definition();var settings=new ArrayList<Setting<?>>(base.settings());settings.addAll(List.of(ambient,equipment,warning,survival,lowFood));return new ModuleDefinition(base.id(),base.title(),base.description(),base.category(),settings);}
         public void onTick(){
             if(!ready()){lines=List.of();return;}
             var p=mc.player;var food=p.getFoodData();var result=new ArrayList<String>();
             result.add("NOVA / STATUS");
             result.add(String.format(Locale.ROOT,"Leben %.1f / %.1f · Abs. %.1f",p.getHealth(),p.getMaxHealth(),p.getAbsorptionAmount()));
-            result.add(String.format(Locale.ROOT,"Hunger %d / 20 · Sättigung %.1f",food.getFoodLevel(),food.getSaturationLevel()));
+            result.add((HudRules.foodWarning(food.getFoodLevel(),lowFood.value())?"! ":"")+String.format(Locale.ROOT,"Hunger %d / 20 · Sättigung %.1f",food.getFoodLevel(),food.getSaturationLevel()));
+            if(survival.value())result.addAll(HudRules.survival(p.getAirSupply(),p.getMaxAirSupply(),p.getRemainingFireTicks()));
             result.add("Rüstung: "+p.getArmorValue());
             var held=p.getMainHandItem();
             if(durability.value() && !held.isEmpty() && held.isDamageableItem())result.add("Haupthand: "+HudRules.durability(held.getDamageValue(),held.getMaxDamage())+" % Haltbarkeit");

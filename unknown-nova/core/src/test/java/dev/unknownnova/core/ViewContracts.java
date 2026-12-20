@@ -15,6 +15,22 @@ public final class ViewContracts {
     private static void check(boolean valid){checks++;if(!valid)throw new AssertionError("View contract "+checks);}
     private static void invalid(double factor){try{ViewRules.zoom(90,true,factor);throw new AssertionError("Accepted factor");}catch(IllegalArgumentException expected){checks++;}}
     private static void bad(Runnable operation){try{operation.run();throw new AssertionError("Accepted invalid waypoint");}catch(IllegalArgumentException expected){checks++;}}
+    private static void diagnosticPolicies(){
+        for(int mask=0;mask<32;mask++)for(double distance:new double[]{-1,0,4,9,10,Double.NaN,Double.POSITIVE_INFINITY}){
+            boolean screen=(mask&1)!=0,focus=(mask&2)!=0,pause=(mask&4)!=0,alive=(mask&8)!=0,spectator=(mask&16)!=0;
+            check(ViewRules.targetContext(screen,focus,pause,alive,spectator,distance,3)==(!screen && focus && !pause && alive && !spectator && distance>=0 && distance<=9));
+        }
+        check(!ViewRules.targetContext(false,true,false,true,false,1,Double.NaN));check(!ViewRules.targetContext(false,true,false,true,false,1,0));
+        check(ViewRules.target("minecraft:gold_block",-1,64,3).equals(List.of("Zielblock: minecraft:gold_block","Block XYZ -1 / 64 / 3")));
+        bad(()->ViewRules.target("not an id",0,0,0));bad(()->ViewRules.target("minecraft:stone\n",0,0,0));
+        check(ViewRules.extremum("Minimum",null).equals("Minimum: keine verfügbaren Werte"));check(ViewRules.extremum("Maximum",new dev.unknownnova.core.features.combined.LightSurvey.Sample(-4,2,3,15,0)).equals("Maximum 15 bei -4 / 2 / 3"));bad(()->ViewRules.extremum(null,null));
+        for(int food=-1;food<=21;food++)for(int threshold=0;threshold<=20;threshold++)check(HudRules.foodWarning(food,threshold)==(food>=0 && food<=20 && threshold>0 && food<=threshold));
+        bad(()->HudRules.foodWarning(4,-1));bad(()->HudRules.foodWarning(4,21));
+        for(int max:new int[]{0,1,300,Integer.MAX_VALUE})for(int air:new int[]{Integer.MIN_VALUE,-1,0,1,150,300,Integer.MAX_VALUE})for(int fire:new int[]{Integer.MIN_VALUE,-20,0,1,100,Integer.MAX_VALUE}){
+            var lines=HudRules.survival(air,max,fire);check(lines.size()==2 && lines.get(1).equals("Feuer: "+Math.max(0,fire)+" Ticks (lokal)"));
+            check(lines.get(0).equals(max<=0?"Luft: nicht verfügbar":"Luft: "+Math.max(0,Math.min(air,max))+" / "+max+" Ticks"));
+        }
+    }
     private static void gameplayDisplays(){
         var clock=new java.util.concurrent.atomic.AtomicLong();var zoom=new ZoomTransition(clock::get);
         check(zoom.sample(true,4,200)==1);clock.set(100_000_000);check(zoom.sample(true,4,200)==2.5);check(zoom.sample(true,4,200)==2.5);
@@ -128,7 +144,7 @@ public final class ViewContracts {
         bad(()->book.prepareImport(List.of(captured)));check(book.points().size()==2);
     }
     public static void main(String[] args)throws Exception{
-        gameplayDisplays();
+        diagnosticPolicies();gameplayDisplays();
         observedWaypoints();
         waypointExchanges();
         navigation();

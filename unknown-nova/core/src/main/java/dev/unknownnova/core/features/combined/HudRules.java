@@ -26,6 +26,14 @@ public final class HudRules {
         if(max<=0 || damage<0)return -1;
         return (int)Math.max(0,Math.min(100,((long)max-damage)*100/max));
     }
+    public static java.util.List<String> survival(int air,int maximumAir,int fireTicks){
+        String oxygen=maximumAir<=0?"Luft: nicht verfügbar":"Luft: "+Math.max(0,Math.min(air,maximumAir))+" / "+maximumAir+" Ticks";
+        return java.util.List.of(oxygen,"Feuer: "+Math.max(0,fireTicks)+" Ticks (lokal)");
+    }
+    public static boolean foodWarning(int food,int threshold){
+        if(threshold<0 || threshold>20)throw new IllegalArgumentException("Food display bounds");
+        return food>=0 && food<=20 && threshold>0 && food<=threshold;
+    }
     /** Prefix warning stays visible even in the shared clipped card. No custom item names. */
     public static String equipment(String slot,int damage,int max,int threshold){
         if(slot==null || slot.isBlank() || slot.length()>16 || slot.chars().anyMatch(Character::isISOControl) || threshold<0 || threshold>100)throw new IllegalArgumentException("Equipment display bounds");

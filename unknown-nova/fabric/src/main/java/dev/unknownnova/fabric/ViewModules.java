@@ -113,13 +113,14 @@ final class ViewModules {
         final Setting<Integer> radius;
         final Setting<Integer> threshold;
         final LightSurvey survey=new LightSurvey();
+        final Setting<Boolean> targetBlock=Setting.flag("target-block","Anvisierten Block anzeigen",false),extrema=Setting.flag("light-extrema","Lichtraster-Minimum/Maximum",false);
         int cooldown,lightReads,maxReads;
         List<String> lines=List.of();
         WorldInfo(){this(Setting.flag("linked-position","Overworld-/Nether-Umrechnung",true),Setting.flag("light","Lokale Lichtwerte",true),Setting.flag("light-survey","Lichtraster (keine Spawnprognose)",false),Setting.integer("survey-radius","Lichtraster-Radius",2,1,4),Setting.integer("low-block-light","Blocklicht bis einschließlich",0,0,15));}
         WorldInfo(Setting<Boolean> linked,Setting<Boolean> light,Setting<Boolean> diagnostics,Setting<Integer> radius,Setting<Integer> threshold){
             super("world-info","World Info","Nova-HUD: Koordinaten und lokale Lichtwerte. Sichtbar in Aufnahmen; Lichtraster nur geladene Bereiche, keine Quellen-/Spawnprognose.",linked,light,diagnostics,radius,threshold);this.linked=linked;this.light=light;this.diagnostics=diagnostics;this.radius=radius;this.threshold=threshold;
         }
-        public ModuleDefinition definition(){var base=super.definition();var settings=new ArrayList<Setting<?>>(base.settings());settings.addAll(List.of(heading,speed,biome,x,y));return new ModuleDefinition(base.id(),base.title(),base.description(),base.category(),settings);}
+        public ModuleDefinition definition(){var base=super.definition();var settings=new ArrayList<Setting<?>>(base.settings());settings.addAll(List.of(heading,speed,biome,x,y,targetBlock,extrema));return new ModuleDefinition(base.id(),base.title(),base.description(),base.category(),settings);}
         public void onTick(){
             if(mc.player==null || mc.level==null){lines=List.of();survey.clear();return;}
             var p=mc.player;var level=mc.level;var pos=p.blockPosition();
@@ -133,6 +134,14 @@ final class ViewModules {
                 result.add(ViewRules.linkedPosition(p.getX(),p.getZ(),level.dimension().equals(Level.NETHER)));
             // Never load/request a chunk for a HUD read; values are raw client light, not spawn prediction.
             if(light.value() && level.hasChunkAt(pos))result.add(ViewRules.light(level.getBrightness(LightLayer.BLOCK,pos),level.getBrightness(LightLayer.SKY,pos)));
+            if(targetBlock.value() && mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit && hit.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK
+                && ViewRules.targetContext(mc.gui.screen()!=null,mc.isWindowActive(),mc.isPaused(),p.isAlive(),p.isSpectator(),p.getEyePosition().distanceToSqr(hit.getLocation()),p.blockInteractionRange())){
+                var target=hit.getBlockPos();
+                if(!level.isOutsideBuildHeight(target) && level.hasChunkAt(target)){
+                    var state=level.getBlockState(target);
+                    if(!state.isAir())result.addAll(ViewRules.target(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(),target.getX(),target.getY(),target.getZ()));
+                }
+            }
             result.addAll(waypoints.hud());
             if(diagnostics.value()){
                 if(!survey.centeredAt(pos.getX(),pos.getY(),pos.getZ(),radius.value())){survey.begin(pos.getX(),pos.getY(),pos.getZ(),radius.value());cooldown=0;}
@@ -149,6 +158,7 @@ final class ViewModules {
                 else{
                     result.add("Blocklicht ≤ "+threshold.value()+": "+snapshot.lowBlock(threshold.value())+" / "+snapshot.available());
                     result.add("Nicht verfügbar: "+snapshot.unavailable()+" · Y ±1 · R "+snapshot.radius());
+                    if(extrema.value()){result.add(ViewRules.extremum("Minimum",snapshot.minimum()));result.add(ViewRules.extremum("Maximum",snapshot.maximum()));}
                 }
                 result.add("Keine Lichtquellen-/Spawn-/Basiserkennung");
             }else survey.clear();

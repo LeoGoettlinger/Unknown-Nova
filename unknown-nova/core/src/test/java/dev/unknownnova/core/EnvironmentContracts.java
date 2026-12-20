@@ -128,6 +128,7 @@ public final class EnvironmentContracts {
                 });check(step>0 && step<=27);reads+=step;
             }
             int total=(2*r+1)*(2*r+1)*3;var result=survey.result();
+            check(result.minimum().equals(new LightSurvey.Sample(-12,63,-31,value/16,value%16)) && result.maximum().equals(result.minimum()));
             check(reads==total && positions.size()==total);check(result.available()==total && result.unavailable()==0);
             check(result.block().get(value/16)==total && result.sky().get(value%16)==total);
             check(result.block().stream().mapToInt(Integer::intValue).sum()==total && result.sky().stream().mapToInt(Integer::intValue).sum()==total);
@@ -136,6 +137,11 @@ public final class EnvironmentContracts {
         }
         survey.begin(0,0,0,1);survey.step((x,y,z)->x==0?-1:255);var old=survey.result();check(old.unavailable()==9 && old.available()==18);
         try{old.block().set(15,0);throw new AssertionError("Mutable snapshot");}catch(UnsupportedOperationException expected){checks++;}
+        check(old.minimum().equals(new LightSurvey.Sample(-1,0,0,15,15)) && old.maximum().equals(old.minimum()));
+        survey.begin(0,0,0,4);while(survey.collecting())survey.step((x,y,z)->(x+4)*16+(y+1));var gradient=survey.result();check(gradient.minimum().equals(new LightSurvey.Sample(-4,0,0,0,1)) && gradient.maximum().equals(new LightSurvey.Sample(4,0,0,8,1)));
+        survey.begin(0,0,0,1);survey.step((x,y,z)->-1);check(survey.result().minimum()==null && survey.result().maximum()==null && survey.result().available()==0);
+        survey.begin(Integer.MAX_VALUE-4,Integer.MIN_VALUE+1,Integer.MIN_VALUE+4,4);while(survey.collecting())survey.step((x,y,z)->17);check(survey.result().minimum().equals(new LightSurvey.Sample(Integer.MAX_VALUE-4,Integer.MIN_VALUE+1,Integer.MIN_VALUE+4,1,1)));
+        check(old.minimum().x()==-1 && gradient.minimum().x()==-4);invalid(()->new LightSurvey.Sample(0,0,0,16,0));
         survey.begin(8,9,10,4);check(survey.result()==null);survey.step((x,y,z)->0);survey.clear();check(!survey.collecting() && survey.result()==null);check(old.available()==18);
         for(int r:new int[]{-1,0,5,Integer.MAX_VALUE})invalid(()->survey.begin(0,0,0,r));
         invalid(()->survey.begin(Integer.MAX_VALUE,0,0,1));invalid(()->survey.begin(0,Integer.MIN_VALUE,0,1));invalid(()->old.lowBlock(-1));invalid(()->old.lowBlock(16));

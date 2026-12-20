@@ -33,6 +33,17 @@ public final class ViewRules {
         if(!Double.isFinite(speed) || !Double.isFinite(speed*20))return "Bewegung nicht verfügbar";
         return String.format(Locale.ROOT,"Horizontal %.3f B/Tick (~%.2f B/s)",speed,speed*20);
     }
+    public static boolean targetContext(boolean screen,boolean focused,boolean paused,boolean alive,boolean spectator,double distanceSquared,double reach){
+        return !screen && focused && !paused && alive && !spectator && Double.isFinite(distanceSquared) && distanceSquared>=0 && Double.isFinite(reach) && reach>0 && distanceSquared<=reach*reach;
+    }
+    public static java.util.List<String> target(String id,int x,int y,int z){
+        if(id==null || id.length()>256 || !id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+"))throw new IllegalArgumentException("Block identifier");
+        return java.util.List.of("Zielblock: "+id,"Block XYZ "+x+" / "+y+" / "+z);
+    }
+    public static String extremum(String label,LightSurvey.Sample sample){
+        if(!"Minimum".equals(label) && !"Maximum".equals(label))throw new IllegalArgumentException("Extremum label");
+        return sample==null?label+": keine verfügbaren Werte":label+" "+sample.block()+" bei "+sample.x()+" / "+sample.y()+" / "+sample.z();
+    }
     public static String light(int block, int sky) {
         if (block < 0 || block > 15 || sky < 0 || sky > 15) throw new IllegalArgumentException("Light range");
         return "Licht · Block " + block + " / Himmel " + sky;

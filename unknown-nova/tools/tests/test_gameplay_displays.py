@@ -26,4 +26,4 @@ class GameplayDisplayContracts(unittest.TestCase):
         keys=['setting.zoom.transition-millis','setting.status-hud.equipment-durability','setting.status-hud.equipment-warning-percent','setting.tnt-timer.fuse-first','setting.tnt-timer.warning-ticks']
         for key in keys:self.assertIn('"'+key+'"',source)
         native=(ROOT/'fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['UNKNOWN_NOVA_GAMEPLAY_OPTIONS_SCREEN_PASS','explicit 27-field','Gameplay display upgrade must use five built-in defaults']:self.assertIn(token,native)
+        for token in ['UNKNOWN_NOVA_GAMEPLAY_OPTIONS_SCREEN_PASS','explicit 31-field','Gameplay display upgrade must use five built-in defaults']:self.assertIn(token,native)
