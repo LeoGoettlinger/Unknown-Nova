@@ -97,7 +97,8 @@
     "three-feature session management bundle: stable-ID/revision-confirmed sound pattern/route/cooldown/priority editor; strict ordered16-rule sound and32-input watch clipboard exchange with captured paginated review/atomic append/8KiB formats, unchanged19 IDs/profile schema/activation, actual world/connection cleanup and no imported status claims",
     "default-unbound Vanilla module toggle mappings with exact conflict/repeat/gameplay/world guards, composable workspace status filters and deterministic sorting, captured owner/revision-bound profile load diff; unchanged19 IDs/22 additive keys and key mappings outside profiles (workspace-tools.json)",
     "per-module immutable built-in default review/one-shot typed reset, read-only captured strict two-saved-profile comparison, captured source/destination-revision save/delete review under existing advisory secure directory writer lock; shared full-width wrapping/pagination, no activation/timer changes or new profile fields (value-tools.json)",
-    "three optional diagnostic extensions: current loaded Vanilla target block ID/position with normal context/reach gates, own air/local fire ticks and inclusive food warning, deterministic sampled block-light extrema within original27-read/tick survey; same19 modules/cards/privacy,31 explicitly additive profile fields (diagnostic-displays.json)"
+    "three optional diagnostic extensions: current loaded Vanilla target block ID/position with normal context/reach gates, own air/local fire ticks and inclusive food warning, deterministic sampled block-light extrema within original27-read/tick survey; same19 modules/cards/privacy,31 explicitly additive profile fields (diagnostic-displays.json)",
+    "three original session-waypoint management extensions: immutable creation/name/same-dimension-nearest filtered order with stable per-rebuild origin; captured revision/owner/world-bound stable-ID full-field edit in existing coordinate screen; paginated current-dimension removal review with explicit destructive confirmation and foreign ID/selection retention, unchanged19 modules/64 RAM points/31 additive profile fields (waypoint-management.json)"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
   "additional_donor": {
@@ -143,5 +144,18 @@
     },
     "bounded_light_positions_per_tick": 27,
     "note": "Original extensions of existing World Info and Status HUD only; no new module/renderer, loaded-source/air/fire/server prediction, chunk load or automatic profile migration."
+  },
+  "waypoint_management": {
+    "proof": "waypoint-management.json",
+    "canonical_module_count": 19,
+    "ram_points": 64,
+    "new_profile_fields": [],
+    "known_additive_fields": 31,
+    "operations": [
+      "display-only creation/name/nearest sorting, foreign dimensions last",
+      "captured same-ID/list-slot/selection full-field edit with explicit confirmation",
+      "captured all-current-dimension removal list, parent filter ignored, separate destructive confirmation"
+    ],
+    "guards": "immutable owner/revision plans, stale and revision-ABA rejected, client thread; world/PLAY context and focus gates; field/resize/Back/removed cancellation; no teleport, auto-backup, Undo or persistent ordering"
   }
 }

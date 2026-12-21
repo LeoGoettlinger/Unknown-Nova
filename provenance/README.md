@@ -1,3 +1,20 @@
+# Aktuell: Drei Erweiterungen der vorhandenen Wegpunktverwaltung
+
+[waypoint-management.json](waypoint-management.json): immutable Listenansichten
+nach Erstellung/Name/gleichdimensionaler Entfernung, Besitzer-/Revision-/Welt-
+gebundene stabile-ID-Bearbeitung und separat bestätigte erfasste Dimensions-
+Löschlisten in denselben bestehenden Screens. Unverändert19 Module/64 RAM-Punkte/
+31 bekannte additive Profilfelder. Keine neue Persistence oder automatische Ausgabe.
+[Bedienung und destruktiver Umfang](../unknown-nova/WAYPOINT-MANAGEMENT.md).
+Gemeinsam grün: [50832189268](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50832189268),
+9 ausgewählte Jobs, beide Builds, je44 native Screens ×30 Frames /902 Welt-
+Assertions, beide Linux-Launcher-Welt- und isolierten Offline-Neustartpfade.
+45.583 ausführbare View-Verträge; andere neun Core-Suiten nicht erneut ausgeführt,
+unbetroffene Distribution übersprungen. Lokal111 Quell-/42 CI-Auswahltests grün.
+Keine physische/OS-/Releaseabnahme; Gesamtzusammenführung bleibt unvollständig.
+
+---
+
 # Aktuell: Drei optionale Diagnoseanzeigen
 
 [diagnostic-displays.json](diagnostic-displays.json): World Info mit geladenem

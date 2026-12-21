@@ -1,3 +1,31 @@
+# Neuer Wegpunkt-Dreierblock: Sortieren, Bearbeiten und Dimension aufräumen
+
+1. **Listenansicht:** Erstellung/Name/Entfernung, bestehende Suche und Pagination;
+   Entfernung nur innerhalb derselben Dimension, fremde zuletzt, Name/ID als
+   Gleichstand. Reihenfolge bleibt zwischen Listenaktionen stabil.
+2. **Ziel bearbeiten:** bestehende fünf Felder mit erfasstem Vorher-/Nachher-
+   Stand, separater Bestätigung und Besitzer-/Revision-/Weltgrenzen; ID,
+   Listenplatz und Zielwahl bleiben erhalten, auch bei voller64-Punkte-Liste.
+3. **Dimension leeren:** paginierte erfasste Löschliste in der vorhandenen
+   Transfervorschau, separater destruktiver Button; umfasst auch durch Suche
+   ausgeblendete Punkte dieser Dimension, fremde Punkte bleiben unverändert.
+
+Weiter **19 Module**, **64 RAM-Punkte**, **31 bekannte additive Profilfelder**;
+keine neuen Settings/Persistenzdateien/Renderer, kein Teleport oder Auto-Export.
+Revision-ABA, Feldänderung, Resize, Back, Welt-/PLAY-Wechsel verwerfen alte Aufträge.
+Die Bestätigung verbraucht einen Plan einmalig; kein Undo/automatisches Backup.
+
+**Gemeinsam SUCCESS:** [50832189268](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50832189268),
+alle **9 ausgewählten Jobs**: beide Builds, je **44 native Screens × 30 Frames /
+902 Welt-Assertions**, beide Linux-Launcher-Weltpfade samt isoliertem Offline-
+Neustart. **45.583 View-/Wegpunktverträge** ausgeführt; andere neun Core-Suiten
+nicht erneut ausgeführt, unbetroffene Distribution übersprungen, nicht neu gezählt.
+Lokal **111 Quell-/42 CI-Auswahltests**. Keine physische Eingabe-/Fokus-/GPU- oder
+Windows/macOS-/Account-/Signatur-/Releaseabnahme; Gesamtclient/Launcher weiter offen.
+[Bedienung und Grenzen](unknown-nova/WAYPOINT-MANAGEMENT.md), [genaue Job-Nachweise](provenance/waypoint-management.json).
+
+---
+
 # Neuer Diagnose-Dreierblock: Zielblock, Überlebenswerte und Lichtextrema
 
 1. **World Info:** optional Registry-ID/Position des vorhandenen Vanilla-

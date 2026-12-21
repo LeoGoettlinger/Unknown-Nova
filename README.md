@@ -1,6 +1,13 @@
 # Unknown Nova
 
-**Aktueller Diagnose-Dreierblock:** geladener Vanilla-Zielblock mit Kontext-/
+**Aktueller Wegpunkt-Dreierblock:** stabile Erstellung-/Namens-/Entfernungsansicht,
+explizites Bearbeiten vorhandener Punkte mit gleicher ID und bestätigtes
+Aufräumen der aktuellen Dimension. Dieselben RAM-64-Punkte/19 Module, keine
+neuen Profileinstellungen. Für26.2/26.3 gemeinsam mit je44 nativen Screens ×30
+Frames /902 Weltprüfungen und beiden Linux-Launcher-/Offline-Neustartpfaden grün.
+[Bedienung, Löschumfang und CI-Nachweise](unknown-nova/WAYPOINT-MANAGEMENT.md).
+
+**Vorheriger Diagnose-Dreierblock:** geladener Vanilla-Zielblock mit Kontext-/
 Reichweitengrenzen, eigene Luft-/lokale Feuerticks mit Hungerwarnung und optionale
 Lichtraster-Extrempositionen im unveränderten 27-Positionen/Tick-Scan. Alle vier
 Settings standardmäßig aus; 31 ausdrücklich ergänzbare Profilfelder, weiter
