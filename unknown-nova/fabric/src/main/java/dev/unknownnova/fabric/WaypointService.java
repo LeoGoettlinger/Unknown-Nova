@@ -16,6 +16,9 @@ final class WaypointService {
     private final WaypointBook book=new WaypointBook();
     private ClientPacketListener connection;
     private long session;
+    record Context(WaypointService owner,long session,net.minecraft.client.multiplayer.ClientLevel level){}
+    Context context(){if(!ready())throw new IllegalArgumentException("Keine aktive Sitzung");return new Context(this,session,mc.level);}
+    boolean accepts(Context context){return context!=null && context.owner()==this && context.session()==session && ready() && context.level()==mc.level;}
     record Observation(WaypointService owner,long session,net.minecraft.client.multiplayer.ClientLevel level,WaypointBook.Draft point){}
     Observation observe(String name,double x,double y,double z){
         if(!ready())throw new IllegalArgumentException("Keine aktive Welt für Fundposition");

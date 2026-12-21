@@ -464,6 +464,10 @@ public final class FoundationSmoke implements ClientModInitializer {
                     press(workspace,"Wegpunkte");screen=client.gui.screen();
                     if(!(screen instanceof WaypointScreen) || button(screen,"Hier markieren").active || button(screen,"Bestätigen").active)throw new IllegalStateException("No-world waypoints must not mark/confirm");
                     if(screen.children().stream().filter(EditBox.class::isInstance).count()!=2 || !nova.waypointFeatures().book().points().isEmpty())throw new IllegalStateException("No-world waypoint state/fields");
+                    if(button(screen,"Ziel bearbeiten").active)throw new IllegalStateException("No-world editor must stay disabled");
+                    press(screen,"Sort: Erstellung");press(screen,"Sort: Name");press(screen,"Sort: Entfernung");
+                    if(!nova.waypointFeatures().book().points().isEmpty())throw new IllegalStateException("Sorting mutated no-world book");
+                    System.out.println("UNKNOWN_NOVA_WAYPOINT_MANAGEMENT_SCREEN_PASS: existing navigation sort cycle, no-world edit/cleanup disabled, same screens and RAM book; synthetic callbacks not physical-input acceptance");
                     System.out.println("UNKNOWN_NOVA_WAYPOINT_SCREEN_PASS: actual workspace navigation, empty world-bound book, two bounded fields and disabled mark/confirm without world; no module activation or physical/pixel approval");
                     phase++;
                 }else if(phase==28){
@@ -495,7 +499,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                 }else if(phase==32){
                     stage="waypoint-transfer-no-world";
                     var navigation=new WaypointScreen(workspace,nova.waypointFeatures());client.gui.setScreen(navigation);press(navigation,"Transfer");screen=client.gui.screen();
-                    if(!(screen instanceof WaypointTransferScreen) || button(screen,"Import prüfen").active || button(screen,"Export prüfen").active || button(screen,"Bestätigen").active || !nova.waypointFeatures().book().points().isEmpty())throw new IllegalStateException("Waypoint transfer no-world suppression");
+                    if(!(screen instanceof WaypointTransferScreen) || button(screen,"Import prüfen").active || button(screen,"Export prüfen").active || button(screen,"Dimension leeren").active || button(screen,"Bestätigen").active || !nova.waypointFeatures().book().points().isEmpty())throw new IllegalStateException("Waypoint transfer no-world suppression");
                     System.out.println("UNKNOWN_NOVA_WAYPOINT_EXCHANGE_SCREEN_PASS: actual navigation to five bounded coordinate fields and captured transfer preview, no-world preparation/confirmation disabled, no clipboard read or mutation on open; synthetic input not physical OS approval");phase++;
                 }else if(phase==33){
                     stage="respawn-attempt-history-no-world";

@@ -15,7 +15,7 @@ class WaypointContracts(unittest.TestCase):
         self.assertNotIn('waypoints.',world_change)
     def test_screen_is_explicit_bounded_stable_id_and_revision_confirmed(self):
         screen=(JAVA/'WaypointScreen.java').read_text()
-        for token in ['point.id()','pendingRevision=book.revision()','book.remove(pendingId,pendingRevision)','void removed(){discard()','void init(){','isWindowActive()','setMaxLength(32)','setMaxLength(64)','book.filter','WaypointBook.clipboard']:
+        for token in ['point.id()','pendingRevision=book.revision()','book.remove(pendingId,pendingRevision)','void removed(){discard()','void init(){','isWindowActive()','setMaxLength(32)','setMaxLength(64)','book.view','WaypointBook.clipboard']:
             self.assertIn(token,screen)
         for token in ['.enable(','.disable(','.save(','.load(','Files.','sendCommand','getClipboard','new Thread','book.clear()']:
             self.assertNotIn(token,screen)

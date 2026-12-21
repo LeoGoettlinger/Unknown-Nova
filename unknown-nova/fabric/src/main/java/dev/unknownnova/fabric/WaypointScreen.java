@@ -17,11 +17,12 @@ final class WaypointScreen extends Screen {
     private final WaypointBook book;
     private int page;
     private boolean onlyDimension;
+    private WaypointBook.Order order=WaypointBook.Order.CREATED;
     private String name="",query="",notice="Nur Sitzung · Disconnect leert Punkte · Koordinaten sichtbar";
     private String shownDimension="";
     private long shownRevision=-1,pendingRevision=-1,pendingId=-1;
     private EditBox label,filter;
-    private Button mark,rename,off,copy,remove,confirm,previous,next,dimension;
+    private Button mark,rename,off,copy,remove,confirm,previous,next,dimension,sort,edit;
     private final List<Button> rowButtons=new ArrayList<>();
     WaypointScreen(Screen back,WaypointService service){super(Component.literal("Unknown Nova · Wegpunkte"));this.back=back;this.service=service;this.book=service.book();}
     private int rows(){return Math.max(1,Math.min(8,(height-206)/28));}
@@ -37,9 +38,10 @@ final class WaypointScreen extends Screen {
             discard();book.selected().ifPresent(point->{try{book.rename(point.id(),name);notice="Name geändert, Koordinaten unverändert";}catch(IllegalArgumentException invalid){notice=invalid.getMessage();}});refresh();
         }).bounds(16+third,56,third,20).build());
         off=addRenderableWidget(Button.builder(Component.literal("Ziel aus"),b->{discard();book.unselect();refresh();}).bounds(20+2*third,56,third,20).build());
-        filter=addRenderableWidget(new EditBox(font,12,82,Math.max(1,width-152),20,Component.literal("Wegpunkte filtern")));
+        filter=addRenderableWidget(new EditBox(font,12,82,Math.max(1,width-284),20,Component.literal("Wegpunkte filtern")));
         filter.setMaxLength(64);filter.setValue(query);filter.setHint(Component.literal("Name / Dimension / Koordinaten"));filter.setResponder(value->{query=value;page=0;discard();refresh();});
-        dimension=addRenderableWidget(Button.builder(Component.literal(onlyDimension?"Dimension: hier":"Dimension: alle"),b->{onlyDimension=!onlyDimension;page=0;discard();dimension.setMessage(Component.literal(onlyDimension?"Dimension: hier":"Dimension: alle"));refresh();}).bounds(width-136,82,124,20).build());
+        dimension=addRenderableWidget(Button.builder(Component.literal(onlyDimension?"Dimension: hier":"Dimension: alle"),b->{onlyDimension=!onlyDimension;page=0;discard();dimension.setMessage(Component.literal(onlyDimension?"Dimension: hier":"Dimension: alle"));refresh();}).bounds(width-268,82,124,20).build());
+        sort=addRenderableWidget(Button.builder(Component.literal(sortLabel()),b->{order=WaypointBook.Order.values()[(order.ordinal()+1)%WaypointBook.Order.values().length];page=0;discard();refresh();}).bounds(width-140,82,128,20).build());
         previous=addRenderableWidget(Button.builder(Component.literal("<"),b->{discard();page--;refresh();}).bounds(12,height-88,36,20).build());
         next=addRenderableWidget(Button.builder(Component.literal(">"),b->{discard();page++;refresh();}).bounds(52,height-88,36,20).build());
         copy=addRenderableWidget(Button.builder(Component.literal("Ziel kopieren"),b->{discard();book.selected().ifPresent(point->{minecraft.keyboardHandler.setClipboard(WaypointBook.clipboard(point));notice="Ziel ausdrücklich lokal kopiert, kein Chat-/Teleportbefehl gesendet";});}).bounds(96,height-88,width-108,20).build());
@@ -48,17 +50,26 @@ final class WaypointScreen extends Screen {
             if(pendingId>=0 && service.ready() && minecraft.isWindowActive())notice=book.remove(pendingId,pendingRevision)?"Wegpunkt gelöscht":"Zwischenzeitlich geändert; nichts gelöscht";
             discard();refresh();
         }).bounds(16+half,height-62,half,20).build());confirm.active=false;
-        int nav=Math.max(1,(width-116)/2);
+        int nav=Math.max(1,(width-124)/3);
         addRenderableWidget(Button.builder(Component.literal("Koordinaten"),b->minecraft.gui.setScreen(new WaypointEntryScreen(this,service))).bounds(12,height-26,nav,20).build());
         addRenderableWidget(Button.builder(Component.literal("Transfer"),b->minecraft.gui.setScreen(new WaypointTransferScreen(this,service))).bounds(16+nav,height-26,nav,20).build());
+        edit=addRenderableWidget(Button.builder(Component.literal("Ziel bearbeiten"),b->{discard();book.selected().ifPresent(point->minecraft.gui.setScreen(WaypointEntryScreen.edit(this,service,point)));}).bounds(20+2*nav,height-26,nav,20).build());
         addRenderableWidget(Button.builder(Component.literal("Zurück"),b->onClose()).bounds(width-92,height-26,80,20).build());
         refresh();setInitialFocus(label);
     }
+    private String sortLabel(){return switch(order){case CREATED->"Sort: Erstellung";case NAME->"Sort: Name";case NEAREST->"Sort: Entfernung";};}
     private void refresh(){
         if(filter==null || next==null || confirm==null)return;
         for(var button:rowButtons)removeWidget(button);rowButtons.clear();
         boolean ready=service.ready();String dim=service.dimension();
-        List<WaypointBook.Point> entries=onlyDimension && !ready?List.of():book.filter(query,onlyDimension?dim:null);
+        // Rebuild only on explicit list actions/book/dimension changes, not every player movement.
+        // A moving origin must not silently move a row out from under a pending pointer click.
+        WaypointBook.Origin origin=null;
+        if(ready){var p=minecraft.player;try{origin=new WaypointBook.Origin(dim,p.getX(),p.getY(),p.getZ());}catch(IllegalArgumentException invalid){/* keep a deterministic name order */}}
+        var effective=order==WaypointBook.Order.NEAREST && origin==null?WaypointBook.Order.NAME:order;
+        List<WaypointBook.Point> entries=onlyDimension && !ready?List.of():book.view(query,onlyDimension?dim:null,effective,origin);
+        sort.setMessage(Component.literal(sortLabel()));
+        if(order==WaypointBook.Order.NEAREST)notice="Entfernung: XYZ in dieser Dimension · Stand beim Listenaufbau · fremde zuletzt";
         page=Math.max(0,Math.min(page,Math.max(0,(entries.size()-1)/rows())));
         for(int index=page*rows();index<Math.min(entries.size(),(page+1)*rows());index++){
             var point=entries.get(index);boolean selected=book.selected().map(p->p.id()==point.id()).orElse(false);
@@ -68,7 +79,7 @@ final class WaypointScreen extends Screen {
             }).bounds(12,110+(index%rows())*28,width-24,24).build();button.active=ready;rowButtons.add(addRenderableWidget(button));
         }
         mark.active=ready;boolean selected=book.selected().isPresent() && ready;
-        rename.active=selected;off.active=selected;copy.active=selected;remove.active=selected;
+        rename.active=selected;edit.active=selected;off.active=selected;copy.active=selected;remove.active=selected;
         previous.active=page>0;next.active=(page+1)*rows()<entries.size();
         shownRevision=book.revision();shownDimension=dim;
     }

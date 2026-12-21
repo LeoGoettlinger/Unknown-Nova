@@ -240,6 +240,62 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             });
         }
     }
+    private List<String> managementRows(net.minecraft.client.Minecraft client){return client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).map(b->b.getMessage().getString()).filter(t->t.contains("CI Manage")).toList();}
+    private List<String> managementOrder(){
+        var rows=new ArrayList<String>();
+        for(int page=0;page<64;page++){
+            rows.addAll(context.computeOnClient(this::managementRows));
+            if(!context.computeOnClient(client->valueButton(client.gui.screen(),">").active))return List.copyOf(rows);
+            context.clickScreenButton(">");
+        }
+        throw new AssertionError("Unbounded waypoint pages");
+    }
+    private void testWaypointManagement(){
+        stage="waypoint-sort-stable-edit-and-dimension-cleanup";
+        var service=nova.waypointFeatures();var book=service.book();
+        var original=context.computeOnClient(client->book.points());var selected=context.computeOnClient(client->book.selected());
+        byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
+        var position=context.computeOnClient(client->client.player.blockPosition());var ids=new long[3];
+        try{
+            context.runOnClient(client->{
+                // Keep preexisting stable IDs outside this disposable dimension-scoped deletion.
+                for(var p:original)book.apply(book.prepareEdit(p.id(),new dev.unknownnova.core.features.combined.WaypointBook.Draft(p.name(),"nova:retained_"+p.id(),p.x(),p.y(),p.z())));
+                var pos=client.player.blockPosition();String dimension=service.dimension();
+                ids[0]=book.add("CI Manage Z Far",dimension,pos.getX()+10,pos.getY(),pos.getZ()).id();
+                ids[1]=book.add("CI Manage A Near",dimension,pos.getX()+1,pos.getY(),pos.getZ()).id();
+                ids[2]=book.add("CI Manage 0 Foreign","nova:foreign",0,0,0).id();book.unselect();
+            });
+            long revision=context.computeOnClient(client->book.revision());
+            context.setScreen(()->new WaypointScreen(new NovaScreen(modules(),nova.timerFeature()),service));waypointField("Wegpunkte filtern","CI Manage");
+            check(managementOrder().getFirst().contains("Z Far"),"default waypoint view keeps insertion order");
+            context.clickScreenButton("Sort: Erstellung");check(managementOrder().getFirst().contains("0 Foreign"),"name sort uses same filtered rows without spatial comparison");
+            context.clickScreenButton("Sort: Name");var nearest=managementOrder();check(nearest.size()==3 && nearest.getFirst().contains("A Near") && nearest.getLast().contains("0 Foreign"),"nearest sort orders direct same-dimension positions before foreign dimensions");
+            context.runOnClient(client->{check(book.revision()==revision && book.selected().isEmpty(),"sorting never changes book revision or selected route");book.select(ids[1]);});
+            context.waitTicks(2);context.clickScreenButton("Ziel bearbeiten");context.waitForScreen(WaypointEntryScreen.class);
+            waypointField("Neuer Wegpunktname","CI Manage Edited");waypointField("Block X","24");context.clickScreenButton("Prüfen");
+            context.runOnClient(client->check(book.point(ids[1]).name().equals("CI Manage A Near") && waypointConfirmUnsafe(client),"editing preview leaves original stable point unchanged"));
+            waypointField("Block X","25");check(!waypointConfirm(),"changing edit fields cancels replacement confirmation");context.clickScreenButton("Prüfen");context.clickScreenButton("Bestätigen");
+            context.runOnClient(client->{check(book.point(ids[1]).name().equals("CI Manage Edited") && book.point(ids[1]).x()==25 && book.points().get(original.size()+1).id()==ids[1],"confirmed edit replaces coordinates/name in original slot with stable ID");check(book.selected().orElseThrow().id()==ids[1] && book.points().size()==original.size()+3 && client.player.blockPosition().equals(position),"editing preserves selected ID/count and never teleports own player");});
+            context.clickScreenButton("Zurück");context.clickScreenButton("Ziel bearbeiten");waypointField("Block X","26");context.clickScreenButton("Prüfen");
+            context.runOnClient(client->{var confirm=valueButton(client.gui.screen(),"Bestätigen");book.rename(ids[2],"Changed");book.rename(ids[2],"CI Manage 0 Foreign");confirm.onPress(new net.minecraft.client.input.MouseButtonEvent(0,0,new net.minecraft.client.input.MouseButtonInfo(0,0)));check(book.point(ids[1]).x()==25 && !confirm.active,"changed-and-restored book invalidates captured editor callback");});
+            context.clickScreenButton("Zurück");waypointField("Wegpunkte filtern","missing all rows");context.clickScreenButton("Transfer");context.clickScreenButton("Dimension leeren");
+            context.runOnClient(client->{check(book.points().size()==original.size()+3,"dimension cleanup preview never deletes before confirmation");var confirm=valueButton(client.gui.screen(),"Löschen bestätigen");book.rename(ids[2],"Changed again");book.rename(ids[2],"CI Manage 0 Foreign");confirm.onPress(new net.minecraft.client.input.MouseButtonEvent(0,0,new net.minecraft.client.input.MouseButtonInfo(0,0)));check(book.points().size()==original.size()+3 && !confirm.active,"stale cleanup callback rejects revision ABA before deleting any point");});
+            context.clickScreenButton("Dimension leeren");context.runOnClient(client->{var screen=client.gui.screen();var confirm=valueButton(screen,"Löschen bestätigen");screen.resize(screen.width,screen.height);confirm.onPress(new net.minecraft.client.input.MouseButtonEvent(0,0,new net.minecraft.client.input.MouseButtonInfo(0,0)));check(book.points().size()==original.size()+3 && !valueButton(screen,"Bestätigen").active,"cleanup resize discards pending deletion even through obsolete widget");book.select(ids[2]);});
+            context.clickScreenButton("Dimension leeren");context.clickScreenButton("Löschen bestätigen");
+            context.runOnClient(client->{check(book.points().size()==original.size()+1 && book.filter("",service.dimension()).isEmpty(),"confirmed dimension cleanup deletes all scoped points despite parent search hiding rows");check(book.selected().orElseThrow().id()==ids[2] && original.stream().allMatch(p->book.point(p.id()).dimension().startsWith("nova:retained_")),"cleanup retains foreign selection and all foreign stable IDs");
+                var pos=client.player.blockPosition();var point=book.add("CI Manage Selected",service.dimension(),pos.getX(),pos.getY(),pos.getZ());book.select(point.id());});
+            context.clickScreenButton("Dimension leeren");context.clickScreenButton("Löschen bestätigen");
+            context.runOnClient(client->{check(book.selected().isEmpty() && book.points().size()==original.size()+1,"cleanup clears selection only when its captured point was removed");check(java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()) && client.keyboardHandler.getClipboard().equals(clipboard),"management never changes profile bytes or clipboard");});
+            context.takeScreenshot("nova-waypoint-management");
+            System.out.println("UNKNOWN_NOVA_WAYPOINT_MANAGEMENT_WORLD_PASS: actual existing sort/filter controls, captured stable-ID edit with field/revision ABA cancellation, scoped dimension cleanup review/resize/ABA/confirm including hidden rows, foreign retention and selected-point clearing; unchanged profile/clipboard/player, no teleport/files or physical input acceptance");
+        }finally{
+            context.setScreen(()->null);context.runOnClient(client->{
+                for(var p:book.points())if(original.stream().noneMatch(old->old.id()==p.id()))book.remove(p.id(),book.revision());
+                for(var p:original)book.apply(book.prepareEdit(p.id(),new dev.unknownnova.core.features.combined.WaypointBook.Draft(p.name(),p.dimension(),p.x(),p.y(),p.z())));
+                if(selected.isPresent())book.select(selected.get().id());else book.unselect();
+            });
+        }
+    }
     private static boolean waypointConfirmUnsafe(net.minecraft.client.Minecraft client){return client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Bestätigen")).findFirst().orElseThrow().active;}
     private void testObservedWaypoint(dev.unknownnova.core.features.combined.WaypointBook.Draft expected,boolean sound){testObservedWaypoint(expected,sound,sound?"SOUND":"AMETHYST");}
     private void testObservedWaypoint(dev.unknownnova.core.features.combined.WaypointBook.Draft expected,boolean sound,String source){
@@ -1334,7 +1390,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.setScreen(()->null);context.waitTicks(2);
                 context.runOnClient(client->check(nova.viewFeatures().infoBounds().x()==4,"editor undo restores original actual left margin without toggling HUD"));
                 System.out.println("UNKNOWN_NOVA_HUD_LAYOUT_WORLD_PASS: actual world navigation/editor center/undo, live shared card render bounds, preserves active World Info and disabled telemetry; no auto-save/physical/pixel acceptance");
-                testWaypoints();testWaypointExchange();
+                testWaypoints();testWaypointExchange();testWaypointManagement();
                 context.takeScreenshot("nova-world-info-hud");
                 context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitTicks(2);
                 int hiddenFrames=context.computeOnClient(client->nova.viewFeatures().hudFrames());context.waitTicks(4);
@@ -1604,6 +1660,8 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 var returnPosition=context.computeOnClient(client->client.player.position());
                 set("auto-replenish","empty-hotbar",true);enable("auto-replenish");context.waitTicks(2);
                 context.runOnClient(client->check(nova.inventoryFeatures().rememberedSlots()>0,"real hotbar templates retained before dimension transition"));
+                var oldWaypointContext=context.computeOnClient(client->nova.waypointFeatures().context());
+                var oldWaypointEditor=context.computeOnClient(client->WaypointEntryScreen.edit(null,nova.waypointFeatures(),nova.waypointFeatures().book().points().getFirst()));
                 var capturedFund=context.computeOnClient(client->nova.waypointFeatures().observe("Alter Fund",-1.2,64.1,2.9));
                 enable("time-changer");context.waitFor(client->nova.timeFeatures().cached());
                 String dimensionClipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
@@ -1629,6 +1687,8 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     check(client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Prüfen")).noneMatch(b->b.active),"old-world observed coordinates cannot be prepared after dimension replacement");
                     check(!waypointConfirmUnsafe(client),"old-world observed confirmation remains unavailable");
                 });
+                context.setScreen(()->oldWaypointEditor);
+                context.runOnClient(client->{check(!nova.waypointFeatures().accepts(oldWaypointContext),"actual dimension transition invalidates waypoint management context while retaining book");check(!valueButton(client.gui.screen(),"Prüfen").active && !valueButton(client.gui.screen(),"Bestätigen").active,"old-world waypoint editor cannot prepare or commit after actual dimension replacement");});
                 context.setScreen(()->new WaypointScreen(new NovaScreen(nova.registry(),nova.timerFeature(),nova.profileFeatures()),nova.waypointFeatures()));
                 waypointField("Wegpunktname","Nether Camp");context.clickScreenButton("Hier markieren");context.clickScreenButton("Dimension: alle");
                 context.runOnClient(client->{var book=nova.waypointFeatures().book();check(book.points().size()==2 && book.selected().orElseThrow().dimension().equals("minecraft:the_nether"),"explicit Nether mark belongs to same connection but its own dimension");check(book.filter("","minecraft:the_nether").size()==1,"current-dimension filter never scales or mixes Overworld marker");});

@@ -92,6 +92,50 @@ public final class ViewContracts {
         }
         check(WaypointBook.clipboard(east).equals("minecraft:overworld 10 67 0 · East"));
     }
+    private static void waypointManagement()throws Exception{
+        for(int count=1;count<=64;count++){
+            var book=new WaypointBook();
+            for(int i=0;i<count;i++)book.add("Point "+(count-i),i%3==0?"minecraft:the_nether":"minecraft:overworld",i-32,i%7,-i);
+            var snapshot=book.points();long rev=book.revision();var origin=new WaypointBook.Origin("minecraft:overworld",.5,0,.5);
+            check(book.view("",null,WaypointBook.Order.CREATED,null).equals(snapshot));
+            var names=book.view("",null,WaypointBook.Order.NAME,null);for(int i=1;i<names.size();i++)check(String.CASE_INSENSITIVE_ORDER.compare(names.get(i-1).name(),names.get(i).name())<=0);
+            var nearest=book.view("",null,WaypointBook.Order.NEAREST,origin);boolean foreign=false;double previous=-1;
+            for(var point:nearest){
+                if(!point.dimension().equals(origin.dimension()))foreign=true;
+                else{check(!foreign);double distance=WaypointBook.route(point,origin.dimension(),origin.x(),origin.y(),origin.z(),0).direct();check(distance>=previous);previous=distance;}
+            }
+            check(book.view("POINT 1","minecraft:overworld",WaypointBook.Order.NEAREST,origin).stream().allMatch(p->p.name().contains("1") && p.dimension().equals("minecraft:overworld")));
+            check(book.points().equals(snapshot) && book.revision()==rev && book.selected().isEmpty());
+            try{nearest.clear();throw new AssertionError("Mutable sorted view");}catch(UnsupportedOperationException expected){checks++;}
+            book.select(snapshot.getFirst().id());var before=book.points();var selected=book.selected();
+            var edit=book.prepareEdit(snapshot.getFirst().id(),new WaypointBook.Draft("Edited","minecraft:the_end",-30000000,30000000,0));
+            check(edit.current() && edit.before().equals(snapshot.getFirst()) && edit.after().id()==edit.before().id());check(book.points().equals(before) && book.selected().equals(selected));
+            check(book.apply(edit) && !edit.current() && !book.apply(edit));check(book.points().size()==count && book.selected().orElseThrow().equals(edit.after()) && book.points().getFirst().equals(edit.after()));
+            check(snapshot.getFirst().name().startsWith("Point "));
+            var same=book.prepareEdit(edit.after().id(),new WaypointBook.Draft("Edited","minecraft:the_end",-30000000,30000000,0));check(book.apply(same) && !book.apply(same));
+            var removal=book.prepareRemoval("minecraft:the_end");check(removal.points().equals(List.of(edit.after())) && removal.dimension().equals("minecraft:the_end"));
+            try{removal.points().clear();throw new AssertionError("Mutable removal");}catch(UnsupportedOperationException expected){checks++;}
+            check(book.remove(removal) && !book.remove(removal) && book.selected().isEmpty() && book.points().size()==count-1);
+            check(book.points().equals(snapshot.subList(1,count)));
+            var newPoint=book.add("Later","minecraft:the_end",0,0,0);check(newPoint.id()>snapshot.getLast().id());
+        }
+        var book=new WaypointBook();var a=book.add("A","minecraft:overworld",0,0,0);var b=book.add("b","minecraft:the_nether",0,0,0);book.add("a","minecraft:the_nether",100,100,100);book.select(b.id());
+        var snapshot=book.points();long rev=book.revision();
+        bad(()->book.prepareEdit(a.id(),new WaypointBook.Draft("B","minecraft:the_nether",0,0,0)));bad(()->book.prepareEdit(999,new WaypointBook.Draft("X","minecraft:overworld",0,0,0)));bad(()->book.prepareEdit(a.id(),null));
+        check(book.points().equals(snapshot) && book.revision()==rev);
+        var changed=book.prepareEdit(a.id(),new WaypointBook.Draft("Updated","minecraft:overworld",1,2,3));var removal=book.prepareRemoval("minecraft:overworld");book.rename(b.id(),"Z");book.rename(b.id(),"b");
+        check(!changed.current() && !book.apply(changed) && !removal.current() && !book.remove(removal) && book.points().equals(snapshot));
+        var foreign=new WaypointBook();var foreignPoint=foreign.add("X","minecraft:overworld",0,0,0);var foreignEdit=foreign.prepareEdit(foreignPoint.id(),new WaypointBook.Draft("Y","minecraft:overworld",0,0,0));
+        bad(()->book.apply(foreignEdit));bad(()->book.remove(foreign.prepareRemoval("minecraft:overworld")));bad(()->book.apply(null));bad(()->book.remove((WaypointBook.Removal)null));bad(()->book.prepareRemoval("minecraft:the_end"));
+        removal=book.prepareRemoval("minecraft:overworld");check(book.remove(removal) && book.selected().orElseThrow().id()==b.id() && book.points().size()==2);
+        var stale=book.prepareRemoval("minecraft:the_nether");book.unselect();check(!book.remove(stale));
+        var edit=book.prepareEdit(b.id(),new WaypointBook.Draft("New","minecraft:the_nether",1,2,3));var all=book.prepareRemoval("minecraft:the_nether");book.clear();check(!book.apply(edit) && !book.remove(all));
+        bad(()->book.view("",null,null,null));bad(()->book.view("",null,WaypointBook.Order.NEAREST,null));
+        for(double invalid:new double[]{Double.NaN,Double.POSITIVE_INFINITY,30000001,-30000001})bad(()->new WaypointBook.Origin("minecraft:overworld",invalid,0,0));
+        var ties=new WaypointBook();var second=ties.add("Z","minecraft:overworld",-1,0,0);var first=ties.add("A","minecraft:overworld",1,0,0);ties.add("A","minecraft:the_nether",0,0,0);
+        check(ties.view("",null,WaypointBook.Order.NEAREST,new WaypointBook.Origin("minecraft:overworld",.5,0,.5)).equals(List.of(first,second,ties.points().getLast())));
+        var failed=new java.util.concurrent.atomic.AtomicBoolean();var thread=new Thread(()->{try{edit.current();}catch(IllegalStateException expected){failed.set(true);}});thread.start();thread.join();check(failed.get());
+    }
     private static void waypointExchanges()throws Exception{
         var source=new WaypointBook();var first=source.add(" Höhle 1 ","minecraft:overworld",-30000000,-64,30000000);source.add("Portal","minecraft:the_nether",0,70,-12);
         String text=WaypointExchange.encode(source.points());var drafts=WaypointExchange.decode(text);
@@ -146,7 +190,7 @@ public final class ViewContracts {
     public static void main(String[] args)throws Exception{
         diagnosticPolicies();gameplayDisplays();
         observedWaypoints();
-        waypointExchanges();
+        waypointManagement();waypointExchanges();
         navigation();
         for(int fov=1;fov<=179;fov++)for(int factor=1;factor<=16;factor++){
             check(ViewRules.zoom(fov,false,factor)==fov);
