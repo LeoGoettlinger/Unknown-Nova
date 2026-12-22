@@ -31,7 +31,7 @@
     "auto-totem (guarded vanilla offhand swap only)",
     "auto-replenish (component-exact low hotbar stacks, optional nonempty offhand and opt-in9-slot transient observed-empty hotbar refill; shared SWAP budget/guards, no merge/natural-consumption inference)",
     "zoom (held camera FOV division plus optional0–1000ms factor entry transition; immediate release/context reset, no sensitivity/options changes)",
-    "sound-detector (local playback, bounded session routing with captured rule editor/priority and explicit ordered definition clipboard exchange, separate HUD/history/search/copy/directional HUD)",
+    "sound-detector (local playback, bounded session routing with captured rule editor/priority and explicit ordered definition clipboard exchange, separate HUD/history/search/copy/directional HUD, definition-only exact-ID preview/full-prefix-shadow analysis and revision-confirmed one-rule removal)",
     "time-changer (camera visual environment only)",
     "light-debug (bounded loaded light histogram and optional deterministic sampled block-light extrema positions; guarded Vanilla target block ID/position also merged into world-info)",
     "staff-detector (explicit session watchlist with definition-only captured clipboard exchange; received PlayerInfo only, no automatic identity export or rank evidence)",
@@ -98,7 +98,8 @@
     "default-unbound Vanilla module toggle mappings with exact conflict/repeat/gameplay/world guards, composable workspace status filters and deterministic sorting, captured owner/revision-bound profile load diff; unchanged19 IDs/22 additive keys and key mappings outside profiles (workspace-tools.json)",
     "per-module immutable built-in default review/one-shot typed reset, read-only captured strict two-saved-profile comparison, captured source/destination-revision save/delete review under existing advisory secure directory writer lock; shared full-width wrapping/pagination, no activation/timer changes or new profile fields (value-tools.json)",
     "three optional diagnostic extensions: current loaded Vanilla target block ID/position with normal context/reach gates, own air/local fire ticks and inclusive food warning, deterministic sampled block-light extrema within original27-read/tick survey; same19 modules/cards/privacy,31 explicitly additive profile fields (diagnostic-displays.json)",
-    "three original session-waypoint management extensions: immutable creation/name/same-dimension-nearest filtered order with stable per-rebuild origin; captured revision/owner/world-bound stable-ID full-field edit in existing coordinate screen; paginated current-dimension removal review with explicit destructive confirmation and foreign ID/selection retention, unchanged19 modules/64 RAM points/31 additive profile fields (waypoint-management.json)"
+    "three original session-waypoint management extensions: immutable creation/name/same-dimension-nearest filtered order with stable per-rebuild origin; captured revision/owner/world-bound stable-ID full-field edit in existing coordinate screen; paginated current-dimension removal review with explicit destructive confirmation and foreign ID/selection retention, unchanged19 modules/64 RAM points/31 additive profile fields (waypoint-management.json)",
+    "three original sound-rule diagnostics/safety extensions in same existing16-rule screen/model: definition-only exact-ID first-match preview with no clock/cooldown side effects, immutable full-single-earlier-prefix coverage analysis, captured owner/revision/world-bound one-shot removal with separate confirm; revision-driven UI callback rebuild after ABA, unchanged19 modules/31 additive profile fields (sound-diagnostics.json)"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
   "additional_donor": {
@@ -157,5 +158,19 @@
       "captured all-current-dimension removal list, parent filter ignored, separate destructive confirmation"
     ],
     "guards": "immutable owner/revision plans, stale and revision-ABA rejected, client thread; world/PLAY context and focus gates; field/resize/Back/removed cancellation; no teleport, auto-backup, Undo or persistent ordering"
+  },
+  "sound_diagnostics": {
+    "proof": "sound-diagnostics.json",
+    "canonical_module_count": 19,
+    "ram_rules": 16,
+    "new_profile_fields": [],
+    "known_additive_fields": 31,
+    "max_full_analysis_pattern_pairs": 120,
+    "operations": [
+      "exact Sound-ID definition-only preview shares live first-match finder without time/emitted access",
+      "full single-earlier-pattern coverage markers, no partial-overlap or sound existence claim",
+      "captured stable-ID removal with separate confirmation; only removed rule cooldown discarded"
+    ],
+    "guards": "owner/revision/thread-bound core plan; exact world/focus UI guards, field/resize/Back/removed cancellation; ABA invalidates old approval and revision-driven list rebuild permits fresh capture; no audio change, persistence, auto-reorder/removal or Undo"
   }
 }

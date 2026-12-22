@@ -1,6 +1,14 @@
 # Unknown Nova
 
-**Aktueller Wegpunkt-Dreierblock:** stabile Erstellung-/Namens-/Entfernungsansicht,
+**Aktueller Sound-Regel-Dreierblock:** passive konkrete Sound-ID-Prüfung ohne
+Cooldownverbrauch, Hinweise auf vollständig durch frühere Muster überdeckte Regeln
+und separat bestätigte Entfernung einer erfassten stabilen Regel-ID. Dieselbe
+16-Regeln-RAM-Liste, keine neuen Module/Profileinstellungen. Für26.2/26.3 gemeinsam
+mit je44 nativen Screens ×30 Frames /934 Weltprüfungen sowie beiden Linux-Launcher-
+Welt-/Offline-Neustartpfaden grün; ABA-Callback-Neuaufbau korrigiert.
+[Bedienung, Grenzen und genaue CI-Belege](unknown-nova/SOUND-DIAGNOSTICS.md).
+
+**Vorheriger Wegpunkt-Dreierblock:** stabile Erstellung-/Namens-/Entfernungsansicht,
 explizites Bearbeiten vorhandener Punkte mit gleicher ID und bestätigtes
 Aufräumen der aktuellen Dimension. Dieselben RAM-64-Punkte/19 Module, keine
 neuen Profileinstellungen. Für26.2/26.3 gemeinsam mit je44 nativen Screens ×30

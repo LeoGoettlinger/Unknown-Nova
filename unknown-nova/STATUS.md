@@ -1,3 +1,34 @@
+# Neuer Sound-Regel-Dreierblock: Definition testen, Überdeckung und sichere Entfernung
+
+1. **Sound prüfen:** konkrete ID im bestehenden Regelfeld testen; dieselbe erste
+   passende Regel wie live, aber nur konfigurierte Route/Priorität/Abstand.
+   Kein Audio, keine Uhr-/Cooldown-/Verlauf-/HUD-Mutation oder Modulaktivierung.
+2. **Überdeckung:** vollständig durch ein einzelnes früheres Muster abgedeckte
+   Regeln mit stabiler Verursacher-ID markieren; maximal120 Musterpaare, keine
+   Teilüberschneidungs-, Soundexistenz- oder Quellenbehauptung.
+3. **Entfernen:** genaue Regel/Revision erfassen, vollständiges Muster im vorhandenen
+   Eingabefeld inspizieren, separat einmalig bestätigen. Nur dieser ID-Cooldown
+   entfällt; fremde Regeln/Abstände bleiben erhalten. Kein Undo/Auto-Backup.
+
+Weiter **19 Module / 16 RAM-Regeln / 31 bekannte additive Profilfelder**, keine
+neuen Settings/Renderer/Listener. Feld-, Fokus-, Welt-, Resize-, Back- und
+Revisionsgrenzen bleiben strikt. Die Liste baut nach geändert-und-zurückgeändert
+auch bei gleichen Werten anhand der Revision neue gültige Zeilen-Callbacks auf.
+
+**Gemeinsam SUCCESS:** [50997052745](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50997052745),
+8 ausgewählte Jobs: beide Builds, je **44 native Screens ×30 Frames /934 Welt-
+Assertions**, beide Linux-Launcher-Weltpfade samt isoliertem Offline-Neustart.
+**228.232 SoundContracts** im Erstlauf bestanden; dieser scheiterte danach am
+ABA-Zeilen-Neuaufbau. Produkt-UI korrigiert, neue Fresh-Capture-Assertion ergänzt,
+keine Sicherheitsprüfung gelockert. Unveränderte Core-Suite und unbetroffene
+Distribution im Folgelauf übersprungen, nicht neu gezählt; andere neun Core-Suiten
+in diesem Block nicht wieder ausgeführt. Lokal **115 Quell-/42 CI-Auswahltests**.
+Keine physische Audio-/Eingabe-/Fokus-/GPU-/Windows/macOS-/Account-/Releaseabnahme;
+Gesamtclient und Launcher bleiben unvollständig.
+[Bedienung und Grenzen](SOUND-DIAGNOSTICS.md), [genaue CI-/Fehlernachweise](../provenance/sound-diagnostics.json).
+
+---
+
 # Neuer Wegpunkt-Dreierblock: Sortieren, Bearbeiten und Dimension aufräumen
 
 1. **Listenansicht:** Erstellung/Name/Entfernung, bestehende Suche und Pagination;

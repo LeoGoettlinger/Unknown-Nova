@@ -1,3 +1,22 @@
+# Aktuell: Drei Diagnose-/Sicherheitsfunktionen der vorhandenen Sound-Regeln
+
+[sound-diagnostics.json](sound-diagnostics.json): konkrete-ID-Definitionsprüfung
+mit gemeinsamer Ersttreffersuche ohne Zeit-/Cooldownmutation, vollständige
+Einzelmuster-Überdeckung und separat bestätigte Besitzer-/Revision-/Welt-gebundene
+Ein-Regel-Entfernung. Keine neuen Module/Settings/Listener; weiter19 Module,
+16 RAM-Regeln/31 bekannte additive Profilfelder. Kein Audio-/Registry-/Dateizugriff.
+[Bedienung und Grenzen](../unknown-nova/SOUND-DIAGNOSTICS.md).
+Gemeinsam grün: [50997052745](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50997052745),
+8 ausgewählte Jobs, beide Builds, je44 native Screens ×30 Frames /934 Welt-
+Assertions, beide Linux-Launcher-Welt- und isolierten Offline-Neustartpfade.
+228.232 Sound-Verträge im Erstlauf bestanden; dessen späterer ABA-Zeilen-Fehler
+und tatsächliche Produkt-UI-Korrektur sind getrennt dokumentiert. Unveränderte
+Core-Suite/unbetroffene Distribution im finalen Lauf übersprungen, nicht neu gezählt.
+Lokal115 Quell-/42 CI-Auswahltests grün. Keine physische/OS-/Releaseabnahme;
+Gesamtclient/Launcher weiterhin unvollständig.
+
+---
+
 # Aktuell: Drei Erweiterungen der vorhandenen Wegpunktverwaltung
 
 [waypoint-management.json](waypoint-management.json): immutable Listenansichten
