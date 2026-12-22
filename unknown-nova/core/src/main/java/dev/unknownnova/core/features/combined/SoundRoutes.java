@@ -88,11 +88,49 @@ public final class SoundRoutes {
         // A pure reorder preserves every cooldown. Definition edits reset only this rule.
         if(!previous.equals(desired))emitted.remove(desired.id());revision++;return true;
     }
+    /** Definition-only result. Never queries/advances time or reads/writes emitted cooldowns. */
+    public record Inspection(String sound,int priority,Rule rule){
+        public Route configuredRoute(){return rule==null?Route.BOTH:rule.route();}
+    }
+    private static boolean soundId(String sound){return sound!=null && sound.length()<=160 && sound.matches("[a-z0-9_.-]+:[a-z0-9_./-]+");}
+    private int first(String sound){for(int i=0;i<rules.size();i++)if(rules.get(i).matches(sound))return i;return -1;}
+    public Inspection inspect(String sound){
+        check();if(!soundId(sound))throw new IllegalArgumentException("Exakte Sound-ID ohne * (max. 160)");
+        int index=first(sound);return new Inspection(sound,index+1,index<0?null:rules.get(index));
+    }
+    public record Shadow(Rule rule,int priority,Rule covering,int coveringPriority){}
+    private static boolean covers(Rule earlier,Rule later){
+        String a=earlier.pattern(),b=later.pattern();
+        if(!a.endsWith("*"))return a.equals(b);
+        return (b.endsWith("*")?b.substring(0,b.length()-1):b).startsWith(a.substring(0,a.length()-1));
+    }
+    /** Only full coverage by a single earlier pattern; not partial overlap or sound existence.
+     * First-match suppression (including cooldown/IGNORE) never falls through to later rules.
+     */
+    public List<Shadow> shadows(){
+        check();var result=new ArrayList<Shadow>();
+        for(int i=1;i<rules.size();i++)for(int j=0;j<i;j++)if(covers(rules.get(j),rules.get(i))){result.add(new Shadow(rules.get(i),i+1,rules.get(j),j+1));break;}
+        return List.copyOf(result);
+    }
+    public static final class Removal {
+        private final SoundRoutes owner;private final long revision;private final Rule rule;
+        private Removal(SoundRoutes owner,Rule rule){this.owner=owner;revision=owner.revision;this.rule=rule;}
+        public Rule rule(){return rule;}
+        public boolean current(){owner.check();return owner.revision==revision;}
+    }
+    public Removal prepareRemoval(long id){
+        check();return new Removal(this,rules.stream().filter(r->r.id()==id).findFirst().orElseThrow(()->new IllegalArgumentException("Regel entfernt")));
+    }
+    public boolean remove(Removal plan){
+        check();if(plan==null || plan.owner!=this)throw new IllegalArgumentException("Fremde/fehlende Löschvorschau");
+        if(!plan.current())return false;return remove(plan.rule.id());
+    }
     public Route route(String sound){
-        check();if(sound==null || sound.length()>160 || !sound.matches("[a-z0-9_.-]+:[a-z0-9_./-]+"))return Route.IGNORE;
+        check();if(!soundId(sound))return Route.IGNORE;
         long tick=time();
-        for(var rule:rules){
-            if(!rule.matches(sound))continue;
+        int index=first(sound);
+        if(index>=0){
+            var rule=rules.get(index);
             if(rule.route()==Route.IGNORE)return Route.IGNORE;
             Long previous=emitted.get(rule.id());
             if(previous!=null && tick-previous<rule.cooldownMillis()*1_000_000L)return Route.IGNORE;

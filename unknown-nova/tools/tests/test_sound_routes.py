@@ -16,7 +16,7 @@ class SoundRoutingContracts(unittest.TestCase):
         for token in ['final var entry=shown.get(i)','sounds.observations().contains(entry)','setMaxLength(64)','Sound-Regeln','new SoundRulesScreen','coordinateText(entry)']:
             self.assertIn(token,history)
         rules=(JAVA/'SoundRulesScreen.java').read_text()
-        for token in ['setMaxLength(160)','final var rule=shown.get(i);final long id=rule.id()','sounds.routes().remove(id)','minecraft.level==null','SoundRoutes.LIMIT']:
+        for token in ['setMaxLength(160)','final var rule=shown.get(i);final long id=rule.id()','sounds.routes().remove(captured)','minecraft.level==null','SoundRoutes.LIMIT']:
             self.assertIn(token,rules)
         for source in [history,rules]:
             for token in ['.enable(','.disable(','Files.','sendCommand','setVolume','playSound','new Thread']:

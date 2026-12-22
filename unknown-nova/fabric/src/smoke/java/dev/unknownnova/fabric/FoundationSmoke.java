@@ -476,6 +476,12 @@ public final class FoundationSmoke implements ClientModInitializer {
                     press(client.gui.screen(),"Sound-Regeln");screen=client.gui.screen();
                     if(!(screen instanceof SoundRulesScreen) || button(screen,"Regel hinzufügen").active || screen.children().stream().filter(EditBox.class::isInstance).count()!=1)throw new IllegalStateException("No-world rule editor bounds/guard");
                     if(!nova.soundFeatures().routes().rules().isEmpty())throw new IllegalStateException("Rule editor must not silently add/enable");
+                    var soundInput=screen.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow();
+                    soundInput.setValue("minecraft:block.chest.open");press(screen,"Sound prüfen");
+                    var inspected=((SoundRulesScreen)screen).inspection();
+                    if(inspected==null || inspected.rule()!=null || inspected.configuredRoute()!=dev.unknownnova.core.features.combined.SoundRoutes.Route.BOTH || button(screen,"Entfernen bestätigen").active)throw new IllegalStateException("No-world definition test must stay passive and not enable removal");
+                    soundInput.setValue("minecraft:block.chest.*");press(screen,"Sound prüfen");if(((SoundRulesScreen)screen).inspection()!=null)throw new IllegalStateException("Sound-ID test accepted wildcard");
+                    System.out.println("UNKNOWN_NOVA_SOUND_DIAGNOSTICS_SCREEN_PASS: exact-ID definition test without a world/module activation, default route, wildcard rejection and no deletion approval; same native screen, synthetic callbacks not physical input proof");
                     System.out.println("UNKNOWN_NOVA_SOUND_RULES_SCREEN_PASS: actual history/editor navigation, bounded prefix field and no-world disabled add; no audio mutation/auto-activation or physical input proof");
                     phase++;
                 }else if(phase==29){

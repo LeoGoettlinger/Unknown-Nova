@@ -448,6 +448,35 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             });
         }
     }
+    private void testSoundDiagnostics(PlaybackProbe probe){
+        stage="sound-definition-diagnostics-shadows-and-captured-removal";
+        var sounds=nova.soundFeatures();String chest="minecraft:block.chest.open";
+        byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());var ids=new long[2];
+        try{
+            context.runOnClient(client->{sounds.routes().clear();sounds.clearHistory();ids[0]=sounds.routes().add("minecraft:block.chest.*",dev.unknownnova.core.features.combined.SoundRoutes.Route.HUD,30000).id();ids[1]=sounds.routes().add(chest,dev.unknownnova.core.features.combined.SoundRoutes.Route.HISTORY,0).id();});
+            context.setScreen(()->new SoundRulesScreen(null,sounds));waypointField("Sound-Regelmuster",chest);
+            context.runOnClient(client->{
+                int played=probe.chests,accepted=sounds.accepted();long revision=sounds.routes().revision();var screen=(SoundRulesScreen)client.gui.screen();
+                for(int i=0;i<3;i++)clickSessionButton(sessionButton(client,"Sound prüfen"));
+                check(screen.inspection().rule().id()==ids[0] && screen.inspection().configuredRoute()==dev.unknownnova.core.features.combined.SoundRoutes.Route.HUD,"native exact-ID test reports configured first rule without consuming cooldown");
+                check(screen.shadowRows().size()==1 && screen.shadowRows().getFirst().rule().id()==ids[1] && screen.shadowRows().getFirst().covering().id()==ids[0],"native rule screen identifies full later-pattern coverage by earlier prefix");
+                check(probe.chests==played && sounds.accepted()==accepted && sounds.routes().revision()==revision && sounds.observations().isEmpty() && sounds.hudObservations().isEmpty(),"definition test creates no playback/history/HUD/revision side effect");
+            });
+            playChest(probe);context.runOnClient(client->check(sounds.hudObservations().stream().filter(e->e.id().equals(chest)).count()==1 && sounds.observations().isEmpty(),"real first chest still reaches HUD after repeated dry tests"));
+            context.clickScreenButton("Sound prüfen");playChest(probe);context.runOnClient(client->{check(((SoundRulesScreen)client.gui.screen()).inspection().configuredRoute()==dev.unknownnova.core.features.combined.SoundRoutes.Route.HUD,"definition preview deliberately ignores live cooldown availability");check(sounds.hudObservations().stream().filter(e->e.id().equals(chest)).count()==1 && sounds.observations().isEmpty(),"real cooldown repeat does not fall through to shadowed history rule while vanilla listener hears it");});
+            context.clickScreenButton("Entfernen");context.runOnClient(client->{check(sounds.routes().rules().size()==2 && sessionButton(client,"Entfernen bestätigen").active,"sound deletion only stages captured stable rule ID");var field=client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.EditBox.class::isInstance).map(net.minecraft.client.gui.components.EditBox.class::cast).findFirst().orElseThrow();check(field.getValue().equals("minecraft:block.chest.*"),"full removal pattern captured into scrollable input rather than only clipped row");});
+            waypointField("Sound-Regelmuster",chest);context.runOnClient(client->{clickSessionButton(sessionButton(client,"Entfernen bestätigen"));check(sounds.routes().rules().size()==2 && !sessionButton(client,"Entfernen bestätigen").active,"input edit cancels captured sound deletion even via direct callback");});
+            context.clickScreenButton("Entfernen");context.runOnClient(client->{var screen=client.gui.screen();var old=sessionButton(client,"Entfernen bestätigen");screen.resize(320,240);clickSessionButton(old);check(sounds.routes().rules().size()==2 && !sessionButton(client,"Entfernen bestätigen").active,"sound deletion resize cancels obsolete native confirmation widget");for(var child:screen.children())if(child instanceof net.minecraft.client.gui.components.AbstractWidget widget)check(widget.getX()>=0 && widget.getY()>=0 && widget.getX()+widget.getWidth()<=320 && widget.getY()+widget.getHeight()<=240,"sound diagnostic/removal controls fit 320x240 native viewport");screen.resize(client.getWindow().getGuiScaledWidth(),client.getWindow().getGuiScaledHeight());});
+            context.clickScreenButton("Entfernen");context.runOnClient(client->{var old=sessionButton(client,"Entfernen bestätigen");var last=sounds.routes().rules().getLast();sounds.routes().apply(sounds.routes().prepareEdit(last.id(),last.pattern(),dev.unknownnova.core.features.combined.SoundRoutes.Route.BOTH,0,1));sounds.routes().apply(sounds.routes().prepareEdit(last.id(),last.pattern(),last.route(),0,1));clickSessionButton(old);check(sounds.routes().rules().size()==2 && !old.active,"sound deletion rejects definition changed-and-restored revision ABA before tick");});
+            context.waitTicks(2);context.clickScreenButton("Entfernen");
+            var consumed=context.computeOnClient(client->sessionButton(client,"Entfernen bestätigen"));context.clickScreenButton("Entfernen bestätigen");
+            context.runOnClient(client->{clickSessionButton(consumed);check(sounds.routes().rules().size()==1 && sounds.routes().rules().getFirst().id()==ids[1],"confirmed sound deletion consumes once and preserves later stable rule ID");check(((SoundRulesScreen)client.gui.screen()).shadowRows().isEmpty(),"removing covering prefix removes obsolete shadow marker without rewriting remaining rule");});
+            playChest(probe);context.runOnClient(client->check(sounds.observations().stream().anyMatch(e->e.id().equals(chest)),"real chest uses revealed history rule after confirmed prefix removal"));
+            context.clickScreenButton("Entfernen");var closed=context.computeOnClient(client->sessionButton(client,"Entfernen bestätigen"));context.setScreen(()->null);
+            context.runOnClient(client->{clickSessionButton(closed);check(sounds.routes().rules().size()==1,"screen removal cancels pending sound deletion without removing surviving rule");check(java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()) && client.keyboardHandler.getClipboard().equals(clipboard),"sound diagnostics/removal preserve exact profile bytes and clipboard");check(modules().state("sound-detector")==ModuleRegistry.State.ENABLED && sounds.registered(),"diagnostics keep single existing enabled playback listener");});
+            System.out.println("UNKNOWN_NOVA_SOUND_DIAGNOSTICS_WORLD_PASS: actual native definition-only ID test, full-prefix coverage marker, repeated real chest playback proves no dry-test cooldown consumption/no fallthrough, stable-ID captured deletion with field/resize/ABA/removed/one-shot guards and revealed live history route; unchanged profiles/clipboard/listener, no synthetic audio or physical proof");
+        }finally{context.setScreen(()->null);context.runOnClient(client->{sounds.routes().clear();sounds.clearHistory();});}
+    }
     private void testSoundRoutes(PlaybackProbe probe){
         stage="sound-route-real-playback-ui-and-profile-isolation";
         String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
@@ -484,6 +513,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 check(client.keyboardHandler.getClipboard().equals("CI stale target sentinel"),"stale sound copy widget cannot copy cleared entry or a replacement row");
             });
             context.clickScreenButton("Sound-Regeln");context.clickScreenButton("Entfernen");
+            context.runOnClient(client->check(nova.soundFeatures().routes().rules().size()==1,"captured sound removal preview requires separate confirmation"));context.clickScreenButton("Entfernen bestätigen");
             context.runOnClient(client->check(nova.soundFeatures().routes().rules().isEmpty(),"actual remove uses captured rule ID"));
             context.setScreen(()->null);
             context.runOnClient(client->nova.soundFeatures().routes().add("minecraft:block.chest.*",dev.unknownnova.core.features.combined.SoundRoutes.Route.IGNORE,0));
@@ -1593,7 +1623,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     enable("sound-detector");world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
                     context.waitFor(client->nova.soundFeatures().accepted()>acceptedAfter);context.waitTicks(2);
                     check(context.computeOnClient(client->nova.soundFeatures().accepted())==acceptedAfter+1,"re-enable registers exactly one listener, not duplicates");
-                    testSoundRoutes(soundProbe);testSessionTools(soundProbe);testUnifiedHud(soundProbe);testPrivacy(soundProbe);
+                    testSoundRoutes(soundProbe);testSoundDiagnostics(soundProbe);testSessionTools(soundProbe);testUnifiedHud(soundProbe);testPrivacy(soundProbe);
                     context.runOnClient(client->modules().disable("sound-detector"));
                 }finally{context.runOnClient(client->client.getSoundManager().removeListener(soundProbe));}
                 stage="main-inventory-totem";
@@ -1660,6 +1690,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 var returnPosition=context.computeOnClient(client->client.player.position());
                 set("auto-replenish","empty-hotbar",true);enable("auto-replenish");context.waitTicks(2);
                 context.runOnClient(client->check(nova.inventoryFeatures().rememberedSlots()>0,"real hotbar templates retained before dimension transition"));
+                var oldSoundRemoval=context.computeOnClient(client->nova.soundFeatures().routes().prepareRemoval(nova.soundFeatures().routes().rules().getFirst().id()));
                 var oldWaypointContext=context.computeOnClient(client->nova.waypointFeatures().context());
                 var oldWaypointEditor=context.computeOnClient(client->WaypointEntryScreen.edit(null,nova.waypointFeatures(),nova.waypointFeatures().book().points().getFirst()));
                 var capturedFund=context.computeOnClient(client->nova.waypointFeatures().observe("Alter Fund",-1.2,64.1,2.9));
@@ -1675,6 +1706,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     clickSessionButton(dimensionSoundConfirm);check(client.keyboardHandler.getClipboard().equals("dimension sound sentinel") && !dimensionSoundConfirm.active,"actual dimension transition invalidates prepared sound export and stale confirm widget");
                     check(nova.inventoryFeatures().rememberedSlots()==0 && modules().state("auto-replenish")==ModuleRegistry.State.DISABLED,"actual dimension replacement clears refill templates and disables owner");setting("auto-replenish","empty-hotbar",false);
                     check(nova.soundFeatures().routes().rules().isEmpty() && nova.soundFeatures().hudObservations().isEmpty(),"dimension world boundary clears session sound rules and both routes");
+                    check(!oldSoundRemoval.current() && !nova.soundFeatures().routes().remove(oldSoundRemoval),"actual world boundary invalidates captured sound removal plan without touching new world rules");
                     check(nova.observationFeatures().markerLines().isEmpty(),"actual dimension replacement clears all amethyst marker primitives");
                     var book=nova.waypointFeatures().book();check(book.points().size()==1,"PLAY connection waypoint book survives ClientLevel dimension replacement");book.select(book.points().getFirst().id());
                     check(nova.waypointFeatures().hud().get(1).equals("Andere Dimension: minecraft:overworld"),"cross-dimension target explicitly refuses distance or automatic Nether conversion");
