@@ -25,6 +25,9 @@ class SoundDiagnosticContracts(unittest.TestCase):
         ui=UI.read_text()
         for token in ['Entfernen bestätigen','prepareRemoval(id)','sounds.routes().remove(captured)','captured.current()','minecraft.level==removalLevel','input.setValue(rule.pattern())','draft=value;discardRemoval();discardTest()','void removed(){discardRemoval();discardTest()']:self.assertIn(token,ui)
         self.assertNotIn('sounds.routes().remove(id)',ui)
+        self.assertEqual(ui.count('if(shownRevision!=sounds.routes().revision())refresh()'),2)
+        self.assertIn('shownRevision=sounds.routes().revision()',ui)
+        self.assertNotIn('if(!shown.equals(sounds.routes().rules()))',ui)
         for forbidden in ['playSound','setVolume','Files.','sendCommand','.enable(','.save(']:self.assertNotIn(forbidden,ui)
     def test_executable_probes_cover_clock_state_real_playback_and_stale_native_actions(self):
         tests=(ROOT/'core/src/test/java/dev/unknownnova/core/SoundContracts.java').read_text()

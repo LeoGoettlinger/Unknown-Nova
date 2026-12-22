@@ -21,7 +21,7 @@ final class SoundRulesScreen extends Screen {
     private SoundRoutes.Removal pendingRemoval;
     private net.minecraft.client.multiplayer.ClientLevel removalLevel,testLevel;
     private SoundRoutes.Inspection inspection;
-    private long testRevision=-1;
+    private long testRevision=-1,shownRevision=-1;
     private List<SoundRoutes.Shadow> shadows=List.of();
     List<SoundRoutes.Shadow> shadowRows(){return shadows;}
     SoundRoutes.Inspection inspection(){guard();return inspection;}
@@ -60,7 +60,7 @@ final class SoundRulesScreen extends Screen {
         refresh();setInitialFocus(input);
     }
     private void refresh(){
-        for(var button:removals)removeWidget(button);removals.clear();shown=sounds.routes().rules();shadows=sounds.routes().shadows();guard();
+        for(var button:removals)removeWidget(button);removals.clear();shown=sounds.routes().rules();shownRevision=sounds.routes().revision();shadows=sounds.routes().shadows();guard();
         page=Math.max(0,Math.min(page,Math.max(0,(shown.size()-1)/rows())));
         for(int i=page*rows();i<Math.min(shown.size(),(page+1)*rows());i++){
             final var rule=shown.get(i);final long id=rule.id();
@@ -77,9 +77,9 @@ final class SoundRulesScreen extends Screen {
         }
         add.active=minecraft.level!=null && shown.size()<SoundRoutes.LIMIT;previous.active=page>0;next.active=(page+1)*rows()<shown.size();
     }
-    @Override public void tick(){guard();if(!shown.equals(sounds.routes().rules()))refresh();super.tick();}
+    @Override public void tick(){guard();if(shownRevision!=sounds.routes().revision())refresh();super.tick();}
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta){
-        guard();if(!shown.equals(sounds.routes().rules()))refresh();
+        guard();if(shownRevision!=sounds.routes().revision())refresh();
         g.fill(0,0,width,height,0xcc0e0d15);NovaTheme.rounded(g,6,6,width-12,height-12,8,NovaTheme.PANEL);
         g.text(font,"UNKNOWN NOVA / SOUND-REGELN",12,16,NovaTheme.TEXT);
         g.text(font,font.plainSubstrByWidth("Erste passende Regel · Abstand gilt für alle Treffer dieser Regel",width-24),12,34,NovaTheme.MUTED);
