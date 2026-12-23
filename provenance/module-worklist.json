@@ -25,7 +25,7 @@
     "sprint",
     "auto-tool (guarded base-speed hotbar selection, durability/drop-tier gates, manual lease across misses and optional restoration)",
     "auto-respawn (focus-aware delayed one local attempt per observed player death, bounded16 RAM attempt history and default-off append-only death waypoint; no hardcore/commands/server-success inference)",
-    "progress-bar (timers, manual milestones/counter, deferred percentage editor and shared six-card grid/magnetic placement)",
+    "progress-bar (three countdowns with bounded remaining correction, confirmed paused-target duration copy and16-entry RAM expiration history; manual milestones/counter, deferred percentage editor and shared six-card grid/magnetic placement)",
     "fullbright (gamma only)",
     "name-hider / hotbar-privacy (seven-selectable vanilla/Nova HUD render gates only; no world names/hands/inventory/text redaction)",
     "auto-totem (guarded vanilla offhand swap only)",
@@ -99,7 +99,8 @@
     "per-module immutable built-in default review/one-shot typed reset, read-only captured strict two-saved-profile comparison, captured source/destination-revision save/delete review under existing advisory secure directory writer lock; shared full-width wrapping/pagination, no activation/timer changes or new profile fields (value-tools.json)",
     "three optional diagnostic extensions: current loaded Vanilla target block ID/position with normal context/reach gates, own air/local fire ticks and inclusive food warning, deterministic sampled block-light extrema within original27-read/tick survey; same19 modules/cards/privacy,31 explicitly additive profile fields (diagnostic-displays.json)",
     "three original session-waypoint management extensions: immutable creation/name/same-dimension-nearest filtered order with stable per-rebuild origin; captured revision/owner/world-bound stable-ID full-field edit in existing coordinate screen; paginated current-dimension removal review with explicit destructive confirmation and foreign ID/selection retention, unchanged19 modules/64 RAM points/31 additive profile fields (waypoint-management.json)",
-    "three original sound-rule diagnostics/safety extensions in same existing16-rule screen/model: definition-only exact-ID first-match preview with no clock/cooldown side effects, immutable full-single-earlier-prefix coverage analysis, captured owner/revision/world-bound one-shot removal with separate confirm; revision-driven UI callback rebuild after ABA, unchanged19 modules/31 additive profile fields (sound-diagnostics.json)"
+    "three original sound-rule diagnostics/safety extensions in same existing16-rule screen/model: definition-only exact-ID first-match preview with no clock/cooldown side effects, immutable full-single-earlier-prefix coverage analysis, captured owner/revision/world-bound one-shot removal with separate confirm; revision-driven UI callback rebuild after ABA, unchanged19 modules/31 additive profile fields (sound-diagnostics.json)",
+    "three original timer tools in existing CountdownTimers/TimerScreen: bounded remaining correction without duration/autostart, captured owner/revision configured-duration copy to both paused targets with separate widget-bound confirmation, immutable16-entry locally observed expiration history with paginated view and confirmed clearing; world boundary pauses then clears, unchanged19 modules/31 additive profile fields (timer-tools.json)"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
   "additional_donor": {
@@ -172,5 +173,19 @@
       "captured stable-ID removal with separate confirmation; only removed rule cooldown discarded"
     ],
     "guards": "owner/revision/thread-bound core plan; exact world/focus UI guards, field/resize/Back/removed cancellation; ABA invalidates old approval and revision-driven list rebuild permits fresh capture; no audio change, persistence, auto-reorder/removal or Undo"
+  },
+  "timer_tools": {
+    "proof": "timer-tools.json",
+    "canonical_module_count": 19,
+    "timers": 3,
+    "ram_completions": 16,
+    "new_profile_fields": [],
+    "known_additive_fields": 31,
+    "operations": [
+      "plus/minus60 seconds remaining clamped to0..duration, no auto-start or duration change",
+      "separately confirmed source-duration copy to the two already paused targets, preserve source progress/running",
+      "locally clock-observed expiration history, newest-first pagination, separately revision-confirmed clear"
+    ],
+    "guards": "client-thread owner/revision plans and one-shot application including identical copy; native pending identity/widget/view generation/current screen/focus/world/connection/module revision; selection/correction/page/resize/Back/removed cancel; manual zero/reset not completion, world boundary pauses then clears; no persistence/notification/auto-save/Undo or server timing guarantee"
   }
 }

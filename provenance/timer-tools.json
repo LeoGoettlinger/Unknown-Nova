@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "implementation_commit": "af547feb5a446b1cf2c6ea4393a722f8bccf8180",
+  "origin": "Three original Nova extensions of existing CountdownTimers/TimerScreen. Existing adapted countdown/duration retain Donut MIT attribution; no new donor source/assets, module, profile field, mixin, renderer, packet, command, file or persistence backend.",
+  "features": [
+    "Bounded explicit remaining-time correction; UI plus/minus60 seconds, preserve configured duration/other timers, paused remains paused and manual zero is not a completion",
+    "Opaque immutable owner/revision-bound configured-duration copy to the two paused targets, separate captured native confirmation, preserve source progress and running state",
+    "Immutable sixteen-entry RAM history of locally clock-observed expirations, newest-first paginated existing screen and revision-confirmed clearing; actual world boundary pauses timers then clears history"
+  ],
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_setting_keys": [],
+  "explicit_known_additive_profile_fields": 31,
+  "profile_header": "unchanged; only three existing configured timer durations participate in explicit profile saves, remaining/copy plans/history never persisted",
+  "limits": {
+    "timers": 3,
+    "configured_seconds": "1..359999",
+    "remaining_correction": "Core delta -359999..359999 seconds clamped to 0..duration; UI plus/minus60. Observe elapsed time first; stop at manually corrected zero without fabricating completion or auto-starting.",
+    "duration_copy": "both targets must already be paused; source may run; capture old target durations/remaining, apply configured source seconds/full target remaining only; reobserve clocks before revision check; consume even identical copy",
+    "copy_ui": "pending object identity, exact confirm widget and view generation, current screen, active window, exact ClientLevel/connection and module revision; selection/correction/page/resize/removed/close cancellation",
+    "history": "16 immutable configured-duration/zero-based-timer/local monotonic ID entries, oldest evicted; no timestamps, identities or position, no duplicates or synthetic manual/reset completions; ID not reused after clear, no new entry at positive long exhaustion",
+    "clear_ui": "separate request/confirmation bound to completion revision, widget/view generation/world/connection/module revision/current screen/focus; new events invalidate clear; no timer duration/remaining/running mutation",
+    "world_boundary": "existing ClientLevel transition hook pauses all before clearing history, including disconnect; module disable pauses but alone retains history; no auto resume"
+  },
+  "verification": {
+    "local_source_tests": 119,
+    "local_ci_policy_tests": 42,
+    "local_launcher_release_source_tests": 6,
+    "diff_check": "PASS",
+    "local_java_runtime": "Java25/Minecraft absent locally; executable evidence from CI only",
+    "run": 51362408896,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51362408896",
+    "status": "SUCCESS",
+    "core": {
+      "job": 158686089441,
+      "status": "SUCCESS",
+      "TimerContracts": 794,
+      "MilestoneContracts": 33211,
+      "ProfileContracts": 673,
+      "note": "Three affected executable suites selected/passed and all test sources compiled. Other seven suites not rerun. Fake-clock/model/layout/filesystem policies are not gameplay acceptance."
+    },
+    "fixture_scope": "Native actual buttons including old direct callbacks versus newly captured confirmations, independent fake clock, 320x240 resize/nonoverlap/history pagination. Integrated world running correction and confirmed paused-target copy, pre-tick revision ABA and removal, 18 real monotonic expirations bounded to16, separate clear confirmation, actual dimension pause/history clear. No forced registry ticks. Native/world timer markers confirmed in both standalone runtime job annotations; launcher production-world and offline-restart steps each succeeded for both targets. Additional timer subview probes are synchronous checks within the existing44-screen fixture, not three extra30-frame screen runs.",
+    "selected_jobs_passed": 9,
+    "impact": 158685856138,
+    "source": 158685967752,
+    "build_26_2": 158686670634,
+    "build_26_3": 158686670319,
+    "runtime_26_2": {
+      "job": 158687386766,
+      "status": "SUCCESS",
+      "native_screens": 44,
+      "frames_each": 30,
+      "world_assertions_observed": 950
+    },
+    "runtime_26_3": {
+      "job": 158687386855,
+      "status": "SUCCESS",
+      "native_screens": 44,
+      "frames_each": 30,
+      "world_assertions_observed": 950
+    },
+    "markers_confirmed_both_targets": [
+      "UNKNOWN_NOVA_TIMER_TOOLS_SCREEN_PASS",
+      "UNKNOWN_NOVA_TIMER_TOOLS_WORLD_PASS",
+      "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS",
+      "UNKNOWN_NOVA_WORLD_SMOKE_PASS"
+    ],
+    "launcher_26_2": {
+      "job": 158687388140,
+      "status": "SUCCESS",
+      "production_client_world": "SUCCESS",
+      "isolated_offline_restart_world": "SUCCESS"
+    },
+    "launcher_26_3": {
+      "job": 158687386806,
+      "status": "SUCCESS",
+      "production_client_world": "SUCCESS",
+      "isolated_offline_restart_world": "SUCCESS"
+    },
+    "distribution": {
+      "job": 158687390687,
+      "status": "SKIPPED unaffected; not a new pass"
+    }
+  },
+  "not_proven": [
+    "Physical input/focus/DPI/GPU/pixel/hardware acceptance; synthetic native input/software-rendered Linux fixtures only",
+    "External-server timing, server synchronization/accuracy, wall-clock timestamps or real-world notification delivery",
+    "Windows/macOS, accounts, signing, distribution or production release acceptance",
+    "Persistent remaining/history/plans, automatic saves/backup/Undo or automatic timer resume",
+    "Full intended client/launcher combination remains unfinished"
+  ]
+}

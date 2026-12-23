@@ -1,3 +1,21 @@
+# Aktuell: Drei Werkzeuge der vorhandenen Countdown-Timer
+
+[timer-tools.json](timer-tools.json): begrenzte Restzeitkorrektur, separat
+bestätigte Besitzer-/Revisionskopie der Vorgabe auf beide pausierten Ziele und
+unveränderlicher16-Einträge-RAM-Verlauf echter lokal beobachteter Abläufe mit
+bestätigtem Leeren. Keine neuen Module/Profilfelder/Renderer/Persistenz.
+Weiter19 Module/drei Timer/31 bekannte additive Profilfelder.
+[Bedienung und Grenzen](../unknown-nova/TIMER-TOOLS.md).
+Gemeinsam grün: [51362408896](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51362408896),
+neun ausgewählte Jobs, beide Builds, je44 native Screens ×30 Frames /950 Welt-
+assertions und beide Linux-Launcher-Welt-/Offline-Neustartpfade. Drei betroffene
+Core-Suiten bestanden (794 Timer,33.211 Fortschritt,673 Profil); andere sieben
+nicht erneut ausgeführt. Unbetroffene Distribution übersprungen, nicht neu gezählt.
+Lokal119 Quell-/42 CI-Auswahl-/6 Launcher-Release-Quelltests bestanden.
+Keine physische/OS-/Releaseabnahme; Gesamtclient/Launcher unvollständig.
+
+---
+
 # Aktuell: Drei Diagnose-/Sicherheitsfunktionen der vorhandenen Sound-Regeln
 
 [sound-diagnostics.json](sound-diagnostics.json): konkrete-ID-Definitionsprüfung

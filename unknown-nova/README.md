@@ -1,3 +1,33 @@
+# Neuer Timer-Dreierblock: Restzeit, Vorgabenkopie und Ablaufverlauf
+
+1. **Restzeit korrigieren:** ±60 Sekunden im vorhandenen Timer-Werkzeugtab,
+   begrenzt auf null bis Vorgabe. Dauer bleibt gleich, pausiert bleibt pausiert;
+   manuelles null erzeugt kein Ablaufereignis und startet nichts automatisch.
+2. **Vorgabe kopieren:** Quelle wählen, beide bereits pausierten Ziele mit
+   Vorher-/Nachher-Dauer prüfen, separat bestätigen. Nur Ziele zurücksetzen;
+   Quellfortschritt und laufende Quelle bleiben unangetastet. Besitzer-/Revision-
+   und native Widget-/Kontextgrenzen verhindern alte oder doppelte Freigaben.
+3. **Ablaufverlauf:** maximal16 lokal beobachtete Abläufe im RAM, neueste zuerst,
+   paginiert und separat bestätigt leerbar. Tatsächlicher Weltwechsel pausiert
+   alle Timer und leert den Verlauf; keine Persistenz oder Serverzeitaussage.
+
+Weiter **19 Module / drei Timer / 31 bekannte additive Profilfelder**, keine
+neuen Settings/Profilkeys/Renderer. Bestehende Dauerfelder bleiben erhalten,
+Korrektur/Kopie/Verlauf aktivieren weder Modul noch Timer automatisch.
+
+**Gemeinsam SUCCESS:** [51362408896](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51362408896),
+alle **neun ausgewählten Jobs**: beide Builds, je **44 native Screens ×30 Frames /
+950 Weltassertions**, beide Linux-Launcher-Produktionsweltpfade samt isoliertem
+Offline-Neustart. Betroffene Core-Suiten: **794 Timer /33.211 Fortschritt /
+673 Profilverträge**. Andere sieben Suiten nicht erneut ausgeführt; unbetroffene
+Distribution übersprungen, nicht neu gezählt.
+Lokal **119 Quell-/42 CI-Auswahl-/6 Launcher-Release-Quelltests** bestanden.
+Keine physische Eingabe-/Fokus-/GPU-/Windows/macOS-/Account-/Releaseabnahme;
+Gesamtclient und Launcher bleiben unvollständig.
+[Bedienung und Grenzen](TIMER-TOOLS.md), [genaue Nachweise](../provenance/timer-tools.json).
+
+---
+
 # Neuer Sound-Regel-Dreierblock: Definition testen, Überdeckung und sichere Entfernung
 
 1. **Sound prüfen:** konkrete ID im bestehenden Regelfeld testen; dieselbe erste

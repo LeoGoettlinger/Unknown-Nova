@@ -1,6 +1,14 @@
 # Unknown Nova
 
-**Aktueller Sound-Regel-Dreierblock:** passive konkrete Sound-ID-Prüfung ohne
+**Aktueller Timer-Dreierblock:** begrenzte ±60-s-Restzeitkorrektur ohne Dauer-
+änderung oder Autostart, separat bestätigte Vorgabenkopie nur auf pausierte Ziele
+und paginierter16-Einträge-RAM-Ablaufverlauf mit bestätigtem Leeren/Weltcleanup.
+Weiter drei Timer/19 Module/31 additive Profilfelder. Gemeinsame26.2/26.3-
+Verifikation grün: je44 native Screens ×30 Frames /950 Weltassertions, beide
+Linux-Launcher-Welt-/Offline-Neustartpfade und drei betroffene Core-Suiten bestanden.
+[Bedienung und genaue Belege](unknown-nova/TIMER-TOOLS.md).
+
+**Vorheriger Sound-Regel-Dreierblock:** passive konkrete Sound-ID-Prüfung ohne
 Cooldownverbrauch, Hinweise auf vollständig durch frühere Muster überdeckte Regeln
 und separat bestätigte Entfernung einer erfassten stabilen Regel-ID. Dieselbe
 16-Regeln-RAM-Liste, keine neuen Module/Profileinstellungen. Für26.2/26.3 gemeinsam
