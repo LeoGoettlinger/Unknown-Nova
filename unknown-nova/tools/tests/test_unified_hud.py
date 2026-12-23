@@ -6,7 +6,7 @@ JAVA=ROOT/'unknown-nova/fabric/src/main/java/dev/unknownnova/fabric'
 class UnifiedHudContracts(unittest.TestCase):
     def test_existing_settings_and_pure_samples_without_runtime_module_dependency(self):
         screen=(JAVA/'HudLayoutScreen.java').read_text()
-        for token in ['"break-progress","progress-timers","sound-detector"','?"x-percent":"hud-x"','?"y-percent":"hud-y"','ProgressMilestones.WIDTH','ProgressMilestones.HEIGHT','?320:','TimerHud.drawSample']:
+        for token in ['"break-progress","progress-timers","sound-detector"','?"x-percent":"hud-x"','?"y-percent":"hud-y"','style(c).width()','style(c).height()','?320:','TimerHud.drawSample']:
             self.assertIn(token,screen)
         for token in ['.start(','.enable(','.level','soundFeatures()','timerFeature()','Setting.decimal','Setting.flag']:
             self.assertNotIn(token,screen)

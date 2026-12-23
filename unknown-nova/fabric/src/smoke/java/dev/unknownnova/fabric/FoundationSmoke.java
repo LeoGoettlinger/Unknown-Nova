@@ -85,6 +85,46 @@ public final class FoundationSmoke implements ClientModInitializer {
         progress.resetPosition();
         System.out.println("UNKNOWN_NOVA_PROGRESS_DRAG_SCREEN_PASS: actual native preview press/drag/release handlers, no-world/default-off, exact click-only percentages, bounded commit, close/resize rollback; synthetic calls, not physical mouse or pixel acceptance");
     }
+    private void testProgressAppearance(net.minecraft.client.Minecraft client)throws Exception{
+        stage="progress-appearance-controls-and-scale-transactions";byte[] initial=nova.profileFeatures().snapshot();var model=timers.milestones();
+        try{
+            var editor=new ProgressScreen(workspace,timers);client.gui.setScreen(editor);press(editor,"Darstellung");
+            if(!(client.gui.screen() instanceof ProgressScreen.Appearance appearance))throw new IllegalStateException("Appearance navigation");
+            appearance.resize(320,240);
+            var boxes=appearance.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).toList();
+            var setters=appearance.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getMessage().getString().equals("Setzen")).toList();
+            boxes.get(0).setValue("150");setters.get(0).onPress(pointer(0,0,0));boxes.get(1).setValue("0");setters.get(1).onPress(pointer(0,0,0));
+            press(appearance,"Palette: Nova");
+            if(!model.appearance().equals(new dev.unknownnova.core.features.timers.ProgressStyle.Style(150,1,0)))throw new IllegalStateException("Native appearance setters");
+            for(String bad:List.of("49","201","NaN","1.5")){boxes.get(0).setValue(bad);setters.get(0).onPress(pointer(0,0,0));if(model.appearance().scalePercent()!=150)throw new IllegalStateException("Invalid native scale accepted");}
+            boxes.get(1).setValue("101");setters.get(1).onPress(pointer(0,0,0));if(model.appearance().opacityPercent()!=0)throw new IllegalStateException("Invalid opacity accepted");
+            press(appearance,"Palette: Ozean");press(appearance,"Palette: Abend");
+            press(appearance,"Vorschau");if(!(client.gui.screen() instanceof ProgressScreen.Preview))throw new IllegalStateException("Appearance preview navigation");
+            client.gui.screen().onClose();if(client.gui.screen()!=appearance)throw new IllegalStateException("Appearance preview return");
+            for(int scale:new int[]{50,100,200}){
+                model.setScalePercent(scale);model.setXPercent(37.7);model.setYPercent(62.3);
+                var preview=new ProgressScreen.Preview(appearance,timers);client.gui.setScreen(preview);preview.resize(960,540);
+                var b=model.layout(960,540);if(!b.equals(preview.previewBounds()))throw new IllegalStateException("Dedicated preview scaled bounds");
+                if(preview.mouseClicked(pointer(b.x()+b.width(),b.y(),0),false))throw new IllegalStateException("Scaled hitbox right edge");
+                if(!preview.mouseClicked(pointer(b.x()+5,b.y()+5,0),false))throw new IllegalStateException("Scaled preview press");
+                preview.mouseDragged(pointer(600,400,0),30,30);model.setScalePercent(scale==200?50:200);model.setScalePercent(scale);
+                if(preview.mouseReleased(pointer(600,400,0)) || model.xPercent()!=37.7 || model.yPercent()!=62.3)throw new IllegalStateException("Dedicated preview scale ABA must cancel");
+                var shared=new HudLayoutScreen(workspace,modules);client.gui.setScreen(shared);shared.resize(960,540);
+                for(int n=0;n<4;n++){var selector=shared.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(w->w.getMessage().getString().startsWith("Anzeige:")).findFirst().orElseThrow();selector.onPress(pointer(0,0,0));}
+                var a=shared.selectedBounds();if(a.x()!=b.x() || a.y()!=b.y() || a.width()!=b.width() || a.height()!=b.height())throw new IllegalStateException("Shared scaled geometry mismatch");
+                if(!shared.mouseClicked(pointer(a.x()+5,a.y()+5,0),false))throw new IllegalStateException("Shared scaled press");
+                shared.mouseDragged(pointer(600,400,0),30,30);model.setScalePercent(scale==200?50:200);model.setScalePercent(scale);
+                if(shared.mouseReleased(pointer(600,400,0)) || model.xPercent()!=37.7 || model.yPercent()!=62.3)throw new IllegalStateException("Shared preview scale ABA must cancel");
+            }
+            var anchors=new HudLayoutScreen(workspace,modules);client.gui.setScreen(anchors);anchors.resize(960,540);press(anchors,"Karten: AUS");
+            setSetting("world-info","hud-x",0d);setSetting("world-info","hud-y",50d);var anchorBounds=anchors.selectedBounds();
+            if(!anchors.mouseClicked(pointer(anchorBounds.x()+2,anchorBounds.y()+2,0),false))throw new IllegalStateException("Anchor fixture press");
+            anchors.mouseDragged(pointer(100,200,0),20,20);int originalScale=model.appearance().scalePercent();model.setScalePercent(50);model.setScalePercent(originalScale);
+            if(anchors.mouseReleased(pointer(100,200,0)))throw new IllegalStateException("Other card scale ABA must cancel snap anchors");
+            if(timers.active() || timers.timers().running(0))throw new IllegalStateException("Appearance activated timer");
+            System.out.println("UNKNOWN_NOVA_PROGRESS_APPEARANCE_SCREEN_PASS: native bounded numeric controls, named palette cycle, preview/return, shared live geometry at50/100/200 percent and both editor scale-ABA cancellation; synthetic input/software extraction, not physical input/DPI/pixel approval");
+        }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
+    }
     private void testTimerTools(net.minecraft.client.Minecraft client){
         var clock=new java.util.concurrent.atomic.AtomicLong();var clocks=new dev.unknownnova.core.features.timers.CountdownTimers(clock::get);
         var feature=new ProgressTimerModule(clocks);var registry=new ModuleRegistry();registry.register(feature);
@@ -228,9 +268,10 @@ public final class FoundationSmoke implements ClientModInitializer {
         byte[] initial=manager.snapshot();
         try{
             manager.save("current",false);var old=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));
-            for(String key:List.of("setting.sound-detector.hud","setting.sound-detector.x-percent","setting.sound-detector.y-percent","setting.sound-detector.hud-rows","setting.sound-detector.direction","setting.sound-detector.coordinates","setting.amethyst-scanner.budding","setting.amethyst-scanner.clusters","setting.amethyst-scanner.buds","setting.amethyst-scanner.outlines","setting.amethyst-scanner.storage","setting.amethyst-scanner.ores","setting.amethyst-scanner.spawners","setting.auto-tool.creative","setting.auto-respawn.only-focused","setting.auto-respawn.death-waypoint","setting.auto-replenish.empty-hotbar","setting.auto-replenish.offhand-stacks","setting.hud-privacy.chat","setting.hud-privacy.boss-bars","setting.hud-privacy.messages","setting.hud-privacy.nova-hud","setting.zoom.transition-millis","setting.status-hud.equipment-durability","setting.status-hud.equipment-warning-percent","setting.tnt-timer.fuse-first","setting.tnt-timer.warning-ticks","setting.world-info.target-block","setting.world-info.light-extrema","setting.status-hud.survival-status","setting.status-hud.low-food-warning"))if(old.remove(key)==null)throw new IllegalStateException("Installed upgrade field missing");
+            for(String key:List.of("setting.progress-timers.hud-scale","setting.progress-timers.hud-palette","setting.progress-timers.hud-opacity","setting.sound-detector.hud","setting.sound-detector.x-percent","setting.sound-detector.y-percent","setting.sound-detector.hud-rows","setting.sound-detector.direction","setting.sound-detector.coordinates","setting.amethyst-scanner.budding","setting.amethyst-scanner.clusters","setting.amethyst-scanner.buds","setting.amethyst-scanner.outlines","setting.amethyst-scanner.storage","setting.amethyst-scanner.ores","setting.amethyst-scanner.spawners","setting.auto-tool.creative","setting.auto-respawn.only-focused","setting.auto-respawn.death-waypoint","setting.auto-replenish.empty-hotbar","setting.auto-replenish.offhand-stacks","setting.hud-privacy.chat","setting.hud-privacy.boss-bars","setting.hud-privacy.messages","setting.hud-privacy.nova-hud","setting.zoom.transition-millis","setting.status-hud.equipment-durability","setting.status-hud.equipment-warning-percent","setting.tnt-timer.fuse-first","setting.tnt-timer.warning-ticks","setting.world-info.target-block","setting.world-info.light-extrema","setting.status-hud.survival-status","setting.status-hud.low-food-warning"))if(old.remove(key)==null)throw new IllegalStateException("Installed upgrade field missing");
             String text=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);
             java.nio.file.Files.writeString(root.resolve("profiles/legacy.nova-profile"),text);
+            setSetting("progress-timers","hud-scale",180);setSetting("progress-timers","hud-palette",2);setSetting("progress-timers","hud-opacity",30);
             setSetting("world-info","target-block",true);setSetting("world-info","light-extrema",true);setSetting("status-hud","survival-status",true);setSetting("status-hud","low-food-warning",10);
             setSetting("zoom","transition-millis",500);setSetting("status-hud","equipment-durability",true);setSetting("status-hud","equipment-warning-percent",50);setSetting("tnt-timer","fuse-first",true);setSetting("tnt-timer","warning-ticks",200);
             setSetting("auto-respawn","death-waypoint",true);for(String key:List.of("empty-hotbar","offhand-stacks"))setSetting("auto-replenish",key,true);setSetting("sound-detector","x-percent",17d);for(String key:List.of("storage","ores","spawners"))setSetting("amethyst-scanner",key,true);byte[] current=manager.snapshot();
@@ -243,6 +284,7 @@ public final class FoundationSmoke implements ClientModInitializer {
             press(review,">");press(review,"<");client.keyboardHandler.setClipboard("changed after capture");press(review,"Neu speichern");
             var exported=dev.unknownnova.core.profiles.ProfileCodec.decode(manager.exportText("upgraded").getBytes(java.nio.charset.StandardCharsets.US_ASCII));
             if(!exported.get("setting.sound-detector.x-percent").equals("d:100.0") || !java.util.Arrays.equals(current,manager.snapshot()) || button(review,"Neu speichern").active)throw new IllegalStateException("Upgrade must use built-in defaults, not current settings or later clipboard, and never apply");
+            if(!exported.get("setting.progress-timers.hud-scale").equals("i:100") || !exported.get("setting.progress-timers.hud-palette").equals("i:0") || !exported.get("setting.progress-timers.hud-opacity").equals("i:100"))throw new IllegalStateException("Appearance upgrade must use built-in defaults, not live styles");
             if(!exported.get("setting.auto-respawn.death-waypoint").equals("b:false"))throw new IllegalStateException("Death waypoint upgrade must use built-in false without applying");
             for(String key:List.of("empty-hotbar","offhand-stacks"))if(!exported.get("setting.auto-replenish."+key).equals("b:false"))throw new IllegalStateException("Replenish upgrade default must stay false, not current enabled mode");
             for(String key:List.of("storage","ores","spawners"))if(!exported.get("setting.amethyst-scanner."+key).equals("b:false"))throw new IllegalStateException("Scanner upgrade default must stay false, not current enabled selector");
@@ -260,7 +302,7 @@ public final class FoundationSmoke implements ClientModInitializer {
             String saved=manager.exportText("upgraded");press(transfer,"Kopie prüfen");var exists=(ProfileUpgradeScreen)client.gui.screen();press(exists,"Neu speichern");
             if(!manager.exportText("upgraded").equals(saved) || button(exists,"Neu speichern").active)throw new IllegalStateException("Upgrade replaced existing file or retained failed confirmation");
             for(String id:IDS)if(modules.state(id)!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Upgrade activated module");
-            System.out.println("UNKNOWN_NOVA_PROFILE_UPGRADE_SCREEN_PASS: strict path unchanged, explicit 31-field captured additive review/paging, built-in not current defaults, clipboard replacement ignored, create-only save/source unchanged, resize/removal/reopen/existing-target one-shot rejection; no activation, physical clipboard or OS proof");
+            System.out.println("UNKNOWN_NOVA_PROFILE_UPGRADE_SCREEN_PASS: strict path unchanged, explicit 34-field captured additive review/paging, built-in not current defaults, clipboard replacement ignored, create-only save/source unchanged, resize/removal/reopen/existing-target one-shot rejection; no activation, physical clipboard or OS proof");
         }finally{
             client.gui.setScreen(workspace);manager.apply(initial);client.keyboardHandler.setClipboard(clipboard);
             try(var paths=java.nio.file.Files.walk(root)){for(var path:paths.sorted(java.util.Comparator.reverseOrder()).toList())java.nio.file.Files.deleteIfExists(path);}
@@ -394,7 +436,7 @@ public final class FoundationSmoke implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client->{
             if(done)return;
             try {
-                // 29 screens still require 30 real extracted frames EACH. Software render speed
+                // Each screen still requires 30 real extracted frames EACH. Software render speed
                 // is not tied to client ticks; keep a bounded 120s tick budget plus CI wall deadline.
                 if(++ticks>2400)throw new IllegalStateException("Smoke tick deadline, screen="+(client.gui.screen()==null?"null":client.gui.screen().getClass().getSimpleName()));
                 if(ticks<40)return;
@@ -430,7 +472,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     phase=-1;screen=null;return; // Vanilla first-start onboarding may replace a screen.
                 }
                 if(frames<30)return;
-                if(screen instanceof ModuleSettingsScreen || screen instanceof ObservationScreen || screen instanceof ProfileTransferScreen || screen instanceof WaypointScreen || screen instanceof SoundRulesScreen || screen instanceof SoundHistoryScreen || screen instanceof ProfileUpgradeScreen || screen instanceof WaypointEntryScreen || screen instanceof WaypointTransferScreen || screen instanceof RespawnHistoryScreen || screen instanceof SessionTransferScreen || screen instanceof SoundRuleEditScreen || screen instanceof ModuleBindingsScreen || screen instanceof ProfileLoadScreen || screen instanceof ValueReviewScreen || screen instanceof ProfileCompareScreen){
+                if(screen instanceof ProgressScreen.Appearance || screen instanceof ModuleSettingsScreen || screen instanceof ObservationScreen || screen instanceof ProfileTransferScreen || screen instanceof WaypointScreen || screen instanceof SoundRulesScreen || screen instanceof SoundHistoryScreen || screen instanceof ProfileUpgradeScreen || screen instanceof WaypointEntryScreen || screen instanceof WaypointTransferScreen || screen instanceof RespawnHistoryScreen || screen instanceof SessionTransferScreen || screen instanceof SoundRuleEditScreen || screen instanceof ModuleBindingsScreen || screen instanceof ProfileLoadScreen || screen instanceof ValueReviewScreen || screen instanceof ProfileCompareScreen){
                     var widgets=screen.children().stream().filter(net.minecraft.client.gui.components.AbstractWidget.class::isInstance).map(net.minecraft.client.gui.components.AbstractWidget.class::cast).toList();
                     for(int i=0;i<widgets.size();i++){
                         var a=widgets.get(i);if(!a.visible)continue;
@@ -482,11 +524,14 @@ public final class FoundationSmoke implements ClientModInitializer {
                 }else if(phase==9 || phase==10){
                     stage="progress-editor-and-preview";
                     screen=phase==9?new ProgressScreen(workspace,timers):new ProgressScreen.Preview(workspace,timers);
+                    if(phase==10){timers.milestones().setScalePercent(150);timers.milestones().setPalette(1);timers.milestones().setOpacityPercent(40);}
                     client.gui.setScreen(screen);
                     if(phase==9 && screen.children().stream().filter(EditBox.class::isInstance).count()!=3)throw new IllegalStateException("Progress editor fields");
                     if(timers.active())throw new IllegalStateException("Editor/preview must not enable timers");
                     phase++;
                 }else if(phase==11){
+                    if(!new dev.unknownnova.core.features.timers.ProgressStyle.Style(150,1,40).equals(TimerHud.lastStyle()))throw new IllegalStateException("Actual preview extraction did not use selected appearance");
+                    timers.milestones().setScalePercent(100);timers.milestones().setPalette(0);timers.milestones().setOpacityPercent(100);
                     testProgressDrag(client);
                     stage="local-profile-screen";
                     screen=new ProfileScreen(workspace,nova.profileFeatures());client.gui.setScreen(screen);
@@ -656,6 +701,9 @@ public final class FoundationSmoke implements ClientModInitializer {
                     var profiles=nova.profileFeatures();screen=ValueReviewScreen.file(workspace,profiles,profiles.prepareSave("ci-native-file-review"));client.gui.setScreen(screen);
                     if(!button(screen,"Speichern bestätigen").active || profiles.list().contains("ci-native-file-review"))throw new IllegalStateException("Save preview wrote before confirmation");
                     System.out.println("UNKNOWN_NOVA_VALUE_TOOLS_SCREEN_PASS: shared wrapped/paginated defaults and file reviews, native settings/profile navigation and read-only two-snapshot comparison; no automatic mutation, physical input/focus not proven");phase++;
+                }else if(phase==43){
+                    testProgressAppearance(client);stage="progress-appearance-native-controls-extraction";
+                    screen=new ProgressScreen.Appearance(workspace,timers);client.gui.setScreen(screen);phase++;
                 }else{
                     stage="no-world-feature-lifecycle";
                     for(String id:IDS){
@@ -710,7 +758,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: nineteen canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
                     System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: nineteen canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, forty-four themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, forty-five themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

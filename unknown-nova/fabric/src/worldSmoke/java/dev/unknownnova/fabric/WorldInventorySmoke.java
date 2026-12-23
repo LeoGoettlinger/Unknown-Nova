@@ -959,6 +959,33 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             world.getServer().runCommand("tp @a 0.5 200 0.5");context.waitFor(client->client.player.blockPosition().equals(new net.minecraft.core.BlockPos(0,200,0)));
         }
     }
+    private void testProgressAppearance(){
+        stage="progress-appearance-live-render-and-both-previews";
+        for(int palette=0;palette<3;palette++){
+            final int chosen=palette,scale=new int[]{50,150,200}[palette],opacity=new int[]{0,40,100}[palette];
+            int before=context.computeOnClient(client->TimerHud.frames());
+            context.runOnClient(client->{var model=nova.timerFeature().milestones();model.setScalePercent(scale);model.setPalette(chosen);model.setOpacityPercent(opacity);});
+            var expected=new dev.unknownnova.core.features.timers.ProgressStyle.Style(scale,chosen,opacity);
+            context.waitFor(client->TimerHud.frames()>before && expected.equals(TimerHud.lastStyle()));
+            context.runOnClient(client->{
+                var model=nova.timerFeature().milestones();var b=model.layout(client.getWindow().getGuiScaledWidth(),client.getWindow().getGuiScaledHeight());
+                check(b.equals(TimerHud.lastBounds()),"actual live progress renderer uses scaled bounded geometry");
+                check(b.width()==Math.min(expected.width(),client.getWindow().getGuiScaledWidth()) && b.height()==Math.min(expected.height(),client.getWindow().getGuiScaledHeight()),"actual live scale clips to viewport");
+                check(model.completed()==3 && model.bases()==7 && nova.timerFeature().active() && !nova.timerFeature().timers().running(0),"appearance leaves manual counters, module and countdown state unchanged");
+            });
+            context.takeScreenshot("nova-progress-style-"+chosen);
+            context.setScreen(()->new ProgressScreen.Preview(new NovaScreen(nova.registry(),nova.timerFeature(),nova.profileFeatures()),nova.timerFeature()));
+            context.waitTicks(2);
+            context.runOnClient(client->{var preview=(ProgressScreen.Preview)client.gui.screen();check(preview.previewBounds().equals(nova.timerFeature().milestones().layout(preview.width,preview.height)),"real dedicated preview shares scaled live geometry");});
+            context.takeScreenshot("nova-progress-style-preview-"+chosen);
+            context.setScreen(()->new HudLayoutScreen(new NovaScreen(nova.registry(),nova.timerFeature(),nova.profileFeatures()),nova.registry()));context.waitTicks(2);
+            context.runOnClient(client->{var shared=(HudLayoutScreen)client.gui.screen();var b=shared.cardBounds("progress-timers");var live=nova.timerFeature().milestones().layout(shared.width,shared.height);check(b.x()==live.x() && b.y()==live.y() && b.width()==live.width() && b.height()==live.height(),"real shared sample uses same scaled placement without activation");});
+            context.takeScreenshot("nova-progress-style-layout-"+chosen);context.setScreen(()->null);
+        }
+        context.runOnClient(client->{var model=nova.timerFeature().milestones();model.setScalePercent(100);model.setPalette(0);model.setOpacityPercent(100);});
+        context.waitFor(client->dev.unknownnova.core.features.timers.ProgressStyle.defaults().equals(TimerHud.lastStyle()));
+        System.out.println("UNKNOWN_NOVA_PROGRESS_APPEARANCE_WORLD_PASS: actual live HUD and both preview extractors at50/150/200 percent, three palettes and0/40/100 panel opacity, viewport clipping, counters/activation/countdown isolation, software screenshots; no physical/DPI/crossplatform/pixel acceptance");
+    }
     private void testProfileUpgrades()throws java.io.IOException{
         stage="explicit-profile-upgrade-live-module-and-timer-isolation";
         String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
@@ -966,9 +993,10 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
         try{
             context.runOnClient(client->{
                 var source=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(nova.profileFeatures().snapshot()));
-                for(String key:List.of("setting.world-info.target-block","setting.world-info.light-extrema","setting.status-hud.survival-status","setting.status-hud.low-food-warning","setting.zoom.transition-millis","setting.status-hud.equipment-durability","setting.status-hud.equipment-warning-percent","setting.tnt-timer.fuse-first","setting.tnt-timer.warning-ticks"))source.remove(key);
+                for(String key:List.of("setting.progress-timers.hud-scale","setting.progress-timers.hud-palette","setting.progress-timers.hud-opacity","setting.world-info.target-block","setting.world-info.light-extrema","setting.status-hud.survival-status","setting.status-hud.low-food-warning","setting.zoom.transition-millis","setting.status-hud.equipment-durability","setting.status-hud.equipment-warning-percent","setting.tnt-timer.fuse-first","setting.tnt-timer.warning-ticks"))source.remove(key);
                 source.remove("setting.auto-tool.creative");source.remove("setting.auto-respawn.only-focused");source.remove("setting.auto-respawn.death-waypoint");source.remove("setting.auto-replenish.empty-hotbar");source.remove("setting.auto-replenish.offhand-stacks");
                 new dev.unknownnova.core.profiles.ProfileStore(root).save("ci-legacy-upgrade",dev.unknownnova.core.profiles.ProfileCodec.encode(source),false);
+                setting("progress-timers","hud-scale",180);setting("progress-timers","hud-palette",2);setting("progress-timers","hud-opacity",30);
                 setting("world-info","target-block",true);setting("world-info","light-extrema",true);setting("status-hud","survival-status",true);setting("status-hud","low-food-warning",10);
                 setting("zoom","transition-millis",500);setting("status-hud","equipment-durability",true);setting("status-hud","equipment-warning-percent",50);setting("tnt-timer","fuse-first",true);setting("tnt-timer","warning-ticks",200);
                 setting("auto-tool","creative",true);setting("auto-respawn","only-focused",false);setting("auto-respawn","death-waypoint",true);setting("auto-replenish","empty-hotbar",true);setting("auto-replenish","offhand-stacks",true);
@@ -988,6 +1016,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.takeScreenshot("nova-explicit-profile-upgrade-defaults");context.clickScreenButton("Neu speichern");
             context.runOnClient(client->{
                 var saved=dev.unknownnova.core.profiles.ProfileCodec.decode(nova.profileFeatures().exportText("ci-upgraded").getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+                check(saved.get("setting.progress-timers.hud-scale").equals("i:100") && saved.get("setting.progress-timers.hud-palette").equals("i:0") && saved.get("setting.progress-timers.hud-opacity").equals("i:100"),"actual appearance upgrade uses built-in style defaults without applying live values");
                 check(saved.get("setting.auto-tool.creative").equals("b:false") && saved.get("setting.auto-respawn.only-focused").equals("b:true"),"actual saved upgrade uses built-in creative/focus defaults, not active session values");
                 check(saved.get("setting.auto-respawn.death-waypoint").equals("b:false"),"actual death-waypoint profile upgrade uses built-in false without activation");
                 check(saved.get("setting.auto-replenish.empty-hotbar").equals("b:false") && saved.get("setting.auto-replenish.offhand-stacks").equals("b:false"),"actual explicit refill upgrade writes built-in false defaults, never live true modes");
@@ -1004,6 +1033,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.setScreen(()->null);
             context.runOnClient(client->{
                 for(String id:List.of("world-info","progress-timers"))if(modules().state(id)==ModuleRegistry.State.ENABLED)modules().disable(id);
+                setting("progress-timers","hud-scale",100);setting("progress-timers","hud-palette",0);setting("progress-timers","hud-opacity",100);
                 setting("world-info","target-block",false);setting("world-info","light-extrema",false);setting("status-hud","survival-status",false);setting("status-hud","low-food-warning",0);
                 setting("zoom","transition-millis",0);setting("status-hud","equipment-durability",false);setting("status-hud","equipment-warning-percent",10);setting("tnt-timer","fuse-first",false);setting("tnt-timer","warning-ticks",0);
                 setting("auto-tool","creative",false);setting("auto-respawn","only-focused",true);setting("auto-respawn","death-waypoint",false);setting("auto-replenish","empty-hotbar",false);setting("auto-replenish","offhand-stacks",false);client.keyboardHandler.setClipboard(clipboard);
@@ -1629,6 +1659,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     check(!nova.timerFeature().timers().running(0),"manual progress never auto-starts countdown");
                 });
                 context.takeScreenshot("nova-progress-world-hud");
+                testProgressAppearance();
                 context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitTicks(2);
                 int hiddenTimerFrames=context.computeOnClient(client->TimerHud.frames());context.waitTicks(4);
                 check(context.computeOnClient(client->TimerHud.frames())==hiddenTimerFrames,"progress HUD inherits F1 gate");

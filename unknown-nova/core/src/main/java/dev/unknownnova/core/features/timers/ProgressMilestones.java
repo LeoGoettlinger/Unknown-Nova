@@ -13,7 +13,14 @@ public final class ProgressMilestones {
     private final Setting<Integer> bases=Setting.integer("bases-found","Funde (manuell)",0,0,MAX_BASES);
     private final Setting<Double> x=Setting.decimal("hud-x","HUD X in %",0,0,100);
     private final Setting<Double> y=Setting.decimal("hud-y","HUD Y in %",0,0,100);
-    public List<Setting<?>> settings(){return List.of(stages,bases,x,y);}
+    private final Setting<Integer> scale=Setting.integer("hud-scale","HUD-Größe in % (50–200)",100,50,200);
+    private final Setting<Integer> palette=Setting.integer("hud-palette","Palette 0=Nova 1=Ozean 2=Sonnenuntergang",0,0,2);
+    private final Setting<Integer> opacity=Setting.integer("hud-opacity","Paneldeckkraft in % (Text bleibt)",100,0,100);
+    public List<Setting<?>> settings(){return List.of(stages,bases,x,y,scale,palette,opacity);}
+    public ProgressStyle.Style appearance(){return new ProgressStyle.Style(scale.value(),palette.value(),opacity.value());}
+    public void setScalePercent(int value){scale.set(value);}
+    public void setPalette(int value){palette.set(value);}
+    public void setOpacityPercent(int value){opacity.set(value);}
     public int completed(){return stages.value();}
     public int bases(){return bases.value();}
     public double xPercent(){return x.value();}
@@ -64,21 +71,25 @@ public final class ProgressMilestones {
      * External edits win; cancel never restores stale values over another editor/profile action.
      */
     public static final class Drag {
-        private final HudPlacement placement;
-        public Drag(ProgressMilestones progress){java.util.Objects.requireNonNull(progress);placement=new HudPlacement(progress.x,progress.y,WIDTH,HEIGHT);}
-        public boolean active(){return placement.active();}
-        public Bounds layout(int width,int height){var b=placement.layout(width,height);return new Bounds(b.x(),b.y(),b.width(),b.height());}
-        public boolean begin(int width,int height,double mouseX,double mouseY){return placement.begin(width,height,mouseX,mouseY);}
+        private final ProgressMilestones progress;private HudPlacement placement;private long scaleRevision=-1;
+        public Drag(ProgressMilestones progress){this.progress=java.util.Objects.requireNonNull(progress);geometryCurrent();}
+        private boolean geometryCurrent(){
+            long current=progress.scale.revision();if(current==scaleRevision)return true;
+            if(placement!=null)placement.cancel();var style=progress.appearance();placement=new HudPlacement(progress.x,progress.y,style.width(),style.height());scaleRevision=current;return false;
+        }
+        public boolean active(){geometryCurrent();return placement.active();}
+        public Bounds layout(int width,int height){geometryCurrent();var b=placement.layout(width,height);return new Bounds(b.x(),b.y(),b.width(),b.height());}
+        public boolean begin(int width,int height,double mouseX,double mouseY){geometryCurrent();return placement.begin(width,height,mouseX,mouseY);}
         public boolean move(int width,int height,double mouseX,double mouseY){return move(width,height,mouseX,mouseY,false);}
-        public boolean move(int width,int height,double mouseX,double mouseY,boolean snap){return placement.move(width,height,mouseX,mouseY,snap);}
+        public boolean move(int width,int height,double mouseX,double mouseY,boolean snap){return geometryCurrent() && placement.move(width,height,mouseX,mouseY,snap);}
         public boolean finish(int width,int height,double mouseX,double mouseY){return finish(width,height,mouseX,mouseY,false);}
-        public boolean finish(int width,int height,double mouseX,double mouseY,boolean snap){return placement.finish(width,height,mouseX,mouseY,snap);}
+        public boolean finish(int width,int height,double mouseX,double mouseY,boolean snap){return geometryCurrent() && placement.finish(width,height,mouseX,mouseY,snap);}
         public void cancel(){placement.cancel();}
     }
     public Bounds layout(int screenWidth,int screenHeight){
         if(screenWidth<1 || screenHeight<1)throw new IllegalArgumentException("Empty viewport");
         // Fit panel geometry even in tiny windows. Content is clipped by the renderer.
-        int w=Math.min(WIDTH,screenWidth),h=Math.min(HEIGHT,screenHeight);
+        var style=appearance();int w=Math.min(style.width(),screenWidth),h=Math.min(style.height(),screenHeight);
         int marginX=Math.min(MARGIN,(screenWidth-w)/2),marginY=Math.min(MARGIN,(screenHeight-h)/2);
         int travelX=screenWidth-w-2*marginX,travelY=screenHeight-h-2*marginY;
         return new Bounds(marginX+(int)Math.round(travelX*xPercent()/100),marginY+(int)Math.round(travelY*yPercent()/100),w,h);

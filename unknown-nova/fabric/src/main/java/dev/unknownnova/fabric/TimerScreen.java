@@ -78,7 +78,8 @@ final class TimerScreen extends Screen {
     }
     private void tools(int x){
         long generation=viewGeneration;int index=selected;
-        addRenderableWidget(Button.builder(Component.literal("Timer wählen: "+(selected+1)),b->{discard();selected=(selected+1)%CountdownTimers.COUNT;rebuildWidgets();}).bounds(x,35,300,20).build());
+        addRenderableWidget(Button.builder(Component.literal("Timer wählen: "+(selected+1)),b->{discard();selected=(selected+1)%CountdownTimers.COUNT;rebuildWidgets();}).bounds(x,35,184,20).build());
+        addRenderableWidget(Button.builder(Component.literal("Darstellung"),b->minecraft.gui.setScreen(new ProgressScreen.Appearance(this,feature))).bounds(x+188,35,112,20).build());
         for(int direction:new int[]{-1,1})addRenderableWidget(Button.builder(Component.literal(direction<0?"−60 s Restzeit":"+60 s Restzeit"),b->{
             if(generation!=viewGeneration || !minecraft.isWindowActive() || minecraft.gui.screen()!=this)return;discard();
             feature.timers().adjustRemainingSeconds(index,direction*60);notice="Nur Restzeit korrigiert · kein Start · Vorgabe unverändert";

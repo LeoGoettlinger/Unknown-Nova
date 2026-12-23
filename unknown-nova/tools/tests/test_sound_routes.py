@@ -28,5 +28,5 @@ class SoundRoutingContracts(unittest.TestCase):
         self.assertNotIn('nova.soundFeatures().onPlaySound(',world)
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
         self.assertIn('UNKNOWN_NOVA_SOUND_RULES_SCREEN_PASS',native)
-        self.assertIn('forty-four themed screens',native)
+        self.assertIn('forty-five themed screens',native)
 if __name__=='__main__':unittest.main()

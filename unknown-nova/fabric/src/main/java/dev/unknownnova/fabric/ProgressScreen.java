@@ -28,6 +28,7 @@ final class ProgressScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Position zurücksetzen"),b->{module.milestones().resetPosition();rebuildWidgets();notice="HUD-Position zurückgesetzt, andere Werte unverändert.";}).bounds(x,top+4*step,200,20).build());
         addRenderableWidget(Button.builder(Component.literal("Vorschau"),b->minecraft.gui.setScreen(new Preview(this,module))).bounds(x+204,top+4*step,96,20).build());
         addRenderableWidget(Button.builder(Component.literal("Zurück"),b->onClose()).bounds(x,height-28,90,20).build());
+        addRenderableWidget(Button.builder(Component.literal("Darstellung"),b->minecraft.gui.setScreen(new Appearance(this,module))).bounds(x+94,height-28,120,20).build());
     }
     private int stageTop(){return height<240?40:52;}
     private int rowStep(){return Math.max(20,Math.min(38,(height-stageTop()-76)/4));}
@@ -50,6 +51,37 @@ final class ProgressScreen extends Screen {
     }
     @Override public void onClose(){minecraft.gui.setScreen(back);}
     @Override public boolean isPauseScreen(){return false;}
+    /** All appearance controls stay available while disabled; no activation or timer writes. */
+    static final class Appearance extends Screen {
+        private final Screen back;private final ProgressTimerModule module;
+        private String notice="Nur Darstellung · Profile ausdrücklich speichern";
+        Appearance(Screen back,ProgressTimerModule module){super(Component.literal("Unknown Nova · Progress Darstellung"));this.back=back;this.module=module;}
+        private int left(){return Math.max(8,(width-300)/2);}
+        private int top(){return height<240?40:58;}
+        private String palette(){return "Palette: "+new String[]{"Nova","Ozean","Abend"}[module.milestones().appearance().palette()];}
+        @Override protected void init(){
+            int x=left(),y=top();var model=module.milestones();
+            number(x,y,"HUD-Größe 50–200 %",model.appearance().scalePercent(),model::setScalePercent);
+            addRenderableWidget(Button.builder(Component.literal(palette()),b->{model.setPalette((model.appearance().palette()+1)%3);b.setMessage(Component.literal(palette()));notice="Akzente geändert · Textfarbe bleibt unverändert";}).bounds(x+140,y+32,160,20).build());
+            number(x,y+64,"Paneldeckkraft 0–100 %",model.appearance().opacityPercent(),model::setOpacityPercent);
+            addRenderableWidget(Button.builder(Component.literal("Zurück"),b->onClose()).bounds(x,height-28,90,20).build());
+            addRenderableWidget(Button.builder(Component.literal("Vorschau"),b->minecraft.gui.setScreen(new Preview(this,module))).bounds(x+204,height-28,96,20).build());
+        }
+        private void number(int x,int y,String title,int value,java.util.function.IntConsumer setter){
+            EditBox box=addRenderableWidget(new EditBox(font,x+164,y,64,20,Component.literal(title)));box.setMaxLength(8);box.setValue(Integer.toString(value));
+            addRenderableWidget(Button.builder(Component.literal("Setzen"),b->{try{setter.accept(Integer.parseInt(box.getValue()));notice="Darstellung geändert · Timer und Zähler unverändert";}catch(IllegalArgumentException invalid){notice="Ungültiger Wert · bisherige Darstellung bleibt";}}).bounds(x+232,y,68,20).build());
+        }
+        @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta){
+            g.fill(0,0,width,height,0xcc0e0d15);NovaTheme.rounded(g,6,6,width-12,height-12,8,NovaTheme.PANEL);
+            int x=left(),y=top();g.text(font,"UNKNOWN NOVA / DARSTELLUNG",x,15,NovaTheme.TEXT);
+            g.text(font,"HUD-Größe 50–200 %",x,y+6,NovaTheme.TEXT);g.text(font,"Akzentfarben",x,y+38,NovaTheme.TEXT);g.text(font,"Deckkraft 0–100 %",x,y+70,NovaTheme.TEXT);
+            g.text(font,font.plainSubstrByWidth("Nur Panelhintergrund · Text und Balken bleiben lesbar",width-16),8,height-66,NovaTheme.MUTED);
+            g.text(font,font.plainSubstrByWidth(notice,width-16),8,height-44,NovaTheme.MUTED);
+            NovaTheme.prepare(children());super.extractRenderState(g,mx,my,delta);NovaTheme.buttons(g,font,children());
+        }
+        @Override public void onClose(){minecraft.gui.setScreen(back);}
+        @Override public boolean isPauseScreen(){return false;}
+    }
     static final class Preview extends Screen {
         private final Screen back;private final ProgressTimerModule module;
         private final ProgressMilestones.Drag drag;

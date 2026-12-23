@@ -6,8 +6,8 @@ ROOT=Path(__file__).resolve().parents[2]
 class ProgressDragContracts(unittest.TestCase):
     def test_drag_reuses_existing_normalized_profile_fields_and_never_activates(self):
         model=(ROOT/'core/src/main/java/dev/unknownnova/core/features/timers/ProgressMilestones.java').read_text()
-        self.assertEqual(model.count('=Setting.'),4)
-        for token in ['"hud-x"','"hud-y"','class Drag','positionAt(', 'tx==0 || left==bounds.x()', 'new HudPlacement(progress.x,progress.y,WIDTH,HEIGHT)','placement.move(width,height','placement.cancel()']:
+        self.assertEqual(model.count('=Setting.'),7)
+        for token in ['"hud-x"','"hud-y"','class Drag','positionAt(', 'tx==0 || left==bounds.x()', 'new HudPlacement(progress.x,progress.y,style.width(),style.height())','placement.move(width,height','placement.cancel()']:
             self.assertIn(token,model)
         screen=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/ProgressScreen.java').read_text()
         for token in ['boolean mouseClicked(MouseButtonEvent','boolean mouseDragged(MouseButtonEvent','boolean mouseReleased(MouseButtonEvent','event.button()==0','void removed(){drag.cancel()','void onClose(){drag.cancel()','!minecraft.isWindowActive()','TimerHud.draw(g,module,bounds)']:
@@ -30,8 +30,8 @@ class ProgressDragContracts(unittest.TestCase):
 
     def test_precision_uses_platform_key_semantics_and_unchanged_profile_layout(self):
         model=(ROOT/'core/src/main/java/dev/unknownnova/core/features/timers/ProgressMilestones.java').read_text()
-        self.assertEqual(model.count('=Setting.'),4)
-        for token in ['snapPercent(', 'Math.min(6,travel/4d)', 'travel*(percent/100d)', 'return placement.finish(', 'public void nudge(']:self.assertIn(token,model)
+        self.assertEqual(model.count('=Setting.'),7)
+        for token in ['snapPercent(', 'Math.min(6,travel/4d)', 'travel*(percent/100d)', 'geometryCurrent() && placement.finish(', 'public void nudge(']:self.assertIn(token,model)
         screen=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/ProgressScreen.java').read_text()
         for token in ['boolean keyPressed(KeyEvent event)', 'event.isLeft()', 'event.isRight()', 'event.isUp()', 'event.isDown()', 'event.hasShiftDown()?10:1', 'if(!drag.active())', '!event.hasControlDown() && !event.hasAltDown()']:self.assertIn(token,screen)
         smoke=(ROOT/'fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()

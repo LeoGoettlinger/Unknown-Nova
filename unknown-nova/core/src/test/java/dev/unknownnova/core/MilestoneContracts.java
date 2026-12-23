@@ -57,7 +57,7 @@ public final class MilestoneContracts {
         check(failed.get() instanceof IllegalStateException && !drag.active());
         var timers=new CountdownTimers();var module=new ProgressTimerModule(timers);var model=module.milestones();var gesture=new ProgressMilestones.Drag(model);
         check(gesture.begin(480,300,5,5));gesture.finish(480,300,300,200);
-        check(!module.active() && !timers.running(0) && timers.durationSeconds(0)==3600 && module.definition().settings().size()==4);
+        check(!module.active() && !timers.running(0) && timers.durationSeconds(0)==3600 && module.definition().settings().size()==7);
     }
     private static void snapAndNudgeContracts(){
         var state=new ProgressMilestones();state.setCompleted(2);state.setBases(19);
@@ -92,10 +92,54 @@ public final class MilestoneContracts {
             state.nudge(w,h,10,10);var nudged=state.layout(w,h);
             check(nudged.x()>=0 && nudged.y()>=0 && (long)nudged.x()+nudged.width()<=w && (long)nudged.y()+nudged.height()<=h);
         }
-        check(state.completed()==2 && state.bases()==19 && state.settings().size()==4);
+        check(state.completed()==2 && state.bases()==19 && state.settings().size()==7);
+    }
+    private static void appearanceContracts(){
+        var defaults=ProgressStyle.defaults();
+        check(defaults.width()==216 && defaults.height()==124 && defaults.scale()==1f);
+        check(defaults.background()==0xf21f162b && defaults.stageColor()==0xffb694ec && defaults.barColor()==0xffe879b9);
+        for(int n:new int[]{Integer.MIN_VALUE,49,201,Integer.MAX_VALUE})rejects(()->new ProgressStyle.Style(n,0,100));
+        for(int n:new int[]{-1,3,Integer.MAX_VALUE})rejects(()->new ProgressStyle.Style(100,n,100));
+        for(int n:new int[]{-1,101,Integer.MAX_VALUE})rejects(()->new ProgressStyle.Style(100,0,n));
+        var state=new ProgressMilestones();state.setCompleted(2);state.setBases(71);state.setXPercent(37.7);state.setYPercent(62.3);
+        var drag=new ProgressMilestones.Drag(state);
+        for(int scale=50;scale<=200;scale++){
+            state.setScalePercent(scale);
+            for(int palette=0;palette<3;palette++)for(int opacity=0;opacity<=100;opacity++){
+                var style=new ProgressStyle.Style(scale,palette,opacity);
+                check(style.width()==(int)Math.ceil(216*scale/100d) && style.height()==(int)Math.ceil(124*scale/100d));
+                check((style.background()>>>24)==(242*opacity+50)/100 && (style.background()&0xffffff)==0x1f162b);
+                check(style.stageColor()==new ProgressStyle.Style(100,palette,100).stageColor() && style.barColor()==new ProgressStyle.Style(100,palette,100).barColor());
+                check((style.stageColor()>>>24)==255 && (style.barColor()>>>24)==255);
+            }
+            for(int w:new int[]{1,108,215,216,320,480,1920,Integer.MAX_VALUE})for(int h:new int[]{1,62,123,124,240,300,1080,Integer.MAX_VALUE}){
+                var bounds=state.layout(w,h);check(bounds.equals(drag.layout(w,h)));
+                check(bounds.width()==Math.min(w,state.appearance().width()) && bounds.height()==Math.min(h,state.appearance().height()));
+                check(bounds.x()>=0 && bounds.y()>=0 && (long)bounds.x()+bounds.width()<=w && (long)bounds.y()+bounds.height()<=h);
+                check(drag.begin(w,h,bounds.x(),bounds.y()));check(drag.finish(w,h,bounds.x(),bounds.y()));
+                check(state.xPercent()==37.7 && state.yPercent()==62.3); // scaled click-only is exact, including clipped viewports
+            }
+        }
+        for(int scale:new int[]{50,100,200}){
+            state.setScalePercent(scale);var b=state.layout(960,540);
+            check(!drag.begin(960,540,b.x()+b.width(),b.y()));check(!drag.begin(960,540,b.x(),b.y()+b.height()));
+            check(drag.begin(960,540,b.x()+5,b.y()+5));check(drag.move(960,540,500,300));
+            state.setScalePercent(scale==200?50:200);state.setScalePercent(scale); // scale ABA invalidates deferred geometry
+            check(!drag.finish(960,540,600,400) && !drag.active());
+            check(state.xPercent()==37.7 && state.yPercent()==62.3 && drag.layout(960,540).equals(state.layout(960,540)));
+            check(drag.begin(960,540,b.x()+5,b.y()+5));state.setPalette((state.appearance().palette()+1)%3);state.setOpacityPercent(0);
+            check(drag.finish(960,540,b.x()+5,b.y()+5)); // paint-only edits do not invalidate geometry
+        }
+        rejects(()->state.setScalePercent(49));rejects(()->state.setPalette(3));rejects(()->state.setOpacityPercent(101));
+        check(state.completed()==2 && state.bases()==71 && state.settings().size()==7);
+        var now=new AtomicLong();var clocks=new CountdownTimers(now::get);var module=new ProgressTimerModule(clocks);var registry=new ModuleRegistry();registry.register(module);
+        registry.enable(ProgressTimerModule.ID);module.start(0);now.addAndGet(1_000_000_000L);long remaining=clocks.remainingMillis(0);
+        module.milestones().setScalePercent(50);module.milestones().setPalette(2);module.milestones().setOpacityPercent(0);
+        check(module.active() && clocks.running(0) && clocks.remainingMillis(0)==remaining && clocks.durationSeconds(0)==3600);
+        registry.close();
     }
     public static void main(String[] args)throws Exception{
-        dragContracts();snapAndNudgeContracts();
+        dragContracts();snapAndNudgeContracts();appearanceContracts();
         var state=new ProgressMilestones();
         check(state.completed()==0 && state.bases()==0 && state.xPercent()==0 && state.yPercent()==0);
         for(int n=0;n<=3;n++){
@@ -120,7 +164,7 @@ public final class MilestoneContracts {
         state.setXPercent(100);state.setYPercent(100);state.resetPosition();
         check(state.xPercent()==0 && state.yPercent()==0 && state.completed()==3 && state.bases()==999999);
         var now=new AtomicLong();var timers=new CountdownTimers(now::get);var module=new ProgressTimerModule(timers);var registry=new ModuleRegistry();registry.register(module);
-        check(module.definition().settings().size()==4 && !module.active());
+        check(module.definition().settings().size()==7 && !module.active());
         module.milestones().setCompleted(2);module.milestones().setBases(7);
         check(!timers.running(0) && timers.durationSeconds(0)==3600);
         registry.enable(ProgressTimerModule.ID);module.start(0);now.addAndGet(1000000000);

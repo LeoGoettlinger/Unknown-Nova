@@ -13,7 +13,7 @@ CONTRACTS = ['CoreContracts', 'TimerContracts', 'CombinedContracts', 'VisualCont
 FLAGS = ['source', 'core', 'fabric', 'runtime', 'runtime_world', 'distribution', 'world', 'ui', 'native', 'availability', 'policy']
 FEATURE_CONTRACTS = {
     'CountdownDuration.java': 'TimerContracts', 'ProgressTimerModule.java': 'TimerContracts',
-    'CountdownTimers.java': 'TimerContracts', 'ProgressMilestones.java': 'MilestoneContracts',
+    'CountdownTimers.java': 'TimerContracts', 'ProgressMilestones.java': 'MilestoneContracts', 'ProgressStyle.java': 'MilestoneContracts',
     'FeatureRules.java': 'CombinedContracts', 'RespawnHistory.java': 'CombinedContracts', 'InventoryRules.java': 'InventoryContracts',
     'VisualRules.java': 'VisualContracts', 'ViewRules.java': 'ViewContracts', 'HudRules.java': 'ViewContracts', 'HudPlacement.java': 'ViewContracts', 'HudAlignment.java': 'ViewContracts',
     'SoundRoutes.java': 'SoundContracts', 'SessionExchange.java': 'SoundContracts', 'SoundHistory.java': 'SoundContracts', 'LightSurvey.java': 'EnvironmentContracts',
@@ -58,7 +58,7 @@ def select(paths, full=False, reason='changed paths'):
                     contracts.update(['ViewContracts','MilestoneContracts','ProfileContracts'])  # progress Drag shares placement/layout
                 if name in ('ObservationRules.java', 'HudRules.java', 'ViewRules.java', 'HudPlacement.java'):
                     contracts.add('ProfileContracts')  # new canonical settings/favorite keys
-                if name in ('CountdownTimers.java', 'ProgressTimerModule.java', 'ProgressMilestones.java'):
+                if name in ('CountdownTimers.java', 'ProgressTimerModule.java', 'ProgressMilestones.java', 'ProgressStyle.java'):
                     contracts.update(['TimerContracts', 'MilestoneContracts', 'ProfileContracts'])
             else:
                 contracts.update(CONTRACTS)  # registry/settings/lifecycle or an unmapped new feature

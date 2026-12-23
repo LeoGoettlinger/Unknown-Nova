@@ -25,6 +25,7 @@ public final class ProfileManager {
     }
     /** Explicit additive compatibility only; never arbitrary missing keys/modules or donor imports. */
     private static final Set<String> ADDITIVE_KEYS=Set.of(
+        "setting.progress-timers.hud-scale","setting.progress-timers.hud-palette","setting.progress-timers.hud-opacity",
         "setting.world-info.target-block","setting.world-info.light-extrema","setting.status-hud.survival-status","setting.status-hud.low-food-warning",
         "setting.zoom.transition-millis","setting.status-hud.equipment-durability","setting.status-hud.equipment-warning-percent",
         "setting.tnt-timer.fuse-first","setting.tnt-timer.warning-ticks",

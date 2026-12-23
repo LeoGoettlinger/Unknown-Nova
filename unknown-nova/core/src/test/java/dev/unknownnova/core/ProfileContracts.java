@@ -130,8 +130,9 @@ public final class ProfileContracts {
         var targetBlock=Setting.flag("target-block","Target",false);var extrema=Setting.flag("light-extrema","Extrema",false);
         fixture.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("world-info","Info","Info",Category.VISUAL,List.of(targetBlock,extrema));}});
         var defaults=ProfileCodec.decode(manager.snapshot());
-        var optional=new java.util.TreeSet<String>();for(String key:defaults.keySet())if(key.startsWith("setting.sound-detector.") && !key.endsWith(".range") || key.startsWith("setting.amethyst-scanner.") || key.equals("setting.auto-tool.creative") || key.equals("setting.auto-respawn.only-focused") || key.equals("setting.auto-respawn.death-waypoint") || key.startsWith("setting.hud-privacy.") || key.startsWith("setting.auto-replenish.") || key.startsWith("setting.zoom.") || key.startsWith("setting.status-hud.") || key.startsWith("setting.tnt-timer.") || key.startsWith("setting.world-info."))optional.add(key);
-        check(optional.size()==31);
+        var optional=new java.util.TreeSet<String>();for(String key:defaults.keySet())if(key.startsWith("setting.sound-detector.") && !key.endsWith(".range") || key.startsWith("setting.amethyst-scanner.") || key.equals("setting.auto-tool.creative") || key.equals("setting.auto-respawn.only-focused") || key.equals("setting.auto-respawn.death-waypoint") || key.startsWith("setting.hud-privacy.") || key.startsWith("setting.auto-replenish.") || key.startsWith("setting.zoom.") || key.startsWith("setting.status-hud.") || key.startsWith("setting.tnt-timer.") || key.startsWith("setting.world-info.") || Set.of("setting.progress-timers.hud-scale","setting.progress-timers.hud-palette","setting.progress-timers.hud-opacity").contains(key))optional.add(key);
+        check(optional.size()==34);
+        fixture.timers.milestones().setScalePercent(180);fixture.timers.milestones().setPalette(2);fixture.timers.milestones().setOpacityPercent(30);
         targetBlock.set(true);extrema.set(true);survival.set(true);lowFood.set(10);
         zoomMillis.set(500);equipment.set(true);equipmentWarning.set(50);fuseFirst.set(true);fuseWarning.set(200);
         death.set(true);emptyHotbar.set(true);offhand.set(true);storage.set(true);ores.set(true);spawners.set(true);hud.set(false);x.set(12d);rows.set(6);buds.set(true);focused.set(false);chat.set(false);boss.set(false);messages.set(false);nova.set(false);fixture.flag.set(true);var current=manager.snapshot();
@@ -143,6 +144,22 @@ public final class ProfileContracts {
             var staged=manager.prepareUpgrade(text);check(staged.additions().equals(List.of(new ProfileManager.Addition(key,defaults.get(key)))));
             check(Arrays.equals(current,manager.snapshot()) && !Files.exists(temp.resolve("profile-upgrades")));
         }
+        var styleKeys=List.of("setting.progress-timers.hud-scale","setting.progress-timers.hud-palette","setting.progress-timers.hud-opacity");
+        for(int mask=1;mask<8;mask++){
+            var legacy=new TreeMap<>(defaults);for(int n=0;n<3;n++)if((mask&(1<<n))!=0)legacy.remove(styleKeys.get(n));
+            byte[] encoded=ProfileCodec.encode(legacy);rejects(()->manager.apply(encoded));rejects(()->manager.prepareImport(new String(encoded,java.nio.charset.StandardCharsets.US_ASCII)));
+            var review=manager.prepareUpgrade(new String(encoded,java.nio.charset.StandardCharsets.US_ASCII));check(review.additions().size()==Integer.bitCount(mask));
+            for(var addition:review.additions())check(addition.encodedDefault().equals(defaults.get(addition.key())));
+            check(Arrays.equals(current,manager.snapshot()));
+        }
+        for(int n=0;n<3;n++)for(String bad:List.of("i:-1",n==0?"i:201":n==1?"i:3":"i:101","d:100.0","b:true")){
+            var invalid=new TreeMap<>(defaults);invalid.put(styleKeys.get(n),bad);byte[] encoded=ProfileCodec.encode(invalid);
+            rejects(()->manager.apply(encoded));rejects(()->manager.prepareImport(new String(encoded,java.nio.charset.StandardCharsets.US_ASCII)));check(Arrays.equals(current,manager.snapshot()));
+            invalid.remove("setting.world-info.target-block");rejects(()->manager.prepareUpgrade(new String(ProfileCodec.encode(invalid),java.nio.charset.StandardCharsets.US_ASCII)));
+        }
+        manager.save("appearance",false);fixture.timers.milestones().setScalePercent(50);fixture.timers.milestones().setPalette(0);fixture.timers.milestones().setOpacityPercent(0);
+        manager.load("appearance");check(Arrays.equals(current,manager.snapshot()) && fixture.timers.milestones().appearance().equals(new ProgressStyle.Style(180,2,30)));
+        check(!fixture.timers.active() && !fixture.timers.timers().running(0));
         // Every nonempty combination of the three new scanner additions remains
         // explicit; current true selectors must never become compatibility defaults.
         var scannerKeys=List.of("setting.amethyst-scanner.storage","setting.amethyst-scanner.ores","setting.amethyst-scanner.spawners");
@@ -174,7 +191,7 @@ public final class ProfileContracts {
         }
         var old=new java.util.TreeMap<>(defaults);optional.forEach(old::remove);old.put("setting.example.count","i:9");old.put("favorite.auto-tool","b:true");
         String text=new String(ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);var staged=manager.prepareUpgrade(text);
-        check(staged.additions().size()==31);
+        check(staged.additions().size()==34);
         try{staged.additions().clear();throw new AssertionError("Mutable additions");}catch(UnsupportedOperationException expectedImmutable){checks++;}
         check(Arrays.equals(current,manager.snapshot()));
         manager.writeTransfer("upgraded",staged);var expected=new java.util.TreeMap<>(old);for(var addition:staged.additions())expected.put(addition.key(),addition.encodedDefault());

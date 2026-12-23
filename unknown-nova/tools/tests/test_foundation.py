@@ -281,7 +281,7 @@ class MilestoneFeatureContracts(unittest.TestCase):
         for token in ['MAX_BASES=999999','STAGES=3','Math.round(travelX*xPercent()/100)','Math.round(travelY*yPercent()/100)']:
             self.assertIn(token,state)
         hud=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/TimerHud.java').read_text()
-        for token in ['VanillaHudElements.CHAT','g.enableScissor(','finally{g.disableScissor();}','module.timers().formatted(i)','Funde: ']:
+        for token in ['VanillaHudElements.CHAT','g.enableScissor(','finally{g.pose().popMatrix();g.disableScissor();}','module.timers().formatted(i)','Funde: ']:
             self.assertIn(token,hud)
         screen=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/ProgressScreen.java').read_text()
         for token in ['ClientConfig','ProgressBarShader','textures/','Files.','setCompleted(3)','modules.enable','feature.start']:
@@ -291,7 +291,7 @@ class MilestoneFeatureContracts(unittest.TestCase):
 
     def test_editor_preview_and_live_hud_are_in_opt_in_probes(self):
         smoke=(ROOT/'fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['new ProgressScreen(workspace,timers)','new ProgressScreen.Preview(workspace,timers)','forty-four themed screens']:
+        for token in ['new ProgressScreen(workspace,timers)','new ProgressScreen.Preview(workspace,timers)','forty-five themed screens']:
             self.assertIn(token,smoke)
         world=(ROOT/'fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['context.clickScreenButton("Fortschritt")','editor never activates or starts timer','invalid editor counter preserves previous value','preview leaves module disabled','position reset preserves manual progress','actual progress HUD bounds in viewport','progress HUD inherits F1 gate','disabled progress HUD stops extraction','manual progress remains session-only across disconnect']:
