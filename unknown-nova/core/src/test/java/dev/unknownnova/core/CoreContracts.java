@@ -64,8 +64,48 @@ public final class CoreContracts {
         invalid.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("invalid","Invalid","Dynamic predicate fixture",Category.UTILITY,List.of(first,second));}});first.set(true);second.set(2);var strict=SettingsReset.prepare(invalid,"invalid");accepts[0]=false;rejects(strict::apply);check(first.value() && second.value()==2 && !strict.apply());
         var faulty=new ModuleRegistry();faulty.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("faulty","Faulty","Fixture",Category.UTILITY,List.of());}public void onEnable(ModuleScope scope){throw new IllegalStateException("private");}});faulty.enable("faulty");var fault=SettingsReset.prepare(faulty,"faulty");check(!fault.allowed());rejects(fault::apply);check(faulty.state("faulty")==ModuleRegistry.State.FAULTED);
     }
+    private static BindingCatalog.Entry binding(String id,String module,String title,String token,boolean bound){return new BindingCatalog.Entry(id,module,title,token,token,bound);}
+    private static void bindingCatalogContracts()throws Exception{
+        var model=new BindingCatalog();var a=binding("0:module.a","alpha","Kamera Größe","keyboard:f8",true);
+        var b=binding("1:module.b","beta","Beta","keyboard:f8",true);var c=binding("2:module.c","gamma","Gamma","unknown",false);
+        var external=binding("3:key.vanilla",null,"Vanilla Aktion","keyboard:f8",true);
+        var mouse=binding("4:key.mouse",null,"Same label, other type","mouse:f8",true);
+        var upper=binding("5:key.upper",null,"Case sensitive token","keyboard:F8",true);
+        var source=new ArrayList<>(List.of(a,b,c,external,mouse,upper));check(model.update(source));long revision=model.revision();source.clear();check(model.entries().size()==6);
+        check(!model.update(model.entries()) && model.revision()==revision);check(model.conflicts("alpha").equals(List.of(b,external)) && model.conflicts("beta").equals(List.of(a,external)) && model.conflicts("gamma").isEmpty());
+        check(model.find("",BindingCatalog.Filter.ALL).equals(List.of(a,b,c)));check(model.find("",BindingCatalog.Filter.CONFLICTS).equals(List.of(a,b)));
+        check(model.find("",BindingCatalog.Filter.BOUND).equals(List.of(a,b)));check(model.find("",BindingCatalog.Filter.UNBOUND).equals(List.of(c)));
+        check(model.find("GROSSE kamera",BindingCatalog.Filter.ALL).equals(List.of(a)));check(model.find("alpha f8",BindingCatalog.Filter.CONFLICTS).equals(List.of(a)));
+        check(model.find("Vanilla Aktion",BindingCatalog.Filter.ALL).isEmpty());check(model.find("unknown",BindingCatalog.Filter.UNBOUND).equals(List.of(c)));
+        rejects(()->model.entries().clear());rejects(()->model.conflicts("alpha").clear());rejects(()->model.find("",BindingCatalog.Filter.ALL).clear());
+        rejects(()->model.find(null,BindingCatalog.Filter.ALL));rejects(()->model.find("x".repeat(129),BindingCatalog.Filter.ALL));rejects(()->model.find("\n",BindingCatalog.Filter.ALL));rejects(()->model.find("",null));
+        rejects(()->model.prepareUnbind("gamma"));rejects(()->model.prepareUnbind("missing"));rejects(()->model.conflicts("missing"));
+        var plan=model.prepareUnbind("alpha");check(plan.current() && plan.entry().equals(a));var other=model.prepareUnbind("beta");
+        var foreign=new BindingCatalog();foreign.update(model.entries());rejects(()->foreign.consume(plan));rejects(()->model.consume(null));check(plan.current());
+        check(model.consume(plan) && !model.consume(plan) && !plan.current() && !other.current());check(model.entries().equals(List.of(a,b,c,external,mouse,upper))); // authorization never assigns platform keys
+        var aba=model.prepareUnbind("alpha");model.update(List.of(a,c,external,mouse,upper));model.update(List.of(a,b,c,external,mouse,upper));check(!aba.current() && !model.consume(aba));
+        var fresh=model.prepareUnbind("alpha");check(model.consume(fresh));
+        long before=model.revision();var captured=model.entries();rejects(()->model.update(List.of(a,a)));rejects(()->model.update(List.of(a,binding("unique","alpha","Duplicate module","x",true))));rejects(()->model.update(null));
+        rejects(()->model.update(Collections.nCopies(BindingCatalog.LIMIT+1,a)));check(model.revision()==before && model.entries().equals(captured));
+        rejects(()->binding("",null,"Title","token",true));rejects(()->binding("id","INVALID","Title","token",true));rejects(()->binding("id",null,null,"token",true));
+        var error=new AtomicReference<Throwable>();var threadPlan=model.prepareUnbind("alpha");var worker=new Thread(()->{try{model.consume(threadPlan);}catch(Throwable failure){error.set(failure);}});worker.start();worker.join();check(error.get() instanceof IllegalStateException && threadPlan.current());
+        // Exhaustive generated key/type/bound combinations; unknown assignments never conflict.
+        for(int mask=0;mask<4096;mask++){
+            var catalog=new BindingCatalog();var entries=new ArrayList<BindingCatalog.Entry>();
+            for(int n=0;n<6;n++){int value=mask>>(n*2)&3;entries.add(binding("id"+n,n<3?"module-"+n:null,"Entry "+n,value==3?"mouse:1":"keyboard:"+(value%2),value!=2));}
+            catalog.update(entries);
+            for(int n=0;n<3;n++){
+                var selected=entries.get(n);var expected=new ArrayList<BindingCatalog.Entry>();for(var e:entries)if(e!=selected && selected.bound() && e.bound() && selected.token().equals(e.token()))expected.add(e);
+                check(catalog.conflicts(selected.moduleId()).equals(expected));
+                for(var filter:BindingCatalog.Filter.values()){
+                    var view=catalog.find("",filter);boolean include=switch(filter){case ALL->true;case CONFLICTS->!expected.isEmpty();case BOUND->selected.bound();case UNBOUND->!selected.bound();};check(view.contains(selected)==include);
+                }
+            }
+        }
+        var full=new BindingCatalog();var all=new ArrayList<BindingCatalog.Entry>();for(int n=0;n<BindingCatalog.LIMIT;n++)all.add(binding("id"+n,n==0?"only":null,"Title","shared",true));full.update(all);check(full.conflicts("only").size()==BindingCatalog.LIMIT-1);
+    }
     public static void main(String[] args) throws Exception {
-        workspaceAndPresses();resetContracts();
+        workspaceAndPresses();resetContracts();bindingCatalogContracts();
         var registry = new ModuleRegistry(); var first = new Probe("first"); var second = new Probe("second");
         registry.register(first); registry.register(second); rejects(() -> registry.register(new Probe("first")));
         check(registry.state("first") == ModuleRegistry.State.DISABLED); registry.tick(); check(first.ticks == 0);

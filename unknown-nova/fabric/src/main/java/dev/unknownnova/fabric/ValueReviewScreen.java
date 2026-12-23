@@ -51,6 +51,25 @@ final class ValueReviewScreen extends Screen {
         if(comparison.differences().isEmpty())rows.add("Identische validierte Profilwerte.");
         return new ValueReviewScreen(back,"Nova · Profilvergleich",rows,"Nur lesen · kein Laden, Kopieren oder Speichern",null,()->true,()->false,null);
     }
+    static ValueReviewScreen bindingConflicts(Screen back,BindingCatalog.Entry selected,List<BindingCatalog.Entry> peers){
+        var rows=new ArrayList<String>();rows.add(selected.title()+" ["+selected.moduleId()+"]");
+        rows.add("Taste: "+selected.keyLabel()+" · Token: "+selected.token());
+        rows.add(peers.size()+" andere Belegungen mit exakt gleichem Plattform-Token");
+        for(var peer:peers){rows.add(peer.title()+" ["+peer.id()+"]");rows.add(peer.keyLabel()+" · "+peer.token());}
+        if(peers.isEmpty())rows.add("Kein exakter Konflikt im erfassten Vanilla-Belegungsbestand.");
+        rows.add("Erfasste Metadaten, keine Liveansicht. Kontextabhängige Vanilla-Funktionen werden nicht als kompatibel angenommen. Keine automatische Neubelegung.");
+        return new ValueReviewScreen(back,"Nova · Tastenkonflikte",rows,"Nur lesen · vollständige Namen umbrechen · keine Optionsänderung",null,()->true,()->false,null);
+    }
+    static ValueReviewScreen bindingClear(Screen back,ModuleRegistry registry,ModuleBindings bindings,BindingCatalog.Unbind plan){
+        var entry=plan.entry();long lifecycle=registry.revision();
+        var rows=List.of(entry.title()+" ["+entry.moduleId()+"]",entry.keyLabel()+" ["+entry.token()+"] → Unbelegt",
+            "Nur diese Nova-Modul-Taste lösen, keine konkurrierenden oder Vanilla-Belegungen ändern.",
+            "Modulstatus und Einstellungen bleiben unverändert. Eingabewarteschlangen und Umschaltfreigaben werden verworfen.",
+            "Vanilla options.save speichert die aktuellen Vanilla-Optionen. Kein Nova-Profil, kein automatisches Backup/Undo.");
+        return new ValueReviewScreen(back,"Nova · Modul-Taste lösen",rows,"Erfasste Belegung · separat bestätigen","Belegung lösen",()->{
+            bindings.snapshot();return plan.current() && lifecycle==registry.revision();
+        },()->true,()->bindings.unbind(plan)?"Erfasste Belegung gelöst · Vanilla-Optionen gespeichert":"Belegung geändert · nichts gelöst");
+    }
     private int rows(){return Math.max(1,(height-132)/14);}
     private void discard(){live=false;if(confirm!=null)confirm.active=false;}
     private void guard(){

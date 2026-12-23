@@ -15,6 +15,25 @@ final class ModuleBindings {
     private final ModuleRegistry modules;
     private final Map<String,KeyMapping> keys=new LinkedHashMap<>();
     private final Map<String,ToggleGate> gates=new LinkedHashMap<>();
+    private final BindingCatalog catalog=new BindingCatalog();
+    BindingCatalog snapshot(){
+        var entries=new ArrayList<BindingCatalog.Entry>();var moduleIds=new IdentityHashMap<KeyMapping,String>();
+        keys.forEach((id,key)->moduleIds.put(key,id));
+        var titles=new HashMap<String,String>();for(var d:modules.definitions())titles.put(d.id(),d.title());
+        for(int i=0;i<mc.options.keyMappings.length;i++){
+            var mapping=mc.options.keyMappings[i];var key=KeyMappingHelper.getBoundKeyOf(mapping);String module=moduleIds.get(mapping);
+            String title=module==null?net.minecraft.network.chat.Component.translatable(mapping.getName()).getString():titles.get(module);
+            entries.add(new BindingCatalog.Entry(i+":"+mapping.getName(),module,title,key.toString(),mapping.getTranslatedKeyMessage().getString(),key.getValue()!=com.mojang.blaze3d.platform.InputConstants.UNKNOWN.getValue()));
+        }
+        catalog.update(entries);return catalog;
+    }
+    BindingCatalog.Unbind prepareUnbind(String id){return snapshot().prepareUnbind(id);}
+    boolean unbind(BindingCatalog.Unbind captured){
+        snapshot();if(!catalog.consume(captured))return false;
+        var selected=mapping(captured.entry().moduleId());
+        selected.setKey(com.mojang.blaze3d.platform.InputConstants.UNKNOWN);selected.setDown(false);
+        KeyMapping.resetMapping();worldChanged();snapshot();mc.options.save();return true;
+    }
     ModuleBindings(ModuleRegistry modules){
         this.modules=modules;for(var d:modules.definitions()){keys.put(d.id(),KeyMappingHelper.registerKeyMapping(PlatformKeys.moduleToggle(d.id())));gates.put(d.id(),new ToggleGate());}current=this;
     }
@@ -30,6 +49,7 @@ final class ModuleBindings {
     void worldChanged(){gates.values().forEach(ToggleGate::reset);drain();}
     private void drain(){for(var key:keys.values())while(key.consumeClick()){} }
     void tick(){
+        snapshot();
         boolean context=mc.player!=null && mc.level!=null && mc.player.isAlive() && !mc.player.isSpectator() && mc.gui.screen()==null && mc.isWindowActive() && !mc.isPaused();
         for(var entry:keys.entrySet()){
             String id=entry.getKey();var key=entry.getValue();boolean pressed=false;while(key.consumeClick())pressed=true;

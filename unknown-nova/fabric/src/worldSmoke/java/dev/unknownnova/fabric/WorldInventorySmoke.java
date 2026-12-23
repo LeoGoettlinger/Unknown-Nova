@@ -1119,6 +1119,48 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
         });
         System.out.println("UNKNOWN_NOVA_VALUE_TOOLS_WORLD_PASS: actual module defaults navigation/confirm/ABA stale callback, two-saved-file comparison with no apply, captured deletion rejects replacement and resize rejects old save widget; no activation/profile schema change or physical OS proof");
     }
+    private void testBindingTools(){
+        stage="binding-diagnostics-filter-reviewed-unbind-and-world-boundary";
+        var original=context.computeOnClient(client->net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.getBoundKeyOf(nova.bindingFeatures().mapping("fullbright")));
+        var otherOriginal=context.computeOnClient(client->net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.getBoundKeyOf(nova.bindingFeatures().mapping("zoom")));
+        var position=context.computeOnClient(client->client.player.position());
+        byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());
+        try{
+            context.runOnClient(client->{var bindings=nova.bindingFeatures();var assigned=PlatformKeys.bindingKey(com.mojang.blaze3d.platform.InputConstants.KEY_F8);bindings.mapping("fullbright").setKey(assigned);bindings.mapping("zoom").setKey(assigned);net.minecraft.client.KeyMapping.resetMapping();modules().enable("fullbright");});
+            context.setScreen(()->new ModuleBindingsScreen(null,modules()));waypointField("Modul-Tasten suchen","fullbright");context.clickScreenButton("Alle");
+            context.runOnClient(client->{var view=(ModuleBindingsScreen)client.gui.screen();check(view.shownEntries().size()==1 && nova.bindingFeatures().snapshot().conflicts("fullbright").stream().anyMatch(e->"zoom".equals(e.moduleId())),"binding conflict view composes search and reports exact other module");});
+            context.clickScreenButton("Konflikte …");context.waitForScreen(ValueReviewScreen.class);context.takeScreenshot("nova-binding-conflicts-world");context.clickScreenButton("Zurück");
+            context.clickScreenButton("Lösen …");
+            context.runOnClient(client->{
+                var confirm=sessionButton(client,"Belegung lösen");var bindings=nova.bindingFeatures();var key=bindings.mapping("fullbright");var assigned=net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.getBoundKeyOf(key);
+                key.setKey(PlatformKeys.bindingKey(com.mojang.blaze3d.platform.InputConstants.KEY_F9));net.minecraft.client.KeyMapping.resetMapping();bindings.snapshot();key.setKey(assigned);net.minecraft.client.KeyMapping.resetMapping();bindings.snapshot();clickSessionButton(confirm);
+                check(bindings.bound("fullbright") && !confirm.active,"observed rebind-and-restore ABA rejects captured unbind without changing key");
+            });
+            context.clickScreenButton("Zurück");context.clickScreenButton("Lösen …");
+            var consumed=context.computeOnClient(client->{var b=nova.bindingFeatures();var assigned=net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.getBoundKeyOf(b.mapping("zoom"));b.mapping("zoom").setDown(true);net.minecraft.client.KeyMapping.click(assigned);return sessionButton(client,"Belegung lösen");});
+            context.clickScreenButton("Belegung lösen");
+            context.runOnClient(client->{
+                var b=nova.bindingFeatures();clickSessionButton(consumed);check(!b.bound("fullbright") && b.bound("zoom") && b.snapshot().conflicts("zoom").isEmpty(),"one-shot reviewed unbind changes only captured mapping and resolves exact peer conflict");
+                check(modules().state("fullbright")==ModuleRegistry.State.ENABLED && modules().state("zoom")==ModuleRegistry.State.DISABLED,"unbinding leaves enabled selected module and disabled peer states unchanged");
+                check(!b.mapping("zoom").consumeClick(),"confirmed clear drains queued peer presses rather than replaying newly conflict-free activation");
+                try{String options=java.nio.file.Files.readString(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("options.txt"));check(options.contains("key_"+b.mapping("fullbright").getName()+":"+com.mojang.blaze3d.platform.InputConstants.UNKNOWN),"explicit clear persists unbound mapping through Vanilla options save");}catch(java.io.IOException failure){throw new java.io.UncheckedIOException(failure);}
+                check(java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()),"binding tools leave exact Nova profile bytes unchanged");
+            });
+            context.setScreen(()->null);
+            context.runOnClient(client->{var b=nova.bindingFeatures();b.tick();check(modules().state("zoom")==ModuleRegistry.State.DISABLED,"held peer does not activate after conflict removal or leaving review");b.mapping("zoom").setDown(false);b.tick();});
+            // Prepare a live native confirmation before an actual ClientLevel transition.
+            context.runOnClient(client->{var b=nova.bindingFeatures();b.mapping("fullbright").setKey(PlatformKeys.bindingKey(com.mojang.blaze3d.platform.InputConstants.KEY_F8));net.minecraft.client.KeyMapping.resetMapping();client.gui.setScreen(ValueReviewScreen.bindingClear(null,modules(),b,b.prepareUnbind("fullbright")));});
+            var boundary=context.computeOnClient(client->sessionButton(client,"Belegung lösen"));
+            world.getServer().runCommand("gamemode spectator @a");world.getServer().runCommand("execute in minecraft:the_nether run tp @a 0 100 0");
+            context.waitFor(client->client.level.dimension().equals(net.minecraft.world.level.Level.NETHER));context.waitTicks(3);
+            context.runOnClient(client->{clickSessionButton(boundary);check(nova.bindingFeatures().bound("fullbright") && !boundary.active,"actual dimension transition invalidates pending native binding clear");});
+            context.setScreen(()->null);
+            world.getServer().runCommand("execute in minecraft:overworld run tp @a "+position.x+" "+position.y+" "+position.z);context.waitFor(client->client.level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD));context.waitTicks(3);world.getServer().runCommand("gamemode survival @a");
+            System.out.println("UNKNOWN_NOVA_BINDING_TOOLS_WORLD_PASS: real conflict metadata/search, read-only review, observed rebind ABA invalidation, one-shot single-key Vanilla-save clear with unchanged peers/profile/module states, queued/held peer non-replay and actual dimension cancellation; no physical input or unobserved external-rebind claim");
+        }finally{
+            context.setScreen(()->null);context.runOnClient(client->{var b=nova.bindingFeatures();b.mapping("fullbright").setKey(original);b.mapping("zoom").setKey(otherOriginal);b.mapping("fullbright").setDown(false);b.mapping("zoom").setDown(false);net.minecraft.client.KeyMapping.resetMapping();b.worldChanged();b.snapshot();client.options.save();modules().disable("fullbright");modules().disable("zoom");});
+        }
+    }
     private void testModuleBindings(){
         stage="module-hotkey-gameplay-and-boundaries";
         context.runOnClient(client->{
@@ -1166,7 +1208,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.waitFor(client->client.player!=null && client.level!=null && client.gui.screen()==null);
                 context.waitTicks(3);
                 context.runOnClient(client->{check(!client.player.isCreative() && !client.player.isSpectator() && client.player.isAlive(),"actual survival fixture");for(var d:modules().definitions())check(modules().state(d.id())==ModuleRegistry.State.DISABLED,"default off on world join: "+d.id());});
-                testModuleBindings();testValueTools();
+                testModuleBindings();testBindingTools();testValueTools();
                 context.runOnClient(client->check(!NovaRendering.suppressHurt() && !NovaRendering.suppressBob(),"camera comfort leaves actual initial world motion vanilla until enabled"));
                 stage="passive-observation-profile-identity-and-loaded-blocks";
                 // Fixture setup only: explicitly load the four test chunks, never in production scanner code.

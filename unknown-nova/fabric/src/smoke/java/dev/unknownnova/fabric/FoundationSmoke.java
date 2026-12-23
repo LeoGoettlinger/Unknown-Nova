@@ -109,6 +109,29 @@ public final class FoundationSmoke implements ClientModInitializer {
         registry.close();client.gui.setScreen(screen);
         System.out.println("UNKNOWN_NOVA_TIMER_TOOLS_SCREEN_PASS: native timer correction/copy/16-entry history, independent fake clock, 320x240 pagination and nonoverlap, resize stale callbacks versus freshly prepared confirmations, no world or auto-activation; synthetic input only");
     }
+    private void testBindingTools(net.minecraft.client.Minecraft client){
+        var bindings=nova.bindingFeatures();var key=bindings.mapping("fullbright");var other=bindings.mapping("zoom");
+        var saved=KeyMappingHelper.getBoundKeyOf(key);var savedOther=KeyMappingHelper.getBoundKeyOf(other);var external=KeyMappingHelper.getBoundKeyOf(nova.workspaceBinding());
+        byte[] profile=nova.profileFeatures().snapshot();
+        try{
+            key.setKey(external);other.setKey(external);KeyMapping.resetMapping();
+            var catalog=bindings.snapshot();var peers=catalog.conflicts("fullbright");
+            if(peers.stream().noneMatch(e->"zoom".equals(e.moduleId())) || peers.stream().noneMatch(e->e.moduleId()==null) || !bindings.conflict("fullbright"))throw new IllegalStateException("Exact Vanilla/module conflict attribution");
+            var overview=new ModuleBindingsScreen(workspace,modules);client.gui.setScreen(overview);overview.resize(320,240);
+            var search=overview.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow();search.setValue("FULLBRIGHT");
+            press(overview,"Alle");if(overview.shownEntries().size()!=1)throw new IllegalStateException("Conflict/search composition");
+            press(overview,"Konflikte …");var diagnostic=client.gui.screen();
+            if(!(diagnostic instanceof ValueReviewScreen) || diagnostic.children().stream().filter(Button.class::isInstance).map(Button.class::cast).anyMatch(b->b.getMessage().getString().equals("Belegung lösen")))throw new IllegalStateException("Conflict details must remain read-only");
+            press(diagnostic,"Zurück");press(overview,"Lösen …");var review=client.gui.screen();var obsolete=button(review,"Belegung lösen");review.resize(320,240);obsolete.onPress(pointer(0,0,0));
+            if(!bindings.bound("fullbright") || button(review,"Belegung lösen").active)throw new IllegalStateException("Resize did not cancel binding confirmation");
+            press(review,"Zurück");press(overview,"Lösen …");review=client.gui.screen();
+            for(var child:review.children())if(child instanceof net.minecraft.client.gui.components.AbstractWidget w && (w.getX()<0 || w.getY()<0 || w.getX()+w.getWidth()>review.width || w.getY()+w.getHeight()>review.height))throw new IllegalStateException("Binding review bounds");
+            press(review,"Belegung lösen");button(review,"Belegung lösen").onPress(pointer(0,0,0));
+            if(bindings.bound("fullbright") || !KeyMappingHelper.getBoundKeyOf(other).equals(external) || !KeyMappingHelper.getBoundKeyOf(nova.workspaceBinding()).equals(external))throw new IllegalStateException("One-binding clear changed a peer");
+            if(!java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()) || modules.state("fullbright")!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Binding tools activated/changed Nova profile");
+        }finally{key.setKey(saved);other.setKey(savedOther);key.setDown(false);other.setDown(false);KeyMapping.resetMapping();bindings.worldChanged();bindings.snapshot();client.options.save();client.gui.setScreen(screen);}
+        System.out.println("UNKNOWN_NOVA_BINDING_TOOLS_SCREEN_PASS: real exact Vanilla/module conflict metadata, composed case-insensitive search/filter, read-only wrapped diagnostics, 320x240 resize cancellation, one-shot reviewed single binding clear and peer/profile/state preservation; synthetic input only");
+    }
     private void testGameplayOptions(net.minecraft.client.Minecraft client){
         for(String id:List.of("zoom","status-hud","tnt-timer","world-info")){
             var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();var options=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(options);
@@ -578,7 +601,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                         if(key.consumeClick() || modules.state("fullbright")!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("No-world press must drain, never toggle");
                     }finally{while(nova.workspaceBinding().consumeClick()){}key.setKey(saved);KeyMapping.resetMapping();bindings.worldChanged();}
                     press(workspace,"Modul-Tasten");screen=client.gui.screen();
-                    if(!(screen instanceof ModuleBindingsScreen) || !button(screen,"Vanilla-Steuerung").active)throw new IllegalStateException("Bindings navigation missing");phase++;
+                    if(!(screen instanceof ModuleBindingsScreen) || !button(screen,"Vanilla-Steuerung").active)throw new IllegalStateException("Bindings navigation missing");testBindingTools(client);phase++;
                 }else if(phase==38){
                     stage="captured-profile-load-review";
                     var profiles=nova.profileFeatures();profiles.save("ci-native-load-review",false);
