@@ -1831,7 +1831,9 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     });
                     context.setScreen(()->new ModuleSettingsScreen(new NovaScreen(nova.registry(),nova.timerFeature()),nova.registry(),nova.registry().definitions().stream().filter(d->d.id().equals("sound-detector")).findFirst().orElseThrow(),nova.soundFeatures()));
                     context.clickScreenButton("Sound-Verlauf");context.waitForScreen(SoundHistoryScreen.class);context.takeScreenshot("nova-sound-history");
-                    context.clickScreenButton("Verlauf leeren");context.waitTicks(2);
+                    context.clickScreenButton("Verlauf leeren");context.waitForScreen(ValueReviewScreen.class);
+                    context.runOnClient(client->check(!nova.soundFeatures().observations().isEmpty(),"history clear review preserves playback until separate explicit confirmation"));
+                    context.clickScreenButton("Historie leeren");context.waitTicks(2);
                     context.runOnClient(client->check(nova.soundFeatures().observations().isEmpty(),"history clear and relative UI sounds leave no positional evidence"));
                     context.setScreen(()->null);
                     set("sound-detector","range",1d);rawBefore=context.computeOnClient(client->soundProbe.chests);
