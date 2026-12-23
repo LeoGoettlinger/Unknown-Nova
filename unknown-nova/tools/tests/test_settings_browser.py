@@ -32,7 +32,7 @@ class SettingsBrowserContracts(unittest.TestCase):
             self.assertIn(token,source)
     def test_native_and_world_fixtures_cover_queries_existing_editor_and_rejected_resets(self):
         native=(ROOT/'fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['UNKNOWN_NOVA_SETTINGS_BROWSER_SCREEN_PASS','testSettingsBrowser(client)','forty-seven themed screens','Single reset resize retained approval']:
+        for token in ['UNKNOWN_NOVA_SETTINGS_BROWSER_SCREEN_PASS','testSettingsBrowser(client)','forty-nine themed screens','Single reset resize retained approval']:
             self.assertIn(token,native)
         world=(ROOT/'fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['testSettingsBrowser();','UNKNOWN_NOVA_SETTINGS_BROWSER_WORLD_PASS','java.util.Arrays.equals(beforeQuery,','single reset changes only captured target','actual single reset rejects target revision ABA','single reset rejects active-module lifecycle']:

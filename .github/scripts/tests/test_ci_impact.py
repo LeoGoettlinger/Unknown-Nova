@@ -19,6 +19,12 @@ class ImpactContracts(unittest.TestCase):
         self.assertEqual(plan['contracts'],['SoundContracts','EnvironmentContracts'])
         self.assertTrue(plan['runtime_world'])
 
+    def test_sound_history_view_selects_sound_policy_and_both_game_targets(self):
+        plan=impact.select(['unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/SoundHistoryView.java'])
+        self.assertEqual(plan['contracts'],['SoundContracts'])
+        self.assertTrue(plan['runtime_world'])
+        self.assertEqual(plan['targets'],['26.2','26.3'])
+
     def test_respawn_history_uses_combined_contracts_and_consumers(self):
         plan=impact.select(['unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/RespawnHistory.java'])
         self.assertEqual(plan['contracts'],['CombinedContracts'])

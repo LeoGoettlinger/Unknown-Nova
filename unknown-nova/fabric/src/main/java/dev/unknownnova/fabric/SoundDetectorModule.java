@@ -64,6 +64,9 @@ final class SoundDetectorModule implements ClientModule,SoundEventListener {
         if(kept)accepted++;
     }
     List<SoundHistory.Entry> observations(){return history.snapshot(lifetime.value());}
+    SoundHistory historyModel(){return history;}
+    int historyLifetime(){return lifetime.value();}
+    long historyLifetimeRevision(){return lifetime.revision();}
     void clearHistory(){history.clear();hudHistory.clear();lastPanel=null;}
     long age(SoundHistory.Entry entry){return history.ageSeconds(entry);}
     int accepted(){return accepted;}

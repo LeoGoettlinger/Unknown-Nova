@@ -10,7 +10,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/** Shared fully wrapped, paginated, frozen value review. No clipboard or automatic writes. */
+/** Shared fully wrapped, paginated, frozen value review. Only explicit reviewed actions write. */
 final class ValueReviewScreen extends Screen {
     @FunctionalInterface private interface Commit{String run()throws java.io.IOException;}
     private final Screen back;
@@ -99,6 +99,33 @@ final class ValueReviewScreen extends Screen {
         rows.add("Nur einen neuen Sitzungspunkt anhängen. Original, bestehende Zielwahl, Spieler, Module, Timer, Profile und Zwischenablage unverändert. Kein Teleport, Weltzugriff, automatisches Speichern oder Undo.");
         return new ValueReviewScreen(back,"Nova · Wegpunktkopie prüfen",rows,"Erfasste Quelle und Ergebnis · separat bestätigen","Punkt anhängen",()->service.accepts(context) && plan.current(),()->service.accepts(context),()->plan.apply()?"Neue Kopie angehängt · Original/Ziel unverändert":"Liste geändert · nichts angehängt");
     }
+    static ValueReviewScreen soundDetails(Screen back,SoundDetectorModule sounds,dev.unknownnova.core.features.combined.SoundHistory.Entry entry){
+        var mc=Minecraft.getInstance();var rows=List.of("Erfasste lokale Wiedergabe · keine Liveansicht",entry.id(),
+            "Dimension: "+(mc.level==null?"unbekannt":mc.level.dimension().identifier().toString()),
+            "Exakte Position: "+entry.x()+" / "+entry.y()+" / "+entry.z(),"Blockposition: "+SoundDetectorModule.coordinateText(entry),
+            "Gruppenzähler: "+entry.count()+" (bei999 begrenzt) · Alter beim Öffnen: "+sounds.age(entry)+" s",
+            "Gleiche ID und gleicher abgerundeter Block werden bei weniger als250 ms Abstand zum letzten Gruppeneintrag zusammengefasst. Position/Zeit stammen vom letzten Ereignis dieser Gruppe.",
+            "Empfangene lokale Audiowiedergabe, auch eigene Geräusche möglich. Kein Verursacher-, Spieler-, Basis-, Rang- oder Serverzustandsnachweis. Kein Weltlookup, Export oder Löschen über diese Leseansicht.");
+        return new ValueReviewScreen(back,"Nova · Sound-Ereignis",rows,"Erfasster Stand · kann inzwischen abgelaufen sein",null,()->true,()->false,null);
+    }
+    static ValueReviewScreen soundHistory(Screen back,SoundDetectorModule sounds,dev.unknownnova.core.features.combined.SoundHistory.Review plan){
+        long lifetime=sounds.historyLifetimeRevision();var rows=new ArrayList<String>();
+        rows.add(switch(plan.action()){case REMOVE->"Genau einen erfassten Verlaufseintrag entfernen";case CLEAR->"Gesamten erfassten Verlauf leeren, auch vom Suchfilter verdeckte Einträge";case EXPORT->"Erfasste gefilterte Reihenfolge ausdrücklich in die Zwischenablage kopieren";});
+        rows.add("Erfasste Gruppen: "+plan.entries().size());
+        for(var e:plan.entries()){rows.add(e.id());rows.add(SoundDetectorModule.coordinateText(e)+" · "+e.count()+"× (Gruppenzähler)");}
+        if(plan.action()==dev.unknownnova.core.features.combined.SoundHistory.Action.EXPORT){rows.add("Vollständiger erfasster Text (Tabulator als | gezeigt; nur Export, kein Importformat):");rows.addAll(plan.text().lines().map(line->line.replace("\t"," | ")).toList());}
+        rows.add("Koordinaten sichtbar. Nur lokale Wiedergabe, keine Akteurs-/Basisattribution. HUD-Beobachtungen, Regeln/Cooldowns, Listener, Modulstatus, Profile und Spieler bleiben unverändert. Neue/gruppierte/abgelaufene Ereignisse oder geänderte Lebensdauer verwerfen die Prüfung. Kein Undo oder automatisches Speichern.");
+        String action=switch(plan.action()){case REMOVE->"Ereignis entfernen";case CLEAR->"Historie leeren";case EXPORT->"Ansicht kopieren";};
+        return new ValueReviewScreen(back,"Nova · Sound-Verlauf prüfen",rows,"Erfasster Stand · Änderung = erneut prüfen",action,
+            ()->lifetime==sounds.historyLifetimeRevision() && plan.current(),()->Minecraft.getInstance().level!=null && Minecraft.getInstance().player!=null,()->{
+                var model=sounds.historyModel();return switch(plan.action()){
+                    case REMOVE->model.remove(plan)?"Erfasste Gruppe entfernt · andere bleiben":"Verlauf geändert · nichts entfernt";
+                    case CLEAR->model.clear(plan)?"Nur Historie geleert · HUD und Regeln bleiben":"Verlauf geändert · nichts geleert";
+                    case EXPORT->{var text=model.export(plan);if(text.isEmpty())yield "Verlauf geändert · nichts kopiert";Minecraft.getInstance().keyboardHandler.setClipboard(text.get());yield "Erfasste Ansicht ausdrücklich lokal kopiert";}
+                };
+            });
+    }
+    List<String> capturedLines(){return source;}
     private int rows(){return Math.max(1,(height-132)/14);}
     private void discard(){live=false;if(confirm!=null)confirm.active=false;}
     private void guard(){

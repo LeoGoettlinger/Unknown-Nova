@@ -1,6 +1,7 @@
 package dev.unknownnova.core;
 
 import dev.unknownnova.core.features.combined.SoundHistory;
+import dev.unknownnova.core.features.combined.SoundHistoryView;
 import dev.unknownnova.core.features.combined.SoundRoutes;
 import dev.unknownnova.core.features.combined.SessionExchange;
 import java.util.*;
@@ -114,8 +115,58 @@ public final class SoundContracts {
         }
         var captured=partial.prepareRemoval(broad.id());var failed=new AtomicReference<Throwable>();var worker=new Thread(()->{try{captured.current();}catch(Throwable error){failed.set(error);}});worker.start();worker.join();check(failed.get() instanceof IllegalStateException);
     }
+    private static void historyManagement()throws Exception{
+        for(int size=1;size<=32;size++){
+            var now=new AtomicLong();var history=new SoundHistory(now::get);
+            for(int n=0;n<size;n++){history.add("minecraft:sound."+(size-n),n-.1,64,n,30);now.addAndGet(250000000);}
+            var snapshot=history.snapshot(30);long rev=history.revision();
+            check(SoundHistoryView.find(snapshot,"",SoundHistoryView.Order.NEWEST,null).equals(snapshot));
+            var ids=SoundHistoryView.find(snapshot,"MINECRAFT sound",SoundHistoryView.Order.ID,null);
+            for(int n=1;n<ids.size();n++)check(ids.get(n-1).id().compareTo(ids.get(n).id())<=0);
+            for(int origin:new int[]{-30000000,-100,0,10,30000000}){
+                var nearest=SoundHistoryView.find(snapshot,"",SoundHistoryView.Order.NEAREST,new SoundHistoryView.Origin(origin,64,0));double previous=-1;
+                for(var e:nearest){double distance=(e.x()-origin)*(e.x()-origin)+(e.z()*e.z());check(distance>=previous);previous=distance;}
+                rejects(()->nearest.clear());
+            }
+            check(history.revision()==rev && history.snapshot(30).equals(snapshot));
+            var order=new ArrayList<>(ids);var export=history.prepareExport(order,30,"minecraft:overworld");order.clear();
+            check(export.entries().equals(ids) && history.revision()==rev);rejects(()->export.entries().clear());
+            var text=history.export(export).orElseThrow();check(text.startsWith("unknown-nova-sound-observations\t1\ndimension\tminecraft:overworld\n") && text.lines().count()==size+2 && history.export(export).isEmpty());
+            check(history.revision()==rev && history.snapshot(30).equals(snapshot));
+            for(int index=0;index<size;index++){
+                var target=snapshot.get(index);var removal=history.prepareRemoval(target,30);check(removal.entries().equals(List.of(target)) && removal.current());
+                check(history.remove(removal) && !history.remove(removal));var expected=new ArrayList<>(snapshot);expected.remove(index);check(history.snapshot(30).equals(expected));
+                history.clear();for(int n=size-1;n>=0;n--){var e=snapshot.get(n);history.add(e.id(),e.x(),e.y(),e.z(),30);}snapshot=history.snapshot(30);
+            }
+            var clear=history.prepareClear(30);check(history.clear(clear) && !history.clear(clear) && history.snapshot(30).isEmpty());rejects(()->history.prepareClear(30));
+        }
+        var clock=new AtomicLong();var history=new SoundHistory(clock::get);String id="minecraft:block.chest.open";history.add(id,-.1,64,-17.1,30);
+        var entry=history.snapshot(30).getFirst();
+        check(SoundHistoryView.find(List.of(entry),"CHEST -1 -18",SoundHistoryView.Order.NEWEST,null).equals(List.of(entry)));
+        check(SoundHistoryView.find(List.of(entry),"ＣＨＥＳＴ ópén",SoundHistoryView.Order.NEWEST,null).equals(List.of(entry)));
+        check(SoundHistoryView.find(List.of(entry),"chest 999",SoundHistoryView.Order.NEWEST,null).isEmpty());
+        for(String query:new String[]{null,"x".repeat(65),"bad\nquery"})rejects(()->SoundHistoryView.find(List.of(entry),query,SoundHistoryView.Order.NEWEST,null));
+        rejects(()->SoundHistoryView.find(List.of(entry),"",null,null));rejects(()->SoundHistoryView.find(List.of(entry),"",SoundHistoryView.Order.NEAREST,null));
+        rejects(()->SoundHistoryView.find(Collections.nCopies(33,entry),"",SoundHistoryView.Order.NEWEST,null));
+        for(double bad:new double[]{Double.NaN,Double.NEGATIVE_INFINITY,Double.POSITIVE_INFINITY,30000001})rejects(()->new SoundHistoryView.Origin(bad,0,0));
+        rejects(()->new SoundHistoryView.Origin(0,4097,0));
+        var forged=new SoundHistory.Entry(entry.id(),entry.x(),entry.y(),entry.z(),entry.observedNanos(),entry.count());
+        rejects(()->history.prepareRemoval(forged,30));rejects(()->history.prepareExport(List.of(forged),30,"minecraft:overworld"));
+        rejects(()->history.prepareExport(List.of(entry,entry),30,"minecraft:overworld"));rejects(()->history.prepareExport(List.of(entry),30,"invalid"));
+        var removal=history.prepareRemoval(entry,30);var clear=history.prepareClear(30);var export=history.prepareExport(List.of(entry),30,"minecraft:overworld");
+        rejects(()->history.clear(removal));rejects(()->history.remove(export));rejects(()->history.export(clear));
+        var foreign=new SoundHistory(clock::get);rejects(()->foreign.remove(removal));rejects(()->foreign.clear(clear));rejects(()->foreign.export(export));
+        var failed=new AtomicReference<Throwable>();var thread=new Thread(()->{try{history.export(export);}catch(Throwable e){failed.set(e);}});thread.start();thread.join();check(failed.get() instanceof IllegalStateException && export.current());
+        clock.incrementAndGet();history.add(id,-.2,64,-17.2,30);check(!removal.current() && !history.remove(removal) && !clear.current() && history.export(export).isEmpty()); // merged group invalidates all captures
+        var expiry=history.prepareClear(1);clock.addAndGet(1000000000);check(!expiry.current() && !history.clear(expiry));
+        history.add(id,0,64,0,30);var old=history.prepareClear(30);history.clear();history.add(id,0,64,0,30);check(!old.current()); // same values, new revision/identity
+        var keep=history.prepareRemoval(history.snapshot(30).getFirst(),30);var read=history.prepareExport(history.snapshot(30),30,"minecraft:the_nether");check(history.export(read).isPresent() && keep.current());
+        history.clear();String longest="a:"+"a".repeat(158);for(int n=0;n<32;n++)history.add(longest,30000000-n,4096,-30000000,30);
+        var large=history.prepareExport(history.snapshot(30),30,"a:"+"a".repeat(126));check(large.text().length()<=8192 && history.export(large).isPresent());
+        var invalid=new SoundHistory.Entry("bad",Double.NaN,0,0,0,0);rejects(()->SoundHistoryView.find(List.of(invalid),"",SoundHistoryView.Order.NEWEST,null));
+    }
     public static void main(String[] args)throws Exception{
-        routing();definitionManagement();diagnosticsAndRemoval();
+        routing();definitionManagement();diagnosticsAndRemoval();historyManagement();
         var now=new AtomicLong();var history=new SoundHistory(now::get);String id="minecraft:block.chest.open";
         for(String invalid:new String[]{null,"","Minecraft:bad","bad\nid","a".repeat(161)})check(!history.add(invalid,0,64,0,8));
         for(double invalid:new double[]{Double.NaN,Double.NEGATIVE_INFINITY,Double.POSITIVE_INFINITY,30000001})check(!history.add(id,invalid,64,0,8));

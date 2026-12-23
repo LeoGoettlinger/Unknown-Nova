@@ -26,6 +26,7 @@ public final class FoundationSmoke implements ClientModInitializer {
     private Screen screen;
     private NovaScreen workspace;
     private boolean done;
+    private Integer soundHistoryLifetime;
     private String stage="waiting-for-initial-screen";
     private static final List<String> IDS=List.of("progress-timers","sprint","auto-tool","auto-respawn","player-esp","fullbright","hud-privacy","auto-totem","auto-replenish","zoom","world-info","camera-comfort","sound-detector","time-changer","staff-detector","amethyst-scanner","status-hud","tnt-timer","break-progress");
     @SuppressWarnings("unchecked") private <T> void setSetting(String module,String setting,T value) {
@@ -163,6 +164,21 @@ public final class FoundationSmoke implements ClientModInitializer {
         var display=new SettingsBrowserScreen(workspace,modules,actual,null,null);client.gui.setScreen(display);
         System.out.println("UNKNOWN_NOVA_SETTINGS_BROWSER_SCREEN_PASS: actual native normalized metadata search, changed-only composition, reveal existing editor, single-value reset preserving peer/activation, live changed membership, row-ABA and review-resize guards; isolated controls, synthetic input not physical acceptance");
         return display;
+    }
+    private Screen testSoundHistoryTools(net.minecraft.client.Minecraft client){
+        stage="six-sound-history-tools-native-synthetic-records";soundHistoryLifetime=nova.soundFeatures().historyLifetime();
+        setSetting("sound-detector","lifetime-seconds",30);var sounds=nova.soundFeatures();sounds.clearHistory();var model=sounds.historyModel();
+        model.add("minecraft:block.nova_far",10.2,64,-17.2,30);model.add("minecraft:entity.nova_near",1,64,-1,30);model.add("minecraft:block.nova_far",10.4,64,-17.4,30);
+        var history=new SoundHistoryScreen(workspace,sounds);client.gui.setScreen(history);history.resize(320,240);
+        var query=history.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow();query.setValue("NOVA_FAR -18");
+        if(history.visibleEntries().size()!=1 || history.visibleEntries().getFirst().count()!=2)throw new IllegalStateException("Multiword sound ID/negative floor query");
+        press(history,"Sort: neu");press(history,"Sort: ID");if(button(history,"Standort neu").active || button(history,"Ansicht prüfen").active || button(history,"Verlauf leeren").active)throw new IllegalStateException("No-world coordinate/export/destructive actions must stay unavailable");
+        String clipboard=client.keyboardHandler.getClipboard();button(history,"Ansicht prüfen").onPress(pointer(0,0,0));button(history,"Entfernen").onPress(pointer(0,0,0));
+        if(!clipboard.equals(client.keyboardHandler.getClipboard()) || model.snapshot(30).size()!=2)throw new IllegalStateException("No-world history tools mutated data/clipboard");
+        query.setValue("");press(history,"Sort: Distanz");
+        var stale=button(history,"Details");history.resize(320,240);stale.onPress(pointer(0,0,0));if(client.gui.screen()!=history)throw new IllegalStateException("Stale resized sound detail row revived");
+        System.out.println("UNKNOWN_NOVA_SOUND_HISTORY_TOOLS_SCREEN_PASS: six-tool UI with synthetic model records, normalized multiword/floored coordinate search and sort cycle, no-world disabled mutation/export/origin, row-generation resize rejection at320x240; actual frozen detail screen extracted separately, not received playback or physical input proof");
+        return history;
     }
     private void testTimerTools(net.minecraft.client.Minecraft client){
         var clock=new java.util.concurrent.atomic.AtomicLong();var clocks=new dev.unknownnova.core.features.timers.CountdownTimers(clock::get);
@@ -747,7 +763,12 @@ public final class FoundationSmoke implements ClientModInitializer {
                     screen=testWaypointToolsNoWorld(client);phase++;
                 }else if(phase==45){
                     screen=testSettingsBrowser(client);phase++;
+                }else if(phase==46){
+                    screen=testSoundHistoryTools(client);phase++;
+                }else if(phase==47){
+                    press(screen,"Details");screen=client.gui.screen();if(!(screen instanceof ValueReviewScreen))throw new IllegalStateException("Sound details must use full shared frozen review");phase++;
                 }else{
+                    if(soundHistoryLifetime!=null){nova.soundFeatures().clearHistory();setSetting("sound-detector","lifetime-seconds",soundHistoryLifetime);soundHistoryLifetime=null;}
                     nova.waypointFeatures().book().clear();
                     stage="no-world-feature-lifecycle";
                     for(String id:IDS){
@@ -802,7 +823,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: nineteen canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
                     System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: nineteen canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, forty-seven themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, forty-nine themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);
