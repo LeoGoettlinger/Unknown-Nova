@@ -1,3 +1,16 @@
+# Aktueller Profilstand: 34 bekannte additive Felder
+
+Die Progress-HUD-Darstellung ergänzt ausdrücklich `setting.progress-timers.hud-scale`
+(`i:100`), `.hud-palette` (`i:0`) und `.hud-opacity` (`i:100`). Normales Laden,
+Import und Vergleich bleiben streng; ältere Profile zuerst mit **Nova ergänzen**
+separat prüfen und als neues Profil bestätigen. Eingebaute Standards statt aktueller
+Live-Werte, kein Anwenden oder Überschreiben der Quelle. Alle bisherigen Werte-
+und Lifecycle-Sperren bleiben erhalten. [Darstellung und genaue Bereiche](PROGRESS-APPEARANCE.md).
+Die folgenden Abschnitte dokumentieren den früheren Wertewerkzeuge-Stand; frühere
+Feldzahlen und CI-Ergebnisse sind historische Nachweise, keine aktuellen Summen.
+
+---
+
 # Drei erfasste Wertewerkzeuge
 
 Eigenständige Erweiterung der vorhandenen Nova-Einstellungen und lokalen Profile.

@@ -1,4 +1,34 @@
-# Neuer Watch-Dreierblock: Zustandsansichten, Einzeleintrag und Verlauf
+# Neuer Progress-HUD-Dreierblock: Größe, Akzente und Paneldeckkraft
+
+1. **Größe 50–200 %:** komplette Karte einschließlich Text skalieren; Live-HUD,
+   separate Progress-Vorschau und gemeinsamer HUD-Editor verwenden dieselben
+   begrenzten Abmessungen. Hitbox, Pfeile und Snapping folgen der Größe.
+2. **Drei Paletten:** Nova/Ozean/Abend färben abgeschlossene Stufen und gefüllte
+   Timerbalken; Text und unvollständige Flächen behalten ihre Farben.
+3. **Paneldeckkraft 0–100 %:** nur den bisherigen Hintergrund ausblenden, nicht
+   Text oder Balken. Standards bleiben **100 % / Nova /100 %**.
+
+Weiter **19 Module /drei Countdown-Timer**, jetzt **34 ausdrücklich additive
+Profilfelder** statt31. Alte Profile bleiben streng abgelehnt, bis die drei
+neuen Werte über die vorhandene erfasste Ergänzungsprüfung bewusst in ein neues
+Profil geschrieben werden. Keine stillschweigende Migration oder Live-Übernahme.
+Größenrevisionen einschließlich Änderung-und-zurück verwerfen unfertige Gesten
+in beiden Editoren; Darstellungsänderungen schalten nichts und ändern weder
+Timerdauer/-Restzeit noch manuelle Fortschritts-/Zählerwerte.
+
+**Gemeinsam SUCCESS:** [51420499372](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51420499372),
+alle **neun ausgewählten Jobs**: beide Builds, je **45 native Screens ×30 Frames /
+987 Weltassertions**, beide Linux-Launcher-Produktionsweltpfade und isolierte
+Offline-Neustarts. Betroffene Core-Suiten: **794 Timer-/274.248 Milestone-/775
+Profilverträge**. Andere sieben Suiten nicht erneut ausgeführt; unbetroffene
+Distribution übersprungen, nicht neu gezählt. Lokal **132 Quell-/43 CI-Auswahl-/6
+Launcher-Release-Quelltests** bestanden. Java25/Minecraft lokal nicht vorhanden.
+Keine physische/OS-/Releaseabnahme; Gesamtclient und Launcher bleiben unvollständig.
+[Bedienung und Grenzen](unknown-nova/PROGRESS-APPEARANCE.md), [genaue Belege](provenance/progress-appearance.json).
+
+---
+
+# Vorheriger Watch-Dreierblock: Zustandsansichten, Einzeleintrag und Verlauf
 
 1. **Suchansichten:** explizite Eingabe, gespeicherten Namen und gebundene UUID
    mit Mehrwortsuche filtern. Alle/Empfangen/Nicht empfangen/Ungeprüft bleiben

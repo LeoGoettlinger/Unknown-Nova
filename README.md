@@ -1,6 +1,17 @@
 # Unknown Nova
 
-**Aktueller Watch-Dreierblock:** Such-/Profilzustandsansichten, separat bestätigte
+**Aktueller Progress-HUD-Dreierblock:** Größe50–200 %, drei feste Akzentpaletten
+und0–100 % relative Paneldeckkraft; gleicher Renderer und begrenzte Geometrie
+in Live-HUD und beiden Vorschauen. Standards unverändert, Größen-ABA verwirft
+unfertige Gesten. Weiter19 Module/drei Timer, jetzt34 ausdrücklich additive
+Profilfelder statt31; alte Profile nur über bewusste Ergänzungsprüfung.
+Gemeinsam26.2/26.3 grün: beide Builds, je45 native Screens ×30 Frames /987
+Weltassertions sowie beide Linux-Launcher-Produktionswelt-/Offline-Neustartpfade.
+Betroffene Timer-/Milestone-/Profilverträge und lokal132 Quell-/43 CI-Auswahl-/6
+Launcher-Release-Quelltests bestanden; keine physische/OS-/Releaseabnahme.
+[Bedienung, Profilkompatibilität und Belege](unknown-nova/PROGRESS-APPEARANCE.md).
+
+**Vorheriger Watch-Dreierblock:** Such-/Profilzustandsansichten, separat bestätigte
 Entfernung eines erfassten Listeneintrags mit Erhalt fremder Ereignisse und
 bestätigtes Leeren des Profilverlaufs. Weiter19 Module/32 RAM-Einträge/64 Ereignisse/
 31 additive Profilfelder, keine automatische Identitätsabfrage oder Persistenz.

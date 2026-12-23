@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "implementation_commit": "e8f1dd0c8d2845c6db936460f443683d4608106d",
+  "origin": "Three original Nova extensions of the existing ProgressMilestones/TimerHud/ProgressScreen and shared HudLayoutScreen. Existing Donut behavior attribution retained in progress-milestones.json; no newly copied donor code, assets, shaders, mixins, module IDs or timer engines.",
+  "features": [
+    "Integer50..200 percent complete-card GUI scaling with shared live/sample rendering and scaled clipped geometry",
+    "Three fixed Nova/Ocean/Sunset stage/bar accent pairs; existing default pair and text colors preserved",
+    "Integer0..100 percent relative panel-only opacity over original242 alpha; default100 and no text/bar fading"
+  ],
+  "canonical_module_count": 19,
+  "timers": 3,
+  "new_module_ids": [],
+  "new_profile_setting_keys": [
+    "setting.progress-timers.hud-scale",
+    "setting.progress-timers.hud-palette",
+    "setting.progress-timers.hud-opacity"
+  ],
+  "explicit_known_additive_profile_fields": 34,
+  "defaults": {
+    "scale_percent": 100,
+    "palette": 0,
+    "opacity_percent": 100,
+    "width": 216,
+    "height": 124,
+    "background": "0xf21f162b",
+    "completed_stage": "0xffb694ec",
+    "filled_timer_bar": "0xffe879b9"
+  },
+  "compatibility": "Same strict header and validation: missing keys, bad types or out-of-range values still reject. Existing explicit captured additive-upgrade review writes a NEW profile with built-in100/0/100 defaults, never current session values; source/session unchanged and no implicit apply or module activation.",
+  "guards": {
+    "geometry": "Ceiling of216x124 multiplied by bounded scale; clip bounds to viewport. Existing normalized X/Y and reduced margins/travel preserved, no room means retain that percentage. Dedicated drag, shared sample, live callback, hit testing and keyboard/snapping all use scaled geometry.",
+    "cancel": "Dedicated drag rebuilds geometry and cancels pending placement when scale Setting revision changes, including observed ABA. Shared editor captures selected scale revision, plus snap-anchor scale revision list when card snapping is enabled. Existing focus/resize/Back/removed lifecycle stays intact; no pending position writes or stale rollback.",
+    "paint": "Palette/opacity do not affect geometry, text colors, timer state, countdown durations, manual milestones/count or activation. Same pose push/translate/scale/pop and bounded scissor renderer for live/dedicated/shared sample; default colors/size unchanged.",
+    "profiles": "Only the three bounded integer style keys added to explicit allowlist31→34; no automatic migration/load/save, second persistent layout or active-state keys."
+  },
+  "verification": {
+    "local_source_tests": 132,
+    "local_ci_policy_tests": 43,
+    "local_launcher_release_source_tests": 6,
+    "diff_check": "PASS",
+    "local_java_runtime": "Java25/Minecraft absent locally; executable evidence is CI, not a local Java/game run.",
+    "run": 51420499372,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51420499372",
+    "status": "SUCCESS; all9 selected jobs, unaffected distribution skipped",
+    "impact": {
+      "job": 158887555564,
+      "status": "SUCCESS"
+    },
+    "source": {
+      "job": 158887667145,
+      "status": "SUCCESS"
+    },
+    "core": {
+      "job": 158887782653,
+      "status": "SUCCESS",
+      "timer_assertions": 794,
+      "milestone_assertions": 274248,
+      "profile_assertions": 775,
+      "scope": "Only TimerContracts, MilestoneContracts and ProfileContracts selected/executed; other7 suites NOT rerun. Geometry/palette/alpha enumeration dominates assertion count, not gameplay scenario count. All151 legal sizes ×3 palettes ×101 opacity values, geometry/precision/bounds/hits, scale-ABA cancellation, paint-only continuity, fake-clock active timer isolation, missing-field combinations and invalid type/range/review/persistence contracts."
+    },
+    "build_26_2": {
+      "job": 158888359517,
+      "status": "SUCCESS"
+    },
+    "build_26_3": {
+      "job": 158888359581,
+      "status": "SUCCESS"
+    },
+    "runtime_26_2": {
+      "job": 158889122399,
+      "status": "SUCCESS",
+      "native_screens": 45,
+      "frames_each": 30,
+      "world_assertions": 987
+    },
+    "runtime_26_3": {
+      "job": 158889122096,
+      "status": "SUCCESS",
+      "native_screens": 45,
+      "frames_each": 30,
+      "world_assertions": 987
+    },
+    "markers_read_from_each_runtime_check_annotation": [
+      "UNKNOWN_NOVA_PROGRESS_APPEARANCE_SCREEN_PASS",
+      "UNKNOWN_NOVA_PROGRESS_APPEARANCE_WORLD_PASS",
+      "UNKNOWN_NOVA_PROFILE_UPGRADE_SCREEN_PASS",
+      "UNKNOWN_NOVA_PROFILE_UPGRADE_WORLD_PASS",
+      "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS",
+      "UNKNOWN_NOVA_WORLD_SMOKE_PASS"
+    ],
+    "native_scope": "Actual native appearance input/setter bounds and named palette cycle, preview return, scaled geometry/hit/ABA at50/100/200 percent in both editors plus snap-anchor scale ABA, one actual preview extraction at150/Ocean/40, and new appearance screen extracted30 frames with viewport/nonoverlap widget assertions; synthetic events, not physical input.",
+    "world_scope": "Actual live progress HUD and both preview screens extracted at50/150/200 percent, palettes0/1/2, opacity0/40/100. Nine screenshots requested/captured by successful fixture, bounds/clipping/counter/module/countdown isolation checked. Actual explicit saved-profile upgrade omits all3 style keys while live180/2/30 and running timer remain untouched; newly saved profile uses100/0/100.",
+    "launcher_26_2": {
+      "job": 158889121860,
+      "status": "SUCCESS",
+      "production_client_world": "SUCCESS",
+      "isolated_offline_restart_world": "SUCCESS"
+    },
+    "launcher_26_3": {
+      "job": 158889122166,
+      "status": "SUCCESS",
+      "production_client_world": "SUCCESS",
+      "isolated_offline_restart_world": "SUCCESS"
+    },
+    "launcher_evidence_scope": "Both named native production-world and isolated no-network restart-world GitHub job steps reportSUCCESS. Launcher check annotations expose only build tails; full signed log downloads failed withEOF in sandbox. Do not claim launcher appearance marker/screenshot inspection or per-launcher987 assertions from those unavailable logs.",
+    "distribution": {
+      "job": 158889125822,
+      "status": "SKIPPED unaffected; not a new pass"
+    },
+    "source_guard_updates": "Historical source token expectations updated for intentional4→7 progress settings,31→34 additive fields,44→45 extracted screens, matrix/scissor cleanup and scaled geometry, without changing old feature assertions. Added5 appearance source tests and1 CI selection test."
+  },
+  "not_proven": [
+    "Physical keyboard/mouse, actual OS focus changes, monitor DPI, pixel-perfect visual/default equivalence, accessibility across every backdrop or physical GPU/hardware acceptance",
+    "External servers, Windows/macOS, accounts, signing, public releases or full client/launcher acceptance",
+    "Custom colors/art/text/icons/animation, auto-contrast, persistent automatic layout saves or donor migration",
+    "Downloaded or visually inspected screenshots: fixture capture/extraction is executable evidence, not subjective visual approval",
+    "Complete intended Donut/Meteor/LiquidBounce combination: other modules/modes remain unfinished"
+  ]
+}

@@ -1,4 +1,5 @@
 """Appearance wiring guards only; Java, native extraction and world evidence are separate."""
+import json
 from pathlib import Path
 import unittest
 ROOT=Path(__file__).resolve().parents[2]
@@ -37,6 +38,10 @@ class ProgressAppearanceContracts(unittest.TestCase):
         contracts=(ROOT/'core/src/test/java/dev/unknownnova/core/ProfileContracts.java').read_text()
         for token in ['optional.size()==34','staged.additions().size()==34','mask<8','manager.load("appearance")','new ProgressStyle.Style(180,2,30)','rejects(()->manager.prepareImport']:
             self.assertIn(token,contracts)
+        proof=json.loads((ROOT.parent/'provenance/progress-appearance.json').read_text())
+        self.assertEqual(proof['canonical_module_count'],19)
+        self.assertEqual(proof['explicit_known_additive_profile_fields'],34)
+        self.assertEqual(proof['new_profile_setting_keys'],['setting.progress-timers.'+key for key in ['hud-scale','hud-palette','hud-opacity']])
         self.assertIn('scale ABA invalidates deferred geometry',(ROOT/'core/src/test/java/dev/unknownnova/core/MilestoneContracts.java').read_text())
     def test_native_and_real_world_probes_cover_controls_geometry_and_extraction(self):
         native=(ROOT/'fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()

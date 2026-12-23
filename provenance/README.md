@@ -1,4 +1,26 @@
-# Aktuell: Drei Werkzeuge der vorhandenen Beobachtungsliste
+# Aktuell: Drei Progress-HUD-Darstellungsoptionen
+
+Eigener Nova-Code: begrenzte50–200-%-Skalierung, drei feste Akzentpaare und
+0–100 % relative Panel-Hintergrunddeckkraft. Derselbe Renderer und skalierte
+Geometrie in Live-HUD/Progress-Vorschau/gemeinsamem HUD-Editor; Größenrevisionen
+und ABA verwerfen Gesten. Weiter19 Module/drei Timer, drei neue explizite
+Profilkeys erhöhen die bekannte additive Liste31→34. Keine Donor-Neuübernahme,
+stille Migration, Aktivierungs- oder Timeränderung.
+[Bedienung und Grenzen](../unknown-nova/PROGRESS-APPEARANCE.md).
+[progress-appearance.json](progress-appearance.json): gemeinsame26.2/26.3-Verifikation
+[51420499372](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51420499372)
+**SUCCESS**, alle neun ausgewählten Jobs. Beide Builds, je45 native Screens ×30
+Frames /987 Weltassertions, beide Linux-Launcher-Produktionswelt-/Offline-Neustart-
+pfade bestanden. Betroffene Core-Suiten:794 Timer/274.248 Milestone/775 Profile;
+andere sieben nicht neu ausgeführt, unbetroffene Distribution übersprungen.
+Marker aus beiden Runtime-Annotationen gelesen; Launcherbelege sind erfolgreiche
+GitHub-Schritte, keine Inspektion dortiger nicht abrufbarer voller Logdateien.
+Lokal132 Quell-/43 CI-Auswahl-/6 Launcher-Release-Quelltests bestanden.
+Keine physische/OS-/Releaseabnahme; Gesamtclient/Launcher unvollständig.
+
+---
+
+# Vorheriger Stand: Drei Werkzeuge der vorhandenen Beobachtungsliste
 
 [watch-management.json](watch-management.json): gemeinsame Such-/Presence-Ansichten,
 separat bestätigte Entfernung einer erfassten Definition und ihrer UUID-Ereignisse
