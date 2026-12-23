@@ -6,6 +6,7 @@ import dev.unknownnova.core.features.combined.HudRules;
 import dev.unknownnova.core.features.combined.HudPlacement;
 import dev.unknownnova.core.features.combined.WaypointBook;
 import dev.unknownnova.core.features.combined.WaypointExchange;
+import dev.unknownnova.core.features.combined.WaypointDerivations;
 import java.util.Locale;
 import java.util.List;
 import dev.unknownnova.core.features.combined.HudAlignment;
@@ -187,10 +188,54 @@ public final class ViewContracts {
         check(book.append(book.prepareImport(List.of(captured))) && book.selected().orElseThrow().equals(route));
         bad(()->book.prepareImport(List.of(captured)));check(book.points().size()==2);
     }
+    private static void waypointDerivations()throws Exception{
+        for(int x:new int[]{-30000000,-29999999,-17,-9,-8,-7,-1,0,1,7,8,9,17,29999999,30000000})
+            for(int z:new int[]{-30000000,-17,-8,-1,0,1,8,17,30000000})for(int y:new int[]{-30000000,-64,0,70,30000000}){
+                var book=new WaypointBook();var source=book.add("Source","minecraft:overworld",x,y,z);book.select(source.id());long revision=book.revision();
+                var copy=WaypointDerivations.copy(book,source.id()," Copy ");var projection=WaypointDerivations.dimension(book,source.id(),"Nether");
+                check(copy.kind()==WaypointDerivations.Kind.COPY && copy.source().equals(source) && copy.result().equals(new WaypointBook.Draft("Copy",source.dimension(),x,y,z)));
+                check(projection.kind()==WaypointDerivations.Kind.DIMENSION && projection.result().dimension().equals("minecraft:the_nether") && projection.result().x()==(int)Math.floor(x/8d) && projection.result().z()==(int)Math.floor(z/8d) && projection.result().y()==y);
+                check(book.revision()==revision && book.points().equals(List.of(source)) && book.selected().orElseThrow().equals(source));
+                check(projection.apply() && !projection.current() && !projection.apply() && !copy.apply());
+                var nether=book.points().getLast();check(nether.id()>source.id() && book.selected().orElseThrow().equals(source) && book.point(source.id()).equals(source));
+                var reverse=WaypointDerivations.dimension(book,nether.id(),"Return");check(reverse.result().x()==Math.floorDiv(x,8)*8 && reverse.result().z()==Math.floorDiv(z,8)*8 && reverse.result().y()==y);
+                check(reverse.apply() && book.selected().orElseThrow().equals(source));
+            }
+        for(int x:new int[]{-30000000,-1,0,1,30000000})for(int dx:new int[]{-30000000,-2,-1,0,1,2,30000000}){
+            var book=new WaypointBook();var p=book.add("Source","nova:custom",x,0,-x);long sum=(long)x+dx;
+            if(sum < -30000000 || sum > 30000000){bad(()->WaypointDerivations.offset(book,p.id(),"Offset",dx,0,0));check(book.points().equals(List.of(p)));}
+            else{var plan=WaypointDerivations.offset(book,p.id(),"Offset",dx,2,-dx);check(plan.kind()==WaypointDerivations.Kind.OFFSET && plan.result().x()==sum && plan.result().y()==2 && plan.result().z()==-sum && plan.result().dimension().equals("nova:custom"));check(plan.apply() && book.selected().isEmpty() && book.point(p.id()).equals(p));}
+        }
+        var book=new WaypointBook();var p=book.add("Source","minecraft:the_nether",3750000,70,-3750000);book.select(p.id());
+        var edge=WaypointDerivations.dimension(book,p.id(),"Edge");check(edge.result().x()==30000000 && edge.result().z()==-30000000);
+        for(int x:new int[]{-30000000,-3750001,3750001,30000000}){
+            var other=new WaypointBook();var tooFar=other.add("N","minecraft:the_nether",x,0,0);bad(()->WaypointDerivations.dimension(other,tooFar.id(),"Bad"));check(other.points().size()==1);
+        }
+        for(String dim:List.of("minecraft:the_end","nova:overworld","minecraft:nether")){
+            var other=new WaypointBook();var custom=other.add("Custom",dim,1,2,3);bad(()->WaypointDerivations.dimension(other,custom.id(),"Bad"));check(WaypointDerivations.copy(other,custom.id(),"Valid copy").apply());
+        }
+        bad(()->WaypointDerivations.copy(null,1,"X"));bad(()->WaypointDerivations.copy(book,999,"X"));
+        for(String name:new String[]{null,"","SOURCE","bad/name","bad\nname","x".repeat(33)})bad(()->WaypointDerivations.copy(book,p.id(),name));
+        for(int bad:new int[]{Integer.MIN_VALUE,-30000001,30000001,Integer.MAX_VALUE}){
+            bad(()->WaypointDerivations.offset(book,p.id(),"Bad",bad,0,0));bad(()->WaypointDerivations.offset(book,p.id(),"Bad",0,bad,0));bad(()->WaypointDerivations.offset(book,p.id(),"Bad",0,0,bad));
+        }
+        var stale=WaypointDerivations.copy(book,p.id(),"Stale");book.rename(p.id(),"Changed");book.rename(p.id(),"Source");check(!stale.current() && !stale.apply()); // observed source ABA
+        stale=WaypointDerivations.copy(book,p.id(),"Selection");book.unselect();book.select(p.id());check(!stale.apply());
+        var threadPlan=WaypointDerivations.copy(book,p.id(),"Thread");var failed=new java.util.concurrent.atomic.AtomicBoolean();
+        var worker=new Thread(()->{try{threadPlan.apply();}catch(IllegalStateException expected){failed.set(true);}});worker.start();worker.join();check(failed.get() && threadPlan.current());
+        var clear=WaypointDerivations.copy(book,p.id(),"Clear");book.clear();check(!clear.apply() && book.points().isEmpty());
+        for(int count=1;count<=64;count++){
+            var sized=new WaypointBook();for(int n=0;n<count;n++)sized.add("P "+n,"minecraft:overworld",n,n,n);var first=sized.points().getFirst();var snapshot=sized.points();long revision=sized.revision();
+            if(count==64){bad(()->WaypointDerivations.copy(sized,first.id(),"Copy"));bad(()->WaypointDerivations.offset(sized,first.id(),"Offset",1,1,1));bad(()->WaypointDerivations.dimension(sized,first.id(),"Nether"));}
+            else{var candidate=WaypointDerivations.copy(sized,first.id(),"Copy");check(sized.points().equals(snapshot) && sized.revision()==revision);check(candidate.apply() && sized.points().subList(0,count).equals(snapshot) && sized.points().size()==count+1);}
+        }
+        var left=new WaypointBook();var right=new WaypointBook();var a=left.add("A","minecraft:overworld",0,0,0);right.add("B","minecraft:overworld",1,1,1);
+        check(WaypointDerivations.copy(left,a.id(),"Own").apply() && left.points().size()==2 && right.points().size()==1); // captured owner, no alternate-book apply API
+    }
     public static void main(String[] args)throws Exception{
         diagnosticPolicies();gameplayDisplays();
         observedWaypoints();
-        waypointManagement();waypointExchanges();
+        waypointManagement();waypointExchanges();waypointDerivations();
         navigation();
         for(int fov=1;fov<=179;fov++)for(int factor=1;factor<=16;factor++){
             check(ViewRules.zoom(fov,false,factor)==fov);

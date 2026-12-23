@@ -22,13 +22,13 @@ final class WaypointScreen extends Screen {
     private String shownDimension="";
     private long shownRevision=-1,pendingRevision=-1,pendingId=-1;
     private EditBox label,filter;
-    private Button mark,rename,off,copy,remove,confirm,previous,next,dimension,sort,edit;
+    private Button mark,rename,off,copy,remove,confirm,previous,next,dimension,sort,edit,tools;
     private final List<Button> rowButtons=new ArrayList<>();
     WaypointScreen(Screen back,WaypointService service){super(Component.literal("Unknown Nova · Wegpunkte"));this.back=back;this.service=service;this.book=service.book();}
     private int rows(){return Math.max(1,Math.min(8,(height-206)/28));}
     private void discard(){pendingId=-1;pendingRevision=-1;if(confirm!=null)confirm.active=false;}
     @Override protected void init(){
-        discard();rowButtons.clear();int third=Math.max(1,(width-32)/3),half=Math.max(1,(width-28)/2);
+        discard();rowButtons.clear();int third=Math.max(1,(width-32)/3);
         label=addRenderableWidget(new EditBox(font,12,32,width-24,20,Component.literal("Wegpunktname")));
         label.setMaxLength(32);label.setValue(name);label.setHint(Component.literal("Name (max. 32) · dann Hier markieren"));label.setResponder(value->{name=value;discard();});
         mark=addRenderableWidget(Button.builder(Component.literal("Hier markieren"),b->{
@@ -45,11 +45,15 @@ final class WaypointScreen extends Screen {
         previous=addRenderableWidget(Button.builder(Component.literal("<"),b->{discard();page--;refresh();}).bounds(12,height-88,36,20).build());
         next=addRenderableWidget(Button.builder(Component.literal(">"),b->{discard();page++;refresh();}).bounds(52,height-88,36,20).build());
         copy=addRenderableWidget(Button.builder(Component.literal("Ziel kopieren"),b->{discard();book.selected().ifPresent(point->{minecraft.keyboardHandler.setClipboard(WaypointBook.clipboard(point));notice="Ziel ausdrücklich lokal kopiert, kein Chat-/Teleportbefehl gesendet";});}).bounds(96,height-88,width-108,20).build());
-        remove=addRenderableWidget(Button.builder(Component.literal("Ziel löschen …"),b->{book.selected().ifPresent(point->{pendingId=point.id();pendingRevision=book.revision();confirm.active=true;notice="Löschen separat bestätigen: "+point.name();});}).bounds(12,height-62,half,20).build());
+        remove=addRenderableWidget(Button.builder(Component.literal("Ziel löschen …"),b->{book.selected().ifPresent(point->{pendingId=point.id();pendingRevision=book.revision();confirm.active=true;notice="Löschen separat bestätigen: "+point.name();});}).bounds(12,height-62,third,20).build());
         confirm=addRenderableWidget(Button.builder(Component.literal("Bestätigen"),b->{
             if(pendingId>=0 && service.ready() && minecraft.isWindowActive())notice=book.remove(pendingId,pendingRevision)?"Wegpunkt gelöscht":"Zwischenzeitlich geändert; nichts gelöscht";
             discard();refresh();
-        }).bounds(16+half,height-62,half,20).build());confirm.active=false;
+        }).bounds(16+third,height-62,third,20).build());confirm.active=false;
+        tools=addRenderableWidget(Button.builder(Component.literal("Werkzeuge"),b->{
+            if(tools!=b || minecraft.gui.screen()!=this || !minecraft.isWindowActive() || !service.ready())return;
+            discard();book.selected().ifPresent(point->minecraft.gui.setScreen(new WaypointToolsScreen(this,service,point)));
+        }).bounds(20+2*third,height-62,third,20).build());
         int nav=Math.max(1,(width-124)/3);
         addRenderableWidget(Button.builder(Component.literal("Koordinaten"),b->minecraft.gui.setScreen(new WaypointEntryScreen(this,service))).bounds(12,height-26,nav,20).build());
         addRenderableWidget(Button.builder(Component.literal("Transfer"),b->minecraft.gui.setScreen(new WaypointTransferScreen(this,service))).bounds(16+nav,height-26,nav,20).build());
@@ -79,7 +83,7 @@ final class WaypointScreen extends Screen {
             }).bounds(12,110+(index%rows())*28,width-24,24).build();button.active=ready;rowButtons.add(addRenderableWidget(button));
         }
         mark.active=ready;boolean selected=book.selected().isPresent() && ready;
-        rename.active=selected;edit.active=selected;off.active=selected;copy.active=selected;remove.active=selected;
+        rename.active=selected;edit.active=selected;tools.active=selected;off.active=selected;copy.active=selected;remove.active=selected;
         previous.active=page>0;next.active=(page+1)*rows()<entries.size();
         shownRevision=book.revision();shownDimension=dim;
     }

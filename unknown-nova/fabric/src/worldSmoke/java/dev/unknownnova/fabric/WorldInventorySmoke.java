@@ -240,6 +240,45 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             });
         }
     }
+    private void testWaypointTools(){
+        stage="waypoint-copy-offset-and-nominal-dimension-review";var service=nova.waypointFeatures();var book=service.book();
+        var original=context.computeOnClient(client->book.points());var selected=context.computeOnClient(client->book.selected());
+        byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
+        var position=context.computeOnClient(client->client.player.blockPosition());
+        var states=context.computeOnClient(client->{var map=new java.util.LinkedHashMap<String,ModuleRegistry.State>();for(var def:modules().definitions())map.put(def.id(),modules().state(def.id()));return map;});
+        long source=context.computeOnClient(client->{var p=book.add("CI Tools Source","minecraft:overworld",-17,70,25);book.select(p.id());return p.id();});
+        try{
+            context.setScreen(()->new WaypointScreen(new NovaScreen(modules(),nova.timerFeature()),service));context.clickScreenButton("Werkzeuge");context.waitForScreen(WaypointToolsScreen.class);
+            waypointField("Name der neuen Kopie","CI Tools Copy");context.clickScreenButton("Ergebnis prüfen");context.waitForScreen(ValueReviewScreen.class);
+            context.runOnClient(client->check(book.points().size()==original.size()+1 && valueButton(client.gui.screen(),"Punkt anhängen").active,"copy preview shows captured source/result without append"));
+            context.takeScreenshot("nova-waypoint-copy-review");context.clickScreenButton("Punkt anhängen");
+            context.runOnClient(client->{var p=book.points().getLast();check(p.name().equals("CI Tools Copy") && p.x()==-17 && p.y()==70 && p.z()==25 && p.dimension().equals("minecraft:overworld"),"confirmed duplicate copies all coordinates and dimension with fresh name/ID");check(p.id()!=source && book.selected().orElseThrow().id()==source,"duplicate allocates new ID without selected route change");clickSessionButton(valueButton(client.gui.screen(),"Punkt anhängen"));check(book.points().size()==original.size()+2,"duplicate review is one-shot even direct callback");});
+            context.setScreen(()->new WaypointToolsScreen(null,service,book.point(source)));context.clickScreenButton("Aktion: Kopieren");
+            waypointField("Name der neuen Kopie","CI Tools Offset");waypointField("Versatz X","-8");waypointField("Versatz Y","2");waypointField("Versatz Z","7");context.clickScreenButton("Ergebnis prüfen");context.waitForScreen(ValueReviewScreen.class);
+            context.runOnClient(client->check(book.points().size()==original.size()+2,"offset preview never changes original or appends"));context.takeScreenshot("nova-waypoint-offset-review");context.clickScreenButton("Punkt anhängen");
+            context.runOnClient(client->{var p=book.points().getLast();check(p.name().equals("CI Tools Offset") && p.x()==-25 && p.y()==72 && p.z()==32 && p.dimension().equals("minecraft:overworld"),"offset adds signed bounded block deltas and copies dimension");});
+            context.setScreen(()->new WaypointToolsScreen(null,service,book.point(source)));context.clickScreenButton("Aktion: Kopieren");context.clickScreenButton("Aktion: Versetzen");
+            waypointField("Name der neuen Kopie","CI Tools Nether");context.clickScreenButton("Ergebnis prüfen");context.waitForScreen(ValueReviewScreen.class);context.takeScreenshot("nova-waypoint-dimension-review");context.clickScreenButton("Punkt anhängen");
+            long nether=context.computeOnClient(client->{var p=book.points().getLast();check(p.name().equals("CI Tools Nether") && p.dimension().equals("minecraft:the_nether") && p.x()==-3 && p.y()==70 && p.z()==3,"nominal Overworld-to-Nether floors negative XZ and keeps Y, no portal lookup");check(book.selected().orElseThrow().id()==source,"dimension derivation preserves selected source target");return p.id();});
+            context.setScreen(()->new WaypointToolsScreen(null,service,book.point(nether)));context.clickScreenButton("Aktion: Kopieren");context.clickScreenButton("Aktion: Versetzen");waypointField("Name der neuen Kopie","CI Tools Return");context.clickScreenButton("Ergebnis prüfen");context.clickScreenButton("Punkt anhängen");
+            context.runOnClient(client->{var p=book.points().getLast();check(p.dimension().equals("minecraft:overworld") && p.x()==-24 && p.y()==70 && p.z()==24,"Nether-to-Overworld multiplies by8 without claiming invertible rounded coordinates");});
+            context.setScreen(()->new WaypointToolsScreen(null,service,book.point(source)));context.clickScreenButton("Aktion: Kopieren");waypointField("Name der neuen Kopie","CI Tools Invalid");waypointField("Versatz Y","30000000");context.clickScreenButton("Ergebnis prüfen");
+            context.runOnClient(client->check(client.gui.screen() instanceof WaypointToolsScreen && book.points().size()==original.size()+5,"overflowing offset rejects without partial append or source change"));
+            context.setScreen(()->new WaypointToolsScreen(null,service,book.point(source)));waypointField("Name der neuen Kopie","CI Tools Cancel");context.clickScreenButton("Ergebnis prüfen");
+            context.runOnClient(client->{var review=client.gui.screen();var stale=valueButton(review,"Punkt anhängen");review.resize(review.width,review.height);clickSessionButton(stale);check(!valueButton(review,"Punkt anhängen").active && book.points().size()==original.size()+5,"derivation review resize cancels captured append and stale confirm widget");});
+            context.clickScreenButton("Zurück");context.clickScreenButton("Ergebnis prüfen");
+            context.runOnClient(client->{var review=client.gui.screen();var stale=valueButton(review,"Punkt anhängen");book.rename(source,"CI Tools Changed");book.rename(source,"CI Tools Source");clickSessionButton(stale);check(!stale.active && book.points().size()==original.size()+5,"derivation review rejects source revision ABA before tick");});
+            context.setScreen(()->new WaypointToolsScreen(null,service,book.point(source)));waypointField("Name der neuen Kopie","CI Tools Reopen");context.clickScreenButton("Ergebnis prüfen");
+            context.runOnClient(client->{var review=client.gui.screen();client.gui.setScreen(null);client.gui.setScreen(review);check(!valueButton(review,"Punkt anhängen").active,"removed derivation review cannot revive captured append on reopen");
+                check(book.point(source).x()==-17 && book.point(source).y()==70 && book.point(source).z()==25 && book.selected().orElseThrow().id()==source,"all tools preserve source coordinates and selected target");
+                check(java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()) && client.keyboardHandler.getClipboard().equals(clipboard),"waypoint coordinate tools preserve all profile bytes and clipboard");
+                check(client.player.blockPosition().equals(position),"coordinate derivations never teleport actual player");for(var entry:states.entrySet())check(modules().state(entry.getKey())==entry.getValue(),"coordinate tools preserve module activation: "+entry.getKey());
+            });
+            System.out.println("UNKNOWN_NOVA_WAYPOINT_TOOLS_WORLD_PASS: actual native duplicate/offset/Overworld-Nether-inverse full reviews and one-shot new-point confirmation, signed floor/range validation, source/route/player/profiles/clipboard/module isolation, resize/source-ABA/removed guards; arithmetic only, no portal terrain or safe-arrival/physical-input proof");
+        }finally{
+            context.setScreen(()->null);context.runOnClient(client->{for(var p:book.points())if(original.stream().noneMatch(old->old.id()==p.id()))book.remove(p.id(),book.revision());if(selected.isPresent())book.select(selected.get().id());else book.unselect();});
+        }
+    }
     private List<String> managementRows(net.minecraft.client.Minecraft client){return client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).map(b->b.getMessage().getString()).filter(t->t.contains("CI Manage")).toList();}
     private List<String> managementOrder(){
         var rows=new ArrayList<String>();
@@ -1553,7 +1592,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.setScreen(()->null);context.waitTicks(2);
                 context.runOnClient(client->check(nova.viewFeatures().infoBounds().x()==4,"editor undo restores original actual left margin without toggling HUD"));
                 System.out.println("UNKNOWN_NOVA_HUD_LAYOUT_WORLD_PASS: actual world navigation/editor center/undo, live shared card render bounds, preserves active World Info and disabled telemetry; no auto-save/physical/pixel acceptance");
-                testWaypoints();testWaypointExchange();testWaypointManagement();
+                testWaypoints();testWaypointExchange();testWaypointManagement();testWaypointTools();
                 context.takeScreenshot("nova-world-info-hud");
                 context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitTicks(2);
                 int hiddenFrames=context.computeOnClient(client->nova.viewFeatures().hudFrames());context.waitTicks(4);
@@ -1831,6 +1870,8 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 var oldWatchRemoval=context.computeOnClient(client->{var watch=nova.observationFeatures().watch();return watch.prepareRemoval(watch.inputs().getFirst());});
                 var oldSoundRemoval=context.computeOnClient(client->nova.soundFeatures().routes().prepareRemoval(nova.soundFeatures().routes().rules().getFirst().id()));
                 var oldWaypointContext=context.computeOnClient(client->nova.waypointFeatures().context());
+                var oldWaypointTools=context.computeOnClient(client->new WaypointToolsScreen(null,nova.waypointFeatures(),nova.waypointFeatures().book().points().getFirst()));
+                var oldWaypointDerivedReview=context.computeOnClient(client->{var service=nova.waypointFeatures();return ValueReviewScreen.waypointDerivation(null,service,service.context(),dev.unknownnova.core.features.combined.WaypointDerivations.copy(service.book(),service.book().points().getFirst().id(),"Old world copy"));});
                 var oldWaypointEditor=context.computeOnClient(client->WaypointEntryScreen.edit(null,nova.waypointFeatures(),nova.waypointFeatures().book().points().getFirst()));
                 var capturedFund=context.computeOnClient(client->nova.waypointFeatures().observe("Alter Fund",-1.2,64.1,2.9));
                 enable("time-changer");context.waitFor(client->nova.timeFeatures().cached());
@@ -1862,6 +1903,10 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 });
                 context.setScreen(()->oldWaypointEditor);
                 context.runOnClient(client->{check(!nova.waypointFeatures().accepts(oldWaypointContext),"actual dimension transition invalidates waypoint management context while retaining book");check(!valueButton(client.gui.screen(),"Prüfen").active && !valueButton(client.gui.screen(),"Bestätigen").active,"old-world waypoint editor cannot prepare or commit after actual dimension replacement");});
+                context.setScreen(()->oldWaypointTools);
+                context.runOnClient(client->check(!valueButton(client.gui.screen(),"Ergebnis prüfen").active,"actual dimension replacement invalidates old waypoint tools source form"));
+                context.setScreen(()->oldWaypointDerivedReview);
+                context.runOnClient(client->{var stale=valueButton(client.gui.screen(),"Punkt anhängen");clickSessionButton(stale);check(!stale.active && nova.waypointFeatures().book().points().size()==1,"actual dimension replacement rejects old captured derived append while keeping PLAY book");});
                 context.setScreen(()->new WaypointScreen(new NovaScreen(nova.registry(),nova.timerFeature(),nova.profileFeatures()),nova.waypointFeatures()));
                 waypointField("Wegpunktname","Nether Camp");context.clickScreenButton("Hier markieren");context.clickScreenButton("Dimension: alle");
                 context.runOnClient(client->{var book=nova.waypointFeatures().book();check(book.points().size()==2 && book.selected().orElseThrow().dimension().equals("minecraft:the_nether"),"explicit Nether mark belongs to same connection but its own dimension");check(book.filter("","minecraft:the_nether").size()==1,"current-dimension filter never scales or mixes Overworld marker");});

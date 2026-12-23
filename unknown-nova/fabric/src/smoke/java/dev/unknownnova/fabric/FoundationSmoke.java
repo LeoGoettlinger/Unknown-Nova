@@ -125,6 +125,22 @@ public final class FoundationSmoke implements ClientModInitializer {
             System.out.println("UNKNOWN_NOVA_PROGRESS_APPEARANCE_SCREEN_PASS: native bounded numeric controls, named palette cycle, preview/return, shared live geometry at50/100/200 percent and both editor scale-ABA cancellation; synthetic input/software extraction, not physical input/DPI/pixel approval");
         }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
     }
+    private Screen testWaypointToolsNoWorld(net.minecraft.client.Minecraft client){
+        stage="waypoint-coordinate-tools-no-world-and-stale-widgets";var service=nova.waypointFeatures();var book=service.book();
+        var source=book.add("Native Tools","minecraft:overworld",-17,70,25);byte[] before=nova.profileFeatures().snapshot();
+        var tools=new WaypointToolsScreen(workspace,service,source);client.gui.setScreen(tools);tools.resize(320,240);
+        if(button(tools,"Ergebnis prüfen").active)throw new IllegalStateException("No-world waypoint derivation enabled");
+        press(tools,"Aktion: Kopieren");
+        if(tools.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).filter(box->box.active).count()!=4)throw new IllegalStateException("Offset fields inaccessible");
+        var stale=button(tools,"Aktion: Versetzen");tools.resize(320,240);stale.onPress(pointer(0,0,0));
+        if(!button(tools,"Aktion: Versetzen").active)throw new IllegalStateException("Stale resized mode widget changed tools");
+        press(tools,"Aktion: Versetzen");
+        if(tools.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).filter(box->box.active).count()!=1)throw new IllegalStateException("Dimension mode must ignore offset fields");
+        button(tools,"Ergebnis prüfen").onPress(pointer(0,0,0));
+        if(book.points().size()!=1 || !java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("No-world tools changed points/profiles");
+        System.out.println("UNKNOWN_NOVA_WAYPOINT_TOOLS_SCREEN_PASS: actual no-world native tool modes/field reachability, disabled mutation and generation-bound resized callback rejection at320x240; synthetic source and handlers, executable world confirmation tested separately, not physical input approval");
+        return tools;
+    }
     private void testTimerTools(net.minecraft.client.Minecraft client){
         var clock=new java.util.concurrent.atomic.AtomicLong();var clocks=new dev.unknownnova.core.features.timers.CountdownTimers(clock::get);
         var feature=new ProgressTimerModule(clocks);var registry=new ModuleRegistry();registry.register(feature);
@@ -472,7 +488,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     phase=-1;screen=null;return; // Vanilla first-start onboarding may replace a screen.
                 }
                 if(frames<30)return;
-                if(screen instanceof ProgressScreen.Appearance || screen instanceof ModuleSettingsScreen || screen instanceof ObservationScreen || screen instanceof ProfileTransferScreen || screen instanceof WaypointScreen || screen instanceof SoundRulesScreen || screen instanceof SoundHistoryScreen || screen instanceof ProfileUpgradeScreen || screen instanceof WaypointEntryScreen || screen instanceof WaypointTransferScreen || screen instanceof RespawnHistoryScreen || screen instanceof SessionTransferScreen || screen instanceof SoundRuleEditScreen || screen instanceof ModuleBindingsScreen || screen instanceof ProfileLoadScreen || screen instanceof ValueReviewScreen || screen instanceof ProfileCompareScreen){
+                if(screen instanceof WaypointToolsScreen || screen instanceof ProgressScreen.Appearance || screen instanceof ModuleSettingsScreen || screen instanceof ObservationScreen || screen instanceof ProfileTransferScreen || screen instanceof WaypointScreen || screen instanceof SoundRulesScreen || screen instanceof SoundHistoryScreen || screen instanceof ProfileUpgradeScreen || screen instanceof WaypointEntryScreen || screen instanceof WaypointTransferScreen || screen instanceof RespawnHistoryScreen || screen instanceof SessionTransferScreen || screen instanceof SoundRuleEditScreen || screen instanceof ModuleBindingsScreen || screen instanceof ProfileLoadScreen || screen instanceof ValueReviewScreen || screen instanceof ProfileCompareScreen){
                     var widgets=screen.children().stream().filter(net.minecraft.client.gui.components.AbstractWidget.class::isInstance).map(net.minecraft.client.gui.components.AbstractWidget.class::cast).toList();
                     for(int i=0;i<widgets.size();i++){
                         var a=widgets.get(i);if(!a.visible)continue;
@@ -704,7 +720,10 @@ public final class FoundationSmoke implements ClientModInitializer {
                 }else if(phase==43){
                     testProgressAppearance(client);stage="progress-appearance-native-controls-extraction";
                     screen=new ProgressScreen.Appearance(workspace,timers);client.gui.setScreen(screen);phase++;
+                }else if(phase==44){
+                    screen=testWaypointToolsNoWorld(client);phase++;
                 }else{
+                    nova.waypointFeatures().book().clear();
                     stage="no-world-feature-lifecycle";
                     for(String id:IDS){
                         modules.enable(id);modules.tick();
@@ -758,7 +777,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: nineteen canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
                     System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: nineteen canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, forty-five themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, forty-six themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

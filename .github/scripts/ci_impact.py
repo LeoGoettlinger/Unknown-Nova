@@ -17,7 +17,7 @@ FEATURE_CONTRACTS = {
     'FeatureRules.java': 'CombinedContracts', 'RespawnHistory.java': 'CombinedContracts', 'InventoryRules.java': 'InventoryContracts',
     'VisualRules.java': 'VisualContracts', 'ViewRules.java': 'ViewContracts', 'HudRules.java': 'ViewContracts', 'HudPlacement.java': 'ViewContracts', 'HudAlignment.java': 'ViewContracts',
     'SoundRoutes.java': 'SoundContracts', 'SessionExchange.java': 'SoundContracts', 'SoundHistory.java': 'SoundContracts', 'LightSurvey.java': 'EnvironmentContracts',
-    'VisualClock.java': 'EnvironmentContracts', 'AmethystMarkers.java': 'EnvironmentContracts', 'ObservationRules.java': 'EnvironmentContracts', 'WaypointBook.java': 'ViewContracts', 'WaypointExchange.java': 'ViewContracts',
+    'VisualClock.java': 'EnvironmentContracts', 'AmethystMarkers.java': 'EnvironmentContracts', 'ObservationRules.java': 'EnvironmentContracts', 'WaypointBook.java': 'ViewContracts', 'WaypointExchange.java': 'ViewContracts', 'WaypointDerivations.java': 'ViewContracts',
 }
 POLICY_FILES = {'.github/workflows/build.yml', '.github/workflows/launcher.yml',
                 '.github/scripts/ci_impact.py', '.github/scripts/.gitignore', '.github/scripts/tests/test_ci_impact.py',

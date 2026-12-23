@@ -81,6 +81,16 @@ final class ValueReviewScreen extends Screen {
         rows.add("Explizite Liste, aktuelle Profilbeobachtungen, Scanner und Modulstatus bleiben unverändert. Neue Ereignisse verwerfen diese Freigabe. Keine Datei oder Zwischenablage.");
         return new ValueReviewScreen(back,"Nova · Profilverlauf leeren",rows,"Nur erfassten RAM-Verlauf leeren · kein Undo","Profilverlauf leeren",plan::current,()->true,()->watch.clearHistory(plan)?"Profilverlauf geleert · Liste und Beobachtungen bleiben":"Verlauf geändert · erneut prüfen");
     }
+    static ValueReviewScreen waypointDerivation(Screen back,WaypointService service,WaypointService.Context context,dev.unknownnova.core.features.combined.WaypointDerivations.Plan plan){
+        var before=plan.source();var after=plan.result();var rows=new ArrayList<String>();
+        rows.add("Aktion: "+switch(plan.kind()){case COPY->"Neue identische Koordinatenkopie";case OFFSET->"Neue versetzte Koordinatenkopie";case DIMENSION->"Neue Overworld/Nether-Koordinatenkopie";});
+        rows.add("Original #"+before.id()+": "+before.name());rows.add(before.dimension()+" · "+before.x()+" "+before.y()+" "+before.z());
+        rows.add("Neue Kopie: "+after.name());rows.add(after.dimension()+" · "+after.x()+" "+after.y()+" "+after.z());
+        if(plan.kind()==dev.unknownnova.core.features.combined.WaypointDerivations.Kind.OFFSET)rows.add("Versatz: "+((long)after.x()-before.x())+" "+((long)after.y()-before.y())+" "+((long)after.z()-before.z()));
+        if(plan.kind()==dev.unknownnova.core.features.combined.WaypointDerivations.Kind.DIMENSION)rows.add("Nur nominales Vanilla-X/Z-Verhältnis 8:1; bei Division gegen minus unendlich abrunden. Y unverändert, KEINE sichere Höhe oder Vorhersage einer Portalverbindung. Keine Terrain-/Border-/Bauhöhenprüfung.");
+        rows.add("Nur einen neuen Sitzungspunkt anhängen. Original, bestehende Zielwahl, Spieler, Module, Timer, Profile und Zwischenablage unverändert. Kein Teleport, Weltzugriff, automatisches Speichern oder Undo.");
+        return new ValueReviewScreen(back,"Nova · Wegpunktkopie prüfen",rows,"Erfasste Quelle und Ergebnis · separat bestätigen","Punkt anhängen",()->service.accepts(context) && plan.current(),()->service.accepts(context),()->plan.apply()?"Neue Kopie angehängt · Original/Ziel unverändert":"Liste geändert · nichts angehängt");
+    }
     private int rows(){return Math.max(1,(height-132)/14);}
     private void discard(){live=false;if(confirm!=null)confirm.active=false;}
     private void guard(){

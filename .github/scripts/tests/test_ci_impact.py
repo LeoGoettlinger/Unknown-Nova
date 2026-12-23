@@ -47,6 +47,10 @@ class ImpactContracts(unittest.TestCase):
     def test_timer_changes_include_transitive_profile_and_milestone_consumers(self):
         plan=self.selected('unknown-nova/core/src/main/java/dev/unknownnova/core/features/timers/CountdownTimers.java',flags=['source','core','fabric','runtime','runtime_world'])
         self.assertEqual(set(plan['contracts']),{'TimerContracts','MilestoneContracts','ProfileContracts'})
+    def test_waypoint_derivations_select_view_and_dual_target_runtime_consumers(self):
+        plan=self.selected('unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/WaypointDerivations.java',flags=['source','core','fabric','runtime','runtime_world'])
+        self.assertEqual(plan['contracts'],['ViewContracts'])
+        self.assertEqual(plan['targets'],['26.2','26.3'])
     def test_progress_style_selects_timer_profile_geometry_and_both_world_consumers(self):
         plan=self.selected('unknown-nova/core/src/main/java/dev/unknownnova/core/features/timers/ProgressStyle.java',flags=['source','core','fabric','runtime','runtime_world'])
         self.assertEqual(set(plan['contracts']),{'TimerContracts','MilestoneContracts','ProfileContracts'})

@@ -39,5 +39,5 @@ class SessionToolContracts(unittest.TestCase):
         self.assertNotIn('button.mouseClicked(',stale)
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
         self.assertIn('UNKNOWN_NOVA_SESSION_TOOLS_SCREEN_PASS',native)
-        self.assertIn('forty-five themed screens',native)
+        self.assertIn('forty-six themed screens',native)
 if __name__=='__main__':unittest.main()
