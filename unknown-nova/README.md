@@ -1,3 +1,33 @@
+# Neuer Tasten-Dreierblock: Konfliktpartner, Suchansichten und bestätigtes Lösen
+
+1. **Konfliktpartner:** vollständige umgebrochene/paginierte Namen und Tokens
+   anderer Vanilla-/Nova-Belegungen mit derselben exakten Plattformtaste.
+   Erfasste schreibgeschützte Liste, keine automatische Konfliktbehebung.
+2. **Suchansichten:** normalisierte Mehrwortsuche mit Alle/Konflikte/Belegt/
+   Unbelegt kombinieren. Stabile Reihenfolge, Pagination und frische Zeilen-
+   Callbacks nach beobachteten Änderungen; keine neuen Profileinstellungen.
+3. **Eine Belegung lösen:** genaue Nova-Modul-Taste → Unbelegt separat prüfen
+   und bestätigen, Peer-Tasten/Modulstatus/Profilbytes erhalten. Vanilla speichert
+   danach seine aktuellen Optionen; Nova-Eingabequeues/-Freigaben werden verworfen.
+
+Weiter **19 Module / standardmäßig unbelegte Modul-Tasten /31 additive
+Profilfelder**. Normales Zuweisen bleibt in Vanilla-Steuerung; kein eigener
+Dateischreiber, keine neue Eingabehook-/Mixin- oder Auto-Zuweisungslogik.
+Revisionsschutz gilt für **beobachtete** Plattformänderungen, nicht für fremdes
+vollständig zwischen zwei Beobachtungen verstecktes Umbelegen-und-zurück.
+
+**Gemeinsam SUCCESS:** [51366629172](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51366629172),
+alle **neun ausgewählten Jobs**: beide Builds, je **44 native Screens ×30 Frames /
+959 Weltassertions**, beide Linux-Launcher-Produktionsweltpfade und isolierte
+Offline-Neustarts. **Alle zehn Core-Suiten** bestanden, darunter71.762 CoreContracts
+mit neuer BindingCatalog-Logik. Unbetroffene Distribution übersprungen, nicht neu
+gezählt. Lokal **123 Quell-/42 CI-Auswahl-/6 Launcher-Release-Quelltests**.
+Keine physische Eingabe-/Fokus-/GPU-/Windows/macOS-/Account-/Releaseabnahme;
+Gesamtclient und Launcher bleiben unvollständig.
+[Bedienung und Grenzen](BINDING-TOOLS.md), [exakte Nachweise](../provenance/binding-tools.json).
+
+---
+
 # Neuer Timer-Dreierblock: Restzeit, Vorgabenkopie und Ablaufverlauf
 
 1. **Restzeit korrigieren:** ±60 Sekunden im vorhandenen Timer-Werkzeugtab,

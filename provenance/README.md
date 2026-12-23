@@ -1,3 +1,22 @@
+# Aktuell: Drei Werkzeuge der vorhandenen Modul-Tasten
+
+[binding-tools.json](binding-tools.json): exakte typisierte Konfliktpartner-
+Metadaten mit vollständig umgebrochener Leseansicht, kombinierte Such-/Status-
+ansichten und separat bestätigtes Lösen genau einer erfassten Nova-Modultaste.
+Vanilla-Optionen statt neuer Dateien/Profilkeys; weiter19 Module/31 additive Felder.
+Revisionsgrenzen schützen beobachtete Änderungen, kein fremdes Ereignishistorien-
+Versprechen. [Bedienung und Grenzen](../unknown-nova/BINDING-TOOLS.md).
+Gemeinsam grün: [51366629172](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51366629172),
+neun ausgewählte Jobs, alle zehn Core-Suiten, beide Builds, je44 native Screens
+×30 Frames /959 Weltassertions und beide Linux-Launcher-Welt-/Offline-Neustartpfade.
+Unbetroffene Distribution übersprungen, nicht neu gezählt. Früher Binding-Weltmarker
+nicht im24-KiB-Annotationstail, aber vollständige959er-Weltläufe nach unbedingtem
+Fixtureaufruf bestanden; genaue Sichtbarkeitsgrenze im Nachweis.
+Lokal123 Quell-/42 CI-Auswahl-/6 Launcher-Release-Quelltests grün.
+Keine physische/OS-/Releaseabnahme; Gesamtclient/Launcher unvollständig.
+
+---
+
 # Aktuell: Drei Werkzeuge der vorhandenen Countdown-Timer
 
 [timer-tools.json](timer-tools.json): begrenzte Restzeitkorrektur, separat

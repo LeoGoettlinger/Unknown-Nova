@@ -100,7 +100,8 @@
     "three optional diagnostic extensions: current loaded Vanilla target block ID/position with normal context/reach gates, own air/local fire ticks and inclusive food warning, deterministic sampled block-light extrema within original27-read/tick survey; same19 modules/cards/privacy,31 explicitly additive profile fields (diagnostic-displays.json)",
     "three original session-waypoint management extensions: immutable creation/name/same-dimension-nearest filtered order with stable per-rebuild origin; captured revision/owner/world-bound stable-ID full-field edit in existing coordinate screen; paginated current-dimension removal review with explicit destructive confirmation and foreign ID/selection retention, unchanged19 modules/64 RAM points/31 additive profile fields (waypoint-management.json)",
     "three original sound-rule diagnostics/safety extensions in same existing16-rule screen/model: definition-only exact-ID first-match preview with no clock/cooldown side effects, immutable full-single-earlier-prefix coverage analysis, captured owner/revision/world-bound one-shot removal with separate confirm; revision-driven UI callback rebuild after ABA, unchanged19 modules/31 additive profile fields (sound-diagnostics.json)",
-    "three original timer tools in existing CountdownTimers/TimerScreen: bounded remaining correction without duration/autostart, captured owner/revision configured-duration copy to both paused targets with separate widget-bound confirmation, immutable16-entry locally observed expiration history with paginated view and confirmed clearing; world boundary pauses then clears, unchanged19 modules/31 additive profile fields (timer-tools.json)"
+    "three original timer tools in existing CountdownTimers/TimerScreen: bounded remaining correction without duration/autostart, captured owner/revision configured-duration copy to both paused targets with separate widget-bound confirmation, immutable16-entry locally observed expiration history with paginated view and confirmed clearing; world boundary pauses then clears, unchanged19 modules/31 additive profile fields (timer-tools.json)",
+    "three original binding tools in existing ModuleBindings/ModuleBindingsScreen/common ValueReviewScreen: immutable exact typed-key Vanilla/Nova peer diagnostics with full wrapped read-only details; composed normalized metadata search and all/conflicts/bound/unbound paging; captured owner/thread/observed-revision one-shot single-module unbind with separate confirmation, normal Vanilla options save, queue/gate draining and unchanged peers/module states/profile bytes; no new profile keys (binding-tools.json)"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
   "additional_donor": {
@@ -187,5 +188,19 @@
       "locally clock-observed expiration history, newest-first pagination, separately revision-confirmed clear"
     ],
     "guards": "client-thread owner/revision plans and one-shot application including identical copy; native pending identity/widget/view generation/current screen/focus/world/connection/module revision; selection/correction/page/resize/Back/removed cancel; manual zero/reset not completion, world boundary pauses then clears; no persistence/notification/auto-save/Undo or server timing guarantee"
+  },
+  "binding_tools": {
+    "proof": "binding-tools.json",
+    "canonical_module_count": 19,
+    "new_profile_fields": [],
+    "known_additive_fields": 31,
+    "max_platform_binding_metadata": 4096,
+    "search_chars": 128,
+    "operations": [
+      "captured exact typed-key conflict peer names/IDs/tokens in wrapped paginated read-only details",
+      "normalized all-word module metadata search composed with all/conflicts/bound/unbound view",
+      "separately confirmed one-shot clear of captured Nova module mapping, preserve peers/module states and save ordinary Vanilla options"
+    ],
+    "guards": "owner/thread/observed catalog revision and one-shot token; resample before apply; native row generation/world/connection/current screen/focus and common captured review module revision/resize/Back/removed cancellation; drain Nova module key queues/reset toggle gates; no unobserved external event history, auto-reassignment, profile file, backup/Undo or OS persistence guarantee"
   }
 }
