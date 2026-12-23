@@ -1,3 +1,15 @@
+# Aktuelle Ergänzung: bestätigte neue Koordinatenkopien
+
+Zusätzlich zu den unten historisch dokumentierten Verwaltungswerkzeugen gibt es
+jetzt **Kopieren /Versetzen /nominale Overworld-Nether-Umrechnung** mit separat
+bestätigtem neuem Punkt. Original und Zielwahl bleiben unverändert; keine
+Portal-/Sicherheitsvorhersage. Weiter64 RAM-Punkte/19 Module, aktuell34 additive
+Profilfelder; diese Werkzeuge fügen keine hinzu.
+[Neue Bedienung und genaue Grenzen](WAYPOINT-TOOLS.md).
+Frühere Feldzahlen/CI-Läufe unten beschreiben den damaligen Stand.
+
+---
+
 # Drei Erweiterungen der vorhandenen Wegpunktverwaltung
 
 Eigene Nova-Erweiterungen derselben **64-Punkte-RAM-Liste**, derselben fünf

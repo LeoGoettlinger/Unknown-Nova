@@ -1,4 +1,32 @@
-# Neuer Progress-HUD-Dreierblock: Größe, Akzente und Paneldeckkraft
+# Neuer Wegpunkt-Dreierblock: Kopieren, Versatz und Dimensionskoordinaten
+
+1. **Koordinatenkopie:** gewählten Punkt mit ausdrücklich neuem Namen als neue
+   stabile ID duplizieren. Original und bisheriges Navigationsziel bleiben.
+2. **Versetzte Kopie:** ganzzahlige X/Y/Z-Deltas zu gespeicherten Koordinaten
+   addieren, alle Eingaben/Ergebnisse begrenzen; kein Verschieben des Originals.
+3. **Nominale Dimensionskopie:** nur exakte Vanilla-Overworld-/Nether-IDs,
+   X/Z8:1, negative Division abrunden, Y unverändert. Keine Portal-/Gelände-/
+   Sicherheitsvorhersage, kein Teleport oder automatischer Zielwechsel.
+
+Jedes Ergebnis geht durch eine **separate vollständige Quellen-/Ergebnisprüfung**
+und einmaliges bewusstes Anhängen. Quellen-/Ziel-/Listenrevision einschließlich
+ABA, Besitzer/Client-thread, Widgetgeneration, Fokus und Welt-/Verbindungskontext
+schützen den vorhandenen64-Punkte-RAM-Pfad. Weiter **19 Module /34 additive
+Profilfelder**, keine neuen Settings, Dateien, Netzwerkaktionen oder Renderer.
+
+**Gemeinsam SUCCESS:** [51424322274](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51424322274),
+alle **neun ausgewählten Jobs**: beide Builds, je **46 native Screens ×30 Frames /
+1.024 Weltassertions**, beide Linux-Launcher-Produktionsweltpfade und isolierte
+Offline-Neustarts. Betroffene Core-Suite: **50.547 View-Verträge**; andere neun
+nicht erneut ausgeführt. Unbetroffene Distribution übersprungen, nicht neu gezählt.
+Lokal **137 Quell-/44 CI-Auswahl-/6 Launcher-Release-Quelltests** bestanden.
+Java25/Minecraft lokal nicht vorhanden. Keine physische/OS-/Releaseabnahme;
+Gesamtclient und Launcher bleiben unvollständig.
+[Bedienung und Grenzen](WAYPOINT-TOOLS.md), [genaue Belege](../provenance/waypoint-tools.json).
+
+---
+
+# Vorheriger Progress-HUD-Dreierblock: Größe, Akzente und Paneldeckkraft
 
 1. **Größe 50–200 %:** komplette Karte einschließlich Text skalieren; Live-HUD,
    separate Progress-Vorschau und gemeinsamer HUD-Editor verwenden dieselben

@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "implementation_commit": "f09f99a2122b648129b169f299bdf8aa2ade7779",
+  "origin": "Three original Nova coordinate tools using the existing WaypointBook.Import path and shared ValueReviewScreen. No newly copied donor source/assets, framework, module IDs, profile keys, gameplay renderer/mixin, world reads, packets, clipboard writes or persistent storage.",
+  "features": [
+    "New explicit-name coordinate duplicate with fresh ID and unchanged source/selected route",
+    "New explicit-name signed integer XYZ-offset copy within existing coordinate limits; no source relocation",
+    "New explicit-name nominal Vanilla Overworld/Nether8:1 XZ projection, negative floor division and unchanged Y; arithmetic only, no portal lookup or safe-arrival prediction"
+  ],
+  "canonical_module_count": 19,
+  "ram_points": 64,
+  "new_module_ids": [],
+  "new_profile_setting_keys": [],
+  "explicit_known_additive_profile_fields": 34,
+  "limits": {
+    "coordinates_and_offset_inputs": [
+      -30000000,
+      30000000
+    ],
+    "names": "Existing1..32-character name validation, explicit new input; per-dimension case-insensitive duplicates reject. No auto-renaming or overwrite.",
+    "dimensions": "Copy/offset preserve source dimension, including custom dimensions. Projection supports ONLY exact minecraft:overworld and minecraft:the_nether. Unsupported/end/custom variants reject.",
+    "projection": "Overworld integer block X/Z Math.floorDiv(value,8); Nether X/Z multiplied by8 in long then range checked. Y copied unchanged; no built-height, terrain, border, safe position or portal linkage proof. Lossy division is NOT invertible.",
+    "capacity": "Existing append validator checks full64 capacity and uniqueness before staging; no eviction, source edit or partial append.",
+    "source": "Captured immutable stable-ID Point and result Draft in private plan. Existing book-bound Import revision checks and owner thread enforced before current/apply, one-shot used flag plus append revision.",
+    "ui": "WaypointScreen selected-point Werkzeuge opens a four-field form with mode switch; only offset enables delta fields, new name always explicit. Separate full wrapped/paginated common review contains source/result dimension/XYZ and operation warning before Punkt anhängen.",
+    "guards": "Form freezes service context and book revision, permanently invalidates stale source, view generation rejects old resize callbacks; active screen/focus checks before preview. Review checks book revision/ABA and exact current session/ClientLevel; common focus/resize/Back/removed one-shot invalidation. PLAY book survives dimension change but old form/review cannot append.",
+    "retained": "Original source, other points, selected target, player position, module states, settings profiles and clipboard retained. No automatic route selection, portal/world query, file save, teleport, commands, donor migration or Undo."
+  },
+  "verification": {
+    "local_source_tests": 137,
+    "local_ci_policy_tests": 44,
+    "local_launcher_release_source_tests": 6,
+    "diff_check": "PASS",
+    "local_java_runtime": "Java25/Minecraft absent locally; executable Java/game evidence from CI only.",
+    "run": 51424322274,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51424322274",
+    "status": "SUCCESS; all9 selected jobs, unaffected distribution skipped",
+    "impact": {
+      "job": 158900635565,
+      "status": "SUCCESS"
+    },
+    "source": {
+      "job": 158900763631,
+      "status": "SUCCESS"
+    },
+    "core": {
+      "job": 158900929488,
+      "status": "SUCCESS",
+      "view_assertions": 50547,
+      "scope": "Only ViewContracts selected/executed. Other9 suites NOT rerun or newly counted. Most assertions are generated FOV/light/geometry/coordinate policy cases, not independent gameplay scenarios. New cases cover signed coordinate grid and both projection directions, overflow/unsupported dimensions/invalid names, offset bounds, source and target-selection ABA, thread rejection without consuming valid owner plan, clear invalidation, capacities1..64, fresh IDs, one-shot apply, source/route and alternate-book isolation."
+    },
+    "build_26_2": {
+      "job": 158901371194,
+      "status": "SUCCESS"
+    },
+    "build_26_3": {
+      "job": 158901371222,
+      "status": "SUCCESS"
+    },
+    "runtime_26_2": {
+      "job": 158902262266,
+      "status": "SUCCESS",
+      "native_screens": 46,
+      "frames_each": 30,
+      "world_assertions": 1024
+    },
+    "runtime_26_3": {
+      "job": 158902262129,
+      "status": "SUCCESS",
+      "native_screens": 46,
+      "frames_each": 30,
+      "world_assertions": 1024
+    },
+    "markers_read_from_each_runtime_check_annotation": [
+      "UNKNOWN_NOVA_WAYPOINT_TOOLS_SCREEN_PASS",
+      "UNKNOWN_NOVA_WAYPOINT_TOOLS_WORLD_PASS",
+      "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS",
+      "UNKNOWN_NOVA_WORLD_SMOKE_PASS"
+    ],
+    "annotation_limit": "26.3 world tool marker begins in annotation but its message tail is cut. Main1024-assertion world pass and full native46-screen pass separately visible for both targets. Exact implementation and unconditional fixture call preserved; do not claim every word of truncated message was read.",
+    "native_scope": "Actual no-world source record/form, three modes and offset/name field reachability, 320x240 widget bounds/nonoverlap, generation-bound resize callback rejection, unavailable mutation; synthetic source/handlers. One new form extracted30 real software frames.",
+    "world_scope": "Actual selected WaypointScreen navigation, copy/offset/nominal Nether/inverse confirmation with immutable full review, source/result checks and new IDs, unchanged selected target/source/profile bytes/clipboard/player block position/all19 module states. One-shot direct callback, overflowing offset, review resize, source ABA before tick and removed/reopen rejection. Main real Nether transition separately checks old tools form and old captured review cannot append to surviving PLAY book. Three successful fixture screenshots requested; not downloaded or visually inspected.",
+    "launcher_26_2": {
+      "job": 158902262147,
+      "status": "SUCCESS",
+      "production_client_world": "SUCCESS",
+      "isolated_offline_restart_world": "SUCCESS"
+    },
+    "launcher_26_3": {
+      "job": 158902262175,
+      "status": "SUCCESS",
+      "production_client_world": "SUCCESS",
+      "isolated_offline_restart_world": "SUCCESS"
+    },
+    "launcher_scope": "Evidence is successful named native production-world and no-external-network restart-world GitHub steps. No claim of separately read launcher waypoint markers or1024 per-launcher assertions; standalone runtime annotations provide those counts/markers.",
+    "distribution": {
+      "job": 158902265972,
+      "status": "SKIPPED unaffected; not a new pass"
+    },
+    "source_guard_update": "Added5 source tests and1 CI selection test. Existing source expectations updated only45→46 actual extracted screens; no older feature guards removed. WaypointDerivations maps to ViewContracts and dual-target runtime consumers."
+  },
+  "not_proven": [
+    "Real portal existence/linkage, safe arrival, terrain, build-height or dimension-border validation; custom-dimension coordinate ratios",
+    "Physical input/focus/DPI/accessibility/pixel-perfect visual inspection or hardware GPU acceptance",
+    "External server, Windows/macOS, accounts, signing, published releases or complete client/launcher acceptance",
+    "Automatic persistence, migration, clipboard export, source relocation, Undo, automatic target selection or teleport",
+    "Full Donut/Meteor/LiquidBounce combination remains unfinished; no extra module port implied"
+  ]
+}

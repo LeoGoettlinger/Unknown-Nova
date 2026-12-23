@@ -1,4 +1,27 @@
-# Aktuell: Drei Progress-HUD-Darstellungsoptionen
+# Aktuell: Drei explizite Wegpunkt-Koordinatenwerkzeuge
+
+Eigener Nova-Code auf vorhandener64-Punkte-Liste und voller Werteprüfung:
+exakte Koordinatenkopie, begrenzter ganzzahliger X/Y/Z-Versatz, explizite nominale
+Overworld-/Nether-8:1-X/Z-Kopie mit negativer Abrundung und unverändertem Y.
+Neue IDs/Namen, keine Quelländerung/Zielwahl oder Portal-/Geländevorhersage;
+Besitzer-/Client-thread-/Revisions-/ABA-/Widget-/Weltkontextgrenzen. Weiter19 Module/
+34 additive Profilfelder, keine neuen Settings, Donorübernahmen, Dateien oder Hooks.
+[Bedienung und Grenzen](../unknown-nova/WAYPOINT-TOOLS.md).
+[waypoint-tools.json](waypoint-tools.json): gemeinsame ausführbare26.2/26.3-Prüfung
+[51424322274](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51424322274)
+**SUCCESS**, alle neun ausgewählten Jobs. Beide Builds, je46 native Screens ×30
+Frames /1.024 Weltassertions und beide Linux-Launcher-Produktionswelt-/Offline-
+Neustartpfade bestanden. Betroffene Core-Suite50.547 View-Verträge; andere neun
+nicht neu ausgeführt, unbetroffene Distribution übersprungen.
+Runtime-Marker aus Annotationen gelesen; genauer26.3-Tools-Text im Tail
+abgeschnitten, vollständiger Gesamtmarker sichtbar. Launcherbelege sind benannte
+GitHub-Schritte, keine zusätzliche Marker-/Screenshotinspektion.
+Lokal137 Quell-/44 CI-Auswahl-/6 Launcher-Release-Quelltests bestanden.
+Keine physische/OS-/Releaseabnahme; Gesamtclient/Launcher unvollständig.
+
+---
+
+# Vorheriger Stand: Drei Progress-HUD-Darstellungsoptionen
 
 Eigener Nova-Code: begrenzte50–200-%-Skalierung, drei feste Akzentpaare und
 0–100 % relative Panel-Hintergrunddeckkraft. Derselbe Renderer und skalierte

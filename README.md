@@ -1,6 +1,16 @@
 # Unknown Nova
 
-**Aktueller Progress-HUD-Dreierblock:** Größe50–200 %, drei feste Akzentpaletten
+**Aktueller Wegpunkt-Dreierblock:** Koordinaten duplizieren, versetzte Kopien
+und nominale Overworld-/Nether-X/Z-Kopien. Immer neue Namen/IDs, separate volle
+Quellen-/Ergebnisprüfung und einmaliges Anhängen; Original/Ziel behalten.
+Keine Portalvorhersage, Teleports oder neuen Profileinstellungen. Weiter19 Module/
+64 RAM-Punkte/34 additive Profilfelder. Gemeinsame26.2/26.3-Prüfung grün: beide
+Builds, je46 native Screens ×30 Frames /1.024 Weltassertions und beide Linux-
+Launcher-Produktionswelt-/Offline-Neustartpfade. Lokal137 Quell-/44 CI-Auswahl-/6
+Launcher-Release-Quelltests bestanden; keine physische/OS-/Releaseabnahme.
+[Bedienung und Belege](unknown-nova/WAYPOINT-TOOLS.md).
+
+**Vorheriger Progress-HUD-Dreierblock:** Größe50–200 %, drei feste Akzentpaletten
 und0–100 % relative Paneldeckkraft; gleicher Renderer und begrenzte Geometrie
 in Live-HUD und beiden Vorschauen. Standards unverändert, Größen-ABA verwirft
 unfertige Gesten. Weiter19 Module/drei Timer, jetzt34 ausdrücklich additive

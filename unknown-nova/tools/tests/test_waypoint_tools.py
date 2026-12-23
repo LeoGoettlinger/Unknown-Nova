@@ -42,6 +42,11 @@ class WaypointToolsContracts(unittest.TestCase):
     def test_no_new_module_or_profile_fields(self):
         modules=json.loads((ROOT.parent/'provenance/module-worklist.json').read_text())
         self.assertEqual(len(modules['implemented_canonical_ids']),19)
+        proof=json.loads((ROOT.parent/'provenance/waypoint-tools.json').read_text())
+        self.assertEqual(proof['canonical_module_count'],19)
+        self.assertEqual(proof['explicit_known_additive_profile_fields'],34)
+        self.assertEqual(proof['new_profile_setting_keys'],[])
+        self.assertEqual(modules['waypoint_tools']['ram_points'],64)
         profiles=(ROOT/'core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
         self.assertNotIn('waypoint-tools',profiles)
         self.assertNotIn('waypoint-derivations',profiles)

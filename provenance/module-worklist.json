@@ -25,7 +25,7 @@
     "sprint",
     "auto-tool (guarded base-speed hotbar selection, durability/drop-tier gates, manual lease across misses and optional restoration)",
     "auto-respawn (focus-aware delayed one local attempt per observed player death, bounded16 RAM attempt history and default-off append-only death waypoint; no hardcore/commands/server-success inference)",
-    "progress-bar (three countdowns with bounded remaining correction, confirmed paused-target duration copy and16-entry RAM expiration history; manual milestones/counter, deferred percentage editor and shared six-card grid/magnetic placement)",
+    "progress-bar (three countdowns with bounded remaining correction, confirmed paused-target duration copy and16-entry RAM expiration history; manual milestones/counter, deferred percentage editor and shared six-card grid/magnetic placement, bounded50..200% scale/three accent palettes/panel-only opacity)",
     "fullbright (gamma only)",
     "name-hider / hotbar-privacy (seven-selectable vanilla/Nova HUD render gates only; no world names/hands/inventory/text redaction)",
     "auto-totem (guarded vanilla offhand swap only)",
@@ -54,7 +54,7 @@
     "freecam",
     "fly",
     "auto-builder",
-    "progress-bar advanced appearance/scale (shared six-card grid/other-HUD snapping implemented; no arbitrary third-party composer)",
+    "progress-bar arbitrary custom artwork/milestone names/icons/animations and third-party composer (bounded scale/three palettes/panel opacity and shared grid/other-HUD snapping already implemented)",
     "name-hider",
     "hotbar-privacy",
     "profiles advanced metadata/donor migration/direct file import/keybinds",
@@ -103,7 +103,8 @@
     "three original timer tools in existing CountdownTimers/TimerScreen: bounded remaining correction without duration/autostart, captured owner/revision configured-duration copy to both paused targets with separate widget-bound confirmation, immutable16-entry locally observed expiration history with paginated view and confirmed clearing; world boundary pauses then clears, unchanged19 modules/31 additive profile fields (timer-tools.json)",
     "three original binding tools in existing ModuleBindings/ModuleBindingsScreen/common ValueReviewScreen: immutable exact typed-key Vanilla/Nova peer diagnostics with full wrapped read-only details; composed normalized metadata search and all/conflicts/bound/unbound paging; captured owner/thread/observed-revision one-shot single-module unbind with separate confirmation, normal Vanilla options save, queue/gate draining and unchanged peers/module states/profile bytes; no new profile keys (binding-tools.json)",
     "three original watch-management extensions in existing Watch/ObservationScreen/common ValueReviewScreen: composed explicit input/stored name/UUID query and all/received/sampled-absent/unknown views; captured owner/thread/definition-sample-history revision one-entry removal preserving unrelated UUID events; captured history-only confirmed clear preserving definitions/current samples; unchanged19 modules/31 additive profile fields (watch-management.json)",
-    "three original progress appearance extensions: bounded50..200% complete-card scale, three stage/bar accent palettes and0..100% relative background opacity; one live/dedicated/shared-sample renderer and scaled placement, revision/ABA-cancelled gestures and snap anchors, explicit3-key profile upgrade31→34; defaults/counters/timers/activation preserved (progress-appearance.json)"
+    "three original progress appearance extensions: bounded50..200% complete-card scale, three stage/bar accent palettes and0..100% relative background opacity; one live/dedicated/shared-sample renderer and scaled placement, revision/ABA-cancelled gestures and snap anchors, explicit3-key profile upgrade31→34; defaults/counters/timers/activation preserved (progress-appearance.json)",
+    "three original waypoint coordinate tools in existing64-point RAM book/common value review: explicit-name exact duplicate, bounded signed XYZ-offset copy, nominal Vanilla Overworld-Nether8:1 XZ copy with negative floor/Y unchanged; one-shot source/result review, append-only fresh ID, source/selection retention and owner/thread/revision/ABA/generation/world-context guards; unchanged19 IDs/34 additive profile fields (waypoint-tools.json)"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
   "additional_donor": {
@@ -245,5 +246,18 @@
       100
     ],
     "guards": "existing thread-owned settings; scale revisions cancel deferred dedicated/shared gestures including ABA and active snap-anchor scale changes; shared clipped pose renderer/geometry; strict profile loading unchanged, explicit built-in-default captured create-only upgrade, no activation/countdown/counter changes"
+  },
+  "waypoint_tools": {
+    "proof": "waypoint-tools.json",
+    "canonical_module_count": 19,
+    "ram_points": 64,
+    "new_profile_fields": [],
+    "known_additive_fields": 34,
+    "operations": [
+      "explicit-name coordinate duplicate",
+      "explicit-name bounded XYZ-offset copy",
+      "explicit-name nominal Overworld/Nether8:1 XZ copy, negative floor, Y unchanged"
+    ],
+    "guards": "existing immutable book-bound import/current revision and owner thread; one-shot opaque plan; fixed source form/session/level/revision, view-generation/focus checks and shared full separate review resize/removal/world/connection rejection; no source edit, selected route change, file/clipboard IO, portal/world query or safe-arrival guarantee"
   }
 }
