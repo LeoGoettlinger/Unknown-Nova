@@ -141,6 +141,29 @@ public final class FoundationSmoke implements ClientModInitializer {
         System.out.println("UNKNOWN_NOVA_WAYPOINT_TOOLS_SCREEN_PASS: actual no-world native tool modes/field reachability, disabled mutation and generation-bound resized callback rejection at320x240; synthetic source and handlers, executable world confirmation tested separately, not physical input approval");
         return tools;
     }
+    private Screen testSettingsBrowser(net.minecraft.client.Minecraft client){
+        stage="settings-search-changed-view-and-single-default";
+        var local=new ModuleRegistry();var flag=Setting.flag("flag","Andere Option",false);var count=Setting.integer("count","Größe Wert",5,0,10);
+        var def=new dev.unknownnova.core.ModuleDefinition("settings-probe","Settings probe","Isolated no-world controls",dev.unknownnova.core.Category.UTILITY,List.of(flag,count));
+        local.register(new dev.unknownnova.core.ClientModule(){public dev.unknownnova.core.ModuleDefinition definition(){return def;}});flag.set(true);count.set(9);
+        var editor=new ModuleSettingsScreen(workspace,local,def);client.gui.setScreen(editor);press(editor,"Werte finden");
+        var browser=(SettingsBrowserScreen)client.gui.screen();browser.resize(320,240);
+        browser.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow().setValue("GROSSE");press(browser,"Ansicht: alle");
+        var entry=browser.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getMessage().getString().contains("Größe")).findFirst().orElseThrow();entry.onPress(pointer(0,0,0));
+        if(!(client.gui.screen() instanceof ModuleSettingsScreen) || client.gui.screen().children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).noneMatch(b->b.getMessage().getString().equals(count.title())))throw new IllegalStateException("Settings search must reveal existing shared editor page");
+        client.gui.screen().onClose();browser=(SettingsBrowserScreen)client.gui.screen();press(browser,"Standard");press(client.gui.screen(),"Diesen Wert zurücksetzen");
+        if(count.value()!=5 || !flag.value() || local.state("settings-probe")!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Single reset touched unrelated value or activation");
+        client.gui.screen().onClose();browser=(SettingsBrowserScreen)client.gui.screen();
+        if(browser.children().stream().filter(Button.class::isInstance).map(Button.class::cast).anyMatch(b->b.getMessage().getString().equals("Standard")))throw new IllegalStateException("Changed-only browser retained reset value");
+        count.set(9);browser.tick();var stale=button(browser,"Standard");count.set(8);count.set(9);stale.onPress(pointer(0,0,0));
+        if(client.gui.screen()!=browser || count.value()!=9)throw new IllegalStateException("Settings browser old row callback survived ABA");
+        press(browser,"Standard");var review=client.gui.screen();var confirm=button(review,"Diesen Wert zurücksetzen");review.resize(320,240);confirm.onPress(pointer(0,0,0));
+        if(count.value()!=9 || button(review,"Diesen Wert zurücksetzen").active)throw new IllegalStateException("Single reset resize retained approval");
+        var actual=modules.definitions().stream().filter(d->d.id().equals("world-info")).findFirst().orElseThrow();
+        var display=new SettingsBrowserScreen(workspace,modules,actual,null,null);client.gui.setScreen(display);
+        System.out.println("UNKNOWN_NOVA_SETTINGS_BROWSER_SCREEN_PASS: actual native normalized metadata search, changed-only composition, reveal existing editor, single-value reset preserving peer/activation, live changed membership, row-ABA and review-resize guards; isolated controls, synthetic input not physical acceptance");
+        return display;
+    }
     private void testTimerTools(net.minecraft.client.Minecraft client){
         var clock=new java.util.concurrent.atomic.AtomicLong();var clocks=new dev.unknownnova.core.features.timers.CountdownTimers(clock::get);
         var feature=new ProgressTimerModule(clocks);var registry=new ModuleRegistry();registry.register(feature);
@@ -488,7 +511,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     phase=-1;screen=null;return; // Vanilla first-start onboarding may replace a screen.
                 }
                 if(frames<30)return;
-                if(screen instanceof WaypointToolsScreen || screen instanceof ProgressScreen.Appearance || screen instanceof ModuleSettingsScreen || screen instanceof ObservationScreen || screen instanceof ProfileTransferScreen || screen instanceof WaypointScreen || screen instanceof SoundRulesScreen || screen instanceof SoundHistoryScreen || screen instanceof ProfileUpgradeScreen || screen instanceof WaypointEntryScreen || screen instanceof WaypointTransferScreen || screen instanceof RespawnHistoryScreen || screen instanceof SessionTransferScreen || screen instanceof SoundRuleEditScreen || screen instanceof ModuleBindingsScreen || screen instanceof ProfileLoadScreen || screen instanceof ValueReviewScreen || screen instanceof ProfileCompareScreen){
+                if(screen instanceof SettingsBrowserScreen || screen instanceof WaypointToolsScreen || screen instanceof ProgressScreen.Appearance || screen instanceof ModuleSettingsScreen || screen instanceof ObservationScreen || screen instanceof ProfileTransferScreen || screen instanceof WaypointScreen || screen instanceof SoundRulesScreen || screen instanceof SoundHistoryScreen || screen instanceof ProfileUpgradeScreen || screen instanceof WaypointEntryScreen || screen instanceof WaypointTransferScreen || screen instanceof RespawnHistoryScreen || screen instanceof SessionTransferScreen || screen instanceof SoundRuleEditScreen || screen instanceof ModuleBindingsScreen || screen instanceof ProfileLoadScreen || screen instanceof ValueReviewScreen || screen instanceof ProfileCompareScreen){
                     var widgets=screen.children().stream().filter(net.minecraft.client.gui.components.AbstractWidget.class::isInstance).map(net.minecraft.client.gui.components.AbstractWidget.class::cast).toList();
                     for(int i=0;i<widgets.size();i++){
                         var a=widgets.get(i);if(!a.visible)continue;
@@ -722,6 +745,8 @@ public final class FoundationSmoke implements ClientModInitializer {
                     screen=new ProgressScreen.Appearance(workspace,timers);client.gui.setScreen(screen);phase++;
                 }else if(phase==44){
                     screen=testWaypointToolsNoWorld(client);phase++;
+                }else if(phase==45){
+                    screen=testSettingsBrowser(client);phase++;
                 }else{
                     nova.waypointFeatures().book().clear();
                     stage="no-world-feature-lifecycle";
@@ -777,7 +802,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: nineteen canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
                     System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: nineteen canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, forty-six themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, forty-seven themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

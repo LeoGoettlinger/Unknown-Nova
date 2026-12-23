@@ -14,9 +14,10 @@ public final class SettingsReset {
         private final List<Long> revisions;
         private final List<Difference> differences;
         private boolean used;
-        private Review(ModuleRegistry registry,String id){
+        private Review(ModuleRegistry registry,String id,String settingId){
             this.registry=Objects.requireNonNull(registry);this.id=ModuleDefinition.id(id);
-            this.settings=registry.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow(()->new IllegalArgumentException("Unknown module")).settings();
+            var all=registry.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow(()->new IllegalArgumentException("Unknown module")).settings();
+            this.settings=settingId==null?all:List.of(all.stream().filter(s->s.id().equals(settingId)).findFirst().orElseThrow(()->new IllegalArgumentException("Unknown setting")));
             lifecycle=registry.revision();revisions=settings.stream().map(Setting::revision).toList();
             var changes=new ArrayList<Difference>();
             for(var setting:settings)if(!Objects.equals(setting.value(),setting.initialValue()))changes.add(new Difference(setting.id(),setting.title(),setting.value().toString(),setting.initialValue().toString()));
@@ -38,5 +39,6 @@ public final class SettingsReset {
         }
     }
     private static <T> void validateDefault(Setting<T> setting){setting.validate(setting.initialValue());}
-    public static Review prepare(ModuleRegistry registry,String id){return new Review(registry,id);}
+    public static Review prepare(ModuleRegistry registry,String id){return new Review(registry,id,null);}
+    public static Review prepare(ModuleRegistry registry,String id,String settingId){return new Review(registry,id,ModuleDefinition.id(settingId));}
 }

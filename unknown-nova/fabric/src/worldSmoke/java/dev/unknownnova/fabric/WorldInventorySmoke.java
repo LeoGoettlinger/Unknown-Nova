@@ -1159,6 +1159,33 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.setItemSlot(EquipmentSlot.HEAD,saved.get().get(0));p.setItemSlot(EquipmentSlot.OFFHAND,saved.get().get(1));p.inventoryMenu.broadcastChanges();for(var t:server.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.PrimedTnt.class,new net.minecraft.world.phys.AABB(p.getX()-64,p.getY()-64,p.getZ()-64,p.getX()+64,p.getY()+64,p.getZ()+64)))t.setFuse(6000);});
         }
     }
+    private void testSettingsBrowser(){
+        stage="shared-settings-metadata-browser-and-one-value-reset";
+        context.runOnClient(client->{
+            byte[] initial=nova.profileFeatures().snapshot();String clipboard=client.keyboardHandler.getClipboard();
+            var definition=modules().definitions().stream().filter(d->d.id().equals("status-hud")).findFirst().orElseThrow();
+            try{
+                setting("status-hud","low-food-warning",10);setting("status-hud","effect-rows",6);
+                byte[] beforeQuery=nova.profileFeatures().snapshot();var editor=new ModuleSettingsScreen(null,modules(),definition);client.gui.setScreen(editor);clickSessionButton(valueButton(editor,"Werte finden"));var browser=client.gui.screen();
+                browser.children().stream().filter(net.minecraft.client.gui.components.EditBox.class::isInstance).map(net.minecraft.client.gui.components.EditBox.class::cast).findFirst().orElseThrow().setValue("low-food");clickSessionButton(valueButton(browser,"Ansicht: alle"));
+                check(java.util.Arrays.equals(beforeQuery,nova.profileFeatures().snapshot()),"settings query is read-only");
+                var row=browser.children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->!b.getMessage().getString().equals("Standard") && b.getY()==98).findFirst().orElseThrow();clickSessionButton(row);
+                check(client.gui.screen() instanceof ModuleSettingsScreen && client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.EditBox.class::isInstance).map(net.minecraft.client.gui.components.EditBox.class::cast).anyMatch(b->b.getMessage().getString().contains("Hungerwarnung")),"actual settings browser reveals target on existing paginated editor");
+                client.gui.screen().onClose();browser=client.gui.screen();clickSessionButton(valueButton(browser,"Standard"));var review=client.gui.screen();
+                var expected=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(nova.profileFeatures().snapshot()));expected.put("setting.status-hud.low-food-warning","i:0");expected.put("setting.status-hud.effect-rows","i:7");
+                setting("status-hud","effect-rows",7);clickSessionButton(valueButton(review,"Diesen Wert zurücksetzen"));
+                check(dev.unknownnova.core.profiles.ProfileCodec.decode(nova.profileFeatures().snapshot()).equals(expected),"single reset changes only captured target and preserves later unrelated edit");
+                check(modules().state("status-hud")==ModuleRegistry.State.DISABLED && client.keyboardHandler.getClipboard().equals(clipboard),"single setting reset never activates module or writes clipboard");
+                client.gui.screen().onClose();browser=client.gui.screen();check(browser.children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).noneMatch(b->b.getMessage().getString().equals("Standard")),"changed-only search removes now-default target on return");
+                setting("status-hud","low-food-warning",10);browser.tick();clickSessionButton(valueButton(browser,"Standard"));review=client.gui.screen();var stale=valueButton(review,"Diesen Wert zurücksetzen");setting("status-hud","low-food-warning",9);setting("status-hud","low-food-warning",10);clickSessionButton(stale);
+                check(!stale.active && dev.unknownnova.core.profiles.ProfileCodec.decode(nova.profileFeatures().snapshot()).get("setting.status-hud.low-food-warning").equals("i:10"),"actual single reset rejects target revision ABA before tick");
+                client.gui.screen().onClose();browser=client.gui.screen();clickSessionButton(valueButton(browser,"Standard"));review=client.gui.screen();stale=valueButton(review,"Diesen Wert zurücksetzen");review.resize(review.width,review.height);clickSessionButton(stale);check(!valueButton(review,"Diesen Wert zurücksetzen").active,"actual single reset resize invalidates old confirmation widget");
+                client.gui.screen().onClose();browser=client.gui.screen();clickSessionButton(valueButton(browser,"Standard"));review=client.gui.screen();modules().enable("status-hud");review.tick();check(!valueButton(review,"Diesen Wert zurücksetzen").active,"single reset rejects active-module lifecycle without implicit disable");modules().disable("status-hud");
+            }finally{client.gui.setScreen(null);if(modules().state("status-hud")==ModuleRegistry.State.ENABLED)modules().disable("status-hud");nova.profileFeatures().apply(initial);}
+        });
+        context.setScreen(()->new SettingsBrowserScreen(null,modules(),modules().definitions().stream().filter(d->d.id().equals("status-hud")).findFirst().orElseThrow(),null,null));context.takeScreenshot("nova-settings-browser");context.setScreen(()->null);
+        System.out.println("UNKNOWN_NOVA_SETTINGS_BROWSER_WORLD_PASS: actual metadata query/changed composition, revealed shared editor page, captured one-value default reset retaining unrelated edit/profile keys/clipboard/disabled state, membership refresh, target-ABA/resize/lifecycle rejection; synthetic handlers/software screenshot, no physical/OS acceptance");
+    }
     private void testValueTools()throws Exception{
         stage="captured-defaults-comparison-and-file-review";
         context.runOnClient(client->{
@@ -1304,7 +1331,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.waitFor(client->client.player!=null && client.level!=null && client.gui.screen()==null);
                 context.waitTicks(3);
                 context.runOnClient(client->{check(!client.player.isCreative() && !client.player.isSpectator() && client.player.isAlive(),"actual survival fixture");for(var d:modules().definitions())check(modules().state(d.id())==ModuleRegistry.State.DISABLED,"default off on world join: "+d.id());});
-                testModuleBindings();testBindingTools();testValueTools();
+                testModuleBindings();testBindingTools();testSettingsBrowser();testValueTools();
                 context.runOnClient(client->check(!NovaRendering.suppressHurt() && !NovaRendering.suppressBob(),"camera comfort leaves actual initial world motion vanilla until enabled"));
                 stage="passive-observation-profile-identity-and-loaded-blocks";
                 // Fixture setup only: explicitly load the four test chunks, never in production scanner code.

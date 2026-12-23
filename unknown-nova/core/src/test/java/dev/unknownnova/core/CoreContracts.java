@@ -64,6 +64,36 @@ public final class CoreContracts {
         invalid.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("invalid","Invalid","Dynamic predicate fixture",Category.UTILITY,List.of(first,second));}});first.set(true);second.set(2);var strict=SettingsReset.prepare(invalid,"invalid");accepts[0]=false;rejects(strict::apply);check(first.value() && second.value()==2 && !strict.apply());
         var faulty=new ModuleRegistry();faulty.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("faulty","Faulty","Fixture",Category.UTILITY,List.of());}public void onEnable(ModuleScope scope){throw new IllegalStateException("private");}});faulty.enable("faulty");var fault=SettingsReset.prepare(faulty,"faulty");check(!fault.allowed());rejects(fault::apply);check(faulty.state("faulty")==ModuleRegistry.State.FAULTED);
     }
+    private static void settingBrowserContracts()throws Exception{
+        for(int count=0;count<=64;count++){
+            var values=new ArrayList<Setting<?>>();for(int n=0;n<count;n++)values.add(Setting.integer("value-"+n,"Größe Wert "+n,0,0,10));
+            var definition=new ModuleDefinition("browser","Browser","Metadata",Category.UTILITY,values);
+            check(SettingsQuery.find(definition,"",SettingsQuery.Filter.ALL).equals(values));check(SettingsQuery.find(definition,"",SettingsQuery.Filter.CHANGED).isEmpty());
+            for(int n=0;n<count;n++)if(n%2==0)((Setting<Integer>)values.get(n)).set(2);
+            var changed=SettingsQuery.find(definition,"grosse WERT",SettingsQuery.Filter.CHANGED);check(changed.size()==(count+1)/2);
+            for(int n=0;n<changed.size();n++)check(changed.get(n)==values.get(n*2));
+            check(SettingsQuery.find(definition,"2",SettingsQuery.Filter.ALL).stream().allMatch(v->v.id().contains("2"))); // no current value index
+            rejects(()->changed.clear());
+            var registry=new ModuleRegistry();registry.register(new ClientModule(){public ModuleDefinition definition(){return definition;}});
+            if(count>0){
+                var one=SettingsReset.prepare(registry,"browser","value-0");check(one.differences().size()==1 && one.allowed());
+                if(count>1)((Setting<Integer>)values.get(1)).set(9);
+                check(one.apply() && !one.apply() && values.getFirst().value().equals(0));
+                if(count>1)check(values.get(1).value().equals(9)); // unrelated edits survive and do not invalidate a single-value plan
+                var stale=SettingsReset.prepare(registry,"browser","value-0");((Setting<Integer>)values.getFirst()).set(1);((Setting<Integer>)values.getFirst()).set(0);check(!stale.apply());
+                var busy=SettingsReset.prepare(registry,"browser","value-0");registry.enable("browser");registry.disable("browser");check(!busy.apply());
+            }
+            rejects(()->SettingsReset.prepare(registry,"browser","missing"));rejects(()->SettingsReset.prepare(registry,"browser",null));
+            rejects(()->SettingsQuery.find(definition,null,SettingsQuery.Filter.ALL));rejects(()->SettingsQuery.find(definition,"x".repeat(129),SettingsQuery.Filter.ALL));rejects(()->SettingsQuery.find(definition,"bad\nquery",SettingsQuery.Filter.ALL));rejects(()->SettingsQuery.find(definition,"",null));
+        }
+        var flag=Setting.flag("flag","Straße Größe",false);var scalar=Setting.integer("scalar","Scalar",5,0,10);var def=new ModuleDefinition("single","Single","Fixture",Category.UTILITY,List.of(flag,scalar));var reg=new ModuleRegistry();reg.register(new ClientModule(){public ModuleDefinition definition(){return def;}});
+        flag.set(true);scalar.set(9);check(SettingsQuery.find(def,"strasse grosse",SettingsQuery.Filter.CHANGED).equals(List.of(flag)));
+        check(SettingsQuery.find(def,"true",SettingsQuery.Filter.ALL).isEmpty() && SettingsQuery.find(def,"false",SettingsQuery.Filter.ALL).isEmpty());
+        var one=SettingsReset.prepare(reg,"single","flag");var failure=new AtomicReference<Throwable>();var worker=new Thread(()->{try{one.apply();}catch(Throwable e){failure.set(e);}});worker.start();worker.join();check(failure.get() instanceof IllegalStateException && one.current());
+        check(one.apply() && !flag.value() && scalar.value()==9 && reg.state("single")==ModuleRegistry.State.DISABLED);
+        flag.set(true);reg.enable("single");var blocked=SettingsReset.prepare(reg,"single","flag");check(!blocked.allowed());rejects(blocked::apply);check(flag.value());reg.disable("single");
+        var accepts=new boolean[]{true};var dynamic=new Setting<Integer>("dynamic","Dynamic",1,v->v==2 || accepts[0]);var dynamicReg=new ModuleRegistry();dynamicReg.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("dynamic","Dynamic","Predicate",Category.UTILITY,List.of(dynamic));}});dynamic.set(2);var invalid=SettingsReset.prepare(dynamicReg,"dynamic","dynamic");accepts[0]=false;rejects(invalid::apply);check(dynamic.value()==2 && !invalid.apply());
+    }
     private static BindingCatalog.Entry binding(String id,String module,String title,String token,boolean bound){return new BindingCatalog.Entry(id,module,title,token,token,bound);}
     private static void bindingCatalogContracts()throws Exception{
         var model=new BindingCatalog();var a=binding("0:module.a","alpha","Kamera Größe","keyboard:f8",true);
@@ -105,7 +135,7 @@ public final class CoreContracts {
         var full=new BindingCatalog();var all=new ArrayList<BindingCatalog.Entry>();for(int n=0;n<BindingCatalog.LIMIT;n++)all.add(binding("id"+n,n==0?"only":null,"Title","shared",true));full.update(all);check(full.conflicts("only").size()==BindingCatalog.LIMIT-1);
     }
     public static void main(String[] args) throws Exception {
-        workspaceAndPresses();resetContracts();bindingCatalogContracts();
+        workspaceAndPresses();resetContracts();settingBrowserContracts();bindingCatalogContracts();
         var registry = new ModuleRegistry(); var first = new Probe("first"); var second = new Probe("second");
         registry.register(first); registry.register(second); rejects(() -> registry.register(new Probe("first")));
         check(registry.state("first") == ModuleRegistry.State.DISABLED); registry.tick(); check(first.ticks == 0);

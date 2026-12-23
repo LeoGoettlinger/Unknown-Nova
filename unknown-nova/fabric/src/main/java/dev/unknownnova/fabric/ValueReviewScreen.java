@@ -35,6 +35,14 @@ final class ValueReviewScreen extends Screen {
         rows.add("Keine Timerdauer/Restzeit, Favoriten, Tasten, Sessionlisten oder Modulaktivierung ändern.");
         return new ValueReviewScreen(back,"Nova · Standardwerte",rows,"Modul muss aus/fehlerfrei sein · keine Aktivierung","Standards übernehmen",plan::current,plan::allowed,()->plan.apply()?"Standards übernommen · Modul bleibt aus":"Prüfung veraltet · erneut öffnen");
     }
+    static ValueReviewScreen settingReset(Screen back,ModuleRegistry registry,ModuleDefinition definition,Setting<?> setting){
+        if(registry.definitions().stream().noneMatch(d->d.id().equals(definition.id()) && d.settings().stream().anyMatch(s->s==setting)))throw new IllegalArgumentException("Foreign setting");
+        var plan=SettingsReset.prepare(registry,definition.id(),setting.id());
+        var rows=List.of(definition.title()+" ["+definition.id()+"]",setting.title()+" ["+setting.id()+"]",setting.value()+" → "+setting.initialValue(),
+            "Nur diesen erfassten Wert auf den eingebauten Standard setzen. Andere Werte bleiben, auch wenn sie zwischenzeitlich geändert werden.",
+            "Modul muss aus/fehlerfrei sein. Kein automatisches Ausschalten, keine Aktivierung, Timeränderung, Datei oder Profilübernahme.");
+        return new ValueReviewScreen(back,"Nova · Einzelwert zurücksetzen",rows,"Ein Wert · Änderung/ABA/Lifecycle verwirft Prüfung","Diesen Wert zurücksetzen",plan::current,plan::allowed,()->plan.apply()?"Einzelwert zurückgesetzt · andere Werte bleiben":"Wert geändert · erneut prüfen");
+    }
     static ValueReviewScreen file(Screen back,ProfileManager manager,ProfileManager.FileReview plan){
         var rows=new ArrayList<String>();rows.add("Profil: "+plan.name());
         rows.add(plan.deleting()?"Datei endgültig löschen · keine Papierkorbfunktion":plan.replacing()?"Vorhandene Datei ersetzen":"Neue Datei erstellen");

@@ -17,6 +17,11 @@ final class ModuleSettingsScreen extends Screen {
     private final SoundDetectorModule sounds;
     private final ObservationModules observations;
     private int page;
+    private String reveal;
+    static ModuleSettingsScreen reveal(Screen back,ModuleRegistry registry,ModuleDefinition definition,String settingId,SoundDetectorModule sounds,ObservationModules observations){
+        if(definition.settings().stream().noneMatch(s->s.id().equals(settingId)))throw new IllegalArgumentException("Unknown setting");
+        var screen=new ModuleSettingsScreen(back,registry,definition,sounds,observations);screen.reveal=settingId;return screen;
+    }
     private int rows(){return Math.max(1,(height-90-firstRow())/36);}
     private int pages(){return Math.max(1,(definition.settings().size()+rows()-1)/rows());}
     private java.util.List<Setting<?>> visible(){return definition.settings().subList(page*rows(),Math.min(definition.settings().size(),(page+1)*rows()));}
@@ -31,17 +36,19 @@ final class ModuleSettingsScreen extends Screen {
         super(Component.literal(definition.title()));this.back=back;this.registry=registry;this.definition=definition;this.sounds=sounds;this.observations=observations;
     }
     @Override protected void init() {
+        if(reveal!=null)for(int i=0;i<definition.settings().size();i++)if(definition.settings().get(i).id().equals(reveal))page=i/rows();
         page=Math.max(0,Math.min(page,pages()-1));
         int x=Math.max(12,(width-296)/2);int y=firstRow();
         for(var setting:visible()) {
             final int row=y;
             if(setting.value() instanceof Boolean) {
-                addRenderableWidget(Button.builder(Component.literal(setting.title()+": "+setting.value()),b->{
+                var toggle=addRenderableWidget(Button.builder(Component.literal(setting.title()+": "+setting.value()),b->{
                     setBoolean(setting);b.setMessage(Component.literal(setting.title()+": "+setting.value()));
                 }).bounds(x,row,296,24).build());
+                if(setting.id().equals(reveal))setInitialFocus(toggle);
             } else {
                 EditBox field=addRenderableWidget(new EditBox(font,x+152,row,78,20,Component.literal(setting.title())));
-                field.setMaxLength(24);field.setValue(setting.value().toString());
+                field.setMaxLength(24);field.setValue(setting.value().toString());if(setting.id().equals(reveal))setInitialFocus(field);
                 addRenderableWidget(Button.builder(Component.literal("Setzen"),b->{
                     try { setNumber(setting,field.getValue());field.setValue(setting.value().toString());notice="Gesetzt: "+setting.title(); }
                     catch(RuntimeException invalid) { notice="Ungültig oder außerhalb des erlaubten Bereichs: "+setting.title(); }
@@ -50,8 +57,8 @@ final class ModuleSettingsScreen extends Screen {
             y+=36;
         }
         if(pages()>1){
-            addRenderableWidget(Button.builder(Component.literal("<"),b->{page=Math.max(0,page-1);rebuildWidgets();}).bounds(x,height-84,40,20).build());
-            addRenderableWidget(Button.builder(Component.literal(">"),b->{page=Math.min(pages()-1,page+1);rebuildWidgets();}).bounds(x+44,height-84,40,20).build());
+            addRenderableWidget(Button.builder(Component.literal("<"),b->{reveal=null;page=Math.max(0,page-1);rebuildWidgets();}).bounds(x,height-84,40,20).build());
+            addRenderableWidget(Button.builder(Component.literal(">"),b->{reveal=null;page=Math.min(pages()-1,page+1);rebuildWidgets();}).bounds(x+44,height-84,40,20).build());
         }
         if(definition.id().equals("auto-respawn"))addRenderableWidget(Button.builder(Component.literal("Respawn-Verlauf"),b->minecraft.gui.setScreen(new RespawnHistoryScreen(this,UtilityModules.currentRespawns()))).bounds(x+156,height-84,140,20).build());
         if(definition.id().equals("sound-detector") && sounds!=null)addRenderableWidget(Button.builder(Component.literal("Sound-Verlauf"),b->minecraft.gui.setScreen(new SoundHistoryScreen(this,sounds))).bounds(x+156,height-84,140,20).build());
@@ -62,6 +69,7 @@ final class ModuleSettingsScreen extends Screen {
         }).bounds(x,height-58,136,20).build());
         addRenderableWidget(Button.builder(Component.literal("Standards prüfen"),b->minecraft.gui.setScreen(ValueReviewScreen.reset(this,registry,definition.id()))).bounds(x+140,height-58,156,20).build());
         addRenderableWidget(Button.builder(Component.literal("Zurück"),b->minecraft.gui.setScreen(back)).bounds(x,height-32,80,20).build());
+        addRenderableWidget(Button.builder(Component.literal("Werte finden"),b->minecraft.gui.setScreen(new SettingsBrowserScreen(this,registry,definition,sounds,observations))).bounds(x+84,height-32,212,20).build());
     }
     @SuppressWarnings("unchecked") private static void setBoolean(Setting<?> setting) {((Setting<Boolean>)setting).set(!((Boolean)setting.value()));}
     @SuppressWarnings("unchecked") private static void setNumber(Setting<?> setting,String text) {
@@ -81,7 +89,7 @@ final class ModuleSettingsScreen extends Screen {
         if(definition.id().equals("sound-detector"))g.text(font,"Nur lokale Wiedergabe, kein Spieler-/Basisnachweis!",12,50,0xffffca80);
         if(pages()>1)g.text(font,"Seite "+(page+1)+" / "+pages(),x+88,height-78,NovaTheme.MUTED);
         int y=firstRow();for(var setting:visible()) {if(!(setting.value() instanceof Boolean)) g.text(font,font.plainSubstrByWidth(setting.title(),148),x,y+6,NovaTheme.TEXT);y+=36;}
-        g.text(font,font.plainSubstrByWidth(notice,208),x+88,height-26,NovaTheme.MUTED);
+        g.text(font,font.plainSubstrByWidth(notice,296),x,height-96,NovaTheme.MUTED);
         NovaTheme.prepare(children());super.extractRenderState(g,mouseX,mouseY,delta);NovaTheme.buttons(g,font,children());
     }
     private int firstRow() { return definition.id().equals("hud-privacy") || definition.id().equals("world-info") || definition.id().equals("sound-detector") || definition.id().equals("amethyst-scanner") || definition.id().equals("auto-replenish") || definition.id().equals("auto-respawn") ? 70 : 58; }
