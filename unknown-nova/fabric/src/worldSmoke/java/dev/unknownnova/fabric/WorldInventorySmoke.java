@@ -448,6 +448,39 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             });
         }
     }
+    private void testTimerTools(){
+        stage="timer-correction-copy-history-native-world";
+        var durations=context.computeOnClient(client->{var t=nova.timerFeature().timers();return new int[]{t.durationSeconds(0),t.durationSeconds(1),t.durationSeconds(2)};});
+        try{
+            context.runOnClient(client->{var t=nova.timerFeature().timers();t.pauseAll();t.clearCompletions();t.setDurationSeconds(0,120);t.setDurationSeconds(1,75);t.setDurationSeconds(2,80);modules().enable("progress-timers");nova.timerFeature().start(0);});
+            context.setScreen(()->new TimerScreen(modules(),nova.timerFeature()));context.clickScreenButton("Werkzeuge");
+            context.clickScreenButton("−60 s Restzeit");
+            context.runOnClient(client->{var t=nova.timerFeature().timers();check(t.running(0) && t.durationSeconds(0)==120 && t.remainingMillis(0)<60000 && t.remainingMillis(0)>45000,"real running timer correction preserves source duration/running state");});
+            context.clickScreenButton("Vorgabe auf andere prüfen");
+            context.runOnClient(client->{var t=nova.timerFeature().timers();check(t.durationSeconds(1)==75 && t.durationSeconds(2)==80,"timer copy preview does not mutate targets");});
+            context.clickScreenButton("Kopie bestätigen");
+            context.runOnClient(client->{var t=nova.timerFeature().timers();check(t.running(0) && t.remainingMillis(0)<60000 && t.durationSeconds(1)==120 && t.durationSeconds(2)==120 && t.remainingMillis(1)==120000 && !t.running(1),"confirmed copy resets only paused targets and preserves running source");});
+            context.clickScreenButton("Vorgabe auf andere prüfen");
+            context.runOnClient(client->{var old=sessionButton(client,"Kopie bestätigen");var t=nova.timerFeature().timers();t.adjustRemainingSeconds(1,-60);t.adjustRemainingSeconds(1,60);clickSessionButton(old);check(t.remainingMillis(1)==120000 && !old.active,"copy rejects changed-and-restored revision ABA before tick");});
+            context.clickScreenButton("Vorgabe auf andere prüfen");var closed=context.computeOnClient(client->sessionButton(client,"Kopie bestätigen"));context.setScreen(()->null);
+            context.runOnClient(client->{var t=nova.timerFeature().timers();t.setDurationSeconds(1,77);clickSessionButton(closed);check(t.durationSeconds(1)==77,"screen removal cancels timer copy even through old callback");t.pauseAll();});
+            // Real monotonic clocks expire through normal enabled-module ticks, never registry.tick().
+            for(int round=0;round<6;round++){
+                context.runOnClient(client->{var t=nova.timerFeature().timers();for(int i=0;i<3;i++){t.setDurationSeconds(i,1);nova.timerFeature().start(i);}});
+                context.waitFor(client->!nova.timerFeature().timers().running(0) && !nova.timerFeature().timers().running(1) && !nova.timerFeature().timers().running(2));
+                final int expected=Math.min(16,(round+1)*3);context.runOnClient(client->check(nova.timerFeature().timers().completions().size()==expected,"real expirations append once and retain newest sixteen"));
+            }
+            context.setScreen(()->new TimerScreen(modules(),nova.timerFeature()));context.clickScreenButton("Verlauf");context.clickScreenButton(">");context.clickScreenButton("Verlauf leeren");
+            context.runOnClient(client->check(nova.timerFeature().timers().completions().size()==16,"history requires a separate confirmation"));
+            context.takeScreenshot("nova-timer-history-world");
+            context.runOnClient(client->{var screen=client.gui.screen();var old=sessionButton(client,"Leeren bestätigen");screen.resize(320,240);clickSessionButton(old);check(nova.timerFeature().timers().completions().size()==16,"timer history resize cancels obsolete clear callback");screen.resize(client.getWindow().getGuiScaledWidth(),client.getWindow().getGuiScaledHeight());});
+            context.clickScreenButton("Verlauf leeren");context.clickScreenButton("Leeren bestätigen");
+            context.runOnClient(client->{var t=nova.timerFeature().timers();check(t.completions().isEmpty() && t.durationSeconds(0)==1 && t.remainingMillis(0)==0,"confirmed clear changes only RAM history");});
+            System.out.println("UNKNOWN_NOVA_TIMER_TOOLS_WORLD_PASS: real running correction, separately confirmed paused-target duration copy, pre-tick revision ABA/close cancellation, eighteen real monotonic expirations bounded to sixteen, history page/resize/confirmed clear; no server timer accuracy claim");
+        }finally{
+            context.setScreen(()->null);context.runOnClient(client->{var t=nova.timerFeature().timers();t.pauseAll();t.clearCompletions();for(int i=0;i<3;i++)t.setDurationSeconds(i,durations[i]);modules().disable("progress-timers");});
+        }
+    }
     private void testSoundDiagnostics(PlaybackProbe probe){
         stage="sound-definition-diagnostics-shadows-and-captured-removal";
         var sounds=nova.soundFeatures();String chest="minecraft:block.chest.open";
@@ -1533,6 +1566,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.runOnClient(client->modules().disable("progress-timers"));context.waitTicks(2);
                 int disabledTimerFrames=context.computeOnClient(client->TimerHud.frames());context.waitTicks(3);
                 check(context.computeOnClient(client->TimerHud.frames())==disabledTimerFrames,"disabled progress HUD stops extraction");
+                testTimerTools();
                 stage="explicit-local-profile-ui-roundtrip";
                 context.runOnClient(client->NovaScreen.favoriteState().add("zoom"));
                 byte[] profileSnapshot=context.computeOnClient(client->nova.profileFeatures().snapshot());
@@ -1690,6 +1724,9 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 var returnPosition=context.computeOnClient(client->client.player.position());
                 set("auto-replenish","empty-hotbar",true);enable("auto-replenish");context.waitTicks(2);
                 context.runOnClient(client->check(nova.inventoryFeatures().rememberedSlots()>0,"real hotbar templates retained before dimension transition"));
+                context.runOnClient(client->{var t=nova.timerFeature().timers();t.setDurationSeconds(0,1);modules().enable("progress-timers");nova.timerFeature().start(0);});
+                context.waitFor(client->!nova.timerFeature().timers().completions().isEmpty());
+                context.runOnClient(client->{check(!nova.timerFeature().timers().completions().isEmpty(),"real timer history retained before dimension boundary");nova.timerFeature().timers().setDurationSeconds(0,3600);nova.timerFeature().start(0);});
                 var oldSoundRemoval=context.computeOnClient(client->nova.soundFeatures().routes().prepareRemoval(nova.soundFeatures().routes().rules().getFirst().id()));
                 var oldWaypointContext=context.computeOnClient(client->nova.waypointFeatures().context());
                 var oldWaypointEditor=context.computeOnClient(client->WaypointEntryScreen.edit(null,nova.waypointFeatures(),nova.waypointFeatures().book().points().getFirst()));
@@ -1703,6 +1740,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 world.getServer().runCommand("execute in minecraft:the_nether run tp @a 0 100 0");
                 context.waitFor(client->client.level.dimension().equals(net.minecraft.world.level.Level.NETHER));context.waitTicks(4);
                 context.runOnClient(client->{
+                    check(nova.timerFeature().timers().completions().isEmpty() && !nova.timerFeature().timers().running(0),"actual dimension boundary pauses timers and clears expiration history");
                     clickSessionButton(dimensionSoundConfirm);check(client.keyboardHandler.getClipboard().equals("dimension sound sentinel") && !dimensionSoundConfirm.active,"actual dimension transition invalidates prepared sound export and stale confirm widget");
                     check(nova.inventoryFeatures().rememberedSlots()==0 && modules().state("auto-replenish")==ModuleRegistry.State.DISABLED,"actual dimension replacement clears refill templates and disables owner");setting("auto-replenish","empty-hotbar",false);
                     check(nova.soundFeatures().routes().rules().isEmpty() && nova.soundFeatures().hudObservations().isEmpty(),"dimension world boundary clears session sound rules and both routes");

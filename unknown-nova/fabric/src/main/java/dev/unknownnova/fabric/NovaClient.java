@@ -69,7 +69,7 @@ public final class NovaClient implements ClientModInitializer {
             });
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (previousLevel != client.level) { timers.timers().pauseAll(); profiles.invalidateLoadReviews(); bindings.worldChanged(); utilities.worldChanged(); visuals.worldChanged(); inventory.worldChanged(); views.worldChanged(); sounds.worldChanged(); time.worldChanged(); observations.worldChanged(); telemetry.worldChanged(); previousLevel = client.level; }
+            if (previousLevel != client.level) { timers.timers().pauseAll(); timers.timers().clearCompletions(); profiles.invalidateLoadReviews(); bindings.worldChanged(); utilities.worldChanged(); visuals.worldChanged(); inventory.worldChanged(); views.worldChanged(); sounds.worldChanged(); time.worldChanged(); observations.worldChanged(); telemetry.worldChanged(); previousLevel = client.level; }
             // With no world, Vanilla replaces setScreen(null) with TitleScreen immediately.
             // Accept queued bindings there too; the screen event handles physical title input.
             while (workspaceKey.consumeClick()) if (client.gui.screen() == null || client.gui.screen() instanceof TitleScreen) client.gui.setScreen(new NovaScreen(modules,timers,profiles,sounds,observations));

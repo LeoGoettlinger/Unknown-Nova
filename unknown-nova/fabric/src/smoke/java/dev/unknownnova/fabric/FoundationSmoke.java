@@ -85,6 +85,30 @@ public final class FoundationSmoke implements ClientModInitializer {
         progress.resetPosition();
         System.out.println("UNKNOWN_NOVA_PROGRESS_DRAG_SCREEN_PASS: actual native preview press/drag/release handlers, no-world/default-off, exact click-only percentages, bounded commit, close/resize rollback; synthetic calls, not physical mouse or pixel acceptance");
     }
+    private void testTimerTools(net.minecraft.client.Minecraft client){
+        var clock=new java.util.concurrent.atomic.AtomicLong();var clocks=new dev.unknownnova.core.features.timers.CountdownTimers(clock::get);
+        var feature=new ProgressTimerModule(clocks);var registry=new ModuleRegistry();registry.register(feature);
+        var tools=new TimerScreen(registry,feature,workspace);client.gui.setScreen(tools);tools.resize(320,240);
+        press(tools,"Werkzeuge");press(tools,"−60 s Restzeit");
+        if(clocks.remainingMillis(0)!=3540000 || clocks.durationSeconds(0)!=3600 || feature.active())throw new IllegalStateException("No-world correction starts/changes timer");
+        clocks.setDurationSeconds(0,90);clocks.adjustRemainingSeconds(0,-10);
+        press(tools,"Vorgabe auf andere prüfen");var stale=button(tools,"Kopie bestätigen");
+        tools.resize(320,240);press(tools,"Vorgabe auf andere prüfen");stale.onPress(pointer(0,0,0));
+        if(clocks.durationSeconds(1)!=3600 || !button(tools,"Kopie bestätigen").active)throw new IllegalStateException("Stale resized confirm touched a new plan");
+        press(tools,"Kopie bestätigen");if(clocks.durationSeconds(1)!=90 || clocks.remainingMillis(0)!=80000 || clocks.running(0))throw new IllegalStateException("Confirmed timer copy");
+        for(int n=0;n<18;n++){clocks.setDurationSeconds(0,1);clocks.start(0);clock.addAndGet(1_000_000_000);clocks.tick();}
+        press(tools,"Verlauf");press(tools,">");
+        for(var child:tools.children())if(child instanceof net.minecraft.client.gui.components.AbstractWidget w){
+            if(w.getX()<0 || w.getY()<0 || w.getX()+w.getWidth()>320 || w.getY()+w.getHeight()>240)throw new IllegalStateException("Timer history out of viewport");
+            for(var other:tools.children())if(other instanceof net.minecraft.client.gui.components.AbstractWidget v && w!=v && w.getX()<v.getX()+v.getWidth() && w.getX()+w.getWidth()>v.getX() && w.getY()<v.getY()+v.getHeight() && w.getY()+w.getHeight()>v.getY())throw new IllegalStateException("Timer widgets overlap");
+        }
+        press(tools,"Verlauf leeren");if(clocks.completions().size()!=16)throw new IllegalStateException("History clear without confirm");
+        var oldClear=button(tools,"Leeren bestätigen");tools.resize(320,240);press(tools,"Verlauf leeren");oldClear.onPress(pointer(0,0,0));
+        if(clocks.completions().size()!=16)throw new IllegalStateException("Stale history confirmation");
+        press(tools,"Leeren bestätigen");if(!clocks.completions().isEmpty() || clocks.durationSeconds(1)!=90)throw new IllegalStateException("History clear altered timers");
+        registry.close();client.gui.setScreen(screen);
+        System.out.println("UNKNOWN_NOVA_TIMER_TOOLS_SCREEN_PASS: native timer correction/copy/16-entry history, independent fake clock, 320x240 pagination and nonoverlap, resize stale callbacks versus freshly prepared confirmations, no world or auto-activation; synthetic input only");
+    }
     private void testGameplayOptions(net.minecraft.client.Minecraft client){
         for(String id:List.of("zoom","status-hud","tnt-timer","world-info")){
             var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();var options=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(options);
@@ -379,7 +403,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     timers.timers().pauseAll();if(timers.timers().running(0))throw new IllegalStateException("Timer pause");
                     screen=new TimerScreen(modules,timers,workspace);client.gui.setScreen(screen);
                     if(screen.children().stream().filter(EditBox.class::isInstance).count()!=3)throw new IllegalStateException("Timer duration controls");
-                    phase=1;
+                    testTimerTools(client);phase=1;
                 }else if(phase==1){
                     stage="shared-feature-settings";modules.disable(ProgressTimerModule.ID);
                     var definition=modules.definitions().stream().filter(d->d.id().equals("sprint")).findFirst().orElseThrow();

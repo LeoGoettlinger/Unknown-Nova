@@ -30,5 +30,5 @@ class ProfileTransferContracts(unittest.TestCase):
         self.assertIn('new TimerScreen(modules,timers,new NovaScreen(modules,timers,profiles,sounds,observations))',client)
         self.assertIn('setScreen(timerScreen())',client)
         timer=(BASE/'TimerScreen.java').read_text()
-        self.assertIn('b -> onClose()',timer)
-        self.assertIn('void onClose(){minecraft.gui.setScreen(back!=null?back:',timer)
+        self.assertIn('b->onClose()',timer)
+        self.assertIn('void onClose(){discard();minecraft.gui.setScreen(back!=null?back:',timer)
