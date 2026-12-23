@@ -1119,6 +1119,33 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
         });
         System.out.println("UNKNOWN_NOVA_VALUE_TOOLS_WORLD_PASS: actual module defaults navigation/confirm/ABA stale callback, two-saved-file comparison with no apply, captured deletion rejects replacement and resize rejects old save widget; no activation/profile schema change or physical OS proof");
     }
+    private void testWatchManagement(){
+        stage="watch-search-presence-confirmed-removal-and-history-clear";
+        String own=context.computeOnClient(client->nova.observationFeatures().watch().members().getFirst().input());
+        byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
+        try{
+            context.runOnClient(client->nova.observationFeatures().watch().add("Nova_Unseen"));
+            context.waitFor(client->nova.observationFeatures().watch().members().stream().anyMatch(m->m.input().equals("Nova_Unseen") && m.sampled() && !m.present()));
+            context.setScreen(()->new ObservationScreen(null,nova.observationFeatures(),0));waypointField("Beobachtungsliste suchen",own);context.clickScreenButton("Profile: alle");
+            context.runOnClient(client->check(((ObservationScreen)client.gui.screen()).shownWatch().size()==1 && ((ObservationScreen)client.gui.screen()).shownWatch().getFirst().present(),"watch search and received-only filter use actual PlayerInfo binding"));
+            waypointField("Beobachtungsliste suchen","Nova_Unseen");context.clickScreenButton("Empfangen");
+            context.runOnClient(client->check(((ObservationScreen)client.gui.screen()).shownWatch().size()==1 && !((ObservationScreen)client.gui.screen()).shownWatch().getFirst().present(),"sampled-not-received is a separate filtered state, not offline evidence"));
+            var before=context.computeOnClient(client->nova.observationFeatures().watch().history());context.clickScreenButton("Entfernen");
+            context.runOnClient(client->{var watch=nova.observationFeatures().watch();check(watch.members().size()==2,"watch removal preview leaves definition intact");var old=sessionButton(client,"Eintrag entfernen");watch.add("Nova_Temp");watch.remove("Nova_Temp");clickSessionButton(old);check(watch.members().size()==2 && !old.active,"watch removal rejects definition changed-and-restored ABA before tick");});
+            context.clickScreenButton("Zurück");context.clickScreenButton("Entfernen");var consumed=context.computeOnClient(client->sessionButton(client,"Eintrag entfernen"));context.clickScreenButton("Eintrag entfernen");
+            context.runOnClient(client->{clickSessionButton(consumed);var watch=nova.observationFeatures().watch();check(watch.inputs().equals(List.of(own)) && watch.history().equals(before),"confirmed single-entry watch removal preserves unrelated real history and consumes once");});
+            context.setScreen(()->new ObservationScreen(null,nova.observationFeatures(),0));context.clickScreenButton("Entfernen");var sampled=context.computeOnClient(client->sessionButton(client,"Eintrag entfernen"));
+            world.getServer().runCommand("gamemode spectator @a");context.waitFor(client->nova.observationFeatures().watch().members().getFirst().spectator());
+            context.runOnClient(client->{clickSessionButton(sampled);check(nova.observationFeatures().watch().inputs().equals(List.of(own)) && !sampled.active,"actual received game-mode change invalidates captured watch removal");});
+            context.clickScreenButton("Zurück");context.clickScreenButton("Verlauf leeren");
+            var staleClear=context.computeOnClient(client->{check(!nova.observationFeatures().watch().history().isEmpty(),"watch history clear requires separate captured confirmation");return sessionButton(client,"Profilverlauf leeren");});
+            context.takeScreenshot("nova-watch-history-review-world");world.getServer().runCommand("gamemode survival @a");context.waitFor(client->!nova.observationFeatures().watch().members().getFirst().spectator());
+            context.runOnClient(client->{clickSessionButton(staleClear);check(!nova.observationFeatures().watch().history().isEmpty() && !staleClear.active,"new real PlayerInfo event invalidates captured history clear");});
+            context.clickScreenButton("Zurück");context.clickScreenButton("Verlauf leeren");var members=context.computeOnClient(client->nova.observationFeatures().watch().members());context.clickScreenButton("Profilverlauf leeren");
+            context.runOnClient(client->{var watch=nova.observationFeatures().watch();check(watch.history().isEmpty() && watch.members().equals(members),"confirmed watch history clear preserves definitions and currently received samples");check(java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()) && client.keyboardHandler.getClipboard().equals(clipboard),"watch management leaves exact profile bytes and clipboard unchanged");check(modules().state("staff-detector")==ModuleRegistry.State.ENABLED && modules().state("amethyst-scanner")==ModuleRegistry.State.ENABLED,"watch views and destructive confirmations do not toggle sampler or scanner");});
+            System.out.println("UNKNOWN_NOVA_WATCH_MANAGEMENT_WORLD_PASS: real received/absent search views, definition ABA and actual game-mode sample invalidation, one-shot removal preserves unrelated real events, new event invalidates history clear, confirmed clear preserves definitions/current samples/profile/clipboard/module states; no rank/offline/vanish inference");
+        }finally{context.setScreen(()->null);context.runOnClient(client->{nova.observationFeatures().watch().remove("Nova_Unseen");nova.observationFeatures().watch().remove("Nova_Temp");});}
+    }
     private void testBindingTools(){
         stage="binding-diagnostics-filter-reviewed-unbind-and-world-boundary";
         var original=context.computeOnClient(client->net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.getBoundKeyOf(nova.bindingFeatures().mapping("fullbright")));
@@ -1258,6 +1285,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.waitFor(client->nova.observationFeatures().watch().members().getFirst().spectator());
                 context.runOnClient(client->check(nova.observationFeatures().watch().history().getFirst().spectator(),"actual PlayerInfo game-mode update, not invisible/staff inference"));
                 world.getServer().runCommand("gamemode survival @a");context.waitFor(client->!nova.observationFeatures().watch().members().getFirst().spectator());
+                testWatchManagement();
                 context.runOnClient(client->{
                     var observer=nova.observationFeatures();modules().disable("staff-detector");modules().disable("amethyst-scanner");
                     check(observer.result()==null && !observer.collecting(),"disable clears scan results and work");
@@ -1769,6 +1797,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.runOnClient(client->{var t=nova.timerFeature().timers();t.setDurationSeconds(0,1);modules().enable("progress-timers");nova.timerFeature().start(0);});
                 context.waitFor(client->!nova.timerFeature().timers().completions().isEmpty());
                 context.runOnClient(client->{check(!nova.timerFeature().timers().completions().isEmpty(),"real timer history retained before dimension boundary");nova.timerFeature().timers().setDurationSeconds(0,3600);nova.timerFeature().start(0);});
+                var oldWatchRemoval=context.computeOnClient(client->{var watch=nova.observationFeatures().watch();return watch.prepareRemoval(watch.inputs().getFirst());});
                 var oldSoundRemoval=context.computeOnClient(client->nova.soundFeatures().routes().prepareRemoval(nova.soundFeatures().routes().rules().getFirst().id()));
                 var oldWaypointContext=context.computeOnClient(client->nova.waypointFeatures().context());
                 var oldWaypointEditor=context.computeOnClient(client->WaypointEntryScreen.edit(null,nova.waypointFeatures(),nova.waypointFeatures().book().points().getFirst()));
@@ -1786,6 +1815,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     clickSessionButton(dimensionSoundConfirm);check(client.keyboardHandler.getClipboard().equals("dimension sound sentinel") && !dimensionSoundConfirm.active,"actual dimension transition invalidates prepared sound export and stale confirm widget");
                     check(nova.inventoryFeatures().rememberedSlots()==0 && modules().state("auto-replenish")==ModuleRegistry.State.DISABLED,"actual dimension replacement clears refill templates and disables owner");setting("auto-replenish","empty-hotbar",false);
                     check(nova.soundFeatures().routes().rules().isEmpty() && nova.soundFeatures().hudObservations().isEmpty(),"dimension world boundary clears session sound rules and both routes");
+                    check(!oldWatchRemoval.current() && !nova.observationFeatures().watch().remove(oldWatchRemoval),"actual dimension boundary invalidates captured watch removal without touching new world definitions");
                     check(!oldSoundRemoval.current() && !nova.soundFeatures().routes().remove(oldSoundRemoval),"actual world boundary invalidates captured sound removal plan without touching new world rules");
                     check(nova.observationFeatures().markerLines().isEmpty(),"actual dimension replacement clears all amethyst marker primitives");
                     var book=nova.waypointFeatures().book();check(book.points().size()==1,"PLAY connection waypoint book survives ClientLevel dimension replacement");book.select(book.points().getFirst().id());

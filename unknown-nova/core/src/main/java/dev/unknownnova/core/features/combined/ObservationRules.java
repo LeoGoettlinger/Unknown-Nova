@@ -19,7 +19,7 @@ public final class ObservationRules {
     public static final class Watch extends Owned {
         public static final int LIMIT=32,HISTORY=64,MAX_PROFILES=1024;
         private final List<Member> members=new ArrayList<>();
-        private long revision;
+        private long revision,sampleRevision,historyRevision;
         private final Deque<Change> history=new ArrayDeque<>();
         public boolean add(String input){
             check();String value=Objects.requireNonNull(input).trim();UUID id=null;
@@ -32,13 +32,56 @@ public final class ObservationRules {
             if(members.size()>=LIMIT)throw new IllegalArgumentException("Beobachtungsliste voll (32)");
             members.add(new Member(value,id,id==null?value:"",false,false,false));revision++;return true;
         }
-        public void remove(String input){check();if(members.removeIf(m->m.input().equals(input)))revision++;history.clear();}
+        /** Legacy immediate model API; native UI uses a separately confirmed Removal. */
+        public void remove(String input){check();if(members.stream().anyMatch(m->m.input().equals(input)))remove(prepareRemoval(input));}
         public List<Member> members(){check();return List.copyOf(members);}
         public List<Change> history(){check();return List.copyOf(history);}
-        public void clearHistory(){check();history.clear();}
-        public void clearSamples(){check();for(int i=0;i<members.size();i++){var m=members.get(i);members.set(i,new Member(m.input(),m.id(),m.name(),false,false,false));}history.clear();}
-        public void clear(){check();members.clear();history.clear();revision++;}
         public long revision(){check();return revision;}
+        public long sampleRevision(){check();return sampleRevision;}
+        public long historyRevision(){check();return historyRevision;}
+        public void clearHistory(){check();history.clear();historyRevision++;}
+        public void clearSamples(){
+            check();var before=List.copyOf(members);
+            for(int i=0;i<members.size();i++){var m=members.get(i);members.set(i,new Member(m.input(),m.id(),m.name(),false,false,false));}
+            if(!before.equals(members))sampleRevision++;clearHistory();
+        }
+        public void clear(){check();members.clear();revision++;sampleRevision++;clearHistory();}
+        public enum Presence { ALL, RECEIVED, ABSENT, UNKNOWN }
+        /** Search explicit input, currently bound UUID and received name, never rank or online status. */
+        public List<Member> find(String query,Presence filter){
+            check();Objects.requireNonNull(filter);
+            if(query==null || query.length()>64 || query.chars().anyMatch(Character::isISOControl))throw new IllegalArgumentException("Ungültige Beobachtungssuche");
+            String[] terms=query.toLowerCase(Locale.ROOT).strip().split("\\s+");
+            return members.stream().filter(m->switch(filter){case ALL->true;case RECEIVED->m.sampled() && m.present();case ABSENT->m.sampled() && !m.present();case UNKNOWN->!m.sampled();}).filter(m->{
+                String text=(m.input()+" "+m.name()+" "+(m.id()==null?"":m.id())).toLowerCase(Locale.ROOT);
+                for(String term:terms)if(!text.contains(term))return false;return true;
+            }).toList();
+        }
+        public static final class Removal {
+            private final Watch owner;private final long revision,samples,history;private final Member member;private final List<Change> events;private boolean used;
+            private Removal(Watch owner,Member member){this.owner=owner;this.member=member;revision=owner.revision;samples=owner.sampleRevision;history=owner.historyRevision;events=owner.history.stream().filter(e->e.id().equals(member.id())).toList();}
+            public Member member(){owner.check();return member;}public List<Change> events(){owner.check();return events;}
+            public boolean current(){owner.check();return !used && owner.revision==revision && owner.sampleRevision==samples && owner.historyRevision==history;}
+        }
+        public Removal prepareRemoval(String input){
+            check();Objects.requireNonNull(input);return new Removal(this,members.stream().filter(m->m.input().equals(input)).findFirst().orElseThrow(()->new IllegalArgumentException("Unbekannter Listeneintrag")));
+        }
+        public boolean remove(Removal plan){
+            check();if(plan==null || plan.owner!=this)throw new IllegalArgumentException("Fremde/fehlende Entfernung");if(!plan.current())return false;
+            plan.used=true;members.removeIf(m->m.input().equals(plan.member.input()));revision++;
+            if(history.removeIf(e->e.id().equals(plan.member.id())))historyRevision++;return true;
+        }
+        public static final class HistoryClear {
+            private final Watch owner;private final long revision;private final List<Change> events;private boolean used;
+            private HistoryClear(Watch owner){this.owner=owner;revision=owner.historyRevision;events=List.copyOf(owner.history);}
+            public List<Change> events(){owner.check();return events;}
+            public boolean current(){owner.check();return !used && revision==owner.historyRevision;}
+        }
+        public HistoryClear prepareHistoryClear(){check();if(history.isEmpty())throw new IllegalStateException("Verlauf bereits leer");return new HistoryClear(this);}
+        public boolean clearHistory(HistoryClear plan){
+            check();if(plan==null || plan.owner!=this)throw new IllegalArgumentException("Fremde/fehlende Verlaufsvorschau");if(!plan.current())return false;
+            plan.used=true;clearHistory();return true;
+        }
         /** Only explicit input definitions, never observed UUID/name/status/history data. */
         public List<String> inputs(){check();return members.stream().map(Member::input).toList();}
         public static String input(String value){
@@ -74,6 +117,7 @@ public final class ObservationRules {
                 String key=profile.name().toLowerCase(Locale.ROOT);
                 if(byName.putIfAbsent(key,profile)!=null)ambiguous.add(key);
             }
+            var before=List.copyOf(members);
             var bound=new HashSet<UUID>();
             for(int i=0;i<members.size();i++){
                 var m=members.get(i);String key=m.name().toLowerCase(Locale.ROOT);
@@ -83,9 +127,10 @@ public final class ObservationRules {
                 boolean present=p!=null,spectator=present && p.spectator();
                 members.set(i,new Member(m.input(),id,name,true,present,spectator));
                 if(id!=null && ((!m.sampled() && present) || (m.sampled() && (m.present()!=present || m.spectator()!=spectator)))){
-                    if(history.size()==HISTORY)history.removeLast();history.addFirst(new Change(id,name,present,spectator));
+                    if(history.size()==HISTORY)history.removeLast();history.addFirst(new Change(id,name,present,spectator));historyRevision++;
                 }
             }
+            if(!before.equals(members))sampleRevision++;
         }
     }
     /** One taxonomy shared by bounded sampling, list filters, markers and captured waypoint actions.

@@ -29,7 +29,7 @@ class PassiveObservationContracts(unittest.TestCase):
         for token in ['BUDGET=128,LIMIT=32','LIMIT=32,HISTORY=64,MAX_PROFILES=1024','Wrong client thread','Duplicate profile UUID','ambiguous.contains(key)','!bound.add(id)','List.copyOf(hits)']:self.assertIn(token,model)
     def test_shared_screen_never_enables_saves_or_sends_coordinates(self):
         code=(BASE/'ObservationScreen.java').read_text()
-        for token in ['setClipboard(hit.x()','watch().add(draft)','watch().remove(','clearHistory()','private int rows()','!m.sampled()','nicht im Profilbestand','keine Staff-/Vanish-Garantie']:self.assertIn(token,code)
+        for token in ['setClipboard(hit.x()','watch().add(draft)','ValueReviewScreen.watchRemoval','ValueReviewScreen.watchHistory','private int rows()','!m.sampled()','nicht im Profilbestand','keine Staff-/Vanish-Garantie']:self.assertIn(token,code)
         for token in ['.enable(','.save(','.send(','.sendChat','.sendCommand','getBlockState(']:self.assertNotIn(token,code)
         settings=(BASE/'ModuleSettingsScreen.java').read_text()
         self.assertIn('ObservationModules.IDS.contains(definition.id())',settings)

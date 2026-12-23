@@ -70,6 +70,17 @@ final class ValueReviewScreen extends Screen {
             bindings.snapshot();return plan.current() && lifecycle==registry.revision();
         },()->true,()->bindings.unbind(plan)?"Erfasste Belegung gelöst · Vanilla-Optionen gespeichert":"Belegung geändert · nichts gelöst");
     }
+    static ValueReviewScreen watchRemoval(Screen back,dev.unknownnova.core.features.combined.ObservationRules.Watch watch,dev.unknownnova.core.features.combined.ObservationRules.Watch.Removal plan){
+        var member=plan.member();var rows=List.of("Explizite Eingabe: "+member.input(),"Empfangener Name: "+member.name(),"Gebundene UUID: "+(member.id()==null?"noch keine":member.id()),
+            "Nur diesen Listeneintrag und "+plan.events().size()+" zugehörige Profilereignisse entfernen.","Andere Listeneinträge und deren Verlauf behalten. Kein Rang-/Offline-/Vanish-Beweis, keine Datenbank oder Sicherung.");
+        return new ValueReviewScreen(back,"Nova · Beobachtung entfernen",rows,"Erfasster Listeneintrag · kein Undo","Eintrag entfernen",plan::current,()->true,()->watch.remove(plan)?"Erfasster Eintrag entfernt · fremder Verlauf bleibt":"Beobachtungen geändert · erneut prüfen");
+    }
+    static ValueReviewScreen watchHistory(Screen back,dev.unknownnova.core.features.combined.ObservationRules.Watch watch,dev.unknownnova.core.features.combined.ObservationRules.Watch.HistoryClear plan){
+        var rows=new ArrayList<String>();rows.add(plan.events().size()+" erfasste Profilereignisse endgültig aus RAM entfernen");
+        for(var event:plan.events()){rows.add(event.name()+" ["+event.id()+"]");rows.add(!event.present()?"Profil nicht mehr empfangen":event.spectator()?"Profil: Spectator":"Profil empfangen");}
+        rows.add("Explizite Liste, aktuelle Profilbeobachtungen, Scanner und Modulstatus bleiben unverändert. Neue Ereignisse verwerfen diese Freigabe. Keine Datei oder Zwischenablage.");
+        return new ValueReviewScreen(back,"Nova · Profilverlauf leeren",rows,"Nur erfassten RAM-Verlauf leeren · kein Undo","Profilverlauf leeren",plan::current,()->true,()->watch.clearHistory(plan)?"Profilverlauf geleert · Liste und Beobachtungen bleiben":"Verlauf geändert · erneut prüfen");
+    }
     private int rows(){return Math.max(1,(height-132)/14);}
     private void discard(){live=false;if(confirm!=null)confirm.active=false;}
     private void guard(){

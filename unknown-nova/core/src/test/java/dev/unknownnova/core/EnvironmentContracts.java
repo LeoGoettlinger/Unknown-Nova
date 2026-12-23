@@ -111,8 +111,50 @@ public final class EnvironmentContracts {
         var rejected=new AtomicBoolean();Thread other=new Thread(()->{try{watch.clear();}catch(IllegalStateException expected){rejected.set(true);}});other.start();other.join();check(rejected.get());
         rejected.set(false);Thread scanThread=new Thread(()->{try{scan.clear();}catch(IllegalStateException expected){rejected.set(true);}});scanThread.start();scanThread.join();check(rejected.get());
     }
+    private static void watchManagement()throws Exception{
+        for(int count=1;count<=32;count++)for(int target=0;target<count;target++){
+            var watch=new ObservationRules.Watch();var profiles=new java.util.ArrayList<ObservationRules.Profile>();
+            for(int n=0;n<count;n++){watch.add("Player_"+n);profiles.add(new ObservationRules.Profile(new java.util.UUID(0,n+1),"Player_"+n,n%2==0));}
+            watch.sample(profiles);var before=watch.members();var history=watch.history();long revision=watch.revision();
+            var selected=before.get(target);var plan=watch.prepareRemoval(selected.input());check(plan.current() && plan.member().equals(selected) && plan.events().size()==1);
+            try{plan.events().clear();throw new AssertionError("Mutable removal events");}catch(UnsupportedOperationException expected){check(true);}
+            check(watch.remove(plan) && !watch.remove(plan) && watch.revision()==revision+1);
+            check(watch.members().equals(before.stream().filter(m->m!=selected).toList()));check(watch.history().equals(history.stream().filter(e->!e.id().equals(selected.id())).toList()));
+            var unchanged=watch.history();watch.remove("missing");check(watch.history().equals(unchanged));
+        }
+        for(int mask=0;mask<256;mask++){
+            var watch=new ObservationRules.Watch();var profiles=new java.util.ArrayList<ObservationRules.Profile>();
+            for(int n=0;n<4;n++){int state=mask>>(n*2)&3;if(state!=0)watch.add("Player_"+n);if(state>=2)profiles.add(new ObservationRules.Profile(new java.util.UUID(0,n+1),"Player_"+n,state==3));}
+            watch.sample(profiles);for(int n=0;n<4;n++)if((mask>>(n*2)&3)==0)watch.add("Player_"+n);
+            long definition=watch.revision(),sample=watch.sampleRevision(),history=watch.historyRevision();
+            for(var filter:ObservationRules.Watch.Presence.values()){
+                var found=watch.find("pLaYeR_",filter);var expected=watch.members().stream().filter(m->switch(filter){case ALL->true;case RECEIVED->m.sampled()&&m.present();case ABSENT->m.sampled()&&!m.present();case UNKNOWN->!m.sampled();}).toList();check(found.equals(expected));
+                try{found.clear();throw new AssertionError("Mutable filtered list");}catch(UnsupportedOperationException expectedError){check(true);}
+            }
+            check(watch.revision()==definition && watch.sampleRevision()==sample && watch.historyRevision()==history);
+        }
+        var watch=new ObservationRules.Watch();var id=new java.util.UUID(0,1);watch.add("Alice");watch.add("Unknown");
+        watch.sample(java.util.List.of(new ObservationRules.Profile(id,"Alice",false)));watch.add("Late");
+        check(watch.find("ALICE "+id.toString().substring(20),ObservationRules.Watch.Presence.RECEIVED).size()==1);
+        check(watch.find("late",ObservationRules.Watch.Presence.UNKNOWN).size()==1 && watch.find("unknown",ObservationRules.Watch.Presence.ABSENT).size()==1);
+        invalid(()->watch.find(null,ObservationRules.Watch.Presence.ALL));invalid(()->watch.find("x".repeat(65),ObservationRules.Watch.Presence.ALL));invalid(()->watch.find("\n",ObservationRules.Watch.Presence.ALL));invalid(()->watch.prepareRemoval("missing"));
+        watch.sample(java.util.List.of(new ObservationRules.Profile(id,"Alice",false)));
+        var plan=watch.prepareRemoval("Alice");long stable=watch.sampleRevision();watch.sample(java.util.List.of(new ObservationRules.Profile(id,"Alice",false)));check(plan.current() && watch.sampleRevision()==stable);
+        watch.sample(java.util.List.of());watch.sample(java.util.List.of(new ObservationRules.Profile(id,"Alice",false)));check(!plan.current() && !watch.remove(plan));
+        var foreign=new ObservationRules.Watch();invalid(()->foreign.remove(watch.prepareRemoval("Alice")));invalid(()->watch.remove((ObservationRules.Watch.Removal)null));
+        var aba=watch.prepareRemoval("Late");watch.remove("Late");watch.add("Late");check(!aba.current() && !watch.remove(aba));
+        var clear=watch.prepareHistoryClear();var members=watch.members();long definition=watch.revision(),samples=watch.sampleRevision();
+        try{clear.events().clear();throw new AssertionError("Mutable history capture");}catch(UnsupportedOperationException expected){check(true);}
+        invalid(()->foreign.clearHistory(clear));invalid(()->watch.clearHistory((ObservationRules.Watch.HistoryClear)null));
+        check(watch.clearHistory(clear) && !watch.clearHistory(clear) && watch.history().isEmpty() && watch.members().equals(members) && watch.revision()==definition && watch.sampleRevision()==samples);
+        try{watch.prepareHistoryClear();throw new AssertionError("Empty history clear accepted");}catch(IllegalStateException expected){check(true);}
+        watch.sample(java.util.List.of());var stale=watch.prepareHistoryClear();watch.sample(java.util.List.of(new ObservationRules.Profile(id,"Alice",true)));check(!stale.current() && !watch.clearHistory(stale));
+        var addSafe=watch.prepareHistoryClear();watch.add("NewDefinition");check(addSafe.current() && watch.clearHistory(addSafe) && watch.inputs().contains("NewDefinition"));
+        watch.sample(java.util.List.of());var world=watch.prepareHistoryClear();var removal=watch.prepareRemoval("Alice");watch.clear();check(!world.current() && !watch.clearHistory(world) && !removal.current() && !watch.remove(removal));
+        watch.add("Thread");var threadPlan=watch.prepareRemoval("Thread");var rejected=new AtomicBoolean();var worker=new Thread(()->{try{watch.remove(threadPlan);}catch(IllegalStateException expected){rejected.set(true);}});worker.start();worker.join();check(rejected.get() && threadPlan.current());
+    }
     public static void main(String[] args)throws Exception{
-        watchExchange();
+        watchExchange();watchManagement();
         observations();
         var survey=new LightSurvey();check(survey.result()==null && !survey.collecting());check(survey.step((x,y,z)->{throw new AssertionError("Unexpected read");})==0);
         for(int r=1;r<=4;r++)for(int encoded=0;encoded<256;encoded++){

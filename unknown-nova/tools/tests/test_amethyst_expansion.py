@@ -25,7 +25,7 @@ class AmethystExpansionContracts(unittest.TestCase):
         self.assertIn('observations.closeRendering()',(JAVA/'NovaClient.java').read_text())
     def test_list_has_captured_stale_result_guards_and_explicit_search(self):
         source=(JAVA/'ObservationScreen.java').read_text()
-        for token in ['setMaxLength(64)','final var hit=','final var captured=shownResult','observations.result()==captured','remove(member.input())','if(tab!=actionTab)return','Art: Knospen']:
+        for token in ['setMaxLength(64)','final var hit=','final var captured=shownResult','observations.result()==captured','prepareRemoval(member.input())','if(tab!=actionTab)return','Art: Knospen']:
             self.assertIn(token,source)
         self.assertNotIn('int index=page*rows()+row;',source)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()

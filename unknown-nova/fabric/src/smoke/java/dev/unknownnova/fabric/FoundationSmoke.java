@@ -132,6 +132,28 @@ public final class FoundationSmoke implements ClientModInitializer {
         }finally{key.setKey(saved);other.setKey(savedOther);key.setDown(false);other.setDown(false);KeyMapping.resetMapping();bindings.worldChanged();bindings.snapshot();client.options.save();client.gui.setScreen(screen);}
         System.out.println("UNKNOWN_NOVA_BINDING_TOOLS_SCREEN_PASS: real exact Vanilla/module conflict metadata, composed case-insensitive search/filter, read-only wrapped diagnostics, 320x240 resize cancellation, one-shot reviewed single binding clear and peer/profile/state preservation; synthetic input only");
     }
+    private void testWatchManagement(net.minecraft.client.Minecraft client){
+        var watch=nova.observationFeatures().watch();if(!watch.members().isEmpty())throw new IllegalStateException("Expected isolated empty no-world watch fixture");
+        try{
+            watch.add("Alice");watch.add("Bob");watch.sample(List.of(new dev.unknownnova.core.features.combined.ObservationRules.Profile(new java.util.UUID(0,1),"Alice",false),new dev.unknownnova.core.features.combined.ObservationRules.Profile(new java.util.UUID(0,2),"Bob",false)));watch.add("Late");
+            var overview=new ObservationScreen(workspace,nova.observationFeatures(),0);client.gui.setScreen(overview);overview.resize(320,240);
+            var search=overview.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).filter(b->b.getMessage().getString().equals("Beobachtungsliste suchen")).findFirst().orElseThrow();search.setValue("ALICE");press(overview,"Profile: alle");
+            if(overview.shownWatch().size()!=1)throw new IllegalStateException("Received watch search/filter");
+            button(overview,"Entfernen").onPress(pointer(0,0,0));if(client.gui.screen()!=overview || watch.members().size()!=3)throw new IllegalStateException("No-world removal entry should be blocked");
+            press(overview,"Empfangen");if(!overview.shownWatch().isEmpty())throw new IllegalStateException("Absent view conflated with received");search.setValue("Late");press(overview,"Nicht empfangen");if(overview.shownWatch().size()!=1)throw new IllegalStateException("Unsampled is distinct from absent");
+            for(var child:overview.children())if(child instanceof net.minecraft.client.gui.components.AbstractWidget w && w.visible){
+                if(w.getX()<0 || w.getY()<0 || w.getX()+w.getWidth()>320 || w.getY()+w.getHeight()>240)throw new IllegalStateException("Watch tools viewport");
+                for(var other:overview.children())if(other instanceof net.minecraft.client.gui.components.AbstractWidget v && v.visible && v!=w && w.getX()<v.getX()+v.getWidth() && w.getX()+w.getWidth()>v.getX() && w.getY()<v.getY()+v.getHeight() && w.getY()+w.getHeight()>v.getY())throw new IllegalStateException("Watch controls overlap");
+            }
+            // Independent synthetic samples exercise the shared native transaction, not live PlayerInfo.
+            var review=ValueReviewScreen.watchRemoval(overview,watch,watch.prepareRemoval("Alice"));client.gui.setScreen(review);var old=button(review,"Eintrag entfernen");review.resize(320,240);old.onPress(pointer(0,0,0));if(watch.members().size()!=3 || old.active)throw new IllegalStateException("Watch removal resize cancellation");
+            review=ValueReviewScreen.watchRemoval(overview,watch,watch.prepareRemoval("Alice"));client.gui.setScreen(review);press(review,"Eintrag entfernen");button(review,"Eintrag entfernen").onPress(pointer(0,0,0));
+            if(watch.members().size()!=2 || watch.history().size()!=1 || !watch.history().getFirst().name().equals("Bob"))throw new IllegalStateException("Confirmed removal did not retain unrelated history");
+            var clear=ValueReviewScreen.watchHistory(overview,watch,watch.prepareHistoryClear());client.gui.setScreen(clear);if(watch.history().size()!=1)throw new IllegalStateException("History preview deleted data");press(clear,"Profilverlauf leeren");
+            if(!watch.history().isEmpty() || watch.members().size()!=2 || modules.state("staff-detector")!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Confirmed history clear touched definitions/activation");
+        }finally{watch.clear();client.gui.setScreen(screen);}
+        System.out.println("UNKNOWN_NOVA_WATCH_MANAGEMENT_SCREEN_PASS: real native composed watch search/presence views and 320x240 nonoverlap, no-world entry guard, shared removal resize/one-shot/peer-history retention and history confirmation with independent synthetic profiles; no real PlayerInfo or physical input claim");
+    }
     private void testGameplayOptions(net.minecraft.client.Minecraft client){
         for(String id:List.of("zoom","status-hud","tnt-timer","world-info")){
             var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();var options=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(options);
@@ -493,7 +515,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                         if(modules.state("amethyst-scanner")!=ModuleRegistry.State.DISABLED || nova.observationFeatures().result()!=null || !nova.observationFeatures().markerLines().isEmpty())throw new IllegalStateException("No-world filter activated scanner or geometry");
                         System.out.println("UNKNOWN_NOVA_AMETHYST_SCREEN_PASS: actual bounded search and seven kind-filter buttons in empty observation screen; no module activation or world reads; not physical/pixel approval");
                     }
-                    phase++;
+                    if(phase==19)testWatchManagement(client);phase++;
                 }else if(phase==20){
                     testProfileTransfers(client);
                     stage="profile-transfer-screen-layout";
