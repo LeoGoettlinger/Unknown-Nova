@@ -34,7 +34,7 @@
     "sound-detector (local playback, bounded session routing with captured rule editor/priority and explicit ordered definition clipboard exchange, separate HUD/history/search/copy/directional HUD, definition-only exact-ID preview/full-prefix-shadow analysis and revision-confirmed one-rule removal)",
     "time-changer (camera visual environment only)",
     "light-debug (bounded loaded light histogram and optional deterministic sampled block-light extrema positions; guarded Vanilla target block ID/position also merged into world-info)",
-    "staff-detector (explicit session watchlist with definition-only captured clipboard exchange; received PlayerInfo only, no automatic identity export or rank evidence)",
+    "staff-detector (explicit session watchlist with definition-only captured clipboard exchange, composed search/presence views and confirmed owner/revision removal/history clearing; unrelated events retained, received PlayerInfo only, no automatic identity export or rank evidence)",
     "block-esp / amethyst-scanner (single original ID, shared128-read cube/radius1–16/nearest32; fourteen received kinds from Amethyst plus default-off storage/selected ores/spawner; depth-tested markers only, no through-wall/hidden data guarantee)",
     "player-esp expanded as Entity ESP (same ID/hook; optional mobs/drops/TNT)",
     "status-hud (local status/effects/held durability plus default-off own five-slot armor/offhand durability with exact warning threshold; optional own air/local fire ticks and inclusive food warning; same clipped card)",
@@ -101,7 +101,8 @@
     "three original session-waypoint management extensions: immutable creation/name/same-dimension-nearest filtered order with stable per-rebuild origin; captured revision/owner/world-bound stable-ID full-field edit in existing coordinate screen; paginated current-dimension removal review with explicit destructive confirmation and foreign ID/selection retention, unchanged19 modules/64 RAM points/31 additive profile fields (waypoint-management.json)",
     "three original sound-rule diagnostics/safety extensions in same existing16-rule screen/model: definition-only exact-ID first-match preview with no clock/cooldown side effects, immutable full-single-earlier-prefix coverage analysis, captured owner/revision/world-bound one-shot removal with separate confirm; revision-driven UI callback rebuild after ABA, unchanged19 modules/31 additive profile fields (sound-diagnostics.json)",
     "three original timer tools in existing CountdownTimers/TimerScreen: bounded remaining correction without duration/autostart, captured owner/revision configured-duration copy to both paused targets with separate widget-bound confirmation, immutable16-entry locally observed expiration history with paginated view and confirmed clearing; world boundary pauses then clears, unchanged19 modules/31 additive profile fields (timer-tools.json)",
-    "three original binding tools in existing ModuleBindings/ModuleBindingsScreen/common ValueReviewScreen: immutable exact typed-key Vanilla/Nova peer diagnostics with full wrapped read-only details; composed normalized metadata search and all/conflicts/bound/unbound paging; captured owner/thread/observed-revision one-shot single-module unbind with separate confirmation, normal Vanilla options save, queue/gate draining and unchanged peers/module states/profile bytes; no new profile keys (binding-tools.json)"
+    "three original binding tools in existing ModuleBindings/ModuleBindingsScreen/common ValueReviewScreen: immutable exact typed-key Vanilla/Nova peer diagnostics with full wrapped read-only details; composed normalized metadata search and all/conflicts/bound/unbound paging; captured owner/thread/observed-revision one-shot single-module unbind with separate confirmation, normal Vanilla options save, queue/gate draining and unchanged peers/module states/profile bytes; no new profile keys (binding-tools.json)",
+    "three original watch-management extensions in existing Watch/ObservationScreen/common ValueReviewScreen: composed explicit input/stored name/UUID query and all/received/sampled-absent/unknown views; captured owner/thread/definition-sample-history revision one-entry removal preserving unrelated UUID events; captured history-only confirmed clear preserving definitions/current samples; unchanged19 modules/31 additive profile fields (watch-management.json)"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
   "additional_donor": {
@@ -202,5 +203,20 @@
       "separately confirmed one-shot clear of captured Nova module mapping, preserve peers/module states and save ordinary Vanilla options"
     ],
     "guards": "owner/thread/observed catalog revision and one-shot token; resample before apply; native row generation/world/connection/current screen/focus and common captured review module revision/resize/Back/removed cancellation; drain Nova module key queues/reset toggle gates; no unobserved external event history, auto-reassignment, profile file, backup/Undo or OS persistence guarantee"
+  },
+  "watch_management": {
+    "proof": "watch-management.json",
+    "canonical_module_count": 19,
+    "ram_definitions": 32,
+    "ram_events": 64,
+    "new_profile_fields": [],
+    "known_additive_fields": 31,
+    "search_chars": 64,
+    "operations": [
+      "composed case-insensitive all-word input/name/bound-UUID search and distinct received/not-received/unknown views",
+      "captured separate-confirm one-entry removal with targeted same-UUID event cleanup, preserve unrelated history",
+      "immutable captured full event review with separately confirmed history-only clear"
+    ],
+    "guards": "owner/thread/definition-sample-history revision and one-shot plans; revision-driven rows/generation/world/connection/current screen/focus; shared full wrapped/paginated review with resize/Back/removed cancellation; stable identical samples valid, observed ABA invalid; existing disable/world cleanup, no rank/online/vanish inference, persistence or automatic identity export"
   }
 }

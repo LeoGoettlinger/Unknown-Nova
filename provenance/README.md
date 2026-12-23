@@ -1,3 +1,21 @@
+# Aktuell: Drei Werkzeuge der vorhandenen Beobachtungsliste
+
+[watch-management.json](watch-management.json): gemeinsame Such-/Presence-Ansichten,
+separat bestätigte Entfernung einer erfassten Definition und ihrer UUID-Ereignisse
+mit Erhalt fremder Historie sowie erfasste bestätigte Profilverlaufsleerung.
+Weiter19 Module/32 RAM-Einträge/64 Ereignisse/31 additive Profilfelder, keine neuen
+Abfragen, Dateien, Settings, Renderer oder Module. Nicht empfangen ist kein
+Offline-/Vanish-/Staff-Beweis. [Bedienung und Grenzen](../unknown-nova/WATCH-MANAGEMENT.md).
+Gemeinsam grün: [51405739601](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51405739601),
+neun ausgewählte Jobs, beide Builds, je44 native Screens ×30 Frames /971 Welt-
+assertions, beide Linux-Launcher-Produktionswelt-/Offline-Neustartpfade und
+betroffene Core-Suiten374.626 Environment/673 Profile bestanden. Andere acht Suiten
+nicht erneut ausgeführt; unbetroffene Distribution übersprungen, nicht neu gezählt.
+Lokal127 Quell-/42 CI-Auswahl-/6 Launcher-Release-Quelltests.
+Keine physische/OS-/Releaseabnahme; Gesamtclient/Launcher unvollständig.
+
+---
+
 # Aktuell: Drei Werkzeuge der vorhandenen Modul-Tasten
 
 [binding-tools.json](binding-tools.json): exakte typisierte Konfliktpartner-

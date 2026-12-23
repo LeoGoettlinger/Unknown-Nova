@@ -1,6 +1,15 @@
 # Unknown Nova
 
-**Aktueller Modul-Tasten-Dreierblock:** exakte Vanilla-/Nova-Konfliktpartner lesen,
+**Aktueller Watch-Dreierblock:** Such-/Profilzustandsansichten, separat bestätigte
+Entfernung eines erfassten Listeneintrags mit Erhalt fremder Ereignisse und
+bestätigtes Leeren des Profilverlaufs. Weiter19 Module/32 RAM-Einträge/64 Ereignisse/
+31 additive Profilfelder, keine automatische Identitätsabfrage oder Persistenz.
+Gemeinsame26.2/26.3-Verifikation grün: beide Builds, betroffene Core-Suiten,
+je44 native Screens ×30 Frames /971 Weltassertions und beide Linux-Launcher-
+Welt-/Offline-Neustartpfade bestanden.
+[Bedienung und genaue Belege](unknown-nova/WATCH-MANAGEMENT.md).
+
+**Vorheriger Modul-Tasten-Dreierblock:** exakte Vanilla-/Nova-Konfliktpartner lesen,
 Suche mit Konflikt-/Belegt-/Unbelegt-Ansichten kombinieren und genau eine erfasste
 Nova-Taste separat bestätigt lösen. Weiter19 Module/31 additive Profilfelder,
 Belegung weiter in Vanilla-Optionen statt Nova-Profilen. Gemeinsam für26.2/26.3

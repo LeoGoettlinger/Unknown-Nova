@@ -1,3 +1,33 @@
+# Neuer Watch-Dreierblock: Zustandsansichten, Einzeleintrag und Verlauf
+
+1. **Suchansichten:** explizite Eingabe, gespeicherten Namen und gebundene UUID
+   mit Mehrwortsuche filtern. Alle/Empfangen/Nicht empfangen/Ungeprüft bleiben
+   getrennt; nicht empfangen ist kein Offline-/Vanish-/Staff-Beweis.
+2. **Eintrag entfernen:** Originaleingabe/Name/UUID und zugeordnete Ereigniszahl
+   separat prüfen/bestätigen. Nur diese Definition und ihre UUID-Ereignisse
+   entfernen, anderen Verlauf erhalten; keine Löschung über bewegte Zeilenindizes.
+3. **Profilverlauf leeren:** sämtliche erfassten RAM-Ereignisse prüfen und erst
+   separat bestätigen. Neue Ereignisse verwerfen alte Freigaben; Definitionen,
+   aktuelle Samples, Scanner und Modulaktivierung bleiben unverändert.
+
+Weiter **19 Module /32 RAM-Definitionen /64 Ereignisse /31 additive Profilfelder**.
+Keine neuen Settings, Dateien, Netzwerkabfragen, Renderer oder Module. Besitzer-,
+Thread-, Definitions-/Sample-/Verlaufsrevision und vorhandene native Kontext-/
+Resize-/Back-/Entfernen-Grenzen. Identische Samples bleiben gültig; beobachtete
+Änderung-und-zurück-Änderung invalidiert. Welt-/Disable-Cleanup bleibt bestehen.
+
+**Gemeinsam SUCCESS:** [51405739601](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51405739601),
+alle **neun ausgewählten Jobs**: beide Builds, je **44 native Screens ×30 Frames /
+971 Weltassertions**, beide Linux-Launcher-Produktionsweltpfade und isolierte
+Offline-Neustarts. Betroffene Core-Suiten: **374.626 Environment-/673 Profilverträge**.
+Andere acht Suiten nicht erneut ausgeführt, unbetroffene Distribution übersprungen,
+nicht neu gezählt. Lokal **127 Quell-/42 CI-Auswahl-/6 Launcher-Release-Quelltests**.
+Keine physische Eingabe-/Fokus-/GPU-/Windows/macOS-/Account-/Releaseabnahme;
+Gesamtclient und Launcher bleiben unvollständig.
+[Bedienung und Grenzen](WATCH-MANAGEMENT.md), [exakte Nachweise](../provenance/watch-management.json).
+
+---
+
 # Neuer Tasten-Dreierblock: Konfliktpartner, Suchansichten und bestätigtes Lösen
 
 1. **Konfliktpartner:** vollständige umgebrochene/paginierte Namen und Tokens

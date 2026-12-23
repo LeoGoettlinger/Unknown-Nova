@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "implementation_commit": "8e5fca4b8f0d44a283df7f21a362609ec6f69c8d",
+  "origin": "Three original Nova extensions of existing ObservationRules.Watch/ObservationScreen/common ValueReviewScreen. No new donor source/assets, module IDs, profile fields, files, queries, hooks, mixins or renderers. Existing donor attribution and original sampling limits remain.",
+  "features": [
+    "Immutable combined metadata search and all/received/sampled-not-received/unknown views for explicit watch definitions",
+    "Captured owner/thread/definition-sample-history-revision-bound one-entry removal with separate full native review, preserve unrelated UUID event history",
+    "Captured immutable history review and separately confirmed revision-bound clearing without changing definitions/current samples/module/scanner state"
+  ],
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_setting_keys": [],
+  "explicit_known_additive_profile_fields": 31,
+  "profile_header": "unchanged; watch definitions/resolved identities/samples/history/views still outside Nova profile data and no automatic export or persistence",
+  "limits": {
+    "ram_definitions": 32,
+    "ram_history_events": 64,
+    "received_profiles_per_sample_max": 1024,
+    "search_chars": 64,
+    "query": "case-insensitive all-word substring match on explicit input, stored received name and bound UUID; only stored metadata, no lookup or activation; stable definition order",
+    "presence": "ALL, RECEIVED sampled+present including spectator, ABSENT sampled+not present, UNKNOWN not sampled. Not received does not mean offline, vanished or staff.",
+    "capture": "Removal stores immutable member and its UUID-matched event list, bound to owner/thread and definition/sample/history revisions; stale samples, definition ABA, alias merge or history changes reject; unchanged identical sampling retains validity",
+    "removal": "one explicit input and only that bound UUID history removed; unknown UUID has no attributed events. Other definitions and history order retained; legacy immediate String API now shares targeted model path and missing input is no-op instead of clearing unrelated history.",
+    "history_clear": "one-shot captured history revision/events; new append or rollover or clear invalidates. Definitions/current samples unchanged; definition-only additions without new history do not invalidate the exact history capture.",
+    "ui": "existing watch add and block filters retained, separate watch query/presence state, 320x240 one-row watch pagination; row generation and definition/sample/history stamps, exact world/connection/current screen/focus; generic full wrapped/paginated review cancels on world/connection/focus/resize/Back/removed",
+    "lifecycle": "existing disable retains definitions but clears samples/history, existing actual world boundary disables sampler and clears entire RAM watch; no persistence/automatic identity export/rank or online inference"
+  },
+  "verification": {
+    "local_source_tests": 127,
+    "local_ci_policy_tests": 42,
+    "local_launcher_release_source_tests": 6,
+    "diff_check": "PASS",
+    "local_java_runtime": "Java25/Minecraft absent locally; executable evidence from CI only",
+    "source_contract_update": "Two old direct UI string-removal token expectations updated to captured prepareRemoval/ValueReview navigation; new source regression forbids direct unconfirmed watch removal or clear in screen.",
+    "run": 51405739601,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51405739601",
+    "status": "SUCCESS",
+    "core": {
+      "job": 158836832459,
+      "status": "SUCCESS",
+      "EnvironmentContracts": 374626,
+      "ProfileContracts": 673,
+      "note": "Two affected executable suites selected and passed, all test sources compiled. Other eight suites not rerun. Generated sample/filter/layout/filesystem checks are not individual gameplay or physical input scenarios."
+    },
+    "fixture_scope": "Core removes each position for every list size1..32,256 generated presence combinations, immutable captures, owner/thread/stable-sample/ABA/one-shot boundaries and unrelated-event retention. Native uses independent synthetic profiles for composed search/filter/no-world entry guard/320x240 nonoverlap/removal resize/one-shot/related event removal/history clear. World uses actual local PlayerInfo/game-mode updates for search, definition ABA, stale sample removal/history approval, single absent definition removal preserving real self history, exact profile/clipboard/module state preservation and actual dimension removal-plan invalidation. Both new native and watch-world markers plus final foundation/world markers directly confirmed in both runtime job annotations. Additional watch subviews are synchronous checks inside existing44-screen fixture, not extra30-frame screen runs. Both launcher production-world and offline-restart steps succeeded for both targets.",
+    "selected_jobs_passed": 9,
+    "impact": 158836547529,
+    "source": 158836737116,
+    "build_26_2": 158837524534,
+    "build_26_3": 158837524407,
+    "runtime_26_2": {
+      "job": 158838203722,
+      "status": "SUCCESS",
+      "native_screens": 44,
+      "frames_each": 30,
+      "world_assertions_observed": 971
+    },
+    "runtime_26_3": {
+      "job": 158838203728,
+      "status": "SUCCESS",
+      "native_screens": 44,
+      "frames_each": 30,
+      "world_assertions_observed": 971
+    },
+    "markers_confirmed_both_targets": [
+      "UNKNOWN_NOVA_WATCH_MANAGEMENT_SCREEN_PASS",
+      "UNKNOWN_NOVA_WATCH_MANAGEMENT_WORLD_PASS",
+      "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS",
+      "UNKNOWN_NOVA_WORLD_SMOKE_PASS"
+    ],
+    "launcher_26_2": {
+      "job": 158838203696,
+      "status": "SUCCESS",
+      "production_client_world": "SUCCESS",
+      "isolated_offline_restart_world": "SUCCESS",
+      "note": "Prerequisite installation was slow; original job subsequently completed both world steps successfully, no rerun or test relaxation."
+    },
+    "launcher_26_3": {
+      "job": 158838203812,
+      "status": "SUCCESS",
+      "production_client_world": "SUCCESS",
+      "isolated_offline_restart_world": "SUCCESS"
+    },
+    "distribution": {
+      "job": 158838206401,
+      "status": "SKIPPED unaffected; not a new pass"
+    }
+  },
+  "not_proven": [
+    "Rank, staff, offline, vanish or server identity detection; received metadata only",
+    "Several distinct real players in removal scenario: multi-identity event retention covered by synthetic core/native models, real world removal uses one nonreceived explicit definition alongside actual self history",
+    "Physical input/focus/DPI/GPU/pixel/hardware, external-server, Windows/macOS, account, signing or release acceptance",
+    "Persistent definitions/history/views, automatic export, backup/Undo or donor migration",
+    "Full intended client/launcher combination remains unfinished"
+  ]
+}
