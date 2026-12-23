@@ -1,6 +1,18 @@
 # Unknown Nova
 
-**Aktueller Einstellungs-Dreierblock:** Setting-ID/Titel suchen, nur Abweichungen
+**Aktueller Sechserblock – Sound-Historie:** normalisierte Mehrwortsuche,
+neu/ID/eingefrorene Distanzsortierung, vollständige eingefrorene Ereignisdetails,
+separat geprüfter Filterexport, bestätigtes Eintragsentfernen und bestätigtes
+Historienleeren mit HUD-/Regelerhalt. Weiter19 Module/34 additive Profilfelder.
+Beide26.2/26.3-Builds, je49 native Screens ×30 Frames /1.089 Weltassertions und
+beide Linux-Launcher-Produktionswelt-/Offline-Neustartpfade grün.233.399 Sound-
+Core-Assertions auf unverändertem Core vor Weltfixture-Bestätigungskorrektur;
+146 Quell-/45 CI-Auswahl-/6 Launcher-Release-Quelltests lokal bestanden.
+Sechs Funktionen vor gemeinsamen Tests ist der neue Arbeitsrhythmus.
+Keine Akteurs-/Basiserkennung, physische/OS-/Releaseabnahme; Projekt unvollständig.
+[Bedienung und exakte Belege](unknown-nova/SOUND-HISTORY-TOOLS.md).
+
+**Vorheriger Einstellungs-Dreierblock:** Setting-ID/Titel suchen, nur Abweichungen
 vom eingebauten Standard ansehen und genau einen Wert separat bestätigt
 zurücksetzen. Treffer öffnen den vorhandenen Editor; andere Settingänderungen
 bleiben beim Einzelreset erhalten. Weiter19 Module/34 additive Profilfelder.

@@ -31,7 +31,7 @@
     "auto-totem (guarded vanilla offhand swap only)",
     "auto-replenish (component-exact low hotbar stacks, optional nonempty offhand and opt-in9-slot transient observed-empty hotbar refill; shared SWAP budget/guards, no merge/natural-consumption inference)",
     "zoom (held camera FOV division plus optional0–1000ms factor entry transition; immediate release/context reset, no sensitivity/options changes)",
-    "sound-detector (local playback, bounded session routing with captured rule editor/priority and explicit ordered definition clipboard exchange, separate HUD/history/search/copy/directional HUD, definition-only exact-ID preview/full-prefix-shadow analysis and revision-confirmed one-rule removal)",
+    "sound-detector (local playback, bounded session routing with captured rule editor/priority and explicit ordered definition clipboard exchange, separate HUD/history/search/copy/directional HUD, definition-only exact-ID preview/full-prefix-shadow analysis and revision-confirmed one-rule removal; normalized multiword ID/block search, captured-origin sorting, frozen event details, separately reviewed filtered export, captured-entry removal and history-only clear preserving HUD/rules)",
     "time-changer (camera visual environment only)",
     "light-debug (bounded loaded light histogram and optional deterministic sampled block-light extrema positions; guarded Vanilla target block ID/position also merged into world-info)",
     "staff-detector (explicit session watchlist with definition-only captured clipboard exchange, composed search/presence views and confirmed owner/revision removal/history clearing; unrelated events retained, received PlayerInfo only, no automatic identity export or rank evidence)",
@@ -105,7 +105,8 @@
     "three original watch-management extensions in existing Watch/ObservationScreen/common ValueReviewScreen: composed explicit input/stored name/UUID query and all/received/sampled-absent/unknown views; captured owner/thread/definition-sample-history revision one-entry removal preserving unrelated UUID events; captured history-only confirmed clear preserving definitions/current samples; unchanged19 modules/31 additive profile fields (watch-management.json)",
     "three original progress appearance extensions: bounded50..200% complete-card scale, three stage/bar accent palettes and0..100% relative background opacity; one live/dedicated/shared-sample renderer and scaled placement, revision/ABA-cancelled gestures and snap anchors, explicit3-key profile upgrade31→34; defaults/counters/timers/activation preserved (progress-appearance.json)",
     "three original waypoint coordinate tools in existing64-point RAM book/common value review: explicit-name exact duplicate, bounded signed XYZ-offset copy, nominal Vanilla Overworld-Nether8:1 XZ copy with negative floor/Y unchanged; one-shot source/result review, append-only fresh ID, source/selection retention and owner/thread/revision/ABA/generation/world-context guards; unchanged19 IDs/34 additive profile fields (waypoint-tools.json)",
-    "three original shared settings tools: normalized bounded ID/title search, current-vs-built-in changed-only view, separately confirmed target-only default reset preserving unrelated edits; metadata rows reveal existing editor page/focus, revision/generation/ABA and existing disabled/thread/lifecycle/common world review guards, unchanged19 IDs/34 additive fields (settings-browser.json)"
+    "three original shared settings tools: normalized bounded ID/title search, current-vs-built-in changed-only view, separately confirmed target-only default reset preserving unrelated edits; metadata rows reveal existing editor page/focus, revision/generation/ABA and existing disabled/thread/lifecycle/common world review guards, unchanged19 IDs/34 additive fields (settings-browser.json)",
+    "six original sound-history tools on existing32-group RAM model/listener: normalized multiword ID/floored coordinate query, newest/ID/captured-origin nearest sort, complete frozen event details, reviewed one-shot filtered export, captured identity removal and whole-history clear preserving HUD/rules; owner/thread/revision/lifetime-ABA/generation/world/focus/resize/back guards, unchanged19 IDs/34 additive profile fields (sound-history-tools.json)"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
   "additional_donor": {
@@ -274,5 +275,23 @@
       "captured target-only default reset through existing SettingsReset/common review"
     ],
     "guards": "stable ID/setting identity, revision-driven browser row generation, existing editor reveal not duplicate editing, selected-setting/lifecycle/thread one-shot plan, preserve peer edits, disabled/fault-free requirement and common native context/resize/removal guard; whole-module reset unchanged"
+  },
+  "sound_history_tools": {
+    "proof": "sound-history-tools.json",
+    "canonical_module_count": 19,
+    "new_profile_fields": [],
+    "known_additive_fields": 34,
+    "history_groups": 32,
+    "query_chars": 64,
+    "export_chars": 8192,
+    "operations": [
+      "Bounded normalized all-word ID/floored block-coordinate search",
+      "Stable newest/ID/nearest view with explicitly captured and refreshed own-player distance origin",
+      "Read-only fully wrapped frozen ID/dimension/exact+block position/count/age/group semantics",
+      "Separately reviewed captured filtered-order one-shot clipboard export",
+      "Separately confirmed revision/identity-bound captured single-entry removal",
+      "Separately confirmed whole-history clear including filter-hidden records, preserving separate HUD history and rules"
+    ],
+    "guards": "Owner-thread/history-revision/exact identity/action-bound immutable review. One-shot consume; any history add/group/prune/clear invalidates. Native review also checks lifetime setting revision (ABA), level/connection/focus/resize/back/removal. Export/removal/clear require current player/world. Existing lifecycle clearHistory still clears both histories; reviewed clear intentionally uses only historyModel.clear(plan)."
   }
 }

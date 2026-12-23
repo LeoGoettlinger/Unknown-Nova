@@ -1,4 +1,40 @@
-# Neuer Einstellungs-Dreierblock: Suche, geänderte Werte und Einzelreset
+# Neuer Sechserblock: sichere lokale Sound-Historie
+
+1. **Mehrwortsuche:** normalisierte ID-/Blockkoordinaten-Suche, negative Werte
+   korrekt abrunden, maximal64 Zeichen.
+2. **Sortierung:** neueste / ID / Distanz zu einem ausdrücklich erfassten eigenen
+   Standort; `Standort neu` erneuert ihn, kein stilles Mitwandern oder Teleport.
+3. **Ereignisdetails:** vollständige eingefrorene ID, Dimension, exakte/Block-
+   Position, Gruppenzahl und Alter beim Öffnen; volle Leseansicht mit Seiten.
+4. **Ansicht exportieren:** komplette gefilterte Reihenfolge separat prüfen und
+   einmalig bestätigen; kein automatisches Kopieren oder Importversprechen.
+5. **Eintrag entfernen:** genau die erfasste Historienidentität separat bestätigen.
+6. **Historie leeren:** auch filterverdeckte Einträge prüfen; separates Bestätigen
+   leert nur die Historie, **nicht HUD-Beobachtungen oder Regeln**.
+
+Weiter **19 Module /34 additive Profilfelder**, maximal32 RAM-Gruppen/8KiB Export,
+keine zusätzlichen Listener/Settings/Dateien/Scans oder Akteurs-/Basiserkennung.
+Neue/gruppierte/abgelaufene Ereignisse, Lebensdauer-ABA, Fokus-/Weltwechsel,
+Resize und Entfernen verwerfen ausstehende Schreib-/Löschfreigaben.
+
+**Gemeinsam SUCCESS:** [51459914782](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51459914782),
+alle **acht ausgewählten Jobs**: beide Builds, je **49 native Screens ×30 Frames /
+1.089 Weltassertions**, beide Linux-Launcher-Produktionswelt- und isolierten
+Offline-Neustartpfade. Neue Sound- und Gesamtmarker aus beiden Runtime-
+Annotationen gelesen. **233.399 generierte Sound-Core-Assertions** im vorherigen
+Core-Job erfolgreich; dessen Gesamtlauf scheiterte am alten Sofortlöschen-Test.
+Nur dieser Weltfixture-Pfad wurde auf die neue separate Bestätigung korrigiert;
+Core/Produktionscode unverändert, Core im grünen Folgelauf korrekt übersprungen,
+Distribution ebenfalls unbetroffen. Keine zusätzliche Volltext-/Pixelinspektion.
+Lokal **146 Quell-/45 CI-Auswahl-/6 Launcher-Release-Quelltests** bestanden.
+Java25/Minecraft lokal nicht vorhanden; keine physische/OS-/Releaseabnahme.
+Gesamtclient/Launcher bleiben unvollständig. Workflow ab jetzt: **sechs vollwertige
+Funktionen implementieren, dann gemeinsam prüfen**, statt Dreierblöcken.
+[Bedienung](unknown-nova/SOUND-HISTORY-TOOLS.md), [exakte Belege](provenance/sound-history-tools.json).
+
+---
+
+# Vorheriger Einstellungs-Dreierblock: Suche, geänderte Werte und Einzelreset
 
 1. **Einstellungen finden:** begrenzte normalisierte Mehrwortsuche nur in
    Setting-ID/-Titel; Treffer öffnen direkt die richtige Seite des vorhandenen

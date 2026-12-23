@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "implementation_commit": "94ce64dc5c4cb6ba62431ece0aa3172911bf4f55",
+  "initial_implementation_commit": "0ab389100e8c9a73b25f2fa108cc670c53cb0172",
+  "origin": "Six original Nova extensions of the existing passive local playback history, on its existing module/listener and common native frozen review. No donor code/assets, extra listener, renderer, module, setting/profile field, file store, automatic IO, scan, gameplay command or attribution engine.",
+  "features": [
+    "Bounded normalized all-word ID/floored block-coordinate search",
+    "Stable newest/ID/nearest view with explicitly captured and refreshed own-player distance origin",
+    "Read-only fully wrapped frozen ID/dimension/exact+block position/count/age/group semantics",
+    "Separately reviewed captured filtered-order one-shot clipboard export",
+    "Separately confirmed revision/identity-bound captured single-entry removal",
+    "Separately confirmed whole-history clear including filter-hidden records, preserving separate HUD history and rules"
+  ],
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_setting_keys": [],
+  "explicit_known_additive_profile_fields": 34,
+  "limits": {
+    "history_groups": 32,
+    "query_chars": 64,
+    "export_chars": 8192,
+    "group_window_ms": 250,
+    "max_group_count": 999,
+    "lifetime_seconds": [
+      1,
+      30
+    ],
+    "search": "NFKD/remove combining marks/ROOT lowercase/ß→ss, every whitespace-separated term in ID or floored X Y Z; no actor, world or profile indexing.",
+    "sort": "Newest preserves model list (including monotonic clock wrap); ID lexicographic; nearest squared Euclidean own-origin distance then ID, incoming order for remaining ties. Finite bounded captured origin, explicit refresh, no player movement or world lookup; invalid/no origin falls back to ID.",
+    "details": "Immutable strings capture opening-time age/dimension and complete event values; remain readable after original expires. Same ID/floored block events less than250ms apart group, latest position/time and capped count; not distinct actor count.",
+    "export": "Captures ALL filtered groups, not just current page, in current sorted order. Version1 header, explicit dimension, IDs, floored coordinates and counts, actual tabs/newlines. Review visually shows tabs as | and wraps/paginates full content. Export only, no import promise, no implicit clipboard write.",
+    "mutation": "Owner-thread/history-revision/exact identity/action-bound immutable review. One-shot consume; any history add/group/prune/clear invalidates. Native review also checks lifetime setting revision (ABA), level/connection/focus/resize/back/removal. Export/removal/clear require current player/world. Existing lifecycle clearHistory still clears both histories; reviewed clear intentionally uses only historyModel.clear(plan).",
+    "preserved": "Separate HUD observations, route definitions/cooldowns, listener ownership, module activation, accepted count, own player and profile bytes. Existing immediate per-entry copy and separately reviewed waypoint handoff remain."
+  },
+  "verification": {
+    "local_source_tests": 146,
+    "local_ci_policy_tests": 45,
+    "local_launcher_release_source_tests": 6,
+    "diff_check": "PASS",
+    "local_java_runtime": "Java25/Minecraft absent locally; no local Java/game execution claimed. PyYAML6.0.3 installed into temporary /tmp dependency directory for policy suite.",
+    "run": 51459914782,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51459914782",
+    "status": "SUCCESS; all8 selected jobs successful; unaffected core and distribution skipped",
+    "jobs": [
+      {
+        "job": 159022342173,
+        "name": "impact",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159022424772,
+        "name": "source-checks",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159022538202,
+        "name": "fabric (26.2)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159022538366,
+        "name": "fabric (26.3)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159022541042,
+        "name": "core",
+        "status": "SKIPPED"
+      },
+      {
+        "job": 159023203085,
+        "name": "launcher-world (26.3)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159023203099,
+        "name": "runtime-smoke (26.2)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159023203102,
+        "name": "runtime-smoke (26.3)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159023203117,
+        "name": "launcher-world (26.2)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159023205469,
+        "name": "distribution-smoke",
+        "status": "SKIPPED"
+      }
+    ],
+    "core": {
+      "run": 51458645654,
+      "job": 159018355212,
+      "status": "SUCCESS core job, NOT overall run (world fixture failed)",
+      "commit": "0ab389100e8c9a73b25f2fa108cc670c53cb0172",
+      "assertions": {
+        "SoundContracts": 233399
+      },
+      "scope": "Generated combinations, not independent scenarios or audio acceptance. Sizes1..32, normalized filtering/sorting, immutable captures, exact bounded export, foreign/duplicate entries, wrong owner/action/thread, consumption once, merged-group/expiry/revision ABA. Other9 suites not rerun.",
+      "retention": "Final94ce64d changes only legacy world fixture confirmation expectations. Production/core/native fixture blobs identical to0ab3891; core is retained evidence from that SHA, not falsely attributed to final run."
+    },
+    "correction": {
+      "failed_run": 51458645654,
+      "commit": "0ab389100e8c9a73b25f2fa108cc670c53cb0172",
+      "reason": "Existing world clear test expected immediate deletion, now intentionally requires separate reviewed confirmation. Initial core/builds/native checks passed but overall run failed; no world acceptance counted from it.94ce64d adds legacy preview-nonmutation check then actual explicit confirmation."
+    },
+    "runtime": {
+      "26.2": {
+        "job": 159023203099,
+        "status": "SUCCESS",
+        "native_screens": 49,
+        "frames_each": 30,
+        "world_assertions": 1089
+      },
+      "26.3": {
+        "job": 159023203102,
+        "status": "SUCCESS",
+        "native_screens": 49,
+        "frames_each": 30,
+        "world_assertions": 1089
+      }
+    },
+    "markers_read_from_each_runtime_annotation": [
+      "UNKNOWN_NOVA_SOUND_HISTORY_TOOLS_SCREEN_PASS",
+      "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS",
+      "UNKNOWN_NOVA_SOUND_HISTORY_TOOLS_WORLD_PASS",
+      "UNKNOWN_NOVA_WORLD_SMOKE_PASS"
+    ],
+    "native_scope": "Actual native search/sort/disabled no-world origin+export+destruction,320x240 and stale resize callback with explicitly synthetic model records. Separate frozen detail screen extracted.49 screens×30 software frames, not physical input proof.",
+    "world_scope": "Independent vanilla listener and real playsound at distinct positions, native multiword search, captured/refreshed origin, complete/frozen details after more real playback, exact reviewed filtered one-shot export, new playback/lifetime ABA rejection, resize/back stale callback rejection, exact entry identity removal and hidden-entry whole-history clear preserving HUD/rules/listener/profile/player. Existing world dimension/disconnect cleanup retained. All four new/total markers read from each runtime annotation; no full-log/screenshot visual inspection claimed.",
+    "launcher": {
+      "26.2": {
+        "job": 159023203117,
+        "status": "SUCCESS",
+        "production_client_world": "SUCCESS",
+        "isolated_offline_restart_world": "SUCCESS"
+      },
+      "26.3": {
+        "job": 159023203085,
+        "status": "SUCCESS",
+        "production_client_world": "SUCCESS",
+        "isolated_offline_restart_world": "SUCCESS"
+      }
+    },
+    "launcher_scope": "Both named production-world and isolated offline restart-world GitHub steps successful on exact final SHA. No separately read launcher tool markers or per-launcher assertion totals/screenshot claim."
+  },
+  "not_proven": [
+    "Physical keyboard/mouse/focus/DPI/screenreader, pixels/GPU/hardware or actual loudspeaker output",
+    "External servers, Windows/macOS, accounts, signing, publication or complete client/launcher acceptance",
+    "Player/base/source attribution, persistent history, import protocol, undo or automatic scan/export",
+    "A second core execution on final fixture-only SHA or all10 core suites in this batch"
+  ]
+}
