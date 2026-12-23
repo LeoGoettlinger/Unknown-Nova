@@ -104,7 +104,8 @@
     "three original binding tools in existing ModuleBindings/ModuleBindingsScreen/common ValueReviewScreen: immutable exact typed-key Vanilla/Nova peer diagnostics with full wrapped read-only details; composed normalized metadata search and all/conflicts/bound/unbound paging; captured owner/thread/observed-revision one-shot single-module unbind with separate confirmation, normal Vanilla options save, queue/gate draining and unchanged peers/module states/profile bytes; no new profile keys (binding-tools.json)",
     "three original watch-management extensions in existing Watch/ObservationScreen/common ValueReviewScreen: composed explicit input/stored name/UUID query and all/received/sampled-absent/unknown views; captured owner/thread/definition-sample-history revision one-entry removal preserving unrelated UUID events; captured history-only confirmed clear preserving definitions/current samples; unchanged19 modules/31 additive profile fields (watch-management.json)",
     "three original progress appearance extensions: bounded50..200% complete-card scale, three stage/bar accent palettes and0..100% relative background opacity; one live/dedicated/shared-sample renderer and scaled placement, revision/ABA-cancelled gestures and snap anchors, explicit3-key profile upgrade31→34; defaults/counters/timers/activation preserved (progress-appearance.json)",
-    "three original waypoint coordinate tools in existing64-point RAM book/common value review: explicit-name exact duplicate, bounded signed XYZ-offset copy, nominal Vanilla Overworld-Nether8:1 XZ copy with negative floor/Y unchanged; one-shot source/result review, append-only fresh ID, source/selection retention and owner/thread/revision/ABA/generation/world-context guards; unchanged19 IDs/34 additive profile fields (waypoint-tools.json)"
+    "three original waypoint coordinate tools in existing64-point RAM book/common value review: explicit-name exact duplicate, bounded signed XYZ-offset copy, nominal Vanilla Overworld-Nether8:1 XZ copy with negative floor/Y unchanged; one-shot source/result review, append-only fresh ID, source/selection retention and owner/thread/revision/ABA/generation/world-context guards; unchanged19 IDs/34 additive profile fields (waypoint-tools.json)",
+    "three original shared settings tools: normalized bounded ID/title search, current-vs-built-in changed-only view, separately confirmed target-only default reset preserving unrelated edits; metadata rows reveal existing editor page/focus, revision/generation/ABA and existing disabled/thread/lifecycle/common world review guards, unchanged19 IDs/34 additive fields (settings-browser.json)"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
   "additional_donor": {
@@ -259,5 +260,19 @@
       "explicit-name nominal Overworld/Nether8:1 XZ copy, negative floor, Y unchanged"
     ],
     "guards": "existing immutable book-bound import/current revision and owner thread; one-shot opaque plan; fixed source form/session/level/revision, view-generation/focus checks and shared full separate review resize/removal/world/connection rejection; no source edit, selected route change, file/clipboard IO, portal/world query or safe-arrival guarantee"
+  },
+  "settings_browser": {
+    "proof": "settings-browser.json",
+    "canonical_module_count": 19,
+    "new_profile_fields": [],
+    "known_additive_fields": 34,
+    "query_chars": 128,
+    "settings_per_module": 64,
+    "operations": [
+      "metadata-only all-word normalized setting search",
+      "query-composed changed-from-built-in view",
+      "captured target-only default reset through existing SettingsReset/common review"
+    ],
+    "guards": "stable ID/setting identity, revision-driven browser row generation, existing editor reveal not duplicate editing, selected-setting/lifecycle/thread one-shot plan, preserve peer edits, disabled/fault-free requirement and common native context/resize/removal guard; whole-module reset unchanged"
   }
 }

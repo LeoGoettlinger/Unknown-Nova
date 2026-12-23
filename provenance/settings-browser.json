@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "implementation_commit": "48627b2b69c78a7ea198a741153f7cb9633442f8",
+  "origin": "Three original Nova extensions of the existing module settings and common captured values review. A metadata-only browser reveals the existing shared editor rather than introducing a second value editor; scoped reset reuses SettingsReset. No donor source/assets, new modules/profile keys, file store, hooks or gameplay renderer.",
+  "features": [
+    "Bounded normalized per-module setting ID/title all-word search with stable pagination and deep link to existing setting editor page/focus",
+    "Search-composed current-vs-built-in-default changed-only view and revision-based membership/row refresh",
+    "Captured separately confirmed one-setting built-in reset with existing disabled/fault-free/thread/lifecycle rules, target revision ABA rejection and unrelated setting edit retention"
+  ],
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_setting_keys": [],
+  "explicit_known_additive_profile_fields": 34,
+  "limits": {
+    "query_chars": 128,
+    "settings_per_module": 64,
+    "query": "NFKD, remove combining marks, Locale.ROOT lowercase and ß/ss; every term matches metadata ID/title, never current/default value text or profile/world/account data. Immutable result list, definition order.",
+    "changed": "Objects.equals(current, initialValue) determines membership. Not a saved profile diff or change-since-open log. Query/filter/page are view-local only.",
+    "editor": "Browser row opens existing ModuleSettingsScreen at target ID-derived page, focuses existing control. Page navigation ends reveal anchoring; resize recalculates anchored page. Existing boolean/number edit behavior and whole-module Standards prüfen retained.",
+    "reset_scope": "SettingsReset overload selects exactly one actual registered setting by ID. Existing overload still captures ALL module settings. Per-target revision/lifecycle plan, typed default validation, one-shot application and client-thread checks reused. Unrelated setting edits remain and do not invalidate scoped reset; ANY registry lifecycle change invalidates it. No implicit module disable, fault reset, activation, profile load/save or timer engine call.",
+    "native_guards": "Browser row captures generation; sync compares all module setting revisions plus registry lifecycle before callback, rejecting observed ABA/rebuild/removed rows. Captured common review checks exact level/connection, focus, resize, Back/removed and plan validity. Browser is metadata-only; review owns reset mutation.",
+    "validators": "Original validation-before-mutation retained; production predicates pure. Not isolation of arbitrary external validator side effects."
+  },
+  "verification": {
+    "local_source_tests": 142,
+    "local_ci_policy_tests": 44,
+    "local_launcher_release_source_tests": 6,
+    "diff_check": "PASS",
+    "local_java_runtime": "Java25/Minecraft absent locally; executable evidence from CI, not a local Java/game run.",
+    "run": 51437661547,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51437661547",
+    "status": "SUCCESS; all9 selected jobs, unaffected distribution skipped",
+    "impact": {
+      "job": 158946584726,
+      "status": "SUCCESS"
+    },
+    "source": {
+      "job": 158946673494,
+      "status": "SUCCESS"
+    },
+    "core": {
+      "job": 158946842956,
+      "status": "SUCCESS",
+      "selected": "All10 core suites executed because shared framework/reset code changed. Counts read from job check annotation; not gameplay scenario counts.",
+      "assertions": {
+        "CoreContracts": 73861,
+        "TimerContracts": 794,
+        "CombinedContracts": 3405,
+        "VisualContracts": 31,
+        "InventoryContracts": 22556,
+        "ViewContracts": 50547,
+        "MilestoneContracts": 274248,
+        "ProfileContracts": 775,
+        "SoundContracts": 228232,
+        "EnvironmentContracts": 374626
+      },
+      "new_scope": "0..64 setting definitions, stable normalized query/changed membership, no boolean/current value indexing, immutable results, per-setting reset preserving later peer edit, unknown/null target rejection, target ABA/registry lifecycle/thread, busy module and invalid dynamic default. Existing whole-reset suite still passes."
+    },
+    "build_26_2": {
+      "job": 158947258730,
+      "status": "SUCCESS"
+    },
+    "build_26_3": {
+      "job": 158947258764,
+      "status": "SUCCESS"
+    },
+    "runtime_26_2": {
+      "job": 158947918296,
+      "status": "SUCCESS",
+      "native_screens": 47,
+      "frames_each": 30,
+      "world_assertions": 1048
+    },
+    "runtime_26_3": {
+      "job": 158947918261,
+      "status": "SUCCESS",
+      "native_screens": 47,
+      "frames_each": 30,
+      "world_assertions": 1048
+    },
+    "markers_read_from_each_runtime_annotation": [
+      "UNKNOWN_NOVA_SETTINGS_BROWSER_SCREEN_PASS",
+      "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS",
+      "UNKNOWN_NOVA_WORLD_SMOKE_PASS"
+    ],
+    "world_marker_visibility": "UNKNOWN_NOVA_SETTINGS_BROWSER_WORLD_PASS is earlier than both available world annotation tails and was NOT separately read. The unconditional testSettingsBrowser() call precedes the successfully completed1048-assertion world fixture on the exact implementation SHA; native browser marker and full world total directly visible for each target. Do not claim full-log/early-world-marker/screenshot inspection.",
+    "native_scope": "Actual native search/changed view and reveal into shared editor; isolated two-setting no-world control fixture, confirmed one-value reset retaining peer/disabled state, changed membership removal, stale row-ABA and review-resize rejection. One new real-registry metadata browser screen extracted30 software frames; widgets bounded/nonoverlapping.",
+    "world_scope": "Actual registered Status HUD browser search/changed view and existing editor page reveal, exact profile snapshot read-only query check; scoped reset expected profile map changes only target while retaining later peer edit, disabled module and clipboard. Changed membership refresh, target ABA before tick, resize stale confirmation and active-module lifecycle rejection. Screenshot fixture capture, no direct registry tick forcing.",
+    "launcher_26_2": {
+      "job": 158947918430,
+      "status": "SUCCESS",
+      "production_client_world": "SUCCESS",
+      "isolated_offline_restart_world": "SUCCESS"
+    },
+    "launcher_26_3": {
+      "job": 158947918297,
+      "status": "SUCCESS",
+      "production_client_world": "SUCCESS",
+      "isolated_offline_restart_world": "SUCCESS"
+    },
+    "launcher_scope": "Successful named GitHub native production-world and isolated no-external-network restart-world steps. No separately read launcher browser markers, per-launcher1048 assertion count or screenshot claim.",
+    "distribution": {
+      "job": 158947921687,
+      "status": "SKIPPED unaffected; not a new pass"
+    },
+    "source_guards": "Added5 source checks; historical screen token47 replaces46 as one more actual extraction screen added. Existing source/policy/launcher release checks retained. Runtime editing/profiles schema/module inventory not duplicated."
+  },
+  "not_proven": [
+    "Physical keyboard/mouse/focus/DPI/screenreader or pixel/GPU/hardware acceptance",
+    "External servers, Windows/macOS, accounts, signing, published release or complete client/launcher acceptance",
+    "Persistent search/views or saved-profile comparison semantics in changed-only filter",
+    "Third-party arbitrary validator isolation, second editor, automatic module disable/fault reset or profile migration",
+    "Early world browser marker/full-log/screenshot visual inspection beyond stated annotation visibility"
+  ]
+}

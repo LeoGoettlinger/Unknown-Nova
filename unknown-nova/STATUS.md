@@ -1,4 +1,34 @@
-# Neuer Wegpunkt-Dreierblock: Kopieren, Versatz und Dimensionskoordinaten
+# Neuer Einstellungs-Dreierblock: Suche, geänderte Werte und Einzelreset
+
+1. **Einstellungen finden:** begrenzte normalisierte Mehrwortsuche nur in
+   Setting-ID/-Titel; Treffer öffnen direkt die richtige Seite des vorhandenen
+   gemeinsamen Editors. Keine aktuelle Werte-/Profil-/Weltindexierung.
+2. **Ansicht geändert:** mit Suche kombinierbare Abweichungen vom eingebauten
+   Standard, stabile Reihenfolge und revisionsbasierter Listenaufbau; kein
+   Unterschied zu einer gespeicherten Profildatei.
+3. **Ein Wert zurücksetzen:** vollständige separate Prüfung von Modul/Setting/
+   aktuellem → eingebautem Wert. Einmaliges Anwenden nur bei ausgeschaltetem,
+   fehlerfreiem Modul; Target-ABA/Registry-Lifecycle verwerfen Freigaben.
+   Andere Settingänderungen bleiben erhalten. Gesamtmodulreset bleibt separat.
+
+Weiter **19 Module /34 additive Profilfelder**, keine neuen Settings, Dateien,
+Hooks oder zweite Werteeditoren. Treffer-Generationen, Client-thread und die
+vorhandenen gemeinsamen Fokus-/Welt-/Resize-/Entfernen-Grenzen bleiben wirksam.
+
+**Gemeinsam SUCCESS:** [51437661547](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51437661547),
+alle **neun ausgewählten Jobs**: alle zehn Core-Suiten, beide Builds, je **47 native
+Screens ×30 Frames /1.048 Weltassertions**, beide Linux-Launcher-Produktionswelt-
+und isolierten Offline-Neustartpfade. Native und Gesamt-Weltmarker gelesen;
+der frühere einzelne Browser-Weltmarker liegt außerhalb der Annotationstails,
+keine zusätzliche Volltext-/Screenshotinspektion behauptet. Unbetroffene
+Distribution übersprungen, nicht neu gezählt. Lokal **142 Quell-/44 CI-Auswahl-/6
+Launcher-Release-Quelltests** bestanden. Java25/Minecraft lokal nicht vorhanden.
+Keine physische/OS-/Releaseabnahme; Gesamtclient/Launcher bleiben unvollständig.
+[Bedienung](SETTINGS-BROWSER.md), [exakte Belege](../provenance/settings-browser.json).
+
+---
+
+# Vorheriger Wegpunkt-Dreierblock: Kopieren, Versatz und Dimensionskoordinaten
 
 1. **Koordinatenkopie:** gewählten Punkt mit ausdrücklich neuem Namen als neue
    stabile ID duplizieren. Original und bisheriges Navigationsziel bleiben.

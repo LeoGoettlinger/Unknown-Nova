@@ -1,4 +1,24 @@
-# Aktuell: Drei explizite Wegpunkt-Koordinatenwerkzeuge
+# Aktuell: Drei gemeinsame Einstellungswerkzeuge
+
+[settings-browser.json](settings-browser.json): begrenzte normalisierte
+Setting-ID-/Titelsuche, kombinierte geänderte Ansicht gegen eingebaute Defaults,
+separat bestätigter Einzelreset mit Peer-Erhalt. Bestehender Editor/Resetplan/
+volle Werteprüfung statt zweiter Eingabelogik. Weiter19 Module/34 additive
+Profilfelder, keine neuen Einstellungen/Dateien/Hooks/Donorübernahmen.
+[Bedienung](../unknown-nova/SETTINGS-BROWSER.md).
+
+Gemeinsam **SUCCESS**: [51437661547](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51437661547),
+neun ausgewählte Jobs, alle zehn Core-Suiten, beide Builds, je47 native Screens
+×30 Frames /1.048 Weltassertions, beide Linux-Launcher-Produktionswelt-/Offline-
+Neustartpfade. Native und Gesamt-Weltmarker aus beiden Annotationen gelesen;
+separater früher Browser-Weltmarker nicht im Tail, kein zusätzlicher Volltext-/
+Screenshotnachweis behauptet. Unbetroffene Distribution übersprungen.
+Lokal142 Quell-/44 CI-Auswahl-/6 Launcher-Release-Quelltests bestanden.
+Keine physische/OS-/Releaseabnahme; Gesamtclient/Launcher unvollständig.
+
+---
+
+# Vorheriger Stand: Drei explizite Wegpunkt-Koordinatenwerkzeuge
 
 Eigener Nova-Code auf vorhandener64-Punkte-Liste und voller Werteprüfung:
 exakte Koordinatenkopie, begrenzter ganzzahliger X/Y/Z-Versatz, explizite nominale

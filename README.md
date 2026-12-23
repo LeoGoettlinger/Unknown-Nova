@@ -1,6 +1,15 @@
 # Unknown Nova
 
-**Aktueller Wegpunkt-Dreierblock:** Koordinaten duplizieren, versetzte Kopien
+**Aktueller Einstellungs-Dreierblock:** Setting-ID/Titel suchen, nur Abweichungen
+vom eingebauten Standard ansehen und genau einen Wert separat bestätigt
+zurücksetzen. Treffer öffnen den vorhandenen Editor; andere Settingänderungen
+bleiben beim Einzelreset erhalten. Weiter19 Module/34 additive Profilfelder.
+Gemeinsam26.2/26.3 grün: alle zehn Core-Suiten, beide Builds, je47 native Screens
+×30 Frames /1.048 Weltassertions und beide Linux-Launcher-Produktionswelt-/Offline-
+Neustartpfade. Lokal142 Quell-/44 CI-Auswahl-/6 Launcher-Release-Quelltests.
+[Bedienung und genaue Nachweisgrenzen](unknown-nova/SETTINGS-BROWSER.md).
+
+**Vorheriger Wegpunkt-Dreierblock:** Koordinaten duplizieren, versetzte Kopien
 und nominale Overworld-/Nether-X/Z-Kopien. Immer neue Namen/IDs, separate volle
 Quellen-/Ergebnisprüfung und einmaliges Anhängen; Original/Ziel behalten.
 Keine Portalvorhersage, Teleports oder neuen Profileinstellungen. Weiter19 Module/

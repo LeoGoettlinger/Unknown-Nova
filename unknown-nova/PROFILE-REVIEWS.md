@@ -1,3 +1,15 @@
+# Ergänzung: einzelne Settings suchen und separat zurücksetzen
+
+Der neue [Einstellungsbrowser](SETTINGS-BROWSER.md) sucht nur IDs/Titel und
+filtert auf Wunsch Abweichungen vom eingebauten Standard. Einzeltreffer öffnen
+den bisherigen Editor oder einen gezielten, separat bestätigten Standardreset.
+Andere Settingänderungen bleiben erhalten; Gesamtmodul-Reset erfasst weiter alle
+Werte. Ausgeschaltet/fehlerfrei, Target-Revision/ABA, Registry-Lifecycle und
+native Kontextgrenzen bleiben Pflicht. Kein Profilvergleich, automatisches
+Laden/Speichern oder neue Schlüssel; aktueller Profilstand weiterhin34 Felder.
+
+---
+
 # Aktueller Profilstand: 34 bekannte additive Felder
 
 Die Progress-HUD-Darstellung ergänzt ausdrücklich `setting.progress-timers.hud-scale`

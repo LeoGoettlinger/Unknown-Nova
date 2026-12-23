@@ -1,4 +1,5 @@
 """Source wiring only; executable Java/native/world evidence is separate."""
+import json
 from pathlib import Path
 import unittest
 ROOT=Path(__file__).resolve().parents[2]
@@ -37,4 +38,8 @@ class SettingsBrowserContracts(unittest.TestCase):
         for token in ['testSettingsBrowser();','UNKNOWN_NOVA_SETTINGS_BROWSER_WORLD_PASS','java.util.Arrays.equals(beforeQuery,','single reset changes only captured target','actual single reset rejects target revision ABA','single reset rejects active-module lifecycle']:
             self.assertIn(token,world)
         self.assertNotIn('modules().tick()',world)
+        proof=json.loads((ROOT.parent/'provenance/settings-browser.json').read_text())
+        self.assertEqual(proof['canonical_module_count'],19)
+        self.assertEqual(proof['new_profile_setting_keys'],[])
+        self.assertEqual(proof['explicit_known_additive_profile_fields'],34)
 if __name__=='__main__':unittest.main()
