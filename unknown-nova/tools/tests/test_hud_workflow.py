@@ -52,6 +52,6 @@ class HudWorkflowContracts(unittest.TestCase):
         for token in ['testHudWorkflow(client);','UNKNOWN_NOVA_HUD_WORKFLOW_SCREEN_PASS','phase==56','phase==57','phase==58','sixty themed screens','Stale card row navigated','oneShot.onPress(pointer(0,0,0))','Undo position ABA overwrote external edit','Resized position review accepted stale confirmation']:
             self.assertIn(token,native)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
-        for token in ['testHudWorkflowWorld();','UNKNOWN_NOVA_HUD_WORKFLOW_WORLD_PASS','reviewed X-only copy preserves target Y','workflow batch restores exact initial profile','live FPS HUD consumes position reset/redo result','source-picker choice preserves selected target']:
+        for token in ['testHudWorkflowWorld();','UNKNOWN_NOVA_HUD_WORKFLOW_WORLD_PASS','reviewed X-only copy preserves target Y','workflow batch restores exact initial profile','live FPS HUD consumes position reset/redo result','source-picker choice preserves selected target','consumed live position-copy confirmation cannot write twice']:
             self.assertIn(token,world)
 if __name__=='__main__':unittest.main()
