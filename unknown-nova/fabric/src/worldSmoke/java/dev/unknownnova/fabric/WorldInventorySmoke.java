@@ -1079,11 +1079,16 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.setScreen(()->null);world.getServer().runCommand("give @a minecraft:stone 17");world.getServer().runCommand("give @a minecraft:stick 2");
             context.runOnClient(client->{for(String id:UtilityHudModules.IDS){check(modules().state(id)==ModuleRegistry.State.DISABLED && !nova.bindingFeatures().bound(id),"new utility module starts disabled/unbound: "+id);modules().enable(id);}});
             context.waitFor(client->utilities.inventory()!=null && utilities.inventory().items()>=19 && UtilityHudModules.IDS.stream().allMatch(id->utilities.frames(id)>0));
-            context.runOnClient(client->{
-                var counts=new java.util.ArrayList<Integer>();for(int i=0;i<36;i++){var stack=client.player.getInventory().getItem(i);counts.add(stack.isEmpty()?0:stack.getCount());}
-                check(utilities.inventory().equals(dev.unknownnova.core.features.combined.UtilityHudRules.inventory(counts)) && utilities.inventoryReads()==36 && utilities.maxInventoryReads()==36,"inventory-summary reads exactly own36 slots and matches actual given stack totals without clicks");
-                check(UtilityHudModules.IDS.stream().allMatch(id->utilities.lines(id).size()>=3),"all six new actual registered modules publish independent live utility cards");
+            // Server-given slots can arrive between Nova's END_CLIENT_TICK and the test callback.
+            // Wait for a coherent current observation, then assert in that SAME callback, not next tick.
+            context.waitFor(client->{
+                var counts=new java.util.ArrayList<Integer>();int stones=0,sticks=0;
+                for(int i=0;i<36;i++){var stack=client.player.getInventory().getItem(i);counts.add(stack.isEmpty()?0:stack.getCount());if(stack.is(Items.STONE))stones+=stack.getCount();if(stack.is(Items.STICK))sticks+=stack.getCount();}
+                if(stones<17 || sticks<2 || !dev.unknownnova.core.features.combined.UtilityHudRules.inventory(counts).equals(utilities.inventory()))return false;
+                check(utilities.inventoryReads()==36 && utilities.maxInventoryReads()==36,"inventory-summary reads exactly own36 slots and matches actual given stack totals without clicks");
+                return true;
             });
+            context.runOnClient(client->check(UtilityHudModules.IDS.stream().allMatch(id->utilities.lines(id).size()>=3),"all six new actual registered modules publish independent live utility cards"));
             context.waitFor(client->utilities.lines("fps-hud").get(1).equals(dev.unknownnova.core.features.combined.UtilityHudRules.fps(client.getFps())));
             context.waitFor(client->{var info=client.getConnection().getPlayerInfo(client.player.getUUID());return utilities.lines("connection-hud").get(1).equals(dev.unknownnova.core.features.combined.UtilityHudRules.latency(info==null?null:info.getLatency()));});
             testUtilityExtensions();testUtilityHudLayoutWorld();stage="six-new-utility-modules-live-world";

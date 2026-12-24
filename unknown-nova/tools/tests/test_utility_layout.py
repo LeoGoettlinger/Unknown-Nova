@@ -43,6 +43,6 @@ class UtilityLayoutContracts(unittest.TestCase):
         for token in ['testUtilityHudLayout(client);','HudLayoutScreen.IDS.size()!=12','UNKNOWN_NOVA_UTILITY_LAYOUT_SCREEN_PASS','Utility presentation ABA overwrote profile','Other utility anchor ABA overwrote frozen gesture']:
             self.assertIn(token,native)
         world=(FABRIC/'worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
-        for token in ['testUtilityHudLayoutWorld();','UNKNOWN_NOVA_UTILITY_LAYOUT_WORLD_PASS','utility layout undo restores exact pre-gesture profile bytes','live utility renderer consumes editor percentages','utility layout batch restores initial complete profile']:
+        for token in ['testUtilityHudLayoutWorld();','UNKNOWN_NOVA_UTILITY_LAYOUT_WORLD_PASS','utility layout undo restores exact pre-gesture profile bytes','live utility renderer consumes editor percentages','utility layout batch restores initial complete profile','stones<17 || sticks<2','inventory(counts).equals(utilities.inventory())']:
             self.assertIn(token,world)
 if __name__=='__main__':unittest.main()
