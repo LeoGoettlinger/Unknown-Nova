@@ -1,5 +1,26 @@
 # Unknown Nova
 
+**Neu: sechs HUD-Workflow-Tools** unter **HUD Layout → Werkzeuge**: Karten direkt
+suchen, nur Auswahl als Muster zeigen, X/Y-Editor direkt öffnen, X/Y/XY-Prozente
+separat geprüft kopieren, nur Positionsstandards geprüft zurücksetzen sowie
+revisionsgebundenes Undo/Redo mit ABA-Schutz. Weiter **25 Module /12 Layoutkarten /
+59 Profilfelder**, keine neuen Keys, Aktivierung, automatische Datei-/Clipboard-
+Aktion oder Live-Telemetrie durch die Tools.
+
+Gemeinsam26.2/26.3 grün: je **60 native Screens ×30 Softwareframes /1.265
+Weltassertions**, beide Builds und beide Linux-Launcher-Produktionswelt-/Offline-
+Neustarts. Drei Core-Suiten auf unverändertem Core zuvor bestanden:88.740 View-/
+274.248 Milestone-/1.555 Profilchecks. Beide Distribution-Probes im separaten
+Packaginglauf bestanden; keine erneuten finalen Core-/Distribution-Pässe behauptet.
+Lokal166 Quell-/49 CI-Auswahl-/6 Release-Quelltests. Endliches JAR-Budget256→320
+mit Grenztests, weiterhin16MiB/Namespaces/Pfade/Mixins/Testcode-Schutz; Smoke-
+Budget120→180s bei weiterhin30 Frames je Screen. Keine physische/GPU-/Cross-OS-/
+Releaseabnahme, Gesamtprojekt unvollständig.
+[Bedienung und Grenzen](unknown-nova/HUD-WORKFLOW.md) ·
+[Exakte Belege](provenance/hud-workflow-tools.json).
+
+**Vorheriger Layoutkarten-Block:**
+
 **Neu: alle sechs Utility-Karten im gemeinsamen HUD-Layout** – jetzt **12 statt6
 Karten**, weiter **25 Module /59 Profilfelder**, keine neuen Keys. Inventory
 Summary, Keystrokes, Session Timer, World Clock, FPS HUD und Connection HUD nutzen

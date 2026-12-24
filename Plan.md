@@ -1,3 +1,54 @@
+# Neuer Sechserblock: HUD-Layout-Workflow
+
+`-` → **HUD Layout** → **Werkzeuge** ergänzt sechs zusammen implementierte Tools:
+
+1. **Karte suchen:** normalisierte ID-/Titel-Mehrwortsuche mit direkter Auswahl,
+   Paging und Schutz vor alten Such-/Seiten-/Screen-Callbacks.
+2. **Fokusansicht:** nur ausgewählte Musterkarte zeichnen/treffen/snappen;
+   keine Live-HUD-Sichtbarkeit oder Aktivierung, Standard bleibt alle12 Muster.
+3. **X/Y bearbeiten:** vorhandenen begrenzten numerischen Editor direkt auf dem
+   passenden Positionsfeld öffnen, keine zusätzlichen Positionswerte.
+4. **Positionskopie prüfen:** andere Karte als Quelle, X/Y/XY-Prozente einfrieren,
+   vor/nach separat prüfen und einmalig übernehmen, keine Zwischenablage.
+5. **Positionsstandard prüfen:** nur eingebaute X/Y-Standards der Auswahl, keine
+   anderen Optionen, Timer, Modulzustände, Tasten oder Profile zurücksetzen.
+6. **Revisionsgebundenes Undo/Redo:** maximal64 eigene Positionsänderungen,
+   Drags/Pfeile/Zentrieren/geprüfte Kopie/Reset verkettet rückgängig/wiederholen.
+   Externe Positionsänderung inklusive ABA verwirft nur die Historie dieser Karte;
+   neue echte Änderung verwirft Redo, gleicher Wert nicht. Kein externes Überschreiben.
+
+Weiter **25 Module /12 Layoutkarten /59 explizit additive Profilfelder**, keine
+neuen Keys oder automatisches Speichern/Aktivieren. Ansicht/Journal nur am
+Layout-Screen-Objekt, kein Profilinhalt. Prozentkopie ist keine Pixelangleichung;
+Muster sind keine Live-Kartengrößen/Kollisionsvermeidung. Prüfungen sind eingefroren,
+thread-/owner-/quell-/zielrevisionsgebunden und einmalig; gemeinsame UI-Prüfung
+verwirft Lifecycle/Fokus/Welt/Resize/Back. Beide Koordinaten vor erstem Write validiert.
+Numerische Fremdedits werden nicht nachträglich ins Journal aufgenommen.
+
+**Gemeinsam SUCCESS:** [51613536852](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51613536852),
+exakt `2917cc4a499b343c59d24349baa30c45e85f51ee`, alle **acht ausgewählten Jobs**:
+beide26.2/26.3-Builds, je **60 native Screens ×30 Softwareframes /1.265
+Weltassertions**, beide Linux-Launcher-Produktionswelt-/Offline-Neustartpfade.
+Gelesene neue Native-/Weltmarker und Gesamtsummen beider Targets vollständig;
+keine zusätzliche Volltext-/Screenshot-Pixelinspektion.
+
+Core auf identischem Teilbaum bereits im ersten Core-Job159521368096 /
+Lauf51610459969 bestanden: **88.740 View-/274.248 Milestone-/1.555 Profilchecks**.
+Dortiger Gesamtlauf scheiterte am alten256-Eintragsbudget; bewusst endliche320
+inklusive exakter319/320/321-/Duplikat-/Pflichtklassenchecks, weiter16MiB/exakte
+Namespaces/Pfade/Metadaten/Mixins/kein Default-Testcode. Separater grüner
+Lauf51611139835: beide echte Distribution-Installer-/Offline-Probes (kein Spiel).
+Core und Distribution im finalen Fixturelauf nicht erneut gezählt, sieben andere
+Core-Suiten nicht neu ausgeführt. Native Testkorrekturen: konsumierten Callback
+direkt statt active-only Helper aufrufen;60-Screen-Budget120→180s, weiterhin30
+Frames je Screen. Fehl-/Teilläufe ausdrücklich in Provenance, nicht als grün gezählt.
+Lokal **166 Quell-/49 CI-Auswahl-/6 Release-Quelltests** bestanden.
+Kein lokales Java25/Minecraft, keine physische/GPU-/Cross-OS-/Releaseabnahme;
+Gesamtprojekt bleibt unvollständig. [Bedienung](unknown-nova/HUD-WORKFLOW.md) ·
+[Exakte Belege](provenance/hud-workflow-tools.json).
+
+---
+
 # Neuer Sechserblock: alle sechs Utility-Karten im HUD-Layout
 
 Die bestehende gemeinsame Layoutansicht umfasst jetzt **12 statt6 Karten**:

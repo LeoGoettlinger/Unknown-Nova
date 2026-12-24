@@ -433,6 +433,7 @@
       "Bounded64-entry owner-thread undo/redo journal with coordinate-revision/ABA conflict pruning preserving unrelated card history"
     ],
     "guards": "Existing positions/profile schema only; default view remains all12. Copy/reset validate both coordinates before writes, capture both source/target position revisions, reject source/target ABA/foreign/consumed plans; common UI review adds lifecycle/focus/world/resize/Back one-shot boundaries. Journal records drag/nudge/center/review commits; external numeric/profile position edits prune affected card history and are not retroactively journalled. No module activation, file/clipboard/telemetry or collision/physical-input guarantee.",
-    "validation": "Pending exact combined CI for the six workflow tools."
+    "validation": "b5af6fb implementation;9477102 finite320-entry packaging budget;2917cc4 fixture confirmation/run51613536852SUCCESS all8selected, each60native x30frames/1265world, both launcher production/offline paths. Same core first job159521368096/run51610459969 passed88740View/274248Milestone/1555Profile; separate51611139835 both distribution probes PASS.166source/49policy/6release-source local; all failed/partial run scopes and180s smoke budget documented.",
+    "proof": "hud-workflow-tools.json"
   }
 }

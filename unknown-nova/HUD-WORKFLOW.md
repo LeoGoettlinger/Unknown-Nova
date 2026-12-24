@@ -68,4 +68,40 @@ undo/redo/ABA. Three additional screen-extraction cases cover tools, picker and
 review (60 total screen cases). Live-world fixtures use active FPS HUD, X-only
 copy preserving Y, reviewed reset/undo/redo and actual live percentage consumption,
 with restored profile/module/clipboard/request-count isolation. These assertions
-are fixtures, not proof until exact CI execution is recorded below.
+are backed by the exact execution evidence below.
+
+## Recorded execution evidence
+
+Implementation `b5af6fba7c78ec45482cafd0dc703cf4e72652f7`, packaging correction
+`94771029f121a83f3c56e0ea1d40b229645cd507`, final fixture confirmation
+`2917cc4a499b343c59d24349baa30c45e85f51ee`:
+[run51613536852](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51613536852)
+**SUCCESS, all8 selected jobs**. Both26.2/26.3 builds, each**60 native screen cases
+×30 software frames /1265 world assertions**, both Linux native launcher
+production-world and offline restart-world steps passed. New workflow native/world
+markers and overall totals read fully from both runtime check annotations. No
+full-log, exact archive-entry-count or screenshot pixel inspection claimed.
+
+Unchanged core job159521368096 in run51610459969 passed **88740 ViewContracts /
+274248 MilestoneContracts /1555 ProfileContracts**; the complete core subtree is
+identical at final confirmation, not rerun or counted twice. Other7 suites not new
+passes. That first overall run **failed** the old256-entry packaging budget.
+Budget deliberately increased to finite**320**, with both-target319/320 acceptance,
+321/duplicate/missing workflow-class rejection tests.16MiB/unsafe-path/foreign-class/
+asset/default-test-code/exact-target/metadata/mixin guards remain. Separate
+[run51611139835](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51611139835)
+passed both real distribution installer/offline **probes**, not game launches;
+default Fabric main/core source and verifier unchanged at final confirmation.
+
+Native fixture follow-ups call a captured consumed confirmation directly (normal
+active-only click helper intentionally rejects disabled buttons) and bound the
+expanded60-screen smoke at**3600 ticks / nominal180s**, previously2400/120s. The
+mandatory30 actual extracted frames per screen remains. Earlier native-only run
+failed26.2's old deadline despite passing the workflow marker; failures/partial
+runs are not overall green evidence. Final world test also covers chosen source,
+source-coordinate ABA and consumed-confirmation rejection. Local**166 source /
+49 CI-policy /6 launcher release-source** tests pass. Manual dispatch was forbidden
+by integration permissions; normal branch-push validation was used.
+
+[Structured evidence and exact job IDs](../provenance/hud-workflow-tools.json).
+No physical/focus/pixel/GPU/cross-OS/account/signing/release/full-project approval.

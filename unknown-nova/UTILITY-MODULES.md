@@ -1,5 +1,12 @@
 # Six new utility modules
 
+**Latest layout workflow:** searchable direct selection, selected-only sample view,
+X/Y editing shortcuts, separately reviewed percentage copy/position-only defaults,
+and revision-aware undo/redo now live under **HUD Layout → Werkzeuge**. These
+supersede the earlier value-only undo limitation described in the historical
+integration section below. No module/profile schema change.
+[Workflow usage, boundaries and current proof](HUD-WORKFLOW.md).
+
 These are **six separately registered, independently toggleable modules**, not
 history-screen tools. All start **disabled**, with **unbound** toggle hotkeys.
 Use `-` → UTILITY → module → Einstellungen. Each has editable bounded HUD X/Y
@@ -15,7 +22,7 @@ favorites, defaults review and explicit profiles apply. No new mixin/dependency.
 | FPS HUD | `fps-hud` | Current Vanilla-reported client FPS.0 is a value; a negative/unavailable report stays unavailable. No frame-time histogram, GPU benchmark, server TPS or performance guarantee. |
 | Connection HUD | `connection-hud` | Received latency from the own PlayerInfo record. Missing/negative is unknown,0 is valid. No probes/packets/IPs/server lists, TPS inference or other players' telemetry. |
 
-## Shared layout editor (current six-card integration batch)
+## Shared layout editor (previous six-card integration batch)
 
 Use `-` → **HUD Layout** or the existing `nova hud` command. **Anzeige:** cycles
 through **12 cards**: the previous six plus Inventory Summary, Keystrokes, Session
