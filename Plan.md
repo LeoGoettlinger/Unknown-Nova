@@ -1,3 +1,54 @@
+# Neuer Sechserblock: alle sechs Utility-Karten im HUD-Layout
+
+Die bestehende gemeinsame Layoutansicht umfasst jetzt **12 statt6 Karten**:
+
+1. **Inventory Summary:** Drag/Nudge/Snap/Undo mit optionalen Hotbar-/Hauptteil-
+   Musterzeilen, aus denselben existierenden Positionssettings.
+2. **Keystrokes:** platzierbare Musterkarte mit optionalem getrenntem lokalen
+   Bewegungszustand; keine Tasten-/Spielerdaten für die Vorschau.
+3. **Session Timer:** platzierbare Musterzeit mit Menü-/Fokusregel-Kennzeichnung,
+   keine Abfrage oder Veränderung der laufenden lokalen Zeiterfassung.
+4. **World Clock:** optionale nominale Zyklus-/Phasenmuster im gemeinsamen Editor,
+   keine zusätzliche Weltuhr-/Dimensionserfassung.
+5. **FPS HUD:** optionale Statistik-Musterzeilen, keine FPS-Messung/Report-Sammlung
+   durch die Vorschau.
+6. **Connection HUD:** Musterlatenz150ms mit inklusiver Anzeige der konfigurierten
+   Warnschwelle; ausdrücklich kein echter Ping oder Netzwerkzugriff.
+
+`-` → **HUD Layout**, **Anzeige:** durchschalten. Alle sechs nutzen vorhandene
+X/Y-Felder, gemeinsamen geklippten Renderer und vorhandene Maus-/Pfeil-/Raster-/
+Karten-Snap-/Undo-Funktionen. **MUSTER** bleibt sichtbar; variable Livekartengrößen
+sind nicht identisch mit repräsentativen Mustergrößen, kein Kollisionsversprechen.
+Weiter **25 Module /59 explizit additive Profilfelder**, keine neuen Keys,
+Aktivierung oder automatische Profilspeicherung. Alle sechs vor gemeinsamen Tests.
+
+Ausstehende Drags verwerfen ausgewählte Darstellungsänderungen und Änderungen
+an X/Y jetzt auch bei zwischenzeitlichem Zurücksetzen (**ABA**). Karten-Snapping
+friert Positions-/Darstellungsrevisionen aller12 Karten ein; auch geänderte und
+zurückgesetzte Ziele verwerfen die Bewegung. Bestehendes Undo behält seinen
+Wertkonfliktschutz; **kein** neuer revisionsgebundener Undo-Anspruch. Back/Resize/
+Fokusverlust/Auswahl-/Moduswechsel brechen weiterhin ausstehende Bewegungen ab.
+
+**Gemeinsam SUCCESS:** [51594187753](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51594187753),
+exakt `9a61dbad91475bcfa3fbd3e6b17fcf78d8e4ecab`, alle **acht ausgewählten Jobs**:
+beide26.2/26.3-Builds, je **57 native Screens ×30 Softwareframes /1.251
+Weltassertions**, beide Linux-Launcher-Produktionswelt-/Offline-Neustartpfade.
+Core unverändert im finalen Fixturelauf übersprungen: erster Lauf51592821392,
+Core-Job159462429405 bestand **60.553 View-/274.248 Milestone-/1.555 Profilchecks**
+auf identischem Core-Teilbaum. Andere sieben Core-Suiten und separate Distribution
+nicht neu ausgeführt. Erster Lauf scheiterte insgesamt an einer26.3-Inventar-
+Fixture: aktuelle empfangene Slots wurden mit dem vorherigen HUD-Tick verglichen;
+jetzt gleicher Callback nach exakt passender Beobachtung und gegebenen Stacks,
+unveränderte36-Lesegrenze/Runtime. Keine Behauptung, der erste Lauf sei grün.
+Beide neuen Layout-Native-/Weltmarker und Gesamtsummen beider Targets vollständig
+in Check-Annotationen gelesen, keine Volltext-/Screenshot-Pixelinspektion.
+Lokal **161 Quell-/48 CI-Auswahl-/6 Launcher-Release-Quelltests** bestanden.
+Kein lokales Java25/Minecraft; keine physische/GPU-/Cross-OS-/Releaseabnahme.
+Gesamtprojekt bleibt unvollständig. [Bedienung](unknown-nova/UTILITY-MODULES.md) ·
+[Exakte Belege](provenance/utility-layout.json).
+
+---
+
 # Neuer Sechserblock: Utility-Module gezielt erweitert
 
 Weiter **25 Module**, alle neuen Utility-Module standardmäßig aus / Hotkey unbelegt.

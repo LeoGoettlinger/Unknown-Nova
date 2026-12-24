@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "implementation_commit": "c324640ed9bef4e6c05454da74f2fa93ec19da92",
+  "fixture_confirmation_commit": "9a61dbad91475bcfa3fbd3e6b17fcf78d8e4ecab",
+  "origin": "Six original utility-card integrations into the existing shared layout editor, all completed before combined testing. No new module IDs, profile keys, donor imports, dependencies, mixins, data sampling or gameplay/network actions.",
+  "added_card_ids": [
+    "inventory-summary",
+    "keystrokes",
+    "session-timer",
+    "world-clock",
+    "fps-hud",
+    "connection-hud"
+  ],
+  "previous_editor_card_count": 6,
+  "editor_card_count": 12,
+  "canonical_module_count": 25,
+  "explicit_known_additive_profile_fields": 59,
+  "new_profile_fields": [],
+  "operations": [
+    "Inventory Summary layout with optional9/27 sample breakdown",
+    "Keystrokes layout with optional separate sample player-state row",
+    "Session Timer layout with sample menu/focus policy disclosure",
+    "World Clock layout with optional nominal cycle/phase sample rows",
+    "FPS HUD layout with optional60-report statistics sample rows",
+    "Connection HUD layout with inclusive150ms sample warning based on configured threshold"
+  ],
+  "display": "All12 cards remain visible representative samples; selector cycles12 and selected draws last. Added utility samples are immutable MUSTER rows with option-aware detail and existing wide clipped renderer geometry. Connection sample is150ms, not current ping. Numeric settings and editor share the same X/Y values. Live card size varies; sample bounds are not exact live widths or collision avoidance. Progress/Sound specialized previews remain in place.",
+  "transactions": "Existing deferred drag/release, exact click-only percentages,1/10px arrow nudges, center,8/16/32px grid, card-edge/center snapping and64-entry local undo. Shared HudPlacement now freezes X/Y revisions to reject ABA; selected presentation revisions cancel deferred gestures. Card snapping freezes all12 position/presentation revisions and refuses ABA of targets. Existing Back/removal/resize/focus-loss/selection/mode cancellation retained. Undo retains preexisting value-conflict guard, not a new revision-bound undo claim.",
+  "verification": {
+    "local_source_tests": 161,
+    "local_ci_policy_tests": 48,
+    "local_launcher_release_source_tests": 6,
+    "diff_check": "PASS",
+    "local_java_runtime": "Java25/Minecraft absent locally; Java/game execution evidence is CI only.",
+    "final_run": 51594187753,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51594187753",
+    "status": "SUCCESS; all8 selected jobs successful; unchanged core and separate distribution probe skipped.",
+    "jobs": [
+      {
+        "job": 159466655363,
+        "name": "impact",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159466741424,
+        "name": "source-checks",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159466831634,
+        "name": "fabric (26.2)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159466831759,
+        "name": "fabric (26.3)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159466833976,
+        "name": "core",
+        "status": "SKIPPED"
+      },
+      {
+        "job": 159467380029,
+        "name": "launcher-world (26.2)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159467380095,
+        "name": "launcher-world (26.3)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159467380153,
+        "name": "runtime-smoke (26.2)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159467380277,
+        "name": "runtime-smoke (26.3)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159467382012,
+        "name": "distribution-smoke",
+        "status": "SKIPPED"
+      }
+    ],
+    "core": {
+      "run": 51592821392,
+      "job": 159462429405,
+      "commit": "c324640ed9bef4e6c05454da74f2fa93ec19da92",
+      "status": "SUCCESS for selected core job; overall first run failed one26.3 world fixture, not counted as green.",
+      "core_subtree_blob_identical_at_final_fixture_commit": "38270dcabf98dfcbae64ec72dfc6871eec60da05",
+      "ViewContracts": 60553,
+      "MilestoneContracts": 274248,
+      "ProfileContracts": 1555,
+      "scope": "Three selected core suites ran/passed in first run; identical core/main/test/build subtree at final fixture commit, not rerun or counted again. Other seven suites not newly executed."
+    },
+    "runtime": {
+      "26.2": {
+        "job": 159467380153,
+        "native_screens": 57,
+        "software_frames_per_screen": 30,
+        "editor_cards_exercised": 12,
+        "world_assertions": 1251,
+        "markers_read_from_check_annotations": [
+          "UNKNOWN_NOVA_WORLD_SMOKE_PASS: 1251 assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation plus actual Nether/return transitions, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance",
+          "UNKNOWN_NOVA_UTILITY_LAYOUT_WORLD_PASS: all six utility cards reached through actual12-card selector, native grid drag deferred/committed and exact profile undo, live own-size HUD consumption, all module states/clipboard/request isolation; MUSTER data and software screenshot, no collision/pixel/physical-input claim",
+          "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual twenty-five-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, fifty-seven themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance",
+          "UNKNOWN_NOVA_UTILITY_LAYOUT_SCREEN_PASS: all six new utility cards in12-card editor, option-aware immutable MUSTER content/shared clipped geometry, selected option and position ABA plus other-anchor geometry/position ABA cancellation,320/640/960 bounds; existing all12 native click/drag/nudge/undo/Back/resize coverage, no runtime reads/activation or pixel/physical proof"
+        ]
+      },
+      "26.3": {
+        "job": 159467380277,
+        "native_screens": 57,
+        "software_frames_per_screen": 30,
+        "editor_cards_exercised": 12,
+        "world_assertions": 1251,
+        "markers_read_from_check_annotations": [
+          "UNKNOWN_NOVA_WORLD_SMOKE_PASS: 1251 assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation plus actual Nether/return transitions, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance",
+          "UNKNOWN_NOVA_UTILITY_LAYOUT_WORLD_PASS: all six utility cards reached through actual12-card selector, native grid drag deferred/committed and exact profile undo, live own-size HUD consumption, all module states/clipboard/request isolation; MUSTER data and software screenshot, no collision/pixel/physical-input claim",
+          "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual twenty-five-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, fifty-seven themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance",
+          "UNKNOWN_NOVA_UTILITY_LAYOUT_SCREEN_PASS: all six new utility cards in12-card editor, option-aware immutable MUSTER content/shared clipped geometry, selected option and position ABA plus other-anchor geometry/position ABA cancellation,320/640/960 bounds; existing all12 native click/drag/nudge/undo/Back/resize coverage, no runtime reads/activation or pixel/physical proof"
+        ]
+      }
+    },
+    "launcher_world": {
+      "launcher-world (26.2)": {
+        "job": 159467380029,
+        "steps": {
+          "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update": "SUCCESS",
+          "Actual native restart with updated descriptor and world test, no external network interface": "SUCCESS"
+        }
+      },
+      "launcher-world (26.3)": {
+        "job": 159467380095,
+        "steps": {
+          "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update": "SUCCESS",
+          "Actual native restart with updated descriptor and world test, no external network interface": "SUCCESS"
+        }
+      }
+    },
+    "initial_failure": {
+      "run": 51592821392,
+      "status": "FAILURE",
+      "job": 159463326860,
+      "target": "26.3",
+      "stage": "six-new-utility-modules-live-world",
+      "assertion": "inventory-summary reads exactly own36 slots and matches actual given stack totals without clicks",
+      "observed_checks_at_failure": 1124,
+      "correction": "Existing inventory assertion compared current slots with a preceding tick HUD summary while received slot updates could interleave. Fixture now waits for actual given stone>=17/stick>=2 and an exactly matching36-slot observation, then checks36-read bound in that same callback, not a later tick. No runtime module change or weakened read cap/manual registry tick. Exact final dual-target world run succeeds."
+    },
+    "inspection": "Exact heads/status/jobs and named production/offline launcher steps read via gh. Both new utility-layout native/world marker lines and overall native/world totals read in full from both final runtime annotations. Core generated-check lines read from first core annotation. No full log or screenshot pixel inspection claimed."
+  },
+  "limitations": [
+    "Software-rendered disposable Linux and synthetic callback/key events, not physical input/focus/GPU/cross-OS or release acceptance.",
+    "Viewport320/640/960 geometry checks are native calculations, not separate30-frame/pixel approvals at each size;57 existing screen extraction cases remain57, not63.",
+    "Representative editor samples do not consume live data, but already enabled modules continue their own normal ticks behind the nonpausing screen.",
+    "No automatic collision avoidance, group layout/visibility/per-card scaling, revision-bound undo, profile migration, new activation or autosave.",
+    "Separate distribution installer/offline probe and unchanged core skipped in final run; seven other core suites not newly executed.",
+    "No full-client/framework/launcher parity, account/signing/release/external-server acceptance."
+  ]
+}

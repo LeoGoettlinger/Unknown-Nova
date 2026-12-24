@@ -50,10 +50,36 @@ loop to all12 cards and exercise option/position/anchor revisions plus bounded
 geometry at320/640/960. World fixtures drag each new card through the actual
 selector, confirm deferred profile writes, live percentage consumption with live
 content size, exact undo and preserved module states/clipboard/request counts.
-Exact execution evidence for this batch is recorded after CI, not inferred from
-source contracts or historical runs below.
+Exact execution evidence follows; it is not inferred from source guards.
 
-## Six behavioral enhancements (current batch)
+### Recorded layout evidence
+
+Implementation `c324640ed9bef4e6c05454da74f2fa93ec19da92`, fixture-only confirmation
+`9a61dbad91475bcfa3fbd3e6b17fcf78d8e4ecab`:
+[run51594187753](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51594187753)
+**SUCCESS, all8 selected jobs**. Both26.2/26.3 builds, each**57 native screen cases
+×30 software frames /1251 world assertions**, both native Linux launcher
+production-world and offline restart-world paths passed. Full new layout
+native/world markers and overall totals read from both runtime check annotations.
+No full-log/screenshot pixel review is implied. The existing57 screen cases now
+exercise12 cards, not63 separate screens.320/640/960 checks are geometry checks,
+not additional30-frame viewport approvals.
+
+Core job159462429405 in first run51592821392 passed **60553 ViewContracts /
+274248 MilestoneContracts /1555 ProfileContracts**. The complete core subtree is
+identical at the final fixture commit; these were not rerun/count duplicated.
+Other7 suites and separate distribution probes are not new passes. The first
+run as a whole **failed** a26.3 inventory assertion that compared current received
+slots to a preceding tick HUD sample. The fixture now waits for given stone/stick
+stacks and an exactly matching36-slot observation and asserts in that same
+callback, retaining36-read cap and unchanged module runtime. Both targets then
+pass the full world fixture. Local**161 source /48 CI-policy /6 launcher
+release-source** checks pass. [Structured provenance](../provenance/utility-layout.json).
+
+No collision/physical-focus/input/pixel/GPU/cross-OS/account/signing/release or
+full-project acceptance claimed.
+
+## Previous six behavioral enhancements
 
 These improve the same six modules: the registry remains **25**, not31. Use each
 module's existing **Einstellungen**; **Werte finden** or paging exposes later rows

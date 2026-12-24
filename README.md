@@ -1,5 +1,25 @@
 # Unknown Nova
 
+**Neu: alle sechs Utility-Karten im gemeinsamen HUD-Layout** – jetzt **12 statt6
+Karten**, weiter **25 Module /59 Profilfelder**, keine neuen Keys. Inventory
+Summary, Keystrokes, Session Timer, World Clock, FPS HUD und Connection HUD nutzen
+vorhandenes Drag/Nudge/Snap/Undo und dieselben numerischen Positionen. Optionale
+Details erscheinen als explizite **MUSTER**, nicht als Live-Spielerdaten. Pending
+Drags lehnen Darstellungs-/Positions-/Snapziel-Änderungen inklusive ABA ab.
+
+Gemeinsam26.2/26.3 grün: beide Builds, je **57 native Screens ×30 Softwareframes /
+1.251 Weltassertions**, beide Linux-Launcher-Produktionswelt-/Offline-Neustarts.
+Drei ausgewählte Core-Suiten bestanden im Erstlauf auf danach unverändertem Core:
+60.553 View-/274.248 Milestone-/1.555 Profilchecks; final nicht erneut ausgeführt.
+Eine Inventar-Beobachtungsrace der26.3-Fixture wurde vor dem grünen Gesamtlauf
+synchronisiert, ohne Runtimeänderung oder Lockerung der36-Lesegrenze. Lokal161
+Quell-/48 CI-Auswahl-/6 Release-Quelltests. Separate Distribution nicht neu geprüft;
+keine physische/GPU-/Cross-OS-/Releaseabnahme, Projekt unvollständig.
+[Bedienung und Grenzen](unknown-nova/UTILITY-MODULES.md) ·
+[Exakte Belege](provenance/utility-layout.json).
+
+**Vorheriger Utility-Erweiterungsblock:**
+
 **Neu: sechs Utility-Erweiterungen**, weiter25 Module: optionale Hotbar-/Hauptteil-
 Summen, eigener Bewegungszustand, Menü-/Fokus-Zeitregeln, nominale Weltphase,
 maximal60 FPS-Tickreports mit Min/Mittel/Max und eigene Latenzschwelle. Sieben

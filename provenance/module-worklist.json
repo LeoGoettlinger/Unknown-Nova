@@ -417,6 +417,7 @@
       "Connection HUD layout with inclusive150ms sample warning based on configured threshold"
     ],
     "guards": "Same existing numeric position settings, shared clipped wide renderer, local pending drag/nudge/grid/card snapping/undo. Selected presentation revision and selected X/Y revisions reject intervening/ABA changes; snapping freezes all12 target position/presentation revisions. No live telemetry/activation/auto-save/new schema. Representative MUSTER bounds are not exact live widths or collision avoidance.",
-    "validation": "Pending combined exact CI for the six-card integration batch."
+    "validation": "c324640 implementation; fixture-only9a61dba, final51594187753SUCCESS all8selected, each57native x30frames/1251world, both launcher production/offline paths. Unchanged core from first run51592821392 job159462429405:60553View/274248Milestone/1555Profile PASS; first run overall failed26.3 inventory observation timing and not counted green.161source/48policy/6release-source local. Separate distribution skipped.",
+    "proof": "utility-layout.json"
   }
 }
