@@ -1,6 +1,17 @@
 # Unknown Nova
 
-**Aktueller Sechserblock – Sound-Historie:** normalisierte Mehrwortsuche,
+**Aktueller Sechserblock – lokale Respawn-Versuche:** normalisierte Mehrwortsuche,
+kombinierte Todpunkt-Ergebnis-/Fehlende-Position-Ansichten, volle eingefrorene
+Details, separat geprüfter Filterexport, bestätigtes Eintragsentfernen und
+Historienleeren mit Todpunkt-/Zielwahl-/Anfragezählererhalt. Keine Server-Erfolgs-
+oder Todesgrundbehauptung, keine zusätzlichen Respawn-Anfragen. Weiter19 Module/
+34 additive Profilfelder. Gemeinsame26.2/26.3-Prüfung grün:6.853 generierte Combined-
+Core-Assertions, beide Builds, je51 native Screens ×30 Frames /1.124 Weltassertions
+und beide Linux-Launcher-Produktionswelt-/Offline-Neustartpfade. Lokal150 Quell-/
+46 CI-Auswahl-/6 Release-Quelltests. Keine physische/OS-/Releaseabnahme, Projekt
+unvollständig. [Bedienung und Belege](unknown-nova/RESPAWN-HISTORY-TOOLS.md).
+
+**Vorheriger Sechserblock – Sound-Historie:** normalisierte Mehrwortsuche,
 neu/ID/eingefrorene Distanzsortierung, vollständige eingefrorene Ereignisdetails,
 separat geprüfter Filterexport, bestätigtes Eintragsentfernen und bestätigtes
 Historienleeren mit HUD-/Regelerhalt. Weiter19 Module/34 additive Profilfelder.

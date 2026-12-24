@@ -59,3 +59,16 @@ bytes and module state. The existing post-clear actual attempt and PLAY-disconne
 cleanup check remain. Exact executable evidence is recorded after dual-target CI.
 Software frames/callbacks are not physical input/focus/DPI, screenreader, pixels,
 hardware/loudspeaker, external-server, cross-OS, account/signing or release proof.
+
+## Recorded executable evidence
+
+Exact implementation `c051a5c17bbd6c77396ec4e61bbaff4ba7070c1b`,
+[run51572810990](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51572810990):
+**SUCCESS**, all nine selected jobs. **6853 generated CombinedContracts checks**
+(other nine core suites not rerun), both26.2/26.3 builds, each**51 native screens
+×30 software frames /1124 world assertions**, both launcher production-client-world
+and isolated offline restart-world steps successful. Unaffected distribution
+skipped, not counted as a new pass. All four new-tool/total native/world markers
+read from each runtime annotation, not a full-log or screenshot visual inspection.
+Local**150 source /46 CI-policy /6 launcher release-source** tests passed.
+[Structured provenance](../provenance/respawn-history-tools.json).

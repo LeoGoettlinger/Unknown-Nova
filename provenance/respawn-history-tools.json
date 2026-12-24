@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "implementation_commit": "c051a5c17bbd6c77396ec4e61bbaff4ba7070c1b",
+  "origin": "Six original Nova tools for the existing16-entry local respawn-attempt log and common frozen native review. No donor code/assets, new module/listener/settings/profile keys, clock, renderer, IO store, world scan, command or respawn request. Existing automatic-request gate and append-only optional death waypoint behavior unchanged.",
+  "features": [
+    "Bounded normalized all-word ID/name/dimension/position/waypoint-outcome search in newest-first order",
+    "Query-composed all/off/created/unavailable-waypoint and missing-position views, never respawn-success classification",
+    "Full frozen read-only attempt ID/outcome/name/dimension/block position or explicit unavailable position",
+    "Separately reviewed filtered-snapshot one-shot clipboard export with no-server-acknowledgement header",
+    "Separately confirmed exact captured-attempt identity removal preserving independent death waypoints",
+    "Separately confirmed whole-history clear including filter-hidden attempts, preserving points/selection/module/request count/profile"
+  ],
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_setting_keys": [],
+  "explicit_known_additive_profile_fields": 34,
+  "limits": {
+    "history_entries": 16,
+    "query_chars": 64,
+    "export_chars": 8192,
+    "search": "NFKD/remove combining marks/ROOT lower/ß→ss; every term in ID, stored name/dimension/block XYZ or raw/German waypoint outcome. Substring, not exact-ID query (#1 can match#10). Immutable original newest-first list; filter changes reset page; view state is RAM/screen-local.",
+    "filters": "ALL/OFF/CREATED/UNAVAILABLE/NO_POSITION. OFF means automatic death waypoint off, CREATED recorded append, UNAVAILABLE skipped/not created; missing position never0/0/0. Not live point existence, cause classification, respawn-success or server acknowledgement.",
+    "details": "Frozen complete available fields; wrapped paginated read-only strings survive deletion/clear. No timestamps introduced, death-cause/hardcore/server classification or new respawn request.",
+    "export": "ALL filtered entries in newest-first order, not only page. Version1 and explicit local-attempt/no-server-ack headers; per-row ID/outcome/dimension/XYZ/name. Missing position columns use -. Actual tabs/newlines; review visually shows | for tabs. Existing validated names/dimensions cannot inject controls. Export-only, no import promise.",
+    "reviews": "Immutable owner-thread/full-history-revision/action/exact-identity plans; wrong/foreign/duplicate identities rejected before serialization; one-shot consume. New record/eviction/removal/clear invalidates; export does not mutate history or invalidate unrelated plans. IDs never reused after clear.",
+    "native": "Full history revision and widget/view generations refresh/reject row callbacks; exact screen/focus/level/connection guards. Shared review discards pending mutation/export on focus loss/world/connection/resize/Back/removal. Current player/world required for export/removal/clear. Per-entry copy and separately confirmed waypoint handoff retain dimension/position readiness guard.",
+    "isolation": "Existing points (including auto-created death points), book revision/selection, request count, module activation/settings/profiles untouched. No deletion of related waypoints or automatic restart. Existing actual PLAY/world-boundary cleanup clears retained attempt coordinates."
+  },
+  "verification": {
+    "local_source_tests": 150,
+    "local_ci_policy_tests": 46,
+    "local_launcher_release_source_tests": 6,
+    "diff_check": "PASS",
+    "local_java_runtime": "Java25/Minecraft absent locally; executable evidence from exact CI, not local Java/game execution. PyYAML6.0.3 in temporary dependency directory for policy suite.",
+    "run": 51572810990,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51572810990",
+    "status": "SUCCESS; all9 selected jobs successful; unrelated distribution skipped",
+    "jobs": [
+      {
+        "job": 159395391022,
+        "name": "impact",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159395513416,
+        "name": "source-checks",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159395610714,
+        "name": "core",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159396193607,
+        "name": "fabric (26.2)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159396193642,
+        "name": "fabric (26.3)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159396768701,
+        "name": "launcher-world (26.2)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159396768728,
+        "name": "launcher-world (26.3)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159396768759,
+        "name": "runtime-smoke (26.2)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159396768789,
+        "name": "runtime-smoke (26.3)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159396772244,
+        "name": "distribution-smoke",
+        "status": "SKIPPED"
+      }
+    ],
+    "core": {
+      "job": 159395610714,
+      "status": "SUCCESS",
+      "assertions": {
+        "CombinedContracts": 6853
+      },
+      "scope": "Generated combinations, not independent gameplay scenarios. Sizes1..16, composed all-word/outcome/missing-position queries, newest order/immutability, exact reversed-order export and explicit missing columns, wrong owner/thread/action/forged/duplicate rejection, one-shot removal/clear/export, new-entry/eviction/clear invalidation, immutable snapshots and unchanged independent points/revision/selection. Other9 suites not rerun."
+    },
+    "runtime": {
+      "26.2": {
+        "job": 159396768759,
+        "status": "SUCCESS",
+        "native_screens": 51,
+        "frames_each": 30,
+        "world_assertions": 1124
+      },
+      "26.3": {
+        "job": 159396768789,
+        "status": "SUCCESS",
+        "native_screens": 51,
+        "frames_each": 30,
+        "world_assertions": 1124
+      }
+    },
+    "markers_read_from_each_runtime_annotation": [
+      "UNKNOWN_NOVA_RESPAWN_HISTORY_TOOLS_SCREEN_PASS",
+      "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS",
+      "UNKNOWN_NOVA_RESPAWN_HISTORY_TOOLS_WORLD_PASS",
+      "UNKNOWN_NOVA_WORLD_SMOKE_PASS"
+    ],
+    "native_scope": "Isolated explicitly synthetic3-record history, not global observations or actual deaths. Normalized multiword/outcome/missing-position composition, disabled no-world export/removal/clear/coordinate copy/handoff,320x240/stale resized row rejection, separately extracted full frozen missing-position details after model clear; full native fixture51screens×30 software frames.",
+    "world_scope": "Three records retained from existing actual vanilla deaths and gated local requests: default-off optional point, created optional point, full-book-skipped optional point. New tools helper calls neither record nor kill/respawn: it uses actual native search/filter/details/export/removal/clear on those records. Exact full filtered export/nonwrite preview/one-shot, resize/back stale callbacks, captured removal invalidates old revision plan, whole-history clear includes hidden entries. Frozen details survive removal/clear. Independent points/book revision/selection, profile bytes, request count/module state preserved. Existing later actual post-clear attempt and PLAY-disconnect cleanup retained.",
+    "annotation_scope": "Both new native/world tool markers plus complete native51screens and world1124 totals directly read from each runtime check annotation. No full-log or screenshot visual inspection claimed.",
+    "launcher": {
+      "26.2": {
+        "job": 159396768701,
+        "status": "SUCCESS",
+        "production_client_world": "SUCCESS",
+        "isolated_offline_restart_world": "SUCCESS"
+      },
+      "26.3": {
+        "job": 159396768728,
+        "status": "SUCCESS",
+        "production_client_world": "SUCCESS",
+        "isolated_offline_restart_world": "SUCCESS"
+      }
+    },
+    "launcher_scope": "Both named actual native production-client-world and isolated offline restart-world GitHub steps successful on exact implementation SHA. No separately read launcher tool markers/per-launcher assertion totals/screenshot visual claim."
+  },
+  "not_proven": [
+    "Physical keyboard/mouse/focus/DPI/screenreader, pixel/GPU/hardware acceptance",
+    "External servers, Windows/macOS, accounts, signing/publication or complete project acceptance",
+    "Server acknowledgement, fatal-hit/death-cause/hardcore classification or live continued waypoint existence",
+    "Persistent history/import/undo/automatic export or additional automatic respawn requests",
+    "Other9 core suites or unrelated distribution execution in this batch"
+  ]
+}

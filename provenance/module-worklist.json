@@ -24,7 +24,7 @@
   "partial_modules": [
     "sprint",
     "auto-tool (guarded base-speed hotbar selection, durability/drop-tier gates, manual lease across misses and optional restoration)",
-    "auto-respawn (focus-aware delayed one local attempt per observed player death, bounded16 RAM attempt history and default-off append-only death waypoint; no hardcore/commands/server-success inference)",
+    "auto-respawn (focus-aware delayed one local attempt per observed player death, bounded16 RAM attempt history and default-off append-only death waypoint; normalized multiword/outcome/missing-position views, frozen details, reviewed filtered export, captured single-attempt removal and history-only clear preserving independent points/request count; no hardcore/commands/server-success inference)",
     "progress-bar (three countdowns with bounded remaining correction, confirmed paused-target duration copy and16-entry RAM expiration history; manual milestones/counter, deferred percentage editor and shared six-card grid/magnetic placement, bounded50..200% scale/three accent palettes/panel-only opacity)",
     "fullbright (gamma only)",
     "name-hider / hotbar-privacy (seven-selectable vanilla/Nova HUD render gates only; no world names/hands/inventory/text redaction)",
@@ -106,7 +106,8 @@
     "three original progress appearance extensions: bounded50..200% complete-card scale, three stage/bar accent palettes and0..100% relative background opacity; one live/dedicated/shared-sample renderer and scaled placement, revision/ABA-cancelled gestures and snap anchors, explicit3-key profile upgrade31→34; defaults/counters/timers/activation preserved (progress-appearance.json)",
     "three original waypoint coordinate tools in existing64-point RAM book/common value review: explicit-name exact duplicate, bounded signed XYZ-offset copy, nominal Vanilla Overworld-Nether8:1 XZ copy with negative floor/Y unchanged; one-shot source/result review, append-only fresh ID, source/selection retention and owner/thread/revision/ABA/generation/world-context guards; unchanged19 IDs/34 additive profile fields (waypoint-tools.json)",
     "three original shared settings tools: normalized bounded ID/title search, current-vs-built-in changed-only view, separately confirmed target-only default reset preserving unrelated edits; metadata rows reveal existing editor page/focus, revision/generation/ABA and existing disabled/thread/lifecycle/common world review guards, unchanged19 IDs/34 additive fields (settings-browser.json)",
-    "six original sound-history tools on existing32-group RAM model/listener: normalized multiword ID/floored coordinate query, newest/ID/captured-origin nearest sort, complete frozen event details, reviewed one-shot filtered export, captured identity removal and whole-history clear preserving HUD/rules; owner/thread/revision/lifetime-ABA/generation/world/focus/resize/back guards, unchanged19 IDs/34 additive profile fields (sound-history-tools.json)"
+    "six original sound-history tools on existing32-group RAM model/listener: normalized multiword ID/floored coordinate query, newest/ID/captured-origin nearest sort, complete frozen event details, reviewed one-shot filtered export, captured identity removal and whole-history clear preserving HUD/rules; owner/thread/revision/lifetime-ABA/generation/world/focus/resize/back guards, unchanged19 IDs/34 additive profile fields (sound-history-tools.json)",
+    "six original respawn-attempt history tools on existing16-entry RAM log: normalized ID/name/dimension/coordinate query, query-composed waypoint-outcome and unavailable-position views, complete frozen attempt details, reviewed filtered one-shot export, captured identity removal and whole-history clear; owner/thread/revision/action/generation/world/focus/resize/back guards, no new respawn requests or point/selection/profile changes, unchanged19 IDs/34 additive fields (respawn-history-tools.json)"
   ],
   "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
   "additional_donor": {
@@ -293,5 +294,23 @@
       "Separately confirmed whole-history clear including filter-hidden records, preserving separate HUD history and rules"
     ],
     "guards": "Owner-thread/history-revision/exact identity/action-bound immutable review. One-shot consume; any history add/group/prune/clear invalidates. Native review also checks lifetime setting revision (ABA), level/connection/focus/resize/back/removal. Export/removal/clear require current player/world. Existing lifecycle clearHistory still clears both histories; reviewed clear intentionally uses only historyModel.clear(plan)."
+  },
+  "respawn_history_tools": {
+    "proof": "respawn-history-tools.json",
+    "canonical_module_count": 19,
+    "new_profile_fields": [],
+    "known_additive_fields": 34,
+    "history_entries": 16,
+    "query_chars": 64,
+    "export_chars": 8192,
+    "operations": [
+      "Bounded normalized all-word ID/name/dimension/position/waypoint-outcome search in newest-first order",
+      "Query-composed all/off/created/unavailable-waypoint and missing-position views, never respawn-success classification",
+      "Full frozen read-only attempt ID/outcome/name/dimension/block position or explicit unavailable position",
+      "Separately reviewed filtered-snapshot one-shot clipboard export with no-server-acknowledgement header",
+      "Separately confirmed exact captured-attempt identity removal preserving independent death waypoints",
+      "Separately confirmed whole-history clear including filter-hidden attempts, preserving points/selection/module/request count/profile"
+    ],
+    "guards": "Immutable owner-thread/full-history-revision/action/exact-identity plans; wrong/foreign/duplicate identities rejected before serialization; one-shot consume. New record/eviction/removal/clear invalidates; export does not mutate history or invalidate unrelated plans. IDs never reused after clear. Full history revision and widget/view generations refresh/reject row callbacks; exact screen/focus/level/connection guards. Shared review discards pending mutation/export on focus loss/world/connection/resize/Back/removal. Current player/world required for export/removal/clear. Per-entry copy and separately confirmed waypoint handoff retain dimension/position readiness guard."
   }
 }

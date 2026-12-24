@@ -1,4 +1,42 @@
-# Neuer Sechserblock: sichere lokale Sound-Historie
+# Neuer Sechserblock: lokale Respawn-Versuche sicher verwalten
+
+1. **Mehrwortsuche:** normalisierte Suche in ID, gespeichertem Namen, Dimension,
+   Blockkoordinaten und Todpunkt-Ergebnis; maximal64 Zeichen, neueste zuerst.
+2. **Ergebnisansichten:** alle / Todpunkt aus / angelegt / nicht angelegt /
+   Position fehlt; mit Suche kombinierbar, **keine Respawn-Erfolgsklassifikation**.
+3. **Volle Details:** eingefrorene ID, Todpunkt-Ergebnis, Name, Dimension und
+   Blockposition oder ausdrücklich unbekannt; lesbar auch nach Historienlöschung.
+4. **Gefilterter Export:** gesamte Trefferliste separat prüfen und einmalig
+   kopieren; ausdrücklicher Kein-Server-Acknowledgement-Header, kein Importformat.
+5. **Ein Versuch entfernen:** exakte erfasste Identität separat bestätigen;
+   unabhängig gespeicherte Tod-/Wegpunkte und Zielwahl bleiben bestehen.
+6. **Verlauf leeren:** vollständige Prüfung auch filterverdeckter Versuche,
+   separates Bestätigen; keine Punktlöschung, neue Anfrage oder Modulumschaltung.
+
+Weiter **19 Module /34 additive Profilfelder**, maximal16 RAM-Einträge/8KiB Export.
+Keine neuen Settings, Listener, Dateien, Uhren, Scans oder automatischen Anfragen.
+Owner-/Client-thread-/Identitäts-/Revisions-/Einmaligkeitsgrenzen sowie native
+Fokus-/Welt-/Verbindungs-/Resize-/Back-Grenzen schützen Bestätigungen. Fehlende
+Positionen bleiben unbekannt, nicht0/0/0. „Todpunkt angelegt“ bezeichnet den
+aufgezeichneten Append, nicht den heutigen Bestand oder eine Serverbestätigung.
+
+**Gemeinsam SUCCESS:** [51572810990](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51572810990),
+alle **neun ausgewählten Jobs**: betroffene Core-Suite **6.853 generierte Combined-
+Assertions**, beide Builds, je **51 native Screens ×30 Frames /1.124 Weltassertions**,
+beide Linux-Launcher-Produktionswelt- und isolierten Offline-Neustartpfade.
+Andere neun Core-Suiten nicht neu ausgeführt; Distribution unbetroffen übersprungen.
+Neue Tools-/Gesamtmarker direkt aus beiden Runtime-Annotationen gelesen; keine
+zusätzliche Volltext-/Screenshot-/Pixelabnahme behauptet. Native Records isoliert
+synthetisch; Weltwerkzeuge nutzen drei vorhandene echte gegatete Versuche ohne
+neue Testtode/erfundene Beobachtungen. Todpunkte/Book-Revision/Zielwahl, Profilbytes,
+Anfragezähler und Modulstatus unverändert. Lokal **150 Quell-/46 CI-Auswahl-/6
+Launcher-Release-Quelltests** bestanden. Java25/Minecraft lokal nicht vorhanden.
+Keine physische/OS-/Releaseabnahme; Gesamtclient/Launcher bleiben unvollständig.
+[Bedienung](unknown-nova/RESPAWN-HISTORY-TOOLS.md), [exakte Belege](provenance/respawn-history-tools.json).
+
+---
+
+# Vorheriger Sechserblock: sichere lokale Sound-Historie
 
 1. **Mehrwortsuche:** normalisierte ID-/Blockkoordinaten-Suche, negative Werte
    korrekt abrunden, maximal64 Zeichen.
