@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "implemented-pending-dual-target-execution",
+  "status": "implemented-standalone-validated-launcher-blocked-external-http403",
   "new_features": [
     "Own-health inclusive percentage warning",
     "Received effect category filtering before existing sort/limit",
@@ -23,10 +23,106 @@
   "defaults": "All six0/false; previous rows and disabled/unbound modules preserved.",
   "safety": "No new automation/action/packet/mixin/scan/auto-save/import. Same shared HUD privacy/F1/lifecycle; explicit allowlisted create-only profile upgrade, strict load retained. Layout samples illustrative, not expanded live-row bounds.",
   "validation": {
-    "local": "Final combined170source/49CI-policy/6release-source PASS. First source run exposed only stale9-control assertion after fixture expanded to15; corrected without weakening controls. Source checks are not Java/game execution.",
-    "core": "Not executed yet for these changes; no local Java installation.",
-    "runtime": "Not executed yet for these changes. Historical51613536852 is not evidence for this batch.",
-    "distribution": "Not newly executed for these changes."
+    "local": {
+      "source_tests": 170,
+      "ci_policy_tests": 50,
+      "release_source_tests": 6,
+      "result": "PASS",
+      "scope": "Combined after implementing all six; Python source/selection/packaging fixtures, not Java/game execution. First170-source run failed stale9-control assertion; updated to actual15 native controls."
+    },
+    "core": {
+      "run": 51680012714,
+      "job": 159753076186,
+      "commit": "d985d390371862e98454d01913d7a2eff7fc57c4",
+      "result": "SUCCESS",
+      "view_policy_assertions": 219677,
+      "milestone_assertions": 274248,
+      "profile_assertions": 2048,
+      "unchanged_core_tree_at_final_fixture": "42ebc95c95522227c073a69097d7b2c075131f17",
+      "scope": "Three selected suites only; other seven core suites not newly executed. Final fixture run intentionally skips core; first overall run failed in launcher preparation."
+    },
+    "dual_target_standalone": {
+      "run": 51681422859,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51681422859",
+      "head": "924a8d7541977b5fd6a4bb578af39153b8a508ca",
+      "overall_conclusion": "FAILURE",
+      "selected_job_results": {
+        "success": 6,
+        "failure": 2
+      },
+      "intentionally_skipped": [
+        "core",
+        "distribution-smoke"
+      ],
+      "jobs": [
+        {
+          "target": "26.2",
+          "build_job": 159757779273,
+          "build_result": "SUCCESS",
+          "runtime_job": 159758142183,
+          "runtime_result": "SUCCESS",
+          "native_screens": 60,
+          "software_frames_per_screen": 30,
+          "world_assertions": 1273,
+          "markers": [
+            "UNKNOWN_NOVA_PASSIVE_DISPLAY_OPTIONS_WORLD_PASS: all six executed: own received health inclusive/zero, local attack-strength row, beneficial/harmful/neutral filters plus empty/master-off, near/far TNT shared256 budget/zero, loaded in-reach crosshair during natural manual breaking/release clearing, own chunk/section/local arithmetic/toggle; six-field create-only profile upgrade built-in defaults versus changed session values with unchanged source/live state. No automation/server readiness/explosion radius/authoritative mining target/physical input proof",
+            "UNKNOWN_NOVA_WORLD_SMOKE_PASS: 1273 assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation plus actual Nether/return transitions, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance",
+            "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual twenty-five-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, sixty themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance",
+            "UNKNOWN_NOVA_PASSIVE_DISPLAY_OPTIONS_SCREEN_PASS: six new typed controls reached in existing pages, toggle/restore or numeric rejection, six-field built-in-default upgrade preview versus changed session values; no activation/file write/physical input proof"
+          ]
+        },
+        {
+          "target": "26.3",
+          "build_job": 159757779233,
+          "build_result": "SUCCESS",
+          "runtime_job": 159758142141,
+          "runtime_result": "SUCCESS",
+          "native_screens": 60,
+          "software_frames_per_screen": 30,
+          "world_assertions": 1273,
+          "markers": [
+            "UNKNOWN_NOVA_PASSIVE_DISPLAY_OPTIONS_WORLD_PASS: all six executed: own received health inclusive/zero, local attack-strength row, beneficial/harmful/neutral filters plus empty/master-off, near/far TNT shared256 budget/zero, loaded in-reach crosshair during natural manual breaking/release clearing, own chunk/section/local arithmetic/toggle; six-field create-only profile upgrade built-in defaults versus changed session values with unchanged source/live state. No automation/server readiness/explosion radius/authoritative mining target/physical input proof",
+            "UNKNOWN_NOVA_WORLD_SMOKE_PASS: 1273 assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation plus actual Nether/return transitions, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance",
+            "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual twenty-five-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, sixty themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance",
+            "UNKNOWN_NOVA_PASSIVE_DISPLAY_OPTIONS_SCREEN_PASS: six new typed controls reached in existing pages, toggle/restore or numeric rejection, six-field built-in-default upgrade preview versus changed session values; no activation/file write/physical input proof"
+          ]
+        }
+      ],
+      "scope": "Both real builds plus native software60screens x30frames and disposable integrated singleplayer1273assertions per target pass. All four full new/overall marker lines read from each runtime job check annotations. No screenshot-pixel or full-log inspection."
+    },
+    "launcher": {
+      "result": "BLOCKED_BEFORE_GAME_LAUNCH",
+      "failed_step": "Prepare unpublished descriptor from the exact default client artifact",
+      "upstream": "https://api.adoptium.net/v3/assets/latest/25/hotspot",
+      "diagnostic": "urllib.error.HTTPError: HTTP Error 403: Forbidden",
+      "jobs": {
+        "26.2": 159758142176,
+        "26.3": 159758142131
+      },
+      "passed_prior_step": "Build separate test companion, never a replacement production client",
+      "not_executed": [
+        "Build real native DEBUG launcher with distribution probe (not a release)",
+        "Native install IPC, managed Java25, actual production client and singleplayer world, then explicit fixture update",
+        "Actual native restart with updated descriptor and world test, no external network interface"
+      ],
+      "scope": "External Java-package metadata request failed. No downloader, checksum, source-origin, TLS, descriptor validation or managed-Java guards weakened; no launcher-to-world or offline restart acceptance for this batch."
+    },
+    "distribution": {
+      "result": "SKIPPED",
+      "scope": "Not newly executed. Historical distribution/launcher passes are not claimed for this batch."
+    },
+    "prior_run": {
+      "id": 51680012714,
+      "head": "d985d390371862e98454d01913d7a2eff7fc57c4",
+      "overall": "FAILURE",
+      "core": "SUCCESS",
+      "builds": "both SUCCESS",
+      "runtime": "both SUCCESS; each60native x30frames /1265world assertions before stronger empty/master-off coverage and executed-path bitmask",
+      "launcher": "both failed same descriptor-preparation step; first available annotations lacked the traceback. HTTP403 diagnosed explicitly in next run, not inferred from first.",
+      "distribution": "SKIPPED"
+    },
+    "diagnostic_change": "Bounded12000-character/3000-character-chunk escaped descriptor failure annotations and uploaded descriptor log; preserves original arguments, nonzero exit status and production-JAR cardinality guard. Policy contract tests included.",
+    "fixture_strengthening": "Client-thread coverage mask127 required after six executed options plus real create-only profile upgrade. Added actual empty-neutral filter and master effects-off row assertions. Production Fabric-main subtree unchanged between first/final fixture: bfbfd255389fa3daca059d54d5372494e139b500."
   },
   "limitations": [
     "No physical OS input/focus, pixel/GPU/DPI/cross-OS or release acceptance.",
@@ -34,5 +130,7 @@
     "Proximity is not explosion/damage radius and only marks already selected TNT rows.",
     "Crosshair and actual mining block may differ; explicit label retained.",
     "Chunk world fixture uses actual own current coordinates, not a negative-coordinate teleport; pure contracts cover negative/extreme inputs."
-  ]
+  ],
+  "implementation_commit": "d985d390371862e98454d01913d7a2eff7fc57c4",
+  "fixture_and_diagnostics_commit": "924a8d7541977b5fd6a4bb578af39153b8a508ca"
 }

@@ -457,7 +457,7 @@
       "Floor-divided chunk/vertical section and nonnegative local block coordinates; no chunk access"
     ],
     "guards": "Existing default-off/unbound modules and12 layout samples. All six settings default0/false, no new module, mixin, packet, scan, automation, save or auto-migration. Explicit allowlisted upgrade creates a new profile with built-in defaults; strict load remains strict. Existing privacy/F1/lifecycle cleanup reused. Layout samples remain illustrative, not the expanded live rows.",
-    "validation": "Pending combined local and exact dual-target CI evidence for this batch. Historical hud_workflow_tools evidence does not validate these changes.",
+    "validation": "d985d390 implementation:219677View/274248Milestone/2048Profile PASS, core subtree unchanged. Stronger fixture924a8d754/run51681422859: both builds and each60native x30softwareframes/1273world PASS, all six executed-path marker read both. Overall FAILURE: both launcher descriptors blocked before game by Adoptium metadata HTTP403; no new launcher/offline/distribution acceptance, no guard weakening.170source/50CIpolicy/6release-source localPASS. Details and prior partial run explicitly separated.",
     "proof": "passive-display-options.json"
   }
 }

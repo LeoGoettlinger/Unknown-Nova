@@ -37,9 +37,44 @@ negative/extreme/randomisierte Chunkkoordinaten sowie alle63 nichtleeren
 Teilmengen fehlender Profilfelder ab. Native-/Weltfixtures sind um Einstellungen,
 echte empfangene Effekte/TNT/Blickblock und create-only Profilkopie ergänzt.
 
-**Ausführung für diesen Batch noch ausstehend.** Quelltests sind kein Java- oder
-Spielnachweis; frühere grüne Läufe gelten nur für ihre unveränderten historischen
-Stände. Exakte neue Ausführungsbelege werden in
-[`provenance/passive-display-options.json`](../provenance/passive-display-options.json)
-getrennt aufgeführt. Keine lokale Java25-/Minecraft-Installation, physische
-Eingabe-/GPU-/Pixel-/Cross-OS-/Releaseabnahme oder vollständige Projektfertigstellung.
+### Ausgeführt und sauber getrennt
+
+- Lokal gemeinsam **170 Quell-/50 CI-Auswahl-/6 Release-Quelltests PASS**.
+  Erster Quelllauf fand eine veraltete9-Controls-Erwartung; nach Erweiterung
+  auf15 tatsächlich erreichte Controls korrigiert, nicht die Prüfung entfernt.
+- Core-Job **159753076186** in Lauf **51680012714**, Implementation
+  `d985d390371862e98454d01913d7a2eff7fc57c4`: **219.677 View-/274.248
+  Milestone-/2.048 Profilchecks PASS**. Identischer Core-Teilbaum am finalen
+  Fixturestand. Sieben andere Core-Suiten nicht neu ausgeführt.
+- Finaler Fixture-/Diagnoselauf
+  [**51681422859**](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51681422859)
+  auf `924a8d7541977b5fd6a4bb578af39153b8a508ca`: **beide26.2/26.3-Builds
+  und Runtimejobs PASS**, je **60 native Screens ×30 Softwareframes /1.273
+  Weltassertions**. Native Kontrollen/Default-Upgrade-Preview, empfangenes Leben,
+  eigene Angriffsladung, echte nützliche/schädliche/neutrale Effekte inklusive
+  leerem Neutralfilter und Master-aus, near/far-TNT, Blickblock während manuellem
+  Vanilla-Abbau und Release, eigene Chunkkoordinaten sowie echte create-only
+  Profilkopie mit unveränderten Quellbytes/Session/Modulzuständen geprüft.
+  Client-Thread-Coveragemaske127 muss alle sechs Optionen plus Profilkopie
+  belegen; zusammenfassender neuer Weltmarker und drei andere neue/Gesamtmarker
+  beider Targets vollständig in Check-Annotations gelesen.
+- **Gesamtlauf FAILURE, nicht grün:** sechs ausgewählte Jobs PASS, zwei
+  Launcher-Jobs FAIL. Beide stoppen bei **Prepare unpublished descriptor…**:
+  `urllib.error.HTTPError: HTTP Error 403: Forbidden` von
+  `api.adoptium.net/v3/assets/latest/25/hotspot`. Testcompanion-Builds vorher
+  PASS; nativer Launcherbau/Installationswelt/Offline-Neustart danach **nicht
+  ausgeführt**. Keine neuen Aussagen über diese Launcherpfade oder Release.
+- Core und Distribution im finalen Lauf absichtlich SKIP. Erster Lauf hatte
+  bereits beide Builds und beide Standalone-Runtimes PASS (je1.265 Weltchecks),
+  aber ebenfalls Descriptor-Schrittfehler ohne brauchbaren Traceback. Neuer
+  endlicher, escaped12000-Zeichen-Diagnosepfad macht HTTP403 im finalen Lauf
+  explizit sichtbar und bewahrt Fehlerstatus/Produktions-JAR-Kardinalität.
+  Keine Downloader-/TLS-/Hash-/Herkunfts-/Managed-Java-Schutzabsenkung und
+  kein Umdeuten historischer grüner Launcherläufe in neue Belege.
+
+Exakte Jobs, Marker, unveränderte Teilbaum-IDs und getrennte Fehl-/Teilbelege:
+[`provenance/passive-display-options.json`](../provenance/passive-display-options.json).
+Quelltests sind kein Java-/Spielnachweis. Keine lokale Java25-/Minecraft-
+Installation, keine zusätzliche Volltext-/Screenshot-Pixelinspektion, keine
+physische Eingabe-/Fokus-/GPU-/DPI-/Cross-OS-/Releaseabnahme oder vollständige
+Projektfertigstellung.

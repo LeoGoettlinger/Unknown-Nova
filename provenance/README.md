@@ -8,9 +8,21 @@ bleiben erhalten: neue Werte0/false, weiter25 Module und12 Layoutkarten, jetzt
 Mixin, automatisches Laden/Speichern oder Aktivieren. Blickziel ist ausdrücklich
 kein bestätigtes Abbauziel; Nähe keine Explosions-/Schadensprognose.
 
-**Validierung dieses Blocks läuft noch.** Historische Belege unten gelten nicht
-als Nachweis dieser Änderungen. [Bedienung und Grenzen](../unknown-nova/PASSIVE-DISPLAY-OPTIONS.md) ·
-[Getrennte neue Belege](passive-display-options.json). Gesamtprojekt weiterhin unvollständig.
+**Standalone bestanden, Gesamtlauf nicht grün:**
+[51681422859](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51681422859)
+auf `924a8d7541977b5fd6a4bb578af39153b8a508ca`: beide26.2/26.3-Builds und
+je **60 native Screens ×30 Softwareframes /1.273 Weltassertions** PASS,
+einschließlich ausgeführtem neuen Sechs-Optionen-/Profilkopie-Marker beider Targets.
+Sechs ausgewählte Jobs PASS, beide Launcher-Jobs FAIL: **Adoptium-Java-Metadaten
+HTTP403** beim Descriptorbau, vor Installation/Spiel/Offline-Neustart. Kein neuer
+Launcher-/Offline-/Distributionnachweis, keine Download-/Prüfschutzabsenkung.
+Core im finalen Fixturelauf SKIP; identischer Core-Teilbaum im ersten Lauf
+51680012714 / Job159753076186: **219.677 View-/274.248 Milestone-/2.048
+Profilchecks** PASS, nicht sieben weitere Suiten. Lokal **170 Quell-/50
+CI-Auswahl-/6 Release-Quelltests** PASS. Keine physische/GPU-/Pixel-/Cross-OS-
+oder Releaseabnahme. Historische Belege unten gelten nur für ihre alten Stände.
+[Bedienung und Grenzen](../unknown-nova/PASSIVE-DISPLAY-OPTIONS.md) · [Exakte Teilbelege/Blocker](passive-display-options.json).
+Gesamtprojekt weiterhin unvollständig.
 
 ---
 
