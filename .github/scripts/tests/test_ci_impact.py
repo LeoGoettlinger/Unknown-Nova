@@ -14,9 +14,9 @@ def module(path,name):
 impact=module('.github/scripts/ci_impact.py','impact')
 runner=module('unknown-nova/tools/run-core-contracts.py','core_runner')
 class ImpactContracts(unittest.TestCase):
-    def test_layout_workflow_selects_view_contracts_and_dual_target_consumers(self):
+    def test_layout_workflow_selects_shared_placement_contracts_and_dual_target_consumers(self):
         plan=impact.select(['unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/HudLayoutTools.java'])
-        self.assertEqual(plan['contracts'],['ViewContracts'])
+        self.assertEqual(plan['contracts'],['ViewContracts','MilestoneContracts','ProfileContracts'])
         self.assertTrue(plan['runtime_world'])
         self.assertEqual(plan['targets'],['26.2','26.3'])
 

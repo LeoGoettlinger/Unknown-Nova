@@ -54,7 +54,7 @@ def select(paths, full=False, reason='changed paths'):
                 contracts.add(FEATURE_CONTRACTS[name])
                 if name == 'SessionExchange.java':
                     contracts.add('EnvironmentContracts')  # same strict codec also transfers explicit watch definitions
-                if name in ('HudPlacement.java','HudAlignment.java','HudRules.java'):
+                if name in ('HudPlacement.java','HudAlignment.java','HudRules.java','HudLayoutTools.java'):
                     contracts.update(['ViewContracts','MilestoneContracts','ProfileContracts'])  # progress Drag shares placement/layout
                 if name in ('ObservationRules.java', 'HudRules.java', 'ViewRules.java', 'HudPlacement.java'):
                     contracts.add('ProfileContracts')  # new canonical settings/favorite keys
