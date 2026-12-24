@@ -1,6 +1,10 @@
 package dev.unknownnova.core;
 
 import dev.unknownnova.core.features.combined.FeatureRules;
+import dev.unknownnova.core.features.combined.RespawnHistory;
+import dev.unknownnova.core.features.combined.RespawnHistoryView;
+import dev.unknownnova.core.features.combined.WaypointBook;
+import java.util.*;
 
 /** Rules are deterministic; this is NOT evidence of in-world movement/rendering or packets. */
 public final class CombinedContracts {
@@ -26,8 +30,52 @@ public final class CombinedContracts {
         check(history.record(point,false,book).id()>last);
         var failure=new java.util.concurrent.atomic.AtomicReference<Throwable>();var worker=new Thread(()->{try{history.clear();}catch(Throwable e){failure.set(e);}});worker.start();worker.join();check(failure.get() instanceof IllegalStateException);
     }
+    private static void rejects(Runnable action){try{action.run();throw new AssertionError("Accepted invalid attempt request");}catch(RuntimeException expected){checks++;}}
+    private static void respawnHistoryTools()throws Exception{
+        for(int size=1;size<=16;size++){
+            var history=new RespawnHistory();var book=new WaypointBook();var home=book.add("Home","minecraft:overworld",1,64,1);book.select(home.id());
+            for(int n=0;n<size;n++)history.record(n%3==2?null:new WaypointBook.Draft("Input","minecraft:overworld",-n-1,64,n),n%3!=0,book);
+            var source=history.entries();var points=book.points();var selection=book.selected();long revision=history.revision(),bookRevision=book.revision();
+            check(RespawnHistoryView.find(source,"",RespawnHistoryView.Filter.ALL).equals(source));
+            for(var filter:RespawnHistoryView.Filter.values())for(String query:new String[]{"","TOD","ＯＶＥＲＷＯＲＬＤ 64","#1","-1 64","unavailable","NÍCHT VÉRFÜGBAR","missing xyz"}){
+                var found=RespawnHistoryView.find(source,query,filter);rejects(()->found.clear());int last=-1;
+                for(var e:found){check(source.indexOf(e)>last);last=source.indexOf(e);check(switch(filter){case ALL->true;case OFF->e.waypoint()==RespawnHistory.Waypoint.OFF;case CREATED->e.waypoint()==RespawnHistory.Waypoint.CREATED;case UNAVAILABLE->e.waypoint()==RespawnHistory.Waypoint.UNAVAILABLE;case NO_POSITION->e.point()==null;});}
+            }
+            for(var e:source)check(RespawnHistoryView.find(source,"#"+e.id()+" "+(e.point()==null?"NICHT VERFÜGBAR":"overworld 64"),RespawnHistoryView.Filter.ALL).contains(e));
+            var order=new ArrayList<>(source);Collections.reverse(order);var export=history.prepareExport(order);var captured=List.copyOf(order);order.clear();
+            check(export.entries().equals(captured));rejects(()->export.entries().clear());
+            var expected=new StringBuilder("unknown-nova-respawn-attempts\t1\nlocal-attempts-only\tno-server-acknowledgement\n");
+            for(var e:captured){var p=e.point();expected.append(e.id()+"\t"+e.waypoint()+"\t"+(p==null?"-\t-\t-\t-\t-":p.dimension()+"\t"+p.x()+"\t"+p.y()+"\t"+p.z()+"\t"+p.name())+"\n");}
+            check(history.export(export).orElseThrow().equals(expected.toString()) && history.export(export).isEmpty());
+            check(history.revision()==revision && history.entries().equals(source) && book.points().equals(points) && book.revision()==bookRevision && book.selected().equals(selection));
+            var removal=history.prepareRemoval(source.get(size/2));var clear=history.prepareClear();check(removal.current() && clear.current() && removal.entries().equals(List.of(source.get(size/2))));
+            check(history.remove(removal) && !history.remove(removal) && !clear.current() && !history.clear(clear));
+            var remaining=new ArrayList<>(source);remaining.remove(size/2);check(history.entries().equals(remaining));
+            if(!remaining.isEmpty()){var plan=history.prepareClear();check(history.clear(plan) && !history.clear(plan) && history.entries().isEmpty());}
+            rejects(()->history.prepareClear());check(book.points().equals(points) && book.revision()==bookRevision && book.selected().equals(selection));
+            long lastId=source.getFirst().id();check(history.record(null,false,book).id()>lastId);
+        }
+        var history=new RespawnHistory();var book=new WaypointBook();var entry=history.record(new WaypointBook.Draft("Input","minecraft:overworld",-1,64,-18),false,book);
+        check(RespawnHistoryView.find(history.entries(),"TÓD 1 -18",RespawnHistoryView.Filter.ALL).equals(List.of(entry)));
+        var forged=new RespawnHistory.Attempt(entry.id(),entry.point(),entry.waypoint());rejects(()->history.prepareRemoval(forged));rejects(()->history.prepareRemoval(null));
+        rejects(()->history.prepareExport(List.of(forged)));rejects(()->history.prepareExport(null));rejects(()->history.prepareExport(List.of()));rejects(()->history.prepareExport(List.of(entry,entry)));
+        var remove=history.prepareRemoval(entry);var clear=history.prepareClear();var export=history.prepareExport(history.entries());
+        var foreign=new RespawnHistory();rejects(()->foreign.remove(remove));rejects(()->foreign.clear(clear));rejects(()->foreign.export(export));
+        rejects(()->history.remove(clear));rejects(()->history.clear(export));rejects(()->history.export(remove));rejects(()->history.remove(null));
+        var error=new java.util.concurrent.atomic.AtomicReference<Throwable>();var worker=new Thread(()->{try{history.export(export);}catch(Throwable e){error.set(e);}});worker.start();worker.join();check(error.get() instanceof IllegalStateException && export.current());
+        var other=history.record(null,true,book);check(!remove.current() && !history.remove(remove) && !history.clear(clear) && history.export(export).isEmpty());
+        var untouched=history.prepareRemoval(other);var read=history.prepareExport(history.entries());check(history.export(read).isPresent() && untouched.current());
+        var stale=history.prepareClear();history.clear();history.record(null,true,book);check(!stale.current() && !history.clear(stale));
+        for(String query:new String[]{null,"x".repeat(65),"bad\nquery"})rejects(()->RespawnHistoryView.find(List.of(entry),query,RespawnHistoryView.Filter.ALL));
+        rejects(()->RespawnHistoryView.find(null,"",RespawnHistoryView.Filter.ALL));rejects(()->RespawnHistoryView.find(List.of(entry),"",null));
+        rejects(()->RespawnHistoryView.find(Collections.nCopies(17,entry),"",RespawnHistoryView.Filter.ALL));rejects(()->RespawnHistoryView.find(List.of(entry,entry),"",RespawnHistoryView.Filter.ALL));
+        for(var invalid:List.of(new RespawnHistory.Attempt(0,null,RespawnHistory.Waypoint.OFF),new RespawnHistory.Attempt(1,null,null),new RespawnHistory.Attempt(1,null,RespawnHistory.Waypoint.CREATED)))rejects(()->RespawnHistoryView.find(List.of(invalid),"",RespawnHistoryView.Filter.ALL));
+        history.clear();for(int n=0;n<17;n++)history.record(new WaypointBook.Draft("ignored","a:"+"a".repeat(126),-30000000,30000000,30000000),false,book);
+        check(history.entries().size()==16 && !history.contains(other));var large=history.prepareExport(history.entries());check(large.text().length()<=8192 && history.export(large).isPresent());
+        var frozen=history.entries();var eviction=history.prepareExport(frozen);history.record(null,false,book);check(!eviction.current() && frozen.size()==16 && history.entries().size()==16);
+    }
     public static void main(String[] args)throws Exception {
-        respawnHistory();
+        respawnHistory();respawnHistoryTools();
         for(int mask=0;mask<16;mask++)for(var kind:FeatureRules.EntityKind.values())for(boolean empty:new boolean[]{false,true}){
             boolean players=(mask&1)!=0,mobs=(mask&2)!=0,items=(mask&4)!=0,tnt=(mask&8)!=0;
             boolean expected=switch(kind){case PLAYER->players;case MOB->mobs;case ITEM->items && !empty;case TNT->tnt;default->false;};

@@ -25,6 +25,12 @@ class ImpactContracts(unittest.TestCase):
         self.assertTrue(plan['runtime_world'])
         self.assertEqual(plan['targets'],['26.2','26.3'])
 
+    def test_respawn_history_view_selects_combined_and_both_targets(self):
+        plan=impact.select(['unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/RespawnHistoryView.java'])
+        self.assertEqual(plan['contracts'],['CombinedContracts'])
+        self.assertTrue(plan['runtime_world'])
+        self.assertEqual(plan['targets'],['26.2','26.3'])
+
     def test_respawn_history_uses_combined_contracts_and_consumers(self):
         plan=impact.select(['unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/RespawnHistory.java'])
         self.assertEqual(plan['contracts'],['CombinedContracts'])

@@ -125,6 +125,33 @@ final class ValueReviewScreen extends Screen {
                 };
             });
     }
+    static ValueReviewScreen respawnDetails(Screen back,dev.unknownnova.core.features.combined.RespawnHistory.Attempt entry){
+        var rows=respawnRows(List.of(entry));
+        rows.add("Eingefrorene lokale Versuchsdaten, keine Liveansicht. Todpunkt-Ergebnis beschreibt nur das optionale Anhängen eines Sitzungspunkts: aus / angelegt / nicht angelegt. Nicht angelegt liefert keinen Beweis für die Ursache. Fehlende Position bleibt ausdrücklich unbekannt.");
+        rows.add("Ein lokaler Respawn-Versuch ist keine Serverbestätigung, kein Todesgrund und kein Hardcore-/Serverzustandsnachweis. Keine neue Respawn-Anfrage, Spielerbewegung oder Weltabfrage durch diese Leseansicht.");
+        return new ValueReviewScreen(back,"Nova · Respawn-Versuch",rows,"Erfasster Stand · nicht Servererfolg",null,()->true,()->false,null);
+    }
+    private static ArrayList<String> respawnRows(List<dev.unknownnova.core.features.combined.RespawnHistory.Attempt> entries){
+        var rows=new ArrayList<String>();
+        for(var e:entries){rows.add("Lokaler Versuch #"+e.id());rows.add("Todpunkt: "+e.waypoint()+" · "+dev.unknownnova.core.features.combined.RespawnHistoryView.outcome(e));var p=e.point();
+            if(p==null)rows.add("Position: nicht verfügbar (nicht 0 / 0 / 0)");
+            else{rows.add("Name: "+p.name());rows.add("Dimension: "+p.dimension());rows.add("Blockposition: "+p.x()+" / "+p.y()+" / "+p.z());}
+        }return rows;
+    }
+    static ValueReviewScreen respawnHistory(Screen back,dev.unknownnova.core.features.combined.RespawnHistory history,dev.unknownnova.core.features.combined.RespawnHistory.Review plan){
+        var rows=new ArrayList<String>();
+        rows.add(switch(plan.action()){case REMOVE->"Genau den erfassten lokalen Versuch entfernen";case CLEAR->"Gesamten erfassten Versuchsverlauf leeren, auch filterverdeckte Einträge";case EXPORT->"Erfasste gefilterte Versuche einmalig in die Zwischenablage kopieren";});
+        rows.add("Erfasste Versuche: "+plan.entries().size());rows.addAll(respawnRows(plan.entries()));
+        if(plan.action()==dev.unknownnova.core.features.combined.RespawnHistory.Action.EXPORT){rows.add("Vollständiger Export (Tabulator als | gezeigt; kein Importformat):");rows.addAll(plan.text().lines().map(line->line.replace("\t"," | ")).toList());}
+        rows.add("Lokale Versuche, keine Serverbestätigungen. Koordinaten sichtbar; fehlende Positionen werden als - exportiert. Nur RAM-Historie: bestehende Tod-/Wegpunkte und Zielwahl, Anfragezähler, Auto-Respawn, Modulstatus, Einstellungen und Profile bleiben unverändert. Jede neue Historienrevision verwirft die Prüfung; kein Undo oder automatisches Speichern.");
+        String action=switch(plan.action()){case REMOVE->"Versuch entfernen";case CLEAR->"Verlauf bestätigen";case EXPORT->"Versuche kopieren";};
+        return new ValueReviewScreen(back,"Nova · Respawn-Verlauf prüfen",rows,"Erfasster Stand · separat bestätigen",action,plan::current,
+            ()->Minecraft.getInstance().level!=null && Minecraft.getInstance().player!=null,()->switch(plan.action()){
+                case REMOVE->history.remove(plan)?"Erfassten Versuch entfernt · Wegpunkte bleiben":"Verlauf geändert · nichts entfernt";
+                case CLEAR->history.clear(plan)?"Nur Versuchsverlauf geleert · Wegpunkte bleiben":"Verlauf geändert · nichts geleert";
+                case EXPORT->{var text=history.export(plan);if(text.isEmpty())yield "Verlauf geändert · nichts kopiert";Minecraft.getInstance().keyboardHandler.setClipboard(text.get());yield "Erfasste Versuche ausdrücklich lokal kopiert";}
+            });
+    }
     List<String> capturedLines(){return source;}
     private int rows(){return Math.max(1,(height-132)/14);}
     private void discard(){live=false;if(confirm!=null)confirm.active=false;}

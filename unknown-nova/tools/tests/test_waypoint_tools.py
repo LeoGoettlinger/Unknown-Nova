@@ -33,7 +33,7 @@ class WaypointToolsContracts(unittest.TestCase):
         for token in ['waypointDerivations();','observed source ABA','Math.floorDiv(x,8)*8','count<=64','threadPlan.apply()','captured owner, no alternate-book apply API']:
             self.assertIn(token,core)
         native=(ROOT/'fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['UNKNOWN_NOVA_WAYPOINT_TOOLS_SCREEN_PASS','testWaypointToolsNoWorld(client)','Stale resized mode widget','forty-nine themed screens']:
+        for token in ['UNKNOWN_NOVA_WAYPOINT_TOOLS_SCREEN_PASS','testWaypointToolsNoWorld(client)','Stale resized mode widget','fifty-one themed screens']:
             self.assertIn(token,native)
         world=(ROOT/'fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['testWaypointTools();','UNKNOWN_NOVA_WAYPOINT_TOOLS_WORLD_PASS','copy preview shows captured source/result without append','derivation review rejects source revision ABA before tick','actual dimension replacement rejects old captured derived append','coordinate derivations never teleport actual player']:
