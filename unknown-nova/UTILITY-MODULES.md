@@ -51,7 +51,7 @@ Disconnect assertions now run after the actual world closes (an older assertion
 was misplaced in an earlier waypoint check), with populated split/FPS caches.
 No physical-focus/input, manufactured-latency, pixel-review or fixed-dimension
 phase execution claim follows from those fixtures. Exact enhancement CI evidence
-will be recorded separately after execution; the run below is historical.
+is recorded below; the original module run is historical.
 
 ## Lifecycle, display and profiles
 
@@ -95,7 +95,24 @@ F1/privacy, disable and actual PLAY-disconnect cleanup. Screenshots are captured
 by the fixture, not assumed visually inspected. Exact CI evidence follows in
 structured provenance; source tests alone are not execution evidence.
 
-## Recorded executable evidence
+## Recorded enhancement evidence
+
+Exact implementation `e729e47b4777bbe145d38530a600d175064be4de`,
+[run51583535652](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51583535652):
+**SUCCESS, all9 selected jobs**. **56908 CombinedContracts /1555 ProfileContracts**
+checks; other8 core suites not rerun. Both26.2/26.3 builds and each**57 native
+screens ×30 software frames /1195 world assertions** passed. Both native Linux
+launcher production-world and offline restart-world named steps passed. The
+separate distribution probe was skipped by impact selection, not a new pass.
+Both enhancement native/world marker lines and overall counts read fully from
+both runtime check annotations; no full-log/pixel screenshot inspection claimed.
+Local**157 source /47 CI-policy /6 launcher release-source** checks passed.
+[Structured enhancement provenance](../provenance/utility-extensions.json).
+Physical focus transitions/high-ping simulation/fixed-dimension optional phase
+execution/cross-OS/GPU/release acceptance are **not** claimed. Pure rules cover
+all32 eligibility combinations, threshold boundaries and signed nominal clocks.
+
+## Historical original-module evidence
 
 Exact implementation `c136bd19f87e41636f53d70f06dbb75f9b88d5dd`,
 [run51579173677](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51579173677):

@@ -1,5 +1,20 @@
 # Unknown Nova
 
+**Neu: sechs Utility-Erweiterungen**, weiter25 Module: optionale Hotbar-/Hauptteil-
+Summen, eigener Bewegungszustand, Menü-/Fokus-Zeitregeln, nominale Weltphase,
+maximal60 FPS-Tickreports mit Min/Mittel/Max und eigene Latenzschwelle. Sieben
+Default-erhaltende Settings, Profilfelder52→**59**, ausschließlich explizite
+geprüfte neue Profilkopie. Keine neuen Gameplay-/Netzwerkaktionen.
+Gemeinsam26.2/26.3 grün: **56.908 Combined-/1.555 Profil-Core-Checks**, beide Builds,
+je **57 native Screens ×30 Softwareframes /1.195 Weltassertions** und beide Linux-
+Launcher-Produktionswelt-/Offline-Neustartpfade.157 Quell-/47 CI-Auswahl-/6 Release-
+Quelltests lokal. Distribution-Probes/andere acht Core-Suiten nicht neu ausgeführt.
+Keine physische/GPU-/Cross-OS-/Releaseabnahme; Projekt unvollständig.
+[Bedienung und Grenzen](unknown-nova/UTILITY-MODULES.md) ·
+[Exakte Belege](provenance/utility-extensions.json).
+
+**Vorheriger Modulblock:**
+
 **Neu: sechs echte eigenständige Utility-Module** – Inventory Summary,
 Keystrokes, Session Timer, World Clock, FPS HUD und Connection HUD. Alle
 standardmäßig aus/Hotkey unbelegt, eigene numerische HUD-Positionswerte,

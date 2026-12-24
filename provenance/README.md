@@ -1,3 +1,46 @@
+# Neuer Sechserblock: Utility-Module gezielt erweitert
+
+Weiter **25 Module**, alle neuen Utility-Module standardmäßig aus / Hotkey unbelegt.
+Dieser Block ergänzt **sechs Verhaltensfunktionen**, keine sechs weiteren IDs:
+
+1. **Inventory Summary:** optionale getrennte Hotbar-/Hauptteil-Summen aus
+   denselben36 eigenen Slotbeobachtungen, keine zusätzlichen Inventarzugriffe.
+2. **Keystrokes:** optionaler echter lokaler Sprint-/Duck-/Bodenzustand getrennt
+   von aktuellen Vanilla-Tastenmappings; keine Eingabesynthese/-aufzeichnung.
+3. **Session Timer:** unpausierte Menüs optional ausschließen und/oder Fokus
+   verlangen; bisherige Zählregeln bleiben Standard, keine Aktivitätsüberwachung.
+4. **World Clock:** optionaler nullbasierter nominaler Zyklus/Tick/Tag-Nachtphase;
+   feste Dimensionen verweigern die Phase, keine Licht-/Schlafprognose.
+5. **FPS HUD:** optionale Min/Mittel/Max-Auswertung der letzten maximal60
+   Client-Tickreports; keine60-Frame-/Sekunden-/Frametime- oder1%-Low-Messung.
+   Ungültige Reports altern alte Werte aus; Option/Revision/Disable/Weltgrenze
+   löscht den Ring, einschließlich Aus/Ein-ABA.
+6. **Connection HUD:** optionale inklusive Latenzschwelle0–5000ms,0=aus;
+   unbekannt/negativ bleibt unbekannt, nur eigener empfangener Wert, kein Ping.
+
+**Sieben neue Settings**, alle bisherigen Defaults erhalten. Explizit additive
+Profilfelder **52→59**; alte25-Modul-Profile nur bewusst über geprüfte neue Kopie
+um sieben eingebaute Defaults ergänzen (alte19-Modul-Profile:25 Felder), keine
+Auto-Migration/Aktivierung. Gemeinsame Tests erst nach allen sechs Funktionen.
+Disconnect-Assertions wurden aus einer zu frühen Wegpunktprüfung hinter das
+wirkliche Schließen der Welt verschoben und prüfen nun befüllte Split-/FPS-Caches;
+die frühere Utility-Disconnect-Behauptung ist dadurch für diesen Block präzisiert,
+nicht rückwirkend neu bewiesen. Kein neuer Mixin/Donorimport oder Gameplaypfad.
+
+**Gemeinsam SUCCESS:** [51583535652](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51583535652),
+exakt `e729e47b4777bbe145d38530a600d175064be4de`, alle **neun ausgewählten Jobs**.
+Beide26.2/26.3-Builds, **56.908 Combined-/1.555 Profil-Core-Checks**, je **57 native
+Screens ×30 Softwareframes /1.195 Weltassertions**, beide Linux-Launcher-
+Produktionswelt-/Offline-Neustartpfade. Andere acht Core-Suiten und separate
+Distribution-Probes nicht neu ausgeführt. Beide neuen nativen/Weltmarker und
+Gesamtsummen beider Targets vollständig in Check-Annotationen gelesen; keine
+Volltextlog-/Screenshot-Pixelinspektion. Lokal **157 Quell-/47 CI-Auswahl-/6
+Launcher-Release-Quelltests** bestanden. Kein lokales Java25/Minecraft,
+keine physische/GPU-/Cross-OS-/Releaseabnahme; Gesamtprojekt bleibt unvollständig.
+[Bedienung](../unknown-nova/UTILITY-MODULES.md) · [Exakte Belege](utility-extensions.json).
+
+---
+
 # Aktuell: sechs eigenständige Utility-Module
 
 Auf ausdrücklichen Nutzerwunsch jetzt **echte separat registrierte Module**, nicht
