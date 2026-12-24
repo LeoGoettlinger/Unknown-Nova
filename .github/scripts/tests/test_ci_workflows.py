@@ -12,6 +12,16 @@ def needs(job):
     value=job.get('needs',[])
     return [value] if isinstance(value,str) else value
 class WorkflowContracts(unittest.TestCase):
+    def test_launcher_descriptor_failure_retains_bounded_diagnostics_and_exit_status(self):
+        job=workflow('build.yml')['jobs']['launcher-world']
+        step=next(s for s in job['steps'] if s.get('name','').startswith('Prepare unpublished descriptor'))
+        command=step['run']
+        for token in ['if python3 launcher/tools/build-release.py', 'code=$?', 'exit "$code"', '[-12000:]', 'range(0,len(text),3000)', "replace('%','%25')", '::error::Unpublished descriptor preparation failed:']:
+            self.assertIn(token,command)
+        self.assertNotIn('continue-on-error',step)
+        artifact=next(s for s in job['steps'] if s.get('uses','').startswith('actions/upload-artifact'))
+        self.assertIn('nova-descriptor.log',artifact['with']['path'])
+
     def test_all_dependencies_exist_and_need_outputs_are_declared_and_direct(self):
         for filename in ['build.yml','launcher.yml']:
             jobs=workflow(filename)['jobs']

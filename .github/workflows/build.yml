@@ -279,8 +279,24 @@ jobs:
         run: |
           set -euo pipefail
           mapfile -t clients < <(find "$RUNNER_TEMP/nova-real-client" -name '*.jar' ! -name '*-sources.jar')
-          test "${#clients[@]}" = 1
-          python3 launcher/tools/build-release.py --client "${clients[0]}" --out "$RUNNER_TEMP/nova-real-bundle" --target '${{ matrix.target }}' --version '0.2.0-ci.${{ github.run_id }}.mc${{ matrix.target }}' --sequence '${{ github.run_number }}'
+          if [ "${#clients[@]}" != 1 ]; then
+            echo "::error::Expected one default production client JAR, found ${#clients[@]} (sources excluded)"
+            exit 1
+          fi
+          log="$RUNNER_TEMP/nova-descriptor.log"
+          if python3 launcher/tools/build-release.py --client "${clients[0]}" --out "$RUNNER_TEMP/nova-real-bundle" --target '${{ matrix.target }}' --version '0.2.0-ci.${{ github.run_id }}.mc${{ matrix.target }}' --sequence '${{ github.run_number }}' > "$log" 2>&1; then
+            cat "$log"
+          else
+            code=$?
+            python3 - "$log" <<'PYTHON'
+          import pathlib, sys
+          text=pathlib.Path(sys.argv[1]).read_text(errors='replace')[-12000:]
+          for start in range(0,len(text),3000):
+              part=text[start:start+3000].replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+              print('::error::Unpublished descriptor preparation failed: '+part)
+          PYTHON
+            exit "$code"
+          fi
       - name: Build real native DEBUG launcher with distribution probe (not a release)
         working-directory: launcher
         run: |
@@ -318,4 +334,5 @@ jobs:
             ${{ runner.temp }}/nova-launcher-world/**/instances/default/screenshots/*.png
             launcher/cargo-output.log
             unknown-nova/ci-command.log
+            ${{ runner.temp }}/nova-descriptor.log
           if-no-files-found: warn

@@ -69,7 +69,8 @@ class PassiveDisplayOptionsContracts(unittest.TestCase):
         for marker in ['PASSIVE_STATUS', 'CHUNK_DETAILS', 'TNT_PROXIMITY', 'BREAK_TARGET_DETAILS']:
             self.assertIn('UNKNOWN_NOVA_' + marker + '_WORLD_PASS', world)
         for token in ['testPassiveStatusOptions();', 'actual passive six-field upgrade saves built-in defaults',
-                      'effect clear @a minecraft:weakness', 'effect clear @a minecraft:glowing',
+                      'passiveDisplayCoverage==127', 'UNKNOWN_NOVA_PASSIVE_DISPLAY_OPTIONS_WORLD_PASS', 'empty category retains explicit label',
+                      'effect clear @a minecraft:weakness', 'removeEffect(net.minecraft.world.effect.MobEffects.GLOWING)',
                       'proximity reuses bounded sample, no second scan', 'zero health warning leaves ordinary row']:
             self.assertIn(token, world)
         helper = world.split('private void testPassiveStatusOptions()', 1)[1].split('private void testEquipmentAndUrgency()', 1)[0]
