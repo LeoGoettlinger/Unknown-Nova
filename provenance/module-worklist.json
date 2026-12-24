@@ -393,5 +393,30 @@
     "guards": "Seven settings preserve previous defaults; default-off/unbound modules unchanged. Exact allowlisted explicit new-copy profile upgrade only, built-in defaults, no activation. All samples reset at disable/world boundary; no gameplay writes/network requests/physical-input or frametime claims.",
     "validation": "Exact implementation e729e47b4777bbe145d38530a600d175064be4de/run51583535652SUCCESS, all9selected;56908Combined/1555Profile, each57native x30frames/1195world, both launcher production/offline paths; distribution skipped.157source/47CIpolicy/6release-source local.",
     "proof": "utility-extensions.json"
+  },
+  "utility_layout": {
+    "added_card_ids": [
+      "inventory-summary",
+      "keystrokes",
+      "session-timer",
+      "world-clock",
+      "fps-hud",
+      "connection-hud"
+    ],
+    "previous_editor_card_count": 6,
+    "editor_card_count": 12,
+    "canonical_module_count": 25,
+    "known_additive_fields": 59,
+    "new_profile_fields": [],
+    "operations": [
+      "Inventory Summary layout with optional9/27 sample breakdown",
+      "Keystrokes layout with optional separate sample player-state row",
+      "Session Timer layout with sample menu/focus policy disclosure",
+      "World Clock layout with optional nominal cycle/phase sample rows",
+      "FPS HUD layout with optional60-report statistics sample rows",
+      "Connection HUD layout with inclusive150ms sample warning based on configured threshold"
+    ],
+    "guards": "Same existing numeric position settings, shared clipped wide renderer, local pending drag/nudge/grid/card snapping/undo. Selected presentation revision and selected X/Y revisions reject intervening/ABA changes; snapping freezes all12 target position/presentation revisions. No live telemetry/activation/auto-save/new schema. Representative MUSTER bounds are not exact live widths or collision avoidance.",
+    "validation": "Pending combined exact CI for the six-card integration batch."
   }
 }

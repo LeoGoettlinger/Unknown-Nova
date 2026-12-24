@@ -434,6 +434,47 @@ public final class FoundationSmoke implements ClientModInitializer {
         if(found.size()!=3 || !java.util.Arrays.equals(before,nova.profileFeatures().snapshot()) || modules.state("amethyst-scanner")!=ModuleRegistry.State.DISABLED || nova.observationFeatures().result()!=null)throw new IllegalStateException("Paged Block ESP selectors inaccessible/default-on or activated scanner");
         System.out.println("UNKNOWN_NOVA_BLOCK_ESP_SCREEN_PASS: three default-off selectors reached through native settings paging, toggled and restored; seven list groups; original single scanner/renderer/registry identity, no-world no sampling or activation");
     }
+    private void selectHud(HudLayoutScreen editor,String id){
+        for(int i=0;i<HudLayoutScreen.IDS.size() && !editor.selectedId().equals(id);i++){
+            var title=modules.definitions().stream().filter(d->d.id().equals(editor.selectedId())).findFirst().orElseThrow().title();press(editor,"Anzeige: "+title);
+        }
+        if(!editor.selectedId().equals(id))throw new IllegalStateException("Utility HUD selector unreachable");
+    }
+    private void testUtilityHudLayout(net.minecraft.client.Minecraft client)throws Exception{
+        stage="six-utility-layout-native-geometry-and-revisions";byte[] initial=nova.profileFeatures().snapshot();
+        String[] keys={"slot-breakdown","movement-state","count-menus","cycle-details","statistics","warning-ms"};
+        try{
+            var editor=new HudLayoutScreen(workspace,modules);client.gui.setScreen(editor);editor.resize(960,540);
+            for(int i=0;i<UtilityHudModules.IDS.size();i++){
+                String id=UtilityHudModules.IDS.get(i);selectHud(editor,id);setSetting(id,"hud-x",37.7d);setSetting(id,"hud-y",62.3d);
+                var sample=editor.sampleLines(id);if(!sample.getFirst().contains("MUSTER"))throw new IllegalStateException("Utility preview lacks sample disclosure");
+                var bounds=editor.selectedBounds();if(bounds.width()!=Math.min(960,HudCards.width(client.font,sample,true)) || bounds.height()!=HudCards.height(sample))throw new IllegalStateException("Utility preview shared geometry mismatch");
+                var b=editor.selectedBounds();double x=b.x()+10,y=b.y()+10;
+                if(!editor.mouseClicked(pointer(x,y,0),false) || !editor.mouseDragged(pointer(x+35,y+25,0),35,25))throw new IllegalStateException("Utility deferred gesture missing");
+                if(i==5)setSetting(id,keys[i],150);else setSetting(id,keys[i],i!=2);
+                if(editor.mouseReleased(pointer(x+35,y+25,0)))throw new IllegalStateException("Utility presentation change failed to cancel pending drag");
+                var expanded=editor.sampleLines(id);if(expanded.equals(sample))throw new IllegalStateException("Utility option not reflected in sample");
+                if(i==5)setSetting(id,keys[i],0);else setSetting(id,keys[i],i==2);
+                // ABA changes are rejected even when dimensions and content return to the original.
+                b=editor.selectedBounds();x=b.x()+10;y=b.y()+10;editor.mouseClicked(pointer(x,y,0),false);editor.mouseDragged(pointer(x+35,y+25,0),35,25);
+                if(i==5){setSetting(id,keys[i],150);setSetting(id,keys[i],0);}else{setSetting(id,keys[i],i!=2);setSetting(id,keys[i],i==2);}
+                byte[] before=nova.profileFeatures().snapshot();if(editor.mouseReleased(pointer(x+35,y+25,0)) || !java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("Utility presentation ABA overwrote profile");
+                b=editor.selectedBounds();x=b.x()+10;y=b.y()+10;editor.mouseClicked(pointer(x,y,0),false);editor.mouseDragged(pointer(x+35,y+25,0),35,25);setSetting(id,"hud-x",50d);setSetting(id,"hud-x",37.7d);
+                if(editor.mouseReleased(pointer(x+35,y+25,0)) || !java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("Utility position ABA overwrote pending drag");
+            }
+            // Snapping uses all twelve representative cards; target option/position ABA cancels.
+            selectHud(editor,"session-timer");press(editor,"Karten: AUS");
+            for(boolean position:new boolean[]{false,true}){
+                var b=editor.selectedBounds();double x=b.x()+10,y=b.y()+10;editor.mouseClicked(pointer(x,y,0),false);editor.mouseDragged(pointer(x+25,y+25,0),25,25);
+                if(position){setSetting("inventory-summary","hud-x",50d);setSetting("inventory-summary","hud-x",37.7d);}else{setSetting("inventory-summary","slot-breakdown",true);setSetting("inventory-summary","slot-breakdown",false);}
+                byte[] before=nova.profileFeatures().snapshot();if(editor.mouseReleased(pointer(x+25,y+25,0)) || editor.guideX()!=null || !java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("Other utility anchor ABA overwrote frozen gesture");
+            }
+            for(int width:new int[]{320,640,960}){editor.resize(width,width*3/4);for(String id:UtilityHudModules.IDS){var b=editor.cardBounds(id);if(b.x()<0 || b.y()<0 || b.x()+b.width()>editor.width || b.y()+b.height()>editor.height)throw new IllegalStateException("Utility sample bounds escape viewport");}}
+            for(String id:UtilityHudModules.IDS)if(modules.state(id)!=ModuleRegistry.State.DISABLED || !nova.utilityHudFeatures().lines(id).isEmpty())throw new IllegalStateException("Utility layout sampled or activated runtime");
+            if(nova.utilityHudFeatures().inventoryReads()!=0 || nova.utilityHudFeatures().fpsObservations()!=0)throw new IllegalStateException("Utility preview collected live data");
+            System.out.println("UNKNOWN_NOVA_UTILITY_LAYOUT_SCREEN_PASS: all six new utility cards in12-card editor, option-aware immutable MUSTER content/shared clipped geometry, selected option and position ABA plus other-anchor geometry/position ABA cancellation,320/640/960 bounds; existing all12 native click/drag/nudge/undo/Back/resize coverage, no runtime reads/activation or pixel/physical proof");
+        }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
+    }
     private void testHudLayout(net.minecraft.client.Minecraft client)throws Exception{
         stage="multi-hud-native-gesture-transactions";
         byte[] initial=nova.profileFeatures().snapshot();
@@ -471,9 +512,9 @@ public final class FoundationSmoke implements ClientModInitializer {
                 press(editor,"Anzeige: "+title);
                 if(!java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("HUD selection switch committed pending gesture");
             }
-            if(HudLayoutScreen.IDS.size()!=6 || !HudLayoutScreen.IDS.containsAll(List.of("progress-timers","sound-detector")))throw new IllegalStateException("Six-card integration missing");
+            if(HudLayoutScreen.IDS.size()!=12 || !HudLayoutScreen.IDS.containsAll(List.of("progress-timers","sound-detector")))throw new IllegalStateException("Twelve-card integration missing");
             for(String id:IDS)if(modules.state(id)!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("HUD editor enabled module");
-            System.out.println("UNKNOWN_NOVA_HUD_LAYOUT_SCREEN_PASS: six sample cards, workspace navigation, actual native click/drag/release/buttons, no pending profile writes, bounded release/undo, resize and Back cancellation; no activation, synthetic input not physical/pixel acceptance");
+            System.out.println("UNKNOWN_NOVA_HUD_LAYOUT_SCREEN_PASS: twelve sample cards, workspace navigation, actual native click/drag/release/buttons, no pending profile writes, bounded release/undo, resize and Back cancellation; no activation, synthetic input not physical/pixel acceptance");
         }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
     }
     private void testHudAlignment(net.minecraft.client.Minecraft client)throws Exception{
@@ -672,7 +713,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();
                     screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);phase++;
                 }else if(phase==26){
-                    testHudLayout(client);testHudAlignment(client);
+                    testHudLayout(client);testHudAlignment(client);testUtilityHudLayout(client);
                     stage="multi-hud-layout-sample-render";screen=new HudLayoutScreen(workspace,modules);client.gui.setScreen(screen);phase++;
                 }else if(phase==27){
                     stage="waypoint-no-world-navigation-and-screen";

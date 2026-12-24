@@ -29,7 +29,7 @@ class UnifiedHudContracts(unittest.TestCase):
     def test_native_and_shared_world_verify_both_new_cards_and_real_adapters(self):
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
-        for token in ['HudLayoutScreen.IDS.size()!=6','Progress cancellation overwrote external position edits','Native drag must clamp preview without pending setting writes']:
+        for token in ['HudLayoutScreen.IDS.size()!=12','Progress cancellation overwrote external position edits','Native drag must clamp preview without pending setting writes']:
             self.assertIn(token,native)
         for token in ['UNKNOWN_NOVA_UNIFIED_HUD_WORLD_PASS','actual progress renderer reads shared-editor','actual received-sound renderer reads shared-editor','six-card sample drawing never restarts','six-card pending drag never touches']:
             self.assertIn(token,world)

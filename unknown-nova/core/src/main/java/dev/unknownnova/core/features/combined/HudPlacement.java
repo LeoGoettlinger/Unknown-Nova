@@ -14,6 +14,7 @@ public final class HudPlacement {
     private Double guideX,guideY;
     public Double guideX(){return guideX;}public Double guideY(){return guideY;}
     private int width,height;
+    private long startXRevision,startYRevision;
     private double startX,startY,nextX,nextY,offsetX,offsetY,pointerX,pointerY;
     public HudPlacement(Setting<Double> x,Setting<Double> y,int cardWidth,int cardHeight){
         this.x=Objects.requireNonNull(x);this.y=Objects.requireNonNull(y);
@@ -29,13 +30,13 @@ public final class HudPlacement {
         finite(mouseX,mouseY);if(active)return false;
         var bounds=layout(width,height);
         if(mouseX<bounds.x() || mouseY<bounds.y() || mouseX>=bounds.x()+bounds.width() || mouseY>=bounds.y()+bounds.height())return false;
-        this.width=width;this.height=height;startX=nextX=x.value();startY=nextY=y.value();
+        this.width=width;this.height=height;startXRevision=x.revision();startYRevision=y.revision();startX=nextX=x.value();startY=nextY=y.value();
         offsetX=mouseX-bounds.x();offsetY=mouseY-bounds.y();pointerX=mouseX;pointerY=mouseY;moved=false;guideX=guideY=null;active=true;return true;
     }
     public boolean move(int width,int height,double mouseX,double mouseY,boolean snap){return move(width,height,mouseX,mouseY,snap,0,List.of());}
     public boolean move(int width,int height,double mouseX,double mouseY,boolean snap,int grid,List<HudRules.Panel> others){
         if(!active)return false;
-        if(width!=this.width || height!=this.height || !Objects.equals(x.value(),startX) || !Objects.equals(y.value(),startY)){cancel();return false;}
+        if(width!=this.width || height!=this.height || x.revision()!=startXRevision || y.revision()!=startYRevision || !Objects.equals(x.value(),startX) || !Objects.equals(y.value(),startY)){cancel();return false;}
         finite(mouseX,mouseY);moved|=mouseX!=pointerX || mouseY!=pointerY;
         if(moved){
             var initial=HudRules.panel(width,height,cardWidth,cardHeight,startX,startY);

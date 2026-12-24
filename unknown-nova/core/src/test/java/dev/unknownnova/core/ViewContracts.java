@@ -4,6 +4,7 @@ import dev.unknownnova.core.features.combined.ViewRules;
 import dev.unknownnova.core.features.combined.ZoomTransition;
 import dev.unknownnova.core.features.combined.HudRules;
 import dev.unknownnova.core.features.combined.HudPlacement;
+import dev.unknownnova.core.features.combined.UtilityHudPreview;
 import dev.unknownnova.core.features.combined.WaypointBook;
 import dev.unknownnova.core.features.combined.WaypointExchange;
 import dev.unknownnova.core.features.combined.WaypointDerivations;
@@ -232,7 +233,37 @@ public final class ViewContracts {
         var left=new WaypointBook();var right=new WaypointBook();var a=left.add("A","minecraft:overworld",0,0,0);right.add("B","minecraft:overworld",1,1,1);
         check(WaypointDerivations.copy(left,a.id(),"Own").apply() && left.points().size()==2 && right.points().size()==1); // captured owner, no alternate-book apply API
     }
+    private static void utilityPreviews(){
+        check(UtilityHudPreview.IDS.equals(List.of("inventory-summary","keystrokes","session-timer","world-clock","fps-hud","connection-hud")));
+        try{UtilityHudPreview.IDS.clear();throw new AssertionError("Mutable preview IDs");}catch(UnsupportedOperationException expected){checks++;}
+        for(int mask=0;mask<64;mask++)for(int threshold:new int[]{0,1,149,150,151,5000}){
+            var options=new UtilityHudPreview.Options((mask&1)!=0,(mask&2)!=0,(mask&4)!=0,(mask&8)!=0,(mask&16)!=0,(mask&32)!=0,threshold);
+            for(String id:UtilityHudPreview.IDS){
+                var lines=UtilityHudPreview.lines(id,options);check(lines.equals(UtilityHudPreview.lines(id,options)) && lines.getFirst().contains("MUSTER"));
+                check(lines.size()==switch(id){case "inventory-summary"->options.slotBreakdown()?5:3;case "keystrokes"->options.movementState()?5:4;case "session-timer"->3;case "world-clock"->options.cycleDetails()?5:3;case "fps-hud"->options.statistics()?5:3;default->threshold>0 && threshold<=150?4:3;});
+                check(lines.stream().allMatch(line->!line.isBlank() && line.length()<100 && line.chars().noneMatch(Character::isISOControl)));
+                try{lines.add("not a sample");throw new AssertionError("Mutable sample");}catch(UnsupportedOperationException expected){checks++;}
+            }
+            var connection=UtilityHudPreview.lines("connection-hud",options);check(connection.get(1).startsWith("! ")==(threshold>0 && threshold<=150));
+            var timer=UtilityHudPreview.lines("session-timer",options);check(timer.get(2).contains(options.countMenus()?"mitzählen":"auslassen") && timer.get(2).contains(options.onlyFocused()?"nötig":"optional"));
+        }
+        bad(()->new UtilityHudPreview.Options(false,false,true,false,false,false,-1));bad(()->new UtilityHudPreview.Options(false,false,true,false,false,false,5001));
+        bad(()->UtilityHudPreview.lines(null,UtilityHudPreview.DEFAULT));bad(()->UtilityHudPreview.lines("fps-hud",null));bad(()->UtilityHudPreview.lines("unknown",UtilityHudPreview.DEFAULT));
+        // A sample option change cannot mutate an already captured immutable row list.
+        var basic=UtilityHudPreview.lines("inventory-summary",UtilityHudPreview.DEFAULT);
+        var detailed=UtilityHudPreview.lines("inventory-summary",new UtilityHudPreview.Options(true,false,true,false,false,false,0));check(basic.size()==3 && detailed.size()==5);
+        for(int axis=0;axis<2;axis++)for(boolean changeBack:new boolean[]{false,true}){
+            var x=Setting.decimal("x","X",37.7,0,100);var y=Setting.decimal("y","Y",62.3,0,100);var placement=new HudPlacement(x,y,240,68);var b=placement.layout(960,540);
+            check(placement.begin(960,540,b.x()+10,b.y()+10));check(placement.move(960,540,600,300,false));
+            var changed=axis==0?x:y;double initial=changed.value();changed.set(50d);if(changeBack)changed.set(initial);
+            double beforeX=x.value(),beforeY=y.value();check(!placement.finish(960,540,700,400,false) && !placement.active() && x.value()==beforeX && y.value()==beforeY);
+        }
+        // Same-value validation is not a change: exact click/drag/commit remains usable.
+        var x=Setting.decimal("x","X",37.7,0,100);var y=Setting.decimal("y","Y",62.3,0,100);var p=new HudPlacement(x,y,240,68);var b=p.layout(960,540);
+        check(p.begin(960,540,b.x()+10,b.y()+10));x.set(x.value());y.set(y.value());check(p.finish(960,540,b.x()+10,b.y()+10,false) && x.value()==37.7 && y.value()==62.3);
+    }
     public static void main(String[] args)throws Exception{
+        utilityPreviews();
         diagnosticPolicies();gameplayDisplays();
         observedWaypoints();
         waypointManagement();waypointExchanges();waypointDerivations();

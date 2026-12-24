@@ -988,6 +988,49 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
         });
         System.out.println("UNKNOWN_NOVA_RESPAWN_HISTORY_TOOLS_WORLD_PASS: six native tools over three real gated attempts/default-off/created/full-book-skipped snapshots, normalized composed search/outcome/missing-position filters, full frozen details, exact separately reviewed one-shot filtered export, captured removal/revision invalidation, hidden-entry confirmed clear preserving death waypoints/selection/profile/request count/module; resize/back/stale widget guards, no fabricated attempts/server-ack or physical input claim");
     }
+    private void testUtilityHudLayoutWorld(){
+        stage="six-utility-layout-live-placement-and-isolation";var utilities=nova.utilityHudFeatures();
+        byte[] original=context.computeOnClient(client->nova.profileFeatures().snapshot());var values=dev.unknownnova.core.profiles.ProfileCodec.decode(original);
+        String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());int requests=context.computeOnClient(client->nova.utilityFeatures().respawnRequests());
+        var states=context.computeOnClient(client->modules().definitions().stream().map(d->modules().state(d.id())).toList());
+        try{
+            context.setScreen(()->new HudLayoutScreen(new NovaScreen(modules(),nova.timerFeature(),nova.profileFeatures()),modules()));context.clickScreenButton("Raster: AUS");
+            for(String id:UtilityHudModules.IDS){
+                context.runOnClient(client->{
+                    var editor=(HudLayoutScreen)client.gui.screen();
+                    for(int i=0;i<HudLayoutScreen.IDS.size() && !editor.selectedId().equals(id);i++){
+                        String selected=editor.selectedId();String title=modules().definitions().stream().filter(d->d.id().equals(selected)).findFirst().orElseThrow().title();clickSessionButton(sessionButton(client,"Anzeige: "+title));
+                    }
+                    check(editor.selectedId().equals(id),"actual twelve-card selector reaches utility: "+id);setting(id,"hud-x",37.7d);setting(id,"hud-y",62.3d);
+                    check(editor.sampleLines(id).getFirst().contains("MUSTER"),"in-world editor remains representative, never masquerades as live telemetry: "+id);
+                });
+                byte[] before=context.computeOnClient(client->nova.profileFeatures().snapshot());
+                context.runOnClient(client->{
+                    var editor=(HudLayoutScreen)client.gui.screen();var b=editor.selectedBounds();double mx=b.x()+10,my=b.y()+10;
+                    var down=new net.minecraft.client.input.MouseButtonEvent(mx,my,new net.minecraft.client.input.MouseButtonInfo(0,0));
+                    var end=new net.minecraft.client.input.MouseButtonEvent(mx+21,my+21,new net.minecraft.client.input.MouseButtonInfo(0,0));
+                    check(editor.mouseClicked(down,false) && editor.mouseDragged(end,21,21),"actual utility card native drag accepted: "+id);
+                    check(java.util.Arrays.equals(before,nova.profileFeatures().snapshot()),"utility sample drag is pending until release: "+id);
+                    check(editor.mouseReleased(end),"utility sample release commits existing position fields: "+id);
+                    check(!java.util.Arrays.equals(before,nova.profileFeatures().snapshot()),"utility release actually changes a bounded percentage: "+id);
+                });
+                context.waitTicks(3);
+                context.runOnClient(client->{
+                    var actual=utilities.panel(id);var definition=modules().definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();
+                    double x=(Double)definition.settings().stream().filter(v->v.id().equals("hud-x")).findFirst().orElseThrow().value(),y=(Double)definition.settings().stream().filter(v->v.id().equals("hud-y")).findFirst().orElseThrow().value();
+                    var expected=dev.unknownnova.core.features.combined.HudRules.panel(client.getWindow().getGuiScaledWidth(),client.getWindow().getGuiScaledHeight(),actual.width(),actual.height(),x,y);
+                    check(actual.equals(expected),"live utility renderer consumes editor percentages using its own content geometry: "+id);
+                    check(modules().state(id)==ModuleRegistry.State.ENABLED,"layout preserves already-active utility: "+id);
+                });
+                context.clickScreenButton("Rückgängig");context.runOnClient(client->check(java.util.Arrays.equals(before,nova.profileFeatures().snapshot()),"utility layout undo restores exact pre-gesture profile bytes: "+id));
+            }
+            context.takeScreenshot("nova-twelve-card-utility-layout");context.setScreen(()->null);context.waitTicks(2);
+            context.runOnClient(client->check(states.equals(modules().definitions().stream().map(d->modules().state(d.id())).toList()) && clipboard.equals(client.keyboardHandler.getClipboard()) && requests==nova.utilityFeatures().respawnRequests(),"six utility layout operations preserve every module state/clipboard/respawn request count"));
+            System.out.println("UNKNOWN_NOVA_UTILITY_LAYOUT_WORLD_PASS: all six utility cards reached through actual12-card selector, native grid drag deferred/committed and exact profile undo, live own-size HUD consumption, all module states/clipboard/request isolation; MUSTER data and software screenshot, no collision/pixel/physical-input claim");
+        }finally{
+            context.setScreen(()->null);context.runOnClient(client->{for(String id:UtilityHudModules.IDS){setting(id,"hud-x",Double.parseDouble(values.get("setting."+id+".hud-x").substring(2)));setting(id,"hud-y",Double.parseDouble(values.get("setting."+id+".hud-y").substring(2)));}check(java.util.Arrays.equals(original,nova.profileFeatures().snapshot()),"utility layout batch restores initial complete profile without activation");});
+        }
+    }
     private void testUtilityExtensions(){
         stage="six-utility-enhancements-live-world";var utilities=nova.utilityHudFeatures();
         try{
@@ -1043,7 +1086,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             });
             context.waitFor(client->utilities.lines("fps-hud").get(1).equals(dev.unknownnova.core.features.combined.UtilityHudRules.fps(client.getFps())));
             context.waitFor(client->{var info=client.getConnection().getPlayerInfo(client.player.getUUID());return utilities.lines("connection-hud").get(1).equals(dev.unknownnova.core.features.combined.UtilityHudRules.latency(info==null?null:info.getLatency()));});
-            testUtilityExtensions();stage="six-new-utility-modules-live-world";
+            testUtilityExtensions();testUtilityHudLayoutWorld();stage="six-new-utility-modules-live-world";
             context.getInput().holdKey(options->options.keySprint);context.waitFor(client->(utilities.keyMask()&64)!=0);
             context.runOnClient(client->check(client.options.keySprint.isDown() && utilities.lines("keystrokes").get(2).contains("Sprint ●"),"keystrokes displays actual synthetic-held Vanilla mapping without creating/releasing it"));
             context.setScreen(()->new NovaScreen(modules(),nova.timerFeature()));context.waitFor(client->utilities.keyMask()==0);context.getInput().releaseKey(options->options.keySprint);context.setScreen(()->null);

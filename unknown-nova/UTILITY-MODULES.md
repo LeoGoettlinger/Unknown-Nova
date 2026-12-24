@@ -15,6 +15,44 @@ favorites, defaults review and explicit profiles apply. No new mixin/dependency.
 | FPS HUD | `fps-hud` | Current Vanilla-reported client FPS.0 is a value; a negative/unavailable report stays unavailable. No frame-time histogram, GPU benchmark, server TPS or performance guarantee. |
 | Connection HUD | `connection-hud` | Received latency from the own PlayerInfo record. Missing/negative is unknown,0 is valid. No probes/packets/IPs/server lists, TPS inference or other players' telemetry. |
 
+## Shared layout editor (current six-card integration batch)
+
+Use `-` → **HUD Layout** or the existing `nova hud` command. **Anzeige:** cycles
+through **12 cards**: the previous six plus Inventory Summary, Keystrokes, Session
+Timer, World Clock, FPS HUD and Connection HUD. Each added card supports existing
+pending drag/release, pixel arrow nudge (Shift10px), center, grid/card snapping,
+viewport clipping and local bounded undo, using the **same** saved numeric X/Y
+settings. No new module/profile keys: still25 modules and59 allowlisted additive
+fields. Opening/editing does not enable anything, save a profile or read telemetry.
+
+All preview headings say **MUSTER**. Samples are deterministic, immutable and
+option-aware: inventory split, local movement state, menu/focus labels, nominal
+cycle, FPS statistics and threshold-based sample latency. The connection sample
+is explicitly150ms, **not your received ping**. Live card widths vary with actual
+values; sample snapping is not collision avoidance or an exact live-size promise.
+F1/privacy continue to apply to live HUD cards, not to this explicit settings
+screen. All12 samples are drawn through the shared clipped renderer; the older
+Progress/Sound special rendering and scale controls remain unchanged.
+
+Unfinished drags are discarded on Back/removal/resize/focus loss/selection/mode
+changes. Selected presentation changes (including change-and-restore/ABA) cancel
+pending placement. Existing X/Y changes now reject ABA in the shared placement
+transaction as well. Card snapping freezes **all12** position/presentation
+revisions and refuses changed-and-restored targets. Undo retains its existing
+value-conflict guard; this batch does **not** claim revision-bound undo or physical
+focus/input proof. Completed edits remain session settings until explicitly saved
+through existing profiles. No automatic layout redistribution or new scale knobs.
+
+All six card integrations are implemented before combined testing. Core tests
+cover every64 presentation-flag combination and sample latency boundary, immutable
+rows and deferred-placement X/Y ABA. Native fixtures extend the existing gesture
+loop to all12 cards and exercise option/position/anchor revisions plus bounded
+geometry at320/640/960. World fixtures drag each new card through the actual
+selector, confirm deferred profile writes, live percentage consumption with live
+content size, exact undo and preserved module states/clipboard/request counts.
+Exact execution evidence for this batch is recorded after CI, not inferred from
+source contracts or historical runs below.
+
 ## Six behavioral enhancements (current batch)
 
 These improve the same six modules: the registry remains **25**, not31. Use each
@@ -59,7 +97,7 @@ is recorded below; the original module run is historical.
   Nova HUD privacy gate. Disabled/no-world data is empty; actual world/connection
   transitions disable the modules and clear snapshots/session time.
 - Positions are edited in the existing numeric settings editor. These six cards
-  are **not** added to the older six-card drag-layout editor in this batch.
+  are **now included** in the shared12-card drag-layout editor (see current batch).
   If several chosen cards overlap on a small viewport, adjust their positions or
   enable fewer cards. Clipping is not a claim of pixel/layout approval.
 - Inventory is read-only; the key display never sets/releases a mapping. No

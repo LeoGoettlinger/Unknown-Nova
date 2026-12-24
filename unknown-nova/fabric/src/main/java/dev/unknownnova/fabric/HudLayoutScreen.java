@@ -4,6 +4,7 @@ import dev.unknownnova.core.*;
 import dev.unknownnova.core.features.timers.ProgressStyle;
 import dev.unknownnova.core.features.combined.HudPlacement;
 import dev.unknownnova.core.features.combined.HudRules;
+import dev.unknownnova.core.features.combined.UtilityHudPreview;
 import java.util.*;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -17,13 +18,13 @@ import net.minecraft.network.chat.Component;
  * touch settings. Back/Escape/removal/resize/focus loss/selection change discard the pending gesture.
  */
 final class HudLayoutScreen extends Screen {
-    static final List<String> IDS=List.of("world-info","status-hud","tnt-timer","break-progress","progress-timers","sound-detector");
+    static final List<String> IDS=java.util.stream.Stream.concat(List.of("world-info","status-hud","tnt-timer","break-progress","progress-timers","sound-detector").stream(),UtilityHudPreview.IDS.stream()).toList();
     private final Screen back;
     private final List<Card> cards;
     private final Deque<Change> undo=new ArrayDeque<>();
     private int selected;
     private String notice="Musterwerte · keine Aktivierung · Profile separat speichern";
-    private record Card(String id,String title,Setting<Double> x,Setting<Double> y,List<String> sample,Setting<Integer> scale,Setting<Integer> palette,Setting<Integer> opacity){}
+    private record Card(String id,String title,Setting<Double> x,Setting<Double> y,List<String> sample,Setting<Integer> scale,Setting<Integer> palette,Setting<Integer> opacity,List<Setting<?>> presentation){}
     private record Change(Card card,double beforeX,double beforeY,double afterX,double afterY){}
     private Button selector;
     private HudPlacement drag;
@@ -33,8 +34,15 @@ final class HudLayoutScreen extends Screen {
     private List<HudRules.Panel> otherBounds(){var result=new ArrayList<HudRules.Panel>();for(var c:cards)if(c!=card())result.add(placement(c).layout(width,height));return List.copyOf(result);}
     private List<Long> anchorScaleRevisions=List.of();
     private List<Long> scaleRevisions(){return cards.stream().map(c->c.scale==null?-1L:c.scale.revision()).toList();}
+    private List<Long> selectedPresentation=List.of();
+    private List<List<Long>> anchorRevisions=List.of();
+    private static List<Long> revisions(Card c){return c.presentation.stream().map(Setting::revision).toList();}
+    private List<List<Long>> geometryRevisions(){return cards.stream().map(c->{var r=new ArrayList<Long>();r.add(c.x.revision());r.add(c.y.revision());r.addAll(revisions(c));return List.copyOf(r);}).toList();}
     private long dragScaleRevision=-1;
-    private boolean stableTargets(){if(drag!=null && card().scale!=null && card().scale.revision()!=dragScaleRevision){cancel();notice="HUD-Größe verändert · Bewegung verworfen";return false;}if(cardSnap && (!anchors.equals(otherBounds()) || !anchorScaleRevisions.equals(scaleRevisions()))){cancel();notice="Andere Karte verändert · Bewegung verworfen";return false;}return true;}
+    private boolean stableTargets(){
+        if(drag!=null && !selectedPresentation.equals(revisions(card()))){cancel();notice="Karteneinstellungen verändert · Bewegung verworfen";return false;}
+        if(cardSnap && drag!=null && !anchorRevisions.equals(geometryRevisions())){cancel();notice="Kartenrevision verändert · Bewegung verworfen";return false;}
+        if(drag!=null && card().scale!=null && card().scale.revision()!=dragScaleRevision){cancel();notice="HUD-Größe verändert · Bewegung verworfen";return false;}if(cardSnap && (!anchors.equals(otherBounds()) || !anchorScaleRevisions.equals(scaleRevisions()))){cancel();notice="Andere Karte verändert · Bewegung verworfen";return false;}return true;}
     Double guideX(){return drag==null?null:drag.guideX();}Double guideY(){return drag==null?null:drag.guideY();}
     private double beforeX,beforeY;
     @SuppressWarnings("unchecked")
@@ -60,24 +68,34 @@ final class HudLayoutScreen extends Screen {
                 case "sound-detector"->List.of("NOVA / SOUND · MUSTER","minecraft:block.chest.open","12 m · rechts · 128 64 -32");
                 default->List.of("NOVA / ABBAU · MUSTER","40–49 % · lokal");
             };
-            result.add(new Card(id,d.title(),position(d,id.equals("sound-detector")?"x-percent":"hud-x"),position(d,id.equals("sound-detector")?"y-percent":"hud-y"),sample,id.equals("progress-timers")?appearance(d,"hud-scale"):null,id.equals("progress-timers")?appearance(d,"hud-palette"):null,id.equals("progress-timers")?appearance(d,"hud-opacity"):null));
+            result.add(new Card(id,d.title(),position(d,id.equals("sound-detector")?"x-percent":"hud-x"),position(d,id.equals("sound-detector")?"y-percent":"hud-y"),sample,id.equals("progress-timers")?appearance(d,"hud-scale"):null,id.equals("progress-timers")?appearance(d,"hud-palette"):null,id.equals("progress-timers")?appearance(d,"hud-opacity"):null,d.settings().stream().filter(v->!v.id().equals("hud-x") && !v.id().equals("hud-y") && !v.id().equals("x-percent") && !v.id().equals("y-percent")).toList()));
         }
         cards=List.copyOf(result);
     }
     private Card card(){return cards.get(selected);}
+    private static boolean flag(Card c,String id,boolean fallback){return c.presentation.stream().filter(s->s.id().equals(id)).map(s->(Boolean)s.value()).findFirst().orElse(fallback);}
+    private static int number(Card c,String id,int fallback){return c.presentation.stream().filter(s->s.id().equals(id)).map(s->(Integer)s.value()).findFirst().orElse(fallback);}
+    private static boolean utility(Card c){return UtilityHudPreview.IDS.contains(c.id);}
+    private static List<String> sample(Card c){
+        if(!utility(c))return c.sample;
+        return UtilityHudPreview.lines(c.id,new UtilityHudPreview.Options(flag(c,"slot-breakdown",false),flag(c,"movement-state",false),flag(c,"count-menus",true),flag(c,"only-focused",false),flag(c,"cycle-details",false),flag(c,"statistics",false),number(c,"warning-ms",0)));
+    }
+    List<String> sampleLines(String id){return sample(cards.stream().filter(c->c.id.equals(id)).findFirst().orElseThrow());}
+    String selectedId(){return card().id;}
+    private static boolean wide(Card c){return c.id.equals("world-info") || utility(c);}
     private HudPlacement placement(Card c){
-        int w=c.id.equals("progress-timers")?style(c).width():c.id.equals("sound-detector")?320:HudCards.width(font,c.sample,c.id.equals("world-info"));
-        int h=c.id.equals("progress-timers")?style(c).height():HudCards.height(c.sample);
+        int w=c.id.equals("progress-timers")?style(c).width():c.id.equals("sound-detector")?320:HudCards.width(font,sample(c),wide(c));
+        int h=c.id.equals("progress-timers")?style(c).height():HudCards.height(sample(c));
         return new HudPlacement(c.x,c.y,w,h);
     }
     private void draw(GuiGraphicsExtractor g,Card c,HudRules.Panel b){
         if(c.id.equals("progress-timers"))TimerHud.drawSample(g,new dev.unknownnova.core.features.timers.ProgressMilestones.Bounds(b.x(),b.y(),b.width(),b.height()),style(c));
-        else HudCards.draw(g,font,b,c.sample,c.id.equals("world-info"));
+        else HudCards.draw(g,font,b,sample(c),wide(c));
     }
     private HudRules.Panel bounds(Card c){return c==card() && drag!=null?drag.layout(width,height):placement(c).layout(width,height);}
     HudRules.Panel selectedBounds(){return bounds(card());}
     HudRules.Panel cardBounds(String id){return bounds(cards.stream().filter(c->c.id.equals(id)).findFirst().orElseThrow());}
-    private void cancel(){if(drag!=null)drag.cancel();drag=null;dragScaleRevision=-1;anchors=List.of();anchorScaleRevisions=List.of();}
+    private void cancel(){if(drag!=null)drag.cancel();drag=null;dragScaleRevision=-1;anchors=List.of();anchorScaleRevisions=List.of();selectedPresentation=List.of();anchorRevisions=List.of();}
     @Override protected void init(){
         cancel();int buttonWidth=Math.max(1,Math.min(148,(width-20)/2));
         selector=addRenderableWidget(Button.builder(Component.literal("Anzeige: "+card().title),b->{cancel();selected=(selected+1)%cards.size();rebuildWidgets();}).bounds(6,6,buttonWidth,20).build());
@@ -110,7 +128,7 @@ final class HudLayoutScreen extends Screen {
         var order=new ArrayList<Integer>();order.add(selected);for(int i=cards.size()-1;i>=0;i--)if(i!=selected)order.add(i);
         for(int index:order){
             var c=cards.get(index);var candidate=placement(c);
-            if(candidate.begin(width,height,event.x(),event.y())){selected=index;selector.setMessage(Component.literal("Anzeige: "+c.title));beforeX=c.x.value();beforeY=c.y.value();drag=candidate;dragScaleRevision=c.scale==null?-1:c.scale.revision();anchors=cardSnap?otherBounds():List.of();anchorScaleRevisions=cardSnap?scaleRevisions():List.of();return true;}
+            if(candidate.begin(width,height,event.x(),event.y())){selected=index;selector.setMessage(Component.literal("Anzeige: "+c.title));beforeX=c.x.value();beforeY=c.y.value();drag=candidate;selectedPresentation=revisions(c);anchorRevisions=cardSnap?geometryRevisions():List.of();dragScaleRevision=c.scale==null?-1:c.scale.revision();anchors=cardSnap?otherBounds():List.of();anchorScaleRevisions=cardSnap?scaleRevisions():List.of();return true;}
         }
         return false;
     }
