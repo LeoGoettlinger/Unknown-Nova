@@ -198,16 +198,33 @@ public final class FoundationSmoke implements ClientModInitializer {
         var old=button(screen,"Details");screen.resize(320,240);old.onPress(pointer(0,0,0));if(client.gui.screen()!=screen)throw new IllegalStateException("Stale resized attempt row callback");
         System.out.println("UNKNOWN_NOVA_RESPAWN_HISTORY_TOOLS_SCREEN_PASS: six native tools on isolated explicitly synthetic attempt records, normalized multiword and outcome/missing-position composition, no-world disabled export/destruction/copy/handoff, stale resize callback and320x240 controls; frozen missing-position detail extraction follows, not real deaths or physical input proof");return screen;
     }
+    private void testUtilityExtensionControls(net.minecraft.client.Minecraft client){
+        stage="six-utility-module-extension-controls";byte[] initial=nova.profileFeatures().snapshot();var original=client.gui.screen();
+        record Toggle(String module,String key,String title,boolean initial){}
+        var controls=List.of(new Toggle("inventory-summary","slot-breakdown","Hotbar/Hauptinventar aufschlüsseln",false),new Toggle("keystrokes","movement-state","Lokalen Spielerzustand anzeigen",false),new Toggle("session-timer","count-menus","Unpausierte Menüs mitzählen",true),new Toggle("session-timer","only-focused","Zeit nur bei Fensterfokus zählen",false),new Toggle("world-clock","cycle-details","Nominalen Weltzyklus anzeigen",false),new Toggle("fps-hud","statistics","Letzte FPS-Tickreports auswerten",false));
+        try{
+            for(var control:controls){var definition=modules.definitions().stream().filter(d->d.id().equals(control.module())).findFirst().orElseThrow();var editor=ModuleSettingsScreen.reveal(workspace,modules,definition,control.key(),null,null);client.gui.setScreen(editor);editor.resize(320,240);
+                press(editor,control.title()+": "+control.initial());press(editor,control.title()+": "+!control.initial());
+                if(modules.state(control.module())!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Utility option edit activated module");
+            }
+            var definition=modules.definitions().stream().filter(d->d.id().equals("connection-hud")).findFirst().orElseThrow();var editor=ModuleSettingsScreen.reveal(workspace,modules,definition,"warning-ms",null,null);client.gui.setScreen(editor);editor.resize(320,240);
+            var field=editor.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow();
+            for(String invalid:List.of("-1","5001","NaN","1.5")){field.setValue(invalid);press(editor,"Setzen");if(!definition.settings().stream().filter(v->v.id().equals("warning-ms")).findFirst().orElseThrow().value().equals(0))throw new IllegalStateException("Invalid warning accepted");}
+            field.setValue("150");press(editor,"Setzen");if(!definition.settings().stream().filter(v->v.id().equals("warning-ms")).findFirst().orElseThrow().value().equals(150))throw new IllegalStateException("Valid warning rejected");field.setValue("0");press(editor,"Setzen");
+            if(!java.util.Arrays.equals(initial,nova.profileFeatures().snapshot()) || nova.utilityHudFeatures().fpsObservations()!=0 || nova.utilityHudFeatures().inventorySplit()!=null)throw new IllegalStateException("Utility extension controls changed restored profile/caches");
+            System.out.println("UNKNOWN_NOVA_UTILITY_EXTENSIONS_SCREEN_PASS: six actual module enhancements through seven default-preserving native settings,320x240 reveal/pagination, all six booleans toggle/restore, bounded warning edit/invalid rejection; no activation/data sampling or synthetic gameplay claims");
+        }finally{client.gui.setScreen(original);}
+    }
     private void testUtilityModulesNoWorld(net.minecraft.client.Minecraft client){
-        stage="six-new-utility-modules-no-world";byte[] initial=nova.profileFeatures().snapshot();
+        testUtilityExtensionControls(client);stage="six-new-utility-modules-no-world";byte[] initial=nova.profileFeatures().snapshot();
         for(String id:UtilityHudModules.IDS){modules.enable(id);modules.tick();if(!nova.utilityHudFeatures().lines(id).isEmpty() || modules.state(id)!=ModuleRegistry.State.ENABLED)throw new IllegalStateException("Utility no-world suppression: "+id);modules.disable(id);if(nova.bindingFeatures().bound(id))throw new IllegalStateException("New utility module toggle must start unbound");}
         var old=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));
-        for(String id:UtilityHudModules.IDS){old.remove("favorite."+id);old.remove("setting."+id+".hud-x");old.remove("setting."+id+".hud-y");}
+        for(String id:UtilityHudModules.IDS){old.remove("favorite."+id);for(var setting:modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow().settings())old.remove("setting."+id+"."+setting.id());}
         String legacy=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);
-        var upgrade=nova.profileFeatures().prepareUpgrade(legacy);if(upgrade.additions().size()!=18)throw new IllegalStateException("Six-module explicit compatibility requires exactly18 new fields");
+        var upgrade=nova.profileFeatures().prepareUpgrade(legacy);if(upgrade.additions().size()!=25)throw new IllegalStateException("Six-module explicit compatibility requires exactly25 new fields");
         for(var a:upgrade.additions())if(a.key().startsWith("favorite.") && !a.encodedDefault().equals("b:false"))throw new IllegalStateException("New favorites default false");
         if(!java.util.Arrays.equals(initial,nova.profileFeatures().snapshot()) || nova.utilityHudFeatures().inventoryReads()!=0 || nova.utilityHudFeatures().keyMask()!=0 || nova.utilityHudFeatures().elapsedSeconds()!=0)throw new IllegalStateException("No-world utility modules/upgrade mutated observations or profile");
-        System.out.println("UNKNOWN_NOVA_UTILITY_MODULES_SCREEN_PASS: six new distinct default-off/unbound registry modules, no-world data/action suppression, existing per-module two-position settings screens extracted separately, explicit18-field old-profile upgrade preview with favorite false/no auto-apply; synthetic UI not physical input proof");
+        System.out.println("UNKNOWN_NOVA_UTILITY_MODULES_SCREEN_PASS: six new distinct default-off/unbound registry modules, no-world data/action suppression, existing per-module settings screens extracted separately, explicit25-field old-profile upgrade preview with favorite false/no auto-apply; synthetic UI not physical input proof");
     }
     private void testTimerTools(net.minecraft.client.Minecraft client){
         var clock=new java.util.concurrent.atomic.AtomicLong();var clocks=new dev.unknownnova.core.features.timers.CountdownTimers(clock::get);

@@ -15,6 +15,44 @@ favorites, defaults review and explicit profiles apply. No new mixin/dependency.
 | FPS HUD | `fps-hud` | Current Vanilla-reported client FPS.0 is a value; a negative/unavailable report stays unavailable. No frame-time histogram, GPU benchmark, server TPS or performance guarantee. |
 | Connection HUD | `connection-hud` | Received latency from the own PlayerInfo record. Missing/negative is unknown,0 is valid. No probes/packets/IPs/server lists, TPS inference or other players' telemetry. |
 
+## Six behavioral enhancements (current batch)
+
+These improve the same six modules: the registry remains **25**, not31. Use each
+module's existing **Einstellungen**; **Werte finden** or paging exposes later rows
+on small screens. All seven added settings are optional and preserve old defaults.
+
+| Module | Setting / built-in default | Enhancement |
+| --- | --- | --- |
+| Inventory Summary | `slot-breakdown=false` | Two extra rows: slots0–8 hotbar and9–35 main section, each occupied/capacity and item total. Reuses the same36 observations; no extra game-slot reads. |
+| Keystrokes | `movement-state=false` | Separate actual local-player sprint/crouch/on-ground booleans, not an interpretation of key holds. Player state may remain true while a menu suppresses mapping indicators; no other-player sampling. |
+| Session Timer | `count-menus=true`, `only-focused=false` | Optionally exclude unpaused menus and/or require window focus. Paused clients never count. Both sampled endpoints must be eligible; it does not retroactively count a blocked interval or infer keyboard activity. |
+| World Clock | `cycle-details=false` | Optional **zero-based** nominal cycle number, received tick0–23999, and nominal phase: day0–11999, dusk12000–12999, night13000–22999, dawn23000–23999. Negative cycles use floor division. Fixed-time dimensions refuse a phase. These are not sunlight/weather/sleep predictions. |
+| FPS HUD | `statistics=false` | Min/arithmetic mean/max of valid FPS reports within the last **60 client ticks** (up to60 observations), with valid/observed counts. Repeated Vanilla reports count again; negative reports age previous samples out but are excluded from statistics; zero remains valid. This is not a60-frame/seconds window or1% low/frametime benchmark. No valid reports gives an explicit unavailable row. Turning the option off or changing its revision, including off/on ABA, clears the ring; disable/world exit also clears it. |
+| Connection HUD | `warning-ms=0` (bounded0–5000) |0 disables the warning. Otherwise, received own latency **≥ threshold** adds a visible `!` prefix and warning row. Missing/negative remains unknown, zero valid/nonwarning; no active ping, notification automation, or added packets. |
+
+Profile schema adds **seven explicitly allowlisted settings**, bringing the
+historical additive set **52→59**. An earlier25-module profile requires the same
+explicit **Nova ergänzen** → review → new-copy workflow for these seven built-in
+values; an old19-module profile needs25 fields (historical18 + these7). Strict
+load/import is unchanged. Current values never replace built-in upgrade defaults;
+preview does not mutate files/settings or activate modules. The52/18-field counts
+below describe the original six-module implementation, not this enhancement batch.
+
+All six enhancements were implemented before combined testing. New core fixtures
+cover all32 menu/focus/pause policies, every nominal tick/phase, extreme signed
+clocks, long split totals, latency boundaries and bounded/unknown/thread-owned FPS
+statistics. Profile fixtures exercise all127 nonempty subsets of seven omissions,
+nonmutating previews with nondefault live values and invalid threshold rejection.
+Native controls exercise all six boolean options and bounded numeric edits via the
+actual existing settings screen at320×240. World fixtures sample actual player
+state, existing36 slots, the60-report ring/revision reset, actual nonpausing menu
+exclusion, current window-focus policy, received clock/latency and option cleanup.
+Disconnect assertions now run after the actual world closes (an older assertion
+was misplaced in an earlier waypoint check), with populated split/FPS caches.
+No physical-focus/input, manufactured-latency, pixel-review or fixed-dimension
+phase execution claim follows from those fixtures. Exact enhancement CI evidence
+will be recorded separately after execution; the run below is historical.
+
 ## Lifecycle, display and profiles
 
 - All use the existing clipped Nova card renderer, Vanilla F1 visibility and

@@ -247,10 +247,34 @@ public final class ProfileContracts {
         var bad=new TreeMap<>(upgraded);bad.remove("favorite.example");rejects(()->f.manager.prepareUpgrade(new String(ProfileCodec.encode(bad),java.nio.charset.StandardCharsets.US_ASCII)));
         var unknown=new TreeMap<>(upgraded);unknown.put("favorite.unknown","b:false");rejects(()->f.manager.prepareUpgrade(new String(ProfileCodec.encode(unknown),java.nio.charset.StandardCharsets.US_ASCII)));
     }
+    private static void utilityExtensionUpgrade(Path temp)throws Exception{
+        var f=new Fixture(temp.resolve("utility-extensions"));
+        var additions=new LinkedHashMap<String,Setting<?>>();
+        additions.put("setting.inventory-summary.slot-breakdown",Setting.flag("slot-breakdown","Split",false));additions.put("setting.keystrokes.movement-state",Setting.flag("movement-state","State",false));
+        additions.put("setting.session-timer.count-menus",Setting.flag("count-menus","Menus",true));additions.put("setting.session-timer.only-focused",Setting.flag("only-focused","Focus",false));
+        additions.put("setting.world-clock.cycle-details",Setting.flag("cycle-details","Cycle",false));additions.put("setting.fps-hud.statistics",Setting.flag("statistics","Statistics",false));additions.put("setting.connection-hud.warning-ms",Setting.integer("warning-ms","Warning",0,0,5000));
+        for(String id:List.of("inventory-summary","keystrokes","session-timer","world-clock","fps-hud","connection-hud")){
+            var settings=new ArrayList<Setting<?>>();settings.add(Setting.decimal("hud-x","X",25,0,100));settings.add(Setting.decimal("hud-y","Y",75,0,100));
+            additions.forEach((key,value)->{if(key.startsWith("setting."+id+"."))settings.add(value);});f.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition(id,id,"Utility extension",Category.UTILITY,settings);}});
+        }
+        var defaults=ProfileCodec.decode(f.manager.snapshot());var legacy=new TreeMap<>(defaults);additions.keySet().forEach(legacy::remove);
+        for(var setting:additions.values()){if(setting.value() instanceof Boolean){@SuppressWarnings("unchecked") var flag=(Setting<Boolean>)setting;flag.set(!flag.value());}else{@SuppressWarnings("unchecked") var number=(Setting<Integer>)setting;number.set(5000);}}
+        byte[] live=f.manager.snapshot();String old=new String(ProfileCodec.encode(legacy),java.nio.charset.StandardCharsets.US_ASCII);rejects(()->f.manager.prepareImport(old));
+        var plan=f.manager.prepareUpgrade(old);check(plan.additions().size()==7 && Arrays.equals(live,f.manager.snapshot()) && f.manager.list().isEmpty());
+        for(var addition:plan.additions())check(addition.encodedDefault().equals(defaults.get(addition.key())));
+        var keys=List.copyOf(additions.keySet());
+        for(int mask=1;mask<128;mask++){
+            var partial=new TreeMap<>(defaults);for(int i=0;i<7;i++)if((mask&(1<<i))!=0)partial.remove(keys.get(i));
+            var preview=f.manager.prepareUpgrade(new String(ProfileCodec.encode(partial),java.nio.charset.StandardCharsets.US_ASCII));check(preview.additions().size()==Integer.bitCount(mask));
+            for(var a:preview.additions())check(a.encodedDefault().equals(defaults.get(a.key())));check(Arrays.equals(live,f.manager.snapshot()));
+        }
+        f.manager.writeTransfer("extended",plan);f.manager.load("extended");check(ProfileCodec.decode(f.manager.snapshot()).equals(defaults));
+        rejects(()->f.manager.apply(changed(f.manager.snapshot(),"setting.connection-hud.warning-ms","i:-1")));rejects(()->f.manager.apply(changed(f.manager.snapshot(),"setting.connection-hud.warning-ms","i:5001")));check(ProfileCodec.decode(f.manager.snapshot()).equals(defaults));
+    }
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
-            fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);
+            fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);utilityExtensionUpgrade(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));
             var passive=new Fixture(temp.resolve("passive"));byte[] oldLayout=passive.manager.snapshot();

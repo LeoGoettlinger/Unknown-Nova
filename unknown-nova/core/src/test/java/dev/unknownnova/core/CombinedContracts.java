@@ -97,8 +97,37 @@ public final class CombinedContracts {
         clock.reset();check(clock.seconds()==0);now.set(Long.MAX_VALUE-5);var wrap=new UtilityHudRules.Elapsed(now::get);wrap.reset();wrap.tick(true);now.addAndGet(1000000000);wrap.tick(true);check(wrap.seconds()==1);
         var error=new java.util.concurrent.atomic.AtomicReference<Throwable>();var worker=new Thread(()->{try{clock.reset();}catch(Throwable e){error.set(e);}});worker.start();worker.join();check(error.get() instanceof IllegalStateException);
     }
+    private static void utilityModuleExtensions()throws Exception{
+        for(int slot=0;slot<36;slot++)for(int count:new int[]{1,64,Integer.MAX_VALUE}){
+            var counts=new ArrayList<Integer>(Collections.nCopies(36,0));counts.set(slot,count);var before=List.copyOf(counts);var total=UtilityHudRules.inventory(counts);var split=UtilityHudRules.splitInventory(counts);
+            check(split.hotbar().occupied()==(slot<9?1:0) && split.main().occupied()==(slot>=9?1:0));
+            check(split.hotbar().free()+split.hotbar().occupied()==9 && split.main().free()+split.main().occupied()==27 && split.hotbar().items()+split.main().items()==total.items() && counts.equals(before));
+        }
+        var full=Collections.nCopies(36,Integer.MAX_VALUE);var split=UtilityHudRules.splitInventory(full);check(split.hotbar().items()==9L*Integer.MAX_VALUE && split.main().items()==27L*Integer.MAX_VALUE);
+        rejects(()->UtilityHudRules.splitInventory(null));rejects(()->UtilityHudRules.splitInventory(List.of()));rejects(()->UtilityHudRules.splitInventory(Collections.nCopies(36,-1)));
+        for(int mask=0;mask<8;mask++){String state=UtilityHudRules.movementState((mask&1)!=0,(mask&2)!=0,(mask&4)!=0);check(state.equals("Spieler: Sprint "+((mask&1)!=0?"ja":"nein")+" · Ducken "+((mask&2)!=0?"ja":"nein")+" · Boden "+((mask&4)!=0?"ja":"nein")));}
+        for(int mask=0;mask<32;mask++){
+            boolean paused=(mask&1)!=0,screen=(mask&2)!=0,focused=(mask&4)!=0,menus=(mask&8)!=0,onlyFocused=(mask&16)!=0;
+            boolean expected=!paused && (!screen || menus) && (focused || !onlyFocused);check(UtilityHudRules.timerEligible(paused,screen,focused,menus,onlyFocused)==expected);
+            check(UtilityHudRules.timerEligible(paused,screen,focused,true,false)==!paused); // preserves old counting default
+        }
+        for(long value:new long[]{Long.MIN_VALUE,-24001,-24000,-1,0,11999,12000,12999,13000,22999,23000,23999,24000,Long.MAX_VALUE}){var cycle=UtilityHudRules.cycle(value);check(cycle.tick()==Math.floorMod(value,24000L) && cycle.day()==Math.floorDiv(value,24000L));}
+        for(int tick=0;tick<24000;tick++){var cycle=UtilityHudRules.cycle(tick);check(cycle.tick()==tick && cycle.day()==0 && cycle.phase().equals(tick<12000?"Tag":tick<13000?"Abend":tick<23000?"Nacht":"Morgen"));check(UtilityHudRules.cycle(tick-24000L).phase().equals(cycle.phase()));}
+        for(int threshold:new int[]{0,1,50,150,5000})for(Integer latency:new Integer[]{null,-1,0,1,49,50,149,150,4999,5000,Integer.MAX_VALUE})check(UtilityHudRules.latencyWarning(latency,threshold)==(threshold!=0 && latency!=null && latency>=threshold));
+        rejects(()->UtilityHudRules.latencyWarning(100,-1));rejects(()->UtilityHudRules.latencyWarning(null,5001));
+        var reports=new UtilityHudRules.FpsReports();check(reports.observations()==0 && reports.stats().isEmpty());var expected=new ArrayDeque<Integer>();
+        for(int n=0;n<600;n++){
+            int value=n%17==0?Integer.MAX_VALUE:n%13==0?-1:n%97;reports.add(value);expected.addLast(value);if(expected.size()>60)expected.removeFirst();
+            var valid=expected.stream().filter(v->v>=0).toList();check(reports.observations()==expected.size());
+            if(valid.isEmpty())check(reports.stats().isEmpty());else{var stats=reports.stats().orElseThrow();long sum=valid.stream().mapToLong(Integer::longValue).sum();check(stats.observations()==expected.size() && stats.valid()==valid.size() && stats.minimum()==Collections.min(valid) && stats.maximum()==Collections.max(valid) && Math.abs(stats.mean()-sum/(double)valid.size())<.000001);}
+        }
+        var frozen=reports.stats().orElseThrow();reports.clear();check(reports.stats().isEmpty() && reports.observations()==0 && frozen.observations()==60);
+        reports.add(0);check(reports.stats().orElseThrow().minimum()==0 && reports.stats().orElseThrow().mean()==0);
+        for(int n=0;n<60;n++)reports.add(-1);check(reports.observations()==60 && reports.stats().isEmpty());
+        for(int action=0;action<3;action++){final int operation=action;var error=new java.util.concurrent.atomic.AtomicReference<Throwable>();var worker=new Thread(()->{try{switch(operation){case 0->reports.clear();case 1->reports.add(0);default->reports.stats();}}catch(Throwable e){error.set(e);}});worker.start();worker.join();check(error.get() instanceof IllegalStateException && reports.stats().isEmpty());}
+    }
     public static void main(String[] args)throws Exception {
-        respawnHistory();respawnHistoryTools();utilityHudRules();
+        respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();
         for(int mask=0;mask<16;mask++)for(var kind:FeatureRules.EntityKind.values())for(boolean empty:new boolean[]{false,true}){
             boolean players=(mask&1)!=0,mobs=(mask&2)!=0,items=(mask&4)!=0,tnt=(mask&8)!=0;
             boolean expected=switch(kind){case PLAYER->players;case MOB->mobs;case ITEM->items && !empty;case TNT->tnt;default->false;};

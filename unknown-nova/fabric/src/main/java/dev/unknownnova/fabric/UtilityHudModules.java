@@ -14,6 +14,14 @@ final class UtilityHudModules {
     static final List<String> IDS=List.of("inventory-summary","keystrokes","session-timer","world-clock","fps-hud","connection-hud");
     private final Minecraft mc=Minecraft.getInstance();private final ModuleRegistry registry;
     private final UtilityHudRules.Elapsed elapsed=new UtilityHudRules.Elapsed();
+    private final UtilityHudRules.FpsReports reports=new UtilityHudRules.FpsReports();
+    private final Setting<Boolean> split=Setting.flag("slot-breakdown","Hotbar/Hauptinventar aufschlüsseln",false);
+    private final Setting<Boolean> movement=Setting.flag("movement-state","Lokalen Spielerzustand anzeigen",false);
+    private final Setting<Boolean> countMenus=Setting.flag("count-menus","Unpausierte Menüs mitzählen",true),onlyFocused=Setting.flag("only-focused","Zeit nur bei Fensterfokus zählen",false);
+    private final Setting<Boolean> cycle=Setting.flag("cycle-details","Nominalen Weltzyklus anzeigen",false);
+    private final Setting<Boolean> statistics=Setting.flag("statistics","Letzte FPS-Tickreports auswerten",false);
+    private final Setting<Integer> warning=Setting.integer("warning-ms","Latenzwarnung ab ms (0 = aus)",0,0,5000);
+    private UtilityHudRules.InventorySplit inventorySplit;private boolean counting;private long reportsRevision=-1;
     private final List<Panel> panels;
     private int inventoryReads,maxInventoryReads,keyMask;private UtilityHudRules.Inventory inventory;
     UtilityHudModules(ModuleRegistry registry){
@@ -32,12 +40,14 @@ final class UtilityHudModules {
         private boolean active;private List<String> lines=List.of();private int frames;private HudRules.Panel lastPanel;
         Panel(String id,String title,String description,double x,double y){
             this.x=Setting.decimal("hud-x","HUD X %",x,0,100);this.y=Setting.decimal("hud-y","HUD Y %",y,0,100);
-            definition=new ModuleDefinition(id,title,description,Category.UTILITY,List.of(this.x,this.y));
+            var settings=new ArrayList<Setting<?>>();settings.add(this.x);settings.add(this.y);
+            switch(id){case "inventory-summary"->settings.add(split);case "keystrokes"->settings.add(movement);case "session-timer"->settings.addAll(List.of(countMenus,onlyFocused));case "world-clock"->settings.add(cycle);case "fps-hud"->settings.add(statistics);case "connection-hud"->settings.add(warning);default->throw new IllegalArgumentException("Unknown utility module");}
+            definition=new ModuleDefinition(id,title,description,Category.UTILITY,settings);
         }
         public ModuleDefinition definition(){return definition;}
         public void onEnable(ModuleScope scope){active=true;clear();}
         public void onDisable(){active=false;clear();}
-        private void clear(){lines=List.of();lastPanel=null;if(definition.id().equals("inventory-summary")){inventory=null;inventoryReads=0;}if(definition.id().equals("keystrokes"))keyMask=0;if(definition.id().equals("session-timer"))elapsed.reset();}
+        private void clear(){lines=List.of();lastPanel=null;if(definition.id().equals("inventory-summary")){inventory=null;inventorySplit=null;inventoryReads=0;}if(definition.id().equals("keystrokes"))keyMask=0;if(definition.id().equals("session-timer")){elapsed.reset();counting=false;}if(definition.id().equals("fps-hud")){reports.clear();reportsRevision=-1;}}
         public void onTick(){
             if(mc.level==null || mc.player==null){clear();return;}
             var result=new ArrayList<String>();result.add("NOVA / "+definition.title().toUpperCase(Locale.ROOT));
@@ -47,17 +57,23 @@ final class UtilityHudModules {
                     for(int slot=0;slot<36;slot++){var stack=mc.player.getInventory().getItem(slot);counts.add(stack.isEmpty()?0:stack.getCount());inventoryReads++;}
                     maxInventoryReads=Math.max(maxInventoryReads,inventoryReads);inventory=UtilityHudRules.inventory(counts);
                     result.add(inventory.occupied()+" / 36 Slots belegt · "+inventory.free()+" frei");result.add(inventory.items()+" Items · nur Hauptinventar");
+                    inventorySplit=split.value()?UtilityHudRules.splitInventory(counts):null;
+                    if(inventorySplit!=null){var hotbar=inventorySplit.hotbar();var main=inventorySplit.main();result.add("Hotbar: "+hotbar.occupied()+"/9 belegt · "+hotbar.items()+" Items");result.add("Hauptteil: "+main.occupied()+"/27 belegt · "+main.items()+" Items");}
                 }
                 case "keystrokes"->{
                     var o=mc.options;keyMask=0;boolean[] keys={o.keyUp.isDown(),o.keyLeft.isDown(),o.keyDown.isDown(),o.keyRight.isDown(),o.keyJump.isDown(),o.keyShift.isDown(),o.keySprint.isDown()};
                     // A GUI/focus loss is not active gameplay input; never show stale held mappings there.
                     if(mc.gui.screen()==null && mc.isWindowActive() && !mc.isPaused())for(int i=0;i<keys.length;i++)if(keys[i])keyMask|=1<<i;
                     result.addAll(UtilityHudRules.keys(keyMask));result.add("Vanilla-Zustand · keine Hardwaremessung");
+                    if(movement.value())result.add(UtilityHudRules.movementState(mc.player.isSprinting(),mc.player.isCrouching(),mc.player.onGround()));
                 }
-                case "session-timer"->{elapsed.tick(!mc.isPaused());result.add(UtilityHudRules.duration(elapsed.seconds()));result.add(mc.isPaused()?"Pausiert · lokale Modulzeit":"Aktive Weltzeit · lokal/monoton");}
-                case "world-clock"->{result.add(UtilityHudRules.worldClock(mc.level.getDefaultClockTime()));result.add(mc.level.dimensionType().hasFixedTime()?"Feste Dimension · keine Sonnenprognose":"Empfangene Weltuhr · nicht visueller Override");}
-                case "fps-hud"->{result.add(UtilityHudRules.fps(mc.getFps()));result.add("Clientwert · keine Server-TPS");}
-                case "connection-hud"->{var connection=mc.getConnection();var info=connection==null?null:connection.getPlayerInfo(mc.player.getUUID());result.add(UtilityHudRules.latency(info==null?null:info.getLatency()));result.add("Eigener empfangener Wert · keine TPS");}
+                case "session-timer"->{counting=UtilityHudRules.timerEligible(mc.isPaused(),mc.gui.screen()!=null,mc.isWindowActive(),countMenus.value(),onlyFocused.value());elapsed.tick(counting);result.add(UtilityHudRules.duration(elapsed.seconds()));result.add(counting?"Aktive Weltzeit · lokal/monoton":"Pausiert · lokale Modulzeit");}
+                case "world-clock"->{long ticks=mc.level.getDefaultClockTime();boolean fixed=mc.level.dimensionType().hasFixedTime();result.add(UtilityHudRules.worldClock(ticks));result.add(fixed?"Feste Dimension · keine Sonnenprognose":"Empfangene Weltuhr · nicht visueller Override");
+                    if(cycle.value()){if(fixed)result.add("Zyklusphase: feste Dimension");else{var current=UtilityHudRules.cycle(ticks);result.add("Zyklus "+current.day()+" · Tick "+current.tick());result.add(current.phase()+" (nominal, keine Licht-/Schlafprognose)");}}}
+                case "fps-hud"->{int fps=mc.getFps();result.add(UtilityHudRules.fps(fps));result.add("Clientwert · keine Server-TPS");
+                    if(reportsRevision!=statistics.revision()){reports.clear();reportsRevision=statistics.revision();}
+                    if(statistics.value()){reports.add(fps);var stats=reports.stats();if(stats.isPresent()){var sample=stats.get();result.add(String.format(Locale.ROOT,"Min %d · Ø %.1f · Max %d",sample.minimum(),sample.mean(),sample.maximum()));result.add(sample.valid()+" gültig / "+sample.observations()+" Tickreports (max.60)");}else result.add("Keine gültigen FPS-Tickreports");}else reports.clear();}
+                case "connection-hud"->{var connection=mc.getConnection();var info=connection==null?null:connection.getPlayerInfo(mc.player.getUUID());Integer latency=info==null?null:info.getLatency();boolean alert=UtilityHudRules.latencyWarning(latency,warning.value());result.add((alert?"! ":"")+UtilityHudRules.latency(latency));result.add("Eigener empfangener Wert · keine TPS");if(alert)result.add("! Empfangene Latenz ≥ "+warning.value()+" ms");}
                 default->throw new IllegalStateException("Unknown utility panel");
             }
             lines=List.copyOf(result);
@@ -77,5 +93,7 @@ final class UtilityHudModules {
     int frames(String id){return panels.stream().filter(p->p.definition.id().equals(id)).findFirst().orElseThrow().frames;}
     HudRules.Panel panel(String id){return panels.stream().filter(p->p.definition.id().equals(id)).findFirst().orElseThrow().lastPanel;}
     int inventoryReads(){return inventoryReads;}int maxInventoryReads(){return maxInventoryReads;}int keyMask(){return keyMask;}
-    UtilityHudRules.Inventory inventory(){return inventory;}long elapsedSeconds(){return elapsed.seconds();}
+    UtilityHudRules.Inventory inventory(){return inventory;}UtilityHudRules.InventorySplit inventorySplit(){return inventorySplit;}
+    int fpsObservations(){return reports.observations();}Optional<UtilityHudRules.FpsStats> fpsStats(){return reports.stats();}
+    boolean counting(){return counting;}long elapsedSeconds(){return elapsed.seconds();}
 }
