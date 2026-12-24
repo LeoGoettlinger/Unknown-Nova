@@ -1,4 +1,43 @@
-# Aktuell: lokale Respawn-Versuche sicher verwalten
+# Aktuell: sechs eigenständige Utility-Module
+
+Auf ausdrücklichen Nutzerwunsch jetzt **echte separat registrierte Module**, nicht
+weitere Historienwerkzeuge. Alle starten **ausgeschaltet / Hotkey unbelegt**:
+
+1. **Inventory Summary:** eigene36 Hauptinventar-/Hotbar-Slots, belegt/frei und
+   Itemsumme; keine Container-/Shulker-/Rüstungsinhalte oder Itemaktionen.
+2. **Keystrokes:** sieben aktuelle Vanilla-Bewegungstasten; auch automatisierte
+   Holds, keine physischen Tasten-/Maus-/Textaufzeichnungen oder Eingabesynthese.
+3. **Session Timer:** monotone lokale Aktivzeit dieser Modulperiode in geladener,
+   nicht pausierter Welt; Disable/Weltwechsel setzt zurück, keine Persistenz.
+4. **World Clock:** empfangene Weltuhr als Minecraft-HH:MM; getrennt vom visuellen
+   Time Changer, feste Dimensionen ausdrücklich gekennzeichnet.
+5. **FPS HUD:** Vanilla-Client-FPS, kein GPU-Benchmark oder Server-TPS.
+6. **Connection HUD:** nur eigene empfangene PlayerInfo-Latenz; unbekannt bleibt
+   unbekannt, keine Pings, Adressen, Serverliste oder TPS-Schätzung.
+
+Jetzt **25 kanonische Module** statt19; zwei vorhandene numerische HUD-Positions-
+Settings je neuem Modul. **52 ausdrücklich additive Profilfelder** statt34:
+12 neue Positionswerte +6 Favoriten. Alte Profile nur über bewusste geprüfte neue
+Kopie ergänzen, Defaults/Favorit=false statt aktueller Werte, keine Auto-Migration/
+Aktivierung. Neuer Code eigenständig, kein zusätzlicher Mixin/Donorimport.
+Die sechs Karten nutzen F1/Nova-Privacy/Clipping, sind aber noch **nicht** im alten
+Sechs-Karten-Drag-Editor; kleine Viewports können manuelle Positionierung erfordern.
+
+**Gemeinsam SUCCESS:** [51579173677](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51579173677),
+alle **elf ausgewählten Jobs**: beide Builds, **7.338 Combined-/840 Profil-Core-
+Assertions**, je **57 native Screens ×30 Frames /1.182 Weltassertions**, beide
+Linux-Launcher-Produktionswelt-/Offline-Neustartpfade und beide Distribution-
+Installer-/Offline-Probes. Andere acht Core-Suiten nicht neu ausgeführt. Neue
+Native-/Weltmarker und Gesamtsummen beider Targets gelesen;26.3-Weltmarkerzeile
+im Annotationstail abgeschnitten, keine zusätzliche Volltext-/Pixelinspektion.
+Lokal **154 Quell-/47 CI-Auswahl-/6 Launcher-Release-Quelltests** bestanden.
+Java25/Minecraft lokal nicht vorhanden. Keine physische/OS-/Releaseabnahme;
+Gesamtclient/Launcher bleiben unvollständig.
+[Bedienung und Profilhinweise](../unknown-nova/UTILITY-MODULES.md), [exakte Belege](utility-modules.json).
+
+---
+
+# Vorheriger Stand: lokale Respawn-Versuche sicher verwalten
 
 1. **Mehrwortsuche:** normalisierte Suche in ID, gespeichertem Namen, Dimension,
    Blockkoordinaten und Todpunkt-Ergebnis; maximal64 Zeichen, neueste zuerst.

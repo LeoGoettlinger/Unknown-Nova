@@ -56,3 +56,18 @@ visual override, actual Vanilla FPS/own received latency, HUD extraction/bounds,
 F1/privacy, disable and actual PLAY-disconnect cleanup. Screenshots are captured
 by the fixture, not assumed visually inspected. Exact CI evidence follows in
 structured provenance; source tests alone are not execution evidence.
+
+## Recorded executable evidence
+
+Exact implementation `c136bd19f87e41636f53d70f06dbb75f9b88d5dd`,
+[run51579173677](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51579173677):
+**SUCCESS**, all11 selected jobs. **7338 CombinedContracts /840 ProfileContracts**
+generated checks (other8 suites not rerun), both26.2/26.3 builds, each**57 native
+screens ×30 software frames /1182 world assertions**, both native launcher
+production-world and isolated offline restart-world paths, both real distribution
+installer/offline probe steps successful. Distribution probe is not a game launch.
+New-module/overall native/world markers and totals read from both runtime
+annotations;26.3 new world-marker line is truncated after “normalized clipped”.
+No full-log/screenshot visual/physical/GPU or cross-OS acceptance claimed.
+Local**154 source /47 CI-policy /6 launcher release-source** checks passed.
+[Structured provenance](../provenance/utility-modules.json).

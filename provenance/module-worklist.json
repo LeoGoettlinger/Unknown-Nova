@@ -324,5 +324,50 @@
       "Separately confirmed whole-history clear including filter-hidden attempts, preserving points/selection/module/request count/profile"
     ],
     "guards": "Immutable owner-thread/full-history-revision/action/exact-identity plans; wrong/foreign/duplicate identities rejected before serialization; one-shot consume. New record/eviction/removal/clear invalidates; export does not mutate history or invalidate unrelated plans. IDs never reused after clear. Full history revision and widget/view generations refresh/reject row callbacks; exact screen/focus/level/connection guards. Shared review discards pending mutation/export on focus loss/world/connection/resize/Back/removal. Current player/world required for export/removal/clear. Per-entry copy and separately confirmed waypoint handoff retain dimension/position readiness guard."
+  },
+  "utility_modules": {
+    "proof": "utility-modules.json",
+    "new_module_ids": [
+      "inventory-summary",
+      "keystrokes",
+      "session-timer",
+      "world-clock",
+      "fps-hud",
+      "connection-hud"
+    ],
+    "canonical_module_count": 25,
+    "previous_canonical_module_count": 19,
+    "known_additive_fields": 52,
+    "new_profile_fields": [
+      "favorite.inventory-summary",
+      "setting.inventory-summary.hud-x",
+      "setting.inventory-summary.hud-y",
+      "favorite.keystrokes",
+      "setting.keystrokes.hud-x",
+      "setting.keystrokes.hud-y",
+      "favorite.session-timer",
+      "setting.session-timer.hud-x",
+      "setting.session-timer.hud-y",
+      "favorite.world-clock",
+      "setting.world-clock.hud-x",
+      "setting.world-clock.hud-y",
+      "favorite.fps-hud",
+      "setting.fps-hud.hud-x",
+      "setting.fps-hud.hud-y",
+      "favorite.connection-hud",
+      "setting.connection-hud.hud-x",
+      "setting.connection-hud.hud-y"
+    ],
+    "new_settings": 12,
+    "new_favorites": 6,
+    "operations": [
+      "Exactly36 own main/hotbar slots per active tick; occupied/free and long item total; no armor/offhand/containers/nested stack contents or inventory writes.",
+      "Seven current Vanilla movement key-mapping states; GUI/focus loss/pause suppresses active display. Includes automated holds, no raw physical input/mouse/text events or recording, never sets/releases keys.",
+      "Monotonic sampled intervals eligible at both endpoints while world/player exists and not paused; unpaused menus count. Reset at enable/disable/no-world/world change. No persistence/account/server history or clock adjustment.",
+      "Received getDefaultClockTime modulo24000 rendered HH:MM with tick0=06:00; independent from camera-only Time Changer. Fixed-time dimension explicitly labeled, no civil time/sleep/sunlight prediction.",
+      "Vanilla-reported client FPS;0 is valid, negative unavailable. No GPU/frametime benchmark or server TPS.",
+      "Received own PlayerInfo latency only; null/negative unknown and0 valid. No identity/roster export, active ping/server query, address storage or TPS inference."
+    ],
+    "guards": "All start disabled and toggle bindings unbound; lifecycle through existing registry. No-world/disable clears lines, panel, inventory/key/session samples; shared actual level/connection boundary disables them. Existing F1 and Nova privacy wrappers gate rendering. Positions/settings retained only through existing explicit profiles. No new render hook, action budget consumer or packet path."
   }
 }

@@ -1,6 +1,18 @@
 # Unknown Nova
 
-**Aktueller Sechserblock – lokale Respawn-Versuche:** normalisierte Mehrwortsuche,
+**Neu: sechs echte eigenständige Utility-Module** – Inventory Summary,
+Keystrokes, Session Timer, World Clock, FPS HUD und Connection HUD. Alle
+standardmäßig aus/Hotkey unbelegt, eigene numerische HUD-Positionswerte,
+F1/Nova-Privacy/Clipping, keine Gameplay-/Netzwerkaktionen. Jetzt**25 Module**.
+Profile:34→**52 additive Felder** (12 Positionen +6 Favoriten); alte Profile nur
+bewusst als neue geprüfte Kopie ergänzen, keine Auto-Migration/Aktivierung.
+Beide26.2/26.3 grün:7.338 Combined-/840 Profil-Core-Assertions, beide Builds,
+je57 native Screens ×30 Frames /1.182 Weltassertions, beide Linux-Launcher-
+Produktionswelt-/Offline-Neustarts und Distribution-Probes. Lokal154 Quell-/47
+CI-Auswahl-/6 Release-Quelltests. Keine physische/OS-/Releaseabnahme; kein neuer
+Donor-Komplettport. [Bedienung, Grenzen und Belege](unknown-nova/UTILITY-MODULES.md).
+
+**Vorheriger Sechserblock – lokale Respawn-Versuche:** normalisierte Mehrwortsuche,
 kombinierte Todpunkt-Ergebnis-/Fehlende-Position-Ansichten, volle eingefrorene
 Details, separat geprüfter Filterexport, bestätigtes Eintragsentfernen und
 Historienleeren mit Todpunkt-/Zielwahl-/Anfragezählererhalt. Keine Server-Erfolgs-
