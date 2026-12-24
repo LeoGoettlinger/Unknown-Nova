@@ -14,6 +14,12 @@ def module(path,name):
 impact=module('.github/scripts/ci_impact.py','impact')
 runner=module('unknown-nova/tools/run-core-contracts.py','core_runner')
 class ImpactContracts(unittest.TestCase):
+    def test_utility_hud_rules_select_combined_and_both_consumers(self):
+        plan=impact.select(['unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/UtilityHudRules.java'])
+        self.assertEqual(plan['contracts'],['CombinedContracts'])
+        self.assertTrue(plan['runtime_world'])
+        self.assertEqual(plan['targets'],['26.2','26.3'])
+
     def test_session_exchange_selects_both_policy_owners_and_game_consumers(self):
         plan=impact.select(['unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/SessionExchange.java'])
         self.assertEqual(plan['contracts'],['SoundContracts','EnvironmentContracts'])

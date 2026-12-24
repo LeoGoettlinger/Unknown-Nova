@@ -107,6 +107,8 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 check(point.x()==pos.getX() && point.y()==pos.getY() && point.z()==pos.getZ() && point.dimension().equals(client.level.dimension().identifier().toString()),"waypoint captures authoritative received local block and dimension");
                 check(java.util.Arrays.equals(profileBefore,nova.profileFeatures().snapshot()),"waypoint coordinates and selection never enter explicit Nova profiles");
                 check(modules().state("world-info")==ModuleRegistry.State.ENABLED,"mark preserves active World Info without toggling");
+                for(String id:UtilityHudModules.IDS)check(modules().state(id)==ModuleRegistry.State.DISABLED && nova.utilityHudFeatures().lines(id).isEmpty() && nova.utilityHudFeatures().panel(id)==null,"actual PLAY disconnect disables/clears new utility module: "+id);
+                check(nova.utilityHudFeatures().elapsedSeconds()==0 && nova.utilityHudFeatures().inventory()==null && nova.utilityHudFeatures().keyMask()==0,"disconnect clears own utility snapshots and monotonic clock");
                 for(String id:TelemetryModules.IDS)check(modules().state(id)==ModuleRegistry.State.DISABLED,"mark never enables telemetry "+id);
             });
             context.clickScreenButton("Ziel kopieren");
@@ -987,6 +989,44 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             check(java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()) && nova.utilityFeatures().respawnRequests()==requests && modules().state("auto-respawn")==ModuleRegistry.State.DISABLED,"six attempt tools preserve profile bytes/request count/module state without enabling or sending respawn");
         });
         System.out.println("UNKNOWN_NOVA_RESPAWN_HISTORY_TOOLS_WORLD_PASS: six native tools over three real gated attempts/default-off/created/full-book-skipped snapshots, normalized composed search/outcome/missing-position filters, full frozen details, exact separately reviewed one-shot filtered export, captured removal/revision invalidation, hidden-entry confirmed clear preserving death waypoints/selection/profile/request count/module; resize/back/stale widget guards, no fabricated attempts/server-ack or physical input claim");
+    }
+    private void testSixUtilityModules(){
+        stage="six-new-utility-modules-live-world";var utilities=nova.utilityHudFeatures();
+        byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());var values=dev.unknownnova.core.profiles.ProfileCodec.decode(profile);
+        String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());int requests=context.computeOnClient(client->nova.utilityFeatures().respawnRequests());
+        try{
+            context.setScreen(()->null);world.getServer().runCommand("give @a minecraft:stone 17");world.getServer().runCommand("give @a minecraft:stick 2");
+            context.runOnClient(client->{for(String id:UtilityHudModules.IDS){check(modules().state(id)==ModuleRegistry.State.DISABLED && !nova.bindingFeatures().bound(id),"new utility module starts disabled/unbound: "+id);modules().enable(id);}});
+            context.waitFor(client->utilities.inventory()!=null && utilities.inventory().items()>=19 && UtilityHudModules.IDS.stream().allMatch(id->utilities.frames(id)>0));
+            context.runOnClient(client->{
+                var counts=new java.util.ArrayList<Integer>();for(int i=0;i<36;i++){var stack=client.player.getInventory().getItem(i);counts.add(stack.isEmpty()?0:stack.getCount());}
+                check(utilities.inventory().equals(dev.unknownnova.core.features.combined.UtilityHudRules.inventory(counts)) && utilities.inventoryReads()==36 && utilities.maxInventoryReads()==36,"inventory-summary reads exactly own36 slots and matches actual given stack totals without clicks");
+                check(UtilityHudModules.IDS.stream().allMatch(id->utilities.lines(id).size()>=3),"all six new actual registered modules publish independent live utility cards");
+            });
+            context.waitFor(client->utilities.lines("fps-hud").get(1).equals(dev.unknownnova.core.features.combined.UtilityHudRules.fps(client.getFps())));
+            context.waitFor(client->{var info=client.getConnection().getPlayerInfo(client.player.getUUID());return utilities.lines("connection-hud").get(1).equals(dev.unknownnova.core.features.combined.UtilityHudRules.latency(info==null?null:info.getLatency()));});
+            context.getInput().holdKey(options->options.keySprint);context.waitFor(client->(utilities.keyMask()&64)!=0);
+            context.runOnClient(client->check(client.options.keySprint.isDown() && utilities.lines("keystrokes").get(2).contains("Sprint ●"),"keystrokes displays actual synthetic-held Vanilla mapping without creating/releasing it"));
+            context.setScreen(()->new NovaScreen(modules(),nova.timerFeature()));context.waitFor(client->utilities.keyMask()==0);context.getInput().releaseKey(options->options.keySprint);context.setScreen(()->null);
+            context.waitFor(client->utilities.elapsedSeconds()>=1,1200);
+            context.runOnClient(client->{check(utilities.lines("session-timer").get(1).equals(dev.unknownnova.core.features.combined.UtilityHudRules.duration(utilities.elapsedSeconds())),"session-timer formats live monotonic eligible time");modules().disable("session-timer");check(utilities.elapsedSeconds()==0 && utilities.lines("session-timer").isEmpty(),"session-timer explicit disable resets local elapsed state");modules().enable("session-timer");});
+            set("time-changer","time",23456);context.runOnClient(client->modules().enable("time-changer"));
+            context.waitFor(client->utilities.lines("world-clock").get(1).equals(dev.unknownnova.core.features.combined.UtilityHudRules.worldClock(client.level.getDefaultClockTime())));
+            context.runOnClient(client->{check(!utilities.lines("world-clock").get(1).equals(dev.unknownnova.core.features.combined.UtilityHudRules.worldClock(23456)),"world-clock reads received synchronized clock rather than camera-only time override");modules().disable("time-changer");setting("time-changer","time",Integer.parseInt(values.get("setting.time-changer.time").substring(2)));for(String id:UtilityHudModules.IDS){setting(id,"hud-x",100d);setting(id,"hud-y",100d);}});
+            context.waitTicks(3);context.runOnClient(client->{for(String id:UtilityHudModules.IDS){var box=utilities.panel(id);check(box!=null && box.x()>=0 && box.y()>=0 && box.x()+box.width()<=client.getWindow().getGuiScaledWidth() && box.y()+box.height()<=client.getWindow().getGuiScaledHeight(),"utility HUD normalized position clips to actual viewport: "+id);}});
+            context.takeScreenshot("nova-six-utility-modules");
+            context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitFor(client->client.gui.hud.isHidden());context.waitTicks(2);
+            var hidden=context.computeOnClient(client->UtilityHudModules.IDS.stream().map(utilities::frames).toList());context.waitTicks(4);
+            context.runOnClient(client->check(hidden.equals(UtilityHudModules.IDS.stream().map(utilities::frames).toList()),"all six utility cards inherit Vanilla F1 suppression"));context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitFor(client->!client.gui.hud.isHidden());
+            context.runOnClient(client->{setting("hud-privacy","nova-hud",true);modules().enable("hud-privacy");});context.waitTicks(2);
+            var privateFrames=context.computeOnClient(client->UtilityHudModules.IDS.stream().map(utilities::frames).toList());context.waitTicks(4);
+            context.runOnClient(client->check(privateFrames.equals(UtilityHudModules.IDS.stream().map(utilities::frames).toList()),"all six utility cards use existing Nova HUD privacy gate"));
+            context.runOnClient(client->{modules().disable("hud-privacy");setting("hud-privacy","nova-hud",Boolean.parseBoolean(values.get("setting.hud-privacy.nova-hud").substring(2)));for(String id:UtilityHudModules.IDS){modules().disable(id);check(utilities.lines(id).isEmpty() && utilities.panel(id)==null,"explicit disable clears module HUD data: "+id);setting(id,"hud-x",Double.parseDouble(values.get("setting."+id+".hud-x").substring(2)));setting(id,"hud-y",Double.parseDouble(values.get("setting."+id+".hud-y").substring(2)));}check(java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()) && client.keyboardHandler.getClipboard().equals(clipboard) && nova.utilityFeatures().respawnRequests()==requests,"six utility modules retain exact restored profile/clipboard/request count and never activate gameplay modules");});
+            System.out.println("UNKNOWN_NOVA_SIX_UTILITY_MODULES_WORLD_PASS: six new separately registered default-off/unbound modules, actual own36-slot stack summary/read cap, Vanilla held mapping and GUI suppression, monotonic local session restart, received clock versus visual override, actual client FPS/own received latency, normalized clipped HUD cards, F1/Nova privacy/disable cleanup and restored profile/clipboard/request isolation; synthetic held input and software screenshots not physical/GPU/TPS proof");
+        }finally{
+            context.getInput().releaseKey(options->options.keySprint);context.setScreen(()->null);
+            context.runOnClient(client->{for(String id:UtilityHudModules.IDS){if(modules().state(id)==ModuleRegistry.State.ENABLED)modules().disable(id);setting(id,"hud-x",Double.parseDouble(values.get("setting."+id+".hud-x").substring(2)));setting(id,"hud-y",Double.parseDouble(values.get("setting."+id+".hud-y").substring(2)));}if(modules().state("time-changer")==ModuleRegistry.State.ENABLED)modules().disable("time-changer");if(modules().state("hud-privacy")==ModuleRegistry.State.ENABLED)modules().disable("hud-privacy");setting("time-changer","time",Integer.parseInt(values.get("setting.time-changer.time").substring(2)));setting("hud-privacy","nova-hud",Boolean.parseBoolean(values.get("setting.hud-privacy.nova-hud").substring(2)));});
+        }
     }
     private void testUtilityRespawn(){
         stage="auto-respawn-real-death-delay-and-manual-cancellation";
@@ -2025,13 +2065,13 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.runOnClient(client->{clickSessionButton(dimensionWatchConfirm);check(nova.observationFeatures().watch().members().isEmpty() && !dimensionWatchConfirm.active,"actual return dimension transition invalidates prepared watch import with no cross-world append");client.keyboardHandler.setClipboard(dimensionClipboard);});context.setScreen(()->null);
                 System.out.println("UNKNOWN_NOVA_SESSION_EXCHANGE_BOUNDARY_PASS: pending sound export and watch import rejected across actual Nether/Overworld ClientLevel changes without clipboard write or cross-world append; existing session cleanup preserved");
                 world.getServer().runCommand("gamemode survival @a");
-                testUtilityRespawn();
+                testUtilityRespawn();testSixUtilityModules();
                 stage="in-world-minus-event-and-screenshot";
                 context.getInput().pressKey(options->nova.workspaceBinding());context.waitForScreen(NovaScreen.class);
                 context.takeScreenshot("nova-world-workspace");context.setScreen(()->null);
                 stage="disconnect-cleanup";
                 disconnectObservation=context.computeOnClient(client->nova.waypointFeatures().observe("Disconnect Fund",0,64,0));
-                context.runOnClient(client->{modules().enable("auto-totem");modules().enable("auto-replenish");modules().enable("fullbright");modules().enable("zoom");modules().enable("world-info");modules().enable("sound-detector");modules().enable("time-changer");modules().enable("staff-detector");modules().enable("amethyst-scanner");for(String id:TelemetryModules.IDS)modules().enable(id);modules().enable("camera-comfort");setting("world-info","light-survey",true);nova.timerFeature().timers().setDurationSeconds(0,3600);modules().enable("progress-timers");nova.timerFeature().start(0);check(nova.timerFeature().timers().running(0),"timer running before disconnect");});
+                context.runOnClient(client->{modules().enable("auto-totem");modules().enable("auto-replenish");modules().enable("fullbright");modules().enable("zoom");modules().enable("world-info");modules().enable("sound-detector");modules().enable("time-changer");modules().enable("staff-detector");modules().enable("amethyst-scanner");for(String id:TelemetryModules.IDS)modules().enable(id);for(String id:UtilityHudModules.IDS)modules().enable(id);modules().enable("camera-comfort");setting("world-info","light-survey",true);nova.timerFeature().timers().setDurationSeconds(0,3600);modules().enable("progress-timers");nova.timerFeature().start(0);check(nova.timerFeature().timers().running(0),"timer running before disconnect");});
                 world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
                 context.waitFor(client->!nova.soundFeatures().observations().isEmpty());
                 context.waitFor(client->nova.timeFeatures().cached() && nova.viewFeatures().lightResult()!=null);

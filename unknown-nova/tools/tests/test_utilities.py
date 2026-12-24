@@ -27,5 +27,5 @@ class UtilitySafetyContracts(unittest.TestCase):
         self.assertIn('context.waitTicks(2)',release)
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
         self.assertIn('UNKNOWN_NOVA_UTILITY_SETTINGS_SCREEN_PASS',native)
-        self.assertIn('fifty-one themed screens',native)
+        self.assertIn('fifty-seven themed screens',native)
 if __name__=='__main__':unittest.main()

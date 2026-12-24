@@ -19,7 +19,13 @@
     "status-hud",
     "tnt-timer",
     "break-progress",
-    "camera-comfort"
+    "camera-comfort",
+    "inventory-summary",
+    "keystrokes",
+    "session-timer",
+    "world-clock",
+    "fps-hud",
+    "connection-hud"
   ],
   "partial_modules": [
     "sprint",
@@ -40,7 +46,13 @@
     "status-hud (local status/effects/held durability plus default-off own five-slot armor/offhand durability with exact warning threshold; optional own air/local fire ticks and inclusive food warning; same clipped card)",
     "tnt-timer (same256 visited entities/range/top1–8, optional local-fuse-first order and warning; no server/minigame/wall-clock explosion prediction)",
     "break-progress (local vanilla stage bands only)",
-    "camera-comfort (render-only damage/death tilt and walking/hand bob suppression)"
+    "camera-comfort (render-only damage/death tilt and walking/hand bob suppression)",
+    "inventory-summary (original passive local utility HUD; independently default-off, bounded reads, common clipped renderer and editable position; no gameplay/network writes)",
+    "keystrokes (original passive local utility HUD; independently default-off, bounded reads, common clipped renderer and editable position; no gameplay/network writes)",
+    "session-timer (original passive local utility HUD; independently default-off, bounded reads, common clipped renderer and editable position; no gameplay/network writes)",
+    "world-clock (original passive local utility HUD; independently default-off, bounded reads, common clipped renderer and editable position; no gameplay/network writes)",
+    "fps-hud (original passive local utility HUD; independently default-off, bounded reads, common clipped renderer and editable position; no gameplay/network writes)",
+    "connection-hud (original passive local utility HUD; independently default-off, bounded reads, common clipped renderer and editable position; no gameplay/network writes)"
   ],
   "donut_pending": [
     "crystal-aura",

@@ -1,6 +1,7 @@
 package dev.unknownnova.core;
 
 import dev.unknownnova.core.features.combined.FeatureRules;
+import dev.unknownnova.core.features.combined.UtilityHudRules;
 import dev.unknownnova.core.features.combined.RespawnHistory;
 import dev.unknownnova.core.features.combined.RespawnHistoryView;
 import dev.unknownnova.core.features.combined.WaypointBook;
@@ -74,8 +75,30 @@ public final class CombinedContracts {
         check(history.entries().size()==16 && !history.contains(other));var large=history.prepareExport(history.entries());check(large.text().length()<=8192 && history.export(large).isPresent());
         var frozen=history.entries();var eviction=history.prepareExport(frozen);history.record(null,false,book);check(!eviction.current() && frozen.size()==16 && history.entries().size()==16);
     }
+    private static void utilityHudRules()throws Exception{
+        for(int occupied=0;occupied<=36;occupied++)for(int count:new int[]{1,16,64,99,Integer.MAX_VALUE}){
+            var slots=new ArrayList<Integer>(Collections.nCopies(36,0));for(int i=0;i<occupied;i++)slots.set(i,count);var copy=List.copyOf(slots);var result=UtilityHudRules.inventory(slots);
+            check(result.occupied()==occupied && result.free()==36-occupied && result.items()==(long)occupied*count && slots.equals(copy));
+        }
+        rejects(()->UtilityHudRules.inventory(null));rejects(()->UtilityHudRules.inventory(List.of()));rejects(()->UtilityHudRules.inventory(Collections.nCopies(37,0)));rejects(()->UtilityHudRules.inventory(Collections.nCopies(36,-1)));rejects(()->UtilityHudRules.inventory(Collections.nCopies(36,null)));
+        for(int mask=0;mask<128;mask++){var lines=UtilityHudRules.keys(mask);check(lines.size()==2 && lines.stream().flatMapToInt(String::chars).filter(c->c=='●').count()==Integer.bitCount(mask));rejects(()->lines.clear());}
+        rejects(()->UtilityHudRules.keys(-1));rejects(()->UtilityHudRules.keys(128));
+        for(long ticks:new long[]{Long.MIN_VALUE,-48000,-24001,-24000,-1,0,1,6000,12000,18000,23999,24000,Long.MAX_VALUE}){
+            String clock=UtilityHudRules.worldClock(ticks);check(clock.matches("[0-2][0-9]:[0-5][0-9]") && Integer.parseInt(clock.substring(0,2))<24);
+            if(ticks<Long.MAX_VALUE-24000)check(clock.equals(UtilityHudRules.worldClock(ticks+24000)));
+        }
+        check(UtilityHudRules.worldClock(0).equals("06:00") && UtilityHudRules.worldClock(18000).equals("00:00") && UtilityHudRules.worldClock(23999).equals("05:59"));
+        check(UtilityHudRules.latency(null).contains("unbekannt") && UtilityHudRules.latency(-1).contains("unbekannt") && UtilityHudRules.latency(0).equals("Latenz: 0 ms") && UtilityHudRules.latency(Integer.MAX_VALUE).contains("2147483647"));
+        check(UtilityHudRules.fps(-1).contains("nicht verfügbar") && UtilityHudRules.fps(0).equals("FPS: 0") && UtilityHudRules.fps(10000).equals("FPS: 10000"));
+        check(UtilityHudRules.duration(0).equals("00:00:00") && UtilityHudRules.duration(3661).equals("01:01:01") && UtilityHudRules.duration(360000).equals("100:00:00"));rejects(()->UtilityHudRules.duration(-1));
+        var now=new java.util.concurrent.atomic.AtomicLong();var clock=new UtilityHudRules.Elapsed(now::get);clock.reset();clock.tick(true);now.addAndGet(1500000000);clock.tick(true);check(clock.seconds()==1);
+        now.addAndGet(10000000000L);clock.tick(false);now.addAndGet(10000000000L);clock.tick(false);now.addAndGet(10000000000L);clock.tick(true);check(clock.seconds()==1);
+        now.addAndGet(500000000);clock.tick(true);check(clock.seconds()==2);now.addAndGet(-1000000000);clock.tick(true);check(clock.seconds()==2);
+        clock.reset();check(clock.seconds()==0);now.set(Long.MAX_VALUE-5);var wrap=new UtilityHudRules.Elapsed(now::get);wrap.reset();wrap.tick(true);now.addAndGet(1000000000);wrap.tick(true);check(wrap.seconds()==1);
+        var error=new java.util.concurrent.atomic.AtomicReference<Throwable>();var worker=new Thread(()->{try{clock.reset();}catch(Throwable e){error.set(e);}});worker.start();worker.join();check(error.get() instanceof IllegalStateException);
+    }
     public static void main(String[] args)throws Exception {
-        respawnHistory();respawnHistoryTools();
+        respawnHistory();respawnHistoryTools();utilityHudRules();
         for(int mask=0;mask<16;mask++)for(var kind:FeatureRules.EntityKind.values())for(boolean empty:new boolean[]{false,true}){
             boolean players=(mask&1)!=0,mobs=(mask&2)!=0,items=(mask&4)!=0,tnt=(mask&8)!=0;
             boolean expected=switch(kind){case PLAYER->players;case MOB->mobs;case ITEM->items && !empty;case TNT->tnt;default->false;};

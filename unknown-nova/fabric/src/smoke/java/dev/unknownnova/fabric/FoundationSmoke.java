@@ -29,7 +29,7 @@ public final class FoundationSmoke implements ClientModInitializer {
     private Integer soundHistoryLifetime;
     private dev.unknownnova.core.features.combined.RespawnHistory nativeRespawns;
     private String stage="waiting-for-initial-screen";
-    private static final List<String> IDS=List.of("progress-timers","sprint","auto-tool","auto-respawn","player-esp","fullbright","hud-privacy","auto-totem","auto-replenish","zoom","world-info","camera-comfort","sound-detector","time-changer","staff-detector","amethyst-scanner","status-hud","tnt-timer","break-progress");
+    private static final List<String> IDS=List.of("progress-timers","sprint","auto-tool","auto-respawn","player-esp","fullbright","hud-privacy","auto-totem","auto-replenish","zoom","world-info","camera-comfort","sound-detector","time-changer","staff-detector","amethyst-scanner","status-hud","tnt-timer","break-progress","inventory-summary","keystrokes","session-timer","world-clock","fps-hud","connection-hud");
     @SuppressWarnings("unchecked") private <T> void setSetting(String module,String setting,T value) {
         var definition=modules.definitions().stream().filter(d->d.id().equals(module)).findFirst().orElseThrow();
         ((Setting<T>)definition.settings().stream().filter(s->s.id().equals(setting)).findFirst().orElseThrow()).set(value);
@@ -197,6 +197,17 @@ public final class FoundationSmoke implements ClientModInitializer {
         if(nativeRespawns.entries().size()!=3 || !clipboard.equals(client.keyboardHandler.getClipboard()))throw new IllegalStateException("No-world callbacks changed attempts/clipboard");
         var old=button(screen,"Details");screen.resize(320,240);old.onPress(pointer(0,0,0));if(client.gui.screen()!=screen)throw new IllegalStateException("Stale resized attempt row callback");
         System.out.println("UNKNOWN_NOVA_RESPAWN_HISTORY_TOOLS_SCREEN_PASS: six native tools on isolated explicitly synthetic attempt records, normalized multiword and outcome/missing-position composition, no-world disabled export/destruction/copy/handoff, stale resize callback and320x240 controls; frozen missing-position detail extraction follows, not real deaths or physical input proof");return screen;
+    }
+    private void testUtilityModulesNoWorld(net.minecraft.client.Minecraft client){
+        stage="six-new-utility-modules-no-world";byte[] initial=nova.profileFeatures().snapshot();
+        for(String id:UtilityHudModules.IDS){modules.enable(id);modules.tick();if(!nova.utilityHudFeatures().lines(id).isEmpty() || modules.state(id)!=ModuleRegistry.State.ENABLED)throw new IllegalStateException("Utility no-world suppression: "+id);modules.disable(id);if(nova.bindingFeatures().bound(id))throw new IllegalStateException("New utility module toggle must start unbound");}
+        var old=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));
+        for(String id:UtilityHudModules.IDS){old.remove("favorite."+id);old.remove("setting."+id+".hud-x");old.remove("setting."+id+".hud-y");}
+        String legacy=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);
+        var upgrade=nova.profileFeatures().prepareUpgrade(legacy);if(upgrade.additions().size()!=18)throw new IllegalStateException("Six-module explicit compatibility requires exactly18 new fields");
+        for(var a:upgrade.additions())if(a.key().startsWith("favorite.") && !a.encodedDefault().equals("b:false"))throw new IllegalStateException("New favorites default false");
+        if(!java.util.Arrays.equals(initial,nova.profileFeatures().snapshot()) || nova.utilityHudFeatures().inventoryReads()!=0 || nova.utilityHudFeatures().keyMask()!=0 || nova.utilityHudFeatures().elapsedSeconds()!=0)throw new IllegalStateException("No-world utility modules/upgrade mutated observations or profile");
+        System.out.println("UNKNOWN_NOVA_UTILITY_MODULES_SCREEN_PASS: six new distinct default-off/unbound registry modules, no-world data/action suppression, existing per-module two-position settings screens extracted separately, explicit18-field old-profile upgrade preview with favorite false/no auto-apply; synthetic UI not physical input proof");
     }
     private void testTimerTools(net.minecraft.client.Minecraft client){
         var clock=new java.util.concurrent.atomic.AtomicLong();var clocks=new dev.unknownnova.core.features.timers.CountdownTimers(clock::get);
@@ -790,6 +801,9 @@ public final class FoundationSmoke implements ClientModInitializer {
                 }else if(phase==49){
                     press(screen,"Details");screen=client.gui.screen();if(!(screen instanceof ValueReviewScreen details) || !details.capturedLines().contains("Position: nicht verfügbar (nicht 0 / 0 / 0)"))throw new IllegalStateException("Frozen full missing-position attempt details");
                     var frozen=details.capturedLines();nativeRespawns.clear();if(!details.capturedLines().equals(frozen))throw new IllegalStateException("Attempt details must survive history clearing unchanged");phase++;
+                }else if(phase>=50 && phase<=55){
+                    if(phase==50)testUtilityModulesNoWorld(client);String id=UtilityHudModules.IDS.get(phase-50);
+                    screen=new ModuleSettingsScreen(workspace,modules,modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow());client.gui.setScreen(screen);phase++;
                 }else{
                     if(soundHistoryLifetime!=null){nova.soundFeatures().clearHistory();setSetting("sound-detector","lifetime-seconds",soundHistoryLifetime);soundHistoryLifetime=null;}
                     nova.waypointFeatures().book().clear();
@@ -842,11 +856,11 @@ public final class FoundationSmoke implements ClientModInitializer {
                     if(nova.observationFeatures().result()!=null || nova.observationFeatures().collecting() || !nova.observationFeatures().watch().members().isEmpty())throw new IllegalStateException("No-world observation retained state");
                     if(!nova.telemetryFeatures().statusLines().isEmpty() || !nova.telemetryFeatures().tntSamples().isEmpty() || !nova.telemetryFeatures().breakLines().isEmpty() || NovaRendering.outline(null))throw new IllegalStateException("No-world telemetry/outline state leaked");
                     if(NovaRendering.suppressHurt() || NovaRendering.suppressBob())throw new IllegalStateException("No-world camera override leaked");
-                    System.out.println("UNKNOWN_NOVA_COMFORT_SCREEN_PASS: camera settings, nineteen entries, no-world/default-off render guards; not physical motion accessibility approval");
-                    System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: nineteen canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
-                    System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: nineteen canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
+                    System.out.println("UNKNOWN_NOVA_COMFORT_SCREEN_PASS: camera settings, twenty-five entries, no-world/default-off render guards; not physical motion accessibility approval");
+                    System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: twenty-five canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
+                    System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: twenty-five canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual nineteen-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, fifty-one themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual twenty-five-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, fifty-seven themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

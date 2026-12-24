@@ -52,7 +52,7 @@ class IndependentFoundationContracts(unittest.TestCase):
         self.assertIn("mainClass = 'dev.unknownnova.core.CoreContracts'",core_build)
 
     def test_package_boundary_rejects_legacy_names_foreign_code_and_false_port_claims(self):
-        def metadata():return {'license':['AGPL-3.0-only', 'GPL-3.0-only', 'GPL-3.0-or-later', 'MIT'],'id':'unknown-nova','environment':'client','depends':{'minecraft':'=26.2'},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'mixins':['nova-client.mixins.json'],'custom':{'novaFoundation':1,'novaTarget':'26.2','portedModules':19}}
+        def metadata():return {'license':['AGPL-3.0-only', 'GPL-3.0-only', 'GPL-3.0-or-later', 'MIT'],'id':'unknown-nova','environment':'client','depends':{'minecraft':'=26.2'},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'mixins':['nova-client.mixins.json'],'custom':{'novaFoundation':1,'novaTarget':'26.2','portedModules':25}}
         with tempfile.TemporaryDirectory() as tmp:
             for problem in ['none','namespace','legacy','target','entrypoint','mixins','ports','foreign-asset','world-probe','license']:
                 meta=metadata();extra=[]
@@ -72,7 +72,7 @@ class IndependentFoundationContracts(unittest.TestCase):
                     jar.writestr('assets/unknown-nova/lang/en_us.json','{}')
                     jar.writestr('fabric.mod.json',json.dumps(meta))
                     jar.writestr('nova-client.mixins.json',json.dumps({'required':True,'package':'dev.unknownnova.fabric.mixin','compatibilityLevel':'JAVA_25','client':['PlayerOutlineMixin','LightmapGammaMixin','CameraZoomMixin','VisualEnvironmentAccessor','VisualTimelineMixin','VisualTimeProbeMixin','CameraComfortMixin'],'injectors':{'defaultRequire':1}}))
-                    for name in ['dev/unknownnova/fabric/NovaClient.class','dev/unknownnova/fabric/NovaScreen.class','dev/unknownnova/core/ModuleRegistry.class','LICENSE','LICENSE_donut','dev/unknownnova/core/features/timers/CountdownTimers.class','dev/unknownnova/fabric/TimerScreen.class','dev/unknownnova/fabric/TimerHud.class','dev/unknownnova/fabric/ProgressScreen.class','dev/unknownnova/fabric/ProfileScreen.class','dev/unknownnova/core/profiles/ProfileManager.class','dev/unknownnova/core/profiles/ProfileStore.class','dev/unknownnova/core/profiles/ProfileCodec.class','dev/unknownnova/core/features/timers/ProgressMilestones.class','dev/unknownnova/fabric/UtilityModules.class','dev/unknownnova/fabric/PlatformKeys.class','dev/unknownnova/fabric/mixin/PlayerOutlineMixin.class','LICENSE_meteor','LICENSE_liquidbounce','NOTICE_clients','dev/unknownnova/fabric/VisualModules.class','dev/unknownnova/fabric/InventoryModules.class','dev/unknownnova/core/features/combined/InventoryRules.class','dev/unknownnova/fabric/mixin/LightmapGammaMixin.class','dev/unknownnova/fabric/mixin/CameraZoomMixin.class','dev/unknownnova/fabric/ViewModules.class','dev/unknownnova/fabric/PlatformClocks.class','dev/unknownnova/fabric/ObservationModules.class','dev/unknownnova/fabric/ObservationScreen.class','dev/unknownnova/core/features/combined/ObservationRules.class','dev/unknownnova/fabric/TimeChangerModule.class','dev/unknownnova/core/features/combined/LightSurvey.class','dev/unknownnova/core/features/combined/VisualClock.class','dev/unknownnova/fabric/mixin/VisualEnvironmentAccessor.class','dev/unknownnova/fabric/mixin/VisualTimelineMixin.class','dev/unknownnova/fabric/mixin/VisualTimeProbeMixin.class','dev/unknownnova/fabric/SoundDetectorModule.class','dev/unknownnova/fabric/SoundHistoryScreen.class','dev/unknownnova/core/features/combined/SoundHistory.class','dev/unknownnova/core/features/combined/ViewRules.class',*extra]:jar.writestr(name,b'fixture-not-java-bytecode')
+                    for name in ['dev/unknownnova/fabric/UtilityHudModules.class','dev/unknownnova/core/features/combined/UtilityHudRules.class','dev/unknownnova/fabric/NovaClient.class','dev/unknownnova/fabric/NovaScreen.class','dev/unknownnova/core/ModuleRegistry.class','LICENSE','LICENSE_donut','dev/unknownnova/core/features/timers/CountdownTimers.class','dev/unknownnova/fabric/TimerScreen.class','dev/unknownnova/fabric/TimerHud.class','dev/unknownnova/fabric/ProgressScreen.class','dev/unknownnova/fabric/ProfileScreen.class','dev/unknownnova/core/profiles/ProfileManager.class','dev/unknownnova/core/profiles/ProfileStore.class','dev/unknownnova/core/profiles/ProfileCodec.class','dev/unknownnova/core/features/timers/ProgressMilestones.class','dev/unknownnova/fabric/UtilityModules.class','dev/unknownnova/fabric/PlatformKeys.class','dev/unknownnova/fabric/mixin/PlayerOutlineMixin.class','LICENSE_meteor','LICENSE_liquidbounce','NOTICE_clients','dev/unknownnova/fabric/VisualModules.class','dev/unknownnova/fabric/InventoryModules.class','dev/unknownnova/core/features/combined/InventoryRules.class','dev/unknownnova/fabric/mixin/LightmapGammaMixin.class','dev/unknownnova/fabric/mixin/CameraZoomMixin.class','dev/unknownnova/fabric/ViewModules.class','dev/unknownnova/fabric/PlatformClocks.class','dev/unknownnova/fabric/ObservationModules.class','dev/unknownnova/fabric/ObservationScreen.class','dev/unknownnova/core/features/combined/ObservationRules.class','dev/unknownnova/fabric/TimeChangerModule.class','dev/unknownnova/core/features/combined/LightSurvey.class','dev/unknownnova/core/features/combined/VisualClock.class','dev/unknownnova/fabric/mixin/VisualEnvironmentAccessor.class','dev/unknownnova/fabric/mixin/VisualTimelineMixin.class','dev/unknownnova/fabric/mixin/VisualTimeProbeMixin.class','dev/unknownnova/fabric/SoundDetectorModule.class','dev/unknownnova/fabric/SoundHistoryScreen.class','dev/unknownnova/core/features/combined/SoundHistory.class','dev/unknownnova/core/features/combined/ViewRules.class',*extra]:jar.writestr(name,b'fixture-not-java-bytecode')
                 if problem=='none':verify.verify(path,'26.2')
                 else:
                     with self.assertRaises(ValueError):verify.verify(path,'26.2')
@@ -87,7 +87,7 @@ class IndependentFoundationContracts(unittest.TestCase):
         for build in [ROOT/'build.gradle',ROOT/'fabric/build.gradle',ROOT/'settings.gradle']:
             self.assertNotIn('donut-client-main',build.read_text())
         self.assertIn('LICENSE_donut',(ROOT/'fabric/build.gradle').read_text())
-        self.assertEqual(json.loads((ROOT/'fabric/src/main/resources/fabric.mod.json').read_text().replace('${version}','fixture').replace('${target}','26.2').replace('${loader}','0.19.3').replace('${api}','0.155.2+26.2'))['custom']['portedModules'],19)
+        self.assertEqual(json.loads((ROOT/'fabric/src/main/resources/fabric.mod.json').read_text().replace('${version}','fixture').replace('${target}','26.2').replace('${loader}','0.19.3').replace('${api}','0.155.2+26.2'))['custom']['portedModules'],25)
 
     def test_runtime_probe_is_separate_and_no_world_acceptance_claimed(self):
         build=(ROOT/'fabric/build.gradle').read_text()
@@ -145,8 +145,8 @@ class VisualFeatureContracts(unittest.TestCase):
                     content=archive.read('donut-client-main/'+source['path']) if 'archive' in source else (REPO/source['path']).read_bytes()
                     self.assertEqual(hashlib.sha256(content).hexdigest(),source['sha256'])
         worklist=json.loads((REPO/'provenance/module-worklist.json').read_text())
-        self.assertEqual(len(worklist['implemented_canonical_ids']),19)
-        self.assertEqual(len(set(worklist['implemented_canonical_ids'])),19)
+        self.assertEqual(len(worklist['implemented_canonical_ids']),25)
+        self.assertEqual(len(set(worklist['implemented_canonical_ids'])),25)
         client=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/NovaClient.java').read_text()
         for token in ['new VisualModules(modules)','visuals.worldChanged()','visuals.closeRendering()']:self.assertIn(token,client)
 
@@ -291,7 +291,7 @@ class MilestoneFeatureContracts(unittest.TestCase):
 
     def test_editor_preview_and_live_hud_are_in_opt_in_probes(self):
         smoke=(ROOT/'fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['new ProgressScreen(workspace,timers)','new ProgressScreen.Preview(workspace,timers)','fifty-one themed screens']:
+        for token in ['new ProgressScreen(workspace,timers)','new ProgressScreen.Preview(workspace,timers)','fifty-seven themed screens']:
             self.assertIn(token,smoke)
         world=(ROOT/'fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['context.clickScreenButton("Fortschritt")','editor never activates or starts timer','invalid editor counter preserves previous value','preview leaves module disabled','position reset preserves manual progress','actual progress HUD bounds in viewport','progress HUD inherits F1 gate','disabled progress HUD stops extraction','manual progress remains session-only across disconnect']:

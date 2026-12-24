@@ -19,5 +19,11 @@
   "key.unknown-nova.module.status-hud": "Unknown Nova · Umschalten: status-hud",
   "key.unknown-nova.module.tnt-timer": "Unknown Nova · Umschalten: tnt-timer",
   "key.unknown-nova.module.break-progress": "Unknown Nova · Umschalten: break-progress",
-  "key.unknown-nova.module.camera-comfort": "Unknown Nova · Umschalten: camera-comfort"
+  "key.unknown-nova.module.camera-comfort": "Unknown Nova · Umschalten: camera-comfort",
+  "key.unknown-nova.module.inventory-summary": "Inventory Summary umschalten",
+  "key.unknown-nova.module.keystrokes": "Keystrokes umschalten",
+  "key.unknown-nova.module.session-timer": "Session Timer umschalten",
+  "key.unknown-nova.module.world-clock": "World Clock umschalten",
+  "key.unknown-nova.module.fps-hud": "FPS HUD umschalten",
+  "key.unknown-nova.module.connection-hud": "Connection HUD umschalten"
 }

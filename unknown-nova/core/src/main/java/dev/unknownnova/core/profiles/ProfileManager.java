@@ -24,7 +24,9 @@ public final class ProfileManager {
         return List.copyOf(stamp);
     }
     /** Explicit additive compatibility only; never arbitrary missing keys/modules or donor imports. */
+    private static final Set<String> NEW_MODULE_FAVORITES=Set.of("favorite.inventory-summary","favorite.keystrokes","favorite.session-timer","favorite.world-clock","favorite.fps-hud","favorite.connection-hud");
     private static final Set<String> ADDITIVE_KEYS=Set.of(
+        "favorite.inventory-summary","setting.inventory-summary.hud-x","setting.inventory-summary.hud-y","favorite.keystrokes","setting.keystrokes.hud-x","setting.keystrokes.hud-y","favorite.session-timer","setting.session-timer.hud-x","setting.session-timer.hud-y","favorite.world-clock","setting.world-clock.hud-x","setting.world-clock.hud-y","favorite.fps-hud","setting.fps-hud.hud-x","setting.fps-hud.hud-y","favorite.connection-hud","setting.connection-hud.hud-x","setting.connection-hud.hud-y",
         "setting.progress-timers.hud-scale","setting.progress-timers.hud-palette","setting.progress-timers.hud-opacity",
         "setting.world-info.target-block","setting.world-info.light-extrema","setting.status-hud.survival-status","setting.status-hud.low-food-warning",
         "setting.zoom.transition-millis","setting.status-hud.equipment-durability","setting.status-hud.equipment-warning-percent",
@@ -208,8 +210,8 @@ public final class ProfileManager {
         var installed=settings();var additions=new ArrayList<Addition>();
         for(String key:missing){
             var setting=installed.get(key);
-            if(setting==null)throw new IllegalArgumentException("Ergänzung nur für installierte Einstellungen");
-            String value=encode(setting.initialValue());incoming.put(key,value);additions.add(new Addition(key,value));
+            if(setting==null && !NEW_MODULE_FAVORITES.contains(key))throw new IllegalArgumentException("Ergänzung nur für installierte Einstellungen/bekannte neue Favoriten");
+            String value=setting==null?"b:false":encode(setting.initialValue());incoming.put(key,value);additions.add(new Addition(key,value));
         }
         byte[] merged=ProfileCodec.encode(incoming);validate(merged);
         return new Transfer(merged,additions);

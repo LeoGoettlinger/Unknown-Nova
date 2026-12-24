@@ -19,5 +19,11 @@
   "key.unknown-nova.module.status-hud": "Unknown Nova · Toggle: status-hud",
   "key.unknown-nova.module.tnt-timer": "Unknown Nova · Toggle: tnt-timer",
   "key.unknown-nova.module.break-progress": "Unknown Nova · Toggle: break-progress",
-  "key.unknown-nova.module.camera-comfort": "Unknown Nova · Toggle: camera-comfort"
+  "key.unknown-nova.module.camera-comfort": "Unknown Nova · Toggle: camera-comfort",
+  "key.unknown-nova.module.inventory-summary": "Toggle Inventory Summary",
+  "key.unknown-nova.module.keystrokes": "Toggle Keystrokes",
+  "key.unknown-nova.module.session-timer": "Toggle Session Timer",
+  "key.unknown-nova.module.world-clock": "Toggle World Clock",
+  "key.unknown-nova.module.fps-hud": "Toggle FPS HUD",
+  "key.unknown-nova.module.connection-hud": "Toggle Connection HUD"
 }

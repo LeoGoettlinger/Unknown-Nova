@@ -33,6 +33,6 @@ class SoundHistoryToolsContracts(unittest.TestCase):
             self.assertIn(token,world)
         self.assertNotIn('nova.soundFeatures().onPlaySound(',world)
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['UNKNOWN_NOVA_SOUND_HISTORY_TOOLS_SCREEN_PASS','synthetic model records','fifty-one themed screens','testSoundHistoryTools(client)']:
+        for token in ['UNKNOWN_NOVA_SOUND_HISTORY_TOOLS_SCREEN_PASS','synthetic model records','fifty-seven themed screens','testSoundHistoryTools(client)']:
             self.assertIn(token,native)
 if __name__=='__main__':unittest.main()

@@ -227,10 +227,30 @@ public final class ProfileContracts {
         var gate=new dev.unknownnova.core.features.combined.FeatureRules.RespawnGate();gate.tick(new Object(),new Object(),true,true,0);
         var lease=new dev.unknownnova.core.features.combined.FeatureRules.ToolLease();lease.selected(0,3);check(Arrays.equals(wanted,fixture.manager.snapshot()));
     }
+    private static void utilityModuleUpgrade(Path temp)throws Exception{
+        var f=new Fixture(temp.resolve("utility-modules"));byte[] legacy=f.manager.snapshot();
+        var ids=List.of("inventory-summary","keystrokes","session-timer","world-clock","fps-hud","connection-hud");var defaults=new TreeMap<String,String>();
+        for(String id:ids){var x=Setting.decimal("hud-x","X",25,0,100);var y=Setting.decimal("hud-y","Y",75,0,100);
+            f.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition(id,id,"Original utility",Category.UTILITY,List.of(x,y));}});
+            defaults.put("favorite."+id,"b:false");defaults.put("setting."+id+".hud-x","d:25.0");defaults.put("setting."+id+".hud-y","d:75.0");x.set(99d);y.set(1d);f.favorites.add(id);
+        }
+        byte[] current=f.manager.snapshot();String old=new String(legacy,java.nio.charset.StandardCharsets.US_ASCII);rejects(()->f.manager.prepareImport(old));
+        var preview=f.manager.prepareUpgrade(old);check(preview.additions().size()==18 && Arrays.equals(current,f.manager.snapshot()) && f.manager.list().isEmpty());
+        for(var addition:preview.additions())check(addition.encodedDefault().equals(defaults.get(addition.key())));
+        f.manager.writeTransfer("utilities",preview);f.manager.load("utilities");check(f.favorites.isEmpty());
+        for(String id:ids)check(f.registry.state(id)==ModuleRegistry.State.DISABLED);
+        var upgraded=ProfileCodec.decode(f.manager.snapshot());for(var e:defaults.entrySet())check(upgraded.get(e.getKey()).equals(e.getValue()));
+        for(String key:defaults.keySet()){
+            var partial=new TreeMap<>(upgraded);partial.remove(key);String text=new String(ProfileCodec.encode(partial),java.nio.charset.StandardCharsets.US_ASCII);var plan=f.manager.prepareUpgrade(text);
+            check(plan.additions().equals(List.of(new ProfileManager.Addition(key,defaults.get(key)))));
+        }
+        var bad=new TreeMap<>(upgraded);bad.remove("favorite.example");rejects(()->f.manager.prepareUpgrade(new String(ProfileCodec.encode(bad),java.nio.charset.StandardCharsets.US_ASCII)));
+        var unknown=new TreeMap<>(upgraded);unknown.put("favorite.unknown","b:false");rejects(()->f.manager.prepareUpgrade(new String(ProfileCodec.encode(unknown),java.nio.charset.StandardCharsets.US_ASCII)));
+    }
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
-            fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);
+            fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));
             var passive=new Fixture(temp.resolve("passive"));byte[] oldLayout=passive.manager.snapshot();
