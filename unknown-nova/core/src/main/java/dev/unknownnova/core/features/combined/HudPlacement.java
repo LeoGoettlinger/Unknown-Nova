@@ -74,11 +74,12 @@ public final class HudPlacement {
         }
         return pixel==original?percent:Math.max(0,Math.min(100,(pixel-margin)/travel*100));
     }
-    public void nudge(int width,int height,int dx,int dy){
-        if(active)return;
+    public HudLayoutTools.Position nudgeTarget(int width,int height,int dx,int dy){
         if(Math.abs((long)dx)>10 || Math.abs((long)dy)>10)throw new IllegalArgumentException("HUD nudge");
         var b=layout(width,height);
-        double px=axis(width,b.width(),(double)b.x()+dx,b.x(),x.value(),false),py=axis(height,b.height(),(double)b.y()+dy,b.y(),y.value(),false);
-        x.validate(px);y.validate(py);x.set(px);y.set(py);
+        return new HudLayoutTools.Position(axis(width,b.width(),(double)b.x()+dx,b.x(),x.value(),false),axis(height,b.height(),(double)b.y()+dy,b.y(),y.value(),false));
+    }
+    public void nudge(int width,int height,int dx,int dy){
+        if(active)return;var next=nudgeTarget(width,height,dx,dy);x.validate(next.x());y.validate(next.y());x.set(next.x());y.set(next.y());
     }
 }

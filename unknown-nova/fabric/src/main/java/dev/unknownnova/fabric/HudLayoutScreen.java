@@ -5,6 +5,7 @@ import dev.unknownnova.core.features.timers.ProgressStyle;
 import dev.unknownnova.core.features.combined.HudPlacement;
 import dev.unknownnova.core.features.combined.HudRules;
 import dev.unknownnova.core.features.combined.UtilityHudPreview;
+import dev.unknownnova.core.features.combined.HudLayoutTools;
 import java.util.*;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -21,17 +22,18 @@ final class HudLayoutScreen extends Screen {
     static final List<String> IDS=java.util.stream.Stream.concat(List.of("world-info","status-hud","tnt-timer","break-progress","progress-timers","sound-detector").stream(),UtilityHudPreview.IDS.stream()).toList();
     private final Screen back;
     private final List<Card> cards;
-    private final Deque<Change> undo=new ArrayDeque<>();
+    private final ModuleRegistry modules;
+    private final HudLayoutTools tools;
+    private boolean selectedOnly;
     private int selected;
     private String notice="Musterwerte · keine Aktivierung · Profile separat speichern";
     private record Card(String id,String title,Setting<Double> x,Setting<Double> y,List<String> sample,Setting<Integer> scale,Setting<Integer> palette,Setting<Integer> opacity,List<Setting<?>> presentation){}
-    private record Change(Card card,double beforeX,double beforeY,double afterX,double afterY){}
     private Button selector;
     private HudPlacement drag;
     private int grid; // Local editor preferences only, never profile settings.
     private boolean cardSnap;
     private List<HudRules.Panel> anchors=List.of();
-    private List<HudRules.Panel> otherBounds(){var result=new ArrayList<HudRules.Panel>();for(var c:cards)if(c!=card())result.add(placement(c).layout(width,height));return List.copyOf(result);}
+    private List<HudRules.Panel> otherBounds(){var result=new ArrayList<HudRules.Panel>();for(var c:cards)if(c!=card() && visible(c))result.add(placement(c).layout(width,height));return List.copyOf(result);}
     private List<Long> anchorScaleRevisions=List.of();
     private List<Long> scaleRevisions(){return cards.stream().map(c->c.scale==null?-1L:c.scale.revision()).toList();}
     private List<Long> selectedPresentation=List.of();
@@ -44,7 +46,6 @@ final class HudLayoutScreen extends Screen {
         if(cardSnap && drag!=null && !anchorRevisions.equals(geometryRevisions())){cancel();notice="Kartenrevision verändert · Bewegung verworfen";return false;}
         if(drag!=null && card().scale!=null && card().scale.revision()!=dragScaleRevision){cancel();notice="HUD-Größe verändert · Bewegung verworfen";return false;}if(cardSnap && (!anchors.equals(otherBounds()) || !anchorScaleRevisions.equals(scaleRevisions()))){cancel();notice="Andere Karte verändert · Bewegung verworfen";return false;}return true;}
     Double guideX(){return drag==null?null:drag.guideX();}Double guideY(){return drag==null?null:drag.guideY();}
-    private double beforeX,beforeY;
     @SuppressWarnings("unchecked")
     private static Setting<Double> position(ModuleDefinition definition,String id){
         var setting=definition.settings().stream().filter(s->s.id().equals(id)).findFirst().orElseThrow();
@@ -56,7 +57,7 @@ final class HudLayoutScreen extends Screen {
     }
     private static ProgressStyle.Style style(Card c){return new ProgressStyle.Style(c.scale.value(),c.palette.value(),c.opacity.value());}
     HudLayoutScreen(Screen back,ModuleRegistry modules){
-        super(Component.literal("Unknown Nova · HUD Layout"));this.back=back;
+        super(Component.literal("Unknown Nova · HUD Layout"));this.back=back;this.modules=modules;
         var result=new ArrayList<Card>();
         for(String id:IDS){
             var d=modules.definitions().stream().filter(def->def.id().equals(id)).findFirst().orElseThrow();
@@ -70,8 +71,17 @@ final class HudLayoutScreen extends Screen {
             };
             result.add(new Card(id,d.title(),position(d,id.equals("sound-detector")?"x-percent":"hud-x"),position(d,id.equals("sound-detector")?"y-percent":"hud-y"),sample,id.equals("progress-timers")?appearance(d,"hud-scale"):null,id.equals("progress-timers")?appearance(d,"hud-palette"):null,id.equals("progress-timers")?appearance(d,"hud-opacity"):null,d.settings().stream().filter(v->!v.id().equals("hud-x") && !v.id().equals("hud-y") && !v.id().equals("x-percent") && !v.id().equals("y-percent")).toList()));
         }
-        cards=List.copyOf(result);
+        cards=List.copyOf(result);tools=new HudLayoutTools(cards.stream().map(c->new HudLayoutTools.Point(c.id,c.title,c.x,c.y)).toList());
     }
+    HudLayoutTools tools(){return tools;}
+    ModuleRegistry modules(){return modules;}
+    ModuleDefinition selectedDefinition(){return modules.definitions().stream().filter(d->d.id().equals(selectedId())).findFirst().orElseThrow();}
+    void select(String id){cancel();for(int i=0;i<cards.size();i++)if(cards.get(i).id.equals(id)){selected=i;return;}throw new IllegalArgumentException("Unknown card");}
+    boolean selectedOnly(){return selectedOnly;}
+    void toggleFocus(){cancel();selectedOnly=!selectedOnly;notice=selectedOnly?"Nur Auswahl · versteckte Muster sind keine Snapziele":"Alle zwölf Muster · keine Kollisionsvermeidung";}
+    private boolean visible(Card c){return !selectedOnly || c==card();}
+    List<String> visibleIds(){return cards.stream().filter(this::visible).map(Card::id).toList();}
+    boolean redoEdit(){cancel();boolean changed=tools.redo();notice=changed?"Positionsänderung wiederhergestellt":"Keine gültige Wiederholung";return changed;}
     private Card card(){return cards.get(selected);}
     private static boolean flag(Card c,String id,boolean fallback){return c.presentation.stream().filter(s->s.id().equals(id)).map(s->(Boolean)s.value()).findFirst().orElse(fallback);}
     private static int number(Card c,String id,int fallback){return c.presentation.stream().filter(s->s.id().equals(id)).map(s->(Integer)s.value()).findFirst().orElse(fallback);}
@@ -97,38 +107,27 @@ final class HudLayoutScreen extends Screen {
     HudRules.Panel cardBounds(String id){return bounds(cards.stream().filter(c->c.id.equals(id)).findFirst().orElseThrow());}
     private void cancel(){if(drag!=null)drag.cancel();drag=null;dragScaleRevision=-1;anchors=List.of();anchorScaleRevisions=List.of();selectedPresentation=List.of();anchorRevisions=List.of();}
     @Override protected void init(){
-        cancel();int buttonWidth=Math.max(1,Math.min(148,(width-20)/2));
+        cancel();int buttonWidth=Math.max(1,Math.min(148,(width-116)/2));
         selector=addRenderableWidget(Button.builder(Component.literal("Anzeige: "+card().title),b->{cancel();selected=(selected+1)%cards.size();rebuildWidgets();}).bounds(6,6,buttonWidth,20).build());
+        addRenderableWidget(Button.builder(Component.literal("Werkzeuge"),b->{cancel();minecraft.gui.setScreen(new HudLayoutToolsScreen(this));}).bounds(Math.max(6,(width-92)/2),6,92,20).build());
         addRenderableWidget(Button.builder(Component.literal("Rückgängig"),b->undo()).bounds(width-buttonWidth-6,6,buttonWidth,20).build());
         int cell=Math.max(1,(width-24)/4);
-        addRenderableWidget(Button.builder(Component.literal("Zentrieren"),b->{cancel();var c=card();double x=c.x.value(),y=c.y.value();c.x.set(50d);c.y.set(50d);remember(c,x,y);}).bounds(6,30,cell,20).build());
+        addRenderableWidget(Button.builder(Component.literal("Zentrieren"),b->{cancel();var c=card();tools.move(c.id,50d,50d);notice="Position zentriert · Profil ausdrücklich speichern";}).bounds(6,30,cell,20).build());
         addRenderableWidget(Button.builder(Component.literal(grid==0?"Raster: AUS":"Raster: "+grid),b->{cancel();grid=grid==0?8:grid==8?16:grid==16?32:0;b.setMessage(Component.literal(grid==0?"Raster: AUS":"Raster: "+grid));notice="Raster nur in dieser Ansicht · Schrittraster für linke obere Ecke · Shift übersteuert";}).bounds(10+cell,30,cell,20).build());
         addRenderableWidget(Button.builder(Component.literal(cardSnap?"Karten: AN":"Karten: AUS"),b->{cancel();cardSnap=!cardSnap;b.setMessage(Component.literal(cardSnap?"Karten: AN":"Karten: AUS"));notice="Kartenränder/Mitten bis 6 GUI-Pixel · Mustergrößen · keine Kollisionsvermeidung";}).bounds(14+2*cell,30,cell,20).build());
         addRenderableWidget(Button.builder(Component.literal("Zurück"),b->onClose()).bounds(18+3*cell,30,cell,20).build());
     }
-    private void remember(Card c,double x,double y){
-        if(x==c.x.value() && y==c.y.value())return;
-        if(undo.size()==64)undo.removeFirst();undo.addLast(new Change(c,x,y,c.x.value(),c.y.value()));
-        notice="Position übernommen · nur Sitzung · Profil ausdrücklich speichern";
-    }
-    private void undo(){
-        cancel();if(undo.isEmpty()){notice="Keine Layoutänderung dieser Ansicht vorhanden";return;}
-        var change=undo.removeLast();
-        // Do not overwrite settings modified elsewhere since our edit.
-        if(change.card.x.value()!=change.afterX || change.card.y.value()!=change.afterY){notice="Zwischenzeitlich geändert · Rücknahme verworfen";return;}
-        change.card.x.validate(change.beforeX);change.card.y.validate(change.beforeY);
-        change.card.x.set(change.beforeX);change.card.y.set(change.beforeY);notice="Letzte abgeschlossene Positionsänderung zurückgenommen";
-    }
+    private void undo(){cancel();notice=tools.undo()?"Letzte Positionsänderung zurückgenommen":"Keine gültige Rücknahme · externe Änderungen bleiben";}
     @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubled){
         if(!minecraft.isWindowActive()){cancel();return false;}
         if(super.mouseClicked(event,doubled))return true; // toolbar wins over overlapping cards
         if(event.button()!=0 || event.y()<54 || event.y()>=height-28)return false;
         cancel();
         // Selected card is drawn last, then remaining cards in reverse draw order.
-        var order=new ArrayList<Integer>();order.add(selected);for(int i=cards.size()-1;i>=0;i--)if(i!=selected)order.add(i);
+        var order=new ArrayList<Integer>();order.add(selected);for(int i=cards.size()-1;i>=0;i--)if(i!=selected && visible(cards.get(i)))order.add(i);
         for(int index:order){
             var c=cards.get(index);var candidate=placement(c);
-            if(candidate.begin(width,height,event.x(),event.y())){selected=index;selector.setMessage(Component.literal("Anzeige: "+c.title));beforeX=c.x.value();beforeY=c.y.value();drag=candidate;selectedPresentation=revisions(c);anchorRevisions=cardSnap?geometryRevisions():List.of();dragScaleRevision=c.scale==null?-1:c.scale.revision();anchors=cardSnap?otherBounds():List.of();anchorScaleRevisions=cardSnap?scaleRevisions():List.of();return true;}
+            if(candidate.begin(width,height,event.x(),event.y())){selected=index;selector.setMessage(Component.literal("Anzeige: "+c.title));tools.sync();drag=candidate;selectedPresentation=revisions(c);anchorRevisions=cardSnap?geometryRevisions():List.of();dragScaleRevision=c.scale==null?-1:c.scale.revision();anchors=cardSnap?otherBounds():List.of();anchorScaleRevisions=cardSnap?scaleRevisions():List.of();return true;}
         }
         return false;
     }
@@ -139,17 +138,17 @@ final class HudLayoutScreen extends Screen {
     }
     @Override public boolean mouseReleased(MouseButtonEvent event){
         if(!minecraft.isWindowActive()){cancel();return false;}
-        if(event.button()==0 && drag!=null){if(!stableTargets())return false;var c=card();boolean handled=drag.finish(width,height,event.x(),event.y(),event.hasShiftDown(),grid,anchors);drag=null;anchors=List.of();if(handled)remember(c,beforeX,beforeY);return handled;}
+        if(event.button()==0 && drag!=null){if(!stableTargets())return false;var c=card();boolean handled=drag.move(width,height,event.x(),event.y(),event.hasShiftDown(),grid,anchors);double x=drag.x(),y=drag.y();cancel();if(handled){tools.move(c.id,x,y);notice="Position übernommen · Profil ausdrücklich speichern";}return handled;}
         return super.mouseReleased(event);
     }
     @Override public boolean keyPressed(KeyEvent event){
         if(!minecraft.isWindowActive()){cancel();return false;}
         if(!event.hasControlDown() && !event.hasAltDown() && (event.isLeft()||event.isRight()||event.isUp()||event.isDown())){
-            if(drag==null){var c=card();double x=c.x.value(),y=c.y.value();int step=event.hasShiftDown()?10:1;placement(c).nudge(width,height,event.isLeft()?-step:event.isRight()?step:0,event.isUp()?-step:event.isDown()?step:0);remember(c,x,y);}return true;
+            if(drag==null){var c=card();int step=event.hasShiftDown()?10:1;var target=placement(c).nudgeTarget(width,height,event.isLeft()?-step:event.isRight()?step:0,event.isUp()?-step:event.isDown()?step:0);tools.move(c.id,target.x(),target.y());notice="Position angepasst · Profil ausdrücklich speichern";}return true;
         }
         return super.keyPressed(event);
     }
-    @Override public void tick(){if(!minecraft.isWindowActive())cancel();super.tick();}
+    @Override public void tick(){tools.sync();if(!minecraft.isWindowActive())cancel();super.tick();}
     @Override public void removed(){cancel();super.removed();}
     @Override public void onClose(){cancel();minecraft.gui.setScreen(back);}
     @Override public boolean isPauseScreen(){return false;}
@@ -163,7 +162,7 @@ final class HudLayoutScreen extends Screen {
             for(int x=sx;x<width;x+=sx)g.fill(x,54,x+1,Math.max(54,height-28),0x303e3150);
             for(int y=((54+sy-1)/sy)*sy;y<height-28;y+=sy)g.fill(0,y,width,y+1,0x303e3150);
         }
-        for(var c:cards)if(c!=card())draw(g,c,bounds(c));
+        for(var c:cards)if(c!=card() && visible(c))draw(g,c,bounds(c));
         var b=bounds(card());draw(g,card(),b);
         if(guideX()!=null){int gx=(int)Math.round(guideX());g.fill(gx,54,gx+1,Math.max(54,height-28),0xfff5c678);}
         if(guideY()!=null){int gy=(int)Math.round(guideY());if(gy>=54 && gy<height-28)g.fill(0,gy,width,gy+1,0xfff5c678);}

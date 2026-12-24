@@ -291,7 +291,7 @@ class MilestoneFeatureContracts(unittest.TestCase):
 
     def test_editor_preview_and_live_hud_are_in_opt_in_probes(self):
         smoke=(ROOT/'fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['new ProgressScreen(workspace,timers)','new ProgressScreen.Preview(workspace,timers)','fifty-seven themed screens']:
+        for token in ['new ProgressScreen(workspace,timers)','new ProgressScreen.Preview(workspace,timers)','sixty themed screens']:
             self.assertIn(token,smoke)
         world=(ROOT/'fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['context.clickScreenButton("Fortschritt")','editor never activates or starts timer','invalid editor counter preserves previous value','preview leaves module disabled','position reset preserves manual progress','actual progress HUD bounds in viewport','progress HUD inherits F1 gate','disabled progress HUD stops extraction','manual progress remains session-only across disconnect']:

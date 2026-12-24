@@ -5,6 +5,7 @@ import dev.unknownnova.core.features.combined.ZoomTransition;
 import dev.unknownnova.core.features.combined.HudRules;
 import dev.unknownnova.core.features.combined.HudPlacement;
 import dev.unknownnova.core.features.combined.UtilityHudPreview;
+import dev.unknownnova.core.features.combined.HudLayoutTools;
 import dev.unknownnova.core.features.combined.WaypointBook;
 import dev.unknownnova.core.features.combined.WaypointExchange;
 import dev.unknownnova.core.features.combined.WaypointDerivations;
@@ -262,8 +263,46 @@ public final class ViewContracts {
         var x=Setting.decimal("x","X",37.7,0,100);var y=Setting.decimal("y","Y",62.3,0,100);var p=new HudPlacement(x,y,240,68);var b=p.layout(960,540);
         check(p.begin(960,540,b.x()+10,b.y()+10));x.set(x.value());y.set(y.value());check(p.finish(960,540,b.x()+10,b.y()+10,false) && x.value()==37.7 && y.value()==62.3);
     }
+    private static void hudLayoutTools()throws Exception{
+        var ax=Setting.decimal("ax","X",10,0,100);var ay=Setting.decimal("ay","Y",20,0,100);var bx=Setting.decimal("bx","X",30,0,100);var by=Setting.decimal("by","Y",40,0,100);
+        var a=new HudLayoutTools.Point("world-info","World Info",ax,ay);var b=new HudLayoutTools.Point("fps-hud","FPS HUD",bx,by);var book=new HudLayoutTools(List.of(a,b));
+        check(book.find("").size()==2 && book.find(" ＦＰＳ   hud ").getFirst().id().equals("fps-hud") && book.find("world info").getFirst().id().equals("world-info") && book.find("unknown").isEmpty());
+        try{book.find("").clear();throw new AssertionError("Mutable card search");}catch(UnsupportedOperationException expected){checks++;}
+        var initialBook=book;
+        bad(()->initialBook.find(null));bad(()->initialBook.find("x".repeat(65)));bad(()->initialBook.find("bad\nquery"));bad(()->new HudLayoutTools(List.of(a,a)));bad(()->new HudLayoutTools(List.of(a,new HudLayoutTools.Point("alias","Alias",ax,by))));bad(()->new HudLayoutTools(List.of()));bad(()->new HudLayoutTools(java.util.Collections.nCopies(17,a)));
+        for(var axes:HudLayoutTools.Axes.values())for(double source:new double[]{0,1,37.7,100}){
+            book.move(a.id(),source,100-source);book.move(b.id(),62.3,75);var plan=book.copy(a.id(),b.id(),axes);var before=book.position(b.id());
+            check(plan.current() && plan.before().equals(before) && plan.after().x()==(axes==HudLayoutTools.Axes.Y?62.3:source) && plan.after().y()==(axes==HudLayoutTools.Axes.X?75:100-source));
+            check(book.apply(plan) && !plan.current() && !book.apply(plan) && book.position(b.id()).equals(plan.after()));
+            if(!before.equals(plan.after())){check(book.undo() && book.position(b.id()).equals(before));check(book.redo() && book.position(b.id()).equals(plan.after()));}
+        }
+        for(boolean source:new boolean[]{false,true}){
+            var plan=book.copy(a.id(),b.id(),HudLayoutTools.Axes.XY);var changed=source?ax:by;double old=changed.value();changed.set(old==50?51d:50d);changed.set(old);check(!plan.current() && !book.apply(plan));
+        }
+        var reset=book.reset(b.id());check(reset.defaults() && reset.after().equals(new HudLayoutTools.Position(30,40)));check(book.apply(reset) && book.position(b.id()).equals(reset.after()));
+        var other=new HudLayoutTools(List.of(new HudLayoutTools.Point("other","Other",Setting.decimal("x","X",0,0,100),Setting.decimal("y","Y",0,0,100))));bad(()->other.apply(initialBook.reset(a.id())));bad(()->initialBook.copy(a.id(),a.id(),HudLayoutTools.Axes.X));bad(()->initialBook.move(a.id(),Double.NaN,0));bad(()->initialBook.move(a.id(),0,101));
+        // Independent reference history: external coordinate ABA invalidates only that card's entries.
+        record Entry(String id,HudLayoutTools.Position before,HudLayoutTools.Position after){}
+        var state=new java.util.HashMap<String,HudLayoutTools.Position>();state.put(a.id(),book.position(a.id()));state.put(b.id(),book.position(b.id()));
+        // Start a fresh journal over the same existing settings; construction is read-only.
+        book=new HudLayoutTools(List.of(a,b));var undo=new java.util.ArrayDeque<Entry>();var redo=new java.util.ArrayDeque<Entry>();var random=new java.util.Random(48370);
+        for(int i=0;i<10000;i++){
+            String id=random.nextBoolean()?a.id():b.id();int operation=random.nextInt(5);
+            if(operation<=1){var next=new HudLayoutTools.Position(random.nextInt(101),random.nextInt(101));var before=state.get(id);boolean changed=!before.equals(next);check(book.move(id,next.x(),next.y())==changed);if(changed){if(undo.size()==64)undo.removeFirst();undo.addLast(new Entry(id,before,next));redo.clear();state.put(id,next);}}
+            else if(operation==2){boolean expected=!undo.isEmpty();check(book.undo()==expected);if(expected){var change=undo.removeLast();state.put(change.id(),change.before());redo.addLast(change);}}
+            else if(operation==3){boolean expected=!redo.isEmpty();check(book.redo()==expected);if(expected){var change=redo.removeLast();state.put(change.id(),change.after());undo.addLast(change);}}
+            else{var setting=id.equals(a.id())?ax:bx;double value=setting.value();setting.set(value==50?51d:50d);setting.set(value);undo.removeIf(c->c.id().equals(id));redo.removeIf(c->c.id().equals(id));}
+            check(book.undoSize()==undo.size() && book.redoSize()==redo.size() && undo.size()+redo.size()<=64);check(book.position(a.id()).equals(state.get(a.id())) && book.position(b.id()).equals(state.get(b.id())));
+        }
+        for(int i=0;i<100;i++)book.move(a.id(),i%2==0?1:2,3);check(book.undoSize()==64);for(int i=0;i<64;i++)check(book.undo());check(!book.undo() && book.redoSize()==64);for(int i=0;i<64;i++)check(book.redo());check(!book.redo() && book.undoSize()==64);
+        check(book.undo());var unchanged=book.position(a.id());int remainingRedo=book.redoSize();check(!book.move(a.id(),unchanged.x(),unchanged.y()) && book.redoSize()==remainingRedo);check(book.move(a.id(),7,8) && book.redoSize()==0);
+        // A rejected Y predicate never leaves a partial X write or journal entry.
+        var gate=new boolean[]{true};var x=Setting.decimal("x","X",10,0,100);var y=new Setting<Double>("y","Y",20d,v->gate[0] && v>=0 && v<=100);var guarded=new HudLayoutTools(List.of(new HudLayoutTools.Point("guarded","Guarded",x,y)));gate[0]=false;bad(()->guarded.move("guarded",30,40));check(x.value()==10 && y.value()==20 && guarded.undoSize()==0);
+        var frozenBook=book;var error=new java.util.concurrent.atomic.AtomicReference<Throwable>();var worker=new Thread(()->{try{frozenBook.undo();}catch(Throwable e){error.set(e);}});worker.start();worker.join();check(error.get() instanceof IllegalStateException);
+        var placement=new HudPlacement(ax,ay,200,60);var old=book.position(a.id());var target=placement.nudgeTarget(960,540,1,-1);check(book.position(a.id()).equals(old));check(book.move(a.id(),target.x(),target.y()));
+    }
     public static void main(String[] args)throws Exception{
-        utilityPreviews();
+        utilityPreviews();hudLayoutTools();
         diagnosticPolicies();gameplayDisplays();
         observedWaypoints();
         waypointManagement();waypointExchanges();waypointDerivations();

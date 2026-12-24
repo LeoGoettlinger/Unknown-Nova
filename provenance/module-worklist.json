@@ -419,5 +419,20 @@
     "guards": "Same existing numeric position settings, shared clipped wide renderer, local pending drag/nudge/grid/card snapping/undo. Selected presentation revision and selected X/Y revisions reject intervening/ABA changes; snapping freezes all12 target position/presentation revisions. No live telemetry/activation/auto-save/new schema. Representative MUSTER bounds are not exact live widths or collision avoidance.",
     "validation": "c324640 implementation; fixture-only9a61dba, final51594187753SUCCESS all8selected, each57native x30frames/1251world, both launcher production/offline paths. Unchanged core from first run51592821392 job159462429405:60553View/274248Milestone/1555Profile PASS; first run overall failed26.3 inventory observation timing and not counted green.161source/48policy/6release-source local. Separate distribution skipped.",
     "proof": "utility-layout.json"
+  },
+  "hud_workflow_tools": {
+    "canonical_module_count": 25,
+    "known_additive_fields": 59,
+    "new_profile_fields": [],
+    "operations": [
+      "Bounded normalized all-word card/source search with direct selection and stale-row guarded paging",
+      "Editor-only selected-card focus view: hidden samples are neither drawn, hit nor snapped",
+      "Direct X/Y navigation into existing typed numeric editor without activation or new settings",
+      "Captured source/target X/Y/XY percentage copy with separate one-shot review",
+      "Captured selected-card built-in X/Y-only reset with separate review",
+      "Bounded64-entry owner-thread undo/redo journal with coordinate-revision/ABA conflict pruning preserving unrelated card history"
+    ],
+    "guards": "Existing positions/profile schema only; default view remains all12. Copy/reset validate both coordinates before writes, capture both source/target position revisions, reject source/target ABA/foreign/consumed plans; common UI review adds lifecycle/focus/world/resize/Back one-shot boundaries. Journal records drag/nudge/center/review commits; external numeric/profile position edits prune affected card history and are not retroactively journalled. No module activation, file/clipboard/telemetry or collision/physical-input guarantee.",
+    "validation": "Pending exact combined CI for the six workflow tools."
   }
 }

@@ -15,7 +15,7 @@ FEATURE_CONTRACTS = {
     'CountdownDuration.java': 'TimerContracts', 'ProgressTimerModule.java': 'TimerContracts',
     'CountdownTimers.java': 'TimerContracts', 'ProgressMilestones.java': 'MilestoneContracts', 'ProgressStyle.java': 'MilestoneContracts',
     'FeatureRules.java': 'CombinedContracts', 'UtilityHudRules.java': 'CombinedContracts', 'RespawnHistory.java': 'CombinedContracts', 'RespawnHistoryView.java': 'CombinedContracts', 'InventoryRules.java': 'InventoryContracts',
-    'VisualRules.java': 'VisualContracts', 'ViewRules.java': 'ViewContracts', 'HudRules.java': 'ViewContracts', 'UtilityHudPreview.java': 'ViewContracts', 'HudPlacement.java': 'ViewContracts', 'HudAlignment.java': 'ViewContracts',
+    'VisualRules.java': 'VisualContracts', 'ViewRules.java': 'ViewContracts', 'HudRules.java': 'ViewContracts', 'HudLayoutTools.java': 'ViewContracts', 'UtilityHudPreview.java': 'ViewContracts', 'HudPlacement.java': 'ViewContracts', 'HudAlignment.java': 'ViewContracts',
     'SoundRoutes.java': 'SoundContracts', 'SessionExchange.java': 'SoundContracts', 'SoundHistory.java': 'SoundContracts', 'SoundHistoryView.java': 'SoundContracts', 'LightSurvey.java': 'EnvironmentContracts',
     'VisualClock.java': 'EnvironmentContracts', 'AmethystMarkers.java': 'EnvironmentContracts', 'ObservationRules.java': 'EnvironmentContracts', 'WaypointBook.java': 'ViewContracts', 'WaypointExchange.java': 'ViewContracts', 'WaypointDerivations.java': 'ViewContracts',
 }

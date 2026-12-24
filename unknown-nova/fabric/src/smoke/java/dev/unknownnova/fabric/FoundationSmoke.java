@@ -26,6 +26,7 @@ public final class FoundationSmoke implements ClientModInitializer {
     private Screen screen;
     private NovaScreen workspace;
     private boolean done;
+    private HudLayoutScreen workflowPreview;
     private Integer soundHistoryLifetime;
     private dev.unknownnova.core.features.combined.RespawnHistory nativeRespawns;
     private String stage="waiting-for-initial-screen";
@@ -434,6 +435,31 @@ public final class FoundationSmoke implements ClientModInitializer {
         if(found.size()!=3 || !java.util.Arrays.equals(before,nova.profileFeatures().snapshot()) || modules.state("amethyst-scanner")!=ModuleRegistry.State.DISABLED || nova.observationFeatures().result()!=null)throw new IllegalStateException("Paged Block ESP selectors inaccessible/default-on or activated scanner");
         System.out.println("UNKNOWN_NOVA_BLOCK_ESP_SCREEN_PASS: three default-off selectors reached through native settings paging, toggled and restored; seven list groups; original single scanner/renderer/registry identity, no-world no sampling or activation");
     }
+    private void testHudWorkflow(net.minecraft.client.Minecraft client)throws Exception{
+        stage="six-hud-workflow-tools-native";byte[] initial=nova.profileFeatures().snapshot();String clipboard=client.keyboardHandler.getClipboard();
+        try{
+            var layout=new HudLayoutScreen(workspace,modules);client.gui.setScreen(layout);layout.resize(960,540);press(layout,"Werkzeuge");var tools=client.gui.screen();tools.resize(320,240);
+            press(tools,"Karte suchen");var picker=client.gui.screen();picker.resize(320,240);
+            var query=picker.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow();query.setValue("FPS HUD");var stale=button(picker,"FPS HUD [fps-hud]");query.setValue("session timer");stale.onPress(pointer(0,0,0));if(client.gui.screen()!=picker)throw new IllegalStateException("Stale card row navigated");
+            press(picker,"Session Timer [session-timer]");if(client.gui.screen()!=layout || !layout.selectedId().equals("session-timer"))throw new IllegalStateException("Searchable direct selection");
+            press(layout,"Werkzeuge");tools=client.gui.screen();tools.resize(320,240);press(tools,"Vorschau: alle Karten");press(tools,"Zurück");
+            if(!layout.visibleIds().equals(List.of("session-timer")))throw new IllegalStateException("Selected-only visibility/hit/snapping view");
+            press(layout,"Werkzeuge");tools=client.gui.screen();press(tools,"X bearbeiten");var editor=client.gui.screen();
+            var fields=editor.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).toList();fields.getFirst().setValue("22");press(editor,"Setzen");press(editor,"Zurück");tools=client.gui.screen();
+            press(tools,"Y bearbeiten");editor=client.gui.screen();fields=editor.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).toList();fields.getLast().setValue("33");editor.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getMessage().getString().equals("Setzen")).toList().getLast().onPress(pointer(0,0,0));press(editor,"Zurück");tools=client.gui.screen();
+            if(!layout.tools().position("session-timer").equals(new dev.unknownnova.core.features.combined.HudLayoutTools.Position(22,33)))throw new IllegalStateException("Position axis reveal/editor mismatch");
+            setSetting("world-info","hud-x",11d);setSetting("world-info","hud-y",44d);byte[] before=nova.profileFeatures().snapshot();press(tools,"Kopie prüfen");var review=client.gui.screen();
+            if(!(review instanceof ValueReviewScreen) || !java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("Copy preview wrote settings");press(review,"Position übernehmen");var once=nova.profileFeatures().snapshot();press(review,"Position übernehmen");if(!java.util.Arrays.equals(once,nova.profileFeatures().snapshot()) || !layout.tools().position("session-timer").equals(new dev.unknownnova.core.features.combined.HudLayoutTools.Position(11,44)))throw new IllegalStateException("Reviewed one-shot XY copy");press(review,"Zurück");tools=client.gui.screen();
+            press(tools,"Kopie prüfen");review=client.gui.screen();setSetting("world-info","hud-x",12d);setSetting("world-info","hud-x",11d);before=nova.profileFeatures().snapshot();press(review,"Position übernehmen");if(!java.util.Arrays.equals(before,nova.profileFeatures().snapshot()) || button(review,"Position übernehmen").active)throw new IllegalStateException("Copy source ABA not rejected");press(review,"Zurück");tools=client.gui.screen();
+            press(tools,"Position-Standard prüfen");review=client.gui.screen();press(review,"Position übernehmen");press(review,"Zurück");tools=client.gui.screen();
+            var defaults=new dev.unknownnova.core.features.combined.HudLayoutTools.Position(0,35);if(!layout.tools().position("session-timer").equals(defaults))throw new IllegalStateException("Position-only built-in reset");
+            press(tools,"Rückgängig");if(!layout.tools().position("session-timer").equals(new dev.unknownnova.core.features.combined.HudLayoutTools.Position(11,44)))throw new IllegalStateException("Reset undo mismatch");press(tools,"Wiederholen");if(!layout.tools().position("session-timer").equals(defaults))throw new IllegalStateException("Reset redo mismatch");
+            setSetting("session-timer","hud-x",50d);setSetting("session-timer","hud-x",0d);before=nova.profileFeatures().snapshot();press(tools,"Rückgängig");if(!java.util.Arrays.equals(before,nova.profileFeatures().snapshot()) || layout.tools().redoSize()!=0)throw new IllegalStateException("Undo position ABA overwrote external edit");
+            for(String id:IDS)if(modules.state(id)!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Workflow tools activated module");
+            if(!clipboard.equals(client.keyboardHandler.getClipboard()) || nova.utilityHudFeatures().fpsObservations()!=0)throw new IllegalStateException("Workflow tools leaked IO/live sampling");
+            System.out.println("UNKNOWN_NOVA_HUD_WORKFLOW_SCREEN_PASS: six tools via actual chooser/stale row, selected-only view, both numeric axis editors, frozen one-shot XY copy/source ABA rejection, position-only built-in reset and undo/redo/external ABA;320x240 controls, no activation/clipboard/sample or physical-input claim");
+        }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
+    }
     private void selectHud(HudLayoutScreen editor,String id){
         for(int i=0;i<HudLayoutScreen.IDS.size() && !editor.selectedId().equals(id);i++){
             var title=modules.definitions().stream().filter(d->d.id().equals(editor.selectedId())).findFirst().orElseThrow().title();press(editor,"Anzeige: "+title);
@@ -713,7 +739,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();
                     screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);phase++;
                 }else if(phase==26){
-                    testHudLayout(client);testHudAlignment(client);testUtilityHudLayout(client);
+                    testHudLayout(client);testHudAlignment(client);testUtilityHudLayout(client);testHudWorkflow(client);
                     stage="multi-hud-layout-sample-render";screen=new HudLayoutScreen(workspace,modules);client.gui.setScreen(screen);phase++;
                 }else if(phase==27){
                     stage="waypoint-no-world-navigation-and-screen";
@@ -862,6 +888,12 @@ public final class FoundationSmoke implements ClientModInitializer {
                 }else if(phase>=50 && phase<=55){
                     if(phase==50)testUtilityModulesNoWorld(client);String id=UtilityHudModules.IDS.get(phase-50);
                     screen=new ModuleSettingsScreen(workspace,modules,modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow());client.gui.setScreen(screen);phase++;
+                }else if(phase==56){
+                    workflowPreview=new HudLayoutScreen(workspace,modules);screen=new HudLayoutToolsScreen(workflowPreview);client.gui.setScreen(screen);phase++;
+                }else if(phase==57){
+                    press(screen,"Karte suchen");screen=client.gui.screen();if(!(screen instanceof HudCardPickerScreen))throw new IllegalStateException("Card picker extraction");phase++;
+                }else if(phase==58){
+                    screen=ValueReviewScreen.hudPosition(workflowPreview,modules,workflowPreview.tools(),workflowPreview.tools().reset("world-info"));client.gui.setScreen(screen);phase++;
                 }else{
                     if(soundHistoryLifetime!=null){nova.soundFeatures().clearHistory();setSetting("sound-detector","lifetime-seconds",soundHistoryLifetime);soundHistoryLifetime=null;}
                     nova.waypointFeatures().book().clear();
@@ -918,7 +950,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: twenty-five canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
                     System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: twenty-five canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual twenty-five-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, fifty-seven themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual twenty-five-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, sixty themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

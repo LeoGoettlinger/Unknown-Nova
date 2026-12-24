@@ -27,6 +27,16 @@ final class ValueReviewScreen extends Screen {
     private ValueReviewScreen(Screen back,String title,List<String> source,String notice,String action,BooleanSupplier current,BooleanSupplier allowed,Commit commit){
         super(Component.literal(title));this.back=back;this.source=List.copyOf(source);this.notice=notice;this.action=action;this.current=current;this.allowed=allowed;this.commit=commit;
     }
+    static ValueReviewScreen hudPosition(Screen back,ModuleRegistry registry,dev.unknownnova.core.features.combined.HudLayoutTools tools,dev.unknownnova.core.features.combined.HudLayoutTools.Review plan){
+        long lifecycle=registry.revision();var rows=List.of(
+            plan.defaults()?"Nur eingebaute X/Y-Positionsstandards wiederherstellen":"Positionsprozente kopieren · keine Pixel-/Kantenangleichung",
+            "Quelle: "+(plan.defaults()?"eingebaute Standards":plan.source()),"Ziel: "+plan.target()+" · Achsen: "+plan.axes(),
+            "Vorher: X "+plan.before().x()+" % / Y "+plan.before().y()+" %","Danach: X "+plan.after().x()+" % / Y "+plan.after().y()+" %",
+            "Unveränderte Achsen behalten ihren erfassten Wert. Andere Einstellungen/Karten, Modulstatus, Tasten und Profile bleiben unverändert. Kein automatisches Speichern, Skalieren oder Umverteilen.",
+            "Quell-/Zielpositionsänderung inklusive ABA oder Lifecycle/Fokus/Welt/Resize/Back verwirft diese einmalige Prüfung. Erfolgreiche Änderung ist im lokalen Layout-Journal rückgängig/wiederholbar.");
+        return new ValueReviewScreen(back,"Nova · HUD-Position prüfen",rows,"Nur Position · separat bestätigen","Position übernehmen",()->registry.revision()==lifecycle && plan.current(),()->true,
+            ()->tools.apply(plan)?"Position übernommen/geprüft · Profil separat speichern":"Position geändert · erneut prüfen");
+    }
     static ValueReviewScreen reset(Screen back,ModuleRegistry registry,String id){
         var plan=SettingsReset.prepare(registry,id);var rows=new ArrayList<String>();
         rows.add("Nur Einstellungen von "+id+" · "+plan.differences().size()+" Änderungen");

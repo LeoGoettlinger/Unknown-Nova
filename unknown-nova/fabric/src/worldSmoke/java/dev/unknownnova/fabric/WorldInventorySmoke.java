@@ -988,6 +988,35 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
         });
         System.out.println("UNKNOWN_NOVA_RESPAWN_HISTORY_TOOLS_WORLD_PASS: six native tools over three real gated attempts/default-off/created/full-book-skipped snapshots, normalized composed search/outcome/missing-position filters, full frozen details, exact separately reviewed one-shot filtered export, captured removal/revision invalidation, hidden-entry confirmed clear preserving death waypoints/selection/profile/request count/module; resize/back/stale widget guards, no fabricated attempts/server-ack or physical input claim");
     }
+    private void testHudWorkflowWorld(){
+        stage="six-hud-workflow-tools-active-world";
+        byte[] original=context.computeOnClient(client->nova.profileFeatures().snapshot());var values=dev.unknownnova.core.profiles.ProfileCodec.decode(original);
+        var states=context.computeOnClient(client->modules().definitions().stream().map(d->modules().state(d.id())).toList());String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());int requests=context.computeOnClient(client->nova.utilityFeatures().respawnRequests());
+        try{
+            context.setScreen(()->new HudLayoutScreen(new NovaScreen(modules(),nova.timerFeature(),nova.profileFeatures()),modules()));context.clickScreenButton("Werkzeuge");context.clickScreenButton("Karte suchen");
+            context.runOnClient(client->client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.EditBox.class::isInstance).map(net.minecraft.client.gui.components.EditBox.class::cast).findFirst().orElseThrow().setValue("fps hud"));
+            context.clickScreenButton("FPS HUD [fps-hud]");
+            var layout=context.computeOnClient(client->(HudLayoutScreen)client.gui.screen());
+            context.runOnClient(client->{check(layout.selectedId().equals("fps-hud"),"actual searchable card navigation selects active FPS without toggling it");setting("world-info","hud-x",13d);setting("world-info","hud-y",27d);setting("fps-hud","hud-x",67d);setting("fps-hud","hud-y",83d);});
+            context.clickScreenButton("Werkzeuge");context.clickScreenButton("Vorschau: alle Karten");context.clickScreenButton("Zurück");context.waitTicks(2);
+            context.runOnClient(client->check(layout.visibleIds().equals(List.of("fps-hud")) && modules().state("fps-hud")==ModuleRegistry.State.ENABLED,"selected-only hides editor samples only, active live module stays enabled"));context.takeScreenshot("nova-hud-selected-only");
+            context.clickScreenButton("Werkzeuge");context.clickScreenButton("X bearbeiten");
+            context.runOnClient(client->{var editor=client.gui.screen();editor.children().stream().filter(net.minecraft.client.gui.components.EditBox.class::isInstance).map(net.minecraft.client.gui.components.EditBox.class::cast).findFirst().orElseThrow().setValue("22");clickSessionButton(sessionButton(client,"Setzen"));});context.clickScreenButton("Zurück");
+            context.runOnClient(client->check(layout.tools().position("fps-hud").x()==22 && layout.tools().position("fps-hud").y()==83,"direct axis editor changes only selected X in active world"));
+            context.clickScreenButton("Achsen: XY");byte[] before=context.computeOnClient(client->nova.profileFeatures().snapshot());context.clickScreenButton("Kopie prüfen");
+            context.runOnClient(client->check(java.util.Arrays.equals(before,nova.profileFeatures().snapshot()),"captured axis-copy preview has no settings write"));context.clickScreenButton("Position übernehmen");context.clickScreenButton("Zurück");
+            context.runOnClient(client->check(layout.tools().position("fps-hud").x()==13 && layout.tools().position("fps-hud").y()==83,"reviewed X-only copy preserves target Y and source positions"));
+            context.clickScreenButton("Position-Standard prüfen");context.clickScreenButton("Position übernehmen");context.clickScreenButton("Zurück");
+            context.runOnClient(client->check(layout.tools().position("fps-hud").equals(new dev.unknownnova.core.features.combined.HudLayoutTools.Position(0,0)),"position-only reset uses built-in FPS positions without resetting statistics/module"));
+            context.clickScreenButton("Rückgängig");context.runOnClient(client->check(layout.tools().position("fps-hud").equals(new dev.unknownnova.core.features.combined.HudLayoutTools.Position(13,83)),"reviewed position-only reset undo restores captured coordinates"));context.clickScreenButton("Wiederholen");
+            context.runOnClient(client->check(layout.tools().position("fps-hud").equals(new dev.unknownnova.core.features.combined.HudLayoutTools.Position(0,0)),"redo reapplies owned layout change without toggling module"));
+            context.takeScreenshot("nova-hud-workflow-tools");context.clickScreenButton("Zurück");context.setScreen(()->null);context.waitTicks(3);
+            context.runOnClient(client->{var panel=nova.utilityHudFeatures().panel("fps-hud");check(panel.x()==4 && panel.y()==4,"live FPS HUD consumes position reset/redo result");check(states.equals(modules().definitions().stream().map(d->modules().state(d.id())).toList()) && clipboard.equals(client.keyboardHandler.getClipboard()) && requests==nova.utilityFeatures().respawnRequests(),"all six workflow tools preserve every module state, clipboard and respawn requests");});
+            System.out.println("UNKNOWN_NOVA_HUD_WORKFLOW_WORLD_PASS: actual searchable active-card selection, editor-only focus view, selected X editor, reviewed X-only copy preserving Y, built-in position-only reset/undo/redo and live FPS placement; all module states/clipboard/request isolation, no pixel/physical-input proof");
+        }finally{
+            context.setScreen(()->null);context.runOnClient(client->{for(String id:List.of("world-info","fps-hud")){setting(id,"hud-x",Double.parseDouble(values.get("setting."+id+".hud-x").substring(2)));setting(id,"hud-y",Double.parseDouble(values.get("setting."+id+".hud-y").substring(2)));}check(java.util.Arrays.equals(original,nova.profileFeatures().snapshot()),"workflow batch restores exact initial profile values without activation");});
+        }
+    }
     private void testUtilityHudLayoutWorld(){
         stage="six-utility-layout-live-placement-and-isolation";var utilities=nova.utilityHudFeatures();
         byte[] original=context.computeOnClient(client->nova.profileFeatures().snapshot());var values=dev.unknownnova.core.profiles.ProfileCodec.decode(original);
@@ -1091,7 +1120,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.runOnClient(client->check(UtilityHudModules.IDS.stream().allMatch(id->utilities.lines(id).size()>=3),"all six new actual registered modules publish independent live utility cards"));
             context.waitFor(client->utilities.lines("fps-hud").get(1).equals(dev.unknownnova.core.features.combined.UtilityHudRules.fps(client.getFps())));
             context.waitFor(client->{var info=client.getConnection().getPlayerInfo(client.player.getUUID());return utilities.lines("connection-hud").get(1).equals(dev.unknownnova.core.features.combined.UtilityHudRules.latency(info==null?null:info.getLatency()));});
-            testUtilityExtensions();testUtilityHudLayoutWorld();stage="six-new-utility-modules-live-world";
+            testUtilityExtensions();testUtilityHudLayoutWorld();testHudWorkflowWorld();stage="six-new-utility-modules-live-world";
             context.getInput().holdKey(options->options.keySprint);context.waitFor(client->(utilities.keyMask()&64)!=0);
             context.runOnClient(client->check(client.options.keySprint.isDown() && utilities.lines("keystrokes").get(2).contains("Sprint ●"),"keystrokes displays actual synthetic-held Vanilla mapping without creating/releasing it"));
             context.setScreen(()->new NovaScreen(modules(),nova.timerFeature()));context.waitFor(client->utilities.keyMask()==0);context.getInput().releaseKey(options->options.keySprint);context.setScreen(()->null);
