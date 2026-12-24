@@ -1260,12 +1260,14 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.runOnClient(client->{
                 var source=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(nova.profileFeatures().snapshot()));
                 for(String key:List.of("setting.progress-timers.hud-scale","setting.progress-timers.hud-palette","setting.progress-timers.hud-opacity","setting.world-info.target-block","setting.world-info.light-extrema","setting.status-hud.survival-status","setting.status-hud.low-food-warning","setting.zoom.transition-millis","setting.status-hud.equipment-durability","setting.status-hud.equipment-warning-percent","setting.tnt-timer.fuse-first","setting.tnt-timer.warning-ticks"))source.remove(key);
+                for(String key:List.of("setting.status-hud.health-warning-percent","setting.status-hud.effect-category","setting.status-hud.attack-cooldown","setting.tnt-timer.proximity-warning","setting.break-progress.target-details","setting.world-info.chunk-details"))source.remove(key);
                 source.remove("setting.auto-tool.creative");source.remove("setting.auto-respawn.only-focused");source.remove("setting.auto-respawn.death-waypoint");source.remove("setting.auto-replenish.empty-hotbar");source.remove("setting.auto-replenish.offhand-stacks");
                 new dev.unknownnova.core.profiles.ProfileStore(root).save("ci-legacy-upgrade",dev.unknownnova.core.profiles.ProfileCodec.encode(source),false);
                 setting("progress-timers","hud-scale",180);setting("progress-timers","hud-palette",2);setting("progress-timers","hud-opacity",30);
                 setting("world-info","target-block",true);setting("world-info","light-extrema",true);setting("status-hud","survival-status",true);setting("status-hud","low-food-warning",10);
                 setting("zoom","transition-millis",500);setting("status-hud","equipment-durability",true);setting("status-hud","equipment-warning-percent",50);setting("tnt-timer","fuse-first",true);setting("tnt-timer","warning-ticks",200);
                 setting("auto-tool","creative",true);setting("auto-respawn","only-focused",false);setting("auto-respawn","death-waypoint",true);setting("auto-replenish","empty-hotbar",true);setting("auto-replenish","offhand-stacks",true);
+                setting("status-hud","health-warning-percent",75);setting("status-hud","effect-category",3);setting("status-hud","attack-cooldown",true);setting("tnt-timer","proximity-warning",16);setting("break-progress","target-details",true);setting("world-info","chunk-details",true);
                 modules().enable("world-info");modules().enable("progress-timers");nova.timerFeature().start(0);
             });
             byte[] original= context.computeOnClient(client->java.nio.file.Files.readAllBytes(root.resolve("ci-legacy-upgrade.nova-profile")));
@@ -1288,6 +1290,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 check(saved.get("setting.auto-replenish.empty-hotbar").equals("b:false") && saved.get("setting.auto-replenish.offhand-stacks").equals("b:false"),"actual explicit refill upgrade writes built-in false defaults, never live true modes");
                 check(saved.get("setting.zoom.transition-millis").equals("i:0") && saved.get("setting.status-hud.equipment-durability").equals("b:false") && saved.get("setting.status-hud.equipment-warning-percent").equals("i:10") && saved.get("setting.tnt-timer.fuse-first").equals("b:false") && saved.get("setting.tnt-timer.warning-ticks").equals("i:0"),"actual gameplay display upgrade uses all five built-in defaults, never active values");
                 for(String key:List.of("setting.world-info.target-block","setting.world-info.light-extrema","setting.status-hud.survival-status","setting.status-hud.low-food-warning"))check(saved.get(key).equals(key.endsWith("low-food-warning")?"i:0":"b:false"),"actual diagnostic upgrade uses built-in default-off, never current modes");
+                for(String key:List.of("setting.status-hud.health-warning-percent","setting.status-hud.effect-category","setting.status-hud.attack-cooldown","setting.tnt-timer.proximity-warning","setting.break-progress.target-details","setting.world-info.chunk-details"))check(saved.get(key).equals(key.endsWith("attack-cooldown") || key.endsWith("target-details") || key.endsWith("chunk-details")?"b:false":"i:0"),"actual passive six-field upgrade saves built-in defaults, not changed session values");
                 check(java.util.Arrays.equals(original,java.nio.file.Files.readAllBytes(root.resolve("ci-legacy-upgrade.nova-profile"))),"explicit create-only upgrade leaves old saved source bytes unchanged");
                 check(java.util.Arrays.equals(current,nova.profileFeatures().snapshot()),"confirmed upgrade saves a new file without applying its defaults");
                 check(modules().state("world-info")==ModuleRegistry.State.ENABLED && nova.timerFeature().timers().running(0) && nova.timerFeature().timers().remainingMillis(0)>0 && nova.timerFeature().timers().remainingMillis(0)<=remaining,"upgrade confirmation never pauses/restarts timer or toggles live HUD");
@@ -1302,6 +1305,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 setting("progress-timers","hud-scale",100);setting("progress-timers","hud-palette",0);setting("progress-timers","hud-opacity",100);
                 setting("world-info","target-block",false);setting("world-info","light-extrema",false);setting("status-hud","survival-status",false);setting("status-hud","low-food-warning",0);
                 setting("zoom","transition-millis",0);setting("status-hud","equipment-durability",false);setting("status-hud","equipment-warning-percent",10);setting("tnt-timer","fuse-first",false);setting("tnt-timer","warning-ticks",0);
+                setting("status-hud","health-warning-percent",0);setting("status-hud","effect-category",0);setting("status-hud","attack-cooldown",false);setting("tnt-timer","proximity-warning",0);setting("break-progress","target-details",false);setting("world-info","chunk-details",false);
                 setting("auto-tool","creative",false);setting("auto-respawn","only-focused",true);setting("auto-respawn","death-waypoint",false);setting("auto-replenish","empty-hotbar",false);setting("auto-replenish","offhand-stacks",false);client.keyboardHandler.setClipboard(clipboard);
                 for(String name:List.of("ci-legacy-upgrade","ci-upgraded"))if(nova.profileFeatures().list().contains(name))nova.profileFeatures().delete(name);
             });
@@ -1331,6 +1335,10 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 check(nova.viewFeatures().infoLines().stream().noneMatch(l->l.startsWith("Zielblock:")),"target identification remains default-off");
                 check(nova.telemetryFeatures().statusLines().stream().noneMatch(l->l.startsWith("Luft:") || l.startsWith("Feuer:")),"survival ticks remain default-off");
             });
+            set("world-info","chunk-details",true);context.waitTicks(2);
+            context.runOnClient(client->{var pos=client.player.blockPosition();check(nova.viewFeatures().infoLines().contains("Chunk XZ "+Math.floorDiv(pos.getX(),16)+" / "+Math.floorDiv(pos.getZ(),16)+" · Abschnitt Y "+Math.floorDiv(pos.getY(),16)),"actual own chunk and vertical section from block coordinates only");check(nova.viewFeatures().infoLines().contains("Chunk-intern XYZ "+Math.floorMod(pos.getX(),16)+" / "+Math.floorMod(pos.getY(),16)+" / "+Math.floorMod(pos.getZ(),16)),"actual own local chunk coordinates");});
+            set("world-info","chunk-details",false);context.waitTicks(2);context.runOnClient(client->check(nova.viewFeatures().infoLines().stream().noneMatch(l->l.startsWith("Chunk")),"chunk detail toggle clears optional coordinate rows"));
+            System.out.println("UNKNOWN_NOVA_CHUNK_DETAILS_WORLD_PASS: current own block-coordinate chunk/section/local arithmetic and toggle clearing; no chunk load, region file or negative-coordinate world fixture claim");
             set("world-info","target-block",true);
             context.waitFor(client->nova.viewFeatures().infoLines().contains("Zielblock: minecraft:gold_block"));
             context.runOnClient(client->{var pos=position.get();check(nova.viewFeatures().infoLines().containsAll(dev.unknownnova.core.features.combined.ViewRules.target("minecraft:gold_block",pos.getX(),pos.getY(),pos.getZ())),"received loaded target ID and position in actual shared HUD");check(client.level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK),"target display does not edit block");client.player.setXRot(-90);});
@@ -1344,8 +1352,43 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             set("status-hud","low-food-warning",0);context.waitTicks(2);context.runOnClient(client->check(nova.telemetryFeatures().statusLines().stream().noneMatch(l->l.startsWith("! Hunger ")),"zero food threshold disables marker"));
             System.out.println("UNKNOWN_NOVA_DIAGNOSTIC_DISPLAYS_WORLD_PASS: received loaded block ID/position with synthetic camera aim and normal tick/raycast, aim-away/screen clearing, current own air/local fire ticks and food threshold/zero-off; not physical aiming, drowning/fire server prediction or source/spawn detection acceptance");
         }finally{
-            context.setScreen(()->null);context.runOnClient(client->{setting("world-info","target-block",false);setting("status-hud","survival-status",false);setting("status-hud","low-food-warning",0);client.player.setYRot(rotation[0]);client.player.setXRot(rotation[1]);if(!statusActive)modules().disable("status-hud");if(!infoActive)modules().disable("world-info");});
+            context.setScreen(()->null);context.runOnClient(client->{setting("world-info","target-block",false);setting("world-info","chunk-details",false);setting("status-hud","survival-status",false);setting("status-hud","low-food-warning",0);client.player.setYRot(rotation[0]);client.player.setXRot(rotation[1]);if(!statusActive)modules().disable("status-hud");if(!infoActive)modules().disable("world-info");});
             world.getServer().runOnServer(server->server.overworld().setBlock(position.get(),previous.get(),3));
+        }
+    }
+    private void testPassiveStatusOptions(){
+        stage="passive-status-health-category-and-cooldown";
+        var before=context.computeOnClient(client->dev.unknownnova.core.profiles.ProfileCodec.decode(nova.profileFeatures().snapshot()));
+        world.getServer().runCommand("effect give @a minecraft:weakness 60 0 true");world.getServer().runCommand("effect give @a minecraft:glowing 60 0 true");
+        try{
+            context.waitFor(client->client.player.getActiveEffects().stream().map(effect->effect.getEffect().value().getCategory()).distinct().count()==3);
+            context.runOnClient(client->{
+                check(nova.telemetryFeatures().statusLines().stream().noneMatch(l->l.startsWith("! Leben") || l.startsWith("Angriffsladung:") || l.startsWith("Effektfilter:")),"passive status defaults preserve original rows");
+                setting("status-hud","health-warning-percent",100);setting("status-hud","attack-cooldown",true);setting("status-hud","effect-rows",8);
+            });context.waitTicks(2);
+            context.runOnClient(client->{
+                check(nova.telemetryFeatures().statusLines().stream().anyMatch(l->l.startsWith("! Leben ")),"inclusive hundred-percent received health warning");
+                check(nova.telemetryFeatures().statusLines().contains(dev.unknownnova.core.features.combined.HudRules.attackCooldown(client.player.getAttackStrengthScale(0f))),"own local attack-strength snapshot, not target damage/server readiness");
+                setting("status-hud","health-warning-percent",0);
+            });context.waitTicks(2);
+            context.runOnClient(client->check(nova.telemetryFeatures().statusLines().stream().noneMatch(l->l.startsWith("! Leben ")),"zero health warning leaves ordinary row"));
+            for(int mode=1;mode<=3;mode++){
+                final int filter=mode;set("status-hud","effect-category",mode);context.waitTicks(2);
+                context.runOnClient(client->{
+                    var lines=nova.telemetryFeatures().statusLines();check(lines.contains(dev.unknownnova.core.features.combined.HudRules.effectFilter(filter)),"active category is labeled even when empty");
+                    for(var effect:client.player.getActiveEffects()){
+                        int category=switch(effect.getEffect().value().getCategory()){case BENEFICIAL->0;case HARMFUL->1;case NEUTRAL->2;};
+                        String label=effect.getEffect().value().getDisplayName().getString();boolean expected=filter==1?category==1:filter==2?category==0:category==2;
+                        check(lines.stream().anyMatch(l->l.startsWith(label+" "))==expected,"category filtering of actual received effect without removing it");
+                    }
+                    check(client.player.getActiveEffects().size()>=2,"filter never removes received effects");
+                });
+            }
+            set("status-hud","effects",false);context.waitTicks(2);context.runOnClient(client->check(nova.telemetryFeatures().statusLines().stream().noneMatch(l->l.startsWith("Effektfilter:")),"master effects switch suppresses category header"));
+            System.out.println("UNKNOWN_NOVA_PASSIVE_STATUS_WORLD_PASS: own received health percentage inclusive/zero, own local attack-strength row, all three effect filters/empty label/master-off and unchanged received effects; no attacks or server-readiness claim");
+        }finally{
+            context.runOnClient(client->{for(String id:List.of("health-warning-percent","effect-category","effect-rows","attack-cooldown","effects")){String encoded=before.get("setting.status-hud."+id);setting("status-hud",id,encoded.startsWith("b:")?Boolean.valueOf(encoded.substring(2)):Integer.valueOf(encoded.substring(2)));}});
+            world.getServer().runCommand("effect clear @a minecraft:weakness");world.getServer().runCommand("effect clear @a minecraft:glowing");context.waitTicks(2);
         }
     }
     private void testEquipmentAndUrgency(){
@@ -1379,10 +1422,17 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 check(nova.telemetryFeatures().maxEntityReads()<=256,"fuse-priority mode preserves shared 256-entity sample budget");setting("tnt-timer","warning-ticks",0);
             });context.waitTicks(2);
             context.runOnClient(client->check(nova.telemetryFeatures().tntLines().stream().noneMatch(l->l.startsWith("! BALD")) && nova.telemetryFeatures().tntSamples().getFirst().id()==urgent.get(),"zero TNT warning leaves fuse-first ordering without marker"));
+            set("tnt-timer","fuse-first",false);set("tnt-timer","proximity-warning",5);
+            context.waitFor(client->nova.telemetryFeatures().tntSamples().getFirst().id()==nearest.get() && nova.telemetryFeatures().tntLines().stream().anyMatch(l->l.startsWith("! NAH")));
+            context.runOnClient(client->{check(nova.telemetryFeatures().maxEntityReads()<=256,"proximity reuses bounded sample, no second scan");setting("tnt-timer","fuse-first",true);});
+            context.waitFor(client->nova.telemetryFeatures().tntSamples().getFirst().id()==urgent.get() && nova.telemetryFeatures().tntLines().stream().noneMatch(l->l.startsWith("! NAH")));
+            set("tnt-timer","proximity-warning",128);context.waitFor(client->nova.telemetryFeatures().tntLines().stream().anyMatch(l->l.startsWith("! NAH")));
+            set("tnt-timer","proximity-warning",0);context.waitTicks(2);context.runOnClient(client->check(nova.telemetryFeatures().tntLines().stream().noneMatch(l->l.startsWith("! NAH")),"zero proximity threshold suppresses distance marker"));
+            System.out.println("UNKNOWN_NOVA_TNT_PROXIMITY_WORLD_PASS: received near/far TNT distance threshold with unchanged fuse sort and shared256 budget, range128/zero off; not explosion-radius or damage prediction");
             context.takeScreenshot("nova-equipment-and-tnt-urgency");
             System.out.println("UNKNOWN_NOVA_GAMEPLAY_DISPLAYS_WORLD_PASS: received damaged armor/offhand read-only status, exact threshold warning/zero disable, authoritative distant-shorter-fuse vs nearest fixture, same bounded TNT sample/sort and optional warning; no server/wall-clock explosion or physical HUD proof");
         }finally{
-            context.runOnClient(client->{setting("status-hud","equipment-durability",false);setting("status-hud","equipment-warning-percent",10);setting("tnt-timer","rows",4);setting("tnt-timer","fuse-first",false);setting("tnt-timer","warning-ticks",0);});
+            context.runOnClient(client->{setting("status-hud","equipment-durability",false);setting("status-hud","equipment-warning-percent",10);setting("tnt-timer","rows",4);setting("tnt-timer","fuse-first",false);setting("tnt-timer","warning-ticks",0);setting("tnt-timer","proximity-warning",0);});
             world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.setItemSlot(EquipmentSlot.HEAD,saved.get().get(0));p.setItemSlot(EquipmentSlot.OFFHAND,saved.get().get(1));p.inventoryMenu.broadcastChanges();for(var t:server.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.PrimedTnt.class,new net.minecraft.world.phys.AABB(p.getX()-64,p.getY()-64,p.getZ()-64,p.getX()+64,p.getY()+64,p.getZ()+64)))t.setFuse(6000);});
         }
     }
@@ -1676,12 +1726,17 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     check(nova.telemetryFeatures().statusLines().stream().noneMatch(line->line.startsWith(label)),"ambient filter hides row without removing received effect");
                     setting("status-hud","ambient-effects",true);
                 });
+                testPassiveStatusOptions();
                 testEquipmentAndUrgency();
                 stage="raven-natural-manual-break-stage";
+                set("break-progress","target-details",true);
                 context.getInput().holdKey(options->options.keyAttack);
                 context.waitFor(client->nova.telemetryFeatures().breakStage()>=0 && nova.telemetryFeatures().frames("break-progress")>0);
                 context.runOnClient(client->check(client.gameMode.isDestroying() && nova.telemetryFeatures().breakLines().contains(dev.unknownnova.core.features.combined.HudRules.breaking(nova.telemetryFeatures().breakStage())),"actual vanilla manual breaking stage, no speed modification"));
-                context.getInput().releaseKey(options->options.keyAttack);context.waitFor(client->nova.telemetryFeatures().breakLines().isEmpty());
+                context.waitFor(client->nova.telemetryFeatures().breakLines().contains("Blickziel: minecraft:obsidian"));
+                context.runOnClient(client->{check(nova.telemetryFeatures().breakLines().contains("Blickblock XYZ 0 / 201 / 2"),"received crosshair block details during manual vanilla breaking");check(nova.telemetryFeatures().breakLines().contains("Blickziel, kein bestätigter Abbaublock"),"crosshair sample never misrepresents authoritative mining target");});
+                context.getInput().releaseKey(options->options.keyAttack);context.waitFor(client->nova.telemetryFeatures().breakLines().isEmpty());set("break-progress","target-details",false);
+                System.out.println("UNKNOWN_NOVA_BREAK_TARGET_DETAILS_WORLD_PASS: received loaded crosshair obsidian ID/position during natural manual breaking, explicit non-authoritative target label and release clearing; no speed/action modification");
                 context.takeScreenshot("nova-raven-independent-telemetry");
                 context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitTicks(2);
                 int statusFrames=context.computeOnClient(client->nova.telemetryFeatures().frames("status-hud")),tntFrames=context.computeOnClient(client->nova.telemetryFeatures().frames("tnt-timer"));context.waitTicks(3);

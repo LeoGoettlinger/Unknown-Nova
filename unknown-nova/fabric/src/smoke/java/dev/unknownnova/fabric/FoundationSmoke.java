@@ -297,9 +297,10 @@ public final class FoundationSmoke implements ClientModInitializer {
         System.out.println("UNKNOWN_NOVA_WATCH_MANAGEMENT_SCREEN_PASS: real native composed watch search/presence views and 320x240 nonoverlap, no-world entry guard, shared removal resize/one-shot/peer-history retention and history confirmation with independent synthetic profiles; no real PlayerInfo or physical input claim");
     }
     private void testGameplayOptions(net.minecraft.client.Minecraft client){
-        for(String id:List.of("zoom","status-hud","tnt-timer","world-info")){
+        int checkedControls=0;
+        for(String id:List.of("zoom","status-hud","tnt-timer","world-info","break-progress")){
             var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();var options=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(options);
-            var targets=definition.settings().stream().filter(s->List.of("transition-millis","equipment-durability","equipment-warning-percent","fuse-first","warning-ticks","target-block","light-extrema","survival-status","low-food-warning").contains(s.id())).toList();
+            var targets=definition.settings().stream().filter(s->List.of("transition-millis","equipment-durability","equipment-warning-percent","fuse-first","warning-ticks","target-block","light-extrema","survival-status","low-food-warning","health-warning-percent","effect-category","attack-cooldown","proximity-warning","target-details","chunk-details").contains(s.id())).toList();
             for(var setting:targets){
                 // Reopen from page0 for each target, exercise native callbacks and all page boundaries.
                 options=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(options);boolean found=false;
@@ -315,11 +316,22 @@ public final class FoundationSmoke implements ClientModInitializer {
                     }
                     if(!found){if(options.children().stream().filter(Button.class::isInstance).map(Button.class::cast).noneMatch(b->b.getMessage().getString().equals(">")))break;press(options,">");}
                 }
-                if(!found)throw new IllegalStateException("New gameplay setting inaccessible: "+setting.id());
+                if(!found)throw new IllegalStateException("New gameplay setting inaccessible: "+setting.id());checkedControls++;
             }
             if(modules.state(id)!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Settings activated module");
         }
-        System.out.println("UNKNOWN_NOVA_GAMEPLAY_OPTIONS_SCREEN_PASS: all nine optional display controls reached through actual settings pages, boolean toggle/restore and numeric invalid-value rejection; default-off modules, synthetic callbacks not physical input proof");
+        if(checkedControls!=15)throw new IllegalStateException("Expected exactly fifteen display controls");
+        byte[] initial=nova.profileFeatures().snapshot();
+        try{
+            var source=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));
+            var keys=List.of("setting.status-hud.health-warning-percent","setting.status-hud.effect-category","setting.status-hud.attack-cooldown","setting.tnt-timer.proximity-warning","setting.break-progress.target-details","setting.world-info.chunk-details");
+            for(String key:keys){source.remove(key);String[] parts=key.split("\\.",3);var setting=modules.definitions().stream().filter(d->d.id().equals(parts[1])).flatMap(d->d.settings().stream()).filter(value->value.id().equals(parts[2])).findFirst().orElseThrow();if(setting.value() instanceof Boolean){@SuppressWarnings("unchecked") var flag=(Setting<Boolean>)setting;flag.set(true);}else{@SuppressWarnings("unchecked") var number=(Setting<Integer>)setting;number.set(1);}}
+            byte[] live=nova.profileFeatures().snapshot();var upgrade=nova.profileFeatures().prepareUpgrade(new String(dev.unknownnova.core.profiles.ProfileCodec.encode(source),java.nio.charset.StandardCharsets.US_ASCII));
+            if(upgrade.additions().size()!=6 || !java.util.Arrays.equals(live,nova.profileFeatures().snapshot()))throw new IllegalStateException("Passive display preview must be six-field and read-only");
+            for(var addition:upgrade.additions())if(!addition.encodedDefault().equals(addition.key().endsWith("attack-cooldown") || addition.key().endsWith("target-details") || addition.key().endsWith("chunk-details")?"b:false":"i:0"))throw new IllegalStateException("Passive display defaults must not use current values");
+        }finally{nova.profileFeatures().apply(initial);client.gui.setScreen(workspace);}
+        System.out.println("UNKNOWN_NOVA_PASSIVE_DISPLAY_OPTIONS_SCREEN_PASS: six new typed controls reached in existing pages, toggle/restore or numeric rejection, six-field built-in-default upgrade preview versus changed session values; no activation/file write/physical input proof");
+        System.out.println("UNKNOWN_NOVA_GAMEPLAY_OPTIONS_SCREEN_PASS: all fifteen optional display controls reached through actual settings pages, boolean toggle/restore and numeric invalid-value rejection; default-off modules, synthetic callbacks not physical input proof");
     }
     private static Button button(Screen screen,String label){return screen.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getMessage().getString().equals(label)).findFirst().orElseThrow();}
     private static void press(Screen screen,String label){var b=button(screen,label);if(!b.active || !b.visible)throw new IllegalStateException("Inactive transfer fixture button: "+label);b.onPress(pointer(0,0,0));}

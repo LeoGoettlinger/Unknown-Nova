@@ -16,6 +16,12 @@ public final class ViewRules {
         // Floor, not truncation: -0.5 is block -1, including linked-dimension coordinates.
         return String.format(Locale.ROOT,"XYZ %.0f / %.0f / %.0f",Math.floor(x),Math.floor(y),Math.floor(z));
     }
+    public record ChunkAddress(int chunkX,int sectionY,int chunkZ,int localX,int localY,int localZ){}
+    /** Received block-coordinate arithmetic only, not a chunk lookup/load or region-file promise. */
+    public static ChunkAddress chunkAddress(int x,int y,int z){return new ChunkAddress(Math.floorDiv(x,16),Math.floorDiv(y,16),Math.floorDiv(z,16),Math.floorMod(x,16),Math.floorMod(y,16),Math.floorMod(z,16));}
+    public static java.util.List<String> chunkLines(int x,int y,int z){
+        var p=chunkAddress(x,y,z);return java.util.List.of("Chunk XZ "+p.chunkX()+" / "+p.chunkZ()+" · Abschnitt Y "+p.sectionY(),"Chunk-intern XYZ "+p.localX()+" / "+p.localY()+" / "+p.localZ());
+    }
     public static String linkedPosition(double x, double z, boolean nether) {
         double scale = nether ? 8 : 1d/8;
         if (!Double.isFinite(x * scale) || !Double.isFinite(z * scale)) return "Umrechnung nicht verfügbar";

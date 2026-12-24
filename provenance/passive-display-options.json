@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "status": "implemented-pending-dual-target-execution",
+  "new_features": [
+    "Own-health inclusive percentage warning",
+    "Received effect category filtering before existing sort/limit",
+    "Own local Vanilla attack strength display",
+    "TNT proximity warning on existing bounded samples",
+    "Loaded in-reach crosshair details during local manual breaking, not confirmed mining target",
+    "Floor-divided chunk/section/local block coordinates"
+  ],
+  "canonical_modules": 25,
+  "editor_cards": 12,
+  "known_additive_fields": 65,
+  "new_profile_fields": [
+    "setting.status-hud.health-warning-percent",
+    "setting.status-hud.effect-category",
+    "setting.status-hud.attack-cooldown",
+    "setting.tnt-timer.proximity-warning",
+    "setting.break-progress.target-details",
+    "setting.world-info.chunk-details"
+  ],
+  "defaults": "All six0/false; previous rows and disabled/unbound modules preserved.",
+  "safety": "No new automation/action/packet/mixin/scan/auto-save/import. Same shared HUD privacy/F1/lifecycle; explicit allowlisted create-only profile upgrade, strict load retained. Layout samples illustrative, not expanded live-row bounds.",
+  "validation": {
+    "local": "Final combined170source/49CI-policy/6release-source PASS. First source run exposed only stale9-control assertion after fixture expanded to15; corrected without weakening controls. Source checks are not Java/game execution.",
+    "core": "Not executed yet for these changes; no local Java installation.",
+    "runtime": "Not executed yet for these changes. Historical51613536852 is not evidence for this batch.",
+    "distribution": "Not newly executed for these changes."
+  },
+  "limitations": [
+    "No physical OS input/focus, pixel/GPU/DPI/cross-OS or release acceptance.",
+    "Health excludes absorption; local attack strength is not server readiness or damage prediction.",
+    "Proximity is not explosion/damage radius and only marks already selected TNT rows.",
+    "Crosshair and actual mining block may differ; explicit label retained.",
+    "Chunk world fixture uses actual own current coordinates, not a negative-coordinate teleport; pure contracts cover negative/extreme inputs."
+  ]
+}

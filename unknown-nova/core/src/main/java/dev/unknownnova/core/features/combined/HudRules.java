@@ -12,6 +12,27 @@ public final class HudRules {
         int mx=Math.min(4,(viewportWidth-w)/2),my=Math.min(4,(viewportHeight-h)/2);
         return new Panel(mx+(int)Math.round((viewportWidth-w-2*mx)*(x/100)),my+(int)Math.round((viewportHeight-h-2*my)*(y/100)),w,h);
     }
+    /** Own received health only. Absorption is displayed separately and excluded from this ratio. */
+    public static boolean healthWarning(double health,double maximum,int percent){
+        if(percent<0 || percent>100)throw new IllegalArgumentException("Health warning percent");
+        return percent>0 && Double.isFinite(health) && Double.isFinite(maximum) && health>=0 && maximum>0 && health/maximum<=percent/100d;
+    }
+    /** Category0 beneficial/1 harmful/2 neutral; filter0 all/1 harmful/2 beneficial/3 neutral. */
+    public static boolean acceptEffect(int category,int filter){
+        if(category<0 || category>2 || filter<0 || filter>3)throw new IllegalArgumentException("Effect display category");
+        return filter==0 || category==(filter==1?1:filter==2?0:2);
+    }
+    public static String effectFilter(int filter){
+        if(filter<0 || filter>3)throw new IllegalArgumentException("Effect display filter");
+        return "Effektfilter: "+switch(filter){case 0->"alle";case 1->"schädlich";case 2->"nützlich";default->"neutral";};
+    }
+    public static String attackCooldown(double strength){
+        return !Double.isFinite(strength) || strength<0 || strength>1?"Angriffsladung: unbekannt":"Angriffsladung: "+(int)Math.floor(strength*100)+" % (lokal)";
+    }
+    public static boolean proximityWarning(double distanceSquared,int blocks){
+        if(blocks<0 || blocks>128)throw new IllegalArgumentException("Proximity display bounds");
+        return blocks>0 && Double.isFinite(distanceSquared) && distanceSquared>=0 && distanceSquared<=(double)blocks*blocks;
+    }
     public static String duration(int ticks,boolean infinite){
         if(infinite)return "∞";
         long seconds=(Math.max(0,(long)ticks)+19)/20;

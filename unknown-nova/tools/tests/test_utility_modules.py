@@ -53,7 +53,7 @@ class UtilityModuleContracts(unittest.TestCase):
         metadata=json.loads((ROOT/'provenance/module-worklist.json').read_text())['utility_extensions']
         self.assertEqual(metadata['known_additive_fields'],59)
         self.assertEqual(set(metadata['new_profile_fields']),{'setting.'+k for k in expected})
-        self.assertEqual(len(re.findall(r'"(?:setting|favorite)\.[^"]+"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0])),59)
+        self.assertEqual(len(re.findall(r'"(?:setting|favorite)\.[^"]+"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0])),65)
     def test_bounded_report_statistics_and_observation_only_adapters(self):
         runtime=(JAVA/'UtilityHudModules.java').read_text()
         rules=(ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/UtilityHudRules.java').read_text()

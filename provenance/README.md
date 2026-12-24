@@ -1,3 +1,19 @@
+# Aktueller Sechserblock: passive In-World-Anzeigeoptionen
+
+Zusammen implementiert: eigene Lebens-Prozentwarnung, Effektklassenfilter,
+lokale Angriffsladung, TNT-Abstandswarnung, optionale Blickblockdetails beim
+Vanilla-Abbau und Chunk-/Abschnitts-/Chunk-intern-Koordinaten. Bestehende Defaults
+bleiben erhalten: neue Werte0/false, weiter25 Module und12 Layoutkarten, jetzt
+**65 explizit additive Profilfelder**. Keine Aktion, kein zusätzlicher Scan,
+Mixin, automatisches Laden/Speichern oder Aktivieren. Blickziel ist ausdrücklich
+kein bestätigtes Abbauziel; Nähe keine Explosions-/Schadensprognose.
+
+**Validierung dieses Blocks läuft noch.** Historische Belege unten gelten nicht
+als Nachweis dieser Änderungen. [Bedienung und Grenzen](../unknown-nova/PASSIVE-DISPLAY-OPTIONS.md) ·
+[Getrennte neue Belege](passive-display-options.json). Gesamtprojekt weiterhin unvollständig.
+
+---
+
 # Neuer Sechserblock: HUD-Layout-Workflow
 
 `-` → **HUD Layout** → **Werkzeuge** ergänzt sechs zusammen implementierte Tools:

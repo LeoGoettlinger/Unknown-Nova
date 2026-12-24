@@ -113,6 +113,7 @@ final class ViewModules {
         final Setting<Integer> radius;
         final Setting<Integer> threshold;
         final LightSurvey survey=new LightSurvey();
+        final Setting<Boolean> chunkDetails=Setting.flag("chunk-details","Chunk-/Abschnittskoordinaten",false);
         final Setting<Boolean> targetBlock=Setting.flag("target-block","Anvisierten Block anzeigen",false),extrema=Setting.flag("light-extrema","Lichtraster-Minimum/Maximum",false);
         int cooldown,lightReads,maxReads;
         List<String> lines=List.of();
@@ -120,13 +121,14 @@ final class ViewModules {
         WorldInfo(Setting<Boolean> linked,Setting<Boolean> light,Setting<Boolean> diagnostics,Setting<Integer> radius,Setting<Integer> threshold){
             super("world-info","World Info","Nova-HUD: Koordinaten und lokale Lichtwerte. Sichtbar in Aufnahmen; Lichtraster nur geladene Bereiche, keine Quellen-/Spawnprognose.",linked,light,diagnostics,radius,threshold);this.linked=linked;this.light=light;this.diagnostics=diagnostics;this.radius=radius;this.threshold=threshold;
         }
-        public ModuleDefinition definition(){var base=super.definition();var settings=new ArrayList<Setting<?>>(base.settings());settings.addAll(List.of(heading,speed,biome,x,y,targetBlock,extrema));return new ModuleDefinition(base.id(),base.title(),base.description(),base.category(),settings);}
+        public ModuleDefinition definition(){var base=super.definition();var settings=new ArrayList<Setting<?>>(base.settings());settings.addAll(List.of(heading,speed,biome,x,y,targetBlock,extrema,chunkDetails));return new ModuleDefinition(base.id(),base.title(),base.description(),base.category(),settings);}
         public void onTick(){
             if(mc.player==null || mc.level==null){lines=List.of();survey.clear();return;}
             var p=mc.player;var level=mc.level;var pos=p.blockPosition();
             var result=new ArrayList<String>();
             result.add("UNKNOWN NOVA / "+level.dimension().identifier());
             result.add(ViewRules.position(p.getX(),p.getY(),p.getZ()));
+            if(chunkDetails.value())result.addAll(ViewRules.chunkLines(pos.getX(),pos.getY(),pos.getZ()));
             if(heading.value())result.add(ViewRules.heading(p.getYRot()));
             if(speed.value())result.add(ViewRules.horizontalSpeed(p.getDeltaMovement().x,p.getDeltaMovement().z));
             if(biome.value())result.add("Biom: "+(level.hasChunkAt(pos)?level.getBiome(pos).unwrapKey().map(key->key.identifier().toString()).orElse("unbekannt"):"nicht geladen"));

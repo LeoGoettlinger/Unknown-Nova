@@ -271,10 +271,42 @@ public final class ProfileContracts {
         f.manager.writeTransfer("extended",plan);f.manager.load("extended");check(ProfileCodec.decode(f.manager.snapshot()).equals(defaults));
         rejects(()->f.manager.apply(changed(f.manager.snapshot(),"setting.connection-hud.warning-ms","i:-1")));rejects(()->f.manager.apply(changed(f.manager.snapshot(),"setting.connection-hud.warning-ms","i:5001")));check(ProfileCodec.decode(f.manager.snapshot()).equals(defaults));
     }
+    private static void passiveDisplayUpgrade(Path temp)throws Exception{
+        var root=temp.resolve("passive-display-options");var f=new Fixture(root);var store=new ProfileStore(root);var additions=new LinkedHashMap<String,Setting<?>>();
+        additions.put("setting.status-hud.health-warning-percent",Setting.integer("health-warning-percent","Health",0,0,100));
+        additions.put("setting.status-hud.effect-category",Setting.integer("effect-category","Category",0,0,3));
+        additions.put("setting.status-hud.attack-cooldown",Setting.flag("attack-cooldown","Cooldown",false));
+        additions.put("setting.tnt-timer.proximity-warning",Setting.integer("proximity-warning","Proximity",0,0,128));
+        additions.put("setting.break-progress.target-details",Setting.flag("target-details","Look target",false));
+        additions.put("setting.world-info.chunk-details",Setting.flag("chunk-details","Chunk",false));
+        for(String id:List.of("status-hud","tnt-timer","break-progress","world-info")){
+            var settings=new ArrayList<Setting<?>>();additions.forEach((key,value)->{if(key.startsWith("setting."+id+"."))settings.add(value);});
+            f.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition(id,id,"Passive options",Category.VISUAL,settings);}});
+        }
+        var defaults=ProfileCodec.decode(f.manager.snapshot());
+        for(var setting:additions.values()){if(setting.value() instanceof Boolean){@SuppressWarnings("unchecked") var flag=(Setting<Boolean>)setting;flag.set(true);}else{@SuppressWarnings("unchecked") var number=(Setting<Integer>)setting;number.set(1);}}
+        byte[] live=f.manager.snapshot();var keys=List.copyOf(additions.keySet());
+        for(int mask=1;mask<64;mask++){
+            var partial=new TreeMap<>(defaults);for(int i=0;i<6;i++)if((mask&(1<<i))!=0)partial.remove(keys.get(i));
+            byte[] old=ProfileCodec.encode(partial);rejects(()->f.manager.apply(old));check(Arrays.equals(live,f.manager.snapshot()));
+            var plan=f.manager.prepareUpgrade(new String(old,java.nio.charset.StandardCharsets.US_ASCII));check(plan.additions().size()==Integer.bitCount(mask));
+            for(var addition:plan.additions())check(addition.encodedDefault().equals(defaults.get(addition.key())));
+            check(Arrays.equals(live,f.manager.snapshot()) && f.manager.list().isEmpty());
+        }
+        var legacy=new TreeMap<>(defaults);keys.forEach(legacy::remove);byte[] source=ProfileCodec.encode(legacy);store.save("old",source,false);
+        var plan=f.manager.prepareUpgrade(new String(source,java.nio.charset.StandardCharsets.US_ASCII));f.manager.writeTransfer("new",plan);check(Arrays.equals(source,store.read("old")) && Arrays.equals(live,f.manager.snapshot()));
+        f.manager.load("new");check(ProfileCodec.decode(f.manager.snapshot()).equals(defaults));
+        for(int i=0;i<keys.size();i++)for(String invalid:List.of("i:-1","i:"+new int[]{101,4,1,129,1,1}[i],"d:1.0","b:true")){
+            if(i==2 || i==4 || i==5){if(invalid.equals("b:true"))continue;} // valid booleans remain covered by round-trip below
+            else if(invalid.equals("i:1"))continue;
+            final String key=keys.get(i);rejects(()->f.manager.apply(changed(f.manager.snapshot(),key,invalid)));check(ProfileCodec.decode(f.manager.snapshot()).equals(defaults));
+        }
+        f.manager.apply(live);check(Arrays.equals(live,f.manager.snapshot()));for(String id:List.of("status-hud","tnt-timer","break-progress","world-info"))check(f.registry.state(id)==ModuleRegistry.State.DISABLED);
+    }
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
-            fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);utilityExtensionUpgrade(temp);
+            fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);utilityExtensionUpgrade(temp);passiveDisplayUpgrade(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));
             var passive=new Fixture(temp.resolve("passive"));byte[] oldLayout=passive.manager.snapshot();

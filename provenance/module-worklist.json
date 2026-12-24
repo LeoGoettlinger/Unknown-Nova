@@ -36,15 +36,15 @@
     "name-hider / hotbar-privacy (seven-selectable vanilla/Nova HUD render gates only; no world names/hands/inventory/text redaction)",
     "auto-totem (guarded vanilla offhand swap only)",
     "auto-replenish (component-exact low hotbar stacks, optional nonempty offhand and opt-in9-slot transient observed-empty hotbar refill; shared SWAP budget/guards, no merge/natural-consumption inference)",
-    "zoom (held camera FOV division plus optional0–1000ms factor entry transition; immediate release/context reset, no sensitivity/options changes)",
+    "zoom (held camera FOV division plus optional0\u20131000ms factor entry transition; immediate release/context reset, no sensitivity/options changes)",
     "sound-detector (local playback, bounded session routing with captured rule editor/priority and explicit ordered definition clipboard exchange, separate HUD/history/search/copy/directional HUD, definition-only exact-ID preview/full-prefix-shadow analysis and revision-confirmed one-rule removal; normalized multiword ID/block search, captured-origin sorting, frozen event details, separately reviewed filtered export, captured-entry removal and history-only clear preserving HUD/rules)",
     "time-changer (camera visual environment only)",
     "light-debug (bounded loaded light histogram and optional deterministic sampled block-light extrema positions; guarded Vanilla target block ID/position also merged into world-info)",
     "staff-detector (explicit session watchlist with definition-only captured clipboard exchange, composed search/presence views and confirmed owner/revision removal/history clearing; unrelated events retained, received PlayerInfo only, no automatic identity export or rank evidence)",
-    "block-esp / amethyst-scanner (single original ID, shared128-read cube/radius1–16/nearest32; fourteen received kinds from Amethyst plus default-off storage/selected ores/spawner; depth-tested markers only, no through-wall/hidden data guarantee)",
+    "block-esp / amethyst-scanner (single original ID, shared128-read cube/radius1\u201316/nearest32; fourteen received kinds from Amethyst plus default-off storage/selected ores/spawner; depth-tested markers only, no through-wall/hidden data guarantee)",
     "player-esp expanded as Entity ESP (same ID/hook; optional mobs/drops/TNT)",
     "status-hud (local status/effects/held durability plus default-off own five-slot armor/offhand durability with exact warning threshold; optional own air/local fire ticks and inclusive food warning; same clipped card)",
-    "tnt-timer (same256 visited entities/range/top1–8, optional local-fuse-first order and warning; no server/minigame/wall-clock explosion prediction)",
+    "tnt-timer (same256 visited entities/range/top1\u20138, optional local-fuse-first order and warning; no server/minigame/wall-clock explosion prediction)",
     "break-progress (local vanilla stage bands only)",
     "camera-comfort (render-only damage/death tilt and walking/hand bob suppression)",
     "inventory-summary (original passive local utility HUD; independently default-off, bounded reads, common clipped renderer and editable position; no gameplay/network writes)",
@@ -102,7 +102,7 @@
     "shared six-card HUD Layout includes existing Progress and Sound positions; fixed pure Progress/Sound samples, common grid/card anchors and exact undo; legacy Progress drag now pending-only and external-edit safe, no new profile fields",
     "expanded HUD Privacy: independent chat/boss/title+actionbar and six-Nova-HUD extraction gates, no state/data/timer/listener changes; explicit16-known-field profile compatibility and paged seven-selector settings",
     "session waypoints: five-field absolute manual coordinate entry, immutable book/revision-bound append plan and strict32KiB/64point Unicode Nova clipboard exchange with explicit capture/preview/confirmation; no overwrite/auto-route/teleport/profile or file persistence",
-    "captured Amethyst result and positioned Sound history row → shared five-field waypoint entry; explicit check/confirm and append-only, floored block coordinates, owner/PLAY/world-bound capture, source-stale widget rejection and exact filtered parent return; no clipboard/profile IO, new scanner, actor attribution or route activation",
+    "captured Amethyst result and positioned Sound history row \u2192 shared five-field waypoint entry; explicit check/confirm and append-only, floored block coordinates, owner/PLAY/world-bound capture, source-stale widget rejection and exact filtered parent return; no clipboard/profile IO, new scanner, actor attribution or route activation",
     "unified Block ESP / Amethyst result taxonomy with seven kind filters and existing stable copy/captured waypoint actions; nine paged scanner controls, three default-off family settings and explicit19-known-field profile compatibility, same scanner/registry/renderer/budget",
     "existing inventory coordinator gains two default-off replenishment modes, strict transient9-slot template lifecycle and manual drop/hand-swap guards for both inventory modules; native paged options/warning and explicit21-known-field built-in-false compatibility, no item data persistence",
     "existing Auto Respawn gains bounded16 client-thread RAM local-attempt history and default-off frozen received-death-position waypoint; original gate and19 IDs, collision-free capacity-bounded append without route change, native history/copy/explicit captured waypoint review,22-known-field profile compatibility; no server acknowledgement or fatal-hit attribution",
@@ -115,7 +115,7 @@
     "three original timer tools in existing CountdownTimers/TimerScreen: bounded remaining correction without duration/autostart, captured owner/revision configured-duration copy to both paused targets with separate widget-bound confirmation, immutable16-entry locally observed expiration history with paginated view and confirmed clearing; world boundary pauses then clears, unchanged19 modules/31 additive profile fields (timer-tools.json)",
     "three original binding tools in existing ModuleBindings/ModuleBindingsScreen/common ValueReviewScreen: immutable exact typed-key Vanilla/Nova peer diagnostics with full wrapped read-only details; composed normalized metadata search and all/conflicts/bound/unbound paging; captured owner/thread/observed-revision one-shot single-module unbind with separate confirmation, normal Vanilla options save, queue/gate draining and unchanged peers/module states/profile bytes; no new profile keys (binding-tools.json)",
     "three original watch-management extensions in existing Watch/ObservationScreen/common ValueReviewScreen: composed explicit input/stored name/UUID query and all/received/sampled-absent/unknown views; captured owner/thread/definition-sample-history revision one-entry removal preserving unrelated UUID events; captured history-only confirmed clear preserving definitions/current samples; unchanged19 modules/31 additive profile fields (watch-management.json)",
-    "three original progress appearance extensions: bounded50..200% complete-card scale, three stage/bar accent palettes and0..100% relative background opacity; one live/dedicated/shared-sample renderer and scaled placement, revision/ABA-cancelled gestures and snap anchors, explicit3-key profile upgrade31→34; defaults/counters/timers/activation preserved (progress-appearance.json)",
+    "three original progress appearance extensions: bounded50..200% complete-card scale, three stage/bar accent palettes and0..100% relative background opacity; one live/dedicated/shared-sample renderer and scaled placement, revision/ABA-cancelled gestures and snap anchors, explicit3-key profile upgrade31\u219234; defaults/counters/timers/activation preserved (progress-appearance.json)",
     "three original waypoint coordinate tools in existing64-point RAM book/common value review: explicit-name exact duplicate, bounded signed XYZ-offset copy, nominal Vanilla Overworld-Nether8:1 XZ copy with negative floor/Y unchanged; one-shot source/result review, append-only fresh ID, source/selection retention and owner/thread/revision/ABA/generation/world-context guards; unchanged19 IDs/34 additive profile fields (waypoint-tools.json)",
     "three original shared settings tools: normalized bounded ID/title search, current-vs-built-in changed-only view, separately confirmed target-only default reset preserving unrelated edits; metadata rows reveal existing editor page/focus, revision/generation/ABA and existing disabled/thread/lifecycle/common world review guards, unchanged19 IDs/34 additive fields (settings-browser.json)",
     "six original sound-history tools on existing32-group RAM model/listener: normalized multiword ID/floored coordinate query, newest/ID/captured-origin nearest sort, complete frozen event details, reviewed one-shot filtered export, captured identity removal and whole-history clear preserving HUD/rules; owner/thread/revision/lifetime-ABA/generation/world/focus/resize/back guards, unchanged19 IDs/34 additive profile fields (sound-history-tools.json)",
@@ -435,5 +435,29 @@
     "guards": "Existing positions/profile schema only; default view remains all12. Copy/reset validate both coordinates before writes, capture both source/target position revisions, reject source/target ABA/foreign/consumed plans; common UI review adds lifecycle/focus/world/resize/Back one-shot boundaries. Journal records drag/nudge/center/review commits; external numeric/profile position edits prune affected card history and are not retroactively journalled. No module activation, file/clipboard/telemetry or collision/physical-input guarantee.",
     "validation": "b5af6fb implementation;9477102 finite320-entry packaging budget;2917cc4 fixture confirmation/run51613536852SUCCESS all8selected, each60native x30frames/1265world, both launcher production/offline paths. Same core first job159521368096/run51610459969 passed88740View/274248Milestone/1555Profile; separate51611139835 both distribution probes PASS.166source/49policy/6release-source local; all failed/partial run scopes and180s smoke budget documented.",
     "proof": "hud-workflow-tools.json"
+  },
+  "passive_display_options": {
+    "canonical_module_count": 25,
+    "editor_card_count": 12,
+    "known_additive_fields": 65,
+    "new_profile_fields": [
+      "setting.status-hud.health-warning-percent",
+      "setting.status-hud.effect-category",
+      "setting.status-hud.attack-cooldown",
+      "setting.tnt-timer.proximity-warning",
+      "setting.break-progress.target-details",
+      "setting.world-info.chunk-details"
+    ],
+    "operations": [
+      "Own received health/max-health percentage warning, absorption excluded;0off",
+      "Beneficial/harmful/neutral effect filtering before existing ambient/sort/row bounds, active filter labeled",
+      "Own local attack-strength percentage, no attacks or target/server readiness promise",
+      "Inclusive local TNT proximity warning on existing bounded sorted samples;0off",
+      "Optional loaded in-reach crosshair ID/coordinates during local Vanilla breaking; explicitly not confirmed mining target",
+      "Floor-divided chunk/vertical section and nonnegative local block coordinates; no chunk access"
+    ],
+    "guards": "Existing default-off/unbound modules and12 layout samples. All six settings default0/false, no new module, mixin, packet, scan, automation, save or auto-migration. Explicit allowlisted upgrade creates a new profile with built-in defaults; strict load remains strict. Existing privacy/F1/lifecycle cleanup reused. Layout samples remain illustrative, not the expanded live rows.",
+    "validation": "Pending combined local and exact dual-target CI evidence for this batch. Historical hud_workflow_tools evidence does not validate these changes.",
+    "proof": "passive-display-options.json"
   }
 }

@@ -26,6 +26,7 @@ public final class ProfileManager {
     /** Explicit additive compatibility only; never arbitrary missing keys/modules or donor imports. */
     private static final Set<String> NEW_MODULE_FAVORITES=Set.of("favorite.inventory-summary","favorite.keystrokes","favorite.session-timer","favorite.world-clock","favorite.fps-hud","favorite.connection-hud");
     private static final Set<String> ADDITIVE_KEYS=Set.of(
+        "setting.status-hud.health-warning-percent","setting.status-hud.effect-category","setting.status-hud.attack-cooldown","setting.tnt-timer.proximity-warning","setting.break-progress.target-details","setting.world-info.chunk-details",
         "setting.inventory-summary.slot-breakdown","setting.keystrokes.movement-state","setting.session-timer.count-menus","setting.session-timer.only-focused","setting.world-clock.cycle-details","setting.fps-hud.statistics","setting.connection-hud.warning-ms",
         "favorite.inventory-summary","setting.inventory-summary.hud-x","setting.inventory-summary.hud-y","favorite.keystrokes","setting.keystrokes.hud-x","setting.keystrokes.hud-y","favorite.session-timer","setting.session-timer.hud-x","setting.session-timer.hud-y","favorite.world-clock","setting.world-clock.hud-x","setting.world-clock.hud-y","favorite.fps-hud","setting.fps-hud.hud-x","setting.fps-hud.hud-y","favorite.connection-hud","setting.connection-hud.hud-x","setting.connection-hud.hud-y",
         "setting.progress-timers.hud-scale","setting.progress-timers.hud-palette","setting.progress-timers.hud-opacity",

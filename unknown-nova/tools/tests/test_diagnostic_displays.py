@@ -55,7 +55,7 @@ class DiagnosticDisplayContracts(unittest.TestCase):
             self.assertIn(token, manager)
         native = (ROOT / 'fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
         self.assertIn('explicit 34-field', native)
-        self.assertIn('all nine optional display controls', native)
+        self.assertIn('all fifteen optional display controls', native)
         world = (ROOT / 'fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['testDiagnosticDisplays();', 'UNKNOWN_NOVA_DIAGNOSTIC_DISPLAYS_WORLD_PASS',
                       'UNKNOWN_NOVA_LIGHT_EXTREMA_WORLD_PASS', 'same completed survey renders both extrema',

@@ -18,6 +18,33 @@ public final class ViewContracts {
     private static void check(boolean valid){checks++;if(!valid)throw new AssertionError("View contract "+checks);}
     private static void invalid(double factor){try{ViewRules.zoom(90,true,factor);throw new AssertionError("Accepted factor");}catch(IllegalArgumentException expected){checks++;}}
     private static void bad(Runnable operation){try{operation.run();throw new AssertionError("Accepted invalid waypoint");}catch(IllegalArgumentException expected){checks++;}}
+    private static void passiveDisplayOptions(){
+        for(int limit=0;limit<=100;limit++)for(int maximum:new int[]{1,20,40,1024})for(int health=0;health<=maximum;health++)
+            check(HudRules.healthWarning(health,maximum,limit)==(limit>0 && (long)health*100<=(long)maximum*limit));
+        for(double invalid:new double[]{Double.NaN,Double.NEGATIVE_INFINITY,Double.POSITIVE_INFINITY,-1}){
+            check(!HudRules.healthWarning(invalid,20,100));check(!HudRules.healthWarning(10,invalid,100));check(!HudRules.proximityWarning(invalid,128));check(HudRules.attackCooldown(invalid).equals("Angriffsladung: unbekannt"));
+        }
+        check(!HudRules.healthWarning(0,0,100));check(!HudRules.healthWarning(21,20,100));bad(()->HudRules.healthWarning(1,20,-1));bad(()->HudRules.healthWarning(1,20,101));
+        for(int category=0;category<3;category++)for(int filter=0;filter<4;filter++)check(HudRules.acceptEffect(category,filter)==(filter==0 || new int[]{-1,1,0,2}[filter]==category));
+        for(int invalid:new int[]{-1,4,Integer.MAX_VALUE}){bad(()->HudRules.acceptEffect(0,invalid));bad(()->HudRules.effectFilter(invalid));}
+        bad(()->HudRules.acceptEffect(-1,0));bad(()->HudRules.acceptEffect(3,0));check(HudRules.effectFilter(3).equals("Effektfilter: neutral"));
+        for(int i=0;i<=100;i++)check(HudRules.attackCooldown(i/100d).equals("Angriffsladung: "+(int)Math.floor((i/100d)*100)+" % (lokal)"));
+        check(HudRules.attackCooldown(1.01).equals("Angriffsladung: unbekannt"));
+        for(int blocks=0;blocks<=128;blocks++)for(double distance:new double[]{0,0.25,(double)blocks*blocks,Math.nextUp((double)blocks*blocks),16384,Double.MAX_VALUE})
+            check(HudRules.proximityWarning(distance,blocks)==(blocks>0 && Math.sqrt(distance)<=blocks && distance<=(double)blocks*blocks));
+        bad(()->HudRules.proximityWarning(0,-1));bad(()->HudRules.proximityWarning(0,129));
+        for(int value:new int[]{Integer.MIN_VALUE,-1025,-1024,-17,-16,-15,-1,0,1,15,16,17,1024,Integer.MAX_VALUE}){
+            var a=ViewRules.chunkAddress(value,value,value);int q=Math.floorDiv(value,16),r=Math.floorMod(value,16);
+            check(a.chunkX()==q && a.sectionY()==q && a.chunkZ()==q && a.localX()==r && a.localY()==r && a.localZ()==r);
+            check((long)q*16+r==value && r>=0 && r<16);
+        }
+        check(ViewRules.chunkLines(-1,-17,16).equals(List.of("Chunk XZ -1 / 1 · Abschnitt Y -2","Chunk-intern XYZ 15 / 15 / 0")));
+        var random=new java.util.Random(96174);for(int i=0;i<10000;i++){
+            int x=random.nextInt(),y=random.nextInt(),z=random.nextInt();var a=ViewRules.chunkAddress(x,y,z);
+            check((long)a.chunkX()*16+a.localX()==x && (long)a.sectionY()*16+a.localY()==y && (long)a.chunkZ()*16+a.localZ()==z);
+            check(a.localX()>=0 && a.localX()<16 && a.localY()>=0 && a.localY()<16 && a.localZ()>=0 && a.localZ()<16);
+        }
+    }
     private static void diagnosticPolicies(){
         for(int mask=0;mask<32;mask++)for(double distance:new double[]{-1,0,4,9,10,Double.NaN,Double.POSITIVE_INFINITY}){
             boolean screen=(mask&1)!=0,focus=(mask&2)!=0,pause=(mask&4)!=0,alive=(mask&8)!=0,spectator=(mask&16)!=0;
@@ -302,6 +329,7 @@ public final class ViewContracts {
         var placement=new HudPlacement(ax,ay,200,60);var old=book.position(a.id());var target=placement.nudgeTarget(960,540,1,-1);check(book.position(a.id()).equals(old));check(book.move(a.id(),target.x(),target.y()));
     }
     public static void main(String[] args)throws Exception{
+        passiveDisplayOptions();
         utilityPreviews();hudLayoutTools();
         diagnosticPolicies();gameplayDisplays();
         observedWaypoints();
