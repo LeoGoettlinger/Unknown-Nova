@@ -72,10 +72,36 @@ class IndependentFoundationContracts(unittest.TestCase):
                     jar.writestr('assets/unknown-nova/lang/en_us.json','{}')
                     jar.writestr('fabric.mod.json',json.dumps(meta))
                     jar.writestr('nova-client.mixins.json',json.dumps({'required':True,'package':'dev.unknownnova.fabric.mixin','compatibilityLevel':'JAVA_25','client':['PlayerOutlineMixin','LightmapGammaMixin','CameraZoomMixin','VisualEnvironmentAccessor','VisualTimelineMixin','VisualTimeProbeMixin','CameraComfortMixin'],'injectors':{'defaultRequire':1}}))
-                    for name in ['dev/unknownnova/fabric/UtilityHudModules.class','dev/unknownnova/core/features/combined/UtilityHudRules.class','dev/unknownnova/fabric/NovaClient.class','dev/unknownnova/fabric/NovaScreen.class','dev/unknownnova/core/ModuleRegistry.class','LICENSE','LICENSE_donut','dev/unknownnova/core/features/timers/CountdownTimers.class','dev/unknownnova/fabric/TimerScreen.class','dev/unknownnova/fabric/TimerHud.class','dev/unknownnova/fabric/ProgressScreen.class','dev/unknownnova/fabric/ProfileScreen.class','dev/unknownnova/core/profiles/ProfileManager.class','dev/unknownnova/core/profiles/ProfileStore.class','dev/unknownnova/core/profiles/ProfileCodec.class','dev/unknownnova/core/features/timers/ProgressMilestones.class','dev/unknownnova/fabric/UtilityModules.class','dev/unknownnova/fabric/PlatformKeys.class','dev/unknownnova/fabric/mixin/PlayerOutlineMixin.class','LICENSE_meteor','LICENSE_liquidbounce','NOTICE_clients','dev/unknownnova/fabric/VisualModules.class','dev/unknownnova/fabric/InventoryModules.class','dev/unknownnova/core/features/combined/InventoryRules.class','dev/unknownnova/fabric/mixin/LightmapGammaMixin.class','dev/unknownnova/fabric/mixin/CameraZoomMixin.class','dev/unknownnova/fabric/ViewModules.class','dev/unknownnova/fabric/PlatformClocks.class','dev/unknownnova/fabric/ObservationModules.class','dev/unknownnova/fabric/ObservationScreen.class','dev/unknownnova/core/features/combined/ObservationRules.class','dev/unknownnova/fabric/TimeChangerModule.class','dev/unknownnova/core/features/combined/LightSurvey.class','dev/unknownnova/core/features/combined/VisualClock.class','dev/unknownnova/fabric/mixin/VisualEnvironmentAccessor.class','dev/unknownnova/fabric/mixin/VisualTimelineMixin.class','dev/unknownnova/fabric/mixin/VisualTimeProbeMixin.class','dev/unknownnova/fabric/SoundDetectorModule.class','dev/unknownnova/fabric/SoundHistoryScreen.class','dev/unknownnova/core/features/combined/SoundHistory.class','dev/unknownnova/core/features/combined/ViewRules.class',*extra]:jar.writestr(name,b'fixture-not-java-bytecode')
+                    for name in ['dev/unknownnova/core/features/combined/HudLayoutTools.class','dev/unknownnova/core/features/combined/UtilityHudPreview.class','dev/unknownnova/fabric/HudLayoutToolsScreen.class','dev/unknownnova/fabric/HudCardPickerScreen.class','dev/unknownnova/fabric/UtilityHudModules.class','dev/unknownnova/core/features/combined/UtilityHudRules.class','dev/unknownnova/fabric/NovaClient.class','dev/unknownnova/fabric/NovaScreen.class','dev/unknownnova/core/ModuleRegistry.class','LICENSE','LICENSE_donut','dev/unknownnova/core/features/timers/CountdownTimers.class','dev/unknownnova/fabric/TimerScreen.class','dev/unknownnova/fabric/TimerHud.class','dev/unknownnova/fabric/ProgressScreen.class','dev/unknownnova/fabric/ProfileScreen.class','dev/unknownnova/core/profiles/ProfileManager.class','dev/unknownnova/core/profiles/ProfileStore.class','dev/unknownnova/core/profiles/ProfileCodec.class','dev/unknownnova/core/features/timers/ProgressMilestones.class','dev/unknownnova/fabric/UtilityModules.class','dev/unknownnova/fabric/PlatformKeys.class','dev/unknownnova/fabric/mixin/PlayerOutlineMixin.class','LICENSE_meteor','LICENSE_liquidbounce','NOTICE_clients','dev/unknownnova/fabric/VisualModules.class','dev/unknownnova/fabric/InventoryModules.class','dev/unknownnova/core/features/combined/InventoryRules.class','dev/unknownnova/fabric/mixin/LightmapGammaMixin.class','dev/unknownnova/fabric/mixin/CameraZoomMixin.class','dev/unknownnova/fabric/ViewModules.class','dev/unknownnova/fabric/PlatformClocks.class','dev/unknownnova/fabric/ObservationModules.class','dev/unknownnova/fabric/ObservationScreen.class','dev/unknownnova/core/features/combined/ObservationRules.class','dev/unknownnova/fabric/TimeChangerModule.class','dev/unknownnova/core/features/combined/LightSurvey.class','dev/unknownnova/core/features/combined/VisualClock.class','dev/unknownnova/fabric/mixin/VisualEnvironmentAccessor.class','dev/unknownnova/fabric/mixin/VisualTimelineMixin.class','dev/unknownnova/fabric/mixin/VisualTimeProbeMixin.class','dev/unknownnova/fabric/SoundDetectorModule.class','dev/unknownnova/fabric/SoundHistoryScreen.class','dev/unknownnova/core/features/combined/SoundHistory.class','dev/unknownnova/core/features/combined/ViewRules.class',*extra]:jar.writestr(name,b'fixture-not-java-bytecode')
                 if problem=='none':verify.verify(path,'26.2')
                 else:
                     with self.assertRaises(ValueError):verify.verify(path,'26.2')
+
+    def test_reviewed_jar_entry_budget_is_finite_and_exact_for_both_targets(self):
+        self.assertEqual(verify.MAX_ENTRIES,320)
+        def build(path,target,count,omit=None):
+            meta={'license':['AGPL-3.0-only','GPL-3.0-only','GPL-3.0-or-later','MIT'],'id':'unknown-nova','environment':'client','depends':{'minecraft':'='+target},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'mixins':['nova-client.mixins.json'],'custom':{'novaFoundation':1,'novaTarget':target,'portedModules':25}}
+            with zipfile.ZipFile(path,'w') as jar:
+                jar.writestr('fabric.mod.json',json.dumps(meta));jar.writestr('nova-client.mixins.json',(ROOT/'fabric/src/main/resources/nova-client.mixins.json').read_bytes())
+                for name in verify.REQUIRED_FILES:
+                    if name!=omit:jar.writestr(name,b'fixture-not-bytecode')
+                for i in range(count-len(jar.namelist())):jar.writestr(f'dev/unknownnova/Budget{i}.class',b'fixture-not-bytecode')
+        with tempfile.TemporaryDirectory() as tmp:
+            for target in ['26.2','26.3']:
+                path=Path(tmp)/(target+'.jar')
+                for count in [319,320]:
+                    build(path,target,count);verify.verify(path,target)
+                build(path,target,321)
+                with self.assertRaisesRegex(ValueError,'Excessive entries: 321 > 320'):verify.verify(path,target)
+                build(path,target,319)
+                import warnings
+                with warnings.catch_warnings():
+                    warnings.simplefilter('ignore',UserWarning)
+                    with zipfile.ZipFile(path,'a') as jar:jar.writestr('fabric.mod.json','{}')
+                with self.assertRaisesRegex(ValueError,'Duplicate entries'):verify.verify(path,target)
+                for required in ['dev/unknownnova/core/features/combined/HudLayoutTools.class','dev/unknownnova/fabric/HudCardPickerScreen.class','dev/unknownnova/fabric/HudLayoutToolsScreen.class']:
+                    build(path,target,100,omit=required)
+                    with self.assertRaisesRegex(ValueError,'Incomplete foundation'):verify.verify(path,target)
 
     def test_port_manifest_pins_sources_and_keeps_licenses_and_no_wholesale_dependency(self):
         data=json.loads((REPO/'provenance/donut-ports.json').read_text())
