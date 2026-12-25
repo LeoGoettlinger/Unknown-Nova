@@ -86,7 +86,7 @@ public final class NovaClient implements ClientModInitializer {
             inventory.beginTick();
             modules.tick();
         });
-        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { modules.close(); fieldHud.closeSessions(); waypoints.close(); observations.worldChanged(); observations.closeRendering(); utilities.closeRendering(); visuals.closeRendering(); views.closeRendering(); time.closeRendering(); });
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { modules.close(); fieldHud.closeSessions(); adventureHud.closeTools(); waypoints.close(); observations.worldChanged(); observations.closeRendering(); utilities.closeRendering(); visuals.closeRendering(); views.closeRendering(); time.closeRendering(); });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(literal("nova").executes(context -> {
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new NovaScreen(modules, timers,profiles,sounds,observations)));
             return 1;

@@ -14,7 +14,7 @@ class FieldSessionContracts(unittest.TestCase):
         for token in ['.setDown(','.setItem(','.attack(','.useItem(','.send(','.setClipboard(','.getEntities(']:self.assertNotIn(token,s)
         data=json.loads((ROOT/'provenance/module-worklist.json').read_text());self.assertEqual(len(data['implemented_canonical_ids']),37)
         profile=(CORE/'main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text().split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]
-        keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',profile);self.assertEqual(len(keys),120);self.assertEqual(len(set(keys)),120)
+        keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',profile);self.assertEqual(len(keys),127);self.assertEqual(len(set(keys)),127)
         for id in IDS:self.assertIn('setting.'+id+'.session-summary',keys)
     def test_bounded_owner_thread_models_and_coherent_inventory(self):
         s=(CORE/'main/java/dev/unknownnova/core/features/combined/FieldSessions.java').read_text()
@@ -35,7 +35,7 @@ class FieldSessionContracts(unittest.TestCase):
         combined=(CORE/'test/java/dev/unknownnova/core/CombinedContracts.java').read_text();self.assertIn('fieldSessions();',combined.split('public static void main(',1)[1])
         profile=(CORE/'test/java/dev/unknownnova/core/ProfileContracts.java').read_text();self.assertIn('fieldSessionUpgrade(temp);',profile.split('public static void main(',1)[1])
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['phase>=71 && phase<=76','UNKNOWN_NOVA_FIELD_SESSIONS_SCREEN_PASS','seventy-eight themed screens','Read-only frozen field session screen mutated or activated']:
+        for token in ['phase>=71 && phase<=76','UNKNOWN_NOVA_FIELD_SESSIONS_SCREEN_PASS','ninety themed screens','Read-only frozen field session screen mutated or activated']:
             self.assertIn(token,native)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['UNKNOWN_NOVA_FIELD_SESSIONS_WORLD_PASS','target session records windows/distances without identities','held cooldown session counts observed active windows','fall session records actual observed ground end','glide session records eligible received glide observations','inventory session aggregates coherent type gains','fishing session distinguishes observed hook disappearance','actual disconnect clears field session aggregates']:

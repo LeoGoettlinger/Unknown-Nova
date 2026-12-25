@@ -52,10 +52,11 @@ public final class AdventureHudRules {
     public static final class Odometer {
         public static final double MAX_DISTANCE=1_000_000_000d;
         private final Thread owner=Thread.currentThread();
-        private boolean anchored;private double x,y,z,horizontal,up,down;private long accepted,rejected;
+        private boolean anchored;private double x,y,z,horizontal,up,down;private long accepted,rejected,epoch;
         private void check(){if(Thread.currentThread()!=owner)throw new IllegalStateException("Odometer owner thread");}
         public void rebase(){check();anchored=false;}
-        public void clear(){check();anchored=false;x=y=z=horizontal=up=down=0;accepted=rejected=0;}
+        public void clear(){check();epoch++;anchored=false;x=y=z=horizontal=up=down=0;accepted=rejected=0;}
+        public long epoch(){check();return epoch;}
         private static long increment(long value){return value==Long.MAX_VALUE?value:value+1;}
         public void sample(boolean eligible,double x,double y,double z,double limit){
             check();if(!Double.isFinite(limit) || limit<0.5 || limit>64)throw new IllegalArgumentException("Step limit0.5..64");

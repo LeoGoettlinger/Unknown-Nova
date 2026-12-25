@@ -3,6 +3,7 @@ package dev.unknownnova.core;
 import dev.unknownnova.core.features.combined.FeatureRules;
 import dev.unknownnova.core.features.combined.UtilityHudRules;
 import dev.unknownnova.core.features.combined.AdventureHudRules;
+import dev.unknownnova.core.features.combined.AdventureTools;
 import dev.unknownnova.core.features.combined.FieldHudRules;
 import dev.unknownnova.core.features.combined.FieldSessions;
 import dev.unknownnova.core.features.combined.RespawnHistory;
@@ -153,6 +154,30 @@ public final class CombinedContracts {
         var failure=new java.util.concurrent.atomic.AtomicReference<Throwable>();var thread=new Thread(()->{try{meter.clear();}catch(Throwable error){failure.set(error);}});thread.start();thread.join();check(failure.get() instanceof IllegalStateException);
         check(meter.lines().size()==4);meter.clear();check(meter.horizontal()==0 && meter.up()==0 && meter.down()==0 && meter.accepted()==0 && meter.rejected()==0);
     }
+    private static void adventureTools()throws Exception{
+        check(AdventureTools.reserve(4,4).startsWith("Reserve erreicht"));check(AdventureTools.reserve(3,4).contains("fehlt 1"));check(AdventureTools.reserve(Long.MAX_VALUE,4096).contains("erreicht"));check(AdventureTools.reserve(0,0).isEmpty());
+        check(AdventureTools.levelPoints(0)==0 && AdventureTools.levelPoints(16)==352 && AdventureTools.levelPoints(17)==394 && AdventureTools.levelPoints(30)==1395 && AdventureTools.levelPoints(31)==1507 && AdventureTools.levelPoints(32)==1628);
+        for(int level=0;level<10000;level++){
+            long step=AdventureTools.levelPoints(level+1)-AdventureTools.levelPoints(level);long expected=level<16?2L*level+7:level<31?5L*level-38:9L*level-158;check(step==expected);
+            check(AdventureTools.xpPlan(level,0,1).contains("≈ "+step+" XP"));check(AdventureTools.xpPlan(level,1,1).contains("≈ 0 XP"));
+        }
+        check(AdventureTools.xpPlan(12,7d/31,2).contains("≈ 57 XP"));check(AdventureTools.xpPlan(10000,0,1).contains("nicht verfügbar"));check(AdventureTools.xpPlan(1,Double.NaN,1).contains("nicht verfügbar"));check(AdventureTools.xpPlan(1,0,0).isEmpty());
+        for(int percent=1;percent<=100;percent++){int ticks=AdventureTools.bowTicks(percent);check(ticks>=1 && ticks<=20 && AdventureHudRules.bowPower(ticks)*100>=percent && AdventureHudRules.bowPower(ticks-1)*100<percent);check(AdventureTools.bowGuide(Integer.MAX_VALUE,percent).contains("noch 0"));}
+        check(AdventureTools.bowTicks(100)==20 && AdventureTools.bowGuide(12,100).contains("noch 8"));
+        for(Runnable invalid:List.<Runnable>of(()->AdventureTools.reserve(-1,0),()->AdventureTools.reserve(0,4097),()->AdventureTools.levelPoints(-1),()->AdventureTools.levelPoints(10001),()->AdventureTools.bowTicks(0),()->AdventureTools.bowTicks(101),()->AdventureTools.xpPlan(0,0,101))){try{invalid.run();throw new AssertionError("Adventure bounds");}catch(IllegalArgumentException expected){checks++;}}
+        var weather=new AdventureTools.WeatherLog();weather.sample(0,0);weather.sample(.1,0);weather.sample(.9,0);check(weather.changes()==1 && weather.size()==2);weather.gap();weather.gap();weather.sample(0,1);check(weather.changes()==1 && weather.size()==3 && weather.summary().contains("Lücken 1"));var frozen=weather.lines();
+        for(int i=0;i<40;i++)weather.sample(i%2,0);check(weather.size()==8 && frozen.size()==5);weather.clear();check(weather.size()==0 && weather.changes()==0 && frozen.size()==5);
+        try{weather.sample(Double.NaN,0);throw new AssertionError("Weather finite");}catch(IllegalArgumentException expected){checks++;}
+        var mount=new AdventureTools.MountTrip();Object horse=new Object(),boat=new Object();mount.sample(horse,0,0,0);mount.sample(horse,3,0,4);mount.sample(boat,1000,0,0);check(mount.horizontal()==5 && mount.windows()==2);mount.sample(boat,1001,0,0);mount.gap();mount.sample(boat,9000,0,0);check(mount.horizontal()==6 && mount.windows()==3);mount.sample(boat,Double.NaN,0,0);mount.sample(horse,9001,0,0);check(mount.horizontal()==6 && mount.windows()==4);mount.clear();check(mount.horizontal()==0 && mount.windows()==0);
+        var meter=new AdventureHudRules.Odometer();var checkpoints=new AdventureTools.Checkpoints();meter.sample(true,0,0,0,8);
+        for(int i=1;i<=12;i++){meter.sample(true,i,0,0,8);var review=checkpoints.prepare(meter,false);check(review.current() && review.apply() && !review.apply());var last=checkpoints.entries().getLast();check(last.number()==i && last.total().horizontal()==i && last.segment().horizontal()==1);}
+        check(checkpoints.entries().size()==8 && checkpoints.entries().getFirst().number()==5);var captured=checkpoints.entries();var clear=checkpoints.prepare(meter,true);check(clear.apply() && !clear.apply() && checkpoints.entries().isEmpty() && meter.horizontal()==12 && captured.size()==8);
+        check(checkpoints.prepare(meter,false).apply() && checkpoints.entries().getFirst().segment().horizontal()==12);
+        var stale=checkpoints.prepare(meter,false);meter.sample(true,13,0,0,8);check(!stale.current() && !stale.apply());var reset=checkpoints.prepare(meter,false);meter.clear();meter.sample(true,0,0,0,8);for(int i=1;i<=13;i++)meter.sample(true,i,0,0,8);check(!reset.current());checkpoints.clear();
+        for(Runnable action:List.<Runnable>of(weather::lines,mount::lines,checkpoints::entries,()->checkpoints.prepare(meter,false),()->new AdventureTools.Totals(Double.NaN,0,0,0,0))){
+            var failure=new java.util.concurrent.atomic.AtomicReference<Throwable>();var thread=new Thread(()->{try{action.run();}catch(Throwable e){failure.set(e);}});thread.start();thread.join();check(failure.get() instanceof IllegalStateException || failure.get() instanceof IllegalArgumentException);
+        }
+    }
     private static void fieldRules()throws Exception{
         check(FieldHudRules.target("minecraft:pig",2.5,10d,10d,true).size()==4);check(FieldHudRules.target("minecraft:pig",2.5,10d,10d,false).size()==3);
         for(double invalid:new double[]{Double.NaN,Double.POSITIVE_INFINITY,-1,128.01})try{FieldHudRules.target("minecraft:pig",invalid,null,null,true);throw new AssertionError("Target bounds");}catch(IllegalArgumentException expected){checks++;}
@@ -190,7 +215,7 @@ public final class CombinedContracts {
         var ledger=new FieldHudRules.InventoryDelta();var slots=new ArrayList<FieldHudRules.Stack>(Collections.nCopies(36,new FieldHudRules.Stack("",0)));ledger.sample(slots);check(ledger.deltas().isEmpty());slots.set(0,new FieldHudRules.Stack("minecraft:stone",4));ledger.sample(slots);check(ledger.deltas().equals(Map.of("minecraft:stone",4L)));var captured=ledger.deltas();ledger.clear();check(ledger.deltas().isEmpty() && captured.get("minecraft:stone")==4L);
     }
     public static void main(String[] args)throws Exception {
-        respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();adventureRules();fieldRules();fieldSessions();
+        respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();adventureRules();adventureTools();fieldRules();fieldSessions();
         for(int mask=0;mask<16;mask++)for(var kind:FeatureRules.EntityKind.values())for(boolean empty:new boolean[]{false,true}){
             boolean players=(mask&1)!=0,mobs=(mask&2)!=0,items=(mask&4)!=0,tnt=(mask&8)!=0;
             boolean expected=switch(kind){case PLAYER->players;case MOB->mobs;case ITEM->items && !empty;case TNT->tnt;default->false;};

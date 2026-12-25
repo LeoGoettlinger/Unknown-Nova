@@ -1,4 +1,14 @@
-# Current batch: six opt-in field session tools (2026-12-05)
+# Current batch: six practical adventure tools (2026-12-05)
+
+Implemented single-pass six-type item reserves, nominal XP goals, bounded weather
+signal journal, own mount trip meter, bow draw guide and reviewed manual odometer
+checkpoints. **37 modules /24 HUD cards /127 additive profile keys**. Existing
+defaults preserved, numeric details frozen and session-only, no automation/export.
+All six implemented before combined checks; validation pending.
+[Behavior/limits](unknown-nova/ADVENTURE-TOOLS.md). [Whole-project progress](PROJECT-PROGRESS.md): no defensible overall
+percentage until the full remaining scope and acceptance gates are inventoried.
+
+# Previous batch: six opt-in field session tools (2026-12-05)
 
 Implemented target observation windows/distances, per-hand cooldown activity,
 fall episodes, bounded glide travel, inventory type gain/loss totals and own-hook

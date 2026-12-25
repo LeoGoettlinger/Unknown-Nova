@@ -5,6 +5,7 @@ import dev.unknownnova.core.features.timers.ProgressStyle;
 import dev.unknownnova.core.features.combined.HudPlacement;
 import dev.unknownnova.core.features.combined.HudRules;
 import dev.unknownnova.core.features.combined.AdventureHudRules;
+import dev.unknownnova.core.features.combined.AdventureTools;
 import dev.unknownnova.core.features.combined.FieldHudRules;
 import dev.unknownnova.core.features.combined.UtilityHudPreview;
 import dev.unknownnova.core.features.combined.HudLayoutTools;
@@ -113,6 +114,14 @@ final class HudLayoutScreen extends Screen {
                 case "bow-charge"->lines.addAll(AdventureHudRules.bow(12,number(c,"warning-percent",0)));
                 case "movement-odometer"->{lines.addAll(new AdventureHudRules.Odometer().lines());lines.add("Sprünge > "+c.presentation.stream().filter(v->v.id().equals("max-step")).findFirst().orElseThrow().value()+" B verworfen");}
                 default->throw new IllegalStateException("Unknown adventure preview");
+            }
+            switch(c.id){
+                case "item-counter"->{if(flag(c,"all-items",false))for(int i=0;i<6;i++){long count=i==0?97:8;lines.add("MUSTER Itemtyp "+i+": "+count+" · "+AdventureTools.reserve(count,number(c,"reserve-minimum",0)));}else if(number(c,"reserve-minimum",0)>0)lines.add(AdventureTools.reserve(97,number(c,"reserve-minimum",0)));}
+                case "experience-hud"->{if(number(c,"goal-levels",0)>0)lines.add(AdventureTools.xpPlan(12,.5,number(c,"goal-levels",0)));}
+                case "weather-hud"->{if(flag(c,"signal-history",false))lines.add("MUSTER Signalwechsel2 · Beobachtungsticks80 · Lücken1");}
+                case "mount-hud"->{if(flag(c,"trip-meter",false))lines.add("MUSTER Fahrweg XZ 24.0 B ·2 Beobachtungsfenster");}
+                case "bow-charge"->{if(flag(c,"draw-guide",false))lines.add(AdventureTools.bowGuide(12,number(c,"guide-percent",100)));}
+                default->{}
             }
             return List.copyOf(lines);
         }

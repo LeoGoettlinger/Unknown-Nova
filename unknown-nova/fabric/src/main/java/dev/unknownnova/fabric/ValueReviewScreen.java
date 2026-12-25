@@ -27,6 +27,18 @@ final class ValueReviewScreen extends Screen {
     private ValueReviewScreen(Screen back,String title,List<String> source,String notice,String action,BooleanSupplier current,BooleanSupplier allowed,Commit commit){
         super(Component.literal(title));this.back=back;this.source=List.copyOf(source);this.notice=notice;this.action=action;this.current=current;this.allowed=allowed;this.commit=commit;
     }
+    static ValueReviewScreen adventureDetails(Screen back,List<String> captured){
+        return new ValueReviewScreen(back,"Nova · Abenteuerdetails",captured,"Erfasster Stand · nur lesen · kein Export",null,()->true,()->false,null);
+    }
+    static ValueReviewScreen adventureCheckpoint(Screen back,ModuleRegistry registry,AdventureHudModules tools,dev.unknownnova.core.features.combined.AdventureTools.Checkpoints.Review plan){
+        var mc=Minecraft.getInstance();Object level=mc.level,player=mc.player,connection=mc.getConnection();long revision=registry.revision(),step=tools.stepRevision();
+        var rows=new ArrayList<String>();rows.add(plan.clearing()?"Nur manuelle Kontrollpunkte leeren":"Manuellen Kontrollpunkt für diesen erfassten Wegstand speichern");
+        rows.add("Erfasster Gesamtweg: "+plan.captured().text());rows.addAll(tools.checkpoints().lines());
+        rows.add("Höchstens8 Punkte im RAM. Abschnitte seit letztem Punkt; nach Leeren wieder seit Aktivierung. Kein Undo, keine Koordinaten/Zeitstempel, keine Wegpunkte, kein Zurücksetzen des Odometers, keine Profile/Dateien/Automatik.");
+        return new ValueReviewScreen(back,"Nova · Kontrollpunkt prüfen",rows,"Erfasster Stand · separat bestätigen",plan.clearing()?"Nur Kontrollpunkte leeren":"Kontrollpunkt speichern",
+            ()->AdventureHudModules.forRegistry(registry)==tools && registry.revision()==revision && tools.stepRevision()==step && mc.level==level && mc.player==player && mc.getConnection()==connection && plan.current(),
+            tools::checkpointAllowed,()->plan.apply()?(plan.clearing()?"Nur Kontrollpunkte geleert · Gesamtweg bleibt":"Kontrollpunkt gespeichert · nur RAM"):"Stand geändert · erneut prüfen");
+    }
     static ValueReviewScreen fieldSession(Screen back,List<String> captured){
         return new ValueReviewScreen(back,"Nova · Sitzungsdaten",captured,"Erfasster Stand · nur lesen · kein Export",null,()->true,()->false,null);
     }

@@ -225,7 +225,7 @@ public final class FoundationSmoke implements ClientModInitializer {
             old.remove("favorite."+id);for(var setting:modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow().settings())old.remove("setting."+id+"."+setting.id());
         }
         String legacy=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);var upgrade=nova.profileFeatures().prepareUpgrade(legacy);
-        if(upgrade.additions().size()!=24)throw new IllegalStateException("Adventure explicit24-field upgrade");
+        if(upgrade.additions().size()!=31)throw new IllegalStateException("Adventure explicit31-field upgrade");
         for(var a:upgrade.additions())if(a.key().startsWith("favorite.") && !a.encodedDefault().equals("b:false"))throw new IllegalStateException("New favorite must be false");
         if(!java.util.Arrays.equals(initial,nova.profileFeatures().snapshot()) || nova.adventureHudFeatures().itemReads()!=0 || nova.adventureHudFeatures().odometer().accepted()!=0)throw new IllegalStateException("Adventure preview mutated runtime");
         // Exercise the generic controls at the narrow viewport, not merely metadata setters.
@@ -252,7 +252,7 @@ public final class FoundationSmoke implements ClientModInitializer {
             for(String id:AdventureHudModules.IDS){editor.select(id);if(!editor.sampleLines(id).getFirst().contains("MUSTER"))throw new IllegalStateException("Adventure undisclosed sample");var b=editor.selectedBounds();if(b.x()<0 || b.y()<0 || b.x()+b.width()>editor.width || b.y()+b.height()>editor.height)throw new IllegalStateException("Adventure sample outside viewport");}
         }
         if(!java.util.Arrays.equals(initial,nova.profileFeatures().snapshot()))throw new IllegalStateException("Adventure layout wrote settings");
-        System.out.println("UNKNOWN_NOVA_ADVENTURE_SCREEN_PASS: six default-off/unbound instruments, no-world suppression, explicit24-field additive review without apply, six new HUD samples bounded320/640/960 and all six option controls invalid/valid/restore at320x240; actual per-module settings extracted30 frames separately; no physical-input proof");
+        System.out.println("UNKNOWN_NOVA_ADVENTURE_SCREEN_PASS: six default-off/unbound instruments, no-world suppression, explicit31-field additive review without apply, six new HUD samples bounded320/640/960 and all thirteen option controls invalid/valid/restore at320x240; actual per-module settings extracted30 frames separately; no physical-input proof");
     }
     private void testFieldModulesNoWorld(net.minecraft.client.Minecraft client)throws Exception{
         stage="six-field-modules-no-world-settings-layout-profile";byte[] initial=nova.profileFeatures().snapshot();
@@ -695,7 +695,7 @@ public final class FoundationSmoke implements ClientModInitializer {
             if(done)return;
             try {
                 // Each screen still requires 30 real extracted frames EACH. Software render speed
-                // is not tied to client ticks; 78 screens need a bounded 360s tick budget plus the independent600s CI wall deadline.
+                // is not tied to client ticks; 90 screens need a bounded 360s tick budget plus the independent600s CI wall deadline.
                 if(++ticks>7200)throw new IllegalStateException("Smoke tick deadline, screen="+(client.gui.screen()==null?"null":client.gui.screen().getClass().getSimpleName()));
                 if(ticks<40)return;
                 if(nova==null){
@@ -997,6 +997,17 @@ public final class FoundationSmoke implements ClientModInitializer {
                     var captured=review.capturedLines();nova.fieldHudFeatures().sessions().clear(id);review.resize(320,240);
                     if(!captured.equals(review.capturedLines()) || review.children().stream().filter(Button.class::isInstance).count()!=3 || !java.util.Arrays.equals(initial,nova.profileFeatures().snapshot()) || modules.state(id)!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Read-only frozen field session screen mutated or activated");
                     if(phase==76)System.out.println("UNKNOWN_NOVA_FIELD_SESSIONS_SCREEN_PASS: six actual settings-to-frozen-paginated session reviews,320x240 controls/no action/export, no-world zero samples, default-off six flags restored through native controls; each extracted30 frames separately, not physical input proof");phase++;
+                }else if(phase>=77 && phase<=82){
+                    String id=AdventureHudModules.IDS.get(phase-77);byte[] before=nova.profileFeatures().snapshot();
+                    var settings=new ModuleSettingsScreen(workspace,modules,modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow());client.gui.setScreen(settings);settings.resize(320,240);press(settings,"Abenteuerwerkzeuge");screen=client.gui.screen();screen.resize(320,240);
+                    if(!(screen instanceof AdventureToolsScreen) || !java.util.Arrays.equals(before,nova.profileFeatures().snapshot()) || modules.state(id)!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Adventure tools activated or changed profile");
+                    if(id.equals("movement-odometer") && (button(screen,"Kontrollpunkt prüfen").active || button(screen,"Kontrollpunkte leeren …").active))throw new IllegalStateException("No-world checkpoint action enabled");phase++;
+                }else if(phase>=83 && phase<=88){
+                    String id=AdventureHudModules.IDS.get(phase-83);byte[] before=nova.profileFeatures().snapshot();
+                    screen=new AdventureToolsScreen(workspace,modules,nova.adventureHudFeatures(),id);client.gui.setScreen(screen);press(screen,"Erfasste Details");screen=client.gui.screen();
+                    if(!(screen instanceof ValueReviewScreen review))throw new IllegalStateException("Adventure details not frozen review");var captured=review.capturedLines();review.resize(320,240);
+                    if(!captured.equals(review.capturedLines()) || review.children().stream().filter(Button.class::isInstance).count()!=3 || !java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("Adventure details are not read-only");
+                    if(phase==88)System.out.println("UNKNOWN_NOVA_ADVENTURE_TOOLS_SCREEN_PASS: six actual settings-to-tool hubs and six frozen detail reviews,320x240 no-world inactive checkpoint controls, thirteen typed options restore defaults, explicit31-field upgrade and bounded fabricated editor samples; no activation/export/physical-input proof");phase++;
                 }else{
                     if(soundHistoryLifetime!=null){nova.soundFeatures().clearHistory();setSetting("sound-detector","lifetime-seconds",soundHistoryLifetime);soundHistoryLifetime=null;}
                     nova.waypointFeatures().book().clear();
@@ -1053,7 +1064,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: thirty-seven canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
                     System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: thirty-seven canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual thirty-seven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, seventy-eight themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual thirty-seven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, ninety themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

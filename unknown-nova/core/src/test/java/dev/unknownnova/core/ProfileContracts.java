@@ -249,6 +249,18 @@ public final class ProfileContracts {
         for(String id:options.keySet())check(f.registry.state(id)==ModuleRegistry.State.DISABLED);
         var bad=new TreeMap<>(upgraded);bad.remove("favorite.example");rejects(()->f.manager.prepareUpgrade(new String(ProfileCodec.encode(bad),java.nio.charset.StandardCharsets.US_ASCII)));
     }
+    private static void adventureToolUpgrade(Path temp)throws Exception{
+        var f=new Fixture(temp.resolve("adventure-tools"));var options=new LinkedHashMap<String,List<Setting<?>>>();
+        options.put("item-counter",List.of(Setting.flag("all-items","All",false),Setting.integer("reserve-minimum","Reserve",0,0,4096)));
+        options.put("experience-hud",List.of(Setting.integer("goal-levels","Goal",0,0,100)));options.put("weather-hud",List.of(Setting.flag("signal-history","History",false)));options.put("mount-hud",List.of(Setting.flag("trip-meter","Trip",false)));
+        options.put("bow-charge",List.of(Setting.flag("draw-guide","Guide",false),Setting.integer("guide-percent","Percent",100,1,100)));
+        for(var entry:options.entrySet())f.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition(entry.getKey(),entry.getKey(),"Adventure tools",Category.UTILITY,entry.getValue());}});
+        var old=new TreeMap<>(ProfileCodec.decode(f.manager.snapshot()));var defaults=new TreeMap<String,String>();
+        for(var entry:options.entrySet())for(var value:entry.getValue()){String key="setting."+entry.getKey()+"."+value.id();defaults.put(key,old.remove(key));if(value.value() instanceof Boolean)((Setting<Boolean>)value).set(true);else ((Setting<Integer>)value).set(2);}
+        byte[] before=f.manager.snapshot();String legacy=new String(ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);rejects(()->f.manager.prepareImport(legacy));var plan=f.manager.prepareUpgrade(legacy);check(plan.additions().size()==7 && Arrays.equals(before,f.manager.snapshot()));
+        for(var addition:plan.additions())check(defaults.get(addition.key()).equals(addition.encodedDefault()));f.manager.writeTransfer("tools",plan);f.manager.load("tools");var after=ProfileCodec.decode(f.manager.snapshot());for(var e:defaults.entrySet())check(after.get(e.getKey()).equals(e.getValue()));
+        for(String id:options.keySet())check(f.registry.state(id)==ModuleRegistry.State.DISABLED);
+    }
     private static void fieldSessionUpgrade(Path temp)throws Exception{
         var f=new Fixture(temp.resolve("field-sessions"));var settings=new ArrayList<Setting<Boolean>>();
         for(String id:List.of("target-hud","held-cooldowns","fall-monitor","glide-hud","inventory-delta","fishing-hud")){
@@ -359,7 +371,7 @@ public final class ProfileContracts {
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
-            fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);utilityExtensionUpgrade(temp);passiveDisplayUpgrade(temp);adventureModuleUpgrade(temp);fieldModuleUpgrade(temp);fieldSessionUpgrade(temp);
+            fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);utilityExtensionUpgrade(temp);passiveDisplayUpgrade(temp);adventureModuleUpgrade(temp);adventureToolUpgrade(temp);fieldModuleUpgrade(temp);fieldSessionUpgrade(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));
             var passive=new Fixture(temp.resolve("passive"));byte[] oldLayout=passive.manager.snapshot();

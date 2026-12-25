@@ -20,8 +20,8 @@ class PassiveDisplayOptionsContracts(unittest.TestCase):
         self.assertRegex(view, r'Setting.flag\("chunk-details","[^"]+",false\)')
         profile = (CORE / 'profiles/ProfileManager.java').read_text().split('ADDITIVE_KEYS=Set.of(', 1)[1].split(');', 1)[0]
         actual = re.findall(r'"((?:setting|favorite)\.[^"]+)"', profile)
-        self.assertEqual(len(actual), 120)
-        self.assertEqual(len(set(actual)), 120)
+        self.assertEqual(len(actual), 127)
+        self.assertEqual(len(set(actual)), 127)
         self.assertTrue(KEYS <= set(actual))
         metadata = json.loads((ROOT / 'provenance/module-worklist.json').read_text())['passive_display_options']
         self.assertEqual(metadata['known_additive_fields'], 65)
