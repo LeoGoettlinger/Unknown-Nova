@@ -32,7 +32,7 @@ class RespawnHistoryToolsContracts(unittest.TestCase):
     def test_native_synthetic_and_world_real_attempts_remain_distinct(self):
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
-        for token in ['UNKNOWN_NOVA_RESPAWN_HISTORY_TOOLS_SCREEN_PASS','isolated explicitly synthetic attempt records','sixty themed screens','Frozen full missing-position attempt details']:
+        for token in ['UNKNOWN_NOVA_RESPAWN_HISTORY_TOOLS_SCREEN_PASS','isolated explicitly synthetic attempt records','sixty-six themed screens','Frozen full missing-position attempt details']:
             self.assertIn(token,native)
         for token in ['UNKNOWN_NOVA_RESPAWN_HISTORY_TOOLS_WORLD_PASS','testRespawnHistoryTools();','three retained real gated attempts','confirmed filtered attempt export writes exact','whole-history clear reviews both filter-hidden','preserve independent death waypoints','invalidates previous full-revision export']:
             self.assertIn(token,world)

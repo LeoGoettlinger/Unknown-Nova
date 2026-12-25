@@ -2,6 +2,7 @@ package dev.unknownnova.core;
 
 import dev.unknownnova.core.features.combined.FeatureRules;
 import dev.unknownnova.core.features.combined.UtilityHudRules;
+import dev.unknownnova.core.features.combined.AdventureHudRules;
 import dev.unknownnova.core.features.combined.RespawnHistory;
 import dev.unknownnova.core.features.combined.RespawnHistoryView;
 import dev.unknownnova.core.features.combined.WaypointBook;
@@ -126,8 +127,32 @@ public final class CombinedContracts {
         for(int n=0;n<60;n++)reports.add(-1);check(reports.observations()==60 && reports.stats().isEmpty());
         for(int action=0;action<3;action++){final int operation=action;var error=new java.util.concurrent.atomic.AtomicReference<Throwable>();var worker=new Thread(()->{try{switch(operation){case 0->reports.clear();case 1->reports.add(0);default->reports.stats();}}catch(Throwable e){error.set(e);}});worker.start();worker.join();check(error.get() instanceof IllegalStateException && reports.stats().isEmpty());}
     }
+    private static void adventureRules()throws Exception{
+        var slots=new ArrayList<Integer>(Collections.nCopies(36,0));slots.set(0,64);slots.set(8,3);slots.set(9,12);slots.set(35,7);
+        var items=AdventureHudRules.items(slots,1);check(items.hotbar()==67 && items.main()==19 && items.offhand()==1 && items.total()==87);
+        check(AdventureHudRules.items(Collections.nCopies(36,Integer.MAX_VALUE),Integer.MAX_VALUE).total()==37L*Integer.MAX_VALUE);
+        for(var bad:List.of(List.<Integer>of(),Collections.nCopies(35,1),Collections.nCopies(36,-1),Collections.<Integer>nCopies(36,null))){try{AdventureHudRules.items(bad,0);throw new AssertionError("Invalid inventory");}catch(IllegalArgumentException expected){checks++;}}
+        try{AdventureHudRules.items(slots,-1);throw new AssertionError("Negative offhand");}catch(IllegalArgumentException expected){checks++;}
+        check(AdventureHudRules.experience(12,.5,31,true).get(2).contains("≈ 16 / 31"));check(AdventureHudRules.experience(12,.5,31,false).size()==2);
+        for(double p:new double[]{Double.NaN,Double.POSITIVE_INFINITY,-.1,1.1}){check(AdventureHudRules.experience(1,p,10,true).size()==1);check(AdventureHudRules.weather(p,0,true).size()==1);}
+        check(AdventureHudRules.experience(-1,0,10,true).size()==1);check(AdventureHudRules.experience(1,0,0,true).size()==1);
+        check(AdventureHudRules.weather(1,1,false).get(2).contains("Ohne Himmelslicht"));check(AdventureHudRules.weather(0,0,true).get(0).equals("Regen-Signal 0 %"));
+        check(AdventureHudRules.mountType("minecraft:horse").contains("minecraft:horse"));check(AdventureHudRules.mountHealth(Double.NaN,20).contains("unbekannt"));check(AdventureHudRules.mountMotion(Double.MAX_VALUE,0).contains("unbekannt"));
+        for(String bad:List.of("", "bad\nname", "minecraft:Horse")){try{AdventureHudRules.mountType(bad);throw new AssertionError("Invalid entity ID");}catch(IllegalArgumentException expected){checks++;}}
+        double previous=-1;
+        for(int ticks=0;ticks<=1000;ticks++){double power=AdventureHudRules.bowPower(ticks);check(power>=previous && power>=0 && power<=1);previous=power;for(int threshold=0;threshold<=100;threshold++)check(AdventureHudRules.bowWarning(ticks,threshold)==(threshold>0 && power*100>=threshold));}
+        check(Double.isNaN(AdventureHudRules.bowPower(-1)));check(AdventureHudRules.bowPower(20)==1);check(AdventureHudRules.bowPower(Integer.MAX_VALUE)==1);check(!AdventureHudRules.bowWarning(-1,50));
+        for(int bad:new int[]{-1,101})try{AdventureHudRules.bowWarning(0,bad);throw new AssertionError("Threshold bounds");}catch(IllegalArgumentException expected){checks++;}
+        var meter=new AdventureHudRules.Odometer();meter.sample(true,0,0,0,8);meter.sample(true,3,2,4,8);check(meter.horizontal()==5 && meter.up()==2 && meter.down()==0 && meter.accepted()==1);
+        meter.sample(true,3,1,4,8);check(meter.down()==1);meter.sample(true,1000,1,4,8);check(meter.rejected()==1 && meter.horizontal()==5);meter.sample(true,1001,1,4,8);check(meter.horizontal()==6);
+        meter.sample(false,0,0,0,8);meter.sample(true,5000,0,0,8);check(meter.horizontal()==6);meter.rebase();meter.sample(true,9000,0,0,8);check(meter.horizontal()==6);
+        meter.sample(true,Double.NaN,0,0,8);meter.sample(true,0,0,0,8);check(meter.rejected()==2 && meter.horizontal()==6);meter.sample(true,8,0,0,8);check(meter.horizontal()==14);meter.sample(true,16.0001,0,0,8);check(meter.rejected()==3);
+        for(double bad:new double[]{Double.NaN,Double.POSITIVE_INFINITY,0,.49,64.01})try{meter.sample(true,0,0,0,bad);throw new AssertionError("Step limit");}catch(IllegalArgumentException expected){checks++;}
+        var failure=new java.util.concurrent.atomic.AtomicReference<Throwable>();var thread=new Thread(()->{try{meter.clear();}catch(Throwable error){failure.set(error);}});thread.start();thread.join();check(failure.get() instanceof IllegalStateException);
+        check(meter.lines().size()==4);meter.clear();check(meter.horizontal()==0 && meter.up()==0 && meter.down()==0 && meter.accepted()==0 && meter.rejected()==0);
+    }
     public static void main(String[] args)throws Exception {
-        respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();
+        respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();adventureRules();
         for(int mask=0;mask<16;mask++)for(var kind:FeatureRules.EntityKind.values())for(boolean empty:new boolean[]{false,true}){
             boolean players=(mask&1)!=0,mobs=(mask&2)!=0,items=(mask&4)!=0,tnt=(mask&8)!=0;
             boolean expected=switch(kind){case PLAYER->players;case MOB->mobs;case ITEM->items && !empty;case TNT->tnt;default->false;};

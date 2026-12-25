@@ -4,6 +4,7 @@ import dev.unknownnova.core.*;
 import dev.unknownnova.core.features.timers.ProgressStyle;
 import dev.unknownnova.core.features.combined.HudPlacement;
 import dev.unknownnova.core.features.combined.HudRules;
+import dev.unknownnova.core.features.combined.AdventureHudRules;
 import dev.unknownnova.core.features.combined.UtilityHudPreview;
 import dev.unknownnova.core.features.combined.HudLayoutTools;
 import java.util.*;
@@ -19,7 +20,7 @@ import net.minecraft.network.chat.Component;
  * touch settings. Back/Escape/removal/resize/focus loss/selection change discard the pending gesture.
  */
 final class HudLayoutScreen extends Screen {
-    static final List<String> IDS=java.util.stream.Stream.concat(List.of("world-info","status-hud","tnt-timer","break-progress","progress-timers","sound-detector").stream(),UtilityHudPreview.IDS.stream()).toList();
+    static final List<String> IDS=java.util.stream.Stream.concat(List.of("world-info","status-hud","tnt-timer","break-progress","progress-timers","sound-detector").stream(),java.util.stream.Stream.concat(UtilityHudPreview.IDS.stream(),AdventureHudModules.IDS.stream())).toList();
     private final Screen back;
     private final List<Card> cards;
     private final ModuleRegistry modules;
@@ -78,7 +79,7 @@ final class HudLayoutScreen extends Screen {
     ModuleDefinition selectedDefinition(){return modules.definitions().stream().filter(d->d.id().equals(selectedId())).findFirst().orElseThrow();}
     void select(String id){cancel();for(int i=0;i<cards.size();i++)if(cards.get(i).id.equals(id)){selected=i;return;}throw new IllegalArgumentException("Unknown card");}
     boolean selectedOnly(){return selectedOnly;}
-    void toggleFocus(){cancel();selectedOnly=!selectedOnly;notice=selectedOnly?"Nur Auswahl · versteckte Muster sind keine Snapziele":"Alle zwölf Muster · keine Kollisionsvermeidung";}
+    void toggleFocus(){cancel();selectedOnly=!selectedOnly;notice=selectedOnly?"Nur Auswahl · versteckte Muster sind keine Snapziele":"Alle "+cards.size()+" Muster · keine Kollisionsvermeidung";}
     private boolean visible(Card c){return !selectedOnly || c==card();}
     List<String> visibleIds(){return cards.stream().filter(this::visible).map(Card::id).toList();}
     boolean redoEdit(){cancel();boolean changed=tools.redo();notice=changed?"Positionsänderung wiederhergestellt":"Keine gültige Wiederholung";return changed;}
@@ -87,12 +88,25 @@ final class HudLayoutScreen extends Screen {
     private static int number(Card c,String id,int fallback){return c.presentation.stream().filter(s->s.id().equals(id)).map(s->(Integer)s.value()).findFirst().orElse(fallback);}
     private static boolean utility(Card c){return UtilityHudPreview.IDS.contains(c.id);}
     private static List<String> sample(Card c){
+        if(AdventureHudModules.IDS.contains(c.id)){
+            var lines=new ArrayList<String>();lines.add("NOVA / "+c.title.toUpperCase(Locale.ROOT)+" · MUSTER");
+            switch(c.id){
+                case "item-counter"->{lines.add("Item-Auswahl "+number(c,"item-index",0)+" · fiktiv");lines.add("Gesamt "+(flag(c,"include-offhand",true)?97:96)+" · Hotbar 64");lines.add("Hauptteil 32 · Nebenhand "+(flag(c,"include-offhand",true)?1:0));lines.add("Nur Itemtyp · keine Komponentenprüfung");}
+                case "experience-hud"->lines.addAll(AdventureHudRules.experience(12,.5,31,flag(c,"approximate-points",false)));
+                case "weather-hud"->lines.addAll(AdventureHudRules.weather(.5,.2,true));
+                case "mount-hud"->{lines.add(AdventureHudRules.mountType("minecraft:horse"));lines.add(AdventureHudRules.mountHealth(20,30));if(flag(c,"motion",true))lines.add(AdventureHudRules.mountMotion(.1,0));lines.add("Eigenes aktuelles Fahrzeug · keine Steuerung");}
+                case "bow-charge"->lines.addAll(AdventureHudRules.bow(12,number(c,"warning-percent",0)));
+                case "movement-odometer"->{lines.addAll(new AdventureHudRules.Odometer().lines());lines.add("Sprünge > "+c.presentation.stream().filter(v->v.id().equals("max-step")).findFirst().orElseThrow().value()+" B verworfen");}
+                default->throw new IllegalStateException("Unknown adventure preview");
+            }
+            return List.copyOf(lines);
+        }
         if(!utility(c))return c.sample;
         return UtilityHudPreview.lines(c.id,new UtilityHudPreview.Options(flag(c,"slot-breakdown",false),flag(c,"movement-state",false),flag(c,"count-menus",true),flag(c,"only-focused",false),flag(c,"cycle-details",false),flag(c,"statistics",false),number(c,"warning-ms",0)));
     }
     List<String> sampleLines(String id){return sample(cards.stream().filter(c->c.id.equals(id)).findFirst().orElseThrow());}
     String selectedId(){return card().id;}
-    private static boolean wide(Card c){return c.id.equals("world-info") || utility(c);}
+    private static boolean wide(Card c){return c.id.equals("world-info") || utility(c) || AdventureHudModules.IDS.contains(c.id);}
     private HudPlacement placement(Card c){
         int w=c.id.equals("progress-timers")?style(c).width():c.id.equals("sound-detector")?320:HudCards.width(font,sample(c),wide(c));
         int h=c.id.equals("progress-timers")?style(c).height():HudCards.height(sample(c));

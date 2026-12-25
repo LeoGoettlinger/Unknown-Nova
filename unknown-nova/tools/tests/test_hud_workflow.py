@@ -49,7 +49,7 @@ class HudWorkflowContracts(unittest.TestCase):
         for token in ['i<10000','Random(48370)','same existing settings','source?ax:by','other.apply(initialBook.reset','guarded.move']:
             self.assertIn(token,core)
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['testHudWorkflow(client);','UNKNOWN_NOVA_HUD_WORKFLOW_SCREEN_PASS','phase==56','phase==57','phase==58','sixty themed screens','Stale card row navigated','oneShot.onPress(pointer(0,0,0))','Undo position ABA overwrote external edit','Resized position review accepted stale confirmation']:
+        for token in ['testHudWorkflow(client);','UNKNOWN_NOVA_HUD_WORKFLOW_SCREEN_PASS','phase==56','phase==57','phase==58','sixty-six themed screens','Stale card row navigated','oneShot.onPress(pointer(0,0,0))','Undo position ABA overwrote external edit','Resized position review accepted stale confirmation']:
             self.assertIn(token,native)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['testHudWorkflowWorld();','UNKNOWN_NOVA_HUD_WORKFLOW_WORLD_PASS','reviewed X-only copy preserves target Y','workflow batch restores exact initial profile','live FPS HUD consumes position reset/redo result','source-picker choice preserves selected target','consumed live position-copy confirmation cannot write twice','live source-coordinate ABA rejects captured position-copy review']:

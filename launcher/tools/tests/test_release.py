@@ -39,7 +39,7 @@ def java_reply(url):
 
 
 def write_client(jar,target):
-    jar.writestr('fabric.mod.json',json.dumps({'id':'unknown-nova','environment':'client','license':['AGPL-3.0-only','GPL-3.0-only','GPL-3.0-or-later','MIT'],'depends':{'minecraft':'='+target},'custom':{'novaFoundation':1,'novaTarget':target,'portedModules':25},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'mixins':['nova-client.mixins.json']}))
+    jar.writestr('fabric.mod.json',json.dumps({'id':'unknown-nova','environment':'client','license':['AGPL-3.0-only','GPL-3.0-only','GPL-3.0-or-later','MIT'],'depends':{'minecraft':'='+target},'custom':{'novaFoundation':1,'novaTarget':target,'portedModules':31},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'mixins':['nova-client.mixins.json']}))
     config=json.loads((FILE.parents[2]/'unknown-nova/fabric/src/main/resources/nova-client.mixins.json').read_text())
     jar.writestr('nova-client.mixins.json',json.dumps(config))
     for name in release.client_verifier().REQUIRED_FILES:jar.writestr(name,b'fixture-not-real-bytecode')

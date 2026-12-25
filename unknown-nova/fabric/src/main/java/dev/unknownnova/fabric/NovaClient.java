@@ -22,6 +22,8 @@ public final class NovaClient implements ClientModInitializer {
     dev.unknownnova.core.profiles.ProfileManager profileFeatures() { return profiles; }
     private WaypointService waypoints;
     WaypointService waypointFeatures(){return waypoints;}
+    private AdventureHudModules adventureHud;
+    AdventureHudModules adventureHudFeatures(){return adventureHud;}
     private UtilityHudModules utilityHud;
     UtilityHudModules utilityHudFeatures(){return utilityHud;}
     private TelemetryModules telemetry;
@@ -61,6 +63,7 @@ public final class NovaClient implements ClientModInitializer {
         observations = new ObservationModules(modules);
         telemetry = new TelemetryModules(modules);telemetry.installHud();
         utilityHud = new UtilityHudModules(modules);utilityHud.installHud();
+        adventureHud = new AdventureHudModules(modules);adventureHud.installHud();
         profiles = new dev.unknownnova.core.profiles.ProfileManager(modules,timers,NovaScreen.favoriteState(),
             new dev.unknownnova.core.profiles.ProfileStore(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("unknown-nova/profiles")));
         workspaceKey = KeyMappingHelper.registerKeyMapping(PlatformKeys.workspace());
@@ -72,7 +75,7 @@ public final class NovaClient implements ClientModInitializer {
             });
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (previousLevel != client.level) { timers.timers().pauseAll(); timers.timers().clearCompletions(); profiles.invalidateLoadReviews(); bindings.worldChanged(); utilities.worldChanged(); visuals.worldChanged(); inventory.worldChanged(); views.worldChanged(); sounds.worldChanged(); time.worldChanged(); observations.worldChanged(); telemetry.worldChanged(); utilityHud.worldChanged(); previousLevel = client.level; }
+            if (previousLevel != client.level) { timers.timers().pauseAll(); timers.timers().clearCompletions(); profiles.invalidateLoadReviews(); bindings.worldChanged(); utilities.worldChanged(); visuals.worldChanged(); inventory.worldChanged(); views.worldChanged(); sounds.worldChanged(); time.worldChanged(); observations.worldChanged(); telemetry.worldChanged(); utilityHud.worldChanged(); adventureHud.worldChanged(); previousLevel = client.level; }
             // With no world, Vanilla replaces setScreen(null) with TitleScreen immediately.
             // Accept queued bindings there too; the screen event handles physical title input.
             while (workspaceKey.consumeClick()) if (client.gui.screen() == null || client.gui.screen() instanceof TitleScreen) client.gui.setScreen(new NovaScreen(modules,timers,profiles,sounds,observations));
@@ -100,6 +103,6 @@ public final class NovaClient implements ClientModInitializer {
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new ProfileScreen(new NovaScreen(modules,timers,profiles,sounds,observations),profiles)));
             return 1;
         }))));
-        System.getLogger("UnknownNova").log(System.Logger.Level.INFO, "Independent Nova framework initialized; twenty-five canonical modules; minus opens the workspace. Open /nova or /nova timers.");
+        System.getLogger("UnknownNova").log(System.Logger.Level.INFO, "Independent Nova framework initialized; thirty-one canonical modules; minus opens the workspace. Open /nova or /nova timers.");
     }
 }

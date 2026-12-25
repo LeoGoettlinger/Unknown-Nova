@@ -25,7 +25,13 @@
     "session-timer",
     "world-clock",
     "fps-hud",
-    "connection-hud"
+    "connection-hud",
+    "item-counter",
+    "experience-hud",
+    "weather-hud",
+    "mount-hud",
+    "bow-charge",
+    "movement-odometer"
   ],
   "partial_modules": [
     "sprint",
@@ -52,7 +58,13 @@
     "session-timer (original passive local utility HUD; independently default-off, bounded reads, common clipped renderer and editable position; no gameplay/network writes)",
     "world-clock (original passive local utility HUD; independently default-off, bounded reads, common clipped renderer and editable position; no gameplay/network writes)",
     "fps-hud (original passive local utility HUD; independently default-off, bounded reads, common clipped renderer and editable position; no gameplay/network writes)",
-    "connection-hud (original passive local utility HUD; independently default-off, bounded reads, common clipped renderer and editable position; no gameplay/network writes)"
+    "connection-hud (original passive local utility HUD; independently default-off, bounded reads, common clipped renderer and editable position; no gameplay/network writes)",
+    "item-counter (original passive independently default-off instrument, bounded local observations, common clipped HUD/privacy and explicit profile compatibility; not a donor port or automated action)",
+    "experience-hud (original passive independently default-off instrument, bounded local observations, common clipped HUD/privacy and explicit profile compatibility; not a donor port or automated action)",
+    "weather-hud (original passive independently default-off instrument, bounded local observations, common clipped HUD/privacy and explicit profile compatibility; not a donor port or automated action)",
+    "mount-hud (original passive independently default-off instrument, bounded local observations, common clipped HUD/privacy and explicit profile compatibility; not a donor port or automated action)",
+    "bow-charge (original passive independently default-off instrument, bounded local observations, common clipped HUD/privacy and explicit profile compatibility; not a donor port or automated action)",
+    "movement-odometer (original passive independently default-off instrument, bounded local observations, common clipped HUD/privacy and explicit profile compatibility; not a donor port or automated action)"
   ],
   "donut_pending": [
     "crystal-aura",
@@ -459,5 +471,18 @@
     "guards": "Existing default-off/unbound modules and12 layout samples. All six settings default0/false, no new module, mixin, packet, scan, automation, save or auto-migration. Explicit allowlisted upgrade creates a new profile with built-in defaults; strict load remains strict. Existing privacy/F1/lifecycle cleanup reused. Layout samples remain illustrative, not the expanded live rows.",
     "validation": "d985d390 implementation:219677View/274248Milestone/2048Profile PASS, core subtree unchanged. Stronger fixture924a8d754/run51681422859: both builds and each60native x30softwareframes/1273world PASS, all six executed-path marker read both. Overall FAILURE: both launcher descriptors blocked before game by Adoptium metadata HTTP403; no new launcher/offline/distribution acceptance, no guard weakening.170source/50CIpolicy/6release-source localPASS. Details and prior partial run explicitly separated.",
     "proof": "passive-display-options.json"
+  },
+  "adventure_instruments": {
+    "canonical_ids": [
+      "item-counter",
+      "experience-hud",
+      "weather-hud",
+      "mount-hud",
+      "bow-charge",
+      "movement-odometer"
+    ],
+    "new_profile_fields": 24,
+    "additive_allowlist_total": 89,
+    "validation": "Implementation and executable fixtures added; combined validation pending. See unknown-nova/ADVENTURE-INSTRUMENTS.md for boundaries."
   }
 }

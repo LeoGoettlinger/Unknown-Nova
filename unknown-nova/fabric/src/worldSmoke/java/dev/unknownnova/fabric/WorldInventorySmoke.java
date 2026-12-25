@@ -1105,6 +1105,72 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.setScreen(()->null);context.runOnClient(client->{setting("inventory-summary","slot-breakdown",false);setting("keystrokes","movement-state",false);setting("session-timer","count-menus",true);setting("session-timer","only-focused",false);setting("world-clock","cycle-details",false);setting("fps-hud","statistics",false);setting("connection-hud","warning-ms",0);});
         }
     }
+    private void testAdventureHudModules(){
+        stage="six-adventure-modules-live-world";var hud=nova.adventureHudFeatures();
+        byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());
+        String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());int clicks=attempts();
+        try{
+            context.setScreen(()->null);
+            world.getServer().runCommand("fill 60 199 -10 90 199 10 minecraft:stone");
+            world.getServer().runCommand("fill 60 200 -10 90 204 10 minecraft:air");
+            world.getServer().runCommand("tp @a 70.5 200 0.5 0 0");
+            context.waitFor(client->Math.abs(client.player.getX()-70.5)<.1 && client.player.onGround());
+            context.runOnClient(client->{for(String id:AdventureHudModules.IDS){check(modules().state(id)==ModuleRegistry.State.DISABLED && !nova.bindingFeatures().bound(id),"adventure starts independently off/unbound: "+id);modules().enable(id);}});
+            for(int index=0;index<AdventureHudModules.WATCHED.size();index++){
+                final int selected=index;
+                world.getServer().runOnServer(server->{
+                    var p=server.getPlayerList().getPlayers().getFirst();for(int slot=0;slot<36;slot++)p.getInventory().setItem(slot,ItemStack.EMPTY);
+                    var watched=AdventureHudModules.WATCHED.get(selected);p.getInventory().setItem(0,new ItemStack(watched,1));p.getInventory().setItem(9,new ItemStack(watched,1));
+                    var named=new ItemStack(watched,1);named.set(DataComponents.CUSTOM_NAME,Component.literal("Component variant fixture"));p.getInventory().setItem(35,named);p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(watched,1));p.inventoryMenu.broadcastChanges();
+                });
+                set("item-counter","item-index",index);set("item-counter","include-offhand",true);
+                context.waitFor(client->{var counts=hud.counts();return counts!=null && counts.hotbar()==1 && counts.main()==2 && counts.offhand()==1 && client.player.getInventory().getItem(0).is(AdventureHudModules.WATCHED.get(selected));});
+                context.runOnClient(client->check(hud.counts().total()==4 && hud.itemReads()==37,"six registry selections count component variants in own36+offhand with37-read cap"));
+                set("item-counter","include-offhand",false);context.waitFor(client->hud.counts()!=null && hud.counts().total()==3 && hud.itemReads()==36);
+            }
+            world.getServer().runCommand("experience set @a 12 levels");world.getServer().runCommand("experience set @a 7 points");set("experience-hud","approximate-points",true);
+            context.waitFor(client->hud.lines("experience-hud").size()==4 && hud.lines("experience-hud").subList(1,4).equals(dev.unknownnova.core.features.combined.AdventureHudRules.experience(client.player.experienceLevel,client.player.experienceProgress,client.player.getXpNeededForNextLevel(),true)));
+            world.getServer().runCommand("weather rain");
+            context.waitFor(client->client.level.getRainLevel(1f)>0 && hud.lines("weather-hud").subList(1,4).equals(dev.unknownnova.core.features.combined.AdventureHudRules.weather(client.level.getRainLevel(1f),client.level.getThunderLevel(1f),client.level.dimensionType().hasSkyLight())));
+            context.runOnClient(client->check(hud.lines("mount-hud").isEmpty() && hud.lines("bow-charge").isEmpty(),"no vehicle/idle bow produce no stale cards"));
+            // Normal synthetic Vanilla movement, not a call to the odometer sampler.
+            context.getInput().holdKey(options->options.keyUp);context.waitFor(client->hud.odometer().horizontal()>.25);context.getInput().releaseKey(options->options.keyUp);context.waitTicks(5);
+            context.setScreen(()->new NovaScreen(modules(),nova.timerFeature()));context.waitTicks(2);
+            double paused=context.computeOnClient(client->hud.odometer().horizontal());world.getServer().runCommand("tp @a 80.5 200 0.5");context.waitTicks(5);
+            context.runOnClient(client->check(hud.odometer().horizontal()==paused,"GUI observation gap rebases odometer without counting teleport"));
+            context.setScreen(()->null);context.waitTicks(3);long rejected=context.computeOnClient(client->hud.odometer().rejected());
+            world.getServer().runCommand("tp @a 65.5 200 0.5");context.waitFor(client->hud.odometer().rejected()>rejected);
+            context.runOnClient(client->{check(hud.odometer().horizontal()>=.25 && hud.odometer().horizontal()<5,"actual large position correction rejected without losing eligible travel");modules().disable("movement-odometer");check(hud.odometer().horizontal()==0 && hud.lines("movement-odometer").isEmpty(),"odometer reset is explicit disable/re-enable, no persistent travel history");modules().enable("movement-odometer");});
+            world.getServer().runCommand("execute at @a run summon minecraft:pig ~ ~ ~ {Tags:[\"nova_hud_vehicle\"],NoAI:1b,Invulnerable:1b}");
+            world.getServer().runCommand("ride @a mount @e[tag=nova_hud_vehicle,limit=1]");
+            context.waitFor(client->client.player.isPassenger() && hud.lines("mount-hud").size()==5);
+            context.runOnClient(client->{var v=(net.minecraft.world.entity.LivingEntity)client.player.getVehicle();check(hud.lines("mount-hud").get(1).equals("Fahrzeug: minecraft:pig") && hud.lines("mount-hud").get(2).equals(dev.unknownnova.core.features.combined.AdventureHudRules.mountHealth(v.getHealth(),v.getMaxHealth())),"actual own living vehicle registry/received health without names or scans");});
+            set("mount-hud","motion",false);context.waitFor(client->hud.lines("mount-hud").size()==4);
+            context.waitTicks(2);double mounted=context.computeOnClient(client->hud.odometer().horizontal());context.waitTicks(5);context.runOnClient(client->check(hud.odometer().horizontal()==mounted,"mounted ticks excluded from walking odometer"));
+            world.getServer().runCommand("ride @a dismount");context.waitFor(client->!client.player.isPassenger() && hud.lines("mount-hud").isEmpty());
+            world.getServer().runCommand("kill @e[tag=nova_hud_vehicle]");
+            world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.getInventory().setSelectedSlot(0);p.getInventory().setItem(0,new ItemStack(Items.BOW));p.getInventory().setItem(9,new ItemStack(Items.ARROW,16));p.setItemSlot(EquipmentSlot.OFFHAND,ItemStack.EMPTY);p.inventoryMenu.broadcastChanges();});
+            context.waitFor(client->client.player.getMainHandItem().is(Items.BOW));context.runOnClient(client->{client.player.getInventory().setSelectedSlot(0);client.player.setXRot(-80);});set("bow-charge","warning-percent",100);
+            context.getInput().holdKey(options->options.keyUse);context.waitFor(client->client.player.isUsingItem() && client.player.getTicksUsingItem()>=20 && hud.lines("bow-charge").size()==4 && hud.lines("bow-charge").get(1).equals("! Bogenkurve 100 %"));
+            context.waitFor(client->hud.frames("bow-charge")>0);context.takeScreenshot("nova-adventure-bow-charge");
+            // Only the fixture releases use; production module never calls releaseUsingItem.
+            context.getInput().releaseKey(options->options.keyUse);context.waitFor(client->!client.player.isUsingItem() && hud.lines("bow-charge").isEmpty());
+            for(String id:AdventureHudModules.IDS){set(id,"hud-x",100d);set(id,"hud-y",100d);}
+            context.waitTicks(3);context.runOnClient(client->{for(String id:List.of("item-counter","experience-hud","weather-hud","movement-odometer")){var b=hud.bounds(id);check(b!=null && b.x()>=0 && b.y()>=0 && b.x()+b.width()<=client.getWindow().getGuiScaledWidth() && b.y()+b.height()<=client.getWindow().getGuiScaledHeight(),"adventure runtime clips normalized card: "+id);}});
+            context.takeScreenshot("nova-six-adventure-instruments");
+            context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitFor(client->client.gui.hud.isHidden());context.waitTicks(2);
+            var hidden=context.computeOnClient(client->AdventureHudModules.IDS.stream().map(hud::frames).toList());context.waitTicks(4);context.runOnClient(client->check(hidden.equals(AdventureHudModules.IDS.stream().map(hud::frames).toList()),"six adventure cards inherit F1 gate"));
+            context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitFor(client->!client.gui.hud.isHidden());
+            context.runOnClient(client->{setting("hud-privacy","nova-hud",true);modules().enable("hud-privacy");});context.waitTicks(2);
+            var privateFrames=context.computeOnClient(client->AdventureHudModules.IDS.stream().map(hud::frames).toList());context.waitTicks(4);context.runOnClient(client->check(privateFrames.equals(AdventureHudModules.IDS.stream().map(hud::frames).toList()),"six adventure cards inherit Nova privacy wrapper"));
+            context.runOnClient(client->{modules().disable("hud-privacy");for(String id:AdventureHudModules.IDS){modules().disable(id);check(hud.lines(id).isEmpty() && hud.bounds(id)==null,"disable clears adventure card: "+id);}check(hud.counts()==null && hud.itemReads()==0 && hud.maxItemReads()==37 && hud.odometer().accepted()==0,"all bounded item/travel snapshots cleared");check(client.keyboardHandler.getClipboard().equals(clipboard),"adventure instruments never write clipboard");});
+            check(attempts()==clicks,"six passive instruments never create inventory clicks");
+            System.out.println("UNKNOWN_NOVA_ADVENTURE_WORLD_PASS: six actual independently default-off/unbound modules, six item selections with component variants/exact36-or37 read caps, received XP/weather, own pig mount/health and optional motion, synthetic Vanilla bow hold/full curve/manual release, actual eligible walking plus GUI-gap/large-correction/mount odometer gates, clipped HUD/F1/Nova privacy/disable cleanup; no physical input/projectile/server timing or natural-travel statistics proof");
+        }finally{
+            context.getInput().releaseKey(options->options.keyUp);context.getInput().releaseKey(options->options.keyUse);context.setScreen(()->null);
+            context.runOnClient(client->{for(String id:AdventureHudModules.IDS)if(modules().state(id)==ModuleRegistry.State.ENABLED)modules().disable(id);if(modules().state("hud-privacy")==ModuleRegistry.State.ENABLED)modules().disable("hud-privacy");nova.profileFeatures().apply(profile);check(java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()),"adventure combined fixture restores exact profile");});
+        }
+    }
     private void testSixUtilityModules(){
         stage="six-new-utility-modules-live-world";var utilities=nova.utilityHudFeatures();
         byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());var values=dev.unknownnova.core.profiles.ProfileCodec.decode(profile);
@@ -2247,13 +2313,13 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.runOnClient(client->{clickSessionButton(dimensionWatchConfirm);check(nova.observationFeatures().watch().members().isEmpty() && !dimensionWatchConfirm.active,"actual return dimension transition invalidates prepared watch import with no cross-world append");client.keyboardHandler.setClipboard(dimensionClipboard);});context.setScreen(()->null);
                 System.out.println("UNKNOWN_NOVA_SESSION_EXCHANGE_BOUNDARY_PASS: pending sound export and watch import rejected across actual Nether/Overworld ClientLevel changes without clipboard write or cross-world append; existing session cleanup preserved");
                 world.getServer().runCommand("gamemode survival @a");
-                testUtilityRespawn();testSixUtilityModules();
+                testUtilityRespawn();testSixUtilityModules();testAdventureHudModules();
                 stage="in-world-minus-event-and-screenshot";
                 context.getInput().pressKey(options->nova.workspaceBinding());context.waitForScreen(NovaScreen.class);
                 context.takeScreenshot("nova-world-workspace");context.setScreen(()->null);
                 stage="disconnect-cleanup";
                 disconnectObservation=context.computeOnClient(client->nova.waypointFeatures().observe("Disconnect Fund",0,64,0));
-                context.runOnClient(client->{setting("inventory-summary","slot-breakdown",true);setting("fps-hud","statistics",true);modules().enable("auto-totem");modules().enable("auto-replenish");modules().enable("fullbright");modules().enable("zoom");modules().enable("world-info");modules().enable("sound-detector");modules().enable("time-changer");modules().enable("staff-detector");modules().enable("amethyst-scanner");for(String id:TelemetryModules.IDS)modules().enable(id);for(String id:UtilityHudModules.IDS)modules().enable(id);modules().enable("camera-comfort");setting("world-info","light-survey",true);nova.timerFeature().timers().setDurationSeconds(0,3600);modules().enable("progress-timers");nova.timerFeature().start(0);check(nova.timerFeature().timers().running(0),"timer running before disconnect");});
+                context.runOnClient(client->{setting("inventory-summary","slot-breakdown",true);setting("fps-hud","statistics",true);modules().enable("auto-totem");modules().enable("auto-replenish");modules().enable("fullbright");modules().enable("zoom");modules().enable("world-info");modules().enable("sound-detector");modules().enable("time-changer");modules().enable("staff-detector");modules().enable("amethyst-scanner");for(String id:TelemetryModules.IDS)modules().enable(id);for(String id:UtilityHudModules.IDS)modules().enable(id);for(String id:AdventureHudModules.IDS)modules().enable(id);modules().enable("camera-comfort");setting("world-info","light-survey",true);nova.timerFeature().timers().setDurationSeconds(0,3600);modules().enable("progress-timers");nova.timerFeature().start(0);check(nova.timerFeature().timers().running(0),"timer running before disconnect");});
                 world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
                 context.waitFor(client->!nova.soundFeatures().observations().isEmpty());
                 context.waitFor(client->nova.timeFeatures().cached() && nova.viewFeatures().lightResult()!=null && nova.utilityHudFeatures().inventorySplit()!=null && nova.utilityHudFeatures().fpsObservations()>0);
@@ -2263,6 +2329,8 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             }
             world=null;context.waitTicks(2);
             context.runOnClient(client->{
+                for(String id:AdventureHudModules.IDS)check(modules().state(id)==ModuleRegistry.State.DISABLED && nova.adventureHudFeatures().lines(id).isEmpty() && nova.adventureHudFeatures().bounds(id)==null,"actual PLAY disconnect disables/clears adventure instrument: "+id);
+                check(nova.adventureHudFeatures().counts()==null && nova.adventureHudFeatures().itemReads()==0 && nova.adventureHudFeatures().odometer().accepted()==0,"disconnect clears item and travel snapshots");
                 for(String id:UtilityHudModules.IDS)check(modules().state(id)==ModuleRegistry.State.DISABLED && nova.utilityHudFeatures().lines(id).isEmpty() && nova.utilityHudFeatures().panel(id)==null,"actual PLAY disconnect disables/clears new utility module: "+id);
                 check(nova.utilityHudFeatures().elapsedSeconds()==0 && nova.utilityHudFeatures().inventory()==null && nova.utilityHudFeatures().keyMask()==0,"disconnect clears own utility snapshots and monotonic clock");
                 check(nova.utilityHudFeatures().inventorySplit()==null && nova.utilityHudFeatures().fpsObservations()==0 && nova.utilityHudFeatures().fpsStats().isEmpty() && !nova.utilityHudFeatures().counting(),"actual disconnect clears utility extension caches and counting gate");

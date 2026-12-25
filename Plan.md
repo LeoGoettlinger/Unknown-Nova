@@ -1,3 +1,13 @@
+# Current batch: six new passive modules (2026-12-05)
+
+Implemented Item Counter, XP HUD, Weather HUD, Mount HUD, Bow Charge and Movement
+Odometer as independent default-off/unbound modules. **31 canonical modules,
+18 HUD layout cards, 89 reviewed additive profile keys** (24 newly introduced).
+All six implementations are complete before combined testing; runtime/build
+validation is pending. No automation, new mixin or dependency was added.
+[Behavior and limits](unknown-nova/ADVENTURE-INSTRUMENTS.md).
+Historical counts/results below refer to their own exact revisions, not this batch.
+
 # Aktueller Sechserblock: verlässlicher Java25-Katalog für den Launcher
 
 Der Release-Builder verwendet den offiziellen GitHub-Releasekatalog desselben
