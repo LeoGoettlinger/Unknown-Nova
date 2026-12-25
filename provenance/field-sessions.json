@@ -1,0 +1,225 @@
+{
+  "schema": 1,
+  "date": "2026-12-05",
+  "scope": "Six opt-in RAM-only session enhancements to existing field modules; no new modules, dependencies, scans, mixins, automation or publication.",
+  "enhanced_ids": [
+    "target-hud",
+    "held-cooldowns",
+    "fall-monitor",
+    "glide-hud",
+    "inventory-delta",
+    "fishing-hud"
+  ],
+  "module_count": 37,
+  "hud_cards": 24,
+  "known_additive_profile_keys": 120,
+  "new_keys": [
+    "setting.target-hud.session-summary",
+    "setting.held-cooldowns.session-summary",
+    "setting.fall-monitor.session-summary",
+    "setting.glide-hud.session-summary",
+    "setting.inventory-delta.session-summary",
+    "setting.fishing-hud.session-summary"
+  ],
+  "defaults": "All six session-summary options false; only settings persist, never summaries.",
+  "local_checks": {
+    "client_source_python": 182,
+    "launcher_source_python": 155,
+    "ci_policy_python": 53,
+    "note": "Policy suite passes with pinned PyYAML6.0.3 installed in a temporary directory; first invocation lacked yaml. No local Java installation."
+  },
+  "first_attempt": {
+    "run": 51785936089,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51785936089",
+    "commit": "01d2253c8d27fb5ff1f2cb2c357a05bff99df7f8",
+    "conclusion": "failure",
+    "jobs": [
+      {
+        "id": 160095942336,
+        "name": "impact",
+        "conclusion": "success"
+      },
+      {
+        "id": 160096022664,
+        "name": "source-checks",
+        "conclusion": "success"
+      },
+      {
+        "id": 160096084886,
+        "name": "core",
+        "conclusion": "success"
+      },
+      {
+        "id": 160096344206,
+        "name": "fabric (26.3)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160096344257,
+        "name": "fabric (26.2)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160096731943,
+        "name": "distribution-smoke (26.3)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160096731959,
+        "name": "runtime-smoke (26.3)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160096731965,
+        "name": "distribution-smoke (26.2)",
+        "conclusion": "failure"
+      },
+      {
+        "id": 160096731968,
+        "name": "launcher-world (26.3)",
+        "conclusion": "failure"
+      },
+      {
+        "id": 160096731999,
+        "name": "launcher-world (26.2)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160096732003,
+        "name": "runtime-smoke (26.2)",
+        "conclusion": "failure"
+      }
+    ],
+    "jvm": {
+      "CombinedContracts": 160233,
+      "ProfileContracts": 2228
+    },
+    "failures": {
+      "runtime-smoke (26.2)": "Old180-second tick deadline reached phase69 before completing all screens. Fixed by360-second bounded tick allowance inside existing600-second wall deadline; still30 rendered frames per screen.",
+      "launcher-world (26.3)": "Confirmed HTTP403 GitHub API rate limit during descriptor metadata preparation; no native game steps ran.",
+      "distribution-smoke (26.2)": "Failed descriptor-preparation step. Detailed log retrieval returned EOF; exact root cause unconfirmed, not proof of rate limiting."
+    },
+    "retry_note": "Both job-specific and failed-run retry requests were refused by GitHub; not relabeled successful."
+  },
+  "completed_followup": {
+    "run": 51786900804,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51786900804",
+    "commit": "962773e195f5a9a6193828f95ea0962b50f4d390",
+    "conclusion": "success",
+    "selected_jobs_passed": 9,
+    "jobs": [
+      {
+        "id": 160099018517,
+        "name": "impact",
+        "conclusion": "success"
+      },
+      {
+        "id": 160099065878,
+        "name": "source-checks",
+        "conclusion": "success"
+      },
+      {
+        "id": 160099116512,
+        "name": "core",
+        "conclusion": "success"
+      },
+      {
+        "id": 160099400378,
+        "name": "fabric (26.2)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160099400434,
+        "name": "fabric (26.3)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160099745302,
+        "name": "runtime-smoke (26.2)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160099745314,
+        "name": "runtime-smoke (26.3)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160099745322,
+        "name": "launcher-world (26.3)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160099745358,
+        "name": "launcher-world (26.2)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160099748299,
+        "name": "distribution-smoke",
+        "conclusion": "skipped"
+      }
+    ],
+    "jvm": {
+      "CombinedContracts": 160235
+    },
+    "profile_note": "ProfileContracts2228 passed first attempt; profile production/tests unchanged in follow-up, not rerun.",
+    "runtime": {
+      "26.2": {
+        "UNKNOWN_NOVA_FIELD_SESSIONS_SCREEN_PASS": "six actual settings-to-frozen-paginated session reviews,320x240 controls/no action/export, no-world zero samples, default-off six flags restored through native controls; each extracted30 frames separately, not physical input proof",
+        "UNKNOWN_NOVA_FIELD_SESSIONS_WORLD_PASS": "six opt-in session summaries in actual target/cooldown/fall/glide/inventory/fishing paths, hidden-on-ground completion, registry gain/scope rebase, hook disappearance versus context gaps, frozen read-only actual details and disable cleanup; no identities/causes/bites/damage/server timing proof",
+        "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS": "actual thirty-seven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, seventy-eight themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance",
+        "UNKNOWN_NOVA_WORLD_SMOKE_PASS": "1411 assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation plus actual Nether/return transitions, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance"
+      },
+      "26.3": {
+        "UNKNOWN_NOVA_FIELD_SESSIONS_SCREEN_PASS": "six actual settings-to-frozen-paginated session reviews,320x240 controls/no action/export, no-world zero samples, default-off six flags restored through native controls; each extracted30 frames separately, not physical input proof",
+        "UNKNOWN_NOVA_FIELD_SESSIONS_WORLD_PASS": "six opt-in session summaries in actual target/cooldown/fall/glide/inventory/fishing paths, hidden-on-ground completion, registry gain/scope rebase, hook disappearance versus context gaps, frozen read-only actual details and disable cleanup; no identities/causes/bites/damage/server timing proof",
+        "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS": "actual thirty-seven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, seventy-eight themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance",
+        "UNKNOWN_NOVA_WORLD_SMOKE_PASS": "1411 assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation plus actual Nether/return transitions, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance"
+      }
+    },
+    "native_actual_steps": [
+      {
+        "job_id": 160099745322,
+        "name": "launcher-world (26.3)",
+        "steps": [
+          {
+            "name": "Prepare unpublished descriptor from the exact default client artifact",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update",
+            "conclusion": "success"
+          },
+          {
+            "name": "Actual native restart with updated descriptor and world test, no external network interface",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "job_id": 160099745358,
+        "name": "launcher-world (26.2)",
+        "steps": [
+          {
+            "name": "Prepare unpublished descriptor from the exact default client artifact",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update",
+            "conclusion": "success"
+          },
+          {
+            "name": "Actual native restart with updated descriptor and world test, no external network interface",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "distribution_note": "Standalone distribution-smoke intentionally skipped by path selection on follow-up;26.3 standalone installer proof is from first attempt only. Both latest native paths successfully prepared exact descriptors and completed real world/offline restarts; not a claim of a latest dual-target standalone distribution run."
+  },
+  "limits": [
+    "Software-rendered disposable integrated singleplayer and synthetic callbacks, not physical-input or hardware-GPU acceptance.",
+    "No external-server/account/signing/publication/full-project acceptance.",
+    "Windows/ticks/signals are local observations, not identities, item uses, landings after gaps, full flights, pickup causes, casts, reeling, bites or loot."
+  ]
+}

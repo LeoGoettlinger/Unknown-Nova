@@ -5,7 +5,12 @@ fall episodes, bounded glide travel, inventory type gain/loss totals and own-hoo
 observation summaries in the existing six field modules. **37 canonical modules,
 24 HUD cards,120 explicitly additive profile keys**. Six new options default off;
 frozen read-only details, no automation/IO/new mixin or alias modules. All six
-precede combined checks; validation is pending.
+preceded combined checks. Validation completed at962773e: run51786900804
+SUCCESS, nine selected jobs (standalone distribution intentionally skipped),
+Combined160235, both78 screens ×30frames /1411world assertions and both native
+world/offline paths. Profile2228 passed the first attempt on unchanged profile
+sources; local182/155/53 checks pass. Prior failed attempt and exact boundaries
+remain documented in `provenance/field-sessions.json`.
 [Behavior and limits](FIELD-SESSIONS.md). Historical proof below keeps its original scope.
 
 # Previous batch: six passive field modules (2026-12-05)
