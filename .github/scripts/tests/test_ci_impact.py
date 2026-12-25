@@ -14,6 +14,11 @@ def module(path,name):
 impact=module('.github/scripts/ci_impact.py','impact')
 runner=module('unknown-nova/tools/run-core-contracts.py','core_runner')
 class ImpactContracts(unittest.TestCase):
+    def test_ui_dependency_manifests_recheck_native_security_and_packaging_gates(self):
+        for name in ['package.json','package-lock.json','yarn.lock']:
+            plan=impact.select(['launcher/ui/'+name])
+            self.assertTrue(plan['native']);self.assertFalse(plan['runtime']);self.assertFalse(plan['fabric'])
+
     def test_python_diagnostic_runner_preserves_real_failure_status_and_escapes_output(self):
         runner=ROOT/'.github/scripts/run_python_tests.py'
         import sys

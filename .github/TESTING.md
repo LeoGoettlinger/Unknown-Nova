@@ -10,7 +10,8 @@ konkreten Quellstand und begrenzten Umfang.
 | --- | --- |
 | Nur Markdown-Dokumentation | Nur Änderungserkennung, keine Produkt-Suites |
 | CI-Auswahl/Workflow-Verkabelung | Auswahl-/Workflowgraph-Tests, kein Spiel/Installer |
-| Launcher-Oberfläche | Frontend-Tests + UI-Build, keine Rust-/Installer-/Live-CDN-Matrix |
+| Launcher-Oberfläche ohne Dependencyänderung | Frontend-Tests + UI-Build, keine Rust-/Installer-/Live-CDN-Matrix |
+| UI-Dependency-Manifeste/Lockfiles | Native Drei-OS-Matrix inklusive Audit/Tests/Build/Packaging; keine unbetroffenen Clientwelten |
 | Einzelner Core-Vertragstest | Nur dessen Gradle-Vertrag; kein Spielstart |
 | Bekannte Core-Feature-Regel | Zugehörige Verträge, Client-Quellgrenzen, betroffene Client-Builds/Runtime |
 | Gemeinsame Registry/Settings/Lifecycle | Alle Core-Verbraucher und Client-Builds/Runtime |

@@ -107,6 +107,8 @@ def select(paths, full=False, reason='changed paths'):
             targets.update(['26.2', '26.3'])
         elif path == 'launcher/tools/tests/test_release.py':
             plan.update(source=True, distribution=True)  # Python boundary fixture, not native launcher code
+        elif path in ('launcher/ui/package.json','launcher/ui/package-lock.json','launcher/ui/yarn.lock'):
+            plan['native'] = True  # dependency/toolchain changes affect native packaging and its security gates
         elif path.startswith('launcher/ui/'):
             plan['ui'] = True
         elif path == 'launcher/tools/check-targets.py':
