@@ -509,5 +509,26 @@
     "new_profile_fields": 25,
     "additive_allowlist_total": 114,
     "validation": "Run51776422464 SUCCESS, exact5b7b480: all11 selected jobs, no skipped jobs. Both target builds/JAR guard320,72-screen/1399-world runtimes, distribution probes and Linux native production-world/network-isolated offline restarts. Four selected JVM suites PASS; not all ten. See provenance/field-instruments.json. Presentation-only final fixture959e6d4/run51777939126 also SUCCESS, all8 selected jobs, unchanged production main trees; core/distribution intentionally skipped there."
+  },
+  "field_sessions": {
+    "enhanced_ids": [
+      "target-hud",
+      "held-cooldowns",
+      "fall-monitor",
+      "glide-hud",
+      "inventory-delta",
+      "fishing-hud"
+    ],
+    "new_profile_fields": [
+      "setting.target-hud.session-summary",
+      "setting.held-cooldowns.session-summary",
+      "setting.fall-monitor.session-summary",
+      "setting.glide-hud.session-summary",
+      "setting.inventory-delta.session-summary",
+      "setting.fishing-hud.session-summary"
+    ],
+    "known_additive_fields": 120,
+    "default": "Six independent session-summary false; no new canonical IDs, automation, IO, scans, dependencies or mixins.",
+    "validation": "Implementation and combined fixtures complete; combined validation pending. See unknown-nova/FIELD-SESSIONS.md."
   }
 }

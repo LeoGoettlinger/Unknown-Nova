@@ -39,6 +39,6 @@ class ValueToolsContracts(unittest.TestCase):
         native=(ROOT/'fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
         world=(ROOT/'fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         self.assertIn('UNKNOWN_NOVA_VALUE_TOOLS_SCREEN_PASS:',native)
-        self.assertIn('seventy-two themed screens',native)
+        self.assertIn('seventy-eight themed screens',native)
         for token in ['UNKNOWN_NOVA_VALUE_TOOLS_WORLD_PASS:','actual stale defaults callback rejects changed-and-restored values','actual captured delete callback refuses replaced file revision','resize cancels captured save even via obsolete native button callback','actual comparison never loads either saved profile']:
             self.assertIn(token,world)

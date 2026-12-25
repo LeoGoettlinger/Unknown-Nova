@@ -28,7 +28,7 @@ class UtilityModuleContracts(unittest.TestCase):
         self.assertIn('setting==null?"b:false":encode(setting.initialValue())',profile)
     def test_native_and_real_world_fixture_scope_is_honest(self):
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['UNKNOWN_NOVA_UTILITY_MODULES_SCREEN_PASS','testUtilityModulesNoWorld(client)','phase>=50 && phase<=55','seventy-two themed screens','exactly25 new fields']:
+        for token in ['UNKNOWN_NOVA_UTILITY_MODULES_SCREEN_PASS','testUtilityModulesNoWorld(client)','phase>=50 && phase<=55','seventy-eight themed screens','exactly25 new fields']:
             self.assertIn(token,native)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['UNKNOWN_NOVA_SIX_UTILITY_MODULES_WORLD_PASS','testSixUtilityModules();','reads exactly own36 slots','rather than camera-only time override','existing Nova HUD privacy gate','actual PLAY disconnect disables/clears new utility module']:
@@ -53,7 +53,7 @@ class UtilityModuleContracts(unittest.TestCase):
         metadata=json.loads((ROOT/'provenance/module-worklist.json').read_text())['utility_extensions']
         self.assertEqual(metadata['known_additive_fields'],59)
         self.assertEqual(set(metadata['new_profile_fields']),{'setting.'+k for k in expected})
-        self.assertEqual(len(re.findall(r'"(?:setting|favorite)\.[^"]+"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0])),114)
+        self.assertEqual(len(re.findall(r'"(?:setting|favorite)\.[^"]+"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0])),120)
     def test_bounded_report_statistics_and_observation_only_adapters(self):
         runtime=(JAVA/'UtilityHudModules.java').read_text()
         rules=(ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/UtilityHudRules.java').read_text()

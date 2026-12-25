@@ -1,4 +1,14 @@
-# Current batch: six passive field modules (2026-12-05)
+# Current batch: six opt-in field session tools (2026-12-05)
+
+Implemented target observation windows/distances, per-hand cooldown activity,
+fall episodes, bounded glide travel, inventory type gain/loss totals and own-hook
+observation summaries in the existing six field modules. **37 canonical modules,
+24 HUD cards,120 explicitly additive profile keys**. Six new options default off;
+frozen read-only details, no automation/IO/new mixin or alias modules. All six
+precede combined checks; validation is pending.
+[Behavior and limits](FIELD-SESSIONS.md). Historical proof below keeps its original scope.
+
+# Previous batch: six passive field modules (2026-12-05)
 
 Target HUD, Held Cooldowns, Fall Monitor, Glide HUD, Inventory Delta and Fishing
 HUD are implemented independently, default-off/unbound: **37 canonical modules,

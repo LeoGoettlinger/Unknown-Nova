@@ -26,5 +26,5 @@ class WaypointContracts(unittest.TestCase):
         for token in ['UNKNOWN_NOVA_WAYPOINT_WORLD_PASS','UNKNOWN_NOVA_WAYPOINT_CONNECTION_PASS','same-dimension navigation includes','actual PLAY disconnect clears all waypoint','explicit Nether mark','profile schema/settings bytes unchanged','editing discards destructive waypoint preview','resize discards destructive waypoint preview']:
             self.assertIn(token,source)
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        self.assertIn('UNKNOWN_NOVA_WAYPOINT_SCREEN_PASS',native);self.assertIn('seventy-two themed screens',native)
+        self.assertIn('UNKNOWN_NOVA_WAYPOINT_SCREEN_PASS',native);self.assertIn('seventy-eight themed screens',native)
 if __name__=='__main__':unittest.main()

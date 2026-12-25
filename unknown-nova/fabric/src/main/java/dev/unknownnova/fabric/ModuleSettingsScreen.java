@@ -60,6 +60,10 @@ final class ModuleSettingsScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("<"),b->{reveal=null;page=Math.max(0,page-1);rebuildWidgets();}).bounds(x,height-84,40,20).build());
             addRenderableWidget(Button.builder(Component.literal(">"),b->{reveal=null;page=Math.min(pages()-1,page+1);rebuildWidgets();}).bounds(x+44,height-84,40,20).build());
         }
+        if(FieldHudModules.IDS.contains(definition.id()) && FieldHudModules.forRegistry(registry)!=null){
+            var field=FieldHudModules.forRegistry(registry);
+            addRenderableWidget(Button.builder(Component.literal("Sitzungsdaten ansehen"),b->{if(minecraft.gui.screen()==this && FieldHudModules.forRegistry(registry)==field)minecraft.gui.setScreen(ValueReviewScreen.fieldSession(this,field.sessionLines(definition.id())));}).bounds(x+156,height-84,140,20).build());
+        }
         if(definition.id().equals("auto-respawn"))addRenderableWidget(Button.builder(Component.literal("Respawn-Verlauf"),b->minecraft.gui.setScreen(new RespawnHistoryScreen(this,UtilityModules.currentRespawns()))).bounds(x+156,height-84,140,20).build());
         if(definition.id().equals("sound-detector") && sounds!=null)addRenderableWidget(Button.builder(Component.literal("Sound-Verlauf"),b->minecraft.gui.setScreen(new SoundHistoryScreen(this,sounds))).bounds(x+156,height-84,140,20).build());
         if(ObservationModules.IDS.contains(definition.id()) && observations!=null)addRenderableWidget(Button.builder(Component.literal("Beobachtungen"),b->minecraft.gui.setScreen(new ObservationScreen(this,observations,definition.id().equals("amethyst-scanner")?1:0))).bounds(x+156,height-84,140,20).build());

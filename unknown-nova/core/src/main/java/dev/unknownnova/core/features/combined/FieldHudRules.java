@@ -48,19 +48,21 @@ public final class FieldHudRules {
     public static final class InventoryDelta {
         public static final int LIMIT=4;
         private final Thread owner=Thread.currentThread();private Map<String,Long> previous;
-        private final Deque<String> recent=new ArrayDeque<>();private long changes;
+        private final Deque<String> recent=new ArrayDeque<>();private long changes;private Map<String,Long> deltas=Map.of();
         private void check(){if(Thread.currentThread()!=owner)throw new IllegalStateException("Inventory delta owner thread");}
-        public void clear(){check();previous=null;recent.clear();changes=0;}
+        public void clear(){check();previous=null;recent.clear();changes=0;deltas=Map.of();}
         public void sample(List<Stack> slots){
             check();if(slots==null || slots.size()!=36 && slots.size()!=27)throw new IllegalArgumentException("Exactly36 or27 slots");
             var now=new TreeMap<String,Long>();for(var slot:slots){Objects.requireNonNull(slot);if(slot.count()>0)now.merge(slot.item(),(long)slot.count(),Long::sum);}
+            var observed=new TreeMap<String,Long>();
             if(previous!=null){
                 var ids=new TreeSet<String>(previous.keySet());ids.addAll(now.keySet());boolean changed=false;
-                for(String id:ids){long delta=now.getOrDefault(id,0L)-previous.getOrDefault(id,0L);if(delta==0)continue;changed=true;if(recent.size()==LIMIT)recent.removeFirst();recent.addLast((delta>0?"+":"")+delta+" "+id);}
+                for(String id:ids){long delta=now.getOrDefault(id,0L)-previous.getOrDefault(id,0L);if(delta==0)continue;observed.put(id,delta);changed=true;if(recent.size()==LIMIT)recent.removeFirst();recent.addLast((delta>0?"+":"")+delta+" "+id);}
                 if(changed && changes<Long.MAX_VALUE)changes++;
             }
-            previous=Map.copyOf(now);
+            previous=Map.copyOf(now);deltas=Map.copyOf(observed);
         }
+        public Map<String,Long> deltas(){check();return deltas;}
         public long changes(){check();return changes;}public int trackedTypes(){check();return previous==null?0:previous.size();}
         public List<String> recent(){check();return List.copyOf(recent);}
         public List<String> lines(){check();var lines=new ArrayList<String>();lines.add(changes+" beobachtete Änderungsintervalle");if(recent.isEmpty())lines.add("Noch keine Typ-/Mengenänderung");else lines.addAll(recent);lines.add("Keine Pickup-/Verbrauchszuordnung");return List.copyOf(lines);}

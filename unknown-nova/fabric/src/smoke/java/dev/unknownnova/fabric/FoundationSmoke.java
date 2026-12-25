@@ -263,7 +263,7 @@ public final class FoundationSmoke implements ClientModInitializer {
             old.remove("favorite."+id);for(var setting:modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow().settings())old.remove("setting."+id+"."+setting.id());
         }
         String legacy=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);var upgrade=nova.profileFeatures().prepareUpgrade(legacy);
-        if(upgrade.additions().size()!=25)throw new IllegalStateException("Field explicit25-field upgrade");
+        if(upgrade.additions().size()!=31)throw new IllegalStateException("Field explicit31-field upgrade");
         for(var a:upgrade.additions())if(a.key().startsWith("favorite.") && !a.encodedDefault().equals("b:false"))throw new IllegalStateException("New favorite must be false");
         if(!java.util.Arrays.equals(initial,nova.profileFeatures().snapshot()) || nova.fieldHudFeatures().inventoryReads()!=0 || nova.fieldHudFeatures().changes().changes()!=0)throw new IllegalStateException("Field preview mutated runtime");
         // Exercise the generic controls at the narrow viewport, not merely metadata setters.
@@ -290,7 +290,7 @@ public final class FoundationSmoke implements ClientModInitializer {
             for(String id:FieldHudModules.IDS){editor.select(id);if(!editor.sampleLines(id).getFirst().contains("MUSTER"))throw new IllegalStateException("Field undisclosed sample");var b=editor.selectedBounds();if(b.x()<0 || b.y()<0 || b.x()+b.width()>editor.width || b.y()+b.height()>editor.height)throw new IllegalStateException("Field sample outside viewport");}
         }
         if(!java.util.Arrays.equals(initial,nova.profileFeatures().snapshot()))throw new IllegalStateException("Field layout wrote settings");
-        System.out.println("UNKNOWN_NOVA_FIELD_SCREEN_PASS: six default-off/unbound instruments, no-world suppression, explicit25-field additive review without apply, six new HUD samples bounded320/640/960 and all seven option controls invalid/valid/restore at320x240; actual per-module settings extracted30 frames separately; no physical-input proof");
+        System.out.println("UNKNOWN_NOVA_FIELD_SCREEN_PASS: six default-off/unbound instruments, no-world suppression, explicit31-field additive review without apply, six new HUD samples bounded320/640/960 and all thirteen option controls invalid/valid/restore at320x240; actual per-module settings extracted30 frames separately; no physical-input proof");
     }
     private void testUtilityModulesNoWorld(net.minecraft.client.Minecraft client){
         testUtilityExtensionControls(client);stage="six-new-utility-modules-no-world";byte[] initial=nova.profileFeatures().snapshot();
@@ -990,6 +990,13 @@ public final class FoundationSmoke implements ClientModInitializer {
                 }else if(phase>=65 && phase<=70){
                     if(phase==65)testFieldModulesNoWorld(client);String id=FieldHudModules.IDS.get(phase-65);
                     screen=new ModuleSettingsScreen(workspace,modules,modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow());client.gui.setScreen(screen);phase++;
+                }else if(phase>=71 && phase<=76){
+                    String id=FieldHudModules.IDS.get(phase-71);byte[] initial=nova.profileFeatures().snapshot();
+                    var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();var settings=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(settings);settings.resize(320,240);press(settings,"Sitzungsdaten ansehen");screen=client.gui.screen();
+                    if(!(screen instanceof ValueReviewScreen review))throw new IllegalStateException("Field session details not shared review");
+                    var captured=review.capturedLines();nova.fieldHudFeatures().sessions().clear(id);review.resize(320,240);
+                    if(!captured.equals(review.capturedLines()) || review.children().stream().filter(Button.class::isInstance).count()!=3 || !java.util.Arrays.equals(initial,nova.profileFeatures().snapshot()) || modules.state(id)!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Read-only frozen field session screen mutated or activated");
+                    if(phase==76)System.out.println("UNKNOWN_NOVA_FIELD_SESSIONS_SCREEN_PASS: six actual settings-to-frozen-paginated session reviews,320x240 controls/no action/export, no-world zero samples, default-off six flags restored through native controls; each extracted30 frames separately, not physical input proof");phase++;
                 }else{
                     if(soundHistoryLifetime!=null){nova.soundFeatures().clearHistory();setSetting("sound-detector","lifetime-seconds",soundHistoryLifetime);soundHistoryLifetime=null;}
                     nova.waypointFeatures().book().clear();
@@ -1046,7 +1053,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: thirty-seven canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
                     System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: thirty-seven canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual thirty-seven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, seventy-two themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual thirty-seven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, seventy-eight themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

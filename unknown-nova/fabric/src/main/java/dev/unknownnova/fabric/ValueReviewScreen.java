@@ -27,6 +27,9 @@ final class ValueReviewScreen extends Screen {
     private ValueReviewScreen(Screen back,String title,List<String> source,String notice,String action,BooleanSupplier current,BooleanSupplier allowed,Commit commit){
         super(Component.literal(title));this.back=back;this.source=List.copyOf(source);this.notice=notice;this.action=action;this.current=current;this.allowed=allowed;this.commit=commit;
     }
+    static ValueReviewScreen fieldSession(Screen back,List<String> captured){
+        return new ValueReviewScreen(back,"Nova · Sitzungsdaten",captured,"Erfasster Stand · nur lesen · kein Export",null,()->true,()->false,null);
+    }
     static ValueReviewScreen hudPosition(Screen back,ModuleRegistry registry,dev.unknownnova.core.features.combined.HudLayoutTools tools,dev.unknownnova.core.features.combined.HudLayoutTools.Review plan){
         long lifecycle=registry.revision();var rows=List.of(
             plan.defaults()?"Nur eingebaute X/Y-Positionsstandards wiederherstellen":"Positionsprozente kopieren · keine Pixel-/Kantenangleichung",

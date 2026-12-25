@@ -249,6 +249,15 @@ public final class ProfileContracts {
         for(String id:options.keySet())check(f.registry.state(id)==ModuleRegistry.State.DISABLED);
         var bad=new TreeMap<>(upgraded);bad.remove("favorite.example");rejects(()->f.manager.prepareUpgrade(new String(ProfileCodec.encode(bad),java.nio.charset.StandardCharsets.US_ASCII)));
     }
+    private static void fieldSessionUpgrade(Path temp)throws Exception{
+        var f=new Fixture(temp.resolve("field-sessions"));var settings=new ArrayList<Setting<Boolean>>();
+        for(String id:List.of("target-hud","held-cooldowns","fall-monitor","glide-hud","inventory-delta","fishing-hud")){
+            var flag=Setting.flag("session-summary","Session",false);settings.add(flag);f.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition(id,id,"Session summary",Category.UTILITY,List.of(flag));}});
+        }
+        var current=new TreeMap<>(ProfileCodec.decode(f.manager.snapshot()));for(String id:List.of("target-hud","held-cooldowns","fall-monitor","glide-hud","inventory-delta","fishing-hud"))current.remove("setting."+id+".session-summary");String legacy=new String(ProfileCodec.encode(current),java.nio.charset.StandardCharsets.US_ASCII);
+        for(var flag:settings)flag.set(true);byte[] before=f.manager.snapshot();var plan=f.manager.prepareUpgrade(legacy);check(plan.additions().size()==6 && Arrays.equals(before,f.manager.snapshot()));for(var a:plan.additions())check(a.encodedDefault().equals("b:false"));
+        f.manager.writeTransfer("field-sessions",plan);f.manager.load("field-sessions");for(var flag:settings)check(!flag.value());
+    }
     private static void fieldModuleUpgrade(Path temp)throws Exception{
         var f=new Fixture(temp.resolve("field-modules"));byte[] legacy=f.manager.snapshot();var defaults=new TreeMap<String,String>();
         var options=new LinkedHashMap<String,List<Setting<?>>>();
@@ -350,7 +359,7 @@ public final class ProfileContracts {
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
-            fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);utilityExtensionUpgrade(temp);passiveDisplayUpgrade(temp);adventureModuleUpgrade(temp);fieldModuleUpgrade(temp);
+            fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);utilityExtensionUpgrade(temp);passiveDisplayUpgrade(temp);adventureModuleUpgrade(temp);fieldModuleUpgrade(temp);fieldSessionUpgrade(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));
             var passive=new Fixture(temp.resolve("passive"));byte[] oldLayout=passive.manager.snapshot();

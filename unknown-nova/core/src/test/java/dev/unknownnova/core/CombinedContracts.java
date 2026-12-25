@@ -4,6 +4,7 @@ import dev.unknownnova.core.features.combined.FeatureRules;
 import dev.unknownnova.core.features.combined.UtilityHudRules;
 import dev.unknownnova.core.features.combined.AdventureHudRules;
 import dev.unknownnova.core.features.combined.FieldHudRules;
+import dev.unknownnova.core.features.combined.FieldSessions;
 import dev.unknownnova.core.features.combined.RespawnHistory;
 import dev.unknownnova.core.features.combined.RespawnHistoryView;
 import dev.unknownnova.core.features.combined.WaypointBook;
@@ -174,8 +175,22 @@ public final class CombinedContracts {
         try{new FieldHudRules.Stack("minecraft:stone",0);throw new AssertionError("Nonempty zero stack");}catch(IllegalArgumentException expected){checks++;}
         var failure=new java.util.concurrent.atomic.AtomicReference<Throwable>();var thread=new Thread(()->{try{ledger.clear();}catch(Throwable e){failure.set(e);}});thread.start();thread.join();check(failure.get() instanceof IllegalStateException);
     }
+    private static void fieldSessions()throws Exception{
+        var s=new FieldSessions();Object a=new Object(),b=new Object();s.target(a,2);s.target(a,3);check(s.targetWindows()==1);s.target(null,0);s.target(a,1);s.target(b,4);check(s.targetWindows()==3 && s.lines("target-hud").get(1).contains("1.00 / 4.00"));
+        s.cooldown(0,1);s.cooldown(0,.5);s.cooldown(1,.2);check(s.cooldownWindows(0)==1 && s.cooldownTicks(0)==2 && s.cooldownWindows(1)==1);s.cooldown(0,0);s.cooldown(0,.4);check(s.cooldownWindows(0)==2);s.gap("held-cooldowns");s.cooldown(0,.1);check(s.cooldownWindows(0)==3);
+        s.fall(true,2,-.4);s.fall(true,5,-.2);s.fall(false,0,0);check(s.falls()==1 && s.fallGaps()==0);s.fall(true,1,-.3);s.gap("fall-monitor");s.fall(false,0,0);check(s.falls()==1 && s.fallGaps()==1);check(s.lines("fall-monitor").get(1).contains("5.00"));
+        s.glide(true,0,10,0);s.glide(true,3,9,4);check(s.glideHorizontal()==5 && s.glideTicks()==2);s.glide(true,1000,0,0);check(s.glideRejected()==1 && s.glideHorizontal()==5);s.glide(true,1001,0,0);check(s.glideHorizontal()==6);s.gap("glide-hud");s.glide(true,5000,0,0);check(s.glideHorizontal()==6);s.glide(true,Double.NaN,0,0);check(s.glideRejected()==2);
+        s.fishing(a,4,false);s.fishing(a,5,true);s.fishing(null,0,false);check(s.casts()==1 && s.endedCasts()==1);s.fishing(b,7,true);s.gap("fishing-hud");s.fishing(null,0,false);check(s.casts()==2 && s.endedCasts()==1 && s.castGaps()==1);
+        s.inventory("minecraft:stone",8,36);s.inventory("minecraft:stone",-3,36);check(s.gained()==8 && s.lost()==3 && s.inventoryTypes()==1);var frozen=s.lines("inventory-delta");
+        for(int i=0;i<100;i++)s.inventory("minecraft:type_"+i,1,36);check(s.inventoryTypes()==64 && s.gained()==108);s.inventory("minecraft:stone",Long.MAX_VALUE,36);check(s.gained()==Long.MAX_VALUE);s.inventory("minecraft:stone",1,36);check(s.gained()==Long.MAX_VALUE);
+        for(String id:List.of("target-hud","held-cooldowns","fall-monitor","glide-hud","inventory-delta","fishing-hud")){s.clear(id);check(!s.lines(id).isEmpty());}check(s.targetWindows()==0 && s.gained()==0 && s.inventoryTypes()==0 && s.casts()==0 && s.falls()==0 && s.glideHorizontal()==0 && frozen.getFirst().contains("+8 / -3"));
+        for(String id:List.of("unknown",""))try{s.clear(id);throw new AssertionError("Unknown session");}catch(IllegalArgumentException expected){checks++;}
+        try{s.inventory("minecraft:stone",Long.MIN_VALUE,36);throw new AssertionError("Signed overflow");}catch(IllegalArgumentException expected){checks++;}
+        var failure=new java.util.concurrent.atomic.AtomicReference<Throwable>();var t=new Thread(()->{try{s.lines("target-hud");}catch(Throwable e){failure.set(e);}});t.start();t.join();check(failure.get() instanceof IllegalStateException);
+        var ledger=new FieldHudRules.InventoryDelta();var slots=new ArrayList<FieldHudRules.Stack>(Collections.nCopies(36,new FieldHudRules.Stack("",0)));ledger.sample(slots);check(ledger.deltas().isEmpty());slots.set(0,new FieldHudRules.Stack("minecraft:stone",4));ledger.sample(slots);check(ledger.deltas().equals(Map.of("minecraft:stone",4L)));var captured=ledger.deltas();ledger.clear();check(ledger.deltas().isEmpty() && captured.get("minecraft:stone")==4L);
+    }
     public static void main(String[] args)throws Exception {
-        respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();adventureRules();fieldRules();
+        respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();adventureRules();fieldRules();fieldSessions();
         for(int mask=0;mask<16;mask++)for(var kind:FeatureRules.EntityKind.values())for(boolean empty:new boolean[]{false,true}){
             boolean players=(mask&1)!=0,mobs=(mask&2)!=0,items=(mask&4)!=0,tnt=(mask&8)!=0;
             boolean expected=switch(kind){case PLAYER->players;case MOB->mobs;case ITEM->items && !empty;case TNT->tnt;default->false;};

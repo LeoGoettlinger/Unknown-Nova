@@ -100,6 +100,7 @@ final class HudLayoutScreen extends Screen {
                 case "fishing-hud"->lines.addAll(FieldHudRules.fishing(5,40,true,flag(c,"details",false)));
                 default->throw new IllegalStateException("Unknown field preview");
             }
+            if(flag(c,"session-summary",false))lines.add("Sitzung: MUSTER · keine Live-Beobachtung");
             return List.copyOf(lines);
         }
         if(AdventureHudModules.IDS.contains(c.id)){
