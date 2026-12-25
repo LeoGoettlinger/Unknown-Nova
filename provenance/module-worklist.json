@@ -550,7 +550,7 @@
       "setting.bow-charge.guide-percent"
     ],
     "known_additive_fields": 127,
-    "validation": "Implemented all six before combined checks; validation pending. See unknown-nova/ADVENTURE-TOOLS.md.",
+    "validation": "Completedd658731 /51818017131SUCCESS, all11 selected jobs/no skips: Combined190495/Profile2249, both target builds/JAR bounds, each90screens x30frames/1422world assertions, both standalone distribution and native production-world/network-isolated offline paths. Local186/155/53PASS. See provenance/adventure-tools.json.",
     "whole_project_percentage": "Not measured: full remaining feature/mode and release-acceptance denominator not inventoried;37 modules are often partial, not37 percent."
   }
 }

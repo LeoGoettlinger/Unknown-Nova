@@ -21,4 +21,13 @@ All runtime data stays in bounded RAM. Disable, absent/dead/spectator player, pl
 
 All six features were implemented before the combined test pass. Added arithmetic/edge/ownership/gap/eviction/staleness/snapshot contracts, seven-key built-in-default upgrade fixtures, twelve real hub/detail screens, and live-world assertions through the actual inventory/XP/weather/mount/bow/manual-checkpoint paths, plus actual disconnect cleanup.
 
-**Combined validation pending.** Earlier field-session results are not evidence for this batch. No physical input/hardware GPU/external server/account/signing/publication/full-project acceptance is claimed.
+**Combined validation passed** on exact **d6587319853ced420692ac973147536637e6b627**, [run51818017131](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51818017131): **all11 selected jobs succeeded, no skips**.
+
+- **186 client-source /155 launcher-source /53 CI-policy Python checks PASS** locally.
+- **CombinedContracts190495 /ProfileContracts2249 PASS** through the two affected Gradle tasks in CI; not a claim that all ten suites ran.
+- **Both26.2/26.3 default builds and JAR verifiers PASS**, keeping37 modules/24cards and the320-entry archive cap.
+- **Both targets:90 native screens ×30 actual extracted software frames and1422 disposable singleplayer assertions PASS.** The ADVENTURE_TOOLS_SCREEN_PASS and ADVENTURE_TOOLS_WORLD_PASS markers were read for each target; the six new tools executed in their received-state paths.
+- **Both standalone distribution installer paths PASS**, plus both native default-client production-world, explicit companion fixture update and network-isolated offline restart steps PASS. Native proof is successful actual jobs/steps, not inferred from standalone logs.
+- Launcher workflow51818017098 was impact-only with its other jobs intentionally skipped; it does not prove the full platform matrix. The actual native world proof above belongs to the foundation workflow.
+
+Exact job IDs, observed markers and limitations are in [`provenance/adventure-tools.json`](../provenance/adventure-tools.json). Historical field-session results retain their original scope and are not used as evidence for this batch. No physical input/hardware GPU/external server/account/signing/publication/full-project acceptance is claimed.

@@ -8,8 +8,8 @@ The requested end state includes an independent client, Donut feature coverage, 
 | --- | --- |
 | Independent client foundation | Implemented typed settings, canonical registry, lifecycle/error isolation, shared UI/profiles/HUD tools and exact dual-target builds. This is a functioning foundation, not all modules complete. |
 | Module coverage |37 canonical modules,24 HUD cards. Many entries are intentionally partial implementations; details and open modes in `provenance/module-worklist.json`.37 is not a percentage or a count of fully ported donor modules. |
-| Automated runtime evidence | Latest completed pre-adventure-tools production run51786900804 on962773e: both78screens ×30frames /1411world assertions and both Linux native world/offline paths; nine selected jobs, standalone distribution skipped. Exact boundaries in `provenance/field-sessions.json`. |
-| Current batch | Six adventure tools under implementation/combined validation. Do not count them as accepted before their own checks complete. |
+| Automated runtime evidence | Latest completed production run51818017131 ond658731: both90screens ×30frames /1422world assertions, both distribution installers and Linux native world/offline paths; all11 selected jobs succeeded, no skips. Two affected Java suites passed (Combined190495/Profile2249). Exact boundaries in `provenance/adventure-tools.json`. |
+| Current batch | Six adventure tools implemented and passed their combined automated checks. This is a completed bounded feature batch, not all advanced modes or whole-project release acceptance. |
 | Remaining coverage | Combat/build/movement modules, advanced scanner/sound/privacy modes and broader donor consolidation remain incomplete. A named reference module is not a completed integration. |
 | Launcher and release acceptance | Significant integration exists; real account, physical input/hardware GPU, broader Windows/macOS/world/modpack/network/error scenarios and signing/publication acceptance remain open. See launcher/ACCEPTANCE.md. |
 

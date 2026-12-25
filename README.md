@@ -4,7 +4,10 @@ Implemented single-pass six-type item reserves, nominal XP goals, bounded weathe
 signal journal, own mount trip meter, bow draw guide and reviewed manual odometer
 checkpoints. **37 modules /24 HUD cards /127 additive profile keys**. Existing
 defaults preserved, numeric details frozen and session-only, no automation/export.
-All six implemented before combined checks; validation pending.
+All six implemented before combined checks. Validated exactd658731 via run51818017131:
+**all11 selected jobs PASS/no skips**, Combined190495/Profile2249, both90screens
+×30frames /1422world assertions, distribution and native world/offline paths.
+Local186/155/53 checks pass; exact scope in `provenance/adventure-tools.json`.
 [Behavior/limits](unknown-nova/ADVENTURE-TOOLS.md). [Whole-project progress](PROJECT-PROGRESS.md): no defensible overall
 percentage until the full remaining scope and acceptance gates are inventoried.
 
