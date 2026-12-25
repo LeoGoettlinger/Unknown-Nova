@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "status": "validated-standalone-distribution-and-linux-native-world-offline",
+  "canonical_modules": 37,
+  "editor_cards": 24,
+  "new_canonical_ids": [
+    "target-hud",
+    "held-cooldowns",
+    "fall-monitor",
+    "glide-hud",
+    "inventory-delta",
+    "fishing-hud"
+  ],
+  "new_profile_fields": 25,
+  "known_additive_fields": 114,
+  "defaults": "All six independently disabled/unbound. Six new favorites false; seven typed options and twelve positions; strict load retained and older profiles require explicit preview/create-only upgrade. No state/history/bindings imported.",
+  "commit": "5b7b4809b9218b8c072312a20ae2c285b6e7c94d",
+  "production_trees": {
+    "core_main_java": "c237edf7c2cd4c146b9facda211279842b1fdfab",
+    "fabric_main": "a4f55ab84f4dfe5fd9a0d1652a61e3c3d7ead446"
+  },
+  "limits": {
+    "jar_entries_unchanged": 320,
+    "editor_cards": 24,
+    "magnetic_other_cards": 23,
+    "undo_entries_unchanged": 64,
+    "inventory_reads_per_active_tick": 36,
+    "without_hotbar_reads": 27,
+    "previous_inventory_types_at_most": 36,
+    "ephemeral_union_types_at_most": 72,
+    "delta_history_rows": 4,
+    "target_max_distance_blocks": 128,
+    "held_reads_at_most": 2,
+    "fishing_observation_ticks": "Saturates Integer.MAX_VALUE; resets across context/hook gaps; not cast age."
+  },
+  "validation": {
+    "local": {
+      "client_source_tests": 178,
+      "launcher_python_tests": 155,
+      "ci_policy_tests": 53,
+      "result": "PASS",
+      "scope": "Combined after all six implementations. No local Java25/game proof; source fixtures are not runtime substitutes. First source run caught a test token matching a dependency-free documentation comment; changed the check to actual package namespace before the successful combined run."
+    },
+    "ci": {
+      "run": 51776422464,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51776422464",
+      "commit": "5b7b4809b9218b8c072312a20ae2c285b6e7c94d",
+      "result": "SUCCESS",
+      "selected_jobs": 11,
+      "skipped_jobs": 0,
+      "jobs": [
+        {
+          "id": 160065519739,
+          "name": "impact",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160065597834,
+          "name": "source-checks",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160065692214,
+          "name": "core",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160066073675,
+          "name": "fabric (26.2)",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160066073695,
+          "name": "fabric (26.3)",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160066447632,
+          "name": "distribution-smoke (26.3)",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160066447659,
+          "name": "launcher-world (26.2)",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160066447677,
+          "name": "distribution-smoke (26.2)",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160066447689,
+          "name": "launcher-world (26.3)",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160066447713,
+          "name": "runtime-smoke (26.2)",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160066447927,
+          "name": "runtime-smoke (26.3)",
+          "result": "SUCCESS"
+        }
+      ]
+    },
+    "core": {
+      "job": 160065692214,
+      "result": "SUCCESS",
+      "selected_suites": {
+        "CombinedContracts": 160200,
+        "ViewContracts": 219681,
+        "MilestoneContracts": 274248,
+        "ProfileContracts": 2215
+      },
+      "scope": "Four selected Gradle contract tasks, not a fresh all-ten-suite core check. Inputs and production source match this batch exact commit."
+    },
+    "standalone": {
+      "26.2": {
+        "job": 160066447713,
+        "result": "SUCCESS",
+        "screens": 72,
+        "frames_per_screen": 30,
+        "world_assertions": 1399
+      },
+      "26.3": {
+        "job": 160066447927,
+        "result": "SUCCESS",
+        "screens": 72,
+        "frames_per_screen": 30,
+        "world_assertions": 1399
+      },
+      "markers_read": [
+        "UNKNOWN_NOVA_FIELD_SCREEN_PASS",
+        "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS",
+        "UNKNOWN_NOVA_FIELD_WORLD_PASS",
+        "UNKNOWN_NOVA_WORLD_SMOKE_PASS"
+      ],
+      "fixture_limits": "Actual Vanilla crosshair and ordinary synthetic fishing input; explicit local cooldown setup, actual safe fall and server-initiated disposable Elytra glide, server inventory edits. Not natural pickup attribution, physical input, bites or autonomous flight."
+    },
+    "distribution": {
+      "26.2": {
+        "job": 160066447677,
+        "result": "SUCCESS"
+      },
+      "26.3": {
+        "job": 160066447632,
+        "result": "SUCCESS"
+      },
+      "scope": "Actual exact-artifact installer/profile/offline probes, not game execution."
+    },
+    "linux_native_world_offline": {
+      "26.2": {
+        "job": 160066447659,
+        "result": "SUCCESS"
+      },
+      "26.3": {
+        "job": 160066447689,
+        "result": "SUCCESS"
+      },
+      "scope": "Both exact native job/step conclusions read: real production singleplayer via install IPC/managedJava25, updated descriptor, actual restart without external network interface. Linux software rendering only; no fresh Windows/macOS/hardware acceptance. Native world log markers not separately exposed by annotations."
+    }
+  },
+  "release_or_automation": "No release publication/signing or new dependency/mixin/input/packet/gameplay action. These are original passive Nova instruments, not donor equivalence claims.",
+  "not_proven": [
+    "Physical input/hardware GPU acceptance",
+    "External-server compatibility/server-ready cooldown",
+    "Damage or landing prediction",
+    "Natural pickup/consumption cause attribution or atomic packet snapshots",
+    "Bite/loot prediction or natural flight control",
+    "Release signing/publication or full-project acceptance"
+  ],
+  "documentation": "unknown-nova/FIELD-INSTRUMENTS.md"
+}

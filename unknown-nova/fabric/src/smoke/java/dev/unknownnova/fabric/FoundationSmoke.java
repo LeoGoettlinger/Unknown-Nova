@@ -578,7 +578,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                 b=editor.selectedBounds();x=b.x()+10;y=b.y()+10;editor.mouseClicked(pointer(x,y,0),false);editor.mouseDragged(pointer(x+35,y+25,0),35,25);setSetting(id,"hud-x",50d);setSetting(id,"hud-x",37.7d);
                 if(editor.mouseReleased(pointer(x+35,y+25,0)) || !java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("Utility position ABA overwrote pending drag");
             }
-            // Snapping uses all eighteen representative cards; target option/position ABA cancels.
+            // Snapping uses all registered representative cards; target option/position ABA cancels.
             selectHud(editor,"session-timer");press(editor,"Karten: AUS");
             for(boolean position:new boolean[]{false,true}){
                 var b=editor.selectedBounds();double x=b.x()+10,y=b.y()+10;editor.mouseClicked(pointer(x,y,0),false);editor.mouseDragged(pointer(x+25,y+25,0),25,25);
@@ -588,7 +588,7 @@ public final class FoundationSmoke implements ClientModInitializer {
             for(int width:new int[]{320,640,960}){editor.resize(width,width*3/4);for(String id:UtilityHudModules.IDS){var b=editor.cardBounds(id);if(b.x()<0 || b.y()<0 || b.x()+b.width()>editor.width || b.y()+b.height()>editor.height)throw new IllegalStateException("Utility sample bounds escape viewport");}}
             for(String id:UtilityHudModules.IDS)if(modules.state(id)!=ModuleRegistry.State.DISABLED || !nova.utilityHudFeatures().lines(id).isEmpty())throw new IllegalStateException("Utility layout sampled or activated runtime");
             if(nova.utilityHudFeatures().inventoryReads()!=0 || nova.utilityHudFeatures().fpsObservations()!=0)throw new IllegalStateException("Utility preview collected live data");
-            System.out.println("UNKNOWN_NOVA_UTILITY_LAYOUT_SCREEN_PASS: all six new utility cards in18-card editor, option-aware immutable MUSTER content/shared clipped geometry, selected option and position ABA plus other-anchor geometry/position ABA cancellation,320/640/960 bounds; existing all18 native click/drag/nudge/undo/Back/resize coverage, no runtime reads/activation or pixel/physical proof");
+            System.out.println("UNKNOWN_NOVA_UTILITY_LAYOUT_SCREEN_PASS: all six utility cards in shared editor, option-aware immutable MUSTER content/shared clipped geometry, selected option and position ABA plus other-anchor geometry/position ABA cancellation,320/640/960 bounds; all registered cards have native click/drag/nudge/undo/Back/resize coverage, no runtime reads/activation or pixel/physical proof");
         }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
     }
     private void testHudLayout(net.minecraft.client.Minecraft client)throws Exception{
@@ -630,7 +630,7 @@ public final class FoundationSmoke implements ClientModInitializer {
             }
             if(HudLayoutScreen.IDS.size()!=24 || !HudLayoutScreen.IDS.containsAll(List.of("progress-timers","sound-detector")))throw new IllegalStateException("Twenty-four-card integration missing");
             for(String id:IDS)if(modules.state(id)!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("HUD editor enabled module");
-            System.out.println("UNKNOWN_NOVA_HUD_LAYOUT_SCREEN_PASS: eighteen sample cards, workspace navigation, actual native click/drag/release/buttons, no pending profile writes, bounded release/undo, resize and Back cancellation; no activation, synthetic input not physical/pixel acceptance");
+            System.out.println("UNKNOWN_NOVA_HUD_LAYOUT_SCREEN_PASS: "+HudLayoutScreen.IDS.size()+" sample cards, workspace navigation, actual native click/drag/release/buttons, no pending profile writes, bounded release/undo, resize and Back cancellation; no activation, synthetic input not physical/pixel acceptance");
         }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
     }
     private void testHudAlignment(net.minecraft.client.Minecraft client)throws Exception{

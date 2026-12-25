@@ -1035,7 +1035,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     for(int i=0;i<HudLayoutScreen.IDS.size() && !editor.selectedId().equals(id);i++){
                         String selected=editor.selectedId();String title=modules().definitions().stream().filter(d->d.id().equals(selected)).findFirst().orElseThrow().title();clickSessionButton(sessionButton(client,"Anzeige: "+title));
                     }
-                    check(editor.selectedId().equals(id),"actual eighteen-card selector reaches utility: "+id);setting(id,"hud-x",37.7d);setting(id,"hud-y",62.3d);
+                    check(editor.selectedId().equals(id),"actual shared-card selector reaches utility: "+id);setting(id,"hud-x",37.7d);setting(id,"hud-y",62.3d);
                     check(editor.sampleLines(id).getFirst().contains("MUSTER"),"in-world editor remains representative, never masquerades as live telemetry: "+id);
                 });
                 byte[] before=context.computeOnClient(client->nova.profileFeatures().snapshot());
@@ -1058,9 +1058,9 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 });
                 context.clickScreenButton("Rückgängig");context.runOnClient(client->check(java.util.Arrays.equals(before,nova.profileFeatures().snapshot()),"utility layout undo restores exact pre-gesture profile bytes: "+id));
             }
-            context.takeScreenshot("nova-eighteen-card-utility-layout");context.setScreen(()->null);context.waitTicks(2);
+            context.takeScreenshot("nova-shared-utility-layout");context.setScreen(()->null);context.waitTicks(2);
             context.runOnClient(client->check(states.equals(modules().definitions().stream().map(d->modules().state(d.id())).toList()) && clipboard.equals(client.keyboardHandler.getClipboard()) && requests==nova.utilityFeatures().respawnRequests(),"six utility layout operations preserve every module state/clipboard/respawn request count"));
-            System.out.println("UNKNOWN_NOVA_UTILITY_LAYOUT_WORLD_PASS: all six utility cards reached through actual18-card selector, native grid drag deferred/committed and exact profile undo, live own-size HUD consumption, all module states/clipboard/request isolation; MUSTER data and software screenshot, no collision/pixel/physical-input claim");
+            System.out.println("UNKNOWN_NOVA_UTILITY_LAYOUT_WORLD_PASS: all six utility cards reached through actual shared-card selector, native grid drag deferred/committed and exact profile undo, live own-size HUD consumption, all module states/clipboard/request isolation; MUSTER data and software screenshot, no collision/pixel/physical-input claim");
         }finally{
             context.setScreen(()->null);context.runOnClient(client->{for(String id:UtilityHudModules.IDS){setting(id,"hud-x",Double.parseDouble(values.get("setting."+id+".hud-x").substring(2)));setting(id,"hud-y",Double.parseDouble(values.get("setting."+id+".hud-y").substring(2)));}check(java.util.Arrays.equals(original,nova.profileFeatures().snapshot()),"utility layout batch restores initial complete profile without activation");});
         }
