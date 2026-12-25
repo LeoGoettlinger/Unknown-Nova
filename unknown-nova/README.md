@@ -1,4 +1,14 @@
-# Current batch: six practical adventure tools (2026-12-05)
+# Current batch: six manual waypoint geometry tools (2026-12-05)
+
+Implemented two-point measurement, negative-safe midpoint copies, Vanilla-bearing
+offsets, nearest global XZ grid copies, inclusive cuboid dimensions/exact volume
+and captured own-position line-segment projection. Explicit paged reference
+selection preserves the active target; creation requires separate one-shot review.
+**37 modules /24 HUD cards /127 additive profile keys** remain unchanged; no new
+settings, scans, gameplay actions, export or persistence. All six implemented
+before combined checks; validation pending. [Behavior/limits](WAYPOINT-GEOMETRY.md).
+
+# Previous batch: six practical adventure tools (2026-12-05)
 
 Implemented single-pass six-type item reserves, nominal XP goals, bounded weather
 signal journal, own mount trip meter, bow draw guide and reviewed manual odometer

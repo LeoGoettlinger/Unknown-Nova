@@ -9,6 +9,7 @@ import dev.unknownnova.core.features.combined.HudLayoutTools;
 import dev.unknownnova.core.features.combined.WaypointBook;
 import dev.unknownnova.core.features.combined.WaypointExchange;
 import dev.unknownnova.core.features.combined.WaypointDerivations;
+import dev.unknownnova.core.features.combined.WaypointGeometry;
 import java.util.Locale;
 import java.util.List;
 import dev.unknownnova.core.features.combined.HudAlignment;
@@ -217,6 +218,43 @@ public final class ViewContracts {
         check(book.append(book.prepareImport(List.of(captured))) && book.selected().orElseThrow().equals(route));
         bad(()->book.prepareImport(List.of(captured)));check(book.points().size()==2);
     }
+    private static void waypointGeometry()throws Exception{
+        var book=new WaypointBook();var a=book.add("A","minecraft:overworld",0,0,0);var b=book.add("B","minecraft:overworld",3,12,4);book.select(a.id());
+        var measured=WaypointGeometry.measure(a,b);check(measured.horizontal()==5 && measured.direct()==13 && measured.vertical()==12 && Math.abs(measured.yaw()-323.13010235415595)<1e-9);check(WaypointGeometry.measure(a,a).yaw()==null);
+        check(WaypointGeometry.box(a,b).volume().intValueExact()==260);check(WaypointGeometry.box(a,a).volume().intValueExact()==1);
+        var low=new WaypointBook.Point(100,"Low","minecraft:overworld",-30000000,-30000000,-30000000);var high=new WaypointBook.Point(101,"High","minecraft:overworld",30000000,30000000,30000000);
+        check(WaypointGeometry.box(low,high).volume().equals(java.math.BigInteger.valueOf(60000001).pow(3)));check(WaypointGeometry.box(low,high).volume().compareTo(java.math.BigInteger.valueOf(Long.MAX_VALUE))>0);
+        for(int grid=1;grid<=64;grid++)for(int x=-128;x<=128;x++){
+            int result=WaypointGeometry.grid(x,grid);check(result%grid==0 && Math.abs(result-x)<=grid/2d);check(WaypointGeometry.grid(result,grid)==result);
+            if(grid%2==0)check(WaypointGeometry.grid(-grid/2,grid)==0 && WaypointGeometry.grid(grid/2,grid)==grid);
+        }
+        check(WaypointGeometry.grid(-17,16)==-16 && WaypointGeometry.grid(25,16)==32);bad(()->WaypointGeometry.grid(0,0));bad(()->WaypointGeometry.grid(0,513));bad(()->WaypointGeometry.grid(30000000,512));bad(()->WaypointGeometry.grid(Integer.MIN_VALUE,1));
+        var end=new WaypointBook.Point(102,"End","minecraft:overworld",10,10,0);var projection=WaypointGeometry.project(a,end,new WaypointBook.Origin(a.dimension(),5.5,8,3.5));
+        check(projection.fraction()==.5 && projection.rawFraction()==.5 && projection.crossTrack()==3 && projection.verticalOffset()==3 && projection.along()==5 && projection.x()==5.5 && projection.y()==5 && projection.z()==.5);
+        check(WaypointGeometry.project(a,end,new WaypointBook.Origin(a.dimension(),-5,0,.5)).fraction()==0);check(WaypointGeometry.project(a,end,new WaypointBook.Origin(a.dimension(),20.5,0,.5)).fraction()==1);
+        bad(()->WaypointGeometry.project(a,a,new WaypointBook.Origin(a.dimension(),0,0,0)));bad(()->WaypointGeometry.project(a,b,new WaypointBook.Origin("minecraft:the_nether",0,0,0)));
+        var random=new java.util.Random(70741);
+        for(int n=0;n<2000;n++){
+            var p=new WaypointBook.Point(1000+n,"P",a.dimension(),random.nextInt(601)-300,random.nextInt(601)-300,random.nextInt(601)-300);if(p.x()==0 && p.z()==0)continue;
+            var origin=new WaypointBook.Origin(a.dimension(),random.nextDouble()*600-300,random.nextDouble()*600-300,random.nextDouble()*600-300);var projected=WaypointGeometry.project(a,p,origin);
+            check(projected.fraction()>=0 && projected.fraction()<=1 && Double.isFinite(projected.crossTrack()));check(projected.crossTrack()<=Math.hypot(origin.x()-.5,origin.z()-.5)+1e-8 && projected.crossTrack()<=Math.hypot(origin.x()-p.x()-.5,origin.z()-p.z()-.5)+1e-8);
+            if(projected.fraction()>0 && projected.fraction()<1)check(Math.abs((origin.x()-projected.x())*p.x()+(origin.z()-projected.z())*p.z())<1e-7);
+        }
+        for(var kind:WaypointGeometry.Kind.values()){
+            long revision=book.revision();var before=book.points();var plan=WaypointGeometry.prepare(book,kind,a.id(),b.id(),"New "+kind.name(),270,16,16,new WaypointBook.Origin(a.dimension(),1,1,1));
+            check(plan.current() && book.revision()==revision && book.points().equals(before) && !plan.lines().isEmpty());
+            if(kind.creating()){check(plan.apply() && !plan.apply() && book.selected().orElseThrow().equals(a));check(book.points().getLast().name().equals("New "+kind.name()));}else{check(plan.result().isEmpty());try{plan.apply();throw new AssertionError("Read-only result mutated");}catch(IllegalStateException expected){checks++;}}
+        }
+        var neg=book.add("Negative",a.dimension(),-17,70,25);var other=book.add("Other",a.dimension(),18,75,-26);
+        var midpoint=WaypointGeometry.prepare(book,WaypointGeometry.Kind.MIDPOINT,neg.id(),other.id(),"Middle",0,0,1,null).result().orElseThrow();check(midpoint.x()==0 && midpoint.y()==72 && midpoint.z()==-1);
+        for(int yaw:new int[]{0,90,180,270}){var radial=WaypointGeometry.prepare(book,WaypointGeometry.Kind.RADIAL,neg.id(),null,"Heading "+yaw,yaw,16,1,null).result().orElseThrow();check(radial.x()==-17+(yaw==90?-16:yaw==270?16:0) && radial.z()==25+(yaw==0?16:yaw==180?-16:0) && radial.y()==70);}
+        for(int yaw:new int[]{-1,360})bad(()->WaypointGeometry.prepare(book,WaypointGeometry.Kind.RADIAL,a.id(),null,"Bad",yaw,1,1,null));for(int distance:new int[]{-1,4097})bad(()->WaypointGeometry.prepare(book,WaypointGeometry.Kind.RADIAL,a.id(),null,"Bad",0,distance,1,null));
+        bad(()->WaypointGeometry.prepare(book,WaypointGeometry.Kind.MEASURE,a.id(),null,"",0,0,1,null));var foreign=book.add("Foreign","minecraft:the_nether",0,0,0);bad(()->WaypointGeometry.prepare(book,WaypointGeometry.Kind.MIDPOINT,a.id(),foreign.id(),"Bad",0,0,1,null));
+        var stale=WaypointGeometry.prepare(book,WaypointGeometry.Kind.GRID,a.id(),null,"Stale",0,0,16,null);book.rename(a.id(),"ABA");book.rename(a.id(),"A");check(!stale.current() && !stale.apply());
+        var threadPlan=WaypointGeometry.prepare(book,WaypointGeometry.Kind.GRID,a.id(),null,"Thread",0,0,16,null);var failure=new java.util.concurrent.atomic.AtomicReference<Throwable>();var thread=new Thread(()->{try{threadPlan.apply();}catch(Throwable error){failure.set(error);}});thread.start();thread.join();check(failure.get() instanceof IllegalStateException && threadPlan.current());
+        var full=new WaypointBook();for(int i=0;i<64;i++)full.add("Point "+i,a.dimension(),i,0,0);var first=full.points().getFirst();var last=full.points().getLast();check(WaypointGeometry.prepare(full,WaypointGeometry.Kind.BOX,first.id(),last.id(),"",0,0,1,null).current());bad(()->WaypointGeometry.prepare(full,WaypointGeometry.Kind.GRID,first.id(),null,"Overflow",0,0,16,null));
+        var snapshot=threadPlan.lines();book.clear();check(!threadPlan.current() && !threadPlan.apply() && !snapshot.isEmpty());
+    }
     private static void waypointDerivations()throws Exception{
         for(int x:new int[]{-30000000,-29999999,-17,-9,-8,-7,-1,0,1,7,8,9,17,29999999,30000000})
             for(int z:new int[]{-30000000,-17,-8,-1,0,1,8,17,30000000})for(int y:new int[]{-30000000,-64,0,70,30000000}){
@@ -341,7 +379,7 @@ public final class ViewContracts {
         utilityPreviews();hudLayoutTools();
         diagnosticPolicies();gameplayDisplays();
         observedWaypoints();
-        waypointManagement();waypointExchanges();waypointDerivations();
+        waypointManagement();waypointExchanges();waypointDerivations();waypointGeometry();
         navigation();
         for(int fov=1;fov<=179;fov++)for(int factor=1;factor<=16;factor++){
             check(ViewRules.zoom(fov,false,factor)==fov);

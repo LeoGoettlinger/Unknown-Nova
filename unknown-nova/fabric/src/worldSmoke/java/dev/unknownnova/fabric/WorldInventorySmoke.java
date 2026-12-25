@@ -240,6 +240,60 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             });
         }
     }
+    private void geometryReference(long id){
+        context.clickScreenButton("Referenz wählen");context.waitForScreen(WaypointReferenceScreen.class);
+        for(int page=0;page<16;page++){
+            String label=context.computeOnClient(client->client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).map(button->button.getMessage().getString()).filter(text->text.startsWith("#"+id+" ")).findFirst().orElse(null));
+            if(label!=null){context.clickScreenButton(label);context.waitForScreen(WaypointGeometryScreen.class);return;}
+            if(!context.computeOnClient(client->valueButton(client.gui.screen(),">").active))throw new AssertionError("Missing geometry reference");context.clickScreenButton(">");
+        }
+        throw new AssertionError("Unbounded geometry reference pages");
+    }
+    private void geometryForm(long source,dev.unknownnova.core.features.combined.WaypointGeometry.Kind kind){context.setScreen(()->new WaypointGeometryScreen(null,nova.waypointFeatures(),nova.waypointFeatures().book().point(source),kind));}
+    private void testWaypointGeometry(){
+        stage="six-manual-waypoint-geometry-tools";var service=nova.waypointFeatures();var book=service.book();
+        var original=context.computeOnClient(client->book.points());var selected=context.computeOnClient(client->book.selected());
+        byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());var position=context.computeOnClient(client->client.player.blockPosition());
+        var states=context.computeOnClient(client->{var result=new java.util.LinkedHashMap<String,ModuleRegistry.State>();for(var d:modules().definitions())result.put(d.id(),modules().state(d.id()));return result;});
+        long[] ids=context.computeOnClient(client->{
+            var source=book.add("CI Geometry Source",service.dimension(),-17,70,25);for(int i=0;i<15;i++)book.add("CI Geometry Page "+i,service.dimension(),i,64,i);
+            var reference=book.add("CI Geometry Reference",service.dimension(),18,75,-26);var foreign=book.add("CI Geometry Foreign","nova:other",0,64,0);book.select(source.id());return new long[]{source.id(),reference.id(),foreign.id()};
+        });
+        int baseline=original.size()+18;
+        try{
+            stage="geometry-read-only-measurement-and-paged-reference";
+            context.setScreen(()->new WaypointScreen(new NovaScreen(modules(),nova.timerFeature()),service));context.clickScreenButton("Werkzeuge");context.clickScreenButton("Geometrie …");context.waitForScreen(WaypointGeometryScreen.class);
+            long revision=context.computeOnClient(client->book.revision());geometryReference(ids[1]);context.runOnClient(client->check(book.revision()==revision && book.selected().orElseThrow().id()==ids[0],"paged geometry reference selection never changes book revision or active target"));
+            context.clickScreenButton("Geometrie prüfen");var measured=context.computeOnClient(client->((ValueReviewScreen)client.gui.screen()).capturedLines());
+            context.runOnClient(client->{check(measured.stream().anyMatch(line->line.contains("ΔY +5 B")) && client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).count()==3 && book.points().size()==baseline,"two-point measurement is frozen/read-only and preserves book");book.rename(ids[1],"CI Geometry Ref Changed");book.rename(ids[1],"CI Geometry Reference");check(measured.equals(((ValueReviewScreen)client.gui.screen()).capturedLines()),"read-only geometry snapshot does not refresh underneath user");});
+            stage="geometry-reviewed-negative-midpoint";
+            geometryForm(ids[0],dev.unknownnova.core.features.combined.WaypointGeometry.Kind.MIDPOINT);waypointField("Neuer Name","CI Geometry Middle");geometryReference(ids[1]);context.clickScreenButton("Geometrie prüfen");
+            context.runOnClient(client->check(book.points().size()==baseline,"midpoint review does not append before confirmation"));context.clickScreenButton("Geometriepunkt anhängen");
+            context.runOnClient(client->{var point=book.points().getLast();check(point.x()==0 && point.y()==72 && point.z()==-1 && point.name().equals("CI Geometry Middle") && book.selected().orElseThrow().id()==ids[0],"midpoint floors negative half coordinates and preserves active target");clickSessionButton(valueButton(client.gui.screen(),"Geometriepunkt anhängen"));check(book.points().size()==baseline+1,"geometry append review is one-shot");});
+            context.clickScreenButton("Zurück");context.runOnClient(client->check(!valueButton(client.gui.screen(),"Geometrie prüfen").active,"successful append invalidates captured source form until reopened"));
+            stage="geometry-reviewed-bearing-offset";
+            geometryForm(ids[0],dev.unknownnova.core.features.combined.WaypointGeometry.Kind.RADIAL);waypointField("Neuer Name","CI Geometry Radial");waypointField("Gier0..359","270");waypointField("Distanz0..4096","16");context.clickScreenButton("Geometrie prüfen");context.clickScreenButton("Geometriepunkt anhängen");
+            context.runOnClient(client->{var point=book.points().getLast();check(point.x()==-1 && point.y()==70 && point.z()==25,"bearing offset applies Vanilla east heading with unchanged Y");});
+            stage="geometry-reviewed-grid-copy";
+            geometryForm(ids[0],dev.unknownnova.core.features.combined.WaypointGeometry.Kind.GRID);waypointField("Neuer Name","CI Geometry Grid");waypointField("Raster1..512","16");context.clickScreenButton("Geometrie prüfen");context.clickScreenButton("Geometriepunkt anhängen");
+            context.runOnClient(client->{var point=book.points().getLast();check(point.x()==-16 && point.y()==70 && point.z()==32,"grid copy rounds negative/positive XZ to nearest multiple, not terrain");});
+            stage="geometry-read-only-box-volume";
+            geometryForm(ids[0],dev.unknownnova.core.features.combined.WaypointGeometry.Kind.BOX);geometryReference(ids[1]);context.clickScreenButton("Geometrie prüfen");context.runOnClient(client->{var rows=((ValueReviewScreen)client.gui.screen()).capturedLines();check(rows.stream().anyMatch(line->line.contains("36 / 6 / 52")) && rows.stream().anyMatch(line->line.contains("11232 Blockpositionen")) && book.points().size()==baseline+3,"box measures inclusive coordinates without scanning or appending");});
+            stage="geometry-captured-own-position-projection";
+            geometryForm(ids[0],dev.unknownnova.core.features.combined.WaypointGeometry.Kind.PROJECTION);geometryReference(ids[1]);context.clickScreenButton("Geometrie prüfen");context.runOnClient(client->{var rows=((ValueReviewScreen)client.gui.screen()).capturedLines();check(rows.stream().anyMatch(line->line.startsWith("Eigene erfasste Position:")) && rows.stream().anyMatch(line->line.contains("XZ-Abstand")) && client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).count()==3,"line projection freezes own position and exposes no action/export");});context.takeScreenshot("nova-waypoint-geometry-projection");
+            stage="geometry-input-context-and-stale-widget-rejection";
+            geometryForm(ids[0],dev.unknownnova.core.features.combined.WaypointGeometry.Kind.MEASURE);geometryReference(ids[2]);context.clickScreenButton("Geometrie prüfen");context.runOnClient(client->check(client.gui.screen() instanceof WaypointGeometryScreen && book.points().size()==baseline+3,"cross-dimension geometry refuses implicit scaling"));
+            geometryForm(ids[0],dev.unknownnova.core.features.combined.WaypointGeometry.Kind.GRID);waypointField("Neuer Name","CI Geometry Invalid");waypointField("Raster1..512","0");context.clickScreenButton("Geometrie prüfen");context.runOnClient(client->check(client.gui.screen() instanceof WaypointGeometryScreen && book.points().size()==baseline+3,"invalid grid rejects without partial append"));
+            waypointField("Raster1..512","16");context.clickScreenButton("Geometrie prüfen");context.runOnClient(client->{var review=client.gui.screen();var old=valueButton(review,"Geometriepunkt anhängen");review.resize(320,240);clickSessionButton(old);check(!valueButton(review,"Geometriepunkt anhängen").active && book.points().size()==baseline+3,"geometry resize rejects obsolete confirmation callback");});
+            geometryForm(ids[0],dev.unknownnova.core.features.combined.WaypointGeometry.Kind.GRID);waypointField("Neuer Name","CI Geometry ABA");context.clickScreenButton("Geometrie prüfen");context.runOnClient(client->{var old=valueButton(client.gui.screen(),"Geometriepunkt anhängen");book.rename(ids[0],"CI Geometry Source Changed");book.rename(ids[0],"CI Geometry Source");clickSessionButton(old);check(!old.active && book.points().size()==baseline+3,"geometry append rejects source ABA before tick");});
+            geometryForm(ids[0],dev.unknownnova.core.features.combined.WaypointGeometry.Kind.MEASURE);context.clickScreenButton("Referenz wählen");context.runOnClient(client->{var picker=client.gui.screen();var old=picker.children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(button->button.getMessage().getString().startsWith("#")).findFirst().orElseThrow();picker.resize(320,240);clickSessionButton(old);check(client.gui.screen()==picker,"resized reference picker rejects stale row callback");});
+            context.runOnClient(client->{var old=client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(button->button.getMessage().getString().startsWith("#")).findFirst().orElseThrow();book.rename(ids[0],"CI Geometry Source Changed");book.rename(ids[0],"CI Geometry Source");clickSessionButton(old);check(client.gui.screen() instanceof WaypointReferenceScreen && book.selected().orElseThrow().id()==ids[0],"reference picker rejects list/source ABA without changing active target");});
+            context.runOnClient(client->{check(client.player.blockPosition().equals(position) && client.keyboardHandler.getClipboard().equals(clipboard) && java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()),"six geometry tools never teleport, export or change profiles");for(var state:states.entrySet())check(modules().state(state.getKey())==state.getValue(),"geometry tools never activate module: "+state.getKey());check(book.point(ids[0]).x()==-17 && book.point(ids[0]).y()==70 && book.point(ids[0]).z()==25,"geometry originals remain unchanged");});
+            System.out.println("UNKNOWN_NOVA_WAYPOINT_GEOMETRY_WORLD_PASS: all six manual tools via actual native entry/forms/reference pagination/reviews: read-only distance, negative midpoint, Vanilla bearing offset, nearest XZ grid, inclusive cuboid volume and captured own-position line projection; explicit one-shot append only, target/profile/module/player/clipboard isolation, invalid dimension/grid and resize/source-ABA/stale-picker rejection; no terrain/path/arrival/safety/physical-input proof");
+        }finally{
+            context.setScreen(()->null);context.runOnClient(client->{for(var point:book.points())if(original.stream().noneMatch(old->old.id()==point.id()))book.remove(point.id(),book.revision());if(selected.isPresent())book.select(selected.get().id());else book.unselect();check(book.points().equals(original),"geometry fixture restores exact preexisting points and target");});
+        }
+    }
     private void testWaypointTools(){
         stage="waypoint-copy-offset-and-nominal-dimension-review";var service=nova.waypointFeatures();var book=service.book();
         var original=context.computeOnClient(client->book.points());var selected=context.computeOnClient(client->book.selected());
@@ -2072,7 +2126,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.setScreen(()->null);context.waitTicks(2);
                 context.runOnClient(client->check(nova.viewFeatures().infoBounds().x()==4,"editor undo restores original actual left margin without toggling HUD"));
                 System.out.println("UNKNOWN_NOVA_HUD_LAYOUT_WORLD_PASS: actual world navigation/editor center/undo, live shared card render bounds, preserves active World Info and disabled telemetry; no auto-save/physical/pixel acceptance");
-                testWaypoints();testWaypointExchange();testWaypointManagement();testWaypointTools();
+                testWaypoints();testWaypointExchange();testWaypointManagement();testWaypointTools();testWaypointGeometry();
                 context.takeScreenshot("nova-world-info-hud");
                 context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitTicks(2);
                 int hiddenFrames=context.computeOnClient(client->nova.viewFeatures().hudFrames());context.waitTicks(4);
@@ -2354,6 +2408,8 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 var oldWaypointContext=context.computeOnClient(client->nova.waypointFeatures().context());
                 var oldWaypointTools=context.computeOnClient(client->new WaypointToolsScreen(null,nova.waypointFeatures(),nova.waypointFeatures().book().points().getFirst()));
                 var oldWaypointDerivedReview=context.computeOnClient(client->{var service=nova.waypointFeatures();return ValueReviewScreen.waypointDerivation(null,service,service.context(),dev.unknownnova.core.features.combined.WaypointDerivations.copy(service.book(),service.book().points().getFirst().id(),"Old world copy"));});
+                var oldGeometryForm=context.computeOnClient(client->new WaypointGeometryScreen(null,nova.waypointFeatures(),nova.waypointFeatures().book().points().getFirst(),dev.unknownnova.core.features.combined.WaypointGeometry.Kind.GRID));
+                var oldGeometryReview=context.computeOnClient(client->{var service=nova.waypointFeatures();return ValueReviewScreen.waypointGeometry(null,service,service.context(),dev.unknownnova.core.features.combined.WaypointGeometry.prepare(service.book(),dev.unknownnova.core.features.combined.WaypointGeometry.Kind.GRID,service.book().points().getFirst().id(),null,"Old geometry copy",0,0,16,null));});
                 var oldWaypointEditor=context.computeOnClient(client->WaypointEntryScreen.edit(null,nova.waypointFeatures(),nova.waypointFeatures().book().points().getFirst()));
                 var capturedFund=context.computeOnClient(client->nova.waypointFeatures().observe("Alter Fund",-1.2,64.1,2.9));
                 enable("time-changer");context.waitFor(client->nova.timeFeatures().cached());
@@ -2383,6 +2439,8 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     check(client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Prüfen")).noneMatch(b->b.active),"old-world observed coordinates cannot be prepared after dimension replacement");
                     check(!waypointConfirmUnsafe(client),"old-world observed confirmation remains unavailable");
                 });
+                context.setScreen(()->oldGeometryForm);context.runOnClient(client->check(!valueButton(client.gui.screen(),"Geometrie prüfen").active,"actual dimension replacement invalidates old geometry form"));
+                context.setScreen(()->oldGeometryReview);context.runOnClient(client->{var old=valueButton(client.gui.screen(),"Geometriepunkt anhängen");clickSessionButton(old);check(!old.active && nova.waypointFeatures().book().points().size()==1,"actual dimension replacement rejects captured geometry append while keeping PLAY points");});
                 context.setScreen(()->oldWaypointEditor);
                 context.runOnClient(client->{check(!nova.waypointFeatures().accepts(oldWaypointContext),"actual dimension transition invalidates waypoint management context while retaining book");check(!valueButton(client.gui.screen(),"Prüfen").active && !valueButton(client.gui.screen(),"Bestätigen").active,"old-world waypoint editor cannot prepare or commit after actual dimension replacement");});
                 context.setScreen(()->oldWaypointTools);

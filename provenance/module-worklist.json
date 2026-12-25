@@ -552,5 +552,22 @@
     "known_additive_fields": 127,
     "validation": "Completedd658731 /51818017131SUCCESS, all11 selected jobs/no skips: Combined190495/Profile2249, both target builds/JAR bounds, each90screens x30frames/1422world assertions, both standalone distribution and native production-world/network-isolated offline paths. Local186/155/53PASS. See provenance/adventure-tools.json.",
     "whole_project_percentage": "Not measured: full remaining feature/mode and release-acceptance denominator not inventoried;37 modules are often partial, not37 percent."
+  },
+  "waypoint_geometry": {
+    "tools": [
+      "measure",
+      "midpoint",
+      "radial",
+      "grid",
+      "box",
+      "projection"
+    ],
+    "new_profile_setting_keys": [],
+    "ram_points": 64,
+    "canonical_module_count": 37,
+    "hud_cards": 24,
+    "known_additive_fields": 127,
+    "validation": "All six implemented before combined testing; validation pending. See unknown-nova/WAYPOINT-GEOMETRY.md.",
+    "scope": "Manual bounded coordinate arithmetic only; same-dimension explicit references; frozen read-only or one-shot reviewed append, never source/target/gameplay changes or terrain scans."
   }
 }

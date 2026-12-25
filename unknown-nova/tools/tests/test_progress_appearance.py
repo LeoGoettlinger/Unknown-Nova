@@ -45,7 +45,7 @@ class ProgressAppearanceContracts(unittest.TestCase):
         self.assertIn('scale ABA invalidates deferred geometry',(ROOT/'core/src/test/java/dev/unknownnova/core/MilestoneContracts.java').read_text())
     def test_native_and_real_world_probes_cover_controls_geometry_and_extraction(self):
         native=(ROOT/'fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['UNKNOWN_NOVA_PROGRESS_APPEARANCE_SCREEN_PASS','testProgressAppearance(client)','Dedicated preview scale ABA must cancel','Shared preview scale ABA must cancel','TimerHud.lastStyle()','new ProgressScreen.Appearance(workspace,timers)','ninety themed screens']:
+        for token in ['UNKNOWN_NOVA_PROGRESS_APPEARANCE_SCREEN_PASS','testProgressAppearance(client)','Dedicated preview scale ABA must cancel','Shared preview scale ABA must cancel','TimerHud.lastStyle()','new ProgressScreen.Appearance(workspace,timers)','one hundred three themed screens']:
             self.assertIn(token,native)
         world=(ROOT/'fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['UNKNOWN_NOVA_PROGRESS_APPEARANCE_WORLD_PASS','testProgressAppearance();','expected.equals(TimerHud.lastStyle())','nova-progress-style-preview-','nova-progress-style-layout-','appearance leaves manual counters, module and countdown state unchanged']:

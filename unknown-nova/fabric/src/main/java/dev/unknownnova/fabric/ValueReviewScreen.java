@@ -114,6 +114,11 @@ final class ValueReviewScreen extends Screen {
         rows.add("Explizite Liste, aktuelle Profilbeobachtungen, Scanner und Modulstatus bleiben unverändert. Neue Ereignisse verwerfen diese Freigabe. Keine Datei oder Zwischenablage.");
         return new ValueReviewScreen(back,"Nova · Profilverlauf leeren",rows,"Nur erfassten RAM-Verlauf leeren · kein Undo","Profilverlauf leeren",plan::current,()->true,()->watch.clearHistory(plan)?"Profilverlauf geleert · Liste und Beobachtungen bleiben":"Verlauf geändert · erneut prüfen");
     }
+    static ValueReviewScreen waypointGeometry(Screen back,WaypointService service,WaypointService.Context context,dev.unknownnova.core.features.combined.WaypointGeometry.Plan plan){
+        if(plan.result().isEmpty())return new ValueReviewScreen(back,"Nova · Geometrieergebnis",plan.lines(),"Erfasste Koordinaten · nur lesen · kein Export",null,()->true,()->false,null);
+        return new ValueReviewScreen(back,"Nova · Geometriekopie prüfen",plan.lines(),"Erfasste Quelle und Ergebnis · separat bestätigen","Geometriepunkt anhängen",
+            ()->service.accepts(context) && plan.current(),()->service.accepts(context),()->plan.apply()?"Geometriepunkt angehängt · Originale/Ziel bleiben":"Quelle/Liste geändert · nichts angehängt");
+    }
     static ValueReviewScreen waypointDerivation(Screen back,WaypointService service,WaypointService.Context context,dev.unknownnova.core.features.combined.WaypointDerivations.Plan plan){
         var before=plan.source();var after=plan.result();var rows=new ArrayList<String>();
         rows.add("Aktion: "+switch(plan.kind()){case COPY->"Neue identische Koordinatenkopie";case OFFSET->"Neue versetzte Koordinatenkopie";case DIMENSION->"Neue Overworld/Nether-Koordinatenkopie";});

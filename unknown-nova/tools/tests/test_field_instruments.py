@@ -39,7 +39,7 @@ class FieldContracts(unittest.TestCase):
         combined=(CORE/'test/java/dev/unknownnova/core/CombinedContracts.java').read_text();self.assertIn('fieldRules();',combined.split('public static void main(',1)[1])
         profiles=(CORE/'test/java/dev/unknownnova/core/ProfileContracts.java').read_text();self.assertIn('fieldModuleUpgrade(temp);',profiles.split('public static void main(',1)[1])
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['UNKNOWN_NOVA_FIELD_SCREEN_PASS','testFieldModulesNoWorld(client)','phase>=65 && phase<=70','ninety themed screens','Field explicit31-field upgrade','HudLayoutScreen.IDS.size()+" sample cards']:
+        for token in ['UNKNOWN_NOVA_FIELD_SCREEN_PASS','testFieldModulesNoWorld(client)','phase>=65 && phase<=70','one hundred three themed screens','Field explicit31-field upgrade','HudLayoutScreen.IDS.size()+" sample cards']:
             self.assertIn(token,native)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['UNKNOWN_NOVA_FIELD_WORLD_PASS','testFieldHudModules();','field-server-fixture-glide-observation','internal same-type move is not an inventory delta','all six field instruments produce zero inventory clicks','actual PLAY disconnect disables/clears field instrument']:
