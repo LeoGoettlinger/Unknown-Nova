@@ -78,3 +78,13 @@ Quelltests sind kein Java-/Spielnachweis. Keine lokale Java25-/Minecraft-
 Installation, keine zusätzliche Volltext-/Screenshot-Pixelinspektion, keine
 physische Eingabe-/Fokus-/GPU-/DPI-/Cross-OS-/Releaseabnahme oder vollständige
 Projektfertigstellung.
+
+### Separater Launcher-Folgenachweis
+
+Der damalige HTTP403-Lauf bleibt FAILURE. Mit unveränderter Client-/Core-/
+Weltfixture und neuem offiziellen Java-Katalog besteht Lauf
+[51760024041](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51760024041)
+auf `b06e73cf380eb596d9f909f38888f3df95d2a999`: beide echten Linux-Launcher-
+Produktionswelt-/netzwerkisolierten Offline-Neustartpfade sowie beide
+Distributionen PASS. Keine neue Standalone-Screensumme aus übersprungenen Jobs.
+[Getrennte genaue Belege](../provenance/launcher-java-catalog.json).

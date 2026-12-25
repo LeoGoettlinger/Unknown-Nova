@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "implemented-validation-in-progress",
+  "status": "validated-scoped-distribution-world-and-native-matrix",
   "features": [
     "One official stable Temurin25 release lookup or explicit exact tag",
     "Exact deterministic five-platform HotSpot JRE selection",
@@ -26,11 +26,12 @@
     "request_timeout_seconds": 120,
     "total_attempts_max": 3,
     "retry_delay_seconds_max": 5,
-    "redirects_max": 5
+    "redirects_max": 5,
+    "json_nesting_max": 64
   },
   "local_live_metadata_probe": {
     "result": "PASS",
-    "scope": "Final production HTTPS transport rerun: one actual official metadata lookup and all five digest-pinned packages. No runtime archive/JVM/game.",
+    "scope": "Final transport metadata-only probe passed with five GitHub SHA-256 digests; no local JVM/archive/game. Subsequent pre-parse64 bound is covered by unit/CI tests and real descriptor creation.",
     "release": {
       "api_url": "https://api.github.com/repos/adoptium/temurin25-binaries/releases/450461579",
       "html_url": "https://github.com/adoptium/temurin25-binaries/releases/tag/jdk-25.0.5.1%2B2",
@@ -67,16 +68,177 @@
     ]
   },
   "validation": {
-    "initial_targeted": "25 release-builder/170client-source/51CI-policy PASS after all six implemented.",
-    "first_full_launcher": "153 tests: one pre-existing obsolete literal matrix/core-command expectation failed; updated to test actual dual-target selection/full core runner, not removed.",
-    "final": "Local combined tests PASS; exact CI pending.",
-    "final_local": {
-      "launcher_python_total": 154,
-      "release_builder_subset": 26,
-      "client_source": 170,
-      "ci_policy": 51,
+    "local": {
       "result": "PASS",
-      "scope": "Net-free mocked/filesystem/selection checks, not launcher/JVM/game execution."
+      "launcher_python_total": 155,
+      "release_builder_subset": 27,
+      "client_source": 170,
+      "ci_policy": 53,
+      "ui_node": 153,
+      "ui_build": "PASS",
+      "npm_audit": "0 vulnerabilities at moderate-or-higher gate (all severity counts0)",
+      "scope": "Mocked/filesystem/selection/DOM checks and UI build. Separate live Java metadata-only lookup; not a local runtime or game launch."
+    },
+    "foundation": {
+      "run": 51760024041,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51760024041",
+      "head": "b06e73cf380eb596d9f909f38888f3df95d2a999",
+      "result": "SUCCESS",
+      "selected_success_jobs": 8,
+      "skipped": [
+        "core",
+        "runtime-smoke"
+      ],
+      "jobs": [
+        {
+          "id": 160012815429,
+          "name": "impact",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160012897430,
+          "name": "source-checks",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160012970664,
+          "name": "fabric (26.3)",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160012970699,
+          "name": "fabric (26.2)",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160012972554,
+          "name": "core",
+          "result": "SKIPPED"
+        },
+        {
+          "id": 160013371125,
+          "name": "distribution-smoke (26.3)",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160013371207,
+          "name": "launcher-world (26.2)",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160013371216,
+          "name": "launcher-world (26.3)",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160013371222,
+          "name": "distribution-smoke (26.2)",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160013372938,
+          "name": "runtime-smoke",
+          "result": "SKIPPED"
+        }
+      ],
+      "scope": "Both real default client builds and verifiers, both distribution real installer/profile/offline probe restarts, both native launcher install/managed Java25/production singleplayer world and updated-descriptor no-external-interface actual restart paths PASS. Core and separate standalone runtime intentionally skipped; no new60-screen/1273 assertion claim for these skips."
+    },
+    "native_matrix": {
+      "run": 51760798007,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51760798007",
+      "head": "5d01849cdc938a2c99bd732f1ed54b4d15c0a187",
+      "result": "SUCCESS",
+      "selected_success_jobs": 4,
+      "skipped": [
+        "ui",
+        "target-feasibility"
+      ],
+      "jobs": [
+        {
+          "id": 160015415676,
+          "name": "impact",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160015469130,
+          "name": "launcher (macos-latest)",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160015469152,
+          "name": "launcher (windows-latest)",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160015469165,
+          "name": "launcher (ubuntu-24.04)",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160015470739,
+          "name": "target-feasibility",
+          "result": "SKIPPED"
+        },
+        {
+          "id": 160015471752,
+          "name": "ui",
+          "result": "SKIPPED"
+        }
+      ],
+      "scope": "All three actual native jobs pass: unchanged Rust/core/predicate checks, audit+Node/Python tests, UI/native builds, platform-specific native smoke and debug installer/Modrinth/version/collection paths as selected. Not account/physical input/GPU/signing/publication acceptance. Standalone ui and target-feasibility jobs intentionally skip; native jobs include UI tests/build."
+    },
+    "resolved_release": {
+      "tag": "jdk-25.0.5.1+2",
+      "id": 450461579,
+      "lock_sha256": "2350e37b05b9a69678933c389f02dfa7e9638a9b5892b0ed04713a479a9b56c3",
+      "marker": "JAVA_CATALOG_RESOLVED: official jdk-25.0.5.1+2 id=450461579; five exact JRE platforms; lock SHA-256=2350e37b05b9a69678933c389f02dfa7e9638a9b5892b0ed04713a479a9b56c3; metadata only, no publication",
+      "read_in_all_jobs": [
+        160013371125,
+        160013371222,
+        160013371207,
+        160013371216
+      ],
+      "scope": "Full catalog resolution notice read from all four distribution/launcher job annotations. Named production-world/offline steps separately inspected; no full-log/archive/pixel inspection claimed."
+    },
+    "unchanged_at_dependency_fix": {
+      "launcher/tools/build-release.py": "e4433c5b1a8bb58c3ed3579de01cb470595c58f5",
+      "launcher/tools/temurin_catalog.py": "a535e0dcdaeea737d5832dde378a853b81eea708",
+      "unknown-nova/core": "42ebc95c95522227c073a69097d7b2c075131f17",
+      "unknown-nova/fabric/src/main": "bfbfd255389fa3daca059d54d5372494e139b500",
+      "unknown-nova/fabric/src/worldSmoke": "a01501f5da815446a7f0d88d40d72a27b3810e41"
+    },
+    "first_failures": [
+      {
+        "run": 51759233787,
+        "head": "b49753c701034eeff8bfb7e151963e546b3e7d30",
+        "result": "FAILURE",
+        "scope": "Source tests stopped builds/distribution/game consumers; no downstream acceptance. Available annotations initially lacked failing test details."
+      },
+      {
+        "run": 51759851163,
+        "head": "86fa66bff424cd5c2053b238931752c274154487",
+        "result": "FAILURE",
+        "scope": "Bounded Python diagnostics exposed test expecting1100 nesting to raise; Python3.12 parser differs from local3.11. Fixed with explicit64-depth pre-parse bound and exact64/65/string-escape tests, not by weakening/deleting rejection."
+      },
+      {
+        "run": 51760024020,
+        "head": "b06e73cf380eb596d9f909f38888f3df95d2a999",
+        "result": "CANCELLED",
+        "scope": "Overall cancelled on superseding fix after Linux/macOS failed combined UI/release-test step; Windows cancelled. Local exact-command reproduction identified npm audit high-severity parse5 dependency before Node/Python tests; patched dependency and kept audit gate. Not counted green."
+      }
+    ],
+    "security_dependency": {
+      "advisory": "https://github.com/advisories/GHSA-wp8c-jm64-5g84",
+      "jsdom": "27.0.1 (pinned devDependency)",
+      "parse5": "8.1.1 (lock)",
+      "scope": "DOM test dependency, no UI source or production trust change. Both npm and existing Yarn locks updated; no npm audit suppression. Dependency manifest changes now correctly select coupled native matrix."
+    },
+    "diagnostics": "Standard unittest discovery/verbosity retained; at most10 failed tests,12000 chars each/3000 chunks escaped for GitHub annotations, same nonzero test exit. No environment/credential dump. Diagnostic-runner tests included in policy suite.",
+    "prior_native_first": {
+      "run": 51759233778,
+      "head": "b49753c701034eeff8bfb7e151963e546b3e7d30",
+      "result": "CANCELLED",
+      "scope": "Linux/macOS combined UI/release-test step failed; superseded Windows job cancelled. No native acceptance from this run."
     }
   },
   "limitations": [
@@ -84,5 +246,9 @@
     "No JRE download/execution by catalog resolution. Actual archive hash is checked later by existing managed runtime.",
     "No crash-durable ACID or hostile parent-directory replacement sandbox; killed processes may leave incomplete output without a valid descriptor.",
     "No physical input/GPU/account/signing/publication/full-release acceptance."
-  ]
+  ],
+  "implementation_commit": "b49753c701034eeff8bfb7e151963e546b3e7d30",
+  "depth_fix_commit": "b06e73cf380eb596d9f909f38888f3df95d2a999",
+  "dependency_fix_commit": "5d01849cdc938a2c99bd732f1ed54b4d15c0a187",
+  "inspection": "Exact run heads/status/all jobs and named production-world/offline restart/distribution steps read. Four full official Java resolution notices read. Three native jobs and named audit/tests/build/native/debug-packaging/collection step states inspected. No extra full-log, downloaded evidence archive, physical input or screenshot pixel inspection claimed."
 }

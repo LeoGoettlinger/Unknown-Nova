@@ -31,7 +31,7 @@ request, TLS downgrade, arbitrary mirror or ignored checksum.
    requests only**. Same inputs produce byte-identical fixture bundles with a
    tag lookup or lock replay. The report binds client, descriptor and lock bytes;
    no timestamp, local path, account or machine data is included.
-5. **Bounded transport.** JSON4MiB, sidecar4KiB, managed artifacts128MiB (JSON
+5. **Bounded transport.** JSON4MiB/64 nesting levels, sidecar4KiB, managed artifacts128MiB (JSON
    artifacts4MiB), request timeout120s, at most three attempts for429/selected5xx
    and transport/timeouts, delay at most5s. Denials such as401/403/404, invalid
    metadata and integrity failures are not retried. At most five redirects,
@@ -81,18 +81,67 @@ schema2 still has exactly four managed files. Lock/report are build-only evidenc
 uploaded by the disposable distribution/launcher-world CI jobs. Nothing here
 publishes a release, changes client modules/profiles or authorizes a user Java home.
 
-## Validation status
+## Executed validation and corrections
 
-All six changes preceded the combined tests. Initial combined targeted checks:
-25 builder,170 client-source and51 CI-policy tests PASS; subsequent full153-test
-launcher suite found a pre-existing hardcoded-matrix/core-command expectation.
-That test now verifies actual dynamic dual-target selection and the existing
-full core runner instead of requiring obsolete workflow text. HTTPS redirect
-coverage was then added. Final local/CI evidence is **pending**; a local live
-metadata-only probe resolved all five official digest-pinned packages without
-fetching a runtime archive or launching a JVM/game.
+- **155 launcher-Python tests (27 builder),170 client-source and53 CI-policy
+  tests PASS**, combined after all six features.153 Node tests, UI build and
+  audit (all severity counts0) also pass locally. Fixtures cover exact platforms,
+  mixed/missing/duplicate/wrong-source packages, SHA-256/sidecar failures, lock
+  replay byte identity on both targets, transport/retry/redirect bounds and
+  publication failures/collisions/user-file retention. Symlink tests may skip
+  where the OS does not grant symlink privilege; no physical-OS proof is inferred.
+- Local live official metadata-only probe resolved five digest-pinned packages;
+  no runtime archive or JVM was downloaded/executed by that probe.
+- **[51760024041](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51760024041)
+  SUCCESS**, exact `b06e73cf380eb596d9f909f38888f3df95d2a999`, all8selected jobs:
+  both26.2/26.3 default builds/verifiers, actual installer/profile/offline probe
+  paths and both Linux native launcher→managed Java25→production singleplayer
+  worlds, followed by updated-descriptor actual restarts without an external
+  network interface. Both descriptor-preparation steps now pass. Core and
+  separate standalone runtime intentionally skip: no new core/screen/world
+  assertion totals are invented for those skipped jobs.
+- Four full `JAVA_CATALOG_RESOLVED` notices read in the distribution/launcher
+  annotations: official release `jdk-25.0.5.1+2`, ID450461579, identical lock hash
+  `2350e37b05b9a69678933c389f02dfa7e9638a9b5892b0ed04713a479a9b56c3`.
+  Named actual production-world/offline steps read separately. No extra full-log,
+  archive-content or screenshot-pixel inspection claimed.
+- Separate native matrix on dependency fix `5d01849cdc938a2c99bd732f1ed54b4d15c0a187`,
+  [51760798007](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51760798007):
+  **SUCCESS, all4selected jobs (impact + three native platforms)**. Windows,
+  macOS and Linux each pass audit/Node/Python tests, UI/native builds and their
+  applicable native/debug-installer/Modrinth/version/collection smoke steps.
+  Separate ui/target-feasibility jobs skip intentionally; no physical/GPU/account
+  or signing/release claim. Builder/client/core/world trees are unchanged from
+  the exact launcher-world run above, not assumed from a different client.
 
-Exact scoped results will be recorded in
+### Failed attempts remain failed attempts
+
+First local full launcher suite exposed a stale test requiring hardcoded CI
+matrix/core-command text. It now verifies actual dynamic dual-target selection
+and the full core runner. No product gate was removed.
+
+Initial CI51759233787 stopped at source tests. Bounded, escaped Python-failure
+annotations in51759851163 exposed a genuine portability issue: Python3.12's
+JSON parser accepted1100 levels where local3.11 raised. Production code now
+checks **64** explicitly before parsing, with exact64/65 and quoted/escaped-
+bracket tests. The test was not weakened. At most10 failure annotations with
+12000 chars each (3000-char chunks) preserve normal unittest output/exit status;
+no environment or credentials are dumped.
+
+The broad native workflow51760024020 ended **CANCELLED** on supersession:
+Linux/macOS had failed the combined UI/release-test step; Windows was cancelled.
+Earlier native51759233778 ended the same way. Neither is counted green.
+Local reproduction of the exact command sequence found the unchanged npm audit
+gate rejecting two high findings from the DOM-test dependency chain:
+[GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84).
+Reviewed Dev-jsdom27.0.1 selects patched parse58.1.1; npm and existing Yarn locks
+are updated,153 DOM/UI tests and build pass and audit reports0. Audit is not
+suppressed. Dependency manifests correctly select the coupled native matrix.
+No UI source or client/core/world fixture changed in that dependency fix; exact
+unchanged builder/client subtree identities are recorded in the JSON proof.
+
+Previous HTTP403 fixture runs remain historical failures, not retroactively
+green. Their launcher blocker has new separate evidence above. Exact commits,
+jobs, notices, failed attempts and scopes:
 [`provenance/launcher-java-catalog.json`](../provenance/launcher-java-catalog.json).
-Historical standalone UI/world successes are not new execution of those paths.
 No physical-input/GPU/account/signing/publication/full-release acceptance.

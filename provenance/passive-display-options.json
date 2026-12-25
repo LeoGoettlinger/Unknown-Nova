@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "implemented-standalone-validated-launcher-blocked-external-http403",
+  "status": "standalone-validated-and-launcher-follow-up-validated",
   "new_features": [
     "Own-health inclusive percentage warning",
     "Received effect category filtering before existing sort/limit",
@@ -132,5 +132,13 @@
     "Chunk world fixture uses actual own current coordinates, not a negative-coordinate teleport; pure contracts cover negative/extreme inputs."
   ],
   "implementation_commit": "d985d390371862e98454d01913d7a2eff7fc57c4",
-  "fixture_and_diagnostics_commit": "924a8d7541977b5fd6a4bb578af39153b8a508ca"
+  "fixture_and_diagnostics_commit": "924a8d7541977b5fd6a4bb578af39153b8a508ca",
+  "original_recorded_status": "implemented-standalone-validated-launcher-blocked-external-http403",
+  "launcher_follow_up": {
+    "run": 51760024041,
+    "head": "b06e73cf380eb596d9f909f38888f3df95d2a999",
+    "result": "SUCCESS",
+    "scope": "Both actual Linux production-world/offline restart paths pass after official metadata resolver. Original51681422859 remains FAILURE; not relabeled. Client main/core/world fixture trees unchanged, see follow-up proof.",
+    "proof": "launcher-java-catalog.json"
+  }
 }

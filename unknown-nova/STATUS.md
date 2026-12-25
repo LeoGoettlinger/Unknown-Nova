@@ -9,10 +9,27 @@ begrenzter HTTPS-/Retry-Pfad und stagingbasierte No-Clobber-Bundle-Erstellung.
 Schema2/vier verwaltete Dateien, Runtime-Prüfungen,25 Clientmodule/65 additive
 Profilfelder bleiben unverändert. Keine Veröffentlichung oder Fremddatenlöschung.
 
-**Kombinierte lokale/CI-Abnahme dieses Blocks läuft.** Historische HTTP403-
-Fehlläufe bleiben historische Fehlbelege; eine Codeänderung ist noch kein neuer
-Launcher-/Offline-Spielnachweis. [Bedienung/Grenzen](../launcher/JAVA-CATALOG.md) ·
-[Neue Belege](../provenance/launcher-java-catalog.json). Gesamt-/Releaseabnahme bleibt offen.
+**Java-Metadatenblocker in echten Pfaden behoben:**
+[51760024041](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51760024041)
+auf `b06e73cf380eb596d9f909f38888f3df95d2a999` **SUCCESS, alle acht ausgewählten
+Jobs**: beide26.2/26.3-Standardbuilds/JAR-Grenzen, beide echten Distributions-
+Installer-/Offline-Probes sowie beide Linux-Launcher→Produktionswelt-/netzwerk-
+isolierten Offline-Neustartpfade PASS. Vier neue Katalogmarker gelesen:
+ein offizieller Release und identischer Lockhash. Core/separate Standalone-
+Runtime absichtlich SKIP, keine neuen60-Screen-/1.273-Welt-Zahlen daraus.
+
+Lokale **155 Launcher-Python (davon27 Builder),170 Client-Quell-/53 CI-Auswahl-
+und153 Node-Tests**, UI-Build und Audit mit0 Findings PASS. CI deckte einen
+Python-Recursion-Unterschied auf: jetzt explizite64er-Nestinggrenze vor Parsing.
+Zusätzliche Auditkorrektur: Dev-jsdom27.0.1/parse58.1.1, Gate nicht abgesenkt.
+**Separate Drei-OS-Matrix ebenfalls SUCCESS:**
+[51760798007](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51760798007)
+auf `5d01849cdc938a2c99bd732f1ed54b4d15c0a187`: alle vier ausgewählten Jobs,
+inklusive Windows/macOS/Linux-Audit-/Test-/Native-/Debug-Paketpfaden PASS.
+Builder-/Client-/Weltfixture-Quellbytes gegenüber dem Weltlauf unverändert; getrennte
+Commits/Scopes dokumentiert. Frühe Fehl-/Abbruch-/Skip-Läufe bleiben solche. [Bedienung/Grenzen](../launcher/JAVA-CATALOG.md) ·
+[Exakte Teilbelege](../provenance/launcher-java-catalog.json). Gesamt-/Konto-/physische-/Signierungs-/Releaseabnahme
+bleibt offen.
 
 ---
 
