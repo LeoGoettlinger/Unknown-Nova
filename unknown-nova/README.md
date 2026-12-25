@@ -1,7 +1,9 @@
 > New implementation batch: six independently default-off/unbound passive
 > [adventure instruments](ADVENTURE-INSTRUMENTS.md): Item Counter, XP HUD,
 > Weather HUD, Mount HUD, Bow Charge and Movement Odometer. Current registry31,
-> layout18, additive profile keys89; combined runtime/build validation pending.
+> layout18, additive profile keys89. Both26.2/26.3 standalone builds/runtime
+> PASS (66 screens/1338 world assertions each); native launcher-world follow-up
+> remains running, not an overall green/release claim.
 > Older evidence below retains its original scope.
 
 # Aktueller Sechserblock: verlässlicher Java25-Katalog für den Launcher

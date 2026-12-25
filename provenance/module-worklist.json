@@ -483,6 +483,6 @@
     ],
     "new_profile_fields": 24,
     "additive_allowlist_total": 89,
-    "validation": "Implementation and executable fixtures added; combined validation pending. See unknown-nova/ADVENTURE-INSTRUMENTS.md for boundaries."
+    "validation": "Both26.2/26.3 default builds/JAR verifiers and standalone66-screen/1338-world-assertion jobs PASS at582d939, run51766858101. Four selected core suites passed at documented revisions. Native launcher-world OS-package follow-up still running, not overall green. See provenance/adventure-instruments.json."
   }
 }

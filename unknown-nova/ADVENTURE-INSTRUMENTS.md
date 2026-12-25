@@ -23,4 +23,14 @@ Profiles contain settings/favorites only: **24 explicitly allowlisted new keys**
 
 Combined deterministic JVM, source/package boundary, native screen and actual disposable-world fixtures accompany the implementation. The world fixture sets up its own inventory/platform/weather/XP/pig, holds/releases normal Vanilla input synthetically, compares live observations, checks read caps, drawing suppression and disconnect cleanup, and restores the profile. Fixture-only server commands/input are not production module behavior.
 
-**Runtime/build validation pending for this batch.** No physical keyboard, account, hardware GPU, external-server, projectile damage, natural travel-statistic, release signing or publication acceptance is implied. Historical25-module/60-screen evidence does not validate these six additions.
+**Both26.2 and26.3 standalone builds and runtime jobs passed** in [51766858101](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51766858101), exact fixture revision `582d9395078bd36365735f4a2c708c24d2066d23`: default JAR boundary verification within unchanged320 entries, **66 screens ×30 extracted frames and1338 disposable-world assertions per target**, including the new adventure screen/world markers. Both exact-target job results and markers were read. Production core/Fabric-main trees are unchanged from `a12dd58`.
+
+Four relevant JVM suites passed across two exact revisions: Combined159060 and Profile2130 on `fcd3490`; View219681, Milestone274248 and Profile2130 on `a12dd58`. These were selected suites, **not a fresh all-ten-suite core check**. Adventure rules/profile implementation and their executable contract inputs are unchanged from the earlier successful core run. Final fixture-only run intentionally skips core/distribution.
+
+Local combined validation: **174 client-source,155 launcher-Python and53 CI-policy tests PASS**. These are source/fixture checks, not substitute game execution.
+
+**Native launcher-to-world follow-up is still running in OS-package prerequisites; the overall final workflow is not yet green.** It is not included in the standalone success claim. Earlier overall failures remain recorded:16-card editor capacity (`51765135002`), a stale17-anchor rejection fixture (`51765747645`), and multi-rider syntax in the disposable `/ride` fixture (`51765880175`). The production capacity and exact overflow tests were corrected; the last fixture now uses `@a[limit=1]`. No failed run was relabeled successful.
+
+Exact jobs, source continuity and pending scope: [provenance/adventure-instruments.json](../provenance/adventure-instruments.json).
+
+No physical keyboard, account, hardware GPU, external-server, projectile damage, natural travel-statistic, release signing or publication acceptance is implied. Historical25-module/60-screen evidence does not validate these six additions.

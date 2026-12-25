@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "status": "standalone-validated-launcher-follow-up-pending",
+  "canonical_modules": 31,
+  "editor_cards": 18,
+  "new_canonical_ids": [
+    "item-counter",
+    "experience-hud",
+    "weather-hud",
+    "mount-hud",
+    "bow-charge",
+    "movement-odometer"
+  ],
+  "new_profile_fields": 24,
+  "known_additive_fields": 89,
+  "defaults": "All six disabled and unbound; settings/favorites only in profiles; new favorites built-in false. No auto-import/apply/activation.",
+  "implementation_commit": "fcd3490493457bed16f094cef838aa1968d80d0a",
+  "production_commit": "a12dd584f0642d2d5a572cae0ed1d7e322d9581a",
+  "fixture_commit": "582d9395078bd36365735f4a2c708c24d2066d23",
+  "production_trees": {
+    "core_main_java": "cee44465c4a88cf0df284eb63486bfac778edf37",
+    "fabric_main": "3a172dedf328a6913907a96a5217846fd4d687e4"
+  },
+  "limits": {
+    "jar_entries_unchanged": 320,
+    "hud_editor_cards": 18,
+    "magnetic_other_cards": 17,
+    "undo_entries_unchanged": 64,
+    "own_item_reads_per_active_tick": 37,
+    "item_main_slots": 36,
+    "odometer_max_axis_blocks": 1000000000,
+    "odometer_max_interval_blocks_default": 8
+  },
+  "validation": {
+    "local": {
+      "source_tests": 174,
+      "launcher_python_tests": 155,
+      "ci_policy_tests": 53,
+      "result": "PASS",
+      "scope": "Combined after all six implementations; source/package fixtures are not Java/game proof."
+    },
+    "combined_and_profile": {
+      "run": 51765135002,
+      "commit": "fcd3490493457bed16f094cef838aa1968d80d0a",
+      "job": 160029440327,
+      "job_result": "SUCCESS",
+      "overall_result": "FAILURE",
+      "combined_assertions": 159060,
+      "profile_assertions": 2130,
+      "scope": "Only CombinedContracts and ProfileContracts selected. Overall run failed at old16-card production editor capacity in native and launcher-world paths; not all green."
+    },
+    "layout_and_profile": {
+      "run": 51765880175,
+      "commit": "a12dd584f0642d2d5a572cae0ed1d7e322d9581a",
+      "job": 160031689214,
+      "job_result": "SUCCESS",
+      "overall_result": "FAILURE",
+      "view_assertions": 219681,
+      "milestone_assertions": 274248,
+      "profile_assertions": 2130,
+      "scope": "Three selected suites; both target builds/default JAR verifiers and both31-module66-screen native smokes passed, but both new standalone worlds failed due fixture rider selector, not a successful overall run."
+    },
+    "final_runtime": {
+      "run": 51766858101,
+      "commit": "582d9395078bd36365735f4a2c708c24d2066d23",
+      "result": "IN_PROGRESS",
+      "scope": "Both exact-target default builds/JAR verifiers and both real31-module/66-screen/1338-assertion standalone runtime jobs SUCCESS; native launcher-world still running. Core/distribution intentionally skipped, not executed.",
+      "standalone_result": "SUCCESS",
+      "standalone_jobs": {
+        "26.2": 160035320039,
+        "26.3": 160035319841
+      },
+      "build_jobs": {
+        "26.2": 160034923831,
+        "26.3": 160034924030
+      },
+      "assertions_per_world": 1338,
+      "native_screens_per_target": 66,
+      "frames_per_native_screen": 30,
+      "markers_read": [
+        "UNKNOWN_NOVA_ADVENTURE_SCREEN_PASS",
+        "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS",
+        "UNKNOWN_NOVA_ADVENTURE_WORLD_PASS",
+        "UNKNOWN_NOVA_WORLD_SMOKE_PASS"
+      ],
+      "launcher_world_jobs": {
+        "26.2": 160035319912,
+        "26.3": 160035319979
+      },
+      "launcher_world_result": "PENDING"
+    }
+  },
+  "retained_failures": [
+    {
+      "run": 51765135002,
+      "cause": "Production HUD editor16-card limit rejected new18-card registration; corrected exact18 cards/17 other anchors with finite over-limit JVM tests."
+    },
+    {
+      "run": 51765747645,
+      "commit": "d16e0b4337e5f7d85cfa9c3514d2038d1aae9ee8",
+      "result": "FAILURE",
+      "cause": "Old JVM fixture still expected17 magnetic anchors to be rejected. Corrected overflow to18 and added unique18/19 card boundary fixtures; later green core did not retroactively relabel this run."
+    },
+    {
+      "run": 51765880175,
+      "cause": "Fixture ride @a permits multiple riders syntactically; Vanilla /ride requires one. Both screen suites passed, both worlds failed before mount/bow validation. Fixed explicit @a[limit=1] and diagnostic substages."
+    }
+  ],
+  "not_proven": [
+    "Physical input or hardware GPU acceptance",
+    "External-server compatibility or authoritative timing",
+    "Projectile damage/accuracy or automated gameplay",
+    "Natural step count or official travel statistics",
+    "Release signing/publication or full project acceptance"
+  ],
+  "documentation": "unknown-nova/ADVENTURE-INSTRUMENTS.md",
+  "source_continuity": {
+    "production_trees_identical_a12dd58_to_582d939": true,
+    "adventure_rules_profile_and_contract_inputs_identical_fcd3490_to_582d939": true,
+    "other_six_core_suites": "not newly executed",
+    "local_java_execution": "No local Java25; exact JVM/game evidence is CI, not Python tests.",
+    "artifact_download": "Arena network could not reach GitHub Actions blob storage; default JAR boundary claims come from the successful exact-target CI verifier steps, not a local artifact extraction."
+  }
+}

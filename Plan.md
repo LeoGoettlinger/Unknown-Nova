@@ -3,8 +3,12 @@
 Implemented Item Counter, XP HUD, Weather HUD, Mount HUD, Bow Charge and Movement
 Odometer as independent default-off/unbound modules. **31 canonical modules,
 18 HUD layout cards, 89 reviewed additive profile keys** (24 newly introduced).
-All six implementations are complete before combined testing; runtime/build
-validation is pending. No automation, new mixin or dependency was added.
+All six implementations preceded combined testing. Both26.2/26.3 standalone
+build/runtime jobs PASS:66 screens ×30 frames and1338 world assertions each,
+run51766858101 at582d939. Four selected JVM suites passed across the documented
+exact revisions; no all-core-suite claim. Native launcher-to-world jobs remain
+running in OS-package prerequisites; the overall workflow is not yet green.
+No automation, new mixin or dependency was added.
 [Behavior and limits](unknown-nova/ADVENTURE-INSTRUMENTS.md).
 Historical counts/results below refer to their own exact revisions, not this batch.
 

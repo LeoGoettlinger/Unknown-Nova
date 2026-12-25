@@ -1,8 +1,10 @@
 > **New client-module batch:** Item Counter, XP HUD, Weather HUD, Mount HUD,
 > Bow Charge and Movement Odometer are implemented, independently default-off
 > and unbound. Registry31 / HUD editor18 / explicit additive profile keys89.
-> [Behavior, limits and pending combined runtime validation](unknown-nova/ADVENTURE-INSTRUMENTS.md).
-> Historical results below retain their original25-module scope.
+> [Behavior, limits and exact validation](unknown-nova/ADVENTURE-INSTRUMENTS.md).
+> Both26.2/26.3 standalone builds/runtime PASS:66 screens and1338 world
+> assertions each. Native launcher-world follow-up is still running; no overall
+> green/release claim. Historical results below retain their original25-module scope.
 
 # Aktueller Sechserblock: verlässlicher Java25-Katalog für den Launcher
 
