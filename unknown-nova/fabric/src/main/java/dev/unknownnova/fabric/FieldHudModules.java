@@ -74,8 +74,8 @@ final class FieldHudModules {
                     result.addAll(FieldHudRules.target(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString(),distance,e instanceof LivingEntity living?(double)living.getHealth():null,e instanceof LivingEntity living?(double)living.getMaxHealth():null,targetHealth.value()));
                 }
                 case "held-cooldowns"->{
-                    heldReads=1;var main=p.getMainHandItem();if(!main.isEmpty()){double fraction=p.getCooldowns().getCooldownPercent(main,0f);result.add(FieldHudRules.cooldown("Haupthand",fraction));if(collect && Double.isFinite(fraction) && fraction>=0 && fraction<=1)sessions.cooldown(0,fraction);}else if(collect)sessions.cooldown(0,0);
-                    if(offhand.value()){heldReads++;var other=p.getOffhandItem();if(!other.isEmpty()){double fraction=p.getCooldowns().getCooldownPercent(other,0f);result.add(FieldHudRules.cooldown("Nebenhand",fraction));if(collect && Double.isFinite(fraction) && fraction>=0 && fraction<=1)sessions.cooldown(1,fraction);}else if(collect)sessions.cooldown(1,0);}
+                    heldReads=1;var main=p.getMainHandItem();if(!main.isEmpty()){double fraction=p.getCooldowns().getCooldownPercent(main,0f);result.add(FieldHudRules.cooldown("Haupthand",fraction));if(collect)sessions.cooldown(0,Double.isFinite(fraction) && fraction>=0 && fraction<=1?fraction:0);}else if(collect)sessions.cooldown(0,0);
+                    if(offhand.value()){heldReads++;var other=p.getOffhandItem();if(!other.isEmpty()){double fraction=p.getCooldowns().getCooldownPercent(other,0f);result.add(FieldHudRules.cooldown("Nebenhand",fraction));if(collect)sessions.cooldown(1,Double.isFinite(fraction) && fraction>=0 && fraction<=1?fraction:0);}else if(collect)sessions.cooldown(1,0);}
                     if(collect && !offhand.value())sessions.cooldown(1,0);
                     if(result.size()==1){clear();return;}result.add("Nur Clientsignal · keine Serverbereitschaft");
                 }

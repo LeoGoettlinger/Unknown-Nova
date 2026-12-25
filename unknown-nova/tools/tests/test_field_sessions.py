@@ -9,7 +9,7 @@ class FieldSessionContracts(unittest.TestCase):
     def test_six_opt_in_summaries_no_new_modules_or_actions(self):
         s=(FABRIC/'FieldHudModules.java').read_text()
         self.assertIn('Setting.flag("session-summary","Lokale Sitzungsstatistik sammeln",false)',s)
-        for token in ['summary.revision()','sessions.target(e,distance)','sessions.cooldown(0,fraction)','sessions.fall(!p.onGround()','sessions.glide(true','sessions.inventory(entry.getKey()','sessions.fishing(current','sessions.clear(definition.id())','sessions.gap(definition.id())']:
+        for token in ['summary.revision()','sessions.target(e,distance)','sessions.cooldown(0,Double.isFinite(fraction)','sessions.fall(!p.onGround()','sessions.glide(true','sessions.inventory(entry.getKey()','sessions.fishing(current','sessions.clear(definition.id())','sessions.gap(definition.id())']:
             self.assertIn(token,s)
         for token in ['.setDown(','.setItem(','.attack(','.useItem(','.send(','.setClipboard(','.getEntities(']:self.assertNotIn(token,s)
         data=json.loads((ROOT/'provenance/module-worklist.json').read_text());self.assertEqual(len(data['implemented_canonical_ids']),37)
