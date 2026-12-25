@@ -567,7 +567,7 @@
     "canonical_module_count": 37,
     "hud_cards": 24,
     "known_additive_fields": 127,
-    "validation": "All six implemented before combined testing; validation pending. See unknown-nova/WAYPOINT-GEOMETRY.md.",
+    "validation": "Completed26e8f20 /51836049502SUCCESS, all11 selected jobs/no skips: ViewContracts265623 (one affected JVM suite), both target builds/JAR bounds, each103screens x30frames/1481world assertions, standalone distribution and native production-world/offline paths. Local190/155/54PASS. See provenance/waypoint-geometry.json.",
     "scope": "Manual bounded coordinate arithmetic only; same-dimension explicit references; frozen read-only or one-shot reviewed append, never source/target/gameplay changes or terrain scans."
   }
 }

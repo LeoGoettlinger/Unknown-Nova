@@ -27,4 +27,17 @@ Reference rows, mode switches, input responders and prepare buttons are generati
 
 All six tools were implemented before combined checks. Added deterministic cardinal/negative-half/grid-idempotence/property/projection/large-volume/full-book/one-shot/ABA/ownership contracts, six native forms plus a bounded picker and six frozen review screens, and an actual-world six-tool workflow with paged reference choice, successful reviewed copies, invalid input/dimension rejection, state/target/profile/player/clipboard isolation and actual dimension-boundary invalidation.
 
-**Combined validation pending.** Prior adventure/field evidence retains its historical scope. No physical-input/hardware-GPU/external-server/account/signing/publication/full-project acceptance is claimed.
+**Combined validation passed** at exact `26e8f2054f805f03488c375878cfc1be45fcf15c`,
+[run51836049502](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51836049502):
+all11 selected jobs succeeded, no skips. The affected `ViewContracts` JVM suite
+passed265623 assertions (generated arithmetic/view cases, not gameplay scenarios;
+not all core suites). Both26.2 and26.3 built and passed103themed screens ×30frames
+and1481integrated-world assertions, distribution installer/probe checks, and native
+production install/update/world/network-isolated offline restart paths. Local
+combined suites:190client /155launcher /54CI-policy tests PASS. Exact jobs,
+observed marker text and limitations: `provenance/waypoint-geometry.json`. The
+earlier geometry-world marker is outside the retained annotation tail; its invoked
+workflow is covered by the successful world fixture, not independently retrieved
+marker evidence. Separate launcher run51836049471 was impact-only.
+
+Prior adventure/field evidence retains its historical scope. No physical-input/hardware-GPU/external-server/account/signing/publication/full-project acceptance is claimed.

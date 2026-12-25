@@ -1,0 +1,196 @@
+{
+  "schema": 1,
+  "date": "2026-12-05",
+  "scope": "Six manual session-waypoint geometry tools, implemented as one batch before combined testing. No new module/settings/scans/movement/export/persistence.",
+  "features": [
+    "Two-point XZ/XYZ/vertical/yaw measurement",
+    "Floor-rounded midpoint copy",
+    "Vanilla bearing-and-distance offset copy",
+    "Nearest global XZ grid copy with positive ties",
+    "Inclusive cuboid dimensions and exact BigInteger volume",
+    "Captured own-position distance to closed XZ segment with interpolated Y"
+  ],
+  "module_count": 37,
+  "hud_cards": 24,
+  "known_additive_profile_keys": 127,
+  "new_keys": [],
+  "local_checks": {
+    "client_source_python": 190,
+    "launcher_source_python": 155,
+    "ci_policy_python": 54
+  },
+  "combined_validation": {
+    "run": 51836049502,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51836049502",
+    "commit": "26e8f2054f805f03488c375878cfc1be45fcf15c",
+    "status": "completed",
+    "conclusion": "success",
+    "selected_jobs_passed": 11,
+    "skipped_jobs": 0,
+    "jobs": [
+      {
+        "id": 160255675697,
+        "name": "impact",
+        "conclusion": "success"
+      },
+      {
+        "id": 160255780010,
+        "name": "source-checks",
+        "conclusion": "success"
+      },
+      {
+        "id": 160255865292,
+        "name": "core",
+        "conclusion": "success"
+      },
+      {
+        "id": 160256144288,
+        "name": "fabric (26.2)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160256144305,
+        "name": "fabric (26.3)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160256488161,
+        "name": "launcher-world (26.2)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160256488181,
+        "name": "runtime-smoke (26.3)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160256488183,
+        "name": "distribution-smoke (26.3)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160256488220,
+        "name": "runtime-smoke (26.2)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160256488263,
+        "name": "distribution-smoke (26.2)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160256488267,
+        "name": "launcher-world (26.3)",
+        "conclusion": "success"
+      }
+    ],
+    "jvm": {
+      "ViewContracts": 265623,
+      "scope": "One affected executable JVM suite; generated arithmetic/view cases, not gameplay scenario count or all core suites."
+    },
+    "runtime": {
+      "26.2": {
+        "observed_markers": {
+          "UNKNOWN_NOVA_WAYPOINT_GEOMETRY_SCREEN_PASS": "six actual mode forms, frozen bounded reference picker, six wrapped result screens,320x240 field reachability and resized stale-mode rejection; synthetic arithmetic sources only, no-world append disabled, read-only results no action/export; each extracted30 frames, not physical input proof",
+          "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS": "actual thirty-seven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, one hundred three themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance",
+          "UNKNOWN_NOVA_WORLD_SMOKE_PASS": "1481 assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation plus actual Nether/return transitions, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance"
+        },
+        "world_geometry_scope": "testWaypointGeometry() is invoked by the successful world fixture; its earlier dedicated marker is outside the retained annotation tail. Do not treat that marker as independently retrieved.",
+        "native_screens": 103,
+        "frames_per_screen": 30,
+        "world_assertions": 1481
+      },
+      "26.3": {
+        "observed_markers": {
+          "UNKNOWN_NOVA_WAYPOINT_GEOMETRY_SCREEN_PASS": "six actual mode forms, frozen bounded reference picker, six wrapped result screens,320x240 field reachability and resized stale-mode rejection; synthetic arithmetic sources only, no-world append disabled, read-only results no action/export; each extracted30 frames, not physical input proof",
+          "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS": "actual thirty-seven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, one hundred three themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance",
+          "UNKNOWN_NOVA_WORLD_SMOKE_PASS": "1481 assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation plus actual Nether/return transitions, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance"
+        },
+        "world_geometry_scope": "testWaypointGeometry() is invoked by the successful world fixture; its earlier dedicated marker is outside the retained annotation tail. Do not treat that marker as independently retrieved.",
+        "native_screens": 103,
+        "frames_per_screen": 30,
+        "world_assertions": 1481
+      }
+    },
+    "native": [
+      {
+        "job_id": 160256488161,
+        "name": "launcher-world (26.2)",
+        "actual_steps": [
+          {
+            "name": "Prepare unpublished descriptor from the exact default client artifact",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update",
+            "conclusion": "success"
+          },
+          {
+            "name": "Actual native restart with updated descriptor and world test, no external network interface",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "job_id": 160256488267,
+        "name": "launcher-world (26.3)",
+        "actual_steps": [
+          {
+            "name": "Prepare unpublished descriptor from the exact default client artifact",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update",
+            "conclusion": "success"
+          },
+          {
+            "name": "Actual native restart with updated descriptor and world test, no external network interface",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "distribution": [
+      {
+        "job_id": 160256488183,
+        "name": "distribution-smoke (26.3)",
+        "actual_steps": [
+          {
+            "name": "Prepare unpublished distribution from this exact build, not an old release",
+            "conclusion": "success"
+          },
+          {
+            "name": "Real installer transactions, semantic launch profiles and actual probe restart offline (NOT game launch)",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "job_id": 160256488263,
+        "name": "distribution-smoke (26.2)",
+        "actual_steps": [
+          {
+            "name": "Prepare unpublished distribution from this exact build, not an old release",
+            "conclusion": "success"
+          },
+          {
+            "name": "Real installer transactions, semantic launch profiles and actual probe restart offline (NOT game launch)",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "first_combined_attempt": "Succeeded; no failed/retried CI attempt for this batch."
+  },
+  "launcher_workflow_scope": {
+    "run": 51836049471,
+    "conclusion": "success",
+    "scope": "Impact only; UI/target-feasibility/launcher jobs intentionally skipped. Actual native evidence is in foundation launcher-world jobs."
+  },
+  "not_claimed": [
+    "Physical keyboard/mouse, hardware GPU/pixel/DPI/accessibility acceptance",
+    "External-server, terrain/path/safe-height/arrival/material count guarantees",
+    "New full Windows/macOS/account/modpack/platform launcher acceptance",
+    "Signing/publication/release/full-project completion"
+  ]
+}

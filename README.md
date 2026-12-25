@@ -6,7 +6,10 @@ and captured own-position line-segment projection. Explicit paged reference
 selection preserves the active target; creation requires separate one-shot review.
 **37 modules /24 HUD cards /127 additive profile keys** remain unchanged; no new
 settings, scans, gameplay actions, export or persistence. All six implemented
-before combined checks; validation pending. [Behavior/limits](unknown-nova/WAYPOINT-GEOMETRY.md).
+before combined checks. Exact `26e8f20` / run51836049502: **11/11 selected jobs PASS,
+no skips**, ViewContracts265623, both103screens ×30frames /1481world assertions,
+distribution and native production-world/offline paths. Local190/155/54PASS.
+Evidence: `provenance/waypoint-geometry.json`. [Behavior/limits](unknown-nova/WAYPOINT-GEOMETRY.md).
 
 # Previous batch: six practical adventure tools (2026-12-05)
 
