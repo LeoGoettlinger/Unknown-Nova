@@ -113,7 +113,7 @@ def select(paths, full=False, reason='changed paths'):
             # Native/runtime/installer and package scripts still form a coupled three-OS suite.
             plan['native'] = True
             if path.startswith(('launcher/crates/nova-core/', 'launcher/crates/minecraft/')) or path in (
-                'launcher/Cargo.toml', 'launcher/Cargo.lock', 'launcher/tools/build-release.py'
+                'launcher/Cargo.toml', 'launcher/Cargo.lock', 'launcher/tools/build-release.py', 'launcher/tools/temurin_catalog.py'
             ):
                 plan.update(fabric=True, distribution=True, world=True)
                 targets.update(['26.2', '26.3'])

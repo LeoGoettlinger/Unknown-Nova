@@ -17,7 +17,8 @@ konkreten Quellstand und begrenzten Umfang.
 | Fortschrittsposition/Vorschau ohne Änderung am HUD-Layer | Timer-/Milestone-/Profilverträge, beide Builds und native No-World-UI; keine Inventar-/Server-Welttests |
 | Nur ein versionsspezifischer Adapter | Build/Runtime nur dieser Minecraft-Zielversion |
 | Unveränderte Clientlogik bei Installer-/Minecraft-Startkernänderung | Installer-/native Matrix und echter Launcher→Welt-Pfad; keine separate Wiederholung der Client-Featuresuite |
-| Release-Builder/JAR-Grenzprüfer | Neue Artefakte und ihre Distributionsprüfung |
+| Release-Builder / `temurin_catalog.py` | Beide Standardartefakte, echte Distributions-/Launcher-Weltpfade und gekoppelte native Matrix; keine Wiederholung unveränderter Client-Core-/Standalone-Runtime |
+| JAR-Grenzprüfer | Neue Artefakte und ihre Distributionsprüfung |
 | Gemeinsam genutzter Welt-Smoke | Standalone- und echter Launcher-Weltpfad |
 
 Die neuen passiven Beobachtungsregeln laufen im vorhandenen

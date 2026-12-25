@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "status": "implemented-validation-in-progress",
+  "features": [
+    "One official stable Temurin25 release lookup or explicit exact tag",
+    "Exact deterministic five-platform HotSpot JRE selection",
+    "Validated official SHA-256 digest or bounded exact-name sidecar pin",
+    "Explicit frozen Java-only replay lock and deterministic byte-provenance report",
+    "Bounded HTTPS credential-free redirects and transient-only retries",
+    "Sibling staging, new destination only, exclusive file links, descriptor last and owned-only rollback"
+  ],
+  "unchanged": [
+    "Schema2 and exactly four managed artifacts",
+    "Production Java archive checksum/origin/major/platform verification",
+    "Client core/Fabric sources and all fixtures",
+    "25 modules/12 layout cards/65 additive profile fields",
+    "Publication workflows remain blocked"
+  ],
+  "compatibility_change": "Destination must not exist, even as an empty directory; parent must exist and filesystem must support same-volume hard links. Lock/report are build-only extra files, not new managed manifest artifacts.",
+  "trust": "Same official adoptium/temurin25-binaries artifact repository. Lock is explicit reviewed build input, not authenticated signature or freshness proof. No credential/host override, Adoptium fallback, denied-request retry, ignored TLS/hash or user-Java bypass.",
+  "limits": {
+    "json_bytes": 4194304,
+    "sidecar_bytes": 4096,
+    "selected_jre_declared_size_max": 536870912,
+    "managed_artifact_bytes_max": 134217728,
+    "request_timeout_seconds": 120,
+    "total_attempts_max": 3,
+    "retry_delay_seconds_max": 5,
+    "redirects_max": 5
+  },
+  "local_live_metadata_probe": {
+    "result": "PASS",
+    "scope": "Final production HTTPS transport rerun: one actual official metadata lookup and all five digest-pinned packages. No runtime archive/JVM/game.",
+    "release": {
+      "api_url": "https://api.github.com/repos/adoptium/temurin25-binaries/releases/450461579",
+      "html_url": "https://github.com/adoptium/temurin25-binaries/releases/tag/jdk-25.0.5.1%2B2",
+      "id": 450461579,
+      "repository": "adoptium/temurin25-binaries",
+      "tag": "jdk-25.0.5.1+2"
+    },
+    "platforms": [
+      [
+        "linux",
+        "x64",
+        "github-digest"
+      ],
+      [
+        "linux",
+        "aarch64",
+        "github-digest"
+      ],
+      [
+        "windows",
+        "x64",
+        "github-digest"
+      ],
+      [
+        "osx",
+        "x64",
+        "github-digest"
+      ],
+      [
+        "osx",
+        "aarch64",
+        "github-digest"
+      ]
+    ]
+  },
+  "validation": {
+    "initial_targeted": "25 release-builder/170client-source/51CI-policy PASS after all six implemented.",
+    "first_full_launcher": "153 tests: one pre-existing obsolete literal matrix/core-command expectation failed; updated to test actual dual-target selection/full core runner, not removed.",
+    "final": "Local combined tests PASS; exact CI pending.",
+    "final_local": {
+      "launcher_python_total": 154,
+      "release_builder_subset": 26,
+      "client_source": 170,
+      "ci_policy": 51,
+      "result": "PASS",
+      "scope": "Net-free mocked/filesystem/selection checks, not launcher/JVM/game execution."
+    }
+  },
+  "limitations": [
+    "Java-lock replay skips only Java metadata requests, not Fabric/Mojang downloads.",
+    "No JRE download/execution by catalog resolution. Actual archive hash is checked later by existing managed runtime.",
+    "No crash-durable ACID or hostile parent-directory replacement sandbox; killed processes may leave incomplete output without a valid descriptor.",
+    "No physical input/GPU/account/signing/publication/full-release acceptance."
+  ]
+}

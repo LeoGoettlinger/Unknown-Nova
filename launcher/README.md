@@ -1,3 +1,21 @@
+# Aktueller Sechserblock: verlässlicher Java25-Katalog für den Launcher
+
+Der Release-Builder verwendet den offiziellen GitHub-Releasekatalog desselben
+bereits erzwungenen Temurin25-Repositories statt des mit HTTP403 blockierten
+Adoptium-API-Endpunkts. Sechs zusammen implementierte Funktionen: ein stabiler
+Release-Snapshot/optionaler Tag, exakte fünf JRE-Plattformen, validierte
+Digest-/offizielle Sidecar-Pins, expliziter replaybarer Java-Lock plus Bytebericht,
+begrenzter HTTPS-/Retry-Pfad und stagingbasierte No-Clobber-Bundle-Erstellung.
+Schema2/vier verwaltete Dateien, Runtime-Prüfungen,25 Clientmodule/65 additive
+Profilfelder bleiben unverändert. Keine Veröffentlichung oder Fremddatenlöschung.
+
+**Kombinierte lokale/CI-Abnahme dieses Blocks läuft.** Historische HTTP403-
+Fehlläufe bleiben historische Fehlbelege; eine Codeänderung ist noch kein neuer
+Launcher-/Offline-Spielnachweis. [Bedienung/Grenzen](JAVA-CATALOG.md) ·
+[Neue Belege](../provenance/launcher-java-catalog.json). Gesamt-/Releaseabnahme bleibt offen.
+
+---
+
 # Unknown Nova Launcher
 
 > **Vorrangige Änderung: unabhängiger Clientneustart.** Historische Client-/Spielbelege und Downloadanleitungen unten gelten nicht für die neue Basis. Der neue Client steht inzwischen bei 13 kanonischen, überwiegend begrenzten Feature-Implementierungen (0.2.0-port.9), nicht bei einem vollständigen Drei-Client-Port. Ein durchgehender Linux-Launcher→Welt-Test für beide Ziele samt explizitem Testupdate und netzwerkisoliertem Offline-Neustart ist inzwischen grün (CI 49869170470); unveröffentlichte lokale Distribution und separate Testbegleitmod, keine Gesamt-/Windows-/macOS-Spiel-/Releaseabnahme. Alte Schema-1-Distributionen werden durch den aktuellen Launcher abgewiesen. Veröffentlichung eingefroren, öffentliche Altpreviews unverändert und keine empfohlene neue Installation. Der LiquidLauncher-basierte Launcher bleibt erhalten, ist aber nicht vollständig abgenommen. Aktueller Stand: [STATUS.md](STATUS.md) und [Clientstatus](../unknown-nova/STATUS.md).

@@ -1,12 +1,19 @@
 """The old game workflows cannot be kept as evidence for a different client."""
+import importlib.util
 from pathlib import Path
 import unittest
 ROOT=Path(__file__).resolve().parents[3]
 class ResetWorkflowContracts(unittest.TestCase):
     def test_new_builds_are_independent_and_both_targets_remain_separate(self):
         text=(ROOT/'.github/workflows/build.yml').read_text()
-        self.assertIn("target: ['26.2', '26.3']",text)
-        self.assertIn(':core:check',text)
+        self.assertEqual(text.count('target: ${{ fromJSON(needs.impact.outputs.targets) }}'),4)
+        spec=importlib.util.spec_from_file_location('workflow_impact',ROOT/'.github/scripts/ci_impact.py')
+        impact=importlib.util.module_from_spec(spec);spec.loader.exec_module(impact)
+        self.assertEqual(impact.select([],full=True)['targets'],['26.2','26.3'])
+        spec=importlib.util.spec_from_file_location('workflow_core',ROOT/'unknown-nova/tools/run-core-contracts.py')
+        core=importlib.util.module_from_spec(spec);spec.loader.exec_module(core)
+        self.assertIn(':core:check',core.command(None))
+        self.assertIn('python3 tools/run-core-contracts.py',text)
         self.assertIn('verify-foundation.py',text)
         self.assertNotIn('--source public',text)
         self.assertNotIn('published-client-game-smoke',text)

@@ -14,6 +14,14 @@ def module(path,name):
 impact=module('.github/scripts/ci_impact.py','impact')
 runner=module('unknown-nova/tools/run-core-contracts.py','core_runner')
 class ImpactContracts(unittest.TestCase):
+    def test_official_java_catalog_selects_same_consumers_as_the_release_builder(self):
+        paths=['launcher/tools/build-release.py','launcher/tools/temurin_catalog.py']
+        for path in paths:
+            plan=impact.select([path])
+            for flag in ['native','fabric','distribution','world']:self.assertTrue(plan[flag],(path,flag))
+            self.assertFalse(plan['core']);self.assertFalse(plan['runtime'])
+            self.assertEqual(plan['targets'],['26.2','26.3'])
+
     def test_layout_workflow_selects_shared_placement_contracts_and_dual_target_consumers(self):
         plan=impact.select(['unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/HudLayoutTools.java'])
         self.assertEqual(plan['contracts'],['ViewContracts','MilestoneContracts','ProfileContracts'])

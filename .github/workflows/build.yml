@@ -229,6 +229,8 @@ jobs:
           path: |
             ${{ runner.temp }}/nova-distribution/unknown-nova-release.json
             ${{ runner.temp }}/nova-distribution/fabric-profile.json
+            ${{ runner.temp }}/nova-distribution/java-packages.lock.json
+            ${{ runner.temp }}/nova-distribution/release-build.json
             ${{ runner.temp }}/nova-distribution-data/distribution-evidence.json
           if-no-files-found: warn
   launcher-world:
@@ -335,4 +337,6 @@ jobs:
             launcher/cargo-output.log
             unknown-nova/ci-command.log
             ${{ runner.temp }}/nova-descriptor.log
+            ${{ runner.temp }}/nova-real-bundle/java-packages.lock.json
+            ${{ runner.temp }}/nova-real-bundle/release-build.json
           if-no-files-found: warn

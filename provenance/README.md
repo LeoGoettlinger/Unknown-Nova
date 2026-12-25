@@ -1,3 +1,21 @@
+# Aktueller Sechserblock: verlässlicher Java25-Katalog für den Launcher
+
+Der Release-Builder verwendet den offiziellen GitHub-Releasekatalog desselben
+bereits erzwungenen Temurin25-Repositories statt des mit HTTP403 blockierten
+Adoptium-API-Endpunkts. Sechs zusammen implementierte Funktionen: ein stabiler
+Release-Snapshot/optionaler Tag, exakte fünf JRE-Plattformen, validierte
+Digest-/offizielle Sidecar-Pins, expliziter replaybarer Java-Lock plus Bytebericht,
+begrenzter HTTPS-/Retry-Pfad und stagingbasierte No-Clobber-Bundle-Erstellung.
+Schema2/vier verwaltete Dateien, Runtime-Prüfungen,25 Clientmodule/65 additive
+Profilfelder bleiben unverändert. Keine Veröffentlichung oder Fremddatenlöschung.
+
+**Kombinierte lokale/CI-Abnahme dieses Blocks läuft.** Historische HTTP403-
+Fehlläufe bleiben historische Fehlbelege; eine Codeänderung ist noch kein neuer
+Launcher-/Offline-Spielnachweis. [Bedienung/Grenzen](../launcher/JAVA-CATALOG.md) ·
+[Neue Belege](launcher-java-catalog.json). Gesamt-/Releaseabnahme bleibt offen.
+
+---
+
 # Aktueller Sechserblock: passive In-World-Anzeigeoptionen
 
 Zusammen implementiert: eigene Lebens-Prozentwarnung, Effektklassenfilter,
