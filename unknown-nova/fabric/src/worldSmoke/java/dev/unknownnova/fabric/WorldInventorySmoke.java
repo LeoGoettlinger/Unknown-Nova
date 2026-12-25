@@ -1116,6 +1116,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             world.getServer().runCommand("tp @a 70.5 200 0.5 0 0");
             context.waitFor(client->Math.abs(client.player.getX()-70.5)<.1 && client.player.onGround());
             context.runOnClient(client->{for(String id:AdventureHudModules.IDS){check(modules().state(id)==ModuleRegistry.State.DISABLED && !nova.bindingFeatures().bound(id),"adventure starts independently off/unbound: "+id);modules().enable(id);}});
+            stage="adventure-six-item-types-own-slots";
             for(int index=0;index<AdventureHudModules.WATCHED.size();index++){
                 final int selected=index;
                 world.getServer().runOnServer(server->{
@@ -1128,11 +1129,13 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.runOnClient(client->check(hud.counts().total()==4 && hud.itemReads()==37,"six registry selections count component variants in own36+offhand with37-read cap"));
                 set("item-counter","include-offhand",false);context.waitFor(client->hud.counts()!=null && hud.counts().total()==3 && hud.itemReads()==36);
             }
+            stage="adventure-received-experience-and-weather";
             world.getServer().runCommand("experience set @a 12 levels");world.getServer().runCommand("experience set @a 7 points");set("experience-hud","approximate-points",true);
             context.waitFor(client->hud.lines("experience-hud").size()==4 && hud.lines("experience-hud").subList(1,4).equals(dev.unknownnova.core.features.combined.AdventureHudRules.experience(client.player.experienceLevel,client.player.experienceProgress,client.player.getXpNeededForNextLevel(),true)));
             world.getServer().runCommand("weather rain");
             context.waitFor(client->client.level.getRainLevel(1f)>0 && hud.lines("weather-hud").subList(1,4).equals(dev.unknownnova.core.features.combined.AdventureHudRules.weather(client.level.getRainLevel(1f),client.level.getThunderLevel(1f),client.level.dimensionType().hasSkyLight())));
             context.runOnClient(client->check(hud.lines("mount-hud").isEmpty() && hud.lines("bow-charge").isEmpty(),"no vehicle/idle bow produce no stale cards"));
+            stage="adventure-odometer-actual-walk-gaps-and-corrections";
             // Normal synthetic Vanilla movement, not a call to the odometer sampler.
             context.getInput().holdKey(options->options.keyUp);context.waitFor(client->hud.odometer().horizontal()>.25);context.getInput().releaseKey(options->options.keyUp);context.waitTicks(5);
             context.setScreen(()->new NovaScreen(modules(),nova.timerFeature()));context.waitTicks(2);
@@ -1141,20 +1144,23 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.setScreen(()->null);context.waitTicks(3);long rejected=context.computeOnClient(client->hud.odometer().rejected());
             world.getServer().runCommand("tp @a 65.5 200 0.5");context.waitFor(client->hud.odometer().rejected()>rejected);
             context.runOnClient(client->{check(hud.odometer().horizontal()>=.25 && hud.odometer().horizontal()<5,"actual large position correction rejected without losing eligible travel");modules().disable("movement-odometer");check(hud.odometer().horizontal()==0 && hud.lines("movement-odometer").isEmpty(),"odometer reset is explicit disable/re-enable, no persistent travel history");modules().enable("movement-odometer");});
+            stage="adventure-own-vehicle-and-mount-exclusion";
             world.getServer().runCommand("execute at @a run summon minecraft:pig ~ ~ ~ {Tags:[\"nova_hud_vehicle\"],NoAI:1b,Invulnerable:1b}");
-            world.getServer().runCommand("ride @a mount @e[tag=nova_hud_vehicle,limit=1]");
+            world.getServer().runCommand("ride @a[limit=1] mount @e[tag=nova_hud_vehicle,limit=1]");
             context.waitFor(client->client.player.isPassenger() && hud.lines("mount-hud").size()==5);
             context.runOnClient(client->{var v=(net.minecraft.world.entity.LivingEntity)client.player.getVehicle();check(hud.lines("mount-hud").get(1).equals("Fahrzeug: minecraft:pig") && hud.lines("mount-hud").get(2).equals(dev.unknownnova.core.features.combined.AdventureHudRules.mountHealth(v.getHealth(),v.getMaxHealth())),"actual own living vehicle registry/received health without names or scans");});
             set("mount-hud","motion",false);context.waitFor(client->hud.lines("mount-hud").size()==4);
             context.waitTicks(2);double mounted=context.computeOnClient(client->hud.odometer().horizontal());context.waitTicks(5);context.runOnClient(client->check(hud.odometer().horizontal()==mounted,"mounted ticks excluded from walking odometer"));
-            world.getServer().runCommand("ride @a dismount");context.waitFor(client->!client.player.isPassenger() && hud.lines("mount-hud").isEmpty());
+            world.getServer().runCommand("ride @a[limit=1] dismount");context.waitFor(client->!client.player.isPassenger() && hud.lines("mount-hud").isEmpty());
             world.getServer().runCommand("kill @e[tag=nova_hud_vehicle]");
+            stage="adventure-manual-vanilla-bow-use";
             world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.getInventory().setSelectedSlot(0);p.getInventory().setItem(0,new ItemStack(Items.BOW));p.getInventory().setItem(9,new ItemStack(Items.ARROW,16));p.setItemSlot(EquipmentSlot.OFFHAND,ItemStack.EMPTY);p.inventoryMenu.broadcastChanges();});
             context.waitFor(client->client.player.getMainHandItem().is(Items.BOW));context.runOnClient(client->{client.player.getInventory().setSelectedSlot(0);client.player.setXRot(-80);});set("bow-charge","warning-percent",100);
             context.getInput().holdKey(options->options.keyUse);context.waitFor(client->client.player.isUsingItem() && client.player.getTicksUsingItem()>=20 && hud.lines("bow-charge").size()==4 && hud.lines("bow-charge").get(1).equals("! Bogenkurve 100 %"));
             context.waitFor(client->hud.frames("bow-charge")>0);context.takeScreenshot("nova-adventure-bow-charge");
             // Only the fixture releases use; production module never calls releaseUsingItem.
             context.getInput().releaseKey(options->options.keyUse);context.waitFor(client->!client.player.isUsingItem() && hud.lines("bow-charge").isEmpty());
+            stage="adventure-viewport-privacy-and-disable-cleanup";
             for(String id:AdventureHudModules.IDS){set(id,"hud-x",100d);set(id,"hud-y",100d);}
             context.waitTicks(3);context.runOnClient(client->{for(String id:List.of("item-counter","experience-hud","weather-hud","movement-odometer")){var b=hud.bounds(id);check(b!=null && b.x()>=0 && b.y()>=0 && b.x()+b.width()<=client.getWindow().getGuiScaledWidth() && b.y()+b.height()<=client.getWindow().getGuiScaledHeight(),"adventure runtime clips normalized card: "+id);}});
             context.takeScreenshot("nova-six-adventure-instruments");
