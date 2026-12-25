@@ -13,6 +13,7 @@ REPOSITORY = 'adoptium/temurin25-binaries'
 API = f'https://api.github.com/repos/{REPOSITORY}/releases'
 WEB = f'https://github.com/{REPOSITORY}/releases'
 METADATA_MAX = 4 * 1024 * 1024
+DEPTH_MAX = 64
 SIDECAR_MAX = 4096
 ARCHIVE_MAX = 512 * 1024 * 1024
 PLATFORMS = (('linux', 'x64', 'linux', 'tar.gz'),
@@ -74,6 +75,26 @@ def no_duplicate_keys(pairs):
 def json_bytes(data):
     if not isinstance(data, bytes) or not data or len(data) > METADATA_MAX:
         raise ValueError('Missing/oversized Java metadata')
+    # Enforce our bound before parsing, independent of CPython's changing C recursion limit.
+    depth, quoted, escaped = 0, False, False
+    for byte in data:
+        if quoted:
+            if escaped:
+                escaped = False
+            elif byte == 92:
+                escaped = True
+            elif byte == 34:
+                quoted = False
+        elif byte == 34:
+            quoted = True
+        elif byte in (91, 123):
+            depth += 1
+            if depth > DEPTH_MAX:
+                raise ValueError('Java metadata nesting exceeds64')
+        elif byte in (93, 125):
+            depth -= 1
+            if depth < 0:
+                raise ValueError('Invalid Java metadata structure')
     try:
         return json.loads(data.decode('utf-8'), object_pairs_hook=no_duplicate_keys,
                           parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Nonfinite metadata')))

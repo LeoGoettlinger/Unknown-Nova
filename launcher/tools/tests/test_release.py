@@ -268,6 +268,14 @@ class OfficialJavaCatalogChecks(unittest.TestCase):
         duplicate=copy.deepcopy(lock);duplicate['packages'][1]['asset_id']=duplicate['packages'][0]['asset_id']
         with self.assertRaises(ValueError):release.temurin.validate_lock(duplicate)
 
+    def test_explicit_depth_bound_is_interpreter_independent_and_ignores_quoted_brackets(self):
+        valid=b'['*64+b'0'+b']'*64
+        self.assertIsInstance(release.temurin.json_bytes(valid),list)
+        for data in [b'['*65+b'0'+b']'*65,b'{"a":'*65+b'0'+b'}'*65]:
+            with self.subTest(size=len(data)),self.assertRaisesRegex(ValueError,'nesting'):release.temurin.json_bytes(data)
+        text='['*2000+'\\"{literal}\\'  # JSON encoder supplies the actual quoted/escaped representation
+        self.assertEqual(release.temurin.json_bytes(json.dumps({'text':text}).encode()),{'text':text})
+
     def test_metadata_encoding_size_duplicate_keys_depth_and_nonfinite_rejected(self):
         for data in [b'',b'x'*(4*1024*1024+1),b'{"schema":1,"schema":1}',b'{"x":NaN}',b'{"x":Infinity}',b'\xff', b'['*1100+b']'*1100]:
             with self.subTest(data=data[:30]),self.assertRaises(ValueError):release.temurin.json_bytes(data)
