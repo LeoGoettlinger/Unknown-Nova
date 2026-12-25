@@ -296,7 +296,7 @@ public final class ViewContracts {
         check(book.find("").size()==2 && book.find(" ＦＰＳ   hud ").getFirst().id().equals("fps-hud") && book.find("world info").getFirst().id().equals("world-info") && book.find("unknown").isEmpty());
         try{book.find("").clear();throw new AssertionError("Mutable card search");}catch(UnsupportedOperationException expected){checks++;}
         var initialBook=book;
-        bad(()->initialBook.find(null));bad(()->initialBook.find("x".repeat(65)));bad(()->initialBook.find("bad\nquery"));bad(()->new HudLayoutTools(List.of(a,a)));bad(()->new HudLayoutTools(List.of(a,new HudLayoutTools.Point("alias","Alias",ax,by))));bad(()->new HudLayoutTools(List.of()));bad(()->new HudLayoutTools(java.util.Collections.nCopies(17,a)));
+        bad(()->initialBook.find(null));bad(()->initialBook.find("x".repeat(65)));bad(()->initialBook.find("bad\nquery"));bad(()->new HudLayoutTools(List.of(a,a)));bad(()->new HudLayoutTools(List.of(a,new HudLayoutTools.Point("alias","Alias",ax,by))));bad(()->new HudLayoutTools(List.of()));bad(()->new HudLayoutTools(java.util.Collections.nCopies(19,a)));
         for(var axes:HudLayoutTools.Axes.values())for(double source:new double[]{0,1,37.7,100}){
             book.move(a.id(),source,100-source);book.move(b.id(),62.3,75);var plan=book.copy(a.id(),b.id(),axes);var before=book.position(b.id());
             check(plan.current() && plan.before().equals(before) && plan.after().x()==(axes==HudLayoutTools.Axes.Y?62.3:source) && plan.after().y()==(axes==HudLayoutTools.Axes.X?75:100-source));
@@ -435,7 +435,7 @@ public final class ViewContracts {
         check(HudAlignment.axis(320,20,101,false,0,List.of(target),false).pixel()==100);
         check(HudAlignment.axis(320,20,103,false,16,List.of(target),true).equals(HudAlignment.axis(320,20,103,false,16,List.of(target),true)));
         for(int bad:new int[]{-1,1,4,64})try{HudAlignment.axis(320,20,10,false,bad,List.of(),true);throw new AssertionError("Bad grid");}catch(IllegalArgumentException expected){checks++;}
-        try{HudAlignment.axis(320,20,10,false,0,java.util.Collections.nCopies(17,target),true);throw new AssertionError("Too many targets");}catch(IllegalArgumentException expected){checks++;}
+        try{HudAlignment.axis(320,20,10,false,0,java.util.Collections.nCopies(18,target),true);throw new AssertionError("Too many targets");}catch(IllegalArgumentException expected){checks++;}
         for(var invalid:List.of(new HudRules.Panel(-1,0,10,10),new HudRules.Panel(0,0,0,10),new HudRules.Panel(319,0,10,10)))try{HudAlignment.axis(320,20,10,false,0,List.of(invalid),true);throw new AssertionError("Bad bounds");}catch(IllegalArgumentException expected){checks++;}
         var gx=Setting.decimal("x","X",37.7,0,100);var gy=Setting.decimal("y","Y",62.3,0,100);
         var aligned=new HudPlacement(gx,gy,20,20);var origin=aligned.layout(320,240);
