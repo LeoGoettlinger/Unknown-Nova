@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "standalone-validated-launcher-follow-up-pending",
+  "status": "standalone-and-launcher-world-validated",
   "canonical_modules": 31,
   "editor_cards": 18,
   "new_canonical_ids": [
@@ -63,8 +63,8 @@
     "final_runtime": {
       "run": 51766858101,
       "commit": "582d9395078bd36365735f4a2c708c24d2066d23",
-      "result": "IN_PROGRESS",
-      "scope": "Both exact-target default builds/JAR verifiers and both real31-module/66-screen/1338-assertion standalone runtime jobs SUCCESS; native launcher-world still running. Core/distribution intentionally skipped, not executed.",
+      "result": "SUCCESS",
+      "scope": "All eight selected jobs SUCCESS, including both default builds/JAR verifiers, both31-module/66-screen/1338-assertion standalone runtimes and both native launcher-to-production-world plus network-isolated updated-descriptor offline restarts. Exact native job/step conclusions read; native world markers not separately exposed in annotations. Core/distribution intentionally skipped, not executed.",
       "standalone_result": "SUCCESS",
       "standalone_jobs": {
         "26.2": 160035320039,
@@ -87,7 +87,7 @@
         "26.2": 160035319912,
         "26.3": 160035319979
       },
-      "launcher_world_result": "PENDING"
+      "launcher_world_result": "SUCCESS"
     }
   },
   "retained_failures": [

@@ -6,8 +6,8 @@ Odometer as independent default-off/unbound modules. **31 canonical modules,
 All six implementations preceded combined testing. Both26.2/26.3 standalone
 build/runtime jobs PASS:66 screens ×30 frames and1338 world assertions each,
 run51766858101 at582d939. Four selected JVM suites passed across the documented
-exact revisions; no all-core-suite claim. Native launcher-to-world jobs remain
-running in OS-package prerequisites; the overall workflow is not yet green.
+exact revisions; no all-core-suite claim. Both native launcher-to-world jobs and network-isolated updated-descriptor
+offline restarts also PASS; run51766858101 SUCCESS, all8 selected jobs.
 No automation, new mixin or dependency was added.
 [Behavior and limits](ADVENTURE-INSTRUMENTS.md).
 Historical counts/results below refer to their own exact revisions, not this batch.

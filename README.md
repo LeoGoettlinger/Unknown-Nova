@@ -3,8 +3,8 @@
 > and unbound. Registry31 / HUD editor18 / explicit additive profile keys89.
 > [Behavior, limits and exact validation](unknown-nova/ADVENTURE-INSTRUMENTS.md).
 > Both26.2/26.3 standalone builds/runtime PASS:66 screens and1338 world
-> assertions each. Native launcher-world follow-up is still running; no overall
-> green/release claim. Historical results below retain their original25-module scope.
+> assertions each. Native launcher-world plus offline restarts also PASS; run51766858101
+> SUCCESS, all8 selected jobs. No release/physical acceptance claim. Historical results below retain their original25-module scope.
 
 # Aktueller Sechserblock: verlässlicher Java25-Katalog für den Launcher
 

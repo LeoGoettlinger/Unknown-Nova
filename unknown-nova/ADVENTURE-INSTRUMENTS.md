@@ -29,7 +29,7 @@ Four relevant JVM suites passed across two exact revisions: Combined159060 and P
 
 Local combined validation: **174 client-source,155 launcher-Python and53 CI-policy tests PASS**. These are source/fixture checks, not substitute game execution.
 
-**Native launcher-to-world follow-up is still running in OS-package prerequisites; the overall final workflow is not yet green.** It is not included in the standalone success claim. Earlier overall failures remain recorded:16-card editor capacity (`51765135002`), a stale17-anchor rejection fixture (`51765747645`), and multi-rider syntax in the disposable `/ride` fixture (`51765880175`). The production capacity and exact overflow tests were corrected; the last fixture now uses `@a[limit=1]`. No failed run was relabeled successful.
+**Native launcher-to-world follow-up is now SUCCESS on both targets**, including actual production singleplayer and the updated-descriptor restart without an external network interface. Run51766858101 is **SUCCESS, all8 selected jobs**. These exact job/step conclusions were read separately; the final core and standalone distribution jobs remain intentionally skipped. Earlier overall failures remain recorded:16-card editor capacity (`51765135002`), a stale17-anchor rejection fixture (`51765747645`), and multi-rider syntax in the disposable `/ride` fixture (`51765880175`). The production capacity and exact overflow tests were corrected; the last fixture now uses `@a[limit=1]`. No failed run was relabeled successful.
 
 Exact jobs, source continuity and pending scope: [provenance/adventure-instruments.json](../provenance/adventure-instruments.json).
 

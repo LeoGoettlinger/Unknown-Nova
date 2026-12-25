@@ -483,6 +483,6 @@
     ],
     "new_profile_fields": 24,
     "additive_allowlist_total": 89,
-    "validation": "Both26.2/26.3 default builds/JAR verifiers and standalone66-screen/1338-world-assertion jobs PASS at582d939, run51766858101. Four selected core suites passed at documented revisions. Native launcher-world OS-package follow-up still running, not overall green. See provenance/adventure-instruments.json."
+    "validation": "Run51766858101 SUCCESS on582d939: all8 selected jobs, both default builds/JAR verifiers, standalone66-screen/1338-world-assertion jobs and native launcher production-world/network-isolated offline restarts. Four selected core suites passed at documented revisions; final core/distribution skipped. See provenance/adventure-instruments.json."
   }
 }
