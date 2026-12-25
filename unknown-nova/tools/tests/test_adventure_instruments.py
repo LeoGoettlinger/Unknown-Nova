@@ -33,6 +33,8 @@ class AdventureContracts(unittest.TestCase):
         for token in ['AdventureHudModules.IDS.stream()','AdventureHudModules.IDS.contains(c.id)','· MUSTER','AdventureHudRules.experience(12,.5,31','AdventureHudRules.bow(12','new AdventureHudRules.Odometer().lines()']:
             self.assertIn(token,layout)
         self.assertNotIn('adventureHudFeatures()',layout)
+        tools=(CORE/'main/java/dev/unknownnova/core/features/combined/HudLayoutTools.java').read_text();self.assertIn('MAX_CARDS=18',tools)
+        alignment=(CORE/'main/java/dev/unknownnova/core/features/combined/HudAlignment.java').read_text();self.assertIn('MAX_ANCHORS=HudLayoutTools.MAX_CARDS-1',alignment)
     def test_combined_tests_are_invoked(self):
         rules=(CORE/'main/java/dev/unknownnova/core/features/combined/AdventureHudRules.java').read_text()
         for token in ['counts.size()!=36','MAX_DISTANCE=1_000_000_000d','step>limit','if(!eligible){anchored=false','Double.isFinite','Odometer owner thread']:

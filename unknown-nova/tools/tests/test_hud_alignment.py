@@ -6,7 +6,7 @@ JAVA=ROOT/'unknown-nova/fabric/src/main/java/dev/unknownnova/fabric'
 class HudAlignmentContracts(unittest.TestCase):
     def test_bounded_pure_priority_and_immutable_anchor_capture(self):
         rule=(ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/HudAlignment.java').read_text()
-        for token in ['others.size()>17','grid!=8 && grid!=16 && grid!=32','if(viewportSnap)','if(guide!=null)return','distance<best','candidate>=min && candidate<=max']:
+        for token in ['others.size()>MAX_ANCHORS','grid!=8 && grid!=16 && grid!=32','if(viewportSnap)','if(guide!=null)return','distance<best','candidate>=min && candidate<=max']:
             self.assertIn(token,rule)
         for token in ['Setting<','Minecraft','File','Thread','getClipboard']:
             self.assertNotIn(token,rule)

@@ -8,7 +8,7 @@ JAVA=ROOT/'unknown-nova/fabric/src/main/java/dev/unknownnova/fabric'
 class HudWorkflowContracts(unittest.TestCase):
     def test_metadata_search_and_local_preview_filter(self):
         model=(CORE/'HudLayoutTools.java').read_text()
-        for token in ['query.length()>64','Normalizer.Form.NFKC','words.stream().allMatch','source.size()>18','List<Card> find']:
+        for token in ['query.length()>64','Normalizer.Form.NFKC','words.stream().allMatch','source.size()>MAX_CARDS','List<Card> find']:
             self.assertIn(token,model)
         picker=(JAVA/'HudCardPickerScreen.java').read_text()
         for token in ['setMaxLength(64)','captured==rowGeneration','live(screen)','generation++;rowGeneration++','page=Math.max']:

@@ -7,6 +7,8 @@ import java.util.*;
 
 /** Owner-thread editor-local positions, captured reviews and bounded undo/redo. No IO/activation. */
 public final class HudLayoutTools {
+    /** Reviewed live/sample registry size; not an unbounded extension allowance. */
+    public static final int MAX_CARDS=18;
     public record Point(String id,String title,Setting<Double> x,Setting<Double> y){
         public Point{ModuleDefinition.id(id);ModuleDefinition.text(title,80);Objects.requireNonNull(x);Objects.requireNonNull(y);}
     }
@@ -20,7 +22,7 @@ public final class HudLayoutTools {
     private final Map<String,Stamp> observed=new HashMap<>();
     private final Deque<Change> undo=new ArrayDeque<>(),redo=new ArrayDeque<>();
     public HudLayoutTools(List<Point> source){
-        if(source==null || source.isEmpty() || source.size()>18)throw new IllegalArgumentException("Layout points");
+        if(source==null || source.isEmpty() || source.size()>MAX_CARDS)throw new IllegalArgumentException("Layout points");
         Set<Setting<Double>> coordinates=Collections.newSetFromMap(new IdentityHashMap<>());
         for(var p:source){Objects.requireNonNull(p);if(points.putIfAbsent(p.id(),p)!=null || !coordinates.add(p.x()) || !coordinates.add(p.y()))throw new IllegalArgumentException("Duplicate/aliased point");position(p);observed.put(p.id(),stamp(p));}
     }
