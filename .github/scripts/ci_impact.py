@@ -34,6 +34,8 @@ def select(paths, full=False, reason='changed paths'):
         # Only documentation outside executable resource trees is ignored.
         if path in POLICY_FILES:
             plan['policy'] = True
+        elif path == '.github/scripts/run_python_tests.py':
+            plan.update(source=True, native=True)  # same Python tests/exit status, clearer failure diagnostics
         elif path in ('README.md', 'Plan.md') or path.startswith('provenance/') or (
             path.endswith('.md') and not path.startswith(('unknown-nova/fabric/src/', 'launcher/ui/src/'))
         ):

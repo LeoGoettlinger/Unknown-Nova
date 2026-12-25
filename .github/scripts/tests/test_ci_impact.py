@@ -14,6 +14,22 @@ def module(path,name):
 impact=module('.github/scripts/ci_impact.py','impact')
 runner=module('unknown-nova/tools/run-core-contracts.py','core_runner')
 class ImpactContracts(unittest.TestCase):
+    def test_python_diagnostic_runner_preserves_real_failure_status_and_escapes_output(self):
+        runner=ROOT/'.github/scripts/run_python_tests.py'
+        import sys
+        with tempfile.TemporaryDirectory() as temp:
+            test=Path(temp)/'test_disposable.py'
+            test.write_text('import unittest\nclass Disposable(unittest.TestCase):\n def test_case(self): self.fail("marker % ::warning::not-a-command")\n')
+            result=subprocess.run([sys.executable,str(runner),temp],text=True,capture_output=True)
+            self.assertEqual(result.returncode,1);self.assertIn('::error::Python tests:',result.stdout)
+            self.assertIn('marker %25 ::warning::not-a-command',result.stdout)
+            self.assertIn('FAILED',result.stderr)
+            test.write_text('import unittest\nclass Disposable(unittest.TestCase):\n def test_case(self): self.assertTrue(True)\n')
+            result=subprocess.run([sys.executable,str(runner),temp],text=True,capture_output=True)
+            self.assertEqual(result.returncode,0);self.assertNotIn('::error::',result.stdout)
+        plan=impact.select(['.github/scripts/run_python_tests.py'])
+        self.assertTrue(plan['source']);self.assertTrue(plan['native']);self.assertFalse(plan['runtime'])
+
     def test_official_java_catalog_selects_same_consumers_as_the_release_builder(self):
         paths=['launcher/tools/build-release.py','launcher/tools/temurin_catalog.py']
         for path in paths:

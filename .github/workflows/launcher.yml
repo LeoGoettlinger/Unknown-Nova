@@ -90,7 +90,7 @@ jobs:
         run: |
           npm audit --prefix ui --audit-level=moderate
           npm test --prefix ui
-          python3 -m unittest discover -s tools/tests -v
+          python3 ../.github/scripts/run_python_tests.py tools/tests
       - name: Build UI
         run: npm run build --prefix ui
       - name: Check native launcher

@@ -54,9 +54,9 @@ jobs:
           python-version: '3.12'
       - name: Reset provenance and independent source contracts (not game tests)
         run: |
-          python3 -m unittest discover -s unknown-nova/tools/tests -v
+          python3 .github/scripts/run_python_tests.py unknown-nova/tools/tests
           # This fixture consumes the same client verifier/registry metadata, not native launcher code.
-          python3 -m unittest discover -s launcher/tools/tests -p test_release.py -v
+          python3 .github/scripts/run_python_tests.py launcher/tools/tests --pattern test_release.py
   core:
     needs: [impact, source-checks]
     if: ${{ always() && !cancelled() && needs.impact.outputs.core == 'true' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
