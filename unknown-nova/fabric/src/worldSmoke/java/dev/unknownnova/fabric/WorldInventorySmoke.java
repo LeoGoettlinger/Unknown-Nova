@@ -1105,6 +1105,65 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.setScreen(()->null);context.runOnClient(client->{setting("inventory-summary","slot-breakdown",false);setting("keystrokes","movement-state",false);setting("session-timer","count-menus",true);setting("session-timer","only-focused",false);setting("world-clock","cycle-details",false);setting("fps-hud","statistics",false);setting("connection-hud","warning-ms",0);});
         }
     }
+    private void testFieldHudModules(){
+        stage="six-field-instruments-live-world";var hud=nova.fieldHudFeatures();
+        byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());int clicks=attempts();
+        try{
+            context.setScreen(()->null);world.getServer().runCommand("gamemode survival @a");world.getServer().runCommand("effect give @a minecraft:resistance infinite 255 true");
+            world.getServer().runCommand("tp @a 70.5 200 0.5 0 0");context.waitFor(client->client.player.onGround() && Math.abs(client.player.getX()-70.5)<.1);
+            context.runOnClient(client->{for(String id:FieldHudModules.IDS){check(modules().state(id)==ModuleRegistry.State.DISABLED && !nova.bindingFeatures().bound(id),"field starts independently off/unbound: "+id);modules().enable(id);}});
+            stage="field-vanilla-crosshair-entity-target";
+            world.getServer().runCommand("summon minecraft:pig 70.5 200 2.5 {Tags:[\"nova_field_target\"],NoAI:1b}");aimAt(new net.minecraft.world.phys.Vec3(70.5,200.6,2.5));
+            context.waitFor(client->client.hitResult instanceof net.minecraft.world.phys.EntityHitResult && hud.lines("target-hud").size()==5 && hud.lines("target-hud").get(1).equals("minecraft:pig"));
+            context.waitFor(client->hud.frames("target-hud")>0);context.takeScreenshot("nova-field-vanilla-target");set("target-hud","health",false);context.waitFor(client->hud.lines("target-hud").size()==4);
+            context.runOnClient(client->client.player.setXRot(-90));context.waitFor(client->hud.lines("target-hud").isEmpty());world.getServer().runCommand("kill @e[tag=nova_field_target]");
+            stage="field-own-held-client-cooldowns";
+            world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.getInventory().setItem(0,new ItemStack(Items.ENDER_PEARL));p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.ENDER_PEARL));p.inventoryMenu.broadcastChanges();});
+            context.waitFor(client->client.player.getMainHandItem().is(Items.ENDER_PEARL) && client.player.getOffhandItem().is(Items.ENDER_PEARL));set("held-cooldowns","offhand",true);
+            // Explicit local fixture cooldown, not a claim of server item availability.
+            context.runOnClient(client->client.player.getCooldowns().addCooldown(client.player.getMainHandItem(),200));
+            context.waitFor(client->hud.heldReads()==2 && hud.lines("held-cooldowns").size()==4 && !hud.lines("held-cooldowns").get(1).equals("Haupthand: 0 % Restsignal"));
+            context.runOnClient(client->check(hud.lines("held-cooldowns").getLast().contains("keine Serverbereitschaft"),"own held cooldown is qualified as client signal, not server-ready"));
+            stage="field-actual-fall-and-warning";set("fall-monitor","warning-blocks",2);
+            world.getServer().runCommand("tp @a 70.5 220 0.5");context.waitFor(client->client.player.fallDistance>=2 && !hud.lines("fall-monitor").isEmpty() && hud.lines("fall-monitor").get(1).startsWith("! "));
+            context.waitFor(client->hud.frames("fall-monitor")>0);context.waitFor(client->client.player.onGround() && hud.lines("fall-monitor").isEmpty());
+            stage="field-server-fixture-glide-observation";
+            world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.setItemSlot(EquipmentSlot.CHEST,new ItemStack(Items.ELYTRA));p.inventoryMenu.broadcastChanges();});
+            world.getServer().runCommand("tp @a 70.5 250 0.5 0 10");context.waitFor(client->!client.player.onGround() && client.player.fallDistance>1);
+            world.getServer().runOnServer(server->server.getPlayerList().getPlayers().getFirst().startFallFlying());set("glide-hud","ratio",true);
+            context.waitFor(client->client.player.isFallFlying() && hud.lines("glide-hud").size()==5);context.waitFor(client->hud.frames("glide-hud")>0);context.takeScreenshot("nova-field-received-glide");
+            world.getServer().runCommand("tp @a 70.5 200 0.5 0 0");context.waitFor(client->client.player.onGround() && !client.player.isFallFlying() && hud.lines("glide-hud").isEmpty());
+            stage="field-manual-vanilla-fishing-cast-and-reel";
+            world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.getInventory().setItem(0,new ItemStack(Items.FISHING_ROD));p.setItemSlot(EquipmentSlot.OFFHAND,ItemStack.EMPTY);p.inventoryMenu.broadcastChanges();});
+            context.waitFor(client->client.player.getMainHandItem().is(Items.FISHING_ROD));context.runOnClient(client->{client.player.setYRot(0);client.player.setXRot(20);});set("fishing-hud","details",true);
+            context.getInput().pressKey(options->options.keyUse);context.waitFor(client->client.player.fishing!=null && hud.fishTicks()>1 && hud.lines("fishing-hud").size()==5);context.waitFor(client->hud.frames("fishing-hud")>0);context.takeScreenshot("nova-field-own-fishing-hook");
+            context.getInput().pressKey(options->options.keyUse);context.waitFor(client->client.player.fishing==null && hud.lines("fishing-hud").isEmpty() && hud.fishTicks()==0);
+            stage="field-inventory-registry-delta-not-pickup-attribution";
+            world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();for(int slot=0;slot<36;slot++)p.getInventory().setItem(slot,ItemStack.EMPTY);p.getInventory().setItem(9,new ItemStack(Items.STONE,4));p.inventoryMenu.broadcastChanges();});
+            context.waitFor(client->client.player.getInventory().getItem(9).is(Items.STONE) && client.player.getInventory().getItem(9).getCount()==4 && client.player.getMainHandItem().isEmpty());
+            context.runOnClient(client->{modules().disable("inventory-delta");modules().enable("inventory-delta");});context.waitFor(client->hud.inventoryReads()==36 && hud.changes().trackedTypes()==1 && hud.changes().changes()==0);
+            world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.getInventory().setItem(9,new ItemStack(Items.STONE,12));p.inventoryMenu.broadcastChanges();});
+            context.waitFor(client->hud.changes().recent().equals(List.of("+8 minecraft:stone")));
+            world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.getInventory().setItem(9,ItemStack.EMPTY);p.getInventory().setItem(10,new ItemStack(Items.STONE,12));p.inventoryMenu.broadcastChanges();});
+            context.waitFor(client->client.player.getInventory().getItem(10).getCount()==12);context.waitTicks(3);context.runOnClient(client->check(hud.changes().changes()==1,"internal same-type move is not an inventory delta"));
+            set("inventory-delta","hotbar",false);context.waitFor(client->hud.inventoryReads()==27 && hud.changes().changes()==0 && hud.changes().recent().isEmpty());
+            world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.getInventory().setItem(0,new ItemStack(Items.STICK,3));p.inventoryMenu.broadcastChanges();});context.waitFor(client->client.player.getMainHandItem().is(Items.STICK));context.waitTicks(3);
+            context.runOnClient(client->check(hud.changes().changes()==0 && hud.maxInventoryReads()==36,"excluded hotbar does not contaminate27-slot baseline,36 read hard cap"));
+            stage="field-viewport-f1-privacy-and-lifecycle";set("fall-monitor","only-airborne",false);
+            for(String id:FieldHudModules.IDS){set(id,"hud-x",100d);set(id,"hud-y",100d);}context.waitTicks(3);
+            context.runOnClient(client->{for(String id:FieldHudModules.IDS)check(hud.frames(id)>0,"each of six field instruments extracted live content at least once: "+id);for(String id:List.of("held-cooldowns","fall-monitor","inventory-delta")){var b=hud.bounds(id);check(b!=null && b.x()>=0 && b.y()>=0 && b.x()+b.width()<=client.getWindow().getGuiScaledWidth() && b.y()+b.height()<=client.getWindow().getGuiScaledHeight(),"field content clips normalized viewport: "+id);}});
+            context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitFor(client->client.gui.hud.isHidden());context.waitTicks(2);
+            var hidden=context.computeOnClient(client->FieldHudModules.IDS.stream().map(hud::frames).toList());context.waitTicks(4);context.runOnClient(client->check(hidden.equals(FieldHudModules.IDS.stream().map(hud::frames).toList()),"all field instruments inherit F1"));context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitFor(client->!client.gui.hud.isHidden());
+            context.runOnClient(client->{setting("hud-privacy","nova-hud",true);modules().enable("hud-privacy");});context.waitTicks(2);var privateFrames=context.computeOnClient(client->FieldHudModules.IDS.stream().map(hud::frames).toList());context.waitTicks(4);
+            context.runOnClient(client->{check(privateFrames.equals(FieldHudModules.IDS.stream().map(hud::frames).toList()),"all field instruments inherit Nova privacy");modules().disable("hud-privacy");for(String id:FieldHudModules.IDS){modules().disable(id);check(hud.lines(id).isEmpty() && hud.bounds(id)==null,"field disable clears snapshot: "+id);}check(hud.changes().changes()==0 && hud.changes().recent().isEmpty() && hud.inventoryReads()==0 && hud.heldReads()==0 && hud.fishTicks()==0,"field disable clears bounded caches and read counts");check(clipboard.equals(client.keyboardHandler.getClipboard()),"field instruments never touch clipboard");});
+            check(clicks==attempts(),"all six field instruments produce zero inventory clicks");
+            System.out.println("UNKNOWN_NOVA_FIELD_WORLD_PASS: six separately default-off/unbound instruments, actual Vanilla crosshair pig/health toggle/miss clearing; explicit local held cooldown fixture; actual falling/inclusive warning/landing; disposable server-initiated received Elytra glide; synthetic normal Vanilla fishing cast/manual reel/own-hook clearing; own36-or27-slot registry quantity changes, internal move/excluded hotbar and scope rebase; all six actual extraction, viewport/F1/Nova privacy/disable cleanup; no natural pickup attribution/bites/physical-input/server-ready/damage/range prediction proof");
+        }finally{
+            context.getInput().releaseKey(options->options.keyUse);context.setScreen(()->null);
+            context.runOnClient(client->{for(String id:FieldHudModules.IDS)if(modules().state(id)==ModuleRegistry.State.ENABLED)modules().disable(id);if(modules().state("hud-privacy")==ModuleRegistry.State.ENABLED)modules().disable("hud-privacy");var original=dev.unknownnova.core.profiles.ProfileCodec.decode(profile);for(var d:modules().definitions())if(FieldHudModules.IDS.contains(d.id()) || d.id().equals("hud-privacy"))for(var v:d.settings()){String text=original.get("setting."+d.id()+"."+v.id()).substring(2);if(v.value() instanceof Boolean)setting(d.id(),v.id(),Boolean.parseBoolean(text));else if(v.value() instanceof Integer)setting(d.id(),v.id(),Integer.parseInt(text));else setting(d.id(),v.id(),Double.parseDouble(text));}check(java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()),"field batch restores exact profile without loading unrelated clocks");});
+            world.getServer().runCommand("effect clear @a minecraft:resistance");
+        }
+    }
     private void testAdventureHudModules(){
         stage="six-adventure-modules-live-world";var hud=nova.adventureHudFeatures();
         byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());
@@ -2319,13 +2378,13 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.runOnClient(client->{clickSessionButton(dimensionWatchConfirm);check(nova.observationFeatures().watch().members().isEmpty() && !dimensionWatchConfirm.active,"actual return dimension transition invalidates prepared watch import with no cross-world append");client.keyboardHandler.setClipboard(dimensionClipboard);});context.setScreen(()->null);
                 System.out.println("UNKNOWN_NOVA_SESSION_EXCHANGE_BOUNDARY_PASS: pending sound export and watch import rejected across actual Nether/Overworld ClientLevel changes without clipboard write or cross-world append; existing session cleanup preserved");
                 world.getServer().runCommand("gamemode survival @a");
-                testUtilityRespawn();testSixUtilityModules();testAdventureHudModules();
+                testUtilityRespawn();testSixUtilityModules();testAdventureHudModules();testFieldHudModules();
                 stage="in-world-minus-event-and-screenshot";
                 context.getInput().pressKey(options->nova.workspaceBinding());context.waitForScreen(NovaScreen.class);
                 context.takeScreenshot("nova-world-workspace");context.setScreen(()->null);
                 stage="disconnect-cleanup";
                 disconnectObservation=context.computeOnClient(client->nova.waypointFeatures().observe("Disconnect Fund",0,64,0));
-                context.runOnClient(client->{setting("inventory-summary","slot-breakdown",true);setting("fps-hud","statistics",true);modules().enable("auto-totem");modules().enable("auto-replenish");modules().enable("fullbright");modules().enable("zoom");modules().enable("world-info");modules().enable("sound-detector");modules().enable("time-changer");modules().enable("staff-detector");modules().enable("amethyst-scanner");for(String id:TelemetryModules.IDS)modules().enable(id);for(String id:UtilityHudModules.IDS)modules().enable(id);for(String id:AdventureHudModules.IDS)modules().enable(id);modules().enable("camera-comfort");setting("world-info","light-survey",true);nova.timerFeature().timers().setDurationSeconds(0,3600);modules().enable("progress-timers");nova.timerFeature().start(0);check(nova.timerFeature().timers().running(0),"timer running before disconnect");});
+                context.runOnClient(client->{setting("inventory-summary","slot-breakdown",true);setting("fps-hud","statistics",true);modules().enable("auto-totem");modules().enable("auto-replenish");modules().enable("fullbright");modules().enable("zoom");modules().enable("world-info");modules().enable("sound-detector");modules().enable("time-changer");modules().enable("staff-detector");modules().enable("amethyst-scanner");for(String id:TelemetryModules.IDS)modules().enable(id);for(String id:UtilityHudModules.IDS)modules().enable(id);for(String id:AdventureHudModules.IDS)modules().enable(id);for(String id:FieldHudModules.IDS)modules().enable(id);modules().enable("camera-comfort");setting("world-info","light-survey",true);nova.timerFeature().timers().setDurationSeconds(0,3600);modules().enable("progress-timers");nova.timerFeature().start(0);check(nova.timerFeature().timers().running(0),"timer running before disconnect");});
                 world.getServer().runCommand("execute at @a run playsound minecraft:block.chest.open block @a ~3 ~ ~ 1 1");
                 context.waitFor(client->!nova.soundFeatures().observations().isEmpty());
                 context.waitFor(client->nova.timeFeatures().cached() && nova.viewFeatures().lightResult()!=null && nova.utilityHudFeatures().inventorySplit()!=null && nova.utilityHudFeatures().fpsObservations()>0);
@@ -2335,6 +2394,8 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             }
             world=null;context.waitTicks(2);
             context.runOnClient(client->{
+                for(String id:FieldHudModules.IDS)check(modules().state(id)==ModuleRegistry.State.DISABLED && nova.fieldHudFeatures().lines(id).isEmpty() && nova.fieldHudFeatures().bounds(id)==null,"actual PLAY disconnect disables/clears field instrument: "+id);
+                check(nova.fieldHudFeatures().changes().recent().isEmpty() && nova.fieldHudFeatures().inventoryReads()==0 && nova.fieldHudFeatures().fishTicks()==0,"disconnect clears field observations");
                 for(String id:AdventureHudModules.IDS)check(modules().state(id)==ModuleRegistry.State.DISABLED && nova.adventureHudFeatures().lines(id).isEmpty() && nova.adventureHudFeatures().bounds(id)==null,"actual PLAY disconnect disables/clears adventure instrument: "+id);
                 check(nova.adventureHudFeatures().counts()==null && nova.adventureHudFeatures().itemReads()==0 && nova.adventureHudFeatures().odometer().accepted()==0,"disconnect clears item and travel snapshots");
                 for(String id:UtilityHudModules.IDS)check(modules().state(id)==ModuleRegistry.State.DISABLED && nova.utilityHudFeatures().lines(id).isEmpty() && nova.utilityHudFeatures().panel(id)==null,"actual PLAY disconnect disables/clears new utility module: "+id);

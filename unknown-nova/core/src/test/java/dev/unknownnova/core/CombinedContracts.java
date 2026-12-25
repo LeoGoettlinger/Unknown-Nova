@@ -3,6 +3,7 @@ package dev.unknownnova.core;
 import dev.unknownnova.core.features.combined.FeatureRules;
 import dev.unknownnova.core.features.combined.UtilityHudRules;
 import dev.unknownnova.core.features.combined.AdventureHudRules;
+import dev.unknownnova.core.features.combined.FieldHudRules;
 import dev.unknownnova.core.features.combined.RespawnHistory;
 import dev.unknownnova.core.features.combined.RespawnHistoryView;
 import dev.unknownnova.core.features.combined.WaypointBook;
@@ -151,8 +152,30 @@ public final class CombinedContracts {
         var failure=new java.util.concurrent.atomic.AtomicReference<Throwable>();var thread=new Thread(()->{try{meter.clear();}catch(Throwable error){failure.set(error);}});thread.start();thread.join();check(failure.get() instanceof IllegalStateException);
         check(meter.lines().size()==4);meter.clear();check(meter.horizontal()==0 && meter.up()==0 && meter.down()==0 && meter.accepted()==0 && meter.rejected()==0);
     }
+    private static void fieldRules()throws Exception{
+        check(FieldHudRules.target("minecraft:pig",2.5,10d,10d,true).size()==4);check(FieldHudRules.target("minecraft:pig",2.5,10d,10d,false).size()==3);
+        for(double invalid:new double[]{Double.NaN,Double.POSITIVE_INFINITY,-1,128.01})try{FieldHudRules.target("minecraft:pig",invalid,null,null,true);throw new AssertionError("Target bounds");}catch(IllegalArgumentException expected){checks++;}
+        for(String invalid:List.of("Minecraft:Pig","bad\nname","", "x".repeat(257)))try{FieldHudRules.identifier(invalid);throw new AssertionError("Identifier");}catch(IllegalArgumentException expected){checks++;}
+        for(int n=0;n<=100;n++)check(FieldHudRules.cooldown("Main",n/100d).equals("Main: "+n+" % Restsignal"));
+        for(double bad:new double[]{Double.NaN,Double.POSITIVE_INFINITY,-.01,1.01})check(FieldHudRules.cooldown("Main",bad).contains("unbekannt"));
+        check(!FieldHudRules.fall(5,-.3,false,false,false,0).getFirst().startsWith("!"));check(FieldHudRules.fall(5,-.3,false,false,false,5).getFirst().startsWith("!"));check(!FieldHudRules.fall(4.99,-.3,false,false,false,5).getFirst().startsWith("!"));
+        check(FieldHudRules.fall(0,0,true,false,false,0).get(2).equals("Am Boden"));check(FieldHudRules.fall(0,0,false,true,false,0).get(2).equals("Im Wasser"));check(FieldHudRules.fall(Double.NaN,0,false,false,false,0).size()==1);
+        for(int bad:new int[]{-1,65})try{FieldHudRules.fall(0,0,false,false,false,bad);throw new AssertionError("Fall bounds");}catch(IllegalArgumentException expected){checks++;}
+        check(FieldHudRules.glide(3,-1,4,10,true).get(2).contains("5.00"));check(FieldHudRules.glide(1,0,0,0,true).get(2).contains("kein stabiler"));check(FieldHudRules.glide(1,-1,0,0,false).size()==3);
+        check(FieldHudRules.glide(Double.NaN,0,0,0,true).size()==1);check(FieldHudRules.fishing(5,40,true,false).size()==2);check(FieldHudRules.fishing(5,40,true,true).size()==4);check(FieldHudRules.fishing(-1,0,false,true).size()==1);
+        var ledger=new FieldHudRules.InventoryDelta();var empty=new ArrayList<FieldHudRules.Stack>(Collections.nCopies(36,new FieldHudRules.Stack("",0)));ledger.sample(empty);check(ledger.changes()==0 && ledger.recent().isEmpty());
+        var slots=new ArrayList<>(empty);slots.set(0,new FieldHudRules.Stack("minecraft:stone",4));ledger.sample(slots);check(ledger.changes()==1 && ledger.recent().equals(List.of("+4 minecraft:stone")));
+        Collections.swap(slots,0,9);ledger.sample(slots);check(ledger.changes()==1);slots.set(9,new FieldHudRules.Stack("minecraft:stone",1));ledger.sample(slots);check(ledger.changes()==2 && ledger.recent().getLast().equals("-3 minecraft:stone"));
+        var random=new Random(81244);long expectedChanges=2;long before=1;
+        for(int i=0;i<1000;i++){int count=random.nextInt(65);slots.set(9,count==0?new FieldHudRules.Stack("",0):new FieldHudRules.Stack("minecraft:stone",count));ledger.sample(slots);if(count!=before)expectedChanges++;before=count;check(ledger.changes()==expectedChanges && ledger.recent().size()<=4 && ledger.trackedTypes()<=36);}
+        var frozen=ledger.recent();ledger.clear();check(ledger.changes()==0 && ledger.trackedTypes()==0 && ledger.recent().isEmpty() && !frozen.isEmpty());
+        ledger.sample(Collections.nCopies(36,new FieldHudRules.Stack("minecraft:stone",Integer.MAX_VALUE)));ledger.sample(empty);check(ledger.recent().getFirst().equals("-"+(36L*Integer.MAX_VALUE)+" minecraft:stone"));
+        ledger.clear();ledger.sample(empty.subList(0,27));check(ledger.changes()==0);try{ledger.sample(empty.subList(0,26));throw new AssertionError("Slot bounds");}catch(IllegalArgumentException expected){checks++;}
+        try{new FieldHudRules.Stack("minecraft:stone",0);throw new AssertionError("Nonempty zero stack");}catch(IllegalArgumentException expected){checks++;}
+        var failure=new java.util.concurrent.atomic.AtomicReference<Throwable>();var thread=new Thread(()->{try{ledger.clear();}catch(Throwable e){failure.set(e);}});thread.start();thread.join();check(failure.get() instanceof IllegalStateException);
+    }
     public static void main(String[] args)throws Exception {
-        respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();adventureRules();
+        respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();adventureRules();fieldRules();
         for(int mask=0;mask<16;mask++)for(var kind:FeatureRules.EntityKind.values())for(boolean empty:new boolean[]{false,true}){
             boolean players=(mask&1)!=0,mobs=(mask&2)!=0,items=(mask&4)!=0,tnt=(mask&8)!=0;
             boolean expected=switch(kind){case PLAYER->players;case MOB->mobs;case ITEM->items && !empty;case TNT->tnt;default->false;};

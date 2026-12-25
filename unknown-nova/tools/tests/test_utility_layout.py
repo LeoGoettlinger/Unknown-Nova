@@ -40,7 +40,7 @@ class UtilityLayoutContracts(unittest.TestCase):
         for token in ['mask<64','150,151,5000','Mutable sample','changeBack','same-value']:
             self.assertIn(token.lower(),core.lower())
         native=(FABRIC/'smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['testUtilityHudLayout(client);','HudLayoutScreen.IDS.size()!=18','UNKNOWN_NOVA_UTILITY_LAYOUT_SCREEN_PASS','Utility presentation ABA overwrote profile','Other utility anchor ABA overwrote frozen gesture']:
+        for token in ['testUtilityHudLayout(client);','HudLayoutScreen.IDS.size()!=24','UNKNOWN_NOVA_UTILITY_LAYOUT_SCREEN_PASS','Utility presentation ABA overwrote profile','Other utility anchor ABA overwrote frozen gesture']:
             self.assertIn(token,native)
         world=(FABRIC/'worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['testUtilityHudLayoutWorld();','UNKNOWN_NOVA_UTILITY_LAYOUT_WORLD_PASS','utility layout undo restores exact pre-gesture profile bytes','live utility renderer consumes editor percentages','utility layout batch restores initial complete profile','stones<17 || sticks<2','inventory(counts).equals(utilities.inventory())']:

@@ -249,6 +249,28 @@ public final class ProfileContracts {
         for(String id:options.keySet())check(f.registry.state(id)==ModuleRegistry.State.DISABLED);
         var bad=new TreeMap<>(upgraded);bad.remove("favorite.example");rejects(()->f.manager.prepareUpgrade(new String(ProfileCodec.encode(bad),java.nio.charset.StandardCharsets.US_ASCII)));
     }
+    private static void fieldModuleUpgrade(Path temp)throws Exception{
+        var f=new Fixture(temp.resolve("field-modules"));byte[] legacy=f.manager.snapshot();var defaults=new TreeMap<String,String>();
+        var options=new LinkedHashMap<String,List<Setting<?>>>();
+        options.put("target-hud",List.of(Setting.flag("health","Health",true)));options.put("held-cooldowns",List.of(Setting.flag("offhand","Offhand",false)));
+        options.put("fall-monitor",List.of(Setting.flag("only-airborne","Airborne",true),Setting.integer("warning-blocks","Warning",0,0,64)));
+        options.put("glide-hud",List.of(Setting.flag("ratio","Ratio",false)));options.put("inventory-delta",List.of(Setting.flag("hotbar","Hotbar",true)));options.put("fishing-hud",List.of(Setting.flag("details","Details",false)));
+        for(var e:options.entrySet()){
+            String id=e.getKey();var settings=new ArrayList<Setting<?>>(e.getValue());settings.add(Setting.decimal("hud-x","X",25,0,100));settings.add(Setting.decimal("hud-y","Y",75,0,100));
+            f.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition(id,id,"Field instrument",Category.UTILITY,settings);}});
+            defaults.put("favorite."+id,"b:false");for(var v:settings)defaults.put("setting."+id+"."+v.id(),(v.value() instanceof Boolean?"b:":v.value() instanceof Integer?"i:":"d:")+v.value());f.favorites.add(id);
+        }
+        var current=f.manager.snapshot();String old=new String(legacy,java.nio.charset.StandardCharsets.US_ASCII);rejects(()->f.manager.prepareImport(old));
+        var plan=f.manager.prepareUpgrade(old);check(plan.additions().size()==25 && Arrays.equals(current,f.manager.snapshot()) && f.manager.list().isEmpty());
+        for(var addition:plan.additions())check(defaults.get(addition.key()).equals(addition.encodedDefault()));
+        f.manager.writeTransfer("field",plan);f.manager.load("field");check(f.favorites.isEmpty());
+        var upgraded=ProfileCodec.decode(f.manager.snapshot());for(var e:defaults.entrySet())check(upgraded.get(e.getKey()).equals(e.getValue()));
+        for(String key:defaults.keySet()){
+            var partial=new TreeMap<>(upgraded);partial.remove(key);var review=f.manager.prepareUpgrade(new String(ProfileCodec.encode(partial),java.nio.charset.StandardCharsets.US_ASCII));check(review.additions().equals(List.of(new ProfileManager.Addition(key,defaults.get(key)))));
+        }
+        for(String id:options.keySet())check(f.registry.state(id)==ModuleRegistry.State.DISABLED);
+        var bad=new TreeMap<>(upgraded);bad.remove("favorite.example");rejects(()->f.manager.prepareUpgrade(new String(ProfileCodec.encode(bad),java.nio.charset.StandardCharsets.US_ASCII)));
+    }
     private static void utilityModuleUpgrade(Path temp)throws Exception{
         var f=new Fixture(temp.resolve("utility-modules"));byte[] legacy=f.manager.snapshot();
         var ids=List.of("inventory-summary","keystrokes","session-timer","world-clock","fps-hud","connection-hud");var defaults=new TreeMap<String,String>();
@@ -328,7 +350,7 @@ public final class ProfileContracts {
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
-            fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);utilityExtensionUpgrade(temp);passiveDisplayUpgrade(temp);adventureModuleUpgrade(temp);
+            fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);utilityExtensionUpgrade(temp);passiveDisplayUpgrade(temp);adventureModuleUpgrade(temp);fieldModuleUpgrade(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));
             var passive=new Fixture(temp.resolve("passive"));byte[] oldLayout=passive.manager.snapshot();

@@ -20,20 +20,20 @@ class AdventureContracts(unittest.TestCase):
         for token in ['adventureHud.installHud()','adventureHud.worldChanged()']:self.assertIn(token,bootstrap)
     def test_exact_profile_and_canonical_boundary(self):
         ids=json.loads((ROOT/'provenance/module-worklist.json').read_text())['implemented_canonical_ids']
-        self.assertEqual(len(ids),31);self.assertEqual(len(set(ids)),31)
+        self.assertEqual(len(ids),37);self.assertEqual(len(set(ids)),37)
         for id in IDS:self.assertIn(id,ids)
         profile=(CORE/'main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
         keys=re.findall(r'"(?:setting|favorite)\.[^"]+"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0])
-        self.assertEqual(len(keys),89);self.assertEqual(len(set(keys)),89)
+        self.assertEqual(len(keys),114);self.assertEqual(len(set(keys)),114)
         self.assertEqual(sum(any('"'+prefix+id+'.' in k or k=='"favorite.'+id+'"' for id in IDS for prefix in ['setting.']) for k in keys),24)
         self.assertIn('setting==null?"b:false":encode(setting.initialValue())',profile)
-        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=320',verifier);self.assertIn("'portedModules':31",verifier)
+        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=320',verifier);self.assertIn("'portedModules':37",verifier)
     def test_layout_has_disclosed_samples_not_runtime_reads(self):
         layout=(FABRIC/'HudLayoutScreen.java').read_text()
         for token in ['AdventureHudModules.IDS.stream()','AdventureHudModules.IDS.contains(c.id)','· MUSTER','AdventureHudRules.experience(12,.5,31','AdventureHudRules.bow(12','new AdventureHudRules.Odometer().lines()']:
             self.assertIn(token,layout)
         self.assertNotIn('adventureHudFeatures()',layout)
-        tools=(CORE/'main/java/dev/unknownnova/core/features/combined/HudLayoutTools.java').read_text();self.assertIn('MAX_CARDS=18',tools)
+        tools=(CORE/'main/java/dev/unknownnova/core/features/combined/HudLayoutTools.java').read_text();self.assertIn('MAX_CARDS=24',tools)
         alignment=(CORE/'main/java/dev/unknownnova/core/features/combined/HudAlignment.java').read_text();self.assertIn('MAX_ANCHORS=HudLayoutTools.MAX_CARDS-1',alignment)
     def test_combined_tests_are_invoked(self):
         rules=(CORE/'main/java/dev/unknownnova/core/features/combined/AdventureHudRules.java').read_text()
@@ -42,7 +42,7 @@ class AdventureContracts(unittest.TestCase):
         combined=(CORE/'test/java/dev/unknownnova/core/CombinedContracts.java').read_text();self.assertIn('adventureRules();',combined.split('public static void main(',1)[1])
         profiles=(CORE/'test/java/dev/unknownnova/core/ProfileContracts.java').read_text();self.assertIn('adventureModuleUpgrade(temp);',profiles.split('public static void main(',1)[1])
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['UNKNOWN_NOVA_ADVENTURE_SCREEN_PASS','testAdventureModulesNoWorld(client)','phase>=59 && phase<=64','sixty-six themed screens','size()!=24']:
+        for token in ['UNKNOWN_NOVA_ADVENTURE_SCREEN_PASS','testAdventureModulesNoWorld(client)','phase>=59 && phase<=64','seventy-two themed screens','size()!=24']:
             self.assertIn(token,native)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['UNKNOWN_NOVA_ADVENTURE_WORLD_PASS','testAdventureHudModules();','ride @a[limit=1] mount','ride @a[limit=1] dismount','actual PLAY disconnect disables/clears adventure instrument','six passive instruments never create inventory clicks','six adventure cards inherit F1 gate','large position correction rejected','odometer reset is explicit disable/re-enable']:

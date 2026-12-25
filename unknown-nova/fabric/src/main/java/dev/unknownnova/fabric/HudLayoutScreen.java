@@ -5,6 +5,7 @@ import dev.unknownnova.core.features.timers.ProgressStyle;
 import dev.unknownnova.core.features.combined.HudPlacement;
 import dev.unknownnova.core.features.combined.HudRules;
 import dev.unknownnova.core.features.combined.AdventureHudRules;
+import dev.unknownnova.core.features.combined.FieldHudRules;
 import dev.unknownnova.core.features.combined.UtilityHudPreview;
 import dev.unknownnova.core.features.combined.HudLayoutTools;
 import java.util.*;
@@ -20,7 +21,7 @@ import net.minecraft.network.chat.Component;
  * touch settings. Back/Escape/removal/resize/focus loss/selection change discard the pending gesture.
  */
 final class HudLayoutScreen extends Screen {
-    static final List<String> IDS=java.util.stream.Stream.concat(List.of("world-info","status-hud","tnt-timer","break-progress","progress-timers","sound-detector").stream(),java.util.stream.Stream.concat(UtilityHudPreview.IDS.stream(),AdventureHudModules.IDS.stream())).toList();
+    static final List<String> IDS=java.util.stream.Stream.concat(List.of("world-info","status-hud","tnt-timer","break-progress","progress-timers","sound-detector").stream(),java.util.stream.Stream.concat(UtilityHudPreview.IDS.stream(),java.util.stream.Stream.concat(AdventureHudModules.IDS.stream(),FieldHudModules.IDS.stream()))).toList();
     private final Screen back;
     private final List<Card> cards;
     private final ModuleRegistry modules;
@@ -88,6 +89,19 @@ final class HudLayoutScreen extends Screen {
     private static int number(Card c,String id,int fallback){return c.presentation.stream().filter(s->s.id().equals(id)).map(s->(Integer)s.value()).findFirst().orElse(fallback);}
     private static boolean utility(Card c){return UtilityHudPreview.IDS.contains(c.id);}
     private static List<String> sample(Card c){
+        if(FieldHudModules.IDS.contains(c.id)){
+            var lines=new ArrayList<String>();lines.add("NOVA / "+c.title.toUpperCase(Locale.ROOT)+" · MUSTER");
+            switch(c.id){
+                case "target-hud"->lines.addAll(FieldHudRules.target("minecraft:pig",2.5,10d,10d,flag(c,"health",true)));
+                case "held-cooldowns"->{lines.add(FieldHudRules.cooldown("Haupthand",.5));if(flag(c,"offhand",false))lines.add(FieldHudRules.cooldown("Nebenhand",.2));lines.add("Nur Clientsignal · keine Serverbereitschaft");}
+                case "fall-monitor"->lines.addAll(FieldHudRules.fall(5,-.3,false,false,false,number(c,"warning-blocks",0)));
+                case "glide-hud"->lines.addAll(FieldHudRules.glide(.4,-.1,.2,10,flag(c,"ratio",false)));
+                case "inventory-delta"->{lines.add("1 beobachtetes Änderungsintervall · "+(flag(c,"hotbar",true)?"36 Slots":"27 Slots"));lines.add("+4 minecraft:stone");lines.add("Keine Pickup-/Verbrauchszuordnung");}
+                case "fishing-hud"->lines.addAll(FieldHudRules.fishing(5,40,true,flag(c,"details",false)));
+                default->throw new IllegalStateException("Unknown field preview");
+            }
+            return List.copyOf(lines);
+        }
         if(AdventureHudModules.IDS.contains(c.id)){
             var lines=new ArrayList<String>();lines.add("NOVA / "+c.title.toUpperCase(Locale.ROOT)+" · MUSTER");
             switch(c.id){
@@ -106,7 +120,7 @@ final class HudLayoutScreen extends Screen {
     }
     List<String> sampleLines(String id){return sample(cards.stream().filter(c->c.id.equals(id)).findFirst().orElseThrow());}
     String selectedId(){return card().id;}
-    private static boolean wide(Card c){return c.id.equals("world-info") || utility(c) || AdventureHudModules.IDS.contains(c.id);}
+    private static boolean wide(Card c){return c.id.equals("world-info") || utility(c) || AdventureHudModules.IDS.contains(c.id) || FieldHudModules.IDS.contains(c.id);}
     private HudPlacement placement(Card c){
         int w=c.id.equals("progress-timers")?style(c).width():c.id.equals("sound-detector")?320:HudCards.width(font,sample(c),wide(c));
         int h=c.id.equals("progress-timers")?style(c).height():HudCards.height(sample(c));

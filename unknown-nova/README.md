@@ -1,3 +1,11 @@
+# Current batch: six passive field modules (2026-12-05)
+
+Target HUD, Held Cooldowns, Fall Monitor, Glide HUD, Inventory Delta and Fishing
+HUD are implemented independently, default-off/unbound: **37 canonical modules,
+24 HUD cards,114 additive profile keys**. All six were implemented before the
+combined checks; validation is pending. No automation or new mixin/dependency.
+[Behavior and test boundaries](FIELD-INSTRUMENTS.md). Historical results below keep their exact scope.
+
 > New implementation batch: six independently default-off/unbound passive
 > [adventure instruments](ADVENTURE-INSTRUMENTS.md): Item Counter, XP HUD,
 > Weather HUD, Mount HUD, Bow Charge and Movement Odometer. Current registry31,

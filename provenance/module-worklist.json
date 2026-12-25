@@ -31,7 +31,13 @@
     "weather-hud",
     "mount-hud",
     "bow-charge",
-    "movement-odometer"
+    "movement-odometer",
+    "target-hud",
+    "held-cooldowns",
+    "fall-monitor",
+    "glide-hud",
+    "inventory-delta",
+    "fishing-hud"
   ],
   "partial_modules": [
     "sprint",
@@ -64,7 +70,13 @@
     "weather-hud (original passive independently default-off instrument, bounded local observations, common clipped HUD/privacy and explicit profile compatibility; not a donor port or automated action)",
     "mount-hud (original passive independently default-off instrument, bounded local observations, common clipped HUD/privacy and explicit profile compatibility; not a donor port or automated action)",
     "bow-charge (original passive independently default-off instrument, bounded local observations, common clipped HUD/privacy and explicit profile compatibility; not a donor port or automated action)",
-    "movement-odometer (original passive independently default-off instrument, bounded local observations, common clipped HUD/privacy and explicit profile compatibility; not a donor port or automated action)"
+    "movement-odometer (original passive independently default-off instrument, bounded local observations, common clipped HUD/privacy and explicit profile compatibility; not a donor port or automated action)",
+    "target-hud (original independently default-off passive field instrument, bounded own/Vanilla-target observations, shared HUD/privacy and explicit profile upgrade; no gameplay actions or donor equivalence claim)",
+    "held-cooldowns (original independently default-off passive field instrument, bounded own/Vanilla-target observations, shared HUD/privacy and explicit profile upgrade; no gameplay actions or donor equivalence claim)",
+    "fall-monitor (original independently default-off passive field instrument, bounded own/Vanilla-target observations, shared HUD/privacy and explicit profile upgrade; no gameplay actions or donor equivalence claim)",
+    "glide-hud (original independently default-off passive field instrument, bounded own/Vanilla-target observations, shared HUD/privacy and explicit profile upgrade; no gameplay actions or donor equivalence claim)",
+    "inventory-delta (original independently default-off passive field instrument, bounded own/Vanilla-target observations, shared HUD/privacy and explicit profile upgrade; no gameplay actions or donor equivalence claim)",
+    "fishing-hud (original independently default-off passive field instrument, bounded own/Vanilla-target observations, shared HUD/privacy and explicit profile upgrade; no gameplay actions or donor equivalence claim)"
   ],
   "donut_pending": [
     "crystal-aura",
@@ -484,5 +496,18 @@
     "new_profile_fields": 24,
     "additive_allowlist_total": 89,
     "validation": "Run51766858101 SUCCESS on582d939: all8 selected jobs, both default builds/JAR verifiers, standalone66-screen/1338-world-assertion jobs and native launcher production-world/network-isolated offline restarts. Four selected core suites passed at documented revisions; final core/distribution skipped. See provenance/adventure-instruments.json."
+  },
+  "field_instruments": {
+    "canonical_ids": [
+      "target-hud",
+      "held-cooldowns",
+      "fall-monitor",
+      "glide-hud",
+      "inventory-delta",
+      "fishing-hud"
+    ],
+    "new_profile_fields": 25,
+    "additive_allowlist_total": 114,
+    "validation": "Implementation complete; combined validation pending. See unknown-nova/FIELD-INSTRUMENTS.md."
   }
 }

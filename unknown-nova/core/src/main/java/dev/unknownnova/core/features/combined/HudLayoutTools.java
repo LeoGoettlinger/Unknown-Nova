@@ -8,7 +8,7 @@ import java.util.*;
 /** Owner-thread editor-local positions, captured reviews and bounded undo/redo. No IO/activation. */
 public final class HudLayoutTools {
     /** Reviewed live/sample registry size; not an unbounded extension allowance. */
-    public static final int MAX_CARDS=18;
+    public static final int MAX_CARDS=24;
     public record Point(String id,String title,Setting<Double> x,Setting<Double> y){
         public Point{ModuleDefinition.id(id);ModuleDefinition.text(title,80);Objects.requireNonNull(x);Objects.requireNonNull(y);}
     }
