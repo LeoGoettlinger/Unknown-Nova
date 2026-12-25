@@ -161,6 +161,67 @@
         "result": "SUCCESS"
       },
       "scope": "Both exact native job/step conclusions read: real production singleplayer via install IPC/managedJava25, updated descriptor, actual restart without external network interface. Linux software rendering only; no fresh Windows/macOS/hardware acceptance. Native world log markers not separately exposed by annotations."
+    },
+    "fixture_regression": {
+      "run": 51777939126,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51777939126",
+      "commit": "959e6d4cda3b0e60f5f64148d0d2e2bfb24edb43",
+      "result": "SUCCESS",
+      "selected_jobs": 8,
+      "intentionally_skipped_jobs": [
+        "core",
+        "distribution-smoke"
+      ],
+      "jobs": [
+        {
+          "id": 160070410822,
+          "name": "impact",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160070458966,
+          "name": "source-checks",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160070512320,
+          "name": "fabric (26.3)",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160070512333,
+          "name": "fabric (26.2)",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160070909786,
+          "name": "runtime-smoke (26.2)",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160070909811,
+          "name": "runtime-smoke (26.3)",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160070909871,
+          "name": "launcher-world (26.3)",
+          "result": "SUCCESS"
+        },
+        {
+          "id": 160070909897,
+          "name": "launcher-world (26.2)",
+          "result": "SUCCESS"
+        }
+      ],
+      "scope": "Presentation-only fixture label cleanup uses actual24-card count, not stale18-card wording. Both complete72-screen/1399-world standalone paths, default builds/verifiers and Linux native production-world/network-isolated offline restarts passed again. Core/distribution intentionally skipped here; primary all11-job run above remains their exact proof. Core/Fabric production main trees verified identical to5b7b480; no new production behavior since the all11-job green run.",
+      "markers_read": [
+        "UNKNOWN_NOVA_FIELD_SCREEN_PASS",
+        "UNKNOWN_NOVA_FIELD_WORLD_PASS",
+        "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS",
+        "UNKNOWN_NOVA_WORLD_SMOKE_PASS: 1399",
+        "UNKNOWN_NOVA_HUD_LAYOUT_SCREEN_PASS: 24 sample cards"
+      ]
     }
   },
   "release_or_automation": "No release publication/signing or new dependency/mixin/input/packet/gameplay action. These are original passive Nova instruments, not donor equivalence claims.",

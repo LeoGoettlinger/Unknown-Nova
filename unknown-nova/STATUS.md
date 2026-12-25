@@ -2,14 +2,17 @@
 
 Target HUD, Held Cooldowns, Fall Monitor, Glide HUD, Inventory Delta and Fishing
 HUD are implemented independently, default-off/unbound: **37 canonical modules,
-24 HUD cards,114 additive profile keys**. All six preceded combined testing. **Run51776422464 SUCCESS, all11 selected
-jobs** at5b7b480: both exact-target builds/JAR verifiers,72 screens ×30 frames
-and1399 world assertions per target, both distribution probes and Linux native
+24 HUD cards, 114 additive profile keys**. All six preceded combined testing.
+**Run 51776422464 SUCCESS, all 11 selected jobs** at `5b7b480`: both exact-target
+builds/JAR verifiers, 72 screens × 30 frames and 1,399 world assertions per target,
+both distribution probes and Linux native
 production-world/network-isolated offline restarts. Four selected JVM suites
-also passed (not all ten). No automation, new mixin/dependency or release claim.
+also passed (not all ten). Presentation-only fixture follow-up 51777939126 also
+SUCCESS, all 8 selected jobs, unchanged production code; core/distribution skipped
+there. No automation, new mixin/dependency or release claim.
 [Behavior and test boundaries](FIELD-INSTRUMENTS.md). Historical results below keep their exact scope.
 
-# Current batch: six new passive modules (2026-12-05)
+# Previous batch: six passive adventure modules (2026-12-05)
 
 Implemented Item Counter, XP HUD, Weather HUD, Mount HUD, Bow Charge and Movement
 Odometer as independent default-off/unbound modules. **31 canonical modules,

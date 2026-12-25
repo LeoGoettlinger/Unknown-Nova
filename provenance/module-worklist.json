@@ -508,6 +508,6 @@
     ],
     "new_profile_fields": 25,
     "additive_allowlist_total": 114,
-    "validation": "Run51776422464 SUCCESS, exact5b7b480: all11 selected jobs, no skipped jobs. Both target builds/JAR guard320,72-screen/1399-world runtimes, distribution probes and Linux native production-world/network-isolated offline restarts. Four selected JVM suites PASS; not all ten. See provenance/field-instruments.json."
+    "validation": "Run51776422464 SUCCESS, exact5b7b480: all11 selected jobs, no skipped jobs. Both target builds/JAR guard320,72-screen/1399-world runtimes, distribution probes and Linux native production-world/network-isolated offline restarts. Four selected JVM suites PASS; not all ten. See provenance/field-instruments.json. Presentation-only final fixture959e6d4/run51777939126 also SUCCESS, all8 selected jobs, unchanged production main trees; core/distribution intentionally skipped there."
   }
 }
