@@ -228,13 +228,31 @@ public final class FoundationSmoke implements ClientModInitializer {
         if(upgrade.additions().size()!=24)throw new IllegalStateException("Adventure explicit24-field upgrade");
         for(var a:upgrade.additions())if(a.key().startsWith("favorite.") && !a.encodedDefault().equals("b:false"))throw new IllegalStateException("New favorite must be false");
         if(!java.util.Arrays.equals(initial,nova.profileFeatures().snapshot()) || nova.adventureHudFeatures().itemReads()!=0 || nova.adventureHudFeatures().odometer().accepted()!=0)throw new IllegalStateException("Adventure preview mutated runtime");
+        // Exercise the generic controls at the narrow viewport, not merely metadata setters.
+        for(String id:AdventureHudModules.IDS){
+            var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();
+            for(var option:definition.settings()){
+                if(option.id().startsWith("hud-"))continue;
+                var controls=ModuleSettingsScreen.reveal(workspace,modules,definition,option.id(),null,null);client.gui.setScreen(controls);controls.resize(320,240);
+                Object original=option.value();
+                if(original instanceof Boolean flag){press(controls,option.title()+": "+flag);if(option.value().equals(original))throw new IllegalStateException("Adventure boolean control ignored");press(controls,option.title()+": "+!flag);}
+                else{
+                    var field=controls.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow();
+                    for(String invalid:List.of("-1","NaN","Infinity","999999")){field.setValue(invalid);press(controls,"Setzen");if(!option.value().equals(original))throw new IllegalStateException("Adventure invalid setting accepted");}
+                    Object candidate;if(option.id().equals("max-step"))candidate=Double.valueOf(4);else candidate=Integer.valueOf(2);
+                    field.setValue(candidate.toString());press(controls,"Setzen");if(((Number)option.value()).doubleValue()!=((Number)candidate).doubleValue())throw new IllegalStateException("Adventure valid control rejected");
+                    field.setValue(original.toString());press(controls,"Setzen");
+                }
+                if(!option.value().equals(original) || modules.state(id)!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Adventure controls failed restore/activated module");
+            }
+        }
         var editor=new HudLayoutScreen(workspace,modules);client.gui.setScreen(editor);
         for(int width:new int[]{320,640,960}){
             editor.resize(width,width*3/4);
             for(String id:AdventureHudModules.IDS){editor.select(id);if(!editor.sampleLines(id).getFirst().contains("MUSTER"))throw new IllegalStateException("Adventure undisclosed sample");var b=editor.selectedBounds();if(b.x()<0 || b.y()<0 || b.x()+b.width()>editor.width || b.y()+b.height()>editor.height)throw new IllegalStateException("Adventure sample outside viewport");}
         }
         if(!java.util.Arrays.equals(initial,nova.profileFeatures().snapshot()))throw new IllegalStateException("Adventure layout wrote settings");
-        System.out.println("UNKNOWN_NOVA_ADVENTURE_SCREEN_PASS: six default-off/unbound instruments, no-world suppression, explicit24-field additive review without apply, all18 HUD samples bounded320/640/960; actual per-module settings extracted30 frames separately; no physical-input proof");
+        System.out.println("UNKNOWN_NOVA_ADVENTURE_SCREEN_PASS: six default-off/unbound instruments, no-world suppression, explicit24-field additive review without apply, six new HUD samples bounded320/640/960 and all six option controls invalid/valid/restore at320x240; actual per-module settings extracted30 frames separately; no physical-input proof");
     }
     private void testUtilityModulesNoWorld(net.minecraft.client.Minecraft client){
         testUtilityExtensionControls(client);stage="six-new-utility-modules-no-world";byte[] initial=nova.profileFeatures().snapshot();
@@ -522,7 +540,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                 b=editor.selectedBounds();x=b.x()+10;y=b.y()+10;editor.mouseClicked(pointer(x,y,0),false);editor.mouseDragged(pointer(x+35,y+25,0),35,25);setSetting(id,"hud-x",50d);setSetting(id,"hud-x",37.7d);
                 if(editor.mouseReleased(pointer(x+35,y+25,0)) || !java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("Utility position ABA overwrote pending drag");
             }
-            // Snapping uses all twelve representative cards; target option/position ABA cancels.
+            // Snapping uses all eighteen representative cards; target option/position ABA cancels.
             selectHud(editor,"session-timer");press(editor,"Karten: AUS");
             for(boolean position:new boolean[]{false,true}){
                 var b=editor.selectedBounds();double x=b.x()+10,y=b.y()+10;editor.mouseClicked(pointer(x,y,0),false);editor.mouseDragged(pointer(x+25,y+25,0),25,25);
@@ -532,7 +550,7 @@ public final class FoundationSmoke implements ClientModInitializer {
             for(int width:new int[]{320,640,960}){editor.resize(width,width*3/4);for(String id:UtilityHudModules.IDS){var b=editor.cardBounds(id);if(b.x()<0 || b.y()<0 || b.x()+b.width()>editor.width || b.y()+b.height()>editor.height)throw new IllegalStateException("Utility sample bounds escape viewport");}}
             for(String id:UtilityHudModules.IDS)if(modules.state(id)!=ModuleRegistry.State.DISABLED || !nova.utilityHudFeatures().lines(id).isEmpty())throw new IllegalStateException("Utility layout sampled or activated runtime");
             if(nova.utilityHudFeatures().inventoryReads()!=0 || nova.utilityHudFeatures().fpsObservations()!=0)throw new IllegalStateException("Utility preview collected live data");
-            System.out.println("UNKNOWN_NOVA_UTILITY_LAYOUT_SCREEN_PASS: all six new utility cards in12-card editor, option-aware immutable MUSTER content/shared clipped geometry, selected option and position ABA plus other-anchor geometry/position ABA cancellation,320/640/960 bounds; existing all12 native click/drag/nudge/undo/Back/resize coverage, no runtime reads/activation or pixel/physical proof");
+            System.out.println("UNKNOWN_NOVA_UTILITY_LAYOUT_SCREEN_PASS: all six new utility cards in18-card editor, option-aware immutable MUSTER content/shared clipped geometry, selected option and position ABA plus other-anchor geometry/position ABA cancellation,320/640/960 bounds; existing all18 native click/drag/nudge/undo/Back/resize coverage, no runtime reads/activation or pixel/physical proof");
         }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
     }
     private void testHudLayout(net.minecraft.client.Minecraft client)throws Exception{
@@ -574,7 +592,7 @@ public final class FoundationSmoke implements ClientModInitializer {
             }
             if(HudLayoutScreen.IDS.size()!=18 || !HudLayoutScreen.IDS.containsAll(List.of("progress-timers","sound-detector")))throw new IllegalStateException("Eighteen-card integration missing");
             for(String id:IDS)if(modules.state(id)!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("HUD editor enabled module");
-            System.out.println("UNKNOWN_NOVA_HUD_LAYOUT_SCREEN_PASS: twelve sample cards, workspace navigation, actual native click/drag/release/buttons, no pending profile writes, bounded release/undo, resize and Back cancellation; no activation, synthetic input not physical/pixel acceptance");
+            System.out.println("UNKNOWN_NOVA_HUD_LAYOUT_SCREEN_PASS: eighteen sample cards, workspace navigation, actual native click/drag/release/buttons, no pending profile writes, bounded release/undo, resize and Back cancellation; no activation, synthetic input not physical/pixel acceptance");
         }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
     }
     private void testHudAlignment(net.minecraft.client.Minecraft client)throws Exception{

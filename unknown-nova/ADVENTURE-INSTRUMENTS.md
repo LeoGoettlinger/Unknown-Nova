@@ -13,7 +13,7 @@ Implementation batch: **31 canonical modules**, of which these six are new. Thes
 
 ## Shared UI and lifecycle
 
-Each module has bounded X/Y percentage settings. All six are in the shared **18-card HUD editor**, with explicit fabricated `MUSTER` content, shared clipped geometry, drag/revision cancellation, position review/copy/reset and undo/redo. Samples never activate or sample runtime instruments. Defaults are starting locations, not automatic overlap avoidance.
+Each module has bounded X/Y percentage settings. All six are in the shared **18-card HUD editor**, with explicit fabricated `MUSTER` content, shared clipped geometry, drag/revision cancellation, position review/copy/reset and undo/redo. The editor has an exact18-card capacity and at most17 other magnetic anchors; over-limit inputs remain rejected. Its64-entry undo bound and the independent320-entry JAR guard are unchanged. Samples never activate or sample runtime instruments. Defaults are starting locations, not automatic overlap avoidance.
 
 HUD drawing inherits Vanilla F1 and the existing Nova HUD privacy wrapper. Hiding drawing is not disabling collection; disable the module to stop observation. Each disabled module clears its displayed snapshot. The odometer and item snapshots also reset on disable; no observation goes into profiles. Level replacement (join, disconnect, dimension change) disables all six through the bootstrap lifecycle. Registry shutdown clears enabled instruments as before.
 

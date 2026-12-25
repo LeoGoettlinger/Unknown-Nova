@@ -328,7 +328,15 @@ public final class ViewContracts {
         var frozenBook=book;var error=new java.util.concurrent.atomic.AtomicReference<Throwable>();var worker=new Thread(()->{try{frozenBook.undo();}catch(Throwable e){error.set(e);}});worker.start();worker.join();check(error.get() instanceof IllegalStateException);
         var placement=new HudPlacement(ax,ay,200,60);var old=book.position(a.id());var target=placement.nudgeTarget(960,540,1,-1);check(book.position(a.id()).equals(old));check(book.move(a.id(),target.x(),target.y()));
     }
+    private static void adventureLayoutBudget(){
+        var points=new java.util.ArrayList<HudLayoutTools.Point>();
+        for(int i=0;i<19;i++)points.add(new HudLayoutTools.Point("card-"+i,"Card "+i,Setting.decimal("x","X",50,0,100),Setting.decimal("y","Y",50,0,100)));
+        var layout=new HudLayoutTools(points.subList(0,18));check(layout.find("").size()==18);bad(()->new HudLayoutTools(points));
+        var targets=new java.util.ArrayList<HudRules.Panel>();for(int i=0;i<18;i++)targets.add(new HudRules.Panel(i,i,10,10));
+        check(HudAlignment.axis(320,20,103,false,0,targets.subList(0,17),true)!=null);bad(()->HudAlignment.axis(320,20,103,false,0,targets,true));
+    }
     public static void main(String[] args)throws Exception{
+        adventureLayoutBudget();
         passiveDisplayOptions();
         utilityPreviews();hudLayoutTools();
         diagnosticPolicies();gameplayDisplays();

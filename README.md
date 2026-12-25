@@ -1,3 +1,9 @@
+> **New client-module batch:** Item Counter, XP HUD, Weather HUD, Mount HUD,
+> Bow Charge and Movement Odometer are implemented, independently default-off
+> and unbound. Registry31 / HUD editor18 / explicit additive profile keys89.
+> [Behavior, limits and pending combined runtime validation](unknown-nova/ADVENTURE-INSTRUMENTS.md).
+> Historical results below retain their original25-module scope.
+
 # Aktueller Sechserblock: verlässlicher Java25-Katalog für den Launcher
 
 Der Release-Builder verwendet den offiziellen GitHub-Releasekatalog desselben

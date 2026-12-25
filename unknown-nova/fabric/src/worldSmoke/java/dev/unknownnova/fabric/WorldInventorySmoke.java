@@ -1035,7 +1035,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     for(int i=0;i<HudLayoutScreen.IDS.size() && !editor.selectedId().equals(id);i++){
                         String selected=editor.selectedId();String title=modules().definitions().stream().filter(d->d.id().equals(selected)).findFirst().orElseThrow().title();clickSessionButton(sessionButton(client,"Anzeige: "+title));
                     }
-                    check(editor.selectedId().equals(id),"actual twelve-card selector reaches utility: "+id);setting(id,"hud-x",37.7d);setting(id,"hud-y",62.3d);
+                    check(editor.selectedId().equals(id),"actual eighteen-card selector reaches utility: "+id);setting(id,"hud-x",37.7d);setting(id,"hud-y",62.3d);
                     check(editor.sampleLines(id).getFirst().contains("MUSTER"),"in-world editor remains representative, never masquerades as live telemetry: "+id);
                 });
                 byte[] before=context.computeOnClient(client->nova.profileFeatures().snapshot());
@@ -1058,9 +1058,9 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 });
                 context.clickScreenButton("Rückgängig");context.runOnClient(client->check(java.util.Arrays.equals(before,nova.profileFeatures().snapshot()),"utility layout undo restores exact pre-gesture profile bytes: "+id));
             }
-            context.takeScreenshot("nova-twelve-card-utility-layout");context.setScreen(()->null);context.waitTicks(2);
+            context.takeScreenshot("nova-eighteen-card-utility-layout");context.setScreen(()->null);context.waitTicks(2);
             context.runOnClient(client->check(states.equals(modules().definitions().stream().map(d->modules().state(d.id())).toList()) && clipboard.equals(client.keyboardHandler.getClipboard()) && requests==nova.utilityFeatures().respawnRequests(),"six utility layout operations preserve every module state/clipboard/respawn request count"));
-            System.out.println("UNKNOWN_NOVA_UTILITY_LAYOUT_WORLD_PASS: all six utility cards reached through actual12-card selector, native grid drag deferred/committed and exact profile undo, live own-size HUD consumption, all module states/clipboard/request isolation; MUSTER data and software screenshot, no collision/pixel/physical-input claim");
+            System.out.println("UNKNOWN_NOVA_UTILITY_LAYOUT_WORLD_PASS: all six utility cards reached through actual18-card selector, native grid drag deferred/committed and exact profile undo, live own-size HUD consumption, all module states/clipboard/request isolation; MUSTER data and software screenshot, no collision/pixel/physical-input claim");
         }finally{
             context.setScreen(()->null);context.runOnClient(client->{for(String id:UtilityHudModules.IDS){setting(id,"hud-x",Double.parseDouble(values.get("setting."+id+".hud-x").substring(2)));setting(id,"hud-y",Double.parseDouble(values.get("setting."+id+".hud-y").substring(2)));}check(java.util.Arrays.equals(original,nova.profileFeatures().snapshot()),"utility layout batch restores initial complete profile without activation");});
         }
@@ -1168,7 +1168,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             System.out.println("UNKNOWN_NOVA_ADVENTURE_WORLD_PASS: six actual independently default-off/unbound modules, six item selections with component variants/exact36-or37 read caps, received XP/weather, own pig mount/health and optional motion, synthetic Vanilla bow hold/full curve/manual release, actual eligible walking plus GUI-gap/large-correction/mount odometer gates, clipped HUD/F1/Nova privacy/disable cleanup; no physical input/projectile/server timing or natural-travel statistics proof");
         }finally{
             context.getInput().releaseKey(options->options.keyUp);context.getInput().releaseKey(options->options.keyUse);context.setScreen(()->null);
-            context.runOnClient(client->{for(String id:AdventureHudModules.IDS)if(modules().state(id)==ModuleRegistry.State.ENABLED)modules().disable(id);if(modules().state("hud-privacy")==ModuleRegistry.State.ENABLED)modules().disable("hud-privacy");nova.profileFeatures().apply(profile);check(java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()),"adventure combined fixture restores exact profile");});
+            context.runOnClient(client->{for(String id:AdventureHudModules.IDS)if(modules().state(id)==ModuleRegistry.State.ENABLED)modules().disable(id);if(modules().state("hud-privacy")==ModuleRegistry.State.ENABLED)modules().disable("hud-privacy");var original=dev.unknownnova.core.profiles.ProfileCodec.decode(profile);for(var definition:modules().definitions())if(AdventureHudModules.IDS.contains(definition.id()) || definition.id().equals("hud-privacy"))for(var v:definition.settings()){String value=original.get("setting."+definition.id()+"."+v.id());if(v.value() instanceof Boolean)setting(definition.id(),v.id(),Boolean.parseBoolean(value.substring(2)));else if(v.value() instanceof Integer)setting(definition.id(),v.id(),Integer.parseInt(value.substring(2)));else setting(definition.id(),v.id(),Double.parseDouble(value.substring(2)));}check(java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()),"adventure combined fixture restores exact profile without loading unrelated timers or requiring unrelated modules disabled");});
         }
     }
     private void testSixUtilityModules(){

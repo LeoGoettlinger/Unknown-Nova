@@ -11,7 +11,7 @@ public final class HudAlignment {
     private HudAlignment(){}
     public record Axis(double pixel,Double guide) {}
     public static Axis axis(int viewport,int size,double pixel,boolean viewportSnap,int grid,List<HudRules.Panel> others,boolean horizontal){
-        if(viewport<1 || size<1 || size>viewport || !Double.isFinite(pixel) || (grid!=0 && grid!=8 && grid!=16 && grid!=32) || others==null || others.size()>16)throw new IllegalArgumentException("HUD alignment bounds");
+        if(viewport<1 || size<1 || size>viewport || !Double.isFinite(pixel) || (grid!=0 && grid!=8 && grid!=16 && grid!=32) || others==null || others.size()>17)throw new IllegalArgumentException("HUD alignment bounds");
         for(var p:others){
             if(p==null || p.width()<1 || p.height()<1 || p.x()<0 || p.y()<0)throw new IllegalArgumentException("HUD target bounds");
             long end=horizontal?(long)p.x()+p.width():(long)p.y()+p.height();

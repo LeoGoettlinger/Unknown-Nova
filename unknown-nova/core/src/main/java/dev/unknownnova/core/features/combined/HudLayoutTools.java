@@ -20,7 +20,7 @@ public final class HudLayoutTools {
     private final Map<String,Stamp> observed=new HashMap<>();
     private final Deque<Change> undo=new ArrayDeque<>(),redo=new ArrayDeque<>();
     public HudLayoutTools(List<Point> source){
-        if(source==null || source.isEmpty() || source.size()>16)throw new IllegalArgumentException("Layout points");
+        if(source==null || source.isEmpty() || source.size()>18)throw new IllegalArgumentException("Layout points");
         Set<Setting<Double>> coordinates=Collections.newSetFromMap(new IdentityHashMap<>());
         for(var p:source){Objects.requireNonNull(p);if(points.putIfAbsent(p.id(),p)!=null || !coordinates.add(p.x()) || !coordinates.add(p.y()))throw new IllegalArgumentException("Duplicate/aliased point");position(p);observed.put(p.id(),stamp(p));}
     }
