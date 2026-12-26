@@ -213,5 +213,12 @@
     "Terrain/material/path/safe-height/route/travel-history guarantees",
     "New Windows/macOS/account/modpack/platform-wide launcher acceptance",
     "Signing/publication/release/full-project completion"
-  ]
+  ],
+  "follow_up": {
+    "commit": "2f52c4298c4ba0434d382a052f1ba69ac8e6cd7a",
+    "run": 51958854514,
+    "native26.3_job": 160648056817,
+    "conclusion": "success",
+    "scope": "Newer utility-session batch passed native26.3 production-world/update/offline steps, with prior waypoint-set fixture still invoked. Original bfe0c6f run was NOT rerun and retains failure10/11; this is a new-commit follow-up, not retroactive acceptance. See provenance/utility-sessions.json."
+  }
 }

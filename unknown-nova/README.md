@@ -5,7 +5,11 @@ separately reviewed timer laps, nominal received-clock milestones, FPS-report
 percentiles and own received-latency summaries. Existing six utility modules,
 activation windows/default HUDs,37modules /24HUD cards /127profile keys unchanged.
 No extra world reads, input generation, pings, export or persistence. All six
-implemented before combined testing; validation pending. [Behavior/limits](UTILITY-SESSIONS.md).
+implemented before combined testing. Exact `2f52c42` / run51958854514:
+Combined203905; both builds/JAR checks,123screens ×30frames /1627world assertions,
+native26.3 and distribution26.2 PASS. Local198/155/56PASS. **Run FAILURE:9/11 jobs**;
+native26.2 metadataHTTP403 and distribution26.3 preparation failure (cause unconfirmed),
+with downstream steps skipped. Rerun refused. See `provenance/utility-sessions.json`. [Behavior/limits](UTILITY-SESSIONS.md).
 
 # Previous batch: six frozen waypoint-set analyses (2026-12-05)
 

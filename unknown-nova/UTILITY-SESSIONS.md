@@ -55,7 +55,30 @@ actual screen workflows, real mapping/GUI eligibility,36-read reuse, reviewed la
 append/clear/resize/rule-ABA/restart guards, fixed Nether clock suppression, context
 replacement and cleanup/profile/module/player/clipboard isolation.
 
-**Combined validation pending.** The previous waypoint-set native26.3 metadata
-rate-limit failure retains its exact historical scope; this document does not
-turn it into a pass. No physical-input/hardware-GPU/external-server/account/
-platform-wide launcher/signing/publication/full-project acceptance is claimed.
+### Observed results and remaining gates
+
+Exact source `2f52c4298c4ba0434d382a052f1ba69ac8e6cd7a`,
+[run51958854514](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51958854514):
+**overall FAILURE;9/11 selected jobs passed, two failed, no skipped jobs**.
+
+- Affected Java suite: **CombinedContracts203905** assertions, not all core suites
+  or that many gameplay scenarios.
+- Both26.2 and26.3: builds/JAR boundaries, **123screens ×30frames** and **1627
+  integrated-world assertions**. Dedicated utility screen **and world** markers
+  were retrieved from both runtime jobs.
+- Native26.3 descriptor/install/production-world/update/offline restart passed.
+  Distribution26.2 installer/probe checks passed.
+- **Native26.2 incomplete**: descriptor preparation failed on official Java release
+  metadata HTTP403 rate limiting; install/world/update/offline steps skipped.
+- **Distribution26.3 incomplete**: preparation failed with exit1; annotations expose
+  no detailed cause, and full logs redirect to storage unavailable here. This is
+  not claimed to be the same rate-limit issue without evidence. Installer/probe
+  step skipped. The passing native26.3 path is not substituted for this check.
+- Rerun request refused. Local combined checks:198client /155launcher /56CI-policy
+  tests PASS. Separate launcher workflow51958854493 was impact-only.
+
+Exact job identities, retrieved marker text, failed/skipped steps and remaining
+gates are in `provenance/utility-sessions.json`. Prior waypoint-set native26.3
+failure remains historical; the newer native26.3 success does not rewrite that
+old run. No physical-input/hardware-GPU/external-server/account/platform-wide
+launcher/signing/publication/full-project acceptance is claimed.

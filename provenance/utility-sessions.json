@@ -1,0 +1,225 @@
+{
+  "schema": 1,
+  "date": "2026-12-05",
+  "scope": "Six original bounded tools in existing utility modules, implemented together before combined testing. No new settings/modules/HUD cards/mixins/dependencies/world reads/actions/export/persistence.",
+  "features": [
+    "Copied36-slot stack-size histogram/min/max/mean",
+    "Seven aggregate eligible mapping-state counters/windows/gaps",
+    "Eight explicitly reviewed captured elapsed timer laps and history-only clearing",
+    "Six strictly-next nominal received-world-clock marker offsets, fixed dimensions excluded",
+    "Last60 Vanilla FPS tick-report nearest-rank percentiles",
+    "Last60 own received latency tick-report statistics without pinging"
+  ],
+  "module_count": 37,
+  "hud_cards": 24,
+  "known_additive_profile_keys": 127,
+  "new_keys": [],
+  "local_checks": {
+    "client_source_python": 198,
+    "launcher_source_python": 155,
+    "ci_policy_python": 56,
+    "note": "Policy uses pinned PyYAML6.0.3 in temporary directory. Java evidence comes from CI, not Python structural checks."
+  },
+  "validation_state": "Client core/build/screen/world checks pass on both targets; packaging/native validation partial. Overall combined run failed9/11, not release acceptance.",
+  "combined_validation": {
+    "run": 51958854514,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51958854514",
+    "commit": "2f52c4298c4ba0434d382a052f1ba69ac8e6cd7a",
+    "status": "completed",
+    "conclusion": "failure",
+    "selected_jobs_passed": 9,
+    "selected_jobs_failed": 2,
+    "skipped_jobs": 0,
+    "jobs": [
+      {
+        "id": 160647266047,
+        "name": "impact",
+        "conclusion": "success"
+      },
+      {
+        "id": 160647341724,
+        "name": "source-checks",
+        "conclusion": "success"
+      },
+      {
+        "id": 160647410261,
+        "name": "core",
+        "conclusion": "success"
+      },
+      {
+        "id": 160647631191,
+        "name": "fabric (26.2)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160647631198,
+        "name": "fabric (26.3)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160648056810,
+        "name": "launcher-world (26.2)",
+        "conclusion": "failure"
+      },
+      {
+        "id": 160648056817,
+        "name": "launcher-world (26.3)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160648056828,
+        "name": "runtime-smoke (26.3)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160648056829,
+        "name": "runtime-smoke (26.2)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160648056855,
+        "name": "distribution-smoke (26.3)",
+        "conclusion": "failure"
+      },
+      {
+        "id": 160648056909,
+        "name": "distribution-smoke (26.2)",
+        "conclusion": "success"
+      }
+    ],
+    "jvm": {
+      "CombinedContracts": 203905,
+      "scope": "One affected executable suite, not all core suites or this many gameplay scenarios."
+    },
+    "runtime": {
+      "26.2": {
+        "observed_markers": {
+          "UNKNOWN_NOVA_UTILITY_TOOLS_SCREEN_PASS": "six actual settings-to-hub entries, six frozen numeric details, separate no-world-disabled lap review,320x240 nonoverlap and resized/stale direct callbacks, unchanged profile/module defaults; software extraction and synthetic handlers, not physical input proof",
+          "UNKNOWN_NOVA_UTILITY_TOOLS_WORLD_PASS": "six actual settings/hub/frozen review tools, same36-slot stack distribution, eligible mapping totals/GUI gap, captured one-shot timer laps and history-only clearing, nominal received-clock milestones, bounded60 FPS/own-latency percentiles; resize/rule-ABA/restart rejection and profile/module/player/clipboard isolation; not physical input, frame-time, ping/TPS or forecasting proof",
+          "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS": "actual thirty-seven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, one hundred twenty-three themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance",
+          "UNKNOWN_NOVA_WORLD_SMOKE_PASS": "1627 assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation plus actual Nether/return transitions, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance"
+        },
+        "native_screens": 123,
+        "frames_per_screen": 30,
+        "world_assertions": 1627
+      },
+      "26.3": {
+        "observed_markers": {
+          "UNKNOWN_NOVA_UTILITY_TOOLS_SCREEN_PASS": "six actual settings-to-hub entries, six frozen numeric details, separate no-world-disabled lap review,320x240 nonoverlap and resized/stale direct callbacks, unchanged profile/module defaults; software extraction and synthetic handlers, not physical input proof",
+          "UNKNOWN_NOVA_UTILITY_TOOLS_WORLD_PASS": "six actual settings/hub/frozen review tools, same36-slot stack distribution, eligible mapping totals/GUI gap, captured one-shot timer laps and history-only clearing, nominal received-clock milestones, bounded60 FPS/own-latency percentiles; resize/rule-ABA/restart rejection and profile/module/player/clipboard isolation; not physical input, frame-time, ping/TPS or forecasting proof",
+          "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS": "actual thirty-seven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, one hundred twenty-three themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance",
+          "UNKNOWN_NOVA_WORLD_SMOKE_PASS": "1627 assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation plus actual Nether/return transitions, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance"
+        },
+        "native_screens": 123,
+        "frames_per_screen": 30,
+        "world_assertions": 1627
+      }
+    },
+    "native": [
+      {
+        "job_id": 160648056810,
+        "name": "launcher-world (26.2)",
+        "conclusion": "failure",
+        "actual_steps": [
+          {
+            "name": "Prepare unpublished descriptor from the exact default client artifact",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Actual native restart with updated descriptor and world test, no external network interface",
+            "conclusion": "skipped"
+          }
+        ]
+      },
+      {
+        "job_id": 160648056817,
+        "name": "launcher-world (26.3)",
+        "conclusion": "success",
+        "actual_steps": [
+          {
+            "name": "Prepare unpublished descriptor from the exact default client artifact",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update",
+            "conclusion": "success"
+          },
+          {
+            "name": "Actual native restart with updated descriptor and world test, no external network interface",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "distribution": [
+      {
+        "job_id": 160648056855,
+        "name": "distribution-smoke (26.3)",
+        "conclusion": "failure",
+        "actual_steps": [
+          {
+            "name": "Prepare unpublished distribution from this exact build, not an old release",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Real installer transactions, semantic launch profiles and actual probe restart offline (NOT game launch)",
+            "conclusion": "skipped"
+          }
+        ]
+      },
+      {
+        "job_id": 160648056909,
+        "name": "distribution-smoke (26.2)",
+        "conclusion": "success",
+        "actual_steps": [
+          {
+            "name": "Prepare unpublished distribution from this exact build, not an old release",
+            "conclusion": "success"
+          },
+          {
+            "name": "Real installer transactions, semantic launch profiles and actual probe restart offline (NOT game launch)",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  },
+  "remaining_gates": [
+    {
+      "job_id": 160648056810,
+      "job": "launcher-world (26.2)",
+      "failed_step": "Prepare unpublished descriptor from the exact default client artifact",
+      "diagnostic": "urllib.error.HTTPError: HTTP Error 403: rate limit exceeded",
+      "origin": "Existing official Java release metadata resolution via temurin_catalog.py/build-release.py before native installation/game launch.",
+      "skipped_follow_up": "Native install/production-world/update and offline restart were skipped, not passed."
+    },
+    {
+      "job_id": 160648056855,
+      "job": "distribution-smoke (26.3)",
+      "failed_step": "Prepare unpublished distribution from this exact build, not an old release",
+      "diagnostic": "Process completed with exit code1; detailed cause NOT established from available annotations. Do not label as rate limit without evidence.",
+      "log_access": "Full job log follows an external artifact-storage redirect unavailable from this workspace; check summary/text are null.",
+      "skipped_follow_up": "Installer transactions/semantic launch profile/probe offline restart step skipped, not passed."
+    }
+  ],
+  "retry_attempt": {
+    "command": "gh run rerun51958854514 --failed",
+    "result": "Request refused: run cannot be rerun. No green rerun or weakened checks claimed."
+  },
+  "launcher_workflow_scope": {
+    "run": 51958854493,
+    "conclusion": "success",
+    "scope": "Impact-only. UI/target-feasibility/launcher jobs skipped; not full-platform launcher evidence."
+  },
+  "not_claimed": [
+    "All11 selected jobs successful; native26.2 or standalone distribution26.3 acceptance for this commit",
+    "Physical input/hardware GPU/pixel/DPI/accessibility approval",
+    "Frame-time/1%-low/GPU benchmark, ping/jitter/packet loss/TPS or nominal clock forecasts",
+    "New Windows/macOS/account/modpack/platform-wide launcher acceptance",
+    "Signing/publication/release/full-project completion"
+  ]
+}
