@@ -5,7 +5,12 @@ centroid/RMS spread, exact closest and farthest XYZ pairs, and open stored-order
 polyline totals. One frozen64-point snapshot; explicit source-dimension scope,
 stable-ID pair ties, no target/order changes, route planning or world reads.
 **37 modules /24 HUD cards /127 additive profile keys** unchanged. All six
-implemented before combined checks; validation pending. [Behavior/limits](unknown-nova/WAYPOINT-SETS.md).
+implemented before combined checks. Exact `bfe0c6f` / run51952977657: both target
+builds,110screens ×30frames /1555world assertions and distribution checks PASS;
+ViewContracts284716, local194/155/55PASS. **10/11 jobs passed; run FAILURE**:
+native26.3 descriptor preparation hit GitHub metadata HTTP403 rate limit; its
+install/world/offline steps did not run. Native26.2 passed. Rerun/dispatch denied.
+Evidence and remaining gate: `provenance/waypoint-sets.json`. [Behavior/limits](unknown-nova/WAYPOINT-SETS.md).
 
 # Previous batch: six manual waypoint geometry tools (2026-12-05)
 

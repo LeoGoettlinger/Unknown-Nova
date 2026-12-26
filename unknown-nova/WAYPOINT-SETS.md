@@ -51,6 +51,31 @@ review screens, plus all six workflows via actual world-screen entry, expected
 arithmetic, foreign-dimension exclusion, resize/ABA stale callbacks, actual world
 replacement and source/target/profile/module/player/clipboard isolation.
 
-**Combined checks pending.** No physical-input, hardware-GPU, external-server,
-account, platform-wide launcher, signing/publication or full-project acceptance
-is claimed. Historical geometry/adventure evidence keeps its original scope.
+### Observed results and remaining gate
+
+Exact source `bfe0c6f1dfd94c8e8645f332a995431f8eb4ddf0`,
+[run51952977657](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51952977657):
+**10/11 selected jobs passed, no skipped jobs; overall run FAILURE**.
+
+- One affected Java suite: **ViewContracts284716** assertions, not all core suites
+  or that many gameplay scenarios.
+- Both26.2 and26.3: builds/JAR boundary checks, **110screens ×30frames** and
+  **1555 integrated-world assertions**, plus distribution installer/probe checks.
+- Native26.2 descriptor/install/production-world/update/offline restart passed.
+- **Native26.3 remains unvalidated for this commit**: descriptor preparation failed
+  resolving official Java release metadata (`HTTP403: rate limit exceeded`). Native
+  installation/world/offline steps were skipped, not passed. No game assertion
+  failed in that job because it did not reach game launch. Rerun requests were
+  refused and manual workflow dispatch returned403 (integration permissions).
+- Local combined suites:194client /155launcher /55CI-policy tests PASS.
+
+Exact job identities, observed screen/world markers and failed/skipped native
+steps: `provenance/waypoint-sets.json`. The dedicated early set-world marker is
+outside retained annotation tails; the invoked workflow is covered by the successful
+world fixture, not independently retrieved marker evidence. Separate launcher
+workflow51952977571 was impact-only. Retry native26.3 when rate limiting and rerun
+access permit; no checks or metadata validation were weakened to get green status.
+
+No physical-input, hardware-GPU, external-server, account, platform-wide launcher,
+signing/publication or full-project acceptance is claimed. Historical
+geometry/adventure evidence keeps its original scope.

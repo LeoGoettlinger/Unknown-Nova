@@ -585,7 +585,7 @@
     "canonical_module_count": 37,
     "hud_cards": 24,
     "known_additive_fields": 127,
-    "validation": "All six implemented before combined tests; pending executable results. See unknown-nova/WAYPOINT-SETS.md.",
+    "validation": "Exactbfe0c6f /51952977657: overallFAILURE,10/11 selected jobsPASS/no skipped jobs. ViewContracts284716; both builds/JAR bounds,110screens x30frames/1555world assertions and distributionPASS. Native26.2PASS; native26.3 descriptor metadataHTTP403 rate limit, install/world/offline skipped. Rerun/dispatch denied; native26.3 gate remains. Local194/155/55PASS. See provenance/waypoint-sets.json.",
     "scope": "Frozen read-only coordinate analyses only; explicit source dimension excludes foreign geometry; no source/order/target changes, route optimization, scans or export."
   }
 }

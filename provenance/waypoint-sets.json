@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "date": "2026-12-05",
+  "scope": "Six frozen read-only analyses of the bounded session waypoint book, all implemented before combined testing. No new module/settings/scans/movement/export/persistence.",
+  "features": [
+    "Dimension census of all captured stored points",
+    "Inclusive enclosing bounds and exact BigInteger volume",
+    "Unweighted coordinate mean with RMS/maximum radius",
+    "Closest XYZ pair with exact squared-distance and stable-ID ties",
+    "Farthest XYZ pair with exact squared-distance and stable-ID ties",
+    "Open stored-order source-dimension polyline, ascent/descent and separate closing distance"
+  ],
+  "module_count": 37,
+  "hud_cards": 24,
+  "known_additive_profile_keys": 127,
+  "new_keys": [],
+  "local_checks": {
+    "client_source_python": 194,
+    "launcher_source_python": 155,
+    "ci_policy_python": 55,
+    "note": "Pinned PyYAML6.0.3 for CI-policy tests in temporary directory; Java evidence is from CI, not local Python."
+  },
+  "validation_state": "partial: client core/build/screen/world checks passed on both targets; native26.3 descriptor preparation blocked by external GitHub metadata rate limit, no native26.3 launch proof for this commit.",
+  "combined_validation": {
+    "run": 51952977657,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51952977657",
+    "commit": "bfe0c6f1dfd94c8e8645f332a995431f8eb4ddf0",
+    "status": "completed",
+    "conclusion": "failure",
+    "selected_jobs_passed": 10,
+    "selected_jobs_failed": 1,
+    "skipped_jobs": 0,
+    "jobs": [
+      {
+        "id": 160628801479,
+        "name": "impact",
+        "conclusion": "success"
+      },
+      {
+        "id": 160628877340,
+        "name": "source-checks",
+        "conclusion": "success"
+      },
+      {
+        "id": 160628975608,
+        "name": "core",
+        "conclusion": "success"
+      },
+      {
+        "id": 160629239491,
+        "name": "fabric (26.2)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160629239493,
+        "name": "fabric (26.3)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160629631241,
+        "name": "distribution-smoke (26.3)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160629631251,
+        "name": "launcher-world (26.3)",
+        "conclusion": "failure"
+      },
+      {
+        "id": 160629631260,
+        "name": "runtime-smoke (26.2)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160629631262,
+        "name": "runtime-smoke (26.3)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160629631265,
+        "name": "distribution-smoke (26.2)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160629631269,
+        "name": "launcher-world (26.2)",
+        "conclusion": "success"
+      }
+    ],
+    "jvm": {
+      "ViewContracts": 284716,
+      "scope": "One affected executable JVM suite, including500 seeded bounded random-set BigInteger pair oracles; generated arithmetic/view assertions, not gameplay count or all core suites."
+    },
+    "runtime": {
+      "26.2": {
+        "observed_markers": {
+          "UNKNOWN_NOVA_WAYPOINT_SET_SCREEN_PASS": "six frozen set reviews and bounded320x240 hub, no-world direct-callback rejection, resize stale Back and nonoverlap, three read-only navigation controls and unchanged book/profile; synthetic inputs/software extraction, not physical input approval",
+          "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS": "actual thirty-seven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, one hundred ten themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance",
+          "UNKNOWN_NOVA_WORLD_SMOKE_PASS": "1555 assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation plus actual Nether/return transitions, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance"
+        },
+        "native_screens": 110,
+        "frames_per_screen": 30,
+        "world_assertions": 1555,
+        "world_set_scope": "testWaypointSets() is invoked in the successful world fixture. Its earlier dedicated marker is outside retained annotation tails; not independently retrieved marker evidence."
+      },
+      "26.3": {
+        "observed_markers": {
+          "UNKNOWN_NOVA_WAYPOINT_SET_SCREEN_PASS": "six frozen set reviews and bounded320x240 hub, no-world direct-callback rejection, resize stale Back and nonoverlap, three read-only navigation controls and unchanged book/profile; synthetic inputs/software extraction, not physical input approval",
+          "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS": "actual thirty-seven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, one hundred ten themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance",
+          "UNKNOWN_NOVA_WORLD_SMOKE_PASS": "1555 assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation plus actual Nether/return transitions, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance"
+        },
+        "native_screens": 110,
+        "frames_per_screen": 30,
+        "world_assertions": 1555,
+        "world_set_scope": "testWaypointSets() is invoked in the successful world fixture. Its earlier dedicated marker is outside retained annotation tails; not independently retrieved marker evidence."
+      }
+    },
+    "native": [
+      {
+        "job_id": 160629631251,
+        "name": "launcher-world (26.3)",
+        "conclusion": "failure",
+        "actual_steps": [
+          {
+            "name": "Prepare unpublished descriptor from the exact default client artifact",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Actual native restart with updated descriptor and world test, no external network interface",
+            "conclusion": "skipped"
+          }
+        ]
+      },
+      {
+        "job_id": 160629631269,
+        "name": "launcher-world (26.2)",
+        "conclusion": "success",
+        "actual_steps": [
+          {
+            "name": "Prepare unpublished descriptor from the exact default client artifact",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update",
+            "conclusion": "success"
+          },
+          {
+            "name": "Actual native restart with updated descriptor and world test, no external network interface",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "distribution": [
+      {
+        "job_id": 160629631241,
+        "name": "distribution-smoke (26.3)",
+        "conclusion": "success",
+        "actual_steps": [
+          {
+            "name": "Prepare unpublished distribution from this exact build, not an old release",
+            "conclusion": "success"
+          },
+          {
+            "name": "Real installer transactions, semantic launch profiles and actual probe restart offline (NOT game launch)",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "job_id": 160629631265,
+        "name": "distribution-smoke (26.2)",
+        "conclusion": "success",
+        "actual_steps": [
+          {
+            "name": "Prepare unpublished distribution from this exact build, not an old release",
+            "conclusion": "success"
+          },
+          {
+            "name": "Real installer transactions, semantic launch profiles and actual probe restart offline (NOT game launch)",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  },
+  "external_blocker": {
+    "job_id": 160629631251,
+    "job": "launcher-world (26.3)",
+    "step": "Prepare unpublished descriptor from the exact default client artifact",
+    "diagnostic": "urllib.error.HTTPError: HTTP Error 403: rate limit exceeded",
+    "origin": "Official Temurin release metadata resolution in existing temurin_catalog.py/build-release.py, before native installation or game launch.",
+    "native26.3_install_world_and_offline_steps": "skipped, not passed",
+    "rerun_requests": [
+      "gh run rerun --job160629631251: job cannot be rerun",
+      "gh run rerun51952977657 --failed: run cannot be rerun",
+      "gh workflow run build.yml --ref current branch -f full=true: HTTP403 Resource not accessible by integration"
+    ],
+    "remaining_gate": "Retry native26.3 descriptor/install/production-world/update/offline path after rate limit and CI rerun access permit. No source change or weakened checks used to manufacture a green rerun."
+  },
+  "launcher_workflow_scope": {
+    "run": 51952977571,
+    "conclusion": "success",
+    "scope": "Impact-only; UI/target-feasibility/launcher jobs intentionally skipped, not full-platform launcher evidence."
+  },
+  "not_claimed": [
+    "All11 selected jobs successful or native26.3 acceptance for this commit",
+    "Physical input, hardware GPU/pixels/DPI/accessibility acceptance",
+    "Terrain/material/path/safe-height/route/travel-history guarantees",
+    "New Windows/macOS/account/modpack/platform-wide launcher acceptance",
+    "Signing/publication/release/full-project completion"
+  ]
+}
