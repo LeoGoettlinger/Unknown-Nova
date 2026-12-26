@@ -21,7 +21,7 @@ final class WaypointToolsScreen extends Screen {
     private final String[] labels={"Name der neuen Kopie","Versatz X","Versatz Y","Versatz Z"};
     private boolean valid=true;
     private long generation;
-    private Button prepare,geometry;
+    private Button prepare,geometry,sets;
     private String notice="Neue Kopie · Original und Ziel bleiben · nur Sitzung";
     WaypointToolsScreen(Screen back,WaypointService service,WaypointBook.Point source){
         super(Component.literal("Unknown Nova · Wegpunktwerkzeuge"));this.back=back;this.service=service;
@@ -53,10 +53,12 @@ final class WaypointToolsScreen extends Screen {
                 };
                 minecraft.gui.setScreen(ValueReviewScreen.waypointDerivation(this,service,context,plan));
             }catch(IllegalArgumentException invalid){notice="Name/Versatz/Dimension ungültig, doppelt oder Liste voll";}
-        }).bounds(12,height-54,half,20).build());
-        addRenderableWidget(Button.builder(Component.literal("Zurück"),b->onClose()).bounds(16+half,height-54,half,20).build());guard();
+        }).bounds(12,height-54,Math.max(1,(width-32)/3),20).build());
+        int third=Math.max(1,(width-32)/3);
+        sets=addRenderableWidget(Button.builder(Component.literal("Mengen …"),b->{if(callback(captured) && sets==b)minecraft.gui.setScreen(new WaypointSetScreen(this,service,source));}).bounds(16+third,height-54,third,20).build());
+        addRenderableWidget(Button.builder(Component.literal("Zurück"),b->onClose()).bounds(20+2*third,height-54,third,20).build());guard();
     }
-    private void guard(){if(!sourceReady())notice="Quelle/Liste/Welt geändert · Werkzeuge neu öffnen";if(prepare!=null)prepare.active=valid && minecraft.isWindowActive();if(geometry!=null)geometry.active=valid && minecraft.isWindowActive();}
+    private void guard(){if(!sourceReady())notice="Quelle/Liste/Welt geändert · Werkzeuge neu öffnen";if(prepare!=null)prepare.active=valid && minecraft.isWindowActive();if(geometry!=null)geometry.active=valid && minecraft.isWindowActive();if(sets!=null)sets.active=valid && minecraft.isWindowActive();}
     @Override public void tick(){guard();super.tick();}
     @Override public void removed(){generation++;super.removed();}
     @Override public void onClose(){generation++;minecraft.gui.setScreen(back);}

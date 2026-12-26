@@ -36,7 +36,7 @@ class WaypointExchangeContracts(unittest.TestCase):
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         core=(ROOT/'unknown-nova/core/src/test/java/dev/unknownnova/core/ViewContracts.java').read_text()
         self.assertIn('UNKNOWN_NOVA_WAYPOINT_EXCHANGE_SCREEN_PASS',native)
-        self.assertIn('one hundred three themed screens',native)
+        self.assertIn('one hundred ten themed screens',native)
         for token in ['UNKNOWN_NOVA_WAYPOINT_EXCHANGE_WORLD_PASS','export preview never overwrites clipboard','confirmed import uses captured valid Unicode points','coordinate edit cancels pending manual append','revision change invalidates transfer approval']:
             self.assertIn(token,world)
         for token in ['waypointExchanges();','target.append(foreign)','WaypointExchange.MAX_BYTES+1','target.points().equals(snapshot)','full.points().size()==64']:

@@ -1,4 +1,13 @@
-# Current batch: six manual waypoint geometry tools (2026-12-05)
+# Current batch: six frozen waypoint-set analyses (2026-12-05)
+
+Implemented dimension census, inclusive enclosing bounds/exact volume,
+centroid/RMS spread, exact closest and farthest XYZ pairs, and open stored-order
+polyline totals. One frozen64-point snapshot; explicit source-dimension scope,
+stable-ID pair ties, no target/order changes, route planning or world reads.
+**37 modules /24 HUD cards /127 additive profile keys** unchanged. All six
+implemented before combined checks; validation pending. [Behavior/limits](unknown-nova/WAYPOINT-SETS.md).
+
+# Previous batch: six manual waypoint geometry tools (2026-12-05)
 
 Implemented two-point measurement, negative-safe midpoint copies, Vanilla-bearing
 offsets, nearest global XZ grid copies, inclusive cuboid dimensions/exact volume

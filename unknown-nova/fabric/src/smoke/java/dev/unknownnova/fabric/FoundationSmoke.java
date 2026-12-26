@@ -129,6 +129,19 @@ public final class FoundationSmoke implements ClientModInitializer {
             System.out.println("UNKNOWN_NOVA_PROGRESS_APPEARANCE_SCREEN_PASS: native bounded numeric controls, named palette cycle, preview/return, shared live geometry at50/100/200 percent and both editor scale-ABA cancellation; synthetic input/software extraction, not physical input/DPI/pixel approval");
         }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
     }
+    private Screen testWaypointSetsNoWorld(net.minecraft.client.Minecraft client){
+        stage="six-waypoint-set-analyses-no-world";var service=nova.waypointFeatures();long revision=service.book().revision();byte[] profile=nova.profileFeatures().snapshot();
+        var hub=new WaypointSetScreen(workspace,service,geometrySource);client.gui.setScreen(hub);hub.resize(320,240);
+        for(var kind:dev.unknownnova.core.features.combined.WaypointSetAnalysis.Kind.values()){
+            var action=button(hub,kind.title());if(action.active)throw new IllegalStateException("No-world set analysis enabled");action.onPress(pointer(0,0,0));if(client.gui.screen()!=hub)throw new IllegalStateException("Disabled set callback opened result");
+        }
+        var stale=button(hub,"Zurück");hub.resize(320,240);stale.onPress(pointer(0,0,0));if(client.gui.screen()!=hub)throw new IllegalStateException("Resized set Back callback navigated");
+        for(var child:hub.children())if(child instanceof net.minecraft.client.gui.components.AbstractWidget w){
+            if(w.getX()<0 || w.getY()<0 || w.getX()+w.getWidth()>hub.width || w.getY()+w.getHeight()>hub.height)throw new IllegalStateException("Set hub bounds");
+            for(var other:hub.children())if(other instanceof net.minecraft.client.gui.components.AbstractWidget v && w!=v && w.getX()<v.getX()+v.getWidth() && w.getX()+w.getWidth()>v.getX() && w.getY()<v.getY()+v.getHeight() && w.getY()+w.getHeight()>v.getY())throw new IllegalStateException("Set hub widgets overlap");
+        }
+        if(service.book().revision()!=revision || !java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()))throw new IllegalStateException("Set hub changed book/profile");return hub;
+    }
     private void testWaypointGeometryNoWorld(net.minecraft.client.Minecraft client){
         stage="six-waypoint-geometry-tools-no-world";var service=nova.waypointFeatures();var book=service.book();book.clear();
         geometrySource=book.add("Native Geometry","minecraft:overworld",-17,70,25);geometryReference=book.add("Native Reference","minecraft:overworld",18,75,-26);byte[] before=nova.profileFeatures().snapshot();long revision=book.revision();
@@ -708,7 +721,7 @@ public final class FoundationSmoke implements ClientModInitializer {
             if(done)return;
             try {
                 // Each screen still requires 30 real extracted frames EACH. Software render speed
-                // is not tied to client ticks; 103 screens need a bounded 360s tick budget plus the independent600s CI wall deadline.
+                // is not tied to client ticks; 110 screens need a bounded 360s tick budget plus the independent600s CI wall deadline.
                 if(++ticks>7200)throw new IllegalStateException("Smoke tick deadline, screen="+(client.gui.screen()==null?"null":client.gui.screen().getClass().getSimpleName()));
                 if(ticks<40)return;
                 if(nova==null){
@@ -1034,6 +1047,14 @@ public final class FoundationSmoke implements ClientModInitializer {
                     if(!kind.creating() && screen.children().stream().filter(Button.class::isInstance).count()!=3)throw new IllegalStateException("Read-only geometry exposes action");
                     if(nova.waypointFeatures().book().points().size()!=2 || !java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("Geometry result mutated book/profile");
                     if(phase==101)System.out.println("UNKNOWN_NOVA_WAYPOINT_GEOMETRY_SCREEN_PASS: six actual mode forms, frozen bounded reference picker, six wrapped result screens,320x240 field reachability and resized stale-mode rejection; synthetic arithmetic sources only, no-world append disabled, read-only results no action/export; each extracted30 frames, not physical input proof");phase++;
+                }else if(phase==102){
+                    screen=testWaypointSetsNoWorld(client);phase++;
+                }else if(phase>=103 && phase<=108){
+                    var kind=dev.unknownnova.core.features.combined.WaypointSetAnalysis.Kind.values()[phase-103];var book=nova.waypointFeatures().book();long revision=book.revision();byte[] profile=nova.profileFeatures().snapshot();
+                    var snapshot=new dev.unknownnova.core.features.combined.WaypointSetAnalysis.Snapshot(book.points(),geometrySource.dimension());
+                    screen=ValueReviewScreen.waypointSet(workspace,snapshot,kind);client.gui.setScreen(screen);var captured=((ValueReviewScreen)screen).capturedLines();screen.resize(320,240);
+                    if(!captured.equals(((ValueReviewScreen)screen).capturedLines()) || screen.children().stream().filter(Button.class::isInstance).count()!=3 || revision!=book.revision() || !java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()))throw new IllegalStateException("Set analysis review changed inputs or exposed action");
+                    if(phase==108)System.out.println("UNKNOWN_NOVA_WAYPOINT_SET_SCREEN_PASS: six frozen set reviews and bounded320x240 hub, no-world direct-callback rejection, resize stale Back and nonoverlap, three read-only navigation controls and unchanged book/profile; synthetic inputs/software extraction, not physical input approval");phase++;
                 }else{
                     if(soundHistoryLifetime!=null){nova.soundFeatures().clearHistory();setSetting("sound-detector","lifetime-seconds",soundHistoryLifetime);soundHistoryLifetime=null;}
                     nova.waypointFeatures().book().clear();
@@ -1090,7 +1111,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: thirty-seven canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
                     System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: thirty-seven canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual thirty-seven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, one hundred three themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual thirty-seven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, one hundred ten themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

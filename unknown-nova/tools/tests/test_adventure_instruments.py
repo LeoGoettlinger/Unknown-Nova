@@ -42,7 +42,7 @@ class AdventureContracts(unittest.TestCase):
         combined=(CORE/'test/java/dev/unknownnova/core/CombinedContracts.java').read_text();self.assertIn('adventureRules();',combined.split('public static void main(',1)[1])
         profiles=(CORE/'test/java/dev/unknownnova/core/ProfileContracts.java').read_text();self.assertIn('adventureModuleUpgrade(temp);',profiles.split('public static void main(',1)[1])
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['UNKNOWN_NOVA_ADVENTURE_SCREEN_PASS','testAdventureModulesNoWorld(client)','phase>=59 && phase<=64','one hundred three themed screens','size()!=24']:
+        for token in ['UNKNOWN_NOVA_ADVENTURE_SCREEN_PASS','testAdventureModulesNoWorld(client)','phase>=59 && phase<=64','one hundred ten themed screens','size()!=24']:
             self.assertIn(token,native)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['UNKNOWN_NOVA_ADVENTURE_WORLD_PASS','testAdventureHudModules();','ride @a[limit=1] mount','ride @a[limit=1] dismount','actual PLAY disconnect disables/clears adventure instrument','six passive instruments never create inventory clicks','six adventure cards inherit F1 gate','large position correction rejected','odometer reset is explicit disable/re-enable']:

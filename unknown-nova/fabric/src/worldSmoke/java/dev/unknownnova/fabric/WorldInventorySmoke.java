@@ -250,6 +250,38 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
         throw new AssertionError("Unbounded geometry reference pages");
     }
     private void geometryForm(long source,dev.unknownnova.core.features.combined.WaypointGeometry.Kind kind){context.setScreen(()->new WaypointGeometryScreen(null,nova.waypointFeatures(),nova.waypointFeatures().book().point(source),kind));}
+    private void testWaypointSets(){
+        stage="six-frozen-waypoint-set-analyses";var service=nova.waypointFeatures();var book=service.book();
+        var original=context.computeOnClient(client->book.points());var selected=context.computeOnClient(client->book.selected());
+        byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());var position=context.computeOnClient(client->client.player.blockPosition());
+        var states=context.computeOnClient(client->{var result=new java.util.LinkedHashMap<String,ModuleRegistry.State>();for(var d:modules().definitions())result.put(d.id(),modules().state(d.id()));return result;});
+        long source=context.computeOnClient(client->{var a=book.add("CI Set A","nova:set_analysis",0,0,0);book.add("CI Set B","nova:set_analysis",3,4,0);book.add("CI Set C","nova:set_analysis",3,4,0);book.add("CI Set Foreign","nova:set_other",30000000,30000000,30000000);book.select(a.id());return a.id();});
+        long revision=context.computeOnClient(client->book.revision());
+        try{
+            for(var kind:dev.unknownnova.core.features.combined.WaypointSetAnalysis.Kind.values()){
+                stage="waypoint-set-"+kind.name();
+                context.setScreen(()->new WaypointScreen(new NovaScreen(modules(),nova.timerFeature()),service));context.clickScreenButton("Werkzeuge");context.clickScreenButton("Mengen …");context.waitForScreen(WaypointSetScreen.class);context.clickScreenButton(kind.title());context.waitForScreen(ValueReviewScreen.class);
+                context.runOnClient(client->{
+                    var review=(ValueReviewScreen)client.gui.screen();var rows=review.capturedLines();String expected=switch(kind){
+                        case CENSUS->"nova:set_analysis: 3";case BOUNDS->"Exaktes Hüllvolumen: 20 Blockpositionen";case CENTROID->"2.000000 / 2.666667 / 0.000000";case CLOSEST->"Exakter quadratischer XYZ-Abstand: 0";case FARTHEST->"Exakter quadratischer XYZ-Abstand: 25";case POLYLINE->"Offene Folge: 2 Abschnitte · 1 Nullabschnitte";
+                    };
+                    check(rows.stream().anyMatch(line->line.contains(expected)),"set tool computes expected result via actual entry: "+kind);
+                    check(review.children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).count()==3,"set results expose only three navigation controls: "+kind);
+                    check(rows.stream().anyMatch(line->line.contains("andere ausgelassen: "+(original.size()+1))),"set geometry excludes foreign dimensions without scaling: "+kind);
+                    review.resize(320,240);check(rows.equals(review.capturedLines()),"set review retains frozen full lines after resize: "+kind);
+                    check(book.revision()==revision && book.points().size()==original.size()+4 && book.selected().orElseThrow().id()==source,"set analysis never changes source/order/target: "+kind);
+                });
+            }
+            context.takeScreenshot("nova-waypoint-set-polyline");
+            context.runOnClient(client->{var review=(ValueReviewScreen)client.gui.screen();var frozen=review.capturedLines();book.rename(source,"CI Set Changed");book.rename(source,"CI Set A");check(frozen.equals(review.capturedLines()),"set result remains frozen after book ABA");});
+            context.clickScreenButton("Zurück");context.runOnClient(client->{var hub=client.gui.screen();var stale=valueButton(hub,"Hüllquader");clickSessionButton(stale);check(client.gui.screen()==hub && !stale.active,"set hub rejects old snapshot after book ABA before tick");});
+            context.setScreen(()->new WaypointSetScreen(null,service,book.point(source)));context.runOnClient(client->{var hub=client.gui.screen();var stale=valueButton(hub,"Schwerpunkt");hub.resize(320,240);clickSessionButton(stale);check(client.gui.screen()==hub,"resized set analysis callback cannot open result");});
+            context.clickScreenButton("Schwerpunkt");context.runOnClient(client->{check(client.gui.screen() instanceof ValueReviewScreen,"fresh set callback works after resize");check(client.player.blockPosition().equals(position) && client.keyboardHandler.getClipboard().equals(clipboard) && java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()),"six set tools preserve player/clipboard/profile");for(var state:states.entrySet())check(modules().state(state.getKey())==state.getValue(),"set tools preserve module: "+state.getKey());});
+            System.out.println("UNKNOWN_NOVA_WAYPOINT_SET_WORLD_PASS: all six actual entry/hub/review tools; dimension census, enclosing volume, centroid/RMS, exact closest/farthest tie-safe pairs and open stored-order polyline; dimension exclusion, frozen resize/ABA reviews, stale hub callbacks and source/order/target/profile/player/clipboard isolation; no route/scans/physical-input/release proof");
+        }finally{
+            context.setScreen(()->null);context.runOnClient(client->{for(var point:book.points())if(original.stream().noneMatch(old->old.id()==point.id()))book.remove(point.id(),book.revision());if(selected.isPresent())book.select(selected.get().id());else book.unselect();check(book.points().equals(original),"set fixture restores preexisting book and target");});
+        }
+    }
     private void testWaypointGeometry(){
         stage="six-manual-waypoint-geometry-tools";var service=nova.waypointFeatures();var book=service.book();
         var original=context.computeOnClient(client->book.points());var selected=context.computeOnClient(client->book.selected());
@@ -2126,7 +2158,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.setScreen(()->null);context.waitTicks(2);
                 context.runOnClient(client->check(nova.viewFeatures().infoBounds().x()==4,"editor undo restores original actual left margin without toggling HUD"));
                 System.out.println("UNKNOWN_NOVA_HUD_LAYOUT_WORLD_PASS: actual world navigation/editor center/undo, live shared card render bounds, preserves active World Info and disabled telemetry; no auto-save/physical/pixel acceptance");
-                testWaypoints();testWaypointExchange();testWaypointManagement();testWaypointTools();testWaypointGeometry();
+                testWaypoints();testWaypointExchange();testWaypointManagement();testWaypointTools();testWaypointGeometry();testWaypointSets();
                 context.takeScreenshot("nova-world-info-hud");
                 context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F1);context.waitTicks(2);
                 int hiddenFrames=context.computeOnClient(client->nova.viewFeatures().hudFrames());context.waitTicks(4);
@@ -2408,6 +2440,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 var oldWaypointContext=context.computeOnClient(client->nova.waypointFeatures().context());
                 var oldWaypointTools=context.computeOnClient(client->new WaypointToolsScreen(null,nova.waypointFeatures(),nova.waypointFeatures().book().points().getFirst()));
                 var oldWaypointDerivedReview=context.computeOnClient(client->{var service=nova.waypointFeatures();return ValueReviewScreen.waypointDerivation(null,service,service.context(),dev.unknownnova.core.features.combined.WaypointDerivations.copy(service.book(),service.book().points().getFirst().id(),"Old world copy"));});
+                var oldWaypointSet=context.computeOnClient(client->new WaypointSetScreen(null,nova.waypointFeatures(),nova.waypointFeatures().book().points().getFirst()));
                 var oldGeometryForm=context.computeOnClient(client->new WaypointGeometryScreen(null,nova.waypointFeatures(),nova.waypointFeatures().book().points().getFirst(),dev.unknownnova.core.features.combined.WaypointGeometry.Kind.GRID));
                 var oldGeometryReview=context.computeOnClient(client->{var service=nova.waypointFeatures();return ValueReviewScreen.waypointGeometry(null,service,service.context(),dev.unknownnova.core.features.combined.WaypointGeometry.prepare(service.book(),dev.unknownnova.core.features.combined.WaypointGeometry.Kind.GRID,service.book().points().getFirst().id(),null,"Old geometry copy",0,0,16,null));});
                 var oldWaypointEditor=context.computeOnClient(client->WaypointEntryScreen.edit(null,nova.waypointFeatures(),nova.waypointFeatures().book().points().getFirst()));
@@ -2439,6 +2472,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     check(client.gui.screen().children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance).map(net.minecraft.client.gui.components.Button.class::cast).filter(b->b.getMessage().getString().equals("Prüfen")).noneMatch(b->b.active),"old-world observed coordinates cannot be prepared after dimension replacement");
                     check(!waypointConfirmUnsafe(client),"old-world observed confirmation remains unavailable");
                 });
+                context.setScreen(()->oldWaypointSet);context.runOnClient(client->{var button=valueButton(client.gui.screen(),"Dimensionen");clickSessionButton(button);check(!button.active && client.gui.screen()==oldWaypointSet,"actual dimension replacement rejects captured set hub");});
                 context.setScreen(()->oldGeometryForm);context.runOnClient(client->check(!valueButton(client.gui.screen(),"Geometrie prüfen").active,"actual dimension replacement invalidates old geometry form"));
                 context.setScreen(()->oldGeometryReview);context.runOnClient(client->{var old=valueButton(client.gui.screen(),"Geometriepunkt anhängen");clickSessionButton(old);check(!old.active && nova.waypointFeatures().book().points().size()==1,"actual dimension replacement rejects captured geometry append while keeping PLAY points");});
                 context.setScreen(()->oldWaypointEditor);

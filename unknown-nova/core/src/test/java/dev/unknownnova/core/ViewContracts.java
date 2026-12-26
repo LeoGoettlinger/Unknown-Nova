@@ -10,6 +10,7 @@ import dev.unknownnova.core.features.combined.WaypointBook;
 import dev.unknownnova.core.features.combined.WaypointExchange;
 import dev.unknownnova.core.features.combined.WaypointDerivations;
 import dev.unknownnova.core.features.combined.WaypointGeometry;
+import dev.unknownnova.core.features.combined.WaypointSetAnalysis;
 import java.util.Locale;
 import java.util.List;
 import dev.unknownnova.core.features.combined.HudAlignment;
@@ -19,6 +20,48 @@ public final class ViewContracts {
     private static void check(boolean valid){checks++;if(!valid)throw new AssertionError("View contract "+checks);}
     private static void invalid(double factor){try{ViewRules.zoom(90,true,factor);throw new AssertionError("Accepted factor");}catch(IllegalArgumentException expected){checks++;}}
     private static void bad(Runnable operation){try{operation.run();throw new AssertionError("Accepted invalid waypoint");}catch(IllegalArgumentException expected){checks++;}}
+    private static void waypointSetAnalysis(){
+        String dim="minecraft:overworld";var empty=new WaypointSetAnalysis.Snapshot(List.of(),dim);
+        check(empty.census().isEmpty() && empty.bounds().isEmpty() && empty.centroid().isEmpty() && empty.pair(false).isEmpty() && empty.polyline().legs()==0);
+        for(var kind:WaypointSetAnalysis.Kind.values())check(!empty.lines(kind).isEmpty());
+        var a=new WaypointBook.Point(4,"A",dim,-3,-2,-1);var b=new WaypointBook.Point(2,"B",dim,3,6,7);var c=new WaypointBook.Point(3,"C",dim,-3,-2,-1);var foreign=new WaypointBook.Point(1,"Other","nova:other",30000000,30000000,30000000);
+        var input=new java.util.ArrayList<>(List.of(a,foreign,b,c));var set=new WaypointSetAnalysis.Snapshot(input,dim);input.clear();
+        check(set.all().size()==4 && set.points().equals(List.of(a,b,c)) && set.census().get(dim)==3 && set.census().get("nova:other")==1);
+        var bounds=set.bounds().orElseThrow();check(bounds.minX()==-3 && bounds.maxZ()==7 && bounds.x()==7 && bounds.y()==9 && bounds.z()==9 && bounds.volume().intValueExact()==567);
+        var center=set.centroid().orElseThrow();check(center.x()==-1 && Math.abs(center.y()-2d/3)<1e-12 && Math.abs(center.z()-5d/3)<1e-12 && center.rms()>0 && center.maximumRadius()>=center.rms());
+        var nearest=set.pair(false).orElseThrow();check(nearest.a().id()==3 && nearest.b().id()==4 && nearest.squared()==0);
+        var farthest=set.pair(true).orElseThrow();check(farthest.a().id()==2 && farthest.b().id()==3 && farthest.squared()==164 && Math.abs(farthest.direct()-Math.sqrt(164))<1e-12);
+        var path=set.polyline();check(path.legs()==2 && path.ascent()==8 && path.descent()==8 && path.closingDistance()==0 && Math.abs(path.direct()-2*Math.sqrt(164))<1e-12);
+        var one=new WaypointSetAnalysis.Snapshot(List.of(a),dim);check(one.bounds().orElseThrow().volume().intValueExact()==1 && one.centroid().orElseThrow().rms()==0 && one.pair(true).isEmpty() && one.polyline().legs()==0);
+        var duplicates=new WaypointSetAnalysis.Snapshot(List.of(a,c),dim);check(duplicates.polyline().zeroLegs()==1 && duplicates.centroid().orElseThrow().maximumRadius()==0);
+        var low=new WaypointBook.Point(10,"Low",dim,-30000000,-30000000,-30000000);var high=new WaypointBook.Point(11,"High",dim,30000000,30000000,30000000);
+        var huge=new WaypointSetAnalysis.Snapshot(List.of(low,high),dim);check(huge.bounds().orElseThrow().volume().equals(java.math.BigInteger.valueOf(60000001).pow(3)) && huge.pair(true).orElseThrow().squared()==10800000000000000L && huge.centroid().orElseThrow().x()==0);
+        bad(()->new WaypointSetAnalysis.Snapshot(null,dim));bad(()->new WaypointSetAnalysis.Snapshot(List.of(a,a),dim));bad(()->new WaypointSetAnalysis.Snapshot(java.util.Arrays.asList(a,null),dim));bad(()->new WaypointSetAnalysis.Snapshot(java.util.Collections.nCopies(65,a),dim));bad(()->new WaypointSetAnalysis.Snapshot(List.of(),"bad dimension"));bad(()->set.lines(null));
+        try{set.all().clear();throw new AssertionError("mutable snapshot");}catch(UnsupportedOperationException expected){checks++;}
+        try{set.census().clear();throw new AssertionError("mutable census");}catch(UnsupportedOperationException expected){checks++;}
+        for(var kind:WaypointSetAnalysis.Kind.values()){var rows=set.lines(kind);check(rows.stream().anyMatch(line->line.contains("#4:")) && rows.stream().anyMatch(line->line.contains("kein Export")));try{rows.clear();throw new AssertionError("mutable review");}catch(UnsupportedOperationException expected){checks++;}}
+        var book=new WaypointBook();book.add("Original",dim,0,0,0);var frozen=new WaypointSetAnalysis.Snapshot(book.points(),dim);var captured=frozen.lines(WaypointSetAnalysis.Kind.CENSUS);book.clear();check(frozen.all().size()==1 && frozen.lines(WaypointSetAnalysis.Kind.CENSUS).equals(captured));
+        var random=new java.util.Random(370064);
+        for(int trial=0;trial<500;trial++){
+            var points=new java.util.ArrayList<WaypointBook.Point>();int n=2+random.nextInt(63);
+            for(int i=0;i<n;i++)points.add(new WaypointBook.Point(i+1,"Point "+i,dim,random.nextInt(60000001)-30000000,random.nextInt(60000001)-30000000,random.nextInt(60000001)-30000000));
+            var snapshot=new WaypointSetAnalysis.Snapshot(points,dim);var box=snapshot.bounds().orElseThrow();var mean=snapshot.centroid().orElseThrow();
+            check(mean.x()>=box.minX() && mean.x()<=box.maxX() && mean.y()>=box.minY() && mean.y()<=box.maxY() && mean.z()>=box.minZ() && mean.z()<=box.maxZ() && mean.maximumRadius()+1e-6>=mean.rms());
+            long minimum=Long.MAX_VALUE,maximum=0;double direct=0,horizontal=0;long rise=0,fall=0;
+            for(int i=0;i<n;i++){
+                var first=points.get(i);check(first.x()>=box.minX() && first.x()<=box.maxX() && first.y()>=box.minY() && first.y()<=box.maxY() && first.z()>=box.minZ() && first.z()<=box.maxZ());
+                for(int j=i+1;j<n;j++){
+                    var second=points.get(j);var dx=java.math.BigInteger.valueOf((long)second.x()-first.x());var dy=java.math.BigInteger.valueOf((long)second.y()-first.y());var dz=java.math.BigInteger.valueOf((long)second.z()-first.z());long exact=dx.pow(2).add(dy.pow(2)).add(dz.pow(2)).longValueExact();minimum=Math.min(minimum,exact);maximum=Math.max(maximum,exact);
+                }
+                if(i>0){var previous=points.get(i-1);var m=WaypointGeometry.measure(previous,first);direct+=m.direct();horizontal+=m.horizontal();long delta=(long)first.y()-previous.y();rise+=Math.max(0,delta);fall+=Math.max(0,-delta);}
+            }
+            check(snapshot.pair(false).orElseThrow().squared()==minimum && snapshot.pair(true).orElseThrow().squared()==maximum);
+            var route=snapshot.polyline();check(route.legs()==n-1 && route.direct()==direct && route.horizontal()==horizontal && route.ascent()==rise && route.descent()==fall);
+            java.util.Collections.reverse(points);var reversed=new WaypointSetAnalysis.Snapshot(points,dim);check(reversed.pair(false).equals(snapshot.pair(false)) && reversed.pair(true).equals(snapshot.pair(true)) && reversed.polyline().ascent()==fall && reversed.polyline().descent()==rise);
+        }
+        var full=new java.util.ArrayList<WaypointBook.Point>();for(int i=0;i<64;i++)full.add(new WaypointBook.Point(i+1,"Full "+i,dim,i%2==0?-30000000:30000000,i%2==0?-30000000:30000000,0));
+        var maximumSet=new WaypointSetAnalysis.Snapshot(full,dim);check(maximumSet.polyline().legs()==63 && maximumSet.polyline().ascent()==1920000000L && maximumSet.polyline().descent()==1860000000L && maximumSet.pair(false).orElseThrow().a().id()==1 && maximumSet.pair(false).orElseThrow().b().id()==3);
+    }
     private static void passiveDisplayOptions(){
         for(int limit=0;limit<=100;limit++)for(int maximum:new int[]{1,20,40,1024})for(int health=0;health<=maximum;health++)
             check(HudRules.healthWarning(health,maximum,limit)==(limit>0 && (long)health*100<=(long)maximum*limit));
@@ -379,7 +422,7 @@ public final class ViewContracts {
         utilityPreviews();hudLayoutTools();
         diagnosticPolicies();gameplayDisplays();
         observedWaypoints();
-        waypointManagement();waypointExchanges();waypointDerivations();waypointGeometry();
+        waypointManagement();waypointExchanges();waypointDerivations();waypointGeometry();waypointSetAnalysis();
         navigation();
         for(int fov=1;fov<=179;fov++)for(int factor=1;factor<=16;factor++){
             check(ViewRules.zoom(fov,false,factor)==fov);

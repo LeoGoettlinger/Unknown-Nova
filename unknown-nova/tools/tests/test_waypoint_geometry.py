@@ -28,7 +28,7 @@ class WaypointGeometryContracts(unittest.TestCase):
         core=(CORE/'test/java/dev/unknownnova/core/ViewContracts.java').read_text();self.assertIn('waypointGeometry();',core.split('public static void main(',1)[1])
         for token in ['BigInteger.valueOf(60000001).pow(3)','for(int grid=1;grid<=64','for(int n=0;n<2000','threadPlan.apply()','book.rename(a.id(),"ABA")']:self.assertIn(token,core)
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['testWaypointGeometryNoWorld(client)','phase>=89 && phase<=94','phase==95','phase>=96 && phase<=101','UNKNOWN_NOVA_WAYPOINT_GEOMETRY_SCREEN_PASS','one hundred three themed screens']:self.assertIn(token,native)
+        for token in ['testWaypointGeometryNoWorld(client)','phase>=89 && phase<=94','phase==95','phase>=96 && phase<=101','UNKNOWN_NOVA_WAYPOINT_GEOMETRY_SCREEN_PASS','one hundred ten themed screens']:self.assertIn(token,native)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['testWaypointGeometry();','UNKNOWN_NOVA_WAYPOINT_GEOMETRY_WORLD_PASS','paged geometry reference selection never changes book revision','midpoint floors negative half coordinates','bearing offset applies Vanilla east heading','grid copy rounds negative/positive XZ','box measures inclusive coordinates','line projection freezes own position','geometry append rejects source ABA before tick','actual dimension replacement rejects captured geometry append']:self.assertIn(token,world)
     def test_no_profile_module_or_archive_budget_increase(self):

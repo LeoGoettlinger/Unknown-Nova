@@ -27,6 +27,9 @@ final class ValueReviewScreen extends Screen {
     private ValueReviewScreen(Screen back,String title,List<String> source,String notice,String action,BooleanSupplier current,BooleanSupplier allowed,Commit commit){
         super(Component.literal(title));this.back=back;this.source=List.copyOf(source);this.notice=notice;this.action=action;this.current=current;this.allowed=allowed;this.commit=commit;
     }
+    static ValueReviewScreen waypointSet(Screen back,dev.unknownnova.core.features.combined.WaypointSetAnalysis.Snapshot snapshot,dev.unknownnova.core.features.combined.WaypointSetAnalysis.Kind kind){
+        return new ValueReviewScreen(back,"Nova · Wegpunktmengen / "+kind.title(),snapshot.lines(kind),"Erfasste Koordinaten · nur lesen · kein Export",null,()->true,()->false,null);
+    }
     static ValueReviewScreen adventureDetails(Screen back,List<String> captured){
         return new ValueReviewScreen(back,"Nova · Abenteuerdetails",captured,"Erfasster Stand · nur lesen · kein Export",null,()->true,()->false,null);
     }

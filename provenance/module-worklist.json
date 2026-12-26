@@ -569,5 +569,23 @@
     "known_additive_fields": 127,
     "validation": "Completed26e8f20 /51836049502SUCCESS, all11 selected jobs/no skips: ViewContracts265623 (one affected JVM suite), both target builds/JAR bounds, each103screens x30frames/1481world assertions, standalone distribution and native production-world/offline paths. Local190/155/54PASS. See provenance/waypoint-geometry.json.",
     "scope": "Manual bounded coordinate arithmetic only; same-dimension explicit references; frozen read-only or one-shot reviewed append, never source/target/gameplay changes or terrain scans."
+  },
+  "waypoint_set_analysis": {
+    "tools": [
+      "dimension-census",
+      "enclosing-bounds",
+      "centroid-spread",
+      "closest-pair",
+      "farthest-pair",
+      "stored-order-polyline"
+    ],
+    "new_profile_setting_keys": [],
+    "ram_points": 64,
+    "maximum_pair_comparisons": 2016,
+    "canonical_module_count": 37,
+    "hud_cards": 24,
+    "known_additive_fields": 127,
+    "validation": "All six implemented before combined tests; pending executable results. See unknown-nova/WAYPOINT-SETS.md.",
+    "scope": "Frozen read-only coordinate analyses only; explicit source dimension excludes foreign geometry; no source/order/target changes, route optimization, scans or export."
   }
 }

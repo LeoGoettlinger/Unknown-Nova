@@ -23,7 +23,7 @@ class HudLayoutContracts(unittest.TestCase):
             self.assertIn(token,renderer)
     def test_native_and_world_probes_assert_real_callbacks_and_existing_activation(self):
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['UNKNOWN_NOVA_HUD_LAYOUT_SCREEN_PASS','Unfinished HUD drag leaked to profile','HUD resize didn\'t cancel pending gesture','HUD undo didn\'t preserve profile bytes','one hundred three themed screens','if(++ticks>7200)','if(frames<30)return;']:
+        for token in ['UNKNOWN_NOVA_HUD_LAYOUT_SCREEN_PASS','Unfinished HUD drag leaked to profile','HUD resize didn\'t cancel pending gesture','HUD undo didn\'t preserve profile bytes','one hundred ten themed screens','if(++ticks>7200)','if(frames<30)return;']:
             self.assertIn(token,native)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['UNKNOWN_NOVA_HUD_LAYOUT_WORLD_PASS','layout editor preserves already-active World Info','actual shared card renderer uses bounded editor position','editor undo restores original actual left margin']:

@@ -28,7 +28,7 @@ class UtilityModuleContracts(unittest.TestCase):
         self.assertIn('setting==null?"b:false":encode(setting.initialValue())',profile)
     def test_native_and_real_world_fixture_scope_is_honest(self):
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['UNKNOWN_NOVA_UTILITY_MODULES_SCREEN_PASS','testUtilityModulesNoWorld(client)','phase>=50 && phase<=55','one hundred three themed screens','exactly25 new fields']:
+        for token in ['UNKNOWN_NOVA_UTILITY_MODULES_SCREEN_PASS','testUtilityModulesNoWorld(client)','phase>=50 && phase<=55','one hundred ten themed screens','exactly25 new fields']:
             self.assertIn(token,native)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['UNKNOWN_NOVA_SIX_UTILITY_MODULES_WORLD_PASS','testSixUtilityModules();','reads exactly own36 slots','rather than camera-only time override','existing Nova HUD privacy gate','actual PLAY disconnect disables/clears new utility module']:
