@@ -21,7 +21,7 @@ class WaypointSetContracts(unittest.TestCase):
         core=(CORE/'test/java/dev/unknownnova/core/ViewContracts.java').read_text();self.assertIn('waypointSetAnalysis();',core.split('public static void main(',1)[1])
         for token in ['trial<500','BigInteger.valueOf(60000001).pow(3)','10800000000000000L','reversed.pair(false).equals','1920000000L','mutable snapshot','java.util.Collections.nCopies(65,a)']:self.assertIn(token,core)
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['testWaypointSetsNoWorld(client)','phase==102','phase>=103 && phase<=108','UNKNOWN_NOVA_WAYPOINT_SET_SCREEN_PASS','one hundred ten themed screens','Set hub widgets overlap','Disabled set callback opened result']:self.assertIn(token,native)
+        for token in ['testWaypointSetsNoWorld(client)','phase==102','phase>=103 && phase<=108','UNKNOWN_NOVA_WAYPOINT_SET_SCREEN_PASS','one hundred twenty-three themed screens','Set hub widgets overlap','Disabled set callback opened result']:self.assertIn(token,native)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['testWaypointSets();','UNKNOWN_NOVA_WAYPOINT_SET_WORLD_PASS','set tool computes expected result via actual entry','set analysis never changes source/order/target','set hub rejects old snapshot after book ABA before tick','resized set analysis callback cannot open result','actual dimension replacement rejects captured set hub','six set tools preserve player/clipboard/profile']:self.assertIn(token,world)
     def test_counts_and_jar_boundary_preserved(self):

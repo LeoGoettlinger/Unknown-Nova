@@ -1,4 +1,13 @@
-# Current batch: six frozen waypoint-set analyses (2026-12-05)
+# Current batch: six bounded utility session tools (2026-12-05)
+
+Implemented copied-slot stack distributions, aggregate eligible mapping ticks,
+separately reviewed timer laps, nominal received-clock milestones, FPS-report
+percentiles and own received-latency summaries. Existing six utility modules,
+activation windows/default HUDs,37modules /24HUD cards /127profile keys unchanged.
+No extra world reads, input generation, pings, export or persistence. All six
+implemented before combined testing; validation pending. [Behavior/limits](unknown-nova/UTILITY-SESSIONS.md).
+
+# Previous batch: six frozen waypoint-set analyses (2026-12-05)
 
 Implemented dimension census, inclusive enclosing bounds/exact volume,
 centroid/RMS spread, exact closest and farthest XYZ pairs, and open stored-order

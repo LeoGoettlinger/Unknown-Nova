@@ -60,6 +60,10 @@ final class ModuleSettingsScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("<"),b->{reveal=null;page=Math.max(0,page-1);rebuildWidgets();}).bounds(x,height-84,40,20).build());
             addRenderableWidget(Button.builder(Component.literal(">"),b->{reveal=null;page=Math.min(pages()-1,page+1);rebuildWidgets();}).bounds(x+44,height-84,40,20).build());
         }
+        if(UtilityHudModules.IDS.contains(definition.id()) && UtilityHudModules.forRegistry(registry)!=null){
+            var utility=UtilityHudModules.forRegistry(registry);
+            addRenderableWidget(Button.builder(Component.literal("Nutzwerkzeuge"),b->{if(minecraft.gui.screen()==this && minecraft.isWindowActive() && UtilityHudModules.forRegistry(registry)==utility)minecraft.gui.setScreen(new UtilityToolsScreen(this,registry,utility,definition.id()));}).bounds(x+156,height-84,140,20).build());
+        }
         if(AdventureHudModules.IDS.contains(definition.id()) && AdventureHudModules.forRegistry(registry)!=null){
             var adventure=AdventureHudModules.forRegistry(registry);
             addRenderableWidget(Button.builder(Component.literal("Abenteuerwerkzeuge"),b->{if(minecraft.gui.screen()==this && AdventureHudModules.forRegistry(registry)==adventure)minecraft.gui.setScreen(new AdventureToolsScreen(this,registry,adventure,definition.id()));}).bounds(x+156,height-84,140,20).build());

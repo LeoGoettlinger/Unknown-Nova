@@ -27,6 +27,18 @@ final class ValueReviewScreen extends Screen {
     private ValueReviewScreen(Screen back,String title,List<String> source,String notice,String action,BooleanSupplier current,BooleanSupplier allowed,Commit commit){
         super(Component.literal(title));this.back=back;this.source=List.copyOf(source);this.notice=notice;this.action=action;this.current=current;this.allowed=allowed;this.commit=commit;
     }
+    static ValueReviewScreen utilityDetails(Screen back,List<String> captured){
+        return new ValueReviewScreen(back,"Nova · Nutzauswertung",captured,"Erfasster Stand · nur lesen · kein Export",null,()->true,()->false,null);
+    }
+    static ValueReviewScreen utilityLap(Screen back,ModuleRegistry registry,UtilityHudModules tools,dev.unknownnova.core.features.combined.UtilitySessions.Laps.Review plan){
+        var mc=Minecraft.getInstance();Object level=mc.level,player=mc.player,connection=mc.getConnection();long lifecycle=registry.revision(),rules=tools.timerRulesRevision();
+        var rows=new ArrayList<String>();rows.add(plan.clearing()?"Nur manuelle Runden leeren · Timer bleibt":"Manuelle Runde für die erfasste Modulzeit speichern");
+        rows.add("Erfasster Stand: "+dev.unknownnova.core.features.combined.UtilityHudRules.duration(plan.captured()));rows.addAll(tools.laps().lines());
+        rows.add("Zeit darf während Prüfung weiterlaufen; gespeichert wird NUR der erfasste Sekundenstand. Andere Runden, Timerneustart, Regeln/ABA oder Lifecycle/Fokus/Welt/Resize/Back verwerfen die Prüfung. Max.8 Runden, kein Undo/Export/Profil und kein Timerreset.");
+        return new ValueReviewScreen(back,"Nova · Runde prüfen",rows,"Erfasste Zeit · separat bestätigen",plan.clearing()?"Runden leeren":"Runde speichern",
+            ()->UtilityHudModules.forRegistry(registry)==tools && registry.revision()==lifecycle && tools.timerRulesRevision()==rules && mc.level==level && mc.player==player && mc.getConnection()==connection && plan.current(),
+            tools::lapAllowed,()->plan.apply()?(plan.clearing()?"Nur Runden geleert · Timer läuft unverändert":"Erfasste Runde gespeichert · nur RAM"):"Stand geändert · erneut prüfen");
+    }
     static ValueReviewScreen waypointSet(Screen back,dev.unknownnova.core.features.combined.WaypointSetAnalysis.Snapshot snapshot,dev.unknownnova.core.features.combined.WaypointSetAnalysis.Kind kind){
         return new ValueReviewScreen(back,"Nova · Wegpunktmengen / "+kind.title(),snapshot.lines(kind),"Erfasste Koordinaten · nur lesen · kein Export",null,()->true,()->false,null);
     }

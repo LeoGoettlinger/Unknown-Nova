@@ -129,6 +129,24 @@ public final class FoundationSmoke implements ClientModInitializer {
             System.out.println("UNKNOWN_NOVA_PROGRESS_APPEARANCE_SCREEN_PASS: native bounded numeric controls, named palette cycle, preview/return, shared live geometry at50/100/200 percent and both editor scale-ABA cancellation; synthetic input/software extraction, not physical input/DPI/pixel approval");
         }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
     }
+    private void testUtilityToolsNoWorld(net.minecraft.client.Minecraft client){
+        stage="six-utility-tools-no-world";var tools=nova.utilityHudFeatures();byte[] profile=nova.profileFeatures().snapshot();
+        for(String id:UtilityHudModules.IDS){
+            var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();
+            var settings=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(settings);settings.resize(320,240);press(settings,"Nutzwerkzeuge");
+            if(!(client.gui.screen() instanceof UtilityToolsScreen hub))throw new IllegalStateException("Missing utility tools settings entry");hub.resize(320,240);
+            if(id.equals("session-timer")){
+                var record=button(hub,"Runde prüfen");if(record.active || button(hub,"Runden leeren …").active)throw new IllegalStateException("No-world timer lap enabled");record.onPress(pointer(0,0,0));if(client.gui.screen()!=hub)throw new IllegalStateException("No-world direct lap callback navigated");
+            }
+            var stale=button(hub,"Erfasste Auswertung");hub.resize(320,240);stale.onPress(pointer(0,0,0));if(client.gui.screen()!=hub)throw new IllegalStateException("Resized utility detail callback navigated");
+            for(var child:hub.children())if(child instanceof net.minecraft.client.gui.components.AbstractWidget w){
+                if(w.getX()<0 || w.getY()<0 || w.getX()+w.getWidth()>hub.width || w.getY()+w.getHeight()>hub.height)throw new IllegalStateException("Utility hub bounds");
+                for(var other:hub.children())if(other instanceof net.minecraft.client.gui.components.AbstractWidget v && w!=v && w.getX()<v.getX()+v.getWidth() && w.getX()+w.getWidth()>v.getX() && w.getY()<v.getY()+v.getHeight() && w.getY()+w.getHeight()>v.getY())throw new IllegalStateException("Utility hub overlap");
+            }
+            press(hub,"Erfasste Auswertung");if(!(client.gui.screen() instanceof ValueReviewScreen review) || review.children().stream().filter(Button.class::isInstance).count()!=3)throw new IllegalStateException("Utility details expose action");
+            if(modules.state(id)!=ModuleRegistry.State.DISABLED || !java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()))throw new IllegalStateException("Utility details activated or changed profile");
+        }
+    }
     private Screen testWaypointSetsNoWorld(net.minecraft.client.Minecraft client){
         stage="six-waypoint-set-analyses-no-world";var service=nova.waypointFeatures();long revision=service.book().revision();byte[] profile=nova.profileFeatures().snapshot();
         var hub=new WaypointSetScreen(workspace,service,geometrySource);client.gui.setScreen(hub);hub.resize(320,240);
@@ -721,7 +739,7 @@ public final class FoundationSmoke implements ClientModInitializer {
             if(done)return;
             try {
                 // Each screen still requires 30 real extracted frames EACH. Software render speed
-                // is not tied to client ticks; 110 screens need a bounded 360s tick budget plus the independent600s CI wall deadline.
+                // is not tied to client ticks; 123 screens need a bounded 360s tick budget plus the independent600s CI wall deadline.
                 if(++ticks>7200)throw new IllegalStateException("Smoke tick deadline, screen="+(client.gui.screen()==null?"null":client.gui.screen().getClass().getSimpleName()));
                 if(ticks<40)return;
                 if(nova==null){
@@ -1055,6 +1073,17 @@ public final class FoundationSmoke implements ClientModInitializer {
                     screen=ValueReviewScreen.waypointSet(workspace,snapshot,kind);client.gui.setScreen(screen);var captured=((ValueReviewScreen)screen).capturedLines();screen.resize(320,240);
                     if(!captured.equals(((ValueReviewScreen)screen).capturedLines()) || screen.children().stream().filter(Button.class::isInstance).count()!=3 || revision!=book.revision() || !java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()))throw new IllegalStateException("Set analysis review changed inputs or exposed action");
                     if(phase==108)System.out.println("UNKNOWN_NOVA_WAYPOINT_SET_SCREEN_PASS: six frozen set reviews and bounded320x240 hub, no-world direct-callback rejection, resize stale Back and nonoverlap, three read-only navigation controls and unchanged book/profile; synthetic inputs/software extraction, not physical input approval");phase++;
+                }else if(phase>=109 && phase<=114){
+                    if(phase==109)testUtilityToolsNoWorld(client);String id=UtilityHudModules.IDS.get(phase-109);
+                    screen=new UtilityToolsScreen(workspace,modules,nova.utilityHudFeatures(),id);client.gui.setScreen(screen);screen.resize(320,240);phase++;
+                }else if(phase>=115 && phase<=120){
+                    String id=UtilityHudModules.IDS.get(phase-115);byte[] profile=nova.profileFeatures().snapshot();
+                    screen=ValueReviewScreen.utilityDetails(workspace,nova.utilityHudFeatures().toolLines(id));client.gui.setScreen(screen);var captured=((ValueReviewScreen)screen).capturedLines();screen.resize(320,240);
+                    if(!captured.equals(((ValueReviewScreen)screen).capturedLines()) || screen.children().stream().filter(Button.class::isInstance).count()!=3 || !java.util.Arrays.equals(profile,nova.profileFeatures().snapshot()))throw new IllegalStateException("Utility frozen review mutated state");phase++;
+                }else if(phase==121){
+                    var tools=nova.utilityHudFeatures();screen=ValueReviewScreen.utilityLap(workspace,modules,tools,tools.laps().prepare(false));client.gui.setScreen(screen);screen.resize(320,240);
+                    if(button(screen,"Runde speichern").active || !tools.laps().entries().isEmpty())throw new IllegalStateException("No-world lap review action enabled");
+                    System.out.println("UNKNOWN_NOVA_UTILITY_TOOLS_SCREEN_PASS: six actual settings-to-hub entries, six frozen numeric details, separate no-world-disabled lap review,320x240 nonoverlap and resized/stale direct callbacks, unchanged profile/module defaults; software extraction and synthetic handlers, not physical input proof");phase++;
                 }else{
                     if(soundHistoryLifetime!=null){nova.soundFeatures().clearHistory();setSetting("sound-detector","lifetime-seconds",soundHistoryLifetime);soundHistoryLifetime=null;}
                     nova.waypointFeatures().book().clear();
@@ -1111,7 +1140,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                     System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: thirty-seven canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
                     System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: thirty-seven canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual thirty-seven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, one hundred ten themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual thirty-seven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, one hundred twenty-three themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

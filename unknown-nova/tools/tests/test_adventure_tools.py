@@ -38,7 +38,7 @@ class AdventureToolContracts(unittest.TestCase):
         combined=(CORE/'test/java/dev/unknownnova/core/CombinedContracts.java').read_text();self.assertIn('adventureTools();',combined.split('public static void main(',1)[1])
         profile=(CORE/'test/java/dev/unknownnova/core/ProfileContracts.java').read_text();self.assertIn('adventureToolUpgrade(temp);',profile.split('public static void main(',1)[1])
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['phase>=77 && phase<=82','phase>=83 && phase<=88','one hundred ten themed screens','UNKNOWN_NOVA_ADVENTURE_TOOLS_SCREEN_PASS','No-world checkpoint action enabled']:self.assertIn(token,native)
+        for token in ['phase>=77 && phase<=82','phase>=83 && phase<=88','one hundred twenty-three themed screens','UNKNOWN_NOVA_ADVENTURE_TOOLS_SCREEN_PASS','No-world checkpoint action enabled']:self.assertIn(token,native)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['UNKNOWN_NOVA_ADVENTURE_TOOLS_WORLD_PASS','all six reserve types share one37-read sample','XP planner uses actual received level','weather journal observes received clear-to-rain','mount trip samples own received vehicle movement','bow guide reaches nominal target without releasing','actual checkpoint confirmation is one-shot','checkpoint resize discards review','reviewed checkpoint clear preserves cumulative travel','actual PLAY disconnect clears adventure tools']:
             self.assertIn(token,world)

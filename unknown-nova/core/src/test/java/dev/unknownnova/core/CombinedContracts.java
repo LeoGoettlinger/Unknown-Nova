@@ -2,6 +2,7 @@ package dev.unknownnova.core;
 
 import dev.unknownnova.core.features.combined.FeatureRules;
 import dev.unknownnova.core.features.combined.UtilityHudRules;
+import dev.unknownnova.core.features.combined.UtilitySessions;
 import dev.unknownnova.core.features.combined.AdventureHudRules;
 import dev.unknownnova.core.features.combined.AdventureTools;
 import dev.unknownnova.core.features.combined.FieldHudRules;
@@ -100,6 +101,40 @@ public final class CombinedContracts {
         now.addAndGet(500000000);clock.tick(true);check(clock.seconds()==2);now.addAndGet(-1000000000);clock.tick(true);check(clock.seconds()==2);
         clock.reset();check(clock.seconds()==0);now.set(Long.MAX_VALUE-5);var wrap=new UtilityHudRules.Elapsed(now::get);wrap.reset();wrap.tick(true);now.addAndGet(1000000000);wrap.tick(true);check(wrap.seconds()==1);
         var error=new java.util.concurrent.atomic.AtomicReference<Throwable>();var worker=new Thread(()->{try{clock.reset();}catch(Throwable e){error.set(e);}});worker.start();worker.join();check(error.get() instanceof IllegalStateException);
+    }
+    private static void utilitySessionTools()throws Exception{
+        var counts=new ArrayList<Integer>(Collections.nCopies(36,0));check(UtilitySessions.stacks(counts).contains("Keine belegten Stapel"));counts.set(0,64);counts.set(1,64);counts.set(2,1);
+        var distribution=UtilitySessions.stacks(counts);check(distribution.contains("64 Items pro Stapel: 2 Slots") && distribution.contains("1 Items pro Stapel: 1 Slots") && distribution.stream().anyMatch(line->line.contains("129 Items")));counts.clear();check(distribution.contains("64 Items pro Stapel: 2 Slots"));
+        try{UtilitySessions.stacks(counts);throw new AssertionError("wrong slot scope");}catch(IllegalArgumentException expected){checks++;}
+        var extreme=UtilitySessions.stacks(Collections.nCopies(36,Integer.MAX_VALUE));check(extreme.stream().anyMatch(line->line.contains("77309411292 Items")));
+        for(int mask=0;mask<128;mask++){
+            var keys=new UtilitySessions.Keys();keys.observe(mask);keys.observe(mask);keys.gap();keys.gap();keys.observe(0);check(keys.ticks()==3);
+            for(int bit=0;bit<7;bit++)check(keys.held(bit)==((mask&(1<<bit))==0?0:2));
+            check(keys.lines().stream().anyMatch(line->line.contains("Fenster 2 · Unterbrechungen 1")));keys.clear();check(keys.ticks()==0 && keys.held(0)==0);
+        }
+        var keys=new UtilitySessions.Keys();for(int mask:new int[]{-1,128})try{keys.observe(mask);throw new AssertionError("mask accepted");}catch(IllegalArgumentException expected){checks++;}
+        var reports=new UtilitySessions.Reports();check(reports.percentile(50).isEmpty());
+        var oracle=new ArrayDeque<Integer>();var random=new Random(600037);
+        for(int trial=0;trial<2000;trial++){
+            Integer value=trial%17==0?null:trial%13==0?-1:trial%19==0?Integer.MAX_VALUE:random.nextInt(5001);reports.add(value);if(oracle.size()==60)oracle.removeFirst();oracle.addLast(value==null?-1:value);
+            var valid=oracle.stream().filter(v->v>=0).sorted().toList();check(reports.size()==oracle.size() && reports.validSorted().equals(valid));
+            for(int p:new int[]{1,10,50,90,100})check(valid.isEmpty()?reports.percentile(p).isEmpty():reports.percentile(p).orElseThrow()==valid.get((p*valid.size()+99)/100-1));
+        }
+        for(int i=0;i<60;i++)reports.add(null);check(reports.size()==60 && reports.percentile(50).isEmpty() && reports.lines("ms").getFirst().contains("60 unbekannt"));
+        reports.clear();reports.add(20);reports.add(10);reports.add(40);reports.add(30);check(reports.percentile(50).orElseThrow()==20 && reports.percentile(90).orElseThrow()==40 && reports.lines("FPS").stream().anyMatch(line->line.contains("25.000")));
+        try{reports.percentile(0);throw new AssertionError("percentile0");}catch(IllegalArgumentException expected){checks++;}try{reports.lines("ticks");throw new AssertionError("wrong units");}catch(IllegalArgumentException expected){checks++;}
+        for(long ticks:new long[]{Long.MIN_VALUE,Long.MAX_VALUE,-24000,-1,0,6000,12000,13000,18000,23000,24000}){
+            var clock=UtilitySessions.clock(ticks,false);check(clock.size()==8 && UtilitySessions.clock(ticks,true).size()==2);int previous=0,count=0;
+            for(String line:clock)if(line.contains(" nominale Ticks")){int delta=Integer.parseInt(line.substring(line.lastIndexOf('+')+1,line.indexOf(" nominale Ticks")));check(delta>0 && delta<=24000 && delta>=previous);previous=delta;count++;}check(count==6);
+        }
+        check(UtilitySessions.clock(0,false).get(6).contains("Tagbeginn (Tick 0): +24000"));check(UtilitySessions.clock(-1,false).get(1).contains("Tagbeginn (Tick 0): +1"));
+        var laps=new UtilitySessions.Laps();laps.observe(10);var capture=laps.prepare(false);laps.observe(15);check(capture.current() && capture.captured()==10 && capture.apply() && !capture.apply() && laps.entries().getFirst().totalSeconds()==10 && laps.entries().getFirst().segmentSeconds()==10);
+        var competing=laps.prepare(false);var clearing=laps.prepare(true);laps.observe(20);check(clearing.apply() && !competing.current() && laps.entries().isEmpty());var next=laps.prepare(false);check(next.apply() && laps.entries().getFirst().segmentSeconds()==5);
+        var stale=laps.prepare(false);laps.reset();laps.observe(20);check(!stale.current() && !stale.apply());
+        for(int i=1;i<=20;i++){laps.observe(20+i);check(laps.prepare(false).apply());}check(laps.entries().size()==8 && laps.entries().getFirst().number()==13 && laps.entries().getLast().number()==20);
+        try{laps.observe(39);throw new AssertionError("regressing total");}catch(IllegalArgumentException expected){checks++;}
+        try{laps.entries().clear();throw new AssertionError("mutable laps");}catch(UnsupportedOperationException expected){checks++;}
+        var threadReview=laps.prepare(false);var failures=new java.util.concurrent.atomic.AtomicInteger();Thread thread=new Thread(()->{for(Runnable operation:List.<Runnable>of(()->keys.observe(0),()->reports.add(1),()->threadReview.apply()))try{operation.run();}catch(IllegalStateException expected){failures.incrementAndGet();}});thread.start();thread.join();check(failures.get()==3 && threadReview.current());
     }
     private static void utilityModuleExtensions()throws Exception{
         for(int slot=0;slot<36;slot++)for(int count:new int[]{1,64,Integer.MAX_VALUE}){
@@ -215,7 +250,7 @@ public final class CombinedContracts {
         var ledger=new FieldHudRules.InventoryDelta();var slots=new ArrayList<FieldHudRules.Stack>(Collections.nCopies(36,new FieldHudRules.Stack("",0)));ledger.sample(slots);check(ledger.deltas().isEmpty());slots.set(0,new FieldHudRules.Stack("minecraft:stone",4));ledger.sample(slots);check(ledger.deltas().equals(Map.of("minecraft:stone",4L)));var captured=ledger.deltas();ledger.clear();check(ledger.deltas().isEmpty() && captured.get("minecraft:stone")==4L);
     }
     public static void main(String[] args)throws Exception {
-        respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();adventureRules();adventureTools();fieldRules();fieldSessions();
+        respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();utilitySessionTools();adventureRules();adventureTools();fieldRules();fieldSessions();
         for(int mask=0;mask<16;mask++)for(var kind:FeatureRules.EntityKind.values())for(boolean empty:new boolean[]{false,true}){
             boolean players=(mask&1)!=0,mobs=(mask&2)!=0,items=(mask&4)!=0,tnt=(mask&8)!=0;
             boolean expected=switch(kind){case PLAYER->players;case MOB->mobs;case ITEM->items && !empty;case TNT->tnt;default->false;};

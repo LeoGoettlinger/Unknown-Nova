@@ -587,5 +587,29 @@
     "known_additive_fields": 127,
     "validation": "Exactbfe0c6f /51952977657: overallFAILURE,10/11 selected jobsPASS/no skipped jobs. ViewContracts284716; both builds/JAR bounds,110screens x30frames/1555world assertions and distributionPASS. Native26.2PASS; native26.3 descriptor metadataHTTP403 rate limit, install/world/offline skipped. Rerun/dispatch denied; native26.3 gate remains. Local194/155/55PASS. See provenance/waypoint-sets.json.",
     "scope": "Frozen read-only coordinate analyses only; explicit source dimension excludes foreign geometry; no source/order/target changes, route optimization, scans or export."
+  },
+  "utility_sessions": {
+    "tools": [
+      "inventory-stack-distribution",
+      "eligible-mapping-totals",
+      "reviewed-elapsed-laps",
+      "nominal-clock-milestones",
+      "fps-report-percentiles",
+      "received-latency-summary"
+    ],
+    "new_profile_setting_keys": [],
+    "canonical_module_count": 37,
+    "hud_cards": 24,
+    "known_additive_fields": 127,
+    "bounds": {
+      "own_inventory_slots": 36,
+      "mapping_counters": 7,
+      "fps_reports": 60,
+      "latency_reports": 60,
+      "manual_laps": 8,
+      "nominal_clock_markers": 6
+    },
+    "validation": "All six implemented before combined testing; pending exact executable results. See unknown-nova/UTILITY-SESSIONS.md.",
+    "scope": "Existing activation windows only, no extra game reads, input/network actions, scans, export, persistence or default HUD change. Timer laps require separate captured review; details read-only."
   }
 }
