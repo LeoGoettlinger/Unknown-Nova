@@ -34,6 +34,8 @@ class ItemModuleContracts(unittest.TestCase):
         for token in ['testItemModulesNoWorld(client)','phase>=122 && phase<=127','UNKNOWN_NOVA_ITEM_MODULES_SCREEN_PASS','one hundred twenty-nine themed screens','actual forty-three-feature bootstrap','Item explicit24-field upgrade']:self.assertIn(token,native)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['testSixItemModules();','UNKNOWN_NOVA_ITEM_MODULES_WORLD_PASS','food module matches received bread component','enchantment module bounds one own hand','never traverses nested diamonds','ammo optional offhand exclusion uses36 reads','item-use module observes manual shield hold','chunk module matches own negative-safe arithmetic','six new modules inherit actual F1 suppression','actual disconnect clears new item module']:self.assertIn(token,world)
+        self.assertIn('clicks==nova.inventoryFeatures().attempts()',world)
+        self.assertNotIn('clicks==attempts() && clipboard.equals(client.keyboardHandler.getClipboard()),"six item modules',world)
         verify=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text()
         for token in ['MAX_ENTRIES=320','ItemHudRules.class','ItemHudModules.class',"'portedModules':43"]:self.assertIn(token,verify)
 if __name__=='__main__':unittest.main()
