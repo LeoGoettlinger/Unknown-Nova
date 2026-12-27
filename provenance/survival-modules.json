@@ -1,0 +1,284 @@
+{
+  "schema": 1,
+  "scope": "Six original default-off own-player survival/orientation modules. Not whole-project, physical input/hardware GPU, external-server/account/signing/publication acceptance.",
+  "module_ids": [
+    "armor-condition",
+    "air-supply",
+    "effect-timers",
+    "heading-hud",
+    "recovery-position",
+    "attack-cooldown"
+  ],
+  "canonical_modules": 49,
+  "hud_cards": 36,
+  "additive_keys": 175,
+  "new_explicit_upgrade_keys": 24,
+  "local_checks": {
+    "client_source_tests": 206,
+    "launcher_tool_tests": 155,
+    "ci_policy_tests": 58,
+    "diff_check": "PASS",
+    "limitation": "Source/policy tests do not substitute for executable Java/game evidence."
+  },
+  "implementation_run": {
+    "conclusion": "failure",
+    "headSha": "a2150f1c929d0392ff69d00422b87ba1ee2ae67c",
+    "jobs": [
+      {
+        "id": 161315686857,
+        "name": "impact",
+        "status": "completed",
+        "conclusion": "success",
+        "relevant_steps": []
+      },
+      {
+        "id": 161315764881,
+        "name": "source-checks",
+        "status": "completed",
+        "conclusion": "success",
+        "relevant_steps": []
+      },
+      {
+        "id": 161315809050,
+        "name": "core",
+        "status": "completed",
+        "conclusion": "success",
+        "relevant_steps": [
+          {
+            "name": "Run affected core contracts ONCE through their Gradle tasks",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161316169270,
+        "name": "fabric (26.3)",
+        "status": "completed",
+        "conclusion": "success",
+        "relevant_steps": []
+      },
+      {
+        "id": 161316169358,
+        "name": "fabric (26.2)",
+        "status": "completed",
+        "conclusion": "success",
+        "relevant_steps": []
+      },
+      {
+        "id": 161316553180,
+        "name": "distribution-smoke (26.2)",
+        "status": "completed",
+        "conclusion": "success",
+        "relevant_steps": []
+      },
+      {
+        "id": 161316553195,
+        "name": "launcher-world (26.2)",
+        "status": "completed",
+        "conclusion": "success",
+        "relevant_steps": [
+          {
+            "name": "Prepare unpublished descriptor from the exact default client artifact",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update",
+            "conclusion": "success"
+          },
+          {
+            "name": "Actual native restart with updated descriptor and world test, no external network interface",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161316553216,
+        "name": "runtime-smoke (26.3)",
+        "status": "completed",
+        "conclusion": "failure",
+        "relevant_steps": [
+          {
+            "name": "Real Minecraft startup and native screen/search roundtrip (no world)",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Disposable integrated singleplayer inventory roundtrip (NOT external-server acceptance)",
+            "conclusion": "skipped"
+          }
+        ]
+      },
+      {
+        "id": 161316553221,
+        "name": "distribution-smoke (26.3)",
+        "status": "completed",
+        "conclusion": "success",
+        "relevant_steps": []
+      },
+      {
+        "id": 161316553250,
+        "name": "runtime-smoke (26.2)",
+        "status": "completed",
+        "conclusion": "failure",
+        "relevant_steps": [
+          {
+            "name": "Real Minecraft startup and native screen/search roundtrip (no world)",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Disposable integrated singleplayer inventory roundtrip (NOT external-server acceptance)",
+            "conclusion": "skipped"
+          }
+        ]
+      },
+      {
+        "id": 161316553262,
+        "name": "launcher-world (26.3)",
+        "status": "completed",
+        "conclusion": "success",
+        "relevant_steps": [
+          {
+            "name": "Prepare unpublished descriptor from the exact default client artifact",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update",
+            "conclusion": "success"
+          },
+          {
+            "name": "Actual native restart with updated descriptor and world test, no external network interface",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52167851226"
+  },
+  "screen_fixture_correction_run": {
+    "conclusion": "success",
+    "headSha": "65b80bb5f3916eca0c6996a3a131f7ed9b36c786",
+    "jobs": [
+      {
+        "id": 161318386568,
+        "name": "impact",
+        "status": "completed",
+        "conclusion": "success",
+        "relevant_steps": []
+      },
+      {
+        "id": 161318448981,
+        "name": "source-checks",
+        "status": "completed",
+        "conclusion": "success",
+        "relevant_steps": []
+      },
+      {
+        "id": 161318507157,
+        "name": "fabric (26.3)",
+        "status": "completed",
+        "conclusion": "success",
+        "relevant_steps": []
+      },
+      {
+        "id": 161318507399,
+        "name": "fabric (26.2)",
+        "status": "completed",
+        "conclusion": "success",
+        "relevant_steps": []
+      },
+      {
+        "id": 161318508437,
+        "name": "core",
+        "status": "completed",
+        "conclusion": "skipped",
+        "relevant_steps": []
+      },
+      {
+        "id": 161318795203,
+        "name": "runtime-smoke (26.3)",
+        "status": "completed",
+        "conclusion": "success",
+        "relevant_steps": [
+          {
+            "name": "Real Minecraft startup and native screen/search roundtrip (no world)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Disposable integrated singleplayer inventory roundtrip (NOT external-server acceptance)",
+            "conclusion": "skipped"
+          }
+        ]
+      },
+      {
+        "id": 161318795207,
+        "name": "runtime-smoke (26.2)",
+        "status": "completed",
+        "conclusion": "success",
+        "relevant_steps": [
+          {
+            "name": "Real Minecraft startup and native screen/search roundtrip (no world)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Disposable integrated singleplayer inventory roundtrip (NOT external-server acceptance)",
+            "conclusion": "skipped"
+          }
+        ]
+      },
+      {
+        "id": 161318796971,
+        "name": "distribution-smoke",
+        "status": "completed",
+        "conclusion": "skipped",
+        "relevant_steps": []
+      },
+      {
+        "id": 161318797234,
+        "name": "launcher-world",
+        "status": "completed",
+        "conclusion": "skipped",
+        "relevant_steps": []
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52168682978"
+  },
+  "java_contracts_at_implementation": {
+    "CombinedContracts": 204143,
+    "ProfileContracts": 2281,
+    "ViewContracts": 284716,
+    "MilestoneContracts": 274248
+  },
+  "native_world_evidence": {
+    "run": 52167851226,
+    "targets": [
+      "26.2",
+      "26.3"
+    ],
+    "install_and_update_restart_steps": "PASS for each target",
+    "execution": "LauncherDistributionProbe directly invokes WorldInventorySmoke.runTest(context), including testSixSurvivalModules. Both native jobs use the unchanged production mod plus test companion.",
+    "limitation": "Successful API job/step results observed; full signed log download failed. Do not claim an independently observed aggregate world assertion count."
+  },
+  "screen_evidence": {
+    "run": 52168682978,
+    "targets": [
+      "26.2",
+      "26.3"
+    ],
+    "observed_pass_markers": [
+      "UNKNOWN_NOVA_SURVIVAL_MODULES_SCREEN_PASS",
+      "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS"
+    ],
+    "screens_per_target": 135,
+    "extracted_frames_per_screen": 30,
+    "world_step": "SKIPPED on this screen-fixture-only correction; not a new world success."
+  },
+  "notes": [
+    "All six modules, rules, integration and fixtures written before combined checks.",
+    "Implementation a2150f1:9/11 jobs PASS; both runtime jobs failed existing snap fixture because1px offset allowed a closer new-card anchor. No production snap algorithm failure or relaxation. Native launcher-world jobs, core, both production builds and both distribution-smoke jobs PASS.",
+    "Correction65b80bb:exact-edge pointer instead of1px offset preserves strict expected magnetic edge assertions. Also corrected current smoke diagnostic counts, added regression assertions. No production module/rule/profile changes.",
+    "65b80bb/run52168682978:6 selected jobs PASS,3 job entries skipped; core/distribution/native-world skipped by affected-path policy. Separate integrated-world steps skipped. Both no-world/native-screen jobs PASS.",
+    "Production modules, pure rules, profiles and world test unchanged between implementation and correction.",
+    "Latest documentation-only commits are not new execution evidence."
+  ]
+}

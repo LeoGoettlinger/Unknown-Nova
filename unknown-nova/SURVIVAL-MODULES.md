@@ -46,6 +46,34 @@ local attack-strength reset without an attack, read caps, clipped panels, actual
 F1/privacy gates, profile/equipment restoration and actual disconnect cleanup.
 Effect restoration uses captured test values, not claims of naturally elapsed time.
 
-**Execution pending.** No natural-drowning, actual attack/damage, grave existence,
+### Executed results and exact-SHA scope
+
+- Local **206 client-source /155 launcher-tools /58 CI-policy** tests PASS;
+  whitespace check PASS. Python source/policy checks are not Java/game evidence.
+- Implementation **a2150f1c929d0392ff69d00422b87ba1ee2ae67c** /
+  [run52167851226](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52167851226):
+  Combined204143, Profiles2281, View284716 and Milestone274248 Java checks PASS;
+  both production builds and distribution-smoke jobs PASS. Both native launcher
+  jobs PASS install/managed-Java/world and updated-descriptor restart/world.
+  The native companion directly executes the shared WorldInventorySmoke suite,
+  including all six new module fixtures, against the production mod.
+- That implementation run is **FAILURE,9/11 jobs PASS**: both screen-runtime
+  jobs failed an existing magnetic-edge fixture. Its pointer was1px off the
+  intended edge; an added card supplied a legitimately closer snap anchor.
+- Correction **65b80bb5f3916eca0c6996a3a131f7ed9b36c786** /
+  [run52168682978](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52168682978):
+  **SUCCESS,6 selected jobs PASS,3 skipped**. Exact-edge pointer fixture keeps
+  the strict expected edge/guide assertion. Both production builds and both
+  screen runtimes PASS: **135 screens ×30 extracted frames each**, explicit
+  survival-module/no-world/options/profile/MUSTER PASS markers.
+- Core, distribution and native launcher-world jobs were **skipped** on the
+  screen-only correction, as were its separate integrated-world steps. Their
+  passes belong to a2150f1, not65b80bb. Production features, rules, profiles and
+  shared world suite did not change between these commits. Full signed logs
+  could not be downloaded; native job/step success is observed, but no aggregate
+  world-assertion count is claimed from those unavailable logs.
+- Machine-readable exact job/selected-step record: `provenance/survival-modules.json`.
+
+ No natural-drowning, actual attack/damage, grave existence,
 external-server, physical-input, hardware-GPU, account/signing/publication or
 whole-project completion claim.

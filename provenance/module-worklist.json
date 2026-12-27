@@ -680,6 +680,6 @@
     "additive_keys": 175,
     "new_explicit_profile_keys": 24,
     "scope": "Original own-player HUD modules, independently positioned detailed views; some aggregate Status/World Info data overlaps, no donor completeness or new scanner-engine claims. Default-off, no gameplay actions.",
-    "validation": "All six implemented before combined tests; execution pending. See unknown-nova/SURVIVAL-MODULES.md."
+    "validation": "All six implemented before combined tests. a2150f1/run52167851226 core204143/both production builds/distribution/native-world+restart PASS; screen snap fixture failed.65b80bb/run52168682978 SUCCESS: both135screens*30frames PASS, core/distribution/native-world and separate world steps skipped, not new passes. See provenance/survival-modules.json and unknown-nova/SURVIVAL-MODULES.md."
   }
 }

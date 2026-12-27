@@ -4,7 +4,10 @@ Added independent default-off Armor Condition, Air Supply, Effect Timers, Headin
 HUD, Recovery Position and Attack Cooldown: **49 modules /36 HUD cards /175
 explicit additive profile keys**. Own bounded data only, no scans/gameplay actions
 or automatic persistence;24 new explicitly reviewed upgrade keys. All six
-implemented before combined testing; execution pending. [Behavior/limits](SURVIVAL-MODULES.md).
+implemented before combined testing. Local206/155/58PASS. At a2150f1:core204143
+combined checks, both builds/distribution/native install-world+update-restart PASS.
+Screen-fixture correction65b80bb/run52168682978:both135screens×30frames PASS;
+core/distribution/native-world and separate world steps correctly skipped there. [Behavior/limits](SURVIVAL-MODULES.md).
 
 # Previous batch: six NEW item/location modules (2026-12-05)
 
