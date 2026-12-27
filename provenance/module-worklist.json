@@ -37,7 +37,13 @@
     "fall-monitor",
     "glide-hud",
     "inventory-delta",
-    "fishing-hud"
+    "fishing-hud",
+    "food-info",
+    "enchantment-hud",
+    "container-summary",
+    "ammo-reserve",
+    "item-use-hud",
+    "chunk-position"
   ],
   "partial_modules": [
     "sprint",
@@ -611,5 +617,46 @@
     },
     "validation": "Exact2f52c42 /51958854514 overallFAILURE,9/11 selected jobsPASS/no skipped jobs. Combined203905; both builds/JAR bounds,123screens x30frames/1627world assertions including dedicated utility markers; native26.3 and distribution26.2PASS. Native26.2 metadataHTTP403; distribution26.3 preparation failure(cause unknown), subsequent steps skipped. Rerun refused. Local198/155/56PASS. See provenance/utility-sessions.json.",
     "scope": "Existing activation windows only, no extra game reads, input/network actions, scans, export, persistence or default HUD change. Timer laps require separate captured review; details read-only."
+  },
+  "item_modules": {
+    "module_ids": [
+      "food-info",
+      "enchantment-hud",
+      "container-summary",
+      "ammo-reserve",
+      "item-use-hud",
+      "chunk-position"
+    ],
+    "canonical_module_count": 43,
+    "hud_cards": 30,
+    "known_additive_fields": 151,
+    "new_profile_fields": [
+      "favorite.food-info",
+      "setting.food-info.saturation",
+      "setting.food-info.hud-x",
+      "setting.food-info.hud-y",
+      "favorite.enchantment-hud",
+      "setting.enchantment-hud.rows",
+      "setting.enchantment-hud.hud-x",
+      "setting.enchantment-hud.hud-y",
+      "favorite.container-summary",
+      "setting.container-summary.show-types",
+      "setting.container-summary.hud-x",
+      "setting.container-summary.hud-y",
+      "favorite.ammo-reserve",
+      "setting.ammo-reserve.offhand",
+      "setting.ammo-reserve.hud-x",
+      "setting.ammo-reserve.hud-y",
+      "favorite.item-use-hud",
+      "setting.item-use-hud.remaining",
+      "setting.item-use-hud.hud-x",
+      "setting.item-use-hud.hud-y",
+      "favorite.chunk-position",
+      "setting.chunk-position.region",
+      "setting.chunk-position.hud-x",
+      "setting.chunk-position.hud-y"
+    ],
+    "validation": "All six new modules implemented before combined testing. Exact executable results pending; see unknown-nova/ITEM-MODULES.md.",
+    "scope": "Original default-off own-item/position HUD modules, not full donor-port equivalence. Bounded FOOD/enchantment/first27 container-slot/36-or37 ammo/active-use/coordinate reads, no world scans or gameplay actions."
   }
 }

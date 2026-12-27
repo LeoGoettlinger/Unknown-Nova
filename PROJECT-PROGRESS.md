@@ -7,9 +7,9 @@ The requested end state includes an independent client, Donut feature coverage, 
 | Area | Current evidence / remaining scope |
 | --- | --- |
 | Independent client foundation | Implemented typed settings, canonical registry, lifecycle/error isolation, shared UI/profiles/HUD tools and exact dual-target builds. This is a functioning foundation, not all modules complete. |
-| Module coverage |37 canonical modules,24 HUD cards. Many entries are intentionally partial implementations; details and open modes in `provenance/module-worklist.json`.37 is not a percentage or a count of fully ported donor modules. |
+| Module coverage |43 canonical modules,30 HUD cards. Many entries are intentionally partial implementations; details and open modes in `provenance/module-worklist.json`.43 is not a percentage or a count of fully ported donor modules. |
 | Automated runtime evidence | Current2f52c42 /51958854514: both123screens ×30frames /1627world assertions,203905 affected Java assertions, native26.3 and distribution26.2 passed. **Run FAILURE,9/11 jobs passed**: native26.2 descriptor metadataHTTP403; distribution26.3 preparation failed with cause not exposed. Exact scope/gates in `provenance/utility-sessions.json`. Last all-selected-green production run remains51836049502 on26e8f20. |
-| Current batch | Six bounded utility session tools implemented and both client runtime paths passed. Native26.2 and standalone distribution26.3 gates remain incomplete; earlier evidence is not carried forward automatically. No whole-project release acceptance. |
+| Current batch | Six NEW default-off item/location modules implemented, raising registry37→43 and HUD24→30; explicit24-key profile upgrade. Combined validation pending. Prior utility integration gaps remain at their recorded commit. No whole-project release acceptance. |
 | Remaining coverage | Combat/build/movement modules, advanced scanner/sound/privacy modes and broader donor consolidation remain incomplete. A named reference module is not a completed integration. |
 | Launcher and release acceptance | Significant integration exists; real account, physical input/hardware GPU, broader Windows/macOS/world/modpack/network/error scenarios and signing/publication acceptance remain open. See launcher/ACCEPTANCE.md. |
 

@@ -2,6 +2,7 @@ package dev.unknownnova.core;
 
 import dev.unknownnova.core.features.combined.FeatureRules;
 import dev.unknownnova.core.features.combined.UtilityHudRules;
+import dev.unknownnova.core.features.combined.ItemHudRules;
 import dev.unknownnova.core.features.combined.UtilitySessions;
 import dev.unknownnova.core.features.combined.AdventureHudRules;
 import dev.unknownnova.core.features.combined.AdventureTools;
@@ -101,6 +102,23 @@ public final class CombinedContracts {
         now.addAndGet(500000000);clock.tick(true);check(clock.seconds()==2);now.addAndGet(-1000000000);clock.tick(true);check(clock.seconds()==2);
         clock.reset();check(clock.seconds()==0);now.set(Long.MAX_VALUE-5);var wrap=new UtilityHudRules.Elapsed(now::get);wrap.reset();wrap.tick(true);now.addAndGet(1000000000);wrap.tick(true);check(wrap.seconds()==1);
         var error=new java.util.concurrent.atomic.AtomicReference<Throwable>();var worker=new Thread(()->{try{clock.reset();}catch(Throwable e){error.set(e);}});worker.start();worker.join();check(error.get() instanceof IllegalStateException);
+    }
+    private static void itemHudRules(){
+        check(ItemHudRules.food("minecraft:bread",5,6d,true).stream().anyMatch(s->s.contains("6.000")));
+        check(ItemHudRules.food("minecraft:stone",null,null,true).size()==2 && ItemHudRules.food("minecraft:bread",-1,6d,true).getLast().contains("unbekannt"));
+        check(ItemHudRules.food("minecraft:bread",5,Double.NaN,true).getLast().contains("unbekannt"));
+        var ench=new ArrayList<ItemHudRules.Enchantment>();for(int i=0;i<32;i++)ench.add(new ItemHudRules.Enchantment("nova:e"+i,i));
+        for(int rows=1;rows<=6;rows++){var lines=ItemHudRules.enchantments("minecraft:book",ench,true,rows,true);check(lines.size()==rows+3 && lines.stream().anyMatch(s->s.contains("auf32 begrenzt")));}
+        var counts=new ArrayList<FieldHudRules.Stack>();for(int i=0;i<27;i++)counts.add(new FieldHudRules.Stack(i<5?"nova:item"+i:"",i<5?64:0));
+        check(ItemHudRules.container(counts,true).stream().anyMatch(s->s.contains("320 Items")) && ItemHudRules.container(counts,true).stream().anyMatch(s->s.contains("Weitere Registrytypen")));
+        check(ItemHudRules.container(Collections.nCopies(27,new FieldHudRules.Stack("nova:huge",Integer.MAX_VALUE)),false).getFirst().contains("57982058469"));
+        check(ItemHudRules.ammo(64,8,4,true).get(1).contains("Gesamt 76"));check(ItemHudRules.use("minecraft:bread",40,32,true).get(2).contains("Rest 0 Ticks"));
+        check(ItemHudRules.use("minecraft:bread",Integer.MAX_VALUE,Integer.MAX_VALUE,true).get(2).contains("Rest 0 Ticks"));
+        for(int x:new int[]{Integer.MIN_VALUE,-1025,-513,-512,-17,-16,-1,0,15,16,511,512,1025,Integer.MAX_VALUE})for(int y:new int[]{-65,0,65}){
+            var lines=ItemHudRules.chunk(x,y,x,true);long chunk=Math.floorDiv(x,16),region=Math.floorDiv(chunk,32);int local=Math.floorMod(x,16);check(lines.get(0).contains("Chunk X/Z "+chunk+" / "+chunk) && lines.get(1).contains(local+" / "+local) && lines.stream().anyMatch(s->s.contains("r."+region+"."+region+".mca")));check(chunk*16+local==x);
+        }
+        for(String id:ItemHudRules.IDS)for(boolean flag:new boolean[]{false,true}){var sample=ItemHudRules.sample(id,flag,3);check(!sample.isEmpty());try{sample.clear();throw new AssertionError("mutable sample");}catch(UnsupportedOperationException expected){checks++;}}
+        for(Runnable invalid:List.<Runnable>of(()->ItemHudRules.container(List.of(),false),()->ItemHudRules.enchantments("minecraft:book",ench,false,7,false),()->ItemHudRules.ammo(-1,0,0,true),()->ItemHudRules.sample("unknown",false,3)))try{invalid.run();throw new AssertionError("invalid item HUD");}catch(IllegalArgumentException expected){checks++;}
     }
     private static void utilitySessionTools()throws Exception{
         var counts=new ArrayList<Integer>(Collections.nCopies(36,0));check(UtilitySessions.stacks(counts).contains("Keine belegten Stapel"));counts.set(0,64);counts.set(1,64);counts.set(2,1);
@@ -250,7 +268,7 @@ public final class CombinedContracts {
         var ledger=new FieldHudRules.InventoryDelta();var slots=new ArrayList<FieldHudRules.Stack>(Collections.nCopies(36,new FieldHudRules.Stack("",0)));ledger.sample(slots);check(ledger.deltas().isEmpty());slots.set(0,new FieldHudRules.Stack("minecraft:stone",4));ledger.sample(slots);check(ledger.deltas().equals(Map.of("minecraft:stone",4L)));var captured=ledger.deltas();ledger.clear();check(ledger.deltas().isEmpty() && captured.get("minecraft:stone")==4L);
     }
     public static void main(String[] args)throws Exception {
-        respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();utilitySessionTools();adventureRules();adventureTools();fieldRules();fieldSessions();
+        respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();utilitySessionTools();itemHudRules();adventureRules();adventureTools();fieldRules();fieldSessions();
         for(int mask=0;mask<16;mask++)for(var kind:FeatureRules.EntityKind.values())for(boolean empty:new boolean[]{false,true}){
             boolean players=(mask&1)!=0,mobs=(mask&2)!=0,items=(mask&4)!=0,tnt=(mask&8)!=0;
             boolean expected=switch(kind){case PLAYER->players;case MOB->mobs;case ITEM->items && !empty;case TNT->tnt;default->false;};

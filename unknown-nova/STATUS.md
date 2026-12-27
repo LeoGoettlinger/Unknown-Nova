@@ -1,4 +1,13 @@
-# Current batch: six bounded utility session tools (2026-12-05)
+# Current batch: six NEW item/location modules (2026-12-05)
+
+Added Food Info, Enchantment HUD, Held Container Summary, Ammo Reserve, Item Use
+HUD and Chunk Position as independent default-off/unbound canonical modules.
+**43 modules /30 HUD cards /151 additive profile keys** (24 new explicit-only
+upgrade keys). Bounded own received items/position, shared HUD placement/privacy,
+no world scans, inputs, inventory actions or automatic persistence. All six
+implemented before combined checks; validation pending. [Behavior/limits](ITEM-MODULES.md).
+
+# Previous batch: six bounded utility session tools (2026-12-05)
 
 Implemented copied-slot stack distributions, aggregate eligible mapping ticks,
 separately reviewed timer laps, nominal received-clock milestones, FPS-report

@@ -10,5 +10,5 @@
   "entrypoints": {"client": ["dev.unknownnova.fabric.NovaClient"]},
   "mixins": ["nova-client.mixins.json"],
   "depends": {"fabricloader": ">=${loader}", "minecraft": "=${target}", "java": ">=25", "fabric-api": "=${api}"},
-  "custom": {"novaFoundation": 1, "novaTarget": "${target}", "portedModules": 37}
+  "custom": {"novaFoundation": 1, "novaTarget": "${target}", "portedModules": 43}
 }
