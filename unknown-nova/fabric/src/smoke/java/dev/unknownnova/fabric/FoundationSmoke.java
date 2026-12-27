@@ -163,7 +163,7 @@ public final class FoundationSmoke implements ClientModInitializer {
         var editor=new HudLayoutScreen(workspace,modules);client.gui.setScreen(editor);
         for(int width:new int[]{320,640,960}){editor.resize(width,width*3/4);for(String id:ItemHudModules.IDS){editor.select(id);var b=editor.selectedBounds();if(!editor.sampleLines(id).getFirst().contains("MUSTER") || b.x()<0 || b.y()<0 || b.x()+b.width()>editor.width || b.y()+b.height()>editor.height)throw new IllegalStateException("Item sample disclosure/bounds");}}
         if(!java.util.Arrays.equals(initial,nova.profileFeatures().snapshot()))throw new IllegalStateException("Item controls/profile preview mutated restored fields");
-        System.out.println("UNKNOWN_NOVA_ITEM_MODULES_SCREEN_PASS: six new default-off/unbound canonical modules, no-world suppression, explicit24-field additive review, six native option controls and30-card editor pure MUSTER samples at320/640/960; module settings each30 extracted frames, not physical-input/world proof");
+        System.out.println("UNKNOWN_NOVA_ITEM_MODULES_SCREEN_PASS: six new default-off/unbound canonical modules, no-world suppression, explicit24-field additive review, six native option controls and36-card editor pure MUSTER samples at320/640/960; module settings each30 extracted frames, not physical-input/world proof");
     }
     private void testUtilityToolsNoWorld(net.minecraft.client.Minecraft client){
         stage="six-utility-tools-no-world";var tools=nova.utilityHudFeatures();byte[] profile=nova.profileFeatures().snapshot();
@@ -729,12 +729,13 @@ public final class FoundationSmoke implements ClientModInitializer {
             press(editor,"Rückgängig");if(!java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("Raster undo changed schema/values");
             press(editor,"Raster: 8");press(editor,"Raster: 16");press(editor,"Raster: 32");press(editor,"Karten: AUS");
             setSetting("status-hud","hud-x",0d);setSetting("status-hud","hud-y",50d);before=nova.profileFeatures().snapshot();
+            // Exact edge target: +1 px was ambiguous when another card anchor was closer.
             var target=editor.cardBounds("status-hud");b=editor.selectedBounds();x=b.x()+10;y=b.y()+10;
-            editor.mouseClicked(pointer(x,y,0),false);editor.mouseDragged(pointer(target.x()+11,target.y()+11,0),1,1);
+            editor.mouseClicked(pointer(x,y,0),false);editor.mouseDragged(pointer(target.x()+10,target.y()+10,0),1,1);
             if(editor.guideX()==null || editor.guideY()==null || editor.selectedBounds().x()!=target.x() || editor.selectedBounds().y()!=target.y())throw new IllegalStateException("Native card edge guides absent or not magnetic");
             if(!java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("Card guides committed pending layout");
             setSetting("status-hud","hud-y",25d);byte[] externallyChanged=nova.profileFeatures().snapshot();
-            if(editor.mouseReleased(pointer(target.x()+11,target.y()+11,0)) || editor.guideX()!=null || !java.util.Arrays.equals(externallyChanged,nova.profileFeatures().snapshot()))throw new IllegalStateException("Changed target must invalidate frozen card gesture without overwriting external edit");
+            if(editor.mouseReleased(pointer(target.x()+10,target.y()+10,0)) || editor.guideX()!=null || !java.util.Arrays.equals(externallyChanged,nova.profileFeatures().snapshot()))throw new IllegalStateException("Changed target must invalidate frozen card gesture without overwriting external edit");
             b=editor.selectedBounds();x=b.x()+10;y=b.y()+10;editor.mouseClicked(pointer(x,y,0),false);editor.mouseDragged(pointer(106,106,0),1,1);
             press(editor,"Karten: AN");if(editor.mouseReleased(pointer(106,106,0)) || !java.util.Arrays.equals(externallyChanged,nova.profileFeatures().snapshot()))throw new IllegalStateException("Mode switch must discard gesture");
             for(String id:IDS)if(modules.state(id)!=ModuleRegistry.State.DISABLED)throw new IllegalStateException("Alignment enabled a module");
@@ -775,7 +776,7 @@ public final class FoundationSmoke implements ClientModInitializer {
             if(done)return;
             try {
                 // Each screen still requires 30 real extracted frames EACH. Software render speed
-                // is not tied to client ticks; 129 screens need a bounded 360s tick budget plus the independent600s CI wall deadline.
+                // is not tied to client ticks; 135 screens need a bounded 360s tick budget plus the independent600s CI wall deadline.
                 if(++ticks>7200)throw new IllegalStateException("Smoke tick deadline, screen="+(client.gui.screen()==null?"null":client.gui.screen().getClass().getSimpleName()));
                 if(ticks<40)return;
                 if(nova==null){

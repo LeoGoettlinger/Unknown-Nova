@@ -30,6 +30,8 @@ class SurvivalModuleContracts(unittest.TestCase):
         profile=(CORE/'test/java/dev/unknownnova/core/ProfileContracts.java').read_text();self.assertIn('survivalModuleUpgrade(temp);',profile.split('public static void main(',1)[1]);self.assertIn('"survival-upgrade"',profile)
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
         for token in ['testSurvivalModulesNoWorld(client)','phase>=128 && phase<=133','UNKNOWN_NOVA_SURVIVAL_MODULES_SCREEN_PASS','actual forty-nine-feature bootstrap','one hundred thirty-five themed screens']:self.assertIn(token,native)
+        self.assertIn('target.x()+10,target.y()+10',native)
+        self.assertNotIn('target.x()+11,target.y()+11',native[native.index('    private void testHudAlignment('):native.index('    private void testPrivacySelectors(')])
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['testSixSurvivalModules();','UNKNOWN_NOVA_SURVIVAL_MODULES_WORLD_PASS','armor module received exact durability','effects module received luck','air module reflects actual own air','heading module matches own negative-yaw','recovery module matches own received death','controlled fixture resets local attack signal','six survival modules inherit F1','six survival modules inherit Nova privacy','actual disconnect clears survival module']:self.assertIn(token,world)
     def test_archive_and_impact_boundaries(self):
