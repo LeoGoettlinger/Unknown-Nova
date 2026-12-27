@@ -8,6 +8,7 @@ import dev.unknownnova.core.features.combined.AdventureHudRules;
 import dev.unknownnova.core.features.combined.AdventureTools;
 import dev.unknownnova.core.features.combined.FieldHudRules;
 import dev.unknownnova.core.features.combined.ItemHudRules;
+import dev.unknownnova.core.features.combined.SurvivalHudRules;
 import dev.unknownnova.core.features.combined.UtilityHudPreview;
 import dev.unknownnova.core.features.combined.HudLayoutTools;
 import java.util.*;
@@ -23,7 +24,7 @@ import net.minecraft.network.chat.Component;
  * touch settings. Back/Escape/removal/resize/focus loss/selection change discard the pending gesture.
  */
 final class HudLayoutScreen extends Screen {
-    static final List<String> IDS=java.util.stream.Stream.concat(List.of("world-info","status-hud","tnt-timer","break-progress","progress-timers","sound-detector").stream(),java.util.stream.Stream.concat(UtilityHudPreview.IDS.stream(),java.util.stream.Stream.concat(AdventureHudModules.IDS.stream(),java.util.stream.Stream.concat(FieldHudModules.IDS.stream(),ItemHudModules.IDS.stream())))).toList();
+    static final List<String> IDS=java.util.stream.Stream.concat(List.of("world-info","status-hud","tnt-timer","break-progress","progress-timers","sound-detector").stream(),java.util.stream.Stream.concat(UtilityHudPreview.IDS.stream(),java.util.stream.Stream.concat(AdventureHudModules.IDS.stream(),java.util.stream.Stream.concat(FieldHudModules.IDS.stream(),java.util.stream.Stream.concat(ItemHudModules.IDS.stream(),SurvivalHudModules.IDS.stream()))))).toList();
     private final Screen back;
     private final List<Card> cards;
     private final ModuleRegistry modules;
@@ -91,6 +92,11 @@ final class HudLayoutScreen extends Screen {
     private static int number(Card c,String id,int fallback){return c.presentation.stream().filter(s->s.id().equals(id)).map(s->(Integer)s.value()).findFirst().orElse(fallback);}
     private static boolean utility(Card c){return UtilityHudPreview.IDS.contains(c.id);}
     private static List<String> sample(Card c){
+        if(SurvivalHudModules.IDS.contains(c.id)){
+            var lines=new ArrayList<String>();lines.add("NOVA / "+c.title.toUpperCase(Locale.ROOT)+" · MUSTER");
+            String option=switch(c.id){case "armor-condition"->"warning-percent";case "air-supply"->"bubbles";case "effect-timers"->"rows";case "heading-hud"->"vector";case "recovery-position"->"horizontal";default->"threshold-percent";};
+            lines.addAll(SurvivalHudRules.sample(c.id,(c.id.equals("air-supply")||c.id.equals("heading-hud")||c.id.equals("recovery-position")) && flag(c,option,false),c.id.equals("armor-condition")||c.id.equals("effect-timers")||c.id.equals("attack-cooldown")?number(c,option,3):3));return List.copyOf(lines);
+        }
         if(ItemHudModules.IDS.contains(c.id)){
             var lines=new ArrayList<String>();lines.add("NOVA / "+c.title.toUpperCase(Locale.ROOT)+" · MUSTER");
             String option=switch(c.id){case "food-info"->"saturation";case "container-summary"->"show-types";case "ammo-reserve"->"offhand";case "item-use-hud"->"remaining";case "chunk-position"->"region";default->"unused";};
@@ -136,7 +142,7 @@ final class HudLayoutScreen extends Screen {
     }
     List<String> sampleLines(String id){return sample(cards.stream().filter(c->c.id.equals(id)).findFirst().orElseThrow());}
     String selectedId(){return card().id;}
-    private static boolean wide(Card c){return c.id.equals("world-info") || utility(c) || AdventureHudModules.IDS.contains(c.id) || FieldHudModules.IDS.contains(c.id) || ItemHudModules.IDS.contains(c.id);}
+    private static boolean wide(Card c){return SurvivalHudModules.IDS.contains(c.id) || c.id.equals("world-info") || utility(c) || AdventureHudModules.IDS.contains(c.id) || FieldHudModules.IDS.contains(c.id) || ItemHudModules.IDS.contains(c.id);}
     private HudPlacement placement(Card c){
         int w=c.id.equals("progress-timers")?style(c).width():c.id.equals("sound-detector")?320:HudCards.width(font,sample(c),wide(c));
         int h=c.id.equals("progress-timers")?style(c).height():HudCards.height(sample(c));

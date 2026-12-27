@@ -3,6 +3,7 @@ package dev.unknownnova.core;
 import dev.unknownnova.core.features.combined.FeatureRules;
 import dev.unknownnova.core.features.combined.UtilityHudRules;
 import dev.unknownnova.core.features.combined.ItemHudRules;
+import dev.unknownnova.core.features.combined.SurvivalHudRules;
 import dev.unknownnova.core.features.combined.UtilitySessions;
 import dev.unknownnova.core.features.combined.AdventureHudRules;
 import dev.unknownnova.core.features.combined.AdventureTools;
@@ -102,6 +103,32 @@ public final class CombinedContracts {
         now.addAndGet(500000000);clock.tick(true);check(clock.seconds()==2);now.addAndGet(-1000000000);clock.tick(true);check(clock.seconds()==2);
         clock.reset();check(clock.seconds()==0);now.set(Long.MAX_VALUE-5);var wrap=new UtilityHudRules.Elapsed(now::get);wrap.reset();wrap.tick(true);now.addAndGet(1000000000);wrap.tick(true);check(wrap.seconds()==1);
         var error=new java.util.concurrent.atomic.AtomicReference<Throwable>();var worker=new Thread(()->{try{clock.reset();}catch(Throwable e){error.set(e);}});worker.start();worker.join();check(error.get() instanceof IllegalStateException);
+    }
+    private static void survivalHudRules(){
+        check(SurvivalHudRules.armor("Kopf","minecraft:diamond_helmet",90,100,10).getLast().contains("WARNUNG"));
+        check(!SurvivalHudRules.armor("Kopf","minecraft:diamond_helmet",89,100,10).getLast().contains("WARNUNG"));
+        check(!SurvivalHudRules.armor("Kopf","minecraft:diamond_helmet",100,100,0).getLast().contains("WARNUNG"));
+        check(SurvivalHudRules.armor("Brust","minecraft:elytra",0,Integer.MAX_VALUE,100).getLast().contains("2147483647 / 2147483647"));
+        check(SurvivalHudRules.armor("Beine","minecraft:stone",0,0,10).getLast().contains("keine Haltbarkeit"));
+        check(SurvivalHudRules.armor("Füße","minecraft:diamond_boots",-1,100,10).getLast().contains("unbekannt"));
+        for(int air:new int[]{Integer.MIN_VALUE,-20,0,1,150,300,Integer.MAX_VALUE}){var lines=SurvivalHudRules.air(air,300,true,true);check(lines.get(1).contains("Luft "+air+" / 300") && lines.size()==4);}
+        check(SurvivalHudRules.air(Integer.MAX_VALUE,300,true,true).get(2).contains("Blasen 10 / 10"));
+        check(SurvivalHudRules.air(5,0,false,false).get(1).contains("unbekannt"));
+        var effects=List.of(new SurvivalHudRules.Effect("nova:z",Integer.MAX_VALUE,0,true),new SurvivalHudRules.Effect("nova:b",0,20,false),new SurvivalHudRules.Effect("nova:a",1,20,false));
+        var lines=SurvivalHudRules.effects(effects,false,3);check(lines.get(1).contains("nova:a") && lines.get(2).contains("nova:b") && lines.get(3).contains("2147483648") && lines.get(3).contains("unbegrenzt"));
+        for(int rows=1;rows<=6;rows++)check(SurvivalHudRules.effects(Collections.nCopies(32,effects.get(0)),true,rows).size()==rows+3);
+        check(SurvivalHudRules.effects(List.of(),false,4).get(1).contains("Keine empfangenen"));
+        for(int yaw=-1080;yaw<=1080;yaw+=45){var h=SurvivalHudRules.heading(yaw,0,true);check(h.size()==4 && h.equals(SurvivalHudRules.heading(yaw+360,0,true)));}
+        check(SurvivalHudRules.heading(-90,0,false).getFirst().contains("Osten"));check(SurvivalHudRules.heading(180,0,false).getFirst().contains("Norden"));
+        check(SurvivalHudRules.heading(Double.NaN,0,false).getFirst().contains("unbekannt") && SurvivalHudRules.heading(0,91,false).size()==1);
+        check(SurvivalHudRules.recovery("minecraft:overworld",3,4,0,"minecraft:overworld",.5,.5,.5,true).get(2).contains("3.0 Blöcke"));
+        check(SurvivalHudRules.recovery("minecraft:overworld",3,4,0,"minecraft:overworld",.5,.5,.5,false).get(2).contains("5.0 Blöcke"));
+        check(SurvivalHudRules.recovery("minecraft:the_nether",0,0,0,"minecraft:overworld",0,0,0,true).get(2).contains("Andere Dimension"));
+        check(SurvivalHudRules.recovery("minecraft:overworld",Integer.MIN_VALUE,0,Integer.MAX_VALUE,"minecraft:overworld",Integer.MAX_VALUE,0,Integer.MIN_VALUE,true).get(2).contains("6074000998.5"));
+        check(SurvivalHudRules.attack(.5,50).get(1).endsWith("· erreicht") && SurvivalHudRules.attack(.49,50).get(1).contains("nicht erreicht"));
+        check(SurvivalHudRules.attack(Double.NaN,50).getFirst().contains("unbekannt"));
+        for(String id:SurvivalHudRules.IDS)for(boolean flag:new boolean[]{false,true}){var sample=SurvivalHudRules.sample(id,flag,3);check(!sample.isEmpty());try{sample.clear();throw new AssertionError("mutable survival sample");}catch(UnsupportedOperationException expected){checks++;}}
+        for(Runnable invalid:List.<Runnable>of(()->SurvivalHudRules.effects(Collections.nCopies(33,effects.get(0)),false,3),()->SurvivalHudRules.effects(List.of(),false,0),()->new SurvivalHudRules.Effect("nova:a",-1,1,false),()->new SurvivalHudRules.Effect("nova:a",0,-1,false),()->SurvivalHudRules.armor("Invalid","nova:a",0,1,10),()->SurvivalHudRules.attack(1,101),()->SurvivalHudRules.sample("unknown",false,3)))try{invalid.run();throw new AssertionError("Invalid survival HUD");}catch(IllegalArgumentException expected){checks++;}
     }
     private static void itemHudRules(){
         check(ItemHudRules.food("minecraft:bread",5,6d,true).stream().anyMatch(s->s.contains("6.000")));
@@ -268,7 +295,7 @@ public final class CombinedContracts {
         var ledger=new FieldHudRules.InventoryDelta();var slots=new ArrayList<FieldHudRules.Stack>(Collections.nCopies(36,new FieldHudRules.Stack("",0)));ledger.sample(slots);check(ledger.deltas().isEmpty());slots.set(0,new FieldHudRules.Stack("minecraft:stone",4));ledger.sample(slots);check(ledger.deltas().equals(Map.of("minecraft:stone",4L)));var captured=ledger.deltas();ledger.clear();check(ledger.deltas().isEmpty() && captured.get("minecraft:stone")==4L);
     }
     public static void main(String[] args)throws Exception {
-        respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();utilitySessionTools();itemHudRules();adventureRules();adventureTools();fieldRules();fieldSessions();
+        respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();utilitySessionTools();itemHudRules();survivalHudRules();adventureRules();adventureTools();fieldRules();fieldSessions();
         for(int mask=0;mask<16;mask++)for(var kind:FeatureRules.EntityKind.values())for(boolean empty:new boolean[]{false,true}){
             boolean players=(mask&1)!=0,mobs=(mask&2)!=0,items=(mask&4)!=0,tnt=(mask&8)!=0;
             boolean expected=switch(kind){case PLAYER->players;case MOB->mobs;case ITEM->items && !empty;case TNT->tnt;default->false;};

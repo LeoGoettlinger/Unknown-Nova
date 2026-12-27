@@ -43,7 +43,13 @@
     "container-summary",
     "ammo-reserve",
     "item-use-hud",
-    "chunk-position"
+    "chunk-position",
+    "armor-condition",
+    "air-supply",
+    "effect-timers",
+    "heading-hud",
+    "recovery-position",
+    "attack-cooldown"
   ],
   "partial_modules": [
     "sprint",
@@ -658,5 +664,22 @@
     ],
     "validation": "All six modules implemented before combined testing.18bc32b/run52139599440: both target builds/runtime129screens*30frames/1705world assertions/native install-world+update-restart PASS;8selectedPASS,core/distribution skipped. Core204031combined and both distribution jobs PASS at06170e2/run52137866288. Exact-SHA scope in provenance/item-modules.json and unknown-nova/ITEM-MODULES.md.",
     "scope": "Original default-off own-item/position HUD modules, not full donor-port equivalence. Bounded FOOD/enchantment/first27 container-slot/36-or37 ammo/active-use/coordinate reads, no world scans or gameplay actions."
+  }
+,
+  "survival_modules": {
+    "ids": [
+      "armor-condition",
+      "air-supply",
+      "effect-timers",
+      "heading-hud",
+      "recovery-position",
+      "attack-cooldown"
+    ],
+    "canonical_modules": 49,
+    "hud_cards": 36,
+    "additive_keys": 175,
+    "new_explicit_profile_keys": 24,
+    "scope": "Original own-player HUD modules, independently positioned detailed views; some aggregate Status/World Info data overlaps, no donor completeness or new scanner-engine claims. Default-off, no gameplay actions.",
+    "validation": "All six implemented before combined tests; execution pending. See unknown-nova/SURVIVAL-MODULES.md."
   }
 }

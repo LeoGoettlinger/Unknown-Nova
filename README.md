@@ -1,4 +1,12 @@
-# Current batch: six NEW item/location modules (2026-12-05)
+# Current batch: six own-player survival/orientation modules (2026-12-05)
+
+Added independent default-off Armor Condition, Air Supply, Effect Timers, Heading
+HUD, Recovery Position and Attack Cooldown: **49 modules /36 HUD cards /175
+explicit additive profile keys**. Own bounded data only, no scans/gameplay actions
+or automatic persistence;24 new explicitly reviewed upgrade keys. All six
+implemented before combined testing; execution pending. [Behavior/limits](unknown-nova/SURVIVAL-MODULES.md).
+
+# Previous batch: six NEW item/location modules (2026-12-05)
 
 Added Food Info, Enchantment HUD, Held Container Summary, Ammo Reserve, Item Use
 HUD and Chunk Position as independent default-off/unbound canonical modules.

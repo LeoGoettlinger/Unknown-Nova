@@ -411,10 +411,10 @@ public final class ViewContracts {
     }
     private static void adventureLayoutBudget(){
         var points=new java.util.ArrayList<HudLayoutTools.Point>();
-        for(int i=0;i<31;i++)points.add(new HudLayoutTools.Point("card-"+i,"Card "+i,Setting.decimal("x","X",50,0,100),Setting.decimal("y","Y",50,0,100)));
-        var layout=new HudLayoutTools(points.subList(0,30));check(layout.find("").size()==30);bad(()->new HudLayoutTools(points));
-        var targets=new java.util.ArrayList<HudRules.Panel>();for(int i=0;i<30;i++)targets.add(new HudRules.Panel(i,i,10,10));
-        check(HudAlignment.axis(320,20,103,false,0,targets.subList(0,29),true)!=null);bad(()->HudAlignment.axis(320,20,103,false,0,targets,true));
+        for(int i=0;i<37;i++)points.add(new HudLayoutTools.Point("card-"+i,"Card "+i,Setting.decimal("x","X",50,0,100),Setting.decimal("y","Y",50,0,100)));
+        var layout=new HudLayoutTools(points.subList(0,36));check(layout.find("").size()==36);bad(()->new HudLayoutTools(points));
+        var targets=new java.util.ArrayList<HudRules.Panel>();for(int i=0;i<36;i++)targets.add(new HudRules.Panel(i,i,10,10));
+        check(HudAlignment.axis(320,20,103,false,0,targets.subList(0,35),true)!=null);bad(()->HudAlignment.axis(320,20,103,false,0,targets,true));
     }
     public static void main(String[] args)throws Exception{
         adventureLayoutBudget();
@@ -516,7 +516,7 @@ public final class ViewContracts {
         check(HudAlignment.axis(320,20,101,false,0,List.of(target),false).pixel()==100);
         check(HudAlignment.axis(320,20,103,false,16,List.of(target),true).equals(HudAlignment.axis(320,20,103,false,16,List.of(target),true)));
         for(int bad:new int[]{-1,1,4,64})try{HudAlignment.axis(320,20,10,false,bad,List.of(),true);throw new AssertionError("Bad grid");}catch(IllegalArgumentException expected){checks++;}
-        try{HudAlignment.axis(320,20,10,false,0,java.util.Collections.nCopies(30,target),true);throw new AssertionError("Too many targets");}catch(IllegalArgumentException expected){checks++;}
+        try{HudAlignment.axis(320,20,10,false,0,java.util.Collections.nCopies(36,target),true);throw new AssertionError("Too many targets");}catch(IllegalArgumentException expected){checks++;}
         for(var invalid:List.of(new HudRules.Panel(-1,0,10,10),new HudRules.Panel(0,0,0,10),new HudRules.Panel(319,0,10,10)))try{HudAlignment.axis(320,20,10,false,0,List.of(invalid),true);throw new AssertionError("Bad bounds");}catch(IllegalArgumentException expected){checks++;}
         var gx=Setting.decimal("x","X",37.7,0,100);var gy=Setting.decimal("y","Y",62.3,0,100);
         var aligned=new HudPlacement(gx,gy,20,20);var origin=aligned.layout(320,240);

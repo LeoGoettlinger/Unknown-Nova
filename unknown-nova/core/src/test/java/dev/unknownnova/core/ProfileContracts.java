@@ -27,6 +27,15 @@ public final class ProfileContracts {
             manager=new ProfileManager(registry,timers,favorites,new ProfileStore(root));
         }
     }
+    private static void survivalModuleUpgrade(Path root)throws Exception{
+        var registry=new ModuleRegistry();var timers=new ProgressTimerModule();registry.register(timers);String[] ids={"armor-condition","air-supply","effect-timers","heading-hud","recovery-position","attack-cooldown"};String[] options={"warning-percent","bubbles","rows","vector","horizontal","threshold-percent"};
+        for(int i=0;i<ids.length;i++){final int index=i;registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition(ids[index],ids[index],"Original item module",Category.UTILITY,List.of(index==0||index==2||index==5?Setting.integer(options[index],"Number",index==0?10:index==2?4:100,index==2?1:0,index==2?6:100):Setting.flag(options[index],"Option",index==1||index==4),Setting.decimal("hud-x","X",50,0,100),Setting.decimal("hud-y","Y",50,0,100)));}});}
+        var manager=new ProfileManager(registry,timers,new RevisionSet<>(),new ProfileStore(root.resolve("survival-modules")));byte[] before=manager.snapshot();var old=new TreeMap<>(ProfileCodec.decode(before));for(String id:ids)old.keySet().removeIf(k->k.equals("favorite."+id)||k.startsWith("setting."+id+"."));String legacy=new String(ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);
+        rejects(()->manager.prepareImport(legacy));var review=manager.prepareUpgrade(legacy);check(review.additions().size()==24 && Arrays.equals(before,manager.snapshot()) && manager.list().isEmpty());
+        check(review.additions().stream().filter(a->a.key().startsWith("favorite.")).allMatch(a->a.encodedDefault().equals("b:false")));manager.writeTransfer("survival-upgrade",review);check(manager.list().contains("survival-upgrade") && Arrays.equals(before,manager.snapshot()));
+        for(String id:ids)check(registry.state(id)==ModuleRegistry.State.DISABLED);
+        var all=ProfileCodec.decode(before);for(String id:ids){var partial=new TreeMap<>(all);partial.remove("favorite."+id);var r=manager.prepareUpgrade(new String(ProfileCodec.encode(partial),java.nio.charset.StandardCharsets.US_ASCII));check(r.additions().size()==1);}
+    }
     private static void itemModuleUpgrade(Path root)throws Exception{
         var registry=new ModuleRegistry();var timers=new ProgressTimerModule();registry.register(timers);String[] ids={"food-info","enchantment-hud","container-summary","ammo-reserve","item-use-hud","chunk-position"};String[] options={"saturation","rows","show-types","offhand","remaining","region"};
         for(int i=0;i<ids.length;i++){final int index=i;registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition(ids[index],ids[index],"Original item module",Category.UTILITY,List.of(index==1?Setting.integer(options[index],"Rows",3,1,6):Setting.flag(options[index],"Option",index==0||index==3||index==4),Setting.decimal("hud-x","X",50,0,100),Setting.decimal("hud-y","Y",50,0,100)));}});}
@@ -380,7 +389,7 @@ public final class ProfileContracts {
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
-            itemModuleUpgrade(temp);
+            itemModuleUpgrade(temp);survivalModuleUpgrade(temp);
             fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);utilityExtensionUpgrade(temp);passiveDisplayUpgrade(temp);adventureModuleUpgrade(temp);adventureToolUpgrade(temp);fieldModuleUpgrade(temp);fieldSessionUpgrade(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));

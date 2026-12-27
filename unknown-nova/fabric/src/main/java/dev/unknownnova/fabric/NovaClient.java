@@ -26,6 +26,8 @@ public final class NovaClient implements ClientModInitializer {
     FieldHudModules fieldHudFeatures(){return fieldHud;}
     private AdventureHudModules adventureHud;
     AdventureHudModules adventureHudFeatures(){return adventureHud;}
+    private SurvivalHudModules survivalHud;
+    SurvivalHudModules survivalHudFeatures(){return survivalHud;}
     private ItemHudModules itemHud;
     ItemHudModules itemHudFeatures(){return itemHud;}
     private UtilityHudModules utilityHud;
@@ -70,6 +72,7 @@ public final class NovaClient implements ClientModInitializer {
         adventureHud = new AdventureHudModules(modules);adventureHud.installHud();
         fieldHud = new FieldHudModules(modules);fieldHud.installHud();
         itemHud = new ItemHudModules(modules);itemHud.installHud();
+        survivalHud=new SurvivalHudModules(modules);survivalHud.installHud();
         profiles = new dev.unknownnova.core.profiles.ProfileManager(modules,timers,NovaScreen.favoriteState(),
             new dev.unknownnova.core.profiles.ProfileStore(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("unknown-nova/profiles")));
         workspaceKey = KeyMappingHelper.registerKeyMapping(PlatformKeys.workspace());
@@ -81,7 +84,7 @@ public final class NovaClient implements ClientModInitializer {
             });
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (previousLevel != client.level) { timers.timers().pauseAll(); timers.timers().clearCompletions(); profiles.invalidateLoadReviews(); bindings.worldChanged(); utilities.worldChanged(); visuals.worldChanged(); inventory.worldChanged(); views.worldChanged(); sounds.worldChanged(); time.worldChanged(); observations.worldChanged(); telemetry.worldChanged(); utilityHud.worldChanged(); adventureHud.worldChanged(); fieldHud.worldChanged(); itemHud.worldChanged(); previousLevel = client.level; }
+            if (previousLevel != client.level) { timers.timers().pauseAll(); timers.timers().clearCompletions(); profiles.invalidateLoadReviews(); bindings.worldChanged(); utilities.worldChanged(); visuals.worldChanged(); inventory.worldChanged(); views.worldChanged(); sounds.worldChanged(); time.worldChanged(); observations.worldChanged(); telemetry.worldChanged(); utilityHud.worldChanged(); adventureHud.worldChanged(); fieldHud.worldChanged(); itemHud.worldChanged(); survivalHud.worldChanged(); previousLevel = client.level; }
             // With no world, Vanilla replaces setScreen(null) with TitleScreen immediately.
             // Accept queued bindings there too; the screen event handles physical title input.
             while (workspaceKey.consumeClick()) if (client.gui.screen() == null || client.gui.screen() instanceof TitleScreen) client.gui.setScreen(new NovaScreen(modules,timers,profiles,sounds,observations));
