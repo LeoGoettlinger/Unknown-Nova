@@ -51,6 +51,31 @@ frames/F1/privacy, cursor/slot/clipboard isolation, restored inventory/profile a
 actual disconnect cleanup. Inventory writes/input in fixtures are test setup,
 not module actions.
 
-**Combined validation pending.** No physical-input/hardware-GPU/external-server/
+### Executed evidence
+
+- Local combined checks: **202 client-source,155 launcher-tools,57 CI-policy**
+  tests PASS; diff whitespace check PASS. These are not Java/game evidence.
+- Implementation commit **06170e232c887bc7a571f9fde6e3d15acb40633a**,
+  [run52137866288](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52137866288):
+  core contracts PASS (Combined204031, Profiles2265, View284716,
+  Milestone274248), both26.2/26.3 production builds and both distribution-smoke
+  jobs PASS. Four world-capable jobs failed from a fixture-only unsupported
+  colored-shulker constant; no world acceptance claimed at this commit.
+- First fixture correction **117c0c6**, run52138796397:26.3 runtime/native PASS;
+  26.2 uncovered a nested client-thread scheduling call in the fixture's final
+  counter assertion. Fixed with a direct read on the already correct thread.
+- Validated commit **18bc32bee4a28d8b5ffb66cb6b39deff27cba8eb**,
+  [run52139599440](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52139599440):
+  **SUCCESS,8 selected jobs PASS,2 skipped**. Both production builds, both
+  runtime-smoke jobs and both actual native launcher-to-world jobs PASS. Each
+  runtime records **129 screens ×30 extracted frames,1705 world assertions**
+  and explicit six-item-module screen/world PASS markers. Both native jobs
+  complete install/start-world and updated-descriptor restart-world steps.
+- Core and distribution jobs were **skipped**, not newly executed, on18bc32b
+  because only fixture/diagnostic/source-test changes followed06170e2. No
+  production module, pure rule or profile code changed between those commits.
+  Full exact-SHA job/step record: `provenance/item-modules.json`.
+
+ No physical-input/hardware-GPU/external-server/
 account/platform-wide launcher/signing/publication/full-project acceptance claimed.
 Earlier utility-session packaging failures remain scoped to their recorded commit.

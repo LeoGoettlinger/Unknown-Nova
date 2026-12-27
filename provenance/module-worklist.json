@@ -656,7 +656,7 @@
       "setting.chunk-position.hud-x",
       "setting.chunk-position.hud-y"
     ],
-    "validation": "All six new modules implemented before combined testing. Exact executable results pending; see unknown-nova/ITEM-MODULES.md.",
+    "validation": "All six modules implemented before combined testing.18bc32b/run52139599440: both target builds/runtime129screens*30frames/1705world assertions/native install-world+update-restart PASS;8selectedPASS,core/distribution skipped. Core204031combined and both distribution jobs PASS at06170e2/run52137866288. Exact-SHA scope in provenance/item-modules.json and unknown-nova/ITEM-MODULES.md.",
     "scope": "Original default-off own-item/position HUD modules, not full donor-port equivalence. Bounded FOOD/enchantment/first27 container-slot/36-or37 ammo/active-use/coordinate reads, no world scans or gameplay actions."
   }
 }

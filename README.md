@@ -5,7 +5,10 @@ HUD and Chunk Position as independent default-off/unbound canonical modules.
 **43 modules /30 HUD cards /151 additive profile keys** (24 new explicit-only
 upgrade keys). Bounded own received items/position, shared HUD placement/privacy,
 no world scans, inputs, inventory actions or automatic persistence. All six
-implemented before combined checks; validation pending. [Behavior/limits](unknown-nova/ITEM-MODULES.md).
+implemented before combined checks. Local202/155/57 tests PASS. Exact18bc32b
+CI52139599440: both builds/runtimes/native launcher-world PASS (129 screens×30
+frames,1705 world assertions per runtime). Core/distribution skipped on that
+fixture-only correction; their implementation-commit06170e2 jobs PASS. [Behavior/limits](unknown-nova/ITEM-MODULES.md).
 
 # Previous batch: six bounded utility session tools (2026-12-05)
 
