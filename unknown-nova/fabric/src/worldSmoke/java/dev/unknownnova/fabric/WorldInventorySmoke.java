@@ -1590,6 +1590,47 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.runOnClient(client->{for(String id:UtilityHudModules.IDS){if(modules().state(id)==ModuleRegistry.State.ENABLED)modules().disable(id);setting(id,"hud-x",Double.parseDouble(values.get("setting."+id+".hud-x").substring(2)));setting(id,"hud-y",Double.parseDouble(values.get("setting."+id+".hud-y").substring(2)));}if(modules().state("time-changer")==ModuleRegistry.State.ENABLED)modules().disable("time-changer");if(modules().state("hud-privacy")==ModuleRegistry.State.ENABLED)modules().disable("hud-privacy");setting("time-changer","time",Integer.parseInt(values.get("setting.time-changer.time").substring(2)));setting("hud-privacy","nova-hud",Boolean.parseBoolean(values.get("setting.hud-privacy.nova-hud").substring(2)));});
         }
     }
+    private void testZoomUnion(){
+        stage="zoom-source-mode-union";byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());
+        boolean smoothCamera=context.computeOnClient(client->client.options.smoothCamera);
+        double sensitivity=context.computeOnClient(client->client.options.sensitivity().get());
+        try{
+            context.runOnClient(client->{
+                setting("zoom","zoom-model",1);setting("zoom","hold-key",false);setting("zoom","smooth",false);setting("zoom","meteor-factor",6d);modules().enable("zoom");
+                check(NovaRendering.fov(80)==(float)(80d/6),"Meteor mode divides received camera FOV by source factor");
+                check(NovaRendering.scrollZoom(1) && NovaRendering.fov(80)==(float)(80d/7.5),"Meteor wheel multiplicatively changes transient factor without hotbar action");
+                check(NovaRendering.zoomMouseScale()<1 && !NovaRendering.zoomSmoothCamera(true),"Meteor noncinematic mouse uses source cubic sensitivity transfer and bypasses cinematic read");
+                check(NovaRendering.hideZoomHands() && !NovaRendering.hideZoomHud(),"Meteor default hands hidden but HUD visible");
+                setting("zoom","show-hands",true);check(!NovaRendering.hideZoomHands(),"show-hands releases shared Freecam hand hook");
+                setting("zoom","hide-hud",true);check(NovaRendering.hideZoomHands() && NovaRendering.hideZoomHud(),"hide HUD dominates optional visible hands without F1 mutation");
+                setting("zoom","cinematic",true);check(NovaRendering.zoomSmoothCamera(false) && NovaRendering.zoomMouseScale()==1,"cinematic mode uses vanilla smoothing instead of sensitivity reduction");
+                modules().disable("zoom");check(NovaRendering.fov(80)==80 && !NovaRendering.hideZoomHud() && !NovaRendering.hideZoomHands(),"instant Meteor exit releases display and input gates");
+                setting("zoom","smooth",true);setting("zoom","meteor-factor",2d);modules().enable("zoom");NovaRendering.fov(80);
+            });
+            context.waitFor(client->NovaRendering.fov(80)==40);
+            context.runOnClient(client->{modules().disable("zoom");check(NovaRendering.fov(80)<80,"Meteor disable retains smooth FOV exit tail");});
+            context.waitFor(client->NovaRendering.fov(80)==80);
+            context.runOnClient(client->{
+                setting("zoom","zoom-model",2);setting("zoom","duration-factor",0d);setting("zoom","target-fov",30d);modules().enable("zoom");double base=client.options.fov().get();
+                check(NovaRendering.fov(80)==(float)(80*30/base) && NovaRendering.scopedZoom(),"LiquidBounce absolute FOV composes with received camera effects and enables scoped mouse path");
+                check(NovaRendering.scrollZoom(2) && NovaRendering.fov(80)==(float)(80*26/base),"LiquidBounce wheel uses rounded additive angle changes and exact zero-duration target");
+                setting("zoom","scroll",false);check(!NovaRendering.scrollZoom(1),"LiquidBounce scroll switch yields wheel to vanilla");
+                setting("zoom","scroll",true);setting("zoom","duration-factor",2d);modules().disable("zoom");
+                check(NovaRendering.fov(80)<80 && !NovaRendering.scopedZoom(),"LiquidBounce disable animates FOV but releases scoped mouse immediately");
+            });
+            context.waitFor(client->NovaRendering.fov(80)==80);
+            context.runOnClient(client->{modules().enable("zoom");NovaRendering.fov(80);});
+            context.waitFor(client->NovaRendering.fov(80)<79);
+            context.setScreen(()->new NovaScreen(modules(),nova.timerFeature()));
+            context.runOnClient(client->{
+                check(NovaRendering.fov(80)==80 && !NovaRendering.scrollZoom(1) && !NovaRendering.hideZoomHud() && !NovaRendering.scopedZoom(),"screen/context loss hard-resets donor animation and yields all input");
+                check(client.options.smoothCamera==smoothCamera && client.options.sensitivity().get()==sensitivity,"both donor modes leave stored cinematic and sensitivity options untouched");
+            });
+            System.out.println("UNKNOWN_NOVA_ZOOM_UNION_WORLD_PASS: live Meteor/LiquidBounce FOV bridges, multiplicative/additive scroll, hands/HUD precedence, mouse gate selection, smooth exits and hard screen reset; no physical wheel/cinematic GPU proof");
+        }finally{
+            context.runOnClient(client->{modules().disable("zoom");nova.profileFeatures().apply(profile);});context.setScreen(()->null);
+        }
+    }
     private void testUtilityRespawn(){
         stage="auto-respawn-real-death-delay-and-manual-cancellation";
         String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
@@ -1651,16 +1692,19 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.runOnClient(client->{var book=nova.waypointFeatures().book();check(book.points().getLast().name().equals("CI Todkopie") && book.points().getLast().y()==200 && book.selected().equals(selected),"history manual waypoint handoff uses existing separate confirmation without changing route");});
             testRespawnHistoryTools();
             // Retain one real local attempt for the later actual PLAY disconnect check.
-            context.setScreen(()->null);set("auto-respawn","death-waypoint",false);enable("auto-respawn");
+            context.setScreen(()->null);set("auto-respawn","death-waypoint",false);set("auto-respawn","instant-screen",true);set("auto-respawn","delay-ticks",200d);enable("auto-respawn");
+            int screenBefore=context.computeOnClient(client->nova.utilityFeatures().screenRespawnRequests());
             world.getServer().runCommand("tp @a 0.5 200 0.5");context.waitFor(client->client.player.blockPosition().equals(new net.minecraft.core.BlockPos(0,200,0)));
             world.getServer().runCommand("kill @a");final int lastRequest=before+4;
-            context.waitFor(client->nova.utilityFeatures().respawnRequests()==lastRequest && client.player!=null && client.player.isAlive() && !client.player.isDeadOrDying() && !(client.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen),1200);context.waitTicks(4);
+            context.waitFor(client->nova.utilityFeatures().respawnRequests()==lastRequest && client.player!=null && client.player.isAlive() && !client.player.isDeadOrDying() && !(client.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen),80);context.waitTicks(4);
+            context.runOnClient(client->{check(nova.utilityFeatures().screenRespawnRequests()==screenBefore+1,"actual Gui.setScreen hook sends immediate request before death screen opens, overriding tick delay");check(nova.utilityFeatures().respawnRequests()==lastRequest,"screen-open and tick paths share exactly one attempt per real death");});
+            System.out.println("UNKNOWN_NOVA_RESPAWN_SCREEN_OPEN_WORLD_PASS: real death intercepted at Gui.setScreen, explicit instant mode overrides200-tick delay, one request shared with tick gate and authoritative living confirmation");
             context.runOnClient(client->check(nova.utilityFeatures().respawns().entries().size()==1,"real post-clear automatic attempt retained for actual disconnect cleanup"));
             System.out.println("UNKNOWN_NOVA_RESPAWN_HISTORY_WORLD_PASS: five real deaths, manual cancellation/no log, default-off then opted-in death snapshot before request, collision-free append without route/profile mutation, full-book nonblocking skip, bounded local attempt log retained on disable, actual history navigation/copy/confirmed manual waypoint and stale clear guards; log is NOT server success acknowledgement or fatal-hit attribution");
             System.out.println("UNKNOWN_NOVA_RESPAWN_WORLD_PASS: actual vanilla deaths, configured delay, manual cancellation then one automatic request per observed death and authoritative living confirmation; no hardcore-world/physical focus/external-server or release proof");
         }finally{
             context.setScreen(()->null);context.runOnClient(client->{
-                if(modules().state("auto-respawn")==ModuleRegistry.State.ENABLED)modules().disable("auto-respawn");setting("auto-respawn","death-waypoint",false);setting("auto-respawn","delay-ticks",20d);
+                if(modules().state("auto-respawn")==ModuleRegistry.State.ENABLED)modules().disable("auto-respawn");setting("auto-respawn","instant-screen",false);setting("auto-respawn","death-waypoint",false);setting("auto-respawn","delay-ticks",20d);
                 var book=nova.waypointFeatures().book();for(var point:book.points())if(original.stream().noneMatch(p->p.id()==point.id()))book.remove(point.id(),book.revision());if(previousSelection.isPresent())book.select(previousSelection.get().id());else book.unselect();client.keyboardHandler.setClipboard(clipboard);
             });
             world.getServer().runCommand("tp @a 0.5 200 0.5");context.waitFor(client->client.player.blockPosition().equals(new net.minecraft.core.BlockPos(0,200,0)));
@@ -2293,6 +2337,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.setScreen(()->new NovaScreen(modules(),nova.timerFeature()));context.runOnClient(client->check(NovaRendering.fov(80)==80,"smooth mode screen boundary resets instantly"));context.setScreen(()->null);
                 context.runOnClient(client->{modules().disable("zoom");check(NovaRendering.fov(80)==80,"smooth mode disable delegates immediately");setting("zoom","factor",8d);setting("zoom","transition-millis",0);setting("zoom","hold-key",true);});
                 System.out.println("UNKNOWN_NOVA_SMOOTH_ZOOM_WORLD_PASS: actual render bridge with optional timed entry, exact Vanilla start/target, key/screen/disable immediate reset and unchanged FOV/sensitivity options; pure fake-clock contracts cover intermediate trajectory, not physical input/focus/GPU proof");
+                testZoomUnion();
                 set("world-info","biome",true);set("world-info","horizontal-speed",true);
                 enable("world-info");
                 context.waitFor(client->nova.viewFeatures().hudFrames()>0);

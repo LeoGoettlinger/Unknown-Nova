@@ -7,6 +7,13 @@ The explicit per-ID inventory is `../provenance/module-parity-audit.json`, cover
 all54 registered IDs with no omissions. The legacy `portedModules` metadata field
 counts registrations; it is not a count of complete ports.
 
+## New migration batch (validation pending)
+
+Zoom and Auto Respawn have a further substantive implementation batch in
+[ZOOM-RESPAWN-PARITY.md](ZOOM-RESPAWN-PARITY.md). The complete pinned declaration
+catalogue records429 source entries, not429 completed ports. Earlier validated
+results below remain scoped to their exact commits.
+
 ## Current categories
 
 - **30 original Nova instruments**: useful standalone features, not replacements

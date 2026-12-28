@@ -8,6 +8,13 @@ public final class NovaRendering {
     public static boolean suppressHurt(){return ViewModules.suppressMotion(true);}
     public static boolean suppressBob(){return ViewModules.suppressMotion(false);}
     public static float fov(float vanilla) { return ViewModules.fov(vanilla); }
+    public static boolean scrollZoom(double vertical){return ViewModules.scrollZoom(vertical);}
+    public static double zoomMouseScale(){return ViewModules.mouseScale();}
+    public static boolean zoomSmoothCamera(boolean original){return ViewModules.smoothCamera(original);}
+    public static boolean scopedZoom(){return ViewModules.scopedZoom();}
+    public static boolean hideZoomHud(){return ViewModules.hideZoomHud();}
+    public static boolean hideZoomHands(){return ViewModules.hideZoomHands();}
+    public static boolean respawnScreen(net.minecraft.client.gui.screens.Screen screen){return UtilityModules.respawnScreen(screen);}
     public static int luminance(net.minecraft.world.level.LightLayer layer,int value){return VisualModules.luminance(layer,value);}
     public static float gamma(float vanilla) { return VisualModules.gamma(vanilla); }
     public static boolean outline(Entity entity) { return UtilityModules.shouldOutline(entity); }

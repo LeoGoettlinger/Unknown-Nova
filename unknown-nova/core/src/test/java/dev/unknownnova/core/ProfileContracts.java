@@ -27,6 +27,20 @@ public final class ProfileContracts {
             manager=new ProfileManager(registry,timers,favorites,new ProfileStore(root));
         }
     }
+    private static void zoomRespawnUpgrade(Path root)throws Exception{
+        var registry=new ModuleRegistry();var timers=new ProgressTimerModule();registry.register(timers);
+        var settings=List.<Setting<?>>of(Setting.choice("zoom-model","Model",0,List.of("Legacy","Meteor","LiquidBounce")),Setting.decimal("meteor-factor","Factor",6,1,1000000),Setting.decimal("target-fov","FOV",30,10,150),Setting.decimal("scroll-sensitivity","Sensitivity",1,0,100),Setting.decimal("scroll-speed","Speed",2,.5,8),Setting.decimal("duration-factor","Duration",2,0,10),Setting.flag("smooth","Smooth",true),Setting.flag("scroll","Scroll",true),Setting.flag("cinematic","Cinematic",false),Setting.flag("hide-hud","HUD",false),Setting.flag("show-hands","Hands",false),Setting.choice("easing","Easing",1,List.of("Linear","In","Out","InOut","ExpIn","ExpOut","None")));
+        registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("zoom","Zoom","Zoom",Category.VISUAL,settings);}});
+        registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("auto-respawn","Respawn","Respawn",Category.PLAYER,List.of(Setting.flag("instant-screen","Instant",false)));}});
+        var manager=new ProfileManager(registry,timers,new RevisionSet<>(),new ProfileStore(root.resolve("zoom-respawn")));var before=manager.snapshot();var defaults=ProfileCodec.decode(before);
+        var keys=new ArrayList<String>();for(var option:settings)keys.add("setting.zoom."+option.id());keys.add("setting.auto-respawn.instant-screen");
+        for(int i=0;i<=keys.size();i++){
+            var old=new TreeMap<>(defaults);if(i==keys.size())keys.forEach(old::remove);else old.remove(keys.get(i));
+            var text=new String(ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);rejects(()->manager.prepareImport(text));var review=manager.prepareUpgrade(text);
+            check(review.additions().size()==(i==keys.size()?13:1));for(var addition:review.additions())check(addition.encodedDefault().equals(defaults.get(addition.key())));check(Arrays.equals(before,manager.snapshot()));
+        }
+        for(String invalid:List.of("i:3","i:-1","d:1.0")){var old=new TreeMap<>(defaults);old.put("setting.zoom.zoom-model",invalid);rejects(()->manager.apply(ProfileCodec.encode(old)));check(Arrays.equals(before,manager.snapshot()));}
+    }
     private static void freecamUpgrade(Path root)throws Exception{
         var registry=new ModuleRegistry();var timers=new ProgressTimerModule();registry.register(timers);
         var speed=Setting.decimal("speed","Speed",1,.1,5);var boost=Setting.decimal("boost","Boost",3,1,10);
@@ -440,7 +454,7 @@ public final class ProfileContracts {
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
-            totemFullbrightUpgrade(temp);combatUpgrade(temp);aimFlyUpgrade(temp);itemModuleUpgrade(temp);survivalModuleUpgrade(temp);freecamUpgrade(temp);
+            totemFullbrightUpgrade(temp);combatUpgrade(temp);aimFlyUpgrade(temp);itemModuleUpgrade(temp);survivalModuleUpgrade(temp);zoomRespawnUpgrade(temp);freecamUpgrade(temp);
             fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);utilityExtensionUpgrade(temp);passiveDisplayUpgrade(temp);adventureModuleUpgrade(temp);adventureToolUpgrade(temp);fieldModuleUpgrade(temp);fieldSessionUpgrade(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));

@@ -23,7 +23,7 @@ final class VisualModules {
     long suppressed(Surface surface){return suppressed[surface.ordinal()];}long delegated(Surface surface){return delegated[surface.ordinal()];}
     private boolean hidden(Surface surface){boolean hide=privacy.hidden(surface);if(hide)suppressed[surface.ordinal()]++;else delegated[surface.ordinal()]++;return hide;}
     /** Only actual in-world HUD extraction; editor/screen previews deliberately remain visible. */
-    static HudElement novaHud(HudElement original){return gate(original,()->{var active=owner;return active!=null && active.hidden(Surface.NOVA);});}
+    static HudElement novaHud(HudElement original){return gate(original,()->{var active=owner;return ViewModules.hideZoomHud() || active!=null && active.hidden(Surface.NOVA);});}
     VisualModules(ModuleRegistry registry) {
         this.registry=registry;
         registry.register(brightness); registry.register(privacy);

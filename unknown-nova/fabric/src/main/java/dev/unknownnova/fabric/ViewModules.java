@@ -49,8 +49,8 @@ final class ViewModules {
             lastInfoBounds=bounds;HudCards.draw(g,mc.font,bounds,lines,true);
         }));
     }
-    void closeRendering(){if(owner==this)owner=null;}
-    void worldChanged(){for(String id:IDS)if(registry.state(id)==ModuleRegistry.State.ENABLED)registry.disable(id);}
+    void closeRendering(){zoom.dynamics.reset();if(owner==this)owner=null;}
+    void worldChanged(){zoom.dynamics.reset();for(String id:IDS)if(registry.state(id)==ModuleRegistry.State.ENABLED)registry.disable(id);}
     KeyMapping zoomBinding(){return zoomKey;}
     int zoomSamples(){return zoomSamples;}
     int hudFrames(){return hudFrames;}
@@ -66,9 +66,37 @@ final class ViewModules {
             && active.mc.gui.screen()==null && active.mc.isWindowActive() && !active.mc.isPaused()
             && (!active.zoom.hold.value() || active.zoomKey.isDown());
         if(apply)active.zoomSamples++;
-        double factor=active.zoom.transition.sample(apply,active.zoom.factor.value(),active.zoom.millis.value());
-        return ViewRules.zoom(vanilla,apply,factor);
+        if(active.zoom.model.value()==0){
+            active.zoom.dynamics.reset();
+            double factor=active.zoom.transition.sample(apply,active.zoom.factor.value(),active.zoom.millis.value());
+            return ViewRules.zoom(vanilla,apply,factor);
+        }
+        active.zoom.transition.reset();
+        double ratio=active.zoom.dynamics.sample(active.zoom.model.value(),apply,active.zoomContext(),
+            active.mc.options.fov().get(),active.zoom.model.value()==1?active.zoom.meteorFactor.value():active.zoom.angle.value(),
+            active.zoom.smooth.value(),active.zoom.easing.value(),active.zoom.duration.value(),System.nanoTime());
+        return Float.isFinite(vanilla)?(float)Math.max(.00001,Math.min(179,vanilla*ratio)):vanilla;
     }
+    private boolean zoomContext(){return mc.level!=null && mc.player!=null && mc.gui.screen()==null && mc.isWindowActive() && !mc.isPaused();}
+    private boolean zoomHeld(){return zoom.enabled && zoom.model.value()!=0 && zoomContext() && (!zoom.hold.value() || zoomKey.isDown());}
+    private boolean meteorMouse(){return zoom.model.value()==1 && zoomContext() && (zoomHeld() || zoom.dynamics.tail());}
+    static boolean scrollZoom(double vertical){
+        var active=owner;if(active==null || FreecamModule.active() || !active.zoomHeld())return false;
+        // Sample before scroll so press/setting changes are observed even before the next rendered frame.
+        fov(active.mc.options.fov().get());
+        if(active.zoom.model.value()==2 && !active.zoom.scroll.value())return false;
+        return active.zoom.dynamics.scroll(vertical,active.zoom.scrollSensitivity.value(),active.zoom.scrollSpeed.value(),active.zoom.duration.value(),System.nanoTime());
+    }
+    static double mouseScale(){
+        var active=owner;if(active==null || FreecamModule.active() || !active.meteorMouse() || active.zoom.cinematic.value())return 1;
+        return dev.unknownnova.core.features.combined.ZoomDynamics.mouseScale(active.mc.options.sensitivity().get(),active.zoom.dynamics.scaling());
+    }
+    static boolean smoothCamera(boolean original){
+        var active=owner;return active!=null && !FreecamModule.active() && active.meteorMouse()?active.zoom.cinematic.value():original;
+    }
+    static boolean scopedZoom(){var active=owner;return active!=null && !FreecamModule.active() && active.zoom.model.value()==2 && active.zoomHeld();}
+    static boolean hideZoomHud(){var active=owner;return active!=null && active.zoomHeld() && active.zoom.hideHud.value();}
+    static boolean hideZoomHands(){var active=owner;return active!=null && active.zoomHeld() && (active.zoom.hideHud.value() || !active.zoom.showHands.value());}
     static boolean suppressMotion(boolean hurt){
         var active=owner;if(active==null)return false;
         boolean selected=hurt?active.comfort.hurt.value():active.comfort.bob.value();
@@ -94,14 +122,24 @@ final class ViewModules {
     private final class Zoom extends Base {
         final Setting<Double> factor;
         final Setting<Boolean> hold;
-        final Setting<Integer> millis=Setting.integer("transition-millis","Hineinzoomen in ms (0 = sofort)",0,0,1000);
+        final Setting<Integer> millis=Setting.integer("transition-millis","Legacy: Hineinzoomen in ms (0 = sofort)",0,0,1000);
+        final Setting<Integer> model=Setting.choice("zoom-model","Zoom-Modell",0,List.of("Nova Legacy","Meteor Faktor","LiquidBounce FOV"));
+        final Setting<Double> meteorFactor=Setting.decimal("meteor-factor","Meteor: Faktor (Nova-Grenze 1 Mio.)",6,1,1000000);
+        final Setting<Double> angle=Setting.decimal("target-fov","LiquidBounce: Ziel-FOV",30,10,150);
+        final Setting<Double> scrollSensitivity=Setting.decimal("scroll-sensitivity","Meteor: Scroll-Empfindlichkeit (0 = aus)",1,0,100);
+        final Setting<Double> scrollSpeed=Setting.decimal("scroll-speed","LiquidBounce: Scroll-Geschwindigkeit",2,.5,8);
+        final Setting<Double> duration=Setting.decimal("duration-factor","LiquidBounce: ms pro FOV-Grad",2,0,10);
+        final Setting<Boolean> smooth=Setting.flag("smooth","Meteor: weicher Ein-/Ausstieg",true),scroll=Setting.flag("scroll","LiquidBounce: Mausrad-Zoom",true);
+        final Setting<Boolean> cinematic=Setting.flag("cinematic","Meteor: filmische Maus",false),hideHud=Setting.flag("hide-hud","Donor-Modi: HUD ausblenden",false),showHands=Setting.flag("show-hands","Donor-Modi: Hände anzeigen",false);
+        final Setting<Integer> easing=Setting.choice("easing","LiquidBounce: Übergang",1,List.of("Linear","Quad In","Quad Out","Quad In Out (Quelle)","Exponential In","Exponential Out","None"));
         final dev.unknownnova.core.features.combined.ZoomTransition transition=new dev.unknownnova.core.features.combined.ZoomTransition();
+        final dev.unknownnova.core.features.combined.ZoomDynamics dynamics=new dev.unknownnova.core.features.combined.ZoomDynamics();
         Zoom(){this(Setting.decimal("factor","Zoom-Faktor",4,1,16),Setting.flag("hold-key","Nur bei gehaltener C-Taste",true));}
         Zoom(Setting<Double> factor,Setting<Boolean> hold){
-            super("zoom","Zoom","Meteor + LiquidBounce: Kamera-Zoom. C halten; Taste in Steuerung änderbar. Keine Maus-/Optionsänderung.",factor,hold);
+            super("zoom","Zoom","Ein Zoom-ID: Nova Legacy, Meteor-Faktor oder LiquidBounce-Ziel-FOV. C halten; Taste änderbar. Donor-Modi mit Mausrad, weichem Ausstieg und eigener Maussteuerung; keine gespeicherten Optionsänderungen.",factor,hold);
             this.factor=factor;this.hold=hold;
         }
-        public ModuleDefinition definition(){var base=super.definition();var settings=new ArrayList<Setting<?>>(base.settings());settings.add(millis);return new ModuleDefinition(base.id(),base.title(),base.description(),base.category(),settings);}
+        public ModuleDefinition definition(){var base=super.definition();var settings=new ArrayList<Setting<?>>(base.settings());settings.addAll(List.of(millis,model,meteorFactor,angle,scrollSensitivity,scrollSpeed,duration,smooth,scroll,cinematic,hideHud,showHands,easing));return new ModuleDefinition(base.id(),base.title(),base.description(),base.category(),settings);}
         public void onEnable(ModuleScope scope){transition.reset();super.onEnable(scope);}
         public void onDisable(){transition.reset();super.onDisable();}
     }

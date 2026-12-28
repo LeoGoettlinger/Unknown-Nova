@@ -125,3 +125,15 @@ ramp/NightVision policy adapted. Cleanup uses owned local-effect leases rather t
 unconditionally removing authoritative effects. Exact hashes, limits and per-module
 parity classification: provenance/module-parity-audit.json. Optional Sodium adapters
 and Meteor's GPU-white Gamma backend are NOT claimed ported by this expansion.
+
+Zoom / Respawn union expansion (2026-12-05):
+Meteor Zoom.java, AutoRespawn.java, GuiMixin.java, HudMixin.java and WaypointsModule
+behavior reviewed; LiquidBounce ModuleZoom.kt, ModuleAutoRespawn.kt,
+MixinMouseHandler.java and Easing.kt behavior reviewed/adapted. Copyright Meteor
+Development / 2015–2026 CCBlueX; respective GPL notices above remain applicable.
+Nova ZoomDynamics preserves source easing and scroll formulas in a platform-free
+Java adapter, sharing existing camera/mouse/hand hooks. Two new required HUD and
+screen-open adapters are own current-version glue. No saved option mutation or
+donor module framework. Exact source fingerprints and remaining limits are in
+provenance/zoom-respawn-expansion.json and ZOOM-RESPAWN-PARITY.md. Earlier subset
+paragraphs describe their historical batch, not the subsequently expanded scope.

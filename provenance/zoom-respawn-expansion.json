@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "all_three_clients_complete": false,
+  "status": "implemented-validation-pending",
+  "modules": [
+    "zoom",
+    "auto-respawn"
+  ],
+  "new_profile_fields": [
+    "setting.zoom.zoom-model",
+    "setting.zoom.meteor-factor",
+    "setting.zoom.target-fov",
+    "setting.zoom.scroll-sensitivity",
+    "setting.zoom.scroll-speed",
+    "setting.zoom.duration-factor",
+    "setting.zoom.smooth",
+    "setting.zoom.scroll",
+    "setting.zoom.cinematic",
+    "setting.zoom.hide-hud",
+    "setting.zoom.show-hands",
+    "setting.zoom.easing",
+    "setting.auto-respawn.instant-screen"
+  ],
+  "additive_keys": 247,
+  "required_mixins": 26,
+  "archive_cap": 361,
+  "reviewed_classfiles": [
+    "dev/unknownnova/core/features/combined/ZoomDynamics.class",
+    "dev/unknownnova/fabric/mixin/ZoomHudMixin.class",
+    "dev/unknownnova/fabric/mixin/RespawnScreenMixin.class"
+  ],
+  "reference_files": [
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/Zoom.java",
+      "sha256": "a85675b9d6d8510636a60927270a78c41e1774eafaf287ad804abf135d3c350f"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/AutoRespawn.java",
+      "sha256": "48ff8b7a06f4b80cc24f0db10bbe97d9e374634b72f70ce4cfbd534cf405bf40"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/WaypointsModule.java",
+      "sha256": "3fb09bcfc86fda34b93a50cd796c3f824d364bbfc2aa954b9b899251fea98ce9"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/mixin/GuiMixin.java",
+      "sha256": "c99f246c0b246bb5291e475893aedb159bf4feaba90f0ae37ad3751048b78866"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/mixin/HudMixin.java",
+      "sha256": "0f37a8d45a32ab244525c9e393f422e4105816b4e1206f05c7f81921ca1e054c"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleZoom.kt",
+      "sha256": "49d9aa13e0767f7d23a3c3c148af9f04ce4b022b9735e3175361e7a84dfc2e75"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleAutoRespawn.kt",
+      "sha256": "d18674a230b157b448c42f9a615d8bc6c8233b712a9b37d2fc41f40d308b73a8"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/utils/math/Easing.kt",
+      "sha256": "496751ca3db10b06e6bf04984c1610a4cecd44cee8b4f706579cbbf668c1c8ca"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/java/net/ccbluex/liquidbounce/injection/mixins/minecraft/client/MixinMouseHandler.java",
+      "sha256": "558cc2b1434762ccf95e92e493f8308bea0e0a2a036874767c9692badf2d7ca4"
+    }
+  ],
+  "limits": [
+    "Meteor factor capped1000000, scroll sensitivity capped100",
+    "Meteor Waypoints chat/skull/y+2/max-retention/delete-near-player policies not migrated",
+    "No full-client or universal physical input / GPU / external-server acceptance"
+  ],
+  "evidence": {}
+}

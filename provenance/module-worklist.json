@@ -710,5 +710,7 @@
     "settings_added": 12,
     "additive_keys_total": 234,
     "validation": "35b1c1d/run52334095490 SUCCESS8/8selected: both357/358entry builds,140native screens\u00d730frames and1954world assertions per target; both native install/world/update/offline restart PASS. Final core/distribution skipped. Unchanged core c53bf3fa: Visual4510/Profile2349 (two selected suites) PASS702e7cb/run52330540871. Standalone26.2 passed there,26.3 preparation failed and remains a separate recorded failure. Local226source/27affected launcher PASS. Still not all-three complete; see module-parity-audit.json."
-  }
+  },
+  "source_module_catalogue": "provenance/source-module-catalogue.json",
+  "zoom_respawn_expansion": "provenance/zoom-respawn-expansion.json"
 }

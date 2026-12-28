@@ -20,10 +20,10 @@ class UtilitySessionContracts(unittest.TestCase):
         for token in ['captured==generation','minecraft.gui.screen()==this','minecraft.isWindowActive()','minecraft.level==level','tools.lapAllowed()','generation++','tools.laps().prepare(false)','tools.laps().prepare(true)']:self.assertIn(token,hub)
         for token in ['null,()->true,()->false,null','registry.revision()==lifecycle','tools.timerRulesRevision()==rules','mc.player==player','plan.current()','plan.apply()']:self.assertIn(token,review)
         self.assertIn('new UtilityToolsScreen(this,registry,utility,definition.id())',(JAVA/'ModuleSettingsScreen.java').read_text())
-        keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',(CORE/'main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text().split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),234)
+        keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',(CORE/'main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text().split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),247)
         work=json.loads((ROOT/'provenance/module-worklist.json').read_text());self.assertEqual(len(work['implemented_canonical_ids']),54)
         verify=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text()
-        for token in ['MAX_ENTRIES=358','UtilitySessions.class','UtilityToolsScreen.class']:self.assertIn(token,verify)
+        for token in ['MAX_ENTRIES=361','UtilitySessions.class','UtilityToolsScreen.class']:self.assertIn(token,verify)
     def test_executable_core_native_and_world_fixtures_are_invoked(self):
         core=(CORE/'test/java/dev/unknownnova/core/CombinedContracts.java').read_text();self.assertIn('utilitySessionTools();',core.split('public static void main(',1)[1])
         for token in ['trial<2000','for(int mask=0;mask<128','Long.MIN_VALUE,Long.MAX_VALUE','capture.apply()','clearing.apply()','threadReview.apply()','laps.entries().getFirst().number()==13']:self.assertIn(token,core)

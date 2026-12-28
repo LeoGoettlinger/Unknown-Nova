@@ -129,6 +129,33 @@ public final class FoundationSmoke implements ClientModInitializer {
             System.out.println("UNKNOWN_NOVA_PROGRESS_APPEARANCE_SCREEN_PASS: native bounded numeric controls, named palette cycle, preview/return, shared live geometry at50/100/200 percent and both editor scale-ABA cancellation; synthetic input/software extraction, not physical input/DPI/pixel approval");
         }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
     }
+    private void testZoomRespawnNoWorld(net.minecraft.client.Minecraft client){
+        stage="zoom-respawn-union-controls";byte[] initial=nova.profileFeatures().snapshot();var extra=new java.util.HashSet<String>();
+        for(String id:List.of("zoom","auto-respawn")){
+            var d=modules.definitions().stream().filter(v->v.id().equals(id)).findFirst().orElseThrow();
+            if(d.settings().size()!=(id.equals("zoom")?15:4))throw new IllegalStateException("Missing zoom/respawn setting");
+            for(var option:d.settings()){
+                var controls=ModuleSettingsScreen.reveal(workspace,modules,d,option.id(),null,null);client.gui.setScreen(controls);controls.resize(320,240);Object old=option.value();
+                if(old instanceof Boolean || !option.choices().isEmpty()){
+                    var button=controls.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getMessage().getString().startsWith(option.title()+": ")).findFirst().orElseThrow();
+                    for(int n=0;n<(old instanceof Boolean?2:option.choices().size());n++)button.onPress(pointer(0,0,0));
+                }else{
+                    var field=controls.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).filter(f->f.getMessage().getString().equals(option.title())).findFirst().orElseThrow();
+                    var button=controls.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getY()==field.getY()&&b.getMessage().getString().equals("Setzen")).findFirst().orElseThrow();
+                    for(String bad:List.of("NaN","-1","2000000")){field.setValue(bad);button.onPress(pointer(0,0,0));if(!old.equals(option.value()))throw new IllegalStateException("Unsafe zoom setting accepted");}
+                    field.setValue(old.toString());button.onPress(pointer(0,0,0));
+                }
+                if(!old.equals(option.value()))throw new IllegalStateException("Zoom/respawn controls did not restore");
+                if(id.equals("zoom")&&!List.of("factor","hold-key","transition-millis").contains(option.id())||id.equals("auto-respawn")&&option.id().equals("instant-screen"))extra.add("setting."+id+"."+option.id());
+            }
+            modules.enable(id);modules.tick();modules.disable(id);
+        }
+        var legacy=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));extra.forEach(legacy::remove);String text=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(legacy),java.nio.charset.StandardCharsets.US_ASCII);
+        try{nova.profileFeatures().prepareImport(text);throw new IllegalStateException("Implicit zoom upgrade");}catch(IllegalArgumentException expected){}
+        if(extra.size()!=13 || nova.profileFeatures().prepareUpgrade(text).additions().size()!=13 || !java.util.Arrays.equals(initial,nova.profileFeatures().snapshot()))throw new IllegalStateException("Zoom/respawn upgrade mutation");
+        if(NovaRendering.fov(90)!=90 || NovaRendering.scrollZoom(1) || NovaRendering.hideZoomHud() || NovaRendering.hideZoomHands() || NovaRendering.scopedZoom() || NovaRendering.zoomMouseScale()!=1 || NovaRendering.respawnScreen(null))throw new IllegalStateException("No-world zoom/respawn leaked");
+        System.out.println("UNKNOWN_NOVA_ZOOM_RESPAWN_SCREEN_PASS: all15 Zoom and4 Respawn native controls at320x240, explicit13-key upgrade, no-world render/input gates and unchanged profile; synthetic controls, not physical input/pixel proof");
+    }
     private void testExpandedParityNoWorld(net.minecraft.client.Minecraft client){
         stage="totem-fullbright-complete-controls";byte[] initial=nova.profileFeatures().snapshot();
         var extra=new java.util.HashSet<String>();
@@ -1230,7 +1257,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                 }else if(phase==135||phase==136){
                     if(phase==135)testAimFlyNoWorld(client);String id=phase==135?"aim-assist":"fly";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
                 }else if(phase==137||phase==138){
-                    if(phase==137){testExpandedParityNoWorld(client);testCombatNoWorld(client);}String id=phase==137?"anchor-macro":"triggerbot";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
+                    if(phase==137){testZoomRespawnNoWorld(client);testExpandedParityNoWorld(client);testCombatNoWorld(client);}String id=phase==137?"anchor-macro":"triggerbot";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
                 }else{
                     if(soundHistoryLifetime!=null){nova.soundFeatures().clearHistory();setSetting("sound-detector","lifetime-seconds",soundHistoryLifetime);soundHistoryLifetime=null;}
                     nova.waypointFeatures().book().clear();

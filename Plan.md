@@ -2248,3 +2248,15 @@ Kein neuer öffentlicher Release, bis neue unabhängige JARs, beide gewünschten
 - Still NO all-three-client completeness certification.54IDs explicitly classified,
   exact remaining GPU/Sodium/offhand-policy/builder and physical/external-server
   limits retained in module-parity-audit.json and MODULE-PARITY-AUDIT.md.
+
+### Full-source migration continuation: Zoom / Respawn batch
+- Existing partial modules first; no registry-name or catalogue-as-parity claim.
+- Implemented six Zoom extensions together (model union, source easing/exit, two
+  scroll models, cinematic/sensitivity, HUD gating, hand gating), plus shared-gate
+  immediate screen-open respawn. Legacy defaults retained.13 additive fields.
+- Deterministic429-entry source catalogue:20Donut/170Meteor/239LiquidBounce,
+ 38candidate existing-ID overlaps; all feature-completeness flags false.
+- Source contracts initial230tests:3stale exact-mixin-list expectations, corrected.
+  Combined source/core/native/dual-target validation follows; no pending pass claim.
+- Limits: bounded Meteor factor/sensitivity; full Meteor Waypoints integration
+  remains unported; broader source modules still outstanding.

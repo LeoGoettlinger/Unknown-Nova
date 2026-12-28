@@ -105,6 +105,49 @@ public final class ViewContracts {
             check(lines.get(0).equals(max<=0?"Luft: nicht verfügbar":"Luft: "+Math.max(0,Math.min(air,max))+" / "+max+" Ticks"));
         }
     }
+    private static void zoomUnion(){
+        var z=new dev.unknownnova.core.features.combined.ZoomDynamics();
+        check(z.sample(1,true,true,90,6,true,1,2,0)<1);
+        check(z.sample(1,true,true,90,6,true,1,2,200_000_000)==1d/6);
+        check(z.scroll(1,1,2,2,200_000_000));check(z.sample(1,true,true,90,6,true,1,2,200_000_000)==1d/7.5);
+        check(!z.scroll(1,0,2,2,200_000_000));
+        double exit=z.sample(1,false,true,90,6,true,1,2,300_000_000);check(exit>1d/7.5 && exit<1 && z.tail());
+        check(z.sample(1,false,true,90,6,true,1,2,500_000_000)==1 && !z.tail());
+        check(z.sample(1,true,true,90,6,false,1,2,500_000_000)==1d/6);
+        check(z.sample(1,true,false,90,6,true,1,2,600_000_000)==1 && !z.tail() && !z.held());
+        check(z.sample(2,true,true,90,30,true,1,2,0)==1);
+        check(z.sample(2,true,true,90,30,true,1,2,60_000_000)==75d/90);
+        check(z.scroll(1,1,2,2,60_000_000));
+        check(z.sample(2,true,true,90,30,true,1,2,60_000_000)==75d/90);
+        check(z.sample(2,true,true,90,30,true,1,2,107_000_000)==63.25/90);
+        double before=z.sample(2,false,true,90,30,true,1,2,107_000_000);check(before==63.25/90);
+        double repressed=z.sample(2,true,true,90,30,true,1,2,120_000_000);check(repressed>=before && repressed<1);
+        check(z.sample(2,true,true,90,30,true,1,2,500_000_000)==30d/90);
+        check(z.sample(2,false,true,90,30,true,1,2,500_000_000)==30d/90);
+        check(z.sample(2,false,true,90,30,true,1,2,1_000_000_000)==1 && !z.tail());
+        for(int curve=0;curve<7;curve++){
+            double previous=0;
+            for(int step=0;step<=100;step++){
+                double x=step/100d,v=dev.unknownnova.core.features.combined.ZoomDynamics.ease(curve,x);
+                double expected=switch(curve){case 0->x;case 1->x*x;case 2->2*x-x*x;case 3->3*x*x-2*x*x*x;case 4->step==0?0:Math.pow(2,10*x-10);case 5->step==100?1:1-Math.pow(2,-10*x);default->1;};
+                check(Math.abs(v-expected)<1e-12 && v>=previous && v>=0 && v<=1);previous=v;
+            }
+            z.reset();z.sample(2,true,true,90,30,true,curve,2,0);
+            check(z.sample(2,true,true,90,30,true,curve,2,120_000_000)==30d/90);
+            check(z.sample(2,true,true,90,30,true,curve,2,60_000_000)==30d/90); // backwards clock
+            check(z.scroll(-1000,1,8,0,200_000_000));check(z.sample(2,true,true,90,30,true,curve,2,200_000_000)==179d/90);
+            check(z.scroll(1000,1,8,0,200_000_000));check(z.sample(2,true,true,90,30,true,curve,2,200_000_000)==1d/90);
+            check(z.sample(2,false,false,90,30,true,curve,2,200_000_000)==1 && !z.tail());
+        }
+        for(double sensitivity:new double[]{0,.1,.5,1})for(double scale:new double[]{1,2,4,16,1000000}){
+            double ratio=dev.unknownnova.core.features.combined.ZoomDynamics.mouseScale(sensitivity,scale);
+            double source=Math.pow((sensitivity/Math.max(scale*.5,1)*.6+.2)/(sensitivity*.6+.2),3);
+            check(ratio==source && ratio>0 && ratio<=1);
+        }
+        z.reset();z.sample(1,true,true,90,1000000,false,1,2,Long.MIN_VALUE);check(z.scroll(Double.MAX_VALUE,100,2,2,0));check(z.sample(1,true,true,90,1000000,true,1,2,Long.MAX_VALUE)==.000001);
+        bad(()->z.sample(0,true,true,90,6,true,1,2,0));bad(()->z.sample(1,true,true,Double.NaN,6,true,1,2,0));bad(()->z.sample(1,true,true,90,Double.POSITIVE_INFINITY,true,1,2,0));bad(()->z.scroll(1,1,2,Double.NaN,0));
+        bad(()->dev.unknownnova.core.features.combined.ZoomDynamics.ease(7,.5));bad(()->dev.unknownnova.core.features.combined.ZoomDynamics.mouseScale(.5,0));
+    }
     private static void gameplayDisplays(){
         var clock=new java.util.concurrent.atomic.AtomicLong();var zoom=new ZoomTransition(clock::get);
         check(zoom.sample(true,4,200)==1);clock.set(100_000_000);check(zoom.sample(true,4,200)==2.5);check(zoom.sample(true,4,200)==2.5);
@@ -417,6 +460,7 @@ public final class ViewContracts {
         check(HudAlignment.axis(320,20,103,false,0,targets.subList(0,35),true)!=null);bad(()->HudAlignment.axis(320,20,103,false,0,targets,true));
     }
     public static void main(String[] args)throws Exception{
+        zoomUnion();
         adventureLayoutBudget();
         passiveDisplayOptions();
         utilityPreviews();hudLayoutTools();

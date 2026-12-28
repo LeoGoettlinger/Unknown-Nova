@@ -19,20 +19,28 @@ final class UtilityModules {
     private final Minecraft mc = Minecraft.getInstance();
     private final ModuleRegistry registry;
     private final Outline outline;
+    private final AutoRespawn respawn=new AutoRespawn();
     private final dev.unknownnova.core.features.combined.RespawnHistory respawns=new dev.unknownnova.core.features.combined.RespawnHistory();
     dev.unknownnova.core.features.combined.RespawnHistory respawns(){return respawns;}
     static dev.unknownnova.core.features.combined.RespawnHistory currentRespawns(){return java.util.Objects.requireNonNull(renderOwner,"Nova utilities not initialized").respawns;}
-    private int toolSwitches,toolRestores,respawnRequests;
+    private int toolSwitches,toolRestores,respawnRequests,screenRespawnRequests;
+    int screenRespawnRequests(){return screenRespawnRequests;}
     int toolSwitches(){return toolSwitches;}int toolRestores(){return toolRestores;}int respawnRequests(){return respawnRequests;}
     private static volatile UtilityModules renderOwner;
     UtilityModules(ModuleRegistry registry) {
         this.registry = registry;
-        registry.register(new Sprint()); registry.register(new AutoTool()); registry.register(new AutoRespawn());
+        registry.register(new Sprint()); registry.register(new AutoTool()); registry.register(respawn);
         outline = new Outline(); registry.register(outline);
     }
     void installRendering() { renderOwner = this; }
     void closeRendering() { respawns.clear();if (renderOwner == this) renderOwner = null; }
     void worldChanged() { respawns.clear();for (String id : IDS) if (registry.state(id) == ModuleRegistry.State.ENABLED) registry.disable(id); }
+    static boolean respawnScreen(net.minecraft.client.gui.screens.Screen screen){
+        var owner=renderOwner;
+        if(owner==null || !owner.respawn.enabled || !owner.respawn.instant.value() || !(screen instanceof DeathScreen))return false;
+        if(!owner.respawn.attempt(screen,0))return false;
+        owner.screenRespawnRequests++;return true;
+    }
     static boolean shouldOutline(Entity entity) {
         UtilityModules owner = renderOwner;
         if (owner == null || !owner.outline.enabled || owner.mc.player == null || entity==null || entity.level() != owner.mc.level) return false;
@@ -113,6 +121,7 @@ final class UtilityModules {
     private final class AutoRespawn extends Base {
         private final Setting<Double> delay;
         private final Setting<Boolean> focused,deathWaypoint;
+        private final Setting<Boolean> instant=Setting.flag("instant-screen","Meteor: sofort beim Todesschirm (ignoriert Tick-Verzögerung)",false);
         private LocalPlayer capturedPlayer;
         private net.minecraft.client.multiplayer.ClientLevel capturedWorld;
         private dev.unknownnova.core.features.combined.WaypointBook.Draft captured;
@@ -121,7 +130,9 @@ final class UtilityModules {
         AutoRespawn(Setting<Double> delay,Setting<Boolean> focused,Setting<Boolean> deathWaypoint) {
             super("auto-respawn","Auto Respawn","Ein lokaler Versuch pro beobachtetem Tod; RAM-Verlauf und optional Tod-Wegpunkt ohne Zielwahl. Kein Hardcore-Respawn oder Servererfolgsversprechen.",Category.PLAYER,delay,focused,deathWaypoint);this.delay=delay;this.focused=focused;this.deathWaypoint=deathWaypoint;
         }
-        public void onTick() {
+        public ModuleDefinition definition(){var base=super.definition();var settings=new java.util.ArrayList<Setting<?>>(base.settings());settings.add(instant);return new ModuleDefinition(base.id(),base.title(),base.description(),base.category(),settings);}
+        public void onTick() {attempt(mc.gui.screen(),instant.value()?0:(int)Math.round(delay.value()));}
+        private boolean attempt(net.minecraft.client.gui.screens.Screen screen,int ticks) {
             boolean dead=mc.player!=null && mc.player.isDeadOrDying();
             if(!dead){capturedPlayer=null;capturedWorld=null;captured=null;}
             else if(capturedPlayer!=mc.player){
@@ -130,13 +141,14 @@ final class UtilityModules {
                 catch(IllegalArgumentException unavailable){/* Log unavailable, never invent/clamp a location. */}
             }
             boolean eligible=FeatureRules.respawnContext(mc.player!=null && mc.level!=null,dead,mc.player!=null && mc.player.isSpectator(),
-                mc.gui.screen() instanceof DeathScreen,mc.level!=null && mc.level.getLevelData().isHardcore(),mc.isWindowActive(),focused.value());
-            if(gate.tick(mc.player,mc.gui.screen(),dead,eligible,(int)Math.round(delay.value()))){
+                screen instanceof DeathScreen,mc.level!=null && mc.level.getLevelData().isHardcore(),mc.isWindowActive(),focused.value());
+            if(gate.tick(mc.player,screen,dead,eligible,ticks)){
                 var navigation=WaypointService.current();
                 var point=capturedWorld==mc.level && navigation.ready()?captured:null;
                 respawns.record(point,deathWaypoint.value(),navigation.book());
-                respawnRequests++;mc.player.respawn();mc.gui.setScreen(null);
+                respawnRequests++;mc.player.respawn();mc.gui.setScreen(null);return true;
             }
+            return false;
         }
         public void onDisable() { gate.reset();capturedPlayer=null;capturedWorld=null;captured=null;super.onDisable(); }
     }

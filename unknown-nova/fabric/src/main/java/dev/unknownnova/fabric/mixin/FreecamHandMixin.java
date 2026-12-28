@@ -7,5 +7,5 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GameRenderer.class)
 abstract class FreecamHandMixin {
     @Inject(method="renderItemInHand",at=@At("HEAD"),cancellable=true,require=1)
-    private void nova$hand(CallbackInfo ci){if(FreecamModule.blockHand())ci.cancel();}
+    private void nova$hand(CallbackInfo ci){if(FreecamModule.blockHand() || dev.unknownnova.fabric.NovaRendering.hideZoomHands())ci.cancel();}
 }
