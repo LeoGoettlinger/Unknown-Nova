@@ -87,7 +87,7 @@
     "dev/unknownnova/fabric/mixin/FlyPlayerSaveMixin.class"
   ],
   "validation": {
-    "state": "implementation and combined fixtures written; game compilation/runtime not yet executed",
+    "state": "dual-target builds, native settings-screen and hosted-world behavior PASS; missing donor-dependent call sites and physical/external-server acceptance remain explicit limits",
     "prior_freecam_evidence": "93d2673/run52296060838 applies to Freecam before Aim/Fly, not proof of these additions",
     "attempts": [
       {
@@ -105,7 +105,66 @@
         "run": 52303698087,
         "result": "FAILURE: both production builds/archive336 and both138screen no-world runtimes PASS. World test compilation caught nonexistent ClientLevel.nextLocalEntityId (external API hint) and protected PlayerList.save. Fixture now uses collision-checked disposable negative IDs and public vanilla saveAll, with explicit fixture chunk load; no production guard weakening. Core/distribution/native skipped."
       }
-    ]
+    ],
+    "validated_code_sha": "3ae5e98ea16fb3c2a82c4c2ad8edce5739cdbe78",
+    "final_run": {
+      "id": 52305306384,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52305306384",
+      "conclusion": "SUCCESS",
+      "selected_passed": 8,
+      "skipped": [
+        "core (unchanged; separately validated at07b8cde)",
+        "distribution-smoke (not selected; not a new pass)"
+      ],
+      "checks": {
+        "source": 161762142006,
+        "build_26.2": 161762231951,
+        "build_26.3": 161762231947,
+        "runtime_26.2": 161762842642,
+        "runtime_26.3": 161762842568,
+        "native_launcher_26.2": 161762842668,
+        "native_launcher_26.3": 161762842742
+      },
+      "runtime_per_target": {
+        "settings_screens": 138,
+        "frames_per_screen": 30,
+        "world_assertions": 1893,
+        "markers": [
+          "UNKNOWN_NOVA_AIM_FLY_SCREEN_PASS",
+          "UNKNOWN_NOVA_AIM_WORLD_PASS",
+          "UNKNOWN_NOVA_FLY_WORLD_PASS",
+          "UNKNOWN_NOVA_WORLD_SMOKE_PASS"
+        ]
+      },
+      "native_launcher_scope": "Both targets: exact default production artifact, separate test companion, native install IPC/managed Java/singleplayer world, explicit fixture update then offline native restart/world PASS. No publication/signing/account/physical-GPU acceptance."
+    },
+    "core_evidence": {
+      "sha": "07b8cde4236d00a0bbe1f2cd0b3bc02a67553885",
+      "run": 52303152810,
+      "job": 161754930237,
+      "core_tree_sha": "e02dd58996b88214fa1161e22efa1375f2a3ec02",
+      "same_tree_at_final_code_sha": true,
+      "all_10_suites": "PASS",
+      "assertions": {
+        "Combined": 275152,
+        "Core": 73861,
+        "Environment": 374626,
+        "Inventory": 22556,
+        "Milestone": 274248,
+        "Profile": 2298,
+        "Sound": 233399,
+        "Timer": 794,
+        "View": 284716,
+        "Visual": 31
+      },
+      "overall_run": "FAILURE due to subsequently fixed26.3 shared GLFW import; not an overall green run"
+    },
+    "local_checks": {
+      "source_packaging": 216,
+      "ci_policy": 59,
+      "affected_launcher_release_tests": 27
+    },
+    "proof_boundary": "Local synthetic RemotePlayers and software-rendered/synthetic input hosted worlds, not external-server combat or remote permission-update/physical-right-input acceptance; save projection + actual required redirect invocation, not a saved-world reload proof."
   },
   "limits": [
     "AutoBuilder, SpectreBuilder and Triggerbot are absent. Their donor-specific busy/preferred-target call sites cannot be exercised; explicit integration seams and existing inventory-action guard provided.",

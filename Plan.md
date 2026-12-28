@@ -2179,13 +2179,18 @@ Vorheriger Launcher-Funktionsstand ist implementiert, aber nicht vollständig fr
 
 Kein neuer öffentlicher Release, bis neue unabhängige JARs, beide gewünschten Zielversionen und deren tatsächlicher Start-/Spielpfad akzeptiert sind. Keine privaten Schlüssel, Passwörter oder Tokens an den Agenten senden.
 
-### Active reference-parity batch: Aim Assist + Fly
-- Continue actual Donut dcbb34b modules, not additional HUD counters.
-- Implemented six substantive areas before combined checks: acquisition/retention;
-  aim geometry/smoothing; safety/weapon/visibility guards; client/hosted flight
-  sessions; permission/save/disconnect hooks; full settings/UI/profiles.
-- 52 registrations /36HUD cards /191 explicit additive keys; 215 local source
-  tests pass. JVM compilation and both target game fixtures pending; do not treat
-  the existing Freecam validation as evidence for this batch.
-- See unknown-nova/AIM-FLY-PARITY.md and provenance/aim-fly.json. Missing donor
-  builders/Triggerbot call sites and external-server acceptance remain explicit gaps.
+### Reference-parity batch: Aim Assist + Fly (validated standalone scope)
+- Actual Donut dcbb34b modules, not additional HUD counters; six substantive areas
+  implemented before combined checks: acquisition/retention; geometry/smoothing;
+  weapon/visibility/context guards; client/hosted flight; permission/save/disconnect
+  hooks; full settings/UI/profiles.
+-52registrations /36HUD cards /191 explicit additive keys. Code3ae5e98,
+  run52305306384 SUCCESS8/8selected: both26.2/26.3 builds,138screens×30frames and
+  1893world assertions each, both native install-world/update-restart PASS.
+- Core/distribution jobs skipped, not new passes. Identical core tree all10 suites
+  PASS at07b8cde/run52303152810 (earlier run failed overall on fixed GLFW/SDL import).
+  Local216source/59policy/27affected launcher-release tests PASS.
+- Exact source checklist, iterations and limits: unknown-nova/AIM-FLY-PARITY.md and
+  provenance/aim-fly.json. Missing donor builders/Triggerbot integrations, physical
+  input/pixels/GPU, remote permissions/combat and saved-world reload acceptance
+  remain open; other partial modules/full-client coverage remain unfinished.

@@ -6,11 +6,19 @@ These are actual gameplay modules, **not HUD substitutes**. Reference: checked-i
 `donut-client-main.zip`, commit dcbb34b, MIT. Exact file hashes, feature inventories
 and limitations: `../provenance/aim-fly.json`.
 
-Implementation and the combined deterministic, settings-screen and hosted-world
-fixtures are written. **Compilation and game execution are pending.** The 215
-Python source/packaging tests pass locally; they are not runtime evidence.
-Earlier Freecam results do not validate these additions. Other partial modules
-and full reference-client parity remain unfinished.
+**Validated code:** `3ae5e98ea16fb3c2a82c4c2ad8edce5739cdbe78`.
+[Run52305306384](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52305306384):
+**SUCCESS, all8 selected jobs PASS**. Both26.2/26.3 production builds and package
+verification,138 settings screens ×30frames and1893 hosted-world assertions per
+target, and both native launcher install/world plus update/offline-restart paths
+PASS. Both runtimes explicitly emitted AIM_FLY_SCREEN, AIM_WORLD and FLY_WORLD PASS.
+
+Core and the separate distribution-smoke job were skipped in this final run;
+they are not new passes. All10 JVM suites passed at07b8cde/run52303152810, whose
+core tree `e02dd58996b88214fa1161e22efa1375f2a3ec02` is identical at the final
+code SHA. That earlier run failed overall on a subsequently corrected26.3 GLFW
+import. Local216 source/packaging,59 CI-policy and27 affected launcher-release
+checks pass. Other partial modules and whole reference-client parity remain open.
 
 Six substantive implementation areas were completed before combined checking:
 1. Player acquisition, both selection modes, preferred/retained target and range margin.
@@ -67,8 +75,8 @@ cycling controls; profiles never store enabled state or temporary flight abiliti
 
 The package budget is 336 entries: previous built 327 + nine reviewed classfiles
 (two aim rules, one aim module, three flight/session/flags, three required hooks).
-All nine are required by the verifier; 337 is rejected. This is a reviewed
-expected build shape, not proof of successful compilation.
+All nine are required by the verifier; 337 is rejected. Both target builds passed this required-file/cap boundary. The separate
+distribution-smoke CI job was not selected and is not claimed as a new pass.
 
 ## Fixture coverage and limits
 
@@ -81,8 +89,22 @@ exercise real vanilla ascend/descend, server/client restores, mode changes, rapi
 toggles, save baseline projection and an actual vanilla save-hook invocation.
 Disconnect fixtures include both new modules.
 
-These fixtures are written, not yet runtime-validated. Even when passing, synthetic
+These fixtures pass on both targets at the exact SHA above. Synthetic
 input/software extraction is not physical-mouse, pixel/GPU, natural multiplayer
 combat, remote permission-update or external-server acceptance. Direct serialized
 ability projection and hook invocation are not a persisted-world reload acceptance
 claim.
+
+## Iterations retained in provenance
+
+-0787557/run52302913135: client source tests passed; stale launcher mock still
+ claimed50modules, so Java/game jobs never ran. Fixed the mock to52.
+-07b8cde/run52303152810: all10 JVM suites and26.2 build passed;26.3 rejected
+ a shared GLFW import. Physical-right polling now uses existing per-target
+ GLFW/SDL adapters; no added dependency or missing guard.
+-19113c5/run52303698087: both builds and138screen runtimes passed; world fixture
+ compilation caught unavailable `nextLocalEntityId` and protected player save.
+ Tests now use collision-checked negative IDs, explicit disposable chunk loading
+ and public Vanilla `saveAll`; production guards and strict hook requirements kept.
+-3ae5e98/run52305306384: final dual-target game/native results above. No physical,
+ external-server, signing, publication or whole-client completion claim.

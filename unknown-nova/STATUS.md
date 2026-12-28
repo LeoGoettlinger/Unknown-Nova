@@ -1,29 +1,30 @@
 # Current reference-parity batch: Aim Assist + Fly
 
-Actual Donut dcbb34b behavior ports are implemented with combined fixtures:
-all Aim Assist targeting/weapon/visibility/smoothing settings, and Fly's
-client/hosted-server permission, save and restoration lifecycle.
-**52 registrations /36 HUD cards /191 explicit additive keys**; no HUD substitutes.
-Local215 source and59 CI-policy checks pass. First CI attempt52302913135 stopped
-before compilation on a stale launcher mock declaring50modules; fixed to52.
-**Both target compilation and game execution remain pending.** Missing donor
-builders/Triggerbot integrations, remote-server authority and broader partial
-modules are not claimed complete. See [feature checklist](AIM-FLY-PARITY.md) and `provenance/aim-fly.json`.
+Actual Donut dcbb34b behavior ports, not more HUD counters: all eleven Aim Assist
+settings, targeting/visibility/weapon/smoothing behavior; Fly's client/hosted-server
+permissions, save hook and restoration lifecycle. **52 modules /36 HUD cards /191
+explicit additive keys**. Neither module starts enabled or bound.
 
-# Previous completed reference batch: Freecam
+**Validated code `3ae5e98`, [run52305306384](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52305306384): SUCCESS, all8 selected jobs PASS.**
+Both26.2/26.3 builds,138screens×30frames and1893world assertions each, plus both
+native launcher install/world and update/restart paths PASS. Core/distribution
+jobs were skipped, not new passes. The identical core tree passed all10 suites
+at07b8cde/run52303152810; that earlier run failed on the now-fixed SDL/GLFW import.
+Local216 source/59 CI-policy/27 affected launcher release tests PASS.
 
-# Current work: source-complete modules, not more HUD counters
+[Feature checklist, prior failures and exact evidence](AIM-FLY-PARITY.md). Missing donor
+builders/Triggerbot call sites remain conditional/unexercised. Remote Fly cannot
+grant server permissions. Physical input/pixels/GPU, external-server combat and
+saved-world reload acceptance are not claimed. Other partial modules and full
+reference-client parity remain unfinished.
 
-User correction: prioritize the full reference behavior/settings of actual modules.
-First target: **Freecam against Donut dcbb34b**, including movement/look/boost,
-input/action isolation, hand/body/overlay/terrain rendering and lifecycle cleanup.
-**50 registry modules /36 HUD cards /178 additive keys**; no extra HUD card.
-Reference checklist and exact source fingerprints recorded. Exact93d2673 /
-52296060838: all10 JVM suites, both builds/distribution,136screens×30frames /
-1824world assertions each and native launcher26.2 PASS. Run FAILURE10/11:
-native launcher26.3 official Java metadataHTTP403 before game, not a pass.
-Local210/155/59PASS. Other partial modules are NOT declared complete.
-[Feature-by-feature scope](FREECAM-PARITY.md).
+## Previous reference batch: Freecam
+
+The pinned standalone camera port was validated at93d2673/run52296060838:
+both builds/distribution and136screens/1824world assertions per target, native26.2
+PASS; that historical run remained FAILURE10/11 because native26.3 hit official
+Java metadataHTTP403 before game. No unchanged retry or guard weakening.
+The later Aim/Fly run above now passes both native targets. [Historical scope](FREECAM-PARITY.md).
 
 # Previous batch: six own-player survival/orientation modules (2026-12-05)
 
