@@ -38,13 +38,15 @@ def verify(path,target):
         if mixins != {'required':True,'package':'dev.unknownnova.fabric.mixin','compatibilityLevel':'JAVA_25','client':['PlayerOutlineMixin','LightmapGammaMixin','CameraZoomMixin','VisualEnvironmentAccessor','VisualTimelineMixin','VisualTimeProbeMixin','CameraComfortMixin','FreecamCameraMixin','FreecamMouseMixin','FreecamInputMixin','FreecamHandMixin','FreecamOverlayMixin','FreecamBodyMixin','AimAssistFrameMixin','FlyAbilitiesMixin','FlyPlayerSaveMixin','CombatKeyAccessor','CombatInputAccessor','CombatPredictionAccessor','CombatActionsMixin','CombatPacketMixin'],'injectors':{'defaultRequire':1}}: raise ValueError('Unexpected mixin contents')
         if metadata.get('custom')!={'novaFoundation':1,'novaTarget':target,'portedModules':54}: raise ValueError('Unverified port claim')
         for name in REQUIRED_FILES:
-            if name not in names: raise ValueError('Incomplete foundation')
+            if name not in names: raise ValueError('Incomplete foundation: '+name)
     return metadata
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--target',choices=['26.2','26.3'],required=True);args=parser.parse_args()
     path=ROOT/'fabric/build'/args.target/'libs'/f'unknown-nova-0.2.0-port.9+mc{args.target}.jar'
+    with zipfile.ZipFile(path) as built:
+        print('Combat archive inventory: '+', '.join(n for n in built.namelist() if any(x in n for x in ('Combat','Triggerbot','Anchor'))),flush=True)
     try:
         verify(path,args.target)
     except (ValueError, KeyError, OSError) as error:
