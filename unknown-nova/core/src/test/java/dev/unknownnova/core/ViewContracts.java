@@ -139,6 +139,10 @@ public final class ViewContracts {
             check(z.scroll(1000,1,8,0,200_000_000));check(z.sample(2,true,true,90,30,true,curve,2,200_000_000)==1d/90);
             check(z.sample(2,false,false,90,30,true,curve,2,200_000_000)==1 && !z.tail());
         }
+        z.reset();z.sample(2,true,true,90,30,true,1,0,0);
+        check(z.scroll(.25,1,2,0,0));check(z.sample(2,true,true,90,30,true,1,0,0)==30d/90); // +0.5 ties to even0
+        check(z.scroll(-.25,1,2,0,0));check(z.sample(2,true,true,90,30,true,1,0,0)==30d/90); // -0.5 ties to even0
+        check(z.scroll(1.25,1,2,0,0));check(z.sample(2,true,true,90,30,true,1,0,0)==28d/90); // 2.5 ties to even2
         for(double sensitivity:new double[]{0,.1,.5,1})for(double scale:new double[]{1,2,4,16,1000000}){
             double ratio=dev.unknownnova.core.features.combined.ZoomDynamics.mouseScale(sensitivity,scale);
             double source=Math.pow((sensitivity/Math.max(scale*.5,1)*.6+.2)/(sensitivity*.6+.2),3);

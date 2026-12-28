@@ -1604,7 +1604,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 setting("zoom","show-hands",true);check(!NovaRendering.hideZoomHands(),"show-hands releases shared Freecam hand hook");
                 setting("zoom","hide-hud",true);check(NovaRendering.hideZoomHands() && NovaRendering.hideZoomHud(),"hide HUD dominates optional visible hands without F1 mutation");
                 setting("zoom","cinematic",true);check(NovaRendering.zoomSmoothCamera(false) && NovaRendering.zoomMouseScale()==1,"cinematic mode uses vanilla smoothing instead of sensitivity reduction");
-                modules().disable("zoom");check(NovaRendering.fov(80)==80 && !NovaRendering.hideZoomHud() && !NovaRendering.hideZoomHands(),"instant Meteor exit releases display and input gates");
+                modules().disable("zoom");check(NovaRendering.fov(80)==80 && NovaRendering.fov(200)==200 && !NovaRendering.hideZoomHud() && !NovaRendering.hideZoomHands(),"instant Meteor exit releases display and input gates and delegates large vanilla FOV exactly");
                 setting("zoom","smooth",true);setting("zoom","meteor-factor",2d);modules().enable("zoom");NovaRendering.fov(80);
             });
             context.waitFor(client->NovaRendering.fov(80)==40);
@@ -1697,7 +1697,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             world.getServer().runCommand("tp @a 0.5 200 0.5");context.waitFor(client->client.player.blockPosition().equals(new net.minecraft.core.BlockPos(0,200,0)));
             world.getServer().runCommand("kill @a");final int lastRequest=before+4;
             context.waitFor(client->nova.utilityFeatures().respawnRequests()==lastRequest && client.player!=null && client.player.isAlive() && !client.player.isDeadOrDying() && !(client.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen),80);context.waitTicks(4);
-            context.runOnClient(client->{check(nova.utilityFeatures().screenRespawnRequests()==screenBefore+1,"actual Gui.setScreen hook sends immediate request before death screen opens, overriding tick delay");check(nova.utilityFeatures().respawnRequests()==lastRequest,"screen-open and tick paths share exactly one attempt per real death");});
+            context.runOnClient(client->{check(nova.utilityFeatures().screenRespawnRequests()==screenBefore+1,"actual Gui.setScreen hook sends immediate request before death screen opens, overriding tick delay; observed hooks="+nova.utilityFeatures().screenRespawnRequests()+", expected="+(screenBefore+1));check(nova.utilityFeatures().respawnRequests()==lastRequest,"screen-open and tick paths share exactly one attempt per real death");});
             System.out.println("UNKNOWN_NOVA_RESPAWN_SCREEN_OPEN_WORLD_PASS: real death intercepted at Gui.setScreen, explicit instant mode overrides200-tick delay, one request shared with tick gate and authoritative living confirmation");
             context.runOnClient(client->check(nova.utilityFeatures().respawns().entries().size()==1,"real post-clear automatic attempt retained for actual disconnect cleanup"));
             System.out.println("UNKNOWN_NOVA_RESPAWN_HISTORY_WORLD_PASS: five real deaths, manual cancellation/no log, default-off then opted-in death snapshot before request, collision-free append without route/profile mutation, full-book nonblocking skip, bounded local attempt log retained on disable, actual history navigation/copy/confirmed manual waypoint and stale clear guards; log is NOT server success acknowledgement or fatal-hit attribution");

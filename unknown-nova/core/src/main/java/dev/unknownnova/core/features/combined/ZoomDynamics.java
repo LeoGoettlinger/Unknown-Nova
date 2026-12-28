@@ -36,7 +36,8 @@ public final class ZoomDynamics {
         if(!held||!Double.isFinite(steps)||steps==0)return false;
         if(model==1){if(meteorSensitivity<=0||!Double.isFinite(meteorSensitivity))return false;value=Math.max(1,Math.min(1_000_000,value+steps*.25*meteorSensitivity*value));return true;}
         if(model!=2||!Double.isFinite(liquidSpeed)||liquidSpeed<.5||liquidSpeed>8)return false;
-        now=Math.max(last,now);current=at(now);retarget(Math.max(1,Math.min(179,target-Math.round(steps*liquidSpeed))),durationFactor,now);return true;
+        // Kotlin round uses ties-to-even, unlike Java Math.round.
+        now=Math.max(last,now);current=at(now);retarget(Math.max(1,Math.min(179,target-Math.rint(steps*liquidSpeed))),durationFactor,now);return true;
     }
     private void retarget(double next,double speed,long now){from=current;target=next;started=now;duration=speed*Math.abs(target-from)*1_000_000d;}
     private static long elapsed(long now,long start){long delta=now-start;return delta<0?Long.MAX_VALUE:delta;}

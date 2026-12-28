@@ -38,7 +38,7 @@ final class UtilityModules {
     static boolean respawnScreen(net.minecraft.client.gui.screens.Screen screen){
         var owner=renderOwner;
         if(owner==null || !owner.respawn.enabled || !owner.respawn.instant.value() || !(screen instanceof DeathScreen))return false;
-        if(!owner.respawn.attempt(screen,0))return false;
+        if(!owner.respawn.attempt(screen,0,true))return false;
         owner.screenRespawnRequests++;return true;
     }
     static boolean shouldOutline(Entity entity) {
@@ -122,6 +122,11 @@ final class UtilityModules {
         private final Setting<Double> delay;
         private final Setting<Boolean> focused,deathWaypoint;
         private final Setting<Boolean> instant=Setting.flag("instant-screen","Meteor: sofort beim Todesschirm (ignoriert Tick-Verzögerung)",false);
+        // Vanilla may announce the death screen before the health=0 packet is applied.
+        // Retain that authoritative screen signal until a replacement player or a
+        // subsequently observed dying->living transition, not a single stale health read.
+        private LocalPlayer announcedDeath;
+        private boolean sawDying;
         private LocalPlayer capturedPlayer;
         private net.minecraft.client.multiplayer.ClientLevel capturedWorld;
         private dev.unknownnova.core.features.combined.WaypointBook.Draft captured;
@@ -131,9 +136,13 @@ final class UtilityModules {
             super("auto-respawn","Auto Respawn","Ein lokaler Versuch pro beobachtetem Tod; RAM-Verlauf und optional Tod-Wegpunkt ohne Zielwahl. Kein Hardcore-Respawn oder Servererfolgsversprechen.",Category.PLAYER,delay,focused,deathWaypoint);this.delay=delay;this.focused=focused;this.deathWaypoint=deathWaypoint;
         }
         public ModuleDefinition definition(){var base=super.definition();var settings=new java.util.ArrayList<Setting<?>>(base.settings());settings.add(instant);return new ModuleDefinition(base.id(),base.title(),base.description(),base.category(),settings);}
-        public void onTick() {attempt(mc.gui.screen(),instant.value()?0:(int)Math.round(delay.value()));}
-        private boolean attempt(net.minecraft.client.gui.screens.Screen screen,int ticks) {
-            boolean dead=mc.player!=null && mc.player.isDeadOrDying();
+        public void onTick() {attempt(mc.gui.screen(),instant.value()?0:(int)Math.round(delay.value()),false);}
+        private boolean attempt(net.minecraft.client.gui.screens.Screen screen,int ticks,boolean deathSignal) {
+            boolean dying=mc.player!=null && mc.player.isDeadOrDying();
+            if(deathSignal && mc.player!=null){announcedDeath=mc.player;sawDying=dying;}
+            else if(mc.player!=announcedDeath || sawDying && !dying){announcedDeath=null;sawDying=false;}
+            if(announcedDeath!=null && dying)sawDying=true;
+            boolean dead=dying || mc.player!=null && mc.player==announcedDeath;
             if(!dead){capturedPlayer=null;capturedWorld=null;captured=null;}
             else if(capturedPlayer!=mc.player){
                 capturedPlayer=mc.player;capturedWorld=mc.level;captured=null;
@@ -150,7 +159,7 @@ final class UtilityModules {
             }
             return false;
         }
-        public void onDisable() { gate.reset();capturedPlayer=null;capturedWorld=null;captured=null;super.onDisable(); }
+        public void onDisable() { gate.reset();announcedDeath=null;sawDying=false;capturedPlayer=null;capturedWorld=null;captured=null;super.onDisable(); }
     }
     private static final class Outline extends Base {
         private final Setting<Double> range;

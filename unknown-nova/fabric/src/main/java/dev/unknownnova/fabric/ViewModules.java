@@ -75,6 +75,7 @@ final class ViewModules {
         double ratio=active.zoom.dynamics.sample(active.zoom.model.value(),apply,active.zoomContext(),
             active.mc.options.fov().get(),active.zoom.model.value()==1?active.zoom.meteorFactor.value():active.zoom.angle.value(),
             active.zoom.smooth.value(),active.zoom.easing.value(),active.zoom.duration.value(),System.nanoTime());
+        if(ratio==1)return vanilla; // Disabled/finished donor modes delegate bit-for-bit, even outside normal FOV bounds.
         return Float.isFinite(vanilla)?(float)Math.max(.00001,Math.min(179,vanilla*ratio)):vanilla;
     }
     private boolean zoomContext(){return mc.level!=null && mc.player!=null && mc.gui.screen()==null && mc.isWindowActive() && !mc.isPaused();}
