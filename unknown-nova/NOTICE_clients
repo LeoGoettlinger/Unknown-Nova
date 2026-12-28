@@ -104,3 +104,9 @@ Donut Client contributors (MIT): FreecamController/FreecamSettings and related
 camera, mouse, interaction, body/hand/overlay/terrain behavior adapted to Nova
 module scope/input ownership and Minecraft26.2/26.3 hooks. Exact source files and
 fingerprints: provenance/freecam.json. No donor framework or builder copied.
+
+Aim Assist and Fly (Donut dcbb34b, MIT) behavior ports:
+AimAssistController/AimAssistSettings and FlyController/FlySettings plus required
+frame/abilities/save hooks, adapted to the Nova registry, shared named settings and
+strict profiles. See provenance/aim-fly.json and AIM-FLY-PARITY.md for source hashes,
+feature checklist, validation state and absent donor-dependent integrations.

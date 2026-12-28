@@ -41,6 +41,10 @@ public final class NovaClient implements ClientModInitializer {
     private SoundDetectorModule sounds;
     SoundDetectorModule soundFeatures() { return sounds; }
     private Object previousLevel;
+    private AimAssistModule aimAssist;
+    AimAssistModule aimAssistFeature(){return aimAssist;}
+    private FlyModule fly;
+    FlyModule flyFeature(){return fly;}
     private FreecamModule freecam;
     FreecamModule freecamFeature(){return freecam;}
     private UtilityModules utilities;
@@ -76,6 +80,12 @@ public final class NovaClient implements ClientModInitializer {
         itemHud = new ItemHudModules(modules);itemHud.installHud();
         survivalHud=new SurvivalHudModules(modules);survivalHud.installHud();
         freecam=new FreecamModule(modules);
+        aimAssist=new AimAssistModule(modules,()->inventory.busyThisTick());
+        fly=new FlyModule(modules);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.START_SERVER_TICK.register(fly::serverTick);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(fly::serverStopping);
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->fly.serverDisconnected(server,handler.player));
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler,client)->fly.clientDisconnected(handler,client));
         profiles = new dev.unknownnova.core.profiles.ProfileManager(modules,timers,NovaScreen.favoriteState(),
             new dev.unknownnova.core.profiles.ProfileStore(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("unknown-nova/profiles")));
         workspaceKey = KeyMappingHelper.registerKeyMapping(PlatformKeys.workspace());
@@ -87,15 +97,15 @@ public final class NovaClient implements ClientModInitializer {
             });
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (previousLevel != client.level) { timers.timers().pauseAll(); timers.timers().clearCompletions(); profiles.invalidateLoadReviews(); bindings.worldChanged(); utilities.worldChanged(); visuals.worldChanged(); inventory.worldChanged(); views.worldChanged(); sounds.worldChanged(); time.worldChanged(); observations.worldChanged(); telemetry.worldChanged(); utilityHud.worldChanged(); adventureHud.worldChanged(); fieldHud.worldChanged(); itemHud.worldChanged(); survivalHud.worldChanged(); freecam.worldChanged(); previousLevel = client.level; }
+            if (previousLevel != client.level) { timers.timers().pauseAll(); timers.timers().clearCompletions(); profiles.invalidateLoadReviews(); bindings.worldChanged(); utilities.worldChanged(); visuals.worldChanged(); inventory.worldChanged(); views.worldChanged(); sounds.worldChanged(); time.worldChanged(); observations.worldChanged(); telemetry.worldChanged(); utilityHud.worldChanged(); adventureHud.worldChanged(); fieldHud.worldChanged(); itemHud.worldChanged(); survivalHud.worldChanged(); freecam.worldChanged(); aimAssist.worldChanged(); fly.worldChanged(); previousLevel = client.level; }
             // With no world, Vanilla replaces setScreen(null) with TitleScreen immediately.
             // Accept queued bindings there too; the screen event handles physical title input.
             while (workspaceKey.consumeClick()) if (client.gui.screen() == null || client.gui.screen() instanceof TitleScreen) client.gui.setScreen(new NovaScreen(modules,timers,profiles,sounds,observations));
             bindings.tick();
             inventory.beginTick();
-            modules.tick();freecam.reconcile();
+            modules.tick();freecam.reconcile();aimAssist.reconcile();fly.reconcile();
         });
-        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { modules.close(); freecam.close(); fieldHud.closeSessions(); adventureHud.closeTools(); utilityHud.closeTools(); waypoints.close(); observations.worldChanged(); observations.closeRendering(); utilities.closeRendering(); visuals.closeRendering(); views.closeRendering(); time.closeRendering(); });
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { modules.close(); freecam.close(); aimAssist.close(); fly.close(); fieldHud.closeSessions(); adventureHud.closeTools(); utilityHud.closeTools(); waypoints.close(); observations.worldChanged(); observations.closeRendering(); utilities.closeRendering(); visuals.closeRendering(); views.closeRendering(); time.closeRendering(); });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(literal("nova").executes(context -> {
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new NovaScreen(modules, timers,profiles,sounds,observations)));
             return 1;

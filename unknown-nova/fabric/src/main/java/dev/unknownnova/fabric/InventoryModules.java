@@ -16,14 +16,15 @@ final class InventoryModules {
     private final Minecraft mc=Minecraft.getInstance();
     private final ModuleRegistry registry;
     private final InventoryRules.Budget budget=new InventoryRules.Budget();
-    private int attempts;
+    private int attempts,attemptsAtTickStart;
     private final Replenish replenish;
     InventoryModules(ModuleRegistry registry){
         this.registry=registry;
         // Priority: a totem action consumes the shared one-attempt budget before refill can act.
         registry.register(new AutoTotem()); replenish=new Replenish();registry.register(replenish);
     }
-    void beginTick(){budget.beginTick();}
+    void beginTick(){budget.beginTick();attemptsAtTickStart=attempts;}
+    boolean busyThisTick(){return attempts!=attemptsAtTickStart;}
     int attempts(){return attempts;}
     int rememberedSlots(){return replenish.rememberedSlots();}
     void worldChanged(){

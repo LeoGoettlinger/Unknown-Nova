@@ -2,6 +2,7 @@ package dev.unknownnova.core;
 
 import dev.unknownnova.core.features.combined.FeatureRules;
 import dev.unknownnova.core.features.combined.FreecamMotion;
+import dev.unknownnova.core.features.combined.AimAssistRules;
 import dev.unknownnova.core.features.combined.UtilityHudRules;
 import dev.unknownnova.core.features.combined.ItemHudRules;
 import dev.unknownnova.core.features.combined.SurvivalHudRules;
@@ -310,8 +311,31 @@ public final class CombinedContracts {
         var failure=new java.util.concurrent.atomic.AtomicReference<Throwable>();var t=new Thread(()->{try{s.lines("target-hud");}catch(Throwable e){failure.set(e);}});t.start();t.join();check(failure.get() instanceof IllegalStateException);
         var ledger=new FieldHudRules.InventoryDelta();var slots=new ArrayList<FieldHudRules.Stack>(Collections.nCopies(36,new FieldHudRules.Stack("",0)));ledger.sample(slots);check(ledger.deltas().isEmpty());slots.set(0,new FieldHudRules.Stack("minecraft:stone",4));ledger.sample(slots);check(ledger.deltas().equals(Map.of("minecraft:stone",4L)));var captured=ledger.deltas();ledger.clear();check(ledger.deltas().isEmpty() && captured.get("minecraft:stone")==4L);
     }
+    private static void aimAssist(){
+        check(AimAssistRules.height(0)==.83 && AimAssistRules.height(1)==.56 && AimAssistRules.height(2)==.22);rejects(()->AimAssistRules.height(3));
+        check(AimAssistRules.delta(0,0,0,0,0,360)==null);
+        var forward=AimAssistRules.delta(0,0,1,0,0,0);check(forward.yaw()==0 && forward.pitch()==0 && forward.angle()==0);
+        check(AimAssistRules.delta(1,0,0,0,0,179)==null);check(AimAssistRules.delta(1,0,0,0,0,180).yaw()==-90);
+        check(AimAssistRules.delta(0,1,0,0,0,360).pitch()==-90);
+        check(AimAssistRules.delta(0,0,-1,-179,0,360).yaw()==-1);
+        check(AimAssistRules.frameSeconds(0,1)==1d/60 && AimAssistRules.frameSeconds(1,1_000_000_001L)==.05 && AimAssistRules.frameSeconds(10,5)==0);
+        for(double bad:new double[]{Double.NaN,Double.POSITIVE_INFINITY,-1}){rejects(()->AimAssistRules.fraction(bad,.18,.01));rejects(()->AimAssistRules.fraction(1,.18,bad));if(!Double.isFinite(bad))rejects(()->AimAssistRules.delta(bad,0,1,0,0,90));}
+        for(double bad:new double[]{0,1.01,Double.NaN})rejects(()->AimAssistRules.fraction(1,bad,.01));
+        for(int a=0;a<=180;a++)for(double speed:new double[]{.01,.18,1}){
+            double f=AimAssistRules.fraction(a,speed,1d/60);check(f>=0 && f<=.18);
+            double oracle=a<=.45?0:speed*.18*Math.pow(Math.min(a/12d,1),2.2);check(Math.abs(f-oracle)<1e-14);
+            // Same constant angular error over equal time, independent of frame slicing.
+            double full=AimAssistRules.fraction(a,speed,1d/20),third=AimAssistRules.fraction(a,speed,1d/60);
+            check(Math.abs((1-full)-Math.pow(1-third,3))<1e-14);
+            check(AimAssistRules.fraction(a,speed,1)==full && AimAssistRules.fraction(a,speed,0)==0);
+        }
+        check(AimAssistRules.fraction(.45,1,.05)==0 && AimAssistRules.fraction(.451,1,.05)>0);
+        var choice=Setting.choice("choice","Choice",1,List.of("Head","Torso","Legs"));check(choice.value()==1 && choice.choices().size()==3);choice.set(2);choice.reset();check(choice.value()==1);rejects(()->choice.set(-1));rejects(()->choice.set(3));
+        rejects(()->Setting.choice("bad","Bad",0,List.of("Duplicate","Duplicate")));rejects(()->Setting.choice("bad","Bad",2,List.of("A","B")));
+        try{choice.choices().clear();throw new AssertionError("Mutable labels");}catch(UnsupportedOperationException expected){checks++;}
+    }
     public static void main(String[] args)throws Exception {
-        respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();utilitySessionTools();itemHudRules();survivalHudRules();freecamMotion();adventureRules();adventureTools();fieldRules();fieldSessions();
+        aimAssist();respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();utilitySessionTools();itemHudRules();survivalHudRules();freecamMotion();adventureRules();adventureTools();fieldRules();fieldSessions();
         for(int mask=0;mask<16;mask++)for(var kind:FeatureRules.EntityKind.values())for(boolean empty:new boolean[]{false,true}){
             boolean players=(mask&1)!=0,mobs=(mask&2)!=0,items=(mask&4)!=0,tnt=(mask&8)!=0;
             boolean expected=switch(kind){case PLAYER->players;case MOB->mobs;case ITEM->items && !empty;case TNT->tnt;default->false;};

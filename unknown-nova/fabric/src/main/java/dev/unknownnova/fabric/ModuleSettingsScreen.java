@@ -41,7 +41,10 @@ final class ModuleSettingsScreen extends Screen {
         int x=Math.max(12,(width-296)/2);int y=firstRow();
         for(var setting:visible()) {
             final int row=y;
-            if(setting.value() instanceof Boolean) {
+            if(!setting.choices().isEmpty()){
+                var choice=addRenderableWidget(Button.builder(Component.literal(choiceLabel(setting)),b->{cycleChoice(setting);b.setMessage(Component.literal(choiceLabel(setting)));}).bounds(x,row,296,24).build());
+                if(setting.id().equals(reveal))setInitialFocus(choice);
+            } else if(setting.value() instanceof Boolean) {
                 var toggle=addRenderableWidget(Button.builder(Component.literal(setting.title()+": "+setting.value()),b->{
                     setBoolean(setting);b.setMessage(Component.literal(setting.title()+": "+setting.value()));
                 }).bounds(x,row,296,24).build());
@@ -83,6 +86,8 @@ final class ModuleSettingsScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Zurück"),b->minecraft.gui.setScreen(back)).bounds(x,height-32,80,20).build());
         addRenderableWidget(Button.builder(Component.literal("Werte finden"),b->minecraft.gui.setScreen(new SettingsBrowserScreen(this,registry,definition,sounds,observations))).bounds(x+84,height-32,212,20).build());
     }
+    private static String choiceLabel(Setting<?> setting){return setting.title()+": "+setting.choices().get((Integer)setting.value());}
+    @SuppressWarnings("unchecked") private static void cycleChoice(Setting<?> setting){((Setting<Integer>)setting).set(((Integer)setting.value()+1)%setting.choices().size());}
     @SuppressWarnings("unchecked") private static void setBoolean(Setting<?> setting) {((Setting<Boolean>)setting).set(!((Boolean)setting.value()));}
     @SuppressWarnings("unchecked") private static void setNumber(Setting<?> setting,String text) {
         if(setting.value() instanceof Double) ((Setting<Double>)setting).set(Double.parseDouble(text));
@@ -100,7 +105,7 @@ final class ModuleSettingsScreen extends Screen {
         if(definition.id().equals("amethyst-scanner"))g.text(font,font.plainSubstrByWidth("Geladene Stichprobe · kein Basis-/Serverdatenbeweis!",width-24),12,50,0xffffca80);
         if(definition.id().equals("sound-detector"))g.text(font,"Nur lokale Wiedergabe, kein Spieler-/Basisnachweis!",12,50,0xffffca80);
         if(pages()>1)g.text(font,"Seite "+(page+1)+" / "+pages(),x+88,height-78,NovaTheme.MUTED);
-        int y=firstRow();for(var setting:visible()) {if(!(setting.value() instanceof Boolean)) g.text(font,font.plainSubstrByWidth(setting.title(),148),x,y+6,NovaTheme.TEXT);y+=36;}
+        int y=firstRow();for(var setting:visible()) {if(setting.choices().isEmpty() && !(setting.value() instanceof Boolean)) g.text(font,font.plainSubstrByWidth(setting.title(),148),x,y+6,NovaTheme.TEXT);y+=36;}
         g.text(font,font.plainSubstrByWidth(notice,296),x,height-96,NovaTheme.MUTED);
         NovaTheme.prepare(children());super.extractRenderState(g,mouseX,mouseY,delta);NovaTheme.buttons(g,font,children());
     }

@@ -11,7 +11,7 @@ class FreecamParity(unittest.TestCase):
         for t in ['.setPos(','.setDeltaMovement(','.getAbilities(','.send(','.setClipboard(','HudCards','HudElementRegistry']:self.assertNotIn(t,s)
         self.assertNotIn('freecam',(JAVA/'HudLayoutScreen.java').read_text())
     def test_exact_reviewed_archive_growth(self):
-        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=327',verifier);self.assertIn('archive316 entries +11 reviewed Freecam classfiles',verifier)
+        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=336',verifier);self.assertIn('archive316 entries +11 reviewed Freecam classfiles',verifier)
         for name in ['FreecamMotion$Position.class','FreecamMotion$Rotation.class','FreecamModule$1.class']:self.assertIn(name,verifier)
     def test_exact_required_hooks(self):
         config=json.loads((ROOT/'unknown-nova/fabric/src/main/resources/nova-client.mixins.json').read_text());self.assertTrue(config['required']);self.assertEqual(config['injectors']['defaultRequire'],1)
@@ -33,7 +33,7 @@ class FreecamParity(unittest.TestCase):
         core=(ROOT/'unknown-nova/core/src/test/java/dev/unknownnova/core/CombinedContracts.java').read_text();self.assertIn('freecamMotion();',core.split('public static void main(',1)[1])
         profile=(ROOT/'unknown-nova/core/src/test/java/dev/unknownnova/core/ProfileContracts.java').read_text();self.assertIn('freecamUpgrade(temp);',profile.split('public static void main(',1)[1])
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for t in ['testFreecamNoWorld(client)','UNKNOWN_NOVA_FREECAM_SCREEN_PASS','actual fifty-feature bootstrap','one hundred thirty-six themed screens']:self.assertIn(t,native)
+        for t in ['testFreecamNoWorld(client)','UNKNOWN_NOVA_FREECAM_SCREEN_PASS','actual fifty-two-feature bootstrap','one hundred thirty-eight themed screens']:self.assertIn(t,native)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for t in ['testFullFreecam();','UNKNOWN_NOVA_FREECAM_WORLD_PASS','freecamVanillaCall(client,"startAttack")','authoritative server body','freecam input ownership loss','freecam refuses real manual item use','actual disconnect clears freecam']:self.assertIn(t,world)
 if __name__=='__main__':unittest.main()

@@ -2178,3 +2178,14 @@ Die alte Forderung „nur Launcher, noch keine Clientmodule“ wird durch diesen
 Vorheriger Launcher-Funktionsstand ist implementiert, aber nicht vollständig freigegeben. Quellen-/Pack-/ZIP-CDN-/Proxy-/Produktionsfehlerfälle sowie echtes Konto, echte Mac-Grafik, physische Bedienung und eigene Signierung bleiben getrennt nachzuweisen. Frühere Client-/Weltabnahmen sind für den unabhängigen Neubau ungültig. [Launcherstatus](launcher/STATUS.md), [Eigentümerprüfungen](launcher/ACCEPTANCE.md).
 
 Kein neuer öffentlicher Release, bis neue unabhängige JARs, beide gewünschten Zielversionen und deren tatsächlicher Start-/Spielpfad akzeptiert sind. Keine privaten Schlüssel, Passwörter oder Tokens an den Agenten senden.
+
+### Active reference-parity batch: Aim Assist + Fly
+- Continue actual Donut dcbb34b modules, not additional HUD counters.
+- Implemented six substantive areas before combined checks: acquisition/retention;
+  aim geometry/smoothing; safety/weapon/visibility guards; client/hosted flight
+  sessions; permission/save/disconnect hooks; full settings/UI/profiles.
+- 52 registrations /36HUD cards /191 explicit additive keys; 215 local source
+  tests pass. JVM compilation and both target game fixtures pending; do not treat
+  the existing Freecam validation as evidence for this batch.
+- See unknown-nova/AIM-FLY-PARITY.md and provenance/aim-fly.json. Missing donor
+  builders/Triggerbot call sites and external-server acceptance remain explicit gaps.

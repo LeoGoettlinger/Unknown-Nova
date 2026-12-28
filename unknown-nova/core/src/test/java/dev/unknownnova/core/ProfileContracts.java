@@ -394,10 +394,26 @@ public final class ProfileContracts {
         }
         f.manager.apply(live);check(Arrays.equals(live,f.manager.snapshot()));for(String id:List.of("status-hud","tnt-timer","break-progress","world-info"))check(f.registry.state(id)==ModuleRegistry.State.DISABLED);
     }
+    private static void aimFlyUpgrade(Path root)throws Exception{
+        var f=new Fixture(root.resolve("aim-fly"));byte[] legacy=f.manager.snapshot();
+        var mode=Setting.choice("target-mode","Target",0,List.of("FOV","Closest"));var part=Setting.choice("aim-part","Part",1,List.of("Head","Torso","Legs"));
+        var options=List.<Setting<?>>of(mode,part,Setting.decimal("range","Range",3.2,0,10),Setting.decimal("fov","FOV",90,0,360),Setting.decimal("speed","Speed",.18,.01,1),Setting.flag("through-walls","Walls",false),Setting.flag("swords","Swords",true),Setting.flag("axes","Axes",true),Setting.flag("mace","Mace",true),Setting.flag("spears-and-tridents","Spears",true),Setting.flag("everything","Everything",false));
+        f.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("aim-assist","Aim Assist","Aim",Category.COMBAT,options);}});
+        f.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("fly","Fly","Fly",Category.MOVEMENT,List.of());}});
+        byte[] initial=f.manager.snapshot();String old=new String(legacy,java.nio.charset.StandardCharsets.US_ASCII);
+        rejects(()->f.manager.apply(legacy));mode.set(1);part.set(2);f.favorites.add("aim-assist");
+        var upgrade=f.manager.prepareUpgrade(old);check(upgrade.additions().size()==13);check(!Arrays.equals(initial,f.manager.snapshot()));
+        var upgraded=new TreeMap<String,String>();for(var addition:upgrade.additions())upgraded.put(addition.key(),addition.encodedDefault());check(upgraded.get("setting.aim-assist.aim-part").equals("i:1") && upgraded.get("favorite.fly").equals("b:false"));
+        f.favorites.clear();mode.reset();part.reset();check(Arrays.equals(initial,f.manager.snapshot()));
+        for(String bad:List.of("i:-1","i:2","b:true","d:1.0"))rejects(()->f.manager.apply(changed(initial,"setting.aim-assist.target-mode",bad)));
+        check(Arrays.equals(initial,f.manager.snapshot()));mode.set(1);part.set(2);byte[] selected=f.manager.snapshot();mode.reset();part.reset();f.manager.apply(selected);check(mode.value()==1 && part.value()==2);
+        check(f.registry.state("aim-assist")==ModuleRegistry.State.DISABLED && f.registry.state("fly")==ModuleRegistry.State.DISABLED);
+        f.manager.apply(initial);check(Arrays.equals(initial,f.manager.snapshot()));
+    }
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
-            itemModuleUpgrade(temp);survivalModuleUpgrade(temp);freecamUpgrade(temp);
+            aimFlyUpgrade(temp);itemModuleUpgrade(temp);survivalModuleUpgrade(temp);freecamUpgrade(temp);
             fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);utilityExtensionUpgrade(temp);passiveDisplayUpgrade(temp);adventureModuleUpgrade(temp);adventureToolUpgrade(temp);fieldModuleUpgrade(temp);fieldSessionUpgrade(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));

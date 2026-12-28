@@ -15,7 +15,10 @@
     "FreecamInputMixin",
     "FreecamHandMixin",
     "FreecamOverlayMixin",
-    "FreecamBodyMixin"
+    "FreecamBodyMixin",
+    "AimAssistFrameMixin",
+    "FlyAbilitiesMixin",
+    "FlyPlayerSaveMixin"
   ],
   "injectors": {
     "defaultRequire": 1

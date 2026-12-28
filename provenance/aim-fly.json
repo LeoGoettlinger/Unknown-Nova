@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "reference": "donut-client-main.zip / dcbb34b",
+  "archive_sha256": "f954439c6d5d2e675f6c28b78752f7583223aaea480527a7f8790dd9701a2468",
+  "license": "Donut Client contributors, MIT; LICENSE_donut",
+  "reference_files": [
+    {
+      "path": "src/client/java/dev/donut/client/config/AimAssistSettings.java",
+      "sha256": "15ae4f17ad186a8efe11a8962d2ea4bf8b5143449ffdb07e904a07989a715067"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/combat/AimAssistController.java",
+      "sha256": "ea4a3bd918aa6750ec5e17a9e616cf394d0478ec5e594d409b07e4ffff5ad634"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/FlySettings.java",
+      "sha256": "2518b7a8564fb9159e7406d7644dcce581f5b5a0ad3750eb627e957f66f4cbba"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/fly/FlyController.java",
+      "sha256": "0b76309c8744cfff0b7ac29a3204433e8d53d9a89f3b8cb2e5baa266d37e7ae3"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/FlyAbilitiesMixin.java",
+      "sha256": "b8d8773f76b6e70d638b84cd8399e4c4ea5e9d70db7ef3fa34fecda66ddf7abd"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/FlyPlayerSaveMixin.java",
+      "sha256": "27f3ce9efcd50f13a09e37ff95335dfca61aaea1a8534892e82434b90f45d113"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/GameRendererMixin.java",
+      "sha256": "2e23fdc2f54513bc19980f7db47b7547b44f86355f4760569eeec974be7ba6aa"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/DonutClient.java",
+      "sha256": "5b6dd32605b28c64eadbac41a884595faefed5b6d9c0b9b82c45e01268f38413"
+    }
+  ],
+  "feature_checklist": {
+    "aim-assist": [
+      "FOV/closest selection with player-only alive same-world eligibility",
+      "head .83 / torso .56(default) / legs .22",
+      "range3.2[0,10], fov90[0,360], speed.18[.01,1]",
+      "through-walls default false with collider-only fluid-none clip",
+      "swords/axes/mace/spears+tridents default true; everything false including empty hand",
+      "retained target range+1 and FOV/sightline revalidation",
+      "preferTarget and setCombatBusy integration seams",
+      "wrapped yaw and vector pitch",
+      "deadzone .45 degrees",
+      "60FPS-equivalent exponential smoothing and near-angle exponent2.2",
+      "first frame1/60, maxdt.05, frame hook before camera extraction",
+      "camera/GUI/pause/focus/freecam/automation guards",
+      "active use/key use/physical right mouse guard",
+      "invalid world/player/death and spectator tracking cleanup",
+      "disconnect disable and unbound/default-off registry",
+      "bounded named-cycle controls and strict integer-profile encoding"
+    ],
+    "fly": [
+      "vanilla local flight on remote connection without remote authority",
+      "hosted own-player UUID resolution only",
+      "server-thread-only baseline capture before client flying packet",
+      "volatile session handoff, readiness and close state",
+      "mayfly/flying apply and vanilla controls; no speed modifications",
+      "latest remote permissions packet baseline, handler identity check",
+      "mode-aware client/server baseline updates and restore",
+      "world/player/server identity and liveness checks",
+      "restore current client only; no previous-world ability packet",
+      "Netty client disconnect closes captured connection session and schedules cleanup",
+      "server disconnect schedules server-thread restoration",
+      "server stopping restores owned server baseline",
+      "save hook clones abilities and substitutes normal baseline without live mutation",
+      "no other abilities modified and other players not granted flight",
+      "rapid disable/enable server-session restoration",
+      "scope cleanup and explicit no-world rejection"
+    ]
+  },
+  "reviewed_classfiles": [
+    "dev/unknownnova/core/features/combined/AimAssistRules.class",
+    "dev/unknownnova/core/features/combined/AimAssistRules$Delta.class",
+    "dev/unknownnova/fabric/AimAssistModule.class",
+    "dev/unknownnova/fabric/FlyModule.class",
+    "dev/unknownnova/fabric/FlyModule$Session.class",
+    "dev/unknownnova/fabric/FlyModule$FlightFlags.class",
+    "dev/unknownnova/fabric/mixin/AimAssistFrameMixin.class",
+    "dev/unknownnova/fabric/mixin/FlyAbilitiesMixin.class",
+    "dev/unknownnova/fabric/mixin/FlyPlayerSaveMixin.class"
+  ],
+  "validation": {
+    "state": "implementation and combined fixtures written; game compilation/runtime not yet executed",
+    "prior_freecam_evidence": "93d2673/run52296060838 applies to Freecam before Aim/Fly, not proof of these additions"
+  },
+  "limits": [
+    "AutoBuilder, SpectreBuilder and Triggerbot are absent. Their donor-specific busy/preferred-target call sites cannot be exercised; explicit integration seams and existing inventory-action guard provided.",
+    "Remote flight is only local abilities/vanilla packets. No permission grant, bypass or external-server acceptance claimed.",
+    "Synthetic local player targets and software rendering are not physical input or pixel/GPU acceptance.",
+    "Other partial modules and whole-reference-client parity remain unfinished."
+  ]
+}

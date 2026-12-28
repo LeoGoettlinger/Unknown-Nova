@@ -31,7 +31,7 @@ public final class FoundationSmoke implements ClientModInitializer {
     private dev.unknownnova.core.features.combined.RespawnHistory nativeRespawns;
     private dev.unknownnova.core.features.combined.WaypointBook.Point geometrySource,geometryReference;
     private String stage="waiting-for-initial-screen";
-    private static final List<String> IDS=List.of("progress-timers","sprint","auto-tool","auto-respawn","player-esp","fullbright","hud-privacy","auto-totem","auto-replenish","zoom","world-info","camera-comfort","sound-detector","time-changer","staff-detector","amethyst-scanner","status-hud","tnt-timer","break-progress","inventory-summary","keystrokes","session-timer","world-clock","fps-hud","connection-hud","item-counter","experience-hud","weather-hud","mount-hud","bow-charge","movement-odometer","target-hud","held-cooldowns","fall-monitor","glide-hud","inventory-delta","fishing-hud","food-info","enchantment-hud","container-summary","ammo-reserve","item-use-hud","chunk-position","armor-condition","air-supply","effect-timers","heading-hud","recovery-position","attack-cooldown","freecam");
+    private static final List<String> IDS=List.of("progress-timers","sprint","auto-tool","auto-respawn","player-esp","fullbright","hud-privacy","auto-totem","auto-replenish","zoom","world-info","camera-comfort","sound-detector","time-changer","staff-detector","amethyst-scanner","status-hud","tnt-timer","break-progress","inventory-summary","keystrokes","session-timer","world-clock","fps-hud","connection-hud","item-counter","experience-hud","weather-hud","mount-hud","bow-charge","movement-odometer","target-hud","held-cooldowns","fall-monitor","glide-hud","inventory-delta","fishing-hud","food-info","enchantment-hud","container-summary","ammo-reserve","item-use-hud","chunk-position","armor-condition","air-supply","effect-timers","heading-hud","recovery-position","attack-cooldown","freecam","aim-assist","fly");
     @SuppressWarnings("unchecked") private <T> void setSetting(String module,String setting,T value) {
         var definition=modules.definitions().stream().filter(d->d.id().equals(module)).findFirst().orElseThrow();
         ((Setting<T>)definition.settings().stream().filter(s->s.id().equals(setting)).findFirst().orElseThrow()).set(value);
@@ -128,6 +128,34 @@ public final class FoundationSmoke implements ClientModInitializer {
             if(timers.active() || timers.timers().running(0))throw new IllegalStateException("Appearance activated timer");
             System.out.println("UNKNOWN_NOVA_PROGRESS_APPEARANCE_SCREEN_PASS: native bounded numeric controls, named palette cycle, preview/return, shared live geometry at50/100/200 percent and both editor scale-ABA cancellation; synthetic input/software extraction, not physical input/DPI/pixel approval");
         }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
+    }
+    private void testAimFlyNoWorld(net.minecraft.client.Minecraft client){
+        stage="aim-fly-reference-settings";byte[] initial=nova.profileFeatures().snapshot();
+        for(String id:List.of("aim-assist","fly")){
+            if(modules.state(id)!=ModuleRegistry.State.DISABLED||nova.bindingFeatures().bound(id))throw new IllegalStateException("Aim/Fly default-off/unbound");
+            modules.enable(id);modules.tick();nova.aimAssistFeature().reconcile();nova.flyFeature().reconcile();
+            if(modules.state(id)!=ModuleRegistry.State.DISABLED||FlyModule.active())throw new IllegalStateException("Aim/Fly no-world activation");
+        }
+        var definition=modules.definitions().stream().filter(d->d.id().equals("aim-assist")).findFirst().orElseThrow();
+        if(definition.settings().size()!=11)throw new IllegalStateException("Incomplete Aim settings");
+        for(var option:definition.settings()){
+            var controls=ModuleSettingsScreen.reveal(workspace,modules,definition,option.id(),null,null);client.gui.setScreen(controls);controls.resize(320,240);Object original=option.value();
+            if(!option.choices().isEmpty()){
+                var button=controls.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getMessage().getString().startsWith(option.title()+": ")).findFirst().orElseThrow();
+                for(int n=1;n<=option.choices().size();n++){button.onPress(pointer(0,0,0));int expected=((Integer)original+n)%option.choices().size();if(!option.value().equals(expected)||!button.getMessage().getString().endsWith(option.choices().get(expected)))throw new IllegalStateException("Native named-choice cycling");}
+            }else if(original instanceof Boolean){
+                var button=controls.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getMessage().getString().startsWith(option.title()+": ")).findFirst().orElseThrow();button.onPress(pointer(0,0,0));if(option.value().equals(original))throw new IllegalStateException("Native Aim flag ignored");button.onPress(pointer(0,0,0));
+            }else{
+                var field=controls.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).filter(f->f.getMessage().getString().equals(option.title())).findFirst().orElseThrow();
+                var button=controls.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getY()==field.getY()&&b.getMessage().getString().equals("Setzen")).findFirst().orElseThrow();
+                for(String bad:List.of("NaN","Infinity","-1","361")){field.setValue(bad);button.onPress(pointer(0,0,0));if(!option.value().equals(original))throw new IllegalStateException("Invalid Aim scalar accepted");}
+                field.setValue("1");button.onPress(pointer(0,0,0));if(!option.value().equals(1d))throw new IllegalStateException("Native Aim scalar ignored");field.setValue(original.toString());button.onPress(pointer(0,0,0));
+            }
+        }
+        var old=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));old.keySet().removeIf(k->k.equals("favorite.fly")||k.equals("favorite.aim-assist")||k.startsWith("setting.aim-assist."));String text=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);
+        try{nova.profileFeatures().prepareImport(text);throw new IllegalStateException("Implicit Aim/Fly migration");}catch(IllegalArgumentException expected){}
+        if(nova.profileFeatures().prepareUpgrade(text).additions().size()!=13||!java.util.Arrays.equals(initial,nova.profileFeatures().snapshot()))throw new IllegalStateException("Aim/Fly explicit13-key upgrade mutated state");
+        System.out.println("UNKNOWN_NOVA_AIM_FLY_SCREEN_PASS: eleven real bounded/named settings and all flag controls, default torso, strict profiles plus explicit13-key upgrade; both modules default-off/unbound and no-world rejection; synthetic callbacks, not gameplay proof");
     }
     private void testFreecamNoWorld(net.minecraft.client.Minecraft client)throws Exception{
         stage="reference-freecam-full-settings-and-rejected-activation";byte[] initial=nova.profileFeatures().snapshot();
@@ -794,7 +822,7 @@ public final class FoundationSmoke implements ClientModInitializer {
             if(done)return;
             try {
                 // Each screen still requires 30 real extracted frames EACH. Software render speed
-                // is not tied to client ticks; 136 screens need a bounded 360s tick budget plus the independent600s CI wall deadline.
+                // is not tied to client ticks; 138 screens need a bounded 360s tick budget plus the independent600s CI wall deadline.
                 if(++ticks>7200)throw new IllegalStateException("Smoke tick deadline, screen="+(client.gui.screen()==null?"null":client.gui.screen().getClass().getSimpleName()));
                 if(ticks<40)return;
                 if(nova==null){
@@ -1147,6 +1175,8 @@ public final class FoundationSmoke implements ClientModInitializer {
                     screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
                 }else if(phase==134){
                     testFreecamNoWorld(client);var definition=modules.definitions().stream().filter(d->d.id().equals("freecam")).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
+                }else if(phase==135||phase==136){
+                    if(phase==135)testAimFlyNoWorld(client);String id=phase==135?"aim-assist":"fly";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
                 }else{
                     if(soundHistoryLifetime!=null){nova.soundFeatures().clearHistory();setSetting("sound-detector","lifetime-seconds",soundHistoryLifetime);soundHistoryLifetime=null;}
                     nova.waypointFeatures().book().clear();
@@ -1199,11 +1229,11 @@ public final class FoundationSmoke implements ClientModInitializer {
                     if(nova.observationFeatures().result()!=null || nova.observationFeatures().collecting() || !nova.observationFeatures().watch().members().isEmpty())throw new IllegalStateException("No-world observation retained state");
                     if(!nova.telemetryFeatures().statusLines().isEmpty() || !nova.telemetryFeatures().tntSamples().isEmpty() || !nova.telemetryFeatures().breakLines().isEmpty() || NovaRendering.outline(null))throw new IllegalStateException("No-world telemetry/outline state leaked");
                     if(NovaRendering.suppressHurt() || NovaRendering.suppressBob())throw new IllegalStateException("No-world camera override leaked");
-                    System.out.println("UNKNOWN_NOVA_COMFORT_SCREEN_PASS: camera settings, fifty entries, no-world/default-off render guards; not physical motion accessibility approval");
-                    System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: fifty canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
-                    System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: fifty canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
+                    System.out.println("UNKNOWN_NOVA_COMFORT_SCREEN_PASS: camera settings, fifty-two entries, no-world/default-off render guards; not physical motion accessibility approval");
+                    System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: fifty-two canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
+                    System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: fifty-two canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual fifty-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, one hundred thirty-six themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual fifty-two-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, one hundred thirty-eight themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

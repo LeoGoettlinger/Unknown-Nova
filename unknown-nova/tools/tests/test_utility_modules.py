@@ -18,8 +18,8 @@ class UtilityModuleContracts(unittest.TestCase):
             self.assertIn(token,bootstrap)
     def test_current_inventory_and_profile_upgrade_are_explicit_not_auto_load(self):
         data=json.loads((ROOT/'provenance/module-worklist.json').read_text())
-        self.assertEqual(len(data['implemented_canonical_ids']),50)
-        self.assertEqual(len(set(data['implemented_canonical_ids'])),50)
+        self.assertEqual(len(data['implemented_canonical_ids']),52)
+        self.assertEqual(len(set(data['implemented_canonical_ids'])),52)
         for id in IDS:self.assertIn(id,data['implemented_canonical_ids'])
         profile=(ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
         for id in IDS:
@@ -28,7 +28,7 @@ class UtilityModuleContracts(unittest.TestCase):
         self.assertIn('setting==null?"b:false":encode(setting.initialValue())',profile)
     def test_native_and_real_world_fixture_scope_is_honest(self):
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['UNKNOWN_NOVA_UTILITY_MODULES_SCREEN_PASS','testUtilityModulesNoWorld(client)','phase>=50 && phase<=55','one hundred thirty-six themed screens','exactly25 new fields']:
+        for token in ['UNKNOWN_NOVA_UTILITY_MODULES_SCREEN_PASS','testUtilityModulesNoWorld(client)','phase>=50 && phase<=55','one hundred thirty-eight themed screens','exactly25 new fields']:
             self.assertIn(token,native)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['UNKNOWN_NOVA_SIX_UTILITY_MODULES_WORLD_PASS','testSixUtilityModules();','reads exactly own36 slots','rather than camera-only time override','existing Nova HUD privacy gate','actual PLAY disconnect disables/clears new utility module']:
@@ -40,7 +40,7 @@ class UtilityModuleContracts(unittest.TestCase):
         for token in ['Minecraft','Files.','Socket','currentTimeMillis']:
             self.assertNotIn(token,rules)
         mixins=json.loads((ROOT/'unknown-nova/fabric/src/main/resources/nova-client.mixins.json').read_text())
-        self.assertEqual(len([n for n in mixins['client'] if not n.startswith('Freecam')]),7)
+        self.assertEqual(len([n for n in mixins['client'] if not n.startswith(('Freecam','AimAssist','Fly'))]),7)
     def test_extension_defaults_and_exact_allowlist(self):
         runtime=(JAVA/'UtilityHudModules.java').read_text()
         expected={'inventory-summary.slot-breakdown':False,'keystrokes.movement-state':False,'session-timer.count-menus':True,'session-timer.only-focused':False,'world-clock.cycle-details':False,'fps-hud.statistics':False,'connection-hud.warning-ms':0}
@@ -53,7 +53,7 @@ class UtilityModuleContracts(unittest.TestCase):
         metadata=json.loads((ROOT/'provenance/module-worklist.json').read_text())['utility_extensions']
         self.assertEqual(metadata['known_additive_fields'],59)
         self.assertEqual(set(metadata['new_profile_fields']),{'setting.'+k for k in expected})
-        self.assertEqual(len(re.findall(r'"(?:setting|favorite)\.[^"]+"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0])),178)
+        self.assertEqual(len(re.findall(r'"(?:setting|favorite)\.[^"]+"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0])),191)
     def test_bounded_report_statistics_and_observation_only_adapters(self):
         runtime=(JAVA/'UtilityHudModules.java').read_text()
         rules=(ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/UtilityHudRules.java').read_text()
