@@ -116,3 +116,18 @@ tasks.register('launcherProbeJar', Jar) {
     from(launcherTestModules) { into 'META-INF/jars' }
     from(rootProject.file('LICENSE'))
 }
+
+// Source-parity diagnostics: the donor's screen-effect entrypoint changed in26.2/26.3.
+// Print the mapped API in CI rather than treating an unrelated HUD hook as equivalent.
+// No reflection/dynamic fallback is installed in the shipped mod.
+tasks.named('compileJava') {
+    doLast {
+        if (System.getenv('CI') == 'true') {
+            def javap = javaToolchains.compilerFor(java.toolchain).get().executablePath.asFile.parentFile.toPath().resolve('javap').toString()
+            def result = providers.exec {
+                commandLine javap, '-private', '-classpath', sourceSets.main.compileClasspath.asPath, 'net.minecraft.client.renderer.ScreenEffectRenderer'
+            }.standardOutput.asText.get()
+            println 'NOVA_FREECAM_SCREEN_EFFECT_API_BEGIN\n' + result + 'NOVA_FREECAM_SCREEN_EFFECT_API_END'
+        }
+    }
+}
