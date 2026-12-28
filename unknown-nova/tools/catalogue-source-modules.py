@@ -10,7 +10,7 @@ import re
 import zipfile
 ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'provenance/source-module-catalogue.json'
-ALIASES={'progressbar':'progress-timers','namehider':'hud-privacy','hotbar':'inventory-summary',
+ALIASES={'progressbar':'progress-timers','namehider':'hud-privacy','hotbar':'hud-privacy',
          'amethyst':'amethyst-scanner','lightdebug':'world-info','sounddetector':'sound-detector',
          'timechanger':'time-changer','esp':'player-esp','entityesp':'player-esp','autototem':'auto-totem',
          'autoeat':'auto-eat','autotool':'auto-tool','autorespawn':'auto-respawn','sprint':'sprint',

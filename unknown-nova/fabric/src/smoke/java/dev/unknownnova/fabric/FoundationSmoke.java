@@ -153,7 +153,7 @@ public final class FoundationSmoke implements ClientModInitializer {
         var legacy=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));extra.forEach(legacy::remove);String text=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(legacy),java.nio.charset.StandardCharsets.US_ASCII);
         try{nova.profileFeatures().prepareImport(text);throw new IllegalStateException("Implicit zoom upgrade");}catch(IllegalArgumentException expected){}
         if(extra.size()!=13 || nova.profileFeatures().prepareUpgrade(text).additions().size()!=13 || !java.util.Arrays.equals(initial,nova.profileFeatures().snapshot()))throw new IllegalStateException("Zoom/respawn upgrade mutation");
-        if(NovaRendering.fov(90)!=90 || NovaRendering.scrollZoom(1) || NovaRendering.hideZoomHud() || NovaRendering.hideZoomHands() || NovaRendering.scopedZoom() || NovaRendering.zoomMouseScale()!=1 || NovaRendering.respawnScreen(null))throw new IllegalStateException("No-world zoom/respawn leaked");
+        if(NovaRendering.fov(90)!=90 || NovaRendering.scrollZoom(1) || NovaRendering.scrollHotbarZoom(1) || NovaRendering.hideZoomHud() || NovaRendering.hideZoomHands() || NovaRendering.scopedZoom() || NovaRendering.zoomMouseScale()!=1 || NovaRendering.respawnScreen(null))throw new IllegalStateException("No-world zoom/respawn leaked");
         System.out.println("UNKNOWN_NOVA_ZOOM_RESPAWN_SCREEN_PASS: all15 Zoom and4 Respawn native controls at320x240, explicit13-key upgrade, no-world render/input gates and unchanged profile; synthetic controls, not physical input/pixel proof");
     }
     private void testExpandedParityNoWorld(net.minecraft.client.Minecraft client){

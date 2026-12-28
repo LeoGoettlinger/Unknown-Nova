@@ -15,6 +15,10 @@ abstract class FreecamMouseMixin {
     private void nova$turn(LocalPlayer player,double dx,double dy){double scale=NovaRendering.zoomMouseScale();FreecamModule.turn(player,dx*scale,dy*scale);}
     @Inject(method="onScroll",at=@At("HEAD"),cancellable=true,require=1)
     private void nova$scroll(CallbackInfo ci,@Local(argsOnly=true,ordinal=1) double vertical){if(FreecamModule.active()&&Minecraft.getInstance().gui.screen()==null || NovaRendering.scrollZoom(vertical))ci.cancel();}
+    // LiquidBounce consumes the accumulated integer hotbar wheel, AFTER vanilla's
+    // discrete/sensitivity conversion, not Meteor's raw fractional wheel event.
+    @Inject(method="onScroll",at=@At(value="INVOKE",target="Lnet/minecraft/client/player/LocalPlayer;isSpectator()Z"),cancellable=true,require=1)
+    private void nova$hotbarScroll(CallbackInfo ci,@Local(name="wheel") int wheel){if(NovaRendering.scrollHotbarZoom(wheel))ci.cancel();}
     @ModifyExpressionValue(method="turnPlayer",at=@At(value="FIELD",target="Lnet/minecraft/client/Options;smoothCamera:Z"),require=1)
     private boolean nova$cinematic(boolean original){return NovaRendering.zoomSmoothCamera(original);}
     @ModifyExpressionValue(method="turnPlayer",at=@At(value="INVOKE",target="Lnet/minecraft/client/CameraType;isFirstPerson()Z"),require=1)

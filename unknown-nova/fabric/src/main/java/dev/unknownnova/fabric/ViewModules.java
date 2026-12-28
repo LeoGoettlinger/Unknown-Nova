@@ -81,8 +81,10 @@ final class ViewModules {
     private boolean zoomContext(){return mc.level!=null && mc.player!=null && mc.gui.screen()==null && mc.isWindowActive() && !mc.isPaused();}
     private boolean zoomHeld(){return zoom.enabled && zoom.model.value()!=0 && zoomContext() && (!zoom.hold.value() || zoomKey.isDown());}
     private boolean meteorMouse(){return zoom.model.value()==1 && zoomContext() && (zoomHeld() || zoom.dynamics.tail());}
-    static boolean scrollZoom(double vertical){
-        var active=owner;if(active==null || FreecamModule.active() || !active.zoomHeld())return false;
+    static boolean scrollZoom(double vertical){return scrollZoom(vertical,false);}
+    static boolean scrollHotbarZoom(int steps){return scrollZoom(steps,true);}
+    private static boolean scrollZoom(double vertical,boolean hotbar){
+        var active=owner;if(active==null || FreecamModule.active() || !active.zoomHeld() || (active.zoom.model.value()==2)!=hotbar)return false;
         // Sample before scroll so press/setting changes are observed even before the next rendered frame.
         fov(active.mc.options.fov().get());
         if(active.zoom.model.value()==2 && !active.zoom.scroll.value())return false;

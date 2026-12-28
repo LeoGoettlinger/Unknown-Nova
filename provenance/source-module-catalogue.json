@@ -136,7 +136,7 @@
       "category": "keybind-registry",
       "source": "donut-client-main/src/client/java/dev/donut/client/input/ModuleKeybinds.java",
       "sha256": "cf83ef2926e95b9610f10894b5fcc07ffdc71500c4b70bc32cd74463601cee5f",
-      "proposed_nova_id": "inventory-summary",
+      "proposed_nova_id": "hud-privacy",
       "status": "existing-id-feature-audit-required",
       "all_features_migrated": false,
       "archive": "donut-client-main.zip"

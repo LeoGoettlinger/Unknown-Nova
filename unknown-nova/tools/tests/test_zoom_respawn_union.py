@@ -23,7 +23,7 @@ class ZoomRespawnUnion(unittest.TestCase):
         for token in ['.sensitivity().set(','.smoothCamera=','.fov().set(']:self.assertNotIn(token,view)
     def test_input_and_visibility_share_required_hooks(self):
         mouse=(BASE/'mixin/FreecamMouseMixin.java').read_text()
-        for token in ['NovaRendering.scrollZoom(vertical)','@Local(argsOnly=true,ordinal=1)','NovaRendering.zoomMouseScale()','NovaRendering.zoomSmoothCamera(original)','NovaRendering.scopedZoom()','FreecamModule.turn(player,dx*scale,dy*scale)']:self.assertIn(token,mouse)
+        for token in ['NovaRendering.scrollZoom(vertical)','NovaRendering.scrollHotbarZoom(wheel)','@Local(name="wheel") int wheel','@Local(argsOnly=true,ordinal=1)','NovaRendering.zoomMouseScale()','NovaRendering.zoomSmoothCamera(original)','NovaRendering.scopedZoom()','FreecamModule.turn(player,dx*scale,dy*scale)']:self.assertIn(token,mouse)
         self.assertIn('NovaRendering.hideZoomHands()',(BASE/'mixin/FreecamHandMixin.java').read_text())
         config=json.loads((ROOT/'unknown-nova/fabric/src/main/resources/nova-client.mixins.json').read_text())
         for name in ['ZoomHudMixin','RespawnScreenMixin']:

@@ -9,6 +9,7 @@ public final class NovaRendering {
     public static boolean suppressBob(){return ViewModules.suppressMotion(false);}
     public static float fov(float vanilla) { return ViewModules.fov(vanilla); }
     public static boolean scrollZoom(double vertical){return ViewModules.scrollZoom(vertical);}
+    public static boolean scrollHotbarZoom(int steps){return ViewModules.scrollHotbarZoom(steps);}
     public static double zoomMouseScale(){return ViewModules.mouseScale();}
     public static boolean zoomSmoothCamera(boolean original){return ViewModules.smoothCamera(original);}
     public static boolean scopedZoom(){return ViewModules.scopedZoom();}

@@ -1613,8 +1613,8 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.runOnClient(client->{
                 setting("zoom","zoom-model",2);setting("zoom","duration-factor",0d);setting("zoom","target-fov",30d);modules().enable("zoom");double base=client.options.fov().get();
                 check(NovaRendering.fov(80)==(float)(80*30/base) && NovaRendering.scopedZoom(),"LiquidBounce absolute FOV composes with received camera effects and enables scoped mouse path");
-                check(NovaRendering.scrollZoom(2) && NovaRendering.fov(80)==(float)(80*26/base),"LiquidBounce wheel uses rounded additive angle changes and exact zero-duration target");
-                setting("zoom","scroll",false);check(!NovaRendering.scrollZoom(1),"LiquidBounce scroll switch yields wheel to vanilla");
+                check(!NovaRendering.scrollZoom(2) && NovaRendering.scrollHotbarZoom(2) && NovaRendering.fov(80)==(float)(80*26/base),"LiquidBounce wheel uses rounded additive angle changes and exact zero-duration target");
+                setting("zoom","scroll",false);check(!NovaRendering.scrollHotbarZoom(1),"LiquidBounce scroll switch yields wheel to vanilla");
                 setting("zoom","scroll",true);setting("zoom","duration-factor",2d);modules().disable("zoom");
                 check(NovaRendering.fov(80)<80 && !NovaRendering.scopedZoom(),"LiquidBounce disable animates FOV but releases scoped mouse immediately");
             });
