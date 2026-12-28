@@ -99,6 +99,11 @@
         "sha": "07b8cde4236d00a0bbe1f2cd0b3bc02a67553885",
         "run": 52303152810,
         "result": "FAILURE: source and all10JVM suites PASS;26.2 production build/archive336 PASS.26.3 compilation rejected shared GLFW import (SDL target). Physical-right poll moved into existing target-specific PlatformKeys; runtime/distribution skipped, not evidence."
+      },
+      {
+        "sha": "19113c5da0d7d2eb61da49af4a263a492f2dbba5",
+        "run": 52303698087,
+        "result": "FAILURE: both production builds/archive336 and both138screen no-world runtimes PASS. World test compilation caught nonexistent ClientLevel.nextLocalEntityId (external API hint) and protected PlayerList.save. Fixture now uses collision-checked disposable negative IDs and public vanilla saveAll, with explicit fixture chunk load; no production guard weakening. Core/distribution/native skipped."
       }
     ]
   },

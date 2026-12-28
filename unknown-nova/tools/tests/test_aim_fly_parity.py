@@ -47,7 +47,7 @@ class AimFlyParity(unittest.TestCase):
         profile=(ROOT/'unknown-nova/core/src/test/java/dev/unknownnova/core/ProfileContracts.java').read_text();self.assertIn('aimFlyUpgrade(temp);',profile)
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text();self.assertIn('testAimFlyNoWorld(client)',native);self.assertIn('UNKNOWN_NOVA_AIM_FLY_SCREEN_PASS',native)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
-        for token in ['testFullAimAssist();','testFullFly();','UNKNOWN_NOVA_AIM_WORLD_PASS','UNKNOWN_NOVA_FLY_WORLD_PASS','server.getPlayerList().save(p)','actual disconnect clears aim and fly sessions']:self.assertIn(token,world)
+        for token in ['testFullAimAssist();','testFullFly();','UNKNOWN_NOVA_AIM_WORLD_PASS','UNKNOWN_NOVA_FLY_WORLD_PASS','server.getPlayerList().saveAll()','actual disconnect clears aim and fly sessions']:self.assertIn(token,world)
         self.assertNotIn('aim-assist',(JAVA/'HudLayoutScreen.java').read_text())
         self.assertNotIn('"fly"',(JAVA/'HudLayoutScreen.java').read_text())
 if __name__=='__main__':unittest.main()
