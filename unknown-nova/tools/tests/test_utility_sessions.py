@@ -23,7 +23,7 @@ class UtilitySessionContracts(unittest.TestCase):
         keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',(CORE/'main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text().split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),222)
         work=json.loads((ROOT/'provenance/module-worklist.json').read_text());self.assertEqual(len(work['implemented_canonical_ids']),54)
         verify=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text()
-        for token in ['MAX_ENTRIES=350','UtilitySessions.class','UtilityToolsScreen.class']:self.assertIn(token,verify)
+        for token in ['MAX_ENTRIES=351','UtilitySessions.class','UtilityToolsScreen.class']:self.assertIn(token,verify)
     def test_executable_core_native_and_world_fixtures_are_invoked(self):
         core=(CORE/'test/java/dev/unknownnova/core/CombinedContracts.java').read_text();self.assertIn('utilitySessionTools();',core.split('public static void main(',1)[1])
         for token in ['trial<2000','for(int mask=0;mask<128','Long.MIN_VALUE,Long.MAX_VALUE','capture.apply()','clearing.apply()','threadReview.apply()','laps.entries().getFirst().number()==13']:self.assertIn(token,core)

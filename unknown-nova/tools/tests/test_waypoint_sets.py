@@ -29,6 +29,6 @@ class WaypointSetContracts(unittest.TestCase):
         keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),222)
         work=json.loads((ROOT/'provenance/module-worklist.json').read_text());self.assertEqual(len(work['implemented_canonical_ids']),54)
         text=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text()
-        for token in ['MAX_ENTRIES=350','WaypointSetAnalysis.class','WaypointSetScreen.class']:self.assertIn(token,text)
+        for token in ['MAX_ENTRIES=351','WaypointSetAnalysis.class','WaypointSetScreen.class']:self.assertIn(token,text)
         self.assertIn('MAX_CARDS=36',(CORE/'main/java/dev/unknownnova/core/features/combined/HudLayoutTools.java').read_text())
 if __name__=='__main__':unittest.main()

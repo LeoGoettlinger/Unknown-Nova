@@ -15,7 +15,7 @@ class CombatModules(unittest.TestCase):
             for forbidden in ['dev.donut.client','HudCards','HudElementRegistry','Serverbound','getServer()','sendCommand','setClipboard']:self.assertNotIn(forbidden,s)
     def test_triggerbot_all_gates_and_real_attack(self):
         s=(JAVA/'TriggerbotModule.java').read_text()
-        for token in ['MIN_ATTACK_GAP = 2','manualAttackSerial','nova$queuedClicks()','nova$missTime()','getAttackStrengthScale(0.5F)','player.raycastHitResult(1.0F,player)','targetReady = tick + reaction.value() + jitter()','chargeReady = tick + jitter()','player.getVehicle()','ArmorStand','isAttackable()','isInvisible()','isAlliedTo','isFriend(other.getGameProfile().name())','PIERCING_WEAPON','isItemEnabled','cannotAttackWithItem','ATTACK_RANGE','isWithinEntityInteractionRange','ClipContext.Block.COLLIDER','getItemBlockingWith()','BLOCKS_ATTACKS','bypassedBy()','resolveBlockedDamage','disableBlockingForSeconds()','client.gameMode.attack(player, target)','player.swing(','aim.preferTarget']:self.assertIn(token,s)
+        for token in ['MIN_ATTACK_GAP = 2','manualAttackSerial','nova$queuedClicks()','nova$missTime()','getAttackStrengthScale(0.5F)','player.raycastHitResult(1.0F,player)','targetReady = tick + reaction.value() + jitter()','chargeReady = tick + jitter()','player.getVehicle()','ArmorStand','isAttackable()','isInvisible()','isAlliedTo','isFriend(other.getGameProfile().name())','PIERCING_WEAPON','isItemEnabled','cannotAttackWithItem','ATTACK_RANGE','isWithinEntityInteractionRange','ClipContext.Block.COLLIDER','getItemBlockingWith()','BLOCKS_ATTACKS','bypassedBy()','resolveBlockedDamage','disableBlockingForSeconds()','client.gameMode.attack(player, target)','PlatformCombat.attackSwing(player)','aim.preferTarget']:self.assertIn(token,s)
     def test_anchor_complete_state_machine_and_geometry(self):
         s=(JAVA/'AnchorMacroModule.java').read_text()
         for token in ['WAIT_PLACE','WAIT_CHARGE','WAIT_GUARD','WAIT_CLEAR','NEXT_CYCLE','SWITCH_BACK','i < 5','lastUse == tick','currentSequence()','useItemOn(','CombatRules.confirmationTicks','pending.reported','pending.acknowledged && step != Step.WAIT_GUARD','ownedSlot','expectedSlot()','guardLook.matches(player)','pendingRestore','RESPAWN_ANCHOR_WORKS','Level.NETHER','getOffhandItem().is(Items.GLOWSTONE)','mode.value() == 1','cycles < 2','available > reserved','enabled && (step != Step.IDLE']:self.assertIn(token,s)
@@ -31,8 +31,8 @@ class CombatModules(unittest.TestCase):
             if hook.endswith('Mixin'):self.assertIn('require=1',s)
         self.assertIn('consumeUse((Minecraft)',(JAVA/'mixin/CombatActionsMixin.java').read_text())
     def test_exact_reviewed_boundary_and_combined_fixtures(self):
-        p=json.loads((ROOT/'provenance/combat-modules.json').read_text());self.assertEqual(len(p['reviewed_classfiles']),14)
-        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=350',verifier)
+        p=json.loads((ROOT/'provenance/combat-modules.json').read_text());self.assertEqual(len(p['reviewed_classfiles']),15)
+        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=351',verifier)
         for name in p['reviewed_classfiles']:self.assertIn(name,verifier)
         profile=(ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text();keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),222);self.assertEqual(len(set(keys)),222)
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text();self.assertIn('testCombatNoWorld(client)',native)

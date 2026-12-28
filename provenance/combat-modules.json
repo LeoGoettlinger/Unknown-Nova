@@ -139,10 +139,18 @@
     "dev/unknownnova/fabric/mixin/CombatInputAccessor.class",
     "dev/unknownnova/fabric/mixin/CombatPredictionAccessor.class",
     "dev/unknownnova/fabric/mixin/CombatActionsMixin.class",
-    "dev/unknownnova/fabric/mixin/CombatPacketMixin.class"
+    "dev/unknownnova/fabric/mixin/CombatPacketMixin.class",
+    "dev/unknownnova/fabric/PlatformCombat.class"
   ],
   "validation": {
-    "state": "implementation and six substantive feature areas complete before combined checking; runtime pending"
+    "state": "implementation and six substantive feature areas complete before combined checking; runtime pending",
+    "attempts": [
+      {
+        "sha": "a28678491811b635437d4fce16071eb1e85c35b8",
+        "run": 52315413472,
+        "result": "source and all10JVM suites PASS; both production compile failures identified removed screen field / damage bypass holder-set, plus26.3 split swing/animation protocol. Adapted current screen and holder membership; explicit per-version Vanilla swing adapter. No gameplay or build-pass claim."
+      }
+    ]
   },
   "limits": [
     "AutoBuilder, SpectreBuilder and CrystalAura automation do not exist in Nova; their busy call sites remain conditional. Shared named friend filtering is implemented independently, not omitted.",
