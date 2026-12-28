@@ -80,7 +80,7 @@ switch-back delay2(0–10), jitter0(0–3).
 accessors: queued clicks, miss cooldown, prediction handler. Required injections:
 actual Use/manual attack and applied single/section block updates/acknowledgements.
 
-Reviewed expected archive growth:336+15 combat classfiles=351 (including one target-specific Vanilla swing adapter), no new assets/namespace.
+Reviewed expected archive growth:336+14 combat classfiles=350 (including one target-specific Vanilla swing adapter; no synthetic enum-switch class emitted), no new assets/namespace.
 The finite cap and required files remain strict; actual build validation is pending.
 
 ## Limits

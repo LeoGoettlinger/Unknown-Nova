@@ -132,7 +132,6 @@
     "dev/unknownnova/fabric/AnchorMacroModule$Step.class",
     "dev/unknownnova/fabric/AnchorMacroModule$Pending.class",
     "dev/unknownnova/fabric/AnchorMacroModule$Look.class",
-    "dev/unknownnova/fabric/AnchorMacroModule$1.class",
     "dev/unknownnova/fabric/AnchorGuard.class",
     "dev/unknownnova/fabric/AnchorGuard$Spot.class",
     "dev/unknownnova/fabric/mixin/CombatKeyAccessor.class",
@@ -149,6 +148,11 @@
         "sha": "a28678491811b635437d4fce16071eb1e85c35b8",
         "run": 52315413472,
         "result": "source and all10JVM suites PASS; both production compile failures identified removed screen field / damage bypass holder-set, plus26.3 split swing/animation protocol. Adapted current screen and holder membership; explicit per-version Vanilla swing adapter. No gameplay or build-pass claim."
+      },
+      {
+        "sha": "214ff51c532f41a922b4fcd2c09b4843ab104a3a",
+        "run": 52316524795,
+        "result": "Both production targets compile. JAR verifier identified predicted AnchorMacroModule$1.class is not emitted by Java25 enum switches; removed phantom requirement and reduced exact budget by one, not relaxed boundary. Runtime still pending."
       }
     ]
   },
