@@ -28,7 +28,7 @@ class ModuleParityAudit(unittest.TestCase):
         source=(JAVA/'VisualModules.java').read_text()
         for token in ['VisualRules.ramp(','levelExtractor.allChanged()','publishedMode==2','publishedMode==1||publishedMode==4','?420:1337','potion.close()','mode.value()!=publishedMode','worldChanged()']:self.assertIn(token,source)
         lease=(JAVA/'NightVisionLease.java').read_text()
-        for token in ['new MobEffectInstance(effect)','effect!=owned','originalAt','player.tickCount','player.removeEffect(MobEffects.NIGHT_VISION)','player.addEffect(restore)','stillOwned(player.getEffect']:self.assertIn(token,lease)
+        for token in ['new MobEffectInstance(effect)','effect!=owned','originalAt','player.tickCount','player.removeEffect(MobEffects.NIGHT_VISION)','player.addEffect(restore)','stillOwned(player.getEffect','effect.getAmplifier()==lastAmplifier','effect.isAmbient()==lastAmbient','effect.showIcon()==lastIcon']:self.assertIn(token,lease)
         self.assertNotIn('getServer()',lease);self.assertNotIn('.gamma().set',source)
         config=json.loads((ROOT/'unknown-nova/fabric/src/main/resources/nova-client.mixins.json').read_text())
         for name in ['FullbrightLuminanceMixin','FullbrightEntityMixin','FullbrightEffectAccessor']:

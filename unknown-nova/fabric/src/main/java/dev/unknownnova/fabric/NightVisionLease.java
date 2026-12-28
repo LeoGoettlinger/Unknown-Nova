@@ -11,7 +11,8 @@ import net.minecraft.world.effect.MobEffects;
 final class NightVisionLease {
     private LocalPlayer player;
     private MobEffectInstance original,owned;
-    private int originalAt,lastAt,lastDuration;
+    private int originalAt,lastAt,lastDuration,lastAmplifier;
+    private boolean lastAmbient,lastVisible,lastIcon;
     void tick(LocalPlayer current,int duration){
         if(current!=player){close();player=current;}
         if(player==null)return;
@@ -26,9 +27,11 @@ final class NightVisionLease {
     private boolean stillOwned(MobEffectInstance effect){
         if(effect!=owned)return false;
         int expected=lastDuration-Math.max(0,player.tickCount-lastAt);
-        return effect!=null&&Math.abs(effect.getDuration()-expected)<=1;
+        return effect!=null&&Math.abs(effect.getDuration()-expected)<=1&&effect.getAmplifier()==lastAmplifier
+            &&effect.isAmbient()==lastAmbient&&effect.isVisible()==lastVisible&&effect.showIcon()==lastIcon;
     }
-    private void remember(MobEffectInstance effect){if(effect==owned&&effect!=null){lastDuration=effect.getDuration();lastAt=player.tickCount;}}
+    private void remember(MobEffectInstance effect){if(effect==owned&&effect!=null){lastDuration=effect.getDuration();lastAt=player.tickCount;lastAmplifier=effect.getAmplifier();
+        lastAmbient=effect.isAmbient();lastVisible=effect.isVisible();lastIcon=effect.showIcon();}}
     void close(){
         if(player!=null&&owned!=null&&stillOwned(player.getEffect(MobEffects.NIGHT_VISION))){
             player.removeEffect(MobEffects.NIGHT_VISION);
