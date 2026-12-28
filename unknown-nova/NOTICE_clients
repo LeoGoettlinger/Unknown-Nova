@@ -137,3 +137,14 @@ screen-open adapters are own current-version glue. No saved option mutation or
 donor module framework. Exact source fingerprints and remaining limits are in
 provenance/zoom-respawn-expansion.json and ZOOM-RESPAWN-PARITY.md. Earlier subset
 paragraphs describe their historical batch, not the subsequently expanded scope.
+
+Auto Tool selection expansion (2026-12-05):
+Meteor Development AutoTool.java / Utils.java / Xray ore families (GPLv3) and
+CCBlueX ModuleAutoTool.kt / InventoryUtils.kt / ItemSlot.kt / ItemExtensions.kt
+(GPLv3-or-later) behavior adapted into own Java ToolRules/ToolTiming and the
+existing canonical UtilityModules.AutoTool. Source copyrights/licenses above
+remain applicable. Enchantment preference, bounded lists, timing and anti-break
+use own current-version glue; no donor inventory/rotation/framework is embedded.
+Required ToolMiningMixin gates actual first/continued mining, not synthetic keys.
+Exact fingerprints, deliberate differences and remaining integrations:
+provenance/auto-tool-expansion.json and AUTO-TOOL-PARITY.md.

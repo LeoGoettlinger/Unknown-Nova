@@ -15,6 +15,8 @@ public final class NovaRendering {
     public static boolean scopedZoom(){return ViewModules.scopedZoom();}
     public static boolean hideZoomHud(){return ViewModules.hideZoomHud();}
     public static boolean hideZoomHands(){return ViewModules.hideZoomHands();}
+    public static boolean protectMining(net.minecraft.core.BlockPos pos){return UtilityModules.protectMining(pos);}
+    public static void noteToolCombat(){UtilityModules.noteToolCombat();}
     public static boolean respawnScreen(net.minecraft.client.gui.screens.Screen screen){return UtilityModules.respawnScreen(screen);}
     public static int luminance(net.minecraft.world.level.LightLayer layer,int value){return VisualModules.luminance(layer,value);}
     public static float gamma(float vanilla) { return VisualModules.gamma(vanilla); }

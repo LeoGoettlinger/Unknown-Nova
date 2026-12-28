@@ -40,7 +40,7 @@ class UtilityModuleContracts(unittest.TestCase):
         for token in ['Minecraft','Files.','Socket','currentTimeMillis']:
             self.assertNotIn(token,rules)
         mixins=json.loads((ROOT/'unknown-nova/fabric/src/main/resources/nova-client.mixins.json').read_text())
-        self.assertEqual(len([n for n in mixins['client'] if not n.startswith(('Freecam','AimAssist','Fly','Combat','Fullbright','ZoomHud','RespawnScreen'))]),7)
+        self.assertEqual(len([n for n in mixins['client'] if not n.startswith(('Freecam','AimAssist','Fly','Combat','Fullbright','ZoomHud','RespawnScreen','ToolMining'))]),7)
     def test_extension_defaults_and_exact_allowlist(self):
         runtime=(JAVA/'UtilityHudModules.java').read_text()
         expected={'inventory-summary.slot-breakdown':False,'keystrokes.movement-state':False,'session-timer.count-menus':True,'session-timer.only-focused':False,'world-clock.cycle-details':False,'fps-hud.statistics':False,'connection-hud.warning-ms':0}
@@ -53,7 +53,7 @@ class UtilityModuleContracts(unittest.TestCase):
         metadata=json.loads((ROOT/'provenance/module-worklist.json').read_text())['utility_extensions']
         self.assertEqual(metadata['known_additive_fields'],59)
         self.assertEqual(set(metadata['new_profile_fields']),{'setting.'+k for k in expected})
-        self.assertEqual(len(re.findall(r'"(?:setting|favorite)\.[^"]+"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0])),247)
+        self.assertEqual(len(re.findall(r'"(?:setting|favorite)\.[^"]+"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0])),266)
     def test_bounded_report_statistics_and_observation_only_adapters(self):
         runtime=(JAVA/'UtilityHudModules.java').read_text()
         rules=(ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/UtilityHudRules.java').read_text()

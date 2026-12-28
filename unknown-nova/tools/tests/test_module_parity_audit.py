@@ -36,7 +36,7 @@ class ModuleParityAudit(unittest.TestCase):
         self.assertIn('lambda$static$0',(JAVA/'mixin/FullbrightLuminanceMixin.java').read_text());self.assertIn('getSkyLightLevel',(JAVA/'mixin/FullbrightEntityMixin.java').read_text())
     def test_packaging_and_executable_fixture_boundaries(self):
         audit=json.loads((ROOT/'provenance/module-parity-audit.json').read_text());self.assertEqual(len(audit['reviewed_classfiles']),8)
-        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=361',verifier)
+        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=364',verifier)
         for name in audit['reviewed_classfiles']:self.assertIn(name,verifier)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeParity.java').read_text()
         for token in ['hurtServer(','displaced items conserved','carried cursor blocks','manual slot supersedes','server replacement','UNKNOWN_NOVA_TOTEM_PARITY_WORLD_PASS','UNKNOWN_NOVA_FULLBRIGHT_PARITY_WORLD_PASS']:self.assertIn(token.lower(),world.lower())

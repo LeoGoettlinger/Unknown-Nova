@@ -129,6 +129,36 @@ public final class FoundationSmoke implements ClientModInitializer {
             System.out.println("UNKNOWN_NOVA_PROGRESS_APPEARANCE_SCREEN_PASS: native bounded numeric controls, named palette cycle, preview/return, shared live geometry at50/100/200 percent and both editor scale-ABA cancellation; synthetic input/software extraction, not physical input/DPI/pixel approval");
         }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
     }
+    private void testAutoToolNoWorld(net.minecraft.client.Minecraft client){
+        stage="auto-tool-donor-controls";byte[] initial=nova.profileFeatures().snapshot();var extra=new java.util.HashSet<String>();
+        var definition=modules.definitions().stream().filter(d->d.id().equals("auto-tool")).findFirst().orElseThrow();
+        if(definition.settings().size()!=22)throw new IllegalStateException("Missing Auto Tool settings");
+        try{
+            for(var option:definition.settings()){
+                var controls=ModuleSettingsScreen.reveal(workspace,modules,definition,option.id(),null,null);client.gui.setScreen(controls);controls.resize(320,240);Object old=option.value();
+                if(old instanceof Boolean || !option.choices().isEmpty()){
+                    var button=controls.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getMessage().getString().startsWith(option.title()+": ")).findFirst().orElseThrow();
+                    for(int n=0;n<(old instanceof Boolean?2:option.choices().size());n++)button.onPress(pointer(0,0,0));
+                }else{
+                    var field=controls.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).filter(f->f.getMessage().getString().equals(option.title())).findFirst().orElseThrow();
+                    var button=controls.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getY()==field.getY()&&b.getMessage().getString().equals("Setzen")).findFirst().orElseThrow();
+                    for(String bad:old instanceof String?List.of("stone","#minecraft:logs","minecraft:stone;kill"):List.of("NaN","-1","2000000")){field.setValue(bad);button.onPress(pointer(0,0,0));if(!old.equals(option.value()))throw new IllegalStateException("Invalid tool setting accepted");}
+                    String valid=old instanceof String?" minecraft:stone, minecraft:stone ":old instanceof Double?Double.toString(((Number)old).doubleValue()+1):Integer.toString(((Number)old).intValue()+1);
+                    field.setValue(valid);button.onPress(pointer(0,0,0));
+                    Object expected=old instanceof String?"minecraft:stone":old instanceof Double?(Object)Double.valueOf(valid):(Object)Integer.valueOf(valid);
+                    if(!expected.equals(option.value()))throw new IllegalStateException("Auto Tool native setter ignored");
+                    field.setValue(old.toString());button.onPress(pointer(0,0,0));
+                }
+                if(!old.equals(option.value()))throw new IllegalStateException("Auto Tool control did not restore");
+                if(!List.of("switch-back","minimum-durability","creative").contains(option.id()))extra.add("setting.auto-tool."+option.id());
+            }
+            var legacy=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));extra.forEach(legacy::remove);String text=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(legacy),java.nio.charset.StandardCharsets.US_ASCII);
+            try{nova.profileFeatures().prepareImport(text);throw new IllegalStateException("Implicit tool upgrade");}catch(IllegalArgumentException expected){}
+            if(extra.size()!=19 || nova.profileFeatures().prepareUpgrade(text).additions().size()!=19 || !java.util.Arrays.equals(initial,nova.profileFeatures().snapshot()))throw new IllegalStateException("Tool upgrade changed live state");
+            for(int model=0;model<4;model++){setSetting("auto-tool","selection-mode",model);modules.enable("auto-tool");modules.tick();if(NovaRendering.protectMining(net.minecraft.core.BlockPos.ZERO))throw new IllegalStateException("No-world mining protection leaked");modules.disable("auto-tool");}
+            System.out.println("UNKNOWN_NOVA_AUTOTOOL_SCREEN_PASS: all22 actual native controls at320x240, canonical resource-ID lists, strict19-field upgrade and all four no-world model lifecycles; synthetic controls, not physical input proof");
+        }finally{modules.disable("auto-tool");nova.profileFeatures().apply(initial);}
+    }
     private void testZoomRespawnNoWorld(net.minecraft.client.Minecraft client){
         stage="zoom-respawn-union-controls";byte[] initial=nova.profileFeatures().snapshot();var extra=new java.util.HashSet<String>();
         for(String id:List.of("zoom","auto-respawn")){
@@ -1257,7 +1287,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                 }else if(phase==135||phase==136){
                     if(phase==135)testAimFlyNoWorld(client);String id=phase==135?"aim-assist":"fly";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
                 }else if(phase==137||phase==138){
-                    if(phase==137){testZoomRespawnNoWorld(client);testExpandedParityNoWorld(client);testCombatNoWorld(client);}String id=phase==137?"anchor-macro":"triggerbot";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
+                    if(phase==137){testAutoToolNoWorld(client);testZoomRespawnNoWorld(client);testExpandedParityNoWorld(client);testCombatNoWorld(client);}String id=phase==137?"anchor-macro":"triggerbot";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
                 }else{
                     if(soundHistoryLifetime!=null){nova.soundFeatures().clearHistory();setSetting("sound-detector","lifetime-seconds",soundHistoryLifetime);soundHistoryLifetime=null;}
                     nova.waypointFeatures().book().clear();

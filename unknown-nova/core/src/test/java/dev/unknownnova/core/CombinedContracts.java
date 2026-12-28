@@ -349,7 +349,40 @@ public final class CombinedContracts {
         rejects(()->dev.unknownnova.core.features.combined.CombatRules.critAllows(3,true,true,0,0));
         for(int latency:new int[]{Integer.MIN_VALUE,-100,0,24,25,100,699,700,10000,Integer.MAX_VALUE})check(dev.unknownnova.core.features.combined.CombatRules.confirmationTicks(latency)==Math.clamp(12+latency/25,12,40));
     }
+    private static void autoToolUnion(){
+        check(dev.unknownnova.core.features.combined.ToolRules.cleanIds(" minecraft:diamond_pickaxe, minecraft:iron_pickaxe minecraft:diamond_pickaxe ").equals("minecraft:diamond_pickaxe, minecraft:iron_pickaxe"));
+        check(dev.unknownnova.core.features.combined.ToolRules.cleanIds(" ").isEmpty());
+        for(String text:List.of("diamond_pickaxe","Minecraft:stone","#minecraft:logs","minecraft:stone;kill","minecraft:stone\n/kill"))try{dev.unknownnova.core.features.combined.ToolRules.cleanIds(text);throw new AssertionError("Accepted resource list");}catch(IllegalArgumentException expected){checks++;}
+        for(int mode=0;mode<2;mode++)for(boolean member:new boolean[]{false,true}){
+            check(dev.unknownnova.core.features.combined.ToolRules.allows(mode,member)==(mode==1?member:!member));
+            for(boolean enabled:new boolean[]{false,true})for(int silk=0;silk<2;silk++)check(dev.unknownnova.core.features.combined.ToolRules.silkAllows(enabled,member,mode,silk)==(!enabled||!member||(mode==1)==(silk>0)));
+        }
+        for(int max:new int[]{1,59,250,1561,2031,Integer.MAX_VALUE})for(int percent=1;percent<=100;percent++)for(int damage:new int[]{0,max/2,max-1,max}){
+            boolean expected=damage>=max || max-(long)damage<(long)max*percent/100;
+            check(dev.unknownnova.core.features.combined.ToolRules.protectedTool(true,true,damage,max,percent)==expected);
+            check(!dev.unknownnova.core.features.combined.ToolRules.protectedTool(false,true,damage,max,percent));
+            check(!dev.unknownnova.core.features.combined.ToolRules.protectedTool(true,false,damage,max,percent));
+        }
+        check(dev.unknownnova.core.features.combined.ToolRules.meteor(8,true,true,false,3,5,1,3,1,1)==8012);
+        check(dev.unknownnova.core.features.combined.ToolRules.meteor(8,true,true,false,3,5,1,3,1,2)==8010);
+        check(dev.unknownnova.core.features.combined.ToolRules.meteor(8,false,true,false,0,0,0,0,0,0)<0);
+        check(dev.unknownnova.core.features.combined.ToolRules.meteor(8,true,false,false,0,0,0,0,0,0)<0);
+        check(dev.unknownnova.core.features.combined.ToolRules.meteor(8,true,false,true,0,0,0,0,0,0)==8000);
+        for(int efficiency:new int[]{0,1,2,5,255,Integer.MAX_VALUE})for(double speed:new double[]{1,2,6,8,9}){
+            check(dev.unknownnova.core.features.combined.ToolRules.liquid(speed,efficiency,false,true,0,100)==speed+(speed>1&&efficiency>0?Math.min(1024,(double)efficiency*efficiency+1):0));
+            check(dev.unknownnova.core.features.combined.ToolRules.liquid(speed,efficiency,false,true,98,100)<0);
+            check(dev.unknownnova.core.features.combined.ToolRules.liquid(speed,efficiency,true,true,99,100)>=speed);
+        }
+        var timing=new dev.unknownnova.core.features.combined.ToolTiming();
+        check(!timing.ready("A",0,3));check(!timing.ready("A",0,3));check(!timing.ready("A",2,3));check(timing.ready("A",3,3));
+        check(!timing.ready("B",3,3));check(!timing.ready("B",5,3));check(timing.ready("B",6,3));
+        timing.active(6);check(!timing.returnReady(7,5));check(!timing.returnReady(10,5));check(timing.returnReady(11,5));
+        timing.interrupt();check(!timing.ready("B",8,3));check(!timing.ready("B",1,3));check(timing.ready("B",4,3));
+        timing.reset();check(timing.returnReady(4,100));check(timing.ready("C",4,0));check(!timing.ready(null,4,0));
+        for(int bad:new int[]{-1,101})try{timing.ready("A",0,bad);throw new AssertionError("Accepted tool delay");}catch(IllegalArgumentException expected){checks++;}
+    }
     public static void main(String[] args)throws Exception {
+        autoToolUnion();
         combatRules();aimAssist();respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();utilitySessionTools();itemHudRules();survivalHudRules();freecamMotion();adventureRules();adventureTools();fieldRules();fieldSessions();
         for(int mask=0;mask<16;mask++)for(var kind:FeatureRules.EntityKind.values())for(boolean empty:new boolean[]{false,true}){
             boolean players=(mask&1)!=0,mobs=(mask&2)!=0,items=(mask&4)!=0,tnt=(mask&8)!=0;

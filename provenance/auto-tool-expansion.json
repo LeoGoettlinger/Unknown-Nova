@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "status": "implemented-validation-pending",
+  "all_three_clients_complete": false,
+  "module": "auto-tool",
+  "new_profile_fields": [
+    "setting.auto-tool.selection-mode",
+    "setting.auto-tool.static-slot",
+    "setting.auto-tool.enchant-preference",
+    "setting.auto-tool.silk-touch-ender-chest",
+    "setting.auto-tool.fortune-ores-crops",
+    "setting.auto-tool.anti-break",
+    "setting.auto-tool.ignore-durability",
+    "setting.auto-tool.anti-break-percent",
+    "setting.auto-tool.switch-delay",
+    "setting.auto-tool.switch-back-delay",
+    "setting.auto-tool.item-list-mode",
+    "setting.auto-tool.block-list-mode",
+    "setting.auto-tool.item-list",
+    "setting.auto-tool.block-list",
+    "setting.auto-tool.silk-handler",
+    "setting.auto-tool.silk-list-mode",
+    "setting.auto-tool.silk-blocks",
+    "setting.auto-tool.require-sneaking",
+    "setting.auto-tool.not-during-combat"
+  ],
+  "additive_keys": 266,
+  "required_mixins": 27,
+  "archive_cap": 364,
+  "reference_files": [
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/AutoTool.java",
+      "sha256": "01bf55785d51d6e5c340c53531753a58c8eeabad8abddbb1ffcf49de0888894d"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/utils/Utils.java",
+      "sha256": "809713f6ee8be303034d13de842dbfffc36016dd7e27bead22ef74de6ef10438"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/Xray.java",
+      "sha256": "fe5785178000858f2c9b81b72d5667ded6d3bc638cf0f6d32849f4b95735bd0f"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleAutoTool.kt",
+      "sha256": "3230916a0a9ca5011decc2c90ae7372cdf6195acaf97f5d4cd0fb90be171879a"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/utils/inventory/InventoryUtils.kt",
+      "sha256": "8d3c1b080da365b9ff9c0dac3eac1a419f26afbf4bc2288243aeb436a6a9bc73"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/utils/inventory/ItemSlot.kt",
+      "sha256": "b4bf08c7317326a319ec0f96173a5c37e131419eba67a01059444264299b65c6"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/utils/item/ItemExtensions.kt",
+      "sha256": "457ab150c7a9dc86ede026ca4b910ea75ae655cc4182dbb8266b8edb21a0420d"
+    }
+  ],
+  "reviewed_classfiles": [
+    "dev/unknownnova/core/features/combined/ToolRules.class",
+    "dev/unknownnova/core/features/combined/ToolTiming.class",
+    "dev/unknownnova/fabric/mixin/ToolMiningMixin.class"
+  ],
+  "limits": [
+    "LiquidBounce inventory consideration/AnchoredHotbarSwapController and InventoryConstraints not migrated",
+    "SilentHotbar server-only selection not implemented: visible vanilla hotbar selection remains explicit",
+    "RequireNearBed / BedBlockTracker and Meteor InfinityMiner integration not migrated",
+    "Registry-ID filters bounded24 entries/640 chars, delays bounded100 ticks; only loaded reachable targets",
+    "Combat pause uses40 observed local ticks after outgoing entity attack or received hurt, not full donor CombatManager",
+    "Enchantment/ore policies filter candidates; unavailable mandatory enchantment does not promise mining cancellation. Only explicit anti-break cancels actions."
+  ],
+  "evidence": {}
+}

@@ -30,7 +30,7 @@ class ZoomRespawnUnion(unittest.TestCase):
         for token in ['NovaRendering.scrollZoom(vertical)','NovaRendering.scrollHotbarZoom(wheel)','@Local(name="wheel") int wheel','@Local(argsOnly=true,ordinal=1)','NovaRendering.zoomMouseScale()','NovaRendering.zoomSmoothCamera(original)','NovaRendering.scopedZoom()','FreecamModule.turn(player,dx*scale,dy*scale)']:self.assertIn(token,mouse)
         self.assertIn('NovaRendering.hideZoomHands()',(BASE/'mixin/FreecamHandMixin.java').read_text())
         config=json.loads((ROOT/'unknown-nova/fabric/src/main/resources/nova-client.mixins.json').read_text())
-        for name in ['ZoomHudMixin','RespawnScreenMixin']:
+        for name in ['ZoomHudMixin','RespawnScreenMixin','ToolMiningMixin']:
             self.assertEqual(config['client'].count(name),1);source=(BASE/'mixin'/f'{name}.java').read_text();self.assertNotIn('require=0',source);self.assertIn('require=1',source)
     def test_fixtures_are_called_and_have_distinct_markers(self):
         view=(ROOT/'unknown-nova/core/src/test/java/dev/unknownnova/core/ViewContracts.java').read_text();self.assertIn('zoomUnion();',view.split('public static void main(',1)[1])

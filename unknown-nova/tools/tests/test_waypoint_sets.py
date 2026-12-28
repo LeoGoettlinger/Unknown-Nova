@@ -26,9 +26,9 @@ class WaypointSetContracts(unittest.TestCase):
         for token in ['testWaypointSets();','UNKNOWN_NOVA_WAYPOINT_SET_WORLD_PASS','set tool computes expected result via actual entry','set analysis never changes source/order/target','set hub rejects old snapshot after book ABA before tick','resized set analysis callback cannot open result','actual dimension replacement rejects captured set hub','six set tools preserve player/clipboard/profile']:self.assertIn(token,world)
     def test_counts_and_jar_boundary_preserved(self):
         profile=(CORE/'main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
-        keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),247)
+        keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),266)
         work=json.loads((ROOT/'provenance/module-worklist.json').read_text());self.assertEqual(len(work['implemented_canonical_ids']),54)
         text=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text()
-        for token in ['MAX_ENTRIES=361','WaypointSetAnalysis.class','WaypointSetScreen.class']:self.assertIn(token,text)
+        for token in ['MAX_ENTRIES=364','WaypointSetAnalysis.class','WaypointSetScreen.class']:self.assertIn(token,text)
         self.assertIn('MAX_CARDS=36',(CORE/'main/java/dev/unknownnova/core/features/combined/HudLayoutTools.java').read_text())
 if __name__=='__main__':unittest.main()

@@ -2277,3 +2277,15 @@ Kein neuer öffentlicher Release, bis neue unabhängige JARs, beide gewünschten
 - Still unfinished: every-source mode/setting union, Meteor Waypoints and LB
   NoFov integrations, remaining391unported/unmapped source entries and further
   existing partial-ID checklists. See ZOOM-RESPAWN-PARITY.md and source catalogue.
+
+### Existing-module continuation: Auto Tool
+- Six substantive areas implemented together before combined checks: selection
+  models, enchant scoring, required-enchantment candidate policies, item/block/
+  silk filters, per-block/quiet-return timing, real anti-break hooks/context gates.
+- Same canonical ID, legacy defaults retained;19 new fields/22 settings,266 total
+  additive keys,27 required mixins, finite archive cap364 (+3 support classes).
+- Native controls/profile/core and real enchanted-tool world fixtures included.
+  First234source run caught invalid broad damage selector in new fixture; corrected
+  to single-target selector. Hosted JVM/dual-target/native results pending.
+- Full LB inventory/silent-hotbar/near-bed and Meteor InfinityMiner integrations
+  remain explicitly absent, not represented by no-op settings or complete flags.

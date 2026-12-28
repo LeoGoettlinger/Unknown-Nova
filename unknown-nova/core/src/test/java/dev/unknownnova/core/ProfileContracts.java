@@ -27,6 +27,17 @@ public final class ProfileContracts {
             manager=new ProfileManager(registry,timers,favorites,new ProfileStore(root));
         }
     }
+    private static void autoToolUpgrade(Path root)throws Exception{
+        var registry=new ModuleRegistry();var timers=new ProgressTimerModule();registry.register(timers);
+        var options=List.<Setting<?>>of(Setting.choice("selection-mode","Mode",0,List.of("Legacy","Meteor","Dynamic","Static")),Setting.integer("static-slot","Slot",1,1,9),Setting.choice("enchant-preference","Preference",1,List.of("None","Fortune","Silk")),Setting.flag("silk-touch-ender-chest","Ender",true),Setting.flag("fortune-ores-crops","Fortune",false),Setting.flag("anti-break","Protect",false),Setting.flag("ignore-durability","Ignore",false),Setting.integer("anti-break-percent","Percent",10,1,100),Setting.integer("switch-delay","Delay",0,0,100),Setting.integer("switch-back-delay","Return",20,0,100),Setting.choice("item-list-mode","Items",0,List.of("Blacklist","Whitelist")),Setting.choice("block-list-mode","Blocks",0,List.of("Blacklist","Whitelist")),new Setting<String>("item-list","IDs","",v->v.equals(dev.unknownnova.core.features.combined.ToolRules.cleanIds(v))),new Setting<String>("block-list","Blocks","",v->v.equals(dev.unknownnova.core.features.combined.ToolRules.cleanIds(v))),Setting.flag("silk-handler","Silk",false),Setting.choice("silk-list-mode","Silk mode",1,List.of("Blacklist","Whitelist")),new Setting<String>("silk-blocks","Silk blocks","minecraft:ender_chest, minecraft:glowstone, minecraft:sea_lantern, minecraft:turtle_egg",v->v.equals(dev.unknownnova.core.features.combined.ToolRules.cleanIds(v))),Setting.flag("require-sneaking","Sneak",false),Setting.flag("not-during-combat","Combat",false));
+        registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("auto-tool","Tool","Tool",Category.PLAYER,options);}});
+        var manager=new ProfileManager(registry,timers,new RevisionSet<>(),new ProfileStore(root.resolve("auto-tool")));var before=manager.snapshot();var defaults=ProfileCodec.decode(before);var keys=options.stream().map(v->"setting.auto-tool."+v.id()).toList();
+        for(int i=0;i<=keys.size();i++){
+            var old=new TreeMap<>(defaults);if(i==keys.size())keys.forEach(old::remove);else old.remove(keys.get(i));var text=new String(ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);
+            rejects(()->manager.prepareImport(text));var review=manager.prepareUpgrade(text);check(review.additions().size()==(i==keys.size()?19:1));for(var addition:review.additions())check(addition.encodedDefault().equals(defaults.get(addition.key())));check(Arrays.equals(before,manager.snapshot()));
+        }
+        for(String invalid:List.of("i:4","i:-1","d:1.0")){var old=new TreeMap<>(defaults);old.put("setting.auto-tool.selection-mode",invalid);rejects(()->manager.apply(ProfileCodec.encode(old)));check(Arrays.equals(before,manager.snapshot()));}
+    }
     private static void zoomRespawnUpgrade(Path root)throws Exception{
         var registry=new ModuleRegistry();var timers=new ProgressTimerModule();registry.register(timers);
         var settings=List.<Setting<?>>of(Setting.choice("zoom-model","Model",0,List.of("Legacy","Meteor","LiquidBounce")),Setting.decimal("meteor-factor","Factor",6,1,1000000),Setting.decimal("target-fov","FOV",30,10,150),Setting.decimal("scroll-sensitivity","Sensitivity",1,0,100),Setting.decimal("scroll-speed","Speed",2,.5,8),Setting.decimal("duration-factor","Duration",2,0,10),Setting.flag("smooth","Smooth",true),Setting.flag("scroll","Scroll",true),Setting.flag("cinematic","Cinematic",false),Setting.flag("hide-hud","HUD",false),Setting.flag("show-hands","Hands",false),Setting.choice("easing","Easing",1,List.of("Linear","In","Out","InOut","ExpIn","ExpOut","None")));
@@ -454,7 +465,7 @@ public final class ProfileContracts {
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
-            totemFullbrightUpgrade(temp);combatUpgrade(temp);aimFlyUpgrade(temp);itemModuleUpgrade(temp);survivalModuleUpgrade(temp);zoomRespawnUpgrade(temp);freecamUpgrade(temp);
+            totemFullbrightUpgrade(temp);combatUpgrade(temp);aimFlyUpgrade(temp);itemModuleUpgrade(temp);survivalModuleUpgrade(temp);autoToolUpgrade(temp);zoomRespawnUpgrade(temp);freecamUpgrade(temp);
             fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);utilityExtensionUpgrade(temp);passiveDisplayUpgrade(temp);adventureModuleUpgrade(temp);adventureToolUpgrade(temp);fieldModuleUpgrade(temp);fieldSessionUpgrade(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));

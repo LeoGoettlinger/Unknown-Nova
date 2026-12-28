@@ -14,7 +14,7 @@ class FieldSessionContracts(unittest.TestCase):
         for token in ['.setDown(','.setItem(','.attack(','.useItem(','.send(','.setClipboard(','.getEntities(']:self.assertNotIn(token,s)
         data=json.loads((ROOT/'provenance/module-worklist.json').read_text());self.assertEqual(len(data['implemented_canonical_ids']),54)
         profile=(CORE/'main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text().split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]
-        keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',profile);self.assertEqual(len(keys),247);self.assertEqual(len(set(keys)),247)
+        keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',profile);self.assertEqual(len(keys),266);self.assertEqual(len(set(keys)),266)
         for id in IDS:self.assertIn('setting.'+id+'.session-summary',keys)
     def test_bounded_owner_thread_models_and_coherent_inventory(self):
         s=(CORE/'main/java/dev/unknownnova/core/features/combined/FieldSessions.java').read_text()
@@ -24,7 +24,7 @@ class FieldSessionContracts(unittest.TestCase):
         delta=(CORE/'main/java/dev/unknownnova/core/features/combined/FieldHudRules.java').read_text()
         self.assertIn('deltas=Map.copyOf(observed)',delta);self.assertIn('public Map<String,Long> deltas()',delta)
         self.assertIn('new TreeMap<>(changes.deltas()).entrySet()',(FABRIC/'FieldHudModules.java').read_text())
-        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=361',verifier)
+        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=364',verifier)
     def test_details_are_shared_frozen_read_only_not_export(self):
         settings=(FABRIC/'ModuleSettingsScreen.java').read_text();self.assertIn('FieldHudModules.forRegistry(registry)!=null',settings);self.assertIn('Sitzungsdaten ansehen',settings)
         review=(FABRIC/'ValueReviewScreen.java').read_text().split('static ValueReviewScreen fieldSession(',1)[1].split('static ValueReviewScreen hudPosition(',1)[0]

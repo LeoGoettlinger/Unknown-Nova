@@ -28,7 +28,8 @@
     "FullbrightEntityMixin",
     "FullbrightEffectAccessor",
     "ZoomHudMixin",
-    "RespawnScreenMixin"
+    "RespawnScreenMixin",
+    "ToolMiningMixin"
   ],
   "injectors": {
     "defaultRequire": 1

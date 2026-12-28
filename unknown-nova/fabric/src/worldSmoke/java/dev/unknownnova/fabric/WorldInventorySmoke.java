@@ -1039,6 +1039,55 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.runOnClient(client->{if(modules().state("auto-tool")==ModuleRegistry.State.ENABLED)modules().disable("auto-tool");});set("auto-tool","switch-back",true);
         }
     }
+    private void holdToolSlot(int slot){context.getInput().holdKey(options->options.keyAttack);context.waitFor(client->client.player.getInventory().getSelectedSlot()==slot);}
+    private void testAutoToolUnion(){
+        stage="auto-tool-donor-selection-and-pre-action-protection";
+        byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());
+        world.getServer().runCommand("setblock 0 201 2 minecraft:obsidian");world.getServer().runCommand("tp @a 0.5 200 0.5 0 0");
+        world.getServer().runOnServer(server->{
+            var player=server.getPlayerList().getPlayers().getFirst();var inv=player.getInventory();var ench=server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+            inv.setItem(0,new ItemStack(Items.BLAZE_ROD));
+            var fortune=new ItemStack(Items.DIAMOND_PICKAXE);fortune.enchant(ench.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE),3);inv.setItem(1,fortune);
+            var silk=new ItemStack(Items.DIAMOND_PICKAXE);silk.enchant(ench.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH),1);inv.setItem(2,silk);
+            var fast=new ItemStack(Items.DIAMOND_PICKAXE);fast.enchant(ench.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY),1);inv.setItem(3,fast);
+            var worn=new ItemStack(Items.NETHERITE_PICKAXE);worn.enchant(ench.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY),5);worn.setDamageValue(worn.getMaxDamage()-1);inv.setItem(4,worn);
+            inv.setItem(5,new ItemStack(Items.DIAMOND_PICKAXE));inv.setItem(6,new ItemStack(Items.IRON_PICKAXE));inv.setItem(7,new ItemStack(Items.SHEARS));inv.setItem(8,new ItemStack(Items.STICK));player.inventoryMenu.broadcastChanges();
+        });
+        context.waitFor(client->client.player.getInventory().getItem(1).getEnchantments().size()>0 && client.player.getInventory().getItem(4).is(Items.NETHERITE_PICKAXE));
+        context.runOnClient(client->{client.player.getInventory().setSelectedSlot(0);client.player.setYRot(0);client.player.setXRot(0);});
+        context.waitFor(client->client.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit && hit.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK && hit.getBlockPos().equals(new net.minecraft.core.BlockPos(0,201,2)));
+        try{
+            set("auto-tool","selection-mode",1);set("auto-tool","anti-break",true);set("auto-tool","switch-back-delay",0);enable("auto-tool");
+            holdToolSlot(1);context.runOnClient(client->check(client.player.getMainHandItem().getEnchantments().size()>0,"Meteor Fortune preference selects real received Fortune tool over equal-speed alternatives"));toolRelease(0);
+            set("auto-tool","enchant-preference",2);holdToolSlot(2);toolRelease(0);
+            set("auto-tool","enchant-preference",0);holdToolSlot(3);toolRelease(0);
+            set("auto-tool","selection-mode",2);holdToolSlot(3);toolRelease(0);
+            set("auto-tool","ignore-durability",true);set("auto-tool","anti-break",false);holdToolSlot(4);toolRelease(0);
+            set("auto-tool","ignore-durability",false);set("auto-tool","anti-break",true);
+            set("auto-tool","item-list-mode",1);set("auto-tool","item-list","minecraft:iron_pickaxe");holdToolSlot(6);toolRelease(0);
+            set("auto-tool","item-list-mode",0);set("auto-tool","item-list","");set("auto-tool","block-list","minecraft:obsidian");
+            context.getInput().holdKey(options->options.keyAttack);context.waitTicks(3);context.runOnClient(client->check(client.player.getInventory().getSelectedSlot()==0,"block blacklist leaves manual hotbar unchanged"));toolRelease(0);set("auto-tool","block-list","");
+            set("auto-tool","silk-handler",true);set("auto-tool","silk-blocks","minecraft:obsidian");holdToolSlot(2);toolRelease(0);
+            set("auto-tool","silk-list-mode",0);holdToolSlot(3);toolRelease(0);set("auto-tool","silk-handler",false);
+            set("auto-tool","selection-mode",3);set("auto-tool","static-slot",9);holdToolSlot(8);toolRelease(0);
+            set("auto-tool","selection-mode",2);set("auto-tool","switch-delay",10);set("auto-tool","switch-back-delay",5);
+            context.getInput().holdKey(options->options.keyAttack);context.waitTicks(2);context.runOnClient(client->check(client.player.getInventory().getSelectedSlot()==0,"per-block delay is not consumed by repeated tick/break-hook calls"));context.waitFor(client->client.player.getInventory().getSelectedSlot()==3);
+            context.getInput().releaseKey(options->options.keyAttack);context.waitTicks(2);context.runOnClient(client->check(client.player.getInventory().getSelectedSlot()==3,"quiet return cooldown retains owned tool before its deadline"));context.waitFor(client->client.player.getInventory().getSelectedSlot()==0);
+            set("auto-tool","switch-delay",0);set("auto-tool","switch-back-delay",10);holdToolSlot(3);context.getInput().releaseKey(options->options.keyAttack);context.runOnClient(client->client.player.getInventory().setSelectedSlot(8));context.waitTicks(12);
+            context.runOnClient(client->{check(client.player.getInventory().getSelectedSlot()==8,"manual selection during return cooldown prevents stale restoration");client.player.getInventory().setSelectedSlot(0);});set("auto-tool","switch-back-delay",0);
+            set("auto-tool","require-sneaking",true);context.getInput().holdKey(options->options.keyAttack);context.waitTicks(2);context.runOnClient(client->check(client.player.getInventory().getSelectedSlot()==0,"require-sneaking gate blocks unrequested selection"));context.getInput().holdKey(options->options.keyShift);context.waitFor(client->client.player.getInventory().getSelectedSlot()==3);toolRelease(0);context.getInput().releaseKey(options->options.keyShift);set("auto-tool","require-sneaking",false);
+            set("auto-tool","not-during-combat",true);world.getServer().runCommand("damage @a[limit=1] 1 minecraft:generic");context.waitFor(client->client.player.hurtTime>0);context.getInput().holdKey(options->options.keyAttack);context.waitTicks(2);context.runOnClient(client->check(client.player.getInventory().getSelectedSlot()==0,"real received hurt state starts combat pause without a fabricated combat flag"));toolRelease(0);set("auto-tool","not-during-combat",false);
+            world.getServer().runCommand("setblock 0 201 2 minecraft:ender_chest");context.waitFor(client->client.level.getBlockState(new net.minecraft.core.BlockPos(0,201,2)).is(net.minecraft.world.level.block.Blocks.ENDER_CHEST));set("auto-tool","selection-mode",1);holdToolSlot(2);toolRelease(0);
+            world.getServer().runCommand("setblock 0 201 2 minecraft:diamond_ore");context.waitFor(client->client.level.getBlockState(new net.minecraft.core.BlockPos(0,201,2)).is(net.minecraft.world.level.block.Blocks.DIAMOND_ORE));set("auto-tool","fortune-ores-crops",true);holdToolSlot(1);toolRelease(0);
+            world.getServer().runCommand("setblock 0 201 2 minecraft:obsidian");context.waitFor(client->client.level.getBlockState(new net.minecraft.core.BlockPos(0,201,2)).is(net.minecraft.world.level.block.Blocks.OBSIDIAN));set("auto-tool","selection-mode",3);set("auto-tool","static-slot",5);
+            holdToolSlot(4);int blocked=context.computeOnClient(client->nova.utilityFeatures().toolBlocks());
+            context.runOnClient(client->{var pos=new net.minecraft.core.BlockPos(0,201,2);check(!client.gameMode.startDestroyBlock(pos,net.minecraft.core.Direction.NORTH),"actual first-hit hook rejects protected worn tool");check(!client.gameMode.continueDestroyBlock(pos,net.minecraft.core.Direction.NORTH),"actual continued-mining hook rejects protected worn tool");check(client.options.keyAttack.isDown(),"anti-break never forges a released attack binding");check(nova.utilityFeatures().toolBlocks()>=blocked+2,"both required pre-action hooks actually executed");});toolRelease(0);
+            world.getServer().runOnServer(server->{var player=server.getPlayerList().getPlayers().getFirst();check(server.overworld().getBlockState(new net.minecraft.core.BlockPos(0,201,2)).is(net.minecraft.world.level.block.Blocks.OBSIDIAN),"authoritative block unchanged after denied mining");var worn=player.getInventory().getItem(4);check(worn.is(Items.NETHERITE_PICKAXE)&&worn.getDamageValue()==worn.getMaxDamage()-1,"authoritative protected tool retained with exact damage");});
+            System.out.println("UNKNOWN_NOVA_AUTOTOOL_UNION_WORLD_PASS: actual received enchanted tools, Meteor preferences and silk/Fortune gates, LiquidBounce enchanted speed/durability/static slot, item/block/silk filters, per-block delay and quiet return/manual priority, sneak/received-hurt gates and both actual pre-action protection hooks; no inventory/silent-hotbar/near-bed/external-server claim");
+        }finally{
+            context.getInput().releaseKey(options->options.keyAttack);context.getInput().releaseKey(options->options.keyShift);context.runOnClient(client->{modules().disable("auto-tool");nova.profileFeatures().apply(profile);client.player.getInventory().setSelectedSlot(0);});
+        }
+    }
     private void testRespawnHistoryTools(){
         stage="six-respawn-history-tools-real-attempts";var history=nova.utilityFeatures().respawns();
         byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());
@@ -2162,7 +2211,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     check(server.overworld().getBlockState(new net.minecraft.core.BlockPos(-1,200,0)).is(net.minecraft.world.level.block.Blocks.AMETHYST_CLUSTER),"scanner did not mine cluster");
                 });
                 System.out.println("UNKNOWN_NOVA_OBSERVATION_WORLD_PASS: actual received UUID/game-mode transitions and loaded budding/cluster blocks, bounded reads/disable cleanup; disposable integrated world, not hidden-player/geode/physical-input acceptance");
-                testUtilityTools();
+                testUtilityTools();testAutoToolUnion();
                 stage="raven-independent-telemetry-and-combined-entity-glow";
                 world.getServer().runCommand("summon minecraft:cow 2 200 0");
                 world.getServer().runCommand("summon minecraft:item 2 201 -2 {Item:{id:\"minecraft:diamond\",count:1},PickupDelay:32767s,NoGravity:1b}");

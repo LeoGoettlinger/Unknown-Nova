@@ -92,7 +92,7 @@ final class ModuleSettingsScreen extends Screen {
     @SuppressWarnings("unchecked") private static void setNumber(Setting<?> setting,String text) {
         if(setting.value() instanceof Double) ((Setting<Double>)setting).set(Double.parseDouble(text));
         else if(setting.value() instanceof Integer) ((Setting<Integer>)setting).set(Integer.parseInt(text));
-        else if(setting.value() instanceof String)((Setting<String>)setting).set(dev.unknownnova.core.features.combined.CombatRules.cleanFriends(text));
+        else if(setting.value() instanceof String)((Setting<String>)setting).set(setting.id().equals("friends")?dev.unknownnova.core.features.combined.CombatRules.cleanFriends(text):dev.unknownnova.core.features.combined.ToolRules.cleanIds(text));
         else throw new IllegalArgumentException("Unsupported setting");
     }
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mouseX,int mouseY,float delta) {
