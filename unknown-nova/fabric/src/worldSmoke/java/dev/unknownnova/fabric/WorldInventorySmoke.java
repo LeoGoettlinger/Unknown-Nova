@@ -1092,6 +1092,14 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.getInput().releaseKey(options->options.keyAttack);context.getInput().releaseKey(options->options.keyShift);context.runOnClient(client->{modules().disable("auto-tool");nova.profileFeatures().apply(profile);client.player.getInventory().setSelectedSlot(0);});
         }
     }
+    private void awaitToolInventory(java.util.function.Predicate<net.minecraft.world.entity.player.Inventory> expected,String message){
+        var matched=new java.util.concurrent.atomic.AtomicBoolean();var details=new java.util.concurrent.atomic.AtomicReference<String>();
+        for(int tick=0;tick<40;tick++){
+            world.getServer().runOnServer(server->{var inv=server.getPlayerList().getPlayers().getFirst().getInventory();matched.set(expected.test(inv));details.set("0="+inv.getItem(0)+" 8="+inv.getItem(8)+" 9="+inv.getItem(9)+" 10="+inv.getItem(10));});
+            if(matched.get())break;context.waitTicks(1);
+        }
+        check(matched.get(),message+"; authoritative observed "+details.get());
+    }
     private void inventoryToolFixture(boolean fullHotbar){
         context.getInput().releaseKey(options->options.keyAttack);
         context.runOnClient(client->{if(modules().state("auto-tool")==ModuleRegistry.State.ENABLED)modules().disable("auto-tool");client.player.getInventory().setSelectedSlot(0);client.player.setYRot(0);client.player.setXRot(0);});
@@ -1121,16 +1129,16 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             set("auto-tool","inventory-not-breaking",true);context.getInput().releaseKey(options->options.keyUp);world.getServer().runCommand("tp @a 0.5 200 0.5 0 0");context.waitTicks(2);set("auto-tool","inventory-no-movement",false);set("auto-tool","inventory-not-breaking",false);
             context.waitFor(client->client.player.getInventory().getSelectedSlot()==8 && client.player.getMainHandItem().is(Items.DIAMOND_PICKAXE));
             context.runOnClient(client->check(nova.utilityFeatures().toolInventoryAttempts()==initial+1 && client.player.getInventory().getItem(9).isEmpty(),"one real SWAP borrows the best tool into the first empty hotbar anchor"));
-            world.getServer().runOnServer(server->{var inv=server.getPlayerList().getPlayers().getFirst().getInventory();check(inv.getItem(8).is(Items.DIAMOND_PICKAXE)&&inv.getItem(9).isEmpty(),"authoritative server receives the first tool SWAP without fabricated stacks");});
+            awaitToolInventory(inv->inv.getItem(8).is(Items.DIAMOND_PICKAXE)&&inv.getItem(9).isEmpty(),"authoritative server receives the first tool SWAP without fabricated stacks");
             world.getServer().runCommand("setblock 0 201 2 minecraft:oak_log");
             context.waitFor(client->client.player.getInventory().getItem(8).is(Items.DIAMOND_AXE));context.getInput().releaseKey(options->options.keyAttack);
             context.waitTicks(2);context.runOnClient(client->check(client.player.getInventory().getItem(8).is(Items.DIAMOND_AXE),"quiet restoration delay keeps the second borrowed tool before its deadline"));
             context.waitFor(client->client.player.getInventory().getItem(8).isEmpty());
-            world.getServer().runOnServer(server->{var inv=server.getPlayerList().getPlayers().getFirst().getInventory();int picks=0,axes=0;for(int i=0;i<36;i++){if(inv.getItem(i).is(Items.DIAMOND_PICKAXE))picks+=inv.getItem(i).getCount();if(inv.getItem(i).is(Items.DIAMOND_AXE))axes+=inv.getItem(i).getCount();}check(inv.getItem(8).isEmpty()&&inv.getItem(9).is(Items.DIAMOND_AXE)&&inv.getItem(10).is(Items.DIAMOND_PICKAXE)&&picks==1&&axes==1,"first restore anchor survives chained tool switches; server multiset conserved without pretending all source slots return");});
+            awaitToolInventory(inv->{int picks=0,axes=0;for(int i=0;i<36;i++){if(inv.getItem(i).is(Items.DIAMOND_PICKAXE))picks+=inv.getItem(i).getCount();if(inv.getItem(i).is(Items.DIAMOND_AXE))axes+=inv.getItem(i).getCount();}return inv.getItem(8).isEmpty()&&inv.getItem(9).is(Items.DIAMOND_AXE)&&inv.getItem(10).is(Items.DIAMOND_PICKAXE)&&picks==1&&axes==1;},"first restore anchor survives chained tool switches; server multiset conserved without pretending all source slots return");
             inventoryToolFixture(true);enable("auto-tool");context.getInput().holdKey(options->options.keyAttack);context.waitFor(client->client.player.getMainHandItem().is(Items.DIAMOND_PICKAXE));
             context.runOnClient(client->check(client.player.getInventory().getSelectedSlot()==0&&client.player.getInventory().getItem(9).is(Items.BLAZE_ROD),"full hotbar borrows into the selected anchor and preserves its occupied original"));
             context.getInput().releaseKey(options->options.keyAttack);context.waitFor(client->client.player.getInventory().getItem(0).is(Items.BLAZE_ROD));
-            world.getServer().runOnServer(server->{var inv=server.getPlayerList().getPlayers().getFirst().getInventory();check(inv.getItem(0).is(Items.BLAZE_ROD)&&inv.getItem(9).is(Items.DIAMOND_PICKAXE),"occupied-anchor original is independently restored on the server");});
+            awaitToolInventory(inv->inv.getItem(0).is(Items.BLAZE_ROD)&&inv.getItem(9).is(Items.DIAMOND_PICKAXE),"occupied-anchor original is independently restored on the server");
             inventoryToolFixture(false);set("auto-tool","require-near-bed",true);set("auto-tool","bed-distance",3d);enable("auto-tool");int bedStart=context.computeOnClient(client->nova.utilityFeatures().toolInventoryAttempts());context.getInput().holdKey(options->options.keyAttack);context.waitTicks(3);
             context.runOnClient(client->{check(nova.utilityFeatures().toolInventoryAttempts()==bedStart,"no nearby bed means no inventory action");int reads=nova.utilityFeatures().toolBedReads();for(int i=0;i<1000;i++)NovaRendering.protectMining(new net.minecraft.core.BlockPos(0,201,2));check(nova.utilityFeatures().toolBedReads()==reads,"repeated actual mining bridges cannot multiply the per-tick bed-search budget");});
             world.getServer().runOnServer(server->{var level=server.overworld();net.minecraft.world.level.block.Block bed=null;for(var block:net.minecraft.core.registries.BuiltInRegistries.BLOCK)if(block instanceof net.minecraft.world.level.block.BedBlock){bed=block;break;}check(bed!=null,"actual target registry contains a bed block");var state=bed.defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING,net.minecraft.core.Direction.EAST);level.setBlock(new net.minecraft.core.BlockPos(1,200,1),state.setValue(net.minecraft.world.level.block.BedBlock.PART,net.minecraft.world.level.block.state.properties.BedPart.FOOT),2);level.setBlock(new net.minecraft.core.BlockPos(2,200,1),state.setValue(net.minecraft.world.level.block.BedBlock.PART,net.minecraft.world.level.block.state.properties.BedPart.HEAD),2);});
