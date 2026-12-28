@@ -1,3 +1,19 @@
+# Current scope: honest parity audit + Auto Totem / Fullbright expansion
+
+**Not every registered module is a full three-client port.** All54 IDs now have an
+explicit per-module status:30 original Nova instruments,17 partial/unreviewed donor
+adaptations,5 validated pinned-Donut checklists and2 expansions under validation.
+No module is certified as containing every feature from all three clients.
+
+This batch implements Donut's complete two-mode Auto Totem controller alongside
+conservative mode, and Fullbright fixed/ramped Gamma,420/1337 Potion and Vanilla
+block/sky/entity Luminance.12 added settings/profile keys (234 total), no new
+module IDs or HUD substitutes. Optional Sodium/Meteor GPU-white backend and broader
+Meteor/LiquidBounce totem policies remain explicitly unported, not silently complete.
+Local226 source checks PASS; JVM/native/world combined checks pending.
+[Per-module audit, exact features and limits](unknown-nova/MODULE-PARITY-AUDIT.md). Historical evidence below
+belongs to its documented revisions, not to this new batch.
+
 # Active batch: complete Triggerbot + Anchor Macro
 
 Actual pinned Donut controller/settings/support-hook ports, not HUD counters.

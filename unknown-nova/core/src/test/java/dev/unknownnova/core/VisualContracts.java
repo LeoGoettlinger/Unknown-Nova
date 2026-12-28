@@ -26,6 +26,12 @@ public final class VisualContracts {
         setting.set(1000d);check(setting.value()==1000);
         try{setting.set(Double.NaN);throw new AssertionError("NaN setting");}catch(IllegalArgumentException expected){checks++;}
         check(setting.value()==1000);
+        for(int target=1;target<=15;target++){
+            float v=.5f;for(int tick=0;tick<160;tick++){float old=v;v=VisualRules.ramp(v,target);check(v>=old&&v<=target);}check(v==target);
+            check(VisualRules.ramp(target+1,target)==target+1);
+        }
+        for(boolean enabled:new boolean[]{false,true})for(int selected=0;selected<2;selected++)for(int layer=0;layer<2;layer++)for(int floor=0;floor<16;floor++)for(int value=0;value<16;value++)check(VisualRules.luminance(value,enabled,selected,layer,floor)==(enabled&&selected==layer?Math.max(value,floor):value));
+        try{VisualRules.ramp(0,16);throw new AssertionError("Invalid ramp");}catch(IllegalArgumentException expected){checks++;}
         System.out.println("PASS "+checks+" visual policy checks; no in-world lighting/privacy acceptance");
     }
 }

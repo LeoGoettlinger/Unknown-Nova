@@ -11,7 +11,7 @@ class AdventureToolContracts(unittest.TestCase):
         for token in ['"all-items","Alle sechs Itemtypen anzeigen",false','"reserve-minimum","Mindestreserve (0 aus)",0,0,4096','"goal-levels","Zusätzliche Ziellevel (0 aus)",0,0,100','"signal-history","Lokales Signaljournal",false','"trip-meter","Lokalen Fahrzeugweg sammeln",false','"draw-guide","Nominale Ziehhilfe anzeigen",false','"guide-percent","Ziehhilfe Kurvenziel %",100,1,100']:
             self.assertIn(token,runtime)
         keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',(CORE/'main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text().split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0])
-        self.assertEqual(len(keys),222);self.assertEqual(len(set(keys)),222)
+        self.assertEqual(len(keys),234);self.assertEqual(len(set(keys)),234)
         for key in KEYS:self.assertIn('setting.'+key,keys)
         self.assertEqual(len(json.loads((ROOT/'provenance/module-worklist.json').read_text())['implemented_canonical_ids']),54)
     def test_bounded_models_and_one_pass_collection(self):

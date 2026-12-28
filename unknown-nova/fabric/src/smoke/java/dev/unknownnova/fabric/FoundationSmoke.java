@@ -129,6 +129,34 @@ public final class FoundationSmoke implements ClientModInitializer {
             System.out.println("UNKNOWN_NOVA_PROGRESS_APPEARANCE_SCREEN_PASS: native bounded numeric controls, named palette cycle, preview/return, shared live geometry at50/100/200 percent and both editor scale-ABA cancellation; synthetic input/software extraction, not physical input/DPI/pixel approval");
         }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
     }
+    private void testExpandedParityNoWorld(net.minecraft.client.Minecraft client){
+        stage="totem-fullbright-complete-controls";byte[] initial=nova.profileFeatures().snapshot();
+        var extra=new java.util.HashSet<String>();
+        for(String id:List.of("auto-totem","fullbright")){
+            var d=modules.definitions().stream().filter(v->v.id().equals(id)).findFirst().orElseThrow();
+            if(d.settings().size()!=(id.equals("auto-totem")?11:5))throw new IllegalStateException("Missing parity setting");
+            for(var s:d.settings()){
+                var controls=ModuleSettingsScreen.reveal(workspace,modules,d,s.id(),null,null);client.gui.setScreen(controls);controls.resize(320,240);Object old=s.value();
+                if(old instanceof Boolean||!s.choices().isEmpty()){
+                    var button=controls.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getMessage().getString().startsWith(s.title()+": ")).findFirst().orElseThrow();
+                    for(int i=0;i<(old instanceof Boolean?2:s.choices().size());i++)button.onPress(pointer(0,0,0));
+                }else{
+                    var field=controls.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).filter(f->f.getMessage().getString().equals(s.title())).findFirst().orElseThrow();
+                    var button=controls.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getY()==field.getY()&&b.getMessage().getString().equals("Setzen")).findFirst().orElseThrow();
+                    for(String invalid:List.of("NaN","-1","999999")){field.setValue(invalid);button.onPress(pointer(0,0,0));if(!s.value().equals(old))throw new IllegalStateException("Invalid parity setting accepted");}
+                    field.setValue("2");button.onPress(pointer(0,0,0));if(!s.value().equals(old instanceof Double?(Object)Double.valueOf(2):(Object)Integer.valueOf(2)))throw new IllegalStateException("Parity setting control ignored");
+                    field.setValue(old.toString());button.onPress(pointer(0,0,0));
+                }
+                if(!old.equals(s.value()))throw new IllegalStateException("Parity native controls did not restore");
+                if(id.equals("auto-totem")&&!List.of("delay-ticks","replace-offhand","include-hotbar").contains(s.id())||id.equals("fullbright")&&!s.id().equals("gamma"))extra.add("setting."+id+"."+s.id());
+            }
+            modules.enable(id);modules.tick();modules.disable(id);
+        }
+        var legacy=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));extra.forEach(legacy::remove);String text=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(legacy),java.nio.charset.StandardCharsets.US_ASCII);
+        try{nova.profileFeatures().prepareImport(text);throw new IllegalStateException("Silent parity upgrade");}catch(IllegalArgumentException expected){}
+        if(extra.size()!=12||nova.profileFeatures().prepareUpgrade(text).additions().size()!=12||!java.util.Arrays.equals(initial,nova.profileFeatures().snapshot())||nova.inventoryFeatures().totemSequence().ownsInventory())throw new IllegalStateException("Parity profile/lifecycle mutation");
+        System.out.println("UNKNOWN_NOVA_TOTEM_FULLBRIGHT_SCREEN_PASS: all11 Totem and5 Fullbright controls, bounded modes/flags/numbers, exact restoration, explicit12-key upgrade without live mutation, no-world/default-off lifecycle; no physical-input claim");
+    }
     private void testCombatNoWorld(net.minecraft.client.Minecraft client){
         stage="complete-reference-combat-settings";byte[] initial=nova.profileFeatures().snapshot();
         for(String id:List.of("anchor-macro","triggerbot")){
@@ -1202,7 +1230,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                 }else if(phase==135||phase==136){
                     if(phase==135)testAimFlyNoWorld(client);String id=phase==135?"aim-assist":"fly";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
                 }else if(phase==137||phase==138){
-                    if(phase==137)testCombatNoWorld(client);String id=phase==137?"anchor-macro":"triggerbot";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
+                    if(phase==137){testExpandedParityNoWorld(client);testCombatNoWorld(client);}String id=phase==137?"anchor-macro":"triggerbot";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
                 }else{
                     if(soundHistoryLifetime!=null){nova.soundFeatures().clearHistory();setSetting("sound-detector","lifetime-seconds",soundHistoryLifetime);soundHistoryLifetime=null;}
                     nova.waypointFeatures().book().clear();

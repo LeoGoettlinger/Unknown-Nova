@@ -87,7 +87,7 @@ final class UtilityModules {
             if (player != mc.player) { release(false); player = mc.player; }
             if (player == null || mc.level == null) return;
             boolean blockHit=mc.hitResult instanceof BlockHitResult && mc.hitResult.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK;
-            if(FreecamModule.active() || AnchorMacroModule.busy() || !FeatureRules.toolContext(player.isAlive(),player.isSpectator(),player.isCreative(),creative.value(),mc.gui.screen()!=null,
+            if(FreecamModule.active() || AnchorMacroModule.busy() || TotemSequence.busy() || !FeatureRules.toolContext(player.isAlive(),player.isSpectator(),player.isCreative(),creative.value(),mc.gui.screen()!=null,
                 mc.isWindowActive(),mc.isPaused(),mc.options.keyAttack.isDown(),player.isUsingItem(),player.isPassenger(),blockHit)){release();return;}
             var hit=(BlockHitResult)mc.hitResult;var pos=hit.getBlockPos();
             // hasChunkAt before getBlockState: never request or generate a target chunk.

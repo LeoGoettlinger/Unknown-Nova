@@ -116,3 +116,12 @@ AnchorGuard sampling geometry, friend-name cleaning and required input/predictio
 applied-server-confirmation bridges adapted to Nova lifecycle/settings/profiles.
 See provenance/combat-modules.json and COMBAT-PARITY.md for source hashes,
 full feature inventories, validation state and remaining conditional integrations.
+
+Fullbright/AutoTotem parity expansion: Donut dcbb34b MIT AutoTotem controller,
+all eight donor settings and manual arming/GUI/hotbar ownership adapted alongside
+Nova's conservative mode; shared per-tick budget retained. Meteor GPL Fullbright
+Potion/Luminance and render-coordinate/entity hooks, and LiquidBounce GPL gamma
+ramp/NightVision policy adapted. Cleanup uses owned local-effect leases rather than
+unconditionally removing authoritative effects. Exact hashes, limits and per-module
+parity classification: provenance/module-parity-audit.json. Optional Sodium adapters
+and Meteor's GPU-white Gamma backend are NOT claimed ported by this expansion.

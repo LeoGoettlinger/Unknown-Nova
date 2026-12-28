@@ -24,10 +24,10 @@ class AdventureContracts(unittest.TestCase):
         for id in IDS:self.assertIn(id,ids)
         profile=(CORE/'main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
         keys=re.findall(r'"(?:setting|favorite)\.[^"]+"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0])
-        self.assertEqual(len(keys),222);self.assertEqual(len(set(keys)),222)
+        self.assertEqual(len(keys),234);self.assertEqual(len(set(keys)),234)
         self.assertEqual(sum(any('"'+prefix+id+'.' in k or k=='"favorite.'+id+'"' for id in IDS for prefix in ['setting.']) for k in keys),31)
         self.assertIn('setting==null?"b:false":encode(setting.initialValue())',profile)
-        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=350',verifier);self.assertIn("'portedModules':54",verifier)
+        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=358',verifier);self.assertIn("'portedModules':54",verifier)
     def test_layout_has_disclosed_samples_not_runtime_reads(self):
         layout=(FABRIC/'HudLayoutScreen.java').read_text()
         for token in ['AdventureHudModules.IDS.stream()','AdventureHudModules.IDS.contains(c.id)','· MUSTER','AdventureHudRules.experience(12,.5,31','AdventureHudRules.bow(12','new AdventureHudRules.Odometer().lines()']:

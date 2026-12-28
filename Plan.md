@@ -2217,3 +2217,18 @@ Kein neuer öffentlicher Release, bis neue unabhängige JARs, beide gewünschten
   52316929084 (that run overall failed on fixture APIs). Local221source/27affected
   launcher/59policy PASS. No claim of physical input, external-server combat or
   explosion survival. Full settings/integration limits: unknown-nova/COMBAT-PARITY.md.
+
+### User correction: no blanket three-client completeness claims
+- User asks to continue real full-feature modules AND whether EVERY imported module
+  is fully functional/combined. Answer: NO. Registration and a passing test subset
+  are not exhaustive source/mode/setting/renderer/addon integration acceptance.
+- Inventory every54 ID explicitly:30 original instruments,17 partial/unreviewed
+  donor adaptations,5 validated Donut checklists,2 active expansions. Do not count
+  original HUD instruments as full donor ports or conditional hooks as integrations.
+- New six-area batch: full Donut AutoTotem inventory sequence; real hotbar sequence;
+  shared inventory/GUI/slot/lifecycle priority and all8 donor settings; fixed/ramped
+  gamma; both actual local potion policies with leased authoritative cleanup;
+  real Vanilla block/sky/entity luminance hooks.234 additive keys,54 registrations.
+- All six implemented before combined checks.226sourcePASS, JVM/game/native pending.
+  Full explicit missing scope in unknown-nova/MODULE-PARITY-AUDIT.md and machine
+  inventory provenance/module-parity-audit.json. Never call this all-three complete.

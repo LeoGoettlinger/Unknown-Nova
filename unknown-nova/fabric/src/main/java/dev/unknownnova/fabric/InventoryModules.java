@@ -18,13 +18,15 @@ final class InventoryModules {
     private final InventoryRules.Budget budget=new InventoryRules.Budget();
     private int attempts,attemptsAtTickStart;
     private final Replenish replenish;
+    private final AutoTotem totem;
+    TotemSequence totemSequence(){return totem.sequence;}
     InventoryModules(ModuleRegistry registry){
         this.registry=registry;
         // Priority: a totem action consumes the shared one-attempt budget before refill can act.
-        registry.register(new AutoTotem()); replenish=new Replenish();registry.register(replenish);
+        registry.register(totem=new AutoTotem()); replenish=new Replenish();registry.register(replenish);
     }
     void beginTick(){budget.beginTick();attemptsAtTickStart=attempts;}
-    boolean busyThisTick(){return attempts!=attemptsAtTickStart;}
+    boolean busyThisTick(){return attempts!=attemptsAtTickStart || totem.sequence.ownsInventory();}
     int attempts(){return attempts;}
     int rememberedSlots(){return replenish.rememberedSlots();}
     void worldChanged(){
@@ -72,13 +74,17 @@ final class InventoryModules {
     }
     private final class AutoTotem extends Base {
         private final Setting<Boolean> replace,hotbar;
+        private final TotemSequence sequence;
         private final Setting<Integer> wait;
-        AutoTotem(){this(Setting.flag("replace-offhand","Belegte Offhand ersetzen",false),Setting.flag("include-hotbar","Andere Hotbar-Slots nutzen",true),Setting.integer("delay-ticks","Wartezeit in Ticks (1–100)",10,1,100));}
-        AutoTotem(Setting<Boolean> replace,Setting<Boolean> hotbar,Setting<Integer> wait){
-            super("auto-totem","Auto Totem","Donut/Meteor/LiquidBounce: normales Offhand-SWAP; pausiert bei GUI, Kampf-/Benutzereingabe. Kein Smart-/Paket-/Bypassmodus.",Category.COMBAT,replace,hotbar,wait);
-            this.replace=replace;this.hotbar=hotbar;this.wait=wait;
+        AutoTotem(){this(Setting.flag("replace-offhand","Belegte Offhand ersetzen",false),Setting.flag("include-hotbar","Andere Hotbar-Slots nutzen",true),Setting.integer("delay-ticks","Wartezeit in Ticks (1–100)",10,1,100),new TotemSequence(budget,()->attempts++));}
+        AutoTotem(Setting<Boolean> replace,Setting<Boolean> hotbar,Setting<Integer> wait,TotemSequence sequence){
+            super("auto-totem","Auto Totem","Konservativer SWAP oder vollständige Donut Inventar-/Hotbar-Sequenz mit manuellem Offhand-Arming, Reserve, Reaktion/Jitter und Sicht-/Slot-Eigentum. Kein Server-Bypass.",Category.COMBAT,replace,hotbar,wait,sequence.options().mode,sequence.options().hotbarRefill,sequence.options().hotbarSlot,sequence.options().reactionDelay,sequence.options().swapDelay,sequence.options().closeDelay,sequence.options().switchBackDelay,sequence.options().jitter);
+            this.replace=replace;this.hotbar=hotbar;this.wait=wait;this.sequence=sequence;
         }
+        public void onDisable(){sequence.disconnect(mc);super.onDisable();}
         public void onTick(){
+            if(sequence.options().mode.value()!=0){delay.reset();sequence.tick(mc,true);return;}
+            sequence.tick(mc,false);
             InventoryRules.Swap action=null;
             if(allowed()){
                 var offhand=mc.player.getOffhandItem();
@@ -118,7 +124,7 @@ final class InventoryModules {
                 :InventoryRules.replenishSource(current,template.getMaxStackSize(),threshold.value(),matches,counts);
         }
         public void onTick(){
-            if(AnchorMacroModule.busy()){forget();delay.reset();return;}
+            if(AnchorMacroModule.busy() || TotemSequence.busy()){forget();delay.reset();return;}
             if(player!=mc.player){forget();delay.reset();player=mc.player;}
             if(!emptyHotbar.value() || !context().retainTemplates(manualInventoryKey()))forget();
             else for(int slot=0;slot<9;slot++){

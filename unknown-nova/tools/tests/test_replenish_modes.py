@@ -13,7 +13,7 @@ class ReplenishModeContracts(unittest.TestCase):
         for token in ['new ItemStack[9]','stack.copyWithCount(1)','java.util.Arrays.fill(templates,ItemStack.EMPTY)','context().retainTemplates(manualInventoryKey())','mc.options.keyDrop.isDown()','mc.options.keySwapOffhand.isDown()','if(skipSelected.value()','if(action==null && offhand.value())','new InventoryRules.Swap(from,40)','!stack.isEmpty())templates[slot]=stack.isStackable()']:
             self.assertIn(token,code)
         self.assertEqual(code.count('handleContainerInput('),1)
-        self.assertLess(code.index('registry.register(new AutoTotem())'),code.index('registry.register(replenish)'))
+        self.assertLess(code.index('registry.register(totem=new AutoTotem())'),code.index('registry.register(replenish)'))
         for token in ['Files.','setSelectedSlot(','.setItem(','.setCarried(','ContainerInput.PICKUP','getServer()', 'sendCommand']:
             self.assertNotIn(token,code)
         self.assertIn('public void onDisable(){forget();player=null;super.onDisable();}',code)

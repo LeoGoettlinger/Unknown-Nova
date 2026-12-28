@@ -26,15 +26,15 @@ class CombatModules(unittest.TestCase):
         for token in ['inventory.busyThisTick()||AnchorMacroModule.busy()','anchorMacro.ownsInteraction()','anchorMacro.worldChanged()','triggerbot.worldChanged()','anchorMacro.close()']:self.assertIn(token,boot)
         for clazz in ['InventoryModules','UtilityModules']:self.assertIn('AnchorMacroModule.busy()',(JAVA/(clazz+'.java')).read_text())
         config=json.loads((ROOT/'unknown-nova/fabric/src/main/resources/nova-client.mixins.json').read_text());self.assertEqual(config['injectors']['defaultRequire'],1)
-        for hook in ['CombatKeyAccessor','CombatInputAccessor','CombatPredictionAccessor','CombatActionsMixin','CombatPacketMixin']:
+        for hook in ['CombatKeyAccessor','CombatInputAccessor','CombatPredictionAccessor','CombatActionsMixin','CombatPacketMixin','FullbrightLuminanceMixin','FullbrightEntityMixin','FullbrightEffectAccessor']:
             self.assertEqual(config['client'].count(hook),1);s=(JAVA/'mixin'/(hook+'.java')).read_text();self.assertNotIn('require=0',s)
             if hook.endswith('Mixin'):self.assertIn('require=1',s)
         self.assertIn('consumeUse((Minecraft)',(JAVA/'mixin/CombatActionsMixin.java').read_text())
     def test_exact_reviewed_boundary_and_combined_fixtures(self):
         p=json.loads((ROOT/'provenance/combat-modules.json').read_text());self.assertEqual(len(p['reviewed_classfiles']),14)
-        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=350',verifier)
+        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=358',verifier)
         for name in p['reviewed_classfiles']:self.assertIn(name,verifier)
-        profile=(ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text();keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),222);self.assertEqual(len(set(keys)),222)
+        profile=(ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text();keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),234);self.assertEqual(len(set(keys)),234)
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text();self.assertIn('testCombatNoWorld(client)',native)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text();self.assertIn('new WorldInventorySmokeCombat(context,world,nova,this::check).run()',world)
         helper=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeCombat.java').read_text()

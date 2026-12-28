@@ -681,7 +681,7 @@
     "scope": "Original own-player HUD modules, independently positioned detailed views; some aggregate Status/World Info data overlaps, no donor completeness or new scanner-engine claims. Default-off, no gameplay actions.",
     "validation": "All six implemented before combined tests. a2150f1/run52167851226 core204143/both production builds/distribution/native-world+restart PASS; screen snap fixture failed.65b80bb/run52168682978 SUCCESS: both135screens*30frames PASS, core/distribution/native-world and separate world steps skipped, not new passes. See provenance/survival-modules.json and unknown-nova/SURVIVAL-MODULES.md."
   },
-  "feature_parity_policy": "User correction: finish all features/settings of named reference modules, not new HUD counters. First baseline Donut dcbb34b Freecam:93d2673/run52296060838 all10JVM/both builds-distribution/136screens*30frames and1824world per target/native26.2 PASS; runFAILURE10/11 native26.3metadata403. Full scope in provenance/freecam.json. Existing partial modules remain partial. No union-of-all-donor parity claim. Next actual modules Aim Assist/Fly:3ae5e98/run52305306384 SUCCESS8selected, both138screens/1893world/native install-restart PASS; unchanged core10suites at07b8cde. Missing donor builders/Triggerbot call sites remain conditional, not whole-client parity.",
+  "feature_parity_policy": "Registration, tests and shared UI are not a claim of full three-client parity. See module-parity-audit.json for explicit per-ID status and remaining scope.",
   "aim_fly": {
     "ids": [
       "aim-assist",
@@ -705,5 +705,10 @@
     "new_explicit_profile_keys": 31,
     "scope": "Full pinned Triggerbot and Anchor Macro controller branches/settings plus shared named friends. Required prediction/packet/manual input hooks and inventory/combat coordination. Absent builders/CrystalAura automation remain conditional integrations.",
     "validation": "d3aa852/run52319411614 SUCCESS8/8selected: both builds349/350entries,140native screens\u00d730frames and1934world assertions per target; both native install-world/update/offline restart PASS. Final core/distribution skipped; unchanged core9cc92443 all10suites PASS a286784/run52315413472; both distribution probes PASS64b1ea3/run52316929084 (overall fixture compile failure). Local221source/27affected launcher/59policy PASS. Exact scope, prior failures and remaining integrations in provenance/combat-modules.json."
+  },
+  "totem_fullbright_expansion": {
+    "settings_added": 12,
+    "additive_keys_total": 234,
+    "validation": "Combined source/JVM/native/world pending; preserve conservative defaults and label missing three-source renderer/automation integrations."
   }
 }

@@ -1,0 +1,431 @@
+{
+  "schema": 1,
+  "claim": "No registered module is certified as containing every feature from all three source clients. Registered count is not full-port count.",
+  "scope": "Checked-in pinned trees only; tests attest scenarios, not universal functionality.",
+  "modules": [
+    {
+      "id": "progress-timers",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "No complete mode/setting/integration audit against all three clients yet.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "sprint",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "sprint",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "auto-tool",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "auto-tool (guarded base-speed hotbar selection, durability/drop-tier gates, manual lease across misses and optional restoration)",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "auto-respawn",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "auto-respawn (focus-aware delayed one local attempt per observed player death, bounded16 RAM attempt history and default-off append-only death waypoint; normalized multiword/outcome/missing-position views, frozen details, reviewed filtered export, captured single-attempt removal and history-only clear preserving independent points/request count; no hardcore/commands/server-success inference)",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "player-esp",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "player-esp expanded as Entity ESP (same ID/hook; optional mobs/drops/TNT)",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "fullbright",
+      "status": "expanded-implementation-validation-pending",
+      "scope": "This batch; exact mode/source gaps below, not all-three complete.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "hud-privacy",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "No complete mode/setting/integration audit against all three clients yet.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "auto-totem",
+      "status": "expanded-implementation-validation-pending",
+      "scope": "This batch; exact mode/source gaps below, not all-three complete.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "auto-replenish",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "auto-replenish (component-exact low hotbar stacks, optional nonempty offhand and opt-in9-slot transient observed-empty hotbar refill; shared SWAP budget/guards, no merge/natural-consumption inference)",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "zoom",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "zoom (held camera FOV division plus optional0\u20131000ms factor entry transition; immediate release/context reset, no sensitivity/options changes)",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "world-info",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "No complete mode/setting/integration audit against all three clients yet.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "sound-detector",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "sound-detector (local playback, bounded session routing with captured rule editor/priority and explicit ordered definition clipboard exchange, separate HUD/history/search/copy/directional HUD, definition-only exact-ID preview/full-prefix-shadow analysis and revision-confirmed one-rule removal; normalized multiword ID/block search, captured-origin sorting, frozen event details, separately reviewed filtered export, captured-entry removal and history-only clear preserving HUD/rules)",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "time-changer",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "time-changer (camera visual environment only)",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "staff-detector",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "staff-detector (explicit session watchlist with definition-only captured clipboard exchange, composed search/presence views and confirmed owner/revision removal/history clearing; unrelated events retained, received PlayerInfo only, no automatic identity export or rank evidence)",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "amethyst-scanner",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "No complete mode/setting/integration audit against all three clients yet.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "status-hud",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "status-hud (local status/effects/held durability plus default-off own five-slot armor/offhand durability with exact warning threshold; optional own air/local fire ticks and inclusive food warning; same clipped card)",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "tnt-timer",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "tnt-timer (same256 visited entities/range/top1\u20138, optional local-fuse-first order and warning; no server/minigame/wall-clock explosion prediction)",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "break-progress",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "break-progress (local vanilla stage bands only)",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "camera-comfort",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "camera-comfort (render-only damage/death tilt and walking/hand bob suppression)",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "inventory-summary",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "keystrokes",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "session-timer",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "world-clock",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "fps-hud",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "connection-hud",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "item-counter",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "experience-hud",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "weather-hud",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "mount-hud",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "bow-charge",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "movement-odometer",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "target-hud",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "held-cooldowns",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "fall-monitor",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "glide-hud",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "inventory-delta",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "fishing-hud",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "food-info",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "enchantment-hud",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "container-summary",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "ammo-reserve",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "item-use-hud",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "chunk-position",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "armor-condition",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "air-supply",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "effect-timers",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "heading-hud",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "recovery-position",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "attack-cooldown",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "freecam",
+      "status": "pinned-donut-scope-validated",
+      "scope": "Pinned Donut checklist only; see per-batch provenance. Absent donor integrations and external/physical acceptance are not certified.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "aim-assist",
+      "status": "pinned-donut-scope-validated",
+      "scope": "Pinned Donut checklist only; see per-batch provenance. Absent donor integrations and external/physical acceptance are not certified.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "fly",
+      "status": "pinned-donut-scope-validated",
+      "scope": "Pinned Donut checklist only; see per-batch provenance. Absent donor integrations and external/physical acceptance are not certified.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "anchor-macro",
+      "status": "pinned-donut-scope-validated",
+      "scope": "Pinned Donut checklist only; see per-batch provenance. Absent donor integrations and external/physical acceptance are not certified.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "triggerbot",
+      "status": "pinned-donut-scope-validated",
+      "scope": "Pinned Donut checklist only; see per-batch provenance. Absent donor integrations and external/physical acceptance are not certified.",
+      "all_three_clients_complete": false
+    }
+  ],
+  "current_expansion": {
+    "auto-totem": {
+      "donor_settings": [
+        "mode",
+        "hotbar-refill",
+        "hotbar-slot",
+        "reaction-delay",
+        "swap-delay",
+        "close-delay",
+        "switch-back-delay",
+        "jitter"
+      ],
+      "implemented": "Full Donut INVENTORY/HOTBAR_SWAP sequences with conservative existing mode retained by default, common action budget and ownership coordination.",
+      "limits": [
+        "Meteor/LiquidBounce advanced health/item prioritization and other offhand policies not exhaustively ported/audited.",
+        "Absent Donut AutoBuilder integration remains unavailable, not stubbed."
+      ]
+    },
+    "fullbright": {
+      "settings": [
+        "gamma",
+        "mode",
+        "light-type",
+        "minimum-light-level",
+        "brightness"
+      ],
+      "implemented": "Fixed/ramped Gamma;420/1337 local Potion/NightVision with leased cleanup; independent Vanilla block/sky Luminance hooks and rebuild.",
+      "limits": [
+        "Meteor GPU white-lightmap Gamma backend is not the same as Donut gamma override.",
+        "Optional Sodium-specific lighting adapters and shader/render-mod interactions are not ported or validated.",
+        "Night-vision ownership is improved rather than reproducing unconditional donor deletion of real effects."
+      ]
+    }
+  },
+  "reviewed_classfiles": [
+    "dev/unknownnova/fabric/TotemSequence.class",
+    "dev/unknownnova/fabric/TotemSequence$Options.class",
+    "dev/unknownnova/fabric/TotemSequence$Step.class",
+    "dev/unknownnova/fabric/TotemSequence$InventoryAction.class",
+    "dev/unknownnova/fabric/NightVisionLease.class",
+    "dev/unknownnova/fabric/mixin/FullbrightLuminanceMixin.class",
+    "dev/unknownnova/fabric/mixin/FullbrightEntityMixin.class",
+    "dev/unknownnova/fabric/mixin/FullbrightEffectAccessor.class"
+  ],
+  "reference_files": [
+    {
+      "archive": "donut-client-main.zip",
+      "path": "donut-client-main/src/client/java/dev/donut/client/combat/AutoTotemController.java",
+      "sha256": "c264a209fdb13d6a8bb5fc7924b6bdb67a4d017c7b32c366bcd1342caab6c822"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "donut-client-main/src/client/java/dev/donut/client/config/AutoTotemSettings.java",
+      "sha256": "fed1c458aea4c370666584b21c05299a210df8b9a490b9a05e1db944c9b34ee2"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "donut-client-main/src/client/java/dev/donut/client/config/FullbrightSettings.java",
+      "sha256": "cd775177f4760dd7b939e54b7c9584c62551490920259fff52fc20520a790b7f"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "donut-client-main/src/client/java/dev/donut/client/fullbright/FullbrightController.java",
+      "sha256": "ffa8dabec5856f0543c34fa6848e707e591d550fb9d377e9ef32ed6f2860169c"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "donut-client-main/src/gametest/java/dev/donut/client/gametest/AutoTotemGameTest.java",
+      "sha256": "6af841aa00f965a974ed28cd2f951107ce5f95f0b1c1005d160c28ecbe8f6db4"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "donut-client-main/src/gametest/java/dev/donut/client/gametest/AutoTotemGuiGameTest.java",
+      "sha256": "71ad58dd9edd2941674f9c3753102d669c94f465946ef09d4a4df722f32f0f50"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "donut-client-main/src/gametest/java/dev/donut/client/gametest/FullbrightGameTest.java",
+      "sha256": "ea942f8cd0b52be49441ba2c4c9662c90f37a008e9ae46e2462ad41f909d4e7d"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/Fullbright.java",
+      "sha256": "836a07136df123ed844cccae5e6413ed118e8b93ba2fc793878744055116a416"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/mixin/BrightnessGetterMixin.java",
+      "sha256": "0d7bbd89aae722fb0a5a7b5d24b88b9b9f29b9b6866a0df8a88b06c7ca95f202"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/mixin/EntityRendererMixin.java",
+      "sha256": "56646a08e78638464010d1e4092326ff252fb6877f08b426890a65079727cf14"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleFullBright.kt",
+      "sha256": "bd100b2ec992220e2a66bd6ee08b879202ac47d2f8fdd252096c8bd9164b7553"
+    }
+  ],
+  "validation": {
+    "state": "six substantive areas implemented, combined source/JVM/native/world checks pending"
+  }
+}

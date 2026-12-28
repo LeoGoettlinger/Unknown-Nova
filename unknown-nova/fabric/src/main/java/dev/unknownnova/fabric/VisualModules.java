@@ -50,12 +50,21 @@ final class VisualModules {
         Objects.requireNonNull(original); Objects.requireNonNull(hide);
         return (graphics,delta) -> { if (!hide.getAsBoolean()) original.extractRenderState(graphics,delta); };
     }
+    private long lightReads;
+    long lightReads(){return lightReads;}
     static float gamma(float vanilla) {
         VisualModules active=owner;
-        return active == null ? vanilla : VisualRules.gamma(vanilla,active.brightness.enabled,active.brightness.publishedGamma);
+        if(active==null||!active.brightness.enabled)return vanilla;
+        if(active.brightness.publishedMode==3)return Math.max(vanilla,(float)active.brightness.publishedGamma);
+        return VisualRules.gamma(vanilla,active.brightness.publishedMode==0,active.brightness.publishedGamma);
+    }
+    static int luminance(net.minecraft.world.level.LightLayer layer,int original){
+        var active=owner;if(active==null)return original;active.lightReads++;
+        return VisualRules.luminance(original,active.brightness.enabled&&active.brightness.publishedMode==2,
+            active.brightness.publishedLayer,layer==net.minecraft.world.level.LightLayer.BLOCK?0:1,active.brightness.publishedFloor);
     }
     void worldChanged() { for(String id:IDS) if(registry.state(id)==ModuleRegistry.State.ENABLED) registry.disable(id); }
-    void closeRendering() { if(owner==this) owner=null; }
+    void closeRendering() { brightness.onDisable();if(owner==this) owner=null; }
     private abstract static class Base implements ClientModule {
         private final ModuleDefinition definition;
         volatile boolean enabled;
@@ -68,14 +77,35 @@ final class VisualModules {
     }
     private static final class Brightness extends Base {
         private final Setting<Double> strength;
+        private final Setting<Integer> mode,layer,floor,brightness;
+        private final NightVisionLease potion=new NightVisionLease();
         volatile double publishedGamma=16;
-        Brightness(){this(Setting.decimal("gamma","Visuelle Helligkeit",16,1,1000));}
-        Brightness(Setting<Double> strength){
-            super("fullbright","Fullbright","Donut/Meteor/LiquidBounce: nur Lightmap-Gamma; keine gespeicherten Optionen oder Trankeffekte ändern.",strength);
-            this.strength=strength;
+        volatile int publishedMode,publishedLayer,publishedFloor=8;
+        private float ramp;
+        private net.minecraft.client.player.LocalPlayer player;
+        Brightness(){this(Setting.decimal("gamma","Visuelle Helligkeit",16,1,1000),
+            Setting.choice("mode","Helligkeitsmodus",0,List.of("Gamma","Potion (420)","Luminance","Gamma-Rampe","Night Vision (1337)")),
+            Setting.choice("light-type","Lichtkanal",0,List.of("Block","Himmel")),
+            Setting.integer("minimum-light-level","Minimales Renderlicht",8,0,15),
+            Setting.integer("brightness","Rampen-Zielhelligkeit",15,1,15));}
+        Brightness(Setting<Double> strength,Setting<Integer> mode,Setting<Integer> layer,Setting<Integer> floor,Setting<Integer> brightness){
+            super("fullbright","Fullbright","Donut-Gamma, LiquidBounce-Rampe/Night Vision und Meteor Potion/Luminance. Nur lokales Renderlicht bzw. Client-Effekte; echte Lichtwerte, Optionen und Server bleiben unverändert. Vanilla-Renderer, kein Sodium-Adapter.",strength,mode,layer,floor,brightness);
+            this.strength=strength;this.mode=mode;this.layer=layer;this.floor=floor;this.brightness=brightness;
         }
-        public void onEnable(ModuleScope scope){publishedGamma=strength.value();super.onEnable(scope);}
-        public void onTick(){publishedGamma=strength.value();}
+        private void refresh(){var mc=net.minecraft.client.Minecraft.getInstance();if(mc.level!=null)mc.levelExtractor.allChanged();}
+        private void publish(boolean starting){
+            var mc=net.minecraft.client.Minecraft.getInstance();
+            boolean changed=starting||mode.value()!=publishedMode||layer.value()!=publishedLayer||floor.value()!=publishedFloor;
+            if(changed){potion.close();ramp=mc.options.gamma().get().floatValue();}
+            publishedMode=mode.value();publishedLayer=layer.value();publishedFloor=floor.value();
+            publishedGamma=publishedMode==3?(ramp=VisualRules.ramp(ramp,brightness.value())):strength.value();
+            if(changed)refresh();
+            if(publishedMode==1||publishedMode==4)potion.tick(mc.player,publishedMode==1?420:1337);
+            else potion.close();
+        }
+        public void onEnable(ModuleScope scope){super.onEnable(scope);player=net.minecraft.client.Minecraft.getInstance().player;publish(true);}
+        public void onTick(){var current=net.minecraft.client.Minecraft.getInstance().player;if(player!=current){potion.close();player=current;publish(true);}else publish(false);}
+        public void onDisable(){super.onDisable();potion.close();player=null;refresh();}
     }
     private static final class Privacy extends Base {
         private final Setting<Boolean> bar,board,tab,chat,boss,messages,nova;

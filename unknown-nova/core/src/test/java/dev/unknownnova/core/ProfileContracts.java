@@ -422,10 +422,25 @@ public final class ProfileContracts {
         for(String bad:List.of("n:Alice.alice","n:Bad-Name","n:Alice.","n:" ,"n:"+"A".repeat(641),"b:true"))rejects(()->f.manager.apply(changed(initial,"setting.triggerbot.friends",bad)));
         check(Arrays.equals(initial,f.manager.snapshot())&&f.registry.state("triggerbot")==ModuleRegistry.State.DISABLED&&f.registry.state("anchor-macro")==ModuleRegistry.State.DISABLED);
     }
+    private static void totemFullbrightUpgrade(Path root)throws Exception{
+        var f=new Fixture(root.resolve("totem-fullbright"));
+        var totem=new ArrayList<Setting<?>>();totem.add(Setting.integer("mode","Mode",0,0,2));totem.add(Setting.flag("hotbar-refill","Reserve",false));totem.add(Setting.integer("hotbar-slot","Slot",1,1,9));
+        for(String key:List.of("reaction-delay","swap-delay","close-delay","switch-back-delay","jitter"))totem.add(Setting.integer(key,key,key.equals("swap-delay")?1:0,key.equals("swap-delay")?1:0,key.equals("jitter")?3:10));
+        var light=List.<Setting<?>>of(Setting.integer("mode","Mode",0,0,4),Setting.integer("light-type","Layer",0,0,1),Setting.integer("minimum-light-level","Floor",8,0,15),Setting.integer("brightness","Brightness",15,1,15));
+        f.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("auto-totem","Totem","Parity",Category.COMBAT,totem);}});f.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("fullbright","Fullbright","Parity",Category.VISUAL,light);}});
+        byte[] current=f.manager.snapshot();var old=new TreeMap<>(ProfileCodec.decode(current));old.keySet().removeIf(k->k.startsWith("setting.auto-totem.")||k.startsWith("setting.fullbright."));String text=new String(ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);
+        rejects(()->f.manager.prepareImport(text));var upgrade=f.manager.prepareUpgrade(text);check(upgrade.additions().size()==12&&Arrays.equals(current,f.manager.snapshot()));
+        for(String key:ProfileCodec.decode(current).keySet())if(key.startsWith("setting.auto-totem.")||key.startsWith("setting.fullbright.")){
+            var one=new TreeMap<>(ProfileCodec.decode(current));one.remove(key);check(f.manager.prepareUpgrade(new String(ProfileCodec.encode(one),java.nio.charset.StandardCharsets.US_ASCII)).additions().size()==1);
+            rejects(()->f.manager.apply(changed(current,key,"i:999")));check(Arrays.equals(current,f.manager.snapshot()));
+        }
+        for(var option:totem)if(option.value() instanceof Integer){@SuppressWarnings("unchecked") var number=(Setting<Integer>)option;number.set(2);}
+        byte[] selected=f.manager.snapshot();f.manager.apply(current);f.manager.apply(selected);check(Arrays.equals(selected,f.manager.snapshot())&&f.registry.state("auto-totem")==ModuleRegistry.State.DISABLED);f.manager.apply(current);
+    }
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
-            combatUpgrade(temp);aimFlyUpgrade(temp);itemModuleUpgrade(temp);survivalModuleUpgrade(temp);freecamUpgrade(temp);
+            totemFullbrightUpgrade(temp);combatUpgrade(temp);aimFlyUpgrade(temp);itemModuleUpgrade(temp);survivalModuleUpgrade(temp);freecamUpgrade(temp);
             fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);utilityExtensionUpgrade(temp);passiveDisplayUpgrade(temp);adventureModuleUpgrade(temp);adventureToolUpgrade(temp);fieldModuleUpgrade(temp);fieldSessionUpgrade(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));
