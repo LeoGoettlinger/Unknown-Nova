@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "implemented-validation-pending",
+  "status": "expanded-selected-scope-validated",
   "module": "auto-tool",
   "all_three_clients_complete": false,
   "previous_expansion": "provenance/auto-tool-expansion.json",
@@ -48,5 +48,187 @@
     "Chained swaps preserve original anchor occupant, not every original source position. Ownership accepts only monotonic mining damage; other count/component changes, manual slots, GUI/focus/settings/world loss cancel without deferred restoration.",
     "Vanilla client-predicted clicks, not independent network-acknowledgement protocol. Real authoritative world fixtures validate chosen scenarios only."
   ],
-  "evidence": {}
+  "evidence": {
+    "final": {
+      "commit": "0eee203fae57da808a3ee373fd6e06451277d97c",
+      "run": 52410988777,
+      "conclusion": "success",
+      "selected_pass": 8,
+      "jobs": [
+        {
+          "id": 162122683303,
+          "name": "impact",
+          "conclusion": "success"
+        },
+        {
+          "id": 162122749159,
+          "name": "source-checks",
+          "conclusion": "success"
+        },
+        {
+          "id": 162122855817,
+          "name": "fabric (26.3)",
+          "conclusion": "success"
+        },
+        {
+          "id": 162122855963,
+          "name": "fabric (26.2)",
+          "conclusion": "success"
+        },
+        {
+          "id": 162122858067,
+          "name": "core",
+          "conclusion": "skipped"
+        },
+        {
+          "id": 162123243862,
+          "name": "launcher-world (26.2)",
+          "conclusion": "success"
+        },
+        {
+          "id": 162123243925,
+          "name": "launcher-world (26.3)",
+          "conclusion": "success"
+        },
+        {
+          "id": 162123243939,
+          "name": "runtime-smoke (26.2)",
+          "conclusion": "success"
+        },
+        {
+          "id": 162123243990,
+          "name": "runtime-smoke (26.3)",
+          "conclusion": "success"
+        },
+        {
+          "id": 162123246246,
+          "name": "distribution-smoke",
+          "conclusion": "skipped"
+        }
+      ],
+      "final_archive_entries": {
+        "26.2": 367,
+        "26.3": 368
+      },
+      "native_screens_per_target": 140,
+      "software_frames_per_screen": 30,
+      "world_assertions_per_target": 2005,
+      "observed_markers": [
+        "UNKNOWN_NOVA_AUTOTOOL_SCREEN_PASS: all32 actual native controls",
+        "UNKNOWN_NOVA_WORLD_SMOKE_PASS:2005 assertions; AutoTool inventory+near-bed fixture completed"
+      ],
+      "native_both_targets": "Actual install IPC/production client+world/fixture update and separate network-isolated restart+world steps all success",
+      "core_and_standalone_distribution": "skipped; not new success evidence"
+    },
+    "affected_core": {
+      "commit": "0bea724d72f586799e7a7d6edc407136d2fc2335",
+      "run": 52408631151,
+      "job": 162115043560,
+      "CombinedContracts": 1336371,
+      "InventoryContracts": 26653,
+      "ProfileContracts": 2585,
+      "core_tree_unchanged_through_final": "c324090df373071f32c457a40a4640605acd1303",
+      "scope": "Three affected suites PASS. Overall run FAILED later, not core."
+    },
+    "standalone_distribution": {
+      "commit": "072f485d026e2a2e7116aee823f27055274d00c0",
+      "run": 52410438394,
+      "26.2": 162121547037,
+      "26.3": 162121546924,
+      "conclusion": "both selected distribution jobs success; overall run failure from old world assertion. Builder and production sources unchanged through final."
+    },
+    "local": {
+      "source": 238,
+      "policy": 62,
+      "initial_launcher_python": 155,
+      "affected_release_builder_after_auth_fix": 28,
+      "diff_check": "clean"
+    },
+    "failures_retained": [
+      {
+        "commit": "0bea724",
+        "run": 52408631151,
+        "cause": "World/launcher companion did not compile: removed Blocks.RED_BED constant. Fixed4e4a2ba by resolving a real BedBlock from each target registry. Both production builds and all three affected core suites already passed."
+      },
+      {
+        "commit": "4e4a2ba",
+        "run": 52409766416,
+        "cause": "Immediate authoritative chained-restore assertion read server before the client-predicted click arrived. Fixed0eee203 by bounded40-tick polling for the EXACT same source/anchor/item-conservation condition; full assertions retained, plus failure-state details."
+      },
+      {
+        "commit": "4e4a2ba",
+        "run": 52409766416,
+        "job": 162119315049,
+        "cause": "Native26.3 descriptor preparation failed GitHub API HTTP403 rate limit. Fixed072f485 with step-scoped GH_TOKEN on exact api.github.com only, unredirected authorization and no token forwarding/storage; release transport tests28 PASS. Earlier standalone26.2 preparation also failed without detailed cause; its targeted rerun was refused."
+      }
+    ],
+    "scope": "Hosted synthetic controls/software rendering, real vanilla SWAP and authoritative integrated-world states. Not physical-input, hardware GPU, external-server, signed/public release or all-module certification."
+  },
+  "implementation_commit": "0eee203fae57da808a3ee373fd6e06451277d97c",
+  "fingerprints": {
+    "core_tree": "c324090df373071f32c457a40a4640605acd1303",
+    "production_fabric_tree": "a814f85b4d27cdfd011e5a31c172565fb372c8a3"
+  },
+  "implementation_files": [
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/ToolInventoryRules.java",
+      "sha256": "724807862ff785201ee558064ae2d98fa4a1bf074e0fda94ddc0c0da85f1395a"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/InventoryRules.java",
+      "sha256": "78b6833507b7fac967c9ab4196663cbf5bd8e9019e8cd3a5bae34f00d42aa1ee"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java",
+      "sha256": "69efeffaa83c2ebdd6026486346846f3482d3f77c7d12249eb60471e667b89e7"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/CombinedContracts.java",
+      "sha256": "8b4715a6e960f1ffb16a864541adc1ef9d3cd831315e7faf40c2edd0e4f4648a"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/InventoryContracts.java",
+      "sha256": "cd82544fef6ce54bb7f0d2f6d76f36bd0e9dd1043683edd0fadfe5d37190b654"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/ProfileContracts.java",
+      "sha256": "110382a3d8a7fc0f5be942b3cbb0b7db2fd3fc9c83c44fbeebc16b97c4b2c633"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/ToolInventoryController.java",
+      "sha256": "a3dad00cc0adc1cb50ec921cc9da13ce7c219a761a271c3cf35875af08ce2836"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/ToolBedTracker.java",
+      "sha256": "3ef48733689a7ea2dad1f241747b7bb1f6a4106245d8dd1096183dec7018ab2b"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/UtilityModules.java",
+      "sha256": "1abfaefae75c0adc316d256f8f031f054046b4ea93808efdeac4c8df4d3d515c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/InventoryModules.java",
+      "sha256": "50e8df1c61f2f504bdda6c5ad14f30e10b9f425b26e7d51a3ef1f2b08ec1c04c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/NovaClient.java",
+      "sha256": "872321ea6e9c7c2aa7b50143430cf2bdde40bc18dcc575e2415c40444b0ea34c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java",
+      "sha256": "0770c586e082153e75272151e57c65824786c0ffbbac57f2cf90cb10fb4dc167"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java",
+      "sha256": "3a7cdb58fc15662ba812656bf79c351b08ca489d8b6779148994e2414aa3df4e"
+    },
+    {
+      "path": "launcher/tools/build-release.py",
+      "sha256": "2d3f5cb8e4e59892c296b40273e8b5af83b0e43fe860712cf50e1abdd28c4252"
+    },
+    {
+      "path": ".github/workflows/build.yml",
+      "sha256": "c6fd3021187fa15f4b2e3f204bafe7a8903689731ba2be9a59b888a3fd6de025"
+    }
+  ]
 }

@@ -1,3 +1,30 @@
+# Current migration batch: Auto Tool inventory and near-bed integrations
+
+Six further behavior areas implemented under the same Auto Tool ID:36-slot
+Dynamic selection, fixed hotbar anchor, guarded chained restoration, real
+start/click/movement/rotation/breaking constraints, last-priority shared vanilla
+SWAP arbitration, and bounded loaded-only near-bed gating. Defaults remain off;
+Legacy/Meteor/Static never borrow from inventory.10 new fields;32 tool controls,
+54 modules /36 HUD cards /276 additive keys /27 required mixins.
+
+**Fixture`0eee203` /[run52410988777](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52410988777):
+SUCCESS8/8selected.** Builds367/368 and368/368entries;140 native screens×30software
+frames and2005 disposable-world assertions per target; both native launcher
+install/world/update and network-isolated restart/world paths PASS. Final core/
+standalone distribution skipped, not new passes. Affected core Combined1336371,
+Inventory26653 and Profile2585 PASS`0bea724` with identical final core tree; both
+standalone distribution probes PASS`072f485` with unchanged builder/client inputs.
+
+**Every-module/every-setting migration remains unfinished.** SilentHotbar,
+InfinityMiner, remaining donor inventory-scheduler/close/miss/travel settings and
+full global layer-aware bed tracking remain absent. No physical-input/GPU-pixel/
+external-server/public-release certification.429 source declarations still do not
+mean429 completed ports; all-three completeness flags remain false.
+
+[Implemented scope, exact checks, retained failures and limitations](AUTO-TOOL-INVENTORY.md).
+
+## Earlier selected batches (historical scope, not current validation)
+
 # Current migration batch: Auto Tool donor selection and mining protection
 
 Six substantive areas implemented together under the existing `auto-tool` ID:

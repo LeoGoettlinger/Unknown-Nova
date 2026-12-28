@@ -18,7 +18,7 @@
     {
       "id": "auto-tool",
       "status": "partial-or-unreviewed-donor-parity",
-      "scope": "Legacy hotbar policy retained; Meteor enchantment scoring/preferences/required-enchantment candidates, LiquidBounce Dynamic/Static, item/block/Silk filters, per-block/quiet-return timing, manual ownership, actual initial/continued mining anti-break and sneak/local combat gates. Selected cd1c506/run52392022749 dual-target game/native validation PASS; full inventory/silent-hotbar/near-bed/InfinityMiner integrations remain missing. See provenance/auto-tool-expansion.json; not all-three complete.",
+      "scope": "Legacy/Meteor/Dynamic/Static selection, enchantments/filters/timing/actual mining protection plus opt-in36-slot Dynamic inventory candidates, shared vanilla SWAP budget/fixed anchor/chained original-occupant restoration, millisecond start/click/no-movement/no-rotation/not-breaking constraints and bounded loaded-only near-bed predicate. Selected0eee203/run52410988777 dual-target game/native validation PASS. SilentHotbar, InfinityMiner, remaining donor inventory scheduler/close/miss/travel options and full layer-aware BedBlockTracker remain absent. See provenance/auto-tool-inventory-expansion.json; not all-three complete.",
       "all_three_clients_complete": false
     },
     {
@@ -504,6 +504,7 @@
   },
   "additional_expansions": {
     "zoom-auto-respawn": "provenance/zoom-respawn-expansion.json",
-    "auto-tool": "provenance/auto-tool-expansion.json"
+    "auto-tool": "provenance/auto-tool-expansion.json",
+    "auto-tool-inventory": "provenance/auto-tool-inventory-expansion.json"
   }
 }

@@ -7,7 +7,7 @@ class AutoToolInventory(unittest.TestCase):
     def test_pinned_sources_and_real_settings_under_same_id(self):
         meta=json.loads((ROOT/'provenance/auto-tool-inventory-expansion.json').read_text())
         self.assertFalse(meta['all_three_clients_complete']);self.assertEqual(len(meta['new_profile_fields']),10)
-        for ref in meta['reference_files']:self.assertEqual(hashlib.sha256((ROOT/ref['path']).read_bytes()).hexdigest(),ref['sha256'])
+        for ref in meta['reference_files']+meta['implementation_files']:self.assertEqual(hashlib.sha256((ROOT/ref['path']).read_bytes()).hexdigest(),ref['sha256'])
         runtime=(JAVA/'UtilityModules.java').read_text();profile=(ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
         for key in meta['new_profile_fields']:self.assertIn('"'+key+'"',profile);self.assertIn('"'+key.rsplit('.',1)[1]+'"',runtime)
         self.assertIn('considerInventory.value()',runtime);self.assertIn('nearBeds.matches(mc,bedDistance.value())',runtime)

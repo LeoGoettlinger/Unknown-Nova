@@ -51,13 +51,63 @@ not certify physical input, GPU pixels, external servers or every source module.
 
 ## Validation
 
-Combined local run:238 source contracts,62 CI-selection/workflow contracts,
-155 launcher Python contracts PASS; diff check clean. Initial source checks caught
-an accidental duplicate vanilla click site: refactored to a single shared guarded
-commit method. A token-boundary assertion was corrected by retaining the original
-context method order. No Java/Javac exists locally; hosted affected core/profile,
-both target builds, native controls, server-backed inventory/bed world fixtures and
-both native launcher paths are pending, not passes.
+**Final fixture commit`0eee203`, [run52410988777](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52410988777):
+SUCCESS8/8selected.** Production client unchanged since`0bea724`.
 
-Exact source hashes and subsequent hosted evidence:
+| Affected check | Minecraft26.2 | Minecraft26.3 |
+| --- | --- | --- |
+| Production archive | PASS367/368entries; job162122855963 | PASS368/368entries; job162122855817 |
+| Native controls + disposable world | PASS140screens×30software frames;2005world assertions; job162123243939 | PASS140screens×30software frames;2005world assertions; job162123243990 |
+| Native install/world/update | PASS job162123243862 | PASS job162123243925 |
+| Network-isolated restart/world | PASS separate step in same native job | PASS separate step in same native job |
+
+Both runtime annotations show `UNKNOWN_NOVA_AUTOTOOL_SCREEN_PASS` with all32
+actual controls and strict29-field upgrade, plus final
+`UNKNOWN_NOVA_WORLD_SMOKE_PASS:2005 assertions; AutoTool inventory+near-bed fixture completed`.
+The dedicated earlier inventory marker is outside retained annotation tails;
+fixture completion is explicitly present in the final observed marker. Actual
+world checks cover empty/occupied anchors, chained restoration and server item
+conservation, real forward-input/NotBreaking suppression, nearby bed creation/
+removal, repeated-hook read budget, manual slot/source-edit/GUI cancellation.
+These do not make every untested combination a certified scenario.
+
+### Affected core and distribution evidence
+
+All3 affected suites PASS at`0bea724`,
+[run52408631151](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52408631151),
+job162115043560: **Combined1336371 /Inventory26653 /Profile2585**.
+The complete core tree is unchanged through final fixture commit:
+`c324090df373071f32c457a40a4640605acd1303`. That overall run failed later world
+compilation, not core. Final core was SKIPPED, not a new pass.
+
+Both standalone distribution probes PASS`072f485`,
+[run52410438394](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52410438394),
+jobs162121547037(26.2)/162121546924(26.3). The overall run failed the old immediate
+world assertion. Final standalone distribution was SKIPPED; builder/client
+production inputs remain unchanged. Separate final native restart paths did run.
+
+Local checks: **238 source/62 policy PASS**,155 launcher Python tests at the first
+combined run; **28 affected release-builder tests PASS** after the authentication
+fix. `git diff --check` clean. No local Java/Javac; hosted JVM/game evidence above
+is separate from Python integrity tests.
+
+### Failures retained and corrected
+
+- Initial source checks caught a duplicate vanilla click site; refactored into
+  the existing single guarded `commitSwap` path, not separate coordinator logic.
+- `0bea724` world/launcher companion compilation failed: removed `Blocks.RED_BED`.
+  `4e4a2ba` resolves an actual bed from each target's registry instead.
+- `4e4a2ba`/`072f485` world assertion read the server immediately after a predicted
+  client restoration. `0eee203` waits up to40 observed ticks for the **same exact**
+  authoritative source/anchor/item-count condition; original conservation checks
+  remain, with slot details on timeout. Both full targets/native restarts pass.
+- Native26.3 descriptor preparation at`4e4a2ba` failed GitHub API HTTP403 rate
+  limit. `072f485` uses CI's short-lived token only for exact`api.github.com`, as
+  an unredirected header. Tests cover no forwarding even to same-host redirects,
+  no credentials on other hosts/ports, and unauthenticated behavior without a
+  token. No credentials stored in artifacts. Both standalone probes then pass.
+  Earlier standalone26.2 preparation also failed without detailed diagnostics;
+  a targeted rerun was refused, not presented as a pass.
+
+Exact source hashes, job IDs, historical failures and limits:
 `../provenance/auto-tool-inventory-expansion.json`.

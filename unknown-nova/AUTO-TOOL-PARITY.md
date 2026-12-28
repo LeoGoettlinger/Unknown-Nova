@@ -1,5 +1,10 @@
 # Auto Tool: consolidated donor selection batch
 
+Historical selected scope below. The subsequent implemented/tested inventory and
+near-bed continuation is recorded in [AUTO-TOOL-INVENTORY.md](AUTO-TOOL-INVENTORY.md);
+its current totals are32 settings/276 additive keys/cap368. Earlier missing-scope
+statements below describe this selection batch, not the later continuation.
+
 This expands the existing `auto-tool` identity; it does **not** declare every
 source module or every AutoTool integration complete. Donut's pinned keybind
 module registry has no separate AutoTool. Meteor and LiquidBounce are compared

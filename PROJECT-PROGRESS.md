@@ -8,14 +8,26 @@ The requested end state includes an independent client, Donut feature coverage, 
 | --- | --- |
 | Independent client foundation | Implemented typed settings, canonical registry, lifecycle/error isolation, shared UI/profiles/HUD tools and exact dual-target builds. This is a functioning foundation, not all modules complete. |
 | Module coverage |54 canonical modules,36 HUD cards. Many entries are intentionally partial implementations; details and open modes in `provenance/module-worklist.json`.54 is not a percentage or a count of fully ported donor modules. |
-| Automated runtime evidence | Auto Tool fixture`cd1c506` /[run52392022749](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52392022749) SUCCESS8/8selected: both363/364-entry builds,140native screens×30frames and1985world assertions per target; both native install/world/update/network-isolated restart paths PASS. Final core/distribution skipped; Combined282583 PASSb31c1f8 (same scoring/timing), Profile2535 PASS33717fd (identical final core tree). Synthetic hosted scope, not universal functionality. Exact evidence: `provenance/auto-tool-expansion.json`. |
+| Automated runtime evidence | Auto Tool inventory fixture`0eee203` /[run52410988777](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52410988777) SUCCESS8/8selected: both367/368-entry builds,140native screens×30frames and2005world assertions per target, both native install/world/update/network-isolated restart paths PASS. Final core/distribution skipped; three affected core suites1336371/26653/2585 PASS0bea724 (identical core tree), both standalone distribution probes PASS072f485. Exact limitations/failures: `provenance/auto-tool-inventory-expansion.json`. |
 | Previous batch | Full pinned Donut Triggerbot and Anchor Macro controllers: all14 donor settings each, shared named friends, required input/prediction/server-confirmation hooks, ownership and inventory/aim coordination. Six substantive areas before combined checks. Local221source/27affected launcher/59policy PASS; all10core suites PASS at a286784 (unchanged core); both strict build inventories349/350entries. Executed combat world/settings markers and dual native integration PASS at d3aa852/run52319411614; synthetic hosted scope, not physical/external-server acceptance. Exhaustive scope and limits: `unknown-nova/COMBAT-PARITY.md`. |
 | Remaining coverage | Combat/build/movement modules, advanced scanner/sound/privacy modes and broader donor consolidation remain incomplete. A named reference module is not a completed integration. |
 | Launcher and release acceptance | Significant integration exists; real account, physical input/hardware GPU, broader Windows/macOS/world/modpack/network/error scenarios and signing/publication acceptance remain open. See launcher/ACCEPTANCE.md. |
 
 To produce a defensible percentage, first freeze a versioned release scope, enumerate required features/modes and acceptance gates, assign agreed weights, then count only accepted work. Until then, report concrete implemented/tested/pending scope rather than an unsupported number such as25%,70% or90%.
 
-## Latest Auto Tool migration batch
+## Latest Auto Tool inventory continuation
+
+Six real integrations before combined testing: full-inventory Dynamic candidates,
+fixed anchor, guarded first-source return, start/click/action requirements, shared
+last-priority vanilla SWAP budget and bounded loaded-near-bed gating.10 new fields,
+276 additive keys overall/32 tool settings/27 mixins. Selected dual-target/native
+run0eee203 passes8 jobs,2005 world assertions per target; affected core and separate
+distribution evidence are recorded above with exact unchanged-input fingerprints.
+SilentHotbar/InfinityMiner/full inventory scheduler/global bed tracking are still
+missing, not settings-only placeholders or completed integrations. Full report:
+`unknown-nova/AUTO-TOOL-INVENTORY.md`.
+
+## Earlier Auto Tool selection batch
 
 Six substantial behavior areas implemented before combined testing;22 settings,
 19 new profile fields,266 additive keys overall,27 required mixins,54 modules.

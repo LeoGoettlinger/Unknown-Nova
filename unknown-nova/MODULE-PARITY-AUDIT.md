@@ -7,7 +7,19 @@ The explicit per-ID inventory is `../provenance/module-parity-audit.json`, cover
 all54 registered IDs with no omissions. The legacy `portedModules` metadata field
 counts registrations; it is not a count of complete ports.
 
-## Latest Auto Tool expansion
+## Latest Auto Tool inventory continuation
+
+[Inventory/near-bed scope and evidence](AUTO-TOOL-INVENTORY.md):10 new settings,
+32 tool controls;36-slot Dynamic selection, anchored vanilla SWAP with guarded
+chained restoration, start/click and action requirements, shared budget and
+bounded loaded-only near-bed predicate.0eee203/run52410988777 SUCCESS8selected,
+2005world assertions each and both native install/world/update/offline restart.
+Three affected core suites PASS0bea724 with identical final core tree; standalone
+distribution probes PASS072f485. Final core/distribution skipped, not new passes.
+This is still a partial donor adaptation: SilentHotbar, InfinityMiner, remaining
+inventory scheduler/close/miss/travel options and full global bed tracker absent.
+
+## Earlier Auto Tool selection expansion
 
 [Auto Tool selected-scope report](AUTO-TOOL-PARITY.md): six implemented behavior
 areas,22 settings/19 new profile keys, retained Legacy default and four selection

@@ -2322,3 +2322,22 @@ Kein neuer öffentlicher Release, bis neue unabhängige JARs, beide gewünschten
   Combined affected-path validation pending; pending is not a pass.
 - Still absent: SilentHotbar, InfinityMiner, full donor inventory scheduler/
   close/miss/travel-delay settings and layer-aware global BedBlockTracker.
+
+### Auto Tool inventory/near-bed selected verification complete
+- Final fixture0eee203/[run52410988777](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52410988777)
+  SUCCESS8/8selected: builds367/368 and368/368 entries,140native screens×30frames,
+  2005world assertions per target, both native install/world/update and separate
+  network-isolated restart/world paths PASS. Production unchanged since0bea724.
+- Three affected core suites at0bea724/run52408631151/job162115043560 PASS:
+  Combined1336371,Inventory26653,Profile2585; complete core tree unchanged
+  c324090df373071f32c457a40a4640605acd1303. Final core SKIP, not new pass.
+- Both standalone distribution probes PASS072f485/run52410438394;
+  final standalone SKIP. Initial removed RED_BED fixture constant fixed4e4a2ba;
+  authoritative client-prediction race fixed with bounded exact server wait0eee203;
+  native API403 rate limit fixed with exact-origin/nonforwarded CI header072f485.
+  Failed intermediate overall runs retained in metadata, not silently erased.
+- Local238source/62policy PASS;155 launcher Python at initial combined batch,
+  then28 affected release-builder PASS after auth fix. Full hashes/job IDs/limits:
+  provenance/auto-tool-inventory-expansion.json; AUTO-TOOL-INVENTORY.md.
+- Still NO every-module/mode/setting union, SilentHotbar/InfinityMiner/full donor
+  inventory scheduler/global bed tracker or physical/GPU/external-server claim.
