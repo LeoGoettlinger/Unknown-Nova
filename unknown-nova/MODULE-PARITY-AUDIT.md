@@ -7,7 +7,7 @@ The explicit per-ID inventory is `../provenance/module-parity-audit.json`, cover
 all54 registered IDs with no omissions. The legacy `portedModules` metadata field
 counts registrations; it is not a count of complete ports.
 
-## Categories before this batch's runtime checks
+## Current categories
 
 - **30 original Nova instruments**: useful standalone features, not replacements
   for missing donor modules. Examples: inventory-summary, fishing-hud, effect-timers.
@@ -19,9 +19,8 @@ counts registrations; it is not a count of complete ports.
   Triggerbot, Anchor Macro. Those specific settings/controller checklists and
   documented integrations were validated; that does not certify all variants from
   Meteor/LiquidBounce, missing builder/aura integrations, or natural external play.
-- **2 expansions in this batch**: Auto Totem and Fullbright; implementation and
-  fixtures written, combined checks pending. They are not silently labelled as
-  complete three-client ports.
+- **2 tested expansions in this batch**: Auto Totem and Fullbright; the selected
+  dual-target checks below pass. They are not labelled complete three-client ports.
 
 ## Auto Totem expansion
 
@@ -83,9 +82,38 @@ party effect writers require broader testing beyond the owned top-level lease.
 5. Two real local potion modes with authoritative-effect-preserving cleanup.
 6. Real Vanilla block/sky/entity luminance hooks and geometry rebuild.
 
-Combined source/JVM/native/game validation is pending. Written fixtures cover real
-server inventory conservation, cursor/user-screen guards, lethal-damage totem pop
-and refill, manual slot changes, both effect policies/cleanup/replacement, render-
-bridge execution and stored light/option isolation. A written fixture is not a pass.
-Even a passing hosted synthetic fixture is not physical input, GPU/pixel equivalence,
-external-server, arbitrary modpack, or whole-client acceptance.
+## Executed validation —35b1c1d
+
+[Run52334095490](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52334095490) **SUCCESS, all8 selected jobs**.
+Both26.2 and26.3 pass production compilation and strict package verification
+(actual357/358 entries, cap358),140 native screens×30 software-rendered frames and
+**1954 disposable-world assertions per target**. Both native Linux launcher paths
+pass production install/world, explicit fixture update and network-isolated offline
+restart/world checks. All11 Totem /5 Fullbright native controls and the explicit
+12-key upgrade passed without activation or live snapshot mutation.
+
+The detailed runtime markers for both expanded modules were observed on both targets:
+real server inventory SWAP/conservation and cursor/user-screen guards; actual lethal
+server damage consuming a totem and normal production-tick refill; hotbar/manual-slot
+ownership; both potion durations, aged real-effect restoration and **same-duration,
+different-amplifier authoritative replacement retention**; actual required Vanilla
+luminance hook execution and exact stored-light/option isolation. Earlier client-
+prediction/server assertion timing failure was fixed by waiting for actual server
+state, not weakening the expected inventory/conservation values.
+
+Final core and standalone distribution jobs were **skipped**, not fresh passes.
+Two affected core suites passed at702e7cb/run52330540871:4510Visual and2349Profile
+checks. The entire core subtree remains identical at
+`c53bf3fa3b8c344ca872a3373e8897db99179b95`. This is not a new all-ten-suite result.
+Local226 source/packaging and27 affected launcher-release checks also pass.
+
+**Separate unresolved test result:** standalone distribution26.2 passed in the first
+run, but26.3 failed during preparation before its installer probe. The cause is not
+established; targeted rerun was refused. The first run is overall FAILURE, not
+retroactively green. Both final native install/world/offline paths passed, but that
+does not relabel the failed standalone job. Exact SHAs/job IDs/prior results are in
+the JSON audit. Intermediate3647544/run52332521226 also passed all8 selected jobs;
+35b1c1d adds the stronger authoritative-replacement case.
+
+This remains hosted synthetic evidence—not physical input, GPU/pixel equivalence,
+external-server, arbitrary modpack, or whole-client/all-three-feature acceptance.

@@ -2,7 +2,7 @@
 
 **Not every registered module is a full three-client port.** All54 IDs now have an
 explicit per-module status:30 original Nova instruments,17 partial/unreviewed donor
-adaptations,5 validated pinned-Donut checklists and2 expansions under validation.
+adaptations,5 validated pinned-Donut checklists and2 scoped, tested expansions.
 No module is certified as containing every feature from all three clients.
 
 This batch implements Donut's complete two-mode Auto Totem controller alongside
@@ -10,7 +10,12 @@ conservative mode, and Fullbright fixed/ramped Gamma,420/1337 Potion and Vanilla
 block/sky/entity Luminance.12 added settings/profile keys (234 total), no new
 module IDs or HUD substitutes. Optional Sodium/Meteor GPU-white backend and broader
 Meteor/LiquidBounce totem policies remain explicitly unported, not silently complete.
-Local226 source checks PASS; JVM/native/world combined checks pending.
+Code35b1c1d /[run52334095490](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52334095490) SUCCESS8/8selected:
+both builds357/358entries,140native screens×30frames,1954world assertions per target,
+both native install/world/update/offline restart paths PASS.226source/27affected
+launcher checks PASS. Two affected core suites pass at unchanged702e7cb core;
+final core/distribution skipped. Earlier standalone26.3 distribution preparation
+failure remains recorded, not silently turned into a pass.
 [Per-module audit, exact features and limits](unknown-nova/MODULE-PARITY-AUDIT.md). Historical evidence below
 belongs to its documented revisions, not to this new batch.
 

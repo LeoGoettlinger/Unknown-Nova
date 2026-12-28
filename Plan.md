@@ -2232,3 +2232,19 @@ Kein neuer öffentlicher Release, bis neue unabhängige JARs, beide gewünschten
 - All six implemented before combined checks.226sourcePASS, JVM/game/native pending.
   Full explicit missing scope in unknown-nova/MODULE-PARITY-AUDIT.md and machine
   inventory provenance/module-parity-audit.json. Never call this all-three complete.
+
+### Totem / Fullbright scoped validation recorded
+- Code35b1c1d /[run52334095490](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52334095490) SUCCESS8/8 selected.
+  Both builds357/358entries (cap358),140native screens×30softwareframes and1954
+  real disposable-world assertions per target, both native install/world/update/
+  network-isolated offline restart PASS. Real lethal-damage totem pop/refill and
+  same-duration authoritative effect replacement retained, not just method tokens.
+- Final core/distribution skipped. Two affected core suites PASS702e7cb: Visual4510,
+  Profile2349; identical core tree c53bf3fa. First run52330540871 overallFAILURE:
+  premature server assertion fixed via bounded authoritative wait; standalone26.3
+  preparation failure remains unknown (targeted gh rerun refused),26.2 PASS.
+- Intermediate3647544/run52332521226 SUCCESS8/8selected; superseded by stronger
+  replacement ownership test. Local226source/27affected launcher PASS.
+- Still NO all-three-client completeness certification.54IDs explicitly classified,
+  exact remaining GPU/Sodium/offhand-policy/builder and physical/external-server
+  limits retained in module-parity-audit.json and MODULE-PARITY-AUDIT.md.

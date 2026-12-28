@@ -61,9 +61,9 @@
     "auto-tool (guarded base-speed hotbar selection, durability/drop-tier gates, manual lease across misses and optional restoration)",
     "auto-respawn (focus-aware delayed one local attempt per observed player death, bounded16 RAM attempt history and default-off append-only death waypoint; normalized multiword/outcome/missing-position views, frozen details, reviewed filtered export, captured single-attempt removal and history-only clear preserving independent points/request count; no hardcore/commands/server-success inference)",
     "progress-bar (three countdowns with bounded remaining correction, confirmed paused-target duration copy and16-entry RAM expiration history; manual milestones/counter, deferred percentage editor and shared six-card grid/magnetic placement, bounded50..200% scale/three accent palettes/panel-only opacity)",
-    "fullbright (gamma only)",
+    "fullbright (fixed/ramped Gamma,420/1337 local Potion/NightVision with owned cleanup, Vanilla block/sky/entity Luminance; Meteor GPU-white backend and optional Sodium adapters remain missing)",
     "name-hider / hotbar-privacy (seven-selectable vanilla/Nova HUD render gates only; no world names/hands/inventory/text redaction)",
-    "auto-totem (guarded vanilla offhand swap only)",
+    "auto-totem (conservative guarded SWAP plus complete pinned Donut INVENTORY/HOTBAR_SWAP settings/controller; Meteor/LiquidBounce broader offhand policies and absent AutoBuilder integration remain unported)",
     "auto-replenish (component-exact low hotbar stacks, optional nonempty offhand and opt-in9-slot transient observed-empty hotbar refill; shared SWAP budget/guards, no merge/natural-consumption inference)",
     "zoom (held camera FOV division plus optional0\u20131000ms factor entry transition; immediate release/context reset, no sensitivity/options changes)",
     "sound-detector (local playback, bounded session routing with captured rule editor/priority and explicit ordered definition clipboard exchange, separate HUD/history/search/copy/directional HUD, definition-only exact-ID preview/full-prefix-shadow analysis and revision-confirmed one-rule removal; normalized multiword ID/block search, captured-origin sorting, frozen event details, separately reviewed filtered export, captured-entry removal and history-only clear preserving HUD/rules)",
@@ -709,6 +709,6 @@
   "totem_fullbright_expansion": {
     "settings_added": 12,
     "additive_keys_total": 234,
-    "validation": "Combined source/JVM/native/world pending; preserve conservative defaults and label missing three-source renderer/automation integrations."
+    "validation": "35b1c1d/run52334095490 SUCCESS8/8selected: both357/358entry builds,140native screens\u00d730frames and1954world assertions per target; both native install/world/update/offline restart PASS. Final core/distribution skipped. Unchanged core c53bf3fa: Visual4510/Profile2349 (two selected suites) PASS702e7cb/run52330540871. Standalone26.2 passed there,26.3 preparation failed and remains a separate recorded failure. Local226source/27affected launcher PASS. Still not all-three complete; see module-parity-audit.json."
   }
 }
