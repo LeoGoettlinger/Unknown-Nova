@@ -88,7 +88,14 @@
   ],
   "validation": {
     "state": "implementation and combined fixtures written; game compilation/runtime not yet executed",
-    "prior_freecam_evidence": "93d2673/run52296060838 applies to Freecam before Aim/Fly, not proof of these additions"
+    "prior_freecam_evidence": "93d2673/run52296060838 applies to Freecam before Aim/Fly, not proof of these additions",
+    "attempts": [
+      {
+        "sha": "0787557f7799df2b8a93f2bb60e19c1c131cefbc",
+        "run": 52302913135,
+        "result": "FAILURE before Java/game jobs: launcher release mock still declared50modules; client215 source checks passed, fixture updated to52 without weakening verifier."
+      }
+    ]
   },
   "limits": [
     "AutoBuilder, SpectreBuilder and Triggerbot are absent. Their donor-specific busy/preferred-target call sites cannot be exercised; explicit integration seams and existing inventory-action guard provided.",

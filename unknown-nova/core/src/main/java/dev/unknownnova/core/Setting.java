@@ -11,7 +11,7 @@ public final class Setting<T> {
     private final String title;
     private final T initial;
     private final Predicate<T> valid;
-    private java.util.List<String> choices=java.util.List.of();
+    private final java.util.List<String> choices;
     /** Optional bounded human-readable labels; stored value remains a strict integer. */
     public java.util.List<String> choices(){check();return choices;}
     private T value;
@@ -19,6 +19,10 @@ public final class Setting<T> {
     public long revision(){check();return revision;}
 
     public Setting(String id, String title, T initial, Predicate<T> valid) {
+        this(id,title,initial,valid,java.util.List.of());
+    }
+    private Setting(String id,String title,T initial,Predicate<T> valid,java.util.List<String> choices){
+        this.choices=choices;
         this.id = ModuleDefinition.id(id);
         this.title = ModuleDefinition.text(title, 80);
         this.valid = Objects.requireNonNull(valid);
@@ -40,7 +44,7 @@ public final class Setting<T> {
     public static Setting<Integer> choice(String id,String title,int initial,java.util.List<String> labels){
         var copy=java.util.List.copyOf(labels);if(copy.size()<2||copy.size()>16||new java.util.HashSet<>(copy).size()!=copy.size())throw new IllegalArgumentException("Choice bounds");
         for(String label:copy)ModuleDefinition.text(label,80);
-        var setting=new Setting<Integer>(id,title,initial,v->v>=0&&v<copy.size());setting.choices=copy;return setting;
+        return new Setting<Integer>(id,title,initial,v->v>=0&&v<copy.size(),copy);
     }
     public static Setting<Boolean> flag(String id, String title, boolean initial) {
         return new Setting<>(id, title, initial, v -> true);

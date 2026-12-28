@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(Player.class)
 abstract class FlyPlayerSaveMixin {
     @Redirect(method = "addAdditionalSaveData", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/player/Abilities;pack()Lnet/minecraft/world/entity/player/Abilities$Packed;"))
+            target = "Lnet/minecraft/world/entity/player/Abilities;pack()Lnet/minecraft/world/entity/player/Abilities$Packed;"), require=1)
     private Abilities.Packed nova$saveNormalFlightAbilities(Abilities abilities) {
         return FlyModule.abilitiesForSave((Player) (Object) this, abilities);
     }

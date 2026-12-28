@@ -1,3 +1,17 @@
+# Current reference-parity batch: Aim Assist + Fly
+
+Actual Donut dcbb34b behavior ports are implemented with combined fixtures:
+all Aim Assist targeting/weapon/visibility/smoothing settings, and Fly's
+client/hosted-server permission, save and restoration lifecycle.
+**52 registrations /36 HUD cards /191 explicit additive keys**; no HUD substitutes.
+Local215 source and59 CI-policy checks pass. First CI attempt52302913135 stopped
+before compilation on a stale launcher mock declaring50modules; fixed to52.
+**Both target compilation and game execution remain pending.** Missing donor
+builders/Triggerbot integrations, remote-server authority and broader partial
+modules are not claimed complete. See [feature checklist](unknown-nova/AIM-FLY-PARITY.md) and `provenance/aim-fly.json`.
+
+# Previous completed reference batch: Freecam
+
 # Current work: source-complete modules, not more HUD counters
 
 User correction: prioritize the full reference behavior/settings of actual modules.

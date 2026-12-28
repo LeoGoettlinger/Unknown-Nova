@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Remember received flight permissions without changing the packet or its vanilla handler. */
 @Mixin(ClientPacketListener.class)
 abstract class FlyAbilitiesMixin {
-    @Inject(method = "handlePlayerAbilities", at = @At("TAIL"))
+    @Inject(method = "handlePlayerAbilities", at = @At("TAIL"), require=1)
     private void nova$rememberServerFlight(ClientboundPlayerAbilitiesPacket packet, CallbackInfo ci) {
         FlyModule.onServerAbilities((ClientPacketListener)(Object)this,packet);
     }
