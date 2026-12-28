@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a pinned, self-contained Nova release descriptor. No publication or credentials.
+"""Build a pinned, self-contained Nova release descriptor. No publication or stored credentials.
 Minecraft binaries/assets are not bundled; only Mojang's public profile metadata.
 """
 import argparse
@@ -61,7 +61,12 @@ def get(url, *, limit=MAX):
         headers['X-GitHub-Api-Version'] = '2022-11-28'
     for attempt in range(3):
         try:
-            with opener.open(urllib.request.Request(url, headers=headers), timeout=120) as response:
+            request=urllib.request.Request(url,headers=headers)
+            # CI's short-lived read token avoids anonymous shared-runner rate limits.
+            # Unredirected headers are never forwarded, even on same-host redirects.
+            token=os.environ.get('GH_TOKEN') if parsed.netloc=='api.github.com' else None
+            if token:request.add_unredirected_header('Authorization','Bearer '+token)
+            with opener.open(request, timeout=120) as response:
                 length = response.headers.get('Content-Length')
                 if length is not None and (not length.isdecimal() or int(length) > limit):
                     raise ValueError('Invalid/oversized Content-Length')

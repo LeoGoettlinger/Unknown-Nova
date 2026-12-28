@@ -287,6 +287,19 @@ class BoundedReleaseTransportChecks(unittest.TestCase):
         result=io.BytesIO(data);result.headers={} if length is None else {'Content-Length':str(length)}
         return result
 
+    def test_ci_token_only_authenticates_exact_api_origin_and_is_never_redirected(self):
+        with patch.dict(release.os.environ,{'GH_TOKEN':'test-only-token'}):
+            for url in ['https://api.github.com/repos/adoptium/temurin25-binaries/releases/latest','https://github.com/public','https://example.test','https://api.github.com:8443/path','https://api.github.com.example.test/path']:
+                with self.subTest(url=url),patch.object(release.opener,'open',return_value=self.response()) as opened:
+                    self.assertEqual(release.get(url),b'ok');request=opened.call_args.args[0]
+                    expected='Bearer test-only-token' if release.urlsplit(url).netloc=='api.github.com' else None
+                    self.assertEqual(request.get_header('Authorization'),expected)
+                    for target in ['https://api.github.com/other','https://example.test/other']:
+                        redirected=release.HttpsOnlyRedirect().redirect_request(request,None,302,'Found',{},target)
+                        self.assertIsNone(redirected.get_header('Authorization'))
+        with patch.dict(release.os.environ,{},clear=True),patch.object(release.opener,'open',return_value=self.response()) as opened:
+            release.get('https://api.github.com/public');self.assertIsNone(opened.call_args.args[0].get_header('Authorization'))
+
     def test_transient_status_and_timeout_retry_bounded_with_capped_delay(self):
         for error in [urllib.error.HTTPError('https://example.test',429,'rate',{'Retry-After':'999'},None),
                       urllib.error.HTTPError('https://example.test',503,'busy',{},None), TimeoutError(),urllib.error.URLError('temporary')]:
