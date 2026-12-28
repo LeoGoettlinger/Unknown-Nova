@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "reference": "donut-client-main.zip / dcbb34b; exact behavior baseline, not a union of all clients or future versions",
+  "module": "freecam",
+  "license": "MIT (Donut Client contributors); original Nova framework retained",
+  "reference_files": [
+    {
+      "path": "src/client/java/dev/donut/client/config/FreecamSettings.java",
+      "sha256": "2a273b49e846022eb2f53b617c36789497915b6c9ccf39e0007b1329af860877"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/freecam/FreecamController.java",
+      "sha256": "656c0c4922b46ece83fb44ae3c52a94975a861308b69af121df7c97317a465ba"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/CameraMixin.java",
+      "sha256": "c059c45f950125d762565e9aa000a97be7c807cd6513197cc09d520a38ef3159"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/EntityRenderDispatcherMixin.java",
+      "sha256": "0746ff85a79b21218da1c927103b7600a1edd197cd2eb5909730ac5fbc3ce3bb"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/GameRendererMixin.java",
+      "sha256": "2e23fdc2f54513bc19980f7db47b7547b44f86355f4760569eeec974be7ba6aa"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/LevelRendererMixin.java",
+      "sha256": "e46d79b677120bf92bb91d968722f2d92c8649d4dd80cc47ea6cc11089a45c5e"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/MinecraftMixin.java",
+      "sha256": "0d0432a156ac51ff60d2e7ac66eb74183d5f121eaec4b0f95390e57c3e019738"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/MouseHandlerMixin.java",
+      "sha256": "38ecd95933046670e73f554fb1c4311b206a7767f2656aa08375294d2eaf617d"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/ScreenEffectRendererMixin.java",
+      "sha256": "144c183cab1720aa5158353f0df3b5d8230d7438964326afb86677f7c67ed7d7"
+    }
+  ],
+  "feature_checklist": [
+    {
+      "feature": "speed0.1..5/default1",
+      "implementation": "implemented; executable validation pending"
+    },
+    {
+      "feature": "boost1..10/default3/sprint",
+      "implementation": "implemented; executable validation pending"
+    },
+    {
+      "feature": "pitched-forward/right/world-up controls",
+      "implementation": "implemented; executable validation pending"
+    },
+    {
+      "feature": "normalized diagonal movement",
+      "implementation": "implemented; executable validation pending"
+    },
+    {
+      "feature": "camera rotation yaw wrapping/pitch clamping",
+      "implementation": "implemented; executable validation pending"
+    },
+    {
+      "feature": "tick interpolation",
+      "implementation": "implemented; executable validation pending"
+    },
+    {
+      "feature": "finite supported-world position bounds",
+      "implementation": "implemented; executable validation pending"
+    },
+    {
+      "feature": "neutral player input and auto-jump suppression",
+      "implementation": "implemented; executable validation pending"
+    },
+    {
+      "feature": "held/queued attack-use-pick-drop-offhand-hotbar draining",
+      "implementation": "implemented; executable validation pending"
+    },
+    {
+      "feature": "actual Vanilla action cancellation and both target surfaces cleared",
+      "implementation": "implemented; executable validation pending"
+    },
+    {
+      "feature": "hotbar scroll cancellation outside GUI",
+      "implementation": "implemented; executable validation pending"
+    },
+    {
+      "feature": "hand and first-person body-overlay suppression",
+      "implementation": "implemented; executable validation pending"
+    },
+    {
+      "feature": "body hidden only near interpolated camera",
+      "implementation": "implemented; executable validation pending"
+    },
+    {
+      "feature": "detached camera and spectator terrain extraction",
+      "implementation": "implemented; executable validation pending"
+    },
+    {
+      "feature": "GUI/pause/focus motion gating",
+      "implementation": "implemented; executable validation pending"
+    },
+    {
+      "feature": "item-use activation refusal",
+      "implementation": "implemented; executable validation pending"
+    },
+    {
+      "feature": "death/removal/camera/player/world/input-owner invalidation",
+      "implementation": "implemented; executable validation pending"
+    },
+    {
+      "feature": "exact owned-input restoration/disable/disconnect/shutdown",
+      "implementation": "implemented; executable validation pending"
+    },
+    {
+      "feature": "default off/unbound and explicit profile compatibility",
+      "implementation": "implemented; executable validation pending"
+    }
+  ],
+  "version_adaptations": [
+    "Camera.alignWithEntity instead of old setup",
+    "Camera.extractRenderState spectator signal instead of old LevelRenderer.cullTerrain",
+    "Minecraft.pick and pickBlockOrEntity instead of GameRenderer.pick/pickBlock",
+    "Hud.extractCameraOverlays instead of removed ScreenEffectRenderer",
+    "EntityRenderer.shouldRender instead of old dispatcher method"
+  ],
+  "cross_module_notes": [
+    "Nova auto-builder is not implemented: no nonexistent builder is claimed paused. Existing Sprint/AutoTool/AutoTotem/AutoReplenish are explicitly gated while Freecam owns input. A future builder must participate in the same ownership gate.",
+    "No new freecam HUD card. Module count50, HUD36, additive keys178. Three new profile fields only.",
+    "Full six+behavior batch implemented before combined tests. Runtime/pixel/server claims pending."
+  ],
+  "status": "IMPLEMENTED / VALIDATION PENDING; do not claim source-parity acceptance before required hooks and world checks pass"
+}

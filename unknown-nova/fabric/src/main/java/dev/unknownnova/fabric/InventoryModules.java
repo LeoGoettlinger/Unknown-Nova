@@ -39,7 +39,7 @@ final class InventoryModules {
             mc.options.keyAttack.isDown(),mc.options.keyUse.isDown(),mc.isWindowActive(),mc.isPaused());
     }
     private boolean manualInventoryKey(){return mc.options.keyDrop.isDown() || mc.options.keySwapOffhand.isDown();}
-    private boolean allowed(){return context().allowed() && !manualInventoryKey();}
+    private boolean allowed(){return !FreecamModule.active() && context().allowed() && !manualInventoryKey();}
     static boolean sameStack(ItemStack first,ItemStack second){
         return first.isEmpty() && second.isEmpty() || first.getCount()==second.getCount() && compatible(first,second);
     }

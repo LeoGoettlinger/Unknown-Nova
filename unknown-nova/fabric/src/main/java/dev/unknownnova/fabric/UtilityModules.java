@@ -65,7 +65,7 @@ final class UtilityModules {
         public void onTick() {
             if (mc.player != player) { release(); player = mc.player; }
             if (player == null) return;
-            boolean can = mc.gui.screen() == null && player.isAlive() && FeatureRules.sprint(player.zza,player.xxa,omni.value(),player.isInWater(),avoidWater.value(),player.horizontalCollision,player.isCrouching(),player.isUsingItem(),player.isPassenger(),player.getFoodData().getFoodLevel(),player.getAbilities().instabuild);
+            boolean can = !FreecamModule.active() && mc.gui.screen() == null && player.isAlive() && FeatureRules.sprint(player.zza,player.xxa,omni.value(),player.isInWater(),avoidWater.value(),player.horizontalCollision,player.isCrouching(),player.isUsingItem(),player.isPassenger(),player.getFoodData().getFoodLevel(),player.getAbilities().instabuild);
             if (can) { if (!player.isSprinting()) owned = true; player.setSprinting(true); } else release();
         }
         private void release() {
@@ -87,7 +87,7 @@ final class UtilityModules {
             if (player != mc.player) { release(false); player = mc.player; }
             if (player == null || mc.level == null) return;
             boolean blockHit=mc.hitResult instanceof BlockHitResult && mc.hitResult.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK;
-            if(!FeatureRules.toolContext(player.isAlive(),player.isSpectator(),player.isCreative(),creative.value(),mc.gui.screen()!=null,
+            if(FreecamModule.active() || !FeatureRules.toolContext(player.isAlive(),player.isSpectator(),player.isCreative(),creative.value(),mc.gui.screen()!=null,
                 mc.isWindowActive(),mc.isPaused(),mc.options.keyAttack.isDown(),player.isUsingItem(),player.isPassenger(),blockHit)){release();return;}
             var hit=(BlockHitResult)mc.hitResult;var pos=hit.getBlockPos();
             // hasChunkAt before getBlockState: never request or generate a target chunk.

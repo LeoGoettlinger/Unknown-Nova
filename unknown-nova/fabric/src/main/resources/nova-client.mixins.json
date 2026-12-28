@@ -9,7 +9,13 @@
     "VisualEnvironmentAccessor",
     "VisualTimelineMixin",
     "VisualTimeProbeMixin",
-    "CameraComfortMixin"
+    "CameraComfortMixin",
+    "FreecamCameraMixin",
+    "FreecamMouseMixin",
+    "FreecamInputMixin",
+    "FreecamHandMixin",
+    "FreecamOverlayMixin",
+    "FreecamBodyMixin"
   ],
   "injectors": {
     "defaultRequire": 1

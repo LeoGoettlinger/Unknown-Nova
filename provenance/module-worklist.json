@@ -49,7 +49,8 @@
     "effect-timers",
     "heading-hud",
     "recovery-position",
-    "attack-cooldown"
+    "attack-cooldown",
+    "freecam"
   ],
   "partial_modules": [
     "sprint",
@@ -99,7 +100,6 @@
     "light-debug advanced source/geometry/denoise scanner",
     "block-esp advanced arbitrary block lists/tracers/through-wall/region/chunk modes (bounded loaded-family subset merged into amethyst-scanner)",
     "sound-detector logical muted-event routes, source attribution, zones/trust lists/chime/persistent logs",
-    "freecam",
     "fly",
     "auto-builder",
     "progress-bar arbitrary custom artwork/milestone names/icons/animations and third-party composer (bounded scale/three palettes/panel opacity and shared grid/other-HUD snapping already implemented)",
@@ -682,4 +682,6 @@
     "scope": "Original own-player HUD modules, independently positioned detailed views; some aggregate Status/World Info data overlaps, no donor completeness or new scanner-engine claims. Default-off, no gameplay actions.",
     "validation": "All six implemented before combined tests. a2150f1/run52167851226 core204143/both production builds/distribution/native-world+restart PASS; screen snap fixture failed.65b80bb/run52168682978 SUCCESS: both135screens*30frames PASS, core/distribution/native-world and separate world steps skipped, not new passes. See provenance/survival-modules.json and unknown-nova/SURVIVAL-MODULES.md."
   }
+,
+  "feature_parity_policy": "User correction: finish all features/settings of named reference modules, not new HUD counters. First baseline Donut dcbb34b Freecam; implementation pending executable acceptance in provenance/freecam.json. Existing partial modules remain partial. No union-of-all-donor parity claim."
 }

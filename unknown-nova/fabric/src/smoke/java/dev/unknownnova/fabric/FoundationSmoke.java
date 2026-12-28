@@ -31,7 +31,7 @@ public final class FoundationSmoke implements ClientModInitializer {
     private dev.unknownnova.core.features.combined.RespawnHistory nativeRespawns;
     private dev.unknownnova.core.features.combined.WaypointBook.Point geometrySource,geometryReference;
     private String stage="waiting-for-initial-screen";
-    private static final List<String> IDS=List.of("progress-timers","sprint","auto-tool","auto-respawn","player-esp","fullbright","hud-privacy","auto-totem","auto-replenish","zoom","world-info","camera-comfort","sound-detector","time-changer","staff-detector","amethyst-scanner","status-hud","tnt-timer","break-progress","inventory-summary","keystrokes","session-timer","world-clock","fps-hud","connection-hud","item-counter","experience-hud","weather-hud","mount-hud","bow-charge","movement-odometer","target-hud","held-cooldowns","fall-monitor","glide-hud","inventory-delta","fishing-hud","food-info","enchantment-hud","container-summary","ammo-reserve","item-use-hud","chunk-position","armor-condition","air-supply","effect-timers","heading-hud","recovery-position","attack-cooldown");
+    private static final List<String> IDS=List.of("progress-timers","sprint","auto-tool","auto-respawn","player-esp","fullbright","hud-privacy","auto-totem","auto-replenish","zoom","world-info","camera-comfort","sound-detector","time-changer","staff-detector","amethyst-scanner","status-hud","tnt-timer","break-progress","inventory-summary","keystrokes","session-timer","world-clock","fps-hud","connection-hud","item-counter","experience-hud","weather-hud","mount-hud","bow-charge","movement-odometer","target-hud","held-cooldowns","fall-monitor","glide-hud","inventory-delta","fishing-hud","food-info","enchantment-hud","container-summary","ammo-reserve","item-use-hud","chunk-position","armor-condition","air-supply","effect-timers","heading-hud","recovery-position","attack-cooldown","freecam");
     @SuppressWarnings("unchecked") private <T> void setSetting(String module,String setting,T value) {
         var definition=modules.definitions().stream().filter(d->d.id().equals(module)).findFirst().orElseThrow();
         ((Setting<T>)definition.settings().stream().filter(s->s.id().equals(setting)).findFirst().orElseThrow()).set(value);
@@ -128,6 +128,23 @@ public final class FoundationSmoke implements ClientModInitializer {
             if(timers.active() || timers.timers().running(0))throw new IllegalStateException("Appearance activated timer");
             System.out.println("UNKNOWN_NOVA_PROGRESS_APPEARANCE_SCREEN_PASS: native bounded numeric controls, named palette cycle, preview/return, shared live geometry at50/100/200 percent and both editor scale-ABA cancellation; synthetic input/software extraction, not physical input/DPI/pixel approval");
         }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
+    }
+    private void testFreecamNoWorld(net.minecraft.client.Minecraft client)throws Exception{
+        stage="reference-freecam-full-settings-and-rejected-activation";byte[] initial=nova.profileFeatures().snapshot();
+        if(modules.state("freecam")!=ModuleRegistry.State.DISABLED||nova.bindingFeatures().bound("freecam"))throw new IllegalStateException("Freecam default-off/unbound");
+        modules.enable("freecam");modules.tick();nova.freecamFeature().reconcile();
+        if(modules.state("freecam")!=ModuleRegistry.State.DISABLED||FreecamModule.active()||nova.freecamFeature().ownsInput())throw new IllegalStateException("Freecam no-world enable not rejected/cleaned");
+        var definition=modules.definitions().stream().filter(d->d.id().equals("freecam")).findFirst().orElseThrow();
+        for(var option:definition.settings()){
+            var controls=ModuleSettingsScreen.reveal(workspace,modules,definition,option.id(),null,null);client.gui.setScreen(controls);controls.resize(320,240);Object original=option.value();
+            var field=controls.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow();
+            for(String invalid:List.of("0","11","NaN","Infinity")){field.setValue(invalid);press(controls,"Setzen");if(!option.value().equals(original))throw new IllegalStateException("Freecam invalid scalar accepted");}
+            field.setValue("5");press(controls,"Setzen");if(!option.value().equals(5d))throw new IllegalStateException("Freecam scalar UI ignored");field.setValue(original.toString());press(controls,"Setzen");
+        }
+        var old=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));for(String key:List.of("favorite.freecam","setting.freecam.speed","setting.freecam.boost"))old.remove(key);
+        String legacy=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);try{nova.profileFeatures().prepareImport(legacy);throw new IllegalStateException("Freecam implicit migration");}catch(IllegalArgumentException expected){}
+        if(nova.profileFeatures().prepareUpgrade(legacy).additions().size()!=3||!java.util.Arrays.equals(initial,nova.profileFeatures().snapshot()))throw new IllegalStateException("Freecam explicit3-key upgrade mutated defaults");
+        System.out.println("UNKNOWN_NOVA_FREECAM_SCREEN_PASS: real module speed/boost controls and bounds, default-off/unbound, rejected no-world activation and input lease cleanup, strict loading plus explicit3-key upgrade; no substitute HUD card, no physical-input/world claim");
     }
     private void testSurvivalModulesNoWorld(net.minecraft.client.Minecraft client)throws Exception{
         stage="six-new-survival-modules-no-world";byte[] initial=nova.profileFeatures().snapshot();var old=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));
@@ -776,7 +793,7 @@ public final class FoundationSmoke implements ClientModInitializer {
             if(done)return;
             try {
                 // Each screen still requires 30 real extracted frames EACH. Software render speed
-                // is not tied to client ticks; 135 screens need a bounded 360s tick budget plus the independent600s CI wall deadline.
+                // is not tied to client ticks; 136 screens need a bounded 360s tick budget plus the independent600s CI wall deadline.
                 if(++ticks>7200)throw new IllegalStateException("Smoke tick deadline, screen="+(client.gui.screen()==null?"null":client.gui.screen().getClass().getSimpleName()));
                 if(ticks<40)return;
                 if(nova==null){
@@ -1127,6 +1144,8 @@ public final class FoundationSmoke implements ClientModInitializer {
                 }else if(phase>=128 && phase<=133){
                     if(phase==128)testSurvivalModulesNoWorld(client);String id=SurvivalHudModules.IDS.get(phase-128);var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();
                     screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
+                }else if(phase==134){
+                    testFreecamNoWorld(client);var definition=modules.definitions().stream().filter(d->d.id().equals("freecam")).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
                 }else{
                     if(soundHistoryLifetime!=null){nova.soundFeatures().clearHistory();setSetting("sound-detector","lifetime-seconds",soundHistoryLifetime);soundHistoryLifetime=null;}
                     nova.waypointFeatures().book().clear();
@@ -1179,11 +1198,11 @@ public final class FoundationSmoke implements ClientModInitializer {
                     if(nova.observationFeatures().result()!=null || nova.observationFeatures().collecting() || !nova.observationFeatures().watch().members().isEmpty())throw new IllegalStateException("No-world observation retained state");
                     if(!nova.telemetryFeatures().statusLines().isEmpty() || !nova.telemetryFeatures().tntSamples().isEmpty() || !nova.telemetryFeatures().breakLines().isEmpty() || NovaRendering.outline(null))throw new IllegalStateException("No-world telemetry/outline state leaked");
                     if(NovaRendering.suppressHurt() || NovaRendering.suppressBob())throw new IllegalStateException("No-world camera override leaked");
-                    System.out.println("UNKNOWN_NOVA_COMFORT_SCREEN_PASS: camera settings, forty-nine entries, no-world/default-off render guards; not physical motion accessibility approval");
-                    System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: forty-nine canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
-                    System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: forty-nine canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
+                    System.out.println("UNKNOWN_NOVA_COMFORT_SCREEN_PASS: camera settings, fifty entries, no-world/default-off render guards; not physical motion accessibility approval");
+                    System.out.println("UNKNOWN_NOVA_RAVEN_SCREEN_PASS: fifty canonical entries, combined entity ESP and three telemetry settings screens, default-off and no-world guards; own code, not a Raven framework port or physical/pixel approval");
+                    System.out.println("UNKNOWN_NOVA_OBSERVATION_SCREEN_PASS: fifty canonical searches; both passive module settings and shared empty observation screens; no-world reads suppressed; synthetic UI, not physical input acceptance");
                     done=true;
-                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual forty-nine-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, one hundred thirty-five themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
+                    System.out.println("UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual fifty-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, one hundred thirty-six themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance");
                     client.stop();return;
                 }
                 frames=0;ScreenEvents.afterExtract(screen).register((s,g,x,y,d)->frames++);

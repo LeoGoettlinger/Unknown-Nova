@@ -98,3 +98,9 @@ Passive observations (two limited canonical entries):
   solely to distinguish unsupported donor modes. That scanner, packet/palette/light
   logic and render code are NOT integrated. Own fixed-budget loaded-block cube only.
 - Exact reviewed hashes, scope and test status: provenance/passive-observations.json.
+
+Freecam source-parity work:
+Donut Client contributors (MIT): FreecamController/FreecamSettings and related
+camera, mouse, interaction, body/hand/overlay/terrain behavior adapted to Nova
+module scope/input ownership and Minecraft26.2/26.3 hooks. Exact source files and
+fingerprints: provenance/freecam.json. No donor framework or builder copied.

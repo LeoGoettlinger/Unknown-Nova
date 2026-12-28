@@ -18,14 +18,14 @@ class FieldContracts(unittest.TestCase):
         self.assertLess(bootstrap.index('new FieldHudModules(modules)'),bootstrap.index('profiles = new dev.'))
     def test_exact_profile_registry_and_editor_boundaries(self):
         ids=json.loads((ROOT/'provenance/module-worklist.json').read_text())['implemented_canonical_ids']
-        self.assertEqual(len(ids),49);self.assertEqual(len(set(ids)),49)
+        self.assertEqual(len(ids),50);self.assertEqual(len(set(ids)),50)
         for id in IDS:self.assertIn(id,ids)
         profile=(CORE/'main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
-        keys=re.findall(r'"((?:setting|favorite)\.[^"]+)"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),175);self.assertEqual(len(set(keys)),175)
+        keys=re.findall(r'"((?:setting|favorite)\.[^"]+)"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),178);self.assertEqual(len(set(keys)),178)
         self.assertEqual(sum(any(k=='favorite.'+id or k.startswith('setting.'+id+'.') for id in IDS) for k in keys),31)
         self.assertIn('setting==null?"b:false":encode(setting.initialValue())',profile)
         self.assertIn('MAX_CARDS=36',(CORE/'main/java/dev/unknownnova/core/features/combined/HudLayoutTools.java').read_text())
-        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=320',verifier);self.assertIn("'portedModules':49",verifier)
+        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=320',verifier);self.assertIn("'portedModules':50",verifier)
     def test_pure_ledger_is_bounded_and_not_pickup_attribution(self):
         s=(CORE/'main/java/dev/unknownnova/core/features/combined/FieldHudRules.java').read_text()
         for token in ['LIMIT=4','slots.size()!=36 && slots.size()!=27','recent.removeFirst()','previous=Map.copyOf(now)','TreeSet<String>(previous.keySet())','changes<Long.MAX_VALUE','Inventory delta owner thread','Keine Pickup-/Verbrauchszuordnung']:
@@ -39,7 +39,7 @@ class FieldContracts(unittest.TestCase):
         combined=(CORE/'test/java/dev/unknownnova/core/CombinedContracts.java').read_text();self.assertIn('fieldRules();',combined.split('public static void main(',1)[1])
         profiles=(CORE/'test/java/dev/unknownnova/core/ProfileContracts.java').read_text();self.assertIn('fieldModuleUpgrade(temp);',profiles.split('public static void main(',1)[1])
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['UNKNOWN_NOVA_FIELD_SCREEN_PASS','testFieldModulesNoWorld(client)','phase>=65 && phase<=70','one hundred thirty-five themed screens','Field explicit31-field upgrade','HudLayoutScreen.IDS.size()+" sample cards']:
+        for token in ['UNKNOWN_NOVA_FIELD_SCREEN_PASS','testFieldModulesNoWorld(client)','phase>=65 && phase<=70','one hundred thirty-six themed screens','Field explicit31-field upgrade','HudLayoutScreen.IDS.size()+" sample cards']:
             self.assertIn(token,native)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['UNKNOWN_NOVA_FIELD_WORLD_PASS','testFieldHudModules();','field-server-fixture-glide-observation','internal same-type move is not an inventory delta','all six field instruments produce zero inventory clicks','actual PLAY disconnect disables/clears field instrument']:

@@ -20,8 +20,8 @@ class PassiveDisplayOptionsContracts(unittest.TestCase):
         self.assertRegex(view, r'Setting.flag\("chunk-details","[^"]+",false\)')
         profile = (CORE / 'profiles/ProfileManager.java').read_text().split('ADDITIVE_KEYS=Set.of(', 1)[1].split(');', 1)[0]
         actual = re.findall(r'"((?:setting|favorite)\.[^"]+)"', profile)
-        self.assertEqual(len(actual),175)
-        self.assertEqual(len(set(actual)),175)
+        self.assertEqual(len(actual),178)
+        self.assertEqual(len(set(actual)),178)
         self.assertTrue(KEYS <= set(actual))
         metadata = json.loads((ROOT / 'provenance/module-worklist.json').read_text())['passive_display_options']
         self.assertEqual(metadata['known_additive_fields'], 65)
@@ -40,7 +40,7 @@ class PassiveDisplayOptionsContracts(unittest.TestCase):
         self.assertEqual(telemetry.count('entitiesForRendering()'), 1)
         view = (JAVA / 'ViewModules.java').read_text()
         self.assertIn('if(chunkDetails.value())result.addAll(ViewRules.chunkLines(pos.getX(),pos.getY(),pos.getZ()))', view)
-        self.assertEqual(len(json.loads((ROOT / 'unknown-nova/fabric/src/main/resources/nova-client.mixins.json').read_text())['client']), 7)
+        self.assertEqual(len([n for n in json.loads((ROOT / 'unknown-nova/fabric/src/main/resources/nova-client.mixins.json').read_text())['client'] if not n.startswith('Freecam')]), 7)
 
     def test_policies_and_executable_contracts_are_invoked(self):
         rules = (CORE / 'features/combined/HudRules.java').read_text()

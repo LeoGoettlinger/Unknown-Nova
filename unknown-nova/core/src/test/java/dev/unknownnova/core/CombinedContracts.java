@@ -1,6 +1,7 @@
 package dev.unknownnova.core;
 
 import dev.unknownnova.core.features.combined.FeatureRules;
+import dev.unknownnova.core.features.combined.FreecamMotion;
 import dev.unknownnova.core.features.combined.UtilityHudRules;
 import dev.unknownnova.core.features.combined.ItemHudRules;
 import dev.unknownnova.core.features.combined.SurvivalHudRules;
@@ -103,6 +104,21 @@ public final class CombinedContracts {
         now.addAndGet(500000000);clock.tick(true);check(clock.seconds()==2);now.addAndGet(-1000000000);clock.tick(true);check(clock.seconds()==2);
         clock.reset();check(clock.seconds()==0);now.set(Long.MAX_VALUE-5);var wrap=new UtilityHudRules.Elapsed(now::get);wrap.reset();wrap.tick(true);now.addAndGet(1000000000);wrap.tick(true);check(wrap.seconds()==1);
         var error=new java.util.concurrent.atomic.AtomicReference<Throwable>();var worker=new Thread(()->{try{clock.reset();}catch(Throwable e){error.set(e);}});worker.start();worker.join();check(error.get() instanceof IllegalStateException);
+    }
+    private static void freecamMotion(){
+        var origin=new FreecamMotion.Position(0,0,0);
+        for(int yaw=-360;yaw<=360;yaw+=15)for(int pitch=-90;pitch<=90;pitch+=15)for(int forward=-1;forward<=1;forward++)for(int right=-1;right<=1;right++)for(int up=-1;up<=1;up++)for(boolean sprint:new boolean[]{false,true}){
+            var p=FreecamMotion.move(origin,yaw,pitch,forward,right,up,1,3,sprint);double length=Math.sqrt(p.x()*p.x()+p.y()*p.y()+p.z()*p.z());check(length<1e-8||Math.abs(length-(sprint?3:1))<1e-8);
+            var mid=FreecamMotion.interpolate(origin,p,.5f);check(Math.abs(mid.x()*2-p.x())<1e-8 && Math.abs(mid.y()*2-p.y())<1e-8 && Math.abs(mid.z()*2-p.z())<1e-8);
+        }
+        check(FreecamMotion.move(origin,0,0,0,0,0,1,3,false)==origin);
+        check(FreecamMotion.move(new FreecamMotion.Position(29_999_984,4096,29_999_984),-45,-90,1,0,1,5,10,true).y()==4096);
+        check(FreecamMotion.move(new FreecamMotion.Position(-29_999_984,-2048,-29_999_984),135,90,1,0,-1,5,10,true).y()==-2048);
+        check(FreecamMotion.turn(179,89,20,20).equals(new FreecamMotion.Rotation(-178,90)));
+        check(FreecamMotion.turn(-179,-89,-20,-20).equals(new FreecamMotion.Rotation(178,-90)));
+        check(FreecamMotion.interpolate(origin,new FreecamMotion.Position(2,4,6),2).equals(new FreecamMotion.Position(2,4,6)));
+        check(FreecamMotion.interpolate(origin,new FreecamMotion.Position(2,4,6),-2).equals(origin));
+        for(Runnable bad:List.<Runnable>of(()->new FreecamMotion.Position(Double.NaN,0,0),()->FreecamMotion.move(origin,0,0,2,0,0,1,3,false),()->FreecamMotion.move(origin,0,0,1,0,0,0,3,false),()->FreecamMotion.move(origin,0,0,1,0,0,1,11,false),()->FreecamMotion.turn(0,0,Double.POSITIVE_INFINITY,0),()->FreecamMotion.interpolate(origin,origin,Float.NaN)))try{bad.run();throw new AssertionError("Freecam invalid values");}catch(IllegalArgumentException expected){checks++;}
     }
     private static void survivalHudRules(){
         check(SurvivalHudRules.armor("Kopf","minecraft:diamond_helmet",90,100,10).getLast().contains("WARNUNG"));
@@ -295,7 +311,7 @@ public final class CombinedContracts {
         var ledger=new FieldHudRules.InventoryDelta();var slots=new ArrayList<FieldHudRules.Stack>(Collections.nCopies(36,new FieldHudRules.Stack("",0)));ledger.sample(slots);check(ledger.deltas().isEmpty());slots.set(0,new FieldHudRules.Stack("minecraft:stone",4));ledger.sample(slots);check(ledger.deltas().equals(Map.of("minecraft:stone",4L)));var captured=ledger.deltas();ledger.clear();check(ledger.deltas().isEmpty() && captured.get("minecraft:stone")==4L);
     }
     public static void main(String[] args)throws Exception {
-        respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();utilitySessionTools();itemHudRules();survivalHudRules();adventureRules();adventureTools();fieldRules();fieldSessions();
+        respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();utilitySessionTools();itemHudRules();survivalHudRules();freecamMotion();adventureRules();adventureTools();fieldRules();fieldSessions();
         for(int mask=0;mask<16;mask++)for(var kind:FeatureRules.EntityKind.values())for(boolean empty:new boolean[]{false,true}){
             boolean players=(mask&1)!=0,mobs=(mask&2)!=0,items=(mask&4)!=0,tnt=(mask&8)!=0;
             boolean expected=switch(kind){case PLAYER->players;case MOB->mobs;case ITEM->items && !empty;case TNT->tnt;default->false;};

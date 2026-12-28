@@ -1,4 +1,14 @@
-# Current batch: six own-player survival/orientation modules (2026-12-05)
+# Current work: source-complete modules, not more HUD counters
+
+User correction: prioritize the full reference behavior/settings of actual modules.
+First target: **Freecam against Donut dcbb34b**, including movement/look/boost,
+input/action isolation, hand/body/overlay/terrain rendering and lifecycle cleanup.
+**50 registry modules /36 HUD cards /178 additive keys**; no extra HUD card.
+Reference checklist and exact source fingerprints recorded; implementation done,
+Java/game validation pending. Other partial modules are NOT declared complete.
+[Feature-by-feature scope](FREECAM-PARITY.md).
+
+# Previous batch: six own-player survival/orientation modules (2026-12-05)
 
 Added independent default-off Armor Condition, Air Supply, Effect Timers, Heading
 HUD, Recovery Position and Attack Cooldown: **49 modules /36 HUD cards /175
