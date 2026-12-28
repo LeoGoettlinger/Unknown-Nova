@@ -2260,3 +2260,20 @@ Kein neuer öffentlicher Release, bis neue unabhängige JARs, beide gewünschten
   Combined source/core/native/dual-target validation follows; no pending pass claim.
 - Limits: bounded Meteor factor/sensitivity; full Meteor Waypoints integration
   remains unported; broader source modules still outstanding.
+
+### Zoom / Respawn combined verification complete for selected scope
+- Final codeb81c054/run52381716191 SUCCESS8/8selected: dual production builds
+ 360/361 and361/361 entries,140native screens×30frames and1971world assertions
+  each, both native install/world/update/network-isolated restart paths PASS.
+- View285525 PASS9df7099/run52381302186; final core tree identicalcf8a043d.
+  Profile2423 PASS7d7289a/run52379878750; profile inputs unchanged. Final core
+  and distribution SKIPPED. Both standalone distribution probes PASS7d7289a.
+- Initial7d7289a world paths correctly failed screen-hook-specific assertion:
+  death announcement could precede observed health0. Corrected authoritative
+  screen-signal lifecycle9df7099 (SUCCESS9selected); final b81 also preserves
+  source raw vs accumulated hotbar scroll. Kotlin ties-to-even rounding retained.
+- Local230source/60policy/27affected launcher PASS; required hashes/catalogue
+  verified; no physical/GPU/external-server or all-module completion claim.
+- Still unfinished: every-source mode/setting union, Meteor Waypoints and LB
+  NoFov integrations, remaining391unported/unmapped source entries and further
+  existing partial-ID checklists. See ZOOM-RESPAWN-PARITY.md and source catalogue.

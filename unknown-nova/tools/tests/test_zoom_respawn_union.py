@@ -1,4 +1,5 @@
 """Declaration/provenance/required-hook checks. Not substitutes for Java/game fixtures."""
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -19,6 +20,9 @@ class ZoomRespawnUnion(unittest.TestCase):
         view=(BASE/'ViewModules.java').read_text();profile=(ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
         for key in KEYS:self.assertIn('"'+key+'"',view);self.assertIn('"setting.zoom.'+key+'"',profile)
         self.assertIn('"setting.auto-respawn.instant-screen"',profile)
+        meta=json.loads((ROOT/'provenance/zoom-respawn-expansion.json').read_text())
+        for ref in meta['reference_files']:self.assertEqual(hashlib.sha256((ROOT/ref['path']).read_bytes()).hexdigest(),ref['sha256'])
+        self.assertFalse(meta['all_three_clients_complete'])
         self.assertIn('screenRespawnRequests++',(BASE/'UtilityModules.java').read_text())
         for token in ['.sensitivity().set(','.smoothCamera=','.fov().set(']:self.assertNotIn(token,view)
     def test_input_and_visibility_share_required_hooks(self):

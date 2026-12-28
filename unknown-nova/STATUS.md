@@ -1,3 +1,31 @@
+# Current migration batch: Zoom + Auto Respawn, not all modules complete
+
+Existing partial modules expanded first: one Zoom ID now has legacy, Meteor-factor
+and LiquidBounce-absolute-FOV models, donor easing/smooth exits, separate raw and
+accumulated-wheel handling, cinematic/sensitivity, HUD and hand controls.
+Auto Respawn adds an explicit immediate death-screen path sharing its delayed
+one-attempt gate.13 new fields;54 modules /36 HUD cards /247 additive keys /
+26 required mixins. No saved camera options are overwritten.
+
+**Codeb81c054 /[run52381716191](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52381716191): SUCCESS8/8selected.**
+Both builds360/361 and361/361 entries;140 native screens×30software frames and
+1971 world assertions per target; both native install/world/update/network-isolated
+restart paths PASS. View285525 PASS9df7099 (final core tree unchanged), Profile2423
+PASS7d7289a (profile inputs unchanged). Final core/distribution SKIPPED; both separate
+distribution probes passed7d7289a. Local230source/60policy/27affected-release PASS.
+
+The pinned source declaration catalogue now records429 entries:20 Donut,170 Meteor,
+239 LiquidBounce.38 have proposed existing-ID matches;391 are unported or unmapped.
+This is not429 completed ports, nor a full mode/setting acceptance inventory.
+**Every-module/every-feature migration remains unfinished.** Full Meteor Waypoints
+and LiquidBounce NoFov integrations, larger unported source scope, physical input,
+GPU-pixel and external-server acceptance are not claimed.
+
+[Detailed implemented scope, limits and exact evidence](ZOOM-RESPAWN-PARITY.md).
+[Per-ID audit](MODULE-PARITY-AUDIT.md) · [source catalogue](../provenance/source-module-catalogue.json).
+
+## Historical batch records (not new validation for current changes)
+
 # Current scope: honest parity audit + Auto Totem / Fullbright expansion
 
 **Not every registered module is a full three-client port.** All54 IDs now have an

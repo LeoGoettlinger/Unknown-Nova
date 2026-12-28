@@ -7,12 +7,16 @@ The explicit per-ID inventory is `../provenance/module-parity-audit.json`, cover
 all54 registered IDs with no omissions. The legacy `portedModules` metadata field
 counts registrations; it is not a count of complete ports.
 
-## New migration batch (validation pending)
+## New Zoom / Auto Respawn migration batch
 
 Zoom and Auto Respawn have a further substantive implementation batch in
 [ZOOM-RESPAWN-PARITY.md](ZOOM-RESPAWN-PARITY.md). The complete pinned declaration
 catalogue records429 source entries, not429 completed ports. Earlier validated
-results below remain scoped to their exact commits.
+results below remain scoped to their exact commits. New codeb81c054 /
+[run52381716191](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52381716191)
+passes all8 selected jobs: dual builds,140screens/1971world assertions each and
+both native install/world/update/offline restart paths. Full Waypoints/NoFov
+integrations and remaining source modules are still incomplete.
 
 ## Current categories
 

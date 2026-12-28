@@ -24,7 +24,7 @@
     {
       "id": "auto-respawn",
       "status": "partial-or-unreviewed-donor-parity",
-      "scope": "auto-respawn (focus-aware delayed one local attempt per observed player death, bounded16 RAM attempt history and default-off append-only death waypoint; normalized multiword/outcome/missing-position views, frozen details, reviewed filtered export, captured single-attempt removal and history-only clear preserving independent points/request count; no hardcore/commands/server-success inference)",
+      "scope": "auto-respawn (focus-aware delayed one local attempt per observed player death, bounded16 RAM attempt history and default-off append-only death waypoint; normalized multiword/outcome/missing-position views, frozen details, reviewed filtered export, captured single-attempt removal and history-only clear preserving independent points/request count; no hardcore/commands/server-success inference) New opt-in screen-open immediate mode shares existing tick/death gate; pending-health signal retained. Full Meteor Waypoints integration remains missing; provenance/zoom-respawn-expansion.json.",
       "all_three_clients_complete": false
     },
     {
@@ -60,7 +60,7 @@
     {
       "id": "zoom",
       "status": "partial-or-unreviewed-donor-parity",
-      "scope": "zoom (held camera FOV division plus optional0\u20131000ms factor entry transition; immediate release/context reset, no sensitivity/options changes)",
+      "scope": "Legacy defaults retained; Meteor factor/scroll/cubic entry-exit/cinematic/sensitivity/hands/HUD and LiquidBounce absolute FOV/easing/duration/integer hotbar-scroll/scoped-mouse adapters added. Explicit finite bounds and missing NoFov integration: provenance/zoom-respawn-expansion.json. Full three-client completeness remains false.",
       "all_three_clients_complete": false
     },
     {
@@ -501,5 +501,8 @@
       },
       "scope": "Synthetic/disposable hosted game and software rendering; real Vanilla/server-state action checks but NOT physical-input/GPU pixel/natural external-server or universal modpack acceptance."
     }
+  },
+  "additional_expansions": {
+    "zoom-auto-respawn": "provenance/zoom-respawn-expansion.json"
   }
 }
