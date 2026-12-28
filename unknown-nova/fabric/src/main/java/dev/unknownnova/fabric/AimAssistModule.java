@@ -14,7 +14,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.lwjgl.glfw.GLFW;
 
 /** Donut Aim Assist (MIT), not an auto-attack module. See provenance/aim-fly.json.
  * Runs before camera extraction, not on a fixed tick. Missing donor builders/Triggerbot
@@ -45,7 +44,7 @@ public final class AimAssistModule implements ClientModule {
         if(mc.level!=level||mc.player!=player||player==null||!player.isAlive()||player.isRemoved()){clear();return;}
         if(player.isSpectator()){clearTracking();return;}
         if(combatBusy||automationBusy.getAsBoolean()||FreecamModule.active()||mc.getCameraEntity()!=player||mc.gui.screen()!=null||mc.isPaused()||!mc.isWindowActive()){lastFrame=0;return;}
-        if(player.isUsingItem()||mc.options.keyUse.isDown()||GLFW.glfwGetMouseButton(mc.getWindow().handle(),GLFW.GLFW_MOUSE_BUTTON_RIGHT)==GLFW.GLFW_PRESS||!allowsItem(player.getMainHandItem())||range.value()<=0){clearTracking();return;}
+        if(player.isUsingItem()||mc.options.keyUse.isDown()||PlatformKeys.rightMouseDown(mc)||!allowsItem(player.getMainHandItem())||range.value()<=0){clearTracking();return;}
         long now=System.nanoTime();double seconds=AimAssistRules.frameSeconds(lastFrame,now);lastFrame=now;Vec3 eye=player.getEyePosition(partial);
         double retain=range.value()+1;var aim=eligible(target,retain*retain)?delta(target,eye,partial):null;
         if(aim==null)aim=acquire(eye,partial);

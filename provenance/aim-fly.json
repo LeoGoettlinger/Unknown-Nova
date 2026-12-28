@@ -94,6 +94,11 @@
         "sha": "0787557f7799df2b8a93f2bb60e19c1c131cefbc",
         "run": 52302913135,
         "result": "FAILURE before Java/game jobs: launcher release mock still declared50modules; client215 source checks passed, fixture updated to52 without weakening verifier."
+      },
+      {
+        "sha": "07b8cde4236d00a0bbe1f2cd0b3bc02a67553885",
+        "run": 52303152810,
+        "result": "FAILURE: source and all10JVM suites PASS;26.2 production build/archive336 PASS.26.3 compilation rejected shared GLFW import (SDL target). Physical-right poll moved into existing target-specific PlatformKeys; runtime/distribution skipped, not evidence."
       }
     ]
   },

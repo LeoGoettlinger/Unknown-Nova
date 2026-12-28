@@ -14,9 +14,15 @@ class AimFlyParity(unittest.TestCase):
         self.assertGreaterEqual(len(p['limits']),4)
     def test_actual_aim_and_all_settings_not_hud(self):
         s=(JAVA/'AimAssistModule.java').read_text()
-        for token in ['target-mode','aim-part','3.2,0,10','90,0,360','.18,.01,1','through-walls','swords','axes','mace','spears-and-tridents','everything','preferTarget','setCombatBusy','retain*retain','level.players()','player.turn(','ClipContext.Block.COLLIDER','ClipContext.Fluid.NONE','GLFW.glfwGetMouseButton','mc.isWindowActive()','FreecamModule.active()','automationBusy.getAsBoolean()','mc.getCameraEntity()!=player','candidate.level()==level','range.value()<=0']:self.assertIn(token,s)
+        for token in ['target-mode','aim-part','3.2,0,10','90,0,360','.18,.01,1','through-walls','swords','axes','mace','spears-and-tridents','everything','preferTarget','setCombatBusy','retain*retain','level.players()','player.turn(','ClipContext.Block.COLLIDER','ClipContext.Fluid.NONE','PlatformKeys.rightMouseDown(mc)','mc.isWindowActive()','FreecamModule.active()','automationBusy.getAsBoolean()','mc.getCameraEntity()!=player','candidate.level()==level','range.value()<=0']:self.assertIn(token,s)
         for forbidden in ['HudCards','HudElementRegistry','startAttack(','.attack(','Serverbound','.send(']:self.assertNotIn(forbidden,s)
         self.assertIn('1,List.of("Head","Torso","Legs")',s)
+    def test_native_physical_mouse_guard_uses_target_backend(self):
+        root=ROOT/'unknown-nova/fabric/src'
+        glfw=(root/'mc26.2/java/dev/unknownnova/fabric/PlatformKeys.java').read_text();sdl=(root/'mc26.3/java/dev/unknownnova/fabric/PlatformKeys.java').read_text()
+        self.assertIn('GLFW.glfwGetMouseButton',glfw);self.assertIn('GLFW_MOUSE_BUTTON_RIGHT',glfw)
+        self.assertIn('SDLMouse.SDL_GetMouseState',sdl);self.assertIn('SDL_BUTTON_RMASK',sdl)
+        self.assertNotIn('import org.lwjgl.glfw',(JAVA/'AimAssistModule.java').read_text())
     def test_flight_ownership_and_save_projection(self):
         s=(JAVA/'FlyModule.java').read_text()
         for token in ['volatile Session session','private Session serverSession','volatile boolean serverReady','desired.serverPlayer != player','getPlayer(desired.player.getUUID())','server.execute(() -> serverTick(server))','captured.player.connection != handler','current.player.connection != handler','FlightFlags.forMode(mode)','if (!disconnecting) player.onUpdateAbilities()','saved.apply(abilities.pack())','current.serverBaseline().restore(saved)','current.serverPlayer != player','client.player != player || client.level != level','previous.closed = true']:self.assertIn(token,s)
