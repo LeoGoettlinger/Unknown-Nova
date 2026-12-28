@@ -49,6 +49,9 @@ final class WorldInventorySmokeParity {
         check.accept(context.computeOnClient(client->client.gui.screen()==null&&!sequence.armed()),"Donut mode never arms by guessing a pop or replacing the initial shield");
         arm();set("auto-totem","hotbar-refill",true);set("auto-totem","hotbar-slot",5);command("item replace entity @a weapon.offhand with minecraft:shield");context.waitFor(client->client.player.getOffhandItem().is(Items.SHIELD));
         context.waitFor(client->client.gui.screen() instanceof InventoryScreen&&sequence.ownsInventory());context.waitFor(client->client.player.getOffhandItem().is(Items.TOTEM_OF_UNDYING)&&client.player.getInventory().getItem(4).is(Items.TOTEM_OF_UNDYING));
+        // Container SWAP predicts the client immediately. Allow the real server thread to
+        // process both packets before asserting; never equate prediction with acceptance.
+        for(int tick=0;tick<80&&!serverItems();tick++)context.waitTick();
         check.accept(serverItems(),"inventory sequence sends both actual offhand/reserve SWAPs to server");
         check.accept(world.getServer().computeOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();return p.getInventory().getItem(9).is(Items.SHIELD)&&p.getInventory().getItem(10).is(Items.IRON_SWORD);}),"both displaced items conserved in actual source slots");
         context.waitFor(client->client.gui.screen()==null&&!sequence.ownsInventory());

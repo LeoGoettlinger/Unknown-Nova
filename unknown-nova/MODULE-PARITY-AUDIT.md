@@ -39,8 +39,8 @@ is retained as default mode0. Donut Inventory and Hotbar modes are explicit opt-
   retention; close only the module's own screen with an empty cursor.
 - Actual Vanilla hotbar select/settle/swap-hands action, latency-derived10–40tick
   confirmation window,4tick retry cooldown, and ownership-checked slot return.
-- Mode changes, focus/pause, Freecam, player/world/death/disable cancellation and
-  cleanup; shared one-action-per-tick budget and inventory priority with Replenish,
+- Focus/pause freezes pending ownership without sending actions. Mode changes,
+  Freecam and player/world/death/disable boundaries cancel/clean up; shared one-action-per-tick budget and inventory priority with Replenish,
   AutoTool, Aim Assist, Triggerbot and Anchor Macro.
 - Typed bounded native controls, favorites/keybinds through existing shared systems,
   and explicit additive profile upgrade. Unrelated conservative settings remain

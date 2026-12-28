@@ -426,6 +426,18 @@
     }
   ],
   "validation": {
-    "state": "six substantive areas implemented, combined source/JVM/native/world checks pending"
+    "state": "six substantive areas implemented, combined source/JVM/native/world checks pending",
+    "attempts": [
+      {
+        "sha": "702e7cbb469d3c8185bc76a205875a309317c53c",
+        "run": 52330540871,
+        "core_job": 161848369543,
+        "core": "Visual4510/Profile2349 PASS (two selected suites, not all10)",
+        "builds": "Both compile and strict inventories PASS:357/358 entries, cap358",
+        "settings": "Both140-screen native rounds including full controls/12-key upgrade PASS",
+        "world": "Both standalone/native world jobs failed fixture assertion immediately after predicted client inventory; waiting for authoritative server packets before unchanged inventory conservation assertions. No gameplay pass claimed.",
+        "distribution": "26.2 PASS161849545193;26.3 preparation FAIL161849545243, cause not established; installer probe skipped."
+      }
+    ]
   }
 }
