@@ -25,7 +25,7 @@ class UtilityModuleContracts(unittest.TestCase):
         for id in IDS:
             for key in ['favorite.'+id,'setting.'+id+'.hud-x','setting.'+id+'.hud-y']:self.assertIn('"'+key+'"',profile)
         self.assertIn('!NEW_MODULE_FAVORITES.contains(key)',profile)
-        self.assertIn('setting==null?"b:false":encode(setting.initialValue())',profile)
+        self.assertIn('setting==null?"b:false":encode(setting.initialValue(),resourceKey(key))',profile)
     def test_native_and_real_world_fixture_scope_is_honest(self):
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
         for token in ['UNKNOWN_NOVA_UTILITY_MODULES_SCREEN_PASS','testUtilityModulesNoWorld(client)','phase>=50 && phase<=55','one hundred forty themed screens','exactly25 new fields']:

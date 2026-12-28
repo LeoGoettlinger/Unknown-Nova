@@ -18,7 +18,7 @@ public final class ProfileCodec {
     private static void entry(String key,String value){
         if(key==null || !key.matches("[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*){1,2}") || key.length()>160)
             throw new IllegalArgumentException("Ungültiger Profilschlüssel");
-        if(value==null || !(value.matches("[bid]:[a-zA-Z0-9+.-]{1,32}") || value.length()<=642 && value.matches("n:(?:-|[A-Za-z0-9_]{1,16}(?:\\.[A-Za-z0-9_]{1,16})*)")))throw new IllegalArgumentException("Ungültiger Profilwert");
+        if(value==null || !(value.matches("[bid]:[a-zA-Z0-9+.-]{1,32}") || value.length()<=642 && (value.matches("n:(?:-|[A-Za-z0-9_]{1,16}(?:\\.[A-Za-z0-9_]{1,16})*)") || value.matches("r:(?:-|[a-z0-9_.-]+:[a-z0-9_./-]+(?:,[a-z0-9_.-]+:[a-z0-9_./-]+)*)"))))throw new IllegalArgumentException("Ungültiger Profilwert");
     }
     public static byte[] encode(Map<String,String> values){
         if(values.size()>MAX_ENTRIES)throw new IllegalArgumentException("Zu viele Profilwerte");

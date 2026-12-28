@@ -12,6 +12,8 @@ class AutoToolParity(unittest.TestCase):
         self.assertEqual(len(meta['new_profile_fields']),19)
         for key in meta['new_profile_fields']:self.assertIn('"'+key+'"',profile);self.assertIn('"'+key.rsplit('.',1)[1]+'"',runtime)
         self.assertIn('registry.register(autoTool)',runtime)
+        self.assertIn('resourceKey(entry.getKey())',profile)
+        self.assertIn('Registry-ID-Profiltyp erwartet',profile)
     def test_scoring_filters_and_action_hook_are_not_placeholder_settings(self):
         runtime=(JAVA/'UtilityModules.java').read_text()
         for token in ['ToolRules.meteor(','ToolRules.liquid(','ToolRules.silkAllows(','ToolRules.member(','ToolRules.protectedTool(','timing.ready(','timing.returnReady(','entry.getKey().is(key)','stack.getEnchantments().entrySet()','pos.immutable()','player.hurtTime>0','lastCombat<40']:

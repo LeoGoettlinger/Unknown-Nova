@@ -23,7 +23,7 @@ class FieldContracts(unittest.TestCase):
         profile=(CORE/'main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
         keys=re.findall(r'"((?:setting|favorite)\.[^"]+)"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),266);self.assertEqual(len(set(keys)),266)
         self.assertEqual(sum(any(k=='favorite.'+id or k.startswith('setting.'+id+'.') for id in IDS) for k in keys),31)
-        self.assertIn('setting==null?"b:false":encode(setting.initialValue())',profile)
+        self.assertIn('setting==null?"b:false":encode(setting.initialValue(),resourceKey(key))',profile)
         self.assertIn('MAX_CARDS=36',(CORE/'main/java/dev/unknownnova/core/features/combined/HudLayoutTools.java').read_text())
         verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=364',verifier);self.assertIn("'portedModules':54",verifier)
     def test_pure_ledger_is_bounded_and_not_pickup_attribution(self):

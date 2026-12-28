@@ -56,7 +56,10 @@ public final class ProfileManager {
         for(var module:modules.definitions())for(var setting:module.settings())result.put("setting."+module.id()+"."+setting.id(),setting);
         return result;
     }
-    private static String encode(Object value){
+    private static boolean resourceKey(String key){return Set.of("setting.auto-tool.item-list","setting.auto-tool.block-list","setting.auto-tool.silk-blocks").contains(key);}
+    private static String encode(Object value){return encode(value,false);}
+    private static String encode(Object value,boolean resourceIds){
+        if(resourceIds && value instanceof String ids && ids.equals(dev.unknownnova.core.features.combined.ToolRules.cleanIds(ids)))return "r:"+(ids.isEmpty()?"-":ids.replace(", ",","));
         if(value instanceof Boolean)return "b:"+value;
         if(value instanceof Integer)return "i:"+value;
         if(value instanceof Double number && Double.isFinite(number))return "d:"+value;
@@ -64,12 +67,20 @@ public final class ProfileManager {
         throw new IllegalArgumentException("Nicht unterstützter Setting-Typ");
     }
     public byte[] snapshot(){
-        var result=new TreeMap<String,String>();settings().forEach((key,setting)->result.put(key,encode(setting.value())));
+        var result=new TreeMap<String,String>();settings().forEach((key,setting)->result.put(key,encode(setting.value(),resourceKey(key))));
         for(var definition:modules.definitions())result.put("favorite."+definition.id(),"b:"+favorites.contains(definition.id()));
         for(int i=0;i<CountdownTimers.COUNT;i++)result.put(TIMER_KEYS.get(i),"i:"+timers.timers().durationSeconds(i));
         return ProfileCodec.encode(result);
     }
-    private static Object parse(String text,Object current){
+    private static Object parse(String text,Object current){return parse(text,current,false);}
+    private static Object parse(String text,Object current,boolean resourceIds){
+        if(resourceIds){
+            if(current instanceof String && text.startsWith("r:")){
+                String ids=text.equals("r:-")?"":text.substring(2).replace(",",", ");
+                if(ids.equals(dev.unknownnova.core.features.combined.ToolRules.cleanIds(ids)) && encode(ids,true).equals(text))return ids;
+            }
+            throw new IllegalArgumentException("Registry-ID-Profiltyp erwartet");
+        }
         if(current instanceof Boolean){if(text.equals("b:true"))return true;if(text.equals("b:false"))return false;}
         else if(current instanceof Integer && text.matches("i:-?(?:0|[1-9][0-9]*)"))return Integer.valueOf(text.substring(2));
         else if(current instanceof Double && text.startsWith("d:")){
@@ -90,7 +101,7 @@ public final class ProfileManager {
         var incoming=ProfileCodec.decode(bytes);var expected=ProfileCodec.decode(snapshot());
         if(!incoming.keySet().equals(expected.keySet()))throw new IllegalArgumentException("Profil passt nicht zu diesen Nova-Settings");
         var changes=new ArrayList<Runnable>();
-        for(var entry:settings().entrySet())changes.add(prepare(entry.getValue(),parse(incoming.get(entry.getKey()),entry.getValue().value())));
+        for(var entry:settings().entrySet())changes.add(prepare(entry.getValue(),parse(incoming.get(entry.getKey()),entry.getValue().value(),resourceKey(entry.getKey()))));
         var nextFavorites=new HashSet<String>();
         for(var definition:modules.definitions())if((Boolean)parse(incoming.get("favorite."+definition.id()),false))nextFavorites.add(definition.id());
         int[] durations=new int[CountdownTimers.COUNT];
@@ -224,7 +235,7 @@ public final class ProfileManager {
         for(String key:missing){
             var setting=installed.get(key);
             if(setting==null && !NEW_MODULE_FAVORITES.contains(key))throw new IllegalArgumentException("Ergänzung nur für installierte Einstellungen/bekannte neue Favoriten");
-            String value=setting==null?"b:false":encode(setting.initialValue());incoming.put(key,value);additions.add(new Addition(key,value));
+            String value=setting==null?"b:false":encode(setting.initialValue(),resourceKey(key));incoming.put(key,value);additions.add(new Addition(key,value));
         }
         byte[] merged=ProfileCodec.encode(incoming);validate(merged);
         return new Transfer(merged,additions);

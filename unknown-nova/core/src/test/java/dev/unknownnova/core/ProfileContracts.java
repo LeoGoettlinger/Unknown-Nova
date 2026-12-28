@@ -36,6 +36,9 @@ public final class ProfileContracts {
             var old=new TreeMap<>(defaults);if(i==keys.size())keys.forEach(old::remove);else old.remove(keys.get(i));var text=new String(ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);
             rejects(()->manager.prepareImport(text));var review=manager.prepareUpgrade(text);check(review.additions().size()==(i==keys.size()?19:1));for(var addition:review.additions())check(addition.encodedDefault().equals(defaults.get(addition.key())));check(Arrays.equals(before,manager.snapshot()));
         }
+        check(defaults.get("setting.auto-tool.item-list").equals("r:-"));
+        var changedIds=new TreeMap<>(defaults);changedIds.put("setting.auto-tool.item-list","r:minecraft:diamond_pickaxe,minecraft:iron_pickaxe");manager.apply(ProfileCodec.encode(changedIds));check(ProfileCodec.decode(manager.snapshot()).equals(changedIds));manager.apply(before);
+        for(String invalid:List.of("n:Alice","r:minecraft:stone,minecraft:stone","r:minecraft:stone/../stone,minecraft:stone/../stone")){var old=new TreeMap<>(defaults);old.put("setting.auto-tool.item-list",invalid);rejects(()->manager.apply(ProfileCodec.encode(old)));check(Arrays.equals(before,manager.snapshot()));}
         for(String invalid:List.of("i:4","i:-1","d:1.0")){var old=new TreeMap<>(defaults);old.put("setting.auto-tool.selection-mode",invalid);rejects(()->manager.apply(ProfileCodec.encode(old)));check(Arrays.equals(before,manager.snapshot()));}
     }
     private static void zoomRespawnUpgrade(Path root)throws Exception{
