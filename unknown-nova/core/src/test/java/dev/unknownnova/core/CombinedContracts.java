@@ -334,8 +334,23 @@ public final class CombinedContracts {
         rejects(()->Setting.choice("bad","Bad",0,List.of("Duplicate","Duplicate")));rejects(()->Setting.choice("bad","Bad",2,List.of("A","B")));
         try{choice.choices().clear();throw new AssertionError("Mutable labels");}catch(UnsupportedOperationException expected){checks++;}
     }
+    private static void combatRules(){
+        var rules=dev.unknownnova.core.features.combined.CombatRules.class;
+        check(dev.unknownnova.core.features.combined.CombatRules.cleanFriends(null).equals(""));
+        check(dev.unknownnova.core.features.combined.CombatRules.cleanFriends("Alice, alice BOB\nBob bad-name __ valid_2").equals("Alice, BOB, __, valid_2"));
+        check(dev.unknownnova.core.features.combined.CombatRules.isFriend("Alice, BOB","aLiCe")&&!dev.unknownnova.core.features.combined.CombatRules.isFriend("Alice, BOB","Ali"));
+        var names=new StringBuilder();for(int n=0;n<100;n++)names.append("abcdefghijkl").append(n).append(',');
+        String cleaned=dev.unknownnova.core.features.combined.CombatRules.cleanFriends(names.toString());check(cleaned.length()<=640 && cleaned.equals(dev.unknownnova.core.features.combined.CombatRules.cleanFriends(cleaned)));
+        var setting=Setting.friendNames("friends","Friends","");setting.set("Alice, BOB");rejects(()->setting.set("Alice, alice"));rejects(()->setting.set("bad-name"));rejects(()->setting.set("A".repeat(641)));setting.reset();check(setting.value().isEmpty());
+        for(int mode=0;mode<3;mode++)for(boolean stance:new boolean[]{false,true})for(boolean falling:new boolean[]{false,true})for(long air:new long[]{-1,0,1,11,12,13}){
+            boolean oracle=mode==0||mode==2&&stance&&falling||mode==1&&(stance&&falling||!stance||air>=0&&12-air>=12);
+            check(dev.unknownnova.core.features.combined.CombatRules.critAllows(mode,stance,falling,12,air)==oracle);
+        }
+        rejects(()->dev.unknownnova.core.features.combined.CombatRules.critAllows(3,true,true,0,0));
+        for(int latency:new int[]{Integer.MIN_VALUE,-100,0,24,25,100,699,700,10000,Integer.MAX_VALUE})check(dev.unknownnova.core.features.combined.CombatRules.confirmationTicks(latency)==Math.clamp(12+latency/25,12,40));
+    }
     public static void main(String[] args)throws Exception {
-        aimAssist();respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();utilitySessionTools();itemHudRules();survivalHudRules();freecamMotion();adventureRules();adventureTools();fieldRules();fieldSessions();
+        combatRules();aimAssist();respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();utilitySessionTools();itemHudRules();survivalHudRules();freecamMotion();adventureRules();adventureTools();fieldRules();fieldSessions();
         for(int mask=0;mask<16;mask++)for(var kind:FeatureRules.EntityKind.values())for(boolean empty:new boolean[]{false,true}){
             boolean players=(mask&1)!=0,mobs=(mask&2)!=0,items=(mask&4)!=0,tnt=(mask&8)!=0;
             boolean expected=switch(kind){case PLAYER->players;case MOB->mobs;case ITEM->items && !empty;case TNT->tnt;default->false;};

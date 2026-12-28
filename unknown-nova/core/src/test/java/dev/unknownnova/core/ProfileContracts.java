@@ -410,10 +410,22 @@ public final class ProfileContracts {
         check(f.registry.state("aim-assist")==ModuleRegistry.State.DISABLED && f.registry.state("fly")==ModuleRegistry.State.DISABLED);
         f.manager.apply(initial);check(Arrays.equals(initial,f.manager.snapshot()));
     }
+    private static void combatUpgrade(Path root)throws Exception{
+        var f=new Fixture(root.resolve("combat"));byte[] legacy=f.manager.snapshot();
+        var friends=Setting.friendNames("friends","Friends","");var trigger=new java.util.ArrayList<Setting<?>>();
+        trigger.add(Setting.integer("reaction","Reaction",2,0,10));trigger.add(Setting.integer("jitter","Jitter",1,0,4));trigger.add(Setting.choice("crits","Crits",1,List.of("Off","Smart","Only")));
+        for(String key:List.of("hold-attack","skip-shielding","players","hostiles","passives","invisible","skip-friends","any-item","swords","axes","mace"))trigger.add(Setting.flag(key,key,false));trigger.add(friends);
+        var anchor=new java.util.ArrayList<Setting<?>>();for(String key:List.of("mode","safety-slot","switch-delay","charge-delay","explode-delay","cycle-delay","place-delay","guard-slot","if-unguarded","switch-back-delay","jitter"))anchor.add(Setting.integer(key,key,0,0,20));for(String key:List.of("double-anchor","safe-anchor","switch-back"))anchor.add(Setting.flag(key,key,false));
+        f.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("triggerbot","Triggerbot","Combat",Category.COMBAT,trigger);}});f.registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("anchor-macro","Anchor Macro","Combat",Category.COMBAT,anchor);}});
+        byte[] initial=f.manager.snapshot();rejects(()->f.manager.apply(legacy));var upgrade=f.manager.prepareUpgrade(new String(legacy,java.nio.charset.StandardCharsets.US_ASCII));check(upgrade.additions().size()==31 && Arrays.equals(initial,f.manager.snapshot()));
+        check(ProfileCodec.decode(initial).get("setting.triggerbot.friends").equals("n:-"));friends.set("Alice, BOB_2");byte[] chosen=f.manager.snapshot();check(ProfileCodec.decode(chosen).get("setting.triggerbot.friends").equals("n:Alice.BOB_2"));friends.reset();f.manager.apply(chosen);check(friends.value().equals("Alice, BOB_2"));f.manager.apply(initial);
+        for(String bad:List.of("n:Alice.alice","n:Bad-Name","n:Alice.","n:" ,"n:"+"A".repeat(641),"b:true"))rejects(()->f.manager.apply(changed(initial,"setting.triggerbot.friends",bad)));
+        check(Arrays.equals(initial,f.manager.snapshot())&&f.registry.state("triggerbot")==ModuleRegistry.State.DISABLED&&f.registry.state("anchor-macro")==ModuleRegistry.State.DISABLED);
+    }
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
-            aimFlyUpgrade(temp);itemModuleUpgrade(temp);survivalModuleUpgrade(temp);freecamUpgrade(temp);
+            combatUpgrade(temp);aimFlyUpgrade(temp);itemModuleUpgrade(temp);survivalModuleUpgrade(temp);freecamUpgrade(temp);
             fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);utilityExtensionUpgrade(temp);passiveDisplayUpgrade(temp);adventureModuleUpgrade(temp);adventureToolUpgrade(temp);fieldModuleUpgrade(temp);fieldSessionUpgrade(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));

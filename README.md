@@ -1,3 +1,13 @@
+# Active batch: complete Triggerbot + Anchor Macro
+
+Actual pinned Donut controller/settings/support-hook ports, not HUD counters.
+54 modules /36 HUD cards /222 explicit additive keys. All14 settings per module,
+shared named friends, required Vanilla input/prediction/confirmation hooks and
+inventory/combat coordination implemented before combined checking. Local221
+source/packaging checks PASS; JVM/game/native execution pending.
+[Feature inventory and honest validation scope](unknown-nova/COMBAT-PARITY.md). The previous Aim/Fly
+results below do not validate this new batch.
+
 # Current reference-parity batch: Aim Assist + Fly
 
 Actual Donut dcbb34b behavior ports, not more HUD counters: all eleven Aim Assist

@@ -110,3 +110,9 @@ AimAssistController/AimAssistSettings and FlyController/FlySettings plus require
 frame/abilities/save hooks, adapted to the Nova registry, shared named settings and
 strict profiles. See provenance/aim-fly.json and AIM-FLY-PARITY.md for source hashes,
 feature checklist, validation state and absent donor-dependent integrations.
+
+Triggerbot / Anchor Macro (Donut dcbb34b, MIT): complete controller behavior,
+AnchorGuard sampling geometry, friend-name cleaning and required input/prediction/
+applied-server-confirmation bridges adapted to Nova lifecycle/settings/profiles.
+See provenance/combat-modules.json and COMBAT-PARITY.md for source hashes,
+full feature inventories, validation state and remaining conditional integrations.

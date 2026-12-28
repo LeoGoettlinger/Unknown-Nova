@@ -51,7 +51,7 @@ final class ModuleSettingsScreen extends Screen {
                 if(setting.id().equals(reveal))setInitialFocus(toggle);
             } else {
                 EditBox field=addRenderableWidget(new EditBox(font,x+152,row,78,20,Component.literal(setting.title())));
-                field.setMaxLength(24);field.setValue(setting.value().toString());if(setting.id().equals(reveal))setInitialFocus(field);
+                field.setMaxLength(setting.value() instanceof String?640:24);field.setValue(setting.value().toString());if(setting.id().equals(reveal))setInitialFocus(field);
                 addRenderableWidget(Button.builder(Component.literal("Setzen"),b->{
                     try { setNumber(setting,field.getValue());field.setValue(setting.value().toString());notice="Gesetzt: "+setting.title(); }
                     catch(RuntimeException invalid) { notice="Ungültig oder außerhalb des erlaubten Bereichs: "+setting.title(); }
@@ -92,6 +92,7 @@ final class ModuleSettingsScreen extends Screen {
     @SuppressWarnings("unchecked") private static void setNumber(Setting<?> setting,String text) {
         if(setting.value() instanceof Double) ((Setting<Double>)setting).set(Double.parseDouble(text));
         else if(setting.value() instanceof Integer) ((Setting<Integer>)setting).set(Integer.parseInt(text));
+        else if(setting.value() instanceof String)((Setting<String>)setting).set(dev.unknownnova.core.features.combined.CombatRules.cleanFriends(text));
         else throw new IllegalArgumentException("Unsupported setting");
     }
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mouseX,int mouseY,float delta) {

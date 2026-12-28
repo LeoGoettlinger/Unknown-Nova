@@ -52,7 +52,9 @@
     "attack-cooldown",
     "freecam",
     "aim-assist",
-    "fly"
+    "fly",
+    "anchor-macro",
+    "triggerbot"
   ],
   "partial_modules": [
     "sprint",
@@ -95,8 +97,6 @@
   ],
   "donut_pending": [
     "crystal-aura",
-    "anchor-macro",
-    "triggerbot",
     "base-finder",
     "light-debug advanced source/geometry/denoise scanner",
     "block-esp advanced arbitrary block lists/tracers/through-wall/region/chunk modes (bounded loaded-family subset merged into amethyst-scanner)",
@@ -693,5 +693,17 @@
     "new_explicit_profile_keys": 13,
     "scope": "Actual Donut dcbb34b behavior ports; aim has11settings, flight has no donor speed settings. No HUD substitute. Missing builders/Triggerbot integrations remain conditional; no remote flight authority claim.",
     "validation": "3ae5e98/run52305306384 SUCCESS8/8selected: both builds/required336-entry cap,138screens*30frames and1893world assertions per target, both native install-world/update-restart PASS. Core/distribution skipped; unchanged core tree e02dd589 all10suites PASS at07b8cde/run52303152810. Local216source/59policy/27affected launcher tests PASS. Full evidence and missing integrations in provenance/aim-fly.json."
+  },
+  "combat_modules": {
+    "ids": [
+      "anchor-macro",
+      "triggerbot"
+    ],
+    "canonical_modules": 54,
+    "hud_cards": 36,
+    "additive_keys": 222,
+    "new_explicit_profile_keys": 31,
+    "scope": "Full pinned Triggerbot and Anchor Macro controller branches/settings plus shared named friends. Required prediction/packet/manual input hooks and inventory/combat coordination. Absent builders/CrystalAura automation remain conditional integrations.",
+    "validation": "Implementation and deterministic/UI/world fixtures written; combined execution pending."
   }
 }

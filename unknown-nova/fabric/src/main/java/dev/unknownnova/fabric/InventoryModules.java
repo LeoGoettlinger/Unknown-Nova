@@ -118,6 +118,7 @@ final class InventoryModules {
                 :InventoryRules.replenishSource(current,template.getMaxStackSize(),threshold.value(),matches,counts);
         }
         public void onTick(){
+            if(AnchorMacroModule.busy()){forget();delay.reset();return;}
             if(player!=mc.player){forget();delay.reset();player=mc.player;}
             if(!emptyHotbar.value() || !context().retainTemplates(manualInventoryKey()))forget();
             else for(int slot=0;slot<9;slot++){

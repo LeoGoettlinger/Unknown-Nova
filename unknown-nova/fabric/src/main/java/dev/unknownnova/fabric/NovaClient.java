@@ -41,6 +41,10 @@ public final class NovaClient implements ClientModInitializer {
     private SoundDetectorModule sounds;
     SoundDetectorModule soundFeatures() { return sounds; }
     private Object previousLevel;
+    private AnchorMacroModule anchorMacro;
+    AnchorMacroModule anchorFeature(){return anchorMacro;}
+    private TriggerbotModule triggerbot;
+    TriggerbotModule triggerbotFeature(){return triggerbot;}
     private AimAssistModule aimAssist;
     AimAssistModule aimAssistFeature(){return aimAssist;}
     private FlyModule fly;
@@ -80,8 +84,10 @@ public final class NovaClient implements ClientModInitializer {
         itemHud = new ItemHudModules(modules);itemHud.installHud();
         survivalHud=new SurvivalHudModules(modules);survivalHud.installHud();
         freecam=new FreecamModule(modules);
-        aimAssist=new AimAssistModule(modules,()->inventory.busyThisTick());
+        aimAssist=new AimAssistModule(modules,()->inventory.busyThisTick()||AnchorMacroModule.busy());
         fly=new FlyModule(modules);
+        anchorMacro=new AnchorMacroModule(modules,()->inventory.busyThisTick());
+        triggerbot=new TriggerbotModule(modules,()->inventory.busyThisTick()||anchorMacro.ownsInteraction(),aimAssist);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.START_SERVER_TICK.register(fly::serverTick);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(fly::serverStopping);
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->fly.serverDisconnected(server,handler.player));
@@ -97,7 +103,7 @@ public final class NovaClient implements ClientModInitializer {
             });
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (previousLevel != client.level) { timers.timers().pauseAll(); timers.timers().clearCompletions(); profiles.invalidateLoadReviews(); bindings.worldChanged(); utilities.worldChanged(); visuals.worldChanged(); inventory.worldChanged(); views.worldChanged(); sounds.worldChanged(); time.worldChanged(); observations.worldChanged(); telemetry.worldChanged(); utilityHud.worldChanged(); adventureHud.worldChanged(); fieldHud.worldChanged(); itemHud.worldChanged(); survivalHud.worldChanged(); freecam.worldChanged(); aimAssist.worldChanged(); fly.worldChanged(); previousLevel = client.level; }
+            if (previousLevel != client.level) { timers.timers().pauseAll(); timers.timers().clearCompletions(); profiles.invalidateLoadReviews(); bindings.worldChanged(); utilities.worldChanged(); visuals.worldChanged(); inventory.worldChanged(); views.worldChanged(); sounds.worldChanged(); time.worldChanged(); observations.worldChanged(); telemetry.worldChanged(); utilityHud.worldChanged(); adventureHud.worldChanged(); fieldHud.worldChanged(); itemHud.worldChanged(); survivalHud.worldChanged(); freecam.worldChanged(); aimAssist.worldChanged(); fly.worldChanged(); anchorMacro.worldChanged(); triggerbot.worldChanged(); previousLevel = client.level; }
             // With no world, Vanilla replaces setScreen(null) with TitleScreen immediately.
             // Accept queued bindings there too; the screen event handles physical title input.
             while (workspaceKey.consumeClick()) if (client.gui.screen() == null || client.gui.screen() instanceof TitleScreen) client.gui.setScreen(new NovaScreen(modules,timers,profiles,sounds,observations));
@@ -105,7 +111,7 @@ public final class NovaClient implements ClientModInitializer {
             inventory.beginTick();
             modules.tick();freecam.reconcile();aimAssist.reconcile();fly.reconcile();
         });
-        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { modules.close(); freecam.close(); aimAssist.close(); fly.close(); fieldHud.closeSessions(); adventureHud.closeTools(); utilityHud.closeTools(); waypoints.close(); observations.worldChanged(); observations.closeRendering(); utilities.closeRendering(); visuals.closeRendering(); views.closeRendering(); time.closeRendering(); });
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { modules.close(); freecam.close(); aimAssist.close(); fly.close(); anchorMacro.close(); triggerbot.onDisable(); fieldHud.closeSessions(); adventureHud.closeTools(); utilityHud.closeTools(); waypoints.close(); observations.worldChanged(); observations.closeRendering(); utilities.closeRendering(); visuals.closeRendering(); views.closeRendering(); time.closeRendering(); });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(literal("nova").executes(context -> {
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new NovaScreen(modules, timers,profiles,sounds,observations)));
             return 1;
@@ -125,6 +131,6 @@ public final class NovaClient implements ClientModInitializer {
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().gui.setScreen(new ProfileScreen(new NovaScreen(modules,timers,profiles,sounds,observations),profiles)));
             return 1;
         }))));
-        System.getLogger("UnknownNova").log(System.Logger.Level.INFO, "Independent Nova framework initialized; thirty-seven canonical modules; minus opens the workspace. Open /nova or /nova timers.");
+        System.getLogger("UnknownNova").log(System.Logger.Level.INFO, "Independent Nova framework initialized; fifty-four canonical modules; minus opens the workspace. Open /nova or /nova timers.");
     }
 }

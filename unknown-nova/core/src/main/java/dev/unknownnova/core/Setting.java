@@ -46,6 +46,10 @@ public final class Setting<T> {
         for(String label:copy)ModuleDefinition.text(label,80);
         return new Setting<Integer>(id,title,initial,v->v>=0&&v<copy.size(),copy);
     }
+    /** Canonical case-insensitive shared combat friend names; no arbitrary executable text. */
+    public static Setting<String> friendNames(String id,String title,String initial){
+        return new Setting<>(id,title,initial,v->v.length()<=640&&v.equals(dev.unknownnova.core.features.combined.CombatRules.cleanFriends(v)));
+    }
     public static Setting<Boolean> flag(String id, String title, boolean initial) {
         return new Setting<>(id, title, initial, v -> true);
     }

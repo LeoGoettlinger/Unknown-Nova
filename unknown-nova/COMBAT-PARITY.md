@@ -1,0 +1,98 @@
+# Triggerbot and Anchor Macro — pinned Donut dcbb34b ports
+
+These are actual gameplay modules, not HUD substitutes. The complete pinned controller
+branches, settings and required support hooks are ported into Nova's lifecycle.
+Exact source fingerprints and feature inventories: `../provenance/combat-modules.json`.
+
+## Current validation
+
+All six substantive areas were implemented before combined checks: Triggerbot timing
+and target rules; critical/shield/item decisions; the full Anchor state machine;
+safe-cover geometry and owned view/hotbar restoration; required input/prediction/packet
+hooks and inventory/combat coordination; complete settings, named friends and profiles.
+
+Local **221 source/packaging checks pass**. JVM compilation, both target game runs
+and native launcher paths are **pending**. Prior Aim/Fly or Freecam evidence does not
+validate these new modules. Do not equate source checks with actual attacks/explosions.
+
+## Triggerbot
+
+All14 reference settings: reaction2(0–10), jitter1(0–4), crits Smart(Off/Smart/Only),
+hold-attack false, skip-shielding true, players true, hostiles/passives/invisible
+false, skip-friends true, any-item false, swords/axes/mace true.
+
+- Refresh the Vanilla full-tick raycast after entity movement. Only the actual living
+  crosshair target is considered; no entity scan, reach or visibility bypass.
+- Exclude self, own vehicle, armor stands, dead/nonattackable targets; filter player,
+  hostile/passive/invisible classes, creative/spectator players, allies and named friends.
+- Full weapon cooldown, independent charge/acquisition jitter, reaction delay and
+  minimum two-tick attack gap. Queued manual clicks, actual Vanilla manual attacks and
+  miss cooldown have priority. Optional held attack binding.
+- Exact critical stance checks and12-airborne-tick Smart fallback. Pierce weapons,
+  disabled items and cannot-attack item contexts are vetoed, even with any-item enabled.
+- Component/Vanilla reach, collider LOS, directional shield damage/bypass resolution
+  and weapon shield-disabling support.
+- Vanilla `gameMode.attack` and main-hand swing only. Pause for GUI, focus/pause, item
+  use/hands busy, mining, another camera, Freecam or owned combat/inventory work.
+- Context timing reset and disconnect/disable cleanup; preferred player targets passed
+  to existing Aim Assist.
+
+The donor's shared CrystalAura friend names are implemented here as a canonical
+640-character **friends** setting, not omitted because CrystalAura automation is absent.
+Names are cleaned/deduplicated case-insensitively like the donor. The validated ASCII
+profile representation is `n:Alice.Bob_2` (`n:-` for empty); no arbitrary text, commands,
+newlines or donor config are imported. This is one shared-name integration seam for a
+future CrystalAura port, not a second friend list. Persistence remains explicit.
+
+## Anchor Macro
+
+All14 reference settings: Single/Double mode, safety slot1(1–9), switch delay1(0–10),
+charge/explode/place delays1(1–10), cycle delay2(0–20), double-anchor false, safe-anchor
+false, guard slot9(1–9), unguarded Detonate/Cancel(default Detonate), switch-back false,
+switch-back delay2(0–10), jitter0(0–3).
+
+- Actual Vanilla Use interception starts one sequence per held press on an existing
+  charged/uncharged anchor or valid placement target; requires the proper hotbar materials.
+- Full14-state placement, charge, guard, detonation, clear, next-cycle and switch-back
+  machine; Single/Double and fast-refill Double Anchor, all delays/jitter retained.
+- At most five internal transitions and one actual `useItemOn` per tick. Observe real
+  prediction sequences; wait for matching live/reported states and acknowledgements,
+  with latency-derived12–40tick deadlines. Safe guards require reported block state.
+- Safe cover ranks eight adjacent feet-level candidates with45 body samples and at
+  least seven blocked rays; excludes body/anchor sightline intersections. Full support,
+  outline face inset, replaceability, world border, collision, reach and entity interception
+  checks. Prefer obsidian, then configured full block, then spare glowstone with a
+  reserved charge for the next Double cycle. Reject falling/entity/TNT/anchor guards.
+- Capture and temporarily own guard rotation, settle one tick, and restore only while
+  still within the half-degree lease. Manual look/slot changes must not be overwritten.
+- Configured non-glowstone safety slot, then totem/non-glowstone fallback; optional
+  delayed switch-back, unguarded Detonate/Cancel and confirmation timeout cleanup.
+- Refuse Nether/anchor-working environments and border violations, crouch/offhand
+  glowstone, busy hands/use/mining, GUI/pause/focus/camera/Freecam contexts.
+- Totem actions retain priority. Replenish/AutoTool yield to an owned macro; inventory
+  interruption restores owned view and ends the sequence. Aim Assist/Triggerbot yield
+  to the macro. Disabled modules cannot retain a frozen last-use lease.
+
+## Package and persistence
+
+54 registrations, still36 HUD cards.31 new explicit upgrade keys (29 settings plus
+2 favorites);222 additive keys total. No module auto-enables or starts bound. Required
+accessors: queued clicks, miss cooldown, prediction handler. Required injections:
+actual Use/manual attack and applied single/section block updates/acknowledgements.
+
+Reviewed expected archive growth:336+14 combat classfiles=350, no new assets/namespace.
+The finite cap and required files remain strict; actual build validation is pending.
+
+## Limits
+
+AutoBuilder, SpectreBuilder and CrystalAura automation are not present: their specific
+busy call sites remain conditional, not fake no-op integrations. Existing Nova inventory,
+macro, aim and trigger coordination is implemented. Shared named friends do work without
+CrystalAura. No whole-client completeness or server-authority bypass claim.
+
+Safe-cover geometry is a mitigation heuristic, **not a survival guarantee**. Hosted tests
+use invulnerable disposable survival fixtures. Written tests include live server damage,
+real use/confirmation cycles, Single/Double/fast refill, safe-cover placement/cancel,
+manual slot cancellation, full settings/profile controls and disconnect cleanup. Until
+executed they are not game evidence; even passing synthetic software fixtures are not
+physical-input, pixel/GPU, natural combat, or external-server acceptance.

@@ -14,10 +14,10 @@ class ItemModuleContracts(unittest.TestCase):
         boot=(JAVA/'NovaClient.java').read_text()
         for token in ['new ItemHudModules(modules)','itemHud.installHud()','itemHud.worldChanged()']:self.assertIn(token,boot)
     def test_current_registry_schema_and_hud_samples(self):
-        work=json.loads((ROOT/'provenance/module-worklist.json').read_text());self.assertEqual(len(work['implemented_canonical_ids']),52)
+        work=json.loads((ROOT/'provenance/module-worklist.json').read_text());self.assertEqual(len(work['implemented_canonical_ids']),54)
         for id in IDS:self.assertIn(id,work['implemented_canonical_ids'])
         profile=(CORE/'main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
-        keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),191);self.assertEqual(len(set(keys)),191)
+        keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),222);self.assertEqual(len(set(keys)),222)
         for id in IDS:
             for key in ['favorite.'+id,'setting.'+id+'.hud-x','setting.'+id+'.hud-y']:self.assertIn(key,keys)
         layout=(JAVA/'HudLayoutScreen.java').read_text()
@@ -31,11 +31,11 @@ class ItemModuleContracts(unittest.TestCase):
         profiles=(CORE/'test/java/dev/unknownnova/core/ProfileContracts.java').read_text();self.assertIn('itemModuleUpgrade(temp);',profiles.split('public static void main(',1)[1]);self.assertIn('review.additions().size()==24',profiles)
     def test_executable_native_world_and_archive_boundaries(self):
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['testItemModulesNoWorld(client)','phase>=122 && phase<=127','UNKNOWN_NOVA_ITEM_MODULES_SCREEN_PASS','one hundred thirty-eight themed screens','actual fifty-two-feature bootstrap','Item explicit24-field upgrade']:self.assertIn(token,native)
+        for token in ['testItemModulesNoWorld(client)','phase>=122 && phase<=127','UNKNOWN_NOVA_ITEM_MODULES_SCREEN_PASS','one hundred forty themed screens','actual fifty-four-feature bootstrap','Item explicit24-field upgrade']:self.assertIn(token,native)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['testSixItemModules();','UNKNOWN_NOVA_ITEM_MODULES_WORLD_PASS','food module matches received bread component','enchantment module bounds one own hand','never traverses nested diamonds','ammo optional offhand exclusion uses36 reads','item-use module observes manual shield hold','chunk module matches own negative-safe arithmetic','six new modules inherit actual F1 suppression','actual disconnect clears new item module']:self.assertIn(token,world)
         self.assertIn('clicks==nova.inventoryFeatures().attempts()',world)
         self.assertNotIn('clicks==attempts() && clipboard.equals(client.keyboardHandler.getClipboard()),"six item modules',world)
         verify=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text()
-        for token in ['MAX_ENTRIES=336','ItemHudRules.class','ItemHudModules.class',"'portedModules':52"]:self.assertIn(token,verify)
+        for token in ['MAX_ENTRIES=350','ItemHudRules.class','ItemHudModules.class',"'portedModules':54"]:self.assertIn(token,verify)
 if __name__=='__main__':unittest.main()

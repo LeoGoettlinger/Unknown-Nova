@@ -18,7 +18,12 @@
     "FreecamBodyMixin",
     "AimAssistFrameMixin",
     "FlyAbilitiesMixin",
-    "FlyPlayerSaveMixin"
+    "FlyPlayerSaveMixin",
+    "CombatKeyAccessor",
+    "CombatInputAccessor",
+    "CombatPredictionAccessor",
+    "CombatActionsMixin",
+    "CombatPacketMixin"
   ],
   "injectors": {
     "defaultRequire": 1

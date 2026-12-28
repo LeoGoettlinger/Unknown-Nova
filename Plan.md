@@ -2194,3 +2194,13 @@ Kein neuer öffentlicher Release, bis neue unabhängige JARs, beide gewünschten
   provenance/aim-fly.json. Missing donor builders/Triggerbot integrations, physical
   input/pixels/GPU, remote permissions/combat and saved-world reload acceptance
   remain open; other partial modules/full-client coverage remain unfinished.
+
+### Active reference parity: Triggerbot + Anchor Macro
+- Port all14 settings per pinned Donut module, full controller branches and support
+  hooks; shared named friends implemented independently of absent CrystalAura automation.
+- Six substantive areas before combined checking: acquisition/timing; crit/shield/item
+  decisions;14-state macro; safe guard geometry/ownership; input/confirmation/coordination;
+  settings/friends/profiles. No HUD substitutes.
+-54 registrations /36HUD cards /222 additive keys; local221 source checks PASS.
+  JVM compilation and both target game/native tests pending. See COMBAT-PARITY.md
+  and provenance/combat-modules.json; old Aim/Fly evidence is not a new-module pass.

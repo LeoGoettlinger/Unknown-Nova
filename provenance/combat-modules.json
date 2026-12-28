@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "reference": "donut-client-main.zip / dcbb34b",
+  "license": "Donut Client contributors, MIT; LICENSE_donut",
+  "reference_files": [
+    {
+      "path": "src/client/java/dev/donut/client/combat/TriggerbotController.java",
+      "sha256": "bface93cf168965d95f3dd85d1792e3c8d7b53c5262e0664450cc863a706f4e2"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/TriggerbotSettings.java",
+      "sha256": "798fdd8f4c5a4e8b397a3cf4dd9aa3b846921910d7cbc51fa37bdb7b07639865"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/combat/AnchorMacroController.java",
+      "sha256": "d84ea41cd9508b4fe94dac828824b45c97ae916fe7a59ee1ab38146a50bcb68a"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/combat/AnchorGuard.java",
+      "sha256": "3a30d5848ae8b6ddcbe0c57b1e8c97dcdc69195d6abac700c09403538cb6dd27"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/AnchorMacroSettings.java",
+      "sha256": "b09f5ecde95c082119a8318b83a418bad8f22bb24c5bfe5e71c2bfceee4e59d6"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/config/CrystalAuraSettings.java",
+      "sha256": "1dc1b28134a3d8a27235d1bed3598c53925b5fb25af875c02dc4189b30da1bb3"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/BuilderClientLevelAccessor.java",
+      "sha256": "29b876eb073c08f2a0df91379f96eefe6252adb5757040c5d15b161dd0854cad"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/KeyMappingAccessor.java",
+      "sha256": "094bbf5df92e399ea69991e68a5bd94579cfccfb89264de945bc0d11fee5498c"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/BuilderPacketMixin.java",
+      "sha256": "96f427a381d58a94a096889f8b3bfdade35e5a7343deb739c7aceb938ed6534f"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/MinecraftMixin.java",
+      "sha256": "0d0432a156ac51ff60d2e7ac66eb74183d5f121eaec4b0f95390e57c3e019738"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/DonutClient.java",
+      "sha256": "5b6dd32605b28c64eadbac41a884595faefed5b6d9c0b9b82c45e01268f38413"
+    }
+  ],
+  "modules": {
+    "triggerbot": {
+      "settings": [
+        "reaction",
+        "jitter",
+        "crits",
+        "hold-attack",
+        "skip-shielding",
+        "players",
+        "hostiles",
+        "passives",
+        "invisible",
+        "skip-friends",
+        "any-item",
+        "swords",
+        "axes",
+        "mace"
+      ],
+      "shared_extra_setting": "friends (canonical Donut name cleaning, <=640, case-insensitive; explicit own profiles)",
+      "features": [
+        "fresh full-tick Vanilla raycast",
+        "living crosshair target only; self/vehicle/armorstand/dead/nonattackable exclusions",
+        "players/hostiles/passives/invisible filters",
+        "creative/spectator/team/named friend exclusions",
+        "reaction and independent acquisition/charge jitter",
+        "full weapon cooldown and two-tick minimum gap",
+        "queued clicks/manual Vanilla attack serial/missTime precedence",
+        "optional attack hold",
+        "Off/Smart/Only crits with12tick airborne fallback and full stance checks",
+        "sword/axe/mace/any-item filters",
+        "piercing-weapon/disabled-feature/cannot-attack vetoes",
+        "item-component or Vanilla reach and collider LOS",
+        "directional component-based shields/bypass and shield-disabling weapons",
+        "GUI/focus/use/hands/mining/camera/Freecam/combat-busy guards",
+        "world identity timing reset and disconnect off",
+        "preferred-target coordination with Aim Assist"
+      ]
+    },
+    "anchor-macro": {
+      "settings": [
+        "mode",
+        "safety-slot",
+        "switch-delay",
+        "charge-delay",
+        "explode-delay",
+        "cycle-delay",
+        "place-delay",
+        "double-anchor",
+        "safe-anchor",
+        "guard-slot",
+        "if-unguarded",
+        "switch-back",
+        "switch-back-delay",
+        "jitter"
+      ],
+      "features": [
+        "actual Use interception, one sequence per held use",
+        "existing charged/uncharged or valid placement target",
+        "fourteen-state place/charge/guard/detonate/clear/next/restore sequence",
+        "single/double cycles and double-anchor fast refill",
+        "all individual delays/jitter; at most five transitions and one actual use per tick",
+        "prediction sequence observation and bounded latency-derived12..40tick deadlines",
+        "single/section block reports plus acknowledgement after Vanilla",
+        "expected live and reported block-state confirmation; strict guard confirmation",
+        "adjacent safe cover ranked by45body samples, >=7 occluded; no body/anchor-ray obstruction",
+        "full-collision/obsidian preference, configured guard, reserved glowstone fallback",
+        "support-face inset/replaceability/border/collision/reach/LOS/entity interception checks",
+        "guard view capture, one tick rotation settle, <=.5degree owned restoration",
+        "unguarded Detonate/Cancel policy",
+        "configured non-glowstone safety slot, totem and non-glowstone fallback",
+        "manual slot ownership cancellation; optional delayed switch-back",
+        "totem priority, interrupted sequence cancellation and view restoration",
+        "Nether/anchor-works/border veto; offhand glowstone, crouch, hands/use/mining/camera/GUI/focus/Freecam guards",
+        "disconnect/world/death/disable cleanup; disabled ownership lease released"
+      ]
+    }
+  },
+  "reviewed_classfiles": [
+    "dev/unknownnova/core/features/combined/CombatRules.class",
+    "dev/unknownnova/fabric/TriggerbotModule.class",
+    "dev/unknownnova/fabric/AnchorMacroModule.class",
+    "dev/unknownnova/fabric/AnchorMacroModule$Step.class",
+    "dev/unknownnova/fabric/AnchorMacroModule$Pending.class",
+    "dev/unknownnova/fabric/AnchorMacroModule$Look.class",
+    "dev/unknownnova/fabric/AnchorMacroModule$1.class",
+    "dev/unknownnova/fabric/AnchorGuard.class",
+    "dev/unknownnova/fabric/AnchorGuard$Spot.class",
+    "dev/unknownnova/fabric/mixin/CombatKeyAccessor.class",
+    "dev/unknownnova/fabric/mixin/CombatInputAccessor.class",
+    "dev/unknownnova/fabric/mixin/CombatPredictionAccessor.class",
+    "dev/unknownnova/fabric/mixin/CombatActionsMixin.class",
+    "dev/unknownnova/fabric/mixin/CombatPacketMixin.class"
+  ],
+  "validation": {
+    "state": "implementation and six substantive feature areas complete before combined checking; runtime pending"
+  },
+  "limits": [
+    "AutoBuilder, SpectreBuilder and CrystalAura automation do not exist in Nova; their busy call sites remain conditional. Shared named friend filtering is implemented independently, not omitted.",
+    "Guard geometry is a mitigation heuristic, not a survival/damage/server guarantee.",
+    "No reach, cooldown, packet or permission bypass; server remains authoritative.",
+    "Synthetic software-rendered hosted fixtures are not physical input, pixel/GPU, natural combat, or external-server acceptance."
+  ]
+}
