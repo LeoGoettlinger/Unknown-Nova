@@ -64,6 +64,30 @@ entrypoints (test-only reflection), held+queued drain, GUI hold, near/far body
 predicate, hand/overlay bridge probes, actual camera/terrain hook counters,
 input-owner replacement, disable and disconnect cleanup.
 
-**Execution pending.** Direct bridge probes are not pixel-render evidence; synthetic
+### Executed evidence
+
+Validated game code: **93d2673262ce728bb87f86614abad0b414102acc**,
+[run52296060838](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52296060838).
+**Run FAILURE,10/11 jobs PASS, no skipped jobs.**
+
+- All ten JVM contract suites PASS, including Combined272952 and Profiles2285.
+- Both26.2/26.3 builds and strict distribution checks PASS. Prior built archive316
+  entries +11 explicitly required Freecam classes =327; reviewed exact cap327,
+  boundary test328 rejected. No new assets/namespace/test classes allowed.
+- Both runtimes PASS **136 screens ×30 extracted frames and1824 shared world
+  assertions each**, with explicit Freecam screen/world PASS markers.
+- Native launcher26.2 PASS managed-Java install/production-mod world plus updated
+  descriptor restart/world. Native launcher26.3 **blocked before game** by official
+  Temurin metadata HTTP403; not accepted and no unchanged rerun/guard weakening.
+- Local210 source /155 launcher-tool /59 CI-policy tests PASS; diff check PASS.
+- Exact source hashes, API adaptations, prior failed attempts, per-job results,
+  and limitations: `provenance/freecam.json`. Required hooks remain fail-closed;
+ 26.2/26.3 body-render signatures use explicit separate source adapters.
+
+The pinned standalone camera feature set is implemented and exercised within the
+scopes above. Missing AutoBuilder integration remains explicitly conditional on
+that absent module; **other modules and the whole Donut client are not complete**.
+
+ Direct bridge probes are not pixel-render evidence; synthetic
 input is not physical mouse/keyboard approval. No hardware-GPU, account, external
 server, signing/publication or whole-project completeness claim.

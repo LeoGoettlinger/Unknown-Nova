@@ -683,5 +683,5 @@
     "validation": "All six implemented before combined tests. a2150f1/run52167851226 core204143/both production builds/distribution/native-world+restart PASS; screen snap fixture failed.65b80bb/run52168682978 SUCCESS: both135screens*30frames PASS, core/distribution/native-world and separate world steps skipped, not new passes. See provenance/survival-modules.json and unknown-nova/SURVIVAL-MODULES.md."
   }
 ,
-  "feature_parity_policy": "User correction: finish all features/settings of named reference modules, not new HUD counters. First baseline Donut dcbb34b Freecam; implementation pending executable acceptance in provenance/freecam.json. Existing partial modules remain partial. No union-of-all-donor parity claim."
+  "feature_parity_policy": "User correction: finish all features/settings of named reference modules, not new HUD counters. First baseline Donut dcbb34b Freecam:93d2673/run52296060838 all10JVM/both builds-distribution/136screens*30frames and1824world per target/native26.2 PASS; runFAILURE10/11 native26.3metadata403. Full scope in provenance/freecam.json. Existing partial modules remain partial. No union-of-all-donor parity claim."
 }

@@ -4,8 +4,11 @@ User correction: prioritize the full reference behavior/settings of actual modul
 First target: **Freecam against Donut dcbb34b**, including movement/look/boost,
 input/action isolation, hand/body/overlay/terrain rendering and lifecycle cleanup.
 **50 registry modules /36 HUD cards /178 additive keys**; no extra HUD card.
-Reference checklist and exact source fingerprints recorded; implementation done,
-Java/game validation pending. Other partial modules are NOT declared complete.
+Reference checklist and exact source fingerprints recorded. Exact93d2673 /
+52296060838: all10 JVM suites, both builds/distribution,136screens×30frames /
+1824world assertions each and native launcher26.2 PASS. Run FAILURE10/11:
+native launcher26.3 official Java metadataHTTP403 before game, not a pass.
+Local210/155/59PASS. Other partial modules are NOT declared complete.
 [Feature-by-feature scope](unknown-nova/FREECAM-PARITY.md).
 
 # Previous batch: six own-player survival/orientation modules (2026-12-05)
