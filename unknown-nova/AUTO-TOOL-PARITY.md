@@ -68,8 +68,59 @@ chunks, issue commands or alter item stacks.
 
 ## Validation
 
-Combined source/core/profile/native/dual-target world fixtures are included.
-Results will be recorded after hosted execution; pending checks are not passes.
-The world fixture uses real server-created enchanted tools and received inventory,
-selection/return/filter/delay/context checks, and both actual vanilla mining
-entrypoints with independent authoritative block and protected-item assertions.
+**Final fixture commit `cd1c506`, [run52392022749](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52392022749):
+SUCCESS, all8 selected jobs.** No production source changed after `c0cf8e7`.
+
+| Selected check | Minecraft26.2 | Minecraft26.3 |
+| --- | --- | --- |
+| Production build/archive | PASS363/364entries; job162058880710 | PASS364/364entries; job162058880706 |
+| Native controls + disposable world | PASS140screens×30software frames;1985world assertions; job162059543922 | PASS140screens×30software frames;1985world assertions; job162059543907 |
+| Native launcher install/world/update | PASS job162059543898 | PASS job162059544025 |
+| Network-isolated native restart/world | PASS same launcher job, separate step | PASS same launcher job, separate step |
+
+Both runtime annotations contain `UNKNOWN_NOVA_AUTOTOOL_SCREEN_PASS`: all22
+actual native controls, canonical ID lists, strict19-field upgrade and four
+no-world model lifecycles. The world fixture uses real server-created enchanted
+tools and received inventory; it exercises preferences, selection/return/filter/
+delay/context checks, both actual vanilla mining entrypoints and independent
+authoritative block/protected-item assertions. Final additions exercise item
+blacklist, block whitelist allow/deny and Ancient Debris Fortune exclusion.
+`testAutoToolUnion()` is unconditionally invoked in the successful world body;
+both final `UNKNOWN_NOVA_WORLD_SMOKE_PASS:1985` markers were observed. Its dedicated
+union marker falls outside retained24KB annotation tails and was not separately
+retrieved; a missing log excerpt is not presented as observed evidence.
+
+### Affected core evidence, not skipped-job credit
+
+- CombinedContracts **282583 PASS**, `b31c1f8`,
+  [run52389801250](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52389801250),
+  core job162051365429. That job/run failed later ProfileContracts; the Combined
+  result alone is passing. ToolRules blob `ef591a73b53db4d29e829b4839e392877cd19e7d`
+  and ToolTiming blob `106d1820b2a1c421d0b9b950ecc4ce4ba69bb546` are unchanged.
+- ProfileContracts **2535 PASS**, `33717fd`,
+  [run52390116735](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52390116735),
+  job162052416252. The complete core tree remains
+  `675014c5761e57547ed40dfb9ff6301de6e3ec09` through the final fixture commit.
+- Final core and standalone distribution jobs were **SKIPPED**, not fresh passes.
+  Native launcher paths above were selected and passed; they do not turn the
+  separate skipped distribution probe into evidence.
+- Local combined checks: **234 source,61 CI-policy,27 affected launcher-release
+  tests PASS**; `git diff --check` clean. These are not Java/game substitutes.
+
+### Failures retained and fixed
+
+1. Initial `b31c1f8` rejected namespaced resource-ID strings through the old
+   friend-name codec. `33717fd` adds strict canonical `r:` lists **only** for the
+   exact three AutoTool resource-list keys; `n:` friend semantics stay unchanged.
+2. Both Fabric targets at `33717fd` lacked five ore BlockTags constants.
+   `c0cf8e7` uses the explicit18 pinned Meteor ore blocks, excluding Ancient Debris.
+   Both builds then passed. Its
+   [run52390598133](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52390598133)
+   also passed both runtime/world paths with1984 assertions each, but skipped
+   native launcher jobs. The final expanded fixture run above supplies that
+   previously missing native evidence.
+
+Machine-readable job IDs, source SHA-256 fingerprints, donor hashes and exact
+remaining limits are in `../provenance/auto-tool-expansion.json`. Scope remains
+hosted synthetic input/software rendering and disposable integrated singleplayer,
+not physical input, hardware GPU, external-server or all-module certification.

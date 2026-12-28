@@ -8,14 +8,28 @@ The requested end state includes an independent client, Donut feature coverage, 
 | --- | --- |
 | Independent client foundation | Implemented typed settings, canonical registry, lifecycle/error isolation, shared UI/profiles/HUD tools and exact dual-target builds. This is a functioning foundation, not all modules complete. |
 | Module coverage |54 canonical modules,36 HUD cards. Many entries are intentionally partial implementations; details and open modes in `provenance/module-worklist.json`.54 is not a percentage or a count of fully ported donor modules. |
-| Automated runtime evidence | Zoom/Respawn codeb81c054 /[run52381716191](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52381716191) SUCCESS8/8selected: both360/361-entry builds,140native screens×30frames /1971world assertions per target and both native install/world/update/offline-restart paths PASS. Final core/distribution skipped; View285525 PASS9df7099 (same final core tree), Profile2423 and both standalone distribution probes PASS7d7289a (profile inputs unchanged). This is selected synthetic hosted evidence, not all-module acceptance. Details: `provenance/zoom-respawn-expansion.json`. |
+| Automated runtime evidence | Auto Tool fixture`cd1c506` /[run52392022749](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52392022749) SUCCESS8/8selected: both363/364-entry builds,140native screens×30frames and1985world assertions per target; both native install/world/update/network-isolated restart paths PASS. Final core/distribution skipped; Combined282583 PASSb31c1f8 (same scoring/timing), Profile2535 PASS33717fd (identical final core tree). Synthetic hosted scope, not universal functionality. Exact evidence: `provenance/auto-tool-expansion.json`. |
 | Previous batch | Full pinned Donut Triggerbot and Anchor Macro controllers: all14 donor settings each, shared named friends, required input/prediction/server-confirmation hooks, ownership and inventory/aim coordination. Six substantive areas before combined checks. Local221source/27affected launcher/59policy PASS; all10core suites PASS at a286784 (unchanged core); both strict build inventories349/350entries. Executed combat world/settings markers and dual native integration PASS at d3aa852/run52319411614; synthetic hosted scope, not physical/external-server acceptance. Exhaustive scope and limits: `unknown-nova/COMBAT-PARITY.md`. |
 | Remaining coverage | Combat/build/movement modules, advanced scanner/sound/privacy modes and broader donor consolidation remain incomplete. A named reference module is not a completed integration. |
 | Launcher and release acceptance | Significant integration exists; real account, physical input/hardware GPU, broader Windows/macOS/world/modpack/network/error scenarios and signing/publication acceptance remain open. See launcher/ACCEPTANCE.md. |
 
 To produce a defensible percentage, first freeze a versioned release scope, enumerate required features/modes and acceptance gates, assign agreed weights, then count only accepted work. Until then, report concrete implemented/tested/pending scope rather than an unsupported number such as25%,70% or90%.
 
-## Latest Zoom / Auto Respawn migration batch
+## Latest Auto Tool migration batch
+
+Six substantial behavior areas implemented before combined testing;22 settings,
+19 new profile fields,266 additive keys overall,27 required mixins,54 modules.
+The final eight selected jobs all pass on26.2/26.3: production builds, native
+controls,1985 real disposable-world assertions each, both native launcher
+install/world/update and offline-restart paths. Exact run/job IDs, unchanged-core
+fingerprints and retained profile/ore-API failures are in
+`unknown-nova/AUTO-TOOL-PARITY.md` and `provenance/auto-tool-expansion.json`.
+
+Full Auto Tool inventory/silent-hotbar/near-bed/InfinityMiner integrations are not
+implemented. No source-wide completeness percentage, physical-input/GPU/external-
+server or release certification follows from this batch.
+
+## Earlier Zoom / Auto Respawn migration batch
 
 Existing partial modules expanded with six substantive Zoom behavior areas and
 screen-open immediate respawn; legacy defaults retained.54modules/36HUD/247keys/

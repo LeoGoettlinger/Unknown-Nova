@@ -1,3 +1,30 @@
+# Current migration batch: Auto Tool donor selection and mining protection
+
+Six substantive areas implemented together under the existing `auto-tool` ID:
+Legacy/Meteor/LiquidBounce Dynamic/Static selection, enchantment scoring,
+required-enchantment candidate policies, item/block/Silk filters, per-block delay
+and quiet return/manual ownership, actual initial/continued anti-break hooks with
+sneak/local combat gates. Legacy defaults remain unchanged.19 new fields,
+22 Auto Tool settings;54 modules /36 HUD cards /266 additive keys /27 required mixins.
+
+**Fixture code`cd1c506` /[run52392022749](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52392022749):
+SUCCESS8/8selected.** Both production builds363/364 and364/364entries;
+140 native screens×30software frames and1985 disposable-world assertions per
+target; both native launcher install/world/update and network-isolated restart/
+world paths PASS. Final core/distribution jobs SKIPPED, not new passes.
+Combined282583 PASS`b31c1f8` with unchanged scoring/timing; Profile2535 PASS`33717fd`
+with identical final core tree. Local234source/61policy/27affected launcher PASS.
+
+**Not every module or every Auto Tool integration is complete.** LiquidBounce
+inventory swaps/constraints, SilentHotbar and near-bed tracking plus Meteor
+InfinityMiner integration remain missing. No physical-input, hardware-GPU,
+external-server or release certification. Source catalogue still429 declarations,
+38 candidate existing-ID overlaps and391 unported/unmapped entries, not completed ports.
+
+[Detailed implemented scope, fixes, evidence and limits](AUTO-TOOL-PARITY.md).
+
+## Earlier migration batches (historical evidence, not current validation)
+
 # Current migration batch: Zoom + Auto Respawn, not all modules complete
 
 Existing partial modules expanded first: one Zoom ID now has legacy, Meteor-factor

@@ -7,7 +7,20 @@ The explicit per-ID inventory is `../provenance/module-parity-audit.json`, cover
 all54 registered IDs with no omissions. The legacy `portedModules` metadata field
 counts registrations; it is not a count of complete ports.
 
-## New Zoom / Auto Respawn migration batch
+## Latest Auto Tool expansion
+
+[Auto Tool selected-scope report](AUTO-TOOL-PARITY.md): six implemented behavior
+areas,22 settings/19 new profile keys, retained Legacy default and four selection
+models. `cd1c506` /[run52392022749](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52392022749)
+SUCCESS8selected: both production builds,140native screens/1985world assertions
+per target and both native install/world/update/offline-restart paths PASS.
+Combined282583 and Profile2535 pass in earlier affected core executions with
+unchanged relevant inputs. Final core/distribution skipped, not new passes.
+Auto Tool remains in the partial donor-adaptation category: full inventory swaps,
+SilentHotbar, near-bed tracking and InfinityMiner integrations remain absent.
+All-module and all-three-client completeness remain false.
+
+## Earlier Zoom / Auto Respawn migration batch
 
 Zoom and Auto Respawn have a further substantive implementation batch in
 [ZOOM-RESPAWN-PARITY.md](ZOOM-RESPAWN-PARITY.md). The complete pinned declaration

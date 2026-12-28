@@ -7,7 +7,9 @@ class AutoToolParity(unittest.TestCase):
     def test_donor_files_are_pinned_and_all_settings_use_existing_id(self):
         meta=json.loads((ROOT/'provenance/auto-tool-expansion.json').read_text())
         self.assertFalse(meta['all_three_clients_complete'])
-        for ref in meta['reference_files']:self.assertEqual(hashlib.sha256((ROOT/ref['path']).read_bytes()).hexdigest(),ref['sha256'])
+        for ref in meta['reference_files']+meta['implementation_files']:self.assertEqual(hashlib.sha256((ROOT/ref['path']).read_bytes()).hexdigest(),ref['sha256'])
+        self.assertEqual(len(meta['implementation_files']),10)
+        self.assertIn('not new success evidence',meta['evidence']['core']['final_core_job'])
         runtime=(JAVA/'UtilityModules.java').read_text();profile=(ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
         self.assertEqual(len(meta['new_profile_fields']),19)
         for key in meta['new_profile_fields']:self.assertIn('"'+key+'"',profile);self.assertIn('"'+key.rsplit('.',1)[1]+'"',runtime)

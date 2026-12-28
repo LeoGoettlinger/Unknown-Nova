@@ -2289,3 +2289,22 @@ Kein neuer öffentlicher Release, bis neue unabhängige JARs, beide gewünschten
   to single-target selector. Hosted JVM/dual-target/native results pending.
 - Full LB inventory/silent-hotbar/near-bed and Meteor InfinityMiner integrations
   remain explicitly absent, not represented by no-op settings or complete flags.
+
+### Auto Tool selected-scope verification recorded
+- Final fixturecd1c506/[run52392022749](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52392022749)
+  SUCCESS8/8selected. Production unchanged fromc0cf8e7; archives363/364 and364/364,
+  140native screens×30softwareframes and1985disposable-world assertions each;
+  both native install/world/update and network-isolated restart/world steps PASS.
+- Combined282583 PASSb31c1f8/job162051365429 (job later failed Profile); scoring/
+  timing unchanged. Profile2535 PASS33717fd/job162052416252, final core tree
+  675014c5761e57547ed40dfb9ff6301de6e3ec09 identical. Final core/distribution SKIP.
+- Real enchanted tools, preferences, Dynamic/Static, whitelist/blacklist allow/
+  deny, Ancient Debris exclusion, delay/return/manual priority/sneak/received-hurt
+  and actual first/continued protected-mining entrypoints covered in world body.
+- Fixed and retained initial failures: friend-only profile strings (strict scoped
+  resource-ID r: codec), removed ore tags (explicit pinned18-block membership).
+- Local234source/61policy/27affected-release PASS. Evidence/source fingerprints:
+  provenance/auto-tool-expansion.json; full report unknown-nova/AUTO-TOOL-PARITY.md.
+- Still missing: LB inventory/constraints/silent-hotbar/near-bed, Meteor
+  InfinityMiner, full every-module/mode/setting union and physical/GPU/external-
+  server acceptance. No no-op options or all-three completion claims.

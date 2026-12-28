@@ -18,7 +18,7 @@
     {
       "id": "auto-tool",
       "status": "partial-or-unreviewed-donor-parity",
-      "scope": "auto-tool (guarded base-speed hotbar selection, durability/drop-tier gates, manual lease across misses and optional restoration)",
+      "scope": "Legacy hotbar policy retained; Meteor enchantment scoring/preferences/required-enchantment candidates, LiquidBounce Dynamic/Static, item/block/Silk filters, per-block/quiet-return timing, manual ownership, actual initial/continued mining anti-break and sneak/local combat gates. Selected cd1c506/run52392022749 dual-target game/native validation PASS; full inventory/silent-hotbar/near-bed/InfinityMiner integrations remain missing. See provenance/auto-tool-expansion.json; not all-three complete.",
       "all_three_clients_complete": false
     },
     {
@@ -503,6 +503,7 @@
     }
   },
   "additional_expansions": {
-    "zoom-auto-respawn": "provenance/zoom-respawn-expansion.json"
+    "zoom-auto-respawn": "provenance/zoom-respawn-expansion.json",
+    "auto-tool": "provenance/auto-tool-expansion.json"
   }
 }
