@@ -26,7 +26,7 @@ retained in LICENSE_donut/NOTICE_clients; independent Nova framework remains.
 | No attack/use/pick/drop/offhand/hotbar replay | Held states AND queued clicks drained, plus required actual Vanilla action entrypoint cancellations |
 | No hotbar scrolling during world view | Mouse scroll cancellation; GUI scroll left available |
 | Clear both block/entity crosshair targets | Minecraft.pick cancellation, MISS hit result and null crosshair entity |
-| No first-person hand or body overlays | Required renderer/HUD cancellation hooks adapted to current API |
+| No first-person hand or body overlays | Required ScreenEffectRenderer.submit and hand cancellation hooks adapted to current API |
 | Show own body away from camera, hide when inside/too near | EntityRenderer predicate using interpolated render camera coordinates |
 | Terrain remains visible while camera enters solid blocks | Spectator signal on Camera render-state extraction; no world/ability gamemode modification |
 | GUI/pause gating | Camera holds previous position while screen open or paused; additional focus guard |
@@ -57,7 +57,7 @@ implicit load or activation. No position/input ownership/activation is persisted
 All reference behaviors above implemented before combined testing. Pure tests
 cover all axes/yaw/pitch, normalization, boost, interpolation, clamps and invalid
 inputs. Native test covers both option controls, bounds, no-world refusal and
-three-field explicit upgrade. Disposable world fixture uses creative-hover only
+three-field explicit upgrade. Disposable world fixture uses creative stationary mode only
 as setup: verifies camera movement versus unchanged local/server body, owned
 neutral input/auto-jump, body rotation isolation, actual private Vanilla action
 entrypoints (test-only reflection), held+queued drain, GUI hold, near/far body

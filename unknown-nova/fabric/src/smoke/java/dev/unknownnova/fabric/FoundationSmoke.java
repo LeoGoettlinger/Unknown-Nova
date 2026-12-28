@@ -137,9 +137,10 @@ public final class FoundationSmoke implements ClientModInitializer {
         var definition=modules.definitions().stream().filter(d->d.id().equals("freecam")).findFirst().orElseThrow();
         for(var option:definition.settings()){
             var controls=ModuleSettingsScreen.reveal(workspace,modules,definition,option.id(),null,null);client.gui.setScreen(controls);controls.resize(320,240);Object original=option.value();
-            var field=controls.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow();
-            for(String invalid:List.of("0","11","NaN","Infinity")){field.setValue(invalid);press(controls,"Setzen");if(!option.value().equals(original))throw new IllegalStateException("Freecam invalid scalar accepted");}
-            field.setValue("5");press(controls,"Setzen");if(!option.value().equals(5d))throw new IllegalStateException("Freecam scalar UI ignored");field.setValue(original.toString());press(controls,"Setzen");
+            var field=controls.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).filter(f->f.getMessage().getString().equals(option.title())).findFirst().orElseThrow();
+            var apply=controls.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getY()==field.getY()&&b.getMessage().getString().equals("Setzen")).findFirst().orElseThrow();
+            for(String invalid:List.of("0","11","NaN","Infinity")){field.setValue(invalid);apply.onPress(pointer(0,0,0));if(!option.value().equals(original))throw new IllegalStateException("Freecam invalid scalar accepted");}
+            field.setValue("5");apply.onPress(pointer(0,0,0));if(!option.value().equals(5d))throw new IllegalStateException("Freecam scalar UI ignored");field.setValue(original.toString());apply.onPress(pointer(0,0,0));
         }
         var old=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));for(String key:List.of("favorite.freecam","setting.freecam.speed","setting.freecam.boost"))old.remove(key);
         String legacy=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);try{nova.profileFeatures().prepareImport(legacy);throw new IllegalStateException("Freecam implicit migration");}catch(IllegalArgumentException expected){}

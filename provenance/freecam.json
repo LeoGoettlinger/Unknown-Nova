@@ -123,8 +123,8 @@
     "Camera.alignWithEntity instead of old setup",
     "Camera.extractRenderState spectator signal instead of old LevelRenderer.cullTerrain",
     "Minecraft.pick and pickBlockOrEntity instead of GameRenderer.pick/pickBlock",
-    "Hud.extractCameraOverlays instead of removed ScreenEffectRenderer",
-    "EntityRenderer.shouldRender instead of old dispatcher method"
+    "ScreenEffectRenderer.submit instead of old renderScreenEffect (mapped javap inspected for both targets)",
+    "Per-target EntityRenderer.shouldRender signatures:26.2 no partial argument,26.3 float partial argument"
   ],
   "cross_module_notes": [
     "Nova auto-builder is not implemented: no nonexistent builder is claimed paused. Existing Sprint/AutoTool/AutoTotem/AutoReplenish are explicitly gated while Freecam owns input. A future builder must participate in the same ownership gate.",

@@ -16,7 +16,12 @@ class FreecamParity(unittest.TestCase):
     def test_exact_required_hooks(self):
         config=json.loads((ROOT/'unknown-nova/fabric/src/main/resources/nova-client.mixins.json').read_text());self.assertTrue(config['required']);self.assertEqual(config['injectors']['defaultRequire'],1)
         for name in ['Camera','Mouse','Input','Hand','Overlay','Body']:
-            c='Freecam'+name+'Mixin';self.assertEqual(config['client'].count(c),1);s=(JAVA/'mixin'/f'{c}.java').read_text();self.assertIn('require=1',s);self.assertNotIn('require=0',s)
+            c='Freecam'+name+'Mixin';self.assertEqual(config['client'].count(c),1)
+            paths=[ROOT/f'unknown-nova/fabric/src/mc{target}/java/dev/unknownnova/fabric/mixin/{c}.java' for target in ['26.2','26.3']] if name=='Body' else [JAVA/'mixin'/f'{c}.java']
+            for path in paths:
+                s=path.read_text();self.assertIn('require=1',s);self.assertNotIn('require=0',s)
+        self.assertIn('ScreenEffectRenderer.class',(JAVA/'mixin/FreecamOverlayMixin.java').read_text())
+        self.assertIn('method="submit"',(JAVA/'mixin/FreecamOverlayMixin.java').read_text())
         camera=(JAVA/'mixin/FreecamCameraMixin.java').read_text()
         for t in ['alignWithEntity','extractRenderState','detached=true']:self.assertIn(t,camera)
         actions=(JAVA/'mixin/FreecamInputMixin.java').read_text()
