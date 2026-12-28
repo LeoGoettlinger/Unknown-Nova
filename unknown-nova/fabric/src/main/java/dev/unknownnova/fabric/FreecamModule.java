@@ -33,7 +33,7 @@ public final class FreecamModule implements ClientModule {
     public void onEnable(ModuleScope scope){
         restore();scope.own(this::restore);
         if(mc.player==null||mc.level==null||mc.gameMode==null||!mc.player.isAlive()||mc.player.isRemoved()||mc.getCameraEntity()!=mc.player)return;
-        if(mc.player.isUsingItem()){mc.player.displayClientMessage(Component.literal("Freecam: Itembenutzung zuerst beenden."),true);return;}
+        if(mc.player.isUsingItem()){mc.gui.hud.setOverlayMessage(Component.literal("Freecam: Itembenutzung zuerst beenden."),false);return;}
         player=mc.player;level=mc.level;savedInput=player.input;neutral.tick();player.input=neutral;
         Vec3 eye=player.getEyePosition();position=new FreecamMotion.Position(eye.x,eye.y,eye.z);previous=position;yaw=player.getYRot();pitch=player.getXRot();
         mc.gameMode.stopDestroyBlock();running=true;suppressActions();clearPick();
