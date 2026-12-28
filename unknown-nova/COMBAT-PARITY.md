@@ -11,9 +11,29 @@ and target rules; critical/shield/item decisions; the full Anchor state machine;
 safe-cover geometry and owned view/hotbar restoration; required input/prediction/packet
 hooks and inventory/combat coordination; complete settings, named friends and profiles.
 
-Local **221 source/packaging checks pass**. JVM compilation, both target game runs
-and native launcher paths are **pending**. Prior Aim/Fly or Freecam evidence does not
-validate these new modules. Do not equate source checks with actual attacks/explosions.
+Local **221 source/packaging, 27 affected launcher and 59 CI-policy checks pass**.
+The final code/fixture revision **`d3aa852`** passed
+[run52319411614](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52319411614): **all8 selected jobs**, both26.2 and26.3.
+
+| Executed check | Result |
+| --- | --- |
+| Production compile + strict JAR inventory | Both targets PASS;349 /350 entries within the350-entry cap |
+| Native UI/settings/profile controls | Both PASS;140 screens ×30 software-rendered frames; all combat controls and explicit31-key profile upgrade |
+| Disposable integrated singleplayer | Both PASS;1934 assertions per target, including both detailed combat world markers |
+| Triggerbot gameplay | Fresh crosshair, reaction/cooldown/hold/Smart/Only gates, actual Vanilla attack and authoritative passive-mob server damage; friend/category/weapon bridge probes |
+| Anchor gameplay | Actual server-confirmed placement/charge/detonation, Single/Double/fast refill, inventory conservation, confirmed cover and unguarded Cancel, switch-back and manual-slot cancellation |
+| Native Linux launcher | Both PASS: production install/world, explicit fixture update and network-isolated offline restart/world |
+
+Core and standalone distribution jobs were intentionally **skipped** in the final
+run, not fresh passes. All ten JVM suites passed at `a286784` / run52315413472;
+the core tree `9cc92443fe04aac7240a3c683720b9663b5fe873` is unchanged through
+`d3aa852`. Both standalone distribution probes passed at `64b1ea3` /
+[run52316929084](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52316929084).
+That earlier run was **overall FAILURE**, due to world-fixture compilation. Prior
+compile/packaging/fixture failures are retained in provenance, not called green.
+The old generic world summary's damage-acceptance disclaimer is not an absence of
+all server damage checks: the detailed Triggerbot marker explicitly verifies damage
+to a disposable passive mob. No player-combat or external-server acceptance is claimed.
 
 ## Triggerbot
 
@@ -80,8 +100,11 @@ switch-back delay2(0–10), jitter0(0–3).
 accessors: queued clicks, miss cooldown, prediction handler. Required injections:
 actual Use/manual attack and applied single/section block updates/acknowledgements.
 
-Reviewed expected archive growth:336+14 combat classfiles=350 (including one target-specific Vanilla swing adapter; no synthetic enum-switch class emitted), no new assets/namespace.
-The finite cap and required files remain strict; actual build validation is pending.
+The strict350-entry cap and all14 required combat classfiles pass on both targets:
+actual archives are **349 entries on26.2 /350 on26.3** at `64b1ea3`. This includes
+one target-specific Vanilla swing adapter per JAR, no new assets/namespace, and no
+phantom enum-switch class requirement.26.3 explicitly separates local attack
+animation and the ordinary Vanilla punch notification;26.2 retains its combined swing.
 
 ## Limits
 
@@ -93,6 +116,6 @@ CrystalAura. No whole-client completeness or server-authority bypass claim.
 Safe-cover geometry is a mitigation heuristic, **not a survival guarantee**. Hosted tests
 use invulnerable disposable survival fixtures. Written tests include live server damage,
 real use/confirmation cycles, Single/Double/fast refill, safe-cover placement/cancel,
-manual slot cancellation, full settings/profile controls and disconnect cleanup. Until
-executed they are not game evidence; even passing synthetic software fixtures are not
+manual slot cancellation, full settings/profile controls and disconnect cleanup.
+These executed synthetic software fixtures are not
 physical-input, pixel/GPU, natural combat, or external-server acceptance.

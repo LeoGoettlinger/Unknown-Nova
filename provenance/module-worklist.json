@@ -704,6 +704,6 @@
     "additive_keys": 222,
     "new_explicit_profile_keys": 31,
     "scope": "Full pinned Triggerbot and Anchor Macro controller branches/settings plus shared named friends. Required prediction/packet/manual input hooks and inventory/combat coordination. Absent builders/CrystalAura automation remain conditional integrations.",
-    "validation": "Implementation and deterministic/UI/world fixtures written; combined execution pending."
+    "validation": "d3aa852/run52319411614 SUCCESS8/8selected: both builds349/350entries,140native screens\u00d730frames and1934world assertions per target; both native install-world/update/offline restart PASS. Final core/distribution skipped; unchanged core9cc92443 all10suites PASS a286784/run52315413472; both distribution probes PASS64b1ea3/run52316929084 (overall fixture compile failure). Local221source/27affected launcher/59policy PASS. Exact scope, prior failures and remaining integrations in provenance/combat-modules.json."
   }
 }

@@ -2204,3 +2204,16 @@ Kein neuer öffentlicher Release, bis neue unabhängige JARs, beide gewünschten
 -54 registrations /36HUD cards /222 additive keys; local221 source checks PASS.
   JVM compilation and both target game/native tests pending. See COMBAT-PARITY.md
   and provenance/combat-modules.json; old Aim/Fly evidence is not a new-module pass.
+
+### Combat batch executed evidence — d3aa852
+- [Run52319411614](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52319411614) SUCCESS8/8 selected: both26.2/26.3
+  builds (actual349/350entries, cap350),140native screens×30softwareframes and1934
+  disposable-world assertions each; both native production install/world, explicit
+  fixture update and network-isolated offline restart/world PASS.
+- Both actual combat world markers observed: Triggerbot Vanilla attack/server mob
+  damage and Anchor Single/Double/fast-refill/confirmed guard/cancel/ownership paths.
+- Final core/distribution skipped, not fresh passes. All10core suites PASS a286784 /
+  52315413472, unchanged core tree9cc92443; both distribution probes PASS64b1ea3 /
+  52316929084 (that run overall failed on fixture APIs). Local221source/27affected
+  launcher/59policy PASS. No claim of physical input, external-server combat or
+  explosion survival. Full settings/integration limits: unknown-nova/COMBAT-PARITY.md.

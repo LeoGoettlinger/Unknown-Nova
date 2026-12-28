@@ -4,7 +4,12 @@ Actual pinned Donut controller/settings/support-hook ports, not HUD counters.
 54 modules /36 HUD cards /222 explicit additive keys. All14 settings per module,
 shared named friends, required Vanilla input/prediction/confirmation hooks and
 inventory/combat coordination implemented before combined checking. Local221
-source/packaging checks PASS; JVM/game/native execution pending.
+source/packaging checks PASS. Code d3aa852 /[run52319411614](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52319411614)
+SUCCESS: both production builds,140 native screens ×30 frames,1934 world assertions
+per target and both native install/world/update/offline restart paths PASS. Final
+core/distribution skipped; all10 core suites and separate distribution probes passed
+at documented unchanged/prior revisions. Synthetic hosted evidence, not physical input
+or external-server acceptance.
 [Feature inventory and honest validation scope](COMBAT-PARITY.md). The previous Aim/Fly
 results below do not validate this new batch.
 
