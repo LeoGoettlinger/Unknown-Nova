@@ -24,7 +24,7 @@ class FieldSessionContracts(unittest.TestCase):
         delta=(CORE/'main/java/dev/unknownnova/core/features/combined/FieldHudRules.java').read_text()
         self.assertIn('deltas=Map.copyOf(observed)',delta);self.assertIn('public Map<String,Long> deltas()',delta)
         self.assertIn('new TreeMap<>(changes.deltas()).entrySet()',(FABRIC/'FieldHudModules.java').read_text())
-        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=320',verifier)
+        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=327',verifier)
     def test_details_are_shared_frozen_read_only_not_export(self):
         settings=(FABRIC/'ModuleSettingsScreen.java').read_text();self.assertIn('FieldHudModules.forRegistry(registry)!=null',settings);self.assertIn('Sitzungsdaten ansehen',settings)
         review=(FABRIC/'ValueReviewScreen.java').read_text().split('static ValueReviewScreen fieldSession(',1)[1].split('static ValueReviewScreen hudPosition(',1)[0]

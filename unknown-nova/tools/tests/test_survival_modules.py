@@ -36,6 +36,6 @@ class SurvivalModuleContracts(unittest.TestCase):
         for token in ['testSixSurvivalModules();','UNKNOWN_NOVA_SURVIVAL_MODULES_WORLD_PASS','armor module received exact durability','effects module received luck','air module reflects actual own air','heading module matches own negative-yaw','recovery module matches own received death','controlled fixture resets local attack signal','six survival modules inherit F1','six survival modules inherit Nova privacy','actual disconnect clears survival module']:self.assertIn(token,world)
     def test_archive_and_impact_boundaries(self):
         verify=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text()
-        for token in ['MAX_ENTRIES=320','SurvivalHudRules.class','SurvivalHudModules.class',"'portedModules':50"]:self.assertIn(token,verify)
+        for token in ['MAX_ENTRIES=327','SurvivalHudRules.class','SurvivalHudModules.class',"'portedModules':50"]:self.assertIn(token,verify)
         impact=(ROOT/'.github/scripts/ci_impact.py').read_text();self.assertIn("'SurvivalHudRules.java': 'CombinedContracts'",impact)
 if __name__=='__main__':unittest.main()

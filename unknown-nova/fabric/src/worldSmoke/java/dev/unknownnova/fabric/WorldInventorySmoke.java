@@ -1423,6 +1423,15 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.runOnClient(client->{modules().disable("freecam");check(!FreecamModule.active()&&!camera.ownsInput()&&client.player.input==savedInput && camera.position().equals(net.minecraft.world.phys.Vec3.ZERO),"freecam disable restores exact input and clears camera coordinates");check(!FreecamModule.blockHand()&&!FreecamModule.blockOverlays()&&!FreecamModule.blockAction(),"freecam gates delegate when disabled");});
             // An unrelated input owner must not be overwritten by stale cleanup.
             enable("freecam");context.runOnClient(client->{client.player.input=savedInput;});context.waitTicks(2);context.runOnClient(client->check(modules().state("freecam")==ModuleRegistry.State.DISABLED && client.player.input==savedInput,"freecam input ownership loss disables without overwriting replacement"));
+            // Refuse activation without releasing an in-progress Vanilla use action.
+            var held=new java.util.concurrent.atomic.AtomicReference<ItemStack>();
+            world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();int slot=p.getInventory().getSelectedSlot();held.set(p.getInventory().getItem(slot).copy());p.getInventory().setItem(slot,new ItemStack(Items.SHIELD));p.inventoryMenu.broadcastChanges();});
+            try{
+                context.waitFor(client->client.player.getMainHandItem().is(Items.SHIELD));context.runOnClient(client->client.player.setXRot(-80));context.waitTicks(2);context.getInput().holdKey(options->options.keyUse);context.waitFor(client->client.player.isUsingItem());enable("freecam");context.waitTicks(2);
+                context.runOnClient(client->check(modules().state("freecam")==ModuleRegistry.State.DISABLED&&!FreecamModule.active()&&client.player.isUsingItem()&&client.player.input==savedInput,"freecam refuses real manual item use without releasing it or taking input"));
+            }finally{
+                context.getInput().releaseKey(options->options.keyUse);context.waitFor(client->!client.player.isUsingItem());world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.getInventory().setItem(p.getInventory().getSelectedSlot(),held.get());p.inventoryMenu.broadcastChanges();});context.waitTicks(2);
+            }
             context.runOnClient(client->check(clipboard.equals(client.keyboardHandler.getClipboard()),"freecam never writes clipboard"));
             System.out.println("UNKNOWN_NOVA_FREECAM_WORLD_PASS: complete audited Donut camera module (not HUD substitute): real render camera/terrain hooks, speed/boost/normalized multi-axis motion, body/server-position and rotation isolation, actual Vanilla attack/use/pick/drain cancellations, body-near-camera and hand/overlay bridge probes, GUI pause, exact input restoration/ownership loss and cleanup. Synthetic input/software extraction, not physical mouse/pixel/GPU/server-wide proof");
         }finally{

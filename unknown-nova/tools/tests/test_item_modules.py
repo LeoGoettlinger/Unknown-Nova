@@ -37,5 +37,5 @@ class ItemModuleContracts(unittest.TestCase):
         self.assertIn('clicks==nova.inventoryFeatures().attempts()',world)
         self.assertNotIn('clicks==attempts() && clipboard.equals(client.keyboardHandler.getClipboard()),"six item modules',world)
         verify=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text()
-        for token in ['MAX_ENTRIES=320','ItemHudRules.class','ItemHudModules.class',"'portedModules':50"]:self.assertIn(token,verify)
+        for token in ['MAX_ENTRIES=327','ItemHudRules.class','ItemHudModules.class',"'portedModules':50"]:self.assertIn(token,verify)
 if __name__=='__main__':unittest.main()

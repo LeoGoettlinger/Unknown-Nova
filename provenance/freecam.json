@@ -131,5 +131,12 @@
     "No new freecam HUD card. Module count50, HUD36, additive keys178. Three new profile fields only.",
     "Full six+behavior batch implemented before combined tests. Runtime/pixel/server claims pending."
   ],
-  "status": "IMPLEMENTED / VALIDATION PENDING; do not claim source-parity acceptance before required hooks and world checks pass"
+  "status": "IMPLEMENTED / VALIDATION PENDING; do not claim source-parity acceptance before required hooks and world checks pass",
+  "archive_review": {
+    "previous_built_entries": 316,
+    "new_required_classfiles": 11,
+    "built_entries_observed_both_targets": 327,
+    "exact_entry_cap": 327,
+    "note": "Initial cap320 correctly blocked327 entries. Expanded only by reviewed Freecam output to327; all11 new classfiles explicitly required, namespace/size/mixin/test-exclusion guards unchanged. Boundary tests require327 accepted/328 rejected."
+  }
 }
