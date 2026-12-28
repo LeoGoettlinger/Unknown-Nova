@@ -349,6 +349,44 @@ public final class CombinedContracts {
         rejects(()->dev.unknownnova.core.features.combined.CombatRules.critAllows(3,true,true,0,0));
         for(int latency:new int[]{Integer.MIN_VALUE,-100,0,24,25,100,699,700,10000,Integer.MAX_VALUE})check(dev.unknownnova.core.features.combined.CombatRules.confirmationTicks(latency)==Math.clamp(12+latency/25,12,40));
     }
+    private static void toolInventoryUnion(){
+        var rng=new java.util.concurrent.atomic.AtomicInteger();
+        var gate=new dev.unknownnova.core.features.combined.ToolInventoryRules.Gate();
+        java.util.function.IntUnaryOperator random=bound->{rng.incrementAndGet();return bound-1;};
+        check(!gate.ready("first",100,50,100,random));
+        for(int i=0;i<100;i++)check(!gate.ready("first",199,50,100,random));
+        check(rng.get()==1 && gate.ready("first",200,50,100,random));
+        gate.clicked(200,100,200,random);check(!gate.ready("next",200,0,0,random));check(!gate.ready("next",399,0,0,random));check(gate.ready("next",400,0,0,random));
+        gate.interrupt();check(!gate.ready("changed",401,50,100,random));check(!gate.ready("changed",450,50,100,random));check(gate.ready("changed",501,50,100,random));
+        check(!gate.ready("changed",0,50,100,random));check(!gate.ready("changed",20,101,100,random));check(!gate.ready(null,1000,0,0,random));
+        gate.reset();check(gate.ready("new",0,0,0,random));
+        rejects(()->gate.ready("bad",1,0,100,bound->bound));
+        for(int mask=0;mask<64;mask++)check(dev.unknownnova.core.features.combined.ToolInventoryRules.constraints((mask&1)!=0,(mask&2)!=0,(mask&4)!=0,(mask&8)!=0,(mask&16)!=0,(mask&32)!=0)==!((mask&9)==9||(mask&18)==18||(mask&36)==36));
+        for(int selected=0;selected<9;selected++)for(int hot=0;hot<9;hot++)for(int source=9;source<36;source++){
+            double[] scores=new double[36];Arrays.fill(scores,-1);scores[hot]=10;scores[source]=11;
+            check(dev.unknownnova.core.features.combined.ToolInventoryRules.best(scores,selected,true)==source);
+            check(dev.unknownnova.core.features.combined.ToolInventoryRules.best(scores,selected,false)==hot);
+            scores[source]=10;check(dev.unknownnova.core.features.combined.ToolInventoryRules.best(scores,selected,true)==hot);
+            scores[hot]=-1;scores[source]=-1;check(dev.unknownnova.core.features.combined.ToolInventoryRules.best(scores,selected,true)==-1);
+        }
+        for(int mask=0;mask<512;mask++)for(int selected=0;selected<9;selected++){
+            boolean[] empty=new boolean[9];for(int i=0;i<9;i++)empty[i]=(mask&(1<<i))!=0;
+            int expected=mask==0?selected:Integer.numberOfTrailingZeros(mask);
+            check(dev.unknownnova.core.features.combined.ToolInventoryRules.anchor(empty,selected)==expected);
+        }
+        for(int radius:new int[]{3,10,50}){
+            var visited=new HashSet<String>();int volume=dev.unknownnova.core.features.combined.ToolInventoryRules.volume(radius);
+            for(int i=0;i<volume;i++){
+                int x=dev.unknownnova.core.features.combined.ToolInventoryRules.offset(i,radius,0),y=dev.unknownnova.core.features.combined.ToolInventoryRules.offset(i,radius,1),z=dev.unknownnova.core.features.combined.ToolInventoryRules.offset(i,radius,2);
+                check(Math.abs(x)<=radius && Math.abs(y)<=radius && Math.abs(z)<=radius);
+                if(radius==3)check(visited.add(x+","+y+","+z));
+            }
+            if(radius==3)check(visited.size()==volume);
+        }
+        check(dev.unknownnova.core.features.combined.ToolInventoryRules.near(.5,3.5,.5,0,0,0,3));
+        check(!dev.unknownnova.core.features.combined.ToolInventoryRules.near(.5,3.50001,.5,0,0,0,3));
+        for(Runnable invalid:List.<Runnable>of(()->dev.unknownnova.core.features.combined.ToolInventoryRules.best(new double[9],0,true),()->dev.unknownnova.core.features.combined.ToolInventoryRules.anchor(new boolean[9],9),()->dev.unknownnova.core.features.combined.ToolInventoryRules.near(Double.NaN,0,0,0,0,0,3),()->dev.unknownnova.core.features.combined.ToolInventoryRules.offset(100,2,0)))rejects(invalid);
+    }
     private static void autoToolUnion(){
         check(dev.unknownnova.core.features.combined.ToolRules.cleanIds(" minecraft:diamond_pickaxe, minecraft:iron_pickaxe minecraft:diamond_pickaxe ").equals("minecraft:diamond_pickaxe, minecraft:iron_pickaxe"));
         check(dev.unknownnova.core.features.combined.ToolRules.cleanIds(" ").isEmpty());
@@ -382,7 +420,7 @@ public final class CombinedContracts {
         for(int bad:new int[]{-1,101})try{timing.ready("A",0,bad);throw new AssertionError("Accepted tool delay");}catch(IllegalArgumentException expected){checks++;}
     }
     public static void main(String[] args)throws Exception {
-        autoToolUnion();
+        autoToolUnion();toolInventoryUnion();
         combatRules();aimAssist();respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();utilitySessionTools();itemHudRules();survivalHudRules();freecamMotion();adventureRules();adventureTools();fieldRules();fieldSessions();
         for(int mask=0;mask<16;mask++)for(var kind:FeatureRules.EntityKind.values())for(boolean empty:new boolean[]{false,true}){
             boolean players=(mask&1)!=0,mobs=(mask&2)!=0,items=(mask&4)!=0,tnt=(mask&8)!=0;

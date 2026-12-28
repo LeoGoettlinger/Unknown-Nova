@@ -2308,3 +2308,17 @@ Kein neuer öffentlicher Release, bis neue unabhängige JARs, beide gewünschten
 - Still missing: LB inventory/constraints/silent-hotbar/near-bed, Meteor
   InfinityMiner, full every-module/mode/setting union and physical/GPU/external-
   server acceptance. No no-op options or all-three completion claims.
+
+### Auto Tool remaining integrations: six-area implementation batch
+- Full36-slot Dynamic candidate scoring, fixed first-empty/selected hotbar anchor,
+  chained first-source restoration and guarded ownership, millisecond start/click
+  ranges plus movement/rotation/breaking requirements, last-priority shared SWAP
+  arbitration, and bounded loaded-only near-bed gating implemented before tests.
+- Ten additive fields,32 tool settings,276 total additive keys,27 mixins, four
+  support classfiles and finite archive cap368. Legacy/Meteor/Static defaults
+  do not borrow from main inventory. GUI/focus/world/manual/setting changes cancel
+  pending ownership, never promise unsafe restoration after loss of context.
+- Includes core/profile/native and real server-backed inventory/bed fixtures.
+  Combined affected-path validation pending; pending is not a pass.
+- Still absent: SilentHotbar, InfinityMiner, full donor inventory scheduler/
+  close/miss/travel-delay settings and layer-aware global BedBlockTracker.

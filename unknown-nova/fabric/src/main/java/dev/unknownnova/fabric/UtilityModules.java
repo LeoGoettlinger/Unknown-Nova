@@ -42,6 +42,15 @@ final class UtilityModules {
         if(!owner.respawn.attempt(screen,0,true))return false;
         owner.screenRespawnRequests++;return true;
     }
+    /** Tool inventory actions run after Totem/Replenish, never inside vanilla mining callbacks. */
+    void afterInventoryTick(InventoryModules inventory){
+        if(!autoTool.enabled)return;
+        autoTool.onTick();
+        if(autoTool.mode.value()==2 && autoTool.considerInventory.value())autoTool.inventoryTools.finish(inventory,autoTool.startMin.value(),autoTool.startMax.value(),autoTool.clickMin.value(),autoTool.clickMax.value(),autoTool.returnDelay.value(),autoTool.noMove.value(),autoTool.noRotate.value(),autoTool.notBreaking.value());
+    }
+    int toolInventoryAttempts(){return autoTool.inventoryTools.attempts();}
+    int toolInventoryRestores(){return autoTool.inventoryTools.restores();}
+    int toolBedReads(){return autoTool.nearBeds.reads();}
     static boolean protectMining(net.minecraft.core.BlockPos pos){
         var owner=renderOwner;
         if(owner==null || !owner.autoTool.enabled || owner.autoTool.mode.value()==0 || !(owner.mc.hitResult instanceof BlockHitResult hit) || !hit.getBlockPos().equals(pos))return false;
@@ -109,6 +118,14 @@ final class UtilityModules {
         private final Setting<Integer> silkMode=Setting.choice("silk-list-mode","Silk-Touch-Filter",1,List.of("Blacklist","Whitelist"));
         private final Setting<String> silkBlocks=ids("silk-blocks","Silk-Touch-Block-IDs","minecraft:ender_chest, minecraft:glowstone, minecraft:sea_lantern, minecraft:turtle_egg");
         private final Setting<Boolean> sneak=Setting.flag("require-sneaking","Donor-Modi: nur beim Schleichen",false),combat=Setting.flag("not-during-combat","Donor-Modi: 40 Ticks Kampfpause",false);
+        private final Setting<Boolean> considerInventory=Setting.flag("consider-inventory","Dynamic: Werkzeuge aus Hauptinventar",false);
+        private final Setting<Integer> startMin=Setting.integer("inventory-start-min-ms","Inventar: Start Minimum/ms",50,0,1000),startMax=Setting.integer("inventory-start-max-ms","Inventar: Start Maximum/ms",100,0,1000);
+        private final Setting<Integer> clickMin=Setting.integer("inventory-click-min-ms","Inventar: Klick Minimum/ms",100,0,1000),clickMax=Setting.integer("inventory-click-max-ms","Inventar: Klick Maximum/ms",200,0,1000);
+        private final Setting<Boolean> noMove=Setting.flag("inventory-no-movement","Inventar: keine Bewegung",false),noRotate=Setting.flag("inventory-no-rotation","Inventar: keine Drehung",false),notBreaking=Setting.flag("inventory-not-breaking","Inventar: nicht beim Abbau",false);
+        private final Setting<Boolean> nearBed=Setting.flag("require-near-bed","Donor-Modi: Bett in Nähe erforderlich",false);
+        private final Setting<Double> bedDistance=Setting.decimal("bed-distance","Bett: maximale Augenentfernung",10,3,50);
+        private final ToolInventoryController inventoryTools=new ToolInventoryController(mc);
+        private final ToolBedTracker nearBeds=new ToolBedTracker();
         private final FeatureRules.ToolLease lease = new FeatureRules.ToolLease();
         private final dev.unknownnova.core.features.combined.ToolTiming timing=new dev.unknownnova.core.features.combined.ToolTiming();
         private LocalPlayer player,combatPlayer;
@@ -119,23 +136,27 @@ final class UtilityModules {
         AutoTool(Setting<Boolean> restore, Setting<Double> minimum,Setting<Boolean> creative) {
             super("auto-tool","Auto Tool","Ein Auto-Tool-ID: Legacy, Meteor oder LiquidBounce Dynamic/Static. Hotbar-Auswahl, Verzauberungs-/Listenfilter, verzögerter Rückwechsel und optionaler Abbauschutz. Manuelle Auswahl hat Vorrang; kein stiller Inventartausch.",Category.PLAYER,restore,minimum,creative);this.restore=restore;this.minimum=minimum;this.creative=creative;
         }
-        public ModuleDefinition definition(){var base=super.definition();var options=new java.util.ArrayList<Setting<?>>(base.settings());options.addAll(List.of(mode,slot,preference,enderSilk,fortune,antiBreak,ignoreDurability,breakPercent,delay,returnDelay,itemMode,blockMode,items,blocks,silkHandler,silkMode,silkBlocks,sneak,combat));return new ModuleDefinition(base.id(),base.title(),base.description(),base.category(),options);}
+        public ModuleDefinition definition(){var base=super.definition();var options=new java.util.ArrayList<Setting<?>>(base.settings());options.addAll(List.of(mode,slot,preference,enderSilk,fortune,antiBreak,ignoreDurability,breakPercent,delay,returnDelay,itemMode,blockMode,items,blocks,silkHandler,silkMode,silkBlocks,sneak,combat,considerInventory,startMin,startMax,clickMin,clickMax,noMove,noRotate,notBreaking,nearBed,bedDistance));return new ModuleDefinition(base.id(),base.title(),base.description(),base.category(),options);}
         public void onTick() {
-            blocked=false;
-            if (player != mc.player) { release(false);timing.reset();player = mc.player; }
+            blocked=false;inventoryTools.begin();
+            if (player != mc.player) { release(false);timing.reset();inventoryTools.reset();nearBeds.reset();player = mc.player; }
             if (player == null || mc.level == null) return;
             long next=0;for(var option:definition().settings())next+=option.revision();
-            if(next!=revision){release(false);timing.reset();revision=next;}
+            if(next!=revision){release(false);timing.reset();inventoryTools.reset();nearBeds.reset();revision=next;}
+            if(!inventoryTools.observe()){timing.interrupt();release();return;}
+            if(mode.value()!=2 || !considerInventory.value())inventoryTools.reset();
+            if(!nearBed.value() || mode.value()==0)nearBeds.reset();
             if(player.hurtTime>0){combatPlayer=player;lastCombat=player.tickCount;}
             boolean blockHit=mc.hitResult instanceof BlockHitResult && mc.hitResult.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK;
             boolean safe=!FreecamModule.active() && !AnchorMacroModule.busy() && !TotemSequence.busy() && FeatureRules.toolContext(player.isAlive(),player.isSpectator(),player.isCreative(),creative.value(),mc.gui.screen()!=null,
                 mc.isWindowActive(),mc.isPaused(),true,player.isUsingItem(),player.isPassenger(),blockHit);
-            if(!safe){timing.interrupt();release();return;}
+            if(!safe){timing.interrupt();inventoryTools.reset();nearBeds.reset();release();return;}
             if(!mc.options.keyAttack.isDown()){
                 timing.interrupt();lease.maySelect(player.getInventory().getSelectedSlot());
                 if(timing.returnReady(player.tickCount,mode.value()==0?0:returnDelay.value()))release();return;
             }
             if(mode.value()!=0 && (sneak.value() && !player.isShiftKeyDown() || combat.value() && combatPlayer==player && player.tickCount-lastCombat<40)){timing.interrupt();release();return;}
+            if(mode.value()!=0 && nearBed.value() && !nearBeds.matches(mc,bedDistance.value())){timing.interrupt();release();return;}
             var hit=(BlockHitResult)mc.hitResult;var pos=hit.getBlockPos();
             // hasChunkAt before getBlockState: never request or generate a target chunk.
             if(mc.level.isOutsideBuildHeight(pos) || !mc.level.hasChunkAt(pos)){timing.interrupt();release();return;}
@@ -144,12 +165,19 @@ final class UtilityModules {
             if(mode.value()!=0 && !dev.unknownnova.core.features.combined.ToolRules.allows(blockMode.value(),dev.unknownnova.core.features.combined.ToolRules.member(blocks.value(),net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString()))){timing.interrupt();release();return;}
             var inventory = player.getInventory(); int current = inventory.getSelectedSlot();
             blocked=protectedStack(inventory.getItem(current));
-            if (!lease.maySelect(current)) return;
+            if (!lease.maySelect(current)) {inventoryTools.reset();return;}
             if(!timing.ready(pos.immutable(),player.tickCount,mode.value()==0?0:delay.value()))return;
             int best = current; double bestScore = score(inventory.getItem(current),state);
-            if(mode.value()==3)best=slot.value()-1;
+            if(mode.value()==2 && considerInventory.value()){
+                double[] scores=new double[36];for(int i=0;i<36;i++)scores[i]=score(inventory.getItem(i),state);
+                int candidate=dev.unknownnova.core.features.combined.ToolInventoryRules.best(scores,current,true);
+                if(candidate>=9){inventoryTools.request(candidate);return;}
+                if(candidate<0)return;
+                best=candidate;inventoryTools.touch();
+            }
+            else if(mode.value()==3)best=slot.value()-1;
             else for (int i=0;i<9;i++) { double candidate=score(inventory.getItem(i),state); if (candidate>bestScore || mode.value()==2 && candidate>=0 && candidate==bestScore && Math.abs(i-current)<Math.abs(best-current)) { best=i; bestScore=candidate; } }
-            if (best!=current) { lease.selected(current,best); inventory.setSelectedSlot(best);toolSwitches++; }
+            if (best!=current) { lease.selected(current,best); inventory.setSelectedSlot(best);inventoryTools.selected(best);toolSwitches++; }
             timing.active(player.tickCount);
             blocked=protectedStack(inventory.getItem(inventory.getSelectedSlot()));
         }
@@ -181,10 +209,10 @@ final class UtilityModules {
         private boolean fortunable(net.minecraft.world.level.block.state.BlockState state){return state.getBlock() instanceof net.minecraft.world.level.block.CropBlock || FORTUNE_ORES.contains(state.getBlock());}
         private void release(){release(true);}
         private void release(boolean gesture) {
-            if (player != null && mc.player == player) { var inventory=player.getInventory();int current=inventory.getSelectedSlot(),target=gesture?lease.suspend(current,restore.value(),mc.options.keyAttack.isDown()):lease.release(current,restore.value());if(target!=current){inventory.setSelectedSlot(target);toolRestores++;} }
+            if (player != null && mc.player == player) { var inventory=player.getInventory();int current=inventory.getSelectedSlot(),target=gesture?lease.suspend(current,restore.value(),mc.options.keyAttack.isDown()):lease.release(current,restore.value());if(target!=current){inventory.setSelectedSlot(target);inventoryTools.selected(target);toolRestores++;} }
             else lease.release(0,false);
         }
-        public void onDisable() { release(false);timing.reset();blocked=false;combatPlayer=null;lastCombat=Long.MIN_VALUE;player=null;super.onDisable(); }
+        public void onDisable() { release(false);timing.reset();inventoryTools.reset();nearBeds.reset();blocked=false;combatPlayer=null;lastCombat=Long.MIN_VALUE;player=null;super.onDisable(); }
     }
     private final class AutoRespawn extends Base {
         private final Setting<Double> delay;

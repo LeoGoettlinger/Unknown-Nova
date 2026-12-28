@@ -109,7 +109,7 @@ public final class NovaClient implements ClientModInitializer {
             while (workspaceKey.consumeClick()) if (client.gui.screen() == null || client.gui.screen() instanceof TitleScreen) client.gui.setScreen(new NovaScreen(modules,timers,profiles,sounds,observations));
             bindings.tick();
             inventory.beginTick();
-            modules.tick();freecam.reconcile();aimAssist.reconcile();fly.reconcile();
+            modules.tick();utilities.afterInventoryTick(inventory);freecam.reconcile();aimAssist.reconcile();fly.reconcile();
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { modules.close(); freecam.close(); aimAssist.close(); fly.close(); anchorMacro.close(); triggerbot.onDisable(); fieldHud.closeSessions(); adventureHud.closeTools(); utilityHud.closeTools(); waypoints.close(); observations.worldChanged(); observations.closeRendering(); utilities.closeRendering(); visuals.closeRendering(); views.closeRendering(); time.closeRendering(); });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(literal("nova").executes(context -> {

@@ -14,7 +14,7 @@ FLAGS = ['source', 'core', 'fabric', 'runtime', 'runtime_world', 'distribution',
 FEATURE_CONTRACTS = {
     'CountdownDuration.java': 'TimerContracts', 'ProgressTimerModule.java': 'TimerContracts',
     'CountdownTimers.java': 'TimerContracts', 'ProgressMilestones.java': 'MilestoneContracts', 'ProgressStyle.java': 'MilestoneContracts',
-    'ToolRules.java': 'CombinedContracts', 'ToolTiming.java': 'CombinedContracts', 'FeatureRules.java': 'CombinedContracts', 'UtilityHudRules.java': 'CombinedContracts', 'UtilitySessions.java': 'CombinedContracts', 'ItemHudRules.java': 'CombinedContracts', 'SurvivalHudRules.java': 'CombinedContracts', 'FreecamMotion.java': 'CombinedContracts', 'AimAssistRules.java': 'CombinedContracts', 'CombatRules.java': 'CombinedContracts', 'AdventureHudRules.java': 'CombinedContracts', 'AdventureTools.java': 'CombinedContracts', 'FieldHudRules.java': 'CombinedContracts', 'FieldSessions.java': 'CombinedContracts', 'RespawnHistory.java': 'CombinedContracts', 'RespawnHistoryView.java': 'CombinedContracts', 'InventoryRules.java': 'InventoryContracts',
+    'ToolInventoryRules.java': 'CombinedContracts', 'ToolRules.java': 'CombinedContracts', 'ToolTiming.java': 'CombinedContracts', 'FeatureRules.java': 'CombinedContracts', 'UtilityHudRules.java': 'CombinedContracts', 'UtilitySessions.java': 'CombinedContracts', 'ItemHudRules.java': 'CombinedContracts', 'SurvivalHudRules.java': 'CombinedContracts', 'FreecamMotion.java': 'CombinedContracts', 'AimAssistRules.java': 'CombinedContracts', 'CombatRules.java': 'CombinedContracts', 'AdventureHudRules.java': 'CombinedContracts', 'AdventureTools.java': 'CombinedContracts', 'FieldHudRules.java': 'CombinedContracts', 'FieldSessions.java': 'CombinedContracts', 'RespawnHistory.java': 'CombinedContracts', 'RespawnHistoryView.java': 'CombinedContracts', 'InventoryRules.java': 'InventoryContracts',
     'VisualRules.java': 'VisualContracts', 'ZoomDynamics.java': 'ViewContracts', 'ZoomTransition.java': 'ViewContracts', 'ViewRules.java': 'ViewContracts', 'HudRules.java': 'ViewContracts', 'HudLayoutTools.java': 'ViewContracts', 'UtilityHudPreview.java': 'ViewContracts', 'HudPlacement.java': 'ViewContracts', 'HudAlignment.java': 'ViewContracts',
     'SoundRoutes.java': 'SoundContracts', 'SessionExchange.java': 'SoundContracts', 'SoundHistory.java': 'SoundContracts', 'SoundHistoryView.java': 'SoundContracts', 'LightSurvey.java': 'EnvironmentContracts',
     'VisualClock.java': 'EnvironmentContracts', 'AmethystMarkers.java': 'EnvironmentContracts', 'ObservationRules.java': 'EnvironmentContracts', 'WaypointBook.java': 'ViewContracts', 'WaypointExchange.java': 'ViewContracts', 'WaypointDerivations.java': 'ViewContracts', 'WaypointGeometry.java': 'ViewContracts', 'WaypointSetAnalysis.java': 'ViewContracts',
@@ -54,6 +54,8 @@ def select(paths, full=False, reason='changed paths'):
                 contracts.add('ProfileContracts')
             elif '/features/' in path and name in FEATURE_CONTRACTS:
                 contracts.add(FEATURE_CONTRACTS[name])
+                if name == 'ToolInventoryRules.java':
+                    contracts.add('InventoryContracts')  # tool borrowing shares Totem/Replenish budget/context
                 if name == 'SessionExchange.java':
                     contracts.add('EnvironmentContracts')  # same strict codec also transfers explicit watch definitions
                 if name in ('HudPlacement.java','HudAlignment.java','HudRules.java','HudLayoutTools.java'):
@@ -74,6 +76,9 @@ def select(paths, full=False, reason='changed paths'):
             targets.update(['26.2', '26.3'])
         elif path.startswith('unknown-nova/fabric/src/'):
             plan.update(source=True, fabric=True, runtime=True)
+            if Path(path).name in ('InventoryModules.java','ToolInventoryController.java'):
+                plan['core'] = True
+                contracts.update(['CombinedContracts','InventoryContracts'])
             if path not in ('unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/ProgressScreen.java',
                             'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java'):
                 plan['runtime_world'] = True

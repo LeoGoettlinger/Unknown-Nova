@@ -19,6 +19,11 @@ public final class InventoryRules {
             return worldReady && alive && !spectator && !screenOpen && ownMenu && cursorEmpty
                 && !usingItem && !attacking && !usingKey && focused && !paused;
         }
+        /** Intentional tool mining may hold attack; all other inventory safety gates remain. */
+        public boolean toolAllowed() {
+            return worldReady && alive && !spectator && !screenOpen && ownMenu && cursorEmpty
+                && !usingItem && !usingKey && focused && !paused;
+        }
     }
     /** Source is a player-inventory index, button is a hotbar index or vanilla offhand button 40. */
     public record Swap(int source, int button) {

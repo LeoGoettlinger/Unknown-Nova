@@ -148,3 +148,10 @@ use own current-version glue; no donor inventory/rotation/framework is embedded.
 Required ToolMiningMixin gates actual first/continued mining, not synthetic keys.
 Exact fingerprints, deliberate differences and remaining integrations:
 provenance/auto-tool-expansion.json and AUTO-TOOL-PARITY.md.
+
+Auto Tool inventory continuation: ToolInventoryRules / ToolInventoryController
+adapt LiquidBounce's main-inventory candidate selection, anchored hotbar swap
+and start/click/no-movement/no-rotation/not-breaking constraint concepts.
+ToolBedTracker independently implements the source near-bed predicate with a
+bounded loaded-only scan, not a copied global ChunkScanner/BedBlockTracker.
+See provenance/auto-tool-inventory-expansion.json for pinned sources and limits.

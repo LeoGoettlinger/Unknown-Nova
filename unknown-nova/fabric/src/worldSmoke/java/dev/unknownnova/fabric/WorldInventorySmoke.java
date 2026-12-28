@@ -1092,6 +1092,64 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             context.getInput().releaseKey(options->options.keyAttack);context.getInput().releaseKey(options->options.keyShift);context.runOnClient(client->{modules().disable("auto-tool");nova.profileFeatures().apply(profile);client.player.getInventory().setSelectedSlot(0);});
         }
     }
+    private void inventoryToolFixture(boolean fullHotbar){
+        context.getInput().releaseKey(options->options.keyAttack);
+        context.runOnClient(client->{if(modules().state("auto-tool")==ModuleRegistry.State.ENABLED)modules().disable("auto-tool");client.player.getInventory().setSelectedSlot(0);client.player.setYRot(0);client.player.setXRot(0);});
+        world.getServer().runCommand("setblock 0 201 2 minecraft:obsidian");world.getServer().runCommand("tp @a 0.5 200 0.5 0 0");
+        world.getServer().runOnServer(server->{
+            var player=server.getPlayerList().getPlayers().getFirst();var inv=player.getInventory();
+            for(int i=0;i<36;i++)inv.setItem(i,ItemStack.EMPTY);
+            inv.setItem(0,new ItemStack(Items.BLAZE_ROD));for(int i=1;i<(fullHotbar?9:8);i++)inv.setItem(i,new ItemStack(Items.STICK,i+1));
+            inv.setItem(9,new ItemStack(Items.DIAMOND_PICKAXE));inv.setItem(10,new ItemStack(Items.DIAMOND_AXE));player.inventoryMenu.broadcastChanges();
+        });
+        context.waitFor(client->client.player.getInventory().getItem(9).is(Items.DIAMOND_PICKAXE) && client.player.getInventory().getItem(10).is(Items.DIAMOND_AXE) && client.player.getInventory().getItem(8).isEmpty()!=fullHotbar);
+        context.waitFor(client->client.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit && hit.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK && hit.getBlockPos().equals(new net.minecraft.core.BlockPos(0,201,2)));
+    }
+    private void testAutoToolInventory(){
+        stage="auto-tool-full-inventory-anchors-constraints-and-near-bed";
+        byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());
+        try{
+            inventoryToolFixture(false);set("auto-tool","selection-mode",2);set("auto-tool","switch-back-delay",8);
+            for(String key:List.of("inventory-start-min-ms","inventory-start-max-ms","inventory-click-min-ms","inventory-click-max-ms"))set("auto-tool",key,0);
+            int initial=context.computeOnClient(client->nova.utilityFeatures().toolInventoryAttempts());
+            enable("auto-tool");context.getInput().holdKey(options->options.keyAttack);context.waitTicks(3);
+            context.runOnClient(client->check(nova.utilityFeatures().toolInventoryAttempts()==initial && client.player.getInventory().getSelectedSlot()==0,"default-off inventory consideration cannot borrow a main-inventory tool"));
+            set("auto-tool","inventory-not-breaking",true);set("auto-tool","consider-inventory",true);context.waitTicks(3);
+            context.runOnClient(client->check(nova.utilityFeatures().toolInventoryAttempts()==initial,"NotBreaking really prevents SWAP while the actual mining key is held"));
+            context.getInput().holdKey(options->options.keyUp);set("auto-tool","inventory-no-movement",true);set("auto-tool","inventory-not-breaking",false);context.waitTicks(2);
+            context.runOnClient(client->check(nova.utilityFeatures().toolInventoryAttempts()==initial,"NoMovement suppresses borrowed-tool SWAP during real forward input"));
+            set("auto-tool","inventory-not-breaking",true);context.getInput().releaseKey(options->options.keyUp);world.getServer().runCommand("tp @a 0.5 200 0.5 0 0");context.waitTicks(2);set("auto-tool","inventory-no-movement",false);set("auto-tool","inventory-not-breaking",false);
+            context.waitFor(client->client.player.getInventory().getSelectedSlot()==8 && client.player.getMainHandItem().is(Items.DIAMOND_PICKAXE));
+            context.runOnClient(client->check(nova.utilityFeatures().toolInventoryAttempts()==initial+1 && client.player.getInventory().getItem(9).isEmpty(),"one real SWAP borrows the best tool into the first empty hotbar anchor"));
+            world.getServer().runOnServer(server->{var inv=server.getPlayerList().getPlayers().getFirst().getInventory();check(inv.getItem(8).is(Items.DIAMOND_PICKAXE)&&inv.getItem(9).isEmpty(),"authoritative server receives the first tool SWAP without fabricated stacks");});
+            world.getServer().runCommand("setblock 0 201 2 minecraft:oak_log");
+            context.waitFor(client->client.player.getInventory().getItem(8).is(Items.DIAMOND_AXE));context.getInput().releaseKey(options->options.keyAttack);
+            context.waitTicks(2);context.runOnClient(client->check(client.player.getInventory().getItem(8).is(Items.DIAMOND_AXE),"quiet restoration delay keeps the second borrowed tool before its deadline"));
+            context.waitFor(client->client.player.getInventory().getItem(8).isEmpty());
+            world.getServer().runOnServer(server->{var inv=server.getPlayerList().getPlayers().getFirst().getInventory();int picks=0,axes=0;for(int i=0;i<36;i++){if(inv.getItem(i).is(Items.DIAMOND_PICKAXE))picks+=inv.getItem(i).getCount();if(inv.getItem(i).is(Items.DIAMOND_AXE))axes+=inv.getItem(i).getCount();}check(inv.getItem(8).isEmpty()&&inv.getItem(9).is(Items.DIAMOND_AXE)&&inv.getItem(10).is(Items.DIAMOND_PICKAXE)&&picks==1&&axes==1,"first restore anchor survives chained tool switches; server multiset conserved without pretending all source slots return");});
+            inventoryToolFixture(true);enable("auto-tool");context.getInput().holdKey(options->options.keyAttack);context.waitFor(client->client.player.getMainHandItem().is(Items.DIAMOND_PICKAXE));
+            context.runOnClient(client->check(client.player.getInventory().getSelectedSlot()==0&&client.player.getInventory().getItem(9).is(Items.BLAZE_ROD),"full hotbar borrows into the selected anchor and preserves its occupied original"));
+            context.getInput().releaseKey(options->options.keyAttack);context.waitFor(client->client.player.getInventory().getItem(0).is(Items.BLAZE_ROD));
+            world.getServer().runOnServer(server->{var inv=server.getPlayerList().getPlayers().getFirst().getInventory();check(inv.getItem(0).is(Items.BLAZE_ROD)&&inv.getItem(9).is(Items.DIAMOND_PICKAXE),"occupied-anchor original is independently restored on the server");});
+            inventoryToolFixture(false);set("auto-tool","require-near-bed",true);set("auto-tool","bed-distance",3d);enable("auto-tool");int bedStart=context.computeOnClient(client->nova.utilityFeatures().toolInventoryAttempts());context.getInput().holdKey(options->options.keyAttack);context.waitTicks(3);
+            context.runOnClient(client->{check(nova.utilityFeatures().toolInventoryAttempts()==bedStart,"no nearby bed means no inventory action");int reads=nova.utilityFeatures().toolBedReads();for(int i=0;i<1000;i++)NovaRendering.protectMining(new net.minecraft.core.BlockPos(0,201,2));check(nova.utilityFeatures().toolBedReads()==reads,"repeated actual mining bridges cannot multiply the per-tick bed-search budget");});
+            world.getServer().runOnServer(server->{var level=server.overworld();var state=net.minecraft.world.level.block.Blocks.RED_BED.defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING,net.minecraft.core.Direction.EAST);level.setBlock(new net.minecraft.core.BlockPos(1,200,1),state.setValue(net.minecraft.world.level.block.BedBlock.PART,net.minecraft.world.level.block.state.properties.BedPart.FOOT),2);level.setBlock(new net.minecraft.core.BlockPos(2,200,1),state.setValue(net.minecraft.world.level.block.BedBlock.PART,net.minecraft.world.level.block.state.properties.BedPart.HEAD),2);});
+            context.waitFor(client->client.player.getMainHandItem().is(Items.DIAMOND_PICKAXE));context.getInput().releaseKey(options->options.keyAttack);context.waitFor(client->client.player.getInventory().getItem(8).isEmpty());
+            world.getServer().runCommand("setblock 1 200 1 minecraft:air");world.getServer().runCommand("setblock 2 200 1 minecraft:air");context.waitFor(client->client.level.getBlockState(new net.minecraft.core.BlockPos(1,200,1)).isAir()&&client.level.getBlockState(new net.minecraft.core.BlockPos(2,200,1)).isAir());
+            int afterBed=context.computeOnClient(client->nova.utilityFeatures().toolInventoryAttempts());context.getInput().holdKey(options->options.keyAttack);context.waitTicks(3);context.runOnClient(client->check(nova.utilityFeatures().toolInventoryAttempts()==afterBed,"removed bed invalidates cached eligibility before any new borrow"));
+            inventoryToolFixture(false);set("auto-tool","require-near-bed",false);enable("auto-tool");context.getInput().holdKey(options->options.keyAttack);context.waitFor(client->client.player.getMainHandItem().is(Items.DIAMOND_PICKAXE));
+            context.runOnClient(client->client.player.getInventory().setSelectedSlot(1));context.getInput().releaseKey(options->options.keyAttack);int manual=context.computeOnClient(client->nova.utilityFeatures().toolInventoryAttempts());context.waitTicks(12);
+            context.runOnClient(client->check(client.player.getInventory().getSelectedSlot()==1&&client.player.getInventory().getItem(8).is(Items.DIAMOND_PICKAXE)&&nova.utilityFeatures().toolInventoryAttempts()==manual,"manual selection abandons borrowed-slot ownership, not a deferred overwrite"));
+            inventoryToolFixture(false);enable("auto-tool");context.getInput().holdKey(options->options.keyAttack);context.waitFor(client->client.player.getMainHandItem().is(Items.DIAMOND_PICKAXE));
+            world.getServer().runOnServer(server->{var player=server.getPlayerList().getPlayers().getFirst();player.getInventory().setItem(9,new ItemStack(Items.EMERALD,7));player.inventoryMenu.broadcastChanges();});context.waitFor(client->client.player.getInventory().getItem(9).is(Items.EMERALD));context.getInput().releaseKey(options->options.keyAttack);context.waitTicks(12);
+            world.getServer().runOnServer(server->{var inv=server.getPlayerList().getPlayers().getFirst().getInventory();check(inv.getItem(9).is(Items.EMERALD)&&inv.getItem(9).getCount()==7&&inv.getItem(8).is(Items.DIAMOND_PICKAXE),"external source replacement cancels restore and preserves exact authoritative unrelated item count");});
+            inventoryToolFixture(false);set("auto-tool","inventory-start-min-ms",1000);set("auto-tool","inventory-start-max-ms",1000);enable("auto-tool");int pending=context.computeOnClient(client->nova.utilityFeatures().toolInventoryAttempts());context.getInput().holdKey(options->options.keyAttack);context.waitTicks(2);context.setScreen(()->new NovaScreen(nova.registry(),nova.timerFeature()));context.getInput().releaseKey(options->options.keyAttack);context.waitTicks(25);
+            context.runOnClient(client->check(nova.utilityFeatures().toolInventoryAttempts()==pending&&client.player.getInventory().getItem(9).is(Items.DIAMOND_PICKAXE),"real GUI cancels a warmed inventory request; no delayed SWAP after its original deadline"));
+            System.out.println("UNKNOWN_NOVA_AUTOTOOL_INVENTORY_WORLD_PASS: actual main-inventory candidates, empty/occupied fixed anchor, chained first-anchor restoration and authoritative conservation, vanilla SWAP/shared coordinator, real no-movement/not-breaking constraints, bounded loaded-bed discovery/removal, manual selection/source replacement/GUI cancellation; visible hotbar, no silent mode/InfinityMiner/full donor constraints claim");
+        }finally{
+            context.getInput().releaseKey(options->options.keyAttack);context.getInput().releaseKey(options->options.keyUp);context.setScreen(()->null);context.runOnClient(client->{modules().disable("auto-tool");nova.profileFeatures().apply(profile);client.player.getInventory().setSelectedSlot(0);});
+        }
+    }
     private void testRespawnHistoryTools(){
         stage="six-respawn-history-tools-real-attempts";var history=nova.utilityFeatures().respawns();
         byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());
@@ -2215,7 +2273,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                     check(server.overworld().getBlockState(new net.minecraft.core.BlockPos(-1,200,0)).is(net.minecraft.world.level.block.Blocks.AMETHYST_CLUSTER),"scanner did not mine cluster");
                 });
                 System.out.println("UNKNOWN_NOVA_OBSERVATION_WORLD_PASS: actual received UUID/game-mode transitions and loaded budding/cluster blocks, bounded reads/disable cleanup; disposable integrated world, not hidden-player/geode/physical-input acceptance");
-                testUtilityTools();testAutoToolUnion();
+                testUtilityTools();testAutoToolUnion();testAutoToolInventory();
                 stage="raven-independent-telemetry-and-combined-entity-glow";
                 world.getServer().runCommand("summon minecraft:cow 2 200 0");
                 world.getServer().runCommand("summon minecraft:item 2 201 -2 {Item:{id:\"minecraft:diamond\",count:1},PickupDelay:32767s,NoGravity:1b}");
@@ -2851,7 +2909,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
             });
             context.runOnClient(client->check(passiveDisplayCoverage==127,"all six passive options and actual create-only profile upgrade executed"));
             System.out.println("UNKNOWN_NOVA_PASSIVE_DISPLAY_OPTIONS_WORLD_PASS: all six executed: own received health inclusive/zero, local attack-strength row, beneficial/harmful/neutral filters plus empty/master-off, near/far TNT shared256 budget/zero, loaded in-reach crosshair during natural manual breaking/release clearing, own chunk/section/local arithmetic/toggle; six-field create-only profile upgrade built-in defaults versus changed session values with unchanged source/live state. No automation/server readiness/explosion radius/authoritative mining target/physical input proof");
-            System.out.println("UNKNOWN_NOVA_WORLD_SMOKE_PASS: "+checks+" assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation plus actual Nether/return transitions, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT general player-combat/external-server/physical-input/GPU/release acceptance");
+            System.out.println("UNKNOWN_NOVA_WORLD_SMOKE_PASS: "+checks+" assertions; AutoTool inventory+near-bed fixture completed; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation plus actual Nether/return transitions, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT general player-combat/external-server/physical-input/GPU/release acceptance");
         }catch(Throwable error){
             System.err.println("UNKNOWN_NOVA_WORLD_SMOKE_FAIL: stage="+stage+" checks="+checks+" "+error);
             throw new AssertionError("Nova disposable world test failed at "+stage,error);

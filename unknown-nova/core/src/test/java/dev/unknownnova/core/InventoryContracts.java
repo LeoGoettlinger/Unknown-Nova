@@ -14,6 +14,12 @@ public final class InventoryContracts {
         check(context(good).allowed() && context(good).retainTemplates(false) && !context(good).retainTemplates(true));
         for(int i=0;i<good.length;i++){boolean[] changed=good.clone();changed[i]=!changed[i];check(context(changed).retainTemplates(false)==(i==6 || i==7 || i==8));}
         for(int i=0;i<good.length;i++){boolean[] bad=good.clone();bad[i]=!bad[i];check(!context(bad).allowed());}
+        for(int mask=0;mask<2048;mask++){
+            boolean[] values=new boolean[11];for(int i=0;i<11;i++)values[i]=(mask&(1<<i))!=0;
+            boolean expected=values[0]&&values[1]&&!values[2]&&!values[3]&&values[4]&&values[5]&&!values[6]&&!values[8]&&values[9]&&!values[10];
+            check(context(values).toolAllowed()==expected);check(!context(values).allowed()||context(values).toolAllowed());
+        }
+        var attack=good.clone();attack[7]=true;check(context(attack).toolAllowed()&&!context(attack).allowed());
         for(int source=0;source<36;source++){
             var offhand=new InventoryRules.Swap(source,40);check(offhand.menuSlot()==(source<9?36+source:source));
             for(int button=0;button<9;button++)if(source!=button){var swap=new InventoryRules.Swap(source,button);check(swap.button()==button);check(swap.menuSlot()>=9 && swap.menuSlot()<=44);}

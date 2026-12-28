@@ -51,7 +51,9 @@ final class InventoryModules {
     }
     private ItemStack target(InventoryRules.Swap swap){return swap.button()==40?mc.player.getOffhandItem():mc.player.getInventory().getItem(swap.button());}
     private boolean swap(InventoryRules.Swap swap,ItemStack expectedSource,ItemStack expectedTarget){
-        if(!allowed())return false;
+        return allowed() && commitSwap(swap,expectedSource,expectedTarget);
+    }
+    private boolean commitSwap(InventoryRules.Swap swap,ItemStack expectedSource,ItemStack expectedTarget){
         var player=mc.player;
         var menu=player.inventoryMenu;
         // Check both inventory and vanilla-menu views, plus exact counts/components, right before commit.
@@ -63,6 +65,15 @@ final class InventoryModules {
             attempts++;
             mc.gameMode.handleContainerInput(menu.containerId,swap.menuSlot(),swap.button(),ContainerInput.SWAP,player);
         });
+    }
+    boolean toolContextAllowed(){
+        return !FreecamModule.active() && !AnchorMacroModule.busy() && !TotemSequence.busy()
+            && context().toolAllowed() && mc.player!=null && !mc.player.isCreative() && !manualInventoryKey();
+    }
+    /** Last-priority tool SWAP using the very same one-attempt budget as Totem/Replenish. */
+    boolean toolSwap(int source,int button,ItemStack expectedSource,ItemStack expectedTarget){
+        if(!toolContextAllowed() || busyThisTick())return false;
+        return commitSwap(new InventoryRules.Swap(source,button),expectedSource,expectedTarget);
     }
     private abstract static class Base implements ClientModule {
         private final ModuleDefinition definition;
@@ -124,7 +135,7 @@ final class InventoryModules {
                 :InventoryRules.replenishSource(current,template.getMaxStackSize(),threshold.value(),matches,counts);
         }
         public void onTick(){
-            if(AnchorMacroModule.busy() || TotemSequence.busy()){forget();delay.reset();return;}
+            if(AnchorMacroModule.busy() || TotemSequence.busy() || ToolInventoryController.busy()){forget();delay.reset();return;}
             if(player!=mc.player){forget();delay.reset();player=mc.player;}
             if(!emptyHotbar.value() || !context().retainTemplates(manualInventoryKey()))forget();
             else for(int slot=0;slot<9;slot++){

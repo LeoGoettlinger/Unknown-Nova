@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "status": "implemented-validation-pending",
+  "module": "auto-tool",
+  "all_three_clients_complete": false,
+  "previous_expansion": "provenance/auto-tool-expansion.json",
+  "new_profile_fields": [
+    "setting.auto-tool.consider-inventory",
+    "setting.auto-tool.inventory-start-min-ms",
+    "setting.auto-tool.inventory-start-max-ms",
+    "setting.auto-tool.inventory-click-min-ms",
+    "setting.auto-tool.inventory-click-max-ms",
+    "setting.auto-tool.inventory-no-movement",
+    "setting.auto-tool.inventory-no-rotation",
+    "setting.auto-tool.inventory-not-breaking",
+    "setting.auto-tool.require-near-bed",
+    "setting.auto-tool.bed-distance"
+  ],
+  "additive_keys": 276,
+  "required_mixins": 27,
+  "archive_cap": 368,
+  "reference_files": [
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleAutoTool.kt",
+      "sha256": "3230916a0a9ca5011decc2c90ae7372cdf6195acaf97f5d4cd0fb90be171879a"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/utils/inventory/AnchoredHotbarSwapController.kt",
+      "sha256": "ac91ea1b2097acbce3ea27819630f82842906ca71c211f99190718370c52e788"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/utils/inventory/InventoryValueGroups.kt",
+      "sha256": "181017fb1d859c8006b9a0fe781cf5f02295424d0d090b3085b0ed5bf959c59b"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/utils/inventory/InventoryUtils.kt",
+      "sha256": "8d3c1b080da365b9ff9c0dac3eac1a419f26afbf4bc2288243aeb436a6a9bc73"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/utils/block/bed/BedBlockTracker.kt",
+      "sha256": "923857de71672a7339e4950b55275224e8ecbd9386e0c140ab4945c5630d862c"
+    }
+  ],
+  "limits": [
+    "Visible vanilla selection, no SilentHotbar or InfinityMiner integration.",
+    "Inventory constraints include sampled millisecond start/click ranges, NoMovement/NoRotation/NotBreaking; NOT full close-delay, miss-chance, slot-multiplier or legacy donor profile conversion. Using-item/cursor/menu/focus safety cannot be disabled.",
+    "Near-bed uses actual loaded BedBlock centers and eyes, no defense layers/global tracker. At most1024 cursor positions per tick; incomplete searches fail closed. Radius3..50, center movement restarts scan, removed cached beds revalidated every observed tick.",
+    "Chained swaps preserve original anchor occupant, not every original source position. Ownership accepts only monotonic mining damage; other count/component changes, manual slots, GUI/focus/settings/world loss cancel without deferred restoration.",
+    "Vanilla client-predicted clicks, not independent network-acknowledgement protocol. Real authoritative world fixtures validate chosen scenarios only."
+  ],
+  "evidence": {}
+}

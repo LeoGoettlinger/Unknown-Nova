@@ -132,7 +132,7 @@ public final class FoundationSmoke implements ClientModInitializer {
     private void testAutoToolNoWorld(net.minecraft.client.Minecraft client){
         stage="auto-tool-donor-controls";byte[] initial=nova.profileFeatures().snapshot();var extra=new java.util.HashSet<String>();
         var definition=modules.definitions().stream().filter(d->d.id().equals("auto-tool")).findFirst().orElseThrow();
-        if(definition.settings().size()!=22)throw new IllegalStateException("Missing Auto Tool settings");
+        if(definition.settings().size()!=32)throw new IllegalStateException("Missing Auto Tool settings");
         try{
             for(var option:definition.settings()){
                 var controls=ModuleSettingsScreen.reveal(workspace,modules,definition,option.id(),null,null);client.gui.setScreen(controls);controls.resize(320,240);Object old=option.value();
@@ -154,9 +154,9 @@ public final class FoundationSmoke implements ClientModInitializer {
             }
             var legacy=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));extra.forEach(legacy::remove);String text=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(legacy),java.nio.charset.StandardCharsets.US_ASCII);
             try{nova.profileFeatures().prepareImport(text);throw new IllegalStateException("Implicit tool upgrade");}catch(IllegalArgumentException expected){}
-            if(extra.size()!=19 || nova.profileFeatures().prepareUpgrade(text).additions().size()!=19 || !java.util.Arrays.equals(initial,nova.profileFeatures().snapshot()))throw new IllegalStateException("Tool upgrade changed live state");
+            if(extra.size()!=29 || nova.profileFeatures().prepareUpgrade(text).additions().size()!=29 || !java.util.Arrays.equals(initial,nova.profileFeatures().snapshot()))throw new IllegalStateException("Tool upgrade changed live state");
             for(int model=0;model<4;model++){setSetting("auto-tool","selection-mode",model);modules.enable("auto-tool");modules.tick();if(NovaRendering.protectMining(net.minecraft.core.BlockPos.ZERO))throw new IllegalStateException("No-world mining protection leaked");modules.disable("auto-tool");}
-            System.out.println("UNKNOWN_NOVA_AUTOTOOL_SCREEN_PASS: all22 actual native controls at320x240, canonical resource-ID lists, strict19-field upgrade and all four no-world model lifecycles; synthetic controls, not physical input proof");
+            System.out.println("UNKNOWN_NOVA_AUTOTOOL_SCREEN_PASS: all32 actual native controls at320x240, canonical resource-ID lists, strict29-field upgrade and all four no-world model lifecycles; synthetic controls, not physical input proof");
         }finally{modules.disable("auto-tool");nova.profileFeatures().apply(initial);}
     }
     private void testZoomRespawnNoWorld(net.minecraft.client.Minecraft client){

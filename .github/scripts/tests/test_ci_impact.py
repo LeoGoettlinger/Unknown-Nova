@@ -19,6 +19,10 @@ class ImpactContracts(unittest.TestCase):
             plan=impact.select(['unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/'+name])
             self.assertEqual(plan['contracts'],['CombinedContracts']);self.assertTrue(plan['runtime_world']);self.assertEqual(plan['targets'],['26.2','26.3'])
 
+    def test_tool_inventory_consumers_recheck_shared_core_and_both_worlds(self):
+        for path in ['unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/ToolInventoryRules.java','unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/ToolInventoryController.java','unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/InventoryModules.java']:
+            plan=impact.select([path]);self.assertEqual(plan['contracts'],['CombinedContracts','InventoryContracts']);self.assertTrue(plan['runtime_world']);self.assertEqual(plan['targets'],['26.2','26.3'])
+
     def test_zoom_dynamics_selects_only_its_policy_and_transitive_game_consumers(self):
         for name in ['ZoomDynamics.java','ZoomTransition.java']:
             plan=impact.select(['unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/'+name])

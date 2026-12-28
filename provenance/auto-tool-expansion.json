@@ -246,5 +246,6 @@
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java",
       "sha256": "4cf535583a937d3ee044f41814664a85b9b766b3cf3239913c292505838a43cd"
     }
-  ]
+  ],
+  "superseded_by": "provenance/auto-tool-inventory-expansion.json"
 }
