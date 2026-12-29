@@ -1050,7 +1050,7 @@ public final class FoundationSmoke implements ClientModInitializer {
         var ids=List.of("hotbar","sidebar","player-list","chat","boss-bars","messages","nova-hud");
         try{
             var definition=modules.definitions().stream().filter(d->d.id().equals("hud-privacy")).findFirst().orElseThrow();
-            if(definition.settings().size()!=7 || VisualModules.Surface.values().length!=7)throw new IllegalStateException("Privacy surfaces/settings differ");
+            if(definition.settings().size()!=13 || !definition.settings().subList(0,7).stream().map(dev.unknownnova.core.Setting::id).toList().equals(ids) || VisualModules.Surface.values().length!=7)throw new IllegalStateException("Privacy original surfaces/detail settings differ");
             var editor=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(editor);editor.resize(320,240);
             var seen=new java.util.HashSet<String>();
             for(int page=0;page<7;page++){

@@ -191,7 +191,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java",
-      "sha256": "5e6fda50ae9155059f68fce7613652b0a53f11a2147dbc3269ff523decd2197d"
+      "sha256": "da01a4f3a268b99071b956a770200568e9f508cf46a46fa34f2e458456d27126"
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java",
@@ -246,6 +246,18 @@
   ],
   "evidence": {
     "local": "263 source contracts PASS; git diff --check PASS; local Java unavailable; hosted affected suites/build/native/world/distribution pending",
-    "ci": "pending"
+    "ci": "pending",
+    "initial_ci": {
+      "run": 52610405548,
+      "commit": "1272273e7e754cf0318a275273456437857021e5",
+      "result": "core/build/distribution PASS; native screen fixture stopped early at stale7-total-settings assertion. Updated to exact13settings plus exact original7IDs/surfaces; original128-mask test preserved. No production change. Not accepted whole-run evidence.",
+      "core_job": 162799038301,
+      "VisualContracts": 68499,
+      "ProfileContracts": 4164,
+      "distribution": {
+        "26.2": 162800074166,
+        "26.3": 162800074222
+      }
+    }
   }
 }
