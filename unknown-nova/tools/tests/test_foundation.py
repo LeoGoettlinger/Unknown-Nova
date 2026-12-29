@@ -388,7 +388,7 @@ class EnvironmentFeatureContracts(unittest.TestCase):
         notice=(ROOT/'NOTICE_clients').read_text()
         for token in ['Donut Client contributors','VisualTimeProbeMixin','Spectre-derived','NOT included','environment-features.json']:self.assertIn(token,notice)
         module=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/TimeChangerModule.java').read_text()
-        for token in ['!self.mc.isSameThread()','hasFixedTime()','DimensionType.Skybox.OVERWORLD','attributeProbe()!=probe','!VISUAL.contains(attribute)','environment.invalidateTickCache()','VisualClock.at','world=null;environment=null;']:self.assertIn(token,module)
+        for token in ['!self.mc.isSameThread()','hasFixedTime()','DimensionType.Skybox.OVERWORLD','attributeProbe()!=probe','!VISUAL.contains(attribute)','environment.invalidateTickCache()','VisualClock.select','world=null;environment=null;']:self.assertIn(token,module)
         for token in ['setDayTime','setGameTime','setWeather','Serverbound','Clientbound','setGamma','getOptions','setVolume','Thread.sleep']:self.assertNotIn(token,module)
         client=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/NovaClient.java').read_text()
         for token in ['new TimeChangerModule(modules)','time.worldChanged()','time.closeRendering()']:self.assertIn(token,client)

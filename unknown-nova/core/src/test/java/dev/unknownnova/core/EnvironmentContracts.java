@@ -194,6 +194,21 @@ public final class EnvironmentContracts {
             if(day>-100000 && day<100000)check(Math.floorDiv(visual,24000)==Math.floorDiv(day,24000));
         }
         invalid(()->VisualClock.at(0,-1));invalid(()->VisualClock.at(0,24000));
+        long[] presets={0,23041,1000,6000,12610,13000,18000};
+        for(long server:new long[]{Long.MIN_VALUE,-96001,-1,0,23999,24000,Long.MAX_VALUE})for(int phase:new int[]{0,1,6000,18000,23999})
+            for(int mode=0;mode<=3;mode++)for(int preset=0;preset<=6;preset++)for(int absolute:new int[]{-2000000000,-24001,-1,0,2000000000}){
+                long expected=mode==0?VisualClock.at(server,phase):mode==1?(preset==0?server:presets[preset]):mode==2?absolute:server;
+                check(VisualClock.select(server,phase,mode,preset,absolute)==expected);
+                check(VisualClock.overrides(mode,preset)==(mode!=3 && (mode!=1||preset!=0)));
+            }
+        for(int r=0;r<=255;r++)for(int g=0;g<=255;g++)for(int b:new int[]{0,1,127,255}){
+            int rgb=VisualClock.rgb(r,g,b);check(rgb==r*65536+g*256+b);
+            check(VisualClock.channel(rgb,0)==r/255f);check(VisualClock.channel(rgb,1)==g/255f);check(VisualClock.channel(rgb,2)==b/255f);
+        }
+        invalid(()->VisualClock.select(0,0,4,0,0));invalid(()->VisualClock.select(0,0,0,7,0));invalid(()->VisualClock.select(0,0,0,0,Integer.MIN_VALUE));invalid(()->VisualClock.select(0,0,0,0,Integer.MAX_VALUE));
+        invalid(()->VisualClock.overrides(-1,0));invalid(()->VisualClock.overrides(0,-1));
+        for(int bad:new int[]{-1,256,Integer.MAX_VALUE}){invalid(()->VisualClock.rgb(bad,0,0));invalid(()->VisualClock.rgb(0,bad,0));invalid(()->VisualClock.rgb(0,0,bad));}
+        invalid(()->VisualClock.channel(-1,0));invalid(()->VisualClock.channel(0x1000000,0));invalid(()->VisualClock.channel(0,-1));invalid(()->VisualClock.channel(0,3));
         System.out.println("PASS "+checks+" environment clock/bounded light-grid/passive-observation assertions; generated synthetic samples, not rendered sky/spawn/source detection acceptance");
     }
 }

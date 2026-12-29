@@ -2431,6 +2431,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 check(midnight.equals(context.computeOnClient(WorldInventorySmoke::sky)),"re-enable builds fresh visual environment with current setting");
                 context.runOnClient(client->modules().disable("time-changer"));
                 world.getServer().runOnServer(server->check(server.overworld().getDefaultClockTime()==12000,"disable/re-enable leaves latest authoritative time intact"));
+                stage="time-ambience-six-area-union";new WorldInventorySmokeAmbience(context,world,nova,this::check).run();
                 stage="zoom-camera-hook-and-world-info-hud";
                 double savedFov=context.computeOnClient(client->client.options.fov().get().doubleValue());
                 double savedSensitivity=context.computeOnClient(client->client.options.sensitivity().get());

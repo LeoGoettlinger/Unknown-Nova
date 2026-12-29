@@ -27,6 +27,19 @@ public final class ProfileContracts {
             manager=new ProfileManager(registry,timers,favorites,new ProfileStore(root));
         }
     }
+    private static void ambienceUpgrade(Path root)throws Exception{
+        var registry=new ModuleRegistry();var timers=new ProgressTimerModule();registry.register(timers);
+        var options=new ArrayList<Setting<?>>();options.add(Setting.integer("time","Phase",6000,0,23999));options.add(Setting.choice("clock-mode","Clock",0,List.of("Legacy","Presets","Absolute","Server")));options.add(Setting.choice("time-preset","Preset",0,List.of("No change","Dawn","Day","Noon","Dusk","Night","Midnight")));options.add(Setting.integer("absolute-time","Absolute",0,-2000000000,2000000000));
+        for(String kind:List.of("sky","cloud","fog","skylight")){options.add(Setting.flag(kind+"-color",kind,false));for(String channel:List.of("red","green","blue"))options.add(Setting.integer(kind+"-"+channel,channel,0,0,255));}
+        registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("time-changer","Time","Time",Category.VISUAL,options);}});
+        var manager=new ProfileManager(registry,timers,new RevisionSet<>(),new ProfileStore(root.resolve("ambience")));var before=manager.snapshot();var defaults=ProfileCodec.decode(before);var keys=options.stream().skip(1).map(v->"setting.time-changer."+v.id()).toList();
+        for(int i=0;i<=keys.size();i++){
+            var old=new TreeMap<>(defaults);if(i==keys.size())keys.forEach(old::remove);else old.remove(keys.get(i));var text=new String(ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);
+            rejects(()->manager.prepareImport(text));var review=manager.prepareUpgrade(text);check(review.additions().size()==(i==keys.size()?19:1));for(var addition:review.additions())check(addition.encodedDefault().equals(defaults.get(addition.key())));check(Arrays.equals(before,manager.snapshot()));
+        }
+        for(String key:List.of("clock-mode","time-preset","sky-red","cloud-green","fog-blue","skylight-red"))for(String invalid:List.of("i:-1","i:256","d:1.0","b:true")){var bad=new TreeMap<>(defaults);bad.put("setting.time-changer."+key,invalid);rejects(()->manager.apply(ProfileCodec.encode(bad)));check(Arrays.equals(before,manager.snapshot()));}
+        var signed=new TreeMap<>(defaults);signed.put("setting.time-changer.absolute-time","i:-24001");manager.apply(ProfileCodec.encode(signed));check(ProfileCodec.decode(manager.snapshot()).get("setting.time-changer.absolute-time").equals("i:-24001"));manager.apply(before);
+    }
     private static void offhandUpgrade(Path root)throws Exception{
         var registry=new ModuleRegistry();var timers=new ProgressTimerModule();registry.register(timers);
         var options=List.<Setting<?>>of(Setting.flag("replace-offhand","Replace",false),Setting.choice("offhand-policy","Policy",0,List.of("Legacy","Strict","Smart")),Setting.decimal("smart-health","Health",10,0,36),Setting.flag("smart-elytra","Elytra",false),Setting.flag("missing-armor","Armor",false),Setting.choice("preferred-item","Preferred",0,List.of("Keep","Golden","Enchanted","Crystal","Shield")),Setting.flag("sword-gapple","Sword",false),Setting.flag("restore-offhand","Return",false),Setting.integer("restore-delay","Wait",10,0,100));
@@ -502,7 +515,7 @@ public final class ProfileContracts {
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
-            totemFullbrightUpgrade(temp);combatUpgrade(temp);aimFlyUpgrade(temp);itemModuleUpgrade(temp);survivalModuleUpgrade(temp);autoToolUpgrade(temp);sprintUpgrade(temp);replenishUpgrade(temp);offhandUpgrade(temp);zoomRespawnUpgrade(temp);freecamUpgrade(temp);
+            totemFullbrightUpgrade(temp);combatUpgrade(temp);aimFlyUpgrade(temp);itemModuleUpgrade(temp);survivalModuleUpgrade(temp);autoToolUpgrade(temp);sprintUpgrade(temp);replenishUpgrade(temp);offhandUpgrade(temp);ambienceUpgrade(temp);zoomRespawnUpgrade(temp);freecamUpgrade(temp);
             fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);utilityExtensionUpgrade(temp);passiveDisplayUpgrade(temp);adventureModuleUpgrade(temp);adventureToolUpgrade(temp);fieldModuleUpgrade(temp);fieldSessionUpgrade(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));

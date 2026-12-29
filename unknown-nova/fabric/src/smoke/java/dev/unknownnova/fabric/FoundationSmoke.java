@@ -204,6 +204,32 @@ public final class FoundationSmoke implements ClientModInitializer {
         if(NovaRendering.fov(90)!=90 || NovaRendering.scrollZoom(1) || NovaRendering.scrollHotbarZoom(1) || NovaRendering.hideZoomHud() || NovaRendering.hideZoomHands() || NovaRendering.scopedZoom() || NovaRendering.zoomMouseScale()!=1 || NovaRendering.respawnScreen(null))throw new IllegalStateException("No-world zoom/respawn leaked");
         System.out.println("UNKNOWN_NOVA_ZOOM_RESPAWN_SCREEN_PASS: all15 Zoom and4 Respawn native controls at320x240, explicit13-key upgrade, no-world render/input gates and unchanged profile; synthetic controls, not physical input/pixel proof");
     }
+    private void testAmbienceNoWorld(net.minecraft.client.Minecraft client){
+        stage="time-ambience-native-controls";byte[] initial=nova.profileFeatures().snapshot();var extra=new java.util.HashSet<String>();
+        var d=modules.definitions().stream().filter(v->v.id().equals("time-changer")).findFirst().orElseThrow();
+        if(d.settings().size()!=20)throw new IllegalStateException("Missing ambience controls");
+        try{
+            for(var option:d.settings()){
+                var controls=ModuleSettingsScreen.reveal(workspace,modules,d,option.id(),null,null);client.gui.setScreen(controls);controls.resize(320,240);Object old=option.value();
+                if(old instanceof Boolean || !option.choices().isEmpty()){
+                    var button=controls.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getMessage().getString().startsWith(option.title()+": ")).findFirst().orElseThrow();
+                    for(int i=0;i<(old instanceof Boolean?2:option.choices().size());i++)button.onPress(pointer(0,0,0));
+                }else{
+                    var field=controls.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).filter(f->f.getMessage().getString().equals(option.title())).findFirst().orElseThrow();
+                    var button=controls.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getY()==field.getY()&&b.getMessage().getString().equals("Setzen")).findFirst().orElseThrow();
+                    for(String invalid:option.id().equals("absolute-time")?List.of("NaN","-2000000001","2000000001"):List.of("NaN","-1","2000000001")){field.setValue(invalid);button.onPress(pointer(0,0,0));if(!option.value().equals(old))throw new IllegalStateException("Invalid ambience value accepted");}
+                    String valid=option.id().equals("absolute-time")?"-24001":"2";field.setValue(valid);button.onPress(pointer(0,0,0));if(!Integer.valueOf(valid).equals(option.value()))throw new IllegalStateException("Ambience setter ignored");field.setValue(old.toString());button.onPress(pointer(0,0,0));
+                }
+                if(!option.value().equals(old))throw new IllegalStateException("Ambience native controls did not restore");
+                if(!option.id().equals("time"))extra.add("setting.time-changer."+option.id());
+            }
+            var legacy=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));extra.forEach(legacy::remove);String text=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(legacy),java.nio.charset.StandardCharsets.US_ASCII);
+            try{nova.profileFeatures().prepareImport(text);throw new IllegalStateException("Implicit ambience profile upgrade");}catch(IllegalArgumentException expected){}
+            if(extra.size()!=19 || nova.profileFeatures().prepareUpgrade(text).additions().size()!=19)throw new IllegalStateException("Ambience upgrade fields");
+            modules.enable("time-changer");modules.tick();modules.disable("time-changer");if(nova.timeFeatures().cached())throw new IllegalStateException("No-world ambience cache leaked");
+            System.out.println("UNKNOWN_NOVA_AMBIENCE_SCREEN_PASS: all20 native controls at320x240, signed absolute bounds, reversible four clock/seven preset choices and RGB toggles/channels, explicit19-field upgrade; no world or physical/pixel proof");
+        }finally{modules.disable("time-changer");client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
+    }
     private void testExpandedParityNoWorld(net.minecraft.client.Minecraft client){
         stage="totem-fullbright-complete-controls";byte[] initial=nova.profileFeatures().snapshot();
         var extra=new java.util.HashSet<String>();var offhandFields=new java.util.HashSet<String>();
@@ -1338,7 +1364,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                 }else if(phase==135||phase==136){
                     if(phase==135)testAimFlyNoWorld(client);String id=phase==135?"aim-assist":"fly";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
                 }else if(phase==137||phase==138){
-                    if(phase==137){testAutoToolNoWorld(client);testSprintNoWorld(client);testZoomRespawnNoWorld(client);testExpandedParityNoWorld(client);testCombatNoWorld(client);}String id=phase==137?"anchor-macro":"triggerbot";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
+                    if(phase==137){testAutoToolNoWorld(client);testSprintNoWorld(client);testAmbienceNoWorld(client);testZoomRespawnNoWorld(client);testExpandedParityNoWorld(client);testCombatNoWorld(client);}String id=phase==137?"anchor-macro":"triggerbot";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
                 }else{
                     if(soundHistoryLifetime!=null){nova.soundFeatures().clearHistory();setSetting("sound-detector","lifetime-seconds",soundHistoryLifetime);soundHistoryLifetime=null;}
                     nova.waypointFeatures().book().clear();

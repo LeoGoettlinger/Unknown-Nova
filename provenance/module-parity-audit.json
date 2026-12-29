@@ -78,7 +78,7 @@
     {
       "id": "time-changer",
       "status": "partial-or-unreviewed-donor-parity",
-      "scope": "time-changer (camera visual environment only)",
+      "scope": "Selected six-area camera-only ambience expansion implemented pending combined validation: exact LB presets/NoChange, bounded signed Meteor absolute ticks, independent sky/cloud/base-fog/skylight RGB and alpha retention through existing camera environment hook. Legacy/default flags and dynamic Overworld-only/fixed dimension delegation retained. No world/server clock/weather/packet/gameplay light/GPU lightmap writes. No weather/dimension palettes/full fog/lightmap parity. provenance/time-ambience-expansion.json",
       "all_three_clients_complete": false
     },
     {
@@ -507,6 +507,7 @@
     "auto-tool": "provenance/auto-tool-expansion.json",
     "auto-tool-inventory": "provenance/auto-tool-inventory-expansion.json",
     "auto-replenish": "provenance/replenish-expansion.json",
-    "auto-totem-offhand": "provenance/offhand-policy-expansion.json"
+    "auto-totem-offhand": "provenance/offhand-policy-expansion.json",
+    "time-ambience": "provenance/time-ambience-expansion.json"
   }
 }

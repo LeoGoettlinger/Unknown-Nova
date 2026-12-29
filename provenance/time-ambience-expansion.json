@@ -1,0 +1,197 @@
+{
+  "schema": 1,
+  "status": "implemented-pending-combined-validation",
+  "canonical_id": "time-changer",
+  "all_three_clients_complete": false,
+  "new_profile_fields": [
+    "setting.time-changer.clock-mode",
+    "setting.time-changer.time-preset",
+    "setting.time-changer.absolute-time",
+    "setting.time-changer.sky-color",
+    "setting.time-changer.sky-red",
+    "setting.time-changer.sky-green",
+    "setting.time-changer.sky-blue",
+    "setting.time-changer.cloud-color",
+    "setting.time-changer.cloud-red",
+    "setting.time-changer.cloud-green",
+    "setting.time-changer.cloud-blue",
+    "setting.time-changer.fog-color",
+    "setting.time-changer.fog-red",
+    "setting.time-changer.fog-green",
+    "setting.time-changer.fog-blue",
+    "setting.time-changer.skylight-color",
+    "setting.time-changer.skylight-red",
+    "setting.time-changer.skylight-green",
+    "setting.time-changer.skylight-blue"
+  ],
+  "additive_keys": 321,
+  "required_mixins": 31,
+  "archive_cap": 374,
+  "six_feature_areas": [
+    "six pinned LiquidBounce time presets and exact no-change delegation",
+    "Meteor signed absolute visual time, bounded to plus/minus2b ticks, independent lunar day index",
+    "opt-in camera sky RGB color",
+    "opt-in camera cloud RGB color retaining Vanilla alpha",
+    "opt-in camera base environment fog RGB color retaining Vanilla alpha",
+    "opt-in camera skylight RGB color, not full GPU lightmap editing"
+  ],
+  "reference_files": [
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/TimeChanger.java",
+      "sha256": "f1a878ddeca13b1d5e5fdffec391ff31dae53cea1e71cc69821c2d883d620c4e"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/Ambience.java",
+      "sha256": "077629422590623ee29edbfc25e136a5f3dc420eaf4f87ea4cc7bc26cd5cd7f7"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/mixin/SkyRendererMixin.java",
+      "sha256": "23091d48c76be8f6231a9a0fdb53e501156a278430c6fee9a6c9fa019bf965ea"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/mixin/LevelExtractorMixin.java",
+      "sha256": "5d01a3ffa9d994d53f5734a09a9e54899d94e8382beea64260bb7e80d8d3f76b"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/customambience/ModuleCustomAmbience.kt",
+      "sha256": "e4d0adc150c0b30e38ea334de6bec12e2f663f96fef288ab89a676eeb0469f63"
+    }
+  ],
+  "implementation_files": [
+    {
+      "path": ".github/workflows/build.yml",
+      "sha256": "c6fd3021187fa15f4b2e3f204bafe7a8903689731ba2be9a59b888a3fd6de025"
+    },
+    {
+      "path": "launcher/tools/build-release.py",
+      "sha256": "2d3f5cb8e4e59892c296b40273e8b5af83b0e43fe860712cf50e1abdd28c4252"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/InventoryRules.java",
+      "sha256": "245c6633f906f801115bcdbf178635ec9ff6eec1886df370d85232f0b2df4812"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/SprintRules.java",
+      "sha256": "4f1747cc25aaa7f242a3d439b032134e42ddc3d6c1b6760e224ddedc1e4ed9e0"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/ToolInventoryRules.java",
+      "sha256": "724807862ff785201ee558064ae2d98fa4a1bf074e0fda94ddc0c0da85f1395a"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/VisualClock.java",
+      "sha256": "1fb11dad337fc8ae8676a200661a123c7764712ee83512df322998710316dc9a"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java",
+      "sha256": "d704d59ef80dff654bdc1429f3134dfac84743e4d746e6f147406fff4a0330a3"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/CombinedContracts.java",
+      "sha256": "e76b0ba8b2bcad690d98dfcbce176ded9b0be52f266ee80a84a7312a26474e59"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/EnvironmentContracts.java",
+      "sha256": "0811d893f4436304274f42d4db59b063b2105c8456c061b3e109e8fcede10975"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/InventoryContracts.java",
+      "sha256": "f95de7871c26466d9234d48e847d46e7a27ca7582fe19fad30b606332f1781b8"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/ProfileContracts.java",
+      "sha256": "925349aa300834ed96598ad0be5c24956afc74dff204ec047ef0a8084df6f284"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/InventoryModules.java",
+      "sha256": "e247f514c986f48bb19a2375b082dccf3239a6f7402b0b1356936e9cc2baa49c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/NovaClient.java",
+      "sha256": "872321ea6e9c7c2aa7b50143430cf2bdde40bc18dcc575e2415c40444b0ea34c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/SprintModule.java",
+      "sha256": "f2fc1bcbee666fa8b357094664fee6a05c6d7f40b9c3beb905a73b2e2f943a6c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/TimeChangerModule.java",
+      "sha256": "9fe30a7cf6f14ad1cfdd3c7ae27f80ff192044f365b7553f6754c152bb9ce552"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/ToolBedTracker.java",
+      "sha256": "3ef48733689a7ea2dad1f241747b7bb1f6a4106245d8dd1096183dec7018ab2b"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/ToolInventoryController.java",
+      "sha256": "a3dad00cc0adc1cb50ec921cc9da13ce7c219a761a271c3cf35875af08ce2836"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/UtilityModules.java",
+      "sha256": "511d7409d4f02ec5933483f2cdc949948945ad602d82d3b7be95fd486f8d53ca"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintActionMixin.java",
+      "sha256": "93e2bf65f706a20dea1497cc971db30603eec931d836471fe5d5091172e4fa4c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintAttackMixin.java",
+      "sha256": "8490a257b1c119cbdd85381f1617ea7a46387c9f714e33954f6c5cbb5635490d"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintJumpMixin.java",
+      "sha256": "6f3e46f927da53a745313da62bfbef49fcd7b69c593ee16be6caedaacbcfbc16"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintMovementMixin.java",
+      "sha256": "904c32e3f7a6d943c16dc4809982713aefda2e45031b12f046d5314c073b2af7"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/resources/nova-client.mixins.json",
+      "sha256": "b6213abe7eee1f1be4d6bc9b6ca134c59c53f4b40c0f3ff1b604632a824196ac"
+    },
+    {
+      "path": "unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java",
+      "sha256": "e1cef418dd2e89da5a580cbdbd9afbac3aed51919afa752a36011c1b053d4f22"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java",
+      "sha256": "0acfd15165091420e860d530502b8143d3036fea8a4c5075c72f53c2627db599"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeAmbience.java",
+      "sha256": "9821c4405ea80aadc5989a88874be6c176a9300513f2f33765bc4fa4c71e76a9"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeOffhand.java",
+      "sha256": "6151f33144be2f10e0b0685245875612cc8ec0e387c510fb0b7e87a63cc1a86f"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeReplenish.java",
+      "sha256": "0ea1a38492fcee47af9c535ecb1f1e5d93dfd69539ed7ef1cf1911685a4da6f0"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeSprint.java",
+      "sha256": "ef064616b0f868832e7fee4c48dd94253cc51dd1d1238e4e0854e4af4972a6ea"
+    },
+    {
+      "path": "unknown-nova/tools/verify-foundation.py",
+      "sha256": "cfff305cdc98cac733419c6b3539b97094209fa1fcd6d6269283eadc9c3632d4"
+    }
+  ],
+  "limits": [
+    "All overrides stay on actual camera probe in dynamic Overworld skies; fixed/Nether/End dimensions delegate unchanged",
+    "Legacy phase6000/default flags retained; no new IDs/HUD/mixins/classfiles expected",
+    "No level clock manager/state mutation, packet interception, server/time/weather writes, options mutation or gameplay light changes",
+    "Fog controls base camera environment color only, not final fluid/status/background fog color or fog distances",
+    "Skylight controls camera environment tint only, not GPU lightmap/ambient/block-light/night-vision editor",
+    "No end-sky/custom per-dimension palettes, biome foliage/grass/water/block tint, precipitation/weather/particles/lightning backend",
+    "RGB-only, alpha retained from Vanilla. Fresh vectors; never mutate world/biome/timeline shared values",
+    "Meteor absolute time bounded to signed plus/minus2b instead of unbounded donor double; LB presets exact raw times, Legacy day-index retained",
+    "All-module and full donor parity remain false"
+  ],
+  "evidence": {
+    "local": "251 source contracts PASS; git diff --check PASS; local Java unavailable, hosted JVM/native/world pending",
+    "ci": "pending"
+  }
+}
