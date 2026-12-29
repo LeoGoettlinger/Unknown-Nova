@@ -46,16 +46,24 @@ final class WorldInventorySmokeFreecam {
         context.waitFor(client->client.player.getAbilities().flying);
         try{
             context.setScreen(()->null);context.runOnClient(client->{nova.registry().disable("freecam");for(var option:camera.definition().settings())option.reset();});tp(114.5,220,114.5);health(20);
+            context.waitFor(client->client.player.getAbilities().flying && client.gameMode.getPlayerMode()==net.minecraft.world.level.GameType.CREATIVE);
+            // Teleport receipt is not a stationary baseline: inherited flying momentum can persist.
+            // Establish this controlled fixture on BOTH sides before Freecam takes input.
+            world.getServer().runOnServer(server->server.getPlayerList().getPlayers().getFirst().setDeltaMovement(Vec3.ZERO));
+            context.runOnClient(client->client.player.setDeltaMovement(Vec3.ZERO));context.waitTicks(3);
+            var body=context.computeOnClient(client->client.player.position());var serverBody=world.getServer().computeOnServer(server->server.getPlayerList().getPlayers().getFirst().position());
+            context.runOnClient(client->check.accept(client.player.getDeltaMovement().lengthSqr()<1e-12,"fixture client flying momentum settled before activation"));
+            world.getServer().runOnServer(server->check.accept(server.getPlayerList().getPlayers().getFirst().getDeltaMovement().lengthSqr()<1e-12,"fixture server flying momentum settled before activation"));
             var input=context.computeOnClient(client->client.player.input);enable();
             // 1. Both horizontal donors ignore camera pitch; diagonal X/Z normalized separately from Y.
             context.runOnClient(client->FreecamModule.turn(client.player,0,400));set("boost",9d);
             for(int model:new int[]{1,2})for(boolean sprint:new boolean[]{false,true}){
                 set("motion-model",model);context.getInput().holdKey(o->o.keyUp);context.getInput().holdKey(o->o.keyRight);context.getInput().holdKey(o->o.keyJump);if(sprint)context.getInput().holdKey(o->o.keySprint);
                 context.waitTicks(3);double step=model==1&&!sprint?.5:1;
-                context.runOnClient(client->{Vec3 delta=FreecamModule.cameraPosition(1).subtract(FreecamModule.cameraPosition(0));check.accept(Math.abs(Math.hypot(delta.x,delta.z)-step)<1e-7 && Math.abs(delta.y-step)<1e-7,"ordinary donor movement tick has independent normalized horizontal/Y distance, ignores pitch and Donut boost");check.accept(client.player.position().distanceToSqr(new Vec3(114.5,220,114.5))<.001,"donor camera movement leaves local body unchanged");});
+                context.runOnClient(client->{Vec3 delta=FreecamModule.cameraPosition(1).subtract(FreecamModule.cameraPosition(0));check.accept(Math.abs(Math.hypot(delta.x,delta.z)-step)<1e-7 && Math.abs(delta.y-step)<1e-7,"ordinary donor movement tick has independent normalized horizontal/Y distance, ignores pitch and Donut boost");check.accept(client.player.position().distanceToSqr(body)<1e-6,"donor camera movement leaves local body unchanged: actual="+client.player.position()+" baseline="+body);});
                 context.getInput().releaseKey(o->o.keyUp);context.getInput().releaseKey(o->o.keyRight);context.getInput().releaseKey(o->o.keyJump);context.getInput().releaseKey(o->o.keySprint);
             }
-            world.getServer().runOnServer(server->check.accept(server.getPlayerList().getPlayers().getFirst().position().distanceToSqr(new Vec3(114.5,220,114.5))<.001,"all donor movement models leave authoritative server body unchanged"));
+            world.getServer().runOnServer(server->check.accept(server.getPlayerList().getPlayers().getFirst().position().distanceToSqr(serverBody)<1e-6,"all donor movement models leave authoritative server body unchanged"));
             // 2. Invoke the real MouseHandler callback: no hotbar selection, no profile mutation.
             set("scroll-sensitivity",1d);byte[] configured=context.computeOnClient(client->nova.profileFeatures().snapshot());
             context.runOnClient(client->{wheel(client,1);check.accept(camera.sessionSpeed()==1.25 && client.player.getInventory().getSelectedSlot()==selected,"actual wheel hook changes transient proportional speed, never hotbar");check.accept(Arrays.equals(configured,nova.profileFeatures().snapshot()),"scroll speed is session-only, never a profile write");wheel(client,-1);check.accept(camera.sessionSpeed()==.9375,"actual negative wheel follows Meteor proportional law");wheel(client,Double.MAX_VALUE);check.accept(camera.sessionSpeed()==5,"huge finite wheel clamps session speed upper bound");wheel(client,-Double.MAX_VALUE);check.accept(camera.sessionSpeed()==.1,"huge negative wheel clamps session speed lower bound");wheel(client,Double.NaN);check.accept(camera.sessionSpeed()==.1,"nonfinite wheel consumed without corrupting session speed");setting("speed",2d);setting("speed",1d);wheel(client,0);check.accept(camera.sessionSpeed()==1,"speed setting ABA resets transient speed by revision");});
