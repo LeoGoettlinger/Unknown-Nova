@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "implemented-pending-combined-validation",
+  "status": "selected-six-area-scope-accepted-full-donor-parity-incomplete",
   "canonical_id": "time-changer",
   "all_three_clients_complete": false,
   "new_profile_fields": [
@@ -181,7 +181,7 @@
   ],
   "limits": [
     "All overrides stay on actual camera probe in dynamic Overworld skies; fixed/Nether/End dimensions delegate unchanged",
-    "Legacy phase6000/default flags retained; no new IDs/HUD/mixins/classfiles expected",
+    "Legacy phase6000/default flags retained; no new IDs/HUD/mixins/production classfiles",
     "No level clock manager/state mutation, packet interception, server/time/weather writes, options mutation or gameplay light changes",
     "Fog controls base camera environment color only, not final fluid/status/background fog color or fog distances",
     "Skylight controls camera environment tint only, not GPU lightmap/ambient/block-light/night-vision editor",
@@ -191,7 +191,63 @@
     "All-module and full donor parity remain false"
   ],
   "evidence": {
-    "local": "251 source contracts PASS; git diff --check PASS; local Java unavailable, hosted JVM/native/world pending",
-    "ci": "pending"
-  }
+    "local": "251 source contracts PASS; git diff --check PASS; local Java unavailable; hosted affected JVM/native/world evidence below",
+    "ci": {
+      "run": 52571091589,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52571091589",
+      "commit": "77a03d2db16739e6ffccd9bdeee44b3eb0d14f62",
+      "conclusion": "SUCCESS, nine affected jobs; distribution skipped, not fresh proof",
+      "impact_job": 162663080827,
+      "source_job": 162663187324,
+      "core": {
+        "job": 162663319010,
+        "tree": "b82843a646ccc165b64f63d781f7d3104b339660",
+        "EnvironmentContracts": 1433021,
+        "ProfileContracts": 2930,
+        "result": "both affected suites PASS; not all core suites"
+      },
+      "builds": {
+        "26.2": {
+          "job": 162663937734,
+          "archive_entries": 373,
+          "cap": 374,
+          "result": "PASS"
+        },
+        "26.3": {
+          "job": 162663937898,
+          "archive_entries": 374,
+          "cap": 374,
+          "result": "PASS"
+        }
+      },
+      "runtime": {
+        "26.2": {
+          "job": 162664634372,
+          "world_assertions": 2199,
+          "result": "PASS"
+        },
+        "26.3": {
+          "job": 162664634444,
+          "world_assertions": 2196,
+          "result": "PASS"
+        },
+        "shared": "all20 actual native controls at320x240, signed bounds, reversible clock/preset/RGB choices, explicit19-field upgrade;140screens x30softwareframes; full integrated world including mandatory six-area ambience helper and ordinary per-color render callbacks completed"
+      },
+      "native": {
+        "26.2": {
+          "job": 162664634314,
+          "install_update_world": "PASS",
+          "separate_network_isolated_restart_world": "PASS"
+        },
+        "26.3": {
+          "job": 162664634427,
+          "install_update_world": "PASS",
+          "separate_network_isolated_restart_world": "PASS"
+        }
+      },
+      "production_fabric_main_tree": "40d25e586eff164f6bb3392e80a7e04d0cae8bb9",
+      "distribution": "Skipped: not fresh distribution, signed release, physical input, GPU pixel/colorimetry or external-server proof"
+    }
+  },
+  "implementation_commit": "77a03d2db16739e6ffccd9bdeee44b3eb0d14f62"
 }

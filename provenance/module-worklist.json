@@ -67,7 +67,7 @@
     "auto-replenish (selected six-area SWAP union validated814ced4/run52535125674 dual-target2074world assertions/native install+offline restart: observed-empty offhand/Totem ownership, worn unstackable/enchant matching with exact other components, protected empty-target hotbar fallback, exclusions/ABA, reserve order/threshold0 and stable ticks/ms; no cursor merging/container scheduler/cleanup/chests; not full donor parity)",
     "zoom (held camera FOV division plus optional0\u20131000ms factor entry transition; immediate release/context reset, no sensitivity/options changes)",
     "sound-detector (local playback, bounded session routing with captured rule editor/priority and explicit ordered definition clipboard exchange, separate HUD/history/search/copy/directional HUD, definition-only exact-ID preview/full-prefix-shadow analysis and revision-confirmed one-rule removal; normalized multiword ID/block search, captured-origin sorting, frozen event details, separately reviewed filtered export, captured-entry removal and history-only clear preserving HUD/rules)",
-    "time-changer (camera visual environment only)",
+    "time-changer (selected six-area camera-only expansion accepted77a03d2/run52571091589: exact LB presets/NoChange, bounded signed absolute time, independent sky/cloud/base-fog/skylight RGB. Legacy/defaults and fixed dimensions delegate; weather/dimension palettes/full fog/lightmap remain missing; provenance/time-ambience-expansion.json)",
     "light-debug (bounded loaded light histogram and optional deterministic sampled block-light extrema positions; guarded Vanilla target block ID/position also merged into world-info)",
     "staff-detector (explicit session watchlist with definition-only captured clipboard exchange, composed search/presence views and confirmed owner/revision removal/history clearing; unrelated events retained, received PlayerInfo only, no automatic identity export or rank evidence)",
     "block-esp / amethyst-scanner (single original ID, shared128-read cube/radius1\u201316/nearest32; fourteen received kinds from Amethyst plus default-off storage/selected ores/spawner; depth-tested markers only, no through-wall/hidden data guarantee)",
@@ -715,5 +715,6 @@
   "zoom_respawn_expansion": "provenance/zoom-respawn-expansion.json",
   "auto_tool_inventory_expansion": "provenance/auto-tool-inventory-expansion.json",
   "replenish_expansion": "provenance/replenish-expansion.json",
-  "offhand_policy_expansion": "provenance/offhand-policy-expansion.json"
+  "offhand_policy_expansion": "provenance/offhand-policy-expansion.json",
+  "time_ambience_expansion": "provenance/time-ambience-expansion.json"
 }

@@ -1,6 +1,6 @@
 # Time Changer — selected six-area camera ambience expansion
 
-**Status: implemented; combined hosted JVM/native/world validation pending.**
+**Status: selected six-area scope accepted at `77a03d2`; full donor parity incomplete.**
 One existing `time-changer` ID; no extra HUD or parallel donor renderer. The
 original camera probe/independent timeline adapter remains the only entry point.
 
@@ -18,7 +18,7 @@ Four clock choices: Legacy phase, pinned presets, signed absolute, Server unchan
 All color flags default false. RGB channels are independent bounded0–255 integers;
 no new string/color parser or profile encoding.19 new explicit-only profile fields,
 20 actual native controls,321 total additive keys.54 IDs/36HUD/31required mixins,
-archive cap374 retained; no new production classfiles expected.
+archive cap374 retained; no new production classfiles.
 
 NoChange/Server skip the replacement timeline unless an individual color is
 selected; unrelated attributes delegate exactly. Revisions, including ABA, discard
@@ -34,9 +34,21 @@ inventory or network state are changed by production code.
 ## Validation
 
 All six areas implemented before combined testing. Local251 source tests PASS;
-local Java unavailable. Exhaustive selected-clock/RGB rules, strict19-field profile
-upgrade,20 native controls at320x240 and real camera-probe/normal-render world
-fixtures are wired into affected CI. **Pending fixtures are not acceptance evidence.**
+local Java unavailable. Combined affected CI [52571091589](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52571091589)
+**SUCCESS: nine affected jobs** on implementation77a03d2, without a fixture retry.
+
+|Evidence|Result|
+|---|---|
+|Affected JVM suites|Environment1,433,021 / Profile2,930 PASS|
+|26.2 /26.3 builds|373/374 and374/374 archive entries PASS|
+|Actual native settings|All20 controls at320x240, signed bounds, reversible clock/preset/RGB controls, explicit19-field upgrade PASS on both targets|
+|Runtime integrated worlds|2,199 assertions on26.2 /2,196 on26.3 PASS|
+|Native launcher, both targets|Install/update world plus separate network-isolated restart world PASS|
+|Distribution|Skipped; not fresh distribution/release proof|
+
+Both runtimes also completed140 native screens x30softwareframes. Exhaustive
+selected-clock/RGB rules and mandatory camera-probe/normal-render world fixtures
+passed; only the two affected JVM suites ran, not all core suites.
 The world tests require each color's ordinary render callback before sampling it,
 verify actual preset camera sun, signed cached times, ABA cache rebuild, toggle-off
 Vanilla/alpha/world-value isolation, client/server time/weather and inventory
@@ -49,5 +61,5 @@ These are not physical-input, GPU pixel/colorimetry, external-server or release 
 Weather/precipitation/particles, per-dimension sky palettes, End sky replacement,
 lightning, grass/foliage/water/block tint, full fog distance/status/fluid/background
 controls, and GPU lightmap editor. All-module and full donor completeness remain
-false. Donor/current source hashes and later exact jobs:
+false. Donor/current source hashes and exact accepted jobs:
 `provenance/time-ambience-expansion.json`.

@@ -1,4 +1,4 @@
-# Active batch: six Time Changer camera-ambience areas (2026-12-05)
+# Accepted batch: six Time Changer camera-ambience areas (2026-12-05)
 
 Existing partial ID only: exact six LB presets/NoChange, signed Meteor absolute
 visual clock, sky/cloud/base-fog/skylight RGB through the existing main-camera
@@ -6,8 +6,12 @@ probe. All six implemented before combined tests. Legacy phase6000, flags-off
 and unsupported fixed/Nether/End delegation retained. No level/server time/weather,
 packet, options, gameplay light, inventory or GPU lightmap writes.
 **54IDs /36HUD /321 additive keys /31mixins /cap374;20 controls/19 new fields.**
-Local251 source contracts PASS. Hosted JVM/both builds/native/world PENDING;
-affected/transitive paths only, skips are not fresh proof. Limits include base
+Local251 source contracts PASS. Selected77a03d2/run52571091589 SUCCESS9:
+affected JVM Environment1,433,021/Profile2,930; both builds373/374 and374/374;
+all20 native controls/19-field upgrade/140screens x30softwareframes; runtime
+world2,199 (26.2)/2,196 (26.3); both native install/update and separate
+network-isolated restart worlds PASS. Distribution skipped, not fresh proof.
+Affected/transitive paths only; selected scope accepted, full donor parity false. Limits include base
 fog/environment skylight only, RGB alpha retention, finite±2b absolute ticks and
 no weather/dimension palettes/full lightmap backend. All-module completion false.
 [Scope](unknown-nova/TIME-AMBIENCE-PARITY.md),
