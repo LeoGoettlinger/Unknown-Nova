@@ -107,7 +107,8 @@
       "commit": "80575b5",
       "observed": "both native worlds passed collision/water/sneak/real use/GUI through236 checks; initial exact-position cow query was empty immediately after successful summon command",
       "correction": "clear disposable water arena, await actual tracked cow of exact type in bounded arena, assert unique actor, use no-gravity fixture and received client entity before actual attack entrypoints",
-      "api_correction": "943c231/run52512067980 companion compile: removed EntityType.COW field; compare exact BuiltInRegistries ENTITY_TYPE key instead, matching existing received-entity adapters."
+      "api_correction": "943c231/run52512067980 companion compile: removed EntityType.COW field; compare exact BuiltInRegistries ENTITY_TYPE key instead, matching existing received-entity adapters.",
+      "knockback_signature": "41e3df7/run52512728447 both targets tracked cow (238 checks); actual public causeExtraKnockback signature Entity,float,Vec3,DamageSource,float,boolean. Call it directly with normal playerAttack DamageSource; only zero-arg private movement methods use reflection, with no parameter guessing."
     }
   },
   "implementation_files": [
@@ -201,7 +202,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeSprint.java",
-      "sha256": "1eabf4f0f1fbd3def65c8489724e64ff2228c1ec1b2c0b3c2e727c3c81b6ad28"
+      "sha256": "64cacb45456047bad1ac15d178a4ef490bb7bdbd34ffc128901e4c9697d0b519"
     },
     {
       "path": "unknown-nova/tools/verify-foundation.py",
