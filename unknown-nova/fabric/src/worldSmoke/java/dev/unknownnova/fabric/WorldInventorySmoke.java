@@ -2323,7 +2323,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 context.runOnClient(client->{
                     var telemetry=nova.telemetryFeatures();var p=client.player;
                     check(sampledStatus.get().contains(expectedHealth.get()),"actual player health/absorption matches status snapshot at real END_CLIENT_TICK: expected="+expectedHealth.get()+", sampled="+sampledStatus.get());
-                    check(telemetry.statusLines().stream().anyMatch(line->line.startsWith("Haupthand:")),"actual held damageable tool durability displayed");
+                    check(telemetry.statusLines().stream().anyMatch(line->line.startsWith("Haupthand:")),"actual held damageable tool durability displayed: sampled="+sampledStatus.get()+", now="+telemetry.statusLines()+", held="+p.getMainHandItem()+", selected="+p.getInventory().getSelectedSlot()+", option="+modules().definitions().stream().filter(d->d.id().equals("status-hud")).findFirst().orElseThrow().settings().stream().filter(s->s.id().equals("held-durability")).findFirst().orElseThrow().value());
                     check(p.getActiveEffects().stream().anyMatch(effect->telemetry.statusLines().stream().anyMatch(line->line.startsWith(effect.getEffect().value().getDisplayName().getString()))),"actual received active effect displayed");
                     for(var sample:telemetry.tntSamples()){
                         var entity=client.level.getEntity(sample.id());check(entity instanceof net.minecraft.world.entity.item.PrimedTnt,"only actual primed TNT sampled");

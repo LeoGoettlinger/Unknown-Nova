@@ -123,7 +123,8 @@
       "observed_marker": "UNKNOWN_NOVA_SPRINT_WORLD_PASS",
       "scope": "All six selected Sprint areas, including actual manual attacks, STOP/START and independent server damage, passed in both native target worlds. Full surrounding jobs FAILED later health snapshot assertion; not whole-job or offline restart success.",
       "followup": "restore fixture health/absorption/saturation; capture expected health and unchanged production status row together in one one-shot real END_CLIENT_TICK callback, never force registry ticks or compare across an async frame/network boundary",
-      "rejected_test_change": "5c0d563 accidentally introduced manual registry tick; local source contracts rejected it. Removed immediately rather than weakening any source test. Current one-shot observer only records an actual normal tick."
+      "rejected_test_change": "5c0d563 accidentally introduced manual registry tick; local source contracts rejected it. Removed immediately rather than weakening any source test. Current one-shot observer only records an actual normal tick.",
+      "regression_followup": "71225f3/run52520729603: Sprint stage passed; same-phase real-tick health comparison passed; later telemetry held-tool row missing. Add exact full-profile preservation assertion to Sprint cleanup and report both captured/current status, actual held stack/selected slot and setting, without changing the held-tool assertion or production telemetry."
     }
   },
   "implementation_files": [
@@ -213,11 +214,11 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java",
-      "sha256": "5d855664695c897aec30b6a8418cbe0a8b6ac9351b2711edfa4c4c55d2b91b80"
+      "sha256": "3a7876259ee1409616493b0f6a492b7e82d1855e2a6bff5c09406ea344844bc6"
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeSprint.java",
-      "sha256": "4193e7b3640d117228e5a197d443115f3d445a13e96429eb8e029ca9c3e1d285"
+      "sha256": "ec8a290a644cfa57c282cb6896c30e3b9a0960e0907263214a531a2957bfc012"
     },
     {
       "path": "unknown-nova/tools/verify-foundation.py",
