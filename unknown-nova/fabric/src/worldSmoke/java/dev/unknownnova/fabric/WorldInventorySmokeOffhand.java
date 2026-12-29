@@ -11,6 +11,8 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -31,7 +33,17 @@ final class WorldInventorySmokeOffhand {
     private void disable(){context.runOnClient(client->{for(String id:InventoryModules.IDS)nova.registry().disable(id);});}
     private void enable(){context.runOnClient(client->nova.registry().enable("auto-totem"));}
     private int attempts(){return context.computeOnClient(client->nova.inventoryFeatures().attempts());}
-    private void health(float value,float absorption){server(p->{p.setHealth(value);p.setAbsorptionAmount(absorption);});context.waitFor(client->client.player.getHealth()==value && client.player.getAbsorptionAmount()==absorption);}
+    private void health(float value,float absorption){
+        server(p->{
+            // Vanilla clamps bare absorption to its available attribute capacity.
+            // Establish that capacity via a real effect, never client field writes.
+            if(absorption>0 && !p.hasEffect(MobEffects.ABSORPTION))p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION,12000,0,false,false));
+            if(absorption==0)p.removeEffect(MobEffects.ABSORPTION);
+            p.setHealth(value);p.setAbsorptionAmount(absorption);
+            if(p.getHealth()!=value || p.getAbsorptionAmount()!=absorption)throw new AssertionError("Server physiology fixture rejected requested health/absorption: "+p.getHealth()+"/"+p.getAbsorptionAmount());
+        });
+        context.waitFor(client->client.player.getHealth()==value && client.player.getAbsorptionAmount()==absorption);
+    }
     private void ground(){
         server(p->{p.stopFallFlying();p.resetFallDistance();p.setDeltaMovement(Vec3.ZERO);});
         world.getServer().runCommand("tp @a 110.5 201 110.5 0 0");
@@ -48,8 +60,8 @@ final class WorldInventorySmokeOffhand {
     void run(){
         byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());
         var position=context.computeOnClient(client->client.player.position());var angles=context.computeOnClient(client->new float[]{client.player.getYRot(),client.player.getXRot()});
-        var saved=new ItemStack[41];float[] physiology=new float[4];int selected=context.computeOnClient(client->client.player.getInventory().getSelectedSlot());
-        server(p->{for(int i=0;i<36;i++)saved[i]=p.getInventory().getItem(i).copy();for(int i=0;i<4;i++)saved[36+i]=p.getItemBySlot(ARMOR.get(i)).copy();saved[40]=p.getOffhandItem().copy();physiology[0]=p.getHealth();physiology[1]=p.getAbsorptionAmount();physiology[2]=p.getFoodData().getFoodLevel();physiology[3]=p.getFoodData().getSaturationLevel();});
+        var saved=new ItemStack[41];var originalAbsorption=new MobEffectInstance[1];float[] physiology=new float[4];int selected=context.computeOnClient(client->client.player.getInventory().getSelectedSlot());
+        server(p->{var effect=p.getEffect(MobEffects.ABSORPTION);originalAbsorption[0]=effect==null?null:new MobEffectInstance(effect);for(int i=0;i<36;i++)saved[i]=p.getInventory().getItem(i).copy();for(int i=0;i<4;i++)saved[36+i]=p.getItemBySlot(ARMOR.get(i)).copy();saved[40]=p.getOffhandItem().copy();physiology[0]=p.getHealth();physiology[1]=p.getAbsorptionAmount();physiology[2]=p.getFoodData().getFoodLevel();physiology[3]=p.getFoodData().getSaturationLevel();});
         world.getServer().runCommand("fill 106 200 106 115 200 115 minecraft:stone");world.getServer().runCommand("fill 106 201 106 115 260 115 minecraft:air");
         try{
             // 1. Inclusive own health+absorption, Strict replacement, Legacy preserved.
@@ -82,19 +94,20 @@ final class WorldInventorySmokeOffhand {
             // 6. Exact anchored original restoration, delay restart, stale/manual/GUI/ABA rejection.
             base();set("restore-offhand",true);set("restore-delay",10);server(p->{var shield=p.getOffhandItem();shield.set(DataComponents.CUSTOM_NAME,Component.literal("Owned original"));shield.setDamageValue(7);});context.waitFor(client->client.player.getOffhandItem().getDamageValue()==7);health(5,0);start=attempts();enable();equipped();
             check.accept(context.computeOnClient(client->nova.inventoryFeatures().ownsOffhand()),"accepted danger swap captures original source/offhand lease");health(20,0);context.waitTicks(3);check.accept(attempts()==start+1,"safe return waits consecutive eligible ticks");health(5,0);context.waitTicks(2);health(20,0);context.waitTicks(3);check.accept(attempts()==start+1,"renewed danger interrupts restoration warm-up");context.waitFor(client->client.player.getOffhandItem().is(Items.SHIELD));context.waitTicks(3);server(p->check.accept(p.getOffhandItem().getDamageValue()==7 && p.getOffhandItem().get(DataComponents.CUSTOM_NAME)!=null && p.getInventory().getItem(9).is(Items.TOTEM_OF_UNDYING),"return preserves exact original wear/name and reserve Totem"));check.accept(attempts()==start+2 && !context.computeOnClient(client->nova.inventoryFeatures().ownsOffhand()),"one ownership-guarded return releases lease");
-            for(int change=0;change<4;change++){
+            for(int change=0;change<5;change++){
                 base();set("restore-offhand",true);health(5,0);enable();equipped();start=attempts();
                 if(change==0){server(p->p.getInventory().setItem(9,new ItemStack(Items.DIAMOND)));context.waitFor(client->client.player.getInventory().getItem(9).is(Items.DIAMOND));}
                 if(change==1)context.runOnClient(client->client.player.getInventory().setSelectedSlot(1));
                 if(change==2){context.setScreen(()->new NovaScreen(nova.registry(),nova.timerFeature()));context.waitTicks(2);context.setScreen(()->null);}
                 if(change==3)context.runOnClient(client->{setting("restore-offhand",false);setting("restore-offhand",true);});
-                context.waitTicks(2);health(20,0);context.waitTicks(15);check.accept(attempts()==start && !context.computeOnClient(client->nova.inventoryFeatures().ownsOffhand()),"source replacement/manual selection/GUI/settings ABA abandons return without stale writes");server(p->check.accept(p.getOffhandItem().is(Items.TOTEM_OF_UNDYING),"invalidated return never overwrites held Totem"));
+                if(change==4){server(p->p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.DIAMOND)));context.waitFor(client->client.player.getOffhandItem().is(Items.DIAMOND));}
+                context.waitTicks(2);health(20,0);context.waitTicks(15);check.accept(attempts()==start && !context.computeOnClient(client->nova.inventoryFeatures().ownsOffhand()),"source replacement/manual selection/GUI/settings ABA abandons return without stale writes");final int changed=change;server(p->check.accept(p.getOffhandItem().is(changed==4?Items.DIAMOND:Items.TOTEM_OF_UNDYING),"invalidated return never overwrites held Totem or manual offhand target"));
             }
             base();set("restore-offhand",true);server(p->p.setItemSlot(EquipmentSlot.OFFHAND,ItemStack.EMPTY));context.waitFor(client->client.player.getOffhandItem().isEmpty());health(5,0);start=attempts();enable();equipped();health(20,0);context.waitFor(client->client.player.getOffhandItem().isEmpty());context.waitTicks(3);check.accept(attempts()==start+2,"original empty offhand is restored via exact guarded empty-source SWAP");server(p->check.accept(p.getInventory().getItem(9).is(Items.TOTEM_OF_UNDYING) && p.inventoryMenu.getCarried().isEmpty(),"empty original return retains reserve Totem and cursor"));
             System.out.println("UNKNOWN_NOVA_OFFHAND_POLICY_WORLD_PASS: six selected areas; received health+absorption, Strict/Legacy, actual server-started Elytra flight, own armor, four safe preferences/weapon apples, danger precedence, exact named/worn/empty original restoration with delay and stale/manual/GUI/ABA invalidation; real server SWAP/conservation, controlled physiology NOT damage prediction/external-server/physical proof");
         }finally{
             disable();context.setScreen(()->null);ground();
-            server(p->{for(int i=0;i<36;i++)p.getInventory().setItem(i,saved[i]);for(int i=0;i<4;i++)p.setItemSlot(ARMOR.get(i),saved[36+i]);p.setItemSlot(EquipmentSlot.OFFHAND,saved[40]);p.setHealth(physiology[0]);p.setAbsorptionAmount(physiology[1]);p.getFoodData().setFoodLevel((int)physiology[2]);p.getFoodData().setSaturation(physiology[3]);p.resetFallDistance();p.setDeltaMovement(Vec3.ZERO);});
+            server(p->{for(int i=0;i<36;i++)p.getInventory().setItem(i,saved[i]);for(int i=0;i<4;i++)p.setItemSlot(ARMOR.get(i),saved[36+i]);p.setItemSlot(EquipmentSlot.OFFHAND,saved[40]);p.removeEffect(MobEffects.ABSORPTION);if(originalAbsorption[0]!=null)p.addEffect(new MobEffectInstance(originalAbsorption[0]));p.setHealth(physiology[0]);p.setAbsorptionAmount(physiology[1]);p.getFoodData().setFoodLevel((int)physiology[2]);p.getFoodData().setSaturation(physiology[3]);p.resetFallDistance();p.setDeltaMovement(Vec3.ZERO);});
             world.getServer().runCommand("tp @a "+position.x+" "+position.y+" "+position.z+" "+angles[0]+" "+angles[1]);context.waitFor(client->client.player.position().distanceToSqr(position)<.05);
             context.runOnClient(client->{client.player.resetFallDistance();client.player.setDeltaMovement(Vec3.ZERO);client.player.getInventory().setSelectedSlot(selected);nova.profileFeatures().apply(profile);check.accept(Arrays.equals(profile,nova.profileFeatures().snapshot()) && !nova.inventoryFeatures().ownsOffhand(),"offhand fixture restores exact profile and clears lease");});server(p->{p.resetFallDistance();p.setDeltaMovement(Vec3.ZERO);check.accept(p.isAlive(),"offhand fixture teleport cleanup preserves living authoritative player");});
         }

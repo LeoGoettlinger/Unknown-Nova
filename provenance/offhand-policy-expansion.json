@@ -133,7 +133,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeOffhand.java",
-      "sha256": "f3a2e2db12605fbae2700a8d78f11e510a0e482c7024bbe3f9d16da09caad369"
+      "sha256": "8a01658ee253593de53a118d561abb6ad13cb5ef39f9d6894b96fda86405d970"
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeReplenish.java",
@@ -159,6 +159,25 @@
   ],
   "evidence": {
     "local": "248 source contracts PASS; git diff --check PASS; local Java unavailable; hosted JVM/native/world pending",
-    "ci": "pending"
+    "ci": "pending",
+    "initial_ci": {
+      "run": 52561377106,
+      "commit": "75a15acf55ebf4e6c6ba71992760df35776557ac",
+      "status": "world absorption fixture failed; not accepted",
+      "core": {
+        "job": 162629467421,
+        "CombinedContracts": 6059732,
+        "InventoryContracts": 743807,
+        "ProfileContracts": 2783,
+        "result": "PASS"
+      },
+      "builds": {
+        "26.2": 162630362072,
+        "26.3": 162630361984,
+        "result": "both PASS,373/374 and374/374 archive entries"
+      },
+      "native_controls": "runtime no-world all19 controls and explicit8-field upgrade PASS",
+      "world": "health(10,1) never received requested bare absorption. Fixture now establishes Vanilla Absorption effect capacity and asserts server setup before waiting for real client receipt; production unchanged. Also adds manual offhand-target replacement lease rejection."
+    }
   }
 }
