@@ -158,7 +158,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeFreecam.java",
-      "sha256": "6bef370bf74438cb0d177ee843176ec8c651e60ac35f5581cc1d2e87e27ab7c5"
+      "sha256": "b83e96a70cd8fbad48a68dd4dd90d3cdbc6a979820df4637a8c28a45782fe003"
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeOffhand.java",
@@ -191,6 +191,33 @@
   ],
   "evidence": {
     "local": "254 source contracts PASS; git diff --check PASS; local Java unavailable; combined hosted JVM/native/world/distribution pending",
-    "ci": "pending"
+    "ci": "pending",
+    "initial_ci": {
+      "run": 52577043376,
+      "commit": "f0d4ca39420b787fa57c63eb2cae0bc445e68222",
+      "status": "not accepted; world fixture cleanup attempted global profile apply while unrelated modules remain enabled, correctly refused by strict profile guard; may mask initial failure. Restore only owned Freecam settings, print original error before cleanup. No production change or relaxed assertion.",
+      "core": {
+        "job": 162684062460,
+        "tree": "3055aa9599c38077c93e79705ee219822f26ed91",
+        "CombinedContracts": 6369749,
+        "ProfileContracts": 3070,
+        "result": "both affected suites PASS"
+      },
+      "builds": {
+        "26.2": 162684545299,
+        "26.3": 162684545327,
+        "result": "both PASS,373/374 and374/374"
+      },
+      "distribution": {
+        "26.2": 162685316048,
+        "26.3": 162685316086,
+        "result": "both PASS"
+      },
+      "native_world": {
+        "26.2": 162685316030,
+        "26.3": 162685316035,
+        "result": "both failed, restart skipped"
+      }
+    }
   }
 }
