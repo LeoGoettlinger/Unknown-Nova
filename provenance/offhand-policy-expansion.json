@@ -133,7 +133,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeOffhand.java",
-      "sha256": "8a01658ee253593de53a118d561abb6ad13cb5ef39f9d6894b96fda86405d970"
+      "sha256": "6151f33144be2f10e0b0685245875612cc8ec0e387c510fb0b7e87a63cc1a86f"
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeReplenish.java",
@@ -178,6 +178,13 @@
       },
       "native_controls": "runtime no-world all19 controls and explicit8-field upgrade PASS",
       "world": "health(10,1) never received requested bare absorption. Fixture now establishes Vanilla Absorption effect capacity and asserts server setup before waiting for real client receipt; production unchanged. Also adds manual offhand-target replacement lease rejection."
+    },
+    "absorption_fixture_ci": {
+      "run": 52563570659,
+      "commit": "61ac761265c245db4de4ea65f717619e7d37f091",
+      "status": "not accepted: native worlds reached regular-apple fallback server check then failed",
+      "progress": "received health+absorption/Strict/Legacy, Elytra, armor, safe item/danger and enchanted weapon behavior passed preceding assertions",
+      "diagnosis": "regular fallback alone checked server immediately after predicted client receipt, unlike other cases with settle barrier; add3 real ticks and stronger exact server offhand16/source-shield/cursor assertion; production unchanged"
     }
   }
 }
