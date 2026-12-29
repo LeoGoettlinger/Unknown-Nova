@@ -13,7 +13,15 @@ above threshold; hotbar fallback only for empty targets and never selected sourc
 Ten private count1 templates; no inventory item data persisted. No cursor merges,
 PICKUP/PICKUP_ALL, container scheduler/cleanup/chest integration, or natural
 consumption/break acceptance claim. All-module and full donor parity remain false.
-Local245 source contracts PASS; JVM/both builds/native/world acceptance PENDING.
+Local245 source contracts PASS. Selected814ced4/run52535125674 SUCCESS8:
+both builds373/374 and374/374 entries,140native screens×30softwareframes,
+all13 controls/explicit8-field upgrade,2,074 world assertions/target and both
+native install/update worlds plus separate network-isolated restart worlds PASS.
+Core skipped there: exact unchanged9abef164 tree passed Combined6,059,732 /
+Inventory112,680 /Profile2,706 at7b3a080/run52533514410/job162532952470.
+Initial worlds failed at a fixture missing client receipt barrier before filter
+ABA;814ced4 awaits actual empty receipt, no production change. Distribution
+skipped, not fresh release proof. Selected scope complete; donor gaps retained.
 See [selected scope](unknown-nova/REPLENISH-PARITY.md) and
 [exact provenance](provenance/replenish-expansion.json). Affected/transitive CI only;
 skipped jobs are not fresh proof. Historical Sprint acceptance remains attached to

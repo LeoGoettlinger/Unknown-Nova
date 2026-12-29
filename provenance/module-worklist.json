@@ -64,7 +64,7 @@
     "fullbright (fixed/ramped Gamma,420/1337 local Potion/NightVision with owned cleanup, Vanilla block/sky/entity Luminance; Meteor GPU-white backend and optional Sodium adapters remain missing)",
     "name-hider / hotbar-privacy (seven-selectable vanilla/Nova HUD render gates only; no world names/hands/inventory/text redaction)",
     "auto-totem (conservative guarded SWAP plus complete pinned Donut INVENTORY/HOTBAR_SWAP settings/controller; Meteor/LiquidBounce broader offhand policies and absent AutoBuilder integration remain unported)",
-    "auto-replenish (component-exact low hotbar stacks, optional nonempty offhand and opt-in9-slot transient observed-empty hotbar refill; shared SWAP budget/guards, no merge/natural-consumption inference)",
+    "auto-replenish (selected six-area SWAP union validated814ced4/run52535125674 dual-target2074world assertions/native install+offline restart: observed-empty offhand/Totem ownership, worn unstackable/enchant matching with exact other components, protected empty-target hotbar fallback, exclusions/ABA, reserve order/threshold0 and stable ticks/ms; no cursor merging/container scheduler/cleanup/chests; not full donor parity)",
     "zoom (held camera FOV division plus optional0\u20131000ms factor entry transition; immediate release/context reset, no sensitivity/options changes)",
     "sound-detector (local playback, bounded session routing with captured rule editor/priority and explicit ordered definition clipboard exchange, separate HUD/history/search/copy/directional HUD, definition-only exact-ID preview/full-prefix-shadow analysis and revision-confirmed one-rule removal; normalized multiword ID/block search, captured-origin sorting, frozen event details, separately reviewed filtered export, captured-entry removal and history-only clear preserving HUD/rules)",
     "time-changer (camera visual environment only)",
@@ -713,5 +713,6 @@
   },
   "source_module_catalogue": "provenance/source-module-catalogue.json",
   "zoom_respawn_expansion": "provenance/zoom-respawn-expansion.json",
-  "auto_tool_inventory_expansion": "provenance/auto-tool-inventory-expansion.json"
+  "auto_tool_inventory_expansion": "provenance/auto-tool-inventory-expansion.json",
+  "replenish_expansion": "provenance/replenish-expansion.json"
 }

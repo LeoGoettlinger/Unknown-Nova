@@ -54,7 +54,7 @@
     {
       "id": "auto-replenish",
       "status": "partial-or-unreviewed-donor-parity",
-      "scope": "Selected six-area SWAP expansion implemented, pending combined validation: observed-empty offhand, exact-other-component unstackable/enchant replacement, protected empty-target hotbar fallback, exclusions/ABA invalidation, reserve order/threshold0 and stable milliseconds. No cursor merges or donor scheduler/cleanup/container integration. provenance/replenish-expansion.json",
+      "scope": "Selected six-area SWAP union validated814ced4/run52535125674: observed-empty offhand/Totem ownership, worn unstackable/enchant replacement with exact other components, protected empty-target hotbar fallback without ping-pong, exclusions/ABA, reserve order/threshold0 and stable ticks/ms. 13controls/8fields, dual-target2074world assertions/native install+offline restart PASS. No cursor merging or donor scheduler/cleanup/container/chest integration. provenance/replenish-expansion.json; not full donor parity.",
       "all_three_clients_complete": false
     },
     {
@@ -505,6 +505,7 @@
   "additional_expansions": {
     "zoom-auto-respawn": "provenance/zoom-respawn-expansion.json",
     "auto-tool": "provenance/auto-tool-expansion.json",
-    "auto-tool-inventory": "provenance/auto-tool-inventory-expansion.json"
+    "auto-tool-inventory": "provenance/auto-tool-inventory-expansion.json",
+    "auto-replenish": "provenance/replenish-expansion.json"
   }
 }
