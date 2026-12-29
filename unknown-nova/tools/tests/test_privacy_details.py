@@ -29,5 +29,6 @@ class PrivacyDetails(unittest.TestCase):
         fixture=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokePrivacyDetails.java').read_text()
         for i in range(6):self.assertIn('exercise('+str(i)+')',fixture)
         for token in ['detailSuppressed(i)>selected','detailDelegated(i)>resume','MobEffects.SPEED','title @a title','Items.SPYGLASS','client.player.isScoping()','outer gate','disable immediately delegates','UNKNOWN_NOVA_PRIVACY_DETAIL_WORLD_PASS']:self.assertIn(token,fixture)
+        self.assertIn('if(speed.isInfiniteDuration()||duration>0)',fixture);self.assertNotIn('if(duration==-1||duration>0)',fixture) # Never resurrect a just-expired finite effect as infinite.
         for token in ['NovaRendering.hideHudDetail(','.registry().tick(','.modules.tick(','.getDeclaredMethod(','.invoke(']:self.assertNotIn(token,fixture)
         self.assertIn('new WorldInventorySmokePrivacyDetails(context,world,nova,this::check).run();',(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text())

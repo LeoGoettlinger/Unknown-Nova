@@ -219,7 +219,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokePrivacyDetails.java",
-      "sha256": "6442f76a973fc1c8ddd2cf56db68d27d482a7d092b1e9220fff7985300de69f7"
+      "sha256": "bad65828a270937967bc72eca5b86244e5acc6a3946b2741ac230ca9e93ae7fa"
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeReplenish.java",
@@ -258,6 +258,7 @@
         "26.2": 162800074166,
         "26.3": 162800074222
       }
-    }
+    },
+    "effect_cleanup_tightening": "Fixture deterministically replaces only saved Speed effect and restores aged original only if actually infinite or still positive-duration. A finite original expiring to duration -1 must not be resurrected as infinite. No production change or relaxed callback assertions."
   }
 }
