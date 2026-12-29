@@ -219,7 +219,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokePrivacyDetails.java",
-      "sha256": "a2ba845a1d9f340c8f70dd1cc71853e830daae066398a84306d3e2c9a07b1469"
+      "sha256": "6442f76a973fc1c8ddd2cf56db68d27d482a7d092b1e9220fff7985300de69f7"
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeReplenish.java",
@@ -250,7 +250,7 @@
     "initial_ci": {
       "run": 52610405548,
       "commit": "1272273e7e754cf0318a275273456437857021e5",
-      "result": "core/build/distribution PASS; native screen fixture stopped early at stale7-total-settings assertion. Updated to exact13settings plus exact original7IDs/surfaces; original128-mask test preserved. No production change. Not accepted whole-run evidence.",
+      "result": "core/build/distribution PASS; native screen fixture stopped early at stale7-total-settings assertion. Updated to exact13settings plus exact original7IDs/surfaces; original128-mask test preserved. No production change. Not accepted whole-run evidence. Separate launcher companion compile also found a local saved-options variable shadowing three input-lambda parameters; renamed local to savedOptions. Fixture-only fix; no production change.",
       "core_job": 162799038301,
       "VisualContracts": 68499,
       "ProfileContracts": 4164,
