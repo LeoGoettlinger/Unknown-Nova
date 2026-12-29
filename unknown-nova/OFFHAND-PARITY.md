@@ -1,6 +1,6 @@
 # Auto Totem — selected offhand-policy expansion
 
-**Status: implemented; combined JVM/native/world CI validation pending.**
+**Status: selected six-area scope implemented and validated on both targets.**
 The existing `auto-totem` ID gains six behavior areas. Defaults remain Legacy,
 conservative guarded SWAP, no occupied-offhand replacement, with existing Donut
 inventory/hotbar sequences unchanged. Donut sequence mode takes precedence over
@@ -33,10 +33,32 @@ Original empty offhand is supported; no inventory item data is serialized to pro
 
 ## Validation
 
-All six areas implemented before combined checks. Local248 Python source tests
-PASS; local Java toolchain unavailable. New exhaustive policy/strict profile-upgrade,
-native19-control/8-field upgrade and authoritative integrated-world fixtures are
-wired into affected CI. **Pending execution is not acceptance evidence.**
+All six areas were implemented before combined testing. Local248 Python source
+contracts PASS; local Java is unavailable. Implementation75a15ac,
+run52561377106/job162629467421 passed the three affected JVM suites:
+6,059,732 Combined /743,807 Inventory /2,783 Profile checks (not all10 suites).
+
+Accepted fixture **310e07c**, [run52565082486](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52565082486):
+**SUCCESS, eight affected jobs**.
+
+|Target|Build|Runtime|Native launcher|
+|---|---|---|---|
+|26.2|373/374 archive entries|2,137 world assertions;140screens×30softwareframes|Install/update world + separate network-isolated restart world PASS|
+|26.3|374/374 archive entries|2,137 world assertions;140screens×30softwareframes|Install/update world + separate network-isolated restart world PASS|
+
+Both runtimes exercised all19 actual Totem settings at320x240 and an explicit
+8-field profile upgrade. The63 added world assertions cover the selected policies,
+exact named/worn/empty original return, delay interruption, source/target/manual/
+GUI/settings-ABA invalidation and exact profile/living-player cleanup.
+
+Initial world runs are retained as failures: bare absorption setup lacked Vanilla
+capacity, then one apple fallback assertion checked server state immediately after
+client prediction. The accepted fixture uses a real Absorption effect and the same
+server-settle barrier as other successful swaps, with stronger exact server checks.
+**Production/core code stayed unchanged from75a15ac.** Core correctly skipped the
+final fixture-only run; its exact unchanged tree has the JVM evidence above.
+Distribution skipped too, not fresh distribution or signed-release proof. Exact
+job IDs and source/core/production tree hashes are recorded in provenance.
 
 The world fixture sets controlled server health/absorption/inventory/armor and starts
 server flight; it then waits for actual client receipt and ordinary callbacks.
@@ -51,4 +73,5 @@ No explosion/fall/mace prediction, hole/burrow safety, urgency/range scans, dono
 inventory scheduler/constraints, direct-send bypass, silent hotbar, potion/block
 scheduler or absent combat/builder/Scaffold integrations. Preferred/weapon items
 supersede original-return ownership. Full three-client and all-module completeness
-remain false. Exact donor/implementation fingerprints: `provenance/offhand-policy-expansion.json`.
+remain false. Replenish retains its conservative enabled-Totem empty-offhand lock,
+including when Smart is safe. Exact donor/implementation fingerprints: `provenance/offhand-policy-expansion.json`.

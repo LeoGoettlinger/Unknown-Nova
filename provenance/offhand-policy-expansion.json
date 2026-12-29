@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "implemented-pending-combined-validation",
+  "status": "expanded-selected-scope-validated",
   "canonical_id": "auto-totem",
   "all_three_clients_complete": false,
   "new_profile_fields": [
@@ -155,11 +155,69 @@
     "Return only when safe choice is Keep and original source/held Totem/selected slot remain exact; preferred/weapon items supersede original return",
     "No persisted item templates/lease; lost ownership abandons return instead of repairing inventory",
     "World health/absorption and flight setup controlled on server, not real attack damage prediction/physical flight or external-server proof",
-    "All donor and all-module completeness remain false"
+    "All donor and all-module completeness remain false",
+    "Existing Replenish conservative enabled-Totem empty-offhand lock is retained, including while Smart is safe"
   ],
   "evidence": {
-    "local": "248 source contracts PASS; git diff --check PASS; local Java unavailable; hosted JVM/native/world pending",
-    "ci": "pending",
+    "local": "248 source contracts PASS; git diff --check PASS; no local Java toolchain; hosted affected JVM suites and actual game/native execution recorded below",
+    "ci": {
+      "run": 52565082486,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52565082486",
+      "commit": "310e07cd91a51c4a9495cb78438239eaf40ae38f",
+      "conclusion": "SUCCESS, eight affected jobs; core/distribution skipped, not new proof",
+      "impact_job": 162642091752,
+      "source_job": 162642254361,
+      "builds": {
+        "26.2": {
+          "job": 162642370079,
+          "archive_entries": 373,
+          "cap": 374,
+          "result": "PASS"
+        },
+        "26.3": {
+          "job": 162642370063,
+          "archive_entries": 374,
+          "cap": 374,
+          "result": "PASS"
+        }
+      },
+      "runtime": {
+        "26.2": {
+          "job": 162643521700,
+          "world_assertions": 2137,
+          "result": "PASS"
+        },
+        "26.3": {
+          "job": 162643521591,
+          "world_assertions": 2137,
+          "result": "PASS"
+        },
+        "shared": "all19 Totem native controls at320x240, explicit8-field upgrade,140screens\u00d730softwareframes; entire world completed including63 new selected offhand assertions"
+      },
+      "native": {
+        "26.2": {
+          "job": 162643521685,
+          "install_update_world": "PASS",
+          "separate_network_isolated_restart_world": "PASS"
+        },
+        "26.3": {
+          "job": 162643521629,
+          "install_update_world": "PASS",
+          "separate_network_isolated_restart_world": "PASS"
+        }
+      },
+      "core": {
+        "result": "Skipped final fixture-only run; exact unchanged core tree validated at75a15ac/run52561377106/job162629467421",
+        "tree": "2640df54c87039ab3f2cfdf72a6cbe0c1280e397",
+        "CombinedContracts": 6059732,
+        "InventoryContracts": 743807,
+        "ProfileContracts": 2783,
+        "all_three_affected_suites": "PASS, not all10 suites"
+      },
+      "production_fabric_main_tree": "a417ecd36e045491a7bd5a194945311bc64fecee",
+      "production_unchanged_from_implementation": true,
+      "distribution": "Skipped: not fresh distribution-smoke/signed release/native platform/physical input proof"
+    },
     "initial_ci": {
       "run": 52561377106,
       "commit": "75a15acf55ebf4e6c6ba71992760df35776557ac",
@@ -186,5 +244,7 @@
       "progress": "received health+absorption/Strict/Legacy, Elytra, armor, safe item/danger and enchanted weapon behavior passed preceding assertions",
       "diagnosis": "regular fallback alone checked server immediately after predicted client receipt, unlike other cases with settle barrier; add3 real ticks and stronger exact server offhand16/source-shield/cursor assertion; production unchanged"
     }
-  }
+  },
+  "implementation_commit": "75a15acf55ebf4e6c6ba71992760df35776557ac",
+  "accepted_fixture_commit": "310e07cd91a51c4a9495cb78438239eaf40ae38f"
 }

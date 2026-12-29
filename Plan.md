@@ -8,8 +8,16 @@ implemented before combined tests. Legacy and Donut defaults unchanged; Donut
 sequence mode takes precedence. **54IDs /36HUD /302 additive keys /31mixins/cap374.**
 Eight new explicit-only fields;19 native controls; no new production classfiles.
 No damage prediction, silent hotbar, scheduler/direct-send/absent combat integration.
-Local248 source contracts PASS. JVM/both targets/native/world PENDING; no acceptance
-claim from unexecuted fixtures. Affected/transitive CI only, skipped jobs not fresh
+Local248 source contracts PASS. Selected310e07c/run52565082486 SUCCESS8:
+both builds373/374 and374/374 entries;2,137world assertions per target;
+all19native Totem controls/8-field upgrade/140screens×30softwareframes;
+both native install/update worlds + separate network-isolated restart worlds PASS.
+Core skipped final fixture run: unchanged2640df54 tree at75a15ac /
+52561377106 /162629467421 passed Combined6,059,732 /Inventory743,807 /
+Profile2,783 (three affected suites). Distribution skipped, not fresh proof.
+Two retained fixture failures corrected Vanilla absorption capacity and one
+client-prediction/server-processing assertion barrier; no production changes.
+Selected scope complete; remaining donor gaps are explicit. Affected/transitive CI only, skipped jobs not fresh
 proof. [Behavior/limits](unknown-nova/OFFHAND-PARITY.md),
 [provenance](provenance/offhand-policy-expansion.json). All-module completeness false.
 
