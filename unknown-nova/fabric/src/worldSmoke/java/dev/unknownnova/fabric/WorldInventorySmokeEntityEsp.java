@@ -45,7 +45,7 @@ final class WorldInventorySmokeEntityEsp {
             for(int i=0;i<kinds.length;i++)world.getServer().runCommand("summon minecraft:"+kinds[i]+" "+(position.x+offsets[i])+" "+position.y+" "+(position.z+4)+" {Tags:[\""+TAG+"\"],NoAI:1b,NoGravity:1b,Silent:1b,Invulnerable:1b,ShowBottom:0b}");
             var area=new AABB(position.x-8,position.y-3,position.z-2,position.x+8,position.y+8,position.z+10);
             world.getServer().runOnServer(server->{
-                var entities=server.overworld().getEntitiesOfClass(Entity.class,area,e->e.getTags().contains(TAG));check.accept(entities.size()==5,"five authoritative tagged ESP entity/object fixtures exist");
+                var entities=server.overworld().getEntitiesOfClass(Entity.class,area,e->{String type=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();for(int i=0;i<kinds.length;i++)if(type.equals(kinds[i]) && Math.abs(e.getX()-position.x-offsets[i])<.3 && Math.abs(e.getZ()-position.z-4)<.3)return true;return false;});check.accept(entities.size()==5,"five authoritative tagged ESP entity/object fixtures exist");
                 for(var e:entities){String key=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();ids.put(key,e.getId());uuids.put(key,e.getUUID());e.setDeltaMovement(Vec3.ZERO);if(e instanceof LivingEntity l)l.setHealth(l.getMaxHealth()/2);}
             });
             context.waitFor(client->ids.values().stream().allMatch(id->client.level.getEntity(id)!=null));

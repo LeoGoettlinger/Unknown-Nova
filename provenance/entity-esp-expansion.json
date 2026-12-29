@@ -222,7 +222,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeEntityEsp.java",
-      "sha256": "42a4c092cfbb53d3234de53e8eae4e53c2a2c33a8a52d1786df90bc0629d1350"
+      "sha256": "cbb3b19f62de6abf7284df3cc99530d8db688dea603bae2be008e22743f86e48"
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeFreecam.java",
@@ -259,6 +259,15 @@
   ],
   "evidence": {
     "local": "257 source contracts PASS; git diff --check PASS; local Java unavailable; combined hosted JVM/native/world/distribution pending",
-    "ci": "pending"
+    "ci": "pending",
+    "initial_ci": {
+      "run": 52596597193,
+      "commit": "fbab9908eba4c6f5aa7ba647c71dd450dcd70ceb",
+      "result": "core/build/distribution/native screen PASS; world/launcher fixture compilation failed: unavailable Entity.getTags accessor; fixture changed to received fixture-type and position matching",
+      "core_job": 162751679891,
+      "combined_assertions": 6369821,
+      "visual_assertions": 65421,
+      "profile_assertions": 3268
+    }
   }
 }
