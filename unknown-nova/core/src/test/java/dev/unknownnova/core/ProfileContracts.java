@@ -27,6 +27,18 @@ public final class ProfileContracts {
             manager=new ProfileManager(registry,timers,favorites,new ProfileStore(root));
         }
     }
+    private static void offhandUpgrade(Path root)throws Exception{
+        var registry=new ModuleRegistry();var timers=new ProgressTimerModule();registry.register(timers);
+        var options=List.<Setting<?>>of(Setting.flag("replace-offhand","Replace",false),Setting.choice("offhand-policy","Policy",0,List.of("Legacy","Strict","Smart")),Setting.decimal("smart-health","Health",10,0,36),Setting.flag("smart-elytra","Elytra",false),Setting.flag("missing-armor","Armor",false),Setting.choice("preferred-item","Preferred",0,List.of("Keep","Golden","Enchanted","Crystal","Shield")),Setting.flag("sword-gapple","Sword",false),Setting.flag("restore-offhand","Return",false),Setting.integer("restore-delay","Wait",10,0,100));
+        registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("auto-totem","Totem","Totem",Category.COMBAT,options);}});
+        var manager=new ProfileManager(registry,timers,new RevisionSet<>(),new ProfileStore(root.resolve("offhand")));var before=manager.snapshot();var defaults=ProfileCodec.decode(before);var keys=options.stream().skip(1).map(v->"setting.auto-totem."+v.id()).toList();
+        for(int i=0;i<=keys.size();i++){
+            var old=new TreeMap<>(defaults);if(i==keys.size())keys.forEach(old::remove);else old.remove(keys.get(i));var text=new String(ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);
+            rejects(()->manager.prepareImport(text));var review=manager.prepareUpgrade(text);check(review.additions().size()==(i==keys.size()?8:1));for(var addition:review.additions())check(addition.encodedDefault().equals(defaults.get(addition.key())));check(Arrays.equals(before,manager.snapshot()));
+        }
+        for(String key:List.of("offhand-policy","preferred-item","restore-delay","smart-health"))for(String invalid:List.of("i:-1","i:1001","d:NaN","b:true")){var bad=new TreeMap<>(defaults);bad.put("setting.auto-totem."+key,invalid);rejects(()->manager.apply(ProfileCodec.encode(bad)));check(Arrays.equals(before,manager.snapshot()));}
+        check(defaults.get("setting.auto-totem.offhand-policy").equals("i:0"));check(defaults.get("setting.auto-totem.smart-health").equals("d:10.0"));
+    }
     private static void replenishUpgrade(Path root)throws Exception{
         var registry=new ModuleRegistry();var timers=new ProgressTimerModule();registry.register(timers);
         var options=List.<Setting<?>>of(Setting.flag("empty-hotbar","Hotbar",false),Setting.flag("empty-offhand","Offhand",false),Setting.flag("unstackable","Single",false),Setting.flag("same-enchantments","Enchant",true),Setting.flag("search-hotbar","Reserve",false),new Setting<String>("excluded-items","IDs","",v->v.equals(dev.unknownnova.core.features.combined.ToolRules.cleanIds(v))),Setting.choice("reserve-order","Order",0,List.of("Largest","Smallest")),Setting.choice("timing-mode","Time",0,List.of("Ticks","Milliseconds")),Setting.integer("delay-millis","Delay",40,0,1000));
@@ -490,7 +502,7 @@ public final class ProfileContracts {
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
-            totemFullbrightUpgrade(temp);combatUpgrade(temp);aimFlyUpgrade(temp);itemModuleUpgrade(temp);survivalModuleUpgrade(temp);autoToolUpgrade(temp);sprintUpgrade(temp);replenishUpgrade(temp);zoomRespawnUpgrade(temp);freecamUpgrade(temp);
+            totemFullbrightUpgrade(temp);combatUpgrade(temp);aimFlyUpgrade(temp);itemModuleUpgrade(temp);survivalModuleUpgrade(temp);autoToolUpgrade(temp);sprintUpgrade(temp);replenishUpgrade(temp);offhandUpgrade(temp);zoomRespawnUpgrade(temp);freecamUpgrade(temp);
             fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);utilityExtensionUpgrade(temp);passiveDisplayUpgrade(temp);adventureModuleUpgrade(temp);adventureToolUpgrade(temp);fieldModuleUpgrade(temp);fieldSessionUpgrade(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));

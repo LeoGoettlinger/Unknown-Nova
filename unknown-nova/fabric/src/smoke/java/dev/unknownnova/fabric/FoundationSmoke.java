@@ -206,10 +206,11 @@ public final class FoundationSmoke implements ClientModInitializer {
     }
     private void testExpandedParityNoWorld(net.minecraft.client.Minecraft client){
         stage="totem-fullbright-complete-controls";byte[] initial=nova.profileFeatures().snapshot();
-        var extra=new java.util.HashSet<String>();
+        var extra=new java.util.HashSet<String>();var offhandFields=new java.util.HashSet<String>();
+        var offhandIds=List.of("offhand-policy","smart-health","smart-elytra","missing-armor","preferred-item","sword-gapple","restore-offhand","restore-delay");
         for(String id:List.of("auto-totem","fullbright")){
             var d=modules.definitions().stream().filter(v->v.id().equals(id)).findFirst().orElseThrow();
-            if(d.settings().size()!=(id.equals("auto-totem")?11:5))throw new IllegalStateException("Missing parity setting");
+            if(d.settings().size()!=(id.equals("auto-totem")?19:5))throw new IllegalStateException("Missing parity setting");
             for(var s:d.settings()){
                 var controls=ModuleSettingsScreen.reveal(workspace,modules,d,s.id(),null,null);client.gui.setScreen(controls);controls.resize(320,240);Object old=s.value();
                 if(old instanceof Boolean||!s.choices().isEmpty()){
@@ -223,14 +224,21 @@ public final class FoundationSmoke implements ClientModInitializer {
                     field.setValue(old.toString());button.onPress(pointer(0,0,0));
                 }
                 if(!old.equals(s.value()))throw new IllegalStateException("Parity native controls did not restore");
-                if(id.equals("auto-totem")&&!List.of("delay-ticks","replace-offhand","include-hotbar").contains(s.id())||id.equals("fullbright")&&!s.id().equals("gamma"))extra.add("setting."+id+"."+s.id());
+                if(id.equals("auto-totem")&&offhandIds.contains(s.id()))offhandFields.add("setting.auto-totem."+s.id());
+                else if(id.equals("auto-totem")&&!List.of("delay-ticks","replace-offhand","include-hotbar").contains(s.id())||id.equals("fullbright")&&!s.id().equals("gamma"))extra.add("setting."+id+"."+s.id());
             }
             modules.enable(id);modules.tick();modules.disable(id);
         }
         var legacy=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));extra.forEach(legacy::remove);String text=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(legacy),java.nio.charset.StandardCharsets.US_ASCII);
         try{nova.profileFeatures().prepareImport(text);throw new IllegalStateException("Silent parity upgrade");}catch(IllegalArgumentException expected){}
         if(extra.size()!=12||nova.profileFeatures().prepareUpgrade(text).additions().size()!=12||!java.util.Arrays.equals(initial,nova.profileFeatures().snapshot())||nova.inventoryFeatures().totemSequence().ownsInventory())throw new IllegalStateException("Parity profile/lifecycle mutation");
-        System.out.println("UNKNOWN_NOVA_TOTEM_FULLBRIGHT_SCREEN_PASS: all11 Totem and5 Fullbright controls, bounded modes/flags/numbers, exact restoration, explicit12-key upgrade without live mutation, no-world/default-off lifecycle; no physical-input claim");
+        var oldOffhand=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));offhandFields.forEach(oldOffhand::remove);String offhandText=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(oldOffhand),java.nio.charset.StandardCharsets.US_ASCII);
+        try{nova.profileFeatures().prepareImport(offhandText);throw new IllegalStateException("Implicit offhand upgrade");}catch(IllegalArgumentException expected){}
+        if(offhandFields.size()!=8 || nova.profileFeatures().prepareUpgrade(offhandText).additions().size()!=8)throw new IllegalStateException("Offhand upgrade fields");
+        for(int policy=1;policy<=2;policy++){setSetting("auto-totem","offhand-policy",policy);modules.enable("auto-totem");modules.tick();modules.disable("auto-totem");}
+        nova.profileFeatures().apply(initial);
+        System.out.println("UNKNOWN_NOVA_OFFHAND_POLICY_SCREEN_PASS: all19 Totem controls at320x240, three policy/safe-item choices and eight-field explicit upgrade; no-world actions/leases suppressed, no physical-input or world proof");
+        System.out.println("UNKNOWN_NOVA_TOTEM_FULLBRIGHT_SCREEN_PASS: all19 Totem and5 Fullbright controls, bounded modes/flags/numbers, exact restoration, explicit12-key upgrade without live mutation, no-world/default-off lifecycle; no physical-input claim");
     }
     private void testCombatNoWorld(net.minecraft.client.Minecraft client){
         stage="complete-reference-combat-settings";byte[] initial=nova.profileFeatures().snapshot();

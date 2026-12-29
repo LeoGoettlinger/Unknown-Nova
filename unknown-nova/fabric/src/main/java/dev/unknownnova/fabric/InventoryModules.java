@@ -29,6 +29,7 @@ final class InventoryModules {
     boolean busyThisTick(){return attempts!=attemptsAtTickStart || totem.sequence.ownsInventory();}
     int attempts(){return attempts;}
     int rememberedSlots(){return replenish.rememberedSlots();}
+    boolean ownsOffhand(){return totem.lease>=0;}
     void worldChanged(){
         budget.close();
         for(String id:IDS)if(registry.state(id)==ModuleRegistry.State.ENABLED)registry.disable(id);
@@ -84,6 +85,29 @@ final class InventoryModules {
         public void onDisable(){delay.reset();}
     }
     private final class AutoTotem extends Base {
+        private final Setting<Integer> policy=Setting.choice("offhand-policy","Offhand-Strategie (konservativer Modus)",0,List.of("Legacy","Strict","Smart")),
+            preferred=Setting.choice("preferred-item","Sicheres Offhand-Item",0,List.of("Unverändert","Goldapfel","Verzauberter Goldapfel","Kristall","Schild")),
+            returnDelay=Setting.integer("restore-delay","Rückgabe-Wartezeit in Ticks",10,0,100);
+        private final Setting<Double> health=Setting.decimal("smart-health","Smart Lebenspunkte inkl. Absorption",10,0,36);
+        private final Setting<Boolean> elytra=Setting.flag("smart-elytra","Smart bei Elytra-Flug",false),
+            armor=Setting.flag("missing-armor","Smart bei fehlender Rüstung",false),
+            swordGapple=Setting.flag("sword-gapple","Goldapfel bei Schwert/Axt",false),
+            restore=Setting.flag("restore-offhand","Original-Offhand zurückgeben",false);
+        private ModuleDefinition expanded;
+        private net.minecraft.client.player.LocalPlayer policyPlayer;
+        private Object policyLevel;
+        private List<Long> policyRevisions=List.of();
+        private int lease=-1,leaseSelected=-1;
+        private boolean yieldedSafe;
+        private ItemStack original=ItemStack.EMPTY,leasedTotem=ItemStack.EMPTY,
+            pendingFrom=ItemStack.EMPTY,pendingTo=ItemStack.EMPTY;
+        public ModuleDefinition definition(){return expanded;}
+        private void clearLease(){lease=leaseSelected=-1;original=leasedTotem=ItemStack.EMPTY;}
+        private void interruptPolicy(){delay.reset();pendingFrom=pendingTo=ItemStack.EMPTY;}
+        private void resetPolicy(){clearLease();interruptPolicy();policyPlayer=null;policyLevel=null;policyRevisions=List.of();yieldedSafe=false;}
+        private void leavePolicy(){if(policyPlayer!=null || !policyRevisions.isEmpty())resetPolicy();}
+        public void onEnable(ModuleScope scope){super.onEnable(scope);resetPolicy();}
+
         private final Setting<Boolean> replace,hotbar;
         private final TotemSequence sequence;
         private final Setting<Integer> wait;
@@ -91,11 +115,59 @@ final class InventoryModules {
         AutoTotem(Setting<Boolean> replace,Setting<Boolean> hotbar,Setting<Integer> wait,TotemSequence sequence){
             super("auto-totem","Auto Totem","Konservativer SWAP oder vollständige Donut Inventar-/Hotbar-Sequenz mit manuellem Offhand-Arming, Reserve, Reaktion/Jitter und Sicht-/Slot-Eigentum. Kein Server-Bypass.",Category.COMBAT,replace,hotbar,wait,sequence.options().mode,sequence.options().hotbarRefill,sequence.options().hotbarSlot,sequence.options().reactionDelay,sequence.options().swapDelay,sequence.options().closeDelay,sequence.options().switchBackDelay,sequence.options().jitter);
             this.replace=replace;this.hotbar=hotbar;this.wait=wait;this.sequence=sequence;
+            var options=new java.util.ArrayList<Setting<?>>(super.definition().settings());
+            options.addAll(List.of(policy,health,elytra,armor,preferred,swordGapple,restore,returnDelay));
+            expanded=new ModuleDefinition("auto-totem","Auto Totem","Legacy/Donut bleiben erhalten; optionale Strict-/Smart-Offhand mit Gesundheit, Elytra, Rüstung, sicheren Items und exakt besitzgebundener Rückgabe. Keine Schadensprognose.",Category.COMBAT,options);
         }
-        public void onDisable(){sequence.disconnect(mc);super.onDisable();}
+        public void onDisable(){sequence.disconnect(mc);resetPolicy();super.onDisable();}
+        private int source(net.minecraft.world.item.Item item){
+            boolean[] matches=new boolean[36];for(int i=0;i<36;i++)matches[i]=mc.player.getInventory().getItem(i).is(item);
+            return InventoryRules.totemSource(matches,mc.player.getInventory().getSelectedSlot(),hotbar.value());
+        }
+        private void policyTick(){
+            var revisions=definition().settings().stream().map(Setting::revision).toList();
+            if(policyPlayer!=mc.player || policyLevel!=mc.level || !revisions.equals(policyRevisions)){
+                resetPolicy();policyPlayer=mc.player;policyLevel=mc.level;policyRevisions=revisions;
+            }
+            if(policyPlayer==null || !context().retainTemplates(manualInventoryKey()) || FreecamModule.active()
+                || policyPlayer.isCreative() || AnchorMacroModule.busy() || TotemSequence.busy() || ToolInventoryController.busy()){
+                boolean hadLease=lease>=0;clearLease();interruptPolicy();if(hadLease)yieldedSafe=true;return;
+            }
+            var inventory=policyPlayer.getInventory();var offhand=policyPlayer.getOffhandItem();
+            if(lease>=0 && (inventory.getSelectedSlot()!=leaseSelected || !sameStack(inventory.getItem(lease),original) || !sameStack(offhand,leasedTotem))){clearLease();interruptPolicy();yieldedSafe=true;}
+            boolean missing=false;
+            for(var slot:List.of(net.minecraft.world.entity.EquipmentSlot.HEAD,net.minecraft.world.entity.EquipmentSlot.CHEST,net.minecraft.world.entity.EquipmentSlot.LEGS,net.minecraft.world.entity.EquipmentSlot.FEET))if(policyPlayer.getItemBySlot(slot).isEmpty())missing=true;
+            boolean flying=policyPlayer.isFallFlying() && policyPlayer.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(Items.ELYTRA);
+            boolean danger=InventoryRules.wantsTotem(policy.value(),policyPlayer.getHealth(),policyPlayer.getAbsorptionAmount(),health.value(),elytra.value(),flying,armor.value(),missing);
+            var main=policyPlayer.getMainHandItem();boolean weapon=main.is(net.minecraft.tags.ItemTags.SWORDS) || main.is(net.minecraft.tags.ItemTags.AXES);
+            int choice=InventoryRules.offhandChoice(danger,preferred.value(),swordGapple.value(),weapon);
+            if(danger)yieldedSafe=false;
+            if(!allowed()){interruptPolicy();return;}
+            boolean returning=!danger && choice==0 && restore.value() && lease>=0;
+            int from=-1;
+            if(returning)from=lease;
+            else if(choice!=0 && (danger || !yieldedSafe)){
+                if(!danger)clearLease(); // configured safe items supersede original-return ownership
+                var item=switch(choice){case 1->Items.GOLDEN_APPLE;case 2->Items.ENCHANTED_GOLDEN_APPLE;case 3->Items.END_CRYSTAL;case 4->Items.SHIELD;default->Items.TOTEM_OF_UNDYING;};
+                // Only the weapon override has regular-apple fallback; an explicitly
+                // chosen enchanted apple stays exact if none is available.
+                if(choice==2 && swordGapple.value() && weapon && !offhand.is(item) && source(item)<0)item=Items.GOLDEN_APPLE;
+                if(!offhand.is(item))from=source(item);
+            }
+            if(from<0){interruptPolicy();return;}
+            var action=new InventoryRules.Swap(from,40);var src=inventory.getItem(from).copy();var dst=offhand.copy();
+            if(!sameStack(src,pendingFrom) || !sameStack(dst,pendingTo)){interruptPolicy();pendingFrom=src.copy();pendingTo=dst.copy();}
+            if(!delay.ready(action,returning?Math.max(1,returnDelay.value()):wait.value()))return;
+            if(!swap(action,src,dst))return;
+            if(returning){clearLease();yieldedSafe=false;}
+            else if(danger && restore.value() && preferred.value()==0){lease=from;leaseSelected=inventory.getSelectedSlot();original=dst.copy();leasedTotem=src.copy();}
+            interruptPolicy();
+        }
         public void onTick(){
-            if(sequence.options().mode.value()!=0){delay.reset();sequence.tick(mc,true);return;}
+            if(sequence.options().mode.value()!=0){leavePolicy();delay.reset();sequence.tick(mc,true);return;}
             sequence.tick(mc,false);
+            if(policy.value()!=0){policyTick();return;}
+            leavePolicy();
             InventoryRules.Swap action=null;
             if(allowed()){
                 var offhand=mc.player.getOffhandItem();

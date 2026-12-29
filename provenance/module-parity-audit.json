@@ -48,7 +48,7 @@
     {
       "id": "auto-totem",
       "status": "expanded-selected-scope-validated",
-      "scope": "Expansion35b1c1d/run52334095490 passes selected dual-target game/native checks. Exact included behavior and remaining source gaps in current_expansion; NOT all-three complete.",
+      "scope": "Existing Legacy and Donut sequences retained. Six opt-in conservative-SWAP offhand policy areas implemented pending combined validation: Strict/health+absorption Smart, actual Elytra, missing armor, safe preferences, weapon apple, exact original return lease/delay/stale invalidation. No damage prediction/scheduler/direct-send/combat integration. provenance/offhand-policy-expansion.json; full donor parity false.",
       "all_three_clients_complete": false
     },
     {
@@ -506,6 +506,7 @@
     "zoom-auto-respawn": "provenance/zoom-respawn-expansion.json",
     "auto-tool": "provenance/auto-tool-expansion.json",
     "auto-tool-inventory": "provenance/auto-tool-inventory-expansion.json",
-    "auto-replenish": "provenance/replenish-expansion.json"
+    "auto-replenish": "provenance/replenish-expansion.json",
+    "auto-totem-offhand": "provenance/offhand-policy-expansion.json"
   }
 }

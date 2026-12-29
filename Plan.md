@@ -1,3 +1,18 @@
+# Active batch: six Auto Totem offhand-policy areas (2026-12-05)
+
+Existing partial ID only: Strict/inclusive health+absorption Smart, equipped/actual
+Elytra flight override, own missing-armor override, four safe preferred items,
+sword/axe enchanted/regular apple priority and exact original-offhand return lease
+with delayed recovery/manual/source/target/GUI/settings-ABA invalidation. All six
+implemented before combined tests. Legacy and Donut defaults unchanged; Donut
+sequence mode takes precedence. **54IDs /36HUD /302 additive keys /31mixins/cap374.**
+Eight new explicit-only fields;19 native controls; no new production classfiles.
+No damage prediction, silent hotbar, scheduler/direct-send/absent combat integration.
+Local248 source contracts PASS. JVM/both targets/native/world PENDING; no acceptance
+claim from unexecuted fixtures. Affected/transitive CI only, skipped jobs not fresh
+proof. [Behavior/limits](unknown-nova/OFFHAND-PARITY.md),
+[provenance](provenance/offhand-policy-expansion.json). All-module completeness false.
+
 # Active batch: six Auto Replenish areas (2026-12-05)
 
 Existing partial module only; no new IDs/HUD/mixins. Implemented all six areas

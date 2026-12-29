@@ -2769,6 +2769,7 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 check(attempts()==before,"named reserve cannot replace plain hotbar stack");
                 testReplenishModes();
                 stage="replenish-six-area-union";new WorldInventorySmokeReplenish(context,world,nova,this::check).run();
+                stage="totem-six-area-offhand-policies";new WorldInventorySmokeOffhand(context,world,nova,this::check).run();
                 stage="gui-and-held-use-input-gates";
                 fixture(false,false,false,false,false);before=attempts();
                 context.setScreen(()->new NovaScreen(nova.registry(),nova.timerFeature()));enable("auto-totem");context.waitTicks(12);

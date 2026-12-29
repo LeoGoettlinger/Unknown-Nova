@@ -42,6 +42,25 @@ public final class InventoryRules {
         if(includeHotbar) for(int i=0;i<9;i++) if(i!=selected && matches[i]) return i;
         return -1;
     }
+    /** Opt-in Strict/Smart offhand policies. Legacy remains in the adapter.
+     * Received own physiology only, never a damage/explosion prediction.
+     */
+    public static boolean wantsTotem(int policy,double health,double absorption,double threshold,
+                                     boolean elytraOverride,boolean flyingWithElytra,
+                                     boolean armorOverride,boolean missingArmor){
+        if(policy<1 || policy>2 || !Double.isFinite(health) || health<0
+            || !Double.isFinite(absorption) || absorption<0 || !Double.isFinite(threshold)
+            || threshold<0 || threshold>36)throw new IllegalArgumentException("Totem policy snapshot");
+        return policy==1 || health+absorption<=threshold || elytraOverride && flyingWithElytra
+            || armorOverride && missingArmor;
+    }
+    /**0 unchanged,1 golden apple,2 enchanted apple,3 crystal,4 shield,5 totem.
+     * Danger always wins; sword/axe override precedes the safe preferred item.
+     */
+    public static int offhandChoice(boolean danger,int preferred,boolean swordGapple,boolean weapon){
+        if(preferred<0 || preferred>4)throw new IllegalArgumentException("Preferred offhand");
+        return danger?5:swordGapple && weapon?2:preferred;
+    }
     /** Only replace a still-present, stackable low stack with a strictly larger compatible reserve.
      * Reserve must exceed the threshold too: prevents repetitive tiny refill swaps.
      */

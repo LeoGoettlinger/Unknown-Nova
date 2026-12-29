@@ -81,6 +81,22 @@ public final class InventoryContracts {
         check(!clock.ready(request,100,40,40,bound->0));check(!clock.ready(request,139,40,40,bound->0));check(clock.ready(request,140,40,40,bound->0));
         clock.reset();check(clock.ready(request,140,0,0,bound->0));
         clock.reset();check(!clock.ready(request,200,40,40,bound->0));clock.reset();check(!clock.ready(request,239,40,40,bound->0));check(!clock.ready(request,240,40,40,bound->0));check(clock.ready(request,279,40,40,bound->0));
+        // Offhand Smart/Strict is a policy, not explosion/fall/server safety prediction.
+        for(int policy=1;policy<=2;policy++)for(int hp=0;hp<=40;hp++)for(int absorb=0;absorb<=12;absorb++)
+            for(int threshold=0;threshold<=36;threshold++)for(int flags=0;flags<16;flags++){
+                boolean e=(flags&1)!=0,f=(flags&2)!=0,a=(flags&4)!=0,m=(flags&8)!=0;
+                check(InventoryRules.wantsTotem(policy,hp,absorb,threshold,e,f,a,m)==(policy==1 || hp+absorb<=threshold || e&&f || a&&m));
+            }
+        check(InventoryRules.wantsTotem(2,9.5,.5,10,false,false,false,false));
+        check(!InventoryRules.wantsTotem(2,9.5,.5001,10,false,false,false,false));
+        for(double invalid:new double[]{Double.NaN,Double.POSITIVE_INFINITY,-1}){
+            invalid(()->InventoryRules.wantsTotem(2,invalid,0,10,false,false,false,false));
+            invalid(()->InventoryRules.wantsTotem(2,20,invalid,10,false,false,false,false));
+            invalid(()->InventoryRules.wantsTotem(2,20,0,invalid,false,false,false,false));
+        }
+        invalid(()->InventoryRules.wantsTotem(0,20,0,10,false,false,false,false));invalid(()->InventoryRules.wantsTotem(3,20,0,10,false,false,false,false));
+        for(int preferred=0;preferred<=4;preferred++)for(boolean danger:new boolean[]{false,true})for(boolean gap:new boolean[]{false,true})for(boolean sword:new boolean[]{false,true})check(InventoryRules.offhandChoice(danger,preferred,gap,sword)==(danger?5:gap&&sword?2:preferred));
+        invalid(()->InventoryRules.offhandChoice(false,-1,false,false));invalid(()->InventoryRules.offhandChoice(false,5,false,false));
         var first=new InventoryRules.Swap(9,40);var second=new InventoryRules.Swap(10,0);var delay=new InventoryRules.Delay();
         check(!delay.ready(first,3));check(!delay.ready(first,3));check(delay.ready(first,3));
         check(!delay.ready(second,3));check(!delay.ready(null,3));check(!delay.ready(second,3));check(!delay.ready(second,3));check(delay.ready(second,3));

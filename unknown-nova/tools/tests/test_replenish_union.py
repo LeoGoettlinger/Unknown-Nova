@@ -7,7 +7,8 @@ class ReplenishUnion(unittest.TestCase):
     def test_integrity_identity_and_exact_settings(self):
         meta=json.loads((ROOT/'provenance/replenish-expansion.json').read_text())
         self.assertFalse(meta['all_three_clients_complete']);self.assertEqual(len(meta['six_feature_areas']),6)
-        for ref in meta['reference_files']+meta['implementation_files']:self.assertEqual(hashlib.sha256((ROOT/ref['path']).read_bytes()).hexdigest(),ref['sha256'])
+        current=json.loads((ROOT/meta['superseded_by']).read_text()) if meta.get('superseded_by') else meta
+        for ref in meta['reference_files']+current['implementation_files']:self.assertEqual(hashlib.sha256((ROOT/ref['path']).read_bytes()).hexdigest(),ref['sha256'])
         code=(JAVA/'InventoryModules.java').read_text();profile=(ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
         self.assertEqual(len(meta['new_profile_fields']),8)
         for key in meta['new_profile_fields']:self.assertIn('"'+key+'"',profile);self.assertIn('"'+key.rsplit('.',1)[1]+'"',code)

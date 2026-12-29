@@ -24,7 +24,7 @@ class AdventureContracts(unittest.TestCase):
         for id in IDS:self.assertIn(id,ids)
         profile=(CORE/'main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
         keys=re.findall(r'"(?:setting|favorite)\.[^"]+"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0])
-        self.assertEqual(len(keys),294);self.assertEqual(len(set(keys)),294)
+        self.assertEqual(len(keys),302);self.assertEqual(len(set(keys)),302)
         self.assertEqual(sum(any('"'+prefix+id+'.' in k or k=='"favorite.'+id+'"' for id in IDS for prefix in ['setting.']) for k in keys),31)
         self.assertIn('setting==null?"b:false":encode(setting.initialValue(),resourceKey(key))',profile)
         verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=374',verifier);self.assertIn("'portedModules':54",verifier)
