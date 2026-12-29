@@ -10,6 +10,14 @@ public final class VisualContracts {
         try{VisualRules.gamma(.5f,true,gamma);throw new AssertionError("Accepted invalid gamma");}
         catch(IllegalArgumentException expected){checks++;}
     }
+    private static void hudDetailSelectors(){
+        for(int mask=0;mask<64;mask++)for(int surface=0;surface<6;surface++)for(int context=0;context<8;context++){
+            boolean enabled=(context&1)!=0,world=(context&2)!=0,player=(context&4)!=0;
+            check(VisualRules.hideDetail(enabled,world,player,mask,surface)==(context==7 && (mask&(1<<surface))!=0));
+        }
+        for(int mask:new int[]{-1,64,Integer.MAX_VALUE})try{VisualRules.hideDetail(false,false,false,mask,0);throw new AssertionError("Accepted detail mask");}catch(IllegalArgumentException expected){checks++;}
+        for(int surface:new int[]{-1,6,Integer.MAX_VALUE})try{VisualRules.hideDetail(false,false,false,0,surface);throw new AssertionError("Accepted detail surface");}catch(IllegalArgumentException expected){checks++;}
+    }
     private static void outlineColors(){
         check(VisualRules.rgb(17,83,211)==0x1153d3);
         check(VisualRules.outlineHealth(10,20,true,0)==0xffff00);
@@ -35,7 +43,7 @@ public final class VisualContracts {
         for(Runnable bad:java.util.List.<Runnable>of(()->VisualRules.rgb(-1,0,0),()->VisualRules.rgb(0,256,0),()->VisualRules.outlineDistance(-1),()->VisualRules.outlineDistance(Double.NaN),()->VisualRules.meteorGradient(Double.POSITIVE_INFINITY),()->VisualRules.outlineCategory(6),()->VisualRules.outlinePriority(1,1,3,true,false,false,false,false,1,1,1,1)))try{bad.run();throw new AssertionError("Accepted invalid outline color");}catch(IllegalArgumentException expected){checks++;}
     }
     public static void main(String[] args){
-        outlineColors();
+        outlineColors();hudDetailSelectors();
         for(float vanilla:new float[]{0,.5f,1,4,2000}){
             check(VisualRules.gamma(vanilla,false,16)==vanilla);
             check(VisualRules.gamma(vanilla,true,16)==Math.max(vanilla,16));

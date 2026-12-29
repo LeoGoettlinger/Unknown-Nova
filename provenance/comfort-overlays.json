@@ -291,5 +291,6 @@
       "scope": "Controlled server fire ticks/real water and solid blocks/equipped pumpkin/powder snow with server frozen ticks/brief framed portal contact. Normal render counters, no forged state or successful direct helper substitutes. No physical input/GPU pixels/external server/full NoRender parity."
     }
   },
-  "implementation_commit": "c41cae37353a18ca257683d1cdbbbf5767230ba2"
+  "implementation_commit": "c41cae37353a18ca257683d1cdbbbf5767230ba2",
+  "superseded_by": "provenance/privacy-details.json"
 }

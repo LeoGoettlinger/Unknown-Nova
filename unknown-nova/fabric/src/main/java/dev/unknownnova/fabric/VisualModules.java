@@ -19,6 +19,17 @@ final class VisualModules {
     private final Brightness brightness = new Brightness();
     private final Privacy privacy = new Privacy();
     private static volatile VisualModules owner;
+    // Fixed scalar diagnostics at the six ordinary HUD methods, never retained render/player state.
+    private final long[] detailSuppressed=new long[6],detailDelegated=new long[6];
+    long detailSuppressed(int surface){return detailSuppressed[surface];}
+    long detailDelegated(int surface){return detailDelegated[surface];}
+    static boolean hideDetail(int surface){
+        var active=owner;if(active==null)return false;var mc=net.minecraft.client.Minecraft.getInstance();if(!mc.isSameThread())return false;
+        boolean world=mc.level!=null,player=mc.player!=null;
+        boolean result=VisualRules.hideDetail(active.privacy.enabled,world,player,active.privacy.detailMask,surface);
+        if(world && player){if(result)active.detailSuppressed[surface]++;else active.detailDelegated[surface]++;}
+        return result;
+    }
     private final long[] suppressed=new long[Surface.values().length],delegated=new long[Surface.values().length];
     long suppressed(Surface surface){return suppressed[surface.ordinal()];}long delegated(Surface surface){return delegated[surface.ordinal()];}
     private boolean hidden(Surface surface){boolean hide=privacy.hidden(surface);if(hide)suppressed[surface.ordinal()]++;else delegated[surface.ordinal()]++;return hide;}
@@ -109,15 +120,20 @@ final class VisualModules {
     }
     private static final class Privacy extends Base {
         private final Setting<Boolean> bar,board,tab,chat,boss,messages,nova;
+        private volatile int detailMask;
         private volatile boolean hideBar=true,hideBoard=true,hideTab=true,hideChat=true,hideBoss=true,hideMessages=true,hideNova=true;
         Privacy(){this(Setting.flag("hotbar","Hotbar + Itemname ausblenden",true),Setting.flag("sidebar","Scoreboard ausblenden",true),Setting.flag("player-list","Spielerliste ausblenden",true),
-            Setting.flag("chat","Chat-HUD ausblenden (Verlauf bleibt)",true),Setting.flag("boss-bars","Bossleisten ausblenden",true),Setting.flag("messages","Titel/Untertitel + Aktionsleiste aus",true),Setting.flag("nova-hud","Alle sechs Nova-HUDs ausblenden",true));}
-        Privacy(Setting<Boolean> bar,Setting<Boolean> board,Setting<Boolean> tab,Setting<Boolean> chat,Setting<Boolean> boss,Setting<Boolean> messages,Setting<Boolean> nova){
-            super("hud-privacy","HUD Privacy","Nur gewählte HUD-Darstellung aus. Kein NameProtect/Blur/Vollschutz: Hände, Welt-Namen, Inventar und geöffnete Screens bleiben sichtbar! Chatverlauf, Sound, Timer bleiben unverändert.",bar,board,tab,chat,boss,messages,nova);
-            this.bar=bar;this.board=board;this.tab=tab;this.chat=chat;this.boss=boss;this.messages=messages;this.nova=nova;
+            Setting.flag("chat","Chat-HUD ausblenden (Verlauf bleibt)",true),Setting.flag("boss-bars","Bossleisten ausblenden",true),Setting.flag("messages","Titel/Untertitel + Aktionsleiste aus",true),Setting.flag("nova-hud","Alle sechs Nova-HUDs ausblenden",true),
+            Setting.flag("crosshair","Meteor: Fadenkreuz ausblenden",false),Setting.flag("potion-icons","Meteor: Effekt-Symbole ausblenden",false),
+            Setting.flag("vignette","Meteor: Vignette ausblenden",false),Setting.flag("spyglass-overlay","Meteor: Fernglas-Rand ausblenden",false),
+            Setting.flag("titles-only","Meteor: nur Titel/Untertitel ausblenden",false),Setting.flag("held-item-name","Meteor: nur Itemname ausblenden",false));}
+        @SafeVarargs Privacy(Setting<Boolean>... options){
+            super("hud-privacy","HUD Privacy","Nur gewählte HUD-Darstellung aus. Kein NameProtect/Blur/Vollschutz: Hände, Welt-Namen, Inventar und geöffnete Screens bleiben sichtbar! Chatverlauf, Sound, Timer und Effekte bleiben unverändert. Sechs zusätzliche Meteor-Einzelfilter sind standardmäßig aus.",options);
+            this.bar=options[0];this.board=options[1];this.tab=options[2];this.chat=options[3];this.boss=options[4];this.messages=options[5];this.nova=options[6];
         }
         public void onEnable(ModuleScope scope){onTick();super.onEnable(scope);}
-        public void onTick(){hideBar=bar.value();hideBoard=board.value();hideTab=tab.value();hideChat=chat.value();hideBoss=boss.value();hideMessages=messages.value();hideNova=nova.value();}
+        public void onTick(){hideBar=bar.value();hideBoard=board.value();hideTab=tab.value();hideChat=chat.value();hideBoss=boss.value();hideMessages=messages.value();hideNova=nova.value();int mask=0;for(int i=0;i<6;i++)if(Boolean.TRUE.equals(definition().settings().get(i+7).value()))mask|=1<<i;detailMask=mask;}
+        public void onDisable(){super.onDisable();detailMask=0;}
         boolean hidden(Surface surface){return VisualRules.hide(enabled,switch(surface){case HOTBAR->hideBar;case SIDEBAR->hideBoard;case PLAYER_LIST->hideTab;case CHAT->hideChat;case BOSS_BARS->hideBoss;case MESSAGES->hideMessages;case NOVA->hideNova;});}
     }
 }

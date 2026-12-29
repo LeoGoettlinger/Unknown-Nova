@@ -5,6 +5,7 @@ import net.minecraft.world.entity.Entity;
 /** Narrow read-only mixin bridge, not a second module registry. */
 public final class NovaRendering {
     private NovaRendering() {}
+    public static boolean hideHudDetail(int surface){return VisualModules.hideDetail(surface);}
     public static boolean suppressOverlay(int surface){return ViewModules.suppressOverlay(surface);}
     public static boolean suppressOverlayTexture(net.minecraft.resources.Identifier texture){
         int surface=dev.unknownnova.core.features.combined.ViewRules.comfortTexture(texture==null?null:texture.toString());

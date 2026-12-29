@@ -327,5 +327,5 @@
   },
   "implementation_commit": "fbab9908eba4c6f5aa7ba647c71dd450dcd70ceb",
   "accepted_fixture_commit": "e19c298c6bd06e411eac567f133a16fdf3b08309",
-  "superseded_by": "provenance/comfort-overlays.json"
+  "superseded_by": "provenance/privacy-details.json"
 }

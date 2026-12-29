@@ -14,7 +14,7 @@ class FieldSessionContracts(unittest.TestCase):
         for token in ['.setDown(','.setItem(','.attack(','.useItem(','.send(','.setClipboard(','.getEntities(']:self.assertNotIn(token,s)
         data=json.loads((ROOT/'provenance/module-worklist.json').read_text());self.assertEqual(len(data['implemented_canonical_ids']),54)
         profile=(CORE/'main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text().split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]
-        keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',profile);self.assertEqual(len(keys),360);self.assertEqual(len(set(keys)),360)
+        keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',profile);self.assertEqual(len(keys),366);self.assertEqual(len(set(keys)),366)
         for id in IDS:self.assertIn('setting.'+id+'.session-summary',keys)
     def test_bounded_owner_thread_models_and_coherent_inventory(self):
         s=(CORE/'main/java/dev/unknownnova/core/features/combined/FieldSessions.java').read_text()

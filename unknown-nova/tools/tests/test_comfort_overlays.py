@@ -6,7 +6,8 @@ JAVA=ROOT/'unknown-nova/fabric/src/main/java/dev/unknownnova/fabric'
 class ComfortOverlays(unittest.TestCase):
     def test_pins_and_default_off_identity(self):
         d=json.loads((ROOT/'provenance/comfort-overlays.json').read_text());self.assertFalse(d['all_three_clients_complete']);self.assertEqual(len(d['six_feature_areas']),6);self.assertEqual(len(d['new_profile_fields']),6)
-        for r in d['reference_files']+d['implementation_files']:self.assertEqual(hashlib.sha256((ROOT/r['path']).read_bytes()).hexdigest(),r['sha256'])
+        current=json.loads((ROOT/d['superseded_by']).read_text()) if d.get('superseded_by') else d
+        for r in d['reference_files']+current['implementation_files']:self.assertEqual(hashlib.sha256((ROOT/r['path']).read_bytes()).hexdigest(),r['sha256'])
         s=(JAVA/'ViewModules.java').read_text();self.assertEqual(s.count('super("camera-comfort"'),1)
         profile=(ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
         for field in d['new_profile_fields']:

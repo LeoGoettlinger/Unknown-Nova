@@ -1,3 +1,17 @@
+# Active batch: six HUD Privacy details (2026-12-05)
+
+Existing hud-privacy only: crosshair, potion icons, vignette, spyglass overlay,
+independent title/subtitle and held-item-name suppression from Meteor NoRender.
+Original seven broad group true defaults retained; new six false; module off and
+unbound. World/local-player/client-thread exact delegation; no F1/options/effects/
+items/scoping/content writes, no anonymity. Same31required mixins/cap374,
+54IDs/36HUD/366additive/13actual controls. All six built before combined tests.
+Local263 source contracts/diffcheck PASS; JVM/native/world validation PENDING.
+Affected/transitive paths only,
+skips not fresh evidence. [Scope](unknown-nova/HUD-PRIVACY-DETAILS.md),
+[provenance](provenance/privacy-details.json). Full NoRender/donor/all-module
+parity false; names/screens/inventories/world labels remain exposed.
+
 # Accepted selected batch: six Camera Comfort overlays (2026-12-05)
 
 Extended existing camera-comfort with six independent Meteor NoRender features:

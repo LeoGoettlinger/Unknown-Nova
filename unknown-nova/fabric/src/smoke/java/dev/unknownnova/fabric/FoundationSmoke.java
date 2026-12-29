@@ -204,6 +204,24 @@ public final class FoundationSmoke implements ClientModInitializer {
         if(NovaRendering.fov(90)!=90 || NovaRendering.scrollZoom(1) || NovaRendering.scrollHotbarZoom(1) || NovaRendering.hideZoomHud() || NovaRendering.hideZoomHands() || NovaRendering.scopedZoom() || NovaRendering.zoomMouseScale()!=1 || NovaRendering.respawnScreen(null))throw new IllegalStateException("No-world zoom/respawn leaked");
         System.out.println("UNKNOWN_NOVA_ZOOM_RESPAWN_SCREEN_PASS: all15 Zoom and4 Respawn native controls at320x240, explicit13-key upgrade, no-world render/input gates and unchanged profile; synthetic controls, not physical input/pixel proof");
     }
+    private void testPrivacyDetailsNoWorld(net.minecraft.client.Minecraft client){
+        stage="six-hud-privacy-detail-native-controls";byte[] before=nova.profileFeatures().snapshot();
+        var d=modules.definitions().stream().filter(v->v.id().equals("hud-privacy")).findFirst().orElseThrow();if(d.settings().size()!=13)throw new IllegalStateException("Missing13 privacy controls");
+        for(var option:d.settings()){
+            var controls=ModuleSettingsScreen.reveal(workspace,modules,d,option.id(),null,null);client.gui.setScreen(controls);controls.resize(320,240);
+            var button=controls.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(v->v.getMessage().getString().startsWith(option.title()+": ")).findFirst().orElseThrow();
+            if(button.getX()<0||button.getY()<0||button.getX()+button.getWidth()>320||button.getY()+button.getHeight()>240)throw new IllegalStateException("Clipped privacy native control");
+            Object old=option.value();button.onPress(pointer(0,0,0));if(old.equals(option.value()))throw new IllegalStateException("Privacy toggle ignored");button.onPress(pointer(0,0,0));if(!old.equals(option.value()))throw new IllegalStateException("Privacy toggle not reversible");
+        }
+        var legacy=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(before));for(var option:d.settings().subList(7,13))legacy.remove("setting.hud-privacy."+option.id());String text=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(legacy),java.nio.charset.StandardCharsets.US_ASCII);
+        try{nova.profileFeatures().prepareImport(text);throw new IllegalStateException("Implicit privacy detail upgrade");}catch(IllegalArgumentException expected){}
+        var upgrade=nova.profileFeatures().prepareUpgrade(text);if(upgrade.additions().size()!=6 || upgrade.additions().stream().anyMatch(v->!v.encodedDefault().equals("b:false")))throw new IllegalStateException("Unsafe privacy detail upgrade default");
+        for(var option:d.settings().subList(7,13)){@SuppressWarnings("unchecked") var flag=(dev.unknownnova.core.Setting<Boolean>)option;flag.set(true);}
+        modules.enable("hud-privacy");modules.tick();for(int i=0;i<6;i++)if(NovaRendering.hideHudDetail(i)||nova.visualFeatures().detailSuppressed(i)!=0||nova.visualFeatures().detailDelegated(i)!=0)throw new IllegalStateException("No-world detail callback mutated counters");modules.disable("hud-privacy");
+        for(var option:d.settings().subList(7,13)){@SuppressWarnings("unchecked") var flag=(dev.unknownnova.core.Setting<Boolean>)option;flag.set(false);}
+        if(!java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("Privacy native controls mutated profile");
+        System.out.println("UNKNOWN_NOVA_PRIVACY_DETAIL_SCREEN_PASS: all13 actual controls at320x240, six default-off reversible detail switches, explicit6-key false-default upgrade and no-world exact delegation; synthetic input/software extraction, not physical/GPU/world proof");
+    }
     private void testComfortOverlaysNoWorld(net.minecraft.client.Minecraft client){
         stage="six-comfort-overlay-native-controls";byte[] before=nova.profileFeatures().snapshot();
         var d=modules.definitions().stream().filter(v->v.id().equals("camera-comfort")).findFirst().orElseThrow();if(d.settings().size()!=8)throw new IllegalStateException("Missing8 comfort controls");
@@ -1416,7 +1434,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                 }else if(phase==135||phase==136){
                     if(phase==135)testAimFlyNoWorld(client);String id=phase==135?"aim-assist":"fly";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
                 }else if(phase==137||phase==138){
-                    if(phase==137){testAutoToolNoWorld(client);testSprintNoWorld(client);testAmbienceNoWorld(client);testEntityEspNoWorld(client);testComfortOverlaysNoWorld(client);testZoomRespawnNoWorld(client);testExpandedParityNoWorld(client);testCombatNoWorld(client);}String id=phase==137?"anchor-macro":"triggerbot";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
+                    if(phase==137){testAutoToolNoWorld(client);testSprintNoWorld(client);testAmbienceNoWorld(client);testEntityEspNoWorld(client);testComfortOverlaysNoWorld(client);testPrivacyDetailsNoWorld(client);testZoomRespawnNoWorld(client);testExpandedParityNoWorld(client);testCombatNoWorld(client);}String id=phase==137?"anchor-macro":"triggerbot";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
                 }else{
                     if(soundHistoryLifetime!=null){nova.soundFeatures().clearHistory();setSetting("sound-detector","lifetime-seconds",soundHistoryLifetime);soundHistoryLifetime=null;}
                     nova.waypointFeatures().book().clear();

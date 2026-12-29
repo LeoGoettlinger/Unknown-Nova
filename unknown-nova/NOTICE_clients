@@ -192,3 +192,11 @@ Exact known vanilla texture matching replaces donor ordinal-only equipment alpha
 editing. No underlying blocks, effects, flags, equipment or saved options changed;
 no donor event/settings framework. See provenance/comfort-overlays.json and
 CAMERA-COMFORT-OVERLAYS.md. Not full NoRender/three-client parity.
+
+HUD Privacy detail continuation (2026-12-05):
+Meteor Development NoRender.java / HudMixin.java (GPLv3): crosshair, potion icons,
+vignette, spyglass overlay, title/subtitle and held-item-name suppression concepts
+adapted through the existing HUD Privacy identity and required Hud mixin. Donor
+false defaults retained, original seven broad group defaults unchanged. No donor
+settings/event/renderer framework, effects/item use/content/options deletion or
+identity protection. See provenance/privacy-details.json and HUD-PRIVACY-DETAILS.md.

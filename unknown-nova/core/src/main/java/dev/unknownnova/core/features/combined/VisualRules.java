@@ -20,6 +20,11 @@ public final class VisualRules {
         if(floor<0||floor>15||selectedLayer<0||selectedLayer>1)throw new IllegalArgumentException("Light floor");
         return enabled&&selectedLayer==layer?Math.max(original,floor):original;
     }
+    /** Additive HUD selectors; broad original group settings remain an independent outer gate. */
+    public static boolean hideDetail(boolean enabled,boolean world,boolean player,int mask,int surface){
+        if(mask<0||mask>63||surface<0||surface>5)throw new IllegalArgumentException("HUD detail selector");
+        return enabled && world && player && (mask&(1<<surface))!=0;
+    }
     public static boolean hide(boolean enabled, boolean selected) { return enabled && selected; }
     /** Bounded RGB only: Vanilla glow has no donor fill/line alpha or shader-width backend. */
     public static int rgb(int red,int green,int blue){

@@ -42,7 +42,7 @@
     {
       "id": "hud-privacy",
       "status": "partial-or-unreviewed-donor-parity",
-      "scope": "No complete mode/setting/integration audit against all three clients yet.",
+      "scope": "Original seven broad groups retained; six selected Meteor NoRender detail continuation implemented pending combined validation: independent crosshair/potion-icons/vignette/spyglass/title-subtitle/held-item-name selectors, all default false. Local world/player HUD only; no effect/content/item/scoping/F1/options changes or anonymity guarantee.13controls/6explicit-only profile fields; original broad groups remain outer gates. Full NoRender/all-three parity false; provenance/privacy-details.json",
       "all_three_clients_complete": false
     },
     {
@@ -511,6 +511,7 @@
     "time-ambience": "provenance/time-ambience-expansion.json",
     "freecam": "provenance/freecam-expansion.json",
     "entity-esp": "provenance/entity-esp-expansion.json",
-    "comfort-overlays": "provenance/comfort-overlays.json"
+    "comfort-overlays": "provenance/comfort-overlays.json",
+    "privacy-details": "provenance/privacy-details.json"
   }
 }
