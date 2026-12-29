@@ -1,3 +1,24 @@
+# Active batch: six Auto Replenish areas (2026-12-05)
+
+Existing partial module only; no new IDs/HUD/mixins. Implemented all six areas
+before combined testing: observed-empty offhand with Totem ownership, worn
+unstackable replacements/optional enchant matching with exact other components,
+protected main-first hotbar fallback without template ping-pong, bounded item
+exclusions/settings-ABA invalidation, largest/smallest-sufficient SWAP policy and
+threshold0 empty-only, stable exact-candidate ticks/monotonic milliseconds.
+**54 IDs /36 HUD cards /294 additive keys /31 required mixins; archive cap374.**
+Defaults retained; eight explicitly reviewed additive keys, canonical resource-ID
+profile encoding,13 actual native controls. Low-stack swaps still require a reserve
+above threshold; hotbar fallback only for empty targets and never selected source.
+Ten private count1 templates; no inventory item data persisted. No cursor merges,
+PICKUP/PICKUP_ALL, container scheduler/cleanup/chest integration, or natural
+consumption/break acceptance claim. All-module and full donor parity remain false.
+Local245 source contracts PASS; JVM/both builds/native/world acceptance PENDING.
+See [selected scope](unknown-nova/REPLENISH-PARITY.md) and
+[exact provenance](provenance/replenish-expansion.json). Affected/transitive CI only;
+skipped jobs are not fresh proof. Historical Sprint acceptance remains attached to
+its own recorded code and is not evidence for this expansion.
+
 # Current work: source-complete modules, not more HUD counters
 
 User correction: prioritize the full reference behavior/settings of actual modules.

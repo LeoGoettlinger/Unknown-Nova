@@ -27,6 +27,18 @@ public final class ProfileContracts {
             manager=new ProfileManager(registry,timers,favorites,new ProfileStore(root));
         }
     }
+    private static void replenishUpgrade(Path root)throws Exception{
+        var registry=new ModuleRegistry();var timers=new ProgressTimerModule();registry.register(timers);
+        var options=List.<Setting<?>>of(Setting.flag("empty-hotbar","Hotbar",false),Setting.flag("empty-offhand","Offhand",false),Setting.flag("unstackable","Single",false),Setting.flag("same-enchantments","Enchant",true),Setting.flag("search-hotbar","Reserve",false),new Setting<String>("excluded-items","IDs","",v->v.equals(dev.unknownnova.core.features.combined.ToolRules.cleanIds(v))),Setting.choice("reserve-order","Order",0,List.of("Largest","Smallest")),Setting.choice("timing-mode","Time",0,List.of("Ticks","Milliseconds")),Setting.integer("delay-millis","Delay",40,0,1000));
+        registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("auto-replenish","Replenish","Replenish",Category.PLAYER,options);}});
+        var manager=new ProfileManager(registry,timers,new RevisionSet<>(),new ProfileStore(root.resolve("refill")));var before=manager.snapshot();var defaults=ProfileCodec.decode(before);var keys=options.stream().skip(1).map(v->"setting.auto-replenish."+v.id()).toList();
+        for(int i=0;i<=keys.size();i++){
+            var old=new TreeMap<>(defaults);if(i==keys.size())keys.forEach(old::remove);else old.remove(keys.get(i));var text=new String(ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);
+            rejects(()->manager.prepareImport(text));var review=manager.prepareUpgrade(text);check(review.additions().size()==(i==keys.size()?8:1));for(var addition:review.additions())check(addition.encodedDefault().equals(defaults.get(addition.key())));check(Arrays.equals(before,manager.snapshot()));
+        }
+        for(String key:List.of("reserve-order","timing-mode","delay-millis"))for(String invalid:List.of("i:-1","i:1001","b:true")){var bad=new TreeMap<>(defaults);bad.put("setting.auto-replenish."+key,invalid);rejects(()->manager.apply(ProfileCodec.encode(bad)));check(Arrays.equals(before,manager.snapshot()));}
+        check(defaults.get("setting.auto-replenish.excluded-items").equals("r:-"));
+    }
     private static void sprintUpgrade(Path root)throws Exception{
         var registry=new ModuleRegistry();var timers=new ProgressTimerModule();registry.register(timers);
         var options=List.<Setting<?>>of(Setting.flag("omnidirectional","Omni",false),Setting.flag("avoid-water","Water",true),Setting.choice("sprint-model","Mode",0,List.of("Legacy","Strict","Rage","Legit","Omni")),Setting.flag("stationary","Stationary",false),Setting.flag("donor-water-stop","Water stop",true),Setting.flag("ignore-blindness","Blind",false),Setting.flag("ignore-hunger","Hunger",false),Setting.flag("ignore-collision","Collision",false),Setting.flag("stop-sneaking","Sneak",true),Setting.flag("stop-using-item","Use",true),Setting.flag("keep-sprint","Keep",false),Setting.flag("unsprint-on-hit","Hit",false));
@@ -478,7 +490,7 @@ public final class ProfileContracts {
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
-            totemFullbrightUpgrade(temp);combatUpgrade(temp);aimFlyUpgrade(temp);itemModuleUpgrade(temp);survivalModuleUpgrade(temp);autoToolUpgrade(temp);sprintUpgrade(temp);zoomRespawnUpgrade(temp);freecamUpgrade(temp);
+            totemFullbrightUpgrade(temp);combatUpgrade(temp);aimFlyUpgrade(temp);itemModuleUpgrade(temp);survivalModuleUpgrade(temp);autoToolUpgrade(temp);sprintUpgrade(temp);replenishUpgrade(temp);zoomRespawnUpgrade(temp);freecamUpgrade(temp);
             fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);utilityExtensionUpgrade(temp);passiveDisplayUpgrade(temp);adventureModuleUpgrade(temp);adventureToolUpgrade(temp);fieldModuleUpgrade(temp);fieldSessionUpgrade(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));

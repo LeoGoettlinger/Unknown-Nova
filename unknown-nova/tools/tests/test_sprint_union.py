@@ -6,7 +6,8 @@ JAVA=ROOT/'unknown-nova/fabric/src/main/java/dev/unknownnova/fabric'
 class SprintUnion(unittest.TestCase):
     def test_pinned_sources_and_settings_have_one_existing_identity(self):
         meta=json.loads((ROOT/'provenance/sprint-expansion.json').read_text());self.assertFalse(meta['all_three_clients_complete']);self.assertEqual(len(meta['new_profile_fields']),10)
-        for ref in meta['reference_files']+meta['implementation_files']:self.assertEqual(hashlib.sha256((ROOT/ref['path']).read_bytes()).hexdigest(),ref['sha256'])
+        current=json.loads((ROOT/meta['superseded_by']).read_text()) if meta.get('superseded_by') else meta
+        for ref in meta['reference_files']+current['implementation_files']:self.assertEqual(hashlib.sha256((ROOT/ref['path']).read_bytes()).hexdigest(),ref['sha256'])
         runtime=(JAVA/'SprintModule.java').read_text();profile=(ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
         for key in meta['new_profile_fields']:self.assertIn('"'+key+'"',profile);self.assertIn('"'+key.rsplit('.',1)[1]+'"',runtime)
         self.assertIn('registry.register(sprint);',(JAVA/'UtilityModules.java').read_text());self.assertIn('FeatureRules.sprint(',runtime)

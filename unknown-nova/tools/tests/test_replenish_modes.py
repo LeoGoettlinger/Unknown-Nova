@@ -10,13 +10,13 @@ class ReplenishModeContracts(unittest.TestCase):
         code=(JAVA/'InventoryModules.java').read_text()
         for key in ['empty-hotbar','offhand-stacks']:
             self.assertRegex(code,r'Setting\.flag\("'+key+r'","[^"]+",false\)')
-        for token in ['new ItemStack[9]','stack.copyWithCount(1)','java.util.Arrays.fill(templates,ItemStack.EMPTY)','context().retainTemplates(manualInventoryKey())','mc.options.keyDrop.isDown()','mc.options.keySwapOffhand.isDown()','if(skipSelected.value()','if(action==null && offhand.value())','new InventoryRules.Swap(from,40)','!stack.isEmpty())templates[slot]=stack.isStackable()']:
+        for token in ['new ItemStack[10]','stack.copyWithCount(1)','java.util.Arrays.fill(templates,ItemStack.EMPTY)','context().retainTemplates(manualInventoryKey())','mc.options.keyDrop.isDown()','mc.options.keySwapOffhand.isDown()','if(skipSelected.value()','if(action==null && (offhand.value() || emptyOffhand.value()))','new InventoryRules.Swap(from,40)','!stack.isEmpty())templates[slot]=!excluded(stack)']:
             self.assertIn(token,code)
         self.assertEqual(code.count('handleContainerInput('),1)
         self.assertLess(code.index('registry.register(totem=new AutoTotem())'),code.index('registry.register(replenish)'))
         for token in ['Files.','setSelectedSlot(','.setItem(','.setCarried(','ContainerInput.PICKUP','getServer()', 'sendCommand']:
             self.assertNotIn(token,code)
-        self.assertIn('public void onDisable(){forget();player=null;super.onDisable();}',code)
+        self.assertIn('public void onDisable(){forget();player=null;interrupt();super.onDisable();}',code)
 
     def test_exact_profile_upgrade_and_core_manual_context_policy(self):
         manager=(CORE/'profiles/ProfileManager.java').read_text()

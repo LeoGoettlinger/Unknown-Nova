@@ -761,6 +761,31 @@ public final class FoundationSmoke implements ClientModInitializer {
             if(found.size()==2)break;press(settings,">");
         }
         if(found.size()!=2 || !java.util.Arrays.equals(before,nova.profileFeatures().snapshot()) || modules.state("auto-replenish")!=ModuleRegistry.State.DISABLED || nova.inventoryFeatures().rememberedSlots()!=0)throw new IllegalStateException("Replenish paged modes inaccessible, default-on or created no-world templates");
+        var added=new java.util.HashSet<String>();
+        if(definition.settings().size()!=13)throw new IllegalStateException("Missing replenish controls");
+        try{
+            for(var option:definition.settings()){
+                var controls=ModuleSettingsScreen.reveal(workspace,modules,definition,option.id(),null,null);client.gui.setScreen(controls);controls.resize(320,240);Object old=option.value();
+                if(old instanceof Boolean || !option.choices().isEmpty()){
+                    var button=controls.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getMessage().getString().startsWith(option.title()+": ")).findFirst().orElseThrow();
+                    for(int n=0;n<(old instanceof Boolean?2:option.choices().size());n++)button.onPress(pointer(0,0,0));
+                }else{
+                    var field=controls.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).filter(f->f.getMessage().getString().equals(option.title())).findFirst().orElseThrow();
+                    var button=controls.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getY()==field.getY()&&b.getMessage().getString().equals("Setzen")).findFirst().orElseThrow();
+                    for(String bad:old instanceof String?List.of("stone","#minecraft:logs","minecraft:stone;kill"):List.of("NaN","-1","2000000")){field.setValue(bad);button.onPress(pointer(0,0,0));if(!old.equals(option.value()))throw new IllegalStateException("Invalid refill setting accepted");}
+                    String valid=old instanceof String?" minecraft:stone, minecraft:stone ":"0";
+                    field.setValue(valid);button.onPress(pointer(0,0,0));
+                    if(!(old instanceof String?"minecraft:stone":Integer.valueOf(0)).equals(option.value()))throw new IllegalStateException("Replenish native setter ignored");
+                    field.setValue(old.toString());button.onPress(pointer(0,0,0));
+                }
+                if(!old.equals(option.value()))throw new IllegalStateException("Replenish control did not restore");
+                if(!List.of("threshold","delay-ticks","skip-selected","empty-hotbar","offhand-stacks").contains(option.id()))added.add("setting.auto-replenish."+option.id());
+            }
+            var legacy=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(before));added.forEach(legacy::remove);String text=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(legacy),java.nio.charset.StandardCharsets.US_ASCII);
+            try{nova.profileFeatures().prepareImport(text);throw new IllegalStateException("Implicit replenish profile upgrade");}catch(IllegalArgumentException expected){}
+            if(added.size()!=8 || nova.profileFeatures().prepareUpgrade(text).additions().size()!=8)throw new IllegalStateException("Replenish upgrade fields");
+            System.out.println("UNKNOWN_NOVA_REPLENISH_UNION_SCREEN_PASS: all13 native controls at320x240, canonical exclusions/invalid input, zero bounds, reversible choices and explicit8-field upgrade; no world proof");
+        }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(before);}
         System.out.println("UNKNOWN_NOVA_REPLENISH_MODES_SCREEN_PASS: two default-off modes reached through native settings paging, toggle/restore and warning; no-world zero templates/actions, same registry and guarded SWAP path");
     }
     private void testBlockScannerSettings(net.minecraft.client.Minecraft client,dev.unknownnova.core.ModuleDefinition definition){

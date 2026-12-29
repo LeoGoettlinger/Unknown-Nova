@@ -57,6 +57,30 @@ public final class InventoryContracts {
         boolean[] exact=new boolean[36];int[] reserves=new int[36];exact[10]=exact[11]=true;reserves[10]=reserves[11]=64;
         check(InventoryRules.emptySource(64,8,exact,reserves)==10);exact[10]=false;check(InventoryRules.emptySource(64,8,exact,reserves)==11);
         invalid(()->InventoryRules.emptySource(64,0,exact,reserves));invalid(()->InventoryRules.emptySource(64,64,exact,reserves));
+        // New six-area refill union: all threshold/current/max/order combinations,
+        // deterministic main-first and tie behavior, empty-only hotbar fallback.
+        for(int max:new int[]{1,16,64})for(int threshold=0;threshold<=63;threshold++)
+            for(int current=0;current<=max;current++)for(boolean single:new boolean[]{false,true})
+                for(boolean hotbar:new boolean[]{false,true})for(int order=0;order<2;order++){
+                    boolean[] m=new boolean[36];int[] n=new int[36];
+                    m[2]=m[9]=m[10]=m[35]=true;n[2]=max;n[9]=Math.max(1,max/2);n[10]=n[35]=max;
+                    int minimum=max==1?0:current==0?threshold:Math.max(current,threshold);
+                    int expected=-1;
+                    if(current<=threshold && (max>1 || single && current==0)){
+                        for(int i=9;i<36;i++)if(m[i] && n[i]>minimum && (expected<0 || (order==0?n[i]>n[expected]:n[i]<n[expected])))expected=i;
+                    }
+                    check(InventoryRules.refillSource(current,max,threshold,single,hotbar,order,m,n)==expected);
+                    m[9]=m[10]=m[35]=false;
+                    check(InventoryRules.refillSource(current,max,threshold,single,hotbar,order,m,n)==(current==0 && hotbar && (max==1?single:max>threshold)?2:-1));
+                }
+        invalid(()->InventoryRules.refillSource(0,64,0,false,false,2,new boolean[36],new int[36]));
+        invalid(()->InventoryRules.refillSource(0,64,-1,false,false,0,new boolean[36],new int[36]));
+        invalid(()->InventoryRules.refillSource(65,64,8,false,false,0,new boolean[36],new int[36]));
+        var clock=new dev.unknownnova.core.features.combined.ToolInventoryRules.Gate();
+        var request=new InventoryRules.Swap(9,1);
+        check(!clock.ready(request,100,40,40,bound->0));check(!clock.ready(request,139,40,40,bound->0));check(clock.ready(request,140,40,40,bound->0));
+        clock.reset();check(clock.ready(request,140,0,0,bound->0));
+        clock.reset();check(!clock.ready(request,200,40,40,bound->0));clock.reset();check(!clock.ready(request,239,40,40,bound->0));check(!clock.ready(request,240,40,40,bound->0));check(clock.ready(request,279,40,40,bound->0));
         var first=new InventoryRules.Swap(9,40);var second=new InventoryRules.Swap(10,0);var delay=new InventoryRules.Delay();
         check(!delay.ready(first,3));check(!delay.ready(first,3));check(delay.ready(first,3));
         check(!delay.ready(second,3));check(!delay.ready(null,3));check(!delay.ready(second,3));check(!delay.ready(second,3));check(delay.ready(second,3));

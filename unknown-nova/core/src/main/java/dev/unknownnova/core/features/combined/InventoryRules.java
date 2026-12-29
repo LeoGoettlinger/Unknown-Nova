@@ -59,6 +59,27 @@ public final class InventoryRules {
     public static int emptySource(int templateMax,int threshold,boolean[] compatible,int[] counts){
         return replenishSource(1,templateMax,threshold,compatible,counts);
     }
+    /** Unified SWAP-only reserve policy. Main inventory always precedes optional hotbar.
+     * Hotbar fallback only fills an empty target: never shuffles two occupied slots.
+     * Selected, target and excluded sources are removed by the adapter before planning.
+     * Empty-only threshold zero still accepts a one-item reserve. Stable ascending ties.
+     */
+    public static int refillSource(int current,int max,int threshold,boolean unstackable,
+                                   boolean hotbar,int order,boolean[] matches,int[] counts){
+        if(matches.length!=36 || counts.length!=36 || current<0 || max<1 || current>max
+            || threshold<0 || threshold>63 || order<0 || order>1)throw new IllegalArgumentException("Refill snapshot");
+        if(current>threshold || max==1 && (!unstackable || current!=0))return -1;
+        int minimum=max==1?0:current==0?threshold:Math.max(current,threshold);
+        for(int pass=0;pass<(hotbar && current==0?2:1);pass++){
+            int best=-1;
+            for(int i=pass==0?9:0;i<(pass==0?36:9);i++){
+                if(!matches[i] || counts[i]<=minimum || counts[i]>max)continue;
+                if(best<0 || (order==0?counts[i]>counts[best]:counts[i]<counts[best]))best=i;
+            }
+            if(best>=0)return best;
+        }
+        return -1;
+    }
     /** Warm-up restarts on interruption or a changed source/target, no background countdown. */
     public static final class Delay {
         private Swap pending;

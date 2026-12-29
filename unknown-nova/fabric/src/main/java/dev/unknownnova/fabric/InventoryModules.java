@@ -114,58 +114,99 @@ final class InventoryModules {
         }
     }
     private final class Replenish extends Base {
-        private final Setting<Integer> threshold,wait;
-        private final Setting<Boolean> skipSelected,emptyHotbar,offhand;
-        private final ItemStack[] templates=new ItemStack[9];
+        private final Setting<Integer> threshold=Setting.integer("threshold","Restmenge (0 = nur leer)",8,0,63),
+            wait=Setting.integer("delay-ticks","Wartezeit in Ticks (0–100)",10,0,100),
+            order=Setting.choice("reserve-order","Reserve-Auswahl",0,List.of("Größte zuerst","Kleinste ausreichende zuerst")),
+            timing=Setting.choice("timing-mode","Zeitbasis",0,List.of("Ticks","Millisekunden")),
+            millis=Setting.integer("delay-millis","Stabile Wartezeit in ms",40,0,1000);
+        private final Setting<Boolean> skipSelected=Setting.flag("skip-selected","Aktiven Hotbar-Slot auslassen",true),
+            emptyHotbar=Setting.flag("empty-hotbar","Leere Hotbar aus RAM-Vorlage",false),
+            offhand=Setting.flag("offhand-stacks","Vorhandene Offhand-Stapel",false),
+            emptyOffhand=Setting.flag("empty-offhand","Leere Offhand aus RAM-Vorlage",false),
+            unstackable=Setting.flag("unstackable","Unstapelbare Gegenstände ersetzen",false),
+            sameEnchantments=Setting.flag("same-enchantments","Gleiche Verzauberungen verlangen",true),
+            searchHotbar=Setting.flag("search-hotbar","Hotbar-Reserve für leere Ziele",false);
+        private final Setting<String> excluded=new Setting<>("excluded-items","Ausgeschlossene Item-IDs (max.24)","",v->{try{return v.equals(dev.unknownnova.core.features.combined.ToolRules.cleanIds(v));}catch(IllegalArgumentException bad){return false;}});
+        private final ItemStack[] templates=new ItemStack[10]; // nine hotbar slots + offhand
+        private final dev.unknownnova.core.features.combined.ToolInventoryRules.Gate clock=new dev.unknownnova.core.features.combined.ToolInventoryRules.Gate();
+        private ItemStack pendingSource=ItemStack.EMPTY,pendingTarget=ItemStack.EMPTY;
+        private List<Long> revisions=List.of();
         private net.minecraft.client.player.LocalPlayer player;
-        Replenish(){this(Setting.integer("threshold","Restmenge (1–63)",8,1,63),Setting.integer("delay-ticks","Wartezeit in Ticks (1–100)",10,1,100),Setting.flag("skip-selected","Aktiven Hotbar-Slot auslassen",true),Setting.flag("empty-hotbar","Leere Hotbar aus RAM-Vorlage",false),Setting.flag("offhand-stacks","Vorhandene Offhand-Stapel",false));}
-        Replenish(Setting<Integer> threshold,Setting<Integer> wait,Setting<Boolean> skipSelected,Setting<Boolean> emptyHotbar,Setting<Boolean> offhand){
-            super("auto-replenish","Auto Replenish","Identische größere Reserven per SWAP; optional leere Hotbar aus beobachteter RAM-Vorlage und vorhandene Offhand-Stapel. Keine Merge-Klickfolgen, keine Ursachen-/Serverannahmen.",Category.PLAYER,threshold,wait,skipSelected,emptyHotbar,offhand);
-            this.threshold=threshold;this.wait=wait;this.skipSelected=skipSelected;this.emptyHotbar=emptyHotbar;this.offhand=offhand;forget();
+        Replenish(){
+            super("auto-replenish","Auto Replenish","Bewachte Vanilla-SWAPs, flüchtige Vorlagen für Hotbar/Offhand, optional unstapelbare Ersatzgegenstände, Filter, Hotbar-Reserve und stabile Tick-/ms-Wartezeit. Keine Cursor-Merges oder Container-Scheduler.",Category.PLAYER);
         }
+        // Settings are instance fields so their original defaults remain explicit and independently validated.
+        private final ModuleDefinition refillDefinition=new ModuleDefinition("auto-replenish","Auto Replenish","Bewachte Vanilla-SWAPs mit RAM-Vorlagen; keine Cursor-Merges oder Container-Scheduler.",Category.PLAYER,List.of(threshold,wait,skipSelected,emptyHotbar,offhand,emptyOffhand,unstackable,sameEnchantments,searchHotbar,excluded,order,timing,millis));
+        public ModuleDefinition definition(){return refillDefinition;}
         private void forget(){java.util.Arrays.fill(templates,ItemStack.EMPTY);}
-        int rememberedSlots(){int count=0;for(var stack:templates)if(!stack.isEmpty())count++;return count;}
-        public void onEnable(ModuleScope scope){super.onEnable(scope);forget();player=null;}
-        public void onDisable(){forget();player=null;super.onDisable();}
-        private int reserve(ItemStack template,int current){
-            if(template.isEmpty() || !template.isStackable())return -1;
+        private void interrupt(){delay.reset();clock.reset();pendingSource=pendingTarget=ItemStack.EMPTY;}
+        int rememberedSlots(){int count=0;for(var stack:templates)if(stack!=null && !stack.isEmpty())count++;return count;}
+        public void onEnable(ModuleScope scope){super.onEnable(scope);forget();interrupt();revisions=List.of();player=null;}
+        public void onDisable(){forget();player=null;interrupt();super.onDisable();}
+        private boolean excluded(ItemStack stack){return !stack.isEmpty() && dev.unknownnova.core.features.combined.ToolRules.member(excluded.value(),net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());}
+        private boolean replacement(ItemStack template,ItemStack source){
+            if(template.isEmpty() || source.isEmpty() || excluded(source))return false;
+            if(template.isStackable())return compatible(template,source);
+            if(!unstackable.value() || template.getItem()!=source.getItem() || source.isDamageableItem() && source.getDamageValue()>=source.getMaxDamage())return false;
+            // Wear may differ for a broken-tool replacement; names/custom data and all
+            // other components remain exact. Never weaken low-stack merge compatibility.
+            var a=template.copy();var b=source.copy();
+            if(a.isDamageableItem()){a.setDamageValue(0);b.setDamageValue(0);}
+            if(!sameEnchantments.value()){a.remove(net.minecraft.core.component.DataComponents.ENCHANTMENTS);b.remove(net.minecraft.core.component.DataComponents.ENCHANTMENTS);}
+            return compatible(a,b);
+        }
+        private int reserve(ItemStack template,int current,int destination){
+            if(template.isEmpty() || excluded(template))return -1;
             boolean[] matches=new boolean[36];int[] counts=new int[36];
-            for(int i=9;i<36;i++){var stack=mc.player.getInventory().getItem(i);matches[i]=compatible(template,stack);counts[i]=stack.getCount();}
-            return current==0?InventoryRules.emptySource(template.getMaxStackSize(),threshold.value(),matches,counts)
-                :InventoryRules.replenishSource(current,template.getMaxStackSize(),threshold.value(),matches,counts);
+            var inventory=mc.player.getInventory();
+            for(int i=0;i<36;i++){
+                if(i==destination || i<9 && (i==inventory.getSelectedSlot() || !searchHotbar.value()))continue;
+                var stack=inventory.getItem(i);matches[i]=replacement(template,stack);counts[i]=stack.getCount();
+            }
+            return InventoryRules.refillSource(current,template.getMaxStackSize(),threshold.value(),unstackable.value(),searchHotbar.value(),order.value(),matches,counts);
         }
         public void onTick(){
-            if(AnchorMacroModule.busy() || TotemSequence.busy() || ToolInventoryController.busy()){forget();delay.reset();return;}
-            if(player!=mc.player){forget();delay.reset();player=mc.player;}
-            if(!emptyHotbar.value() || !context().retainTemplates(manualInventoryKey()))forget();
-            else for(int slot=0;slot<9;slot++){
-                var stack=player.getInventory().getItem(slot);
-                // An observed nonstackable replacement cancels the old slot type too.
-                // Empty slots preserve only an already learned template, never infer one.
-                if(!stack.isEmpty())templates[slot]=stack.isStackable()?stack.copyWithCount(1):ItemStack.EMPTY;
+            if(AnchorMacroModule.busy() || TotemSequence.busy() || ToolInventoryController.busy()){forget();interrupt();return;}
+            var stamp=definition().settings().stream().map(Setting::revision).toList();
+            if(player!=mc.player || !stamp.equals(revisions)){forget();interrupt();player=mc.player;revisions=stamp;}
+            if(!context().retainTemplates(manualInventoryKey()))forget();
+            else for(int slot=0;slot<10;slot++){
+                boolean enabled=slot==9?emptyOffhand.value():emptyHotbar.value();
+                if(!enabled){templates[slot]=ItemStack.EMPTY;continue;}
+                var stack=slot==9?player.getOffhandItem():player.getInventory().getItem(slot);
+                if(!stack.isEmpty())templates[slot]=!excluded(stack) && (stack.isStackable() || unstackable.value())?stack.copyWithCount(1):ItemStack.EMPTY;
             }
             InventoryRules.Swap action=null;
             if(allowed()){
                 var inventory=mc.player.getInventory();
-                for(int target=0;target<9;target++){
-                    if(skipSelected.value() && target==inventory.getSelectedSlot())continue;
-                    var stack=inventory.getItem(target);
-                    var template=stack.isEmpty() && emptyHotbar.value()?templates[target]:stack;
-                    int from=reserve(template,stack.getCount());
-                    if(from>=0){action=new InventoryRules.Swap(from,target);break;}
+                for(int destination=0;destination<9;destination++){
+                    if(skipSelected.value() && destination==inventory.getSelectedSlot())continue;
+                    var stack=inventory.getItem(destination);
+                    var template=stack.isEmpty() && emptyHotbar.value()?templates[destination]:stack;
+                    int from=reserve(template,stack.getCount(),destination);
+                    if(from>=0){action=new InventoryRules.Swap(from,destination);break;}
                 }
-                // Hotbar first, then nonempty offhand; Auto Totem retains the first
-                // shared-budget opportunity. Never remember/refill an empty offhand.
-                if(action==null && offhand.value()){
-                    var stack=mc.player.getOffhandItem();int from=reserve(stack,stack.getCount());
+                if(action==null && (offhand.value() || emptyOffhand.value())){
+                    var stack=mc.player.getOffhandItem();
+                    // Auto Totem owns empty offhand even during its reaction delay.
+                    boolean locked=stack.isEmpty() && registry.state("auto-totem")==ModuleRegistry.State.ENABLED;
+                    var template=stack.isEmpty() && emptyOffhand.value()?templates[9]:offhand.value()?stack:ItemStack.EMPTY;
+                    int from=locked?-1:reserve(template,stack.getCount(),40);
                     if(from>=0)action=new InventoryRules.Swap(from,40);
                 }
             }
-            if(!delay.ready(action,wait.value()))return;
+            if(action==null){interrupt();return;}
             ItemStack source=mc.player.getInventory().getItem(action.source()).copy(),destination=target(action).copy();
-            // Keep a warmed-up request ready if the other module consumed this tick's budget.
-            // Next tick replans/revalidates; lifecycle faults still reset in onDisable.
-            if(swap(action,source,destination))delay.reset();
+            // Exact counts/components changing in either slot restart BOTH time bases.
+            if(!sameStack(source,pendingSource) || !sameStack(destination,pendingTarget)){interrupt();pendingSource=source.copy();pendingTarget=destination.copy();}
+            boolean ready=timing.value()==0?delay.ready(action,Math.max(1,wait.value()))
+                :clock.ready(action,System.nanoTime()/1_000_000,millis.value(),millis.value(),bound->0);
+            if(!ready)return;
+            if(swap(action,source,destination)){
+                // Moving a hotbar reserve relinquishes its former template to prevent ping-pong.
+                if(action.source()<9)templates[action.source()]=ItemStack.EMPTY;
+                interrupt();
+            }
         }
     }
 }

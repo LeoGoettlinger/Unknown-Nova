@@ -54,7 +54,7 @@
     {
       "id": "auto-replenish",
       "status": "partial-or-unreviewed-donor-parity",
-      "scope": "auto-replenish (component-exact low hotbar stacks, optional nonempty offhand and opt-in9-slot transient observed-empty hotbar refill; shared SWAP budget/guards, no merge/natural-consumption inference)",
+      "scope": "Selected six-area SWAP expansion implemented, pending combined validation: observed-empty offhand, exact-other-component unstackable/enchant replacement, protected empty-target hotbar fallback, exclusions/ABA invalidation, reserve order/threshold0 and stable milliseconds. No cursor merges or donor scheduler/cleanup/container integration. provenance/replenish-expansion.json",
       "all_three_clients_complete": false
     },
     {

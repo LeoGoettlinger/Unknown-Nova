@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "status": "implemented-pending-combined-validation",
+  "canonical_id": "auto-replenish",
+  "all_three_clients_complete": false,
+  "new_profile_fields": [
+    "setting.auto-replenish.empty-offhand",
+    "setting.auto-replenish.unstackable",
+    "setting.auto-replenish.same-enchantments",
+    "setting.auto-replenish.search-hotbar",
+    "setting.auto-replenish.excluded-items",
+    "setting.auto-replenish.reserve-order",
+    "setting.auto-replenish.timing-mode",
+    "setting.auto-replenish.delay-millis"
+  ],
+  "additive_keys": 294,
+  "required_mixins": 31,
+  "archive_cap": 374,
+  "six_feature_areas": [
+    "observed-empty offhand and Totem ownership",
+    "unstackable worn replacement with optional enchant matching and exact other components",
+    "main-first protected empty-target hotbar fallback without template ping-pong",
+    "canonical bounded item exclusions and revision/ABA invalidation",
+    "largest/smallest sufficient SWAP reserve policy and threshold0 empty-only",
+    "stable exact-candidate ticks or monotonic milliseconds including zero"
+  ],
+  "reference_files": [
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/AutoReplenish.java",
+      "sha256": "068e45d7191b2c443b71f7bb25ebf5859280e8adb75e145c28f5f33129049388"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleReplenish.kt",
+      "sha256": "793379e27595c0fe828d35a7c1f2ff1cb5c0979a37bfd9271f14fb85226b95a0"
+    }
+  ],
+  "implementation_files": [
+    {
+      "path": ".github/workflows/build.yml",
+      "sha256": "c6fd3021187fa15f4b2e3f204bafe7a8903689731ba2be9a59b888a3fd6de025"
+    },
+    {
+      "path": "launcher/tools/build-release.py",
+      "sha256": "2d3f5cb8e4e59892c296b40273e8b5af83b0e43fe860712cf50e1abdd28c4252"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/InventoryRules.java",
+      "sha256": "47a650b03f9cf5a2c8e8fd7317ff74f784af19f6ceea902d27027debd2ba1f55"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/SprintRules.java",
+      "sha256": "4f1747cc25aaa7f242a3d439b032134e42ddc3d6c1b6760e224ddedc1e4ed9e0"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/ToolInventoryRules.java",
+      "sha256": "724807862ff785201ee558064ae2d98fa4a1bf074e0fda94ddc0c0da85f1395a"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java",
+      "sha256": "a18131f113ebe33e40f33655934e6e6e6f66bdc60abdb87a30dc89855de14d58"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/CombinedContracts.java",
+      "sha256": "e76b0ba8b2bcad690d98dfcbce176ded9b0be52f266ee80a84a7312a26474e59"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/InventoryContracts.java",
+      "sha256": "bff60f98a93f1bf746c179b03ffc66a4c75093bb0ee597bffdeaf67110b00412"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/ProfileContracts.java",
+      "sha256": "5b4e842661be82b291c8e15097ffa5ba137ea9d83c00a6a37b6c90a98495ebbd"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/InventoryModules.java",
+      "sha256": "a8a910fcb724285ef02a98923c0da9b5871b8462129fdf205683eb3b13aab228"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/NovaClient.java",
+      "sha256": "872321ea6e9c7c2aa7b50143430cf2bdde40bc18dcc575e2415c40444b0ea34c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/SprintModule.java",
+      "sha256": "f2fc1bcbee666fa8b357094664fee6a05c6d7f40b9c3beb905a73b2e2f943a6c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/ToolBedTracker.java",
+      "sha256": "3ef48733689a7ea2dad1f241747b7bb1f6a4106245d8dd1096183dec7018ab2b"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/ToolInventoryController.java",
+      "sha256": "a3dad00cc0adc1cb50ec921cc9da13ce7c219a761a271c3cf35875af08ce2836"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/UtilityModules.java",
+      "sha256": "511d7409d4f02ec5933483f2cdc949948945ad602d82d3b7be95fd486f8d53ca"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintActionMixin.java",
+      "sha256": "93e2bf65f706a20dea1497cc971db30603eec931d836471fe5d5091172e4fa4c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintAttackMixin.java",
+      "sha256": "8490a257b1c119cbdd85381f1617ea7a46387c9f714e33954f6c5cbb5635490d"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintJumpMixin.java",
+      "sha256": "6f3e46f927da53a745313da62bfbef49fcd7b69c593ee16be6caedaacbcfbc16"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintMovementMixin.java",
+      "sha256": "904c32e3f7a6d943c16dc4809982713aefda2e45031b12f046d5314c073b2af7"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/resources/nova-client.mixins.json",
+      "sha256": "b6213abe7eee1f1be4d6bc9b6ca134c59c53f4b40c0f3ff1b604632a824196ac"
+    },
+    {
+      "path": "unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java",
+      "sha256": "6b829ce0d59ee8a3a98f2b28fe5f603a2b3065552080a9937d8fd86bc19c2982"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java",
+      "sha256": "83ad9d6a466d8f16d0ff9dddabd4759bfd64e49a004fe2aebf9bf8e7b77b236a"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeReplenish.java",
+      "sha256": "e3c4301c1c7c7370706590943ee10dad989bf1898bf1d50363f20a2435c16738"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeSprint.java",
+      "sha256": "ef064616b0f868832e7fee4c48dd94253cc51dd1d1238e4e0854e4af4972a6ea"
+    },
+    {
+      "path": "unknown-nova/tools/verify-foundation.py",
+      "sha256": "cfff305cdc98cac733419c6b3539b97094209fa1fcd6d6269283eadc9c3632d4"
+    }
+  ],
+  "limits": [
+    "No cursor merges/PICKUP/PICKUP_ALL; guarded vanilla SWAP only",
+    "No container inventory scheduler/cleanup integration or chest support",
+    "Hotbar fallback restricted to empty targets; selected source always protected",
+    "Unstackable match ignores wear and optionally enchantments only; all other components exact",
+    "Template learning observes presence then emptiness, not the cause; controlled fixture emptying is not natural consumption/break proof",
+    "All modules remain incomplete; historical Sprint evidence applies to its recorded code, not fresh proof for this expansion"
+  ],
+  "evidence": {
+    "local": "245 source contracts PASS; git diff --check PASS; no local Java toolchain; JVM/native/world pending CI",
+    "ci": "pending"
+  }
+}
