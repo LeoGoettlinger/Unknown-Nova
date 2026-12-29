@@ -21,7 +21,7 @@ class FieldContracts(unittest.TestCase):
         self.assertEqual(len(ids),54);self.assertEqual(len(set(ids)),54)
         for id in IDS:self.assertIn(id,ids)
         profile=(CORE/'main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
-        keys=re.findall(r'"((?:setting|favorite)\.[^"]+)"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),321);self.assertEqual(len(set(keys)),321)
+        keys=re.findall(r'"((?:setting|favorite)\.[^"]+)"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),329);self.assertEqual(len(set(keys)),329)
         self.assertEqual(sum(any(k=='favorite.'+id or k.startswith('setting.'+id+'.') for id in IDS) for k in keys),31)
         self.assertIn('setting==null?"b:false":encode(setting.initialValue(),resourceKey(key))',profile)
         self.assertIn('MAX_CARDS=36',(CORE/'main/java/dev/unknownnova/core/features/combined/HudLayoutTools.java').read_text())

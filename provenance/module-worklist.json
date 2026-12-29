@@ -716,5 +716,6 @@
   "auto_tool_inventory_expansion": "provenance/auto-tool-inventory-expansion.json",
   "replenish_expansion": "provenance/replenish-expansion.json",
   "offhand_policy_expansion": "provenance/offhand-policy-expansion.json",
-  "time_ambience_expansion": "provenance/time-ambience-expansion.json"
+  "time_ambience_expansion": "provenance/time-ambience-expansion.json",
+  "freecam_expansion": "provenance/freecam-expansion.json"
 }

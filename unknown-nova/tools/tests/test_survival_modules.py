@@ -19,7 +19,7 @@ class SurvivalModuleContracts(unittest.TestCase):
         for token in ['net.minecraft','Files.','Socket','System.']:self.assertNotIn(token,s)
         work=json.loads((ROOT/'provenance/module-worklist.json').read_text());self.assertEqual(len(set(work['implemented_canonical_ids'])),54)
         for id in IDS:self.assertIn(id,work['implemented_canonical_ids'])
-        p=(CORE/'main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text();keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',p.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),321);self.assertEqual(len(set(keys)),321)
+        p=(CORE/'main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text();keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',p.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),329);self.assertEqual(len(set(keys)),329)
         for id in IDS:
             for key in ['favorite.'+id,'setting.'+id+'.hud-x','setting.'+id+'.hud-y']:self.assertIn(key,keys)
         self.assertIn('MAX_CARDS=36',(CORE/'main/java/dev/unknownnova/core/features/combined/HudLayoutTools.java').read_text())

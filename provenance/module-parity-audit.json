@@ -300,7 +300,7 @@
     {
       "id": "freecam",
       "status": "pinned-donut-scope-validated",
-      "scope": "Pinned Donut checklist only; see per-batch provenance. Absent donor integrations and external/physical acceptance are not certified.",
+      "scope": "Six-area donor expansion implemented pending combined validation: Donut default retained; Meteor/LB horizontal models, bounded proportional session wheel speed, observed health-loss and X/Z/water/lava exits, optional hands and camera terrain/rebuild policies. Mandatory action/input isolation; no player/packet/ability/options writes. Missing full donor event/rotation/navigation/interactions/sneak/static-view integration; provenance/freecam-expansion.json",
       "all_three_clients_complete": false
     },
     {
@@ -508,6 +508,7 @@
     "auto-tool-inventory": "provenance/auto-tool-inventory-expansion.json",
     "auto-replenish": "provenance/replenish-expansion.json",
     "auto-totem-offhand": "provenance/offhand-policy-expansion.json",
-    "time-ambience": "provenance/time-ambience-expansion.json"
+    "time-ambience": "provenance/time-ambience-expansion.json",
+    "freecam": "provenance/freecam-expansion.json"
   }
 }

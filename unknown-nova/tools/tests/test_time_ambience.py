@@ -6,7 +6,8 @@ JAVA=ROOT/'unknown-nova/fabric/src/main/java/dev/unknownnova/fabric'
 class TimeAmbience(unittest.TestCase):
     def test_identity_settings_and_hashes(self):
         meta=json.loads((ROOT/'provenance/time-ambience-expansion.json').read_text());self.assertFalse(meta['all_three_clients_complete']);self.assertEqual(len(meta['six_feature_areas']),6);self.assertEqual(len(meta['new_profile_fields']),19)
-        for ref in meta['reference_files']+meta['implementation_files']:self.assertEqual(hashlib.sha256((ROOT/ref['path']).read_bytes()).hexdigest(),ref['sha256'])
+        current=json.loads((ROOT/meta['superseded_by']).read_text()) if meta.get('superseded_by') else meta
+        for ref in meta['reference_files']+current['implementation_files']:self.assertEqual(hashlib.sha256((ROOT/ref['path']).read_bytes()).hexdigest(),ref['sha256'])
         runtime=(JAVA/'TimeChangerModule.java').read_text();profile=(ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
         for key in meta['new_profile_fields']:self.assertIn('"'+key+'"',profile)
         for key in ['clock-mode','time-preset','absolute-time','sky-color','cloud-color','fog-color','skylight-color']:self.assertIn('"'+key+'"',runtime)

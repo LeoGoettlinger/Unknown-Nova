@@ -324,17 +324,29 @@ public final class FoundationSmoke implements ClientModInitializer {
         modules.enable("freecam");modules.tick();nova.freecamFeature().reconcile();
         if(modules.state("freecam")!=ModuleRegistry.State.DISABLED||FreecamModule.active()||nova.freecamFeature().ownsInput())throw new IllegalStateException("Freecam no-world enable not rejected/cleaned");
         var definition=modules.definitions().stream().filter(d->d.id().equals("freecam")).findFirst().orElseThrow();
+        if(definition.settings().size()!=10)throw new IllegalStateException("Missing ten Freecam controls");
+        var extra=new java.util.HashSet<String>();
         for(var option:definition.settings()){
             var controls=ModuleSettingsScreen.reveal(workspace,modules,definition,option.id(),null,null);client.gui.setScreen(controls);controls.resize(320,240);Object original=option.value();
-            var field=controls.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).filter(f->f.getMessage().getString().equals(option.title())).findFirst().orElseThrow();
-            var apply=controls.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getY()==field.getY()&&b.getMessage().getString().equals("Setzen")).findFirst().orElseThrow();
-            for(String invalid:List.of("0","11","NaN","Infinity")){field.setValue(invalid);apply.onPress(pointer(0,0,0));if(!option.value().equals(original))throw new IllegalStateException("Freecam invalid scalar accepted");}
-            field.setValue("5");apply.onPress(pointer(0,0,0));if(!option.value().equals(5d))throw new IllegalStateException("Freecam scalar UI ignored");field.setValue(original.toString());apply.onPress(pointer(0,0,0));
+            if(original instanceof Boolean || !option.choices().isEmpty()){
+                var button=controls.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getMessage().getString().startsWith(option.title()+": ")).findFirst().orElseThrow();
+                for(int i=0;i<(original instanceof Boolean?2:option.choices().size());i++){Object prior=option.value();button.onPress(pointer(0,0,0));if(prior.equals(option.value()))throw new IllegalStateException("Freecam choice/toggle ignored");}
+            }else{
+                var field=controls.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).filter(f->f.getMessage().getString().equals(option.title())).findFirst().orElseThrow();
+                var apply=controls.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getY()==field.getY()&&b.getMessage().getString().equals("Setzen")).findFirst().orElseThrow();
+                for(String invalid:List.of("-1","11","NaN","Infinity")){field.setValue(invalid);apply.onPress(pointer(0,0,0));if(!option.value().equals(original))throw new IllegalStateException("Freecam invalid scalar accepted");}
+                String valid=option.id().equals("scroll-sensitivity")?"2":"5";field.setValue(valid);apply.onPress(pointer(0,0,0));if(!option.value().equals(Double.valueOf(valid)))throw new IllegalStateException("Freecam scalar UI ignored");field.setValue(original.toString());apply.onPress(pointer(0,0,0));
+            }
+            if(!option.value().equals(original))throw new IllegalStateException("Freecam control did not restore");
+            if(!List.of("speed","boost").contains(option.id()))extra.add("setting.freecam."+option.id());
         }
+        var prior=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));extra.forEach(prior::remove);String text=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(prior),java.nio.charset.StandardCharsets.US_ASCII);
+        try{nova.profileFeatures().prepareImport(text);throw new IllegalStateException("Freecam implicit expansion upgrade");}catch(IllegalArgumentException expected){}
+        if(extra.size()!=8 || nova.profileFeatures().prepareUpgrade(text).additions().size()!=8 || FreecamModule.scroll(1) || nova.freecamFeature().sessionSpeed()!=0)throw new IllegalStateException("Freecam expansion upgrade/no-world isolation");
         var old=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));for(String key:List.of("favorite.freecam","setting.freecam.speed","setting.freecam.boost"))old.remove(key);
         String legacy=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);try{nova.profileFeatures().prepareImport(legacy);throw new IllegalStateException("Freecam implicit migration");}catch(IllegalArgumentException expected){}
         if(nova.profileFeatures().prepareUpgrade(legacy).additions().size()!=3||!java.util.Arrays.equals(initial,nova.profileFeatures().snapshot()))throw new IllegalStateException("Freecam explicit3-key upgrade mutated defaults");
-        System.out.println("UNKNOWN_NOVA_FREECAM_SCREEN_PASS: real module speed/boost controls and bounds, default-off/unbound, rejected no-world activation and input lease cleanup, strict loading plus explicit3-key upgrade; no substitute HUD card, no physical-input/world claim");
+        System.out.println("UNKNOWN_NOVA_FREECAM_SCREEN_PASS: all10 actual native controls at320x240, three movement models, reversible flags and numeric bounds, explicit8-field expansion upgrade plus original3-key upgrade, default-off/unbound, rejected no-world activation and input lease cleanup, strict loading plus explicit3-key upgrade; no substitute HUD card, no physical-input/world claim");
     }
     private void testSurvivalModulesNoWorld(net.minecraft.client.Minecraft client)throws Exception{
         stage="six-new-survival-modules-no-world";byte[] initial=nova.profileFeatures().snapshot();var old=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));

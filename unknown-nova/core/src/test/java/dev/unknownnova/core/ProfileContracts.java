@@ -102,6 +102,22 @@ public final class ProfileContracts {
         }
         for(String invalid:List.of("i:3","i:-1","d:1.0")){var old=new TreeMap<>(defaults);old.put("setting.zoom.zoom-model",invalid);rejects(()->manager.apply(ProfileCodec.encode(old)));check(Arrays.equals(before,manager.snapshot()));}
     }
+    private static void freecamExpansionUpgrade(Path root)throws Exception{
+        var registry=new ModuleRegistry();var timers=new ProgressTimerModule();registry.register(timers);
+        var options=List.<Setting<?>>of(Setting.choice("motion-model","Model",0,List.of("Donut","Meteor","LB")),Setting.decimal("scroll-sensitivity","Scroll",0,0,2),Setting.flag("exit-damage","Damage",false),Setting.flag("exit-move","Move",false),Setting.flag("exit-liquid","Liquid",false),Setting.flag("show-hands","Hands",false),Setting.flag("terrain-through-walls","Terrain",true),Setting.flag("reload-terrain","Reload",false));
+        registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("freecam","Freecam","Camera",Category.VISUAL,options);}});
+        var manager=new ProfileManager(registry,timers,new RevisionSet<>(),new ProfileStore(root.resolve("freecam-expansion")));var before=manager.snapshot();var defaults=ProfileCodec.decode(before);var keys=options.stream().map(v->"setting.freecam."+v.id()).toList();
+        for(int i=0;i<=keys.size();i++){
+            var old=new TreeMap<>(defaults);if(i==keys.size())keys.forEach(old::remove);else old.remove(keys.get(i));var text=new String(ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);
+            rejects(()->manager.prepareImport(text));var review=manager.prepareUpgrade(text);check(review.additions().size()==(i==keys.size()?8:1));for(var addition:review.additions())check(addition.encodedDefault().equals(defaults.get(addition.key())));check(Arrays.equals(before,manager.snapshot()));
+        }
+        for(String key:List.of("motion-model","scroll-sensitivity","exit-damage","exit-move","exit-liquid","show-hands","terrain-through-walls","reload-terrain"))for(String invalid:List.of("i:-1","i:3","d:NaN","d:3.0","b:1","i:0")){
+            var bad=new TreeMap<>(defaults);bad.put("setting.freecam."+key,invalid);if(key.equals("motion-model")&&invalid.equals("i:0"))continue;
+            rejects(()->manager.apply(ProfileCodec.encode(bad)));check(Arrays.equals(before,manager.snapshot()));
+        }
+        var donor=new TreeMap<>(defaults);donor.put("setting.freecam.motion-model","i:2");donor.put("setting.freecam.scroll-sensitivity","d:2.0");for(String key:keys)if(defaults.get(key).startsWith("b:"))donor.put(key,"b:true");manager.apply(ProfileCodec.encode(donor));check(registry.state("freecam")==ModuleRegistry.State.DISABLED && ProfileCodec.decode(manager.snapshot()).equals(donor));manager.apply(before);
+        var extra=new TreeMap<>(defaults);extra.put("setting.freecam.session-speed","d:1.25");rejects(()->manager.apply(ProfileCodec.encode(extra)));check(Arrays.equals(before,manager.snapshot()));
+    }
     private static void freecamUpgrade(Path root)throws Exception{
         var registry=new ModuleRegistry();var timers=new ProgressTimerModule();registry.register(timers);
         var speed=Setting.decimal("speed","Speed",1,.1,5);var boost=Setting.decimal("boost","Boost",3,1,10);
@@ -515,7 +531,7 @@ public final class ProfileContracts {
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
-            totemFullbrightUpgrade(temp);combatUpgrade(temp);aimFlyUpgrade(temp);itemModuleUpgrade(temp);survivalModuleUpgrade(temp);autoToolUpgrade(temp);sprintUpgrade(temp);replenishUpgrade(temp);offhandUpgrade(temp);ambienceUpgrade(temp);zoomRespawnUpgrade(temp);freecamUpgrade(temp);
+            totemFullbrightUpgrade(temp);combatUpgrade(temp);aimFlyUpgrade(temp);itemModuleUpgrade(temp);survivalModuleUpgrade(temp);autoToolUpgrade(temp);sprintUpgrade(temp);replenishUpgrade(temp);offhandUpgrade(temp);ambienceUpgrade(temp);freecamExpansionUpgrade(temp);zoomRespawnUpgrade(temp);freecamUpgrade(temp);
             fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);utilityExtensionUpgrade(temp);passiveDisplayUpgrade(temp);adventureModuleUpgrade(temp);adventureToolUpgrade(temp);fieldModuleUpgrade(temp);fieldSessionUpgrade(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));

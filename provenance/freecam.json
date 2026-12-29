@@ -299,5 +299,8 @@
       "result": "Diagnostic iteration: mapped javap confirmed ScreenEffectRenderer.submit root on both versions and distinct argument lists. Diagnostic Gradle output removed afterwards; known previous hook/fixture failures not claimed accepted."
     }
   ],
-  "corrections": "93d2673262ce728bb87f86614abad0b414102acc: per-version required body hook, actual ScreenEffectRenderer.submit gate (not unrelated HUD overlay), row-specific native scalar fixture, compare observed settled ability baseline rather than assumed flags. All game feature code at this exact validated SHA."
+  "corrections": "93d2673262ce728bb87f86614abad0b414102acc: per-version required body hook, actual ScreenEffectRenderer.submit gate (not unrelated HUD overlay), row-specific native scalar fixture, compare observed settled ability baseline rather than assumed flags. All game feature code at this exact validated SHA.",
+  "additional_expansions": [
+    "provenance/freecam-expansion.json"
+  ]
 }

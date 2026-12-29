@@ -1,3 +1,17 @@
+# Active batch: six Freecam donor areas (2026-12-05)
+
+Existing partial ID only: Donut/default preserved, Meteor/LiquidBounce horizontal
+models, proportional session wheel speed, observed health-loss exit, independent
+body-X/Z/water/lava guards, optional hands and loaded-terrain/cave-culling policy.
+All six implemented before combined tests. Ten native controls/eight explicit-only
+fields;54IDs/36HUD/329additive/31mixins/cap374. Mandatory input/action isolation;
+no body/ability/options/packet/inventory writes, no camera interactions/pathfinder.
+Local254 source contracts/diffcheck PASS. Hosted JVM/native/world validation PENDING; test only affected/transitive paths, skipped
+jobs are not fresh evidence. Tick observations are not full donor packet/event
+semantics; no GPU/physical/external-server/full donor parity claim.
+[Scope](unknown-nova/FREECAM-EXPANSION.md),
+[provenance](provenance/freecam-expansion.json).
+
 # Accepted batch: six Time Changer camera-ambience areas (2026-12-05)
 
 Existing partial ID only: exact six LB presets/NoChange, signed Meteor absolute

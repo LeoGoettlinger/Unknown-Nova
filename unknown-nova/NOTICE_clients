@@ -161,3 +161,13 @@ jump, local knockback and actual attack-action mixins adapt pinned Meteor Sprint
 Strict/Rage/Keep/Unsprint and LiquidBounce Legit/Omnidirectional/Ignore/StopOn
 subsets. No donor event bus/rotation manager/GUI movement framework is embedded.
 Exact source hashes and deliberate missing integrations: provenance/sprint-expansion.json.
+
+Freecam donor continuation (2026-12-05):
+Meteor Development Freecam.java (GPLv3) and CCBlueX ModuleFreeCam.kt
+(GPLv3-or-later) horizontal movement, proportional wheel speed, selected observed
+cancel guards, hands and loaded-terrain rebuild policies adapted into existing
+FreecamMotion/FreecamModule and required MouseHandler hook. Donut MIT defaults
+and mandatory input/action isolation retained. No donor event bus, pathfinder,
+rotation framework, camera-interaction or player/packet mutation is copied.
+Precise differences, fingerprints and evidence: provenance/freecam-expansion.json
+and FREECAM-EXPANSION.md. Full three-donor parity remains incomplete.

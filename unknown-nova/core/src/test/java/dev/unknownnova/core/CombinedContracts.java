@@ -110,8 +110,29 @@ public final class CombinedContracts {
         var origin=new FreecamMotion.Position(0,0,0);
         for(int yaw=-360;yaw<=360;yaw+=15)for(int pitch=-90;pitch<=90;pitch+=15)for(int forward=-1;forward<=1;forward++)for(int right=-1;right<=1;right++)for(int up=-1;up<=1;up++)for(boolean sprint:new boolean[]{false,true}){
             var p=FreecamMotion.move(origin,yaw,pitch,forward,right,up,1,3,sprint);double length=Math.sqrt(p.x()*p.x()+p.y()*p.y()+p.z()*p.z());check(length<1e-8||Math.abs(length-(sprint?3:1))<1e-8);
+            check(FreecamMotion.move(0,origin,yaw,pitch,forward,right,up,1,3,sprint).equals(p));
+            for(int model:new int[]{1,2}){
+                var horizontal=FreecamMotion.move(model,origin,yaw,pitch,forward,right,up,1,9,sprint);double step=model==1&&!sprint?.5:1;
+                check(Math.abs(horizontal.y()-up*step)<1e-8);
+                check(Math.abs(Math.hypot(horizontal.x(),horizontal.z())-(forward==0&&right==0?0:step))<1e-8);
+                check(horizontal.equals(FreecamMotion.move(model,origin,yaw,0,forward,right,up,1,1,sprint)));
+                double angle=Math.toRadians(yaw);check(Math.abs(horizontal.x()*-Math.sin(angle)+horizontal.z()*Math.cos(angle)-(forward==0?0:forward*step/Math.hypot(forward,right)))<1e-8);
+            }
             var mid=FreecamMotion.interpolate(origin,p,.5f);check(Math.abs(mid.x()*2-p.x())<1e-8 && Math.abs(mid.y()*2-p.y())<1e-8 && Math.abs(mid.z()*2-p.z())<1e-8);
         }
+        check(FreecamMotion.scroll(1,1,1)==1.25 && FreecamMotion.scroll(1,-1,1)==.75);
+        check(FreecamMotion.scroll(5,Double.MAX_VALUE,2)==5 && FreecamMotion.scroll(.1,-Double.MAX_VALUE,2)==.1);
+        for(double speed:new double[]{.1,.5,1,2,5})for(double wheel:new double[]{-100,-2,-.5,0,.5,2,100})for(double sensitivity:new double[]{0,.01,1,2}){
+            double changed=FreecamMotion.scroll(speed,wheel,sensitivity);check(Double.isFinite(changed)&&changed>=.1&&changed<=5);
+            check(sensitivity!=0||changed==speed);check(wheel!=0||changed==speed);
+        }
+        check(FreecamMotion.healthDropped(20,19) && !FreecamMotion.healthDropped(19,20) && !FreecamMotion.healthDropped(19,19) && !FreecamMotion.healthDropped(Float.NaN,19));
+        check(!FreecamMotion.bodyMoved(origin,new FreecamMotion.Position(0,100,0)) && FreecamMotion.bodyMoved(origin,new FreecamMotion.Position(.000001,0,0)) && FreecamMotion.bodyMoved(origin,new FreecamMotion.Position(0,0,-1)));
+        for(int model:new int[]{1,2}){
+            check(FreecamMotion.move(model,new FreecamMotion.Position(29999984,4096,29999984),-45,90,1,0,1,5,10,true).equals(new FreecamMotion.Position(29999984,4096,29999984)));
+            check(FreecamMotion.move(model,new FreecamMotion.Position(-29999984,-2048,-29999984),135,-90,1,0,-1,5,10,true).equals(new FreecamMotion.Position(-29999984,-2048,-29999984)));
+        }
+        for(Runnable bad:List.<Runnable>of(()->FreecamMotion.scroll(1,Double.NaN,1),()->FreecamMotion.scroll(0,1,1),()->FreecamMotion.scroll(1,1,3),()->FreecamMotion.move(3,origin,0,0,0,0,0,1,3,false),()->FreecamMotion.move(1,origin,0,0,Integer.MIN_VALUE,0,0,1,3,false),()->FreecamMotion.move(2,origin,0,Float.NaN,0,0,0,1,3,false),()->FreecamMotion.bodyMoved(null,origin)))try{bad.run();throw new AssertionError("Accepted invalid Freecam policy");}catch(IllegalArgumentException expected){checks++;}
         check(FreecamMotion.move(origin,0,0,0,0,0,1,3,false)==origin);
         check(FreecamMotion.move(new FreecamMotion.Position(29_999_984,4096,29_999_984),-45,-90,1,0,1,5,10,true).y()==4096);
         check(FreecamMotion.move(new FreecamMotion.Position(-29_999_984,-2048,-29_999_984),135,90,1,0,-1,5,10,true).y()==-2048);

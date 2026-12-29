@@ -249,5 +249,6 @@
       "distribution": "Skipped: not fresh distribution, signed release, physical input, GPU pixel/colorimetry or external-server proof"
     }
   },
-  "implementation_commit": "77a03d2db16739e6ffccd9bdeee44b3eb0d14f62"
+  "implementation_commit": "77a03d2db16739e6ffccd9bdeee44b3eb0d14f62",
+  "superseded_by": "provenance/freecam-expansion.json"
 }
