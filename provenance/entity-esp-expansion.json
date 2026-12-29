@@ -222,7 +222,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeEntityEsp.java",
-      "sha256": "cbb3b19f62de6abf7284df3cc99530d8db688dea603bae2be008e22743f86e48"
+      "sha256": "eddefb5e2d140acb7ba69430b4dc42e3405c417e6b917b04c87240b7aa65ef4f"
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeFreecam.java",
@@ -268,6 +268,11 @@
       "combined_assertions": 6369821,
       "visual_assertions": 65421,
       "profile_assertions": 3268
+    },
+    "world_fixture_repair": {
+      "run": 52597935347,
+      "commit": "aeb06be1c0b180259c33abbd48592cccea00159c",
+      "result": "native pass and world reached all six render/color/target cases, failed actual vehicle receipt: ride command requires single-target selector, @a changed to @a[limit=1]; not accepted full-world evidence"
     }
   }
 }
