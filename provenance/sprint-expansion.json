@@ -66,6 +66,28 @@
       "ci_policy_contracts": 62,
       "release_boundary_contracts": 28,
       "scope": "Python source/policy/release boundaries only, not JVM/game acceptance"
+    },
+    "initial_hosted_run": {
+      "run": 52505421141,
+      "commit": "adf2782",
+      "overall": "failed-world-fixture-compile",
+      "core": {
+        "job": 162437902096,
+        "CombinedContracts": 6059732,
+        "ProfileContracts": 2644
+      },
+      "builds": {
+        "26.2": {
+          "job": 162438407564,
+          "entries": 373
+        },
+        "26.3": {
+          "job": 162438407511,
+          "entries": 374
+        }
+      },
+      "distribution_both": "passed; jobs162438921998/162438922100",
+      "native_no_world": "passed both, world stage failed to compile removed Entity.getTags; not gameplay evidence"
     }
   },
   "implementation_files": [
@@ -115,7 +137,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/SprintModule.java",
-      "sha256": "36a31c000139d01e17bf7fe7ef6455041dab08a4276898a302e3f4c0d1ab981c"
+      "sha256": "f2fc1bcbee666fa8b357094664fee6a05c6d7f40b9c3beb905a73b2e2f943a6c"
     },
     {
       "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/ToolBedTracker.java",
@@ -159,7 +181,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeSprint.java",
-      "sha256": "0073a58b5df94e95c7ce5fda2322b32773be82de445c9a5ac4794e6608ae99d4"
+      "sha256": "380600bfc94c4ee95f7b3ec07e5d758a55ab7c1719884944eb89ec549d2f36e0"
     },
     {
       "path": "unknown-nova/tools/verify-foundation.py",

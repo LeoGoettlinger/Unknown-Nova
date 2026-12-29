@@ -29,7 +29,7 @@ public final class SprintModule implements ClientModule {
     public ModuleDefinition definition(){return definition;}
     SprintModule(){instance=this;}
     public void onEnable(ModuleScope scope){enabled=true;player=mc.player;}
-    private boolean context(){return enabled && player!=null && player==mc.player && mc.level!=null && mc.gameMode!=null && !FreecamModule.active() && !player.isPassenger() && player.isAlive() && !player.isSpectator() && !player.isFallFlying() && !player.getAbilities().flying && mc.gui.screen()==null && mc.isWindowActive() && !mc.isPaused();}
+    private boolean context(){return enabled && player!=null && player==mc.player && mc.level!=null && mc.gameMode!=null && !FreecamModule.active() && !player.isPassenger() && player.isAlive() && !player.isSleeping() && !player.isSpectator() && !player.isFallFlying() && !player.getAbilities().flying && mc.gui.screen()==null && mc.isWindowActive() && !mc.isPaused();}
     private boolean desired(){
         if(!context())return false;
         if(model.value()==0)return FeatureRules.sprint(player.zza,player.xxa,omni.value(),player.isInWater(),avoidWater.value(),player.horizontalCollision,player.isCrouching(),player.isUsingItem(),player.isPassenger(),player.getFoodData().getFoodLevel(),player.getAbilities().instabuild);
