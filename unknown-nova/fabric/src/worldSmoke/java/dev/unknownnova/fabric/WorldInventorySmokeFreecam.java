@@ -42,11 +42,13 @@ final class WorldInventorySmokeFreecam {
         int selected=context.computeOnClient(client->client.player.getInventory().getSelectedSlot());String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
         var basin=new java.util.LinkedHashMap<BlockPos,BlockState>();
         world.getServer().runOnServer(server->{for(int x=113;x<=115;x++)for(int y=210;y<=212;y++)for(int z=113;z<=115;z++){var p=new BlockPos(x,y,z);basin.put(p,server.overworld().getBlockState(p));}});
-        world.getServer().runCommand("gamemode creative @a");world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.getAbilities().flying=true;p.onUpdateAbilities();p.setDeltaMovement(Vec3.ZERO);p.getFoodData().setFoodLevel(0);});
-        context.waitFor(client->client.player.getAbilities().flying);
         try{
-            context.setScreen(()->null);context.runOnClient(client->{nova.registry().disable("freecam");for(var option:camera.definition().settings())option.reset();});tp(114.5,220,114.5);health(20);
-            context.waitFor(client->client.player.getAbilities().flying && client.gameMode.getPlayerMode()==net.minecraft.world.level.GameType.CREATIVE);
+            context.setScreen(()->null);context.runOnClient(client->{nova.registry().disable("freecam");for(var option:camera.definition().settings())option.reset();});
+            // Receive the game-mode transition and airborne teleport BEFORE the final flying grant.
+            // An early abilities=true observation can be superseded by the pending mode/ground state.
+            world.getServer().runCommand("gamemode creative @a");context.waitFor(client->client.gameMode.getPlayerMode()==net.minecraft.world.level.GameType.CREATIVE && client.player.getAbilities().mayfly);context.waitTicks(3);
+            tp(114.5,220,114.5);world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.getAbilities().flying=true;p.onUpdateAbilities();p.setDeltaMovement(Vec3.ZERO);p.getFoodData().setFoodLevel(0);});
+            context.waitFor(client->client.player.getAbilities().flying && client.gameMode.getPlayerMode()==net.minecraft.world.level.GameType.CREATIVE);health(20);
             // Teleport receipt is not a stationary baseline: inherited flying momentum can persist.
             // Establish this controlled fixture on BOTH sides before Freecam takes input.
             world.getServer().runOnServer(server->server.getPlayerList().getPlayers().getFirst().setDeltaMovement(Vec3.ZERO));
