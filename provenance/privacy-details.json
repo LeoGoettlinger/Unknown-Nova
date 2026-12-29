@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "implemented-pending-combined-validation",
+  "status": "selected-six-detail-continuation-validated-not-full-NoRender-parity",
   "canonical_id": "hud-privacy",
   "all_three_clients_complete": false,
   "six_feature_areas": [
@@ -245,8 +245,57 @@
     "Not full NoRender or all-three-donor parity; other particle/weather/fog/entity/glint/totem-animation/GUI features absent"
   ],
   "evidence": {
-    "local": "263 source contracts PASS; git diff --check PASS; local Java unavailable; hosted affected suites/build/native/world/distribution pending",
-    "ci": "pending",
+    "local": "263 source contracts PASS; git diff --check PASS; local Java unavailable",
+    "ci": {
+      "run": 52612912330,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52612912330",
+      "commit": "4e1ff6e16d8248fd59c97a437d8bc3bdb7a26913",
+      "result": "SUCCESS8 selected jobs; core/distribution skipped, not fresh PASS",
+      "impact": 162807496788,
+      "source": 162807583254,
+      "builds": {
+        "26.2": {
+          "job": 162807660447,
+          "entries": "373/374"
+        },
+        "26.3": {
+          "job": 162807660536,
+          "entries": "374/374"
+        }
+      },
+      "runtime": {
+        "26.2": {
+          "job": 162808370781,
+          "world_assertions": 2482
+        },
+        "26.3": {
+          "job": 162808370693,
+          "world_assertions": 2479
+        },
+        "result": "Both actual13controls320x240/6false-default explicit upgrade/no-world with all6on, preserved original7surfaces/128mask checks,140screens x30software frames and UNKNOWN_NOVA_PRIVACY_DETAIL_WORLD_PASS. All six ordinary methods with actual received content and synthetic Vanilla scope use; totals include transitive fixtures, not refreshed unrelated suite claims"
+      },
+      "launcher_world": {
+        "26.2": 162808370684,
+        "26.3": 162808370750,
+        "result": "Both real native DEBUG launcher install/production-client world, explicit descriptor fixture update and separate isolated updated-descriptor world restart steps PASS; Linux/software only, not signed/all-platform release evidence"
+      },
+      "core": {
+        "result": "Skipped final fixture-only run; exact unchanged core tree passed both affected suites in52610405548@1272273/job162799038301",
+        "tree": "3e46768ca91416ab99c53e9017815f90411b15f7",
+        "VisualContracts": 68499,
+        "ProfileContracts": 4164,
+        "scope": "Only two affected/transitive suites; not all core suites"
+      },
+      "distribution": {
+        "result": "Skipped fixture-only final run; unchanged production core/main/NOTICE passed both targets in52610405548@1272273",
+        "26.2": 162800074166,
+        "26.3": 162800074222,
+        "scope": "Distribution transaction/offline restart checks, not signed release"
+      },
+      "production_fabric_main_tree": "5e7d6a1526c1df15b2fc4a8649a2d55536010b6e",
+      "production_unchanged_from_implementation": true,
+      "fixture_corrections": "Original native fixture assumed7total settings; now exact13 plus original7 IDs/surfaces, preserving128masks. Launcher companion local saved-options name shadowed3 input lambdas; renamed savedOptions. Final cleanup preserves true finite expiry/infinity and deterministic Speed fixture. No production change or weakened callback/compatibility assertions."
+    },
     "initial_ci": {
       "run": 52610405548,
       "commit": "1272273e7e754cf0318a275273456437857021e5",
@@ -260,5 +309,7 @@
       }
     },
     "effect_cleanup_tightening": "Fixture deterministically replaces only saved Speed effect and restores aged original only if actually infinite or still positive-duration. A finite original expiring to duration -1 must not be resurrected as infinite. No production change or relaxed callback assertions."
-  }
+  },
+  "implementation_commit": "1272273e7e754cf0318a275273456437857021e5",
+  "accepted_fixture_commit": "4e1ff6e16d8248fd59c97a437d8bc3bdb7a26913"
 }

@@ -42,7 +42,7 @@
     {
       "id": "hud-privacy",
       "status": "partial-or-unreviewed-donor-parity",
-      "scope": "Original seven broad groups retained; six selected Meteor NoRender detail continuation implemented pending combined validation: independent crosshair/potion-icons/vignette/spyglass/title-subtitle/held-item-name selectors, all default false. Local world/player HUD only; no effect/content/item/scoping/F1/options changes or anonymity guarantee.13controls/6explicit-only profile fields; original broad groups remain outer gates. Full NoRender/all-three parity false; provenance/privacy-details.json",
+      "scope": "Original7 broad groups retained; six selected Meteor NoRender HUD details validated4e1ff6e/run52612912330 SUCCESS8: independent crosshair/effect-icons/vignette/spyglass/title-subtitle/held-item-name, all default false.13native controls/6explicit false defaults; original7surfaces/128masks and dual-target normal-render world/native install-update-isolated restart PASS. Actual received content/Vanilla synthetic scope use; no content/effect/item/scoping/F1/option writes. No NameProtect/Blur/screen/world-name/inventory coverage or anonymity; full NoRender/all-three parity false. provenance/privacy-details.json",
       "all_three_clients_complete": false
     },
     {

@@ -1,14 +1,24 @@
-# Active batch: six HUD Privacy details (2026-12-05)
+# Accepted selected batch: six HUD Privacy details (2026-12-05)
 
-Existing hud-privacy only: crosshair, potion icons, vignette, spyglass overlay,
-independent title/subtitle and held-item-name suppression from Meteor NoRender.
-Original seven broad group true defaults retained; new six false; module off and
-unbound. World/local-player/client-thread exact delegation; no F1/options/effects/
-items/scoping/content writes, no anonymity. Same31required mixins/cap374,
-54IDs/36HUD/366additive/13actual controls. All six built before combined tests.
-Local263 source contracts/diffcheck PASS; JVM/native/world validation PENDING.
-Affected/transitive paths only,
-skips not fresh evidence. [Scope](unknown-nova/HUD-PRIVACY-DETAILS.md),
+Existing hud-privacy only: independent Meteor NoRender crosshair, potion icons,
+vignette, spyglass overlay, title/subtitle-only and held-item-name-only selectors.
+Original seven broad true defaults retained; six new false, module off/unbound.
+World/player/client-thread exact delegation; no F1/options/effects/items/scoping/
+content writes or anonymity. Same31required mixins/cap374,54IDs/36HUD/366additive/
+13actual controls. All six completed before combined affected tests.
+
+Local263 source contracts/diffcheck PASS. Accepted4e1ff6e/run52612912330 SUCCESS8:
+both builds373/374,374/374; all13controls320x240/6false-default explicit upgrade,
+all-six-on no-world delegation, original7surfaces/all128masks,140screens x30frames;
+world2482/2479assertions with both new markers; both native install/world/update/
+isolated restart PASS. Core/distribution skipped, not fresh success. Unchanged
+core3e46768c passed Visual68,499/Profile4,164 in1272273/run52610405548/job162799038301;
+same production main/core/NOTICE passed both distribution targets in that initial
+overall-failed run. No unrelated JVM suite refresh claimed; totals include required
+transitive world fixtures. Fixture fixes retained exact original surface checks,
+resolved saved-options lambda shadowing and preserved finite-effect expiry; no
+production change or assertion waiver. Only affected/transitive paths.
+[Exact scope/evidence](unknown-nova/HUD-PRIVACY-DETAILS.md),
 [provenance](provenance/privacy-details.json). Full NoRender/donor/all-module
 parity false; names/screens/inventories/world labels remain exposed.
 
