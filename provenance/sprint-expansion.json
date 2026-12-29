@@ -88,6 +88,12 @@
       },
       "distribution_both": "passed; jobs162438921998/162438922100",
       "native_no_world": "passed both, world stage failed to compile removed Entity.getTags; not gameplay evidence"
+    },
+    "world_input_correction": {
+      "run": 52506759849,
+      "commit": "bafedda",
+      "observed": "both native worlds reached new Sprint stage; sideways jump assertion failed after stale stationary flag could satisfy wait before actual held-left movement fields updated",
+      "correction": "wait for actual xxa>.8, zza approximately0 and sprint before invoking unchanged real jump assertion; keep diagnostic vector/input/yaw/hook evidence"
     }
   },
   "implementation_files": [
@@ -181,7 +187,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeSprint.java",
-      "sha256": "380600bfc94c4ee95f7b3ec07e5d758a55ab7c1719884944eb89ec549d2f36e0"
+      "sha256": "4bd281758e4b40fd75246765d9c0a72ddfe85114d5c0884a145a765043e0dad9"
     },
     {
       "path": "unknown-nova/tools/verify-foundation.py",
