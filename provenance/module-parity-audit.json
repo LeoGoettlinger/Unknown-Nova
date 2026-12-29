@@ -299,8 +299,8 @@
     },
     {
       "id": "freecam",
-      "status": "pinned-donut-scope-validated",
-      "scope": "Six-area donor expansion implemented pending combined validation: Donut default retained; Meteor/LB horizontal models, bounded proportional session wheel speed, observed health-loss and X/Z/water/lava exits, optional hands and camera terrain/rebuild policies. Mandatory action/input isolation; no player/packet/ability/options writes. Missing full donor event/rotation/navigation/interactions/sneak/static-view integration; provenance/freecam-expansion.json",
+      "status": "expanded-selected-scope-validated",
+      "scope": "Six-area donor expansion accepted603c11a/run52583007631 (both builds/native/world+isolated restarts PASS;2313/2310 runtime world assertions,114 new selected assertions each; exact unchanged core6,369,749Combined/3,070Profile and distribution atf0d4ca3/run52577043376): Donut default retained; Meteor/LB horizontal models, bounded proportional session wheel speed, observed health-loss and X/Z/water/lava exits, optional hands and camera terrain/rebuild policies. Mandatory action/input isolation; no player/packet/ability/options writes. Missing full donor event/rotation/navigation/interactions/sneak/static-view integration; provenance/freecam-expansion.json",
       "all_three_clients_complete": false
     },
     {

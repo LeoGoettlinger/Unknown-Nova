@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "implemented-pending-combined-validation",
+  "status": "selected-six-area-scope-accepted-full-donor-parity-incomplete",
   "canonical_id": "freecam",
   "all_three_clients_complete": false,
   "six_feature_areas": [
@@ -190,8 +190,72 @@
     "All-module and full donor completeness remain false"
   ],
   "evidence": {
-    "local": "254 source contracts PASS; git diff --check PASS; local Java unavailable; combined hosted JVM/native/world/distribution pending",
-    "ci": "pending",
+    "local": "254 source contracts PASS; git diff --check PASS; no local Java toolchain; hosted affected JVM/native/world/distribution evidence below",
+    "ci": {
+      "run": 52583007631,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52583007631",
+      "commit": "603c11ab8b2435d6ebf3229df512d7da9ff1e8c6",
+      "conclusion": "SUCCESS, eight affected jobs; core and distribution skipped, not fresh evidence",
+      "impact_job": 162704536850,
+      "source_job": 162704616779,
+      "builds": {
+        "26.2": {
+          "job": 162704720152,
+          "archive_entries": 373,
+          "cap": 374,
+          "result": "PASS"
+        },
+        "26.3": {
+          "job": 162704720138,
+          "archive_entries": 374,
+          "cap": 374,
+          "result": "PASS"
+        }
+      },
+      "runtime": {
+        "26.2": {
+          "job": 162705336001,
+          "world_assertions": 2313,
+          "new_selected_assertions": 114,
+          "result": "PASS"
+        },
+        "26.3": {
+          "job": 162705336091,
+          "world_assertions": 2310,
+          "new_selected_assertions": 114,
+          "result": "PASS"
+        },
+        "shared": "all10 actual native Freecam controls at320x240, three models/reversible flags/numeric bounds/explicit8-field upgrade plus original3-key upgrade;140screens x30softwareframes; mandatory six-area helper including actual MouseHandler callback, normal-render hand/terrain counters, paired mesh invalidation, received health/XZ/water/lava and exact lease/option/inventory/profile cleanup"
+      },
+      "native": {
+        "26.2": {
+          "job": 162705335958,
+          "install_update_world": "PASS",
+          "separate_network_isolated_restart_world": "PASS"
+        },
+        "26.3": {
+          "job": 162705336036,
+          "install_update_world": "PASS",
+          "separate_network_isolated_restart_world": "PASS"
+        }
+      },
+      "core": {
+        "result": "Skipped fixture-only final run; exact unchanged core tree passed both affected suites at f0d4ca3/run52577043376/job162684062460",
+        "tree": "3055aa9599c38077c93e79705ee219822f26ed91",
+        "CombinedContracts": 6369749,
+        "ProfileContracts": 3070,
+        "scope": "two affected suites only, not all core suites"
+      },
+      "distribution": {
+        "result": "Skipped final fixture-only run; unchanged production main/core/NOTICE passed both distribution targets at f0d4ca3/run52577043376",
+        "26.2": 162685316048,
+        "26.3": 162685316086,
+        "scope": "installer transaction and probe/offline restart checks, not signed release/physical native-platform proof"
+      },
+      "production_fabric_main_tree": "1a7049f3417002d35b53e7dfaf58371f47ea2ceb",
+      "production_unchanged_from_implementation": true,
+      "fixture_corrections": "global profile cleanup refused unrelated active modules; restore only owned settings and preserve root failures. Stationary body test now verifies final received creative/airborne flight and two-sided zero momentum, then captured pre-activation client/server positions with stricter tolerance. No production change or weakened checks."
+    },
     "initial_ci": {
       "run": 52577043376,
       "commit": "f0d4ca39420b787fa57c63eb2cae0bc445e68222",
@@ -241,5 +305,7 @@
         "26.3": 162698520915
       }
     }
-  }
+  },
+  "implementation_commit": "f0d4ca39420b787fa57c63eb2cae0bc445e68222",
+  "accepted_fixture_commit": "603c11ab8b2435d6ebf3229df512d7da9ff1e8c6"
 }

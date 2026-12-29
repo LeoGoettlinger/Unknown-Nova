@@ -1,4 +1,4 @@
-# Active batch: six Freecam donor areas (2026-12-05)
+# Accepted batch: six Freecam donor areas (2026-12-05)
 
 Existing partial ID only: Donut/default preserved, Meteor/LiquidBounce horizontal
 models, proportional session wheel speed, observed health-loss exit, independent
@@ -6,8 +6,16 @@ body-X/Z/water/lava guards, optional hands and loaded-terrain/cave-culling polic
 All six implemented before combined tests. Ten native controls/eight explicit-only
 fields;54IDs/36HUD/329additive/31mixins/cap374. Mandatory input/action isolation;
 no body/ability/options/packet/inventory writes, no camera interactions/pathfinder.
-Local254 source contracts/diffcheck PASS. Hosted JVM/native/world validation PENDING; test only affected/transitive paths, skipped
-jobs are not fresh evidence. Tick observations are not full donor packet/event
+Local254 source contracts/diffcheck PASS. Selected603c11a/run52583007631 SUCCESS8:
+both builds373/374 and374/374;all10 native controls/8-field upgrade;
+140screens x30softwareframes;runtime2313/2310world assertions (114 new each);
+both native install/update and separate network-isolated restart worlds PASS.
+Core/distribution skipped there: exact unchanged3055aa95 core tree passed
+6,369,749Combined/3,070Profile atf0d4ca3/run52577043376/job162684062460;
+both distribution targets passed there too (162685316048/162685316086).
+Three retained fixture failures corrected owned-settings cleanup and final
+received creative/airborne stationary setup; no production change/assertion waiver.
+Test only affected/transitive paths; skipped jobs are not fresh evidence. Tick observations are not full donor packet/event
 semantics; no GPU/physical/external-server/full donor parity claim.
 [Scope](unknown-nova/FREECAM-EXPANSION.md),
 [provenance](provenance/freecam-expansion.json).

@@ -1,5 +1,9 @@
 # Freecam: actual module, full reference checklist
 
+Latest selected Meteor/LiquidBounce continuation: [FREECAM-EXPANSION.md](FREECAM-EXPANSION.md)
+and `provenance/freecam-expansion.json`. Evidence/counts below describe the historical
+pinned Donut implementation, not the current complete donor union.
+
 The user correction is accepted: **finish reference module features, not inflate
 module counts with adjacent HUDs**. This work targets the supplied Donut snapshot
 `dcbb34b`, not an unspecified union of every Meteor/LiquidBounce version. Those
