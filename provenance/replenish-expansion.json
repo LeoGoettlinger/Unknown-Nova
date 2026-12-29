@@ -125,7 +125,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeReplenish.java",
-      "sha256": "e3c4301c1c7c7370706590943ee10dad989bf1898bf1d50363f20a2435c16738"
+      "sha256": "0ea1a38492fcee47af9c535ecb1f1e5d93dfd69539ed7ef1cf1911685a4da6f0"
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeSprint.java",
@@ -146,6 +146,25 @@
   ],
   "evidence": {
     "local": "245 source contracts PASS; git diff --check PASS; no local Java toolchain; JVM/native/world pending CI",
-    "ci": "pending"
+    "ci": "pending",
+    "initial_ci": {
+      "run": 52533514410,
+      "commit": "7b3a080",
+      "conclusion": "failure",
+      "core": {
+        "job": 162532952470,
+        "CombinedContracts": 6059732,
+        "InventoryContracts": 112680,
+        "ProfileContracts": 2706,
+        "result": "PASS"
+      },
+      "builds": {
+        "26.2": 162533605301,
+        "26.3": 162533605433,
+        "result": "both PASS, archive373/374 and374/374"
+      },
+      "native_controls": "both runtime no-world PASS, all13 controls/explicit8-field upgrade",
+      "world": "all four jobs reached new ABA fixture then failed: authoritative server edit had no client receipt barrier, allowing legitimate relearning before observed empty; add actual client empty observation before filter ABA; not accepted"
+    }
   }
 }

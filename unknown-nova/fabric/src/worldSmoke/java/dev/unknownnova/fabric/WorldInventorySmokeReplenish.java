@@ -70,6 +70,10 @@ final class WorldInventorySmokeReplenish {
             // 4. Exclusions cover low targets AND remembered targets; settings ABA discards templates.
             base();set("empty-hotbar",true);set("excluded-items","minecraft:stone");server(p->{p.getInventory().setItem(1,new ItemStack(Items.STONE,4));p.getInventory().setItem(9,new ItemStack(Items.STONE,64));});context.waitFor(client->client.player.getInventory().getItem(1).getCount()==4);enable();start=attempts();context.waitTicks(6);empty(1);context.waitTicks(6);check.accept(attempts()==start,"excluded item neither refills low stack nor becomes empty template");
             base();set("empty-hotbar",true);set("delay-ticks",10);server(p->{p.getInventory().setItem(1,new ItemStack(Items.STONE,32));p.getInventory().setItem(9,new ItemStack(Items.STONE,64));});context.waitFor(client->client.player.getInventory().getItem(1).getCount()==32);enable();start=attempts();empty(1);
+            // runOnServer/broadcast is not a client receipt barrier. Do not clear
+            // templates while the old32 stack is still visible and can be relearned.
+            context.waitFor(client->client.player.getInventory().getItem(1).isEmpty());context.waitTicks(1);
+            check.accept(attempts()==start,"ABA fixture observes authoritative empty target during pending warm-up");
             context.runOnClient(client->{var d=nova.registry().definitions().stream().filter(v->v.id().equals("auto-replenish")).findFirst().orElseThrow();@SuppressWarnings("unchecked") var s=(Setting<String>)d.settings().stream().filter(v->v.id().equals("excluded-items")).findFirst().orElseThrow();s.set("minecraft:stone");s.set("");});context.waitTicks(15);check.accept(attempts()==start,"filter ABA invalidates observed-empty template and in-flight delay");
 
             // 5. Threshold0 is empty-only, both deterministic reserve orders have server acceptance.
