@@ -40,7 +40,7 @@ class AimFlyParity(unittest.TestCase):
         self.assertIn('Abilities$Packed',(JAVA/'mixin/FlyPlayerSaveMixin.java').read_text())
         p=json.loads((ROOT/'provenance/aim-fly.json').read_text());self.assertEqual(len(p['reviewed_classfiles']),9)
         verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text()
-        self.assertIn('MAX_ENTRIES=368',verifier)
+        self.assertIn('MAX_ENTRIES=374',verifier)
         for name in p['reviewed_classfiles']:self.assertIn(name,verifier)
     def test_combined_fixtures_and_no_enabled_state_persistence(self):
         core=(ROOT/'unknown-nova/core/src/test/java/dev/unknownnova/core/CombinedContracts.java').read_text();self.assertIn('aimAssist();',core.split('public static void main(',1)[1])

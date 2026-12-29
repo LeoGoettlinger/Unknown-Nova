@@ -129,6 +129,24 @@ public final class FoundationSmoke implements ClientModInitializer {
             System.out.println("UNKNOWN_NOVA_PROGRESS_APPEARANCE_SCREEN_PASS: native bounded numeric controls, named palette cycle, preview/return, shared live geometry at50/100/200 percent and both editor scale-ABA cancellation; synthetic input/software extraction, not physical input/DPI/pixel approval");
         }finally{client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
     }
+    private void testSprintNoWorld(net.minecraft.client.Minecraft client){
+        stage="sprint-union-native-controls";byte[] initial=nova.profileFeatures().snapshot();var definition=modules.definitions().stream().filter(d->d.id().equals("sprint")).findFirst().orElseThrow();var added=new java.util.HashSet<String>();
+        if(definition.settings().size()!=12)throw new IllegalStateException("Missing sprint controls");
+        try{
+            for(var option:definition.settings()){
+                var screen=ModuleSettingsScreen.reveal(workspace,modules,definition,option.id(),null,null);client.gui.setScreen(screen);screen.resize(320,240);Object old=option.value();
+                var button=screen.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getMessage().getString().startsWith(option.title()+": ")).findFirst().orElseThrow();
+                for(int n=0;n<(old instanceof Boolean?2:option.choices().size());n++)button.onPress(pointer(0,0,0));
+                if(!old.equals(option.value()))throw new IllegalStateException("Sprint control did not restore");
+                if(!List.of("omnidirectional","avoid-water").contains(option.id()))added.add("setting.sprint."+option.id());
+            }
+            var legacy=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));added.forEach(legacy::remove);String text=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(legacy),java.nio.charset.StandardCharsets.US_ASCII);
+            try{nova.profileFeatures().prepareImport(text);throw new IllegalStateException("Implicit sprint profile upgrade");}catch(IllegalArgumentException expected){}
+            if(added.size()!=10||nova.profileFeatures().prepareUpgrade(text).additions().size()!=10)throw new IllegalStateException("Sprint upgrade fields");
+            for(int mode=0;mode<5;mode++){setSetting("sprint","sprint-model",mode);modules.enable("sprint");modules.tick();if(SprintModule.canStart(null)!=null||SprintModule.beforeAttack(null))throw new IllegalStateException("Sprint no-world action leaked");modules.disable("sprint");}
+            System.out.println("UNKNOWN_NOVA_SPRINT_SCREEN_PASS: all12 actual native controls, five no-world model lifecycles and explicit10-field upgrade; no physical-input or world proof");
+        }finally{modules.disable("sprint");nova.profileFeatures().apply(initial);}
+    }
     private void testAutoToolNoWorld(net.minecraft.client.Minecraft client){
         stage="auto-tool-donor-controls";byte[] initial=nova.profileFeatures().snapshot();var extra=new java.util.HashSet<String>();
         var definition=modules.definitions().stream().filter(d->d.id().equals("auto-tool")).findFirst().orElseThrow();
@@ -1287,7 +1305,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                 }else if(phase==135||phase==136){
                     if(phase==135)testAimFlyNoWorld(client);String id=phase==135?"aim-assist":"fly";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
                 }else if(phase==137||phase==138){
-                    if(phase==137){testAutoToolNoWorld(client);testZoomRespawnNoWorld(client);testExpandedParityNoWorld(client);testCombatNoWorld(client);}String id=phase==137?"anchor-macro":"triggerbot";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
+                    if(phase==137){testAutoToolNoWorld(client);testSprintNoWorld(client);testZoomRespawnNoWorld(client);testExpandedParityNoWorld(client);testCombatNoWorld(client);}String id=phase==137?"anchor-macro":"triggerbot";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
                 }else{
                     if(soundHistoryLifetime!=null){nova.soundFeatures().clearHistory();setSetting("sound-detector","lifetime-seconds",soundHistoryLifetime);soundHistoryLifetime=null;}
                     nova.waypointFeatures().book().clear();

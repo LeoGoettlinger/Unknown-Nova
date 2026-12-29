@@ -19,6 +19,8 @@ final class UtilityModules {
     private final Minecraft mc = Minecraft.getInstance();
     private final ModuleRegistry registry;
     private final Outline outline;
+    private final SprintModule sprint=new SprintModule();
+    SprintModule sprintFeature(){return sprint;}
     private final AutoRespawn respawn=new AutoRespawn();
     private final AutoTool autoTool=new AutoTool();
     private final dev.unknownnova.core.features.combined.RespawnHistory respawns=new dev.unknownnova.core.features.combined.RespawnHistory();
@@ -30,7 +32,7 @@ final class UtilityModules {
     private static volatile UtilityModules renderOwner;
     UtilityModules(ModuleRegistry registry) {
         this.registry = registry;
-        registry.register(new Sprint()); registry.register(autoTool); registry.register(respawn);
+        registry.register(sprint); registry.register(autoTool); registry.register(respawn);
         outline = new Outline(); registry.register(outline);
     }
     void installRendering() { renderOwner = this; }
@@ -81,26 +83,6 @@ final class UtilityModules {
         public ModuleDefinition definition() { return definition; }
         public void onEnable(ModuleScope scope) { enabled = true; }
         public void onDisable() { enabled = false; }
-    }
-    private final class Sprint extends Base {
-        private final Setting<Boolean> omni, avoidWater;
-        private LocalPlayer player;
-        private boolean owned;
-        Sprint() { this(Setting.flag("omnidirectional","Seitwärts/rückwärts sprinten",false),Setting.flag("avoid-water","Nicht im Wasser",true)); }
-        Sprint(Setting<Boolean> omni, Setting<Boolean> water) {
-            super("sprint","Sprint","Meteor + LiquidBounce: gemeinsame Sprintsteuerung, keine KeepSprint-/Paketmodi.",Category.MOVEMENT,omni,water); this.omni = omni; avoidWater = water;
-        }
-        public void onTick() {
-            if (mc.player != player) { release(); player = mc.player; }
-            if (player == null) return;
-            boolean can = !FreecamModule.active() && mc.gui.screen() == null && player.isAlive() && FeatureRules.sprint(player.zza,player.xxa,omni.value(),player.isInWater(),avoidWater.value(),player.horizontalCollision,player.isCrouching(),player.isUsingItem(),player.isPassenger(),player.getFoodData().getFoodLevel(),player.getAbilities().instabuild);
-            if (can) { if (!player.isSprinting()) owned = true; player.setSprinting(true); } else release();
-        }
-        private void release() {
-            if (owned && player != null && mc.player == player && !mc.options.keySprint.isDown()) player.setSprinting(false);
-            owned = false;
-        }
-        public void onDisable() { release(); player = null; super.onDisable(); }
     }
     private final class AutoTool extends Base {
         private final Setting<Boolean> restore,creative;

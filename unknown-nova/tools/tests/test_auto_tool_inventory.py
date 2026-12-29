@@ -7,7 +7,11 @@ class AutoToolInventory(unittest.TestCase):
     def test_pinned_sources_and_real_settings_under_same_id(self):
         meta=json.loads((ROOT/'provenance/auto-tool-inventory-expansion.json').read_text())
         self.assertFalse(meta['all_three_clients_complete']);self.assertEqual(len(meta['new_profile_fields']),10)
-        for ref in meta['reference_files']+meta['implementation_files']:self.assertEqual(hashlib.sha256((ROOT/ref['path']).read_bytes()).hexdigest(),ref['sha256'])
+        current=meta
+        if meta.get('superseded_by'):
+            current=json.loads((ROOT/meta['superseded_by']).read_text())
+            self.assertTrue({r['path'] for r in meta['implementation_files']} <= {r['path'] for r in current['implementation_files']})
+        for ref in meta['reference_files']+current['implementation_files']:self.assertEqual(hashlib.sha256((ROOT/ref['path']).read_bytes()).hexdigest(),ref['sha256'])
         runtime=(JAVA/'UtilityModules.java').read_text();profile=(ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
         for key in meta['new_profile_fields']:self.assertIn('"'+key+'"',profile);self.assertIn('"'+key.rsplit('.',1)[1]+'"',runtime)
         self.assertIn('considerInventory.value()',runtime);self.assertIn('nearBeds.matches(mc,bedDistance.value())',runtime)

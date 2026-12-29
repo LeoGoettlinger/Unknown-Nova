@@ -155,3 +155,9 @@ and start/click/no-movement/no-rotation/not-breaking constraint concepts.
 ToolBedTracker independently implements the source near-bed predicate with a
 bounded loaded-only scan, not a copied global ChunkScanner/BedBlockTracker.
 See provenance/auto-tool-inventory-expansion.json for pinned sources and limits.
+
+Sprint continuation: SprintRules / SprintModule and the required Sprint movement,
+jump, local knockback and actual attack-action mixins adapt pinned Meteor Sprint
+Strict/Rage/Keep/Unsprint and LiquidBounce Legit/Omnidirectional/Ignore/StopOn
+subsets. No donor event bus/rotation manager/GUI movement framework is embedded.
+Exact source hashes and deliberate missing integrations: provenance/sprint-expansion.json.

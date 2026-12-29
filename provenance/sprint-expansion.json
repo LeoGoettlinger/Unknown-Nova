@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "status": "implemented-validation-pending",
+  "module": "sprint",
+  "all_three_clients_complete": false,
+  "new_profile_fields": [
+    "setting.sprint.sprint-model",
+    "setting.sprint.stationary",
+    "setting.sprint.donor-water-stop",
+    "setting.sprint.ignore-blindness",
+    "setting.sprint.ignore-hunger",
+    "setting.sprint.ignore-collision",
+    "setting.sprint.stop-sneaking",
+    "setting.sprint.stop-using-item",
+    "setting.sprint.keep-sprint",
+    "setting.sprint.unsprint-on-hit"
+  ],
+  "additive_keys": 286,
+  "required_mixins": 31,
+  "archive_cap": 374,
+  "reference_files": [
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/Sprint.java",
+      "sha256": "8f7c24db4c64ebe14f5455e21007cc419eb4d01903de0e0fe5960c11b5e4b21e"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/mixin/LocalPlayerMixin.java",
+      "sha256": "60cf41570dceeecb26115368d2b51a90ddfe0e9f440174337a0381a6854689d3"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/mixin/LivingEntityMixin.java",
+      "sha256": "c898cd470ff5de6cee89d67ec758cdc0f347e356ecadf10660070f34f858a1d5"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/mixin/PlayerMixin.java",
+      "sha256": "a8959015c0527bd65e02fc0942cdd127f9a9eaaa5bb006e38b4b45dbc80a7463"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleSprint.kt",
+      "sha256": "76dc260a5af0fb09abc21bd28924adca5127c1cc912ae406105607f0abaf3196"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/java/net/ccbluex/liquidbounce/injection/mixins/minecraft/entity/MixinLocalPlayer.java",
+      "sha256": "5d5f2089e913f5b17e2594d77371046f66788fbc1e83a630c63e490a2442a534"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/java/net/ccbluex/liquidbounce/injection/mixins/minecraft/entity/MixinPlayer.java",
+      "sha256": "54b6e08e5fb6c55c04d4b505284bd8a41994f8a70475a5ddb06411e17d8168ba"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/java/net/ccbluex/liquidbounce/injection/mixins/minecraft/entity/MixinFoodData.java",
+      "sha256": "05f95598cc018c81156fcfbdfc7666fcb703ede644a4c38b1f583707696746c9"
+    }
+  ],
+  "limits": [
+    "LiquidBounce Omnirotational/RotationManager/rotation-aware Ground+Air StopOn, ScaffoldSprintControl and Meteor GUIMove/vehicle integration remain absent; no no-op settings.",
+    "LiquidBounce separate ModuleKeepSprint arbitrary Motion scaling not migrated: this batch implements Meteor local keep/stop semantics only.",
+    "Hard focus/pause/alive/spectator/passenger/flying/Freecam/GUI gates intentionally override donor permissiveness; Legacy original two settings/default model retained.",
+    "Meteor Strict shallow-water/mobility guard is conservative instead of preserving donor ternary-precedence quirk. LiquidBounce Legit is forward-positive input without external rotation target; item slowdown itself is never removed.",
+    "KeepSprint suppresses local attack slowdown only; server-side entities always delegate. Explicit ordinary STOP/START around actual attack are not a remote-server bypass guarantee.",
+    "No physical input, external server, GPU-pixel or all-module acceptance from hosted fixtures."
+  ],
+  "evidence": {
+    "local": {
+      "source_contracts": 242,
+      "ci_policy_contracts": 62,
+      "release_boundary_contracts": 28,
+      "scope": "Python source/policy/release boundaries only, not JVM/game acceptance"
+    }
+  },
+  "implementation_files": [
+    {
+      "path": ".github/workflows/build.yml",
+      "sha256": "c6fd3021187fa15f4b2e3f204bafe7a8903689731ba2be9a59b888a3fd6de025"
+    },
+    {
+      "path": "launcher/tools/build-release.py",
+      "sha256": "2d3f5cb8e4e59892c296b40273e8b5af83b0e43fe860712cf50e1abdd28c4252"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/InventoryRules.java",
+      "sha256": "78b6833507b7fac967c9ab4196663cbf5bd8e9019e8cd3a5bae34f00d42aa1ee"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/SprintRules.java",
+      "sha256": "4f1747cc25aaa7f242a3d439b032134e42ddc3d6c1b6760e224ddedc1e4ed9e0"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/ToolInventoryRules.java",
+      "sha256": "724807862ff785201ee558064ae2d98fa4a1bf074e0fda94ddc0c0da85f1395a"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java",
+      "sha256": "7b1d246775bb087c4e1acb1c81e11c00a6fadf2763e926885d9ab2672eb9cd3c"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/CombinedContracts.java",
+      "sha256": "e76b0ba8b2bcad690d98dfcbce176ded9b0be52f266ee80a84a7312a26474e59"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/InventoryContracts.java",
+      "sha256": "cd82544fef6ce54bb7f0d2f6d76f36bd0e9dd1043683edd0fadfe5d37190b654"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/ProfileContracts.java",
+      "sha256": "4bd081feb92a4e55f89624ba9d3ee1f0bea7c3b27f38cbf977577bc012646aca"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/InventoryModules.java",
+      "sha256": "50e8df1c61f2f504bdda6c5ad14f30e10b9f425b26e7d51a3ef1f2b08ec1c04c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/NovaClient.java",
+      "sha256": "872321ea6e9c7c2aa7b50143430cf2bdde40bc18dcc575e2415c40444b0ea34c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/SprintModule.java",
+      "sha256": "36a31c000139d01e17bf7fe7ef6455041dab08a4276898a302e3f4c0d1ab981c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/ToolBedTracker.java",
+      "sha256": "3ef48733689a7ea2dad1f241747b7bb1f6a4106245d8dd1096183dec7018ab2b"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/ToolInventoryController.java",
+      "sha256": "a3dad00cc0adc1cb50ec921cc9da13ce7c219a761a271c3cf35875af08ce2836"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/UtilityModules.java",
+      "sha256": "511d7409d4f02ec5933483f2cdc949948945ad602d82d3b7be95fd486f8d53ca"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintActionMixin.java",
+      "sha256": "93e2bf65f706a20dea1497cc971db30603eec931d836471fe5d5091172e4fa4c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintAttackMixin.java",
+      "sha256": "8490a257b1c119cbdd85381f1617ea7a46387c9f714e33954f6c5cbb5635490d"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintJumpMixin.java",
+      "sha256": "6f3e46f927da53a745313da62bfbef49fcd7b69c593ee16be6caedaacbcfbc16"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintMovementMixin.java",
+      "sha256": "904c32e3f7a6d943c16dc4809982713aefda2e45031b12f046d5314c073b2af7"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/resources/nova-client.mixins.json",
+      "sha256": "b6213abe7eee1f1be4d6bc9b6ca134c59c53f4b40c0f3ff1b604632a824196ac"
+    },
+    {
+      "path": "unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java",
+      "sha256": "c4ac4c6f64d774993a62e7aaafd432d94282efe9571760f35002f531c83cb8e2"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java",
+      "sha256": "318661dfba8568dfe9f0bd052ca6e62c1562a052b02625b59c65d23f3fa5e4ea"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeSprint.java",
+      "sha256": "0073a58b5df94e95c7ce5fda2322b32773be82de445c9a5ac4794e6608ae99d4"
+    },
+    {
+      "path": "unknown-nova/tools/verify-foundation.py",
+      "sha256": "cfff305cdc98cac733419c6b3539b97094209fa1fcd6d6269283eadc9c3632d4"
+    }
+  ]
+}

@@ -349,6 +349,36 @@ public final class CombinedContracts {
         rejects(()->dev.unknownnova.core.features.combined.CombatRules.critAllows(3,true,true,0,0));
         for(int latency:new int[]{Integer.MIN_VALUE,-100,0,24,25,100,699,700,10000,Integer.MAX_VALUE})check(dev.unknownnova.core.features.combined.CombatRules.confirmationTicks(latency)==Math.clamp(12+latency/25,12,40));
     }
+    private static void sprintUnion(){
+        for(int model=1;model<=4;model++)for(float forward:new float[]{-1,0,1})for(float side:new float[]{-1,0,1})for(int state=0;state<1024;state++){
+            boolean water=(state&1)!=0,under=(state&2)!=0,shallow=(state&4)!=0,restricted=(state&8)!=0,blind=(state&16)!=0,hungry=(state&32)!=0,collision=(state&64)!=0,minor=(state&128)!=0,sneak=(state&256)!=0,use=(state&512)!=0;
+            var snapshot=new dev.unknownnova.core.features.combined.SprintRules.State(forward,side,water,under,shallow,restricted,blind,hungry?6:20,false,collision,minor,sneak,use);
+            for(int flags=0;flags<128;flags++){
+                boolean stationary=(flags&1)!=0,waterStop=(flags&2)!=0,ignoreBlind=(flags&4)!=0,ignoreFood=(flags&8)!=0,ignoreCollision=(flags&16)!=0,stopSneak=(flags&32)!=0,stopUse=(flags&64)!=0;
+                boolean expected;
+                if(model==2)expected=(!waterStop||!water)&&(stationary||Math.abs(forward)+Math.abs(side)>(under?1e-5f:.8f));
+                else if(model==1)expected=(!waterStop||!water)&&forward>(under?1e-5f:.8f)&&!shallow&&!restricted&&!hungry&&(!collision||minor);
+                else expected=(forward!=0||side!=0)&&(model==4||forward>0)&&(!stopSneak||!sneak)&&(!stopUse||!use)&&(!restricted||ignoreBlind&&blind)&&(!hungry||ignoreFood)&&(!collision||minor||ignoreCollision);
+                check(dev.unknownnova.core.features.combined.SprintRules.desired(model,snapshot,stationary,waterStop,ignoreBlind,ignoreFood,ignoreCollision,stopSneak,stopUse)==expected);
+            }
+        }
+        for(float yaw=-720;yaw<=720;yaw+=15)for(float forward:new float[]{-1,-.2f,0,.2f,1})for(float side:new float[]{-1,-.2f,0,.2f,1}){
+            float turn=dev.unknownnova.core.features.combined.SprintRules.jumpYaw(yaw,forward,side);
+            if(forward==0&&side==0){check(turn==yaw);continue;}
+            double rad=Math.toRadians(yaw),x=side*Math.cos(rad)-forward*Math.sin(rad),z=forward*Math.cos(rad)+side*Math.sin(rad),length=Math.hypot(x,z);
+            check(Math.abs(-Math.sin(Math.toRadians(turn))-x/length)<1e-6 && Math.abs(Math.cos(Math.toRadians(turn))-z/length)<1e-6);
+            check(turn>=-180&&turn<180);
+        }
+        for(int model=0;model<5;model++)check(dev.unknownnova.core.features.combined.SprintRules.directionalJump(model)==(model==2||model==4));
+        var state=new dev.unknownnova.core.features.combined.SprintRules.State(1,0,false,false,false,false,false,0,true,false,false,false,false);
+        check(dev.unknownnova.core.features.combined.SprintRules.desired(1,state,false,true,false,false,false,true,true));
+        rejects(()->dev.unknownnova.core.features.combined.SprintRules.desired(0,state,false,true,false,false,false,true,true));
+        rejects(()->dev.unknownnova.core.features.combined.SprintRules.jumpYaw(Float.NaN,1,0));
+        for(int model=1;model<=4;model++)for(float bad:new float[]{Float.NaN,Float.POSITIVE_INFINITY}){
+            var invalid=new dev.unknownnova.core.features.combined.SprintRules.State(bad,0,false,false,false,false,false,20,false,false,false,false,false);
+            check(!dev.unknownnova.core.features.combined.SprintRules.desired(model,invalid,true,false,true,true,true,false,false));
+        }
+    }
     private static void toolInventoryUnion(){
         var rng=new java.util.concurrent.atomic.AtomicInteger();
         var gate=new dev.unknownnova.core.features.combined.ToolInventoryRules.Gate();
@@ -420,7 +450,7 @@ public final class CombinedContracts {
         for(int bad:new int[]{-1,101})try{timing.ready("A",0,bad);throw new AssertionError("Accepted tool delay");}catch(IllegalArgumentException expected){checks++;}
     }
     public static void main(String[] args)throws Exception {
-        autoToolUnion();toolInventoryUnion();
+        autoToolUnion();toolInventoryUnion();sprintUnion();
         combatRules();aimAssist();respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();utilitySessionTools();itemHudRules();survivalHudRules();freecamMotion();adventureRules();adventureTools();fieldRules();fieldSessions();
         for(int mask=0;mask<16;mask++)for(var kind:FeatureRules.EntityKind.values())for(boolean empty:new boolean[]{false,true}){
             boolean players=(mask&1)!=0,mobs=(mask&2)!=0,items=(mask&4)!=0,tnt=(mask&8)!=0;

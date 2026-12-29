@@ -15,7 +15,7 @@ impact=module('.github/scripts/ci_impact.py','impact')
 runner=module('unknown-nova/tools/run-core-contracts.py','core_runner')
 class ImpactContracts(unittest.TestCase):
     def test_auto_tool_policies_select_combined_and_dual_game_consumers(self):
-        for name in ['ToolRules.java','ToolTiming.java']:
+        for name in ['SprintRules.java','ToolRules.java','ToolTiming.java']:
             plan=impact.select(['unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/'+name])
             self.assertEqual(plan['contracts'],['CombinedContracts']);self.assertTrue(plan['runtime_world']);self.assertEqual(plan['targets'],['26.2','26.3'])
 

@@ -29,7 +29,11 @@
     "FullbrightEffectAccessor",
     "ZoomHudMixin",
     "RespawnScreenMixin",
-    "ToolMiningMixin"
+    "ToolMiningMixin",
+    "SprintMovementMixin",
+    "SprintJumpMixin",
+    "SprintAttackMixin",
+    "SprintActionMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -2341,3 +2341,13 @@ Kein neuer öffentlicher Release, bis neue unabhängige JARs, beide gewünschten
   provenance/auto-tool-inventory-expansion.json; AUTO-TOOL-INVENTORY.md.
 - Still NO every-module/mode/setting union, SilentHotbar/InfinityMiner/full donor
   inventory scheduler/global bed tracker or physical/GPU/external-server claim.
+
+### Existing partial-module continuation: Sprint six-area batch
+- Implemented before combined tests: named Legacy/Meteor/LB models; Rage stationary/
+  water policy; real start/continue ignore conditions; use/sneak/lifecycle gates;
+  directional/vertical Vanilla jump hooks; local KeepSprint plus actual ordered
+  Unsprint/restore around real attacks.10 fields/12 controls/286 additive keys,
+  31 required mixins; six net support classes/cap374. Same Sprint ID, Legacy default.
+- Combined core/profile/native/world fixtures included; execution pending.
+- Explicit missing RotationManager/Omnirotational/rotation-aware StopOn/Scaffold/
+  GUIMove/vehicle and LB arbitrary KeepSprint Motion integrations, not no-op choices.
