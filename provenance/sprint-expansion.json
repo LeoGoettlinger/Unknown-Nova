@@ -101,6 +101,12 @@
       "observed": "sideways jump passed; both native worlds and runtime26.2 reached230 assertions then timed out waiting for head-on collision",
       "correction": "await actual server-wall reception and exact close approach, then invoke normal Vanilla move into that wall; assert real physical collision and both decisions before/after ignore, without writing collision flags",
       "confirmed_diagnosis": "ad24663/run52509492029 both targets: actual move stops at z141.69999998807907 with horizontalCollision=true/minorHorizontalCollision=true. Partial straight-line clipping is a Vanilla minor collision; use actual oblique .4/.4 movement instead of assuming every head-on partial move is severe."
+    },
+    "attack_fixture_correction": {
+      "run": 52510776825,
+      "commit": "80575b5",
+      "observed": "both native worlds passed collision/water/sneak/real use/GUI through236 checks; initial exact-position cow query was empty immediately after successful summon command",
+      "correction": "clear disposable water arena, await actual tracked cow of exact type in bounded arena, assert unique actor, use no-gravity fixture and received client entity before actual attack entrypoints"
     }
   },
   "implementation_files": [
@@ -194,7 +200,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeSprint.java",
-      "sha256": "54a86a79b8dc1e56a336dc5fc2d30ce567c0214324f7ece52f5f5b49a9d8a3a0"
+      "sha256": "d4226ee87e31ba29523e99cba02d763156ade996889ae62286800dca5f1a9d3f"
     },
     {
       "path": "unknown-nova/tools/verify-foundation.py",
