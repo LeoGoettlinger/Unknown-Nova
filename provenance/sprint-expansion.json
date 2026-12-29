@@ -110,7 +110,8 @@
       "api_correction": "943c231/run52512067980 companion compile: removed EntityType.COW field; compare exact BuiltInRegistries ENTITY_TYPE key instead, matching existing received-entity adapters.",
       "knockback_signature": "41e3df7/run52512728447 both targets tracked cow (238 checks); actual public causeExtraKnockback signature Entity,float,Vec3,DamageSource,float,boolean. Call it directly with normal playerAttack DamageSource; only zero-arg private movement methods use reflection, with no parameter guessing.",
       "manual_attack_sequence": "27c5098/run52513966221 both native targets passed actual Vanilla slowdown and KeepSprint two-write suppression plus immediate STOP/no-restore assertion (242 checks), but server health unchanged after bare gameMode.attack. Drive complete ordinary Minecraft.startAttack with freshly aimed Vanilla EntityHitResult, including target-specific ordinary swing/punch sequencing, not a partial action call.",
-      "raycast_precondition": "951767d/run52516363913 both target native worlds: actual raw knockback/KeepSprint checks passed, but fresh target raycast could not be acquired. Explicitly disable fixture Mob AI using server method, reset both actor positions through actual server tp before manual hits, await received target and expose vector/distance/hit diagnostics if raycast fails."
+      "raycast_precondition": "951767d/run52516363913 both target native worlds: actual raw knockback/KeepSprint checks passed, but fresh target raycast could not be acquired. Explicitly disable fixture Mob AI using server method, reset both actor positions through actual server tp before manual hits, await received target and expose vector/distance/hit diagnostics if raycast fails.",
+      "actor_isolation": "d1feb3b/run52517708083 actual raw knockback/keep tests passed, but actor was absent from client lookup during subsequent aim. Separate disposable raw-entrypoint actor from a freshly spawned/received authoritative actor for whole manual attacks; do not reuse partial-knockback state. Raycast diagnostics are null-safe. Root cause not inferred from the missing client actor alone."
     }
   },
   "implementation_files": [
@@ -204,7 +205,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeSprint.java",
-      "sha256": "3f8b3726247492fb1afed3700c50630f8eef10fd2b364ab300aebde439d0bd0d"
+      "sha256": "cd1afc03075579bf1cfc89ff6fa68cabebdbbc9266a81c75c96a3cc88ea81ea5"
     },
     {
       "path": "unknown-nova/tools/verify-foundation.py",

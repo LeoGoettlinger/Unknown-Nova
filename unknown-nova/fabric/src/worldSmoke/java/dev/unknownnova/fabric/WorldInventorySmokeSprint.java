@@ -86,23 +86,26 @@ final class WorldInventorySmokeSprint {
         }
     }
     private void aimAt(int target){
-        String uuid=world.getServer().computeOnServer(server->Objects.requireNonNull(server.overworld().getEntity(target)).getUUID().toString());
-        world.getServer().runCommand("tp "+uuid+" 140.5 201 142");resetPosition();
-        context.waitFor(client->client.level.getEntity(target).position().distanceToSqr(new Vec3(140.5,201,142))<.01);
-        context.waitTicks(3);
+        resetPosition();context.waitTicks(3);
+        context.waitFor(client->client.level.getEntity(target)!=null&&client.level.getEntity(target).isAlive());
         context.runOnClient(client->{client.player.setDeltaMovement(Vec3.ZERO);var delta=client.level.getEntity(target).getBoundingBox().getCenter().subtract(client.player.getEyePosition());float yaw=(float)Math.toDegrees(Math.atan2(-delta.x,delta.z)),pitch=(float)-Math.toDegrees(Math.atan2(delta.y,delta.horizontalDistance()));client.player.setYRot(yaw);client.player.yRotO=yaw;client.player.setXRot(pitch);client.player.xRotO=pitch;});
         for(int tick=0;tick<100&&!context.computeOnClient(client->client.hitResult instanceof EntityHitResult hit&&hit.getEntity().getId()==target);tick++)context.waitTick();
-        context.runOnClient(client->check.accept(client.hitResult instanceof EntityHitResult hit&&hit.getEntity().getId()==target,"fresh Vanilla combat raycast receives configured actor: player="+client.player.position()+", target="+client.level.getEntity(target).position()+", distance="+client.player.distanceTo(client.level.getEntity(target))+", hit="+client.hitResult));
+        context.runOnClient(client->{var entity=client.level.getEntity(target);check.accept(client.hitResult instanceof EntityHitResult hit&&hit.getEntity().getId()==target,"fresh Vanilla combat raycast receives configured actor: player="+client.player.position()+", target="+(entity==null?"missing":entity.position())+", hit="+client.hitResult);});
     }
-    private void attackTests(SprintModule module,int[] target){
-        set("sprint-model",2);set("stationary",true);set("keep-sprint",false);sprint(true);resetPosition();world.getServer().runCommand("item replace entity @a hotbar.0 with minecraft:diamond_sword");context.waitFor(client->client.player.getMainHandItem().is(Items.DIAMOND_SWORD));
-        world.getServer().runCommand("fill 130 201 130 155 205 155 minecraft:air");
+    private void spawnTarget(int[] target){
+        if(target[0]>=0){int old=target[0];world.getServer().runOnServer(server->Objects.requireNonNull(server.overworld().getEntity(old)).discard());context.waitFor(client->client.level.getEntity(old)==null);target[0]=-1;}
         world.getServer().runCommand("summon minecraft:cow 140.5 201 142 {NoAI:1b,NoGravity:1b}");
         var area=new AABB(139,199,140,143,205,145);
         until(()->world.getServer().computeOnServer(server->!server.overworld().getEntitiesOfClass(Mob.class,area,e->net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString().equals("minecraft:cow")).isEmpty()),"server tracks the actual summoned cow before configuring its combat fixture");
         world.getServer().runOnServer(server->{var cows=server.overworld().getEntitiesOfClass(Mob.class,area,e->net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString().equals("minecraft:cow"));check.accept(cows.size()==1,"one authoritative cow in the isolated Sprint attack arena");var cow=cows.getFirst();cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);cow.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);cow.setHealth(100);cow.setNoAi(true);cow.setNoGravity(true);cow.setDeltaMovement(Vec3.ZERO);target[0]=cow.getId();});context.waitFor(client->client.level.getEntity(target[0])!=null);
+    }
+    private void attackTests(SprintModule module,int[] target){
+        set("sprint-model",2);set("stationary",true);set("keep-sprint",false);sprint(true);resetPosition();world.getServer().runCommand("item replace entity @a hotbar.0 with minecraft:diamond_sword");context.waitFor(client->client.player.getMainHandItem().is(Items.DIAMOND_SWORD));
+        world.getServer().runCommand("fill 130 201 130 155 205 155 minecraft:air");
+        spawnTarget(target);
         context.runOnClient(client->{var entity=client.level.getEntity(target[0]);client.player.setSprinting(true);client.player.setDeltaMovement(new Vec3(.4,0,.2));client.player.causeExtraKnockback(entity,1f,entity.getDeltaMovement(),client.level.damageSources().playerAttack(client.player),1f,true);check.accept(!client.player.isSprinting()&&client.player.getDeltaMovement().horizontalDistance()<Math.hypot(.4,.2),"unmodified actual Vanilla knockback entrypoint stops sprint and slows local motion");});
         set("keep-sprint",true);sprint(true);context.runOnClient(client->{var entity=client.level.getEntity(target[0]);client.player.setSprinting(true);var motion=new Vec3(.4,0,.2);client.player.setDeltaMovement(motion);int before=module.keptWrites();client.player.causeExtraKnockback(entity,1f,entity.getDeltaMovement(),client.level.damageSources().playerAttack(client.player),1f,true);check.accept(client.player.isSprinting()&&client.player.getDeltaMovement().equals(motion)&&module.keptWrites()>=before+2,"KeepSprint suppresses both actual local slowdown writes, not just a later tick counter");client.player.setDeltaMovement(Vec3.ZERO);});
+        spawnTarget(target); // Whole manual attacks must not reuse a raw-knockback component-test actor.
         set("unsprint-on-hit",true);set("keep-sprint",false);sprint(true);context.waitTicks(20);aimAt(target[0]);
         context.runOnClient(client->{int stop=module.attackStops(),start=module.attackStarts();vanilla(client,"startAttack");check.accept(module.attackStops()==stop+1&&module.attackStarts()==start&&!client.player.isSprinting(),"actual gameMode attack stops sprint before its packet and does not immediately restore when KeepSprint is off");nova.registry().disable("sprint");});
         until(()->world.getServer().computeOnServer(server->((LivingEntity)Objects.requireNonNull(server.overworld().getEntity(target[0]))).getHealth()<100),"unsprinted actual attack still causes authoritative server damage");
