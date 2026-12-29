@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "implemented-pending-combined-validation",
+  "status": "selected-six-area-continuation-validated-not-full-donor-parity",
   "canonical_id": "player-esp",
   "all_three_clients_complete": false,
   "six_feature_areas": [
@@ -258,8 +258,58 @@
     "At most16 integer entity-ID color diagnostics, no retained Entity references; disable/world change clears them. Full donor/all-module completeness remains false"
   ],
   "evidence": {
-    "local": "257 source contracts PASS; git diff --check PASS; local Java unavailable; combined hosted JVM/native/world/distribution pending",
-    "ci": "pending",
+    "local": "257 source contracts PASS; git diff --check PASS; local Java unavailable",
+    "ci": {
+      "run": 52599696920,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52599696920",
+      "commit": "e19c298c6bd06e411eac567f133a16fdf3b08309",
+      "result": "SUCCESS8 selected jobs; core/distribution skipped, not fresh PASS",
+      "impact": 162762080995,
+      "source": 162762171143,
+      "builds": {
+        "26.2": {
+          "job": 162762274505,
+          "entries": "373/374"
+        },
+        "26.3": {
+          "job": 162762274544,
+          "entries": "374/374"
+        }
+      },
+      "runtime": {
+        "26.2": {
+          "job": 162762918515,
+          "world_assertions": 2372
+        },
+        "26.3": {
+          "job": 162762918525,
+          "world_assertions": 2373
+        },
+        "result": "Both native31controls320x240/25-field upgrade and no-world exact delegation,140screens x30software frames, then integrated entity-world marker PASS. Actual extraction colors/self/crosshair; explicitly synthetic remote friend/hurt/invisibility."
+      },
+      "launcher_world": {
+        "26.2": 162762918423,
+        "26.3": 162762918450,
+        "result": "Both real native DEBUG launcher install/production client world, explicit descriptor fixture update and isolated updated-descriptor world restart steps PASS; Linux software rendering, not signed/all-platform release evidence"
+      },
+      "core": {
+        "result": "Skipped fixture-only final run; exact unchanged core tree passed three affected suites in52596597193@fbab990/job162751679891",
+        "tree": "b0c50303ff71b147d9b6249de765a1dd8760d065",
+        "CombinedContracts": 6369821,
+        "VisualContracts": 65421,
+        "ProfileContracts": 3268,
+        "scope": "Only selected/transitive three suites, not all core contracts"
+      },
+      "distribution": {
+        "result": "Skipped fixture-only final run; same production core/main/NOTICE passed both targets in52596597193@fbab990",
+        "26.2": 162752805318,
+        "26.3": 162752805350,
+        "scope": "Distribution transaction/offline restart checks, not signed release"
+      },
+      "production_fabric_main_tree": "0e61157d8c54a1fb0b2a9db83925372a0da2337f",
+      "production_unchanged_from_implementation": true,
+      "fixture_corrections": "Compile helper used unavailable Entity.getTags; changed fixture lookup to exact five server-established type/position matches. Vehicle command used plural @a where single target required; corrected @a[limit=1] for mount/dismount. No production changes or relaxed assertions."
+    },
     "initial_ci": {
       "run": 52596597193,
       "commit": "fbab9908eba4c6f5aa7ba647c71dd450dcd70ceb",
@@ -274,5 +324,7 @@
       "commit": "aeb06be1c0b180259c33abbd48592cccea00159c",
       "result": "native pass and world reached all six render/color/target cases, failed actual vehicle receipt: ride command requires single-target selector, @a changed to @a[limit=1]; not accepted full-world evidence"
     }
-  }
+  },
+  "implementation_commit": "fbab9908eba4c6f5aa7ba647c71dd450dcd70ceb",
+  "accepted_fixture_commit": "e19c298c6bd06e411eac567f133a16fdf3b08309"
 }

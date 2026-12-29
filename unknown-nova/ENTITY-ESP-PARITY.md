@@ -1,6 +1,6 @@
 # Entity ESP — selected six-area donor continuation
 
-**Implemented; combined hosted JVM/native/world validation pending.**
+**Selected six-area continuation validated; not full donor parity.**
 One existing `player-esp` identity and Vanilla glow pipeline. No new production
 classfile, HUD, renderer or mixin. Existing required entity extractor additionally
 changes only transient `EntityRenderState.outlineColor`; it never changes Entity
@@ -28,9 +28,9 @@ most16 integer entity-ID color diagnostics, no retained Entity references; disab
 and world replacement clear them. No entity list scan, synchronization, packets,
 body transforms, inventory, saved options, friend lookup service or exports.
 
-## Validation (pending acceptance)
+## Exact affected validation
 
-All six areas implemented before combined testing. Fixtures cover pure color and
+All six areas implemented before combined testing. Completed fixtures cover pure color and
 selection truth tables, distinct health formulas/finite fallbacks, RGB and alpha
 bounds, target/priority ordering, strict25-field upgrade, canonical resources and
 friend encodings, all31 actual controls at320x240 and no-world exact delegation.
@@ -44,10 +44,41 @@ object/self choices, no synchronized team/glow writes, original alpha, bounded
 cache/disable, inventory/clipboard isolation and exact owned-settings cleanup.
 No manual successful color bridge invocation substitutes for ordinary callbacks.
 
-Local257 source tests and diffcheck PASS; local Java unavailable. Pending hosted
-fixtures are not acceptance evidence. Tests are controlled integrated
-singleplayer/software extraction, not physical mouse, GPU pixel/colorimetry,
-natural remote combat, external-server, signed release or all-platform proof.
+### Accepted evidence
+
+- Local **257 source contracts PASS**, diffcheck PASS; local Java unavailable.
+- Runtime fixture commit `e19c298c6bd06e411eac567f133a16fdf3b08309`:
+  [run52599696920](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52599696920)
+  **SUCCESS, eight selected jobs**. Core/distribution correctly skipped, not fresh PASS.
+- Impact162762080995/source162762171143 PASS. Builds26.2/job162762274505
+  **373/374** entries;26.3/job162762274544 **374/374**.
+- Runtime26.2/job162762918515 **2,372** total fixture assertions;
+  26.3/job162762918525 **2,373**. Both emit
+  `UNKNOWN_NOVA_ENTITY_ESP_WORLD_PASS` and `UNKNOWN_NOVA_ENTITY_ESP_SCREEN_PASS`.
+  All31 actual native controls320x240/25-field explicit upgrade;140 native screens
+  each30 software-extracted frames. Totals include transitive fixtures; unrelated
+  systems are not claimed as new feature work or independently refreshed suites.
+- Native DEBUG launcher26.2/job162762918423,26.3/job162762918450:
+  install/production-client world, explicit descriptor fixture update and actual
+  isolated updated-descriptor world restart steps all PASS. Linux/software only.
+- Three affected JVM suites passed in implementation
+  [run52596597193](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52596597193)
+  @`fbab9908eba4c6f5aa7ba647c71dd450dcd70ceb`, job162751679891:
+  **Combined6,369,821 /Visual65,421 /Profile3,268**.
+  Core tree `b0c50303ff71b147d9b6249de765a1dd8760d065` is unchanged in final run.
+- Distribution26.2/job162752805318,26.3/job162752805350 PASS in that initial run;
+  final production main tree `0e61157d8c54a1fb0b2a9db83925372a0da2337f`,
+  core and NOTICE unchanged. Initial run as a whole **failed** world fixture
+  compilation, not a whole-run success. No unrelated JVM suites rerun as evidence.
+- Initial fixture used unavailable Entity.getTags; exact fixture type/position
+  matching fixed companion compilation. Run52597935347 reached all six selection/
+  rendering areas but timed out receiving vehicle mount: `/ride @a` required a
+  single-target selector. Corrected to `@a[limit=1]`. Production unchanged and
+  existing assertions retained. Neither failed run is accepted full-world proof.
+
+Tests are controlled integrated singleplayer/software extraction, not physical
+mouse, GPU pixel/colorimetry, natural remote combat, external-server, signed
+release or all-platform proof.
 
 ## Still missing
 

@@ -1,17 +1,23 @@
-# Active batch: six Entity ESP donor areas (2026-12-05)
+# Accepted selected batch: six Entity ESP donor areas (2026-12-05)
 
-Existing partial player-esp ID only: exact type whitelist, independent LB objects
-with own-vehicle exclusion, third-person self opt-in, distinct RGB modes, explicit
-Meteor/LB color priorities and actual crosshair target highlight. All six built
-before combined testing. Legacy selection/Vanilla colors stay default; no new
-production class/mixin/renderer/HUD.54IDs/36HUD/354additive/31mixins/cap374;
-31 native controls/25 explicit-only fields. Transient render-state RGB only;
-no synchronized glow/team/options/packet/inventory writes or entity discovery.
-Local257 source contracts/diffcheck PASS. Hosted JVM/native/world validation
-PENDING; affected/transitive paths only,
-skips are not fresh evidence. Donor box/shader/2D/true-sight/tracer/alpha/fade,
-friend/scoreboard frameworks and full donor parity remain absent.
-[Scope](unknown-nova/ENTITY-ESP-PARITY.md),
+Existing player-esp only: exact entity types, independent LB objects/own-vehicle
+exclusion, third-person self, distinct RGB/category/health/distance modes, explicit
+Meteor/LB friend/hurt/invisibility priorities, actual crosshair highlight. All six
+completed before combined affected tests. Default Vanilla selection/colors retained;
+transient EntityRenderState outline only, no synchronized entity/team/option writes.
+54IDs/36HUD/354additive/31mixins/cap374;31actual controls/25explicit-only keys.
+
+257 source tests/diffcheck PASS. Runtime fixture e19c298/run52599696920 SUCCESS8:
+26.2/26.3 builds373/374,374/374; native31controls320x240/25field upgrade and
+140screens x30frames; world2372/2373assertions, both ESP markers; both native
+install/world/update/isolated restart PASS. Core/distribution skipped, not fresh
+success. Unchanged core b0c50303 in fbab990/run52596597193/job162751679891:
+Combined6,369,821/Visual65,421/Profile3,268 PASS; unchanged distribution targets
+both PASS in that initial overall-failed run. No unrelated suites freshly claimed.
+Two fixture-only fixes: compatible type/position lookup and single-target ride
+selector. Production unchanged. Full donor/all-module parity false: no custom
+shaders/boxes/2D/tracers/true-sight/fade/alpha/friend or scoreboard framework.
+[Exact scope/evidence](unknown-nova/ENTITY-ESP-PARITY.md),
 [provenance](provenance/entity-esp-expansion.json).
 
 # Accepted batch: six Freecam donor areas (2026-12-05)
