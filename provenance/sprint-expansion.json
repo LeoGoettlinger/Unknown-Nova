@@ -112,6 +112,17 @@
       "manual_attack_sequence": "27c5098/run52513966221 both native targets passed actual Vanilla slowdown and KeepSprint two-write suppression plus immediate STOP/no-restore assertion (242 checks), but server health unchanged after bare gameMode.attack. Drive complete ordinary Minecraft.startAttack with freshly aimed Vanilla EntityHitResult, including target-specific ordinary swing/punch sequencing, not a partial action call.",
       "raycast_precondition": "951767d/run52516363913 both target native worlds: actual raw knockback/KeepSprint checks passed, but fresh target raycast could not be acquired. Explicitly disable fixture Mob AI using server method, reset both actor positions through actual server tp before manual hits, await received target and expose vector/distance/hit diagnostics if raycast fails.",
       "actor_isolation": "d1feb3b/run52517708083 actual raw knockback/keep tests passed, but actor was absent from client lookup during subsequent aim. Separate disposable raw-entrypoint actor from a freshly spawned/received authoritative actor for whole manual attacks; do not reuse partial-knockback state. Raycast diagnostics are null-safe. Root cause not inferred from the missing client actor alone."
+    },
+    "selected_sprint_stage_pass": {
+      "commit": "1919989",
+      "run": 52519123801,
+      "native_jobs": {
+        "26.2": 162484654004,
+        "26.3": 162484654050
+      },
+      "observed_marker": "UNKNOWN_NOVA_SPRINT_WORLD_PASS",
+      "scope": "All six selected Sprint areas, including actual manual attacks, STOP/START and independent server damage, passed in both native target worlds. Full surrounding jobs FAILED later health snapshot assertion; not whole-job or offline restart success.",
+      "followup": "restore fixture health/absorption/saturation; compare unchanged telemetry exact health row immediately after a real production registry tick, not across an async frame/network boundary"
     }
   },
   "implementation_files": [
@@ -201,11 +212,11 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java",
-      "sha256": "318661dfba8568dfe9f0bd052ca6e62c1562a052b02625b59c65d23f3fa5e4ea"
+      "sha256": "73e3202677fbdbdfee02736b06efa745d22efdbe421ccacdef585c0d8884f70b"
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeSprint.java",
-      "sha256": "cd1afc03075579bf1cfc89ff6fa68cabebdbbc9266a81c75c96a3cc88ea81ea5"
+      "sha256": "4193e7b3640d117228e5a197d443115f3d445a13e96429eb8e029ca9c3e1d285"
     },
     {
       "path": "unknown-nova/tools/verify-foundation.py",
