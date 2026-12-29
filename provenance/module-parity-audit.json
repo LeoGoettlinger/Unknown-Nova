@@ -30,7 +30,7 @@
     {
       "id": "player-esp",
       "status": "partial-or-unreviewed-donor-parity",
-      "scope": "player-esp expanded as Entity ESP (same ID/hook; optional mobs/drops/TNT)",
+      "scope": "Selected six-area Entity ESP continuation implemented pending combined validation: canonical exact types, LB objects/own-vehicle exclusion, third-person self, distinct RGB category/health/distance modes, donor color priorities/local names and Vanilla crosshair highlight. Same Vanilla glow and transient entity render-state color only; no server flags/options/scan/packets. Boxes/shaders/true-sight/2D/tracers/donor friend/scoreboard integration still absent. provenance/entity-esp-expansion.json",
       "all_three_clients_complete": false
     },
     {
@@ -509,6 +509,7 @@
     "auto-replenish": "provenance/replenish-expansion.json",
     "auto-totem-offhand": "provenance/offhand-policy-expansion.json",
     "time-ambience": "provenance/time-ambience-expansion.json",
-    "freecam": "provenance/freecam-expansion.json"
+    "freecam": "provenance/freecam-expansion.json",
+    "entity-esp": "provenance/entity-esp-expansion.json"
   }
 }

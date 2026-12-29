@@ -204,6 +204,30 @@ public final class FoundationSmoke implements ClientModInitializer {
         if(NovaRendering.fov(90)!=90 || NovaRendering.scrollZoom(1) || NovaRendering.scrollHotbarZoom(1) || NovaRendering.hideZoomHud() || NovaRendering.hideZoomHands() || NovaRendering.scopedZoom() || NovaRendering.zoomMouseScale()!=1 || NovaRendering.respawnScreen(null))throw new IllegalStateException("No-world zoom/respawn leaked");
         System.out.println("UNKNOWN_NOVA_ZOOM_RESPAWN_SCREEN_PASS: all15 Zoom and4 Respawn native controls at320x240, explicit13-key upgrade, no-world render/input gates and unchanged profile; synthetic controls, not physical input/pixel proof");
     }
+    private void testEntityEspNoWorld(net.minecraft.client.Minecraft client){
+        stage="entity-esp-six-area-native-controls";byte[] before=nova.profileFeatures().snapshot();var added=new java.util.HashSet<String>();
+        var d=modules.definitions().stream().filter(v->v.id().equals("player-esp")).findFirst().orElseThrow();if(d.settings().size()!=31)throw new IllegalStateException("Missing31 ESP controls");
+        for(var option:d.settings()){
+            var controls=ModuleSettingsScreen.reveal(workspace,modules,d,option.id(),null,null);client.gui.setScreen(controls);controls.resize(320,240);Object old=option.value();
+            if(old instanceof Boolean || !option.choices().isEmpty()){
+                var b=controls.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(v->v.getMessage().getString().startsWith(option.title()+": ")).findFirst().orElseThrow();
+                for(int n=0;n<(old instanceof Boolean?2:option.choices().size());n++){Object prior=option.value();b.onPress(pointer(0,0,0));if(prior.equals(option.value()))throw new IllegalStateException("ESP toggle/choice ignored");}
+            }else{
+                var field=controls.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).filter(v->v.getMessage().getString().equals(option.title())).findFirst().orElseThrow();
+                var b=controls.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(v->v.getY()==field.getY()&&v.getMessage().getString().equals("Setzen")).findFirst().orElseThrow();
+                if(!option.id().equals("friends"))for(String invalid:old instanceof String?List.of("cow","#minecraft:cow","minecraft:cow;kill"):List.of("NaN","-1","10000000")){field.setValue(invalid);b.onPress(pointer(0,0,0));if(!old.equals(option.value()))throw new IllegalStateException("Invalid ESP value accepted");}
+                String valid=option.id().equals("friends")?"NovaEspFriend novaespfriend !":old instanceof String?" minecraft:cow minecraft:cow, minecraft:armor_stand ":"17";
+                Object expected=option.id().equals("friends")?"NovaEspFriend":old instanceof String?"minecraft:cow, minecraft:armor_stand":old instanceof Double?(Object)17d:(Object)17;
+                field.setValue(valid);b.onPress(pointer(0,0,0));if(!expected.equals(option.value()))throw new IllegalStateException("ESP numeric/list setter ignored");field.setValue(old.toString());b.onPress(pointer(0,0,0));
+            }
+            if(!old.equals(option.value()))throw new IllegalStateException("ESP control did not restore");if(!List.of("range","invisible","players","mobs","items","primed-tnt").contains(option.id()))added.add("setting.player-esp."+option.id());
+        }
+        var old=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(before));added.forEach(old::remove);String text=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);
+        try{nova.profileFeatures().prepareImport(text);throw new IllegalStateException("Implicit ESP upgrade");}catch(IllegalArgumentException expected){}
+        if(added.size()!=25 || nova.profileFeatures().prepareUpgrade(text).additions().size()!=25 || !java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("ESP upgrade mutated profile");
+        modules.enable("player-esp");modules.tick();if(NovaRendering.outline(null)||NovaRendering.outlineColor(null,0x7f123456)!=0x7f123456||nova.utilityFeatures().outlineObservations()!=0)throw new IllegalStateException("No-world ESP override/cache");modules.disable("player-esp");
+        System.out.println("UNKNOWN_NOVA_ENTITY_ESP_SCREEN_PASS: all31 actual controls at320x240, six color modes, canonical entity/friend lists, numeric bounds, explicit25-field upgrade and no-world exact delegation; no physical-input/pixel/entity-world proof");
+    }
     private void testAmbienceNoWorld(net.minecraft.client.Minecraft client){
         stage="time-ambience-native-controls";byte[] initial=nova.profileFeatures().snapshot();var extra=new java.util.HashSet<String>();
         var d=modules.definitions().stream().filter(v->v.id().equals("time-changer")).findFirst().orElseThrow();
@@ -1376,7 +1400,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                 }else if(phase==135||phase==136){
                     if(phase==135)testAimFlyNoWorld(client);String id=phase==135?"aim-assist":"fly";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
                 }else if(phase==137||phase==138){
-                    if(phase==137){testAutoToolNoWorld(client);testSprintNoWorld(client);testAmbienceNoWorld(client);testZoomRespawnNoWorld(client);testExpandedParityNoWorld(client);testCombatNoWorld(client);}String id=phase==137?"anchor-macro":"triggerbot";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
+                    if(phase==137){testAutoToolNoWorld(client);testSprintNoWorld(client);testAmbienceNoWorld(client);testEntityEspNoWorld(client);testZoomRespawnNoWorld(client);testExpandedParityNoWorld(client);testCombatNoWorld(client);}String id=phase==137?"anchor-macro":"triggerbot";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
                 }else{
                     if(soundHistoryLifetime!=null){nova.soundFeatures().clearHistory();setSetting("sound-detector","lifetime-seconds",soundHistoryLifetime);soundHistoryLifetime=null;}
                     nova.waypointFeatures().book().clear();

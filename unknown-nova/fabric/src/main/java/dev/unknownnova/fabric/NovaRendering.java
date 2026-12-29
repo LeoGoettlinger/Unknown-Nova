@@ -20,5 +20,6 @@ public final class NovaRendering {
     public static boolean respawnScreen(net.minecraft.client.gui.screens.Screen screen){return UtilityModules.respawnScreen(screen);}
     public static int luminance(net.minecraft.world.level.LightLayer layer,int value){return VisualModules.luminance(layer,value);}
     public static float gamma(float vanilla) { return VisualModules.gamma(vanilla); }
+    public static int outlineColor(Entity entity,int original){return UtilityModules.outlineColor(entity,original);}
     public static boolean outline(Entity entity) { return UtilityModules.shouldOutline(entity); }
 }

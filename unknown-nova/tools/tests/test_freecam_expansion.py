@@ -7,7 +7,8 @@ class FreecamExpansion(unittest.TestCase):
     def test_pins_settings_and_identity(self):
         d=json.loads((ROOT/'provenance/freecam-expansion.json').read_text())
         self.assertFalse(d['all_three_clients_complete']);self.assertEqual(len(d['six_feature_areas']),6);self.assertEqual(len(d['new_profile_fields']),8)
-        for r in d['reference_files']+d['implementation_files']:self.assertEqual(hashlib.sha256((ROOT/r['path']).read_bytes()).hexdigest(),r['sha256'])
+        current=json.loads((ROOT/d['superseded_by']).read_text()) if d.get('superseded_by') else d
+        for r in d['reference_files']+current['implementation_files']:self.assertEqual(hashlib.sha256((ROOT/r['path']).read_bytes()).hexdigest(),r['sha256'])
         runtime=(JAVA/'FreecamModule.java').read_text();profile=(ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
         for key in d['new_profile_fields']:self.assertIn('"'+key+'"',profile);self.assertIn('"'+key.rsplit('.',1)[1]+'"',runtime)
         self.assertEqual(runtime.count('new ModuleDefinition('),1)

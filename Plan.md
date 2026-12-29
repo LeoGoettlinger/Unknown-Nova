@@ -1,3 +1,19 @@
+# Active batch: six Entity ESP donor areas (2026-12-05)
+
+Existing partial player-esp ID only: exact type whitelist, independent LB objects
+with own-vehicle exclusion, third-person self opt-in, distinct RGB modes, explicit
+Meteor/LB color priorities and actual crosshair target highlight. All six built
+before combined testing. Legacy selection/Vanilla colors stay default; no new
+production class/mixin/renderer/HUD.54IDs/36HUD/354additive/31mixins/cap374;
+31 native controls/25 explicit-only fields. Transient render-state RGB only;
+no synchronized glow/team/options/packet/inventory writes or entity discovery.
+Local257 source contracts/diffcheck PASS. Hosted JVM/native/world validation
+PENDING; affected/transitive paths only,
+skips are not fresh evidence. Donor box/shader/2D/true-sight/tracer/alpha/fade,
+friend/scoreboard frameworks and full donor parity remain absent.
+[Scope](unknown-nova/ENTITY-ESP-PARITY.md),
+[provenance](provenance/entity-esp-expansion.json).
+
 # Accepted batch: six Freecam donor areas (2026-12-05)
 
 Existing partial ID only: Donut/default preserved, Meteor/LiquidBounce horizontal

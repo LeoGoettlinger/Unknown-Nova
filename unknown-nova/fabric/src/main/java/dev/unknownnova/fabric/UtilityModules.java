@@ -2,6 +2,9 @@ package dev.unknownnova.fabric;
 
 import dev.unknownnova.core.*;
 import dev.unknownnova.core.features.combined.FeatureRules;
+import dev.unknownnova.core.features.combined.VisualRules;
+import dev.unknownnova.core.features.combined.ToolRules;
+import dev.unknownnova.core.features.combined.CombatRules;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DeathScreen;
@@ -64,16 +67,45 @@ final class UtilityModules {
     int toolBlocks(){return toolBlocks;}
     private int toolBlocks;
     static boolean shouldOutline(Entity entity) {
-        UtilityModules owner = renderOwner;
-        if (owner == null || !owner.outline.enabled || owner.mc.player == null || entity==null || entity.level() != owner.mc.level) return false;
+        var owner=renderOwner;
+        if(owner==null||!owner.mc.isSameThread()||!owner.outline.enabled||owner.mc.player==null||owner.mc.level==null||entity==null||entity.level()!=owner.mc.level||entity.isRemoved())return false;
+        var p=owner.outline.published;boolean self=entity==owner.mc.player,firstPerson=owner.mc.options.getCameraType().isFirstPerson();
+        if(!FeatureRules.outlineSelf(self,(Boolean)p.get(Outline.SELF),firstPerson)||entity==owner.mc.getCameraEntity()&&firstPerson)return false;
         var kind=entity instanceof Player?FeatureRules.EntityKind.PLAYER:entity instanceof net.minecraft.world.entity.Mob?FeatureRules.EntityKind.MOB:
             entity instanceof net.minecraft.world.entity.item.ItemEntity?FeatureRules.EntityKind.ITEM:entity instanceof net.minecraft.world.entity.item.PrimedTnt?FeatureRules.EntityKind.TNT:FeatureRules.EntityKind.OTHER;
-        boolean selected=FeatureRules.entityTarget(kind,owner.outline.publishedPlayers,owner.outline.publishedMobs,owner.outline.publishedItems,owner.outline.publishedTnt,
-            entity instanceof net.minecraft.world.entity.item.ItemEntity item && item.getItem().isEmpty());
-        if(!selected)return false;
-        return FeatureRules.outline(owner.mc.player.distanceToSqr(entity), owner.outline.publishedRange,
-            entity == owner.mc.player, entity.isAlive(), entity.isSpectator(), entity.isInvisible(), owner.outline.publishedInvisible);
+        boolean empty=entity instanceof net.minecraft.world.entity.item.ItemEntity item&&item.getItem().isEmpty();
+        boolean legacy=FeatureRules.entityTarget(kind,(Boolean)p.get(Outline.PLAYERS),(Boolean)p.get(Outline.MOBS),(Boolean)p.get(Outline.ITEMS),(Boolean)p.get(Outline.TNT),empty);
+        boolean object=(Boolean)p.get(Outline.CRYSTALS)&&entity instanceof net.minecraft.world.entity.boss.enderdragon.EndCrystal
+            ||(Boolean)p.get(Outline.PROJECTILES)&&entity instanceof net.minecraft.world.entity.projectile.Projectile
+            ||(Boolean)p.get(Outline.VEHICLES)&&entity instanceof net.minecraft.world.entity.vehicle.VehicleEntity;
+        String id=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+        if(!FeatureRules.outlineSelection((Integer)p.get(Outline.FILTER)==1,ToolRules.member((String)p.get(Outline.TYPES),id),legacy,object,empty,entity==owner.mc.player.getVehicle()))return false;
+        return FeatureRules.outline(owner.mc.player.distanceToSqr(entity),(Double)p.get(Outline.RANGE),false,entity.isAlive(),entity.isSpectator(),entity.isInvisible(),(Boolean)p.get(Outline.INVISIBLE));
     }
+    /** Called only for transient EntityRenderState.outlineColor, never Entity#getTeamColor or flags. */
+    static int outlineColor(Entity entity,int original){
+        if(original==0||!shouldOutline(entity))return original;var owner=renderOwner;var p=owner.outline.published;
+        int mode=(Integer)p.get(Outline.MODE),base=original&0xffffff,fallback=channels(p,Outline.RED);
+        var living=entity instanceof net.minecraft.world.entity.LivingEntity l?l:null;
+        if(mode==1)base=fallback;
+        else if(mode==2){
+            var category=entity.getType().getCategory();
+            int palette=entity instanceof Player?0:category==net.minecraft.world.entity.MobCategory.CREATURE?1:
+                category==net.minecraft.world.entity.MobCategory.WATER_AMBIENT||category==net.minecraft.world.entity.MobCategory.WATER_CREATURE||category==net.minecraft.world.entity.MobCategory.UNDERGROUND_WATER_CREATURE||category==net.minecraft.world.entity.MobCategory.AXOLOTLS?2:
+                category==net.minecraft.world.entity.MobCategory.MONSTER?3:category==net.minecraft.world.entity.MobCategory.AMBIENT?4:5;
+            base=VisualRules.outlineCategory(palette);
+        }else if(mode==3||mode==5)base=living==null?fallback:VisualRules.outlineHealth(living.getHealth(),living.getMaxHealth(),mode==3,fallback);
+        else if(mode==4)base=VisualRules.outlineDistance(entity.getEyePosition().distanceTo(owner.mc.gameRenderer.mainCamera().position()));
+        boolean friend=entity instanceof Player player&&CombatRules.isFriend((String)p.get(Outline.FRIENDS),player.getGameProfile().name());
+        boolean target=(Boolean)p.get(Outline.TARGET)&&owner.mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit&&hit.getEntity()==entity;
+        int result=VisualRules.outlinePriority(original,base,(Integer)p.get(Outline.PRIORITY),living!=null,living!=null&&living.hurtTime>0,entity.isInvisible(),friend,target,channels(p,Outline.FRIEND_RED),channels(p,Outline.INVISIBLE_RED),channels(p,Outline.HURT_RED),channels(p,Outline.TARGET_RED));
+        var observations=owner.outline.observations;var old=observations.get(entity.getId());
+        if(old==null&&observations.size()==16)observations.remove(observations.keySet().iterator().next());
+        observations.put(entity.getId(),new int[]{old==null?1:old[0]+1,result});return result;
+    }
+    private static int channels(List<Object> values,int start){return VisualRules.rgb((Integer)values.get(start),(Integer)values.get(start+1),(Integer)values.get(start+2));}
+    int[] outlineObservation(int entityId){var value=outline.observations.get(entityId);return value==null?new int[]{0,0}:value.clone();}
+    int outlineObservations(){return outline.observations.size();}
     private abstract static class Base implements ClientModule {
         final ModuleDefinition definition;
         volatile boolean enabled;
@@ -240,15 +272,25 @@ final class UtilityModules {
         public void onDisable() { gate.reset();announcedDeath=null;sawDying=false;capturedPlayer=null;capturedWorld=null;captured=null;super.onDisable(); }
     }
     private static final class Outline extends Base {
-        private final Setting<Double> range;
-        private final Setting<Boolean> invisible,players,mobs,items,tnt;
-        volatile double publishedRange=128;
-        volatile boolean publishedInvisible,publishedMobs,publishedItems,publishedTnt,publishedPlayers=true;
-        Outline() { this(Setting.decimal("range","Reichweite in Blöcken",128,16,256),Setting.flag("invisible","Unsichtbare Entities",false),Setting.flag("players","Spieler",true),Setting.flag("mobs","Mobs (keine Rüstungsständer)",false),Setting.flag("items","Gedroppte Items",false),Setting.flag("primed-tnt","Gezündetes TNT",false)); }
-        Outline(Setting<Double> range,Setting<Boolean> invisible,Setting<Boolean> players,Setting<Boolean> mobs,Setting<Boolean> items,Setting<Boolean> tnt) {
-            super("player-esp","Entity ESP","Player ESP erweitert: ein Vanilla-Glow-Hook für Spieler, optional Mobs, Drops und TNT. Raven-Verhaltensvergleich; kein Raven-Code, keine Boxen/Shader/Serverflags.",Category.VISUAL,range,invisible,players,mobs,items,tnt);this.range=range;this.invisible=invisible;this.players=players;this.mobs=mobs;this.items=items;this.tnt=tnt;
+        // Positional immutable snapshot follows the definition order below. No render-thread Setting reads.
+        private static final int RANGE=0,INVISIBLE=1,PLAYERS=2,MOBS=3,ITEMS=4,TNT=5,FILTER=6,TYPES=7,CRYSTALS=8,PROJECTILES=9,VEHICLES=10,SELF=11,MODE=12,RED=13,GREEN=14,BLUE=15,PRIORITY=16,FRIENDS=17,FRIEND_RED=18,FRIEND_GREEN=19,FRIEND_BLUE=20,INVISIBLE_RED=21,INVISIBLE_GREEN=22,INVISIBLE_BLUE=23,HURT_RED=24,HURT_GREEN=25,HURT_BLUE=26,TARGET=27,TARGET_RED=28,TARGET_GREEN=29,TARGET_BLUE=30;
+        private volatile List<Object> published;
+        private final java.util.LinkedHashMap<Integer,int[]> observations=new java.util.LinkedHashMap<>();
+        Outline(){this(List.of(
+            Setting.decimal("range","Reichweite in Blöcken",128,16,256),Setting.flag("invisible","Unsichtbare Entities",false),Setting.flag("players","Spieler",true),Setting.flag("mobs","Mobs (keine Rüstungsständer)",false),Setting.flag("items","Gedroppte Items",false),Setting.flag("primed-tnt","Gezündetes TNT",false),
+            Setting.choice("entity-filter","Entity-Auswahl",0,List.of("Bisherige Familien","Exakte Typenliste")),new Setting<String>("entity-list","Exakte Entity-IDs (max24)","",v->v.equals(ToolRules.cleanIds(v))),
+            Setting.flag("crystals","Endkristalle",false),Setting.flag("projectiles","Projektile",false),Setting.flag("vehicles","Fahrzeuge (nie eigenes)",false),Setting.flag("include-self","Eigener Körper in dritter Person",false),
+            Setting.choice("color-mode","Glow-Farbmodell",0,List.of("Vanilla unverändert","Statisches RGB","Meteor Kategorien","Meteor Health","Meteor Distance","LB Health (ohne Scoreboard)")),
+            Setting.integer("red","Statisch / Health-Fallback Rot",255,0,255),Setting.integer("green","Statisch / Health-Fallback Grün",255,0,255),Setting.integer("blue","Statisch / Health-Fallback Blau",255,0,255),
+            Setting.choice("color-priority","Farbpriorität",0,List.of("Keine Überschreibung","Meteor Freunde","LB Hurt / Invisible / Friend")),Setting.friendNames("friends","Lokale ESP-Freundesnamen",""),
+            Setting.integer("friend-red","Freunde Rot",0,0,255),Setting.integer("friend-green","Freunde Grün",255,0,255),Setting.integer("friend-blue","Freunde Blau",0,0,255),
+            Setting.integer("invisible-red","Unsichtbar Rot",255,0,255),Setting.integer("invisible-green","Unsichtbar Grün",165,0,255),Setting.integer("invisible-blue","Unsichtbar Blau",0,0,255),
+            Setting.integer("hurt-red","Verletzt Rot",255,0,255),Setting.integer("hurt-green","Verletzt Grün",0,0,255),Setting.integer("hurt-blue","Verletzt Blau",0,0,255),
+            Setting.flag("highlight-target","Fadenkreuz-Entity hervorheben",false),Setting.integer("target-red","Fadenkreuz Rot",200,0,255),Setting.integer("target-green","Fadenkreuz Grün",200,0,255),Setting.integer("target-blue","Fadenkreuz Blau",255,0,255)));
         }
-        public void onEnable(ModuleScope scope){onTick();super.onEnable(scope);}
-        public void onTick() { publishedRange=range.value(); publishedInvisible=invisible.value();publishedPlayers=players.value();publishedMobs=mobs.value();publishedItems=items.value();publishedTnt=tnt.value(); }
+        Outline(List<Setting<?>> options){super("player-esp","Entity ESP","Ein Vanilla-Glow-Pfad für empfangene Entities: Typen/Familien, Objekte, dritte Person, Donor-RGB und Farbprioritäten. Keine Boxen/Shader/Tracer oder Serverflags. Exakte Typen ersetzen die Familien; eigenes Fahrzeug und Sicherheitsgrenzen bleiben ausgeschlossen.",Category.VISUAL,options.toArray(Setting<?>[]::new));onTick();}
+        public void onEnable(ModuleScope scope){observations.clear();onTick();super.onEnable(scope);}
+        public void onTick(){published=definition.settings().stream().map(s->(Object)s.value()).toList();}
+        public void onDisable(){super.onDisable();observations.clear();}
     }
 }

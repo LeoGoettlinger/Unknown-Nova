@@ -171,3 +171,14 @@ and mandatory input/action isolation retained. No donor event bus, pathfinder,
 rotation framework, camera-interaction or player/packet mutation is copied.
 Precise differences, fingerprints and evidence: provenance/freecam-expansion.json
 and FREECAM-EXPANSION.md. Full three-donor parity remains incomplete.
+
+Entity ESP donor continuation (2026-12-05):
+Meteor Development ESP.java / EntityUtils / PlayerUtils (GPLv3) and CCBlueX
+ModuleESP.kt / RenderConfigurables.kt / EntityExtensions (GPLv3-or-later)
+entity-type selection, object families, third-person self policy, selected RGB
+palettes/health/distance math, friend/hurt/invisibility priorities and crosshair
+highlight concepts adapted into existing FeatureRules/VisualRules/UtilityModules.
+Existing required entity renderer hook writes only transient outline color;
+no donor renderer/shader/pathfinder/rotation/friend/scoreboard framework copied.
+Source fingerprints, differences and evidence: provenance/entity-esp-expansion.json
+and ENTITY-ESP-PARITY.md. Full donor functionality remains incomplete.

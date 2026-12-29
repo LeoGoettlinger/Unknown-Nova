@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** One local rendering hook for the combined ESP variant; no server entity flags are mutated. */
 @Mixin(Minecraft.class)
 abstract class PlayerOutlineMixin {
-    @Inject(method="shouldEntityAppearGlowing",at=@At("HEAD"),cancellable=true)
+    @Inject(method="shouldEntityAppearGlowing",at=@At("HEAD"),cancellable=true,require=1)
     private void nova$playerOutline(Entity entity, CallbackInfoReturnable<Boolean> result) {
         if (NovaRendering.outline(entity)) result.setReturnValue(true);
     }

@@ -27,6 +27,23 @@ public final class ProfileContracts {
             manager=new ProfileManager(registry,timers,favorites,new ProfileStore(root));
         }
     }
+    private static void entityEspUpgrade(Path root)throws Exception{
+        var registry=new ModuleRegistry();var timers=new ProgressTimerModule();registry.register(timers);var options=new ArrayList<Setting<?>>();
+        options.add(Setting.choice("entity-filter","Filter",0,List.of("Families","Types")));options.add(new Setting<String>("entity-list","Types","",v->v.equals(dev.unknownnova.core.features.combined.ToolRules.cleanIds(v))));
+        for(String key:List.of("crystals","projectiles","vehicles","include-self","highlight-target"))options.add(Setting.flag(key,key,false));
+        options.add(Setting.choice("color-mode","Color",0,List.of("Vanilla","Static","Category","Health","Distance","LBHealth")));options.add(Setting.choice("color-priority","Priority",0,List.of("None","Meteor","LB")));options.add(Setting.friendNames("friends","Friends",""));
+        for(String prefix:List.of("","friend-","invisible-","hurt-","target-"))for(String channel:List.of("red","green","blue"))options.add(Setting.integer(prefix+channel,channel,255,0,255));
+        registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("player-esp","ESP","ESP",Category.VISUAL,options);}});
+        var manager=new ProfileManager(registry,timers,new RevisionSet<>(),new ProfileStore(root.resolve("entity-esp")));var before=manager.snapshot();var defaults=ProfileCodec.decode(before);var keys=options.stream().map(v->"setting.player-esp."+v.id()).toList();check(keys.size()==25);
+        for(int i=0;i<=keys.size();i++){
+            var old=new TreeMap<>(defaults);if(i==keys.size())keys.forEach(old::remove);else old.remove(keys.get(i));var text=new String(ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);
+            rejects(()->manager.prepareImport(text));var review=manager.prepareUpgrade(text);check(review.additions().size()==(i==keys.size()?25:1));for(var addition:review.additions())check(addition.encodedDefault().equals(defaults.get(addition.key())));check(Arrays.equals(before,manager.snapshot()));
+        }
+        for(String key:List.of("red","friend-green","invisible-blue","hurt-red","target-blue"))for(String invalid:List.of("i:-1","i:256","d:1.0","b:true")){var bad=new TreeMap<>(defaults);bad.put("setting.player-esp."+key,invalid);rejects(()->manager.apply(ProfileCodec.encode(bad)));check(Arrays.equals(before,manager.snapshot()));}
+        for(String invalid:List.of("n:minecraft:cow","r:cow","r:minecraft:cow, minecraft:pig","r:minecraft:cow,minecraft:cow","r:minecraft:cow;kill")){var bad=new TreeMap<>(defaults);bad.put("setting.player-esp.entity-list",invalid);rejects(()->manager.apply(ProfileCodec.encode(bad)));check(Arrays.equals(before,manager.snapshot()));}
+        for(String key:List.of("entity-filter","color-mode","color-priority"))for(String invalid:List.of("i:-1","i:6","d:1.0")){var bad=new TreeMap<>(defaults);bad.put("setting.player-esp."+key,invalid);rejects(()->manager.apply(ProfileCodec.encode(bad)));check(Arrays.equals(before,manager.snapshot()));}
+        var donor=new TreeMap<>(defaults);donor.put("setting.player-esp.entity-filter","i:1");donor.put("setting.player-esp.entity-list","r:minecraft:cow,minecraft:armor_stand");donor.put("setting.player-esp.friends","n:NovaFriend.novaOther");donor.put("setting.player-esp.color-mode","i:5");manager.apply(ProfileCodec.encode(donor));check(ProfileCodec.decode(manager.snapshot()).equals(donor) && registry.state("player-esp")==ModuleRegistry.State.DISABLED);manager.apply(before);
+    }
     private static void ambienceUpgrade(Path root)throws Exception{
         var registry=new ModuleRegistry();var timers=new ProgressTimerModule();registry.register(timers);
         var options=new ArrayList<Setting<?>>();options.add(Setting.integer("time","Phase",6000,0,23999));options.add(Setting.choice("clock-mode","Clock",0,List.of("Legacy","Presets","Absolute","Server")));options.add(Setting.choice("time-preset","Preset",0,List.of("No change","Dawn","Day","Noon","Dusk","Night","Midnight")));options.add(Setting.integer("absolute-time","Absolute",0,-2000000000,2000000000));
@@ -531,7 +548,7 @@ public final class ProfileContracts {
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
-            totemFullbrightUpgrade(temp);combatUpgrade(temp);aimFlyUpgrade(temp);itemModuleUpgrade(temp);survivalModuleUpgrade(temp);autoToolUpgrade(temp);sprintUpgrade(temp);replenishUpgrade(temp);offhandUpgrade(temp);ambienceUpgrade(temp);freecamExpansionUpgrade(temp);zoomRespawnUpgrade(temp);freecamUpgrade(temp);
+            totemFullbrightUpgrade(temp);combatUpgrade(temp);aimFlyUpgrade(temp);itemModuleUpgrade(temp);survivalModuleUpgrade(temp);autoToolUpgrade(temp);sprintUpgrade(temp);replenishUpgrade(temp);offhandUpgrade(temp);ambienceUpgrade(temp);entityEspUpgrade(temp);freecamExpansionUpgrade(temp);zoomRespawnUpgrade(temp);freecamUpgrade(temp);
             fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);utilityExtensionUpgrade(temp);passiveDisplayUpgrade(temp);adventureModuleUpgrade(temp);adventureToolUpgrade(temp);fieldModuleUpgrade(temp);fieldSessionUpgrade(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));

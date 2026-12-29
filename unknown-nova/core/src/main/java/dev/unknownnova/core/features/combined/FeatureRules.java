@@ -14,6 +14,10 @@ public final class FeatureRules {
     public static boolean entityTarget(EntityKind kind,boolean players,boolean mobs,boolean items,boolean tnt,boolean emptyItem){
         return switch(kind){case PLAYER->players;case MOB->mobs;case ITEM->items && !emptyItem;case TNT->tnt;case OTHER->false;};
     }
+    public static boolean outlineSelection(boolean exactTypes,boolean listed,boolean legacyFamily,boolean objectFamily,boolean emptyItem,boolean ownVehicle){
+        return !ownVehicle&&!emptyItem&&(exactTypes?listed:legacyFamily||objectFamily);
+    }
+    public static boolean outlineSelf(boolean self,boolean includeSelf,boolean firstPerson){return !self||includeSelf&&!firstPerson;}
     public static boolean outline(double distanceSquared, double range, boolean self, boolean alive,
                                   boolean spectator, boolean invisible, boolean includeInvisible) {
         return !self && alive && !spectator && (!invisible || includeInvisible)

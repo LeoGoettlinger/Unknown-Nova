@@ -471,6 +471,11 @@ public final class CombinedContracts {
         for(int bad:new int[]{-1,101})try{timing.ready("A",0,bad);throw new AssertionError("Accepted tool delay");}catch(IllegalArgumentException expected){checks++;}
     }
     public static void main(String[] args)throws Exception {
+        for(int mask=0;mask<64;mask++){
+            boolean exact=(mask&1)!=0,listed=(mask&2)!=0,family=(mask&4)!=0,object=(mask&8)!=0,empty=(mask&16)!=0,ownVehicle=(mask&32)!=0;
+            check(FeatureRules.outlineSelection(exact,listed,family,object,empty,ownVehicle)==(!ownVehicle&&!empty&&(exact?listed:family||object)));
+        }
+        for(boolean self:new boolean[]{false,true})for(boolean include:new boolean[]{false,true})for(boolean first:new boolean[]{false,true})check(FeatureRules.outlineSelf(self,include,first)==(!self||include&&!first));
         autoToolUnion();toolInventoryUnion();sprintUnion();
         combatRules();aimAssist();respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();utilitySessionTools();itemHudRules();survivalHudRules();freecamMotion();adventureRules();adventureTools();fieldRules();fieldSessions();
         for(int mask=0;mask<16;mask++)for(var kind:FeatureRules.EntityKind.values())for(boolean empty:new boolean[]{false,true}){
