@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "implemented-validation-pending",
+  "status": "expanded-selected-scope-validated",
   "module": "sprint",
   "all_three_clients_complete": false,
   "new_profile_fields": [
@@ -126,6 +126,69 @@
       "rejected_test_change": "5c0d563 accidentally introduced manual registry tick; local source contracts rejected it. Removed immediately rather than weakening any source test. Current one-shot observer only records an actual normal tick.",
       "regression_followup": "71225f3/run52520729603: Sprint stage passed; same-phase real-tick health comparison passed; later telemetry held-tool row missing. Add exact full-profile preservation assertion to Sprint cleanup and report both captured/current status, actual held stack/selected slot and setting, without changing the held-tool assertion or production telemetry.",
       "regression_diagnosis": "47ae4a2/run52522155391 both native targets: exact profile cleanup passed; next HUD showed health0/empty main hand with durability settingtrue. Server log explicitly reported fatal fall after return teleport. Normalize fall distance/velocity around fixture-only arena and return teleports on both sides, then assert authoritative living cleanup. No NoFall behavior added to production Sprint."
+    },
+    "final_affected_run": {
+      "run": 52523741273,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52523741273",
+      "commit": "5bfc308b294117517423160811382ca7188e59e5",
+      "conclusion": "success",
+      "successful_jobs": 8,
+      "skipped": [
+        "core (unchanged exact tree; prior adf2782 proof retained)",
+        "distribution-smoke (prior adf2782 evidence, not a fresh pass)"
+      ],
+      "source_job": 162499483681,
+      "builds": {
+        "26.2": {
+          "job": 162499573064,
+          "entries": 373,
+          "cap": 374
+        },
+        "26.3": {
+          "job": 162499573082,
+          "entries": 374,
+          "cap": 374
+        }
+      },
+      "runtime": {
+        "26.2": {
+          "job": 162500094599,
+          "world_assertions": 2035,
+          "native_screens": 140,
+          "frames_per_screen": 30,
+          "sprint_controls": 12,
+          "explicit_upgrade_fields": 10
+        },
+        "26.3": {
+          "job": 162500094538,
+          "world_assertions": 2035,
+          "native_screens": 140,
+          "frames_per_screen": 30,
+          "sprint_controls": 12,
+          "explicit_upgrade_fields": 10
+        }
+      },
+      "native_launcher": {
+        "26.2": {
+          "job": 162500094789,
+          "install_update_world_step": "success",
+          "separate_network_isolated_restart_world_step": "success"
+        },
+        "26.3": {
+          "job": 162500094618,
+          "install_update_world_step": "success",
+          "separate_network_isolated_restart_world_step": "success"
+        }
+      },
+      "environment": "Hosted Linux, software-rendered, synthetic input; not physical input/GPU/external-server/public signed-release acceptance",
+      "core_tree": "01d7e539534158043e7569703352fb4817da6501",
+      "production_fabric_main_tree": "5f183a6edadfcb3c8bac591afd4db181e27b3804",
+      "notes": [
+        "Full surrounding worlds and living-player cleanup now pass. Earlier failed jobs are not counted as successes.",
+        "Raw knockback component actor is separate from the fresh authoritative manual-attack actor; real raycast/startAttack and independent server health/state prove actual attacks.",
+        "Fixture-only teleport fall reset, health/absorption/saturation/profile/item/input cleanup; no NoFall feature was added to production.",
+        "Exact health-row assertion samples normal END_CLIENT_TICK once; no manually forced registry tick, fake damage or acknowledgement."
+      ]
     }
   },
   "implementation_files": [

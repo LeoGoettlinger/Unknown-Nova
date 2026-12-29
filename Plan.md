@@ -2348,6 +2348,14 @@ Kein neuer öffentlicher Release, bis neue unabhängige JARs, beide gewünschten
   directional/vertical Vanilla jump hooks; local KeepSprint plus actual ordered
   Unsprint/restore around real attacks.10 fields/12 controls/286 additive keys,
   31 required mixins; six net support classes/cap374. Same Sprint ID, Legacy default.
-- Combined core/profile/native/world fixtures included; execution pending.
+- Combined local242-source/62-policy/28-release boundaries PASS. Exact unchanged
+  core tree01d7e539534158043e7569703352fb4817da6501: Combined6,059,732/
+  Profile2,644 PASS atadf2782/run52505421141. Both builds/native no-world controls
+  pass. Final selected5bfc308/run52523741273 SUCCESS8:2035 world assertions/target,
+  140 native screens×30 software frames,12 Sprint controls and explicit10-field
+  upgrade; both native install/update/world and separate network-isolated restart
+  world steps PASS. Core/distribution skipped there, not fresh passes. Earlier
+  fixture failures and corrected teleport/normal-tick sampling are recorded in
+  provenance/sprint-expansion.json; selected-scope report SPRINT-PARITY.md.
 - Explicit missing RotationManager/Omnirotational/rotation-aware StopOn/Scaffold/
   GUIMove/vehicle and LB arbitrary KeepSprint Motion integrations, not no-op choices.

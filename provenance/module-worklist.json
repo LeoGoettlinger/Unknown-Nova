@@ -57,7 +57,7 @@
     "triggerbot"
   ],
   "partial_modules": [
-    "sprint",
+    "sprint (Legacy default; selected Strict/Rage/Legit/Omni policies, real condition gates/jump/local attack keep/stop hooks,12 controls/10 added fields. Selected5bfc308/run52523741273 dual-target gameplay/native+offline-restart PASS;2035 world assertions/target; Omnirotational/RotationManager/Ground+Air StopOn/Scaffold/GUIMove/vehicle/LB arbitrary Motion remain missing; provenance/sprint-expansion.json)",
     "auto-tool (four selection models, enchantments/filters/timing/protection; opt-in36-slot Dynamic anchored inventory SWAP, source-guarded original-occupant return, start/click and movement/rotation/breaking constraints, bounded loaded-only near-bed gating. SilentHotbar, InfinityMiner and full inventory scheduler/global bed-layer tracking remain missing; provenance/auto-tool-inventory-expansion.json)",
     "auto-respawn (focus-aware delayed one local attempt per observed player death, bounded16 RAM attempt history and default-off append-only death waypoint; normalized multiword/outcome/missing-position views, frozen details, reviewed filtered export, captured single-attempt removal and history-only clear preserving independent points/request count; no hardcore/commands/server-success inference)",
     "progress-bar (three countdowns with bounded remaining correction, confirmed paused-target duration copy and16-entry RAM expiration history; manual milestones/counter, deferred percentage editor and shared six-card grid/magnetic placement, bounded50..200% scale/three accent palettes/panel-only opacity)",

@@ -12,7 +12,7 @@
     {
       "id": "sprint",
       "status": "partial-or-unreviewed-donor-parity",
-      "scope": "sprint",
+      "scope": "Legacy default plus Meteor Strict/Rage and LiquidBounce Legit/Omni; Rage stationary/water, actual start/continue hunger/blindness/collision overrides, use/sneak gates, Vanilla directional jump impulse, local KeepSprint and ordered ordinary STOP-before-attack/optional START-after. 12 controls/10 new fields. Selected5bfc308/run52523741273 dual-target build/runtime/native-world+separate offline restart PASS;2035 world assertions/target. Exact unchanged core tree has6,059,732 Combined/2,644 Profile checks atadf2782/run52505421141. Omnirotational/RotationManager, rotation-aware Ground/Air StopOn, ScaffoldSprintControl, GUIMove/vehicle integration and LB arbitrary KeepSprint Motion remain missing. See provenance/sprint-expansion.json; not all-three complete.",
       "all_three_clients_complete": false
     },
     {
