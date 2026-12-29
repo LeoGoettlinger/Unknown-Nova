@@ -71,8 +71,8 @@ final class WorldInventorySmokeSprint {
             context.waitFor(client->client.player.position().distanceToSqr(new Vec3(140.5,201,141.5))<.01);
             context.getInput().holdKey(options->options.keyUp);context.waitFor(client->client.player.zza>.8f);
             context.runOnClient(client->{
-                var player=client.player;player.move(MoverType.SELF,new Vec3(0,0,.4));
-                check.accept(player.horizontalCollision&&!player.minorHorizontalCollision,"actual Vanilla move collides head-on with the received server wall: pos="+player.position()+", collision="+player.horizontalCollision+"/"+player.minorHorizontalCollision);
+                var player=client.player;player.move(MoverType.SELF,new Vec3(.4,0,.4));
+                check.accept(player.horizontalCollision&&!player.minorHorizontalCollision,"actual oblique Vanilla move collides outside the minor-angle tolerance with the received server wall: pos="+player.position()+", collision="+player.horizontalCollision+"/"+player.minorHorizontalCollision);
                 check.accept(Boolean.FALSE.equals(SprintModule.canStart(player))&&Boolean.TRUE.equals(SprintModule.shouldStop(player)),"received wall prevents start and continuation without collision ignore");
                 setting("ignore-collision",true);
                 check.accept(Boolean.TRUE.equals(SprintModule.canStart(player))&&Boolean.FALSE.equals(SprintModule.shouldStop(player)),"collision ignore affects both real movement decisions without changing collision flags");

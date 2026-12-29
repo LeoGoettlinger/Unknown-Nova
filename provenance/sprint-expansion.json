@@ -99,7 +99,8 @@
       "run": 52508077129,
       "commit": "00d5033",
       "observed": "sideways jump passed; both native worlds and runtime26.2 reached230 assertions then timed out waiting for head-on collision",
-      "correction": "await actual server-wall reception and exact close approach, then invoke normal Vanilla move into that wall; assert real physical collision and both decisions before/after ignore, without writing collision flags"
+      "correction": "await actual server-wall reception and exact close approach, then invoke normal Vanilla move into that wall; assert real physical collision and both decisions before/after ignore, without writing collision flags",
+      "confirmed_diagnosis": "ad24663/run52509492029 both targets: actual move stops at z141.69999998807907 with horizontalCollision=true/minorHorizontalCollision=true. Partial straight-line clipping is a Vanilla minor collision; use actual oblique .4/.4 movement instead of assuming every head-on partial move is severe."
     }
   },
   "implementation_files": [
@@ -193,7 +194,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeSprint.java",
-      "sha256": "538e042d5d98a55fc2a49fefe62c7cd14693393e1d9a7df3877ae946588026bc"
+      "sha256": "54a86a79b8dc1e56a336dc5fc2d30ce567c0214324f7ece52f5f5b49a9d8a3a0"
     },
     {
       "path": "unknown-nova/tools/verify-foundation.py",
