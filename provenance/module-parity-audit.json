@@ -114,7 +114,7 @@
     {
       "id": "camera-comfort",
       "status": "partial-or-unreviewed-donor-parity",
-      "scope": "Existing tilt/bob defaults preserved; six selected Meteor NoRender overlay continuation implemented pending combined validation: independent fire/water/in-wall/portal/pumpkin/powder-snow filtering. Own first-person world camera only; transient draw-call cancellation, no underlying flag/effect/block/equipment/option writes.8controls/6explicit-only false-default profile fields. Full NoRender/donor parity false; provenance/comfort-overlays.json",
+      "scope": "Existing tilt/bob defaults retained; six selected Meteor NoRender overlays validated c41cae3/run52603122422 SUCCESS11: independent fire/water/in-wall/portal/exact Vanilla pumpkin/powder-snow textures.8actual controls/6explicit false-default fields; dual-target normal-render world markers, native install/update/isolated restart and distribution PASS. Own first-person world camera only, transient call cancellation; no player flag/effect/block/equipment/saved-option writes. Portal distortion/fog/weather/particles/other NoRender absent; full donor parity false. provenance/comfort-overlays.json",
       "all_three_clients_complete": false
     },
     {

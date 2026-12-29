@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "implemented-pending-combined-validation",
+  "status": "selected-six-overlay-continuation-validated-not-full-NoRender-parity",
   "canonical_id": "camera-comfort",
   "all_three_clients_complete": false,
   "six_feature_areas": [
@@ -242,6 +242,54 @@
   ],
   "evidence": {
     "local": "260 source contracts PASS; git diff --check PASS; local Java unavailable. Old source ban Thread( narrowed to new Thread( so isSameThread() eligibility is not misidentified as thread creation; allocation ban preserved.",
-    "ci": "pending"
-  }
+    "ci": {
+      "run": 52603122422,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52603122422",
+      "commit": "c41cae37353a18ca257683d1cdbbbf5767230ba2",
+      "result": "SUCCESS11 selected jobs; two affected/transitive JVM suites only, no unrelated suite refresh claimed",
+      "impact": 162773876364,
+      "source": 162773960203,
+      "core": {
+        "job": 162774085221,
+        "tree": "7a86d76a9f97dff5bf15ad65d0364d41d35617a5",
+        "ViewContracts": 297828,
+        "ProfileContracts": 3715,
+        "result": "both selected suites PASS; not all core suites"
+      },
+      "builds": {
+        "26.2": {
+          "job": 162774501929,
+          "entries": "373/374"
+        },
+        "26.3": {
+          "job": 162774502231,
+          "entries": "374/374"
+        }
+      },
+      "runtime": {
+        "26.2": {
+          "job": 162775072742,
+          "world_assertions": 2429
+        },
+        "26.3": {
+          "job": 162775072635,
+          "world_assertions": 2426
+        },
+        "result": "Both actual8controls320x240, six false-default explicit upgrade, no-world guards,140screens x30software frames and UNKNOWN_NOVA_COMFORT_OVERLAY_WORLD_PASS; all six actual ordinary hook decisions with independent reversal and peer isolation. Totals include transitive fixtures, not new independent suites for unrelated systems"
+      },
+      "launcher_world": {
+        "26.2": 162775072708,
+        "26.3": 162775072638,
+        "result": "Both real native DEBUG launcher install/production-client world, explicit descriptor fixture update and separate isolated updated-descriptor world restart steps PASS; Linux/software only, not signed/all-platform release proof"
+      },
+      "distribution": {
+        "26.2": 162775072675,
+        "26.3": 162775072728,
+        "result": "Both PASS, distribution transaction/offline restart checks, not a signed release"
+      },
+      "production_fabric_main_tree": "912abc9c9c60f60162ee1740a1d5616e5cc7094d",
+      "scope": "Controlled server fire ticks/real water and solid blocks/equipped pumpkin/powder snow with server frozen ticks/brief framed portal contact. Normal render counters, no forged state or successful direct helper substitutes. No physical input/GPU pixels/external server/full NoRender parity."
+    }
+  },
+  "implementation_commit": "c41cae37353a18ca257683d1cdbbbf5767230ba2"
 }

@@ -1,6 +1,6 @@
 # Camera Comfort — six selected Meteor NoRender overlays
 
-**Implemented; combined affected JVM/native/world validation pending.**
+**Selected six-overlay continuation validated; not full NoRender/donor parity.**
 
 Extends the existing `camera-comfort` identity, not a new module or HUD. Original
 Damage Tilt and Walking Bob settings retain their true defaults; all six new
@@ -31,7 +31,7 @@ and ZoomHudMixin. **54 IDs /36 HUD cards /360 additive keys /8 native controls**
 Strict profiles reject missing fields; explicit review alone supplies six built-in
 false defaults. Original tilt/bob keys cannot be silently upgraded.
 
-## Validation scope (pending acceptance)
+## Validation scope
 
 All six implemented before combined tests. Pure tests exhaust64 masks,6 surfaces
 and32 context combinations, exact namespaced texture whitelist and invalid bounds.
@@ -48,8 +48,39 @@ forced module tick or fake render state substitutes for a callback. Independent
 reversal/peer isolation, third-person, disabled callbacks, original saved options,
 inventory action budget/clipboard and owned-profile cleanup are checked.
 
-Pending tests are not acceptance evidence. These are controlled server fixtures
+These are controlled server fixtures
 and software extraction, not GPU pixels/colorimetry, physical input, naturally
 occurring effects, external servers, signed release or all-platform validation.
 Full Meteor NoRender and all-module/all-donor parity remain false. Pinned sources,
 current implementation hashes and exact evidence: `provenance/comfort-overlays.json`.
+
+## Exact affected evidence
+
+Implementation `c41cae37353a18ca257683d1cdbbbf5767230ba2`:
+[run52603122422](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52603122422)
+**SUCCESS, eleven selected jobs**. No failed runtime or waived assertion.
+
+|Path|26.2 job|26.3 job|Result|
+|---|---|---|---|
+|Build|162774501929|162774502231|373/374 and374/374 archive entries|
+|Native settings + integrated world|162775072742|162775072635|Both markers PASS;2,429 /2,426 total world assertions|
+|Native launcher world + isolated restart|162775072708|162775072638|Install/production-world/explicit fixture update and actual updated-descriptor restart all PASS|
+|Distribution|162775072675|162775072728|Both transaction/offline-restart checks PASS|
+
+Impact162773876364/source162773960203 PASS. Two affected JVM suites in
+job162774085221: **View297,828 /Profile3,715** PASS. No unrelated core suites
+rerun as new evidence. Totals above include required transitive world fixtures,
+not an independently refreshed acceptance claim for every previous module.
+Native fixture confirms all8 controls at320x240, six-key explicit false-default
+upgrade and no-world delegation;140 themed screens each30 software frames.
+
+Local **260 source contracts PASS**, diffcheck PASS; no local Java toolchain.
+The first local source run identified an old overbroad `Thread(` substring ban
+matching `isSameThread()`. Narrowed to `new Thread(`: actual thread-allocation
+ban retained; production thread eligibility guard preserved.
+
+Core tree `7a86d76a9f97dff5bf15ad65d0364d41d35617a5`, production Fabric main
+`912abc9c9c60f60162ee1740a1d5616e5cc7094d`. No production change after this run.
+Neither software extraction nor native DEBUG launcher success is GPU-pixel,
+physical-input, naturally occurring effect, external-server, signed-release or
+all-platform acceptance. Full donor/all-module completion remains false.

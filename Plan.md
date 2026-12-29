@@ -1,15 +1,22 @@
-# Active batch: six Camera Comfort overlays (2026-12-05)
+# Accepted selected batch: six Camera Comfort overlays (2026-12-05)
 
-Extending existing partial camera-comfort with six independent Meteor NoRender
-features: fire, underwater, in-wall, portal, pumpkin, powder-snow overlays.
-All default false, prior tilt/bob true defaults and module off/unbound unchanged.
-Only own local first-person world camera; no saved options/underlying player
-flags/effects/blocks/equipment/inventory writes, no geometry removal/immunity.
-Same31required mixins/cap374,54IDs/36HUD/360additive/8actual controls.
-All six implemented before combined affected tests. Source/JVM/native/world
-validation PENDING; local260 source tests/diffcheck PASS. Only affected/transitive
-paths; skips not fresh evidence.
-[Scope](unknown-nova/CAMERA-COMFORT-OVERLAYS.md),
+Extended existing camera-comfort with six independent Meteor NoRender features:
+fire, underwater, in-wall, portal, exact Vanilla pumpkin and powder-snow overlays.
+All six default false; prior tilt/bob true defaults and module off/unbound retained.
+Own local first-person world camera only; no saved option/player flag/effect/block/
+equipment/inventory writes, no geometry removal/immunity.31required mixins/cap374,
+54IDs/36HUD/360additive/8actual controls. All six built before combined testing.
+
+Implementation c41cae3/run52603122422 SUCCESS11 selected jobs. Local260 source
+contracts/diffcheck PASS. JVM View297,828/Profile3,715 (two affected suites) PASS;
+both builds373/374,374/374; native8controls320x240/6false-default explicit upgrade,
+140screens x30frames; runtime world2429/2426assertions with both comfort markers;
+both distribution checks and native install/world/update/isolated restart PASS.
+No unrelated JVM suite refresh claimed; totals include transitive world fixtures.
+No waived runtime assertions. Old local Thread( source ban narrowed to new Thread(
+so valid isSameThread() eligibility is not confused with allocation; allocation
+ban remains. Only affected/transitive paths; skips never fresh evidence.
+[Exact scope/evidence](unknown-nova/CAMERA-COMFORT-OVERLAYS.md),
 [provenance](provenance/comfort-overlays.json). Full NoRender/donor/all-module
 parity false; portal distortion/fog/weather/particles/shaders remain outside scope.
 
