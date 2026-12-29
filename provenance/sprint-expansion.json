@@ -94,6 +94,12 @@
       "commit": "bafedda",
       "observed": "both native worlds reached new Sprint stage; sideways jump assertion failed after stale stationary flag could satisfy wait before actual held-left movement fields updated",
       "correction": "wait for actual xxa>.8, zza approximately0 and sprint before invoking unchanged real jump assertion; keep diagnostic vector/input/yaw/hook evidence"
+    },
+    "collision_fixture_correction": {
+      "run": 52508077129,
+      "commit": "00d5033",
+      "observed": "sideways jump passed; both native worlds and runtime26.2 reached230 assertions then timed out waiting for head-on collision",
+      "correction": "await actual server-wall reception and exact close approach, then invoke normal Vanilla move into that wall; assert real physical collision and both decisions before/after ignore, without writing collision flags"
     }
   },
   "implementation_files": [
@@ -187,7 +193,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeSprint.java",
-      "sha256": "4bd281758e4b40fd75246765d9c0a72ddfe85114d5c0884a145a765043e0dad9"
+      "sha256": "538e042d5d98a55fc2a49fefe62c7cd14693393e1d9a7df3877ae946588026bc"
     },
     {
       "path": "unknown-nova/tools/verify-foundation.py",
