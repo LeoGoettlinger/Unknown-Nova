@@ -2311,11 +2311,18 @@ public final class WorldInventorySmoke implements FabricClientGameTest {
                 });
                 stage="raven-telemetry-player-effect-and-fuse";
                 context.waitFor(client->!nova.telemetryFeatures().tntSamples().isEmpty() && nova.telemetryFeatures().statusLines().size()>=6 && nova.telemetryFeatures().frames("status-hud")>0 && nova.telemetryFeatures().frames("tnt-timer")>0);
+                var expectedHealth=new java.util.concurrent.atomic.AtomicReference<String>();
+                var sampledStatus=new java.util.concurrent.atomic.AtomicReference<java.util.List<String>>();
+                context.runOnClient(client->{var once=new java.util.concurrent.atomic.AtomicBoolean(true);ClientTickEvents.END_CLIENT_TICK.register(mc->{
+                    if(once.getAndSet(false)&&mc.player!=null){
+                        var p=mc.player;expectedHealth.set(String.format(java.util.Locale.ROOT,"Leben %.1f / %.1f · Abs. %.1f",p.getHealth(),p.getMaxHealth(),p.getAbsorptionAmount()));
+                        sampledStatus.set(nova.telemetryFeatures().statusLines());
+                    }
+                });});
+                context.waitFor(client->sampledStatus.get()!=null);
                 context.runOnClient(client->{
-                    // Sample the production adapters in the same client phase as the comparison:
-                    // received/regenerating health may change after the HUD-frame readiness wait.
-                    modules().tick();var telemetry=nova.telemetryFeatures();var p=client.player;
-                    check(telemetry.statusLines().contains(String.format(java.util.Locale.ROOT,"Leben %.1f / %.1f · Abs. %.1f",p.getHealth(),p.getMaxHealth(),p.getAbsorptionAmount())),"actual player health/absorption matches status snapshot");
+                    var telemetry=nova.telemetryFeatures();var p=client.player;
+                    check(sampledStatus.get().contains(expectedHealth.get()),"actual player health/absorption matches status snapshot at real END_CLIENT_TICK: expected="+expectedHealth.get()+", sampled="+sampledStatus.get());
                     check(telemetry.statusLines().stream().anyMatch(line->line.startsWith("Haupthand:")),"actual held damageable tool durability displayed");
                     check(p.getActiveEffects().stream().anyMatch(effect->telemetry.statusLines().stream().anyMatch(line->line.startsWith(effect.getEffect().value().getDisplayName().getString()))),"actual received active effect displayed");
                     for(var sample:telemetry.tntSamples()){

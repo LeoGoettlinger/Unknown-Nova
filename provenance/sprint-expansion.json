@@ -122,7 +122,8 @@
       },
       "observed_marker": "UNKNOWN_NOVA_SPRINT_WORLD_PASS",
       "scope": "All six selected Sprint areas, including actual manual attacks, STOP/START and independent server damage, passed in both native target worlds. Full surrounding jobs FAILED later health snapshot assertion; not whole-job or offline restart success.",
-      "followup": "restore fixture health/absorption/saturation; compare unchanged telemetry exact health row immediately after a real production registry tick, not across an async frame/network boundary"
+      "followup": "restore fixture health/absorption/saturation; capture expected health and unchanged production status row together in one one-shot real END_CLIENT_TICK callback, never force registry ticks or compare across an async frame/network boundary",
+      "rejected_test_change": "5c0d563 accidentally introduced manual registry tick; local source contracts rejected it. Removed immediately rather than weakening any source test. Current one-shot observer only records an actual normal tick."
     }
   },
   "implementation_files": [
@@ -212,7 +213,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java",
-      "sha256": "73e3202677fbdbdfee02736b06efa745d22efdbe421ccacdef585c0d8884f70b"
+      "sha256": "5d855664695c897aec30b6a8418cbe0a8b6ac9351b2711edfa4c4c55d2b91b80"
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeSprint.java",
