@@ -109,7 +109,8 @@
       "correction": "clear disposable water arena, await actual tracked cow of exact type in bounded arena, assert unique actor, use no-gravity fixture and received client entity before actual attack entrypoints",
       "api_correction": "943c231/run52512067980 companion compile: removed EntityType.COW field; compare exact BuiltInRegistries ENTITY_TYPE key instead, matching existing received-entity adapters.",
       "knockback_signature": "41e3df7/run52512728447 both targets tracked cow (238 checks); actual public causeExtraKnockback signature Entity,float,Vec3,DamageSource,float,boolean. Call it directly with normal playerAttack DamageSource; only zero-arg private movement methods use reflection, with no parameter guessing.",
-      "manual_attack_sequence": "27c5098/run52513966221 both native targets passed actual Vanilla slowdown and KeepSprint two-write suppression plus immediate STOP/no-restore assertion (242 checks), but server health unchanged after bare gameMode.attack. Drive complete ordinary Minecraft.startAttack with freshly aimed Vanilla EntityHitResult, including target-specific ordinary swing/punch sequencing, not a partial action call."
+      "manual_attack_sequence": "27c5098/run52513966221 both native targets passed actual Vanilla slowdown and KeepSprint two-write suppression plus immediate STOP/no-restore assertion (242 checks), but server health unchanged after bare gameMode.attack. Drive complete ordinary Minecraft.startAttack with freshly aimed Vanilla EntityHitResult, including target-specific ordinary swing/punch sequencing, not a partial action call.",
+      "raycast_precondition": "951767d/run52516363913 both target native worlds: actual raw knockback/KeepSprint checks passed, but fresh target raycast could not be acquired. Explicitly disable fixture Mob AI using server method, reset both actor positions through actual server tp before manual hits, await received target and expose vector/distance/hit diagnostics if raycast fails."
     }
   },
   "implementation_files": [
@@ -203,7 +204,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeSprint.java",
-      "sha256": "404a84e9a909c9fb6e553ced55063f73b48bb43f885bc9a3693e8ec993e78842"
+      "sha256": "3f8b3726247492fb1afed3700c50630f8eef10fd2b364ab300aebde439d0bd0d"
     },
     {
       "path": "unknown-nova/tools/verify-foundation.py",
