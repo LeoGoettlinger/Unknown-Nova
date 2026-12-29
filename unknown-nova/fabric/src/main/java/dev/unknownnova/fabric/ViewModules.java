@@ -24,6 +24,18 @@ final class ViewModules {
     private final ModuleRegistry registry;
     private final WaypointService waypoints;
     private final Comfort comfort=new Comfort();
+    // Fixed-size scalar diagnostics of actual overlay hooks; no frames, entities or textures retained.
+    private final long[] overlaySuppressed=new long[6],overlayDelegated=new long[6];
+    long overlaySuppressed(int surface){return overlaySuppressed[surface];}
+    long overlayDelegated(int surface){return overlayDelegated[surface];}
+    static boolean suppressOverlay(int surface){
+        var active=owner;if(active==null || !active.mc.isSameThread())return false;
+        boolean world=active.mc.level!=null,player=active.mc.player!=null;
+        boolean first=active.mc.options.getCameraType().isFirstPerson(),own=player && active.mc.getCameraEntity()==active.mc.player && !FreecamModule.active();
+        boolean result=ViewRules.suppressOverlay(active.comfort.enabled,world,player,first,own,active.comfort.overlayMask,surface);
+        if(world && player){if(result)active.overlaySuppressed[surface]++;else active.overlayDelegated[surface]++;}
+        return result;
+    }
     private int hurtSuppressed,bobSuppressed;
     int hurtSuppressed(){return hurtSuppressed;}
     int bobSuppressed(){return bobSuppressed;}
@@ -109,10 +121,17 @@ final class ViewModules {
     }
     private final class Comfort extends Base {
         final Setting<Boolean> hurt,bob;
-        Comfort(){this(Setting.flag("damage-tilt","Schadens-/Todestaumeln aus",true),Setting.flag("walking-bob","Gehwackeln aus (auch Hände)",true));}
-        Comfort(Setting<Boolean> hurt,Setting<Boolean> bob){
-            super("camera-comfort","Camera Comfort","Eigene Kamera-Ruhe: Schadens-/Todestaumeln und Geh-/Handwackeln getrennt ausblenden. Nur Rendertransformationen, kein Schadensschutz, keine gespeicherten Optionsänderungen.",hurt,bob);this.hurt=hurt;this.bob=bob;
+        private volatile int overlayMask;
+        Comfort(){this(Setting.flag("damage-tilt","Schadens-/Todestaumeln aus",true),Setting.flag("walking-bob","Gehwackeln aus (auch Hände)",true),
+            Setting.flag("fire-overlay","Meteor: Feuer-Overlay aus",false),Setting.flag("liquid-overlay","Meteor: Unterwasser-Overlay aus",false),
+            Setting.flag("in-wall-overlay","Meteor: Im-Block-Overlay aus",false),Setting.flag("portal-overlay","Meteor: Portal-Overlay aus",false),
+            Setting.flag("pumpkin-overlay","Meteor: Kürbis-Overlay aus",false),Setting.flag("powdered-snow-overlay","Meteor: Pulverschnee-Rand aus",false));}
+        @SafeVarargs Comfort(Setting<Boolean>... options){
+            super("camera-comfort","Camera Comfort","Kamera-Ruhe und sechs getrennte Meteor-Overlay-Filter, nur eigene Ego-Kamera. Kein Feuer-/Wasser-/Erfrier-/Schadensschutz, keine Sicht durch Weltblöcke oder Optionsänderung. Portalverzerrung bleibt.",options);hurt=options[0];bob=options[1];
         }
+        public void onEnable(ModuleScope scope){onTick();super.onEnable(scope);}
+        public void onTick(){int mask=0;var settings=definition().settings();for(int i=0;i<6;i++)if(Boolean.TRUE.equals(settings.get(i+2).value()))mask|=1<<i;overlayMask=mask;}
+        public void onDisable(){super.onDisable();overlayMask=0;}
     }
     private abstract static class Base implements ClientModule {
         private final ModuleDefinition definition;

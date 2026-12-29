@@ -204,6 +204,22 @@ public final class FoundationSmoke implements ClientModInitializer {
         if(NovaRendering.fov(90)!=90 || NovaRendering.scrollZoom(1) || NovaRendering.scrollHotbarZoom(1) || NovaRendering.hideZoomHud() || NovaRendering.hideZoomHands() || NovaRendering.scopedZoom() || NovaRendering.zoomMouseScale()!=1 || NovaRendering.respawnScreen(null))throw new IllegalStateException("No-world zoom/respawn leaked");
         System.out.println("UNKNOWN_NOVA_ZOOM_RESPAWN_SCREEN_PASS: all15 Zoom and4 Respawn native controls at320x240, explicit13-key upgrade, no-world render/input gates and unchanged profile; synthetic controls, not physical input/pixel proof");
     }
+    private void testComfortOverlaysNoWorld(net.minecraft.client.Minecraft client){
+        stage="six-comfort-overlay-native-controls";byte[] before=nova.profileFeatures().snapshot();
+        var d=modules.definitions().stream().filter(v->v.id().equals("camera-comfort")).findFirst().orElseThrow();if(d.settings().size()!=8)throw new IllegalStateException("Missing8 comfort controls");
+        for(var option:d.settings()){
+            var controls=ModuleSettingsScreen.reveal(workspace,modules,d,option.id(),null,null);client.gui.setScreen(controls);controls.resize(320,240);
+            var button=controls.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(v->v.getMessage().getString().startsWith(option.title()+": ")).findFirst().orElseThrow();
+            if(button.getX()<0||button.getY()<0||button.getX()+button.getWidth()>320||button.getY()+button.getHeight()>240)throw new IllegalStateException("Clipped comfort native control");
+            Object old=option.value();button.onPress(pointer(0,0,0));if(old.equals(option.value()))throw new IllegalStateException("Comfort toggle ignored");button.onPress(pointer(0,0,0));if(!old.equals(option.value()))throw new IllegalStateException("Comfort toggle not reversible");
+        }
+        var legacy=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(before));for(var option:d.settings().subList(2,8))legacy.remove("setting.camera-comfort."+option.id());String text=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(legacy),java.nio.charset.StandardCharsets.US_ASCII);
+        try{nova.profileFeatures().prepareImport(text);throw new IllegalStateException("Implicit overlay upgrade");}catch(IllegalArgumentException expected){}
+        var upgrade=nova.profileFeatures().prepareUpgrade(text);if(upgrade.additions().size()!=6 || upgrade.additions().stream().anyMatch(v->!v.encodedDefault().equals("b:false")))throw new IllegalStateException("Unsafe comfort upgrade default");
+        modules.enable("camera-comfort");modules.tick();for(int i=0;i<6;i++)if(NovaRendering.suppressOverlay(i)||nova.viewFeatures().overlaySuppressed(i)!=0||nova.viewFeatures().overlayDelegated(i)!=0)throw new IllegalStateException("No-world overlay callback mutated counters");modules.disable("camera-comfort");
+        if(!java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("Comfort native controls mutated profile");
+        System.out.println("UNKNOWN_NOVA_COMFORT_OVERLAY_SCREEN_PASS: all8 actual controls at320x240, six default-off reversible overlay switches, explicit6-key built-in-false upgrade, no-world delegation/counters; synthetic input/software extraction, not physical/GPU/world proof");
+    }
     private void testEntityEspNoWorld(net.minecraft.client.Minecraft client){
         stage="entity-esp-six-area-native-controls";byte[] before=nova.profileFeatures().snapshot();var added=new java.util.HashSet<String>();
         var d=modules.definitions().stream().filter(v->v.id().equals("player-esp")).findFirst().orElseThrow();if(d.settings().size()!=31)throw new IllegalStateException("Missing31 ESP controls");
@@ -1400,7 +1416,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                 }else if(phase==135||phase==136){
                     if(phase==135)testAimFlyNoWorld(client);String id=phase==135?"aim-assist":"fly";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
                 }else if(phase==137||phase==138){
-                    if(phase==137){testAutoToolNoWorld(client);testSprintNoWorld(client);testAmbienceNoWorld(client);testEntityEspNoWorld(client);testZoomRespawnNoWorld(client);testExpandedParityNoWorld(client);testCombatNoWorld(client);}String id=phase==137?"anchor-macro":"triggerbot";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
+                    if(phase==137){testAutoToolNoWorld(client);testSprintNoWorld(client);testAmbienceNoWorld(client);testEntityEspNoWorld(client);testComfortOverlaysNoWorld(client);testZoomRespawnNoWorld(client);testExpandedParityNoWorld(client);testCombatNoWorld(client);}String id=phase==137?"anchor-macro":"triggerbot";var definition=modules.definitions().stream().filter(d->d.id().equals(id)).findFirst().orElseThrow();screen=new ModuleSettingsScreen(workspace,modules,definition);client.gui.setScreen(screen);screen.resize(320,240);phase++;
                 }else{
                     if(soundHistoryLifetime!=null){nova.soundFeatures().clearHistory();setSetting("sound-detector","lifetime-seconds",soundHistoryLifetime);soundHistoryLifetime=null;}
                     nova.waypointFeatures().book().clear();

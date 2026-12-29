@@ -1,3 +1,18 @@
+# Active batch: six Camera Comfort overlays (2026-12-05)
+
+Extending existing partial camera-comfort with six independent Meteor NoRender
+features: fire, underwater, in-wall, portal, pumpkin, powder-snow overlays.
+All default false, prior tilt/bob true defaults and module off/unbound unchanged.
+Only own local first-person world camera; no saved options/underlying player
+flags/effects/blocks/equipment/inventory writes, no geometry removal/immunity.
+Same31required mixins/cap374,54IDs/36HUD/360additive/8actual controls.
+All six implemented before combined affected tests. Source/JVM/native/world
+validation PENDING; local260 source tests/diffcheck PASS. Only affected/transitive
+paths; skips not fresh evidence.
+[Scope](unknown-nova/CAMERA-COMFORT-OVERLAYS.md),
+[provenance](provenance/comfort-overlays.json). Full NoRender/donor/all-module
+parity false; portal distortion/fog/weather/particles/shaders remain outside scope.
+
 # Accepted selected batch: six Entity ESP donor areas (2026-12-05)
 
 Existing player-esp only: exact entity types, independent LB objects/own-vehicle

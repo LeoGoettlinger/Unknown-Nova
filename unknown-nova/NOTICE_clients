@@ -182,3 +182,13 @@ Existing required entity renderer hook writes only transient outline color;
 no donor renderer/shader/pathfinder/rotation/friend/scoreboard framework copied.
 Source fingerprints, differences and evidence: provenance/entity-esp-expansion.json
 and ENTITY-ESP-PARITY.md. Full donor functionality remains incomplete.
+
+Camera Comfort overlay continuation (2026-12-05):
+Meteor Development NoRender.java and ScreenEffectRendererMixin/HudMixin (GPLv3)
+six independent fire/liquid/in-wall/portal/pumpkin/powder-snow overlay concepts
+adapted into the existing Camera Comfort identity and required render mixins.
+Donor defaults false retained; world/player/camera eligibility is Nova-specific.
+Exact known vanilla texture matching replaces donor ordinal-only equipment alpha
+editing. No underlying blocks, effects, flags, equipment or saved options changed;
+no donor event/settings framework. See provenance/comfort-overlays.json and
+CAMERA-COMFORT-OVERLAYS.md. Not full NoRender/three-client parity.

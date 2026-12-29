@@ -11,6 +11,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Frame-local donor Zoom visibility, never changes F1 or the user's saved options. */
 @Mixin(Hud.class)
 abstract class ZoomHudMixin {
+    @Inject(method="extractPortalOverlay",at=@At("HEAD"),cancellable=true,require=1)
+    private void nova$portal(CallbackInfo ci){if(NovaRendering.suppressOverlay(3))ci.cancel();}
+    @Inject(method="extractTextureOverlay",at=@At("HEAD"),cancellable=true,require=1)
+    private void nova$comfortTexture(net.minecraft.client.gui.GuiGraphicsExtractor graphics,net.minecraft.resources.Identifier texture,float alpha,CallbackInfo ci){
+        if(NovaRendering.suppressOverlayTexture(texture))ci.cancel();
+    }
     @ModifyExpressionValue(method="extractRenderState",at=@At(value="FIELD",target="Lnet/minecraft/client/gui/Hud;isHidden:Z"),require=1)
     private boolean nova$hidden(boolean original){return original || NovaRendering.hideZoomHud();}
     @Inject(method="extractDebugOverlay",at=@At("HEAD"),cancellable=true,require=1)

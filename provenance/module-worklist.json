@@ -719,5 +719,6 @@
   "offhand_policy_expansion": "provenance/offhand-policy-expansion.json",
   "time_ambience_expansion": "provenance/time-ambience-expansion.json",
   "freecam_expansion": "provenance/freecam-expansion.json",
-  "entity_esp_expansion": "provenance/entity-esp-expansion.json"
+  "entity_esp_expansion": "provenance/entity-esp-expansion.json",
+  "comfort_overlays": "provenance/comfort-overlays.json"
 }

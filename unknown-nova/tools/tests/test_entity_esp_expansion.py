@@ -6,7 +6,8 @@ JAVA=ROOT/'unknown-nova/fabric/src/main/java/dev/unknownnova/fabric'
 class EntityEspExpansion(unittest.TestCase):
     def test_pins_identity_and_settings(self):
         d=json.loads((ROOT/'provenance/entity-esp-expansion.json').read_text());self.assertFalse(d['all_three_clients_complete']);self.assertEqual(len(d['six_feature_areas']),6);self.assertEqual(len(d['new_profile_fields']),25)
-        for r in d['reference_files']+d['implementation_files']:self.assertEqual(hashlib.sha256((ROOT/r['path']).read_bytes()).hexdigest(),r['sha256'])
+        current=json.loads((ROOT/d['superseded_by']).read_text()) if d.get('superseded_by') else d
+        for r in d['reference_files']+current['implementation_files']:self.assertEqual(hashlib.sha256((ROOT/r['path']).read_bytes()).hexdigest(),r['sha256'])
         profile=(ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text();runtime=(JAVA/'UtilityModules.java').read_text()
         for key in d['new_profile_fields']:self.assertIn('"'+key+'"',profile);self.assertIn('"'+key.rsplit('.',1)[1]+'"',runtime)
         self.assertEqual(runtime.count('super("player-esp"'),1)

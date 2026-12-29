@@ -20,6 +20,20 @@ public final class ViewContracts {
     private static void check(boolean valid){checks++;if(!valid)throw new AssertionError("View contract "+checks);}
     private static void invalid(double factor){try{ViewRules.zoom(90,true,factor);throw new AssertionError("Accepted factor");}catch(IllegalArgumentException expected){checks++;}}
     private static void bad(Runnable operation){try{operation.run();throw new AssertionError("Accepted invalid waypoint");}catch(IllegalArgumentException expected){checks++;}}
+    private static void overlaySelectors(){
+        for(int mask=0;mask<64;mask++)for(int surface=0;surface<6;surface++)for(int ctx=0;ctx<32;ctx++){
+            boolean active=(ctx&1)!=0,world=(ctx&2)!=0,player=(ctx&4)!=0,first=(ctx&8)!=0,own=(ctx&16)!=0;
+            check(ViewRules.suppressOverlay(active,world,player,first,own,mask,surface)==(ctx==31 && (mask&(1<<surface))!=0));
+        }
+        for(String prefix:List.of("minecraft:textures/","minecraft:")){
+            String suffix=prefix.endsWith("textures/")?".png":"";
+            check(ViewRules.comfortTexture(prefix+"misc/pumpkinblur"+suffix)==4);
+            check(ViewRules.comfortTexture(prefix+"misc/powder_snow_outline"+suffix)==5);
+        }
+        for(String unrelated:List.of("minecraft:textures/misc/vignette.png","minecraft:misc/spyglass_scope","other:misc/pumpkinblur","minecraft:misc/pumpkinblur_fake","minecraft:textures/misc/pumpkinblur.png/more",""))check(ViewRules.comfortTexture(unrelated)==-1);
+        check(ViewRules.comfortTexture(null)==-1);
+        bad(()->ViewRules.suppressOverlay(true,true,true,true,true,64,0));bad(()->ViewRules.suppressOverlay(true,true,true,true,true,-1,0));bad(()->ViewRules.suppressOverlay(true,true,true,true,true,0,-1));bad(()->ViewRules.suppressOverlay(true,true,true,true,true,0,6));
+    }
     private static void waypointSetAnalysis(){
         String dim="minecraft:overworld";var empty=new WaypointSetAnalysis.Snapshot(List.of(),dim);
         check(empty.census().isEmpty() && empty.bounds().isEmpty() && empty.centroid().isEmpty() && empty.pair(false).isEmpty() && empty.polyline().legs()==0);
@@ -464,6 +478,7 @@ public final class ViewContracts {
         check(HudAlignment.axis(320,20,103,false,0,targets.subList(0,35),true)!=null);bad(()->HudAlignment.axis(320,20,103,false,0,targets,true));
     }
     public static void main(String[] args)throws Exception{
+        overlaySelectors();
         zoomUnion();
         adventureLayoutBudget();
         passiveDisplayOptions();

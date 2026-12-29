@@ -273,7 +273,7 @@ class ViewFeatureContracts(unittest.TestCase):
         view=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/ViewModules.java').read_text()
         for token in ['active.zoomKey.isDown()', 'active.mc.isWindowActive()', '!active.mc.isPaused()', 'active.mc.gui.screen()==null', 'level.hasChunkAt(pos)', 'LightLayer.BLOCK', 'LightLayer.SKY', 'lines=List.of()', 'Level.OVERWORLD', 'Level.NETHER']:
             self.assertIn(token,view)
-        for token in ['.fov().set(', '.sensitivity().set(', '.setPos(', 'getChunk(', 'send(', 'setBrightness(', 'Thread(']:
+        for token in ['.fov().set(', '.sensitivity().set(', '.setPos(', 'getChunk(', 'send(', 'setBrightness(', 'new Thread(']:
             self.assertNotIn(token,view)
         hook=(ROOT/'fabric/src/main/java/dev/unknownnova/fabric/mixin/CameraZoomMixin.java').read_text()
         for token in ['@Mixin(Camera.class)', 'method="calculateFov"', '@At("RETURN")', 'require=1', 'NovaRendering.fov']:

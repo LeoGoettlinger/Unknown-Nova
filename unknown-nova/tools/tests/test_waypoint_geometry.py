@@ -33,7 +33,7 @@ class WaypointGeometryContracts(unittest.TestCase):
         for token in ['testWaypointGeometry();','UNKNOWN_NOVA_WAYPOINT_GEOMETRY_WORLD_PASS','paged geometry reference selection never changes book revision','midpoint floors negative half coordinates','bearing offset applies Vanilla east heading','grid copy rounds negative/positive XZ','box measures inclusive coordinates','line projection freezes own position','geometry append rejects source ABA before tick','actual dimension replacement rejects captured geometry append']:self.assertIn(token,world)
     def test_no_profile_module_or_archive_budget_increase(self):
         profile=(CORE/'main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
-        keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),354)
+        keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),360)
         self.assertNotIn('geometry',profile)
         work=json.loads((ROOT/'provenance/module-worklist.json').read_text());self.assertEqual(len(work['implemented_canonical_ids']),54)
         verify=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text()

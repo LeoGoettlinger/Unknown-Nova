@@ -27,6 +27,17 @@ public final class ViewRules {
         if (!Double.isFinite(x * scale) || !Double.isFinite(z * scale)) return "Umrechnung nicht verfügbar";
         return String.format(Locale.ROOT,"%s XZ %.0f / %.0f",nether?"Overworld":"Nether",Math.floor(x*scale),Math.floor(z*scale));
     }
+    /** Six overlay selectors; context never confers immunity or changes the underlying state. */
+    public static boolean suppressOverlay(boolean active,boolean world,boolean player,boolean firstPerson,boolean ownCamera,int mask,int surface){
+        if(mask<0||mask>63||surface<0||surface>5)throw new IllegalArgumentException("Overlay selector");
+        return active && world && player && firstPerson && ownCamera && (mask&(1<<surface))!=0;
+    }
+    /** Match only the two vanilla camera textures, not arbitrary equipment/mod overlays. */
+    public static int comfortTexture(String id){
+        if(id==null)return -1;
+        return switch(id){case "minecraft:textures/misc/pumpkinblur.png","minecraft:misc/pumpkinblur"->4;
+            case "minecraft:textures/misc/powder_snow_outline.png","minecraft:misc/powder_snow_outline"->5;default->-1;};
+    }
     public static boolean suppressMotion(boolean active,boolean selected,boolean world,boolean player){return active && selected && world && player;}
     public static String heading(double yaw){
         if(!Double.isFinite(yaw))return "Blick nicht verfügbar";

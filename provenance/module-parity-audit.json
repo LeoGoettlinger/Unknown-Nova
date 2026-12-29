@@ -114,7 +114,7 @@
     {
       "id": "camera-comfort",
       "status": "partial-or-unreviewed-donor-parity",
-      "scope": "camera-comfort (render-only damage/death tilt and walking/hand bob suppression)",
+      "scope": "Existing tilt/bob defaults preserved; six selected Meteor NoRender overlay continuation implemented pending combined validation: independent fire/water/in-wall/portal/pumpkin/powder-snow filtering. Own first-person world camera only; transient draw-call cancellation, no underlying flag/effect/block/equipment/option writes.8controls/6explicit-only false-default profile fields. Full NoRender/donor parity false; provenance/comfort-overlays.json",
       "all_three_clients_complete": false
     },
     {
@@ -510,6 +510,7 @@
     "auto-totem-offhand": "provenance/offhand-policy-expansion.json",
     "time-ambience": "provenance/time-ambience-expansion.json",
     "freecam": "provenance/freecam-expansion.json",
-    "entity-esp": "provenance/entity-esp-expansion.json"
+    "entity-esp": "provenance/entity-esp-expansion.json",
+    "comfort-overlays": "provenance/comfort-overlays.json"
   }
 }

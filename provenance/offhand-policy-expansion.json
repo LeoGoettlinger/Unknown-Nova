@@ -247,5 +247,5 @@
   },
   "implementation_commit": "75a15acf55ebf4e6c6ba71992760df35776557ac",
   "accepted_fixture_commit": "310e07cd91a51c4a9495cb78438239eaf40ae38f",
-  "superseded_by": "provenance/entity-esp-expansion.json"
+  "superseded_by": "provenance/comfort-overlays.json"
 }
