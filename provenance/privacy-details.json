@@ -312,5 +312,5 @@
   },
   "implementation_commit": "1272273e7e754cf0318a275273456437857021e5",
   "accepted_fixture_commit": "4e1ff6e16d8248fd59c97a437d8bc3bdb7a26913",
-  "superseded_by": "provenance/comfort-effects.json"
+  "superseded_by": "provenance/freecam-continuation.json"
 }

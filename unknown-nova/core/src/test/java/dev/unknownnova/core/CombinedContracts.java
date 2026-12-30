@@ -106,6 +106,19 @@ public final class CombinedContracts {
         clock.reset();check(clock.seconds()==0);now.set(Long.MAX_VALUE-5);var wrap=new UtilityHudRules.Elapsed(now::get);wrap.reset();wrap.tick(true);now.addAndGet(1000000000);wrap.tick(true);check(wrap.seconds()==1);
         var error=new java.util.concurrent.atomic.AtomicReference<Throwable>();var worker=new Thread(()->{try{clock.reset();}catch(Throwable e){error.set(e);}});worker.start();worker.join();check(error.get() instanceof IllegalStateException);
     }
+    private static void freecamContinuation(){
+        for(int a=-720;a<=720;a+=30)for(int b=-720;b<=720;b+=30)for(float t:new float[]{-1,0,.25f,.5f,.75f,1,2}){
+            var r=FreecamMotion.interpolateRotation(a,-80,b,80,t);check(Float.isFinite(r.yaw())&&r.yaw()>=-180&&r.yaw()<=180);check(Math.abs(r.pitch()-(-80+160*Math.clamp(t,0,1)))<1e-4);
+        }
+        check(Math.abs(FreecamMotion.interpolateRotation(179,0,-179,0,.5f).yaw())==180);
+        check(Math.abs(FreecamMotion.interpolateRotation(-179,0,179,0,.5f).yaw())==180);
+        var p=new FreecamMotion.Position(5,10,15);
+        check(FreecamMotion.cameraJump(p,new FreecamMotion.Position(15,10,15),10).equals(new FreecamMotion.Position(14,10,15)));
+        check(FreecamMotion.cameraJump(p,p,1).equals(p));
+        check(!FreecamMotion.requestedHorizontal(0,0)&&!FreecamMotion.requestedHorizontal(Double.NaN,1)&&!FreecamMotion.requestedHorizontal(1,Double.POSITIVE_INFINITY));
+        for(double x:new double[]{-1,-Double.MIN_VALUE,0,Double.MIN_VALUE,1})for(double z:new double[]{-1,0,1})check(FreecamMotion.requestedHorizontal(x,z)==(x!=0||z!=0));
+        for(Runnable bad:List.<Runnable>of(()->FreecamMotion.interpolateRotation(0,0,0,0,Float.NaN),()->FreecamMotion.interpolateRotation(Float.POSITIVE_INFINITY,0,0,0,1),()->FreecamMotion.interpolateRotation(0,91,0,0,1),()->FreecamMotion.cameraJump(p,p,129),()->FreecamMotion.cameraJump(p,p,0),()->FreecamMotion.cameraJump(null,p,1),()->FreecamMotion.cameraJump(p,new FreecamMotion.Position(1000,10,15),5)))try{bad.run();throw new AssertionError("Freecam continuation accepted invalid arguments");}catch(IllegalArgumentException expected){checks++;}
+    }
     private static void freecamMotion(){
         var origin=new FreecamMotion.Position(0,0,0);
         for(int yaw=-360;yaw<=360;yaw+=15)for(int pitch=-90;pitch<=90;pitch+=15)for(int forward=-1;forward<=1;forward++)for(int right=-1;right<=1;right++)for(int up=-1;up<=1;up++)for(boolean sprint:new boolean[]{false,true}){
@@ -477,7 +490,7 @@ public final class CombinedContracts {
         }
         for(boolean self:new boolean[]{false,true})for(boolean include:new boolean[]{false,true})for(boolean first:new boolean[]{false,true})check(FeatureRules.outlineSelf(self,include,first)==(!self||include&&!first));
         autoToolUnion();toolInventoryUnion();sprintUnion();
-        combatRules();aimAssist();respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();utilitySessionTools();itemHudRules();survivalHudRules();freecamMotion();adventureRules();adventureTools();fieldRules();fieldSessions();
+        combatRules();aimAssist();respawnHistory();respawnHistoryTools();utilityHudRules();utilityModuleExtensions();utilitySessionTools();itemHudRules();survivalHudRules();freecamMotion();freecamContinuation();adventureRules();adventureTools();fieldRules();fieldSessions();
         for(int mask=0;mask<16;mask++)for(var kind:FeatureRules.EntityKind.values())for(boolean empty:new boolean[]{false,true}){
             boolean players=(mask&1)!=0,mobs=(mask&2)!=0,items=(mask&4)!=0,tnt=(mask&8)!=0;
             boolean expected=switch(kind){case PLAYER->players;case MOB->mobs;case ITEM->items && !empty;case TNT->tnt;default->false;};

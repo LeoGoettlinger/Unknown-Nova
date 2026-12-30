@@ -42,4 +42,22 @@ public final class FreecamMotion {
         return previous.x!=current.x||previous.z!=current.z; // Falling/gravity alone must not cancel.
     }
     public static Position interpolate(Position from,Position to,float partial){if(from==null||to==null||!Float.isFinite(partial))throw new IllegalArgumentException("Interpolation bounds");double t=Math.clamp(partial,0,1);return new Position(from.x+(to.x-from.x)*t,from.y+(to.y-from.y)*t,from.z+(to.z-from.z)*t);}
+    /** LiquidBounce-style shortest-arc interpolation, preserving fractional angles. */
+    public static Rotation interpolateRotation(float fromYaw,float fromPitch,float toYaw,float toPitch,float partial){
+        if(!Float.isFinite(fromYaw)||!Float.isFinite(toYaw)||!Float.isFinite(fromPitch)||!Float.isFinite(toPitch)||Math.abs(fromPitch)>90||Math.abs(toPitch)>90||!Float.isFinite(partial))throw new IllegalArgumentException("Rotation interpolation bounds");
+        double t=Math.clamp(partial,0,1),delta=Math.IEEEremainder((double)toYaw-fromYaw,360);
+        double yaw=Math.IEEEremainder(fromYaw+delta*t,360);
+        return new Rotation((float)yaw,(float)(fromPitch+((double)toPitch-fromPitch)*t));
+    }
+    /** Requested X/Z motion, before collision resolution. Gravity/Y alone is not a trigger. */
+    public static boolean requestedHorizontal(double x,double z){return Double.isFinite(x)&&Double.isFinite(z)&&(x!=0||z!=0);}
+    /** Move only the virtual camera 90% toward the bounded received-world ray result. */
+    public static Position cameraJump(Position from,Position target,double range){
+        if(from==null||target==null||!Double.isFinite(range)||range<1||range>128)throw new IllegalArgumentException("Camera jump bounds");
+        double distance=Math.sqrt(Math.pow(target.x-from.x,2)+Math.pow(target.y-from.y,2)+Math.pow(target.z-from.z,2));
+        if(!Double.isFinite(distance)||distance>range+1e-6)throw new IllegalArgumentException("Camera ray exceeds range");
+        var p=new Position(from.x+(target.x-from.x)*.9,from.y+(target.y-from.y)*.9,from.z+(target.z-from.z)*.9);
+        return new Position(Math.clamp(p.x,-29_999_984,29_999_984),Math.clamp(p.y,-2048,4096),Math.clamp(p.z,-29_999_984,29_999_984));
+    }
+
 }

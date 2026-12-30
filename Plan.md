@@ -24,14 +24,23 @@ all-module-parity certification. Stable publishing remains blocked. Source,
 notices and checksums accompany every release. Historical records below do not
 override this verified release result or its limits.
 
-## Current development: remove launcher Inject
+## Current development: six Freecam camera/input additions
 
-User-requested removal covers navigation/UI/state/styles, process scanner IPC,
-core classifier and unused direct dependency, not normal install/launch/stop or
-profiles. Validate the combined affected UI/tool/policy batch and transitive
-native three-OS/distribution/launcher-world paths selected by CI. Do not rerun
-unrelated module suites or count skips as fresh passes. Published beta assets
-stay immutable; this follow-up does not request another release.
+Continue actual module donor feature unions, six substantive features before
+combined testing. Existing Freecam gains retained entry sneak, static movement
+FOV/bob, applied-correction exit, independent pre-collision requested-XZ exit,
+rotation interpolation and bounded loaded-only camera jump. All flags default off;
+no player teleport or camera interaction.17 controls/7new profile fields,
+54 IDs/36HUD/379additive/38required mixins/cap381. Scope and validation limits:
+[Freecam continuation](unknown-nova/FREECAM-CONTINUATION.md).
+Local Java25 ECJ compilation plus6,403,462Combined/4,664Profile checks pass;
+new required dual-target native/world fixtures remain pending. Test affected
+source/profile/render/build/distribution/native-world paths; skips are not passes.
+No new release requested, published assets remain immutable.
+
+Launcher Inject removal is committed at9545585. Local401tests/build/audit passed.
+Hosted52821111129 client/distribution run succeeded. Launcher52821111031 Windows
+and Linux passed; macOS cancelled, so three-OS native acceptance is not complete.
 
 ## Historical implementation/evidence records
 

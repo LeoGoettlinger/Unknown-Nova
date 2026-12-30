@@ -211,3 +211,15 @@ no donor event/framework, no effect/weather/gameplay mutation by production.
 No Sodium shader, lightmap/sky-blocking, particles/sounds or immunity parity.
 Exact pinned sources and later evidence: provenance/comfort-effects.json,
 CAMERA-COMFORT-EFFECTS.md. Full donor/all-module migration remains incomplete.
+
+Freecam camera/input continuation (2026-12-05):
+Meteor Development Freecam.java (GPLv3): retained entry sneak and static camera
+FOV/bob concepts. CCBlueX ModuleFreeCam.kt and AbstractClientPlayer/LocalPlayer
+mixins (GPLv3-or-later): correction/requested-motion exits, rotation interpolation
+and middle-click camera-position interpolation concepts. Implemented through
+Nova-owned input/camera state and three mandatory observers. No saved option,
+player transform/velocity/abilities or outgoing packet mutation. Jump is bounded
+to received chunks, 90% toward an outline ray result, bound pick action only;
+no camera block interaction, player teleport, pathfinder or rotation framework.
+Pinned references and exact differences: provenance/freecam-continuation.json,
+FREECAM-CONTINUATION.md. Full donor parity remains incomplete.

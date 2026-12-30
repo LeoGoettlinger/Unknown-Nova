@@ -17,7 +17,7 @@ class ItemModuleContracts(unittest.TestCase):
         work=json.loads((ROOT/'provenance/module-worklist.json').read_text());self.assertEqual(len(work['implemented_canonical_ids']),54)
         for id in IDS:self.assertIn(id,work['implemented_canonical_ids'])
         profile=(CORE/'main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
-        keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),372);self.assertEqual(len(set(keys)),372)
+        keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),379);self.assertEqual(len(set(keys)),379)
         for id in IDS:
             for key in ['favorite.'+id,'setting.'+id+'.hud-x','setting.'+id+'.hud-y']:self.assertIn(key,keys)
         layout=(JAVA/'HudLayoutScreen.java').read_text()
@@ -37,5 +37,5 @@ class ItemModuleContracts(unittest.TestCase):
         self.assertIn('clicks==nova.inventoryFeatures().attempts()',world)
         self.assertNotIn('clicks==attempts() && clipboard.equals(client.keyboardHandler.getClipboard()),"six item modules',world)
         verify=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text()
-        for token in ['MAX_ENTRIES=378','ItemHudRules.class','ItemHudModules.class',"'portedModules':54"]:self.assertIn(token,verify)
+        for token in ['MAX_ENTRIES=381','ItemHudRules.class','ItemHudModules.class',"'portedModules':54"]:self.assertIn(token,verify)
 if __name__=='__main__':unittest.main()

@@ -32,6 +32,64 @@ final class WorldInventorySmokeFreecam {
     }
     private static boolean same(ItemStack a,ItemStack b){return a.getCount()==b.getCount() && ItemStack.isSameItemSameComponents(a,b);}
     private static List<ItemStack> inventory(net.minecraft.world.entity.player.Player p){var stacks=new java.util.ArrayList<ItemStack>();for(int i=0;i<36;i++)stacks.add(p.getInventory().getItem(i).copy());stacks.add(p.getOffhandItem().copy());return stacks;}
+    private void continuation(){
+        var camera=nova.freecamFeature();disable();
+        var input=context.computeOnClient(client->client.player.input);
+        BlockPos floor=new BlockPos(114,219,114),wall=new BlockPos(114,221,120);
+        var blocks=world.getServer().computeOnServer(server->List.of(server.overworld().getBlockState(floor),server.overworld().getBlockState(wall)));
+        boolean bob=context.computeOnClient(client->client.options.bobView().get());
+        try{
+            // 1. Normal input ticks retain only entry sneak, never new sneak presses or flight descent.
+            world.getServer().runOnServer(server->{server.overworld().setBlockAndUpdate(floor,Blocks.STONE.defaultBlockState());server.overworld().setBlockAndUpdate(wall,Blocks.STONE.defaultBlockState());});
+            context.waitFor(client->client.level.getBlockState(floor).is(Blocks.STONE)&&client.level.getBlockState(wall).is(Blocks.STONE));
+            tp(114.5,220,114.5);world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.getAbilities().flying=false;p.onUpdateAbilities();p.setDeltaMovement(Vec3.ZERO);});
+            context.waitFor(client->!client.player.getAbilities().flying&&client.player.onGround());
+            context.getInput().holdKey(o->o.keyShift);set("stay-sneaking",true);enable();context.getInput().releaseKey(o->o.keyShift);context.waitTicks(3);
+            context.runOnClient(client->{check.accept(client.player.input.keyPresses.equals(new net.minecraft.world.entity.player.Input(false,false,false,false,false,true,false)),"retained entry sneak is the only nonneutral input on ordinary grounded ticks");check.accept(client.player.position().distanceToSqr(new Vec3(114.5,220,114.5))<1e-6,"retained sneak never injects lateral body motion");});
+            set("stay-sneaking",false);context.waitTicks(2);context.runOnClient(client->check.accept(client.player.input.keyPresses.equals(net.minecraft.world.entity.player.Input.EMPTY),"live disabling entry-sneak restores neutral lease"));
+            disable();set("stay-sneaking",true);enable();context.getInput().holdKey(o->o.keyShift);context.waitTicks(2);context.runOnClient(client->check.accept(client.player.input.keyPresses.equals(net.minecraft.world.entity.player.Input.EMPTY),"sneak pressed after entry moves camera only"));context.getInput().releaseKey(o->o.keyShift);disable();set("stay-sneaking",false);
+            // Reset the camera at a received stable eye position, aim toward a received test wall.
+            tp(114.5,220,114.5);enable();
+            // 2. Require actual render consumers, not direct successful helper calls. Options are fixture-only.
+            context.runOnClient(client->client.options.bobView().set(true));set("static-view",true);
+            int fov=context.computeOnClient(client->camera.continuationCounters()[2]),bobReads=context.computeOnClient(client->camera.continuationCounters()[3]);
+            context.waitFor(client->camera.continuationCounters()[2]>fov&&camera.continuationCounters()[3]>bobReads);
+            context.runOnClient(client->check.accept(client.options.bobView().get(),"static Freecam rendering leaves saved bob option untouched"));
+            set("static-view",false);context.waitTicks(3);int[] rendered=context.computeOnClient(client->camera.continuationCounters());context.waitTicks(3);
+            context.runOnClient(client->check.accept(camera.continuationCounters()[2]==rendered[2]&&camera.continuationCounters()[3]==rendered[3],"disabled static-view delegates normal render hooks"));context.runOnClient(client->client.options.bobView().set(bob));
+            // 5. Synthetic look delta plus normal mandatory alignWithEntity render; never body yaw/pitch.
+            var bodyAngles=context.computeOnClient(client->new float[]{client.player.getYRot(),client.player.getXRot()});int rotations=context.computeOnClient(client->camera.continuationCounters()[6]);
+            set("interpolate-rotation",true);context.runOnClient(client->FreecamModule.turn(client.player,100,30));context.waitFor(client->camera.continuationCounters()[6]>rotations);
+            context.runOnClient(client->check.accept(client.player.getYRot()==bodyAngles[0]&&client.player.getXRot()==bodyAngles[1],"normal interpolated detached rendering never rotates the real player"));set("interpolate-rotation",false);
+            // 6. Real bound pick callback, loaded wall hit and body/server isolation; then default-off control.
+            disable();enable();set("camera-jump-range",8d);set("middle-click-camera-jump",true);
+            var eye=context.computeOnClient(client->camera.position());var body=context.computeOnClient(client->client.player.position());var serverBody=world.getServer().computeOnServer(server->server.getPlayerList().getPlayers().getFirst().position());
+            int jumps=context.computeOnClient(client->camera.continuationCounters()[4]);context.getInput().pressKey(o->o.keyPickItem);context.waitFor(client->camera.continuationCounters()[4]>jumps);
+            context.runOnClient(client->{check.accept(camera.position().z()>eye.z+3&&camera.position().z()<120&&Math.abs(camera.position().x()-eye.x)<1e-6,"pick moves only camera ninety percent toward received wall, not through it");check.accept(camera.continuationCounters()[5]<=4*129&&client.player.position().distanceToSqr(body)<1e-6&&FreecamModule.blockAction(),"camera jump bounded chunk probes preserve body and action isolation");});
+            world.getServer().runOnServer(server->check.accept(server.getPlayerList().getPlayers().getFirst().position().distanceToSqr(serverBody)<1e-6,"camera jump never teleports authoritative server player"));
+            set("middle-click-camera-jump",false);var stopped=context.computeOnClient(client->camera.position());context.getInput().pressKey(o->o.keyPickItem);context.waitTicks(3);context.runOnClient(client->check.accept(camera.position().equals(stopped)&&camera.continuationCounters()[4]==jumps+1,"disabled camera-jump still blocks Vanilla pick without moving camera"));
+            // 3. Actual received own-player correction, including Y-only; packet is fully applied.
+            int corrections=context.computeOnClient(client->camera.continuationCounters()[0]);set("exit-teleport",true);context.setScreen(()->new NovaScreen(nova.registry(),nova.timerFeature()));tp(114.5,221,114.5);
+            context.waitFor(client->nova.registry().state("freecam")==dev.unknownnova.core.ModuleRegistry.State.DISABLED);
+            context.runOnClient(client->check.accept(camera.continuationCounters()[0]==corrections+1&&client.player.input==input&&client.player.getY()>=220&&client.player.getY()<=221,"received correction applies unchanged, exits in GUI, permits normal gravity and restores exact input"));context.setScreen(()->null);set("exit-teleport",false);
+            // 4. Requested movement observes pre-collision delta, not key intent or observed displacement.
+            // Grounded neutral camera key motion/Y-only gravity must not exit; actual authoritative push must.
+            tp(114.5,220,114.5);world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.getAbilities().flying=false;p.onUpdateAbilities();p.setDeltaMovement(Vec3.ZERO);});context.waitFor(client->!client.player.getAbilities().flying&&client.player.onGround());
+            enable();set("exit-requested-move",true);context.getInput().holdKey(o->o.keyUp);context.waitTicks(3);
+            context.runOnClient(client->check.accept(FreecamModule.active(),"camera key intent and Y-only gravity do not count as requested body X/Z motion"));
+            int requested=context.computeOnClient(client->camera.continuationCounters()[1]);
+            world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.setDeltaMovement(new Vec3(.2,0,0));p.hurtMarked=true;});
+            context.waitFor(client->nova.registry().state("freecam")==dev.unknownnova.core.ModuleRegistry.State.DISABLED);
+            context.runOnClient(client->check.accept(camera.continuationCounters()[1]==requested+1&&client.player.input==input&&!client.options.keyUp.isDown(),"actual received push reaches pre-collision move hook, exits and drains held camera movement"));context.getInput().releaseKey(o->o.keyUp);set("exit-requested-move",false);
+            System.out.println("UNKNOWN_NOVA_FREECAM_CONTINUATION_WORLD_PASS: retained entry sneak from ordinary input ticks, actual static movement-FOV/bob and interpolated camera render hooks, applied Y-only correction in GUI, actual received XZ push, bound pick camera-only wall jump and disabled control; core covers shortest arc/range/invalid data; synthetic input, integrated server, no physical/GPU/external-server/full parity claim");
+        }finally{
+            context.getInput().releaseKey(o->o.keyShift);context.getInput().releaseKey(o->o.keyUp);context.getInput().releaseKey(o->o.keyPickItem);context.setScreen(()->null);disable();
+            context.runOnClient(client->{client.options.bobView().set(bob);for(String id:List.of("stay-sneaking","static-view","exit-teleport","exit-requested-move","interpolate-rotation","middle-click-camera-jump"))setting(id,false);setting("camera-jump-range",64d);});
+            world.getServer().runOnServer(server->{server.overworld().setBlockAndUpdate(floor,blocks.get(0));server.overworld().setBlockAndUpdate(wall,blocks.get(1));var p=server.getPlayerList().getPlayers().getFirst();p.setDeltaMovement(Vec3.ZERO);});
+            tp(114.5,224,114.5);world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.getAbilities().flying=true;p.onUpdateAbilities();});
+            context.waitFor(client->client.player.getAbilities().flying);tp(114.5,220,114.5);world.getServer().runOnServer(server->server.getPlayerList().getPlayers().getFirst().setDeltaMovement(Vec3.ZERO));context.runOnClient(client->client.player.setDeltaMovement(Vec3.ZERO));
+        }
+    }
     void run(){
         var camera=nova.freecamFeature();byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());
         Vec3 original=context.computeOnClient(client->client.player.position());float[] angles=context.computeOnClient(client->new float[]{client.player.getYRot(),client.player.getXRot()});
@@ -97,6 +155,7 @@ final class WorldInventorySmokeFreecam {
                 int liquidBefore=context.computeOnClient(client->camera.policyCounters()[2]);set("exit-liquid",true);context.waitFor(client->nova.registry().state("freecam")==dev.unknownnova.core.ModuleRegistry.State.DISABLED);
                 context.runOnClient(client->check.accept(camera.policyCounters()[2]==liquidBefore+1 && client.player.input==input && !camera.ownsInput(),"actual received water/lava body state exits and returns exact input lease"));set("exit-liquid",false);
             }
+            continuation();
             tp(114.5,220,114.5);context.runOnClient(client->{check.accept(nova.inventoryFeatures().attempts()==actions && client.player.getInventory().getSelectedSlot()==selected && client.player.inventoryMenu.getCarried().isEmpty(),"all six Freecam areas preserve action budget, selected slot and empty cursor");var after=inventory(client.player);for(int i=0;i<localItems.size();i++)check.accept(same(localItems.get(i),after.get(i)),"camera policies preserve exact received inventory stack "+i);check.accept(clipboard.equals(client.keyboardHandler.getClipboard()),"camera policies never export positions or clipboard");check.accept(options.equals(List.of(client.options.bobView().get(),client.options.fov().get(),client.options.fovEffectScale().get(),client.options.sensitivity().get(),client.options.getCameraType())) && client.player.getAbilities().flying,"camera policies leave exact saved options/perspective and fixture abilities unchanged");});
             world.getServer().runOnServer(server->{var after=inventory(server.getPlayerList().getPlayers().getFirst());for(int i=0;i<serverItems.size();i++)check.accept(same(serverItems.get(i),after.get(i)),"camera policies preserve exact authoritative inventory stack "+i);});
             System.out.println("UNKNOWN_NOVA_FREECAM_EXPANSION_WORLD_PASS: donor horizontal movement models, actual wheel/session speed and ABA/reset, observed health/XZ/water/lava exits and exact input handoff, normal-render optional hand and terrain delegation, mandatory action/overlay/input/inventory isolation; synthetic callback and controlled integrated server fixtures, not physical mouse/GPU/external-server or complete donor parity");

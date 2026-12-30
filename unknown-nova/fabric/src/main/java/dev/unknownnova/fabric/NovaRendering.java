@@ -15,7 +15,7 @@ public final class NovaRendering {
         return surface>=0 && ViewModules.suppressOverlay(surface);
     }
     public static boolean suppressHurt(){return ViewModules.suppressMotion(true);}
-    public static boolean suppressBob(){return ViewModules.suppressMotion(false);}
+    public static boolean suppressBob(){return FreecamModule.staticBob() || ViewModules.suppressMotion(false);}
     public static float fov(float vanilla) { return ViewModules.fov(vanilla); }
     public static boolean scrollZoom(double vertical){return ViewModules.scrollZoom(vertical);}
     public static boolean scrollHotbarZoom(int steps){return ViewModules.scrollHotbarZoom(steps);}

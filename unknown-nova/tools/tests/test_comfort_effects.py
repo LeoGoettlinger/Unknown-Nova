@@ -6,7 +6,8 @@ JAVA=ROOT/'unknown-nova/fabric/src/main/java/dev/unknownnova/fabric'
 class ComfortEffects(unittest.TestCase):
     def test_identity_settings_and_pins(self):
         d=json.loads((ROOT/'provenance/comfort-effects.json').read_text());self.assertFalse(d['all_three_clients_complete']);self.assertEqual(len(d['six_feature_areas']),6);self.assertEqual(len(d['new_profile_fields']),6)
-        for r in d['reference_files']+d['implementation_files']:self.assertEqual(hashlib.sha256((ROOT/r['path']).read_bytes()).hexdigest(),r['sha256'])
+        current=json.loads((ROOT/d['superseded_by']).read_text()) if d.get('superseded_by') else d
+        for r in d['reference_files']+current['implementation_files']:self.assertEqual(hashlib.sha256((ROOT/r['path']).read_bytes()).hexdigest(),r['sha256'])
         s=(JAVA/'ViewModules.java').read_text();self.assertEqual(s.count('super("camera-comfort"'),1)
         profile=(ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
         for field in d['new_profile_fields']:
@@ -24,8 +25,8 @@ class ComfortEffects(unittest.TestCase):
         for token in ['setWeather','removeEffect','setHealth','setItemSlot','setClipboard','options.gamma().set']:self.assertNotIn(token,effect)
     def test_all_fixtures_execute_and_archive_growth_is_exact(self):
         config=json.loads((ROOT/'unknown-nova/fabric/src/main/resources/nova-client.mixins.json').read_text())
-        self.assertEqual(len(config['client']),35)
-        verify=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=378',verify)
+        self.assertEqual(len(config['client']),38)
+        verify=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=381',verify)
         for name in ['ComfortWeatherMixin','ComfortEffectFogMixin','ComfortFogMixin']:
             self.assertEqual(config['client'].count(name),1);self.assertIn(name+'.class',verify);self.assertIn('require=1',(JAVA/'mixin'/f'{name}.java').read_text())
         for target,owner in [('26.2','net.minecraft.client.renderer.GameRenderer'),('26.3','net.minecraft.client.player.LocalPlayer')]:

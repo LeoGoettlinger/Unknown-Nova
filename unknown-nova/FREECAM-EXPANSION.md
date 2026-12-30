@@ -2,6 +2,9 @@
 > Scope/counts and “current” headings below belong to their recorded revisions;
 > they are not proof of current publication, complete donor parity or signing.
 
+> Development follow-up: [six camera/input additions](FREECAM-CONTINUATION.md)
+> retain this baseline; new game validation is pending. Counts below are historical.
+
 # Freecam — selected six-area donor continuation
 
 **Selected six-area scope accepted at `603c11a`; full donor parity incomplete.**

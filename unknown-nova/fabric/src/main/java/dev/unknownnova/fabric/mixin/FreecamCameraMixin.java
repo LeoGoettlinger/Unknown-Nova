@@ -13,7 +13,7 @@ abstract class FreecamCameraMixin {
     @Shadow public abstract void setPosition(Vec3 position);
     @Shadow protected abstract void setRotation(float yaw,float pitch);
     @Inject(method="alignWithEntity",at=@At("RETURN"),require=1)
-    private void nova$camera(float partial,CallbackInfo ci){if(!FreecamModule.active())return;setPosition(FreecamModule.cameraPosition(partial));setRotation(FreecamModule.cameraYaw(),FreecamModule.cameraPitch());detached=true;FreecamModule.cameraApplied();}
+    private void nova$camera(float partial,CallbackInfo ci){if(!FreecamModule.active())return;setPosition(FreecamModule.cameraPosition(partial));setRotation(FreecamModule.cameraYaw(partial),FreecamModule.cameraPitch(partial));detached=true;FreecamModule.cameraApplied();}
     @Redirect(method="extractRenderState",at=@At(value="INVOKE",target="Lnet/minecraft/client/player/LocalPlayer;isSpectator()Z"),require=1)
     private boolean nova$terrain(LocalPlayer player){return FreecamModule.terrainSpectator(player.isSpectator());}
 }
