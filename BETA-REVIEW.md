@@ -192,7 +192,7 @@ packages can use the available hosted slots. All product/packaging/source/remote
 gates remain; no cancelled queue allocation counts as success. Ordinary pushes
 still use affected-path selection; explicit beta requests use the release gates.
 
-## Latest queued publication request
+## Historical publication request (failed; superseded below)
 
 Latest code/request commit: `4be4afe115b274c0a4dd9d9d5d5a1a35b47ad048`.
 Latest gated beta run: https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52759166039
@@ -259,3 +259,23 @@ ejecting its own temporary disk (`hdiutil: Resource busy`). Staging and the fixe
 verifier did not execute. A targeted repeat now also records bounded `hdiutil
 info` disk state; no failed temporary image is staged or accepted and no full
 release request has yet been renewed. Diagnostic ordering is regression-tested.
+
+
+## Verified ARM fix and renewed full publication request
+
+Targeted diagnostic [52785786905](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52785786905)
+at `6395782c530ac83f6f43506b525e653903613161` **succeeded**. Job163386023025
+passed real ARM64 production compilation and DMG creation, source/actual-lock
+guards, exact staging and the GPL-accepting read-only mounted-image verification.
+The actual staged executable matched the retained thin ARM64 Cargo executable;
+the source/DMG-bound architecture proof was produced. No native ARM runtime or
+complete release acceptance is inferred from this targeted diagnostic.
+
+The release request is now renewed for the corrected source. All full client
+and native three-OS launcher acceptance, both client distributions, all four
+production installer targets, exact assembly/source/checksum validation and
+remote draft verification remain required on this request's exact commit.
+Publication is automatic only after those gates; it has not happened at this
+update. Local CI/workflow/beta contracts:81 PASS; first-party Markdown:64 files,
+0 broken relative file links. The earlier temporary-disk-busy bundler failure
+was absent on the successful targeted repeat; no failed image was reused.
