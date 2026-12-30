@@ -240,7 +240,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeComfortEffects.java",
-      "sha256": "b9832a49d3767e14d57f41656724fdb70e5f9957c8c4b150ab7a7dbe1903eb3a"
+      "sha256": "856b34981b0de5a0ad9018a1194c550b3068eb154aa9af0ce70ddd003a073347"
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeComfortOverlays.java",
@@ -317,6 +317,11 @@
         "26.2": 163194151211,
         "26.3": 163194151255
       }
+    },
+    "cooldown_ci": {
+      "run": 52730593055,
+      "commit": "1c6b38089ae2d1adaf41d25bb3e0957cdba2e931",
+      "result": "not accepted; prerequisite exposed ServerPlayer Entity.tickCount not progressing as assumed in this fixture. Now measure MinecraftServer tick counter, establish explicit received creative-to-survival transition and assert authoritative damageable abilities before pop, emit accepted/health/offhand diagnostics. Keep lethal-pop and22actual-server-tick assertions. Fixture-only change."
     }
   }
 }

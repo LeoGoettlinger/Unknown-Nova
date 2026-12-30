@@ -37,12 +37,12 @@ final class WorldInventorySmokeComfortEffects {
         check.accept(hidden(i)==stopped,"unselected ordinary render effect delegates without latching: "+KEYS.get(i));
     }
     private void pop(){
-        int serverTick=world.getServer().computeOnServer(server->server.getPlayerList().getPlayers().getFirst().tickCount);
-        for(int i=0;i<200 && world.getServer().computeOnServer(server->server.getPlayerList().getPlayers().getFirst().tickCount)-serverTick<22;i++)context.waitTick();
-        check.accept(world.getServer().computeOnServer(server->server.getPlayerList().getPlayers().getFirst().tickCount)-serverTick>=22,"totem fixture observes22 actual server ticks of ordinary damage cooldown, not client render ticks");
+        int serverTick=world.getServer().computeOnServer(server->server.getTickCount());
+        for(int i=0;i<200 && world.getServer().computeOnServer(server->server.getTickCount())-serverTick<22;i++)context.waitTick();
+        check.accept(world.getServer().computeOnServer(server->server.getTickCount())-serverTick>=22,"totem fixture observes22 actual server ticks of ordinary damage cooldown, not client render ticks");
         world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.removeAllEffects();p.setAbsorptionAmount(0);p.setHealth(20);p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.TOTEM_OF_UNDYING));p.inventoryMenu.broadcastChanges();});
         context.waitFor(client->client.player.getOffhandItem().is(Items.TOTEM_OF_UNDYING));
-        world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.hurtServer(server.overworld(),p.damageSources().generic(),1000);check.accept(p.isAlive() && p.getOffhandItem().isEmpty(),"actual authoritative lethal damage consumes totem and saves player regardless of render switch");});
+        world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();check.accept(!p.getAbilities().invulnerable && !p.isSpectator(),"actual server survival fixture is damageable before lethal pop");boolean damaged=p.hurtServer(server.overworld(),p.damageSources().generic(),1000);System.out.println("NOVA_COMFORT_TOTEM_FIXTURE: accepted="+damaged+" health="+p.getHealth()+" offhand="+p.getOffhandItem()+" serverTick="+server.getTickCount()+" playerTick="+p.tickCount);check.accept(p.isAlive() && p.getOffhandItem().isEmpty(),"actual authoritative lethal damage consumes totem and saves player regardless of render switch");});
         context.waitFor(client->client.player.getOffhandItem().isEmpty() && client.player.isAlive());
     }
     void run(){
@@ -71,7 +71,7 @@ final class WorldInventorySmokeComfortEffects {
             context.runOnClient(client->client.options.screenEffectScale().set(0d));final long resumed=context.computeOnClient(client->nova.viewFeatures().nauseaOverlay(false));context.waitFor(client->nova.viewFeatures().nauseaOverlay(false)>resumed);
             context.runOnClient(client->{check.accept(client.player.hasEffect(MobEffects.NAUSEA),"both nausea draw suppressions retain actual received Nausea effect");check.accept(nova.viewFeatures().nauseaOverlay(true)>0&&nova.viewFeatures().nauseaWarp(true)>0,"actual separate nausea overlay and positive warp callbacks both suppressed and resumed");client.options.screenEffectScale().set(screenScale);});world.getServer().runOnServer(server->server.getPlayerList().getPlayers().getFirst().removeEffect(MobEffects.NAUSEA));
             // 2. Actual server pop packets, never a manually triggered successful activation bridge.
-            world.getServer().runCommand("gamemode survival @a");context.waitFor(client->client.gameMode.getPlayerMode()==net.minecraft.world.level.GameType.SURVIVAL);world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.getInventory().setItem(slot,new ItemStack(Items.STICK));p.inventoryMenu.broadcastChanges();});
+            world.getServer().runCommand("gamemode creative @a");context.waitFor(client->client.gameMode.getPlayerMode()==net.minecraft.world.level.GameType.CREATIVE);world.getServer().runCommand("gamemode survival @a");context.waitFor(client->client.gameMode.getPlayerMode()==net.minecraft.world.level.GameType.SURVIVAL);world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.getInventory().setItem(slot,new ItemStack(Items.STICK));p.inventoryMenu.broadcastChanges();});
             long totem=delegated(1);pop();context.waitFor(client->nova.viewFeatures().effectDelegated(1)>totem);check.accept(hidden(1)==0,"totem activation animation remains Vanilla by default");set(1,true);long hidden=hidden(1);pop();context.waitFor(client->nova.viewFeatures().effectSuppressed(1)>hidden);set(1,false);long returnTotem=delegated(1);pop();context.waitFor(client->nova.viewFeatures().effectDelegated(1)>returnTotem);
             world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.removeAllEffects();p.setHealth(20);p.setAbsorptionAmount(0);});
             // 3. Received rain intensity; no server/weather-level/particle/sound edits by module.
