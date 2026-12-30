@@ -20,7 +20,6 @@ def main():
     with path.open('wb') as stream:
         result = subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT)
     text = re.sub(r'\x1b\[[0-9;]*m', '', path.read_text(errors='replace'))
-    print(text[-16000:])
     if result.returncode:
         lines = text.splitlines()
         indexes = {i for pos, line in enumerate(lines) if re.search(r'error:|FAILURE:|What went wrong|Could not|failed|Exception', line, re.I)
@@ -31,10 +30,21 @@ def main():
         for offset in range(0, len(diagnostic), 3500):
             part = diagnostic[offset:offset+3500].replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
             print('::error::Nova build check failed: '+part)
+        counts = {}
+        for match in re.finditer(r'([^\s]+\.java):\d+: error:', text):
+            name = match.group(1).split('/src/')[-1]
+            counts[name] = counts.get(name, 0) + 1
+        summary = 'Compiler errors by source file (not skipped): '+', '.join(name+'='+str(count) for name,count in sorted(counts.items()))
+        error_counts = re.findall(r'(?m)^(\d+) errors?$', text)
+        if error_counts:
+            print('::notice::NOVA_COMPILER_ERROR_COUNT='+','.join(error_counts))
+        for offset in range(0,min(len(summary),14000),3500):
+            print('::notice::'+summary[offset:offset+3500].replace('%','%25'))
     else:
         for line in text.splitlines():
             if 'NOVA_' in line and 'PASS' in line:
                 print('::notice::'+line[:1000].replace('%', '%25'))
+    print(text[-16000:])
     return result.returncode
 
 
