@@ -1,17 +1,22 @@
-# Launcher status — LiquidLauncher0.8 migration
+# LiquidLauncher 0.8 integration status
 
-Active UI is newly imported LiquidLauncher0.8.0, with its actual components, layout, CSS and window frame. No old NovaWorkspace or bespoke Nova home is embedded. Nova integration is a separate closed service bridge.
+The active frontend is the uploaded LiquidLauncher0.8.0 UI, not the removed Nova shell. Donor components, geometry, typography and layout are retained. Nova branding uses the existing logo and a fixed purple color substitution map; see [fork details](LIQUIDLAUNCHER-FORK.md).
 
-See [fork details and explicit unconnected functions](LIQUIDLAUNCHER-FORK.md). Native upstream imports/merges require new three-OS compilation/unit acceptance. Real-account, game-start, full secure mod-management UI and package acceptance remain pending. New local UI tests are not equivalent to the former UI's archived145-test suite.
+## Current verified scope
 
-No new release or trusted Windows package. Historical acceptance records apply only to their recorded revisions. The complete former UI/tests are in `../backups/pre-spectre-9ecfb14/launcher-ui/`.
+- Revision `a210bc5`: [hosted run52857869659](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52857869659) **SUCCESS** — frontend and native `cargo test --workspace --locked` on Windows, macOS and Linux. Each native job builds the actual new frontend embedded by Tauri.
+- Local current UI suite: **89 passed, zero failed/skipped**, including13 new bridge regressions and the actual client-compiled App/jsdom path. Production frontend build:345modules. Dependency audit:0vulnerabilities.
+- Additional local scoped checks: migration/backup/layout8; CI selection/publication-lock14; fork2; signing-source3. Archived old-UI tests are not claimed against the new application.
+- Separate real Spectre26.2 build and Atlas CPU contracts succeeded; see [migration validation](../migration/VALIDATION.md). These are not launcher game-start results.
 
-Latest local phase checks:89 Node tests passed (including13 new service-bridge regressions and the actual new-App DOM path), production build345modules succeeded, npm audit0vulnerabilities. Separate migration source/layout/backup checks:8; CI selection/release-lock checks:14; fork/signing-source checks:5. No current Fabric/native compilation result is claimed by these local checks.
+## Fixes verified by the native rerun
 
-Hosted99577ee: Spectre26.2 build and Atlas CPU contracts passed in run52854397368. Launcher UI passed in52854397391; native builds failed on all three OSes. Native integration is not accepted; bounded diagnostics are being added before resolving the failure.
+The initial combined Cargo lock was stale. Cargo workspace-only offline resolution removed unused donor plugin trees and synchronized workspace references (707→672packages), with no new dependency identities or changed registry checksums. The imported window stack requires Rust1.98; workspace and CI minimums now match. Two Nova offline-account callers were updated for the donor's synchronous constructor. Microsoft asynchronous authentication remains unchanged. Strict `--locked` acceptance was never removed.
 
-Native failure diagnosis: Cargo rejected the manual combined lock as stale. Reviewed Cargo1.95 workspace-only offline resolution from hosted run52856473817:707→672packages, no added dependency identities or changed registry checksums; removed unused upstream plugin trees and synchronized workspace dependency lists. Regenerated lock is committed; a fresh `--locked` native build is still required.
+## Still not accepted
 
-The first locked rerun progressed past resolution and exposed an MSRV requirement in the imported native window stack: registry window-vibrancy0.9 requires Rust1.98. Workspace/CI toolchain minimum is now1.98 rather than bypassing Rust compatibility checks. Native acceptance remains pending.
+Real Microsoft-account/OS-keyring interaction, native-window visual interaction, actual game start/stop, complete secure mod-management UI, packaging/signatures/Smart App Control, and all three Minecraft runtime targets remain pending. Passing compilation and unit tests do not establish those behaviors.
 
-Rust1.98 hosted compilation progressed to the launcher bridge and found two legacy awaits on the newly synchronous upstream offline-account constructor. Both callers are updated to the donor API; Microsoft async flow remains unchanged. Final compile/tests still require a fresh run. Purple Nova branding is now applied via fixed color-only substitutions; donor geometry/layout/style properties remain otherwise unchanged. Local UI89tests/build and migration8/fork2 rechecked successfully.
+Unsupported premium/marketplace services, historical builds/manual loader overrides, arbitrary directory/JVM/window overrides and remaining donor preferences are disabled or explicitly rejected; no fake successful persistence. Some donor-only preferences remain session-only. Backend safety services retained from Nova are not a claim that every donor UI action is integrated.
+
+No new release. Publication and signing remain blocked. Historical Beta is unchanged.

@@ -15,7 +15,7 @@
 - Verified full old mod backup: `backups/pre-spectre-9ecfb14/unknown-nova/`.
 - Actual Spectre source installed at `unknown-nova/`; GUI/imgui Java sources unchanged.
 - New LiquidLauncher0.8 UI restored, including donor CSS/layout. Closed Nova service adapter, original components, no older embedded shell.
-- Updated native upstream code imported/merged while retaining Nova integrity, keyring, offline and instance boundaries. Native compilation remains to be accepted.
+- Updated native upstream code imported/merged while retaining Nova integrity, keyring, offline and instance boundaries. Native compilation/workspace tests passed on Windows/macOS/Linux (a210bc5/run52857869659); account/game/package acceptance remains pending.
 - Source/backup/style provenance checks, real client-compiled new-App test and new bridge regressions added. Prior old-UI safety tests preserved in the backup, not claimed against the new UI.
 - Publication and signing blocked during unaccepted migration.
 
@@ -24,8 +24,10 @@
 - Spectre26.2 build and Atlas CPU baseline passed (99577ee/run52854397368); actual game/GUI validation remains pending. Unchanged upstream validation files are historical evidence only.
 - Actual Spectre source/browser/render/mixin ports and runtime tests for26.3 and26.4.1. No version-string-only fallback.
 - Finish secure mod-management and remaining supported launcher settings in original donor surfaces; current unsupported bridge actions fail explicitly.
-- Native three-OS launcher/unit/real-account/game/package acceptance.
+- Real-account/OS-keyring/native-window/game/package acceptance. Native three-OS compilation/unit checks are passed, not a substitute for those runtime checks.
 - Resolve inherited plaintext ingame account/proxy storage and assess browser/addon/outbound connections before distribution.
 - Compare overlapping Spectre/donor behavior, implement the first coherent six-feature merge batch, then its focused tests.
 
 See `unknown-nova/NOVA-MIGRATION.md`, `migration/SOURCE-IMPORT.json` and `launcher/LIQUIDLAUNCHER-FORK.md`. The previous plan is retained at `migration/history/Plan.md`.
+
+Scoped current evidence: [`migration/VALIDATION.md`](migration/VALIDATION.md). The first substantive six-feature donor integration is still outstanding, not silently counted from imported source.
