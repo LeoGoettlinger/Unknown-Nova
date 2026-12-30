@@ -1,3 +1,7 @@
+> **Current beta guidance:** [0.2.0-beta.1 release, installation and limits](../BETA-RELEASE.md).
+> Scope/counts and “current” headings below belong to their recorded revisions;
+> they are not proof of current publication, complete donor parity or signing.
+
 # Six original passive field instruments
 
 Implementation batch: **37 canonical modules,24 HUD layout cards,114 explicitly additive profile keys**. These six are independent original Nova modules, not donor ports/equivalence claims. Every module starts disabled and unbound. No new mixin, dependency, packet sender or gameplay action.

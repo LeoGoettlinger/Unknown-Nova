@@ -1,3 +1,7 @@
+> **Current beta guidance:** [0.2.0-beta.1 release, installation and limits](../BETA-RELEASE.md).
+> Scope/counts and “current” headings below belong to their recorded revisions;
+> they are not proof of current publication, complete donor parity or signing.
+
 # Managed Java25: official catalog and reproducible build input
 
 The release builder no longer depends on the Adoptium `assets/latest` API,

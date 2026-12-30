@@ -49,7 +49,7 @@ def verify(path,target):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--target',choices=['26.2','26.3'],required=True);args=parser.parse_args()
-    path=ROOT/'fabric/build'/args.target/'libs'/f'unknown-nova-0.2.0-port.9+mc{args.target}.jar'
+    path=ROOT/'fabric/build'/args.target/'libs'/f"unknown-nova-{json.loads((ROOT.parent/'beta-release.json').read_text())['version']}+mc{args.target}.jar"
     with zipfile.ZipFile(path) as built:
         print('::notice::Combat archive inventory: '+', '.join(n for n in built.namelist() if any(x in n for x in ('Combat','Triggerbot','Anchor','Totem','Fullbright','NightVision'))),flush=True)
     try:
@@ -59,4 +59,4 @@ if __name__=='__main__':
         print('::error::JAR boundary verification failed: '+message,flush=True)
         raise
     with zipfile.ZipFile(path) as built: print(f'::notice::JAR entry budget: {len(built.namelist())}/{MAX_ENTRIES}',flush=True)
-    print(f'PASS independent {args.target} JAR boundary; thirty-seven canonical modules; not a game/world acceptance.')
+    print(f'PASS independent {args.target} JAR boundary; fifty-four canonical modules; not a game/world acceptance.')

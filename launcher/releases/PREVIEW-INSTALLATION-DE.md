@@ -1,3 +1,7 @@
+> **Current beta guidance:** [0.2.0-beta.1 release, installation and limits](../../BETA-RELEASE.md).
+> Scope/counts and “current” headings below belong to their recorded revisions;
+> they are not proof of current publication, complete donor parity or signing.
+
 # Unknown Nova 0.1.0-preview.1
 
 > **Nur historisch – keine Installationsfreigabe für den unabhängigen Neubau.** Diese veröffentlichte Preview enthält die inzwischen verworfene Clientbasis und wird vom aktuellen Launcher über die Schema-1-Sperre nicht mehr installiert/gestartet. Releases wurden nicht nachträglich geändert; alte Launcher bleiben alte Programme. Für den neuen Client besteht noch keine öffentliche Releasefreigabe. Siehe [aktuellen Stand](../STATUS.md) und [Clientstatus](../../unknown-nova/STATUS.md).

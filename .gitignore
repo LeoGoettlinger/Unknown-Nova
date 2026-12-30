@@ -1,0 +1,7 @@
+
+# CI-only beta staging; never commit generated binaries/source archives.
+/beta-client-input/
+/beta-client/
+/beta-input/
+/beta-output/
+/beta-launcher/

@@ -1,3 +1,7 @@
+> **Current beta guidance:** [0.2.0-beta.1 release, installation and limits](../BETA-RELEASE.md).
+> Scope/counts and “current” headings below belong to their recorded revisions;
+> they are not proof of current publication, complete donor parity or signing.
+
 # LiquidLauncher-Basis und gezielte Wiederverwendung
 
 > **Vorrangige Änderung: unabhängiger Clientneustart.** Historische Client-/Spielbelege und Downloadanleitungen unten gelten nicht für die neue Basis. Noch 0 Donor-Module; alte Schema-1-Distributionen werden durch den aktuellen Launcher abgewiesen. Veröffentlichung eingefroren, öffentliche Altpreviews unverändert und keine empfohlene neue Installation. Der LiquidLauncher-basierte Launcher bleibt erhalten, ist aber nicht vollständig abgenommen. Aktueller Stand: [STATUS.md](STATUS.md) und [Clientstatus](../unknown-nova/STATUS.md).

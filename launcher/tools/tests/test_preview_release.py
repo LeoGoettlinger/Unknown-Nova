@@ -73,16 +73,18 @@ class PreviewReleaseTests(unittest.TestCase):
         self.assertIn('option_env!("NOVA_RELEASE_CHANNEL") == Some("preview")', nova)
         self.assertEqual(nova.count('core::latest('), 0)
         workflow = (ROOT/'.github/workflows/preview-release.yml').read_text()
-        self.assertIn('reset-publication-block', workflow)
-        self.assertIn('exit 1', workflow)
-        self.assertNotIn('contents: write', workflow)
-        self.assertNotIn('gh release', workflow)
+        self.assertIn('Publish verified Nova beta', workflow)
+        self.assertIn('NOVA_RELEASE_CHANNEL: preview', workflow)
+        self.assertIn('if: inputs.publish == true', workflow)
+        self.assertNotIn('build --debug', workflow)
+        for name in ['client-release.yml','launcher-release.yml']:
+            self.assertIn('reset-publication-block',(ROOT/'.github/workflows'/name).read_text())
 
     def test_launcher_versions_are_synchronized(self):
         import json
         import tomllib
         workspace = tomllib.loads((TOOLS.parent/'Cargo.toml').read_text())['workspace']['package']['version']
-        self.assertEqual(workspace, '0.1.0-preview.1')
+        self.assertEqual(workspace, json.loads((ROOT/'beta-release.json').read_text())['version'])
         for filename in ('crates/launcher/tauri.conf.json', 'ui/package.json', 'ui/package-lock.json'):
             self.assertEqual(json.loads((TOOLS.parent/filename).read_text())['version'], workspace)
         lock = tomllib.loads((TOOLS.parent/'Cargo.lock').read_text())

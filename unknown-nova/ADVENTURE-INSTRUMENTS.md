@@ -1,3 +1,7 @@
+> **Current beta guidance:** [0.2.0-beta.1 release, installation and limits](../BETA-RELEASE.md).
+> Scope/counts and “current” headings below belong to their recorded revisions;
+> they are not proof of current publication, complete donor parity or signing.
+
 # Six original passive adventure instruments
 
 Implementation batch: **31 canonical modules**, of which these six are new. These are Nova code, not donor source ports or claims of donor equivalence. All six start **disabled and unbound**. The minus-key workspace offers independent toggles and ordinary settings screens. No new dependency, mixin, command execution, packet sender, automated input or gameplay action was added.

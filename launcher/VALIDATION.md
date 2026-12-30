@@ -1,3 +1,21 @@
+> **Current beta guidance:** [0.2.0-beta.1 release, installation and limits](../BETA-RELEASE.md).
+> Scope/counts and “current” headings below belong to their recorded revisions;
+> they are not proof of current publication, complete donor parity or signing.
+
+# Current beta channel preparation
+
+The new `preview-release.yml` is an explicitly dispatched beta-only pipeline,
+not the retired preview publisher. It requires current-commit full client and
+launcher acceptance plus four unsigned production installer builds before any
+public release. Default dispatch only prepares artifacts; `publish=true` is
+required to promote verified drafts. Stable publication stays blocked. Version
+0.2.0-beta.1 and two separate schema-2 client target releases are defined in
+`beta-release.json`. Publication is pending; no old preview asset is reused.
+Signing, physical/hardware/account and all-module acceptance remain incomplete.
+The records below are historical and do not override the current beta guide.
+
+## Historical implementation/evidence records
+
 # Launcher: nachgewiesene Ergebnisse und Grenzen
 
 > **Vorrangige Änderung: unabhängiger Clientneustart.** Historische Client-/Spielbelege und Downloadanleitungen unten gelten nicht für die neue Basis. Noch 0 Donor-Module; alte Schema-1-Distributionen werden durch den aktuellen Launcher abgewiesen. Veröffentlichung eingefroren, öffentliche Altpreviews unverändert und keine empfohlene neue Installation. Der LiquidLauncher-basierte Launcher bleibt erhalten, ist aber nicht vollständig abgenommen. Aktueller Stand: [STATUS.md](STATUS.md) und [Clientstatus](../unknown-nova/STATUS.md).

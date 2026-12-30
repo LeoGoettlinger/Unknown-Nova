@@ -1,3 +1,7 @@
+> **Current beta guidance:** [0.2.0-beta.1 release, installation and limits](../BETA-RELEASE.md).
+> Scope/counts and “current” headings below belong to their recorded revisions;
+> they are not proof of current publication, complete donor parity or signing.
+
 # Six practical adventure tools
 
 Six features deepen the existing adventure modules; **37 canonical modules and24 HUD cards** remain. Seven explicit additive profile keys bring the allowlist to127. Old displays keep their defaults; strict loading stays strict and older profiles require the existing reviewed create-only upgrade.

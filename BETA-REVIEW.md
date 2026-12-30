@@ -1,0 +1,63 @@
+# Beta preparation review — 0.2.0-beta.1
+
+This is a bounded bug/release-readiness review, **not a guarantee of no bugs**.
+The current procedure and installation limits are in [BETA-RELEASE.md](BETA-RELEASE.md).
+Public beta authorization does not waive tests or certify stable-release readiness.
+
+## Review scope
+
+- Reviewed the reset publication blockers, current client/launcher workflows,
+  target catalogs, JAR verifier, distribution builder, installer staging,
+  publication metadata checks, version manifests/locks and user documentation.
+- All **61 pre-existing first-party tracked Markdown files** now have current
+  beta navigation and an explicit distinction between recorded historical
+  revisions and current release claims. Primary README/status/progress/Plan and
+  launcher release/validation pages have substantive current scope updates.
+- Checked local Markdown link destinations: **zero broken destinations** in the
+  61-file review. Third-party Markdown under `upstream/` was not rewritten.
+- Kept historic accepted/failed/skipped job evidence and incomplete-parity flags.
+  Verifier integrity pins now identify its current version-aware implementation;
+  old CI job/commit identifiers still refer to their immutable historical bytes.
+
+## Findings and fixes
+
+| Finding | Correction / regression coverage |
+| --- | --- |
+| Client artifacts still used `0.2.0-port.9`, regardless of current feature scope | One beta config consumed by Gradle and verifier; synchronized Cargo/Tauri/npm and lock metadata; preflight rejects mismatch |
+| Verifier diagnostic incorrectly reported 37 modules | Corrected to 54; no change to exact 54-ID package metadata enforcement |
+| Old preview publication remains intentionally blocked | Separate explicitly dispatched beta authorization; stable workflows stay blocked; no push-triggered publication |
+| A naïve two-target release would collide on fixed asset names | Separate `.mc26.2` / `.mc26.3` client release tags/manifests, target/version/URL and byte checks |
+| Existing preview remote check only establishes digest presence/shape | Beta additionally requires exact local/remote asset inventory, sizes and SHA-256 values; wrong bytes/extra assets/states rejected |
+| Packaging runners could be mislabeled by assumed architecture | Actual OS/CPU validation before native packaging; all four advertised jobs required |
+| Risk of test artifacts, dirty sources or stale output being released | Exact production entrypoint/mixin/class boundary, embedded beta version, source SHA markers, clean checkout, same-run accepted artifact inputs and no-clobber staging |
+| Risk of an auth/network failure being mistaken for absent release | Successful paginated release and matching-tag API reads required; failures propagate |
+| Historical MD “current” headings implied stale counts/publication state | Explicit current guide across first-party docs; preserved historical evidence and upstream reference hashes |
+
+## Local combined checks
+
+After implementing the release path as a complete batch:
+
+- **266 client source contracts PASS.**
+- **157 launcher Python tests PASS.**
+- **73 CI-selection/workflow/beta regression tests PASS**, including exact target
+  identity, synchronized versions, API failure/no-clobber behavior, current-commit
+  gates, production-only packaging, stable-channel blocking, tampered manifests/
+  assets, remote byte mismatch, native architecture and dirty-source rejection.
+- **153 UI Node tests PASS**, UI production build PASS, npm audit **0 findings**.
+- `git diff --check` PASS; no local Java/Rust toolchain available for native/game
+  claims. Python YAML parser installed only in temporary tooling, not a dependency
+  of shipped software. These local tests do not prove public publication.
+
+## Required hosted release checks (not yet accepted by this document)
+
+The beta workflow must pass its full current-commit client/JVM/native/world/
+distribution acceptance, existing three-OS launcher acceptance, four production
+installer builds, both target descriptor packages, complete source/checksums and
+remote draft verification. Publication uses prerelease flags and never stable
+“latest”. No failed/cancelled/skipped gate is counted as release success.
+
+No production behavior bug fix is inferred from release test success. Outstanding
+real-account, physical input, hardware GPU/pixel, macOS game, external-server,
+full-module migration and owner signing acceptance remain documented limitations.
+GitHub's three-release publication is not atomic; partial publication after a
+later API failure must be reported honestly and cannot be silently overwritten.

@@ -1,0 +1,47 @@
+# Unknown Nova 0.2.0-beta.1
+
+**Unsigned beta; incomplete migration; not a stable-release certification.**
+Publication is pending the current CI release pipeline; this file does not assert
+that a release already exists. Published assets record their exact source commit
+and release CI URL in the GitHub release body and `BETA-COMMIT.txt`.
+
+## Client
+
+- Independent Nova client for exact Minecraft 26.2 and 26.3 targets, Java 25.
+- 54 canonical module identities and 36 HUD cards; no duplicate module/renderer
+  added for overlapping donor features. 372 additive profile settings/keys.
+- Expanded existing Auto Tool, Sprint, Replenish, Totem, Zoom, Respawn, Time
+  Changer, Freecam, Entity ESP, HUD Privacy and Camera Comfort implementations.
+  Each remains bounded by its individual provenance/feature-parity report.
+- Latest Camera Comfort expansion adds six independent default-off render-only
+  switches: nausea HUD/positive camera warp, totem activation image,
+  precipitation, blindness fog, darkness fog and Vanilla distance fog. Existing
+  controls/defaults remain. No gameplay effects/weather/consumption edits.
+- Exact required target-specific totem presentation hook: GameRenderer on 26.2,
+  LocalPlayer on 26.3. Required hooks are not weakened to optional injections.
+
+## Release and documentation fixes
+
+- CI-only, explicitly authorized beta publication; stable channels stay blocked.
+- Synchronized client/launcher/UI beta versions and version-aware JAR lookup;
+  removed the obsolete hard-coded `0.2.0-port.9` artifact filename.
+- Separate target release manifests prevent 26.2/26.3 asset-name collisions.
+- Accepted production JARs are reused, never smoke/test companion JARs.
+- All-platform production installer build gate, complete corresponding source,
+  notices, checksums and exact remote asset size/digest verification before
+  draft promotion. No overwrite/reuse of historical releases or tags.
+- First-party Markdown navigation distinguishes current beta guidance from
+  historical evidence and previously stale “current” headings. Donor references
+  and historical failed/skipped runs remain preserved.
+
+## Important known limitations
+
+Full module migration and full three-client parity are **not complete**. The
+launcher is unsigned/unnotarized and automatic self-updates remain unavailable.
+Physical input, hardware GPU/pixels, real account lifecycle, remote multiplayer,
+Sodium/Iris integrations and universal Windows/macOS Minecraft compatibility are
+not certified. Hosted native/debug integration is not physical release acceptance.
+Use backed-up disposable instances; do not silently migrate old profiles/saves.
+
+See `INSTALLATION.md` in release assets or [the current beta guide](BETA-RELEASE.md)
+for exact requirements, installation, pipeline behavior and reporting bugs.

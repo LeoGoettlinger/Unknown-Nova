@@ -5,6 +5,12 @@ on:
   pull_request:
     paths: ['launcher/**', '.github/workflows/launcher.yml', '.github/scripts/**']
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      full:
+        description: Full launcher acceptance for release callers
+        type: boolean
+        default: true
 permissions:
   contents: read
 concurrency:
@@ -22,6 +28,8 @@ jobs:
         with:
           fetch-depth: 0
       - id: scope
+        env:
+          NOVA_CI_FULL: ${{ inputs.full }}
         run: python3 .github/scripts/ci_impact.py
   ui:
     needs: impact

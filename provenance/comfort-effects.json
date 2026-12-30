@@ -272,7 +272,7 @@
     },
     {
       "path": "unknown-nova/tools/verify-foundation.py",
-      "sha256": "b26840e2588016a3512014f6ca66ddbdd858dbf548ee28b2ee8a6d856cea0c7c"
+      "sha256": "5b24d306b24ab60fdcf7365cd082991e2f6417a62cd8b3488b2fc0d1f43c0907"
     },
     {
       "path": "unknown-nova/fabric/src/mc26.2/java/dev/unknownnova/fabric/mixin/ComfortActivationMixin.java",

@@ -227,7 +227,7 @@
     },
     {
       "path": "unknown-nova/tools/verify-foundation.py",
-      "sha256": "cfff305cdc98cac733419c6b3539b97094209fa1fcd6d6269283eadc9c3632d4"
+      "sha256": "5b24d306b24ab60fdcf7365cd082991e2f6417a62cd8b3488b2fc0d1f43c0907"
     }
   ],
   "limits": [

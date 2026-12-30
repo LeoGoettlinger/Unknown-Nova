@@ -1,3 +1,25 @@
+> **Current beta guidance:** [0.2.0-beta.1 release, installation and limits](BETA-RELEASE.md).
+> Scope/counts and “current” headings below belong to their recorded revisions;
+> they are not proof of current publication, complete donor parity or signing.
+
+# Current release preparation: 0.2.0-beta.1
+
+Beta publication is explicitly authorized but **pending its CI gates**. Stable
+publication remains blocked. The current client has54 canonical IDs/36HUD cards/
+372additive keys/35required mixins/cap378, not54 full donor ports. Exact targets:
+Minecraft26.2/Loader0.19.3/API0.155.2+26.2 and
+Minecraft26.3/Loader0.20.1/API0.169.0+26.3; Java25 for both.
+
+Latest accepted feature code4f64e19/run52732490295 SUCCESS8selected: Camera
+Comfort's six render effects, both builds/native controls/profile upgrades,
+world2533/2530assertions and both Linux native launcher install/world/update/
+isolated restarts. Core/distribution were skipped there; their exact unchanged-
+tree earlier passing jobs remain separately recorded. No physical/GPU/account/
+external-server/full-donor/signed-release acceptance. New release CI must pass
+on its own beta-versioned commit; historical green jobs do not replace it.
+
+## Historical implementation/evidence records
+
 # Whole-project progress: measured scope, not a guessed percentage
 
 Updated2026-12-05. **A reliable whole-project completion percentage is not yet available.**

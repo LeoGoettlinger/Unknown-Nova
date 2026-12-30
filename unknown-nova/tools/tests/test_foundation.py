@@ -127,10 +127,14 @@ class IndependentFoundationContracts(unittest.TestCase):
         self.assertIn('no world',workflow)
 
     def test_publication_and_legacy_distribution_remain_blocked(self):
-        for name in ['client-release.yml','preview-release.yml','launcher-release.yml']:
+        for name in ['client-release.yml','launcher-release.yml']:
             workflow=(REPO/'.github/workflows'/name).read_text()
             self.assertIn('exit 1',workflow)
             self.assertNotIn('contents: write',workflow)
+        beta=(REPO/'.github/workflows/preview-release.yml').read_text()
+        self.assertIn('full: true',beta)
+        self.assertIn('if: inputs.publish == true',beta)
+        self.assertIn('contents: write',beta)
         core=(REPO/'launcher/crates/nova-core/src/lib.rs').read_text()
         self.assertIn('self.schema == 2',core)
         workflow=(REPO/'.github/workflows/build.yml').read_text()

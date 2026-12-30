@@ -1,3 +1,7 @@
+> **Current beta guidance:** [0.2.0-beta.1 release, installation and limits](../BETA-RELEASE.md).
+> Scope/counts and “current” headings below belong to their recorded revisions;
+> they are not proof of current publication, complete donor parity or signing.
+
 # Six opt-in field session summaries
 
 These six enhancements deepen the existing field modules. The registry stays at **37 modules and24 HUD cards**; there are no lookalike module aliases. Every existing default is preserved. Each module has a new **default-off `session-summary`** option, taking the explicit additive profile allowlist from114 to120 keys. Older profiles require the existing reviewed upgrade; no automatic apply, save, bindings or activation.

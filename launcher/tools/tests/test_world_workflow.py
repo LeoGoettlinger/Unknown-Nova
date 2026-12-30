@@ -19,9 +19,18 @@ class ResetWorkflowContracts(unittest.TestCase):
         self.assertNotIn('published-client-game-smoke',text)
         self.assertIn('NOT-A-RELEASE',text)
     def test_all_publication_paths_fail_closed_without_write_permission(self):
-        for name in ['client-release.yml','preview-release.yml','launcher-release.yml']:
+        for name in ['client-release.yml','launcher-release.yml']:
             text=(ROOT/'.github/workflows'/name).read_text()
             self.assertIn('exit 1',text)
             self.assertNotIn('contents: write',text)
             self.assertNotIn('gh release',text)
             self.assertNotIn('push:',text)
+
+    def test_beta_publication_is_explicit_full_acceptance_not_an_old_preview_bypass(self):
+        text=(ROOT/'.github/workflows/preview-release.yml').read_text()
+        self.assertEqual(text.count('full: true'),2)
+        self.assertIn('if: inputs.publish == true',text)
+        self.assertIn('default: false',text)
+        self.assertNotIn('push:',text)
+        self.assertIn('launcher-packages',text)
+        self.assertIn('client-packages',text)

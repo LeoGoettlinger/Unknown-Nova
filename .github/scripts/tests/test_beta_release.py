@@ -1,0 +1,203 @@
+"""Offline beta safety regressions. Fixtures are not signed installers or live publication proof."""
+import copy
+import importlib.util
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+import yaml
+
+ROOT = Path(__file__).resolve().parents[3]
+spec = importlib.util.spec_from_file_location('beta_release', ROOT/'.github/scripts/beta_release.py')
+beta = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(beta)
+
+
+def workflow(name):
+    return yaml.load((ROOT/'.github/workflows'/name).read_text(), Loader=yaml.BaseLoader)
+
+
+class BetaContracts(unittest.TestCase):
+    def test_synchronized_version_and_target_release_identity(self):
+        data = beta.config()
+        beta.synchronized(data['version'])
+        self.assertEqual(data['targets'], ['26.2', '26.3'])
+        self.assertEqual(len(set(beta.tags(data['version']))), 3)
+        self.assertIn('.mc26.2', beta.tags(data['version'])[0])
+        self.assertIn('.mc26.3', beta.tags(data['version'])[1])
+        self.assertEqual(len(beta.installer_names(data['version'], 'linux-x86_64')), 2)
+        self.assertEqual(sum(len(beta.installer_names(data['version'], p)) for p in beta.PLATFORMS), 5)
+
+    def test_only_explicit_beta_versions_and_exact_inventory(self):
+        data = beta.config()
+        for changes in [{'version': '0.2.0'}, {'version': '../0.2.0-beta.1'}, {'version': '0.2.0-beta.0'},
+                        {'version': '0.2.0-beta.01'}, {'version': '0.2.0-beta.1;exit'}, {'prerelease': False},
+                        {'targets': ['26.2']}, {'schema': True}, {'extra': 1}]:
+            with patch.object(Path, 'read_text', return_value=json.dumps({**data, **changes})):
+                with self.assertRaises(ValueError): beta.config()
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder/'a').write_bytes(b'asset')
+            beta.exact(folder, {'a'})
+            self.assertEqual(beta.checksum_text(folder, {'a'}), beta.digest(folder/'a')+'  a\n')
+            with self.assertRaises(ValueError): beta.exact(folder, {'a', 'b'})
+            (folder/'b').write_bytes(b'foreign')
+            with self.assertRaises(ValueError): beta.exact(folder, {'a'})
+            (folder/'b').unlink()
+            (folder/'a').write_bytes(b'')
+            with self.assertRaises(ValueError): beta.exact(folder, {'a'})
+            (folder/'a').unlink()
+            try: (folder/'a').symlink_to(folder/'missing')
+            except OSError: return  # Windows without Developer Mode cannot create symlinks.
+            with self.assertRaises(ValueError): beta.exact(folder, {'a'})
+
+    def test_releases_and_tags_are_never_treated_as_absent_on_api_failure(self):
+        version = beta.config()['version']
+        with patch.object(beta.subprocess, 'check_output', return_value='[[]]'), patch.object(beta, 'api', return_value=[]):
+            beta.absent(version)
+        with patch.object(beta.subprocess, 'check_output', return_value=json.dumps([[{'tag_name': beta.tags(version)[0]}]])), patch.object(beta, 'api', return_value=[]):
+            with self.assertRaises(ValueError): beta.absent(version)
+        with patch.object(beta.subprocess, 'check_output', return_value='[[]]'), patch.object(beta, 'api', return_value=[{'ref': 'refs/tags/'+beta.tags(version)[0]}]):
+            with self.assertRaises(ValueError): beta.absent(version)
+        with patch.object(beta.subprocess, 'check_output', side_effect=RuntimeError('HTTP403')):
+            with self.assertRaises(RuntimeError): beta.absent(version)
+
+    def test_remote_verification_requires_exact_local_bytes_not_just_digest_shape(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder/'asset.jar').write_bytes(b'tested')
+            sha, tag = 'a'*40, 'client-v0.2.0-beta.1.mc26.2'
+            asset = {'name': 'asset.jar', 'size': 6, 'state': 'uploaded', 'digest': 'sha256:'+beta.digest(folder/'asset.jar'),
+                     'browser_download_url': f'https://github.com/{beta.REPO}/releases/download/{tag}/asset.jar'}
+            release = {'tag_name': tag, 'target_commitish': sha, 'draft': True, 'prerelease': True, 'assets': [asset]}
+            beta.validate_remote(release, tag, sha, folder, True)
+            for changes in [{'size': 7}, {'digest': 'sha256:'+'b'*64}, {'state': 'new'}, {'digest': None}]:
+                wrong = {**release, 'assets': [{**asset, **changes}]}
+                with self.assertRaises(ValueError): beta.validate_remote(wrong, tag, sha, folder, True)
+            extra = {**asset, 'name': 'extra.jar', 'browser_download_url': f'https://github.com/{beta.REPO}/releases/download/{tag}/extra.jar'}
+            with self.assertRaises(ValueError): beta.validate_remote({**release, 'assets': [asset, extra]}, tag, sha, folder, True)
+            for changes in [{'prerelease': False}, {'target_commitish': 'main'}, {'draft': False}]:
+                with self.assertRaises(ValueError): beta.validate_remote({**release, **changes}, tag, sha, folder, True)
+
+    def test_pipeline_gates_publication_with_all_current_commit_consumers(self):
+        w = workflow('preview-release.yml')
+        self.assertEqual(w['permissions'], {'contents': 'read'})
+        self.assertEqual(w['on']['workflow_dispatch']['inputs']['publish']['default'], 'false')
+        jobs = w['jobs']
+        for name in ['client-acceptance', 'launcher-acceptance']:
+            self.assertEqual(jobs[name]['with']['full'], 'true')
+        publish = jobs['publish']
+        self.assertEqual(set(publish['needs']), {'preflight', 'client-acceptance', 'launcher-acceptance', 'launcher-packages', 'client-packages'})
+        self.assertEqual(publish['permissions'], {'contents': 'write'})
+        self.assertEqual(publish['steps'][-1]['if'], 'inputs.publish == true')
+        self.assertNotIn('if', jobs['client-packages'])
+        self.assertEqual(jobs['client-packages']['strategy']['matrix']['target'], ['26.2', '26.3'])
+        self.assertEqual(jobs['launcher-packages']['env']['NOVA_RELEASE_CHANNEL'], 'preview')
+        platforms = jobs['launcher-packages']['strategy']['matrix']['include']
+        self.assertEqual({p['platform'] for p in platforms}, set(beta.PLATFORMS))
+        command = '\n'.join(s.get('run', '') for s in jobs['launcher-packages']['steps'])
+        self.assertNotIn('--debug', command)
+        self.assertIn('--locked', command)
+        self.assertIn('--no-sign', command)
+        self.assertIn('createUpdaterArtifacts":false', command)
+        self.assertNotIn('continue-on-error', str(w))
+        for name in ['client-release.yml', 'launcher-release.yml']:
+            stable = workflow(name)
+            self.assertEqual(stable['permissions'], {'contents': 'read'})
+            self.assertIn('exit 1', str(stable))
+        launcher = workflow('launcher.yml')
+        self.assertEqual(launcher['on']['workflow_call']['inputs']['full']['default'], 'true')
+        self.assertEqual(launcher['jobs']['impact']['steps'][1]['env']['NOVA_CI_FULL'], '${{ inputs.full }}')
+
+    def test_publish_has_no_local_execution_or_stable_latest_path(self):
+        with patch.dict(os.environ, {'GITHUB_ACTIONS': 'false'}):
+            with self.assertRaises(ValueError): beta.publish('0.2.0-beta.1', 'a'*40)
+        source = (ROOT/'.github/scripts/beta_release.py').read_text()
+        self.assertIn("'--draft', '--prerelease'", source)
+        self.assertIn("'--latest=false'", source)
+        self.assertNotIn('--clobber', source)
+        self.assertNotIn('release delete', source)
+        self.assertLess(source.index('validate_remote(release, tag, sha, folder, True)'), source.index("'--draft=false'"))
+
+    def test_documentation_navigation_does_not_rewrite_pinned_donors(self):
+        import subprocess
+        names = subprocess.check_output(['git', 'ls-files', '*.md'], cwd=ROOT, text=True).splitlines()
+        for name in names:
+            if name.startswith('upstream/') or name in {'BETA-RELEASE.md', 'BETA-CHANGELOG.md', 'BETA-REVIEW.md'}: continue
+            text = (ROOT/name).read_text()
+            self.assertTrue(text.startswith('> **Current beta guidance:**'), name)
+            self.assertIn('BETA-RELEASE.md)', text.split('\n\n')[0], name)
+        self.assertIn('not a publication announcement', (ROOT/'BETA-RELEASE.md').read_text())
+
+    def test_all_workflow_dependencies_and_declared_outputs_exist(self):
+        for filename in ['preview-release.yml', 'launcher.yml', 'build.yml']:
+            jobs = workflow(filename)['jobs']
+            for name, job in jobs.items():
+                needs = job.get('needs', [])
+                if isinstance(needs, str): needs = [needs]
+                for dep in needs: self.assertIn(dep, jobs, (filename, name))
+                import re
+                for dep, output in re.findall(r'needs\.([\w-]+)\.outputs\.([\w-]+)', str(job)):
+                    self.assertIn(dep, needs)
+                    self.assertIn(output, jobs[dep]['outputs'])
+
+    def test_native_package_architecture_is_never_guessed(self):
+        for system, arch, expected in [('Linux', 'x86_64', 'linux-x86_64'), ('Windows', 'AMD64', 'windows-x86_64'),
+                                       ('Darwin', 'arm64', 'macos-aarch64'), ('Darwin', 'x86_64', 'macos-x86_64')]:
+            with patch.object(beta.platform, 'system', return_value=system), patch.object(beta.platform, 'machine', return_value=arch):
+                beta.platform_check(expected)
+                with self.assertRaises(ValueError): beta.platform_check('wrong-platform')
+
+    def test_real_descriptor_validator_rejects_cross_target_and_byte_report_tampering(self):
+        import hashlib
+        import zipfile
+        # Reuse net-free metadata fixtures only; these are deliberately NOT bytecode/installer acceptance.
+        fixtures = beta.load('launcher/tools/tests/test_release.py', 'beta_descriptor_fixtures')
+        builder = fixtures.release
+        version = beta.config()['version']
+        for target in ['26.2', '26.3']:
+            parent = json.dumps({'id': target, 'mainClass': 'net.minecraft.client.main.Main'}).encode()
+            loader = builder.TARGETS[target][0]
+            def fetch(url, **kwargs):
+                if '/fabric-api/' in url: return b'fixture-api'
+                if url.endswith('/profile/json'):
+                    return json.dumps({'id': f'fabric-loader-{loader}-{target}', 'inheritsFrom': target,
+                                       'mainClass': 'net.fabricmc.loader.impl.launch.knot.KnotClient', 'libraries': []}).encode()
+                if url.endswith('version_manifest_v2.json'):
+                    return json.dumps({'versions': [{'id': target, 'url': 'https://piston-meta.mojang.com/fixture.json', 'sha1': hashlib.sha1(parent).hexdigest()}]}).encode()
+                if url == 'https://piston-meta.mojang.com/fixture.json': return parent
+                return fixtures.java_reply(url)
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                source, folder = root/'client.jar', root/'release'
+                with zipfile.ZipFile(source, 'w') as jar:
+                    config = json.loads((ROOT/'unknown-nova/fabric/src/main/resources/nova-client.mixins.json').read_text())
+                    jar.writestr('nova-client.mixins.json', json.dumps(config))
+                    jar.writestr('fabric.mod.json', json.dumps({'id': 'unknown-nova', 'version': version+'+mc'+target,
+                        'environment': 'client', 'license': ['AGPL-3.0-only', 'GPL-3.0-only', 'GPL-3.0-or-later', 'MIT'],
+                        'depends': {'minecraft': '='+target}, 'entrypoints': {'client': ['dev.unknownnova.fabric.NovaClient']},
+                        'mixins': ['nova-client.mixins.json'], 'custom': {'novaFoundation': 1, 'novaTarget': target, 'portedModules': 54}}))
+                    for name in builder.client_verifier().REQUIRED_FILES: jar.writestr(name, b'fixture-not-bytecode')
+                with patch.object(builder, 'get', side_effect=fetch):
+                    builder.build(source, folder, version+'.mc'+target, 42, target)
+                beta.verify_client(folder, target, version)
+                original = (folder/'unknown-nova-release.json').read_bytes()
+                manifest = json.loads(original)
+                variants = [{**manifest, 'schema': 1}, {**manifest, 'minecraft': 'wrong'},
+                            {**manifest, 'version': version}, {**manifest, 'sequence': True},
+                            {**manifest, 'files': manifest['files']+manifest['files'][:1]}]
+                for bad in variants:
+                    (folder/'unknown-nova-release.json').write_text(json.dumps(bad))
+                    with self.assertRaises(ValueError): beta.verify_client(folder, target, version)
+                (folder/'unknown-nova-release.json').write_bytes(original)
+                api = folder/'fabric-api.jar'
+                api.write_bytes(api.read_bytes()+b'tamper')
+                with self.assertRaises(ValueError): beta.verify_client(folder, target, version)
+
+    def test_commit_binding_rejects_changed_or_mismatched_source(self):
+        with patch.object(beta.subprocess, 'check_output', side_effect=['a'*40+'\n', '']), patch.dict(os.environ, {'GITHUB_SHA': 'b'*40}):
+            with self.assertRaises(ValueError): beta.commit()
+        with patch.object(beta.subprocess, 'check_output', side_effect=['a'*40+'\n', ' M source.java']), patch.dict(os.environ, {'GITHUB_SHA': 'a'*40}):
+            with self.assertRaises(ValueError): beta.commit()

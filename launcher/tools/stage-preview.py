@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage uniquely named UNSIGNED preview installers. Never signs or publishes."""
+"""Stage uniquely named UNSIGNED preview/beta installers. Never signs or publishes."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -15,8 +15,8 @@ TARGETS = {
 
 
 def stage(bundle, target, version, out):
-    if target not in TARGETS or not re.fullmatch(r'\d+\.\d+\.\d+-preview\.\d+', version):
-        raise ValueError('Only explicit preview versions and supported targets')
+    if target not in TARGETS or not re.fullmatch(r'\d+\.\d+\.\d+-(?:preview|beta)\.\d+', version):
+        raise ValueError('Only explicit preview/beta versions and supported targets')
     if out.exists():
         raise ValueError('Refusing existing output')
     inputs = []

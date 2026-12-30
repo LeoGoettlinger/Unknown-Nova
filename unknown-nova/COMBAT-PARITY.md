@@ -1,3 +1,7 @@
+> **Current beta guidance:** [0.2.0-beta.1 release, installation and limits](../BETA-RELEASE.md).
+> Scope/counts and “current” headings below belong to their recorded revisions;
+> they are not proof of current publication, complete donor parity or signing.
+
 # Triggerbot and Anchor Macro — pinned Donut dcbb34b ports
 
 These are actual gameplay modules, not HUD substitutes. The complete pinned controller

@@ -1,3 +1,7 @@
+> **Current beta guidance:** [0.2.0-beta.1 release, installation and limits](../BETA-RELEASE.md).
+> Scope/counts and “current” headings below belong to their recorded revisions;
+> they are not proof of current publication, complete donor parity or signing.
+
 # Camera Comfort — six selected Meteor NoRender render effects
 
 **Accepted for the six selected render-only features; full donor parity remains incomplete.**

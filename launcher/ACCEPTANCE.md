@@ -1,3 +1,7 @@
+> **Current beta guidance:** [0.2.0-beta.1 release, installation and limits](../BETA-RELEASE.md).
+> Scope/counts and “current” headings below belong to their recorded revisions;
+> they are not proof of current publication, complete donor parity or signing.
+
 # Verbleibende interaktive Launcher-Abnahme
 
 > **Vorrangige Änderung: unabhängiger Clientneustart.** Historische Client-/Spielbelege und Downloadanleitungen unten gelten nicht für die neue Basis. Der neue Client steht inzwischen bei 13 kanonischen, überwiegend begrenzten Feature-Implementierungen (0.2.0-port.9), nicht bei einem vollständigen Drei-Client-Port. Ein durchgehender Linux-Launcher→Welt-Test für beide Ziele samt explizitem Testupdate und netzwerkisoliertem Offline-Neustart ist inzwischen grün (CI 49869170470); unveröffentlichte lokale Distribution und separate Testbegleitmod, keine Gesamt-/Windows-/macOS-Spiel-/Releaseabnahme. Alte Schema-1-Distributionen werden durch den aktuellen Launcher abgewiesen. Veröffentlichung eingefroren, öffentliche Altpreviews unverändert und keine empfohlene neue Installation. Der LiquidLauncher-basierte Launcher bleibt erhalten, ist aber nicht vollständig abgenommen. Aktueller Stand: [STATUS.md](STATUS.md) und [Clientstatus](../unknown-nova/STATUS.md).
