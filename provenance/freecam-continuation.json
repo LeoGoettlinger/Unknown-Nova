@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "implemented-local-core-pass-dual-target-game-validation-pending",
+  "status": "accepted-selected-six-feature-scope-full-donor-parity-incomplete",
   "canonical_id": "freecam",
   "all_three_clients_complete": false,
   "six_feature_areas": [
@@ -300,7 +300,7 @@
     "Static view only neutralizes the local player movement/use-item FOV modifier plus view bob, not configured base FOV, fluid effects, other modules or hurt tilt. No saved option lease needed.",
     "Correction observer runs after vanilla application on the current client connection/thread; non-player corrections do not trigger. Requested X/Z is a pre-collision LocalPlayer.move observer, not held camera-key intent. Neither hook cancels or changes packet/motion.",
     "Camera jump range1..128 versus donor200. Rejects if sampled ray one-block horizontal halo crosses an unreceived chunk; at most516 chunk-presence probes. Outline blocks only, fluids ignored, no interaction/entity targeting or chunk request. Keeps 10% standoff; not a full volume/collision-safe player teleport.",
-    "Input is synthetic and server fixtures integrated; no physical mouse/GPU/external-server acceptance. Hosted dual-target builds/native/world execution pending."
+    "Input is synthetic and server fixtures integrated; no physical mouse/GPU/external-server acceptance. Dual-target native/world and isolated native restart execution passed only the recorded scenarios."
   ],
   "evidence": {
     "local_core": {
@@ -314,7 +314,7 @@
       "release_tool_tests": 28,
       "release_tool_result": "PASS"
     },
-    "hosted": "Not yet run for this batch; previous releases and donor-scope success do not validate these changes.",
+    "hosted": "Selected six-area scope accepted at01cb5d9/run52832563552. Skipped jobs, prior hashes, fixture-only failure and exact unchanged core attribution retained separately.",
     "ci_selection": {
       "source": true,
       "core": [
@@ -336,7 +336,59 @@
     "initial_ci": {
       "run": 52831729636,
       "commit": "ec481b0201149e315271b5c750fc15b0f1a2e30f",
-      "result": "Not accepted whole run. Source/core/both production builds/distributions PASS.26.3 companion compile rejected removed ServerPlayer.hurtMarked fixture field; replaced with real server send of authoritative velocity snapshot, not direct local move-hook invocation. Also preserved previous per-tick action drain via drainActions; cleanup remains drain-only. Native/world results pending."
+      "result": "Not accepted whole run:26.3 standalone/native companion compile rejected removed ServerPlayer.hurtMarked fixture field. Source/core/both production builds/distributions and26.2 runtime/native world passed. Fixed with actual server send of authoritative velocity snapshot, not direct local move-hook invocation. Also preserved previous per-tick action drain via drainActions; cleanup remains drain-only. Later dual-target run is authoritative for final runtime behavior."
+    },
+    "accepted_ci": {
+      "run": 52832563552,
+      "commit": "01cb5d9d018ba2858cf68298c0857194ea21ddd0",
+      "result": "SUCCESS: eight selected jobs. Both production builds, standalone startup/control/world, native install IPC/managed Java/production-client world/update and separate no-network-interface restarts passed. Core and distribution skipped; not fresh passing results.",
+      "source_job": 163545764758,
+      "production_build_jobs": {
+        "26.2": 163545853767,
+        "26.3": 163545853976
+      },
+      "archive_entries": {
+        "26.2": 380,
+        "26.3": 381
+      },
+      "standalone_runtime_jobs": {
+        "26.2": 163546396754,
+        "26.3": 163546396732
+      },
+      "standalone_world_assertions": {
+        "26.2": 2547,
+        "26.3": 2544
+      },
+      "freecam_markers": [
+        "UNKNOWN_NOVA_FREECAM_SCREEN_PASS: all17 actual native controls",
+        "UNKNOWN_NOVA_FREECAM_CONTINUATION_WORLD_PASS"
+      ],
+      "native_install_update_isolated_restart_jobs": {
+        "26.2": 163546396632,
+        "26.3": 163546396703
+      },
+      "production_core_tree": "ad1f9a603553c01b637139907897e00043002745",
+      "production_fabric_main_tree": "9dbd92bf9e649bbdef43873e31cee4ac6f79f703",
+      "target_trees": {
+        "26.2": "9ac12a70010abed83ef6f67329c4434dc5df37b0",
+        "26.3": "ff113be8bc4eaf5483e7f27032211939b80f1637"
+      },
+      "core": {
+        "result": "Skipped final run; exact unchanged core tree passed both affected suites at ec481b0/run52831729636. Not a fresh final-run pass.",
+        "run": 52831729636,
+        "job": 163543117743,
+        "CombinedContracts": 6403462,
+        "ProfileContracts": 4664,
+        "tree": "ad1f9a603553c01b637139907897e00043002745"
+      },
+      "distribution": {
+        "result": "Skipped final run. Prior envelope/metadata/cap probes passed both targets at ec481b0/run52831729636; production Freecam action-drain code subsequently changed, so do not treat those probes as exact final-binary attestation. Both final native installer/world paths independently passed the actual final client. No new release or signed package claim.",
+        "run": 52831729636,
+        "jobs": {
+          "26.2": 163544184646,
+          "26.3": 163544184522
+        }
+      }
     }
   }
 }

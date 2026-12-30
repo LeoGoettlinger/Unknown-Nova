@@ -3,7 +3,7 @@
 > they are not proof of current publication, complete donor parity or signing.
 
 > Development follow-up: [six camera/input additions](FREECAM-CONTINUATION.md)
-> retain this baseline; new game validation is pending. Counts below are historical.
+> retain this baseline; selected scope accepted at01cb5d9. Counts below are historical.
 
 # Freecam — selected six-area donor continuation
 

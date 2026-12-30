@@ -1,6 +1,6 @@
 # Freecam: six camera/input donor additions
 
-**Implemented; local core checks pass. New dual-target game validation is pending.**
+**Selected six-area scope accepted at `01cb5d9`; full donor parity incomplete.**
 This continues the existing `freecam` module, not a new module or HUD card.
 The earlier [movement/guard expansion](FREECAM-EXPANSION.md) retains its historical
 evidence; it does not validate these new changes. Exact source fingerprints and
@@ -48,7 +48,31 @@ All six features were implemented before the combined test batch.
   interpolated camera render consumers, a real applied Y-only correction in GUI,
   a server-established received push and bound pick action toward a received wall.
   Checks local/server body and inventory/action/Options/profile isolation.
-  **These new game fixtures have not yet passed hosted execution.**
+  Both targets passed these new fixtures, alongside the previous Freecam suite.
+
+### Hosted acceptance
+
+[52832563552](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52832563552)
+on `01cb5d9`: **SUCCESS, eight selected jobs**. Both production builds, actual
+native17-control/profile fixtures, standalone world **2547 assertions (26.2)** /
+**2544 (26.3)**, native managed-Java install/production-client world/update and
+separate no-network-interface restarts passed. Both world logs contain
+`UNKNOWN_NOVA_FREECAM_CONTINUATION_WORLD_PASS`. JAR entries380/381 respectively,
+within the exact reviewed381 cap; all38 required mixins loaded.
+
+Core was skipped in the final run: the **exact unchanged core tree** passed both
+affected Gradle suites at `ec481b0` / run52831729636 / job163543117743, with the same
+6,403,462Combined and4,664Profile totals. Not a fresh final-run core result.
+Distribution probes also skipped in the final run. Earlier envelope/metadata/cap
+probes passed on both targets, but Freecam action-drain code changed afterward;
+those probes are **not exact final-binary attestation**. The final native installer
+and world/restart jobs independently exercised the actual final production client.
+
+Initial run52831729636 was not accepted as a whole:26.3 fixture compilation found
+a removed `ServerPlayer.hurtMarked` field. The fixture now sends a real server
+snapshot of its authoritative velocity, without directly invoking the local hook.
+No required hook/assertion was relaxed. Per-tick action draining was also retained;
+cleanup only drains and cannot trigger a queued camera jump.
 
 Current development boundary: **54 IDs,36 HUD cards,379 additive keys,
 38 required mixins, archive cap381**. Exactly three reviewed required classfiles

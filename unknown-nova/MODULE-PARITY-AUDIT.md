@@ -11,14 +11,17 @@ The explicit per-ID inventory is `../provenance/module-parity-audit.json`, cover
 all54 registered IDs with no omissions. The legacy `portedModules` metadata field
 counts registrations; it is not a count of complete ports.
 
-## Freecam camera/input continuation — game validation pending
+## Freecam camera/input continuation — selected scope accepted
 
 [Six additions](FREECAM-CONTINUATION.md): retained entry sneak, option-preserving
 static movement FOV/bob, applied correction and separate pre-collision requested
 XZ exits, shortest-arc camera rotation interpolation and bounded received-world
 camera-only pick jump. All six flags false;17controls, seven explicit fields.
-Local6,403,462Combined/4,664Profile checks pass; new dual-target native/world
-fixtures are not yet accepted.54IDs/36HUD/379additive/38required mixins/cap381.
+01cb5d9/run52832563552 SUCCESS8selected: both native17controls/world2547/2544
+and native install/update/isolated restarts passed. Core skipped final; exact
+unchanged tree passed6,403,462Combined/4,664Profile at ec481b0/run52831729636.
+Distribution skipped final; earlier metadata probes are not final-binary proof.
+54IDs/36HUD/379additive/38required mixins/cap381.
 No player teleport, camera block interaction, pathfinding/rotation framework or
 complete three-client parity. Prior accepted scopes below remain historical.
 

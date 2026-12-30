@@ -33,8 +33,11 @@ rotation interpolation and bounded loaded-only camera jump. All flags default of
 no player teleport or camera interaction.17 controls/7new profile fields,
 54 IDs/36HUD/379additive/38required mixins/cap381. Scope and validation limits:
 [Freecam continuation](unknown-nova/FREECAM-CONTINUATION.md).
-Local Java25 ECJ compilation plus6,403,462Combined/4,664Profile checks pass;
-new required dual-target native/world fixtures remain pending. Test affected
+Accepted01cb5d9/run52832563552 SUCCESS8selected: both builds/native17controls,
+standalone2547/2544world assertions and native install/update/isolated restarts.
+Final core skipped; exact unchanged core tree passed6,403,462Combined/4,664Profile
+at ec481b0/run52831729636. Distribution skipped final; earlier metadata probes
+are not final-binary attestation after the action-drain change. Test affected
 source/profile/render/build/distribution/native-world paths; skips are not passes.
 No new release requested, published assets remain immutable.
 
