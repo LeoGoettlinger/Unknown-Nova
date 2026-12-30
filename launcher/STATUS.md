@@ -11,3 +11,5 @@ Latest local phase checks:89 Node tests passed (including13 new service-bridge r
 Hosted99577ee: Spectre26.2 build and Atlas CPU contracts passed in run52854397368. Launcher UI passed in52854397391; native builds failed on all three OSes. Native integration is not accepted; bounded diagnostics are being added before resolving the failure.
 
 Native failure diagnosis: Cargo rejected the manual combined lock as stale. Reviewed Cargo1.95 workspace-only offline resolution from hosted run52856473817:707→672packages, no added dependency identities or changed registry checksums; removed unused upstream plugin trees and synchronized workspace dependency lists. Regenerated lock is committed; a fresh `--locked` native build is still required.
+
+The first locked rerun progressed past resolution and exposed an MSRV requirement in the imported native window stack: registry window-vibrancy0.9 requires Rust1.98. Workspace/CI toolchain minimum is now1.98 rather than bypassing Rust compatibility checks. Native acceptance remains pending.

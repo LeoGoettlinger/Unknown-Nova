@@ -132,7 +132,7 @@ Dies ist Entwicklungsstand nach der veröffentlichten Preview; deren bestehende 
 
 ## Entwicklung
 
-Node 22.12+, Rust 1.95+, Tauri-2-Systemabhängigkeiten. `cd ui && npm ci && npm run launcher -- dev`. UI separat: `npm run dev -- --host 0.0.0.0`; Browseransicht ist ausdrücklich nur Vorschau, keine simulierte Installation/Anmeldung.
+Node 22.12+, Rust 1.98+, Tauri-2-Systemabhängigkeiten. `cd ui && npm ci && npm run launcher -- dev`. UI separat: `npm run dev -- --host 0.0.0.0`; Browseransicht ist ausdrücklich nur Vorschau, keine simulierte Installation/Anmeldung.
 
 Aktive UI: Svelte 5 / Vite 8; npm-, Bun- und Yarn-Lockdateien erneuert. Nicht verwendete Abhängigkeiten der alten GUI sind nicht mehr Bestandteil des aktiven Frontend-Builds. `npm audit` meldet für diesen Lockstand keine bekannten Advisories; dies ersetzt keine Sicherheitsprüfung.
 

@@ -9,7 +9,7 @@ license = "GPL-3.0-or-later"
 homepage = "https://github.com/LeoGoettlinger/Unknown-Nova"
 repository = "https://github.com/LeoGoettlinger/Unknown-Nova"
 edition = "2021"
-rust-version = "1.95"
+rust-version = "1.98"
 
 [workspace.dependencies]
 tauri-plugin-opener = "^2.7.3"
