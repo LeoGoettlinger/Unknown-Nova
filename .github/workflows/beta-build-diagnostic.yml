@@ -28,12 +28,13 @@ jobs:
         with:
           workspaces: launcher
           cache-on-failure: true
+      - name: Verify clean source and explicit cross target before dependency installation
+        run: python3 .github/scripts/beta_release.py platform
       - name: Locked frontend and explicit cross target
         run: |
           npm ci --prefix launcher/ui --ignore-scripts --no-audit --no-fund
           npm audit --prefix launcher/ui --audit-level=moderate
           rustup target add aarch64-apple-darwin
-          python3 .github/scripts/beta_release.py platform
       - name: Build only the failing production ARM package, never publish
         working-directory: launcher/crates/launcher
         shell: bash

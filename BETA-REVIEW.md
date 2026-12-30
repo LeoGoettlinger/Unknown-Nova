@@ -242,3 +242,12 @@ assembly fixture covers both target clients, all platform installer inventories,
 Git source archives, ARM proof propagation, final-byte tampering and unexpected
 artifact rejection. Fixture installers are not real installers; these tests do
 not replace hosted packaging, native acceptance or publication verification.
+
+
+The first targeted diagnostic (52780360883) stopped before compilation: its
+platform preflight ran after npm had regenerated the already-known unused Yarn
+export, so the strict clean-source guard rejected it. This was a diagnostic
+ordering defect, not new product evidence. The diagnostic now performs the
+clean-source/platform preflight before dependency installation, matching the
+production workflow; post-build restoration/guard remains unchanged. No source
+guard has been relaxed and no skipped build counts as success.
