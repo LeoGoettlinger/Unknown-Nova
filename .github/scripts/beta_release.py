@@ -233,11 +233,10 @@ def arm64_executable(path):
 def verify_arm_package(version, sha):
     platform_check('macos-aarch64', os.environ.get('BETA_BUILD_TARGET') or None)
     bundle = ROOT/'launcher/target/aarch64-apple-darwin/release/bundle'
-    apps = list((bundle/'macos').glob('*.app'))
-    if len(apps) != 1 or apps[0].is_symlink():
-        raise ValueError('Expected exactly one cross-built ARM64 app')
+    # DMG-only bundling may remove the intermediate .app directory. The Cargo
+    # executable is retained; verify it independently against the real DMG.
     binary = Path('Contents/MacOS/unknown-nova-launcher')
-    expected = arm64_executable(apps[0]/binary)
+    expected = arm64_executable(bundle.parent/'unknown-nova-launcher')
     staged = ROOT/'beta-launcher'
     name = next(iter(installer_names(version, 'macos-aarch64')))
     image = staged/name

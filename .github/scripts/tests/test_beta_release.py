@@ -260,7 +260,7 @@ class BetaContracts(unittest.TestCase):
         for mismatch in [False, True]:
             with tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
-                binary = root/'launcher/target/aarch64-apple-darwin/release/bundle/macos/Nova.app/Contents/MacOS/unknown-nova-launcher'
+                binary = root/'launcher/target/aarch64-apple-darwin/release/unknown-nova-launcher'
                 binary.parent.mkdir(parents=True)
                 binary.write_bytes(data)
                 folder = root/'beta-launcher'; folder.mkdir(); (folder/'arm.dmg').write_bytes(b'fixture-not-real-dmg')

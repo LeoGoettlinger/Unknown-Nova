@@ -171,3 +171,14 @@ required. This avoids another scarce ARM runner for an otherwise architecture-
 independent three-OS suite; no fresh native ARM execution is claimed. ARM
 production output still requires the cross-target/compiler and read-only DMG
 architecture/content checks. Prior ARM-native debug evidence remains historical.
+
+
+The ARM package from52754689355 compiled successfully and passed the clean-source
+guard, then exposed another staging assumption: DMG-only bundling did not leave
+the intermediate `.app` directory where expected. Verification now compares the
+retained independent Cargo ARM64 executable with the executable inside the
+actual read-only mounted DMG. No check depends on a disposable intermediate
+`.app`; thin ARM64, exact byte hash, DMG hash and source binding remain required.
+The mounted-image regression fixture deliberately has no intermediate app tree.
+That run also cancelled native ARM macOS acceptance for runner capacity, now
+addressed by the explicitly documented full Intel-macOS suite in the next scope.
