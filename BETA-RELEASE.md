@@ -39,7 +39,11 @@ Pinned third-party `upstream/` Markdown is reference material and is not rewritt
 
 1. Change `beta-release.json` to a new `x.y.z-beta.N` version; synchronize Cargo,
    Tauri, npm and lockfile versions. The client Gradle build and JAR verifier read
-   that same config. Never reuse or overwrite an existing release or tag.
+   that same config. The production frontend uses `npm ci` and package-lock.json;
+   the unused Flatpak/Bun Yarn compatibility export may be platform-regenerated
+   and is restored exactly from HEAD after build. Changes to any other tracked
+   file (including actual npm/Cargo locks or source) fail staging.
+   Never reuse or overwrite an existing release or tag.
 2. Update the changelog and this guide, review first-party Markdown, run the bug
    checks in [the review record](BETA-REVIEW.md), and commit/push to the working
    branch. Do not create a release from a dirty checkout.

@@ -289,3 +289,24 @@ class BetaContracts(unittest.TestCase):
         self.assertNotIn('gh release', source)
         self.assertNotIn('beta_release.py publish', source)
         self.assertNotIn('contents: write', source)
+
+    def test_only_unused_yarn_export_can_be_restored_never_actual_build_inputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); path = root/'launcher/ui/yarn.lock'; path.parent.mkdir(parents=True)
+            path.write_bytes(b'platform-generated export')
+            with patch.object(beta, 'ROOT', root), patch.object(beta.subprocess, 'check_output', side_effect=[b'launcher/ui/yarn.lock\0', b'original compatibility mirror']):
+                beta.restore_unused_yarn_mirror()
+                self.assertEqual(path.read_bytes(), b'original compatibility mirror')
+            for names in [b'launcher/ui/package-lock.json\0', b'launcher/Cargo.lock\0',
+                          b'launcher/ui/yarn.lock\0launcher/crates/launcher/src/main.rs\0']:
+                path.write_bytes(b'do not touch')
+                with patch.object(beta, 'ROOT', root), patch.object(beta.subprocess, 'check_output', side_effect=[names, ' M unexpected tracked change']):
+                    with self.assertRaises(ValueError): beta.restore_unused_yarn_mirror()
+                    self.assertEqual(path.read_bytes(), b'do not touch')
+            with patch.object(beta.subprocess, 'check_output', return_value=b''):
+                beta.restore_unused_yarn_mirror()
+        job = workflow('preview-release.yml')['jobs']['launcher-packages']
+        commands = [s.get('run','') for s in job['steps']]
+        source_index = next(i for i,c in enumerate(commands) if c.endswith('beta_release.py source-check'))
+        stage_index = next(i for i,c in enumerate(commands) if 'stage-preview.py' in c)
+        self.assertLess(source_index, stage_index)

@@ -40,7 +40,7 @@ After implementing the release path as a complete batch:
 
 - **266 client source contracts PASS.**
 - **157 launcher Python tests PASS.**
-- **77 CI-selection/workflow/beta regression tests PASS**, including exact target
+- **79 CI-selection/workflow/beta regression tests PASS**, including exact target
   identity, synchronized versions, API failure/no-clobber behavior, current-commit
   gates, production-only packaging, stable-channel blocking, tampered manifests/
   assets, remote byte mismatch, native architecture and dirty-source rejection.
@@ -128,3 +128,23 @@ not a claim that the production DMG ran on physical Apple Silicon. Offline tests
 reject Intel/fat/non-executable headers, wrong cross-target/host, changed DMG or
 source proof and mismatched contained binaries. Synthetic fixtures are not real
 binaries/mounted-image acceptance; the CI job must execute the real check.
+
+
+## Proven compatibility-mirror drift and bounded correction
+
+Run52749470648@2dad609 passed the full executed client/three-OS launcher suites
+and Linux/Windows/Intel production packages. The ARM cross-build itself passed,
+but staging rejected tracked-source drift; nothing was published. The targeted
+non-compiler diagnostic52753244563@c1348d1/job163275213591 identified exactly
+`launcher/ui/yarn.lock`: its Linux optional dependency entries were regenerated
+for Darwin-x64 during npm/CLI preparation. This was not a code/Cargo/npm-lock
+change. The diagnostic is not compilation, game or release acceptance.
+
+The npm-based production path now explicitly restores ONLY this unused
+Flatpak/Bun Yarn compatibility export from HEAD after building. If any other
+tracked file changed, including package-lock.json, Cargo.lock, source or version
+config, it fails without restoring anything. Original/generated export hashes
+are logged; the strict clean-source guard remains. The source archive retains
+the committed compatibility export; npm continues to consume package-lock.json.
+All platforms execute the same post-build source guard before staging. Regression
+tests prove real locks/code changes reject without modifying the mirror.

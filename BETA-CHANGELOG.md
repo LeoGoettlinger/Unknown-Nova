@@ -34,6 +34,8 @@ and release CI URL in the GitHub release body and `BETA-COMMIT.txt`.
 - All-platform production installer build gate, complete corresponding source,
   notices, checksums and exact remote asset size/digest verification before
   draft promotion. No overwrite/reuse of historical releases or tags.
+- Restored only the unused platform-regenerated Yarn compatibility export after
+  npm builds; actual npm/Cargo locks and source remain guarded against mutation.
 - First-party Markdown navigation distinguishes current beta guidance from
   historical evidence and previously stale “current” headings. Donor references
   and historical failed/skipped runs remain preserved.

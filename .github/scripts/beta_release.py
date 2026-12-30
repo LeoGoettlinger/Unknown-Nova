@@ -73,6 +73,31 @@ def publication_authorized(version):
     return True
 
 
+def restore_unused_yarn_mirror():
+    # npm ci consumes package-lock.json. Yarn's Flatpak/Bun compatibility export
+    # is NOT an input to this npm build, but CLI preparation can regenerate its
+    # optional platform entries on macOS. Restore ONLY that proven output; never
+    # a runtime dependency lock, Cargo file, source or unknown tracked change.
+    mirror = 'launcher/ui/yarn.lock'
+    dirty = subprocess.check_output(['git', 'diff', '--name-only', '-z', 'HEAD', '--'], cwd=ROOT).decode().rstrip('\0').split('\0')
+    if dirty == ['']:
+        return
+    if dirty != [mirror]:
+        status = subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no'], cwd=ROOT, text=True)
+        text = ('Unexpected tracked build changes; nothing restored: '+status)[-12000:]
+        print('::error::'+text.replace('%','%25').replace('\r','%0D').replace('\n','%0A'), flush=True)
+        raise ValueError('Build changed source or an authoritative dependency lock')
+    original = subprocess.check_output(['git', 'show', 'HEAD:'+mirror], cwd=ROOT)
+    path = ROOT/mirror
+    if path.is_symlink() or not path.is_file():
+        raise ValueError('Compatibility mirror is not a regular file')
+    generated = digest(path)
+    path.write_bytes(original)
+    print('::notice::Restored unused platform-generated Yarn compatibility mirror only; generated SHA-256='
+          +generated+'; source SHA-256='+hashlib.sha256(original).hexdigest()
+          +'; npm package-lock, Cargo lock and all other tracked files were unchanged.', flush=True)
+
+
 def tags(version):
     return [f'client-v{version}.mc26.2', f'client-v{version}.mc26.3', f'launcher-v{version}']
 
@@ -366,8 +391,14 @@ def publish(version, sha):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['preflight', 'platform', 'arm-package', 'client', 'assemble', 'publish'])
+    parser.add_argument('command', choices=['preflight', 'platform', 'source-check', 'arm-package', 'client', 'assemble', 'publish'])
     args = parser.parse_args()
+    if args.command == 'source-check':
+        if os.environ.get('GITHUB_ACTIONS') != 'true':
+            raise ValueError('Build-output normalization is CI-only; never rewrite a local working tree')
+        restore_unused_yarn_mirror()
+        commit()
+        return
     version, sha = config()['version'], commit()
     if args.command == 'preflight':
         authorized = publication_authorized(version)
