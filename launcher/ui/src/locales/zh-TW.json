@@ -24,7 +24,7 @@
   },
   "errors": {
     "options": "無法載入啟動器設定",
-    "api": "無法連線到 LiquidBounce API",
+    "api": "無法連線到 Unknown Nova API",
     "system": "你的系統設定似乎有問題。\n\n{error}"
   },
   "update": {
@@ -113,7 +113,7 @@
       "manageAccount": "管理帳號",
       "logout": "登出",
       "description": "升級 Premium 不僅能支持客戶端的持續開發，還能獲得披風，並可略過啟動器中的廣告。",
-      "login": "使用 LiquidBounce 帳號登入",
+      "login": "使用 Unknown Nova 帳號登入",
       "loginFailed": "客戶端帳號驗證失敗：{error}",
       "logoutFailed": "登出客戶端帳號失敗：{error}"
     },
@@ -157,7 +157,7 @@
     "downloads": "{count, plural, other {# 次下載}}",
     "notFor": "不適用於 {version}",
     "offline": "無法檢查市場：{error}",
-    "restart": "重新啟動 LiquidBounce 以套用 {count, plural, other {# 項變更}}。",
+    "restart": "重新啟動 Unknown Nova 以套用 {count, plural, other {# 項變更}}。",
     "removeQuestion": "要移除 {name} 嗎？沒有它，{names} 將無法正常運作。",
     "screenshots": "螢幕截圖",
     "versions": "版本",
@@ -184,7 +184,7 @@
   "facts": {
     "blatantOrCloset": {
       "title": "Blatant 還是 Closet，由你決定！",
-      "description": "LiquidBounce 內建大量 Blatant 和 Closet 作弊功能，是完美的一站式客戶端。"
+      "description": "Unknown Nova 內建大量 Blatant 和 Closet 作弊功能，是完美的一站式客戶端。"
     },
     "multiVersion": {
       "title": "多版本支援",
@@ -192,27 +192,27 @@
     },
     "multiServer": {
       "title": "多伺服器支援",
-      "description": "LiquidBounce 為眾多伺服器提供功能與繞過方案。"
+      "description": "Unknown Nova 為眾多伺服器提供功能與繞過方案。"
     },
     "autoConfig": {
       "title": "自動設定檔系統",
-      "description": "加入知名伺服器時，LiquidBounce 的自動設定檔系統會自動為你套用最佳設定。"
+      "description": "加入知名伺服器時，Unknown Nova 的自動設定檔系統會自動為你套用最佳設定。"
     },
     "customizable": {
       "title": "高度可自訂",
-      "description": "LiquidBounce 的介面完全可自訂，你可以依喜好更換整個介面。"
+      "description": "Unknown Nova 的介面完全可自訂，你可以依喜好更換整個介面。"
     },
     "downloads": {
       "title": "累計 {count, number} 次下載",
-      "description": "LiquidBounce 是史上最受歡迎的作弊客戶端之一。"
+      "description": "Unknown Nova 是史上最受歡迎的作弊客戶端之一。"
     },
     "openSource": {
       "title": "免費且開源",
-      "description": "LiquidBounce 的原始碼公開可用。"
+      "description": "Unknown Nova 的原始碼公開可用。"
     },
     "scriptApi": {
       "title": "ScriptAPI",
-      "description": "LiquidBounce 的 Script API 讓使用者可以編寫自己的模組和指令。"
+      "description": "Unknown Nova 的 Script API 讓使用者可以編寫自己的模組和指令。"
     }
   },
   "login": {
@@ -250,7 +250,7 @@
     },
     "terminate": "終止",
     "log": "Log",
-    "launch": "啟動 LiquidBounce"
+    "launch": "啟動 Unknown Nova"
   },
   "errorScreen": {
     "title": "發生錯誤",
@@ -260,20 +260,20 @@
     "contactSupport": "聯絡支援"
   },
   "firstRun": {
-    "title": "歡迎使用 LiquidBounce！",
-    "description": "首次啟動或 LiquidBounce 有新版本時，會彈出一個下載視窗。這是我們為客戶端取得廣告收入的方式。如果你不想看到廣告，可以購買 LiquidBounce Premium。你也可以查看快速入門指南，了解 LiquidBounce 的使用技巧。",
+    "title": "歡迎使用 Unknown Nova！",
+    "description": "首次啟動或 Unknown Nova 有新版本時，會彈出一個下載視窗。這是我們為客戶端取得廣告收入的方式。如果你不想看到廣告，可以購買 Unknown Nova Premium。你也可以查看快速入門指南，了解 Unknown Nova 的使用技巧。",
     "quickStart": "快速入門指南"
   },
   "versionWarning": {
     "title": "你即將啟動一個不受支援的版本！",
-    "description": "所選的 LiquidBounce 版本已不再獲得官方支援。我們建議切換到最新版本，它支援 1.7 及以上的所有 Minecraft 版本。",
+    "description": "所選的 Unknown Nova 版本已不再獲得官方支援。我們建議切換到最新版本，它支援 1.7 及以上的所有 Minecraft 版本。",
     "switch": "切換到最新版本",
     "launchAnyway": "仍要啟動",
     "launchAnywayIn": "仍要啟動（{seconds}）"
   },
   "insecure": {
     "title": "安全性警告",
-    "message": "LiquidLauncher 無法連線到安全的（HTTPS）API 端點，但可以連線到不安全的（HTTP）端點。",
+    "message": "Nova Launcher 無法連線到安全的（HTTPS）API 端點，但可以連線到不安全的（HTTP）端點。",
     "risks": "安全性風險：",
     "riskUnencrypted": "你的連線未加密，網路上的其他人可能看到其內容",
     "riskIntercepted": "收發的資料可能被惡意人士攔截或竄改",

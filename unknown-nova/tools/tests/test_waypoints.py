@@ -20,7 +20,7 @@ class WaypointContracts(unittest.TestCase):
         for token in ['.enable(','.disable(','.save(','.load(','Files.','sendCommand','getClipboard','new Thread','book.clear()']:
             self.assertNotIn(token,screen)
         self.assertIn('result.addAll(waypoints.hud());',(JAVA/'ViewModules.java').read_text())
-        self.assertIn('Component.literal("Wegpunkte")',(JAVA/'NovaScreen.java').read_text())
+        self.assertIn('button("Wegpunkte"',(JAVA/'NovaScreen.java').read_text())
     def test_actual_world_probes_cover_route_profiles_dimensions_and_disconnect(self):
         source=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java').read_text()
         for token in ['UNKNOWN_NOVA_WAYPOINT_WORLD_PASS','UNKNOWN_NOVA_WAYPOINT_CONNECTION_PASS','same-dimension navigation includes','actual PLAY disconnect clears all waypoint','explicit Nether mark','profile schema/settings bytes unchanged','editing discards destructive waypoint preview','resize discards destructive waypoint preview']:

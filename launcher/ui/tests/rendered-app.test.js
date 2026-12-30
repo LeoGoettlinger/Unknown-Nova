@@ -11,9 +11,10 @@ import {JSDOM} from 'jsdom';
 let dom, runtime, temporary;
 before(async()=>{
   dom=new JSDOM('<!doctype html><html><head></head><body></body></html>',{url:'https://nova.test/',pretendToBeVisual:true});
-  for(const name of ['window','document','customElements','Node','Element','HTMLElement','HTMLInputElement','HTMLTextAreaElement','HTMLMediaElement','HTMLFormElement','SVGElement','ShadowRoot','Document','Text','Comment','Event','MouseEvent','MutationObserver','getComputedStyle','requestAnimationFrame','cancelAnimationFrame']) {
+  for(const name of ['window','document','customElements','Node','Element','HTMLElement','HTMLInputElement','HTMLTextAreaElement','HTMLMediaElement','HTMLFormElement','HTMLSelectElement','HTMLOptionElement','SVGElement','ShadowRoot','Document','Text','Comment','Event','MouseEvent','MutationObserver','getComputedStyle','requestAnimationFrame','cancelAnimationFrame']) {
     Object.defineProperty(globalThis,name,{configurable:true,writable:true,value:typeof dom.window[name]==='function' && ['getComputedStyle','requestAnimationFrame','cancelAnimationFrame'].includes(name) ? dom.window[name].bind(dom.window) : dom.window[name]});
   }
+  globalThis.ResizeObserver=class {observe(){} unobserve(){} disconnect(){}}; // jsdom has no layout engine.
   globalThis.isTauri=true;
   temporary=await mkdtemp(fileURLToPath(new URL('../node_modules/.nova-rendered-ui-',import.meta.url)));
   const entry=join(temporary,'entry.js');
@@ -75,7 +76,7 @@ async function environment(t,{target='26.2',holds={},failures={},account=null,pa
   let app;
   t.after(async()=>{if(app) await runtime.unmount(app);runtime.clearMocks();document.body.replaceChildren();});
   app=runtime.mount(runtime.App,{target:document.body});
-  const ready=async()=>{await settle(()=>query('.shell')?.dataset.ready==='true' && query('.shell')?.dataset.busy==='false','startup');await click('[data-page="mods"]');};
+  const ready=async()=>{await settle(()=>query('.shell')?.dataset.ready==='true' && query('.shell')?.dataset.busy==='false','startup');await click('[data-page="mods"]');await settle(()=>query('[data-collection-list]') && query('.shell')?.dataset.busy==='false','mods initialized');};
   return {calls,library,ready,instanceCatalog,modCatalog};
 }
 async function confirmSaved(kind='load') {await click(`[data-collection-${kind}="${ID}"]`);assert.equal(query('[data-collection-apply]').disabled,true);await click('[data-collection-confirm]');await click('[data-collection-apply]');}
@@ -85,10 +86,7 @@ test('client-compiled startup blocks early actions and remembered offline mode m
   const hold=deferred(),env=await environment(t,{holds:{nova_restore_account:hold}});
   await settle(()=>env.calls.some(([command])=>command==='nova_restore_account'),'restore reached');
   assert.equal(query('.shell').dataset.ready,'false');
-  assert.equal(query('.launch').disabled,true);
-  assert.equal(query('[data-page="mods"]').disabled,false);
-  query('[data-page="mods"]').click();await runtime.tick();
-  assert.equal(query('[data-collection-list]').disabled,true);query('[data-collection-list]').click();
+  assert.equal(query('[data-page="mods"]'),null); // LoadingScreen owns startup; no early mutation surface.
   assert.equal(env.calls.some(([command])=>command==='nova_modrinth_collection_list'),false);
   hold.resolve();await env.ready();
   assert.ok(env.calls.every(([command])=>['nova_status','nova_pack_instances','nova_restore_account','nova_modpack_status'].includes(command)));
@@ -176,7 +174,7 @@ test('client-compiled browser preview never turns DOM clicks into simulated nati
   t.after(async()=>{if(app) await runtime.unmount(app);runtime.clearMocks();document.body.replaceChildren();globalThis.isTauri=true;});
   runtime.mockIPC((command)=>{calls.push(command);throw new Error('Browser preview must not invoke IPC');},{shouldMockEvents:true});
   app=runtime.mount(runtime.App,{target:document.body});await runtime.tick();
-  assert.match(document.body.textContent,/Design-Vorschau im Browser/);assert.equal(query('.launch').disabled,true);
+  assert.match(document.body.textContent,/Design-Vorschau im Browser/);assert.equal([...document.querySelectorAll('button')].find(b=>b.textContent==='Nova spielen').disabled,true);
   query('[data-page="mods"]').click();await runtime.tick();
   for(const selector of ['[data-collection-list]','[data-collection-save]','[data-collection-import-preview]']) {
     assert.equal(query(selector).disabled,true);query(selector).click();
@@ -192,7 +190,7 @@ test('saved collection confirmations focus context, Escape cancels without IPC a
     const group=query('[data-collection-pending]'),heading=group.querySelector('[data-confirmation-heading]');
     assert.equal(group.getAttribute('role'),'group');assert.equal(group.getAttribute('aria-labelledby'),heading.id);assert.equal(document.activeElement,heading);
     assert.equal(query('[data-collection-confirm]').checked,false);assert.equal(query('[data-collection-apply]').disabled,true);
-    const tab=new dom.window.KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true});heading.dispatchEvent(tab);assert.equal(tab.defaultPrevented,false,'non-modal group must not trap Tab');
+    const tab=new dom.window.KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true});heading.dispatchEvent(tab);assert.equal(tab.defaultPrevented,true,'outer settings modal contains keyboard focus');heading.focus();
     const escape=new dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true});heading.dispatchEvent(escape);await runtime.tick();await Promise.resolve();
     assert.equal(escape.defaultPrevented,true);assert.equal(query('[data-collection-pending]'),null);assert.equal(document.activeElement,trigger);
   }
@@ -225,7 +223,7 @@ test('Escape cannot dismiss an import prompt while its native action refresh is 
 
 test('leaving a non-modal confirmation by navigation preserves the new keyboard focus',async t=>{
   const env=await environment(t);await env.ready();await click('[data-collection-list]');await click(`[data-collection-load="${ID}"]`);
-  const navigation=query('[data-page="settings"]');navigation.focus();navigation.click();await runtime.tick();await Promise.resolve();
+  const navigation=[...document.querySelectorAll('button')].find(b=>b.textContent==='Allgemein');navigation.focus();navigation.click();await runtime.tick();await Promise.resolve();
   assert.equal(query('[data-collection-pending]'),null);assert.equal(document.activeElement,navigation);
   assert.equal(env.calls.some(([cmd])=>cmd==='nova_modrinth_collection_load'),false);
 });
@@ -273,7 +271,7 @@ test('selected or unresolved instances keep archive controls disabled',async t=>
   const catalog=instanceFixture();catalog.selected=ARCHIVE_ID;
   const env=await environment(t,{instanceCatalog:catalog});await env.ready();
   assert.equal(query(`[data-instance-archive="${ARCHIVE_ID}"]`).disabled,true);query(`[data-instance-archive="${ARCHIVE_ID}"]`).click();await runtime.tick();assert.equal(query('[data-instance-pending]'),null);
-  catalog.selected=null;catalog.selection_error='Fixture: corrupt pointer';await click('[data-page="mods"]');
+  catalog.selected=null;catalog.selection_error='Fixture: corrupt pointer';await click('[data-mods-refresh]');
   assert.equal(query(`[data-instance-archive="${ARCHIVE_ID}"]`).disabled,true);assert.equal(env.calls.some(([cmd])=>cmd==='nova_pack_instance_archive'),false);
 });
 
@@ -427,21 +425,21 @@ test('suffix help explains ignored build precedence and explicit unknown identif
 test('failed game IPC preserves static advice and original exit status, escapes markup and never repairs automatically',async t=>{
   const diagnostic='Startfehler-Hinweise (Ausgabeindikatoren, keine gesicherte Ursache; nichts automatisch verändert): [graphics_initialization] Grafikinitialisierung prüfen: Grafiktreiber prüfen. Process exited unsuccessfully: signal: 6 (SIGABRT). <img src=x onerror=alert(1)>';
   const failures={nova_play:diagnostic};
-  const env=await environment(t,{account:{name:'Local_Nova',microsoft:false},failures});await env.ready();await click('[data-page="home"]');
+  const env=await environment(t,{account:{name:'Local_Nova',microsoft:false},failures});await env.ready();await click('[aria-label="Einstellungen schließen"]');
   await click('.launch');await settle(()=>query('[role="alert"]')?.textContent.includes('SIGABRT'),'failure visible');
-  assert.equal(query('[role="alert"] p').textContent,diagnostic);assert.equal(query('[role="alert"] img'),null);
-  assert.ok(query('.logs').value.includes(diagnostic));
+  assert.equal(query('[role="alert"]').textContent,diagnostic);assert.equal(query('[role="alert"] img'),null);
+  await settle(()=>!!document.querySelector('[aria-label="Startprotokoll"]'),'native failure log view');assert.match(document.body.textContent,/SIGABRT/);
   assert.equal(query('.shell').dataset.busy,'false');
   assert.ok(!env.calls.some(([command])=>/repair|download|modpack_apply|settings_save|nova_install/.test(command)));
-  delete failures.nova_play;await click('[data-page="home"]');assert.equal(query('.launch').disabled,false);await click('.launch');
+  delete failures.nova_play;await click('.log .button-hide');assert.equal([...document.querySelectorAll('button')].find(b=>b.textContent==='Nova spielen').disabled,false);await click('.launch');
   await settle(()=>query('.shell').dataset.busy==='false','explicit retry finished');assert.equal(query('[role="alert"]'),null);
   assert.equal(env.calls.filter(([command])=>command==='nova_play').length,2);
 });
 
 test('unknown failed game is shown verbatim without inventing a known cause',async t=>{
-  const env=await environment(t,{account:{name:'Local_Nova',microsoft:false},failures:{nova_play:'Process exited unsuccessfully: exit code: 7.'}});await env.ready();await click('[data-page="home"]');await click('.launch');
+  const env=await environment(t,{account:{name:'Local_Nova',microsoft:false},failures:{nova_play:'Process exited unsuccessfully: exit code: 7.'}});await env.ready();await click('[aria-label="Einstellungen schließen"]');await click('.launch');
   await settle(()=>query('[role="alert"]')?.textContent.includes('exit code: 7'),'unknown failure visible');
-  assert.equal(query('[role="alert"] p').textContent,'Process exited unsuccessfully: exit code: 7.');
+  assert.equal(query('[role="alert"]').textContent,'Process exited unsuccessfully: exit code: 7.');
   assert.ok(!query('[role="alert"]').textContent.includes('graphics_initialization'));assert.equal(env.calls.filter(([cmd])=>cmd==='nova_play').length,1);
 });
 
@@ -451,15 +449,15 @@ for (const [label,diagnostic] of [
 ]) test(`startup ${label} error stays visible without account restore, network or automatic replacement`,async t=>{
   const env=await environment(t,{failures:{nova_status:diagnostic}});
   await settle(()=>query('.shell')?.dataset.ready==='true','startup error handled');
-  assert.equal(query('[role="alert"] p').textContent,diagnostic);
-  assert.equal(query('.launch').disabled,true);
+  assert.equal(query('[role="alert"]').textContent,diagnostic);
+  assert.equal([...document.querySelectorAll('button')].find(b=>b.textContent==='Nova spielen').disabled,true);
   assert.deepEqual(env.calls.map(([command])=>command),['nova_status']);
 });
 
 test('corrupt profile restore does not invent an account or silently overwrite stored preferences',async t=>{
   const diagnostic='Lokale Datei ist keine reguläre Datei';
   const env=await environment(t,{failures:{nova_restore_account:diagnostic}});await settle(()=>query('.shell')?.dataset.ready==='true' && query('.shell')?.dataset.busy==='false','profile failure handled');
-  assert.equal(query('[role="alert"] p').textContent,diagnostic);assert.equal(query('.launch').disabled,true);
+  assert.equal(query('[role="alert"]').textContent,diagnostic);assert.equal([...document.querySelectorAll('button')].find(b=>b.textContent==='Nova spielen').disabled,true);
   assert.equal(env.calls.filter(([command])=>command==='nova_restore_account').length,1);
   assert.ok(!env.calls.some(([command])=>/nova_login|nova_offline|nova_logout|nova_settings|nova_play|nova_latest|nova_install/.test(command)));
 });
@@ -488,28 +486,23 @@ test('rendered offline ZIP sources can be inspected but cannot obtain network co
 
 
 test('client-compiled 26.3 workspace shows exact target and never requests 26.2 pack catalog',async t=>{
-  const env=await environment(t,{target:'26.3'});
+  const env=await environment(t,{target:'26.3',account:{name:'Fixture',microsoft:false}});
   await settle(()=>query('.shell')?.dataset.ready==='true' && query('.shell')?.dataset.busy==='false');
   assert.match(query('[data-target-scope]').textContent,/26.3/);
   assert.equal(query('[data-page="mods"]').disabled,true);
   assert.ok(!env.calls.some(([command])=>command==='nova_pack_instances' || command==='nova_modpack_status'));
-  await click('[data-page="settings"]');
+  await click('[aria-label="Konten und Einstellungen"]');
+  [...document.querySelectorAll('button')].find(b=>b.textContent==='Minecraft').click();await runtime.tick();
   assert.match(query('[data-target-workspace]').textContent,/--minecraft-target=26.3/);
-  assert.match(query('[data-target-workspace]').textContent,/keine Weltmigration/);
+  assert.match(query('[data-target-workspace]').textContent,/Keine Weltmigration/);
 });
 
 
-test('all remaining launcher pages work without an Inject tab or process scan IPC', async t=>{
-  const env=await environment(t,{account:{name:'Local_Nova',microsoft:false}});await env.ready();
-  const expected=['home','account','mods','settings','logs','about'];
-  assert.deepEqual([...document.querySelectorAll('nav [data-page]')].map(button=>button.dataset.page),expected);
-  for(const page of expected) {
-    await click(`[data-page="${page}"]`);
-    assert.equal(query(`nav [data-page="${page}"]`).getAttribute('aria-current'),'page');
-    assert.equal(query('[data-page="inject"]'),null);
-    assert.doesNotMatch(query('main').textContent,/Live-Injection|Lokale Instanzen suchen/);
+test('actual upstream settings tabs work without the discarded Nova sidebar or Inject IPC',async t=>{
+  const env=await environment(t,{account:{name:'Fixture',microsoft:false}});await env.ready();
+  assert.equal(document.querySelector('aside'),null);
+  for(const title of ['Allgemein','Minecraft','Nova-Client','Konto','Instanzen','Mods & Modpacks']) {
+    const tab=[...document.querySelectorAll('button')].find(b=>b.textContent===title);assert.ok(tab,title);if(!tab.disabled){tab.click();await runtime.tick();await settle(()=>query('.shell')?.dataset.busy==='false');}
   }
-  assert.ok(env.calls.every(([command])=>command!=='nova_minecraft_processes'));
-  await click('[data-page="home"]');await click('.launch');
-  assert.ok(env.calls.some(([command,args])=>command==='nova_play' && args.offline===true));
+  assert.equal(query('[data-page="inject"]'),null);assert.ok(!env.calls.some(([name])=>name==='nova_minecraft_processes'));
 });

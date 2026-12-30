@@ -12,7 +12,7 @@ class HudLayoutContracts(unittest.TestCase):
             self.assertNotIn(token,source)
         journal=(ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/HudLayoutTools.java').read_text()
         for token in ['undo.size()==64','change.after()','public boolean redo()']:self.assertIn(token,journal)
-        self.assertIn('height-76',(JAVA/'NovaScreen.java').read_text())
+        self.assertIn('button("HUD Layout"',(JAVA/'NovaScreen.java').read_text())
         self.assertIn('literal("hud")',(JAVA/'NovaClient.java').read_text())
     def test_one_clipped_renderer_is_shared_by_preview_and_both_live_card_adapters(self):
         for name in ['TelemetryModules.java','ViewModules.java','HudLayoutScreen.java']:

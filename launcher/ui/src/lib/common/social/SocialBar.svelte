@@ -1,15 +1,7 @@
-<script>
-    import ButtonIcon from "./ButtonIcon.svelte";
-    import ButtonIconText from "./ButtonIconText.svelte";
-</script>
-
+<!-- LiquidLauncher social bar; only Nova's actual public project, no donor service links. -->
 <div class="social-bar">
-    <ButtonIcon icon="nodebb" text="Forum" url="https://forum.liquidbounce.net/"/>
-    <ButtonIcon icon="github" text="GitHub" url="https://github.com/CCBlueX/"/>
-    <ButtonIcon icon="discord" text="Discord" url="https://liquidbounce.net/discord" />
-    <ButtonIcon icon="twitter" text="Twitter" url="https://twitter.com/ccbluex"/>
-    <ButtonIcon icon="youtube" text="YouTube" url="https://www.youtube.com/ccbluex" />
-    <ButtonIconText icon="url" text="liquidbounce.net" url="https://liquidbounce.net" />
+    <a href="https://github.com/LeoGoettlinger/Unknown-Nova" target="_blank" rel="noopener noreferrer">Unknown Nova · Quellcode & Hilfe</a>
+    <span>LiquidLauncher-Basis · © CCBlueX · GPL-3.0-or-later</span>
 </div>
 
 <style>
@@ -17,10 +9,12 @@
         background-color: rgba(0, 0, 0, .26);
         border-radius: 6px;
         display: flex;
-        width: max-content;
+        width: auto;
+        flex-wrap: wrap;
         padding: 0 20px;
         padding: 8px;
         column-gap: 15px;
         align-items: center;
     }
+    a {color:#d8baff;font-size:11px;} span {color:#ae99be;font-size:10px;}
 </style>

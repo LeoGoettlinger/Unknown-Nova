@@ -1,6 +1,5 @@
 import { addMessages, date, dictionary, init, locale } from "svelte-i18n";
 import { derived, get, writable } from "svelte/store";
-import { invoke } from "@tauri-apps/api/core";
 import metadata from "./locales/languages.json";
 
 const catalogs = import.meta.glob(["./locales/*.json", "!./locales/languages.json"], { eager: true, import: "default" });
@@ -16,10 +15,10 @@ export const languages = writable(bundled);
 for (const [code, { catalog }] of Object.entries(metadata)) {
     addMessages(code, catalogs[`./locales/${catalog ?? code}.json`]);
 }
-init({ fallbackLocale: "en", initialLocale: "en" });
+init({ fallbackLocale: "en", initialLocale: "de" });
 
 // Picks the CJK glyph variants the language expects.
-locale.subscribe(code => document.documentElement.lang = code);
+locale.subscribe(code => {if(typeof document !== "undefined")document.documentElement.lang=code;});
 
 /** The offered language for a BCP 47 tag such as `de-AT`, `nl-BE` or `zh-Hant-TW`, English for any other. */
 export function matchLanguage(tag, codes) {
@@ -44,14 +43,6 @@ export async function useLanguage(tag) {
     const current = ++request;
     const offered = get(languages);
     const code = matchLanguage(tag, offered.map(language => language.code));
-    if (offered.find(language => language.code === code)?.sha256 && !published.has(code)) {
-        try {
-            addMessages(code, await invoke("get_translation", { code }));
-            published.add(code);
-        } catch (error) {
-            console.error(`Failed to load the ${code} translation:`, error);
-        }
-    }
     if (current === request && get(dictionary)[code]) locale.set(code);
 }
 

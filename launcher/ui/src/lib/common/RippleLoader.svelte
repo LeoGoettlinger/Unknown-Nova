@@ -16,7 +16,7 @@
  */
 
     .lds-ripple {
-        color: #4677FF;
+        color: #b18ae3;
         margin: 0 auto;
     }
 

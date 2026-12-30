@@ -1,12 +1,13 @@
 <script>
-    import {exit} from "@tauri-apps/plugin-process";
+    import {isTauri} from "@tauri-apps/api/core";
+    import {getCurrentWindow} from "@tauri-apps/api/window";
 
     async function handleClick() {
-        await exit(0);
+        if (isTauri()) await getCurrentWindow().close();
     }
 </script>
 
-<button class="button-close" type="button" on:click={handleClick}>
+<button class="button-close" type="button" on:click={handleClick} aria-label="Launcher schließen" disabled={!isTauri()}>
     <img class="icon" src="img/icon/icon-button-close.svg" alt="close">
 </button>
 

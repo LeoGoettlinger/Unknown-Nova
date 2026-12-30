@@ -22,6 +22,30 @@ class WorkflowContracts(unittest.TestCase):
         artifact=next(s for s in job['steps'] if s.get('uses','').startswith('actions/upload-artifact'))
         self.assertIn('nova-descriptor.log',artifact['with']['path'])
 
+    def test_api_matrix_covers_exact_target_versions_with_fail_closed_game_gates(self):
+        jobs=workflow('build.yml')['jobs']
+        job=jobs['api-compatibility']
+        self.assertEqual(job['strategy']['fail-fast'],'false')
+        self.assertEqual(job['strategy']['matrix']['api'],[
+            '0.164.0+26.3','0.165.0+26.3','0.165.2+26.3','0.166.0+26.3',
+            '0.166.2+26.3','0.167.0+26.3','0.168.0+26.3','0.169.0+26.3','0.169.4+26.3'])
+        for token in ["needs.fabric.result == 'success'",'needs.impact.outputs.runtime',"'26.3'"]:
+            self.assertIn(token,job['if'])
+        steps=[s for s in job['steps'] if ':fabric:runClient' in s.get('run','')]
+        self.assertEqual(len(steps),2)
+        for step,marker in zip(steps,['FOUNDATION','WORLD']):
+            command=step['run']
+            for token in ['set -o pipefail','-PnovaTarget=26.3','-PnovaFabricApi=${{ matrix.api }}',
+                          f"grep -q 'UNKNOWN_NOVA_{marker}_SMOKE_PASS:",
+                          f"if grep -q 'UNKNOWN_NOVA_{marker}_SMOKE_FAIL:", 'exit 1']:
+                self.assertIn(token,command)
+            self.assertNotIn('continue-on-error',step)
+        self.assertNotIn('if',steps[0])
+        self.assertEqual(steps[1]['if'],"needs.impact.outputs.runtime_world == 'true'")
+        artifact=next(s for s in job['steps'] if s.get('uses','').startswith('actions/upload-artifact'))
+        self.assertEqual(artifact['if'],'always()')
+        self.assertIn('${{ matrix.api }}',artifact['with']['name'])
+
     def test_all_dependencies_exist_and_need_outputs_are_declared_and_direct(self):
         for filename in ['build.yml','launcher.yml']:
             jobs=workflow(filename)['jobs']

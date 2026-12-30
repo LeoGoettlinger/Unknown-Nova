@@ -21,20 +21,44 @@ Do not keep two aggregate Fabric API jars. Do not change the jar's metadata or
 ignore dependency validation. If using Nova's managed launcher, prefer its pinned
 managed install/repair rather than copying extra API jars into that instance.
 
-## Development changes — not yet a replacement published beta
+## Development changes — not a replacement published beta
 
--26.3 builds and managed release descriptors pin `0.170.0+26.3`.
--26.3 client metadata accepts the bounded range `>=0.169.0 <=0.170.0`, instead of
-  rejecting the known newer minor solely because of an exact build-time pin.
-- The Minecraft dependency stays **exactly26.3**. Loader and Java minimums remain.
--26.2 is unchanged: API `0.155.2+26.2`, Loader0.19.3, exact Minecraft26.2.
-- Build overrides may select only the explicit26.3 boundary versions169/170 or
-  the single26.2 pin; no arbitrary API, unbounded future version or latest tag.
-- Release packaging refuses an older exact169-only client before any network or
-  output staging rather than bundling170 that the client would reject.
-- CI exercises native startup/controls and the integrated world suite on both
-  supported26.3 API boundaries. Actual game results remain pending until recorded.
+For **Minecraft26.3 only**, client metadata now accepts the bounded range
+`>=0.164.0 <=0.170.0`. The managed build/install default remains
+`0.170.0+26.3`. Exact Minecraft26.3, Loader0.20.1+ and Java25 remain required.
 
-This does not rewrite published beta artifacts. A newly built client is required
-for the new dependency metadata to take effect. No new release has been requested
-or published by this fix.
+Explicit build/test selections cover the published26.3 releases found upstream:
+
+- `0.164.0+26.3`
+- `0.165.0+26.3`, `0.165.2+26.3`
+- `0.166.0+26.3`, `0.166.2+26.3`
+- `0.167.0+26.3`, `0.168.0+26.3`
+- `0.169.0+26.3`, `0.169.4+26.3`
+- `0.170.0+26.3`
+
+Default170 uses the ordinary native/world job; the other nine releases each have
+an isolated parallel `api-compatibility` job with real native-screen startup and,
+when affected, the integrated-world suite. Success/failure markers and logs are
+required. Expanding a metadata predicate is **not** itself a compatibility result.
+
+### Evidence boundary
+
+- Previous revision `334727e`, run
+  [52843820205](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52843820205):
+  both target builds, native/runtime suites and native-launcher world jobs passed.
+  This validates the earlier169/170 scope and the corrected target-specific fog
+  hooks, **not the new164–168/169.4 tests or new GUI/launcher**.
+- New164..170 matrix and the rebuilt GUI/launcher: hosted acceptance pending.
+- Local source/release metadata tests are not game acceptance.
+
+### Minecraft targets cannot be mixed
+
+Upstream164 exists for26.3/26.4, not26.2. A jar such as
+`0.170.1+26.4.1` is for a different Minecraft target and is **not** promised on
+26.3.26.2 remains pinned to `0.155.2+26.2` and its own client/Loader target. There
+is no claim to accept arbitrary future API releases or every cross-Minecraft jar.
+
+The release builder accepts the new bounded predicate with its pinned managed
+API, but still rejects an older169-only client before network or staging. This
+does not rewrite the already published beta. No new release has been requested
+or published by this development change.

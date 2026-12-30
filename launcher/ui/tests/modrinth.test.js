@@ -29,7 +29,7 @@ test('invalid metadata pins cannot become preparation requests', () => {
   assert.throws(() => prepareRequest(data, 'Version1', true, true), /auswählen/);
 });
 test('UI has explicit native metadata steps, no browser API fetch or automatic search', async () => {
-  const app = await readFile(new URL('../src/App.svelte', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../src/lib/main/settings/ModsSettings.svelte', import.meta.url), 'utf8');
   for (const name of ['nova_modrinth_search', 'nova_modrinth_versions', 'nova_modrinth_prepare']) assert.ok(app.includes(name));
   assert.match(app, /modrinthConsent = false/);
   assert.match(app, /modrinthVersionId = ''/);
@@ -66,7 +66,7 @@ test('collection preparation rejects empty invalid duplicate and oversized choic
   }
 });
 test('collection UI navigates explicit dependency IDs without choosing or downloading automatically', async () => {
-  const app = await readFile(new URL('../src/App.svelte', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../src/lib/main/settings/ModsSettings.svelte', import.meta.url), 'utf8');
   assert.match(app, /loadModrinthVersions\(dep.project_id, dep.version_id\)/);
   assert.match(app, /modrinthVersionId = ''/);
   assert.match(app, /modrinthCollection = \[\]/);
@@ -87,7 +87,7 @@ test('update metadata requests require consent and deliberate traceable local fi
   assert.deepEqual(updateRequest([row], {'Local.jar': true, 'Foreign.jar': true}, true), {files: ['Local.jar'], consent: true});
 });
 test('updates UI separates offline origin inventory, metadata check, details and activation', async () => {
-  const app = await readFile(new URL('../src/App.svelte', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../src/lib/main/settings/ModsSettings.svelte', import.meta.url), 'utf8');
   const logic = app.slice(app.indexOf('const loadUpdateLocal'), app.indexOf('const previewMrpack'));
   assert.match(logic, /nova_modrinth_local/);
   assert.match(logic, /nova_modrinth_updates/);
@@ -111,7 +111,7 @@ test('offline replacement targets require active origin and inactive different v
   assert.deepEqual(replacementRequest(p, true), {oldFile: 'Old.jar', newFile: 'New.jar', sourceSha256: 'a'.repeat(64), confirmed: true});
 });
 test('offline replacement UI separates preview and explicit commit from all network operations', async () => {
-  const app = await readFile(new URL('../src/App.svelte', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../src/lib/main/settings/ModsSettings.svelte', import.meta.url), 'utf8');
   const logic = app.slice(app.indexOf('function clearReplacement'), app.indexOf('const previewMrpack'));
   assert.match(logic, /nova_modrinth_replacement_preview/);
   assert.match(logic, /nova_modrinth_replacement_apply/);

@@ -5,17 +5,19 @@
 
     export let instances = [];
     export let instance = null;
-    export let lbVersion;
+    export let clientVersion;
     export let mcVersion;
+    export let disabled=false;
+    export let selectedName="Nova Standardinstanz";
 
     const dispatch = createEventDispatcher();
-    const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 150;
+    const duration = (typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches) ? 0 : 150;
 
     function reveal(card, isChosen) {
         const update = isChosen => {
             if (!isChosen) return;
-            card.scrollIntoView({ block: "nearest" });
-            setTimeout(() => card.scrollIntoView({ block: "nearest" }), duration);
+            card.scrollIntoView?.({ block: "nearest" });
+            // The selected card is already visible; no detached-card timeout.
         };
         update(isChosen);
         return { update };
@@ -28,7 +30,7 @@
         {@const isChosen = choice === instance}
         <div class="card" class:chosen={isChosen} use:reveal={isChosen}>
             <label>
-                <input type="radio" name="instance" checked={isChosen} on:change={() => instance = choice}>
+                <input type="radio" {disabled} name="instance" checked={isChosen} on:change={() => instance = choice}>
                 {#if choice}
                     <span class="title">Minecraft {choice.version}</span>
                     <span class="state">{$_(`launch.state.${choice.state}`)}</span>
@@ -37,21 +39,21 @@
                         <span class="pid">PID {choice.pid}</span>
                     {/if}
                 {:else}
-                    <span class="title">{$_("launch.newInstance")}</span>
+                    <span class="title">{selectedName}</span>
                 {/if}
             </label>
             {#if isChosen && !choice}
-                <button class="versions" type="button" on:click={() => dispatch("showVersionSelect")} transition:slide={{duration}}>
-                    <img src="img/icon/icon-version-lb.png" alt="LiquidBounce">
-                    <span>{lbVersion}</span>
+                <button class="versions" type="button" {disabled} on:click={() => dispatch("showVersionSelect")}>
+                    <img src="/nova.png" alt="Nova">
+                    <span>{clientVersion}</span>
                     <img src="img/icon/icon-version-mc.png" alt="Minecraft">
-                    <span>1.7 - {mcVersion}</span>
+                    <span>{mcVersion}</span>
                     <img class="chevron" src="img/icon/icon-next.svg" alt="">
                 </button>
             {:else if isChosen}
-                <div class="versions" transition:slide={{duration}}>
-                    <img src="img/icon/icon-version-lb.png" alt="LiquidBounce">
-                    <span>{choice.lbVersion}</span>
+                <div class="versions">
+                    <img src="/nova.png" alt="Nova">
+                    <span>{choice.clientVersion}</span>
                 </div>
             {/if}
         </div>
@@ -85,12 +87,12 @@
     }
 
     .card:hover {
-        border-color: rgba(70, 119, 255, .5);
+        border-color: rgba(177, 138, 227, .5);
     }
 
     .card.chosen {
-        border-color: #4677FF;
-        background-color: rgba(70, 119, 255, .16);
+        border-color: #b18ae3;
+        background-color: rgba(177, 138, 227, .16);
     }
 
     .card:has(:focus-visible) {

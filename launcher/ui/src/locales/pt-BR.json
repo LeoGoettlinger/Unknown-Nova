@@ -24,7 +24,7 @@
   },
   "errors": {
     "options": "Falha ao carregar as opções do launcher",
-    "api": "Falha ao conectar com a API do LiquidBounce",
+    "api": "Falha ao conectar com a API do Unknown Nova",
     "system": "Parece que há um problema de configuração no seu sistema.\n\n{error}"
   },
   "update": {
@@ -113,7 +113,7 @@
       "manageAccount": "Gerenciar conta",
       "logout": "Sair",
       "description": "Ao assinar o Premium, você não só apoia o desenvolvimento contínuo do client, mas também recebe uma capa e pode pular os anúncios do launcher.",
-      "login": "Entrar com a conta LiquidBounce",
+      "login": "Entrar com a conta Unknown Nova",
       "loginFailed": "Falha ao autenticar a conta do client: {error}",
       "logoutFailed": "Falha ao sair da conta do client: {error}"
     },
@@ -157,7 +157,7 @@
     "downloads": "{count, plural, one {# download} many {# downloads} other {# downloads}}",
     "notFor": "Não disponível para {version}",
     "offline": "Não foi possível acessar o marketplace: {error}",
-    "restart": "Reinicie o LiquidBounce para aplicar {count, plural, one {# alteração} many {# alterações} other {# alterações}}.",
+    "restart": "Reinicie o Unknown Nova para aplicar {count, plural, one {# alteração} many {# alterações} other {# alterações}}.",
     "removeQuestion": "Remover {name}? {names} {count, plural, one {deixa} many {deixam} other {deixam}} de funcionar sem ele.",
     "screenshots": "Capturas de tela",
     "versions": "Versões",
@@ -184,7 +184,7 @@
   "facts": {
     "blatantOrCloset": {
       "title": "Cheats blatant ou closet - você decide!",
-      "description": "O LiquidBounce vem com muitos cheats blatant e closet integrados, o que o torna o client tudo-em-um perfeito."
+      "description": "O Unknown Nova vem com muitos cheats blatant e closet integrados, o que o torna o client tudo-em-um perfeito."
     },
     "multiVersion": {
       "title": "Suporte a várias versões",
@@ -192,27 +192,27 @@
     },
     "multiServer": {
       "title": "Suporte a vários servidores",
-      "description": "O LiquidBounce oferece funções e bypasses para muitos servidores diferentes."
+      "description": "O Unknown Nova oferece funções e bypasses para muitos servidores diferentes."
     },
     "autoConfig": {
       "title": "Sistema de AutoConfig",
-      "description": "O sistema de AutoConfig do LiquidBounce aplica automaticamente a melhor config para você ao entrar em um servidor conhecido."
+      "description": "O sistema de AutoConfig do Unknown Nova aplica automaticamente a melhor config para você ao entrar em um servidor conhecido."
     },
     "customizable": {
       "title": "Personalizável",
-      "description": "A interface do LiquidBounce é totalmente personalizável. Você pode trocar a interface inteira do seu jeito."
+      "description": "A interface do Unknown Nova é totalmente personalizável. Você pode trocar a interface inteira do seu jeito."
     },
     "downloads": {
       "title": "{count, number} downloads no total",
-      "description": "O LiquidBounce é um dos hacked clients mais populares de todos os tempos."
+      "description": "O Unknown Nova é um dos hacked clients mais populares de todos os tempos."
     },
     "openSource": {
       "title": "Gratuito e de código aberto",
-      "description": "O código-fonte do LiquidBounce está disponível publicamente."
+      "description": "O código-fonte do Unknown Nova está disponível publicamente."
     },
     "scriptApi": {
       "title": "ScriptAPI",
-      "description": "A Script API do LiquidBounce permite que você escreva seus próprios módulos e comandos."
+      "description": "A Script API do Unknown Nova permite que você escreva seus próprios módulos e comandos."
     }
   },
   "login": {
@@ -250,7 +250,7 @@
     },
     "terminate": "Encerrar",
     "log": "Log",
-    "launch": "Iniciar LiquidBounce"
+    "launch": "Iniciar Unknown Nova"
   },
   "errorScreen": {
     "title": "Ocorreu um erro",
@@ -260,20 +260,20 @@
     "contactSupport": "Falar com o suporte"
   },
   "firstRun": {
-    "title": "Bem-vindo ao LiquidBounce!",
-    "description": "Na primeira inicialização ou quando houver uma nova atualização do LiquidBounce, uma janela de download será exibida. É assim que geramos receita de publicidade para o client. Se não quiser ver anúncios, você pode comprar o LiquidBounce Premium. Confira também o guia de início rápido para dicas de como usar o LiquidBounce.",
+    "title": "Bem-vindo ao Unknown Nova!",
+    "description": "Na primeira inicialização ou quando houver uma nova atualização do Unknown Nova, uma janela de download será exibida. É assim que geramos receita de publicidade para o client. Se não quiser ver anúncios, você pode comprar o Unknown Nova Premium. Confira também o guia de início rápido para dicas de como usar o Unknown Nova.",
     "quickStart": "Guia de início rápido"
   },
   "versionWarning": {
     "title": "Você está prestes a iniciar uma versão sem suporte!",
-    "description": "A versão selecionada do LiquidBounce não tem mais suporte oficial. Recomendamos mudar para a versão mais recente, que funciona com todas as versões do Minecraft a partir da 1.7.",
+    "description": "A versão selecionada do Unknown Nova não tem mais suporte oficial. Recomendamos mudar para a versão mais recente, que funciona com todas as versões do Minecraft a partir da 1.7.",
     "switch": "Mudar para a versão mais recente",
     "launchAnyway": "Iniciar mesmo assim",
     "launchAnywayIn": "Iniciar mesmo assim ({seconds})"
   },
   "insecure": {
     "title": "Aviso de segurança",
-    "message": "O LiquidLauncher não conseguiu se conectar ao endpoint seguro (HTTPS) da API, mas conseguiu se conectar a um endpoint não seguro (HTTP).",
+    "message": "O Nova Launcher não conseguiu se conectar ao endpoint seguro (HTTPS) da API, mas conseguiu se conectar a um endpoint não seguro (HTTP).",
     "risks": "Riscos de segurança:",
     "riskUnencrypted": "Sua conexão não é criptografada e pode ser vista por outras pessoas na sua rede",
     "riskIntercepted": "Os dados enviados e recebidos podem ser interceptados ou alterados por agentes mal-intencionados",

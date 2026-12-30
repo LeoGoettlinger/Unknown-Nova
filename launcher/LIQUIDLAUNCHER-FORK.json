@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "upstream_archive": "LiquidLauncher-main.zip",
+  "archive_sha256": "faf054e97881bdc50f9bdeb7804c4ea710a19693b659a3cb593c0a034f1d9e27",
+  "upstream_ui_version": "0.7.1",
+  "copyright": "CCBlueX and contributors",
+  "license": "GPL-3.0-or-later",
+  "entrypoint": "launcher/ui/src/App.svelte",
+  "discarded_entrypoint": "old bespoke Nova App.svelte; no NovaWorkspace embedding",
+  "active_upstream_components": [
+    {
+      "path": "launcher/ui/src/App.svelte",
+      "archive_path": "LiquidLauncher-main/ui/src/App.svelte",
+      "upstream_sha256": "987a2124fbb36d7a2b1369724f5b330a9e88db4cf8ba50e46825d33742f938a5",
+      "adapted_sha256": "987a2124fbb36d7a2b1369724f5b330a9e88db4cf8ba50e46825d33742f938a5"
+    },
+    {
+      "path": "launcher/ui/src/lib/Window.svelte",
+      "archive_path": "LiquidLauncher-main/ui/src/lib/Window.svelte",
+      "upstream_sha256": "69970dfb124dd3ebaa4f019f136748ae76ea019ccafdf8b5caf6ad8ad2f9468f",
+      "adapted_sha256": "96e7284fde9ae3055944706c3a4688a9205d284bbc7f0a15a2f2d9753d6a2a8b"
+    },
+    {
+      "path": "launcher/ui/src/lib/main/MainScreen.svelte",
+      "archive_path": "LiquidLauncher-main/ui/src/lib/main/MainScreen.svelte",
+      "upstream_sha256": "ff8ebdb163130772d4542c5beb6f8ca318d90d0a5e47c237c7e25b63e24e3ad6",
+      "adapted_sha256": "c4cbc7d5f03160ffaa6148da2714adea80a0cc9a87468ea2d5474b931c64e8af"
+    },
+    {
+      "path": "launcher/ui/src/lib/main/MainHeader.svelte",
+      "archive_path": "LiquidLauncher-main/ui/src/lib/main/MainHeader.svelte",
+      "upstream_sha256": "c4510f7f1d1cc6da5daad88c67deea298764487ae339aa432f8f820228c57333",
+      "adapted_sha256": "52687382007528bce9d7610b03be8cbab62adfc8318c1f79118bd34c8b66d372"
+    },
+    {
+      "path": "launcher/ui/src/lib/main/LaunchArea.svelte",
+      "archive_path": "LiquidLauncher-main/ui/src/lib/main/LaunchArea.svelte",
+      "upstream_sha256": "090f613cda688331d8683c91d9302ea673aeed6283f1c836185379055657b8dc",
+      "adapted_sha256": "66220f0f518ed9c5a1e93f97c563452af0878a69a8294ebbda072aecc206609e"
+    },
+    {
+      "path": "launcher/ui/src/lib/main/Instances.svelte",
+      "archive_path": "LiquidLauncher-main/ui/src/lib/main/Instances.svelte",
+      "upstream_sha256": "1054f071345899350f21dbaf6d5978391123f71cf2e27cc4c96d159a1302cb96",
+      "adapted_sha256": "30c1a86e34e518b80bbb25c83d64531c5cdb6f34f2ec40a69bee73fedbdc59bd"
+    },
+    {
+      "path": "launcher/ui/src/lib/main/ContentWrapper.svelte",
+      "archive_path": "LiquidLauncher-main/ui/src/lib/main/ContentWrapper.svelte",
+      "upstream_sha256": "44d3ceae84b4a68f7e52f980e01ece699a9f810a698683bf93cf2253ccbcd839",
+      "adapted_sha256": "c55e9233a46ca7a6026dfea9aebf1e754489b805fecca6041191847c5eb3d93c"
+    },
+    {
+      "path": "launcher/ui/src/lib/main/ButtonLaunchArea.svelte",
+      "archive_path": "LiquidLauncher-main/ui/src/lib/main/ButtonLaunchArea.svelte",
+      "upstream_sha256": "cf5bd13ff8c2e0b8aaff671b3dce7a42a31e33470f90c1a886d7c5d87a95151f",
+      "adapted_sha256": "dc36435c8680fca0b1e4ee9b816839c7c4d49ef8e80ed1d761d7b5c961cc6704"
+    },
+    {
+      "path": "launcher/ui/src/lib/main/Account.svelte",
+      "archive_path": "LiquidLauncher-main/ui/src/lib/main/Account.svelte",
+      "upstream_sha256": "0a8ab10e317e98a000cb44d8c564cd4d0b12fa6ec93d25ee00ac5056579bbed3",
+      "adapted_sha256": "10dbdecd66ad1d50edf269864016348977f32fddecb270422f3ad667f4cd765e"
+    },
+    {
+      "path": "launcher/ui/src/lib/main/news/NewsArea.svelte",
+      "archive_path": "LiquidLauncher-main/ui/src/lib/main/news/NewsArea.svelte",
+      "upstream_sha256": "3a9346ee225406b6a5b9df9c56cc77ffda9aae10d722196fed6cddbada57d2f1",
+      "adapted_sha256": "c3510ff714df22da51706a25fd96c710d5a602350f7fea915650b3e72c87e59d"
+    },
+    {
+      "path": "launcher/ui/src/lib/main/news/News.svelte",
+      "archive_path": "LiquidLauncher-main/ui/src/lib/main/news/News.svelte",
+      "upstream_sha256": "7e7652f93a980347d039ab598e422d634b4939cceaa1f7d40b37927de3059a1f",
+      "adapted_sha256": "ab134bed28d9c9a4263d03c8d0233f2835cee4a45d32dd077b43dcb93fed4ff0"
+    },
+    {
+      "path": "launcher/ui/src/lib/login/LoginScreen.svelte",
+      "archive_path": "LiquidLauncher-main/ui/src/lib/login/LoginScreen.svelte",
+      "upstream_sha256": "44a033df3010472eba979dc06c1acdf29f28fe900040b72c1472e796c8856ad8",
+      "adapted_sha256": "98735ddc02421c04f17db54de242fc0d259ae03979d8098027346e867d32c8d2"
+    },
+    {
+      "path": "launcher/ui/src/lib/login/Facts.svelte",
+      "archive_path": "LiquidLauncher-main/ui/src/lib/login/Facts.svelte",
+      "upstream_sha256": "c396ad055afcb7314e60ca0dafdd204e82d0eb19ac5eff0dff6195b711380b71",
+      "adapted_sha256": "080d4c0d49378b903a4e3091672cae3caa06e7e6b4c7ccbc385bfb96009c1d37"
+    },
+    {
+      "path": "launcher/ui/src/lib/login/loginmodal/LoginModal.svelte",
+      "archive_path": "LiquidLauncher-main/ui/src/lib/login/loginmodal/LoginModal.svelte",
+      "upstream_sha256": "af08cc163d525ebe595336e02cec4e977fc357ee0b632930af4aa7dbbf5b7672",
+      "adapted_sha256": "0efb342e8945ecdc25b2c8a7629a75cd06225fe60187c3ebb211bc73e2cb6e6b"
+    },
+    {
+      "path": "launcher/ui/src/lib/settings/SettingsContainer.svelte",
+      "archive_path": "LiquidLauncher-main/ui/src/lib/settings/SettingsContainer.svelte",
+      "upstream_sha256": "2219b2f486d66db10a8e6bc2224c4d73f52274bf632c7382becf9719ad3cade7",
+      "adapted_sha256": "a5df1a2afef75189a74f1b251c6cf2aa2e31873a268b057b7d57bc7b3aab7634"
+    },
+    {
+      "path": "launcher/ui/src/lib/settings/tab/Tabs.svelte",
+      "archive_path": "LiquidLauncher-main/ui/src/lib/settings/tab/Tabs.svelte",
+      "upstream_sha256": "8c64f87d5aab39420dc62d579e8021ac503db447561b7f3778aa0bba14b28949",
+      "adapted_sha256": "67309e8b4159bf53a84e66bd26120c55e2c6b020ec577320383ca271d567217b"
+    },
+    {
+      "path": "launcher/ui/src/lib/main/log/ClientLog.svelte",
+      "archive_path": "LiquidLauncher-main/ui/src/lib/main/log/ClientLog.svelte",
+      "upstream_sha256": "0d9bbfa9c09eca57f7452e994f967a475ed07edd471062b956c75b566f5aee51",
+      "adapted_sha256": "b6edbb4ccbfc06fb4feb211712fedb42febc512bec8e67a3673cf2357800adb0"
+    },
+    {
+      "path": "launcher/ui/src/lib/main/log/VirtualList.svelte",
+      "archive_path": "LiquidLauncher-main/ui/src/lib/main/log/VirtualList.svelte",
+      "upstream_sha256": "f081646d59a420a60def1d181a9a2b31f746982fc65492a5d7035f08ca21a5a0",
+      "adapted_sha256": "f081646d59a420a60def1d181a9a2b31f746982fc65492a5d7035f08ca21a5a0"
+    },
+    {
+      "path": "launcher/ui/src/lib/main/log/LogMessage.svelte",
+      "archive_path": "LiquidLauncher-main/ui/src/lib/main/log/LogMessage.svelte",
+      "upstream_sha256": "f2b581dc227a6a07c17ed23ff3054cfd88fecc54e775aa846c76d89dd50fef2c",
+      "adapted_sha256": "750a23991f4f68717905f545beebe7cffc7a18af495f1ae2e5f41ff071412fae"
+    }
+  ],
+  "nova_adapter": [
+    "launcher/ui/src/lib/nova-launcher.js",
+    "launcher/crates/launcher/src/nova.rs"
+  ],
+  "kept_original_nova_logo_sha256": "40afe107d92cce0e85ee11f872ffc963cfd015c46e707a1f7adbd3ea41de97bc",
+  "limits": [
+    "No LiquidBounce premium/marketplace services or generic multi-instance runtime parity claimed.",
+    "Historical native acceptance does not validate the new frontend fork.",
+    "No new signed Windows package or Smart App Control acceptance."
+  ]
+}

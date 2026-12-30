@@ -24,7 +24,7 @@
   },
   "errors": {
     "options": "Kan de launcherinstellingen niet laden",
-    "api": "Kan geen verbinding maken met de LiquidBounce-API",
+    "api": "Kan geen verbinding maken met de Unknown Nova-API",
     "system": "Er lijkt een probleem te zijn met de configuratie van je systeem.\n\n{error}"
   },
   "update": {
@@ -113,7 +113,7 @@
       "manageAccount": "Account beheren",
       "logout": "Uitloggen",
       "description": "Met Premium steun je niet alleen de verdere ontwikkeling van de client, maar krijg je ook een cape en kun je de advertenties in de launcher overslaan.",
-      "login": "Inloggen met LiquidBounce-account",
+      "login": "Inloggen met Unknown Nova-account",
       "loginFailed": "Kan niet inloggen met het clientaccount: {error}",
       "logoutFailed": "Kan niet uitloggen bij het clientaccount: {error}"
     },
@@ -157,7 +157,7 @@
     "downloads": "{count, plural, one {# download} other {# downloads}}",
     "notFor": "Niet voor {version}",
     "offline": "Kan de marketplace niet controleren: {error}",
-    "restart": "Herstart LiquidBounce om {count, plural, one {# wijziging} other {# wijzigingen}} toe te passen.",
+    "restart": "Herstart Unknown Nova om {count, plural, one {# wijziging} other {# wijzigingen}} toe te passen.",
     "removeQuestion": "{name} verwijderen? Zonder {name} {count, plural, one {werkt} other {werken}} {names} niet meer.",
     "screenshots": "Screenshots",
     "versions": "Versies",
@@ -184,7 +184,7 @@
   "facts": {
     "blatantOrCloset": {
       "title": "Blatant of closet cheaten – jij kiest!",
-      "description": "LiquidBounce heeft veel ingebouwde blatant en closet cheats, en is daarmee de perfecte alles-in-één-client."
+      "description": "Unknown Nova heeft veel ingebouwde blatant en closet cheats, en is daarmee de perfecte alles-in-één-client."
     },
     "multiVersion": {
       "title": "Ondersteuning voor meerdere versies",
@@ -192,27 +192,27 @@
     },
     "multiServer": {
       "title": "Ondersteuning voor veel servers",
-      "description": "LiquidBounce biedt functies en bypasses voor veel verschillende servers."
+      "description": "Unknown Nova biedt functies en bypasses voor veel verschillende servers."
     },
     "autoConfig": {
       "title": "Auto-configsysteem",
-      "description": "Het auto-configsysteem van LiquidBounce past automatisch de beste instellingen toe wanneer je een bekende server betreedt."
+      "description": "Het auto-configsysteem van Unknown Nova past automatisch de beste instellingen toe wanneer je een bekende server betreedt."
     },
     "customizable": {
       "title": "Aanpasbaar",
-      "description": "De interface van LiquidBounce is volledig aanpasbaar. Je kunt de hele interface naar wens vervangen."
+      "description": "De interface van Unknown Nova is volledig aanpasbaar. Je kunt de hele interface naar wens vervangen."
     },
     "downloads": {
       "title": "{count, number} downloads in totaal",
-      "description": "LiquidBounce is een van de populairste hacked clients aller tijden."
+      "description": "Unknown Nova is een van de populairste hacked clients aller tijden."
     },
     "openSource": {
       "title": "Gratis & open source",
-      "description": "De broncode van LiquidBounce is openbaar beschikbaar."
+      "description": "De broncode van Unknown Nova is openbaar beschikbaar."
     },
     "scriptApi": {
       "title": "Script-API",
-      "description": "Met de Script-API van LiquidBounce kun je je eigen modules en commando's schrijven."
+      "description": "Met de Script-API van Unknown Nova kun je je eigen modules en commando's schrijven."
     }
   },
   "login": {
@@ -250,7 +250,7 @@
     },
     "terminate": "Beëindigen",
     "log": "Log",
-    "launch": "LiquidBounce starten"
+    "launch": "Unknown Nova starten"
   },
   "errorScreen": {
     "title": "Er is een fout opgetreden",
@@ -260,20 +260,20 @@
     "contactSupport": "Contact met support"
   },
   "firstRun": {
-    "title": "Welkom bij LiquidBounce!",
-    "description": "Bij de eerste start of wanneer er een nieuwe update van LiquidBounce is, verschijnt er een downloadvenster. Zo verdienen we advertentie-inkomsten voor de client. Wil je geen advertenties zien, dan kun je LiquidBounce Premium kopen. Bekijk ook de snelstartgids voor tips over het gebruik van LiquidBounce.",
+    "title": "Welkom bij Unknown Nova!",
+    "description": "Bij de eerste start of wanneer er een nieuwe update van Unknown Nova is, verschijnt er een downloadvenster. Zo verdienen we advertentie-inkomsten voor de client. Wil je geen advertenties zien, dan kun je Unknown Nova Premium kopen. Bekijk ook de snelstartgids voor tips over het gebruik van Unknown Nova.",
     "quickStart": "Snelstartgids"
   },
   "versionWarning": {
     "title": "Je staat op het punt een niet-ondersteunde versie te starten!",
-    "description": "De gekozen versie van LiquidBounce wordt niet meer officieel ondersteund. We raden aan over te stappen op de nieuwste versie, die werkt met alle Minecraft-versies vanaf 1.7.",
+    "description": "De gekozen versie van Unknown Nova wordt niet meer officieel ondersteund. We raden aan over te stappen op de nieuwste versie, die werkt met alle Minecraft-versies vanaf 1.7.",
     "switch": "Overstappen op de nieuwste versie",
     "launchAnyway": "Toch starten",
     "launchAnywayIn": "Toch starten ({seconds})"
   },
   "insecure": {
     "title": "Beveiligingswaarschuwing",
-    "message": "LiquidLauncher kan geen verbinding maken met het beveiligde (HTTPS) API-eindpunt, maar wel met een onbeveiligd (HTTP) eindpunt.",
+    "message": "Nova Launcher kan geen verbinding maken met het beveiligde (HTTPS) API-eindpunt, maar wel met een onbeveiligd (HTTP) eindpunt.",
     "risks": "Beveiligingsrisico's:",
     "riskUnencrypted": "Je verbinding is niet versleuteld en kan zichtbaar zijn voor anderen op je netwerk",
     "riskIntercepted": "Verzonden en ontvangen gegevens kunnen door kwaadwillenden worden onderschept of gewijzigd",

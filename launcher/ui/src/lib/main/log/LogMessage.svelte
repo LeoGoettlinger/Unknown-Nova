@@ -44,7 +44,7 @@
     }
 
     .source.launcher {
-        color: #4677FF;
+        color: #b18ae3;
     }
 
     .level {
@@ -82,7 +82,7 @@
 
     mark {
         color: inherit;
-        background-color: rgba(70, 119, 255, 0.5);
+        background-color: rgba(177, 138, 227, 0.5);
         border-radius: 2px;
     }
 </style>

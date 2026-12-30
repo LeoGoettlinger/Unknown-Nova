@@ -10,7 +10,7 @@
         align-items: stretch;
         display: flex;
         align-items: center;
-        border-bottom: solid 2px #4677FF;
+        border-bottom: solid 2px #b18ae3;
         width: max-content;
         margin: 0 auto;
     }

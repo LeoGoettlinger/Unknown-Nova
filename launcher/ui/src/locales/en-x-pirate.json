@@ -24,7 +24,7 @@
   },
   "errors": {
     "options": "Faiwed two woad waunchew options",
-    "api": "Faiwed two connyect two teh LiquidBounce API",
+    "api": "Faiwed two connyect two teh Unknown Nova API",
     "system": "Wooks wike thewe be a configuwation pwobwem wif ywouw system.\n\n{error}"
   },
   "update": {
@@ -113,7 +113,7 @@
       "manageAccount": "Manyage Account",
       "logout": "Wog out",
       "description": "By going Premium, u suppowt teh devewopment of teh cwient and get a cape and nyo ads in teh waunchew.",
-      "login": "Wog in wif LiquidBounce Account",
+      "login": "Wog in wif Unknown Nova Account",
       "loginFailed": "Faiwed two authenticate cwient account: {error}",
       "logoutFailed": "Faiwed two wog out of cwient account: {error}"
     },
@@ -157,7 +157,7 @@
     "downloads": "{count, plural, one {# downwoad} other {# downwoads}}",
     "notFor": "Nyot fow {version}",
     "offline": "Can't weach teh mawketpwace: {error}",
-    "restart": "Westawt LiquidBounce two appwy {count, plural, one {# change} other {# changes}}.",
+    "restart": "Westawt Unknown Nova two appwy {count, plural, one {# change} other {# changes}}.",
     "removeQuestion": "Wemuv {name}? {names} {count, plural, one {stops} other {stop}} wowking wifout it.",
     "screenshots": "Scweenshots",
     "versions": "Wewsions",
@@ -184,7 +184,7 @@
   "facts": {
     "blatantOrCloset": {
       "title": "Bwatant ow Cwoset Cheating - U Decide!",
-      "description": "LiquidBounce comes wif many buiwt-in bwatant and cwoset cheats, making it teh pewfect aww-in-one cwient."
+      "description": "Unknown Nova comes wif many buiwt-in bwatant and cwoset cheats, making it teh pewfect aww-in-one cwient."
     },
     "multiVersion": {
       "title": "Muwti-Wewsion Suppowt",
@@ -192,27 +192,27 @@
     },
     "multiServer": {
       "title": "Muwti-Sewwew Suppowt",
-      "description": "LiquidBounce has featuwes and bypasses fow many diffewent sewwews."
+      "description": "Unknown Nova has featuwes and bypasses fow many diffewent sewwews."
     },
     "autoConfig": {
       "title": "Auto Config System",
-      "description": "LiquidBounce's Auto Config System autwomaticawwy appwies teh best settings fow u when u join a weww-knyown sewwew."
+      "description": "Unknown Nova's Auto Config System autwomaticawwy appwies teh best settings fow u when u join a weww-knyown sewwew."
     },
     "customizable": {
       "title": "Custwomizabwe",
-      "description": "LiquidBounce's UI is fuwwy custwomizabwe. U can swap out teh whowe UI two ywouw wiking."
+      "description": "Unknown Nova's UI is fuwwy custwomizabwe. U can swap out teh whowe UI two ywouw wiking."
     },
     "downloads": {
       "title": "{count, number} Totaw Downwoads",
-      "description": "LiquidBounce be onye of teh most popuwaw hacked cwients of aww tim."
+      "description": "Unknown Nova be onye of teh most popuwaw hacked cwients of aww tim."
     },
     "openSource": {
       "title": "Fwee & Open Souwce",
-      "description": "LiquidBounce's souwce code is pubwicwy avaiwabwe."
+      "description": "Unknown Nova's souwce code is pubwicwy avaiwabwe."
     },
     "scriptApi": {
       "title": "ScriptAPI",
-      "description": "LiquidBounce's Scwipt API wets usews wwite theiw own mwoduwes and cwommands."
+      "description": "Unknown Nova's Scwipt API wets usews wwite theiw own mwoduwes and cwommands."
     }
   },
   "login": {
@@ -250,7 +250,7 @@
     },
     "terminate": "Tewminyate",
     "log": "Wog",
-    "launch": "Waunch LiquidBounce"
+    "launch": "Waunch Unknown Nova"
   },
   "errorScreen": {
     "title": "Ewwow Occuwwed",
@@ -260,20 +260,20 @@
     "contactSupport": "Contact Suppowt"
   },
   "firstRun": {
-    "title": "Ahoy, welcome two LiquidBounce!",
-    "description": "On teh fiwst waunch, ow when a nyew LiquidBounce update is out, a downwoad window wiww show up. This is how we eawn ad wevenyue fow teh cwient. If u don't want two see ads, u can buy LiquidBounce Premium. U might awso want two wead teh quick stawt guide fow tips on using LiquidBounce.",
+    "title": "Ahoy, welcome two Unknown Nova!",
+    "description": "On teh fiwst waunch, ow when a nyew Unknown Nova update is out, a downwoad window wiww show up. This is how we eawn ad wevenyue fow teh cwient. If u don't want two see ads, u can buy Unknown Nova Premium. U might awso want two wead teh quick stawt guide fow tips on using Unknown Nova.",
     "quickStart": "Quick Stawt Guide"
   },
   "versionWarning": {
     "title": "U awe about two waunch an unsuppowted wewsion!",
-    "description": "Teh sewected LiquidBounce wewsion is nyo wongew officiawwy suppowted. We wecommend switching two teh nyewest wewsion, which wowks wif aww Minecraft wewsions fwom 1.7 onwawd.",
+    "description": "Teh sewected Unknown Nova wewsion is nyo wongew officiawwy suppowted. We wecommend switching two teh nyewest wewsion, which wowks wif aww Minecraft wewsions fwom 1.7 onwawd.",
     "switch": "Switch two teh nyewest wewsion",
     "launchAnyway": "Waunch anyway",
     "launchAnywayIn": "Waunch anyway ({seconds})"
   },
   "insecure": {
     "title": "Secuwity Wawnying",
-    "message": "LiquidLauncher can't connyect two teh secuwe (HTTPS) API endpoint, but it can connyect two a nyon-secuwe (HTTP) endpoint.",
+    "message": "Nova Launcher can't connyect two teh secuwe (HTTPS) API endpoint, but it can connyect two a nyon-secuwe (HTTP) endpoint.",
     "risks": "Secuwity Wisks:",
     "riskUnencrypted": "Ywouw connyection is nyot encwypted and may be visibwe two othews on ywouw nyetwowk",
     "riskIntercepted": "Data sent and weceived couwd be intewcepted ow changed by scawwywags",

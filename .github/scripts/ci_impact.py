@@ -50,7 +50,9 @@ def select(paths, full=False, reason='changed paths'):
             plan['core'] = True
         elif path.startswith('unknown-nova/core/src/main/java/'):
             name = Path(path).name
-            if '/profiles/' in path:
+            if name == 'WorkspaceLayout.java':
+                contracts.add('CoreContracts')  # pure ClickGUI geometry, no feature behavior/schema changes
+            elif '/profiles/' in path:
                 contracts.add('ProfileContracts')
             elif '/features/' in path and name in FEATURE_CONTRACTS:
                 contracts.add(FEATURE_CONTRACTS[name])

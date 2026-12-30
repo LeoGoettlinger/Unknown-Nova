@@ -4,6 +4,8 @@
 
 # Published beta: 0.2.0-beta.1
 
+> **Neuer Arbeitsstand:** echter [LiquidLauncher-UI-Fork](launcher/LIQUIDLAUNCHER-FORK.md) statt der alten Nova-Startoberfläche; [neue Ingame-ClickGUI](unknown-nova/CLICKGUI.md). [Fabric API164..170 für Minecraft26.3](FABRIC-API-COMPATIBILITY.md) ist als neue Testmatrix vorbereitet, noch nicht vollständig spielvalidiert. Historische Beta-Artefakte bleiben unverändert. Spectre-Basiswechsel erst nach Source-/Lizenzprüfung.
+
 **Three public prereleases are available:** exact Minecraft26.2 and26.3 clients,
 plus production launchers for Windows/Linux x86_64 and macOS Intel/ARM64.
 [Downloads, installation and limits](BETA-RELEASE.md).

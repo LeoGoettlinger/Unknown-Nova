@@ -36,6 +36,29 @@ public final class FoundationSmoke implements ClientModInitializer {
         var definition=modules.definitions().stream().filter(d->d.id().equals(module)).findFirst().orElseThrow();
         ((Setting<T>)definition.settings().stream().filter(s->s.id().equals(setting)).findFirst().orElseThrow()).set(value);
     }
+    private void testNewClickGui(){
+        int originalWidth=workspace.width,originalHeight=workspace.height;
+        byte[] before=nova.profileFeatures().snapshot();
+        for(int[] viewport:new int[][]{{320,240},{640,360},{1024,600}}){
+            workspace.resize(viewport[0],viewport[1]);
+            var field=workspace.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow();field.setValue("Fullbright");
+            if(!button(workspace,"Fullbright · DISABLED").active)throw new IllegalStateException("New ClickGUI lost searchable native module control");
+            var widgets=workspace.children().stream().filter(net.minecraft.client.gui.components.AbstractWidget.class::isInstance).map(net.minecraft.client.gui.components.AbstractWidget.class::cast).toList();
+            for(int i=0;i<widgets.size();i++){
+                var first=widgets.get(i);
+                if(first.getX()<0 || first.getY()<0 || first.getX()+first.getWidth()>workspace.width || first.getY()+first.getHeight()>workspace.height)throw new IllegalStateException("New ClickGUI widget outside viewport");
+                for(int j=0;j<i;j++){
+                    var second=widgets.get(j);
+                    if(first.getX()<second.getX()+second.getWidth() && second.getX()<first.getX()+first.getWidth() && first.getY()<second.getY()+second.getHeight() && second.getY()<first.getY()+first.getHeight())throw new IllegalStateException("New ClickGUI native controls overlap");
+                }
+            }
+            if(viewport[0]==1024){press(workspace,"Details");if(!button(workspace,"Alle Einstellungen").active)throw new IllegalStateException("Wide ClickGUI inspector is not connected");}
+        }
+        workspace.resize(originalWidth,originalHeight);
+        workspace.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow().setValue("");
+        if(!java.util.Arrays.equals(before,nova.profileFeatures().snapshot()))throw new IllegalStateException("ClickGUI search/resize/selection mutated profile");
+        System.out.println("UNKNOWN_NOVA_NEW_CLICKGUI_PASS: actual native controls at 320x240, 640x360 and1024x600; no overlap, searchable modules, wide inspector and unchanged profile; synthetic logical viewports, not physical DPI/pixel approval");
+    }
     private static net.minecraft.client.input.MouseButtonEvent pointer(double x,double y,int button){
         return pointer(x,y,button,false);
     }
@@ -1121,7 +1144,7 @@ public final class FoundationSmoke implements ClientModInitializer {
                 }
                 if(phase==-1){
                     if(client.gui.screen() instanceof NovaScreen opened){
-                        workspace=opened;screen=opened;frames=0;phase=0;
+                        workspace=opened;screen=opened;frames=0;phase=0;testNewClickGui();
                         var layoutButton=button(workspace,"Wegpunkte");
                         for(var category:dev.unknownnova.core.Category.values()){
                             var categoryButton=button(workspace,category.name());

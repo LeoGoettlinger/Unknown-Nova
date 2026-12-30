@@ -6,37 +6,32 @@
 
     export let versionInfo;
     export let mcVersion;
-    export let lbVersion;
+    export let clientVersion;
     export let instances = [];
     export let instance = null;
     export let canLaunch = true;
 
     const dispatch = createEventDispatcher();
 
-    function parseChangelog(text) {
-        text = text.replaceAll("[a]", "&bull;");
-        text = text.replaceAll("[i]", "&bull;");
-        text = text.replaceAll("[b]", "&bull;");
-        text = text.replaceAll("[r]", "&bull;");
-
-        return text;
-    }
+    export let pending = false;
+    export let native = false;
+    export let selectedName = 'Nova Standardinstanz';
 </script>
 
 <div class="launch-area">
     <div class="version-info">
-        <div class="banner" style="background-image: linear-gradient(to bottom, transparent, #4677ffc5), url({versionInfo.bannerUrl});">
+        <div class="banner" >
             <div class="title">{versionInfo.title}</div>
             <div class="date">{versionInfo.date}</div>
         </div>
     </div>
 
     <pre class="description">
-        {@html parseChangelog(versionInfo.description)}
+        {versionInfo.description}
     </pre>
 
     <div class="instances">
-        <Instances {instances} {lbVersion} {mcVersion} bind:instance on:showVersionSelect />
+        <Instances {instances} {clientVersion} {mcVersion} {selectedName} disabled={pending || !!instances.length} bind:instance on:showVersionSelect />
     </div>
 
     {#if instance}
@@ -44,9 +39,11 @@
             <ButtonLaunchArea text={$_("launch.terminate")} active={true} on:click={() => dispatch("terminate")} /> 
             <ButtonLaunchArea text={$_("launch.log")} active={false} on:click={() => dispatch("showClientLog")} />  
         </div>
+    {:else if pending}
+        <ButtonLaunchArea text="Vorbereitung abbrechen" active={true} disabled={!native} on:click={() => dispatch("cancel")}/>
     {:else}
         <ButtonLaunchArea
-                text={$_("launch.launch")}
+                text="Nova spielen" launch={true}
                 active={false}
                 disabled={!canLaunch}
                 on:click={() => dispatch("launch")}
@@ -65,7 +62,9 @@
 
     .version-info .banner {
         border-radius: 12px;
-        height: 100px;
+        height: 125px;
+        background: linear-gradient(145deg,#51326b,#271831);
+        border: 1px solid #70478d;
         background-size: cover;
         overflow: hidden;
         position: relative;

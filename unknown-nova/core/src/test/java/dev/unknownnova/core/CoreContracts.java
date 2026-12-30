@@ -19,6 +19,22 @@ public final class CoreContracts {
         public void onTick() { ticks++; if (failTick) throw new IllegalArgumentException("sensitive-message"); }
         public void onDisable() { disabled++; if (failDisable) throw new IllegalArgumentException("sensitive-message"); }
     }
+    private static void clickLayoutContracts(){
+        for(int width:new int[]{320,360,480,640,680,800,1024,1920,32768})for(int height:new int[]{240,260,320,360,600,1080,32768}){
+            var l=WorkspaceLayout.of(width,height);
+            check(l.x()>=0 && l.y()>=0 && l.x()+l.width()<=width && l.y()+l.height()<=height);
+            check(l.columns()>=1 && l.columns()<=3 && l.rows()>=1 && l.cardWidth()>=180);
+            for(int i=0;i<l.capacity();i++){
+                int x=l.cardX(i),y=l.cardY(i);
+                check(x>=l.x()+14 && x+l.cardWidth()<=l.x()+l.width()-14);
+                check(y>=l.gridY() && y+64<=l.y()+l.height()-55);
+                if(l.inspectorWidth()>0)check(x+l.cardWidth()+8<=l.inspectorX());
+                for(int j=0;j<i;j++)check(x>=l.cardX(j)+l.cardWidth() || l.cardX(j)>=x+l.cardWidth() || y>=l.cardY(j)+64 || l.cardY(j)>=y+64);
+            }
+            rejects(()->l.cardX(-1));rejects(()->l.cardY(l.capacity()));
+        }
+        rejects(()->WorkspaceLayout.of(319,240));rejects(()->WorkspaceLayout.of(320,239));
+    }
     private static void workspaceAndPresses(){
         var tracked=new RevisionSet<String>();long revision=tracked.revision();check(tracked.add("a") && tracked.revision()>revision);revision=tracked.revision();check(!tracked.add("a") && !tracked.remove("missing") && tracked.revision()==revision);
         tracked.add("b");revision=tracked.revision();var iterator=tracked.iterator();check(iterator.hasNext() && iterator.next().equals("a"));iterator.remove();check(tracked.revision()>revision && tracked.equals(Set.of("b")));revision=tracked.revision();tracked.removeIf(v->true);check(tracked.isEmpty() && tracked.revision()>revision);rejects(()->tracked.add(null));
@@ -135,7 +151,7 @@ public final class CoreContracts {
         var full=new BindingCatalog();var all=new ArrayList<BindingCatalog.Entry>();for(int n=0;n<BindingCatalog.LIMIT;n++)all.add(binding("id"+n,n==0?"only":null,"Title","shared",true));full.update(all);check(full.conflicts("only").size()==BindingCatalog.LIMIT-1);
     }
     public static void main(String[] args) throws Exception {
-        workspaceAndPresses();resetContracts();settingBrowserContracts();bindingCatalogContracts();
+        clickLayoutContracts();workspaceAndPresses();resetContracts();settingBrowserContracts();bindingCatalogContracts();
         var registry = new ModuleRegistry(); var first = new Probe("first"); var second = new Probe("second");
         registry.register(first); registry.register(second); rejects(() -> registry.register(new Probe("first")));
         check(registry.state("first") == ModuleRegistry.State.DISABLED); registry.tick(); check(first.ticks == 0);

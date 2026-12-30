@@ -1,5 +1,5 @@
 async function (phase) {
-  if (window.__novaSmokeStarted || document.querySelector('.shell')?.dataset.ready !== 'true' || !document.body.innerText.includes('DEIN CLIENT. DEINE INSTANZ.') ||
+  if (window.__novaSmokeStarted || document.querySelector('.shell')?.dataset.ready !== 'true' ||
       document.body.innerText.includes('Design-Vorschau im Browser') || document.body.innerText.includes('Vorgang läuft')) return;
   window.__novaSmokeStarted = true;
   const invoke = window.__TAURI_INTERNALS__.invoke;

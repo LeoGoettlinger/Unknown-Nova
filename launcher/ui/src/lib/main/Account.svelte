@@ -3,21 +3,19 @@
     import { _ } from "svelte-i18n";
 
     export let username;
-    export let uuid;
     export let accountType;
+    export let disabled = false;
 
     const dispatch = createEventDispatcher();
 </script>
 
 <div class="account">
-    <object data="https://avatar.liquidbounce.net/avatar/{uuid}" type="image/png" class="avatar" aria-label="avatar">
-        <img src="img/steve.png" alt=avatar class="avatar"/>
-    </object>
+    <span class="avatar" aria-hidden="true">{username?.[0]?.toUpperCase() || "N"}</span>
     <div class="details">
-        <div class="username">{username}</div>
+        <div class="username">{username || "Nicht angemeldet"}</div>
         <div class="type">{accountType === "Offline" ? $_("account.offline") : accountType === "Premium" ? "Microsoft" : accountType}</div>
     </div>
-    <button class="button-settings" type="button" on:click={() => dispatch("showSettings")} >
+    <button class="button-settings" type="button" on:click={() => dispatch("showSettings")} {disabled} aria-label="Konten und Einstellungen" >
         <img class="icon" src="img/icon/icon-cog.svg" alt={$_("common.settings")}>
     </button>
 </div>
@@ -40,6 +38,10 @@
         height: 35px;
         width: 35px;
         overflow: hidden;
+        display: grid;
+        place-items: center;
+        background: #493057;
+        color: #ecd8ff;
     }
 
     .details {

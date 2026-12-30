@@ -1,8 +1,14 @@
 <script>
     import {fly} from "svelte/transition";
+    import {onMount} from "svelte";
     import {_} from "svelte-i18n";
 
-    const facts = ["blatantOrCloset", "multiVersion", "multiServer", "autoConfig", "customizable", "downloads", "openSource", "scriptApi"];
+    const facts = [
+        {title:'Dein Client. Dein Nova.',description:'Minecraft 26.2 und 26.3 in getrennten Spielverzeichnissen. Kein LiquidBounce-Client wird installiert.'},
+        {title:'LiquidLauncher. Für Nova.',description:'Der bewährte Startkern und die ursprüngliche Launcher-Oberfläche — angepasst an Unknown Nova.'},
+        {title:'Deine Welten bleiben deine.',description:'Geprüfte Downloads, getrennte Modpacks und bewusste Installationsschritte. Keine Übernahme deiner normalen Minecraft-Installation.'},
+        {title:'Offen und nachvollziehbar.',description:'Quelloffen mit erhaltenen GPL- und CCBlueX-Hinweisen. Keine fremden Premiumdienste oder versteckten Log-Uploads.'}
+    ];
 
     let currentFact = 0;
 
@@ -22,16 +28,14 @@
         }
     }
 
-    setInterval(() => {
-        handleNextClick();
-    }, 5000);
+    onMount(()=>{const interval=setInterval(handleNextClick,7000);return ()=>clearInterval(interval);});
 </script>
 
 <div class="wrapper">
     {#key currentFact}
-        <div class="fact" in:fly={{duration: 200, x: 50}} out:fly={{duration: 200, x: -50}}>
-            <div class="title">{$_(`facts.${facts[currentFact]}.title`, { values: { count: 6000000 } })}</div>
-            <div class="description">{$_(`facts.${facts[currentFact]}.description`)}</div>
+        <div class="fact">
+            <div class="title">{facts[currentFact].title}</div>
+            <div class="description">{facts[currentFact].description}</div>
             <div class="buttons-wrapper">
                 <button
                     type="button"
@@ -62,20 +66,20 @@
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        width: 400px;
+        width: min(360px, 90%);
         display: flex;
         flex-direction: column;
         row-gap: 10px;
     }
 
     .title {
-        font-size: 40px;
+        font-size: 34px;
         color: white;
         font-weight: 600;
     }
 
     .description {
-        font-size: 18px;
+        font-size: 16px;
         color: rgba(255, 255, 255, 0.5);
     }
 

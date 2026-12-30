@@ -62,11 +62,11 @@
   "implementation_files": [
     {
       "path": ".github/workflows/build.yml",
-      "sha256": "34d64633495cc9c0a5d1da3dc21f0f333c4f9fc2999a460dc9bd1adee8425300"
+      "sha256": "cac758cd74e09fe9d2685ad7c72998e17be18f7d44ab7e67d33a57dc6dcb8187"
     },
     {
       "path": "launcher/tools/build-release.py",
-      "sha256": "9acbe20c9461af9aac8de3290563a61ab978d63188973bb9c5c546b6c77ce18f"
+      "sha256": "84b09957e2720eb285f85a87c5b3ac70a82e26e978ec0ef17f858e6c52561b73"
     },
     {
       "path": "unknown-nova/NOTICE_clients",
@@ -134,7 +134,7 @@
     },
     {
       "path": "unknown-nova/fabric/build.gradle",
-      "sha256": "4df023c9759fbd91d261d7604c1031b8d651ca03c30eb3dbd2890dc2371ff328"
+      "sha256": "ea717de50b835c4cc71b93320d4bb769d8a66dec9e47679ed5c5bc3aced2d1f7"
     },
     {
       "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/FreecamModule.java",
@@ -278,7 +278,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java",
-      "sha256": "c8075266184d345f20b28e97db35e57ec8ba7ae3d1976d3485803f5063c087ca"
+      "sha256": "2fc529c57080353bd5ff43db0c8b07c072059d308916324adbd74753ba437def"
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java",
@@ -373,6 +373,10 @@
         "26.3": 163581926159
       },
       "result": "Actual javap confirms lambda$render$0(Vector4f) is world-background clear on both.26.2 uses Blaze3D CommandEncoder/GpuTexture and also has a separate lambda$addMainPass$0 clear that MUST NOT be recolored.26.3 uses RenderPearl owners. Replaced shared hook with two exact required/allow1 target adapters, same single classfile per jar. Both targets and169/170 native/world revalidation pending."
+    },
+    "working_tree_followup": {
+      "status": "pending-hosted-acceptance",
+      "scope": "LiquidLauncher active UI fork, new ClickGUI and Fabric API164..170 matrix. Live-tree source hashes only; historical run evidence below is unchanged and does not validate this follow-up."
     }
   }
 }

@@ -11,6 +11,7 @@
     export let account;
     export let running;
     export let progressState;
+    export let disabled = false;
 </script>
 
 <TitleBar>
@@ -18,7 +19,7 @@
     <StatusBar>
         {#if !running}
             <TextStatus
-                    text={$_("main.welcome", { values: { name: account?.name } })}
+                    text={$_("main.welcome", { values: { name: account?.name || "Nova" } })}
             />
         {:else}
             <ProgressStatus {...progressState} />
@@ -26,8 +27,8 @@
     </StatusBar>
     <Account
             username={account?.name}
-            uuid={account?.id}
-            accountType={account?.type}
+            accountType={account?.microsoft ? "Premium" : "Offline"}
+            {disabled}
             on:showSettings
     />
     <ButtonClose />

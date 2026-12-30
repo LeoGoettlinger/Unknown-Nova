@@ -156,7 +156,7 @@ def validate_client_api(metadata, target):
     requirement = metadata.get('depends', {}).get('fabric-api')
     accepted = {'=' + api}
     if target == '26.3':
-        accepted.add('>=0.169.0 <=0.170.0')
+        accepted.update({'>=0.169.0 <=0.170.0', '>=0.164.0 <=0.170.0'})
     if not isinstance(requirement, str) or requirement not in accepted:
         raise ValueError('Client Fabric API requirement is incompatible with the pinned managed API ' + api)
 

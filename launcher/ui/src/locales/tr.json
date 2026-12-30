@@ -24,7 +24,7 @@
   },
   "errors": {
     "options": "Launcher seçenekleri yüklenemedi",
-    "api": "LiquidBounce API ile bağlantı kurulamadı",
+    "api": "Unknown Nova API ile bağlantı kurulamadı",
     "system": "Sisteminizde bir yapılandırma sorunu var gibi görünüyor.\n\n{error}"
   },
   "update": {
@@ -113,7 +113,7 @@
       "manageAccount": "Hesabı yönet",
       "logout": "Çıkış yap",
       "description": "Premium'a geçerek client'ın gelişimini desteklemekle kalmaz, ayrıca bir pelerin ve launcher'daki reklamları atlama imkânı kazanırsınız.",
-      "login": "LiquidBounce hesabıyla giriş yap",
+      "login": "Unknown Nova hesabıyla giriş yap",
       "loginFailed": "Client hesabı doğrulanamadı: {error}",
       "logoutFailed": "Client hesabından çıkış yapılamadı: {error}"
     },
@@ -157,7 +157,7 @@
     "downloads": "{count, plural, one {# indirme} other {# indirme}}",
     "notFor": "{version} için değil",
     "offline": "Marketplace denetlenemedi: {error}",
-    "restart": "{count, plural, one {# değişikliği} other {# değişikliği}} uygulamak için LiquidBounce'u yeniden başlatın.",
+    "restart": "{count, plural, one {# değişikliği} other {# değişikliği}} uygulamak için Unknown Nova'u yeniden başlatın.",
     "removeQuestion": "{name} kaldırılsın mı? {names} onsuz {count, plural, one {çalışmaz} other {çalışmaz}}.",
     "screenshots": "Ekran görüntüleri",
     "versions": "Sürümler",
@@ -184,7 +184,7 @@
   "facts": {
     "blatantOrCloset": {
       "title": "Blatant veya Closet hile - siz karar verin!",
-      "description": "LiquidBounce, birçok yerleşik blatant ve closet hileyle gelir; bu da onu mükemmel bir hepsi bir arada client yapar."
+      "description": "Unknown Nova, birçok yerleşik blatant ve closet hileyle gelir; bu da onu mükemmel bir hepsi bir arada client yapar."
     },
     "multiVersion": {
       "title": "Çoklu sürüm desteği",
@@ -192,27 +192,27 @@
     },
     "multiServer": {
       "title": "Çoklu sunucu desteği",
-      "description": "LiquidBounce, birçok farklı sunucu için özellikler ve bypass'lar sunar."
+      "description": "Unknown Nova, birçok farklı sunucu için özellikler ve bypass'lar sunar."
     },
     "autoConfig": {
       "title": "AutoConfig sistemi",
-      "description": "LiquidBounce'un AutoConfig sistemi, bilinen bir sunucuya girdiğinizde en iyi ayarları sizin için otomatik olarak uygular."
+      "description": "Unknown Nova'un AutoConfig sistemi, bilinen bir sunucuya girdiğinizde en iyi ayarları sizin için otomatik olarak uygular."
     },
     "customizable": {
       "title": "Özelleştirilebilir",
-      "description": "LiquidBounce'un arayüzü tamamen özelleştirilebilir. Tüm arayüzü istediğiniz gibi değiştirebilirsiniz."
+      "description": "Unknown Nova'un arayüzü tamamen özelleştirilebilir. Tüm arayüzü istediğiniz gibi değiştirebilirsiniz."
     },
     "downloads": {
       "title": "Toplam {count, number} indirme",
-      "description": "LiquidBounce, tüm zamanların en popüler hack client'larından biridir."
+      "description": "Unknown Nova, tüm zamanların en popüler hack client'larından biridir."
     },
     "openSource": {
       "title": "Ücretsiz ve açık kaynak",
-      "description": "LiquidBounce'un kaynak kodu herkese açıktır."
+      "description": "Unknown Nova'un kaynak kodu herkese açıktır."
     },
     "scriptApi": {
       "title": "ScriptAPI",
-      "description": "LiquidBounce'un Script API'si, kullanıcıların kendi modüllerini ve komutlarını yazmasını sağlar."
+      "description": "Unknown Nova'un Script API'si, kullanıcıların kendi modüllerini ve komutlarını yazmasını sağlar."
     }
   },
   "login": {
@@ -250,7 +250,7 @@
     },
     "terminate": "Sonlandır",
     "log": "Log",
-    "launch": "LiquidBounce'u başlat"
+    "launch": "Unknown Nova'u başlat"
   },
   "errorScreen": {
     "title": "Hata oluştu",
@@ -260,20 +260,20 @@
     "contactSupport": "Destekle iletişime geç"
   },
   "firstRun": {
-    "title": "LiquidBounce'a hoş geldiniz!",
-    "description": "İlk başlatmada veya LiquidBounce için yeni bir güncelleme olduğunda bir indirme penceresi açılır. Client için reklam geliri bu şekilde elde edilir. Reklam görmek istemiyorsanız LiquidBounce Premium satın alabilirsiniz. LiquidBounce'u kullanma ipuçları için hızlı başlangıç kılavuzuna da göz atabilirsiniz.",
+    "title": "Unknown Nova'a hoş geldiniz!",
+    "description": "İlk başlatmada veya Unknown Nova için yeni bir güncelleme olduğunda bir indirme penceresi açılır. Client için reklam geliri bu şekilde elde edilir. Reklam görmek istemiyorsanız Unknown Nova Premium satın alabilirsiniz. Unknown Nova'u kullanma ipuçları için hızlı başlangıç kılavuzuna da göz atabilirsiniz.",
     "quickStart": "Hızlı başlangıç kılavuzu"
   },
   "versionWarning": {
     "title": "Desteklenmeyen bir sürümü başlatmak üzeresiniz!",
-    "description": "Seçilen LiquidBounce sürümü artık resmî olarak desteklenmiyor. 1.7 ve sonraki tüm Minecraft sürümleriyle çalışan en yeni sürüme geçmenizi öneririz.",
+    "description": "Seçilen Unknown Nova sürümü artık resmî olarak desteklenmiyor. 1.7 ve sonraki tüm Minecraft sürümleriyle çalışan en yeni sürüme geçmenizi öneririz.",
     "switch": "En yeni sürüme geç",
     "launchAnyway": "Yine de başlat",
     "launchAnywayIn": "Yine de başlat ({seconds})"
   },
   "insecure": {
     "title": "Güvenlik uyarısı",
-    "message": "LiquidLauncher güvenli (HTTPS) API uç noktasına bağlanamadı, ancak güvenli olmayan (HTTP) bir uç noktaya bağlantı kurabildi.",
+    "message": "Nova Launcher güvenli (HTTPS) API uç noktasına bağlanamadı, ancak güvenli olmayan (HTTP) bir uç noktaya bağlantı kurabildi.",
     "risks": "Güvenlik riskleri:",
     "riskUnencrypted": "Bağlantınız şifrelenmemiştir ve ağınızdaki başkaları tarafından görülebilir",
     "riskIntercepted": "Gönderilen ve alınan veriler kötü niyetli kişilerce ele geçirilebilir veya değiştirilebilir",

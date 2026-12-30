@@ -4,6 +4,15 @@
 
 # Published beta: 0.2.0-beta.1
 
+## Arbeitsstand: neue ClickGUI und API164–170-Matrix
+
+Die alte ClickGUI-Seitenleiste ist durch einen neu aufgebauten schwebenden Workspace mit horizontalen Kategorien, responsivem Raster und eigenem Detailinspektor ersetzt. [ClickGUI-Details](CLICKGUI.md). Lokal:79.182 betroffene CoreContracts bestanden (Java25/ECJ; kein Spielnachweis). Keine neuen Modul-/Profilfelder durch diesen UI-Schritt.
+
+API26.3-Metadaten und explizite CI-Matrix sind auf164..170 erweitert. Vollständige neue API-/GUI-Spielabnahme **noch ausstehend**, nicht pauschal als kompatibel ausgegeben. [Versions-/Nachweisgrenzen](../FABRIC-API-COMPATIBILITY.md). Vorheriger Fog-Fix334727e/run52843820205 wurde auf beiden Zielen einschließlich nativer Launcher-Welten erfolgreich geprüft; das belegt nicht den neuen Arbeitsstand.
+
+Ein Spectre-Basiswechsel ist nicht begonnen: konkretes Repository/Quellarchiv und Lizenz müssen zuerst vorliegen. Vorhandene funktionierende Module werden nicht ungeprüft verworfen.
+
+
 **Three public prereleases are available:** exact Minecraft26.2 and26.3 clients,
 plus production launchers for Windows/Linux x86_64 and macOS Intel/ARM64.
 [Downloads, installation and limits](../BETA-RELEASE.md).

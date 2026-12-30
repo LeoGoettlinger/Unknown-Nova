@@ -4,6 +4,11 @@
 
 # LiquidLauncher-Basis und gezielte Wiederverwendung
 
+## Aktueller UI-Neuaufbau
+
+Die bisherige eigenständige Nova-Startoberfläche wurde entfernt. Der aktive Pfad ist wieder der echte ZIP-Einstieg `App → Window → MainScreen`, mit LiquidLaunchers LaunchArea/Instances, Header, Login, News-Karten, Settings und lokaler Logansicht. Nova ersetzt Client-/Build-/Dienstanbindung; keine alte App wird eingebettet. Erhalten bleiben geprüfte native Start- und Modverwaltungsabläufe. Herkunft und bewusste Abweichungen: [LIQUIDLAUNCHER-FORK.md](LIQUIDLAUNCHER-FORK.md). Neue Drei-OS-Abnahme noch ausstehend; frühere Belege unten gelten nur für ihre Revisionen.
+
+
 > **Vorrangige Änderung: unabhängiger Clientneustart.** Historische Client-/Spielbelege und Downloadanleitungen unten gelten nicht für die neue Basis. Noch 0 Donor-Module; alte Schema-1-Distributionen werden durch den aktuellen Launcher abgewiesen. Veröffentlichung eingefroren, öffentliche Altpreviews unverändert und keine empfohlene neue Installation. Der LiquidLauncher-basierte Launcher bleibt erhalten, ist aber nicht vollständig abgenommen. Aktueller Stand: [STATUS.md](STATUS.md) und [Clientstatus](../unknown-nova/STATUS.md).
 
 Unknown Nova basiert bereits auf dem mitgelieferten **LiquidLauncher**-Quellstand, nicht auf einem unabhängig neu geschriebenen Minecraft-Starter. Originalquellen, Copyright und GPL-Hinweise bleiben erhalten. Der aktive Einstieg ist `crates/launcher/src/nova.rs`, die aktive Oberfläche `ui/src/App.svelte`.

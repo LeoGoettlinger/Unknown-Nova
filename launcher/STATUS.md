@@ -4,6 +4,13 @@
 
 # Published beta: 0.2.0-beta.1
 
+## Arbeitsstand: echter LiquidLauncher-UI-Fork
+
+Die alte Nova-App-Oberfläche ist entfernt. Der ZIP-basierte `App → Window → MainScreen`-Pfad ist aktiv; ursprüngliche Start-/Instanz-/Login-/Settings-/Log-Komponenten wurden auf Nova verdrahtet. Kein eingebettetes NovaWorkspace, kein LiquidBounce-Client-/Premium-/Avatar-/Logdienst. Bestehende Mod-/Pack-Sicherheitslogik lebt ausschließlich als Client-Einstellung weiter. [Fork-Nachweis](LIQUIDLAUNCHER-FORK.md) · [Windows-Signierung: vorbereitet, nicht abgenommen](WINDOWS-SIGNING.md).
+
+Lokal:145 Node-Tests einschließlich40 client-kompilierter DOM-Abläufe bestanden; UI-Produktionsbuild und npm-Audit bestanden. Native Drei-OS-Abnahme dieses neuen Stands steht aus. Historische Beta unverändert; kein neuer Release.
+
+
 **Three public prereleases are available:** exact Minecraft26.2 and26.3 clients,
 plus production launchers for Windows/Linux x86_64 and macOS Intel/ARM64.
 [Downloads, installation and limits](../BETA-RELEASE.md).

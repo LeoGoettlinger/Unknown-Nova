@@ -1,11 +1,10 @@
 <script>
+    import {modalFocus} from "../../modal-focus.js";
     import { fly } from "svelte/transition";
     import VirtualList from "./VirtualList.svelte";
     import { createEventDispatcher } from "svelte";
-    import { confirm } from "@tauri-apps/plugin-dialog";
     import ToggleSetting from "../../settings/ToggleSetting.svelte";
     import TextSetting from "../../settings/TextSetting.svelte";
-    import ButtonSetting from "../../settings/ButtonSetting.svelte"
     import LogMessage from "./LogMessage.svelte";
     import { _ } from "svelte-i18n";
 
@@ -53,30 +52,9 @@
 
     const dispatch = createEventDispatcher();
 
-    async function handleUploadSetting(e) {
-        const log = messages.map(line => line.text).join("\n");
-
-        if (await confirm($_("log.uploadConfirm")) !== true) {
-            return;
-        }
-
-        const response = await fetch("https://logs.liquidbounce.net/api/1/log", {
-            body: new URLSearchParams({ content: log }),
-            method: "POST"
-        });
-
-        const responseData = await response.json().catch(() => ({ success: false, error: `HTTP ${response.status}` }));
-
-        if (!response.ok || !responseData.success) {
-            alert($_("log.uploadFailed", { values: { error: `${responseData.error}` } }));
-            return;
-        }
-
-        prompt($_("log.uploaded"), responseData.url);
-    }
 </script>
 
-<div class="log" transition:fly={{ y: -10, duration: 200 }}>
+<div class="log" role="dialog" aria-modal="true" aria-label="Startprotokoll" tabindex="-1" use:modalFocus={{blocked:false,close:()=>dispatch("hideClientLog")}}>
     <div class="header">
         <div class="title">{$_("log.title")}</div>
         <div class="filters">
@@ -106,11 +84,12 @@
 
     <div class="settings">
         <ToggleSetting title={$_("log.autoScroll")} disabled={false} bind:value={autoScroll} />
-        <ButtonSetting text={$_("log.upload")} color="#4677FF" small on:click={handleUploadSetting}></ButtonSetting>
+        <span class="privacy-note">Nur lokale Anzeige · kein Log-Upload</span>
     </div>
 </div>
 
 <style>
+    .privacy-note {font-size:11px;color:#bc9dd2;}
     .log {
         width: calc(100% - 150px);
         height: calc(100% - 150px);
@@ -118,7 +97,7 @@
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        background-color: rgba(0, 0, 0, 0.58);
+        background-color: rgba(22, 12, 31, 0.98);
         backdrop-filter: blur(10px);
         padding: 25px;
         border-radius: 6px;

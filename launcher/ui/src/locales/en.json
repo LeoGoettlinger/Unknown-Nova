@@ -24,7 +24,7 @@
   },
   "errors": {
     "options": "Failed to load launcher options",
-    "api": "Failed to establish connection with LiquidBounce API",
+    "api": "Failed to establish connection with Unknown Nova API",
     "system": "Looks like there is a configuration issue with your system.\n\n{error}"
   },
   "update": {
@@ -113,7 +113,7 @@
       "manageAccount": "Manage Account",
       "logout": "Logout",
       "description": "By going premium, you not only support the ongoing development of the client but also receive a cape and the ability to bypass ads on the launcher.",
-      "login": "Login with LiquidBounce Account",
+      "login": "Login with Unknown Nova Account",
       "loginFailed": "Failed to authenticate client account: {error}",
       "logoutFailed": "Failed to log out of client account: {error}"
     },
@@ -157,7 +157,7 @@
     "downloads": "{count, plural, one {# download} other {# downloads}}",
     "notFor": "Not for {version}",
     "offline": "Unable to check the marketplace: {error}",
-    "restart": "Restart LiquidBounce to apply {count, plural, one {# change} other {# changes}}.",
+    "restart": "Restart Unknown Nova to apply {count, plural, one {# change} other {# changes}}.",
     "removeQuestion": "Remove {name}? {names} {count, plural, one {stops} other {stop}} working without it.",
     "screenshots": "Screenshots",
     "versions": "Versions",
@@ -184,7 +184,7 @@
   "facts": {
     "blatantOrCloset": {
       "title": "Blatant or Closet Cheating - You Decide!",
-      "description": "LiquidBounce comes with many built-in blatant and closet cheats, making it the perfect all-in-one client."
+      "description": "Unknown Nova comes with many built-in blatant and closet cheats, making it the perfect all-in-one client."
     },
     "multiVersion": {
       "title": "Multi-Version Support",
@@ -192,27 +192,27 @@
     },
     "multiServer": {
       "title": "Multi-Server Support",
-      "description": "LiquidBounce provides features and bypasses for many different servers."
+      "description": "Unknown Nova provides features and bypasses for many different servers."
     },
     "autoConfig": {
       "title": "Auto Config System",
-      "description": "LiquidBounce's Auto Config System will automatically apply the best settings for you when joining a well-known server."
+      "description": "Unknown Nova's Auto Config System will automatically apply the best settings for you when joining a well-known server."
     },
     "customizable": {
       "title": "Customizable",
-      "description": "LiquidBounce's UI is fully customizable. You can change out the entire UI to your liking."
+      "description": "Unknown Nova's UI is fully customizable. You can change out the entire UI to your liking."
     },
     "downloads": {
       "title": "{count, number} Total Downloads",
-      "description": "LiquidBounce is one of the most popular hacked clients of all time."
+      "description": "Unknown Nova is one of the most popular hacked clients of all time."
     },
     "openSource": {
       "title": "Free & Open Source",
-      "description": "LiquidBounce's source code is publicly available."
+      "description": "Unknown Nova's source code is publicly available."
     },
     "scriptApi": {
       "title": "ScriptAPI",
-      "description": "LiquidBounce's Script API allows users to write their own modules and commands."
+      "description": "Unknown Nova's Script API allows users to write their own modules and commands."
     }
   },
   "login": {
@@ -250,7 +250,7 @@
     },
     "terminate": "Terminate",
     "log": "Log",
-    "launch": "Launch LiquidBounce"
+    "launch": "Launch Unknown Nova"
   },
   "errorScreen": {
     "title": "Error Occurred",
@@ -260,20 +260,20 @@
     "contactSupport": "Contact Support"
   },
   "firstRun": {
-    "title": "Welcome to LiquidBounce!",
-    "description": "During the first launch or when a new update of LiquidBounce is available, a download window will show up. This is our way of generating advertising revenue for the client. If you do not want to see advertisements, you can purchase LiquidBounce Premium. You might also want to check out the quick start guide for tips on how to use LiquidBounce.",
+    "title": "Welcome to Unknown Nova!",
+    "description": "During the first launch or when a new update of Unknown Nova is available, a download window will show up. This is our way of generating advertising revenue for the client. If you do not want to see advertisements, you can purchase Unknown Nova Premium. You might also want to check out the quick start guide for tips on how to use Unknown Nova.",
     "quickStart": "Quick Start Guide"
   },
   "versionWarning": {
     "title": "You are about to launch an unsupported version!",
-    "description": "The selected version of LiquidBounce is no longer officially supported. We recommend switching to the newest version, which works with all Minecraft versions from 1.7 onward.",
+    "description": "The selected version of Unknown Nova is no longer officially supported. We recommend switching to the newest version, which works with all Minecraft versions from 1.7 onward.",
     "switch": "Switch to the newest version",
     "launchAnyway": "Launch anyway",
     "launchAnywayIn": "Launch anyway ({seconds})"
   },
   "insecure": {
     "title": "Security Warning",
-    "message": "LiquidLauncher is unable to connect to the secure (HTTPS) API endpoint, but was able to establish a connection to a non-secure (HTTP) endpoint.",
+    "message": "Nova Launcher is unable to connect to the secure (HTTPS) API endpoint, but was able to establish a connection to a non-secure (HTTP) endpoint.",
     "risks": "Security Risks:",
     "riskUnencrypted": "Your connection is not encrypted and may be visible to others on your network",
     "riskIntercepted": "Data sent and received could be intercepted or modified by malicious actors",
