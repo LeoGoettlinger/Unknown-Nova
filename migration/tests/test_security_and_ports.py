@@ -1,0 +1,118 @@
+"""Wiring/provenance boundaries. Behavioral security fixtures run as actual Java in Gradle securityChecks."""
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+JAVA = ROOT/'unknown-nova/Spectre-26.2/src/main/java/net/spectre/client'
+
+
+class SecurityAndPortContracts(unittest.TestCase):
+    def test_credentials_reach_only_the_allowlisted_production_codec(self):
+        for source,kind in [('account/Accounts.java','account'),('proxy/Proxies.java','proxy')]:
+            code=(JAVA/source).read_text()
+            save=code[code.index('   private void save()'):]
+            self.assertIn('CredentialMetadata.'+kind+'(',save)
+            self.assertIn('LocalFiles.write(',save)
+            for secret in ['token','password','username']:
+                self.assertNotIn('addProperty("'+secret+'"',save)
+            self.assertIn('version != CONFIG_VERSION',code)
+            self.assertIn('CONFIG_VERSION = 2',code)
+            self.assertIn('LocalFiles.read(',code)
+            self.assertNotIn('setAside(',code)  # Do not rename/erase a user's legacy credential file.
+        self.assertIn('PrivacyPolicy.persistAccount(type.name()', (JAVA/'account/Accounts.java').read_text())
+        self.assertIn('!entry.has("username") && !entry.has("password")', (JAVA/'proxy/Proxies.java').read_text())
+
+    def test_old_spectre_writable_roots_are_not_used_or_auto_imported(self):
+        for path in JAVA.rglob('*.java'):
+            code=path.read_text()
+            self.assertNotRegex(code,r'getConfigDir\(\)\.resolve\("spectre(?:/|"\))',str(path))
+            self.assertNotIn('getGameDir().resolve("spectre/',code,str(path))
+        self.assertIn('"unknown-nova"',(JAVA/'security/NovaPaths.java').read_text())
+        self.assertIn('PrivacyPolicy.PROXY_NOTICE',(JAVA/'gui/mainmenu/ConnectionsPanel.java').read_text())
+        self.assertIn('PrivacyPolicy.ACCOUNT_NOTICE',(JAVA/'account/Accounts.java').read_text())
+
+    def test_sensitive_optional_services_are_opt_in_before_their_initializers(self):
+        addon=(JAVA/'addon/AddonManager.java').read_text()
+        self.assertLess(addon.index('PrivacyPolicy.allowAddons()'),addon.index('List<SpectreAddon> loaded = create()'))
+        browser=(JAVA/'media/MediaRuntime.java').read_text()
+        self.assertLess(browser.index('PrivacyPolicy.allowBrowser()'),browser.index('new CefAppBuilder()'))
+        self.assertIn('new BooleanSetting("Lyrics Online", false)',(JAVA/'module/impl/client/SpotifyHudModule.java').read_text())
+        self.assertIn('private volatile boolean online = false',(JAVA/'util/spotify/LyricsService.java').read_text())
+
+    def test_auth_body_and_destinations_are_restricted_and_errors_do_not_echo_provider_text(self):
+        http=(JAVA/'account/AuthHttp.java').read_text()
+        self.assertIn('followRedirects(Redirect.NEVER)',http)
+        self.assertIn('new net.spectre.client.security.LimitedBody',http)
+        self.assertNotIn('BodyHandlers.ofString',http)
+        self.assertIn('AuthEndpoints.request(url)',http)
+        microsoft=(JAVA/'account/MicrosoftLogin.java').read_text()
+        self.assertIn('AuthEndpoints.devicePage(uri)',microsoft)
+        self.assertIn('AuthEndpoints.userCode(userCode)',microsoft)
+        self.assertNotIn('reply.text("error_description")',microsoft)
+        self.assertNotIn('reply.text("errorMessage")',microsoft)
+        self.assertIn('MsaToken[redacted]',microsoft)
+        self.assertIn('Credentials[redacted]',(JAVA/'account/Credentials.java').read_text())
+
+    def test_every_mcef_source_is_pinned_hardened_and_retains_license(self):
+        vendor=ROOT/'unknown-nova/ports/vendor'
+        record=json.loads((vendor/'SOURCE.json').read_text())
+        self.assertEqual(set(record['sources']),{'26.2','26.3','26.4.1'})
+        for target,entry in record['sources'].items():
+            self.assertRegex(entry['revision'],r'^[a-f0-9]{40}$')
+            base=vendor/('mcef-'+target)
+            self.assertTrue((base/'LICENSE').is_file())
+            self.assertGreaterEqual(len(entry['files']),10)
+            for name,digest in entry['adapted_files'].items():
+                self.assertEqual(hashlib.sha256((base/name).read_bytes()).hexdigest(),digest)
+            impl=(base/'src/main/java/net/dimaskama/mcef/impl/MCEFApiImpl.java').read_text()
+            self.assertNotIn('--disable-web-security',impl)
+            self.assertIn('Boolean.getBoolean("unknownnova.allowBrowser")',impl)
+            self.assertIn('resolve("unknown-nova")',(base/'src/main/java/net/dimaskama/mcef/impl/MCEFModern.java').read_text())
+        baseline=(ROOT/'unknown-nova/Spectre-26.2/build.gradle').read_text()
+        self.assertIn("include(project(':MCEF-26.2'))",baseline)
+        self.assertNotIn('include(\'net.dimaskama:mcef-modern:',baseline)
+        self.assertIn("'securityChecks', 'credentialMetadataChecks'",baseline)
+
+    def test_newer_target_ports_require_explicit_experimental_flag_not_silent_fallback(self):
+        path=ROOT/'unknown-nova/tools/build-target.py'
+        spec=importlib.util.spec_from_file_location('build_target_security',path)
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        self.assertEqual(module.project_for('26.2'),'Spectre-26.2')
+        for target in ['26.3','26.4.1']:
+            with self.assertRaises(ValueError):module.project_for(target)
+            self.assertEqual(module.project_for(target,experimental=True),'Spectre-'+target)
+            result=subprocess.run([sys.executable,str(path),'--target',target,'--experimental','--plan'],capture_output=True,text=True)
+            self.assertEqual(result.returncode,0)
+            plan=json.loads(result.stdout);self.assertTrue(plan['experimental']);self.assertFalse(plan['executed'])
+            self.assertEqual(plan['build_root'],'ports')
+            self.assertEqual(plan['command'][-1],':Spectre-'+target+':build')
+        with self.assertRaises(ValueError):module.project_for('../26.2',experimental=True)
+
+    def test_target_specific_source_builds_do_not_embed_foreign_target_browser_jars(self):
+        for target,api in [('26.3','0.170.0+26.3'),('26.4.1','0.170.1+26.4.1')]:
+            path=ROOT/'unknown-nova/ports'/('Spectre-'+target)/'build.gradle'
+            self.assertIn("minecraftTarget = '"+target+"'",path.read_text())
+            self.assertIn("fabricApiTarget = '"+api+"'",path.read_text())
+        spectre=(ROOT/'unknown-nova/ports/spectre-candidate.gradle').read_text()
+        self.assertIn('minecraft "com.mojang:minecraft:${minecraftTarget}"',spectre)
+        self.assertIn('include(project(":MCEF-${minecraftTarget}"))',spectre)
+        self.assertIn('json.depends.minecraft = "=${minecraftTarget}"',spectre)
+        mcef=(ROOT/'unknown-nova/ports/mcef-candidate.gradle').read_text()
+        self.assertIn('json.depends.minecraft = "=${minecraftTarget}"',mcef)
+        self.assertNotIn('maven-publish',mcef)
+        config=json.loads((ROOT/'unknown-nova/nova-targets.json').read_text())
+        self.assertFalse(config['release_accepted'])
+        for target in ['26.3','26.4.1']:self.assertEqual(config['targets'][target]['state'],'port-in-progress')
+
+    def test_build_diagnostic_helper_preserves_nonzero_exit_status(self):
+        with tempfile.TemporaryDirectory() as temp:
+            result=subprocess.run([sys.executable,str(ROOT/'unknown-nova/tools/run-build-check.py'),'--log',str(Path(temp)/'fixture.log'),'--',sys.executable,'-c','print("fixture error: % marker"); raise SystemExit(7)'],capture_output=True,text=True)
+            self.assertEqual(result.returncode,7)
+            self.assertIn('::error::',result.stdout);self.assertIn('%25 marker',result.stdout)

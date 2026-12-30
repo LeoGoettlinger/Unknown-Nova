@@ -1,0 +1,119 @@
+{
+  "repository": "https://github.com/DimasKama/mcef-modern",
+  "license": "LGPL-2.1",
+  "purpose": "Compile source separately for each experimental Minecraft target; no foreign-target prebuilt MCEF jar.",
+  "sources": {
+    "26.3": {
+      "revision": "2834ec295d32df6ef2b2fc55318bfd458cd84c5d",
+      "upstream_minecraft": "26.3",
+      "archive_sha256": "dc0a8f9244c25320a2fed141cba256c7f55f3855581d2fd556c9bc719a0a9a69",
+      "files": {
+        "LICENSE": "814cf1a7e79dc6a3eda3d197fa7ded36c3b733917ed5da1e8cc135eb24f3ac09",
+        "src/main/java/net/dimaskama/mcef/api/MCEFApi.java": "a43519a7a6f5c9cc771c9de418d899359a0093ffa530f31993b4489a88e11cb2",
+        "src/main/java/net/dimaskama/mcef/api/MCEFBrowser.java": "6c7272e4d8892fe0aad8092eda95ce98a05d15b647140a05b5c7449d86d7e77c",
+        "src/main/java/net/dimaskama/mcef/impl/ExtraCursorTypes.java": "0a8be58954b12162b2bf5a8c38fb1ce6186bc65d62c53c4b52753109cdfea525",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFApiImpl.java": "f1c91cb6784326a37d60d31c8de0db34109c5d91ef87388090065f215ab7c65c",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFBrowserImpl.java": "bc16d6c9b125cfe2f5a9b35f28698d4f9da5fdee7e55a2f6db9ae7317eb694cd",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFModern.java": "786deeb509a468a1fe9788743d0d84c31a1c002aff92bd7d91a6414dde0146bd",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFModernPreLaunch.java": "a05d4cf5d27bb529016a6164857d982fedf2f13fbc008005ab415106e5382c03",
+        "src/main/java/net/dimaskama/mcef/impl/MainThreadAwareWaiter.java": "30bfbfc708f11c0d55741822e3cbaefbaef75a1fa58223d3c491736c108e0c8a",
+        "src/main/java/org/cef/browser/CustomCefBrowserOsr.java": "21bae27e56a3d4f1967760da99dca70715d973352e2b1b27234e1e5dc1da47fc",
+        "src/main/resources/assets/mcef-modern/icon.png": "7e005030b111445f1417e9b88c6f5b49b352cde46f488680b80c096212e13d45",
+        "src/main/resources/fabric.mod.json": "2b9d66a8830ee743c1e53052e24845086c709e69ae0a67dcbf4df84f92d6ece0"
+      },
+      "adapted_files": {
+        "LICENSE": "814cf1a7e79dc6a3eda3d197fa7ded36c3b733917ed5da1e8cc135eb24f3ac09",
+        "src/main/java/net/dimaskama/mcef/api/MCEFApi.java": "a43519a7a6f5c9cc771c9de418d899359a0093ffa530f31993b4489a88e11cb2",
+        "src/main/java/net/dimaskama/mcef/api/MCEFBrowser.java": "6c7272e4d8892fe0aad8092eda95ce98a05d15b647140a05b5c7449d86d7e77c",
+        "src/main/java/net/dimaskama/mcef/impl/ExtraCursorTypes.java": "0a8be58954b12162b2bf5a8c38fb1ce6186bc65d62c53c4b52753109cdfea525",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFApiImpl.java": "76f36a2bff9cd8793ba93e3568ee4a15a0d80eacba4b662d0b6574a986f228f4",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFBrowserImpl.java": "bc16d6c9b125cfe2f5a9b35f28698d4f9da5fdee7e55a2f6db9ae7317eb694cd",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFModern.java": "7c4951fa93df049b9d50fcb16c20c31423240e90055d06e213be16d4ce9f4861",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFModernPreLaunch.java": "8ea60203631aae8901a781dd645f1aac5c43d46ce39ea9b6d062bcb0290162c7",
+        "src/main/java/net/dimaskama/mcef/impl/MainThreadAwareWaiter.java": "30bfbfc708f11c0d55741822e3cbaefbaef75a1fa58223d3c491736c108e0c8a",
+        "src/main/java/org/cef/browser/CustomCefBrowserOsr.java": "21bae27e56a3d4f1967760da99dca70715d973352e2b1b27234e1e5dc1da47fc",
+        "src/main/resources/assets/mcef-modern/icon.png": "7e005030b111445f1417e9b88c6f5b49b352cde46f488680b80c096212e13d45",
+        "src/main/resources/fabric.mod.json": "2b9d66a8830ee743c1e53052e24845086c709e69ae0a67dcbf4df84f92d6ece0"
+      },
+      "adaptations": [
+        "Own Nova data directory",
+        "Explicit browser opt-in before library init/prelaunch",
+        "Removed unsafe web-security/autoplay/DRM argument overrides"
+      ]
+    },
+    "26.4.1": {
+      "revision": "1158c0885ca39740a45870c786862ffcf783787c",
+      "upstream_minecraft": "26.4",
+      "archive_sha256": "5d746b23ac0be3cc73131fcc0e0f6489f8ea9f065d98010ff2039a3c559175f0",
+      "files": {
+        "LICENSE": "814cf1a7e79dc6a3eda3d197fa7ded36c3b733917ed5da1e8cc135eb24f3ac09",
+        "src/main/java/net/dimaskama/mcef/api/MCEFApi.java": "a43519a7a6f5c9cc771c9de418d899359a0093ffa530f31993b4489a88e11cb2",
+        "src/main/java/net/dimaskama/mcef/api/MCEFBrowser.java": "6c7272e4d8892fe0aad8092eda95ce98a05d15b647140a05b5c7449d86d7e77c",
+        "src/main/java/net/dimaskama/mcef/impl/ExtraCursorTypes.java": "0a8be58954b12162b2bf5a8c38fb1ce6186bc65d62c53c4b52753109cdfea525",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFApiImpl.java": "f1c91cb6784326a37d60d31c8de0db34109c5d91ef87388090065f215ab7c65c",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFBrowserImpl.java": "bc16d6c9b125cfe2f5a9b35f28698d4f9da5fdee7e55a2f6db9ae7317eb694cd",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFModern.java": "786deeb509a468a1fe9788743d0d84c31a1c002aff92bd7d91a6414dde0146bd",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFModernPreLaunch.java": "a05d4cf5d27bb529016a6164857d982fedf2f13fbc008005ab415106e5382c03",
+        "src/main/java/net/dimaskama/mcef/impl/MainThreadAwareWaiter.java": "30bfbfc708f11c0d55741822e3cbaefbaef75a1fa58223d3c491736c108e0c8a",
+        "src/main/java/org/cef/browser/CustomCefBrowserOsr.java": "21bae27e56a3d4f1967760da99dca70715d973352e2b1b27234e1e5dc1da47fc",
+        "src/main/resources/assets/mcef-modern/icon.png": "7e005030b111445f1417e9b88c6f5b49b352cde46f488680b80c096212e13d45",
+        "src/main/resources/fabric.mod.json": "2b9d66a8830ee743c1e53052e24845086c709e69ae0a67dcbf4df84f92d6ece0"
+      },
+      "adapted_files": {
+        "LICENSE": "814cf1a7e79dc6a3eda3d197fa7ded36c3b733917ed5da1e8cc135eb24f3ac09",
+        "src/main/java/net/dimaskama/mcef/api/MCEFApi.java": "a43519a7a6f5c9cc771c9de418d899359a0093ffa530f31993b4489a88e11cb2",
+        "src/main/java/net/dimaskama/mcef/api/MCEFBrowser.java": "6c7272e4d8892fe0aad8092eda95ce98a05d15b647140a05b5c7449d86d7e77c",
+        "src/main/java/net/dimaskama/mcef/impl/ExtraCursorTypes.java": "0a8be58954b12162b2bf5a8c38fb1ce6186bc65d62c53c4b52753109cdfea525",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFApiImpl.java": "76f36a2bff9cd8793ba93e3568ee4a15a0d80eacba4b662d0b6574a986f228f4",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFBrowserImpl.java": "bc16d6c9b125cfe2f5a9b35f28698d4f9da5fdee7e55a2f6db9ae7317eb694cd",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFModern.java": "446acd6b223855718306eb51181e5da4e112c94bfa711efe72755d70d06487d0",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFModernPreLaunch.java": "8ea60203631aae8901a781dd645f1aac5c43d46ce39ea9b6d062bcb0290162c7",
+        "src/main/java/net/dimaskama/mcef/impl/MainThreadAwareWaiter.java": "30bfbfc708f11c0d55741822e3cbaefbaef75a1fa58223d3c491736c108e0c8a",
+        "src/main/java/org/cef/browser/CustomCefBrowserOsr.java": "21bae27e56a3d4f1967760da99dca70715d973352e2b1b27234e1e5dc1da47fc",
+        "src/main/resources/assets/mcef-modern/icon.png": "7e005030b111445f1417e9b88c6f5b49b352cde46f488680b80c096212e13d45",
+        "src/main/resources/fabric.mod.json": "2b9d66a8830ee743c1e53052e24845086c709e69ae0a67dcbf4df84f92d6ece0"
+      },
+      "adaptations": [
+        "Own Nova data directory",
+        "Explicit browser opt-in before library init/prelaunch",
+        "Removed unsafe web-security/autoplay/DRM argument overrides"
+      ]
+    },
+    "26.2": {
+      "revision": "df61843bfee919c218192335906cc15aff2a9f7d",
+      "upstream_minecraft": "26.2",
+      "archive_sha256": "0006737dc9c01ca90399ff4b137a5b58917975c82a7473d189bd632178e04a2e",
+      "files": {
+        "LICENSE": "814cf1a7e79dc6a3eda3d197fa7ded36c3b733917ed5da1e8cc135eb24f3ac09",
+        "src/main/java/net/dimaskama/mcef/api/MCEFApi.java": "dcac6b7df3fb11a49a7b8eaf4620df5fa2c3c8aec1a061b29d151d5160ed8df0",
+        "src/main/java/net/dimaskama/mcef/api/MCEFBrowser.java": "0893f5aff87bcaf4034b16078e06749214a6df8966a6bdf3c965a66179916b95",
+        "src/main/java/net/dimaskama/mcef/impl/ExtraCursorTypes.java": "497a72ebbd79b82d1d20e795cd08f876b7455f0f1fa48e23caeba716cb9fe63b",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFApiImpl.java": "f1c91cb6784326a37d60d31c8de0db34109c5d91ef87388090065f215ab7c65c",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFBrowserImpl.java": "6feaae08a5bdbb29b98fd60cb1f69274ffa79b4017ecdcb802701d613ff6f472",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFModern.java": "2298adfa894a461b239bf0b37ebbc08b527645263d5c5bc2a47a32f7fd5f0a1b",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFModernPreLaunch.java": "a05d4cf5d27bb529016a6164857d982fedf2f13fbc008005ab415106e5382c03",
+        "src/main/java/org/cef/browser/CustomCefBrowserOsr.java": "21bae27e56a3d4f1967760da99dca70715d973352e2b1b27234e1e5dc1da47fc",
+        "src/main/resources/assets/mcef-modern/icon.png": "7e005030b111445f1417e9b88c6f5b49b352cde46f488680b80c096212e13d45",
+        "src/main/resources/fabric.mod.json": "2b9d66a8830ee743c1e53052e24845086c709e69ae0a67dcbf4df84f92d6ece0"
+      },
+      "adapted_files": {
+        "LICENSE": "814cf1a7e79dc6a3eda3d197fa7ded36c3b733917ed5da1e8cc135eb24f3ac09",
+        "src/main/java/net/dimaskama/mcef/api/MCEFApi.java": "dcac6b7df3fb11a49a7b8eaf4620df5fa2c3c8aec1a061b29d151d5160ed8df0",
+        "src/main/java/net/dimaskama/mcef/api/MCEFBrowser.java": "0893f5aff87bcaf4034b16078e06749214a6df8966a6bdf3c965a66179916b95",
+        "src/main/java/net/dimaskama/mcef/impl/ExtraCursorTypes.java": "497a72ebbd79b82d1d20e795cd08f876b7455f0f1fa48e23caeba716cb9fe63b",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFApiImpl.java": "76f36a2bff9cd8793ba93e3568ee4a15a0d80eacba4b662d0b6574a986f228f4",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFBrowserImpl.java": "6feaae08a5bdbb29b98fd60cb1f69274ffa79b4017ecdcb802701d613ff6f472",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFModern.java": "616a3a2b586a704228bf0d014a09ef14cd2ff2d1b947b91b03f757cd57937152",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFModernPreLaunch.java": "8ea60203631aae8901a781dd645f1aac5c43d46ce39ea9b6d062bcb0290162c7",
+        "src/main/java/org/cef/browser/CustomCefBrowserOsr.java": "21bae27e56a3d4f1967760da99dca70715d973352e2b1b27234e1e5dc1da47fc",
+        "src/main/resources/assets/mcef-modern/icon.png": "7e005030b111445f1417e9b88c6f5b49b352cde46f488680b80c096212e13d45",
+        "src/main/resources/fabric.mod.json": "2b9d66a8830ee743c1e53052e24845086c709e69ae0a67dcbf4df84f92d6ece0"
+      },
+      "adaptations": [
+        "Own Nova data directory",
+        "Explicit browser opt-in before library init/prelaunch",
+        "Removed unsafe web-security/autoplay/DRM argument overrides"
+      ]
+    }
+  }
+}

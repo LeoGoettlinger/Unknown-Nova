@@ -1,0 +1,41 @@
+name: Nova unaccepted 26.3 and 26.4.1 source ports
+on:
+  push:
+    paths: ['unknown-nova/**', 'migration/**', '.github/workflows/source-ports.yml']
+  pull_request:
+    paths: ['unknown-nova/**', 'migration/**', '.github/workflows/source-ports.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nova-source-ports-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compile-candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ['26.3', '26.4.1']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.0'
+      - name: Compile real foundation and source-built browser against exact game target (not supported yet)
+        run: python3 unknown-nova/tools/run-build-check.py --log port-check.log -- python3 unknown-nova/tools/build-target.py --target '${{ matrix.target }}' --experimental
+      - name: Diagnostic log only, never publish unaccepted candidate JARs
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: source-port-diagnostics-${{ matrix.target }}-NOT-A-RELEASE
+          path: port-check.log
+          if-no-files-found: error
+      - name: Acceptance boundary
+        if: always()
+        run: echo 'A compile attempt does not accept RenderPearl/SDL, mixin, GUI, game, browser-native or account behavior. No release. Failed jobs remain failures.' >> "$GITHUB_STEP_SUMMARY"

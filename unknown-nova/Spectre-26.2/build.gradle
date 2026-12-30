@@ -17,7 +17,7 @@ dependencies {
     }
     implementation include('io.netty:netty-codec-socks:4.2.15.Final')
     implementation include('io.netty:netty-handler-proxy:4.2.15.Final')
-    implementation include('net.dimaskama:mcef-modern:0.3.3+mc26.2.jcef146.0.10')
+    implementation include(project(':MCEF-26.2'))
     implementation 'me.friwi:jcef-api:jcef-d3de827+cef-146.0.10+g8219561+chromium-146.0.7680.179'
     implementation 'me.friwi:jcefmaven:146.0.10'
 }
@@ -88,3 +88,21 @@ tasks.register('atlasGpuChecks', JavaExec) {
     mainClass = 'net.spectre.client.map.AtlasGpuChecks'
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
 }
+
+// Nova security regressions use synthetic files and HTTP-body fixtures only, never real credentials.
+tasks.register('compileSecurityChecks', JavaCompile) {
+    source fileTree('src/securityTest/java')
+    classpath = sourceSets.main.output + sourceSets.main.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('security-checks')
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+    options.release = 25
+}
+['securityChecks': 'SecurityChecks', 'credentialMetadataChecks': 'CredentialMetadataChecks'].each { taskName, checkClass ->
+    tasks.register(taskName, JavaExec) {
+        dependsOn 'compileSecurityChecks'
+        classpath = files(layout.buildDirectory.dir('security-checks')) + sourceSets.main.output + configurations.runtimeClasspath
+        mainClass = 'net.spectre.client.security.' + checkClass
+        javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+    }
+}
+tasks.named('check') { dependsOn 'securityChecks', 'credentialMetadataChecks' }

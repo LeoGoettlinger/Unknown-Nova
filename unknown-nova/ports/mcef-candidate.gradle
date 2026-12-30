@@ -1,0 +1,32 @@
+// LGPL source adaptation, pinned and inventoried in vendor/SOURCE.json. No publication configuration.
+version = "${minecraftTarget == '26.2' ? '0.3.3' : '0.3.4'}-nova-source+mc${minecraftTarget}.jcef146.0.10"
+group = 'net.dimaskama'
+base { archivesName = "mcef-modern-nova-source-${minecraftTarget}" }
+repositories { mavenCentral() }
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraftTarget}"
+    implementation "net.fabricmc:fabric-loader:${minecraftTarget == '26.2' ? '0.19.3' : '0.20.1'}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabricApiTarget}"
+    include(implementation('me.friwi:jcef-api:jcef-d3de827+cef-146.0.10+g8219561+chromium-146.0.7680.179'))
+    include(implementation('me.friwi:jcefmaven:146.0.10'))
+}
+def sourceRoot = project.hasProperty("mcefSourceDirectory") ? mcefSourceDirectory : file("../vendor/mcef-${minecraftTarget}")
+sourceSets.main.java.srcDirs = [new File(sourceRoot, 'src/main/java')]
+sourceSets.main.resources.srcDirs = [new File(sourceRoot, 'src/main/resources')]
+processResources {
+    inputs.property('version', project.version.toString())
+    inputs.property('minecraft_version', minecraftTarget)
+    inputs.property('fabric_version', fabricApiTarget)
+    filesMatching('fabric.mod.json') {
+        expand(version: project.version.toString(), minecraft_version: minecraftTarget, fabric_version: fabricApiTarget)
+    }
+    doLast {
+        def metadata = destinationDir.toPath().resolve('fabric.mod.json').toFile()
+        def json = new groovy.json.JsonSlurper().parse(metadata)
+        json.depends.minecraft = "=${minecraftTarget}"
+        metadata.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json))
+    }
+}
+tasks.withType(JavaCompile).configureEach { options.release = 25; options.encoding = 'UTF-8' }
+java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
+jar { from(new File(sourceRoot, 'LICENSE')) { rename { 'LICENSE_mcef-modern' } } }

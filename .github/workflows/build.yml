@@ -41,7 +41,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verify source provenance, complete backup and unchanged Spectre GUI (not runtime acceptance)
+      - name: Verify source provenance, complete backup and preserved Spectre GUI layout and privacy exceptions (not runtime acceptance)
         run: python3 -m unittest discover -s migration/tests -v
       - name: Affected CI policy and publication-lock contracts
         if: needs.impact.outputs.policy == 'true'
@@ -51,7 +51,7 @@ jobs:
       - name: Report requested target status without claiming pending ports passed
         run: |
           cat unknown-nova/nova-targets.json
-          echo '26.3 and 26.4.1 remain required source ports; this baseline job does not accept them.' >> "$GITHUB_STEP_SUMMARY"
+          echo '26.3 and 26.4.1 remain unaccepted experimental source ports; their separate compile workflow is not runtime acceptance.' >> "$GITHUB_STEP_SUMMARY"
   spectre-baseline:
     needs: [impact, source]
     if: needs.impact.outputs.mod == 'true'
@@ -67,13 +67,15 @@ jobs:
         with:
           gradle-version: '9.5.1'
       - name: Compile the actual uploaded 26.2 foundation, no relabeled newer target
-        run: python3 unknown-nova/tools/build-target.py --target 26.2
+        run: python3 unknown-nova/tools/run-build-check.py --log unknown-nova/build-26.2.log -- python3 unknown-nova/tools/build-target.py --target 26.2
       - name: Upstream atlas CPU contracts (not native GUI/game acceptance)
         working-directory: unknown-nova
-        run: gradle --no-daemon :Spectre-26.2:atlasChecks
+        run: python3 tools/run-build-check.py --log security-and-atlas.log -- gradle --no-daemon :Spectre-26.2:atlasChecks :Spectre-26.2:securityChecks :Spectre-26.2:credentialMetadataChecks
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: spectre-migration-build-diagnostics-NOT-A-RELEASE
-          path: unknown-nova/**/build/reports/**
+          path: |
+            unknown-nova/**/build/reports/**
+            unknown-nova/*.log
           if-no-files-found: warn

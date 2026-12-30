@@ -54,7 +54,10 @@ final class MicrosoftLogin {
       String expiresIn = reply.text("expires_in");
       if (reply.ok() && deviceCode != null && userCode != null && uri != null && interval != null && expiresIn != null) {
          return new MicrosoftLogin.DeviceCode(
-            deviceCode, userCode, uri, Long.parseLong(interval) * 1000L, System.currentTimeMillis() + Long.parseLong(expiresIn) * 1000L
+            deviceCode, net.spectre.client.security.AuthEndpoints.userCode(userCode),
+            net.spectre.client.security.AuthEndpoints.devicePage(uri),
+            net.spectre.client.security.AuthEndpoints.boundedSeconds(interval, 1, 60) * 1000L,
+            System.currentTimeMillis() + net.spectre.client.security.AuthEndpoints.boundedSeconds(expiresIn, 1, 1800) * 1000L
          );
       } else {
          throw new AccountException("Microsoft sign-in couldn't start: " + liveError(reply));
@@ -250,18 +253,12 @@ final class MicrosoftLogin {
    }
 
    private static String liveError(AuthHttp.Reply reply) {
-      String description = reply.text("error_description");
-      if (description != null) {
-         return description;
-      } else {
-         String error = reply.text("error");
-         return error != null ? error : "HTTP " + reply.status();
-      }
+      // Free-form provider error text can contain echoed credentials. Never display/log it.
+      return "HTTP " + reply.status();
    }
 
    private static String servicesError(AuthHttp.Reply reply) {
-      String message = reply.text("errorMessage");
-      return message != null ? message : "HTTP " + reply.status();
+      return "HTTP " + reply.status();
    }
 
    private static AccountException xboxError(AuthHttp.Reply reply) {
@@ -277,7 +274,7 @@ final class MicrosoftLogin {
          try {
             xerr = Long.parseLong(code);
          } catch (NumberFormatException var5) {
-            return new AccountException("Xbox Live sign-in failed (" + code + ")");
+            return new AccountException("Xbox Live sign-in failed (HTTP " + reply.status() + ")");
          }
          return new AccountException(switch ((int)xerr) {
             case -2146051069 -> "This account is banned from Xbox Live";
@@ -293,6 +290,7 @@ final class MicrosoftLogin {
 
    @Environment(EnvType.CLIENT)
    record DeviceCode(String deviceCode, String userCode, String verificationUri, long intervalMs, long expiresAtMs) {
+      @Override public String toString() { return "DeviceCode[redacted]"; }
       String directUri() {
          return this.verificationUri + "?otc=" + this.userCode;
       }
@@ -300,5 +298,6 @@ final class MicrosoftLogin {
 
    @Environment(EnvType.CLIENT)
    record MsaToken(String accessToken, String refreshToken) {
+      @Override public String toString() { return "MsaToken[redacted]"; }
    }
 }

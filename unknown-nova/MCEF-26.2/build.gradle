@@ -1,0 +1,5 @@
+plugins { id 'net.fabricmc.fabric-loom' version '1.17.21' }
+ext.minecraftTarget = '26.2'
+ext.fabricApiTarget = '0.155.2+26.2'
+ext.mcefSourceDirectory = file('../ports/vendor/mcef-26.2')
+apply from: '../ports/mcef-candidate.gradle'

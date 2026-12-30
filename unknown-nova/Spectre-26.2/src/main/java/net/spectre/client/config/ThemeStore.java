@@ -109,7 +109,7 @@ public final class ThemeStore {
    }
 
    public static Path backgroundsDir() {
-      return FabricLoader.getInstance().getConfigDir().resolve("spectre").resolve("backgrounds");
+      return net.spectre.client.security.NovaPaths.config("backgrounds");
    }
 
    public String exportString() {
@@ -252,7 +252,7 @@ public final class ThemeStore {
    }
 
    private Path configPath() {
-      return FabricLoader.getInstance().getConfigDir().resolve("spectre").resolve("theme.json");
+      return net.spectre.client.security.NovaPaths.config("theme.json");
    }
 
    @Environment(EnvType.CLIENT)

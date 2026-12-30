@@ -50,6 +50,7 @@ class SpectreMigrationContracts(unittest.TestCase):
                 self.assertTrue(installed.is_file(), relative)
                 if relative in overrides:
                     seen.add(relative)
+                    self.assertEqual(digest(installed.read_bytes()), record['spectre_adapted_sha256'][relative])
                     continue
                 with self.subTest(path=relative):
                     self.assertEqual(installed.read_bytes(), archive.read(entry))
@@ -58,14 +59,23 @@ class SpectreMigrationContracts(unittest.TestCase):
             self.assertFalse((ROOT / 'unknown-nova' / rejected).exists())
         self.assertIn("include 'Spectre-26.2'", (ROOT / 'unknown-nova/settings.gradle').read_text())
 
-    def test_spectre_gui_and_imgui_sources_are_byte_identical_to_upload(self):
+    def test_spectre_gui_layout_is_preserved_with_only_storage_paths_and_privacy_notices(self):
         count = 0
         with zipfile.ZipFile(ROOT / 'Spectre-main.zip') as archive:
             for name in archive.namelist():
                 if not name.endswith('.java') or not any('/net/spectre/client/'+folder+'/' in name for folder in ['gui','imgui']):
                     continue
                 installed = ROOT / 'unknown-nova' / name.split('/', 1)[1]
-                self.assertEqual(installed.read_bytes(), archive.read(name), name)
+                expected = archive.read(name).decode()
+                expected = expected.replace('FabricLoader.getInstance().getConfigDir().resolve("spectre")', 'net.spectre.client.security.NovaPaths.config()')
+                expected = expected.replace('FabricLoader.getInstance().getConfigDir().resolve("spectre/builder/jobs")', 'net.spectre.client.security.NovaPaths.config("builder/jobs")')
+                expected = expected.replace('FabricLoader.getInstance().getGameDir().resolve("spectre/schematics")', 'net.spectre.client.security.NovaPaths.game("schematics")')
+                expected = re.sub(r'net.spectre.client.security.NovaPaths.config\(\).resolve\("([^\"]+)"\)', r'net.spectre.client.security.NovaPaths.config("\1")', expected)
+                expected = expected.replace('"spectre/schematics | .litematic / .schem"', '"unknown-nova/schematics | .litematic / .schem"')
+                if name.endswith('/ConnectionsPanel.java'):
+                    expected = expected.replace('this.message(added == 0 ? "Not added: already saved, or not host:port" : null, added == 0);', 'this.message(added == 0 ? "Not added: already saved, or not host:port" : net.spectre.client.security.PrivacyPolicy.PROXY_NOTICE, added == 0);')
+                    expected = expected.replace('         this.statusRight(this.proxyMessage, this.proxyError, lx, fx + fw, y, a);\n      }', '         this.statusRight(this.proxyMessage, this.proxyError, lx, fx + fw, y, a);\n      } else {\n         this.statusRight(net.spectre.client.security.PrivacyPolicy.PROXY_NOTICE, false, lx, fx + fw, y, a);\n      }')
+                self.assertEqual(installed.read_bytes(), expected.encode(), name)
                 count += 1
         self.assertGreater(count, 70)
 

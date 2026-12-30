@@ -388,7 +388,7 @@ public final class ImGuiManager {
 
    private static String iniPath() {
       try {
-         Path dir = FabricLoader.getInstance().getConfigDir().resolve("spectre");
+         Path dir = net.spectre.client.security.NovaPaths.config();
          Files.createDirectories(dir);
          return dir.resolve("gui.ini").toString();
       } catch (RuntimeException | IOException var1) {

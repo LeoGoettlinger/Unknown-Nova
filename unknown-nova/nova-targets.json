@@ -11,14 +11,22 @@
       "java": 25
     },
     "26.3": {
-      "project": null,
-      "state": "port-required",
-      "blocker": "No matching Spectre game/render/mixin/browser-dependency port in upload"
+      "project": "Spectre-26.3",
+      "state": "port-in-progress",
+      "blocker": "Experimental exact-target compile only; RenderPearl/SDL, mixins and runtime port not accepted",
+      "build_root": "ports",
+      "loader": "0.20.1",
+      "fabric_api": "0.170.0+26.3",
+      "java": 25
     },
     "26.4.1": {
-      "project": null,
-      "state": "port-required",
-      "blocker": "No matching Spectre game/render/mixin/browser-dependency port in upload"
+      "project": "Spectre-26.4.1",
+      "state": "port-in-progress",
+      "blocker": "Experimental exact-target compile only; RenderPearl/SDL, mixins and runtime port not accepted",
+      "build_root": "ports",
+      "loader": "0.20.1",
+      "fabric_api": "0.170.1+26.4.1",
+      "java": 25
     }
   },
   "release_accepted": false

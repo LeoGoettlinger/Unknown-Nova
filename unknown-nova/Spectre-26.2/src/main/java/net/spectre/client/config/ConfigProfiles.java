@@ -101,7 +101,7 @@ public final class ConfigProfiles {
    }
 
    public Path directory() {
-      return FabricLoader.getInstance().getConfigDir().resolve("spectre").resolve("profiles").toAbsolutePath().normalize();
+      return net.spectre.client.security.NovaPaths.config("profiles").toAbsolutePath().normalize();
    }
 
    public synchronized List<ConfigProfiles.Profile> list() {

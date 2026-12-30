@@ -3,3 +3,5 @@ pluginManagement {
 }
 rootProject.name = 'spectre'
 include 'Spectre-26.2'
+
+include 'MCEF-26.2'

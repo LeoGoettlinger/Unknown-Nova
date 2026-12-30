@@ -30,7 +30,7 @@ class WorkflowContracts(unittest.TestCase):
         self.assertNotIn(':fabric:',commands)
         self.assertNotIn('continue-on-error',str(job))
         self.assertNotIn('26.4.1',commands)
-        self.assertIn('26.3 and 26.4.1 remain required source ports',str(jobs['source']))
+        self.assertIn('26.3 and 26.4.1 remain unaccepted experimental source ports',str(jobs['source']))
 
     def test_native_and_ui_paths_have_separate_affected_gates(self):
         jobs=workflow('launcher.yml')['jobs']

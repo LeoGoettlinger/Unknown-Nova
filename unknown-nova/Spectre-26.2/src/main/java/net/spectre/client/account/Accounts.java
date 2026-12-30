@@ -34,7 +34,7 @@ public final class Accounts {
    private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
    private static final Accounts INSTANCE = new Accounts();
    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-   private static final int CONFIG_VERSION = 1;
+   private static final int CONFIG_VERSION = 2;
    private static final Pattern VALID_NAME = Pattern.compile("[A-Za-z0-9_]{1,16}");
    private final ExecutorService worker = Executors.newSingleThreadExecutor(runnable -> {
       Thread thread = new Thread(runnable, "Spectre Accounts");
@@ -138,7 +138,8 @@ public final class Accounts {
    }
 
    public String status() {
-      return this.status;
+      return this.status.isEmpty() ? net.spectre.client.security.PrivacyPolicy.ACCOUNT_NOTICE
+         : this.status + " | " + net.spectre.client.security.PrivacyPolicy.ACCOUNT_NOTICE;
    }
 
    private static Credentials offline(String name) {
@@ -193,11 +194,11 @@ public final class Accounts {
          } catch (InterruptedException var7) {
             this.settleLater(result, null, new AccountException(type == AccountType.MICROSOFT ? "Microsoft sign-in cancelled" : "Login cancelled"));
          } catch (AccountException var8) {
-            LOGGER.warn("[Spectre] {} login failed: {}", type.label(), var8.getMessage());
+            LOGGER.warn("[Nova] {} login failed (details not logged)", type.label());
             this.settleLater(result, null, var8);
          } catch (RuntimeException var9) {
-            LOGGER.warn("[Spectre] {} login failed", type.label(), var9);
-            this.settleLater(result, null, new AccountException("Login failed: " + var9.getMessage(), var9));
+            LOGGER.warn("[Nova] {} login failed (details not logged)", type.label());
+            this.settleLater(result, null, new AccountException("Login failed; no credentials were saved"));
          }
       });
       return result;
@@ -215,8 +216,8 @@ public final class Accounts {
          try {
             this.session.apply(prepared);
          } catch (RuntimeException var9) {
-            LOGGER.error("[Spectre] Switching the session to {} failed", account, var9);
-            this.settle(result, null, new AccountException("Couldn't switch the game to " + credentials.name() + ": " + var9.getMessage(), var9));
+            LOGGER.error("[Nova] Switching the session failed (details not logged)");
+            this.settle(result, null, new AccountException("Could not switch the game session"));
             return;
          }
 
@@ -324,12 +325,12 @@ public final class Accounts {
          if (Files.isRegularFile(path)) {
             try {
                label101: {
-                  try (Reader reader = Files.newBufferedReader(path)) {
+                  try (Reader reader = new java.io.StringReader(net.spectre.client.security.LocalFiles.read(path))) {
                      JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
                      int version = root.has("version") ? root.get("version").getAsInt() : 0;
-                     if (version > 1) {
+                     if (version != CONFIG_VERSION) {
                         this.readOnly = true;
-                        LOGGER.warn("[Spectre] Account list version {} is newer than supported {}; skipping load", version, 1);
+                        LOGGER.warn("[Spectre] Account list version {} is unsupported (expected {}); no automatic credential import", version, CONFIG_VERSION);
                         return;
                      }
 
@@ -355,7 +356,7 @@ public final class Accounts {
                   return;
                }
             } catch (RuntimeException | IOException var10) {
-               LOGGER.warn("[Spectre] Failed to load the account list; preserving the file", var10);
+               LOGGER.warn("[Nova] Failed to load the account list; preserving it without logging its contents");
                this.accounts.clear();
                this.readOnly = true;
             }
@@ -375,7 +376,7 @@ public final class Accounts {
          }
       }
 
-      if (type == null) {
+      if (type == null || !net.spectre.client.security.PrivacyPolicy.persistAccount(type.name(), AuthHttp.text(json, "token"))) {
          return null;
       } else {
          String id = AuthHttp.text(json, "id");
@@ -403,46 +404,28 @@ public final class Accounts {
    private void save() {
       if (!this.readOnly) {
          JsonObject root = new JsonObject();
-         root.addProperty("version", 1);
+         root.addProperty("version", CONFIG_VERSION);
          JsonArray list = new JsonArray();
 
          for (Account account : this.accounts) {
-            JsonObject entry = new JsonObject();
-            entry.addProperty("id", account.id());
-            entry.addProperty("type", account.type().name());
-            entry.addProperty("name", account.name());
-            entry.addProperty("uuid", account.uuid());
-            if (!account.secret().isEmpty()) {
-               entry.addProperty("token", account.secret());
-            }
-
-            list.add(entry);
+            JsonObject entry = net.spectre.client.security.CredentialMetadata.account(
+               account.id(), account.type().name(), account.name(), account.uuid(), account.secret());
+            if (entry != null) list.add(entry);
          }
 
          root.add("accounts", list);
          Path path = configPath();
 
          try {
-            Files.createDirectories(path.getParent());
-            Path tmp = path.resolveSibling(path.getFileName().toString() + ".tmp");
-
-            try (Writer writer = Files.newBufferedWriter(tmp)) {
-               GSON.toJson(root, writer);
-            }
-
-            try {
-               Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (IOException var9) {
-               Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING);
-            }
+            net.spectre.client.security.LocalFiles.write(path, GSON.toJson(root));
          } catch (IOException var11) {
-            LOGGER.warn("[Spectre] Failed to save the account list", var11);
+            LOGGER.warn("[Nova] Could not save offline profiles; online credentials remain session-only");
          }
       }
    }
 
    private static Path configPath() {
-      return FabricLoader.getInstance().getConfigDir().resolve("spectre").resolve("accounts.json");
+      return net.spectre.client.security.NovaPaths.config("accounts.json");
    }
 
    @Environment(EnvType.CLIENT)

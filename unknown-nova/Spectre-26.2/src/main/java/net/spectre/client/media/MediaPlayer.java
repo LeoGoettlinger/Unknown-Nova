@@ -36,7 +36,7 @@ public final class MediaPlayer {
         if(browser!=null||opening)return;opening=true;error=null;
         MediaRuntime.initialize().whenComplete((client,failure)->Minecraft.getInstance().execute(()->{
             opening=false;
-            if(failure!=null){error="Browser failed to start. Restart the client to retry.";return;}
+            if(failure!=null){error=net.spectre.client.security.PrivacyPolicy.allowBrowser()?"Browser failed to start. Restart the client to retry.":MediaRuntime.progress;return;}
             if(!(Minecraft.getInstance().gui.screen() instanceof MediaScreen)&&!pinned)return;
             browser=MediaRuntime.create(client,requested);browser.resize(1280,720);pixelWidth=1280;pixelHeight=720;
         }));

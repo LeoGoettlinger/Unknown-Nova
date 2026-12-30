@@ -541,7 +541,7 @@ public final class HudLayoutStore {
    }
 
    private static Path configPath() {
-      return FabricLoader.getInstance().getConfigDir().resolve("spectre").resolve("hud.json");
+      return net.spectre.client.security.NovaPaths.config("hud.json");
    }
 
    private static boolean isKnownId(String id) {

@@ -80,7 +80,7 @@ public final class LyricsService implements AutoCloseable {
    private volatile String wanted;
    private volatile LyricsService.KeyMemo lastKey;
    private volatile boolean closed;
-   private volatile boolean online = true;
+   private volatile boolean online = false;
    private volatile int mode;
    private volatile long busyUntil;
    private volatile HttpClient http;
@@ -450,7 +450,7 @@ public final class LyricsService implements AutoCloseable {
 
    private static Path defaultCacheDir() {
       try {
-         return FabricLoader.getInstance().getConfigDir().resolve("spectre").resolve("lyrics-cache");
+         return net.spectre.client.security.NovaPaths.config("lyrics-cache");
       } catch (LinkageError | RuntimeException var1) {
          return null;
       }

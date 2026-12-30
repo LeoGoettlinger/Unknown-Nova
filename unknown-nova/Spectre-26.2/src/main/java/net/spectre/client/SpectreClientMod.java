@@ -58,6 +58,14 @@ public final class SpectreClientMod implements ClientModInitializer {
    private static final Object NETHERITE_TRACKER_OWNER = new Object();
 
    public void onInitializeClient() {
+      var loader = net.fabricmc.loader.api.FabricLoader.getInstance();
+      String target = loader.getModContainer("spectre").orElseThrow().getMetadata().getCustomValue("unknownnova:target").getAsString();
+      net.spectre.client.security.GameTargetPolicy.requireMatching(target,
+         loader.getModContainer("minecraft").orElseThrow().getMetadata().getVersion().getFriendlyString(),
+         loader.getModContainer("fabric-api").orElseThrow().getMetadata().getVersion().getFriendlyString());
+      // Fail closed before modules/addons can touch state when the Nova root is unsafe.
+      try { net.spectre.client.security.LocalFiles.directory(net.spectre.client.security.NovaPaths.config()); }
+      catch (java.io.IOException error) { throw new java.io.UncheckedIOException("Nova storage is not safe to initialize", error); }
       net.spectre.client.media.MediaPlayer.register();
       LOGGER.info("[Spectre] Initialising");
       net.spectre.client.map.AtlasResources.install();

@@ -32,6 +32,11 @@ public final class AddonManager {
 
    public static void init() {
       if (addons == null) {
+         if (!net.spectre.client.security.PrivacyPolicy.allowAddons()) {
+            addons = List.of();
+            LOGGER.info("[Nova] Spectre addon entrypoints are off; explicit -Dunknownnova.allowAddons=true opts in to trusted addon code (not a sandbox)");
+            return;
+         }
          List<SpectreAddon> loaded = create();
          loaded.removeIf(addonx -> !run(addonx, "register its categories", SpectreAddon::onRegisterCategories));
          loaded.removeIf(addonx -> {

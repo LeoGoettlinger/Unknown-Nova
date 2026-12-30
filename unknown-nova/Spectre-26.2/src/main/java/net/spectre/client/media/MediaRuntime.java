@@ -15,11 +15,15 @@ final class MediaRuntime {
     private static volatile boolean stopped;
     static volatile String progress="Preparing browser";
     static synchronized CompletableFuture<CefClient> initialize(){
+        if (!net.spectre.client.security.PrivacyPolicy.allowBrowser()) {
+            progress="Embedded browser is off. Explicit -Dunknownnova.allowBrowser=true opts in to native runtime downloads and third-party sites.";
+            return CompletableFuture.failedFuture(new IllegalStateException(progress));
+        }
         if(future!=null)return future;
         future=CompletableFuture.supplyAsync(()->{
             try{
                 System.setProperty("java.awt.headless","false");
-                var directory=FabricLoader.getInstance().getConfigDir().resolve("spectre/media").toAbsolutePath();
+                var directory=net.spectre.client.security.NovaPaths.config("media").toAbsolutePath();
                 Files.createDirectories(directory);
                 var builder=new CefAppBuilder();
                 builder.setInstallDir(directory.resolve("runtime").toFile());

@@ -35,11 +35,11 @@ final class AuthHttp {
          .stream()
          .map(e -> URLEncoder.encode(e.getKey(), StandardCharsets.UTF_8) + "=" + URLEncoder.encode(e.getValue(), StandardCharsets.UTF_8))
          .collect(Collectors.joining("&"));
-      return send(url, HttpRequest.newBuilder(URI.create(url)).header("Content-Type", "application/x-www-form-urlencoded").POST(BodyPublishers.ofString(body)));
+      return send(url, HttpRequest.newBuilder(net.spectre.client.security.AuthEndpoints.request(url)).header("Content-Type", "application/x-www-form-urlencoded").POST(BodyPublishers.ofString(body)));
    }
 
    static AuthHttp.Reply postJson(String url, String body, Map<String, String> headers) throws InterruptedException {
-      Builder request = HttpRequest.newBuilder(URI.create(url))
+      Builder request = HttpRequest.newBuilder(net.spectre.client.security.AuthEndpoints.request(url))
          .header("Content-Type", "application/json")
          .POST(BodyPublishers.ofString(body, StandardCharsets.UTF_8));
       headers.forEach(request::header);
@@ -47,7 +47,7 @@ final class AuthHttp {
    }
 
    static AuthHttp.Reply get(String url, String bearerToken) throws InterruptedException {
-      return send(url, HttpRequest.newBuilder(URI.create(url)).header("Authorization", "Bearer " + bearerToken).GET());
+      return send(url, HttpRequest.newBuilder(net.spectre.client.security.AuthEndpoints.request(url)).header("Authorization", "Bearer " + bearerToken).GET());
    }
 
    static String text(JsonObject object, String key) {
@@ -62,13 +62,13 @@ final class AuthHttp {
 
    private static AuthHttp.Reply send(String url, Builder request) throws InterruptedException {
       try {
-         HttpResponse<String> response = CLIENT.send(
+         HttpResponse<byte[]> response = CLIENT.send(
             request.timeout(TIMEOUT).header("Accept", "application/json").header("User-Agent", "SpectreClient").build(),
-            BodyHandlers.ofString(StandardCharsets.UTF_8)
+            info -> new net.spectre.client.security.LimitedBody(net.spectre.client.security.LocalFiles.MAX_BYTES)
          );
-         return new AuthHttp.Reply(response.statusCode(), parse(response.body()), response.headers());
+         return new AuthHttp.Reply(response.statusCode(), parse(new String(response.body(), StandardCharsets.UTF_8)), response.headers());
       } catch (IOException var3) {
-         throw new AccountException("Couldn't reach " + URI.create(url).getHost() + " - check your connection", var3);
+         throw new AccountException("Couldn't reach " + net.spectre.client.security.AuthEndpoints.request(url).getHost() + " - check your connection", var3);
       }
    }
 
@@ -83,6 +83,7 @@ final class AuthHttp {
 
    @Environment(EnvType.CLIENT)
    record Reply(int status, JsonObject json, HttpHeaders headers) {
+      @Override public String toString() { return "AuthReply[HTTP " + status + "]"; }
       boolean ok() {
          return this.status >= 200 && this.status < 300;
       }

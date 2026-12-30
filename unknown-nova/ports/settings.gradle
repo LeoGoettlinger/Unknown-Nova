@@ -1,0 +1,5 @@
+pluginManagement {
+    repositories { maven { url = 'https://maven.fabricmc.net/' }; gradlePluginPortal(); mavenCentral() }
+}
+rootProject.name = 'nova-experimental-source-ports'
+include 'Spectre-26.3', 'Spectre-26.4.1', 'MCEF-26.3', 'MCEF-26.4.1'

@@ -1,0 +1,48 @@
+// Experimental compile of the REAL shared foundation against exact-target dependencies.
+// Does not assert binary compatibility; renderer, input and mixin ports require validation.
+version = "0.9.1-nova-port-candidate+mc${minecraftTarget}"
+group = 'net.spectre'
+base { archivesName = "nova-UNACCEPTED-${minecraftTarget}" }
+repositories { mavenCentral() }
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraftTarget}"
+    implementation 'net.fabricmc:fabric-loader:0.20.1'
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabricApiTarget}"
+    for (artifact in ['imgui-java-binding', 'imgui-java-lwjgl3', 'imgui-java-natives-windows', 'imgui-java-natives-linux', 'imgui-java-natives-macos']) {
+        implementation include("io.github.spair:${artifact}:1.90.0")
+    }
+    implementation include('io.netty:netty-codec-socks:4.2.16.Final')
+    implementation include('io.netty:netty-handler-proxy:4.2.16.Final')
+    implementation include(project(":MCEF-${minecraftTarget}"))
+    implementation 'me.friwi:jcef-api:jcef-d3de827+cef-146.0.10+g8219561+chromium-146.0.7680.179'
+    implementation 'me.friwi:jcefmaven:146.0.10'
+}
+sourceSets {
+    main {
+        java.srcDirs = [file('../../Spectre-26.2/src/main/java')]
+        resources.srcDirs = [file('../../Spectre-26.2/src/main/resources')]
+    }
+}
+loom { accessWidenerPath = file('../../Spectre-26.2/src/main/resources/spectre.accesswidener') }
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '1000']
+}
+java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
+processResources {
+    inputs.property('minecraftTarget', minecraftTarget)
+    inputs.property('fabricApiTarget', fabricApiTarget)
+    inputs.property('candidateVersion', project.version.toString())
+    doLast {
+        def metadata = destinationDir.toPath().resolve('fabric.mod.json').toFile()
+        def json = new groovy.json.JsonSlurper().parse(metadata)
+        json.version = project.version.toString()
+        json.depends.minecraft = "=${minecraftTarget}"
+        json.depends['fabric-api'] = ">=${fabricApiTarget}"
+        json.depends.fabricloader = '>=0.20.1'
+        json.custom['unknownnova:unacceptedSourcePort'] = true
+        json.custom['unknownnova:target'] = minecraftTarget
+        metadata.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json))
+    }
+}
