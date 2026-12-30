@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "implementation_commit": "9afb60b3139c02a546d5a69ddd74e9fd957885e4",
+  "origin": "Original own Nova render-only gate extension on existing consolidated HUD Privacy module. Existing historical notices retained; no new donor code/assets/framework/mixin/backend/server modification.",
+  "canonical_module_count": 19,
+  "canonical_id": "hud-privacy",
+  "new_module_ids": [],
+  "new_profile_keys": [
+    "setting.hud-privacy.chat",
+    "setting.hud-privacy.boss-bars",
+    "setting.hud-privacy.messages",
+    "setting.hud-privacy.nova-hud"
+  ],
+  "semantics": [
+    "Seven selectors defaulttrue, module defaultOFF: existing hotbar+held/spectator item surfaces, sidebar and player list plus Chat, Boss bars, Title/subtitle+overlay/actionbar group, all six own Nova HUDs.",
+    "Wrap ten existing Fabric VanillaHudElements via replaceElement; retain element identifiers/ordering/inherited hidden-HUD conditions. No removeElement, filterStrings, packet/chat receiver cancellation or Vanilla state mutation. Unselected/disabled delegates exact original.",
+    "Four own HUD registration callbacks gated before extraction: Progress, WorldInfo, shared three-panel telemetry and Sound. This covers six HUDs. Sample/editor draw calls remain outside gates intentionally.",
+    "Nova visibility independent from Chat extraction suppression despite existing insertion before CHAT; selector-specific original delegation restored without disabling another module.",
+    "No timer start/pause/reset, sound cancellation/listener ownership changes, history clearing or progress/favorite changes. Regular ticks/expiry and user GUI rules still run. Hidden sound events can continue to collect/play.",
+    "No text replacement/NameProtect/blur/full streamer protection: world nametags/geometry/Amethyst outlines/hands/entities/inventory/tooltips/open screens/chat input/other mods/unselected vanilla areas/logs stay outside scope.",
+    "Existing worldChanged lifecycle disables Privacy; reconnect restores normal visibility, activation never serialized. No startup/on-connect privacy guarantee.",
+    "Four optional known additive profile fields extend whitelist to16. Explicit separate upgrade preview with built-in defaults and captured create-only saving only; strict ordinary load/import/copy unchanged. No silent migration or activation."
+  ],
+  "validation": {
+    "source_tests": 76,
+    "ci_policy_tests": 39,
+    "run": 50239453374,
+    "status": "SUCCESS",
+    "scope": "Shared profile validator/known-field compatibility, both target builds/JAR/native7-selector paging/all128masks and real Fabric extraction/live Nova data state; changed shared fixture also both native launcher production-world/offline restart consumers. No unrelated frontend/threeOS/CDN/account/distribution acceptance.",
+    "selected_jobs": 9,
+    "skipped_jobs": [
+      "distribution-smoke (not impacted)"
+    ],
+    "core": {
+      "job": 154948378940,
+      "status": "SUCCESS",
+      "contracts": {
+        "ProfileContracts": 262
+      },
+      "note": "Local filesystem/schema/built-in additive-default validation, not this many gameplay cases. Unchanged VisualRules pure conjunction already covered by existing contract; new selector publication masks tested natively."
+    },
+    "builds": {
+      "26.2": {
+        "job": 154948709220,
+        "status": "SUCCESS"
+      },
+      "26.3": {
+        "job": 154948709256,
+        "status": "SUCCESS"
+      }
+    },
+    "standalone": {
+      "26.2": {
+        "job": 154949089811,
+        "status": "SUCCESS",
+        "native_screens": 32,
+        "real_frames_per_screen": 30,
+        "world_assertions": 537,
+        "privacy_selector_masks": 128,
+        "surfaces_per_mask": 7,
+        "additive_profile_fields": 16
+      },
+      "26.3": {
+        "job": 154949089789,
+        "status": "SUCCESS",
+        "native_screens": 32,
+        "real_frames_per_screen": 30,
+        "world_assertions": 537,
+        "privacy_selector_masks": 128,
+        "surfaces_per_mask": 7,
+        "additive_profile_fields": 16
+      }
+    },
+    "launcher_world": {
+      "26.2": {
+        "job": 154949089815,
+        "status": "SUCCESS",
+        "production_install_and_world_step": "SUCCESS",
+        "offline_restart_world_step": "SUCCESS"
+      },
+      "26.3": {
+        "job": 154949089806,
+        "status": "SUCCESS",
+        "production_install_and_world_step": "SUCCESS",
+        "offline_restart_world_step": "SUCCESS"
+      }
+    },
+    "evidence_method": "Verified complete run/all9selected job conclusions, read per-target UNKNOWN_NOVA_PRIVACY_SELECTORS_SCREEN_PASS, UNKNOWN_NOVA_PRIVACY_WORLD_PASS and16-field upgrade plus native32/world537 totals from check annotations. Independently verified both launcher production-world and offline-restart step conclusions. No skipped/missing job inferred as acceptance."
+  },
+  "evidence_limits": [
+    "Callback extraction/delegation and state assertions, not rendered pixel visibility or an exhaustive privacy leak audit.",
+    "Real world checks exercise active Progress/WorldInfo/Status/Sound with actual sound playback and timer; TNT/Break share the same pre-extraction telemetry gate, source/native policy evidence rather than a separate active TNT/mining privacy fixture.",
+    "Typed-chat history sentinel and no product mutators prove scoped nondeletion behavior; no claim to have inspected private Vanilla message strings/pixel-redacted server content.",
+    "Physical input/focus/audio/GPU/pixel approval, Windows/macOS/accounts/signing/full release and entire donor combination remain open."
+  ]
+}

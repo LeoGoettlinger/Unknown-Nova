@@ -74,6 +74,8 @@
       "customJvmPath": "Custom JVM Path",
       "customJvmPlaceholder": "Select Java wrapper location",
       "customJvmWindowTitle": "Select custom Java wrapper",
+      "jvmArgs": "Custom JVM Arguments",
+      "jvmArgsPlaceholder": "e.g. -XX:+UseZGC -Dfoo=bar",
       "dataLocation": "Data Location",
       "dataLocationWindowTitle": "Select custom data directory",
       "memory": "Memory",
@@ -87,7 +89,11 @@
       "logoutFailed": "Failed to logout properly. Please try again."
     },
     "client": {
-      "build": "Build"
+      "build": "Build",
+      "fabricLoader": "Fabric Loader",
+      "fabricLoaderRecommended": "Recommended",
+      "fabricLoaderRecommendedVersion": "Recommended ({version})",
+      "fabricLoaderVersionRecommended": "{version} (Recommended)"
     },
     "title": "Settings",
     "tabs": {
@@ -104,7 +110,10 @@
       "linkWorlds": "Link worlds ({count, number})",
       "linkResourcePacks": "Link resource packs ({count, number})",
       "linkShaderPacks": "Link shader packs ({count, number})",
-      "notFound": "No Minecraft vanilla installation found."
+      "notFound": "No Minecraft vanilla installation found.",
+      "customWindowSize": "Custom Window Size",
+      "windowWidth": "Width",
+      "windowHeight": "Height"
     },
     "premium": {
       "skipAds": "Skip Advertisements",
@@ -112,7 +121,7 @@
       "noPremium": "There appears to be no premium associated with this account. Please link it on the account management page.",
       "manageAccount": "Manage Account",
       "logout": "Logout",
-      "description": "By going premium, you not only support the ongoing development of the client but also receive a cape and the ability to bypass ads on the launcher.",
+      "description": "No Nova premium-account service is connected. This donor section is unavailable during migration.",
       "login": "Login with Unknown Nova Account",
       "loginFailed": "Failed to authenticate client account: {error}",
       "logoutFailed": "Failed to log out of client account: {error}"
@@ -183,42 +192,42 @@
   },
   "facts": {
     "blatantOrCloset": {
-      "title": "Blatant or Closet Cheating - You Decide!",
-      "description": "Unknown Nova comes with many built-in blatant and closet cheats, making it the perfect all-in-one client."
+      "title": "Unknown Nova",
+      "description": "The client is being rebuilt on the uploaded Spectre foundation."
     },
     "multiVersion": {
-      "title": "Multi-Version Support",
-      "description": "With the integrated version changer, you can easily switch between different Minecraft versions without restarting the game!"
+      "title": "Three requested targets",
+      "description": "Minecraft 26.2, 26.3 and 26.4.1. Newer Spectre source ports are still pending, not certified compatibility."
     },
     "multiServer": {
-      "title": "Multi-Server Support",
-      "description": "Unknown Nova provides features and bypasses for many different servers."
+      "title": "Your Minecraft instance",
+      "description": "Launch only an explicitly selected, verified Nova distribution. No silent fallback to another game directory."
     },
     "autoConfig": {
-      "title": "Auto Config System",
-      "description": "Unknown Nova's Auto Config System will automatically apply the best settings for you when joining a well-known server."
+      "title": "Spectre profiles",
+      "description": "Keep Spectre’s existing profiles and settings system. Former Nova profiles are not automatically converted."
     },
     "customizable": {
-      "title": "Customizable",
-      "description": "Unknown Nova's UI is fully customizable. You can change out the entire UI to your liking."
+      "title": "Spectre interface",
+      "description": "The inherited ingame GUI stays. Launcher layout comes from LiquidLauncher 0.8.0."
     },
     "downloads": {
-      "title": "{count, number} Total Downloads",
-      "description": "Unknown Nova is one of the most popular hacked clients of all time."
+      "title": "Development build",
+      "description": "No new release or download-count claim. Existing published artifacts predate this migration."
     },
     "openSource": {
-      "title": "Free & Open Source",
-      "description": "Unknown Nova's source code is publicly available."
+      "title": "Open source",
+      "description": "Spectre and adapted GPL components retain their copyright and license notices."
     },
     "scriptApi": {
-      "title": "ScriptAPI",
-      "description": "Unknown Nova's Script API allows users to write their own modules and commands."
+      "title": "Deliberate integration",
+      "description": "Combine overlapping donor modules on one foundation, with behavior and target-specific tests."
     }
   },
   "login": {
     "title": "Log in",
-    "microsoft": "Microsoft login",
-    "microsoftDevice": "Microsoft device login",
+    "microsoft": "Microsoft (device code)",
+    "microsoftDevice": "Microsoft device-code sign-in",
     "or": "or",
     "username": "Username",
     "offline": "Offline login",

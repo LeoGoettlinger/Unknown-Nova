@@ -30,6 +30,5 @@ class LiquidLauncherForkContracts(unittest.TestCase):
         main = (ui / 'lib/main/MainScreen.svelte').read_text()
         for component in ['MainHeader', 'ContentWrapper', 'LaunchArea', 'NewsArea', 'ClientLog', 'Settings']:
             self.assertIn('<' + component, main)
-        mods = (ui / 'lib/main/settings/ModsSettings.svelte').read_text()
-        for rejected in ['NovaWorkspace', '<MainScreen', '<Window', 'page === \'home\'']:
-            self.assertNotIn(rejected, mods)
+        self.assertFalse((ui / 'lib/main/settings/ModsSettings.svelte').exists())
+        self.assertTrue((ui / 'nova/bridge.js').exists())

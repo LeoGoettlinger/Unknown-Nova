@@ -112,7 +112,7 @@
       "noPremium": "Er lijkt geen Premium aan dit account gekoppeld te zijn. Koppel het op de pagina voor accountbeheer.",
       "manageAccount": "Account beheren",
       "logout": "Uitloggen",
-      "description": "Met Premium steun je niet alleen de verdere ontwikkeling van de client, maar krijg je ook een cape en kun je de advertenties in de launcher overslaan.",
+      "description": "No Nova premium-account service is connected. This donor section is unavailable during migration.",
       "login": "Inloggen met Unknown Nova-account",
       "loginFailed": "Kan niet inloggen met het clientaccount: {error}",
       "logoutFailed": "Kan niet uitloggen bij het clientaccount: {error}"
@@ -183,42 +183,42 @@
   },
   "facts": {
     "blatantOrCloset": {
-      "title": "Blatant of closet cheaten – jij kiest!",
-      "description": "Unknown Nova heeft veel ingebouwde blatant en closet cheats, en is daarmee de perfecte alles-in-één-client."
+      "title": "Unknown Nova",
+      "description": "The client is being rebuilt on the uploaded Spectre foundation."
     },
     "multiVersion": {
-      "title": "Ondersteuning voor meerdere versies",
-      "description": "Met de ingebouwde versiewisselaar wissel je eenvoudig tussen Minecraft-versies zonder het spel opnieuw te starten!"
+      "title": "Three requested targets",
+      "description": "Minecraft 26.2, 26.3 and 26.4.1. Newer Spectre source ports are still pending, not certified compatibility."
     },
     "multiServer": {
-      "title": "Ondersteuning voor veel servers",
-      "description": "Unknown Nova biedt functies en bypasses voor veel verschillende servers."
+      "title": "Your Minecraft instance",
+      "description": "Launch only an explicitly selected, verified Nova distribution. No silent fallback to another game directory."
     },
     "autoConfig": {
-      "title": "Auto-configsysteem",
-      "description": "Het auto-configsysteem van Unknown Nova past automatisch de beste instellingen toe wanneer je een bekende server betreedt."
+      "title": "Spectre profiles",
+      "description": "Keep Spectre’s existing profiles and settings system. Former Nova profiles are not automatically converted."
     },
     "customizable": {
-      "title": "Aanpasbaar",
-      "description": "De interface van Unknown Nova is volledig aanpasbaar. Je kunt de hele interface naar wens vervangen."
+      "title": "Spectre interface",
+      "description": "The inherited ingame GUI stays. Launcher layout comes from LiquidLauncher 0.8.0."
     },
     "downloads": {
-      "title": "{count, number} downloads in totaal",
-      "description": "Unknown Nova is een van de populairste hacked clients aller tijden."
+      "title": "Development build",
+      "description": "No new release or download-count claim. Existing published artifacts predate this migration."
     },
     "openSource": {
-      "title": "Gratis & open source",
-      "description": "De broncode van Unknown Nova is openbaar beschikbaar."
+      "title": "Open source",
+      "description": "Spectre and adapted GPL components retain their copyright and license notices."
     },
     "scriptApi": {
-      "title": "Script-API",
-      "description": "Met de Script-API van Unknown Nova kun je je eigen modules en commando's schrijven."
+      "title": "Deliberate integration",
+      "description": "Combine overlapping donor modules on one foundation, with behavior and target-specific tests."
     }
   },
   "login": {
     "title": "Inloggen",
-    "microsoft": "Inloggen met Microsoft",
-    "microsoftDevice": "Inloggen met Microsoft-apparaatcode",
+    "microsoft": "Microsoft (device code)",
+    "microsoftDevice": "Microsoft device-code sign-in",
     "or": "of",
     "username": "Gebruikersnaam",
     "offline": "Offline inloggen",

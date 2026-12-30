@@ -4,16 +4,16 @@
     import TitleBar from "../common/TitleBar.svelte";
     import Logo from "../common/Logo.svelte";
     import ButtonClose from "../common/ButtonClose.svelte";
-    import {openUrl} from "@tauri-apps/plugin-opener";
+    import {openUrl} from "@nova/opener";
     import ButtonSetting from "../settings/ButtonSetting.svelte";
     import {_} from "svelte-i18n";
 
     const dispatch = createEventDispatcher();
-    
+
     function handleAllowConnection() {
         dispatch("allowNonSecure");
     }
-    
+
     function handleCancel() {
         dispatch("cancel");
     }
@@ -28,7 +28,7 @@
     <div class="warning-container">
         <h1>{$_("insecure.title")}</h1>
         <p class="warning-message">{$_("insecure.message")}</p>
-        
+
         <div class="warning-details">
             <h3>{$_("insecure.risks")}</h3>
             <ul>
@@ -36,7 +36,7 @@
                 <li>{$_("insecure.riskIntercepted")}</li>
                 <li>{$_("insecure.riskCredentials")}</li>
             </ul>
-            
+
             <h3 class="recommendation">{$_("insecure.recommendation")}</h3>
             <p>{$_("insecure.recommendationText")}</p>
         </div>

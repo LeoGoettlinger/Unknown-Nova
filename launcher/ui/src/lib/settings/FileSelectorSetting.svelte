@@ -1,5 +1,5 @@
 <script>
-    import {open as dialogOpen} from "@tauri-apps/plugin-dialog";
+    import {open as dialogOpen} from "@nova/dialog";
     import {_} from "svelte-i18n";
 
     export let title;

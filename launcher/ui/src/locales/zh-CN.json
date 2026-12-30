@@ -112,7 +112,7 @@
       "noPremium": "此账号似乎未关联 Premium。请在账号管理页面进行关联。",
       "manageAccount": "管理账号",
       "logout": "退出登录",
-      "description": "升级 Premium 不仅能支持客户端的持续开发，还能获得披风，并可跳过启动器中的广告。",
+      "description": "No Nova premium-account service is connected. This donor section is unavailable during migration.",
       "login": "使用 Unknown Nova 账号登录",
       "loginFailed": "客户端账号验证失败：{error}",
       "logoutFailed": "退出客户端账号失败：{error}"
@@ -183,42 +183,42 @@
   },
   "facts": {
     "blatantOrCloset": {
-      "title": "Blatant 还是 Closet，由你决定！",
-      "description": "Unknown Nova 内置大量 Blatant 和 Closet 作弊功能，是完美的一站式客户端。"
+      "title": "Unknown Nova",
+      "description": "The client is being rebuilt on the uploaded Spectre foundation."
     },
     "multiVersion": {
-      "title": "多版本支持",
-      "description": "借助内置的版本切换器，你无需重启游戏即可轻松切换不同的 Minecraft 版本！"
+      "title": "Three requested targets",
+      "description": "Minecraft 26.2, 26.3 and 26.4.1. Newer Spectre source ports are still pending, not certified compatibility."
     },
     "multiServer": {
-      "title": "多服务器支持",
-      "description": "Unknown Nova 为众多服务器提供功能和绕过方案。"
+      "title": "Your Minecraft instance",
+      "description": "Launch only an explicitly selected, verified Nova distribution. No silent fallback to another game directory."
     },
     "autoConfig": {
-      "title": "自动配置系统",
-      "description": "加入知名服务器时，Unknown Nova 的自动配置系统会自动为你应用最佳设置。"
+      "title": "Spectre profiles",
+      "description": "Keep Spectre’s existing profiles and settings system. Former Nova profiles are not automatically converted."
     },
     "customizable": {
-      "title": "高度可定制",
-      "description": "Unknown Nova 的界面完全可定制，你可以按自己的喜好更换整个界面。"
+      "title": "Spectre interface",
+      "description": "The inherited ingame GUI stays. Launcher layout comes from LiquidLauncher 0.8.0."
     },
     "downloads": {
-      "title": "累计 {count, number} 次下载",
-      "description": "Unknown Nova 是有史以来最受欢迎的作弊客户端之一。"
+      "title": "Development build",
+      "description": "No new release or download-count claim. Existing published artifacts predate this migration."
     },
     "openSource": {
-      "title": "免费且开源",
-      "description": "Unknown Nova 的源代码公开可用。"
+      "title": "Open source",
+      "description": "Spectre and adapted GPL components retain their copyright and license notices."
     },
     "scriptApi": {
-      "title": "ScriptAPI",
-      "description": "Unknown Nova 的 Script API 让用户可以编写自己的模块和命令。"
+      "title": "Deliberate integration",
+      "description": "Combine overlapping donor modules on one foundation, with behavior and target-specific tests."
     }
   },
   "login": {
     "title": "登录",
-    "microsoft": "Microsoft 登录",
-    "microsoftDevice": "Microsoft 设备登录",
+    "microsoft": "Microsoft (device code)",
+    "microsoftDevice": "Microsoft device-code sign-in",
     "or": "或",
     "username": "用户名",
     "offline": "离线登录",

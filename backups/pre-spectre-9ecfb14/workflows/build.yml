@@ -1,0 +1,421 @@
+name: Independent Unknown Nova foundation
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      full:
+        description: Full acceptance by default for reusable callers; false explicitly opts into change selection
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  impact:
+    runs-on: ubuntu-24.04
+    outputs:
+      source: ${{ steps.scope.outputs.source }}
+      core: ${{ steps.scope.outputs.core }}
+      fabric: ${{ steps.scope.outputs.fabric }}
+      runtime: ${{ steps.scope.outputs.runtime }}
+      runtime_world: ${{ steps.scope.outputs.runtime_world }}
+      distribution: ${{ steps.scope.outputs.distribution }}
+      world: ${{ steps.scope.outputs.world }}
+      contracts: ${{ steps.scope.outputs.contracts }}
+      targets: ${{ steps.scope.outputs.targets }}
+      policy: ${{ steps.scope.outputs.policy }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: scope
+        name: Select affected client paths (manual runs keep full coverage)
+        env:
+          NOVA_CI_FULL: ${{ inputs.full }}
+        run: python3 .github/scripts/ci_impact.py
+      - uses: actions/setup-python@v5
+        if: steps.scope.outputs.policy == 'true'
+        with:
+          python-version: '3.12'
+      - name: Test CI selection and workflow graph only
+        if: steps.scope.outputs.policy == 'true'
+        run: |
+          python3 -m pip install 'PyYAML==6.0.3'
+          python3 -m unittest discover -s .github/scripts/tests -v
+  source-checks:
+    needs: impact
+    if: needs.impact.outputs.source == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reset provenance and independent source contracts (not game tests)
+        run: |
+          python3 .github/scripts/run_python_tests.py unknown-nova/tools/tests
+          # This fixture consumes the same client verifier/registry metadata, not native launcher code.
+          python3 .github/scripts/run_python_tests.py launcher/tools/tests --pattern test_release.py
+  core:
+    needs: [impact, source-checks]
+    if: ${{ always() && !cancelled() && needs.impact.outputs.core == 'true' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.0'
+          cache-read-only: false
+      # Contract task names/classes remain explicitly mapped in core/build.gradle:
+      # dev.unknownnova.core.CoreContracts / dev.unknownnova.core.TimerContracts
+      # dev.unknownnova.core.CombinedContracts / dev.unknownnova.core.VisualContracts
+      # dev.unknownnova.core.InventoryContracts / dev.unknownnova.core.ViewContracts
+      # dev.unknownnova.core.MilestoneContracts / dev.unknownnova.core.ProfileContracts
+      # dev.unknownnova.core.SoundContracts / dev.unknownnova.core.EnvironmentContracts
+      - name: Run affected core contracts ONCE through their Gradle tasks
+        working-directory: unknown-nova
+        env:
+          NOVA_CI_CONTRACTS: ${{ needs.impact.outputs.contracts }}
+        run: python3 tools/run-core-contracts.py
+  fabric:
+    needs: [impact, source-checks, core]
+    if: ${{ always() && !cancelled() && needs.impact.outputs.fabric == 'true' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.impact.outputs.targets) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.0'
+          cache-read-only: false
+      - name: Build own Fabric adapter (compilation is NOT game acceptance)
+        working-directory: unknown-nova
+        run: python3 tools/ci-command.py gradle --no-daemon -PnovaTarget=${{ matrix.target }} :fabric:build
+      - name: Verify independent JAR contents
+        run: python3 unknown-nova/tools/verify-foundation.py --target ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nova-independent-foundation-${{ matrix.target }}-NOT-A-RELEASE
+          path: unknown-nova/fabric/build/${{ matrix.target }}/libs/*.jar
+          if-no-files-found: error
+  runtime-smoke:
+    needs: [impact, fabric]
+    if: ${{ always() && !cancelled() && needs.impact.result == 'success' && needs.fabric.result == 'success' && needs.impact.outputs.runtime == 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.impact.outputs.targets) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.0'
+          cache-read-only: false
+      - name: Disposable virtual display (NOT physical hardware acceptance)
+        run: |
+          # Transient mirror failures must fail closed, but retain bounded diagnostics.
+          log="$RUNNER_TEMP/nova-display-setup.log"
+          # These packages come from Ubuntu only. Unrelated preinstalled third-party
+          # sources (e.g. Microsoft's feed) must not block a display setup with HTTP 403.
+          # Keep Ubuntu's configured signed sources; do not disable signature validation.
+          if ! (test -r /etc/apt/sources.list.d/ubuntu.sources && sudo apt-get -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=3 update && sudo apt-get -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=3 install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libasound2t64) > "$log" 2>&1; then
+            python3 - "$log" <<'PYTHON'
+          import pathlib, sys
+          text=pathlib.Path(sys.argv[1]).read_text(errors='replace')[-12000:]
+          for start in range(0,len(text),3000):
+              part=text[start:start+3000].replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+              print('::error::Virtual-display setup failed: '+part)
+          PYTHON
+            exit 1
+          fi
+      - name: Real Minecraft startup and native screen/search roundtrip (no world)
+        working-directory: unknown-nova
+        run: |
+          set -o pipefail
+          # Real software rendering on a disposable display, never physical GPU acceptance.
+          export LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_DRIVER=x11 SDL_VIDEODRIVER=x11 ALSOFT_DRIVERS=null
+          icd="$(find /usr/share/vulkan/icd.d -name '*lvp*.json' -print -quit)"
+          test -n "$icd" && test -f "$icd"
+          export VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd"
+          timeout --signal=TERM --kill-after=15s 600s xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX +render -noreset' python3 tools/ci-command.py gradle --no-daemon -PnovaTarget=${{ matrix.target }} -PfoundationSmoke=true :fabric:runClient | tee "$RUNNER_TEMP/nova-foundation-smoke.log"
+          grep -q 'UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS:' "$RUNNER_TEMP/nova-foundation-smoke.log"
+          if grep -q 'UNKNOWN_NOVA_FOUNDATION_SMOKE_FAIL:' "$RUNNER_TEMP/nova-foundation-smoke.log"; then exit 1; fi
+      - name: Disposable integrated singleplayer inventory roundtrip (NOT external-server acceptance)
+        if: needs.impact.outputs.runtime_world == 'true'
+        working-directory: unknown-nova
+        run: |
+          set -o pipefail
+          export LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_DRIVER=x11 SDL_VIDEODRIVER=x11 ALSOFT_DRIVERS=null
+          icd="$(find /usr/share/vulkan/icd.d -name '*lvp*.json' -print -quit)"
+          test -n "$icd" && test -f "$icd"
+          export VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd"
+          timeout --signal=TERM --kill-after=15s 900s xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX +render -noreset' python3 tools/ci-command.py gradle --no-daemon -PnovaTarget=${{ matrix.target }} -PworldSmoke=true :fabric:runClient | tee "$RUNNER_TEMP/nova-world-smoke.log"
+          grep -q 'UNKNOWN_NOVA_WORLD_SMOKE_PASS:' "$RUNNER_TEMP/nova-world-smoke.log"
+          if grep -q 'UNKNOWN_NOVA_WORLD_SMOKE_FAIL:' "$RUNNER_TEMP/nova-world-smoke.log"; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nova-client-runtime-${{ matrix.target }}-DISPOSABLE-SINGLEPLAYER-NOT-A-RELEASE
+          path: |
+            ${{ runner.temp }}/nova-world-smoke.log
+            unknown-nova/fabric/run/world-smoke/${{ matrix.target }}/logs/latest.log
+            unknown-nova/fabric/run/world-smoke/${{ matrix.target }}/crash-reports/*.txt
+            unknown-nova/fabric/run/world-smoke/${{ matrix.target }}/screenshots/**
+            ${{ runner.temp }}/nova-display-setup.log
+            ${{ runner.temp }}/nova-foundation-smoke.log
+            unknown-nova/ci-command.log
+            unknown-nova/fabric/run/smoke/${{ matrix.target }}/logs/latest.log
+            unknown-nova/fabric/run/smoke/${{ matrix.target }}/crash-reports/*.txt
+          if-no-files-found: warn
+  api-compatibility:
+    needs: [impact, fabric]
+    if: ${{ always() && !cancelled() && needs.impact.result == 'success' && needs.fabric.result == 'success' && needs.impact.outputs.runtime == 'true' && contains(fromJSON(needs.impact.outputs.targets), '26.3') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ['0.164.0+26.3', '0.165.0+26.3', '0.165.2+26.3', '0.166.0+26.3', '0.166.2+26.3', '0.167.0+26.3', '0.168.0+26.3', '0.169.0+26.3', '0.169.4+26.3']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.0'
+          cache-read-only: false
+      - name: Disposable virtual display (NOT physical hardware acceptance)
+        run: |
+          # Transient mirror failures must fail closed, but retain bounded diagnostics.
+          log="$RUNNER_TEMP/nova-display-setup.log"
+          # These packages come from Ubuntu only. Unrelated preinstalled third-party
+          # sources (e.g. Microsoft's feed) must not block a display setup with HTTP 403.
+          # Keep Ubuntu's configured signed sources; do not disable signature validation.
+          if ! (test -r /etc/apt/sources.list.d/ubuntu.sources && sudo apt-get -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=3 update && sudo apt-get -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=3 install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libasound2t64) > "$log" 2>&1; then
+            python3 - "$log" <<'PYTHON'
+          import pathlib, sys
+          text=pathlib.Path(sys.argv[1]).read_text(errors='replace')[-12000:]
+          for start in range(0,len(text),3000):
+              part=text[start:start+3000].replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+              print('::error::Virtual-display setup failed: '+part)
+          PYTHON
+            exit 1
+          fi
+      - name: Actual API version startup and native controls
+        working-directory: unknown-nova
+        run: |
+          set -o pipefail
+          # Real software rendering on a disposable display, never physical GPU acceptance.
+          export LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_DRIVER=x11 SDL_VIDEODRIVER=x11 ALSOFT_DRIVERS=null
+          icd="$(find /usr/share/vulkan/icd.d -name '*lvp*.json' -print -quit)"
+          test -n "$icd" && test -f "$icd"
+          export VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd"
+          timeout --signal=TERM --kill-after=15s 600s xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX +render -noreset' python3 tools/ci-command.py gradle --no-daemon -PnovaTarget=26.3 -PnovaFabricApi=${{ matrix.api }} -PfoundationSmoke=true :fabric:runClient | tee "$RUNNER_TEMP/nova-foundation-smoke.log"
+          grep -q 'UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS:' "$RUNNER_TEMP/nova-foundation-smoke.log"
+          if grep -q 'UNKNOWN_NOVA_FOUNDATION_SMOKE_FAIL:' "$RUNNER_TEMP/nova-foundation-smoke.log"; then exit 1; fi
+      - name: Disposable integrated singleplayer inventory roundtrip (NOT external-server acceptance)
+        if: needs.impact.outputs.runtime_world == 'true'
+        working-directory: unknown-nova
+        run: |
+          set -o pipefail
+          export LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_DRIVER=x11 SDL_VIDEODRIVER=x11 ALSOFT_DRIVERS=null
+          icd="$(find /usr/share/vulkan/icd.d -name '*lvp*.json' -print -quit)"
+          test -n "$icd" && test -f "$icd"
+          export VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd"
+          timeout --signal=TERM --kill-after=15s 900s xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX +render -noreset' python3 tools/ci-command.py gradle --no-daemon -PnovaTarget=26.3 -PnovaFabricApi=${{ matrix.api }} -PworldSmoke=true :fabric:runClient | tee "$RUNNER_TEMP/nova-world-smoke.log"
+          grep -q 'UNKNOWN_NOVA_WORLD_SMOKE_PASS:' "$RUNNER_TEMP/nova-world-smoke.log"
+          if grep -q 'UNKNOWN_NOVA_WORLD_SMOKE_FAIL:' "$RUNNER_TEMP/nova-world-smoke.log"; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nova-api-${{ matrix.api }}-DISPOSABLE-SINGLEPLAYER-NOT-A-RELEASE
+          path: |
+            ${{ runner.temp }}/nova-world-smoke.log
+            unknown-nova/fabric/run/world-smoke/26.3/logs/latest.log
+            unknown-nova/fabric/run/world-smoke/26.3/crash-reports/*.txt
+            unknown-nova/fabric/run/world-smoke/26.3/screenshots/**
+            ${{ runner.temp }}/nova-display-setup.log
+            ${{ runner.temp }}/nova-foundation-smoke.log
+            unknown-nova/ci-command.log
+            unknown-nova/fabric/run/smoke/26.3/logs/latest.log
+            unknown-nova/fabric/run/smoke/26.3/crash-reports/*.txt
+          if-no-files-found: warn
+  distribution-smoke:
+    needs: [impact, fabric]
+    if: ${{ always() && !cancelled() && needs.impact.result == 'success' && needs.fabric.result == 'success' && needs.impact.outputs.distribution == 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.impact.outputs.targets) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.95.0'
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: launcher
+          cache-on-failure: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: nova-independent-foundation-${{ matrix.target }}-NOT-A-RELEASE
+          path: ${{ runner.temp }}/nova-client-input
+      - name: Prepare unpublished distribution from this exact build, not an old release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t clients < <(find "$RUNNER_TEMP/nova-client-input" -name '*.jar' ! -name '*-sources.jar')
+          test "${#clients[@]}" = 1
+          python3 launcher/tools/build-release.py --client "${clients[0]}" --out "$RUNNER_TEMP/nova-distribution" --target '${{ matrix.target }}' --version '0.2.0-ci.${{ github.run_id }}.mc${{ matrix.target }}' --sequence '${{ github.run_number }}'
+      - name: Real installer transactions, semantic launch profiles and actual probe restart offline (NOT game launch)
+        working-directory: launcher
+        shell: bash
+        run: bash tools/ci-cargo.sh run --locked -p unknown-nova-core --example distribution_smoke -- "$RUNNER_TEMP/nova-distribution" "$RUNNER_TEMP/nova-distribution-data"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nova-distribution-${{ matrix.target }}-INSTALLER-EVIDENCE-NOT-A-RELEASE
+          path: |
+            ${{ runner.temp }}/nova-distribution/unknown-nova-release.json
+            ${{ runner.temp }}/nova-distribution/fabric-profile.json
+            ${{ runner.temp }}/nova-distribution/java-packages.lock.json
+            ${{ runner.temp }}/nova-distribution/release-build.json
+            ${{ runner.temp }}/nova-distribution-data/distribution-evidence.json
+          if-no-files-found: warn
+  launcher-world:
+    needs: [impact, fabric]
+    if: ${{ always() && !cancelled() && needs.impact.result == 'success' && needs.fabric.result == 'success' && needs.impact.outputs.world == 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.impact.outputs.targets) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.0'
+          cache-read-only: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.95.0'
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: launcher
+          cache-on-failure: true
+      - name: Native launcher and disposable software-rendered display prerequisites
+        run: |
+          sudo apt-get -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=3 update
+          sudo apt-get -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=3 install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdbus-1-dev xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libasound2t64 iproute2 util-linux
+      - uses: actions/download-artifact@v4
+        with:
+          name: nova-independent-foundation-${{ matrix.target }}-NOT-A-RELEASE
+          path: ${{ runner.temp }}/nova-real-client
+      - name: Build separate test companion, never a replacement production client
+        working-directory: unknown-nova
+        run: python3 tools/ci-command.py gradle --no-daemon -PnovaTarget=${{ matrix.target }} :fabric:launcherProbeJar
+      - name: Prepare unpublished descriptor from the exact default client artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t clients < <(find "$RUNNER_TEMP/nova-real-client" -name '*.jar' ! -name '*-sources.jar')
+          if [ "${#clients[@]}" != 1 ]; then
+            echo "::error::Expected one default production client JAR, found ${#clients[@]} (sources excluded)"
+            exit 1
+          fi
+          log="$RUNNER_TEMP/nova-descriptor.log"
+          if python3 launcher/tools/build-release.py --client "${clients[0]}" --out "$RUNNER_TEMP/nova-real-bundle" --target '${{ matrix.target }}' --version '0.2.0-ci.${{ github.run_id }}.mc${{ matrix.target }}' --sequence '${{ github.run_number }}' > "$log" 2>&1; then
+            cat "$log"
+          else
+            code=$?
+            python3 - "$log" <<'PYTHON'
+          import pathlib, sys
+          text=pathlib.Path(sys.argv[1]).read_text(errors='replace')[-12000:]
+          for start in range(0,len(text),3000):
+              part=text[start:start+3000].replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+              print('::error::Unpublished descriptor preparation failed: '+part)
+          PYTHON
+            exit "$code"
+          fi
+      - name: Build real native DEBUG launcher with distribution probe (not a release)
+        working-directory: launcher
+        run: |
+          npm ci --prefix ui --ignore-scripts --no-audit --no-fund
+          npm run build --prefix ui
+          bash tools/ci-cargo.sh build --locked -p unknown-nova-launcher
+      - name: Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_DRIVER=x11 SDL_VIDEODRIVER=x11 ALSOFT_DRIVERS=null WEBKIT_DISABLE_COMPOSITING_MODE=1
+          icd="$(find /usr/share/vulkan/icd.d -name '*lvp*.json' -print -quit)"
+          test -n "$icd" && test -f "$icd"
+          export VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd"
+          xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX +render -noreset' python3 launcher/tools/distribution-game-smoke.py --binary launcher/target/debug/unknown-nova-launcher --data "$RUNNER_TEMP/nova-launcher-world" --target '${{ matrix.target }}' --phase create --bundle "$RUNNER_TEMP/nova-real-bundle" --probe 'unknown-nova/fabric/build/${{ matrix.target }}/launcher-probe/nova-launcher-probe.jar'
+      - name: Actual native restart with updated descriptor and world test, no external network interface
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_DRIVER=x11 SDL_VIDEODRIVER=x11 ALSOFT_DRIVERS=null WEBKIT_DISABLE_COMPOSITING_MODE=1
+          icd="$(find /usr/share/vulkan/icd.d -name '*lvp*.json' -print -quit)"
+          test -n "$icd" && test -f "$icd"
+          export VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd"
+          xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX +render -noreset' sudo --preserve-env=HOME,DISPLAY,XAUTHORITY,LIBGL_ALWAYS_SOFTWARE,SDL_VIDEO_DRIVER,SDL_VIDEODRIVER,ALSOFT_DRIVERS,WEBKIT_DISABLE_COMPOSITING_MODE,VK_DRIVER_FILES,VK_ICD_FILENAMES unshare --net bash launcher/tools/offline-distribution-game-smoke.sh "$(id -u)" "$(id -g)" "$RUNNER_TEMP/nova-launcher-world" '${{ matrix.target }}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nova-launcher-to-world-${{ matrix.target }}-LINUX-SOFTWARE-RENDERED-NOT-A-RELEASE
+          path: |
+            ${{ runner.temp }}/nova-launcher-world/**/native-distribution-*.json
+            ${{ runner.temp }}/nova-launcher-world/**/distribution-*.log
+            ${{ runner.temp }}/nova-launcher-world/**/instances/default/distribution-*.json
+            ${{ runner.temp }}/nova-launcher-world/**/instances/default/logs/latest.log
+            ${{ runner.temp }}/nova-launcher-world/**/instances/default/crash-reports/*.txt
+            ${{ runner.temp }}/nova-launcher-world/**/instances/default/screenshots/*.png
+            launcher/cargo-output.log
+            unknown-nova/ci-command.log
+            ${{ runner.temp }}/nova-descriptor.log
+            ${{ runner.temp }}/nova-real-bundle/java-packages.lock.json
+            ${{ runner.temp }}/nova-real-bundle/release-build.json
+          if-no-files-found: warn

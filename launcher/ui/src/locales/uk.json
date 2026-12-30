@@ -112,7 +112,7 @@
       "noPremium": "До цього акаунта не прив'язано Premium. Прив'яжіть його на сторінці керування акаунтом.",
       "manageAccount": "Керування акаунтом",
       "logout": "Вийти",
-      "description": "Оформивши Premium, Ви не лише підтримуєте розвиток клієнта, а й отримуєте плащ і можливість пропускати рекламу в лаунчері.",
+      "description": "No Nova premium-account service is connected. This donor section is unavailable during migration.",
       "login": "Увійти через акаунт Unknown Nova",
       "loginFailed": "Не вдалося увійти в акаунт клієнта: {error}",
       "logoutFailed": "Не вдалося вийти з акаунта клієнта: {error}"
@@ -183,42 +183,42 @@
   },
   "facts": {
     "blatantOrCloset": {
-      "title": "Blatant чи Closet — вирішувати Вам!",
-      "description": "У Unknown Nova вбудовано безліч blatant- і closet-читів, що робить його ідеальним клієнтом «все в одному»."
+      "title": "Unknown Nova",
+      "description": "The client is being rebuilt on the uploaded Spectre foundation."
     },
     "multiVersion": {
-      "title": "Підтримка різних версій",
-      "description": "Вбудований перемикач версій дозволяє легко змінювати версію Minecraft без перезапуску гри!"
+      "title": "Three requested targets",
+      "description": "Minecraft 26.2, 26.3 and 26.4.1. Newer Spectre source ports are still pending, not certified compatibility."
     },
     "multiServer": {
-      "title": "Підтримка різних серверів",
-      "description": "Unknown Nova пропонує функції та обходи для багатьох серверів."
+      "title": "Your Minecraft instance",
+      "description": "Launch only an explicitly selected, verified Nova distribution. No silent fallback to another game directory."
     },
     "autoConfig": {
-      "title": "Система автоконфігів",
-      "description": "Система автоконфігів Unknown Nova сама застосує найкращі налаштування під час входу на відомий сервер."
+      "title": "Spectre profiles",
+      "description": "Keep Spectre’s existing profiles and settings system. Former Nova profiles are not automatically converted."
     },
     "customizable": {
-      "title": "Гнучке налаштування",
-      "description": "Інтерфейс Unknown Nova повністю налаштовується. Можна замінити весь інтерфейс на свій смак."
+      "title": "Spectre interface",
+      "description": "The inherited ingame GUI stays. Launcher layout comes from LiquidLauncher 0.8.0."
     },
     "downloads": {
-      "title": "{count, number} завантажень",
-      "description": "Unknown Nova — один із найпопулярніших чит-клієнтів усіх часів."
+      "title": "Development build",
+      "description": "No new release or download-count claim. Existing published artifacts predate this migration."
     },
     "openSource": {
-      "title": "Безкоштовний і з відкритим кодом",
-      "description": "Вихідний код Unknown Nova у відкритому доступі."
+      "title": "Open source",
+      "description": "Spectre and adapted GPL components retain their copyright and license notices."
     },
     "scriptApi": {
-      "title": "ScriptAPI",
-      "description": "Script API в Unknown Nova дозволяє писати власні модулі та команди."
+      "title": "Deliberate integration",
+      "description": "Combine overlapping donor modules on one foundation, with behavior and target-specific tests."
     }
   },
   "login": {
     "title": "Вхід",
-    "microsoft": "Вхід через Microsoft",
-    "microsoftDevice": "Вхід через Microsoft на пристрої",
+    "microsoft": "Microsoft (device code)",
+    "microsoftDevice": "Microsoft device-code sign-in",
     "or": "або",
     "username": "Ім'я користувача",
     "offline": "Офлайн-вхід",

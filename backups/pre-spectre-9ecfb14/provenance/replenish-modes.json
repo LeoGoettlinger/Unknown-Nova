@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "implementation_commit": "5ab0730bb3d91e97fa0f99c4eb2fbfb4e1f815f3",
+  "origin": "Original Nova extension of existing consolidated Meteor/LiquidBounce replenishment policies and shared vanilla SWAP coordinator. No new donor source/assets/framework/server/packet/mixin/inventory manager introduced; existing notices/licenses retained.",
+  "canonical_id": "auto-replenish",
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_setting_keys": [
+    "setting.auto-replenish.empty-hotbar",
+    "setting.auto-replenish.offhand-stacks"
+  ],
+  "new_setting_defaults": {
+    "empty-hotbar": false,
+    "offhand-stacks": false
+  },
+  "explicit_known_additive_profile_fields": 21,
+  "limits": {
+    "templates": 9,
+    "template_count": 1,
+    "reserve_inventory_indices": [
+      9,
+      35
+    ],
+    "one_attempted_swap_per_client_tick_all_inventory_modules": 1,
+    "consecutive_eligible_delay_ticks": [
+      1,
+      100
+    ],
+    "threshold": [
+      1,
+      63
+    ]
+  },
+  "semantics": [
+    "Existing low hotbar behavior unchanged by default. Optional nonempty stackable low offhand uses same threshold, strictly larger component-identical reserve above threshold, normal SWAP button40. No empty-offhand/template learning or hotbar reserve sources; hotbar first, AutoTotem retains first budget opportunity.",
+    "Opted-in enabled Replenish learns up to9 private copyWithCount1 templates only from actually nonempty stackable hotbar items in retained context. Known slot becoming empty may use exact compatible main reserve; unknown empty slots never infer types. Observed nonstackable replacement clears old slot type; new stackable replacement updates template. Existing skip-selected defaulttrue covers empty slots; selected slot never changed.",
+    "Context template retention differs intentionally from action eligibility: use/attack/use-key retain already observed templates but block all clicks, then Delay requires fresh consecutive eligible ticks. GUI/own-menu/cursor/focus/pause/world/alive/spectator failures, player identity change, optionoff/disable/fault/world replacement forget templates.",
+    "Configured Vanilla drop or hand-swap KeyMappings held → forget templates and suppress both inventory modules, preserving manual operations. Not a guarantee of detecting every physical short tap, external mod operation or the cause of server-side emptying.",
+    "Same sole handleContainerInput path, shared budget reserved before invoke, exact source/target count/components in inventory/menu rechecked; no cursor/selected slot writes, packet scheduling, merge/drop/pickup sequence, server request, automatic menu or persistence. Authoritative server may reject actions.",
+    "Only two booleans join explicit profiles. Normal import/load remains strict; existing additive create-only captured review allowlist grows19→21 known optional keys and uses builtinfalse for new fields even when live valuestrue, never serializes ItemStack templates/activation."
+  ],
+  "validation": {
+    "source_tests": 88,
+    "run": 50385767962,
+    "status": "SUCCESS",
+    "scope": "InventoryContracts and ProfileContracts plus affected target builds/native34screens/common integrated-world fixture and its launcher-world consumers. Tests cover accepted offhand/controlled observed-empty SWAP, unknown/selected/component guards, GUI forget, use retention/drop input/nonstackable replacement, profile isolation/defaults, actual dimension cleanup and shared Totem priority.",
+    "core": {
+      "run": 50384525542,
+      "job": 155446142179,
+      "status": "SUCCESS",
+      "contracts": {
+        "InventoryContracts": 22556,
+        "ProfileContracts": 312
+      },
+      "note": "Inventory counts are generated pure planner/guard/budget cases, not gameplay scenarios. Production/core unchanged after fixture-only synchronization fix."
+    },
+    "prior_run": {
+      "run": 50384525542,
+      "status": "FAILURE",
+      "builds": {
+        "26.2": 155446643934,
+        "26.3": 155446644144
+      },
+      "note": "Both builds and native modes/21-field UI passed; all4worldconsumers failed same GUI assertion because server removal broadcast was not a client barrier. Fixture closed GUI before client saw empty slot and correctly relearned still-visible nonempty stack. Added explicit client-observed empty-while-GUI wait and zero-template assertion before close, preserving original post-close no-action check. No production logic or acceptance threshold changed."
+    },
+    "selected_jobs": 8,
+    "skipped_jobs": [
+      "core (unchanged after fixture sync; prior passing Inventory/Profile evidence retained)",
+      "distribution-smoke (not impacted)"
+    ],
+    "builds": {
+      "26.2": {
+        "job": 155450533072,
+        "status": "SUCCESS"
+      },
+      "26.3": {
+        "job": 155450533074,
+        "status": "SUCCESS"
+      }
+    },
+    "standalone": {
+      "26.2": {
+        "job": 155451055129,
+        "status": "SUCCESS",
+        "native_screens": 34,
+        "real_frames_per_screen": 30,
+        "world_assertions": 731
+      },
+      "26.3": {
+        "job": 155451055525,
+        "status": "SUCCESS",
+        "native_screens": 34,
+        "real_frames_per_screen": 30,
+        "world_assertions": 731
+      }
+    },
+    "launcher_world": {
+      "26.2": {
+        "job": 155451055159,
+        "status": "SUCCESS",
+        "production_install_and_world_step": "SUCCESS",
+        "offline_restart_world_step": "SUCCESS"
+      },
+      "26.3": {
+        "job": 155451055111,
+        "status": "SUCCESS",
+        "production_install_and_world_step": "SUCCESS",
+        "offline_restart_world_step": "SUCCESS"
+      }
+    },
+    "evidence_method": "Verified all8selected followup job conclusions, separate per-target UNKNOWN_NOVA_REPLENISH_MODES_SCREEN_PASS, REPLENISH_MODES_WORLD_PASS, native34/world731 and explicit21-field PROFILE_UPGRADE_SCREEN_PASS annotations; independently checked both native launcher production-world and offline restart step success. Prior core annotation22556Inventory/312Profile passed on unchanged production code. Fixture-only sync keeps same GUI-no-refill assertion and adds empty-while-GUI/zero-template assertion; no skipped/absent test counted as success."
+  },
+  "api_reference": {
+    "url": "https://api.github.com/repos/Renekovski/26.2-mcp/contents/src/net/minecraft/client/Options.java",
+    "scope": "Read-only reference confirmed public configured keyDrop and keySwapOffhand KeyMappings. No donor source copied; target compilation/runtime still required."
+  },
+  "acceptance_limits": [
+    "Controlled authoritative slot removal in disposable world is fixture setup, not natural use/food/placement/totem-pop acceptance.",
+    "No cause inference: opt-in may refill slots emptied by arbitrary server changes or actions outside observed GUI/key guards. Default off, no empty-offhand memory or arbitrary item templates.",
+    "No physical input/focus/GPU/pixel/multiplayer anti-cheat acceptance. Windows/macOS/account/signing/release/full combination and remaining launcher scope open."
+  ],
+  "fixture_fix_commit": "c08f8d5f943389dc9eed4c55f1bb1b1d23ce12aa"
+}

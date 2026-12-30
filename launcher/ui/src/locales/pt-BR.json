@@ -112,7 +112,7 @@
       "noPremium": "Parece que não há Premium associado a esta conta. Vincule-o na página de gerenciamento da conta.",
       "manageAccount": "Gerenciar conta",
       "logout": "Sair",
-      "description": "Ao assinar o Premium, você não só apoia o desenvolvimento contínuo do client, mas também recebe uma capa e pode pular os anúncios do launcher.",
+      "description": "No Nova premium-account service is connected. This donor section is unavailable during migration.",
       "login": "Entrar com a conta Unknown Nova",
       "loginFailed": "Falha ao autenticar a conta do client: {error}",
       "logoutFailed": "Falha ao sair da conta do client: {error}"
@@ -183,42 +183,42 @@
   },
   "facts": {
     "blatantOrCloset": {
-      "title": "Cheats blatant ou closet - você decide!",
-      "description": "O Unknown Nova vem com muitos cheats blatant e closet integrados, o que o torna o client tudo-em-um perfeito."
+      "title": "Unknown Nova",
+      "description": "The client is being rebuilt on the uploaded Spectre foundation."
     },
     "multiVersion": {
-      "title": "Suporte a várias versões",
-      "description": "Com o seletor de versões integrado, você pode alternar facilmente entre versões do Minecraft sem reiniciar o jogo!"
+      "title": "Three requested targets",
+      "description": "Minecraft 26.2, 26.3 and 26.4.1. Newer Spectre source ports are still pending, not certified compatibility."
     },
     "multiServer": {
-      "title": "Suporte a vários servidores",
-      "description": "O Unknown Nova oferece funções e bypasses para muitos servidores diferentes."
+      "title": "Your Minecraft instance",
+      "description": "Launch only an explicitly selected, verified Nova distribution. No silent fallback to another game directory."
     },
     "autoConfig": {
-      "title": "Sistema de AutoConfig",
-      "description": "O sistema de AutoConfig do Unknown Nova aplica automaticamente a melhor config para você ao entrar em um servidor conhecido."
+      "title": "Spectre profiles",
+      "description": "Keep Spectre’s existing profiles and settings system. Former Nova profiles are not automatically converted."
     },
     "customizable": {
-      "title": "Personalizável",
-      "description": "A interface do Unknown Nova é totalmente personalizável. Você pode trocar a interface inteira do seu jeito."
+      "title": "Spectre interface",
+      "description": "The inherited ingame GUI stays. Launcher layout comes from LiquidLauncher 0.8.0."
     },
     "downloads": {
-      "title": "{count, number} downloads no total",
-      "description": "O Unknown Nova é um dos hacked clients mais populares de todos os tempos."
+      "title": "Development build",
+      "description": "No new release or download-count claim. Existing published artifacts predate this migration."
     },
     "openSource": {
-      "title": "Gratuito e de código aberto",
-      "description": "O código-fonte do Unknown Nova está disponível publicamente."
+      "title": "Open source",
+      "description": "Spectre and adapted GPL components retain their copyright and license notices."
     },
     "scriptApi": {
-      "title": "ScriptAPI",
-      "description": "A Script API do Unknown Nova permite que você escreva seus próprios módulos e comandos."
+      "title": "Deliberate integration",
+      "description": "Combine overlapping donor modules on one foundation, with behavior and target-specific tests."
     }
   },
   "login": {
     "title": "Entrar",
-    "microsoft": "Login Microsoft",
-    "microsoftDevice": "Login Microsoft por dispositivo",
+    "microsoft": "Microsoft (device code)",
+    "microsoftDevice": "Microsoft device-code sign-in",
     "or": "ou",
     "username": "Nome de usuário",
     "offline": "Login offline",

@@ -1,5 +1,5 @@
 <script>
-    import {openUrl} from "@tauri-apps/plugin-opener";
+    import {openUrl} from "@nova/opener";
 
     export let text;
     export let icon;
@@ -12,7 +12,7 @@
 
 <button class="button" on:click={handleClick}>
     <div class="icon">
-        <img src="img/icon/social/icon-{icon}.svg" alt="icon"> 
+        <img src="img/icon/social/icon-{icon}.svg" alt="icon">
     </div>
     <div class="text">{text}</div>
 </button>

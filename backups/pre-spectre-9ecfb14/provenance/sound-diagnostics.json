@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "implementation_commit": "f8d37472e3aba186b0975f09ff314e7f98f0f180",
+  "product_fix_followups": [
+    "7d53a9eb77a6657c64eb3708c71f08af5b5f9616"
+  ],
+  "origin": "Three original Nova extensions of existing SoundRoutes/SoundRulesScreen. No new donor source/assets/framework, module ID, profile field/header, renderer, mixin, listener, audio action, packet/command or persistence backend.",
+  "features": [
+    "Definition-only exact-ID inspection sharing the existing first-match search with live routing, without clock/cooldown/history/HUD mutation",
+    "Immutable full-single-earlier-pattern coverage diagnostics; first covering rule ID/priority markers, no partial-overlap/registry/existence attribution",
+    "Owner/revision-bound captured stable-ID one-rule removal with separate native confirmation and field/focus/world/resize/Back/removed guards; revision-driven UI rebuild after ABA"
+  ],
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_setting_keys": [],
+  "explicit_known_additive_profile_fields": 31,
+  "profile_header": "unchanged; strict ordinary load/import/compare and explicit known-field upgrade unchanged",
+  "limits": {
+    "ram_rules": 16,
+    "sound_identifier_or_pattern_max_chars": 160,
+    "patterns": "exact identifiers or one trailing prefix star, existing validation unchanged; inspect accepts only concrete exact Sound-ID",
+    "max_full_analysis_pattern_pairs": 120,
+    "inspection": "configured first rule/priority/route/cooldown or unmatched BOTH default; not remaining cooldown, sound existence, event eligibility or audio prediction; no time()/clock/emitted access",
+    "shadows": "only full coverage by a single earlier pattern, first covering ID/priority; exact cannot fully cover a later prefix; no union/partial overlap claim; cooldown suppression and IGNORE still stop first-match fallthrough",
+    "removal": "immutable exact rule and owner/revision plan, removed stable ID only, other order/IDs/cooldowns preserved, no automatic backup/Undo, no ID reuse",
+    "ui": "existing screen/field, full captured pattern placed in scrollable160-character input, long row/head/notice text still clipped, bounded320x240 controls checked; independent explicit confirm",
+    "revision_recovery": "stale and changed-and-restored confirmations rejected; shownRevision drives both tick/render rebuild, so a fresh capture is available after ABA",
+    "lifecycle": "rules remain RAM-only and cleared by existing world/PLAY boundary; no auto activation, export, audio playback or persistence"
+  },
+  "verification": {
+    "local_source_tests": 115,
+    "local_ci_policy_tests": 42,
+    "diff_check": "PASS",
+    "local_java_runtime": "Java25/Minecraft absent locally; executable Java and production build/runtime evidence from CI",
+    "source_contract_update": "Old direct UI remove(id) token expectation replaced by confirmed remove(captured), new regression forbids direct removal and value-only callback rebuilding.",
+    "core_execution": {
+      "run": 50995685697,
+      "job": 157436768902,
+      "status": "SUCCESS",
+      "SoundContracts": 228232,
+      "note": "Only affected executable SoundContracts selected and passed; all Java test sources compiled, other nine suites not rerun in this block. Generated policies are not audio acceptance."
+    },
+    "initial_run": {
+      "run": 50995685697,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50995685697",
+      "status": "FAILURE",
+      "impact": 157436517870,
+      "source": 157436602548,
+      "build_26_2": 157437244537,
+      "build_26_3": 157437244436,
+      "core_and_both_builds": "SUCCESS",
+      "native_screen_smokes": "both44x30 passed before world failure",
+      "failed_runtime_jobs": [
+        157437898554,
+        157437898457
+      ],
+      "failed_launcher_jobs": [
+        157437898421,
+        157437898463
+      ],
+      "failure": "All four world consumers failed confirmed sound deletion consumes once and preserves later stable rule ID after ABA scenario (runtime578 checks, launcher550). Old row revisions correctly rejected stale captures; value-only list equality failed to rebuild same-valued/new-revision rows, so fresh deletion was not prepared. No actual mismatching rule list values were logged.",
+      "correction": "Product UI tick/render now rebuild from shownRevision, not only value equality, plus explicit runtime fresh-approval-after-ABA assertion. No stale guard, first-match/cooldown behavior or budget relaxed. Not a fixture-only correction."
+    },
+    "final_run": {
+      "run": 50997052745,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50997052745",
+      "status": "SUCCESS",
+      "selected_jobs_passed": 8,
+      "impact": 157440930272,
+      "source": 157441036654,
+      "build_26_2": 157441118823,
+      "build_26_3": 157441118963,
+      "runtime_26_2": {
+        "job": 157441740280,
+        "native_screens": 44,
+        "frames_each": 30,
+        "world_assertions_observed": 934
+      },
+      "runtime_26_3": {
+        "job": 157441740004,
+        "native_screens": 44,
+        "frames_each": 30,
+        "world_assertions_observed": 934
+      },
+      "markers_confirmed_both_targets": [
+        "UNKNOWN_NOVA_SOUND_DIAGNOSTICS_SCREEN_PASS",
+        "UNKNOWN_NOVA_SOUND_DIAGNOSTICS_WORLD_PASS"
+      ],
+      "launcher_26_2": {
+        "job": 157441739871,
+        "production_client_world": "SUCCESS",
+        "isolated_offline_restart_world": "SUCCESS"
+      },
+      "launcher_26_3": {
+        "job": 157441739896,
+        "production_client_world": "SUCCESS",
+        "isolated_offline_restart_world": "SUCCESS"
+      },
+      "core": {
+        "job": 157441120896,
+        "status": "SKIPPED unchanged; use affected suite in initial execution above"
+      },
+      "distribution": {
+        "job": 157441742214,
+        "status": "SKIPPED unaffected; not a new pass"
+      }
+    },
+    "fixture_scope": "Native buttons/fields, 320x240 widget bounds, shadow model and display snapshots, independent Vanilla sound probe and testserver playsound through real listener path. Repeated dry tests followed by first real HUD event, real cooldown no-fallthrough, confirmed prefix removal reveals live history rule. Field/resize/ABA/recovery/removed/one-shot and actual dimension-clear invalidation. Exact profile bytes/clipboard/listener ownership remain unchanged. No direct Nova onPlaySound or forced module tick substitutes."
+  },
+  "not_proven": [
+    "Physical audio output, keyboard/mouse/focus, GPU/pixel/hardware acceptance; synthetic native input/software-rendered Linux fixtures only",
+    "Registry existence, actor/source attribution, nearby-base/player detection, live remaining cooldown or external-server timing",
+    "Windows/macOS, accounts, signing, distribution or production release acceptance",
+    "Persistent sound rules/history, automatic backup/Undo/reorder/removal/export",
+    "Full intended client/launcher combination remains unfinished"
+  ]
+}

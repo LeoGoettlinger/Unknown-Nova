@@ -23,6 +23,10 @@ jobs:
       publish: ${{ steps.config.outputs.publish }}
     steps:
       - uses: actions/checkout@v4
+      - name: Spectre migration publication lock
+        run: |
+          echo '::error::Spectre migration is not accepted on all three requested targets; no release or package publication is authorized.'
+          exit 1
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

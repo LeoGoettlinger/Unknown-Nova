@@ -6,21 +6,26 @@
 
     export let versionInfo;
     export let mcVersion;
-    export let clientVersion;
+    export let lbVersion;
     export let instances = [];
     export let instance = null;
     export let canLaunch = true;
 
     const dispatch = createEventDispatcher();
 
-    export let pending = false;
-    export let native = false;
-    export let selectedName = 'Nova Standardinstanz';
+    function parseChangelog(text) {
+        text = text.replaceAll("[a]", "&bull;");
+        text = text.replaceAll("[i]", "&bull;");
+        text = text.replaceAll("[b]", "&bull;");
+        text = text.replaceAll("[r]", "&bull;");
+
+        return text;
+    }
 </script>
 
 <div class="launch-area">
     <div class="version-info">
-        <div class="banner" >
+        <div class="banner" style="background-image: linear-gradient(to bottom, transparent, #4677ffc5), url({versionInfo.bannerUrl});">
             <div class="title">{versionInfo.title}</div>
             <div class="date">{versionInfo.date}</div>
         </div>
@@ -31,19 +36,17 @@
     </pre>
 
     <div class="instances">
-        <Instances {instances} {clientVersion} {mcVersion} {selectedName} disabled={pending || !!instances.length} bind:instance on:showVersionSelect />
+        <Instances {instances} {lbVersion} {mcVersion} bind:instance on:showVersionSelect />
     </div>
 
     {#if instance}
         <div class="running-button-wrapper">
-            <ButtonLaunchArea text={$_("launch.terminate")} active={true} on:click={() => dispatch("terminate")} /> 
-            <ButtonLaunchArea text={$_("launch.log")} active={false} on:click={() => dispatch("showClientLog")} />  
+            <ButtonLaunchArea text={$_("launch.terminate")} active={true} on:click={() => dispatch("terminate")} />
+            <ButtonLaunchArea text={$_("launch.log")} active={false} on:click={() => dispatch("showClientLog")} />
         </div>
-    {:else if pending}
-        <ButtonLaunchArea text="Vorbereitung abbrechen" active={true} disabled={!native} on:click={() => dispatch("cancel")}/>
     {:else}
         <ButtonLaunchArea
-                text="Nova spielen" launch={true}
+                text={$_("launch.launch")}
                 active={false}
                 disabled={!canLaunch}
                 on:click={() => dispatch("launch")}
@@ -62,9 +65,7 @@
 
     .version-info .banner {
         border-radius: 12px;
-        height: 125px;
-        background: linear-gradient(145deg,#51326b,#271831);
-        border: 1px solid #70478d;
+        height: 100px;
         background-size: cover;
         overflow: hidden;
         position: relative;
@@ -106,8 +107,15 @@
     .instances {
         max-height: 45vh;
         overflow-y: auto;
-        padding-inline-end: 8px;
-        scrollbar-gutter: stable;
+    }
+
+    .instances::-webkit-scrollbar {
+        width: 11px;
+    }
+
+    .instances::-webkit-scrollbar-thumb {
+        border-left: solid 8px transparent;
+        background-clip: padding-box;
     }
 
     .running-button-wrapper {

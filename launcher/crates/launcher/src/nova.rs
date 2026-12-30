@@ -624,6 +624,15 @@ fn nova_modpack_folder(state: State<NovaState>) -> Result<(), String> {
     })().map_err(error)
 }
 
+#[tauri::command]
+fn nova_system_memory() -> Result<u64, String> {
+    liquidlauncher_minecraft::utils::sys_memory().map(|bytes| (bytes/(1024*1024)).min(32768)).map_err(error)
+}
+#[tauri::command]
+fn nova_open_project() -> Result<(), String> {
+    tauri_plugin_opener::open_url("https://github.com/LeoGoettlinger/Unknown-Nova", None::<&str>).map_err(|_| "Project page could not be opened".to_owned())
+}
+
 #[derive(Serialize)]
 struct Summary { name: String, microsoft: bool }
 fn summary(account: &MinecraftAccount) -> Summary {
@@ -898,7 +907,8 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
         }
         args
     };
-    let parameters = StartParameter { launcher_name: "UnknownNovaLauncher", launcher_version: crate::LAUNCHER_VERSION, java_distribution, jvm_args, memory: preferences.memory_mb, auth_player_name: name, auth_uuid: uuid, auth_access_token: access_token, auth_xuid: String::new(), clientid: JAVA_TITLE_ID.to_string(), user_type: user_type.into(), keep_launcher_open: true, concurrent_downloads: 8, vanilla_integration: MinecraftInstallationOptions::default(), language: "de_de".into() };
+    let parameters = StartParameter {
+            window_size: None, launcher_name: "UnknownNovaLauncher", launcher_version: crate::LAUNCHER_VERSION, java_distribution, jvm_args, memory: preferences.memory_mb, auth_player_name: name, auth_uuid: uuid, auth_access_token: access_token, auth_xuid: String::new(), clientid: JAVA_TITLE_ID.to_string(), user_type: user_type.into(), keep_launcher_open: true, concurrent_downloads: 8, vanilla_integration: MinecraftInstallationOptions::default(), language: "de_de".into() };
     let data = LauncherData { on_stdout: |o: &Output, bytes| { o.signals.lock().unwrap().observe(core::launch_failure::Stream::Stdout, bytes); o.log(&String::from_utf8_lossy(bytes)); Ok(()) }, on_stderr: |o: &Output, bytes| { o.signals.lock().unwrap().observe(core::launch_failure::Stream::Stderr, bytes); o.log(&String::from_utf8_lossy(bytes)); Ok(()) }, on_log: |o: &Output, text| { o.log(text); Ok(()) }, on_progress: |o: &Output, update| { let _ = o.window.emit("nova-progress", update); Ok(()) }, on_start: |o: &Output, pid| { o.signals.lock().unwrap().started(); let _ = o.window.emit("nova-running", pid); }, hide_window: |_| {}, data: Box::new(output), terminator: receiver };
     core::regular_path(&game)?;
     // Retain LiquidLauncher's byte counter/sampler for the active Nova UI too.
@@ -956,5 +966,5 @@ pub fn run() {
         if let tauri::WindowEvent::CloseRequested { api, .. } = event {
             if window.state::<NovaState>().busy.load(Ordering::SeqCst) { api.prevent_close(); let _ = window.emit("nova-log", "Bitte den laufenden Vorgang abschließen bzw. das Spiel beenden, bevor der Launcher geschlossen wird."); }
         }
-    }).invoke_handler(tauri::generate_handler![nova_instance_dependencies, nova_modpack_dependencies, nova_modrinth_collection_import_preview, nova_modrinth_collection_import, nova_modrinth_collection_list, nova_modrinth_collection_save, nova_modrinth_collection_load, nova_modrinth_collection_remove, nova_pack_instance_archive, nova_pack_instance_restore, nova_pack_instance_options_preview, nova_pack_instance_options_install, nova_pack_instance_sources, nova_pack_instance_download, nova_pack_instances, nova_pack_instance_select, nova_pack_instance_preview, nova_pack_instance_install, nova_mrpack_overrides_preview, nova_mrpack_overrides_prepare, nova_modrinth_replacement_preview, nova_modrinth_replacement_apply, nova_modrinth_local, nova_modrinth_updates, nova_modrinth_prepare_set, nova_modrinth_search, nova_modrinth_versions, nova_modrinth_prepare, nova_mrpack_download, nova_mrpack_preview, nova_modpack_library_load, nova_modpack_library_save, nova_modpack_library_export, nova_modpack_library_remove, nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
+    }).invoke_handler(tauri::generate_handler![nova_system_memory, nova_open_project, nova_instance_dependencies, nova_modpack_dependencies, nova_modrinth_collection_import_preview, nova_modrinth_collection_import, nova_modrinth_collection_list, nova_modrinth_collection_save, nova_modrinth_collection_load, nova_modrinth_collection_remove, nova_pack_instance_archive, nova_pack_instance_restore, nova_pack_instance_options_preview, nova_pack_instance_options_install, nova_pack_instance_sources, nova_pack_instance_download, nova_pack_instances, nova_pack_instance_select, nova_pack_instance_preview, nova_pack_instance_install, nova_mrpack_overrides_preview, nova_mrpack_overrides_prepare, nova_modrinth_replacement_preview, nova_modrinth_replacement_apply, nova_modrinth_local, nova_modrinth_updates, nova_modrinth_prepare_set, nova_modrinth_search, nova_modrinth_versions, nova_modrinth_prepare, nova_mrpack_download, nova_mrpack_preview, nova_modpack_library_load, nova_modpack_library_save, nova_modpack_library_export, nova_modpack_library_remove, nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
 }

@@ -1,34 +1,163 @@
-<!-- LiquidLauncher login modal, adapted to Nova's cancellable device-code auth and OS keyring. -->
 <script>
-    import ModalButton from './ModalButton.svelte';
-    import ModalInput from './ModalInput.svelte';
-    import RippleLoader from '../../common/RippleLoader.svelte';
-    export let launcher;
-    const snapshot=launcher.state;
-    let offlineUsername='',remember=false;
+    import qrcode from "qrcode-generator";
+    import { writeText } from "@nova/clipboard";
+    import { _ } from "svelte-i18n";
+
+    import ModalButton from "./ModalButton.svelte";
+    import ModalInput from "./ModalInput.svelte";
+    import RippleLoader from "../../common/RippleLoader.svelte";
+
+    import {invoke} from "@nova/core";
+    import {listen} from "@nova/event";
+    import {openUrl} from "@nova/opener";
+
+    export let options;
+
+    // "choose" | "webview" | "code"
+    let view = "choose";
+
+    let offlineUsername = "";
+    let deviceCode = null;
+    let codeCopied = false;
+
+    // Neither login command can be cancelled once invoked, so a "Cancel"
+    // click or picking another login path can't stop the Rust-side future.
+    // This token makes sure a late/superseded result is dropped instead of
+    // silently overwriting whatever the user ended up logging in with.
+    let loginAttempt = 0;
+
+    $: deviceCodeQr = deviceCode ? buildQrSvg(deviceCode.directVerificationUri) : null;
+
+    function buildQrSvg(text) {
+        const qr = qrcode(0, "M");
+        qr.addData(text);
+        qr.make();
+        return qr.createSvgTag({cellSize: 4, margin: 0, alt: $_("login.qrAlt")});
+    }
+
+    async function handleOfflineLoginClick() {
+        if (offlineUsername.length > 16 || offlineUsername.length < 1) {
+            alert($_("login.usernameLength"));
+            return;
+        }
+
+        const usernameRegex = /^[a-zA-Z0-9_]+$/;
+        if (!usernameRegex.test(offlineUsername)) {
+            alert($_("login.usernameCharacters"));
+            return;
+        }
+
+        options.start.account = await invoke("login_offline", {username: offlineUsername});
+        options.store();
+    }
+
+    function handleMicrosoftWebviewLoginClick() {
+        // Nova uses one cancellable device-code service for both donor sign-in choices.
+        startDeviceCodeLogin();
+    }
+
+    function cancelWebviewLogin() {
+        invoke("cancel_login").catch(console.error);
+        loginAttempt++;
+        view = "choose";
+    }
+
+    function startDeviceCodeLogin() {
+        const attempt = ++loginAttempt;
+        view = "code";
+        deviceCode = null;
+
+        invoke("login_microsoft_device_code")
+            .then((account) => {
+                if (attempt !== loginAttempt) return;
+                options.start.account = account;
+                options.store();
+            })
+            .catch((err) => {
+                if (attempt !== loginAttempt) return;
+                reportMicrosoftError(err);
+                view = "choose";
+            });
+    }
+
+    function cancelDeviceCode() {
+        invoke("cancel_login").catch(console.error);
+        loginAttempt++;
+        deviceCode = null;
+        view = "choose";
+    }
+
+    async function copyDeviceCode() {
+        try {
+            await writeText(deviceCode.userCode);
+            codeCopied = true;
+            setTimeout(() => codeCopied = false, 1600);
+        } catch (err) {
+            console.error("Failed to copy code:", err);
+        }
+    }
+
+    function reportMicrosoftError(err) {
+        alert($_("login.microsoftFailed", { values: { error: `${err}` } }));
+    }
+
+    listen("microsoft_device_code", (e) => {
+        deviceCode = e.payload;
+    });
 </script>
 
 <div class="modal">
-    <div class="title">Unknown Nova</div>
-    {#if $snapshot.error}<p role="alert" class="hint">{$snapshot.error}</p>{/if}
-    {#if $snapshot.busy}
-        <div aria-live="polite">
-            {#if $snapshot.deviceCode}
-                <p class="hint">Diesen Code nur auf der offiziellen Microsoft-Anmeldeseite eingeben:</p>
-                <div class="code-box"><strong class="code-text">{$snapshot.deviceCode.code}</strong></div>
-                <button class="inline-link" on:click={()=>launcher.openMicrosoft()}>Microsoft im Browser öffnen</button>
-                <p class="hint">{$snapshot.deviceCode.url}</p>
-            {:else}<RippleLoader size={60}/><p class="hint">Anmeldung wird vorbereitet …</p>{/if}
-        </div>
-        <ModalButton text="Anmeldung abbrechen" primary={false} on:click={()=>launcher.cancelLogin()}/>
+    {#if view === "webview"}
+        <div class="title">{$_("login.microsoftTitle")}</div>
+
+        <RippleLoader></RippleLoader>
+        <div class="hint">{$_("login.finishInPopup")}</div>
+
+        <ModalButton text={$_("common.cancel")} primary={false} on:click={cancelWebviewLogin} />
+    {:else if view === "code"}
+        <div class="title">{$_("login.codeTitle")}</div>
+
+        {#if deviceCode}
+            <div class="code-box">
+                <span class="code-text">{deviceCode.userCode}</span>
+                <button class="copy-button" type="button" on:click={copyDeviceCode}>{codeCopied ? $_("login.copied") : $_("login.copy")}</button>
+            </div>
+
+            <div class="hint">
+                {$_("login.openBefore")}
+                <button class="inline-link" type="button" on:click={() => openUrl(deviceCode.verificationUri)}>{deviceCode.verificationUri.replace('https://', '')}</button>
+                {$_("login.openAfter")}
+            </div>
+
+            <div class="divider">{$_("login.or")}</div>
+
+            <div class="qr-row">
+                <div class="qr-code">{@html deviceCodeQr}</div>
+                <div class="qr-copy">
+                    <span class="qr-copy-title">{$_("login.scanTitle")}</span>
+                    <span class="qr-copy-desc">{$_("login.scanDescription")}</span>
+                </div>
+            </div>
+
+            <div class="waiting">
+                <div class="waiting-dot"></div>
+                <span>{$_("login.waiting")}</span>
+            </div>
+        {:else}
+            <div class="hint">{$_("login.requestingCode")}</div>
+        {/if}
+
+        <ModalButton text={$_("common.cancel")} primary={false} on:click={cancelDeviceCode} />
     {:else}
-        <p class="hint">Melde dich mit deinem Minecraft-Konto an. Kein LiquidBounce-Konto nötig; Nova fragt kein Microsoft-Passwort ab.</p>
-        <label class="remember"><input type="checkbox" bind:checked={remember}/> Konto ausdrücklich auf diesem Gerät merken (OS-Kontospeicher)</label>
-        <ModalButton text="Mit Microsoft anmelden" primary={true} disabled={!$snapshot.native || !$snapshot.ready || $snapshot.status?.settings.offline_mode} on:click={()=>launcher.login(remember)}/>
-        <div class="divider">Lokales Profil</div>
-        <ModalInput placeholder="Spielername (1–16 Zeichen)" bind:value={offlineUsername}/>
-        <ModalButton text="Lokales Offline-Profil verwenden" primary={false} disabled={!$snapshot.native || !$snapshot.ready || !/^[a-zA-Z0-9_]{1,16}$/.test(offlineUsername)} on:click={()=>launcher.offline(offlineUsername,remember)}/>
-        <p class="hint">Ein lokales Profil ist kein Premiumkonto und erlaubt keine Anmeldung an Online-Mode-Servern. Offline-Start benötigt bereits installierte Spieldateien.</p>
+        <div class="title">{$_("login.title")}</div>
+
+        <ModalButton text={$_("login.microsoft")} primary={true} on:click={handleMicrosoftWebviewLoginClick} />
+        <ModalButton text={$_("login.microsoftDevice")} primary={false} on:click={startDeviceCodeLogin} />
+
+        <div class="divider">{$_("login.or")}</div>
+
+        <ModalInput placeholder={$_("login.username")} icon="person" characterLimit={16} bind:value={offlineUsername} />
+        <ModalButton text={$_("login.offline")} primary={false} on:click={handleOfflineLoginClick} />
     {/if}
 </div>
 
@@ -60,7 +189,7 @@
         left: 50%;
         bottom: -20px;
         transform: translateX(-50%);
-        background-color: #b18ae3;
+        background-color: #4677FF;
         border-radius: 5px;
     }
 
@@ -97,7 +226,7 @@
         border: none;
         padding: 0;
         margin: 0;
-        color: #b18ae3;
+        color: #4677FF;
         font-weight: 600;
         font-size: inherit;
         font-family: inherit;
@@ -125,9 +254,89 @@
         white-space: nowrap;
     }
 
+    .copy-button {
+        flex: none;
+        min-width: 76px;
+        height: 38px;
+        padding: 0 14px;
+        border: none;
+        border-radius: 6px;
+        background: #4677FF;
+        color: white;
+        font-family: "Inter", sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .4px;
+        cursor: pointer;
+        transition: ease background-color .2s;
+    }
+
+    .copy-button:hover {
+        background: #3E69E2;
+    }
+
+    .qr-row {
+        display: flex;
+        align-items: center;
+        column-gap: 14px;
+    }
+
+    .qr-code {
+        flex: none;
+        width: 84px;
+        height: 84px;
+        padding: 7px;
+        border-radius: 8px;
+        background: white;
+        line-height: 0;
+    }
+
+    .qr-code :global(svg) {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    .qr-copy {
+        display: flex;
+        flex-direction: column;
+        row-gap: 6px;
+    }
+
+    .qr-copy-title {
+        color: rgba(255, 255, 255, .85);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .qr-copy-desc {
+        color: rgba(255, 255, 255, .5);
+        font-size: 12px;
+    }
+
+    .waiting {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        column-gap: 8px;
+    }
+
+    .waiting-dot {
+        flex: none;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #4677FF;
+        animation: pulse 1.4s ease-in-out infinite;
+    }
+
     @keyframes pulse {
         0%, 100% { opacity: .35; transform: scale(.8); }
         50% { opacity: 1; transform: scale(1); }
     }
 
-.remember {font-size:11px;color:#c7b4d9;line-height:1.6;}.remember input {appearance:auto;vertical-align:middle;} .code-text {user-select:all;} .inline-link {overflow-wrap:anywhere;}</style>
+    .waiting span {
+        color: rgba(255, 255, 255, .5);
+        font-size: 12px;
+    }
+</style>

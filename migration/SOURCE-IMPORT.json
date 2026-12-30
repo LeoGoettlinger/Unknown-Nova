@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "uploaded_main_commit": "944f00f",
+  "previous_branch_commit": "9ecfb14efc3917f3267bd109322bd5a59759e1eb",
+  "archives": {
+    "Spectre-main.zip": {
+      "sha256": "26809d12393b96fa0a458b8fcc37357cfab2e3d0af558efbc6402829699ebafa",
+      "entries": 808,
+      "expanded_bytes": 29362274
+    },
+    "LiquidLauncher-main.zip": {
+      "sha256": "9259cf438fe781dbb0a81a2af53bf487b1d5a2534157da6b0a6fc804f6c1abc7",
+      "entries": 312,
+      "expanded_bytes": 4366643
+    },
+    "LiquidBounce-main.zip": {
+      "sha256": "10ad1e25eff2b5ce38b0e2c9770c4ba272f2f554cbaadb59999916829cb1e091",
+      "entries": 3319,
+      "expanded_bytes": 16342070
+    },
+    "meteor-client-master.zip": {
+      "sha256": "f1a5f0af8f59cb7961d038f1e58fadc5109953afbcff81eed1c19e0148770179",
+      "entries": 1168,
+      "expanded_bytes": 4822145
+    },
+    "donut-client-main.zip": {
+      "sha256": "f954439c6d5d2e675f6c28b78752f7583223aaea480527a7f8790dd9701a2468",
+      "entries": 349,
+      "expanded_bytes": 4545862
+    }
+  },
+  "active_foundation": "unknown-nova/Spectre-26.2",
+  "backup": "backups/pre-spectre-9ecfb14",
+  "requested_targets": [
+    "26.2",
+    "26.3",
+    "26.4.1"
+  ],
+  "spectre_modified_upstream_files": [
+    "Spectre-26.2/src/main/java/net/spectre/client/ClientBrand.java",
+    "Spectre-26.2/src/main/resources/fabric.mod.json"
+  ],
+  "acceptance": {
+    "source_import_only": true,
+    "native_build": false,
+    "game_runtime": false,
+    "new_module_merge_batch": false,
+    "release_authorized": false
+  }
+}

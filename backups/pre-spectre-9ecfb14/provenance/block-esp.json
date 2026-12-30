@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "implementation_commit": "3d7eb202bd948b37e6f8ea27fb7ee5dce0d1dc64",
+  "origin": "Original Nova extension and behavioral consolidation of Block ESP into existing Amethyst taxonomy/scanner/marker/list/profile paths. No donor source/assets/framework copied, no new server/backend/packet/mixin/renderer. Historical Donut/Meteor/LiquidBounce notices remain truthful.",
+  "canonical_id": "amethyst-scanner",
+  "display_name": "Block ESP / Amethyst",
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_setting_keys": [
+    "setting.amethyst-scanner.storage",
+    "setting.amethyst-scanner.ores",
+    "setting.amethyst-scanner.spawners"
+  ],
+  "new_setting_defaults": {
+    "storage": false,
+    "ores": false,
+    "spawners": false
+  },
+  "explicit_known_additive_profile_fields": 19,
+  "families": {
+    "amethyst": [
+      "budding",
+      "cluster",
+      "small",
+      "medium",
+      "large"
+    ],
+    "storage": [
+      "normal+trapped chest",
+      "ender chest",
+      "barrel",
+      "all shulker colors+uncolored",
+      "hopper"
+    ],
+    "selected_ores": [
+      "diamond+deepslate diamond",
+      "emerald+deepslate emerald",
+      "ancient debris"
+    ],
+    "spawner": [
+      "normal spawner block only, not Trial/NBT/mob-type/spawn data"
+    ]
+  },
+  "limits": {
+    "radius_default": 4,
+    "radius_max": 16,
+    "tick_positions_including_unavailable_all_families_combined": 128,
+    "closest_hits_all_families_combined": 32,
+    "kinds": 14,
+    "edges_per_retained_block": 12,
+    "max_lines": 384,
+    "max_vertices": 768,
+    "query_chars": 64,
+    "list_filter_groups": 7
+  },
+  "semantics": [
+    "Same original module/registry/settings/favorite identity and single ObservationRules.Amethyst sampler retained; first5 sample codes unchanged. One selected-mask restart/center/radius refresh schedule for all kinds, no per-family scan or quota. All-family-off clears result and marker generation with zero further reads.",
+    "Loaded/build-height guards before block state read, no chunk request/palette lookup/block entity or inventory/spawner NBT/network probe/async worker. Variant semantics explicit rather than arbitrary Block-ID/Tag import. Server may withhold/obfuscate blocks. Samples are time-offset, not current block truth or base/ownership/geode evidence.",
+    "Same immutable nearest32 combined list, marker extraction and Vanilla depth-tested line submitter; no new overlay/render hook, depth disable, tracer or xray promise. Generic unit blocks, not actual collision/container models. F1/world/disable/connection cleanup retained.",
+    "Shared Kind matches only one of six non-all view families. Bud filter explicitly excludes new storage/ore/spawner kinds. Search and seven view groups change display only, not scanning quotas or which32 are retained.",
+    "Captured row copy and world/PLAY-bound editable waypoint prefill reused, non-Amethyst suggestion name uses semantic kind. Opening never appends/writes clipboard/activates module; explicit check/confirm appends freshID without choosing route or moving player.",
+    "Three default-off Boolean settings, exact ordinary profiles still reject any missing keys. Existing captured explicit create-only additive upgrade allowlist grows16→19 known optional fields and always uses built-in false for new keys even if live selectorstrue; no source samples/active state or arbitrary schema migration saved."
+  ],
+  "validation": {
+    "source_tests": 85,
+    "run": 50361510914,
+    "status": "SUCCESS",
+    "scope": "Affected EnvironmentContracts/ProfileContracts plus dependency-selected consumer checks, both Fabric/JAR/native34screens and common standalone+launcher-world fixture. New fixture covers14kinds/18actual blocks, variants, default off/shared budget/one submit, seven paged views, non-Amethyst captured waypoint, no writes and family-off cleanup; not unrelated release/platform/account acceptance.",
+    "selected_jobs": 9,
+    "skipped_jobs": [
+      "distribution-smoke (not impacted)"
+    ],
+    "core": {
+      "job": 155364828564,
+      "status": "SUCCESS",
+      "contracts": {
+        "ProfileContracts": 295,
+        "EnvironmentContracts": 367822
+      },
+      "note": "Generated environment clock/grid/passive scanner samples dominate the count; not this many gameplay or rendered scenarios. Only dependency-selected Environment/Profile tasks executed."
+    },
+    "builds": {
+      "26.2": {
+        "job": 155365239585,
+        "status": "SUCCESS"
+      },
+      "26.3": {
+        "job": 155365239457,
+        "status": "SUCCESS"
+      }
+    },
+    "standalone": {
+      "26.2": {
+        "job": 155365886524,
+        "status": "SUCCESS",
+        "native_screens": 34,
+        "real_frames_per_screen": 30,
+        "world_assertions": 616
+      },
+      "26.3": {
+        "job": 155365886538,
+        "status": "SUCCESS",
+        "native_screens": 34,
+        "real_frames_per_screen": 30,
+        "world_assertions": 616
+      }
+    },
+    "launcher_world": {
+      "26.2": {
+        "job": 155365886336,
+        "status": "SUCCESS",
+        "production_install_and_world_step": "SUCCESS",
+        "offline_restart_world_step": "SUCCESS"
+      },
+      "26.3": {
+        "job": 155365886420,
+        "status": "SUCCESS",
+        "production_install_and_world_step": "SUCCESS",
+        "offline_restart_world_step": "SUCCESS"
+      }
+    },
+    "evidence_method": "Verified whole run and all9selected job conclusions, core Profile295/Environment367822 annotations, per-target UNKNOWN_NOVA_BLOCK_ESP_SCREEN_PASS, UNKNOWN_NOVA_BLOCK_ESP_WORLD_PASS, UNKNOWN_NOVA_OBSERVED_WAYPOINT_BLOCK_WORLD_PASS, PROFILE_UPGRADE19field and native34/world616 markers. Independently checked both native launcher production-world and offline restart step success. No skipped job or absent physical acceptance treated as evidence."
+  },
+  "acceptance_limits": [
+    "Depth-tested only, no through-wall/pixel/GPU/physical input/hidden-server data/anti-cheat acceptance.",
+    "No arbitrary block lists/shape rendering/tracers/chunk/region/palette modes, Trial-spawner/NBT/container contents or base/geode/ownership claims.",
+    "Windows/macOS/accounts/signing/release/complete donor combination remain open."
+  ]
+}

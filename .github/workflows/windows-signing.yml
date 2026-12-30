@@ -34,6 +34,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm test --prefix launcher/ui
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Block unaccepted Spectre migration packaging before signing credentials
+        run: throw 'Spectre migration acceptance is pending; signing this development build is blocked.'
       - name: Validate trusted publisher identity (no unsigned fallback)
         env:
           NOVA_WINDOWS_PFX_BASE64: ${{ secrets.NOVA_WINDOWS_PFX_BASE64 }}

@@ -398,6 +398,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=['preflight', 'platform', 'source-check', 'arm-package', 'client', 'assemble', 'publish'])
     args = parser.parse_args()
+    migration = ROOT / 'migration/SOURCE-IMPORT.json'
+    if migration.exists() and not json.loads(migration.read_text())['acceptance']['release_authorized']:
+        raise ValueError('Spectre migration: publication/legacy packaging is locked pending new three-target acceptance and explicit release authorization')
+
     if args.command == 'source-check':
         if os.environ.get('GITHUB_ACTIONS') != 'true':
             raise ValueError('Build-output normalization is CI-only; never rewrite a local working tree')

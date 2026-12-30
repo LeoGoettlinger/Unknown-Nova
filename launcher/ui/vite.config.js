@@ -1,11 +1,8 @@
-import { defineConfig } from 'vite'
-import { svelte } from '@sveltejs/vite-plugin-svelte'
-
-// https://vitejs.dev/config/
+import {defineConfig} from 'vite';
+import {svelte} from '@sveltejs/vite-plugin-svelte';
+import {fileURLToPath} from 'node:url';
 export default defineConfig({
-    publicDir: "nova-public",
-    server: { host: "0.0.0.0", allowedHosts: true },
-    plugins: [
-        svelte()
-    ]
-})
+    resolve:{alias:{'@nova':fileURLToPath(new URL('./src/nova',import.meta.url))}},
+    server:{host:'0.0.0.0',allowedHosts:true},
+    plugins:[svelte()]
+});

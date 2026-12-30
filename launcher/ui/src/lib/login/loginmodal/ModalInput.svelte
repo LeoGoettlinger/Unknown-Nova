@@ -24,7 +24,7 @@
     }
 
     .icon {
-        background-color: #b18ae3;
+        background-color: #4677FF;
         height: 38px;
         width: 38px;
         border-radius: 6px;

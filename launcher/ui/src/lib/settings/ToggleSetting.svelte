@@ -10,7 +10,7 @@
 
 <label class="toggle-setting">
     <input class="checkbox" type="checkbox" bind:checked={value} disabled={disabled} on:change={e => dispatch("change", e)} />
-    <span class="slider"></span>
+    <span class="slider" />
 
     <div class="title">{title}</div>
 </label>
@@ -56,20 +56,16 @@
     }
 
     .checkbox {
-        position: absolute;
-        opacity: 0;
-        width:22px;
-        height:18px;
+        display: none;
     }
 
-    .toggle-setting:has(:focus-visible) {outline:2px solid #d2b7ff;outline-offset:5px;}
     .checkbox:checked + .slider {
-        background-color: #78579a;
+        background-color: #4860a7;
     }
 
     .checkbox:checked + .slider::before {
         transform: translateX(10px);
-        background-color: #b18ae3;
+        background-color: #4677ff;
     }
 
     .checkbox:disabled + .slider {

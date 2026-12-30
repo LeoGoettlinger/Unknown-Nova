@@ -1,10 +1,11 @@
 <script>
-    import {modalFocus} from "../../modal-focus.js";
     import { fly } from "svelte/transition";
     import VirtualList from "./VirtualList.svelte";
     import { createEventDispatcher } from "svelte";
+    import { confirm } from "@nova/dialog";
     import ToggleSetting from "../../settings/ToggleSetting.svelte";
     import TextSetting from "../../settings/TextSetting.svelte";
+    import ButtonSetting from "../../settings/ButtonSetting.svelte"
     import LogMessage from "./LogMessage.svelte";
     import { _ } from "svelte-i18n";
 
@@ -52,9 +53,10 @@
 
     const dispatch = createEventDispatcher();
 
+    // Nova has no external log-upload service. Keep the donor control disabled.
 </script>
 
-<div class="log" role="dialog" aria-modal="true" aria-label="Startprotokoll" tabindex="-1" use:modalFocus={{blocked:false,close:()=>dispatch("hideClientLog")}}>
+<div class="log" transition:fly={{ y: -10, duration: 200 }}>
     <div class="header">
         <div class="title">{$_("log.title")}</div>
         <div class="filters">
@@ -84,12 +86,11 @@
 
     <div class="settings">
         <ToggleSetting title={$_("log.autoScroll")} disabled={false} bind:value={autoScroll} />
-        <span class="privacy-note">Nur lokale Anzeige · kein Log-Upload</span>
+        <ButtonSetting disabled={true} text={$_("log.upload")} color="#4677FF" small ></ButtonSetting>
     </div>
 </div>
 
 <style>
-    .privacy-note {font-size:11px;color:#bc9dd2;}
     .log {
         width: calc(100% - 150px);
         height: calc(100% - 150px);
@@ -97,7 +98,7 @@
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        background-color: rgba(22, 12, 31, 0.98);
+        background-color: rgba(0, 0, 0, 0.58);
         backdrop-filter: blur(10px);
         padding: 25px;
         border-radius: 6px;

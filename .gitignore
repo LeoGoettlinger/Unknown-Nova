@@ -5,3 +5,7 @@
 /beta-input/
 /beta-output/
 /beta-launcher/
+
+# Local Python regression caches are not source/provenance artifacts.
+__pycache__/
+*.py[cod]

@@ -20,9 +20,9 @@
 
 <script>
     import { createEventDispatcher } from "svelte";
-    import { invoke } from "@tauri-apps/api/core";
+    import { invoke } from "@nova/core";
     import { _ } from "svelte-i18n";
-    import { open as dialogOpen } from "@tauri-apps/plugin-dialog";
+    import { open as dialogOpen } from "@nova/dialog";
     import SettingWrapper from "../../../../settings/SettingWrapper.svelte";
     import ModSetting from "../../../../settings/ModSetting.svelte";
     import IconButtonSetting from "../../../../settings/IconButtonSetting.svelte";
@@ -141,6 +141,8 @@
             <ModSetting
                     title={mod.title}
                     bind:value={mod.enabled}
+                    disabled={true}
+                    removable={false}
                     on:change={() => dispatch("updateModStates")}
                     on:delete={() => remove(mod)}
             >

@@ -1,15 +1,184 @@
-<!-- LiquidLauncher Minecraft settings, adapted to Nova's pinned Java 25 and isolated game directories. -->
 <script>
-    import ButtonSetting from '../../settings/ButtonSetting.svelte';
-    export let launcher;
-    const snapshot=launcher.state;
-    let memory=4096,javaPath='',loaded=false;
-    $: if(!loaded && $snapshot.status){memory=$snapshot.status.settings.memory_mb;javaPath=$snapshot.status.settings.java_path;loaded=true;}
+    import ToggleSetting from "../../settings/ToggleSetting.svelte";
+    import DirectorySelectorSetting from "../../settings/DirectorySelectorSetting.svelte";
+    import {onMount} from "svelte";
+    import {invoke} from "@nova/core";
+    import Description from "../../settings/Description.svelte";
+    import {_} from "svelte-i18n";
+
+    export let options;
+
+    const DEFAULT_WINDOW_SIZE = { width: 854, height: 480 };
+    const MIN_DIMENSION = 1;
+    const MAX_DIMENSION = 16384;
+
+    let installation = null;
+    let customWindowSize = options.start.windowSize != null;
+    let widthText = String(options.start.windowSize?.width ?? DEFAULT_WINDOW_SIZE.width);
+    let heightText = String(options.start.windowSize?.height ?? DEFAULT_WINDOW_SIZE.height);
+
+    function clampDimension(value) {
+        return Math.min(MAX_DIMENSION, Math.max(MIN_DIMENSION, value));
+    }
+
+    function handleWindowSizeToggle() {
+        if (customWindowSize) {
+            options.start.windowSize = { ...DEFAULT_WINDOW_SIZE };
+            widthText = String(DEFAULT_WINDOW_SIZE.width);
+            heightText = String(DEFAULT_WINDOW_SIZE.height);
+        } else {
+            options.start.windowSize = null;
+        }
+    }
+
+    function handleDimensionInput(axis, event) {
+        const digits = event.target.value.replace(/\D+/g, "");
+        event.target.value = digits;
+
+        if (axis === "width") {
+            widthText = digits;
+        } else {
+            heightText = digits;
+        }
+
+        if (digits.length > 0 && options.start.windowSize) {
+            const parsed = Number.parseInt(digits, 10);
+            if (Number.isFinite(parsed)) {
+                options.start.windowSize = {
+                    ...options.start.windowSize,
+                    [axis]: clampDimension(parsed),
+                };
+            }
+        }
+    }
+
+    function handleDimensionBlur(axis) {
+        if (!options.start.windowSize) {
+            return;
+        }
+        const current = options.start.windowSize[axis];
+        const normalized = Number.isInteger(current)
+            ? clampDimension(current)
+            : DEFAULT_WINDOW_SIZE[axis];
+        options.start.windowSize = {
+            ...options.start.windowSize,
+            [axis]: normalized,
+        };
+        if (axis === "width") {
+            widthText = String(normalized);
+        } else {
+            heightText = String(normalized);
+        }
+    }
+
+    async function getInstallation() {
+        try {
+            installation = await invoke("get_minecraft_installation", {
+                customPath: options.start.installation.customPath || null
+            });
+        } catch (e) {
+            console.error("Failed to get vanilla status:", e);
+        }
+    }
+
+    onMount(getInstallation);
+    $: if (options.start.installation.customPath !== undefined) {
+        getInstallation();
+    }
 </script>
-<p>Minecraft {$snapshot.status?.minecraft || '26.2 / 26.3'} · Fabric {$snapshot.status?.fabric_loader || 'zielgebunden'} · Java 25</p>
-<label>Arbeitsspeicher: {memory} MiB<input type="range" min="2048" max="32768" step="512" bind:value={memory} disabled={$snapshot.busy}/></label>
-<label>Eigener Java-25-Pfad<input type="text" maxlength="4096" bind:value={javaPath} placeholder="Leer: geprüfte Temurin-Runtime verwenden" disabled={$snapshot.busy}/></label>
-<ButtonSetting text="Startumgebung speichern" disabled={!$snapshot.native || $snapshot.busy || !loaded} on:click={()=>launcher.save({...$snapshot.status.settings,memory_mb:Number(memory),java_path:javaPath})}/>
-<p class="note">Datenverzeichnis: <code>{$snapshot.status?.data_path || 'Nur in der nativen Anwendung verfügbar'}</code></p>
-<p class="note" data-target-workspace>Spielverzeichnisse bleiben von deiner normalen Minecraft-Installation getrennt. Für das andere Minecraft-Ziel den Launcher separat mit <code>--minecraft-target=26.2</code> bzw. <code>--minecraft-target=26.3</code> starten. Keine Weltmigration oder Übernahme von Modpacks zwischen Versionen.</p>
-<style>p,label {color:#d7c5e4;font-size:12px;line-height:1.6;} label {display:grid;gap:8px;} input[type=text] {background:#21152d;color:#eee1fa;border:1px solid #76508e;border-radius:6px;padding:10px;} .note {color:#b4a0c4;overflow-wrap:anywhere;} input[type=range] {accent-color:#b390e5;appearance:auto;}</style>
+
+<Description description={$_("settings.minecraft.description")} />
+
+<DirectorySelectorSetting
+        title={$_("settings.minecraft.directory")}
+        placeholder={installation?.path || $_("settings.minecraft.autoDetect")}
+        bind:value={options.start.installation.customPath}
+        windowTitle={$_("settings.minecraft.directoryWindowTitle")}
+/>
+
+{#if installation}
+    <ToggleSetting
+        title={$_("settings.minecraft.linkWorlds", { values: { count: installation.saves_count } })}
+        disabled={false}
+        bind:value={options.start.installation.useVanillaSaves}
+    />
+
+    <ToggleSetting
+        title={$_("settings.minecraft.linkResourcePacks", { values: { count: installation.resource_packs_count } })}
+        disabled={false}
+        bind:value={options.start.installation.useVanillaResourcePacks}
+    />
+
+    <ToggleSetting
+        title={$_("settings.minecraft.linkShaderPacks", { values: { count: installation.shader_packs_count } })}
+        disabled={false}
+        bind:value={options.start.installation.useVanillaShaderPacks}
+    />
+{:else}
+    <Description description={$_("settings.minecraft.notFound")}/>
+{/if}
+
+<ToggleSetting
+    title={$_("settings.minecraft.customWindowSize")}
+    disabled={false}
+    bind:value={customWindowSize}
+    on:change={handleWindowSizeToggle}
+/>
+
+{#if customWindowSize}
+    <div class="window-size-inputs">
+        <label class="dimension-field">
+            <span class="dimension-title">{$_("settings.minecraft.windowWidth")}</span>
+            <input
+                class="dimension-input"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                value={widthText}
+                on:input={e => handleDimensionInput("width", e)}
+                on:blur={() => handleDimensionBlur("width")}
+            />
+        </label>
+        <label class="dimension-field">
+            <span class="dimension-title">{$_("settings.minecraft.windowHeight")}</span>
+            <input
+                class="dimension-input"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                value={heightText}
+                on:input={e => handleDimensionInput("height", e)}
+                on:blur={() => handleDimensionBlur("height")}
+            />
+        </label>
+    </div>
+{/if}
+
+<style>
+    .window-size-inputs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .dimension-field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .dimension-title {
+        color: white;
+    }
+
+    .dimension-input {
+        width: 100%;
+        background-color: rgba(0, 0, 0, .26);
+        border: none;
+        border-bottom: solid 1px #4677FF;
+        color: white;
+        font-family: "Inter", sans-serif;
+        padding: 5px;
+        border-radius: 3px;
+    }
+</style>

@@ -1,0 +1,119 @@
+"""Source/backup/layout invariants only. Not Fabric, native Tauri, account or game acceptance."""
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import re
+import unittest
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[2]
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+class SpectreMigrationContracts(unittest.TestCase):
+    def test_every_verified_backup_file_is_still_present_and_unmodified(self):
+        backup = ROOT / 'backups/pre-spectre-9ecfb14'
+        record = json.loads((backup / 'BACKUP.json').read_text())
+        self.assertGreater(len(record['files']), 500)
+        self.assertTrue(any(p.startswith('unknown-nova/core/src/') for p in record['files']))
+        self.assertTrue(any(p.startswith('unknown-nova/fabric/src/') for p in record['files']))
+        for path, expected in record['files'].items():
+            with self.subTest(path=path):
+                self.assertEqual(digest((backup / path).read_bytes()), expected)
+
+    def test_all_five_active_archives_match_the_upload_record(self):
+        record = json.loads((ROOT / 'migration/SOURCE-IMPORT.json').read_text())
+        self.assertEqual(record['requested_targets'], ['26.2', '26.3', '26.4.1'])
+        self.assertEqual(len(record['archives']), 5)
+        for name, value in record['archives'].items():
+            with self.subTest(name=name):
+                self.assertEqual(digest((ROOT / name).read_bytes()), value['sha256'])
+                with zipfile.ZipFile(ROOT / name) as archive:
+                    self.assertEqual(len(archive.infolist()), value['entries'])
+        self.assertFalse(record['acceptance']['game_runtime'])
+        self.assertFalse(record['acceptance']['new_module_merge_batch'])
+        self.assertFalse(record['acceptance']['release_authorized'])
+
+    def test_actual_spectre_tree_is_installed_not_an_embedded_old_nova_mod(self):
+        record = json.loads((ROOT / 'migration/SOURCE-IMPORT.json').read_text())
+        overrides = set(record['spectre_modified_upstream_files'])
+        seen = set()
+        with zipfile.ZipFile(ROOT / 'Spectre-main.zip') as archive:
+            for entry in archive.infolist():
+                if entry.is_dir():
+                    continue
+                relative = entry.filename.split('/', 1)[1]
+                installed = ROOT / 'unknown-nova' / relative
+                self.assertTrue(installed.is_file(), relative)
+                if relative in overrides:
+                    seen.add(relative)
+                    continue
+                with self.subTest(path=relative):
+                    self.assertEqual(installed.read_bytes(), archive.read(entry))
+        self.assertEqual(seen, overrides)
+        for rejected in ['core', 'fabric']:
+            self.assertFalse((ROOT / 'unknown-nova' / rejected).exists())
+        self.assertIn("include 'Spectre-26.2'", (ROOT / 'unknown-nova/settings.gradle').read_text())
+
+    def test_spectre_gui_and_imgui_sources_are_byte_identical_to_upload(self):
+        count = 0
+        with zipfile.ZipFile(ROOT / 'Spectre-main.zip') as archive:
+            for name in archive.namelist():
+                if not name.endswith('.java') or not any('/net/spectre/client/'+folder+'/' in name for folder in ['gui','imgui']):
+                    continue
+                installed = ROOT / 'unknown-nova' / name.split('/', 1)[1]
+                self.assertEqual(installed.read_bytes(), archive.read(name), name)
+                count += 1
+        self.assertGreater(count, 70)
+
+    def test_target_selector_never_relabels_or_silently_falls_back(self):
+        spec = importlib.util.spec_from_file_location('nova_build_target', ROOT / 'unknown-nova/tools/build-target.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        self.assertEqual(module.project_for('26.2'), 'Spectre-26.2')
+        for target in ['26.3','26.4.1','../26.2','1.21.11','']:
+            with self.subTest(target=target), self.assertRaises(ValueError):
+                module.project_for(target)
+        config = json.loads((ROOT / 'unknown-nova/nova-targets.json').read_text())
+        self.assertFalse(config['release_accepted'])
+        self.assertEqual(set(config['targets']), {'26.2','26.3','26.4.1'})
+
+    def test_new_launcher_components_and_actual_styles_come_from_080(self):
+        record = json.loads((ROOT / 'launcher/LIQUIDLAUNCHER-FORK.json').read_text())
+        self.assertEqual(record['upstream_ui_version'], '0.8.0')
+        with zipfile.ZipFile(ROOT / record['upstream_archive']) as archive:
+            for component in record['active_upstream_components']:
+                original = archive.read(component['archive_path'])
+                actual = (ROOT / component['path']).read_bytes()
+                with self.subTest(path=component['path']):
+                    self.assertEqual(digest(original), component['upstream_sha256'])
+                    self.assertEqual(digest(actual), component['adapted_sha256'])
+                    # Whitespace cleanup is allowed. No new component CSS/layout redesign.
+                    if component['path'].endswith('.svelte'):
+                        styles = lambda data: ['\n'.join(line.rstrip() for line in part.strip().splitlines()) for part in re.findall(r'<style[^>]*>(.*?)</style>', data.decode(), re.S)]
+                        self.assertEqual(styles(original), styles(actual))
+        self.assertFalse(list((ROOT / 'launcher/ui/src').rglob('NovaWorkspace.svelte')))
+        self.assertFalse(list((ROOT / 'launcher/ui/src').rglob('ModsSettings.svelte')))
+        self.assertIn("from './bridge.js'", (ROOT / 'launcher/ui/src/nova/core.js').read_text())
+        self.assertEqual(digest((ROOT / 'launcher/ui/public/nova.png').read_bytes()), record['kept_original_nova_logo_sha256'])
+
+    def test_launcher_has_no_remote_log_upload_or_html_changelog(self):
+        log = (ROOT / 'launcher/ui/src/lib/main/log/ClientLog.svelte').read_text()
+        self.assertNotIn('fetch(', log)
+        self.assertNotIn('logs.liquidbounce.net', log)
+        launch = (ROOT / 'launcher/ui/src/lib/main/LaunchArea.svelte').read_text()
+        self.assertNotIn('{@html', launch)
+        account = (ROOT / 'launcher/ui/src/lib/main/Account.svelte').read_text()
+        self.assertNotIn('avatar.liquidbounce.net', account)
+
+    def test_publication_is_explicitly_blocked_while_acceptance_is_pending(self):
+        beta = (ROOT / '.github/workflows/preview-release.yml').read_text()
+        self.assertIn('Spectre migration publication lock', beta)
+        self.assertLess(beta.index('Spectre migration publication lock'), beta.index('beta_release.py preflight'))
+        signing = (ROOT / '.github/workflows/windows-signing.yml').read_text()
+        self.assertLess(signing.index('Block unaccepted Spectre migration'), signing.index('Validate trusted publisher identity'))
+        for name in ['client-release.yml','launcher-release.yml']:
+            self.assertIn('exit 1', (ROOT / '.github/workflows' / name).read_text())

@@ -2,12 +2,11 @@
     export let tabs;
     export let activeTab;
     export let label = tab => tab;
-    export let disabled = () => false;
 </script>
 
 <div class="tabs">
     {#each tabs as t}
-        <button disabled={disabled(t)} aria-pressed={t === activeTab} class="tab" class:active={t === activeTab} on:click={() => activeTab = t}>{label(t)}</button>
+        <button class="tab" class:active={t === activeTab} on:click={() => activeTab = t}>{label(t)}</button>
     {/each}
 </div>
 
@@ -29,12 +28,12 @@
         border: none;
         border-bottom: solid 1px transparent;
         font-family: "Inter", sans-serif;
-        font-size: 12px;
+        font-size: 14px;
         cursor: pointer;
         transition: ease border-color .2s;
     }
 
     .tab.active {
-        border-color: #b18ae3;
+        border-color: #4677FF;
     }
 </style>

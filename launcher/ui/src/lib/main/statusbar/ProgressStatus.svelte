@@ -1,5 +1,5 @@
 <script>
-    import {number} from "svelte-i18n";
+    import {_, number} from "svelte-i18n";
 
     export let value;
     export let max;
@@ -24,12 +24,12 @@
 
 <div class="wrapper">
     <div class="labels">
-        <div class="text">{label || ""}</div>
+        <div class="text">{label ? $_(`progress.${label.key}`, { values: label.values }) : ""}</div>
         {#if speed > 0}
             <div class="speed">{formatSpeed(speed)}</div>
         {/if}
     </div>
-    <progress class="progress" {value} {max} aria-label="Downloadfortschritt"></progress>
+    <progress class="progress" {value} {max} />
 </div>
 
 <style>
@@ -48,7 +48,7 @@
     }
 
     .progress::-webkit-progress-value {
-        background-color: #b18ae3;
+        background-color: #4677ff;
     }
 
     .labels {

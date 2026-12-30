@@ -1,13 +1,12 @@
 <script>
-    import {isTauri} from "@tauri-apps/api/core";
-    import {getCurrentWindow} from "@tauri-apps/api/window";
+    import {getCurrentWindow} from "@nova/window";
 
     async function handleClick() {
-        if (isTauri()) await getCurrentWindow().close();
+        await getCurrentWindow().close();
     }
 </script>
 
-<button class="button-close" type="button" on:click={handleClick} aria-label="Launcher schließen" disabled={!isTauri()}>
+<button class="button-close" type="button" on:click={handleClick}>
     <img class="icon" src="img/icon/icon-button-close.svg" alt="close">
 </button>
 
@@ -24,7 +23,7 @@
         justify-content: center;
         cursor: pointer;
     }
-    
+
     .button-close:hover {
         background-color: rgba(255, 255, 255, .1);
     }

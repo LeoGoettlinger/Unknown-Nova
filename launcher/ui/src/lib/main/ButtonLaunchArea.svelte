@@ -4,7 +4,6 @@
 
     export let text;
     export let active;
-    export let launch = false;
     export let disabled = false;
 
     const dispatch = createEventDispatcher();
@@ -13,7 +12,6 @@
 <button
         class="button"
         class:active
-        class:launch
         type="button"
         disabled={disabled}
         on:click={e => dispatch("click", e)}
@@ -25,7 +23,7 @@
     .button {
         background: unset;
         border: none;
-        background-color: #b18ae3;
+        background-color: #4677FF;
         color: white;
         font-size: 14px;
         border-radius: 6px;
@@ -39,7 +37,7 @@
     }
 
     .button:hover {
-        background-color: #9d74d0;
+        background-color: #3E69E2;
     }
 
     .button.active {

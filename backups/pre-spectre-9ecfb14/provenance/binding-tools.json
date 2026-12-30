@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "implementation_commit": "50018016993a160cbf6ba1987a7e3571a22220b8",
+  "origin": "Three original Nova extensions of existing default-unbound module key mappings and common captured review screen; new platform-independent observed BindingCatalog. No donor source/assets, new module IDs/profile keys/files/input hooks/mixins or automatic assignments.",
+  "features": [
+    "Immutable exact typed-key metadata conflict partners including other Nova and Vanilla mappings; captured fully wrapped paginated read-only details",
+    "Composed normalized metadata search and ALL/CONFLICTS/BOUND/UNBOUND views with stable platform order, pagination and revision-driven row regeneration",
+    "Separately confirmed owner/thread/observed-revision-bound one-shot clearing of exactly one captured Nova module mapping through Vanilla UNKNOWN/resetMapping/options.save; preserve peer mappings and module/profile state, drain pending Nova module presses/gates"
+  ],
+  "canonical_module_count": 19,
+  "default_module_bindings": "all19 remain unbound; ordinary assignment in Vanilla controls",
+  "new_module_ids": [],
+  "new_profile_setting_keys": [],
+  "explicit_known_additive_profile_fields": 31,
+  "profile_header": "unchanged; bindings still outside Nova profile keys/bytes and no automatic profile save",
+  "limits": {
+    "platform_mapping_metadata": 4096,
+    "search_chars": 128,
+    "metadata": "only mapping slot/translation ID, optional module ID/title, key display and typed platform token; no user/world/profile values. Unknown/unbound never conflicts; self excluded; actual existing activation gate retains exact Key.equals against every Vanilla mapping.",
+    "search": "NFKD/case/diacritic/ss-normalized all-word match against module ID/title/key label/token only; external mapping titles are shown in conflict details but not module search hits",
+    "snapshot": "client-thread owned immutable full-list update, duplicate slots/modules rejected before revision mutation. Revision tracks observed metadata changes, not unobservable rebind-and-restore between samples.",
+    "read_only_details": "frozen metadata with full wrapped names/IDs/tokens and pagination via existing ValueReviewScreen, no live-context compatibility or auto-resolution claim",
+    "row_guards": "snapshot revision, current screen/window/world/connection and row generation; refresh after observed key changes even same restored values; filter/search/paging/resize/removed invalidate old actions",
+    "unbind": "resample all platform metadata before one-shot consumption; captured module mapping only set UNKNOWN and down=false, resetMapping then drain all Nova module queues/reset gates; no module enable/disable/fault retry or peer reassignment",
+    "review_guards": "existing common captured review screen adds exact level/connection, active window, module revision, irreversible cancellation on resize/Back/removed and owner/thread/observed catalog revision",
+    "vanilla_persistence": "explicit confirmed clear calls options.save, which saves all current Vanilla options, not an isolated Nova atomic file transaction. No custom writer, backup/Undo or OS durability/error reporting guarantee."
+  },
+  "verification": {
+    "local_source_tests": 123,
+    "local_ci_policy_tests": 42,
+    "local_launcher_release_source_tests": 6,
+    "diff_check": "PASS",
+    "local_java_runtime": "Java25/Minecraft absent locally; executable Java/build/runtime evidence comes from CI",
+    "run": 51366629172,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51366629172",
+    "status": "SUCCESS",
+    "core": {
+      "job": 158700650632,
+      "status": "SUCCESS",
+      "suites": {
+        "CoreContracts": 71762,
+        "TimerContracts": 794,
+        "CombinedContracts": 3405,
+        "VisualContracts": 31,
+        "InventoryContracts": 22556,
+        "ViewContracts": 45583,
+        "MilestoneContracts": 33211,
+        "ProfileContracts": 673,
+        "SoundContracts": 228232,
+        "EnvironmentContracts": 369134
+      },
+      "note": "All ten executable core suites selected and passed with all sources compiled. Generated key/filter/layout/clock policies and filesystem tests are not gameplay or physical input acceptance."
+    },
+    "fixture_scope": "4096 generated typed-key/bound-status combinations and full4096 mapping list in core; real native EditBox/Button handlers for conflict/search/filter, wrapped read-only details, resize cancellation and confirmed single-key clear. World fixture also reads actual Vanilla options.txt, tests observed rebind ABA, peer queued/held non-replay and actual Nether/Overworld transition invalidation. Native new marker and final foundation/world markers confirmed for both targets; early binding-world marker not present in retained annotation tail, see visibility limitation. Additional binding subviews are synchronous checks within existing44-screen fixture, not extra30-frame screen runs. Launcher steps both succeeded for both targets.",
+    "selected_jobs_passed": 9,
+    "impact": 158700404454,
+    "source": 158700517189,
+    "build_26_2": 158701379707,
+    "build_26_3": 158701379723,
+    "runtime_26_2": {
+      "job": 158702146165,
+      "status": "SUCCESS",
+      "native_screens": 44,
+      "frames_each": 30,
+      "world_assertions_observed": 959
+    },
+    "runtime_26_3": {
+      "job": 158702146023,
+      "status": "SUCCESS",
+      "native_screens": 44,
+      "frames_each": 30,
+      "world_assertions_observed": 959
+    },
+    "markers_confirmed_both_targets": [
+      "UNKNOWN_NOVA_BINDING_TOOLS_SCREEN_PASS",
+      "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS",
+      "UNKNOWN_NOVA_WORLD_SMOKE_PASS"
+    ],
+    "world_marker_visibility": "Early UNKNOWN_NOVA_BINDING_TOOLS_WORLD_PASS is outside retained24KiB ci-command world tail in retrieved annotations. Both complete world passes report959 (prior950 plus nine new binding assertions); testBindingTools call is unconditional before remaining fixtures. New fixture success is established by full world jobs/count and source chain, not a falsely claimed direct observation of its early marker. Full gh log download returned EOF; no raw full log obtained.",
+    "launcher_26_2": {
+      "job": 158702145927,
+      "status": "SUCCESS",
+      "production_client_world": "SUCCESS",
+      "isolated_offline_restart_world": "SUCCESS"
+    },
+    "launcher_26_3": {
+      "job": 158702145880,
+      "status": "SUCCESS",
+      "production_client_world": "SUCCESS",
+      "isolated_offline_restart_world": "SUCCESS"
+    },
+    "distribution": {
+      "job": 158702150237,
+      "status": "SKIPPED unaffected; not a new pass"
+    }
+  },
+  "not_proven": [
+    "Physical keyboard/mouse/focus/DPI/GPU/pixel/hardware acceptance; native events are synthetic and graphics Linux software-rendered",
+    "Complete unobserved external rebind history, compatible contexts for same key, third-party modpack support or automatic conflict resolution",
+    "Vanilla options transactional isolation, OS-level durability or persistence failure UI, Undo/backup or new custom binding/profile file",
+    "Windows/macOS, accounts, signing, external-server or release acceptance",
+    "Full intended client/launcher combination remains unfinished"
+  ]
+}

@@ -1,0 +1,6 @@
+# Uploaded source/provenance must retain exact bytes on every checkout platform.
+*.zip -text
+backups/** -text
+unknown-nova/** -text
+launcher/ui/src/** -text
+launcher/ui/public/** -text

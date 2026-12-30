@@ -3,7 +3,7 @@
     import SettingsContainer from "../settings/SettingsContainer.svelte";
     import Description from "../settings/Description.svelte";
     import ButtonSetting from "../settings/ButtonSetting.svelte";
-    import {openUrl} from "@tauri-apps/plugin-opener";
+    import {openUrl} from "@nova/opener";
     import {_} from "svelte-i18n";
 
     const dispatch = createEventDispatcher();
@@ -19,7 +19,7 @@
 
     <ButtonSetting
             text={$_("firstRun.quickStart")}
-            on:click={() => openUrl("https://liquidbounce.net/docs/get-started")}
+            on:click={() => openUrl("https://github.com/LeoGoettlinger/Unknown-Nova")}
             color="#B83529"
     />
 

@@ -26,11 +26,11 @@
     }
 
     .button.primary {
-        background-color: #b18ae3;
+        background-color: #4677FF;
     }
 
     .button.primary:hover {
-        background-color: #9d74d0;
+        background-color: #3E69E2;
     }
 
     .button:disabled {

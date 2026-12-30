@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "launcher": "cd ../crates/launcher && tauri",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test --test-timeout=30000 tests/*.test.js"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
@@ -20,9 +20,15 @@
   },
   "dependencies": {
     "@tauri-apps/api": "~2.12.5",
-    "svelte-i18n": "^4.0.1"
+    "svelte-i18n": "^4.0.1",
+    "svelte-loading-spinners": "^0.3.6",
+    "nouislider": "^15.8.1",
+    "qrcode-generator": "^2.0.4"
   },
   "overrides": {
+    "esbuild": "^0.25.12"
+  },
+  "resolutions": {
     "esbuild": "^0.25.12"
   }
 }

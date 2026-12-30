@@ -1,6 +1,6 @@
 <script>
     import { createEventDispatcher } from "svelte";
-    import { invoke } from "@tauri-apps/api/core";
+    import { invoke } from "@nova/core";
     import { _ } from "svelte-i18n";
     import { shortDate } from "../../../../i18n.js";
     import ButtonSetting from "../../../settings/ButtonSetting.svelte";

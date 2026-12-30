@@ -1,5 +1,5 @@
 <script>
-    import { writeText } from "@tauri-apps/plugin-clipboard-manager";
+    import { writeText } from "@nova/clipboard";
     import { _ } from "svelte-i18n";
 
     export let text = null;
@@ -48,7 +48,7 @@
     .button:hover {
         background-position: left bottom;
     }
-    
+
     .icon-only {
         grid-template-columns: max-content;
         width: 30px;
@@ -57,7 +57,7 @@
         padding: 3px;
         background: transparent;
     }
-    
+
     .icon-only:hover {
         background: rgba(255, 255, 255, 0.2);
     }
@@ -70,11 +70,11 @@
         align-items: center;
         justify-content: center;
     }
-    
+
     .icon-only .icon {
         background-color: transparent;
     }
-    
+
     .white-icon {
         filter: brightness(0) invert(1);
     }

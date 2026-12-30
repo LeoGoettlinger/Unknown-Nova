@@ -5,7 +5,7 @@
     import ButtonClose from "../common/ButtonClose.svelte";
     import StatusBar from "./statusbar/StatusBar.svelte";
     import ProgressStatus from "./statusbar/ProgressStatus.svelte";
-    import RippleLoader from "../common/RippleLoader.svelte";
+    import {Jumper} from "svelte-loading-spinners";
 
     export let progressState = null;
 </script>
@@ -22,7 +22,7 @@
     </TitleBar>
 
     <div class="loading-circle">
-        <RippleLoader size={80}/>
+        <Jumper size="100" color="#4677ff" unit="px" duration="1s" />
     </div>
 </VerticalFlexWrapper>
 

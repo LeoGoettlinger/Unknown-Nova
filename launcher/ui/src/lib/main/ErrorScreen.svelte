@@ -3,11 +3,11 @@
     import TitleBar from "../common/TitleBar.svelte";
     import Logo from "../common/Logo.svelte";
     import ButtonClose from "../common/ButtonClose.svelte";
-    import { openUrl } from "@tauri-apps/plugin-opener";
+    import { openUrl } from "@nova/opener";
     import ButtonCopyClipboard from "../common/ButtonCopyClipboard.svelte";
     import ButtonSetting from "../settings/ButtonSetting.svelte";
     import { _ } from "svelte-i18n";
-    
+
     export let error = {
         message: null,
         error: null
@@ -23,7 +23,7 @@
     <div class="error-container">
         <h1>{$_("errorScreen.title")}</h1>
         <p class="error-message">{error.message ?? $_("errorScreen.unknown")}</p>
-        
+
         {#if error.error}
             <div class="error-details">
                 <div class="error-header">
@@ -37,7 +37,7 @@
         {/if}
 
         <div class="help-buttons">
-            <ButtonSetting text={$_("errorScreen.quickHelp")} color="#4677ff" on:click={() => openUrl('https://liquidbounce.net/docs/Tutorials/Fixing%20LiquidLauncher')}></ButtonSetting>
+            <ButtonSetting text={$_("errorScreen.quickHelp")} color="#4677ff" on:click={() => openUrl('https://liquidbounce.net/docs/Tutorials/Fixing%20Nova Launcher')}></ButtonSetting>
             <ButtonSetting text={$_("errorScreen.contactSupport")} color="#45a049" on:click={() => openUrl('https://ccbluex.net/contact')}></ButtonSetting>
         </div>
     </div>
@@ -88,7 +88,7 @@
         align-items: center;
         margin-bottom: 0.5rem;
     }
-    
+
     .copy-button {
         flex-shrink: 0;
     }

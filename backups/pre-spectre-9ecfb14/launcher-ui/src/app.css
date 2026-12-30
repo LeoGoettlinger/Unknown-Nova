@@ -1,0 +1,17 @@
+/* LiquidLauncher global foundation (CCBlueX, GPL-3.0-or-later), Nova branding.
+   Unlike upstream's global outline removal, keyboard focus remains visible. */
+@font-face {font-family:Inter;font-weight:700;src:url('./font/Inter-Bold.ttf');font-display:swap;}
+@font-face {font-family:Inter;font-weight:400;src:url('./font/Inter-Regular.ttf');font-display:swap;}
+:root {color-scheme:dark;--nova-accent:#b18ae3;}
+* {box-sizing:border-box;margin:0;padding:0;}
+body {background:#120e1b;color:#f0e7f8;font-family:Inter,system-ui,sans-serif;font-weight:400;font-size:14px;height:100%;overflow:hidden;}
+button,input,textarea,select {font:inherit;}
+button {cursor:pointer;}
+button:disabled {opacity:.45;cursor:not-allowed;}
+a {color:#d4b5fc;}
+:focus-visible {outline:2px solid #e3c7ff;outline-offset:4px;}
+input[type=checkbox],input[type=radio] {appearance:auto;accent-color:#b18ae3;}
+input,textarea,pre,code {user-select:text;}
+::-webkit-scrollbar {width:5px;height:5px;}
+::-webkit-scrollbar-thumb {background-color:#9164b8;border-radius:5px;}
+@media(prefers-reduced-motion:reduce) {*,*::before,*::after {scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:.01ms!important;animation-iteration-count:1!important;}}

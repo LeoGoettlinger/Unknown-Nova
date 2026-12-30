@@ -1,0 +1,331 @@
+{
+  "schema": 1,
+  "status": "selected-six-area-continuation-validated-not-full-donor-parity",
+  "canonical_id": "player-esp",
+  "all_three_clients_complete": false,
+  "six_feature_areas": [
+    "Bounded canonical exact entity-type whitelist replacing legacy family selection only when selected",
+    "Independent LiquidBounce EndCrystal/projectile/vehicle object families; never own vehicle",
+    "Default-off self selection only in third-person, never current first-person camera entity",
+    "Vanilla exact default plus static RGB, Meteor default category palette/two-segment health/camera-to-eye60-block distance, distinct LB linear health without scoreboard inference",
+    "Opt-in Meteor friend or LB hurt/invisible/friend precedence, local bounded names and independent RGB for all three",
+    "Actual Vanilla crosshair entity highlight with independent RGB, highest color priority but never bypassing selection/safety/Vanilla outline existence"
+  ],
+  "new_profile_fields": [
+    "setting.player-esp.entity-filter",
+    "setting.player-esp.entity-list",
+    "setting.player-esp.crystals",
+    "setting.player-esp.projectiles",
+    "setting.player-esp.vehicles",
+    "setting.player-esp.include-self",
+    "setting.player-esp.color-mode",
+    "setting.player-esp.red",
+    "setting.player-esp.green",
+    "setting.player-esp.blue",
+    "setting.player-esp.color-priority",
+    "setting.player-esp.friends",
+    "setting.player-esp.friend-red",
+    "setting.player-esp.friend-green",
+    "setting.player-esp.friend-blue",
+    "setting.player-esp.invisible-red",
+    "setting.player-esp.invisible-green",
+    "setting.player-esp.invisible-blue",
+    "setting.player-esp.hurt-red",
+    "setting.player-esp.hurt-green",
+    "setting.player-esp.hurt-blue",
+    "setting.player-esp.highlight-target",
+    "setting.player-esp.target-red",
+    "setting.player-esp.target-green",
+    "setting.player-esp.target-blue"
+  ],
+  "additive_keys": 354,
+  "required_mixins": 31,
+  "archive_cap": 374,
+  "reference_files": [
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/ESP.java",
+      "sha256": "954473c3619b75c2cfd26a75706b91431b601d5fcdfce2813017d4fdef2798cf"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/utils/entity/EntityUtils.java",
+      "sha256": "fa33faf74923e5b7c5800dc544cc5900b9ecf47b5e6a562a890ad61ba0b6a7f2"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/utils/player/PlayerUtils.java",
+      "sha256": "bccc7fbe8f435b733a940d6966a51d6b2c13192ed887a75ae11735f013b5b33d"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/mixin/EntityRendererMixin.java",
+      "sha256": "56646a08e78638464010d1e4092326ff252fb6877f08b426890a65079727cf14"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/esp/ModuleESP.kt",
+      "sha256": "3129a21c8d3df1c91078b910edc616a0f42b3c7165874d516c75f6846d4c604a"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/render/RenderConfigurables.kt",
+      "sha256": "f429d70ff2b59ad59d50e6cbf46d7f742a6ccd0a0ddb7f14097cc325a5266065"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/utils/entity/EntityExtensions.kt",
+      "sha256": "4c852f773d0eea93497fbc0202aabccb91275d40946255ef97da05757d5ccdf9"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/java/net/ccbluex/liquidbounce/injection/mixins/minecraft/render/entity/MixinEntityRenderer.java",
+      "sha256": "18773ad03419197596f9f2591ddd3a6c315381bc051e00a4e9d6ea77a235627a"
+    }
+  ],
+  "implementation_files": [
+    {
+      "path": ".github/workflows/build.yml",
+      "sha256": "c6fd3021187fa15f4b2e3f204bafe7a8903689731ba2be9a59b888a3fd6de025"
+    },
+    {
+      "path": "launcher/tools/build-release.py",
+      "sha256": "2d3f5cb8e4e59892c296b40273e8b5af83b0e43fe860712cf50e1abdd28c4252"
+    },
+    {
+      "path": "unknown-nova/NOTICE_clients",
+      "sha256": "6964fe3f054aee6f7f22ce9a468c8621ccc4a49d1db239b821884a6369001355"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/FeatureRules.java",
+      "sha256": "44a1956ffe7ebb9169c6af60ed3846d21be06b4f904bc35558288ac88cffba89"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/FreecamMotion.java",
+      "sha256": "20d5f692686abce37077a8f9d8de6874a52391a315a69e186128ab41e355feb4"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/InventoryRules.java",
+      "sha256": "245c6633f906f801115bcdbf178635ec9ff6eec1886df370d85232f0b2df4812"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/SprintRules.java",
+      "sha256": "4f1747cc25aaa7f242a3d439b032134e42ddc3d6c1b6760e224ddedc1e4ed9e0"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/ToolInventoryRules.java",
+      "sha256": "724807862ff785201ee558064ae2d98fa4a1bf074e0fda94ddc0c0da85f1395a"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/VisualClock.java",
+      "sha256": "1fb11dad337fc8ae8676a200661a123c7764712ee83512df322998710316dc9a"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/VisualRules.java",
+      "sha256": "2a2214a5087f2cacf345c36cd53092f0f450d721ffef7a2085729d2407c89de5"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java",
+      "sha256": "17ffac2e716e52b1cba67fa5dec97d1816fe3f3ec300e48d6e3271c01bbc0cdf"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/CombinedContracts.java",
+      "sha256": "56e359e5974baef0e2a3f866445502ff229cf29402e0d0c8c32a50c46e045367"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/EnvironmentContracts.java",
+      "sha256": "0811d893f4436304274f42d4db59b063b2105c8456c061b3e109e8fcede10975"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/InventoryContracts.java",
+      "sha256": "f95de7871c26466d9234d48e847d46e7a27ca7582fe19fad30b606332f1781b8"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/ProfileContracts.java",
+      "sha256": "e44ffb690fa8e81118f62a69583e0204bc4522156b5ce93e6c268247a98031be"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/VisualContracts.java",
+      "sha256": "e71709e6ace23fd35300620d9878b76d83c137c9fa2a16d05772a468e3214e7f"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/FreecamModule.java",
+      "sha256": "adf6c6976ed0d797967cb9283bc21c9755dfbb011187deb1a7e90d80e5f71183"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/InventoryModules.java",
+      "sha256": "e247f514c986f48bb19a2375b082dccf3239a6f7402b0b1356936e9cc2baa49c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/NovaClient.java",
+      "sha256": "872321ea6e9c7c2aa7b50143430cf2bdde40bc18dcc575e2415c40444b0ea34c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/NovaRendering.java",
+      "sha256": "db3906c37d006ccd3e72f75c0edb34672101d2eecb49c433e73e2dff641c922c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/SprintModule.java",
+      "sha256": "f2fc1bcbee666fa8b357094664fee6a05c6d7f40b9c3beb905a73b2e2f943a6c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/TimeChangerModule.java",
+      "sha256": "9fe30a7cf6f14ad1cfdd3c7ae27f80ff192044f365b7553f6754c152bb9ce552"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/ToolBedTracker.java",
+      "sha256": "3ef48733689a7ea2dad1f241747b7bb1f6a4106245d8dd1096183dec7018ab2b"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/ToolInventoryController.java",
+      "sha256": "a3dad00cc0adc1cb50ec921cc9da13ce7c219a761a271c3cf35875af08ce2836"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/UtilityModules.java",
+      "sha256": "d1b25e29d050db7aca113f16513ed038aaf4515fdeaf3c8be8ff1f7df58c15f9"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/FreecamMouseMixin.java",
+      "sha256": "59d876a822f7869e005a0853bd25c6461041a9fa6e99ae3f5261e93357f59763"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/FullbrightEntityMixin.java",
+      "sha256": "2234da5581740fa436e77a96e0c236ff93610e90522f7dad1012a82cf0747f42"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/PlayerOutlineMixin.java",
+      "sha256": "e36b9e1462fa1fb564fdfe52e86124e857793291bdced8f1bed38c5b85de8093"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintActionMixin.java",
+      "sha256": "93e2bf65f706a20dea1497cc971db30603eec931d836471fe5d5091172e4fa4c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintAttackMixin.java",
+      "sha256": "8490a257b1c119cbdd85381f1617ea7a46387c9f714e33954f6c5cbb5635490d"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintJumpMixin.java",
+      "sha256": "6f3e46f927da53a745313da62bfbef49fcd7b69c593ee16be6caedaacbcfbc16"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintMovementMixin.java",
+      "sha256": "904c32e3f7a6d943c16dc4809982713aefda2e45031b12f046d5314c073b2af7"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/resources/nova-client.mixins.json",
+      "sha256": "b6213abe7eee1f1be4d6bc9b6ca134c59c53f4b40c0f3ff1b604632a824196ac"
+    },
+    {
+      "path": "unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java",
+      "sha256": "819a76db91418c4e40ed6f739c84654f3662114d8dc8a3b7ce0be2717ca52e9d"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java",
+      "sha256": "e4c4aab986117b45c1c54340c9e02bc421865593786845a5ee16876b14e27465"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeAmbience.java",
+      "sha256": "9821c4405ea80aadc5989a88874be6c176a9300513f2f33765bc4fa4c71e76a9"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeEntityEsp.java",
+      "sha256": "eddefb5e2d140acb7ba69430b4dc42e3405c417e6b917b04c87240b7aa65ef4f"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeFreecam.java",
+      "sha256": "31c373f69787aea67bf899f62530e93ca593c66ed63c254ae1d660f442f76d7c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeOffhand.java",
+      "sha256": "6151f33144be2f10e0b0685245875612cc8ec0e387c510fb0b7e87a63cc1a86f"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeReplenish.java",
+      "sha256": "0ea1a38492fcee47af9c535ecb1f1e5d93dfd69539ed7ef1cf1911685a4da6f0"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeSprint.java",
+      "sha256": "ef064616b0f868832e7fee4c48dd94253cc51dd1d1238e4e0854e4af4972a6ea"
+    },
+    {
+      "path": "unknown-nova/tools/verify-foundation.py",
+      "sha256": "5b24d306b24ab60fdcf7365cd082991e2f6417a62cd8b3488b2fc0d1f43c0907"
+    }
+  ],
+  "limits": [
+    "Legacy players/invisible/range/mob/item/TNT defaults retained; all new object/self/target flags false; colors default exact Vanilla and no priority",
+    "Existing loaded-entity callbacks only; no entity scanning, discovery of unreceived/hidden entities or second renderer",
+    "Exact type list max24 canonical IDs/640characters; empty exact list selects nothing, unknown IDs do not match; no tags/wildcards/blacklist. Empty item and own vehicle never selected",
+    "Existing body-distance16..256 range, alive/spectator/invisibility/removed/same-world/client-thread and current-first-person-camera exclusions apply even to highlighted targets; Meteor selection-bypass not copied",
+    "Transient EntityRenderState.outlineColor only, preserves original high alpha byte and exact original when unselected/disabled/zero-outline; never entity/team/synchronized flag writes or option/packet/gameplay changes",
+    "Meteor category mode uses donor default category palette, not individual editable category colors. Shared static RGB is nonliving/invalid-health fallback (Nova default white, configurable25/25/25 for Meteor nonliving default)",
+    "LB health reads received health only, no scoreboard inference/absorption prediction. No LB configurable HSB-distance curve/rainbow/alpha editor or team-tag framework",
+    "Priority colors configurable RGB, local ESP-only canonical friend names; not a shared donor friend service; LB order only for living entities; target color precedence does not expand eligibility",
+    "Vanilla glow only: no donor box/wireframe/2D/shader-width/glow styles/line/fill alpha/fade, true-sight renderer, tracers, target hitbox or offscreen renderer",
+    "At most16 integer entity-ID color diagnostics, no retained Entity references; disable/world change clears them. Full donor/all-module completeness remains false"
+  ],
+  "evidence": {
+    "local": "257 source contracts PASS; git diff --check PASS; local Java unavailable",
+    "ci": {
+      "run": 52599696920,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52599696920",
+      "commit": "e19c298c6bd06e411eac567f133a16fdf3b08309",
+      "result": "SUCCESS8 selected jobs; core/distribution skipped, not fresh PASS",
+      "impact": 162762080995,
+      "source": 162762171143,
+      "builds": {
+        "26.2": {
+          "job": 162762274505,
+          "entries": "373/374"
+        },
+        "26.3": {
+          "job": 162762274544,
+          "entries": "374/374"
+        }
+      },
+      "runtime": {
+        "26.2": {
+          "job": 162762918515,
+          "world_assertions": 2372
+        },
+        "26.3": {
+          "job": 162762918525,
+          "world_assertions": 2373
+        },
+        "result": "Both native31controls320x240/25-field upgrade and no-world exact delegation,140screens x30software frames, then integrated entity-world marker PASS. Actual extraction colors/self/crosshair; explicitly synthetic remote friend/hurt/invisibility."
+      },
+      "launcher_world": {
+        "26.2": 162762918423,
+        "26.3": 162762918450,
+        "result": "Both real native DEBUG launcher install/production client world, explicit descriptor fixture update and isolated updated-descriptor world restart steps PASS; Linux software rendering, not signed/all-platform release evidence"
+      },
+      "core": {
+        "result": "Skipped fixture-only final run; exact unchanged core tree passed three affected suites in52596597193@fbab990/job162751679891",
+        "tree": "b0c50303ff71b147d9b6249de765a1dd8760d065",
+        "CombinedContracts": 6369821,
+        "VisualContracts": 65421,
+        "ProfileContracts": 3268,
+        "scope": "Only selected/transitive three suites, not all core contracts"
+      },
+      "distribution": {
+        "result": "Skipped fixture-only final run; same production core/main/NOTICE passed both targets in52596597193@fbab990",
+        "26.2": 162752805318,
+        "26.3": 162752805350,
+        "scope": "Distribution transaction/offline restart checks, not signed release"
+      },
+      "production_fabric_main_tree": "0e61157d8c54a1fb0b2a9db83925372a0da2337f",
+      "production_unchanged_from_implementation": true,
+      "fixture_corrections": "Compile helper used unavailable Entity.getTags; changed fixture lookup to exact five server-established type/position matches. Vehicle command used plural @a where single target required; corrected @a[limit=1] for mount/dismount. No production changes or relaxed assertions."
+    },
+    "initial_ci": {
+      "run": 52596597193,
+      "commit": "fbab9908eba4c6f5aa7ba647c71dd450dcd70ceb",
+      "result": "core/build/distribution/native screen PASS; world/launcher fixture compilation failed: unavailable Entity.getTags accessor; fixture changed to received fixture-type and position matching",
+      "core_job": 162751679891,
+      "combined_assertions": 6369821,
+      "visual_assertions": 65421,
+      "profile_assertions": 3268
+    },
+    "world_fixture_repair": {
+      "run": 52597935347,
+      "commit": "aeb06be1c0b180259c33abbd48592cccea00159c",
+      "result": "native pass and world reached all six render/color/target cases, failed actual vehicle receipt: ride command requires single-target selector, @a changed to @a[limit=1]; not accepted full-world evidence"
+    }
+  },
+  "implementation_commit": "fbab9908eba4c6f5aa7ba647c71dd450dcd70ceb",
+  "accepted_fixture_commit": "e19c298c6bd06e411eac567f133a16fdf3b08309",
+  "superseded_by": "provenance/ambience-fog.json"
+}

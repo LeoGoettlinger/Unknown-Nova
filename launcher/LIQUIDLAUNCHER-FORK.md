@@ -1,36 +1,26 @@
-# LiquidLauncher-Fork für Unknown Nova
+# Unknown Nova — LiquidLauncher0.8.0 fork
 
-## Was jetzt tatsächlich aktiv ist
+## Actual source base and unchanged design
 
-Ausgangspunkt ist die bereits hochgeladene **`LiquidLauncher-main.zip`**, UI-Version **0.7.1**, Copyright CCBlueX und Mitwirkende, GPL-3.0-or-later. Eine neue ZIP ist hierfür nicht erforderlich.
+The updated user upload `LiquidLauncher-main.zip` from main944f00f contains UI0.8.0. The prior adapted UI was removed, not used as the new base. Production follows the actual donor entrypoint:
 
-Die bisherige eigenständige Nova-Launcher-Oberfläche in `ui/src/App.svelte` wurde entfernt. Es gibt **keine eingebettete `NovaWorkspace.svelte` und kein altes Home-/Sidebar-Layout**. `App.svelte` ist wieder der unveränderte Einstieg aus der ZIP:
+`App → Window → WindowFrame → LoginScreen / MainScreen → MainHeader + ContentWrapper → LaunchArea / Instances + NewsArea`
 
-`App → Window → MainScreen → MainHeader + ContentWrapper → LaunchArea / Instances + NewsArea`
+Original settings tabs, client/build/mod views, news components, native-window frame, fonts, transitions and component CSS/layout remain. **No bespoke Nova home, sidebar, replacement news-card grid or hidden NovaWorkspace.** Source tests compare every donor component's CSS against the archive (ignoring trailing whitespace only). `LIQUIDLAUNCHER-FORK.json` records original/adapted hashes. Existing N/star logo retained.
 
-Auch LoginScreen/Facts/LoginModal, SettingsContainer/Tabs und ClientLog/VirtualList/LogMessage sind die vorhandenen LiquidLauncher-Komponenten, für Nova angepasst. `LIQUIDLAUNCHER-FORK.json` dokumentiert die Original- und Fork-Dateihashes. Der N-/Stern-Logoasset `nova-public/nova.png` bleibt unverändert.
+## Necessary service/safety adaptations, not a UI redesign
 
-| Ursprünglicher Pfad | Nova-Anpassung |
-|---|---|
-| `Window.svelte` | Native Nova-Initialisierung, Fehler, Browser-Vorschau und optionaler ursprünglicher LoginScreen. Kein `setup_client`, fremder Übersetzungsdownload oder unsicherer Servermodus. |
-| `MainScreen.svelte` | Tatsächliche ursprüngliche Header-/Start-/Instanz-/News-/Settings-/Log-Komposition. Nova-Manifest statt LiquidBounce-Builds/Branch-API. |
-| `LaunchArea.svelte`, `Instances.svelte` | Nova-Version, exaktes Minecraft-Ziel, echte Prozess-ID, Vorbereitung abbrechen, Stop und Log. Changelog als Text statt ungeprüftem HTML. Nur der tatsächlich unterstützte Einzelprozess; kein vorgetäuschter Mehrfachstart. |
-| `LoginScreen`, `LoginModal`, `Account` | Cancellable Microsoft-Device-Code-Anmeldung oder explizites Offline-Profil; OS-Keyring statt serialisierter Tokens. Lokaler Avatarbuchstabe statt fremdem Avatarserver. Kein Passwort-/Premiumkonto. |
-| `NewsArea`, `News` | Nova-Release-/Installationsstatus und echte Verwaltungsaktionen statt LiquidBounce-Blog. Keine erfundenen Nachrichten oder Veröffentlichungsdaten. |
-| `SettingsContainer`, Settings-Tabs | Java 25/RAM, Offline-/Updatepräferenzen, Konto, eigene Distribution und Instanzwahl. Native Fokusbegrenzung und gesperrtes Schließen während einer Aktion. |
-| `ModsSettings.svelte` | Die bewährten Nova-Mod-/Modpack-Sicherheitsabläufe als **einzelner Client-Einstellungsbereich**, ohne altes Launcher-Home, Login, Sidebar oder eingebettete App. Getrennte Vorschau, Zustimmung, Download und Aktivierung bleiben erhalten. |
-| `ClientLog` | Ursprüngliche lokale Filter-/Such-/VirtualList-Ansicht. Fremder Log-Upload entfernt; begrenzter nativer Logpuffer, keine HTML-Ausführung. |
+- Donor service imports route to `src/nova/bridge.js` through explicit local wrappers. No command falls through to LiquidBounce IPC/API.
+- Nova status, account summaries, OS-keyring boundary, cancellable Microsoft device-code login, offline profile, installed/release metadata, verified native launch, real running PID, terminate, local log and RAM/Java-path settings use Nova native commands.
+- Both original Microsoft sign-in choices use the actual cancellable Nova device-code service. No fake webview login or token serialization.
+- Keep local avatars; no foreign avatar lookup. No invented news, release dates or donor download counts.
+- Changelog is text, not remote HTML. External log-upload control remains in the donor layout but is disabled and its network implementation is removed.
+- Component listener/timer cleanup and bounded log buffers; Svelte5 mounting compatibility. These fixes do not change layout/CSS.
+- Native window geometry/decorations/transparency are the new donor values. Retain Nova identity, hardened CSP, updater trust policy and restricted capabilities.
+- New native upstream files were copied or merged, with manual resolutions documented in `UPSTREAM-080-IMPORT.json`. Retain prior offline guards, Cocoa first-thread requirement, pinned Java/integrity checks and secure Nova services. Native compilation acceptance is pending.
 
-## Client und Startkern
+## Explicitly unfinished
 
-`lib/nova-launcher.js` verbindet die aktive LiquidLauncher-Oberfläche mit `nova_*`-Befehlen. **Nicht** mit `run_client`/LiquidBounce-Builds und nicht mit einem Gradle-Spielstart. Der native Nova-Adapter in `crates/launcher/src/nova.rs` installiert die verifizierte Nova-Distribution und verwendet weiterhin den übernommenen `liquidlauncher-minecraft`-Start-/Java-/Asset-/Bibliotheks-/Authentifizierungskern. Dieser Unterbau und die vorhandenen Integritäts-/Offline-/Instanzprüfungen wurden nicht unnötig verworfen.
+This is an integration phase, **not complete feature parity**. Marketplace/premium services are not Nova services. Secure custom-mod/pack management, historical build/manual-loader selection, arbitrary directory/JVM/window overrides and remaining donor preferences are not yet fully bound. Unsupported actions fail explicitly or are disabled; they do not claim successful installation, saving or migration. Original secure native mod/pack services and former UI regression scenarios remain preserved for the next integration step, not hidden in another old UI tab.
 
-Es werden keine LiquidBounce-Client-JARs, Premiumdienste, Updaterschlüssel, Avatarserver oder Logdienste angeschlossen. Fremde nicht aktive Upstream-Dateien und Lizenzhinweise bleiben als nachvollziehbarer Fork-Quellstand erhalten; ihr bloßes Vorhandensein ist keine aktive Funktion.
-
-## Grenzen und Abnahme
-
-- Lokal: UI-Produktionsbuild, tatsächliche client-kompilierte DOM-/IPC-Double-Regressionen und getrennte native Treibertests. Das ist noch keine frische Drei-OS-/Spielabnahme dieses Fork-Stands.
-- Authentifizierungs- und Minecraft-Kern sind übernommen; eine echte Microsoft-Konto-Gesamtabnahme wird nicht aus lokalen Doubles abgeleitet.
-- Kein LiquidBounce-Marketplace, Premiumkonto, freier Minecraft-Mehrversionsmanager oder gleichzeitiger Mehrfachstart. Diese nicht angeschlossenen Dienste werden nicht als Feature-Parität ausgegeben.
-- Windows-Signierung: [WINDOWS-SIGNING.md](WINDOWS-SIGNING.md). Ein Quellcode-/Brandingwechsel ändert nicht die Vertrauensstellung bereits veröffentlichter unsignierter Installer.
-- Bisherige Beta-Artefakte bleiben unverändert. Kein neuer Release durch diesen Umbau.
+Some donor-only preferences (language/first-run acknowledgement) are session-only; native supported settings still use the Nova settings file. No real Microsoft-account, native three-OS, game, physical-layout, packaging or Smart-App-Control acceptance is derived from JS doubles/source tests. Historical Beta unchanged; new publication and signing blocked during migration.

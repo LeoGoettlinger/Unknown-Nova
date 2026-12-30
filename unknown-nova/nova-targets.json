@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "foundation": "Spectre 0.9.1",
+  "gui": "preserve-upstream",
+  "targets": {
+    "26.2": {
+      "project": "Spectre-26.2",
+      "state": "imported-unvalidated",
+      "loader": "0.19.3",
+      "fabric_api": "0.155.2+26.2",
+      "java": 25
+    },
+    "26.3": {
+      "project": null,
+      "state": "port-required",
+      "blocker": "No matching Spectre game/render/mixin/browser-dependency port in upload"
+    },
+    "26.4.1": {
+      "project": null,
+      "state": "port-required",
+      "blocker": "No matching Spectre game/render/mixin/browser-dependency port in upload"
+    }
+  },
+  "release_accepted": false
+}

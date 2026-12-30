@@ -112,7 +112,7 @@
       "noPremium": "Thewe be nyo Premium winked two this account. Pwease wink it on teh account manyagement page.",
       "manageAccount": "Manyage Account",
       "logout": "Wog out",
-      "description": "By going Premium, u suppowt teh devewopment of teh cwient and get a cape and nyo ads in teh waunchew.",
+      "description": "No Nova premium-account service is connected. This donor section is unavailable during migration.",
       "login": "Wog in wif Unknown Nova Account",
       "loginFailed": "Faiwed two authenticate cwient account: {error}",
       "logoutFailed": "Faiwed two wog out of cwient account: {error}"
@@ -183,42 +183,42 @@
   },
   "facts": {
     "blatantOrCloset": {
-      "title": "Bwatant ow Cwoset Cheating - U Decide!",
-      "description": "Unknown Nova comes wif many buiwt-in bwatant and cwoset cheats, making it teh pewfect aww-in-one cwient."
+      "title": "Unknown Nova",
+      "description": "The client is being rebuilt on the uploaded Spectre foundation."
     },
     "multiVersion": {
-      "title": "Muwti-Wewsion Suppowt",
-      "description": "Wif teh buiwt-in wewsion changew, u can switch between Minecraft wewsions wifout westawting teh gamwe!"
+      "title": "Three requested targets",
+      "description": "Minecraft 26.2, 26.3 and 26.4.1. Newer Spectre source ports are still pending, not certified compatibility."
     },
     "multiServer": {
-      "title": "Muwti-Sewwew Suppowt",
-      "description": "Unknown Nova has featuwes and bypasses fow many diffewent sewwews."
+      "title": "Your Minecraft instance",
+      "description": "Launch only an explicitly selected, verified Nova distribution. No silent fallback to another game directory."
     },
     "autoConfig": {
-      "title": "Auto Config System",
-      "description": "Unknown Nova's Auto Config System autwomaticawwy appwies teh best settings fow u when u join a weww-knyown sewwew."
+      "title": "Spectre profiles",
+      "description": "Keep Spectre’s existing profiles and settings system. Former Nova profiles are not automatically converted."
     },
     "customizable": {
-      "title": "Custwomizabwe",
-      "description": "Unknown Nova's UI is fuwwy custwomizabwe. U can swap out teh whowe UI two ywouw wiking."
+      "title": "Spectre interface",
+      "description": "The inherited ingame GUI stays. Launcher layout comes from LiquidLauncher 0.8.0."
     },
     "downloads": {
-      "title": "{count, number} Totaw Downwoads",
-      "description": "Unknown Nova be onye of teh most popuwaw hacked cwients of aww tim."
+      "title": "Development build",
+      "description": "No new release or download-count claim. Existing published artifacts predate this migration."
     },
     "openSource": {
-      "title": "Fwee & Open Souwce",
-      "description": "Unknown Nova's souwce code is pubwicwy avaiwabwe."
+      "title": "Open source",
+      "description": "Spectre and adapted GPL components retain their copyright and license notices."
     },
     "scriptApi": {
-      "title": "ScriptAPI",
-      "description": "Unknown Nova's Scwipt API wets usews wwite theiw own mwoduwes and cwommands."
+      "title": "Deliberate integration",
+      "description": "Combine overlapping donor modules on one foundation, with behavior and target-specific tests."
     }
   },
   "login": {
     "title": "Wog in",
-    "microsoft": "Microsoft wogin",
-    "microsoftDevice": "Microsoft device wogin",
+    "microsoft": "Microsoft (device code)",
+    "microsoftDevice": "Microsoft device-code sign-in",
     "or": "ow",
     "username": "Usewnyamwe",
     "offline": "Offwinye wogin",

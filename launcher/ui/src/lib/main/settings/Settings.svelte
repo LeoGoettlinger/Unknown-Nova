@@ -1,29 +1,57 @@
-<!-- LiquidLauncher settings container/tabs; Nova-specific data and controls replace donor services. -->
 <script>
-    import {createEventDispatcher} from 'svelte';
-    import SettingsContainer from '../../settings/SettingsContainer.svelte';
-    import Tabs from '../../settings/tab/Tabs.svelte';
-    import GeneralSettings from './GeneralSettings.svelte';
-    import MinecraftSettings from './MinecraftSettings.svelte';
-    import ClientSettings from './ClientSettings.svelte';
-    import AccountSettings from './AccountSettings.svelte';
-    import ModsSettings from './ModsSettings.svelte';
-    import InstanceSettings from './InstanceSettings.svelte';
-    export let launcher;
-    export let activeTab='General';
-    const snapshot=launcher.state;
-    const dispatch=createEventDispatcher();
-    const labels={General:'Allgemein',Minecraft:'Minecraft',Client:'Nova-Client',Account:'Konto',Mods:'Mods & Modpacks',Instances:'Instanzen'};
-    let workspaceBusy=false;
-    $: advanced=activeTab==='Mods';
+    import {createEventDispatcher} from "svelte";
+    import GeneralSettings from "./GeneralSettings.svelte";
+    import PremiumSettings from "./PremiumSettings.svelte";
+    import SettingsContainer from "../../settings/SettingsContainer.svelte";
+    import Tabs from "../../settings/tab/Tabs.svelte";
+    import MinecraftSettings from "./MinecraftSettings.svelte";
+    import ClientSettings from "./ClientSettings.svelte";
+    import {_} from "svelte-i18n";
+
+    export let client;
+    export let options;
+    export let clientAccount;
+    export let versionState;
+    export let activeTab = "General";
+
+    const dispatch = createEventDispatcher();
 </script>
-<SettingsContainer title="Nova-Einstellungen" fill={true} wide={advanced} blocked={$snapshot.busy || workspaceBusy} on:hideSettings={()=>dispatch('hide')}>
-    <Tabs slot="tabs" tabs={Object.keys(labels)} label={tab=>labels[tab]} disabled={tab=>$snapshot.busy || workspaceBusy || (['Mods','Instances'].includes(tab) && $snapshot.status?.modpacks_supported===false)} bind:activeTab/>
-    {#if activeTab==='General'}<GeneralSettings {launcher}/>
-    {:else if activeTab==='Minecraft'}<MinecraftSettings {launcher}/>
-    {:else if activeTab==='Client'}<ClientSettings {launcher} on:manageMods={()=>activeTab='Mods'}/>
-    {:else if activeTab==='Account'}<AccountSettings {launcher}/>
-    {:else if activeTab==='Instances'}<InstanceSettings {launcher}/>
-    {:else if activeTab==='Mods'}<ModsSettings onBusyChange={value=>{workspaceBusy=value;launcher.setModalBusy(value);}}/>
+
+<SettingsContainer
+        title={$_("settings.title")}
+        fill={activeTab === "Client"}
+        on:hideSettings={() => dispatch('hide')}
+>
+    <Tabs
+            tabs={["General", "Minecraft", "Client", "Premium"]}
+            label={tab => $_(`settings.tabs.${tab.toLowerCase()}`)}
+            bind:activeTab
+            slot="tabs"
+    />
+
+    {#if activeTab === "General"}
+        <GeneralSettings
+                {client}
+                bind:options
+        />
+    {:else if activeTab === "Minecraft"}
+        <MinecraftSettings
+                bind:options
+        />
+    {:else if activeTab === "Client"}
+        <ClientSettings
+                {client}
+                bind:options
+                {versionState}
+                on:updateData
+                on:updateModStates
+                on:updateMods
+        />
+    {:else if activeTab === "Premium"}
+        <PremiumSettings
+                {client}
+                bind:options
+                bind:clientAccount
+        />
     {/if}
 </SettingsContainer>

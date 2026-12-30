@@ -112,7 +112,7 @@
       "noPremium": "Bu hesapla ilişkili bir Premium yok gibi görünüyor. Lütfen hesap yönetimi sayfasından bağlayın.",
       "manageAccount": "Hesabı yönet",
       "logout": "Çıkış yap",
-      "description": "Premium'a geçerek client'ın gelişimini desteklemekle kalmaz, ayrıca bir pelerin ve launcher'daki reklamları atlama imkânı kazanırsınız.",
+      "description": "No Nova premium-account service is connected. This donor section is unavailable during migration.",
       "login": "Unknown Nova hesabıyla giriş yap",
       "loginFailed": "Client hesabı doğrulanamadı: {error}",
       "logoutFailed": "Client hesabından çıkış yapılamadı: {error}"
@@ -183,42 +183,42 @@
   },
   "facts": {
     "blatantOrCloset": {
-      "title": "Blatant veya Closet hile - siz karar verin!",
-      "description": "Unknown Nova, birçok yerleşik blatant ve closet hileyle gelir; bu da onu mükemmel bir hepsi bir arada client yapar."
+      "title": "Unknown Nova",
+      "description": "The client is being rebuilt on the uploaded Spectre foundation."
     },
     "multiVersion": {
-      "title": "Çoklu sürüm desteği",
-      "description": "Yerleşik sürüm değiştirici sayesinde oyunu yeniden başlatmadan farklı Minecraft sürümleri arasında kolayca geçiş yapabilirsiniz!"
+      "title": "Three requested targets",
+      "description": "Minecraft 26.2, 26.3 and 26.4.1. Newer Spectre source ports are still pending, not certified compatibility."
     },
     "multiServer": {
-      "title": "Çoklu sunucu desteği",
-      "description": "Unknown Nova, birçok farklı sunucu için özellikler ve bypass'lar sunar."
+      "title": "Your Minecraft instance",
+      "description": "Launch only an explicitly selected, verified Nova distribution. No silent fallback to another game directory."
     },
     "autoConfig": {
-      "title": "AutoConfig sistemi",
-      "description": "Unknown Nova'un AutoConfig sistemi, bilinen bir sunucuya girdiğinizde en iyi ayarları sizin için otomatik olarak uygular."
+      "title": "Spectre profiles",
+      "description": "Keep Spectre’s existing profiles and settings system. Former Nova profiles are not automatically converted."
     },
     "customizable": {
-      "title": "Özelleştirilebilir",
-      "description": "Unknown Nova'un arayüzü tamamen özelleştirilebilir. Tüm arayüzü istediğiniz gibi değiştirebilirsiniz."
+      "title": "Spectre interface",
+      "description": "The inherited ingame GUI stays. Launcher layout comes from LiquidLauncher 0.8.0."
     },
     "downloads": {
-      "title": "Toplam {count, number} indirme",
-      "description": "Unknown Nova, tüm zamanların en popüler hack client'larından biridir."
+      "title": "Development build",
+      "description": "No new release or download-count claim. Existing published artifacts predate this migration."
     },
     "openSource": {
-      "title": "Ücretsiz ve açık kaynak",
-      "description": "Unknown Nova'un kaynak kodu herkese açıktır."
+      "title": "Open source",
+      "description": "Spectre and adapted GPL components retain their copyright and license notices."
     },
     "scriptApi": {
-      "title": "ScriptAPI",
-      "description": "Unknown Nova'un Script API'si, kullanıcıların kendi modüllerini ve komutlarını yazmasını sağlar."
+      "title": "Deliberate integration",
+      "description": "Combine overlapping donor modules on one foundation, with behavior and target-specific tests."
     }
   },
   "login": {
     "title": "Giriş yap",
-    "microsoft": "Microsoft ile giriş",
-    "microsoftDevice": "Microsoft cihaz girişi",
+    "microsoft": "Microsoft (device code)",
+    "microsoftDevice": "Microsoft device-code sign-in",
     "or": "veya",
     "username": "Kullanıcı adı",
     "offline": "Çevrimdışı giriş",

@@ -1,6 +1,6 @@
 <script>
-    import {open as dialogOpen} from "@tauri-apps/plugin-dialog";
-    import {revealItemInDir} from "@tauri-apps/plugin-opener";
+    import {open as dialogOpen} from "@nova/dialog";
+    import {revealItemInDir} from "@nova/opener";
     import {_} from "svelte-i18n";
 
     export let title;

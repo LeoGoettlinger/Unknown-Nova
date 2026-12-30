@@ -1,3 +1,5 @@
+> **Spectre-Migration:** Der Workflow bricht vor dem Zugriff auf Signierzugangsdaten ausdrücklich ab, bis die neue Basis und alle Zielversionen abgenommen sind. Kein neues signiertes Paket.
+
 # Windows Smart App Control und signierte Pakete
 
 **Aktueller Nachweis:** kein neues vertrauenswürdig signiertes Windows-Paket, keine Smart-App-Control-Abnahme. Die historische Beta ist weiterhin unsigniert. Branding, selbst signierte Zertifikate und Hashlisten lösen dieses Problem nicht.
