@@ -89,3 +89,21 @@ pushes do not match the request-only trigger. New authorization regression
 checks cover false/nonboolean confirmation, wrong schema/version/branch/event,
 invalid request ID, unrelated refs and default-off manual dispatch. The push
 alternative is not publication success; its actual run must finish first.
+
+
+## First push request outcome and capacity retry
+
+Run52743197580@52aee76 did **not publish**. Every executed client acceptance,
+both target descriptor packages, three-OS launcher acceptance and Linux/Windows/
+Intel-macOS production packages passed. ARM-macOS package job163241425525 was
+cancelled before any step ran: GitHub reported no hosted runner could acquire
+the job after multiple attempts and ARM capacity constraints. Publish was skipped,
+not a success. The separate UI-only launcher job was intentionally skipped because
+its native matrix already exercises the UI; no required suite was dropped.
+
+The CLI could not rerun the unacquired job/run. The explicit request ID was
+renewed and ARM packaging pinned to GitHub's documented `macos-15` ARM64 image,
+rather than capacity-constrained `macos-latest` (macOS26). Runtime CPU validation
+and all four package/acceptance/remote verification gates are unchanged. The
+retry must pass independently; previous passing jobs are not relabeled as its
+fresh evidence. Runner label source: actions/runner-images README on GitHub.

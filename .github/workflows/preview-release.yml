@@ -1,4 +1,5 @@
 name: Publish verified Nova beta
+run-name: Verified beta release request (${{ github.ref_name }})
 on:
   push:
     branches: ['arena/3456389a-unknown-nova']
@@ -53,7 +54,7 @@ jobs:
           - os: windows-latest
             platform: windows-x86_64
             bundles: nsis
-          - os: macos-latest
+          - os: macos-15
             platform: macos-aarch64
             bundles: dmg
           - os: macos-15-intel

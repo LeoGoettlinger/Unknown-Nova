@@ -97,6 +97,7 @@ class BetaContracts(unittest.TestCase):
         self.assertEqual(jobs['launcher-packages']['env']['NOVA_RELEASE_CHANNEL'], 'preview')
         platforms = jobs['launcher-packages']['strategy']['matrix']['include']
         self.assertEqual({p['platform'] for p in platforms}, set(beta.PLATFORMS))
+        self.assertEqual(next(p for p in platforms if p['platform'] == 'macos-aarch64')['os'], 'macos-15')
         command = '\n'.join(s.get('run', '') for s in jobs['launcher-packages']['steps'])
         self.assertNotIn('--debug', command)
         self.assertIn('--locked', command)
