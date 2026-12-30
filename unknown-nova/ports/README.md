@@ -23,3 +23,5 @@ Without `--experimental`, the target helper still rejects these targets as unsup
 Local adaptations isolate writable state, require explicit browser opt-in before library initialization and remove unsafe web-security argument overrides. See `../NOVA-SECURITY.md`. This does not certify the embedded native Chromium runtime.
 
 Known upstream API changes include SDL input and `com.mojang.renderpearl` rendering. Shared source must actually be adapted and mixins/runtime validated before any target state changes to supported. A metadata rewrite alone does not count as support.
+
+The first real compile attempts on009285d reported652 compiler errors for26.3 and773 for26.4.1. The next step applies an explicit namespace migration map for moved RenderPearl buffer/texture/command types to a generated complete copy of all634Java sources. Original26.2 source and GUI draw code are not rewritten or excluded. SDL/input and changed GPU method contracts still require real adaptations.

@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Prepare a complete experimental source tree using explicit namespace moves, never excluding modules/GUI."""
+import argparse
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def transform(data, replacements):
+    # Longest first protects nested class names; fully qualified names only, not arbitrary short identifiers.
+    for before in sorted(replacements, key=len, reverse=True):
+        data = data.replace(before, replacements[before])
+    return data
+
+
+def prepare(target):
+    config = json.loads((ROOT/'ports/namespace-migrations.json').read_text())
+    if target not in config['targets']:
+        raise ValueError('No experimental namespace migration for target')
+    source = ROOT/'Spectre-26.2/src/main/java'
+    destination = ROOT/'ports'/('Spectre-'+target)/'build/generated/nova-source-port'
+    destination.mkdir(parents=True, exist_ok=True)
+    expected = set()
+    for path in sorted(source.rglob('*.java')):
+        relative = path.relative_to(source)
+        expected.add(relative)
+        result = destination/relative
+        result.parent.mkdir(parents=True, exist_ok=True)
+        data = transform(path.read_bytes().decode('utf-8'), config['replacements']).encode('utf-8')
+        if not result.is_file() or result.read_bytes() != data:
+            result.write_bytes(data)
+    # Only discard stale GENERATED Java files in this fixed build directory. Never touch source/repository roots.
+    for path in destination.rglob('*.java'):
+        if path.relative_to(destination) not in expected:
+            path.unlink()
+    return destination, len(expected)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--target', required=True, choices=['26.3', '26.4.1'])
+    args = parser.parse_args()
+    directory, count = prepare(args.target)
+    print(json.dumps({'target': args.target, 'source_files': count, 'generated_directory': str(directory),
+                      'excluded_modules_or_gui': 0, 'runtime_accepted': False}))
+
+
+if __name__ == '__main__':
+    main()

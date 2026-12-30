@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "scope": "Exact type/package moves evidenced by updated LiquidBounce/Meteor and pinned MCEF sources. Not a renderer/input compatibility shim.",
+  "targets": ["26.3", "26.4.1"],
+  "replacements": {
+    "com.mojang.blaze3d.buffers.GpuBufferSlice": "com.mojang.renderpearl.api.buffers.GpuBufferSlice",
+    "com.mojang.blaze3d.buffers.GpuBuffer": "com.mojang.renderpearl.api.buffers.GpuBuffer",
+    "com.mojang.blaze3d.buffers.GpuFence": "com.mojang.renderpearl.api.commands.GpuFence",
+    "com.mojang.blaze3d.systems.CommandEncoder": "com.mojang.renderpearl.api.commands.CommandEncoder",
+    "com.mojang.blaze3d.systems.GpuDevice": "com.mojang.renderpearl.api.device.GpuDevice",
+    "com.mojang.blaze3d.systems.RenderPass": "com.mojang.renderpearl.api.commands.RenderPass",
+    "com.mojang.blaze3d.pipeline.RenderPipeline": "com.mojang.renderpearl.api.pipeline.RenderPipeline",
+    "com.mojang.blaze3d.pipeline.BlendFunction": "com.mojang.renderpearl.api.pipeline.BlendFunction",
+    "com.mojang.blaze3d.textures.": "com.mojang.renderpearl.api.textures.",
+    "com.mojang.blaze3d.GpuFormat": "com.mojang.renderpearl.api.GpuFormat"
+  }
+}

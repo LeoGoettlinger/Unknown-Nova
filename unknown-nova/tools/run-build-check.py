@@ -30,6 +30,9 @@ def main():
         for offset in range(0, len(diagnostic), 3500):
             part = diagnostic[offset:offset+3500].replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
             print('::error::Nova build check failed: '+part)
+        for line in text.splitlines():
+            if line.startswith('::notice::NOVA_NATIVE_STACK='):
+                print(line[:3900])
         counts = {}
         for match in re.finditer(r'([^\s]+\.java):\d+: error:', text):
             name = match.group(1).split('/src/')[-1]

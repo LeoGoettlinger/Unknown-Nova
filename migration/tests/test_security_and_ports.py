@@ -116,3 +116,23 @@ class SecurityAndPortContracts(unittest.TestCase):
             result=subprocess.run([sys.executable,str(ROOT/'unknown-nova/tools/run-build-check.py'),'--log',str(Path(temp)/'fixture.log'),'--',sys.executable,'-c','print("fixture error: % marker"); raise SystemExit(7)'],capture_output=True,text=True)
             self.assertEqual(result.returncode,7)
             self.assertIn('::error::',result.stdout);self.assertIn('%25 marker',result.stdout)
+
+    def test_namespace_port_keeps_every_module_gui_source_and_original_source_bytes(self):
+        path=ROOT/'unknown-nova/tools/prepare-port-sources.py'
+        spec=importlib.util.spec_from_file_location('prepare_source_port',path)
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        source=ROOT/'unknown-nova/Spectre-26.2/src/main/java'
+        before={p.relative_to(source):p.read_bytes() for p in source.rglob('*.java')}
+        config=json.loads((ROOT/'unknown-nova/ports/namespace-migrations.json').read_text())
+        self.assertGreater(len(before),600)
+        for target in ['26.3','26.4.1']:
+            directory,count=module.prepare(target)
+            actual={p.relative_to(directory):p.read_bytes() for p in directory.rglob('*.java')}
+            self.assertEqual(set(actual),set(before));self.assertEqual(count,len(before))
+            for name,original in before.items():
+                expected=module.transform(original.decode(),config['replacements']).encode()
+                self.assertEqual(actual[name],expected,name)
+            self.assertIn(b'com.mojang.renderpearl.api.textures.GpuTexture',actual[Path('net/spectre/client/gui/ItemIcons.java')])
+            self.assertIn(Path('net/spectre/client/imgui/ImGuiManager.java'),actual)
+        self.assertEqual(before,{p.relative_to(source):p.read_bytes() for p in source.rglob('*.java')})
+        with self.assertRaises(ValueError):module.prepare('../Spectre-26.2')
