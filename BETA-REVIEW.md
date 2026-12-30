@@ -301,3 +301,13 @@ release. All source, actual-DMG, architecture and remote publication gates remai
 The targeted real ARM diagnostic must pass with this wrapper before another full
 publication request. Offline tests cover retry eligibility/bounds, no compiler
 retry, unrelated errors, final failure propagation and strictly owned cleanup.
+
+
+Targeted production diagnostic [52799571368](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52799571368)
+at `7ac995157dac14b5b067be442fce1146b3eddbaf` passed real ARM64 release build,
+source guard, exact staging and mounted-DMG executable verification with the
+new production wrapper. No retry was needed in that successful diagnostic;
+retry/cleanup branches have offline regression coverage, not an asserted hosted
+failure-injection result. Local suites:81 policy/workflow/beta tests and162
+launcher-tool tests PASS. A new full gated publication request now includes the
+wrapper; no prior job is substituted for this request's acceptance or packages.
