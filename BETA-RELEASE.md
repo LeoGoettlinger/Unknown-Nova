@@ -30,7 +30,8 @@ Pinned third-party `upstream/` Markdown is reference material and is not rewritt
   Intel macOS using `--target aarch64-apple-darwin` when ARM runner capacity is
   unavailable. CI checks a thin ARM64 Mach-O executable and mounts the staged DMG
   read-only to require the exact same executable inside, publishing
-  `ARM64-VERIFICATION.json`. The separate native macOS acceptance job remains;
+  `ARM64-VERIFICATION.json`. The complete separate native macOS acceptance suite
+  runs on Intel macOS15; this release does not claim fresh native ARM64 execution;
   cross-building is not a physical Apple Silicon production-package test.
   The compile-time preview channel opts into beta client catalogs;
   the normal stable channel remains unchanged and rejects prereleases.

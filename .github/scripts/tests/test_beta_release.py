@@ -112,6 +112,9 @@ class BetaContracts(unittest.TestCase):
             self.assertIn('exit 1', str(stable))
         launcher = workflow('launcher.yml')
         self.assertEqual(launcher['on']['workflow_call']['inputs']['full']['default'], 'true')
+        self.assertEqual(launcher['on']['workflow_call']['inputs']['macos_runner']['default'], 'macos-latest')
+        self.assertEqual(jobs['launcher-acceptance']['with']['macos_runner'], 'macos-15-intel')
+        self.assertIn("inputs.macos_runner || 'macos-latest'", launcher['jobs']['launcher']['strategy']['matrix']['os'][2])
         self.assertEqual(launcher['jobs']['impact']['steps'][1]['env']['NOVA_CI_FULL'], '${{ inputs.full }}')
 
     def test_publish_has_no_local_execution_or_stable_latest_path(self):
@@ -310,3 +313,22 @@ class BetaContracts(unittest.TestCase):
         source_index = next(i for i,c in enumerate(commands) if c.endswith('beta_release.py source-check'))
         stage_index = next(i for i,c in enumerate(commands) if 'stage-preview.py' in c)
         self.assertLess(source_index, stage_index)
+
+    def test_compatibility_restore_obeys_checkout_crlf_filters_without_weakening_guard(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            def git(*args):
+                return subprocess.check_output(['git', *args], cwd=root, stderr=subprocess.PIPE)
+            git('init', '-q'); git('config', 'user.name', 'Fixture'); git('config', 'user.email', 'fixture@example.invalid')
+            git('config', 'core.autocrlf', 'true')
+            path = root/'launcher/ui/yarn.lock'; path.parent.mkdir(parents=True)
+            path.write_bytes(b'original compatibility export\r\n')
+            git('add', '.'); git('commit', '-qm', 'test fixture')
+            path.write_bytes(b'platform-generated export\r\n')
+            self.assertTrue(git('status', '--porcelain'))
+            with patch.object(beta, 'ROOT', root):
+                beta.restore_unused_yarn_mirror()
+            self.assertEqual(path.read_bytes(), b'original compatibility export\r\n')
+            self.assertEqual(git('status', '--porcelain'), b'')
+            self.assertEqual(git('diff', 'HEAD'), b'')

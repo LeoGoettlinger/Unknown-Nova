@@ -40,7 +40,7 @@ After implementing the release path as a complete batch:
 
 - **266 client source contracts PASS.**
 - **157 launcher Python tests PASS.**
-- **79 CI-selection/workflow/beta regression tests PASS**, including exact target
+- **80 CI-selection/workflow/beta regression tests PASS**, including exact target
   identity, synchronized versions, API failure/no-clobber behavior, current-commit
   gates, production-only packaging, stable-channel blocking, tampered manifests/
   assets, remote byte mismatch, native architecture and dirty-source rejection.
@@ -148,3 +148,26 @@ are logged; the strict clean-source guard remains. The source archive retains
 the committed compatibility export; npm continues to consume package-lock.json.
 All platforms execute the same post-build source guard before staging. Regression
 tests prove real locks/code changes reject without modifying the mirror.
+
+
+## Windows checkout-filter regression
+
+Run52754689355@0ea752f exposed a Windows-specific restoration bug: replacing the
+compatibility mirror with raw Git blob LF bytes under `core.autocrlf=true` leaves
+`git status` dirty even when normalized content matches. This was reproduced
+locally in a fresh disposable Git repository, not inferred from a green job.
+Restoration now uses `git cat-file --filters HEAD:launcher/ui/yarn.lock`, the
+normal checkout-filter representation (CRLF where required). The strict clean-
+source guard is unchanged. A real-Git offline regression test requires exact
+restored CRLF bytes, clean status and empty HEAD diff. Actual npm/Cargo/source
+changes still reject; no blanket reset or guard relaxation.
+
+
+The reusable launcher matrix now accepts an explicit macOS image (default remains
+macos-latest for ordinary/manual callers). Beta selects macos-15-intel for the
+same complete native macOS test suite. Linux and Windows plus every existing
+macOS test remain required, and all four production output targets remain
+required. This avoids another scarce ARM runner for an otherwise architecture-
+independent three-OS suite; no fresh native ARM execution is claimed. ARM
+production output still requires the cross-target/compiler and read-only DMG
+architecture/content checks. Prior ARM-native debug evidence remains historical.

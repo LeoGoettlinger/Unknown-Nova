@@ -87,14 +87,16 @@ def restore_unused_yarn_mirror():
         text = ('Unexpected tracked build changes; nothing restored: '+status)[-12000:]
         print('::error::'+text.replace('%','%25').replace('\r','%0D').replace('\n','%0A'), flush=True)
         raise ValueError('Build changed source or an authoritative dependency lock')
-    original = subprocess.check_output(['git', 'show', 'HEAD:'+mirror], cwd=ROOT)
+    # Apply the same checkout filters/EOL rules as actions/checkout. Restoring
+    # raw LF blob bytes under core.autocrlf=true leaves Git status dirty.
+    original = subprocess.check_output(['git', 'cat-file', '--filters', 'HEAD:'+mirror], cwd=ROOT)
     path = ROOT/mirror
     if path.is_symlink() or not path.is_file():
         raise ValueError('Compatibility mirror is not a regular file')
     generated = digest(path)
     path.write_bytes(original)
     print('::notice::Restored unused platform-generated Yarn compatibility mirror only; generated SHA-256='
-          +generated+'; source SHA-256='+hashlib.sha256(original).hexdigest()
+          +generated+'; restored checkout SHA-256='+hashlib.sha256(original).hexdigest()
           +'; npm package-lock, Cargo lock and all other tracked files were unchanged.', flush=True)
 
 
