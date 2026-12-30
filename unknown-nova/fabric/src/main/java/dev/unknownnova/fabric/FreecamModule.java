@@ -66,7 +66,7 @@ public final class FreecamModule implements ClientModule {
         if(damage.value()&&lost){damageExits++;exitObserved();return;}
         if(moved.value()&&travelled){moveExits++;exitObserved();return;}
         if(liquid.value()&&(player.isInWater()||player.isInLava())){liquidExits++;exitObserved();return;}
-        synchronizeSpeed();clearPick();previous=position;previousYaw=yaw;previousPitch=pitch;
+        synchronizeSpeed();drainActions();clearPick();previous=position;previousYaw=yaw;previousPitch=pitch;
         if(mc.gui.screen()!=null||mc.isPaused()||!mc.isWindowActive())return;
         position=FreecamMotion.move(motion.value(),position,yaw,pitch,axis(mc.options.keyUp,mc.options.keyDown),axis(mc.options.keyRight,mc.options.keyLeft),axis(mc.options.keyJump,mc.options.keyShift),sessionSpeed,boost.value(),mc.options.keySprint.isDown());
     }

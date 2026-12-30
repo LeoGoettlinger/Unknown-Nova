@@ -78,7 +78,7 @@ final class WorldInventorySmokeFreecam {
             enable();set("exit-requested-move",true);context.getInput().holdKey(o->o.keyUp);context.waitTicks(3);
             context.runOnClient(client->check.accept(FreecamModule.active(),"camera key intent and Y-only gravity do not count as requested body X/Z motion"));
             int requested=context.computeOnClient(client->camera.continuationCounters()[1]);
-            world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.setDeltaMovement(new Vec3(.2,0,0));p.hurtMarked=true;});
+            world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.setDeltaMovement(new Vec3(.2,0,0));p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(p));});
             context.waitFor(client->nova.registry().state("freecam")==dev.unknownnova.core.ModuleRegistry.State.DISABLED);
             context.runOnClient(client->check.accept(camera.continuationCounters()[1]==requested+1&&client.player.input==input&&!client.options.keyUp.isDown(),"actual received push reaches pre-collision move hook, exits and drains held camera movement"));context.getInput().releaseKey(o->o.keyUp);set("exit-requested-move",false);
             System.out.println("UNKNOWN_NOVA_FREECAM_CONTINUATION_WORLD_PASS: retained entry sneak from ordinary input ticks, actual static movement-FOV/bob and interpolated camera render hooks, applied Y-only correction in GUI, actual received XZ push, bound pick camera-only wall jump and disabled control; core covers shortest arc/range/invalid data; synthetic input, integrated server, no physical/GPU/external-server/full parity claim");

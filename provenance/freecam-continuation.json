@@ -121,7 +121,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/FreecamModule.java",
-      "sha256": "42742e1336f2be24fb9e1bdc9b1db6cbaac0ed9115cd5add99ed33b171beabaf"
+      "sha256": "2ba4ab0a5eac89aa77207db0ec7e1c7dc0bdba7f228fbcbb6dbb92e03a2c219a"
     },
     {
       "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/InventoryModules.java",
@@ -269,7 +269,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeFreecam.java",
-      "sha256": "43c601575d25d0ecd4b2bf9dd187149bfee35fc2d7765734a7d3ec07422d183b"
+      "sha256": "16419e8a4cebbde99df409757a120e8a4da2fc49859ae9c290dbaecde1b52323"
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeOffhand.java",
@@ -332,6 +332,11 @@
       "world": true,
       "launcher_ui_native": false,
       "policy": false
+    },
+    "initial_ci": {
+      "run": 52831729636,
+      "commit": "ec481b0201149e315271b5c750fc15b0f1a2e30f",
+      "result": "Not accepted whole run. Source/core/both production builds/distributions PASS.26.3 companion compile rejected removed ServerPlayer.hurtMarked fixture field; replaced with real server send of authoritative velocity snapshot, not direct local move-hook invocation. Also preserved previous per-tick action drain via drainActions; cleanup remains drain-only. Native/world results pending."
     }
   }
 }
