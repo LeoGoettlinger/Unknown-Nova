@@ -22,10 +22,10 @@ Spectre's inherited validation files describe upstream evidence only. They are *
 | Target | Uploaded foundation | Current Nova evidence / remaining work |
 |---|---|---|
 | 26.2 | Native Spectre target: Java25, Loader0.19.3, API0.155.2+26.2 | Build and Atlas CPU contracts passed on99577ee/run52854397368. Native GUI/game acceptance remains pending. |
-| 26.3 | No Spectre source variant in upload | Port required: first inspect game/rendering/mixin differences and matching browser dependency. Not enabled by relabeling metadata. |
-| 26.4.1 | No Spectre source variant in upload | Same requirement. Updated Meteor provides version-specific reference code, not automatic Spectre compatibility. |
+| 26.3 | No source variant in upload | Experimental exact-target compile and first RenderPearl type port implemented;394 compiler errors remain on0b68f87. Full source preserved, no accepted build/runtime. |
+| 26.4.1 | No source variant in upload | Experimental exact-target compile and first RenderPearl type port implemented;576 compiler errors remain on0b68f87. Full source preserved, no accepted build/runtime. |
 
-The embedded-browser dependency in the uploaded build is explicitly `mcef-modern:0.3.3+mc26.2.jcef146.0.10`. It is not treated as interchangeable with a newer Minecraft artifact. The build-target helper rejects unported targets explicitly rather than compiling 26.2 under a different filename.
+The uploaded build used a prebuilt26.2 MCEF dependency. Nova now builds pinned, licensed, hardened MCEF source separately for each exact Minecraft target; see `ports/vendor/SOURCE.json`. No foreign-target browser JAR substitution. The target helper rejects newer targets unless the caller explicitly requests an unaccepted experimental compile.
 
 ## Donor integration queue
 
@@ -35,10 +35,12 @@ Before a first six-feature implementation batch, establish a fresh compile/runti
 
 ## Security / release blockers
 
-The uploaded `SECURITY-REPORT.md` explicitly documents plaintext saved account tokens and proxy credentials. Importing the source does not resolve that issue or constitute an independent security review. Do not enter real credentials into an unaccepted development build. Launcher OS-keyring handling is separate from Spectre's ingame account manager.
+The uploaded `SECURITY-REPORT.md` is historical. The active [Nova security batch](NOVA-SECURITY.md) removes token/password persistence: online accounts and authenticated proxies are session-only; offline/proxy metadata uses bounded no-link atomic IO. Authentication destinations/bodies/error output are restricted. Browser/addons require explicit opt-in; lyrics default off. This is not an independent audit or real-account acceptance. Launcher OS-keyring handling remains separate.
 
 Before distribution: assess ingame credential persistence, embedded browser/runtime downloads, addon loading, outbound feature connections, target ports, renderer compatibility, native account/launch/mod-management workflows and signing. Release workflows must remain blocked during migration. Never substitute previous Nova evidence for these checks.
 
-The inherited configuration/resource namespace is also still Spectre's during bootstrap. Before real-account/world acceptance, isolate Nova's writable configuration so an existing Spectre installation is not silently modified. Source compilation is not permission to migrate or load a user's saved credentials.
+Nova writable configuration is now isolated in `config/unknown-nova`, with game data under `unknown-nova/`. Original Spectre asset/mod IDs remain for source compatibility. Existing Spectre files are neither imported nor erased. GUI layout/drawing remains Spectre's; only storage references and privacy status messages were adapted. Source compilation is not permission to migrate or load a user's saved credentials.
 
 Fresh hosted baseline: [52854397368](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52854397368), revision99577ee — actual Spectre26.2 build and Atlas CPU contracts passed. This is not a GUI/game/account or newer-target result.
+
+Security batch fresh evidence:0b68f87/[52863270897](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52863270897) passed full26.2 build,53 JVM security checks,10 production-codec serialization checks, Atlas CPU and17 provenance/wiring/GUI-preservation tests. Newer compile attempts [52863270738](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52863270738) failed honestly; neither newer target is accepted.

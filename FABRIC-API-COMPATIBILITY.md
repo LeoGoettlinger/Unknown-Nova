@@ -1,11 +1,17 @@
-# Fabric API compatibility during the Spectre migration
+# Exact-target compatibility on the Spectre foundation
 
-The **requested** Nova targets are26.2,26.3 and26.4.1. These are not interchangeable Minecraft/API jars.
+Requested targets remain **26.2,26.3,26.4.1**. They are not interchangeable Minecraft/API/browser JARs.
 
-The uploaded Spectre0.9.1 foundation contains only a26.2 project: Java25, Loader0.19.3, Fabric API0.155.2+26.2. It also pins an embedded-browser dependency explicitly built for26.2. A fresh Nova build/game baseline is still required.
+| Target | Fabric API / Loader | Actual state |
+|---|---|---|
+|26.2|0.155.2+26.2 /0.19.3|Real Spectre build, source-built hardened26.2 MCEF, security CPU/serialization checks and Atlas CPU checks passed on0b68f87/run52863270897. No actual game/GUI/account runtime acceptance.|
+|26.3|0.170.0+26.3 /0.20.1|Explicit experimental source compile, not yet buildable. First RenderPearl type moves reduce reported compiler errors652→394. SDL/backend/method/mixin work remains.|
+|26.4.1|0.170.1+26.4.1 /0.20.1|Explicit experimental source compile, not yet buildable. First RenderPearl type moves reduce reported compiler errors773→576. Additional rendering API changes remain.|
 
-Real source/render/mixin/browser-dependency ports for26.3 and26.4.1 are pending. The build selector rejects these targets rather than relabeling26.2. See [`unknown-nova/nova-targets.json`](unknown-nova/nova-targets.json).
+All use Java25. Newer compile attempts are real builds of the full shared Spectre source, not relabeled26.2 binaries or module-excluded variants. They rebuild the pinned MCEF sources against the exact game/API target;26.4 MCEF source is recompiled for26.4.1, not shipped as a foreign-target prebuilt JAR. Generated mod metadata uses exact Minecraft predicates.
 
-The previous Nova API164..170 matrix and old game results concern the retired core/fabric implementation. They do not establish Spectre compatibility. Its historical document is preserved at [`migration/history/FABRIC-API-COMPATIBILITY.md`](migration/history/FABRIC-API-COMPATIBILITY.md).
+Normal target selection still **rejects unaccepted newer targets**. `--experimental` is required to attempt their source builds. The active client also checks actual loaded Minecraft and Fabric API metadata against its built-for target; a higher-numbered API for another Minecraft target is rejected.
 
-Future acceptance must use exact target-specific dependencies and actual runtime checks. Metadata predicates and successful compilation alone are insufficient. No new release has been published by the source migration.
+References: [`unknown-nova/nova-targets.json`](unknown-nova/nova-targets.json), [source port details](unknown-nova/ports/README.md), [scoped validation](migration/VALIDATION.md). Compilation alone would still not accept rendering, mixin injection, game behavior or native browser execution.
+
+The former Nova164..170 compatibility matrix belongs to the retired core/fabric implementation. Its history is retained at `migration/history/FABRIC-API-COMPATIBILITY.md`. No new release.

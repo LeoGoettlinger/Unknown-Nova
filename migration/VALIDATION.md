@@ -3,7 +3,7 @@
 ## Source and UI invariants
 
 - Verified backup:549 recorded files under `backups/pre-spectre-9ecfb14/`.
-- Actual uploaded Spectre foundation installed. Its73 GUI/imgui Java files remain byte-identical to the upload; only recorded branding metadata overrides differ in upstream source.
+- Actual uploaded Spectre foundation installed. The initial import retained73GUI/imgui Java files byte-identically. The later security batch changes only writable-root references and privacy status text in those GUI files; tests enforce the exact allowed transformations, preserving layout/draw instructions. All other upstream overrides have recorded hashes.
 - Actual uploaded LiquidLauncher0.8.0 components and CSS/layout retained, with recorded Nova logo/purple-color substitutions and necessary service/safety adapters. No old NovaWorkspace embedding.
 - Local current checks: migration8/8; launcher UI89/89 (including actual App/jsdom and13 new adapter cases); fork2/2; signing policy3/3; CI selection/release-lock14/14. Frontend production build345modules and npm audit0vulnerabilities. Node tests report zero skipped/failed.
 
@@ -27,3 +27,13 @@ Native migration failures before `a210bc5` were genuine failures, not success: s
 - Remaining secure launcher UI bindings, real account/OS-keyring/native-window/game/package acceptance, trusted signing and Smart App Control validation without bypasses.
 
 `SOURCE-IMPORT.json` records the import-time acceptance snapshot, not the later build results above. It does not grant release authorization. No new release is authorized or published; publication/signing remain locked.
+
+## Security/version batch after the initial import
+
+- `15abdad`, [52862267668](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52862267668): full26.2 foundation and hardened source-built26.2 browser compile,53 JVM security cases,10 production-codec serialization cases, Atlas CPU and16 source checks passed.
+- `15abdad`, [52862267652](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52862267652): launcher UI and all three native workspace test jobs passed. No launcher runtime/game/account acceptance implied.
+- `009285d`, [52862779910](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52862779910): actual full-source newer-target compile attempts failed (652/773 compiler errors for26.3/26.4.1), not skipped or accepted.
+- `0b68f87`, [52863270897](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52863270897): full26.2 build/security/serialization/Atlas and17source/GUI-preservation/wiring checks passed again.
+- `0b68f87`, [52863270738](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52863270738): explicit RenderPearl type migrations applied to complete copies of all634Java source files; actual compiler errors reduced to394/576. Both newer targets still fail compilation. No GUI/module exclusion, no foreign-target browser JAR, no supported-version claim.
+
+The active security policy is described in `unknown-nova/NOVA-SECURITY.md`: no persisted online tokens or authenticated-proxy credentials, isolated Nova writable state, guarded metadata IO, bounded exact-destination authentication, opt-in browser/addons, and lyrics-off defaults. Old plaintext user files are not read/deleted/revoked automatically. Real account/proxy/browser/native ACL and game/mixin/runtime checks remain outstanding. None of this is a newly combined six-feature donor batch or release authorization.
