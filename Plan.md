@@ -2,21 +2,27 @@
 > Scope/counts and “current” headings below belong to their recorded revisions;
 > they are not proof of current publication, complete donor parity or signing.
 
-# Current release preparation: 0.2.0-beta.1
+# Published beta: 0.2.0-beta.1
 
-Beta publication is explicitly authorized but **pending its CI gates**. Stable
-publication remains blocked. The current client has54 canonical IDs/36HUD cards/
-372additive keys/35required mixins/cap378, not54 full donor ports. Exact targets:
-Minecraft26.2/Loader0.19.3/API0.155.2+26.2 and
-Minecraft26.3/Loader0.20.1/API0.169.0+26.3; Java25 for both.
+**Three public prereleases are available:** exact Minecraft26.2 and26.3 clients,
+plus production launchers for Windows/Linux x86_64 and macOS Intel/ARM64.
+[Downloads, installation and limits](BETA-RELEASE.md).
+[Release CI52803497820: SUCCESS](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52803497820).
+Immutable release source: `a8e2e30a3300fbe493f9bfacdf60959e1a0e920b`; later docs commits
+are not replacement binaries. Both client build/distribution/runtime/world paths,
+core/source checks, native launcher acceptance on Linux/Windows/Intel macOS, all
+four production package targets and verified publication passed on that source.
+The separate launcher UI-only job was skipped; native launcher jobs ran their
+UI tests/builds. No skipped job is presented as fresh success.
 
-Latest accepted feature code4f64e19/run52732490295 SUCCESS8selected: Camera
-Comfort's six render effects, both builds/native controls/profile upgrades,
-world2533/2530assertions and both Linux native launcher install/world/update/
-isolated restarts. Core/distribution were skipped there; their exact unchanged-
-tree earlier passing jobs remain separately recorded. No physical/GPU/account/
-external-server/full-donor/signed-release acceptance. New release CI must pass
-on its own beta-versioned commit; historical green jobs do not replace it.
+Client scope remains54 canonical IDs/36HUD cards/372additive keys/35required
+mixins/cap378, not54 completed donor ports. Targets:26.2/Loader0.19.3/API0.155.2+26.2
+and26.3/Loader0.20.1/API0.169.0+26.3, Java25 for both. ARM64 production is cross-built
+on Intel and final-DMG verified, not fresh native Apple Silicon runtime acceptance.
+Unsigned/unnotarized; no self-update, physical/GPU/account/remote-multiplayer or
+all-module-parity certification. Stable publishing remains blocked. Source,
+notices and checksums accompany every release. Historical records below do not
+override this verified release result or its limits.
 
 ## Historical implementation/evidence records
 

@@ -1,9 +1,24 @@
 # Unknown Nova beta release guide — 0.2.0-beta.1
 
-**Release preparation, not a publication announcement.** A beta becomes available
-only when the **Publish verified Nova beta** workflow completes its publication
-job and GitHub lists the corresponding release as a public prerelease. Existing
-`0.1.0-preview.1` binaries are historical and are not the current client.
+**Published unsigned beta.** All three public prereleases were verified after
+[successful release CI](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52803497820).
+Verified release source: `a8e2e30a3300fbe493f9bfacdf60959e1a0e920b`. Subsequent documentation
+commits do not change those immutable release bytes. Historical
+`0.1.0-preview.1` binaries are not the current client.
+
+## Verified publication and downloads
+
+- [Client — Minecraft 26.2](https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/client-v0.2.0-beta.1.mc26.2)
+- [Client — Minecraft 26.3](https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/client-v0.2.0-beta.1.mc26.3)
+- [Launcher — Windows/Linux x86_64 and macOS Intel/ARM64](https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/launcher-v0.2.0-beta.1)
+
+The two client releases each contain15 assets; the launcher release contains14,
+including five production installers, ARM64 verification, corresponding source,
+notices and checksums. CI verified every uploaded asset's exact size/digest before
+promotion; all three public tags resolve directly to the source commit above.
+These are prereleases, not a stable-release or complete-module-parity certificate.
+Release-embedded documentation is the immutable preparation snapshot from that
+source commit; this repository guide records the subsequent publication result.
 
 This file is the current release/navigation authority. Other Markdown documents
 retain their original implementation evidence, dates, failed attempts and limits;

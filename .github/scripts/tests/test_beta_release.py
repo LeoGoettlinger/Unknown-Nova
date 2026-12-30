@@ -137,7 +137,12 @@ class BetaContracts(unittest.TestCase):
             text = (ROOT/name).read_text()
             self.assertTrue(text.startswith('> **Current beta guidance:**'), name)
             self.assertIn('BETA-RELEASE.md)', text.split('\n\n')[0], name)
-        self.assertIn('not a publication announcement', (ROOT/'BETA-RELEASE.md').read_text())
+        guide = (ROOT/'BETA-RELEASE.md').read_text()
+        self.assertIn('Verified publication and downloads', guide)
+        self.assertIn('52803497820', guide)
+        self.assertIn('a8e2e30a3300fbe493f9bfacdf60959e1a0e920b', guide)
+        for tag in beta.tags(beta.config()['version']):
+            self.assertIn('/releases/tag/'+tag, guide)
 
     def test_all_workflow_dependencies_and_declared_outputs_exist(self):
         for filename in ['preview-release.yml', 'launcher.yml', 'build.yml']:

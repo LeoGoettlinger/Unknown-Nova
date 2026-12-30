@@ -1,9 +1,10 @@
 # Unknown Nova 0.2.0-beta.1
 
 **Unsigned beta; incomplete migration; not a stable-release certification.**
-Publication is pending the current CI release pipeline; this file does not assert
-that a release already exists. Published assets record their exact source commit
-and release CI URL in the GitHub release body and `BETA-COMMIT.txt`.
+Published as three public prereleases by [verified CI](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52803497820),
+from source `a8e2e30a3300fbe493f9bfacdf60959e1a0e920b`. Download links and
+installation limits are in [the current beta guide](BETA-RELEASE.md).
+The release-embedded copy of these notes remains the original preparation snapshot.
 
 ## Client
 

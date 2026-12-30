@@ -4,6 +4,31 @@ This is a bounded bug/release-readiness review, **not a guarantee of no bugs**.
 The current procedure and installation limits are in [BETA-RELEASE.md](BETA-RELEASE.md).
 Public beta authorization does not waive tests or certify stable-release readiness.
 
+## Verified publication result (current)
+
+[Run52803497820](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52803497820) **SUCCESS**, source
+`a8e2e30a3300fbe493f9bfacdf60959e1a0e920b`. All required client source/core/build,
+distribution/runtime/world and launcher native three-OS acceptance passed. Both
+client package jobs and all four production installer targets passed, including
+ARM64 actual-DMG verification. Publish job163471301643 succeeded: every draft
+asset's exact local/remote size and SHA-256 matched before promotion. The separate
+UI-only launcher job was skipped, not fresh evidence; native jobs executed UI
+checks. No mounted/failed temporary image or old release artifact was reused.
+
+- [Client — Minecraft 26.2](https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/client-v0.2.0-beta.1.mc26.2)
+- [Client — Minecraft 26.3](https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/client-v0.2.0-beta.1.mc26.3)
+- [Launcher — Windows/Linux x86_64 and macOS Intel/ARM64](https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/launcher-v0.2.0-beta.1)
+
+Independently queried all three public release records after CI: drafts=false,
+prereleases=true, direct source tags/CI attribution match,44 uploaded assets in
+total (15+15+14), all nonempty and carrying GitHub SHA-256 digests. GitHub's stable
+latest designation was not changed. Complete module parity, physical/GPU/account
+acceptance, native ARM runtime and signing remain explicitly unclaimed. Earlier
+pending/failed investigation sections below are historical; release-embedded
+preparation documents are not rewritten or repackaged after publication.
+
+## Historical preparation and investigation record
+
 ## Review scope
 
 - Reviewed the reset publication blockers, current client/launcher workflows,
