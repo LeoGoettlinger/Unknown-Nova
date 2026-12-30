@@ -109,7 +109,7 @@ jobs:
             rustup target add "$BETA_BUILD_TARGET"
             target_args=(--target "$BETA_BUILD_TARGET")
           fi
-          python3 ../../tools/ci-run.py node ../../ui/node_modules/@tauri-apps/cli/tauri.js build --ci --no-sign --bundles '${{ matrix.bundles }}' --config '{"bundle":{"createUpdaterArtifacts":false}}' "${target_args[@]}" -- --locked
+          python3 ../../tools/ci-production.py node ../../ui/node_modules/@tauri-apps/cli/tauri.js build --ci --no-sign --bundles '${{ matrix.bundles }}' --config '{"bundle":{"createUpdaterArtifacts":false}}' "${target_args[@]}" -- --locked
       - name: Restore unused compatibility export and require unchanged actual build inputs
         run: python3 .github/scripts/beta_release.py source-check
       - name: Stage exact platform outputs without clobber

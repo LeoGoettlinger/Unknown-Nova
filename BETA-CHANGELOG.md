@@ -33,6 +33,9 @@ and release CI URL in the GitHub release body and `BETA-COMMIT.txt`.
   evidence. Separate native macOS acceptance remains required.
 - Explicit GPL license acceptance when mounting the ARM64 DMG, matching the
   existing installer smoke test; bounded mount/unmount timeouts prevent a hang.
+- Bounded bundle-only retry for macOS temporary DMG eject-busy errors. Cleanup
+  targets only the current Tauri build directory’s private temporary image;
+  compilation, unrelated errors and final packaging failures still fail CI.
 - All-platform production installer build gate, complete corresponding source,
   notices, checksums and exact remote asset size/digest verification before
   draft promotion. No overwrite/reuse of historical releases or tags.

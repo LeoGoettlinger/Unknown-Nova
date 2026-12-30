@@ -279,3 +279,25 @@ Publication is automatic only after those gates; it has not happened at this
 update. Local CI/workflow/beta contracts:81 PASS; first-party Markdown:64 files,
 0 broken relative file links. The earlier temporary-disk-busy bundler failure
 was absent on the successful targeted repeat; no failed image was reused.
+
+
+## Full request52789616903 and private DMG eject-busy recovery
+
+Request52789616903@9950cbe passed all required client/native three-OS acceptance,
+both client packages and Windows/Linux/Intel-macOS production packages. ARM64
+compiled but the Tauri temporary DMG eject again failed with `Resource busy`;
+publication was skipped. This is distinct from the now-hosted-verified license
+mount fix. No beta has been published and no skipped job is accepted as success.
+
+The production command wrapper now permits at most two **bundle-only** retries
+for this exact macOS CI / locked unsigned release DMG / Tauri eject-busy error.
+It never retries compilation or unrelated failures. Before retrying, disk
+inventory is parsed as a plist and cleanup may detach only a regular,
+non-symlink `rw.<pid>.Unknown Nova Launcher_*.dmg` inside the current target's
+`release/bundle/macos` directory, with an unambiguous whole-disk device. System
+images, final images and other directories are excluded; unsafe inventory or
+cleanup failure aborts. No mounted or failed temporary image can be staged as a
+release. All source, actual-DMG, architecture and remote publication gates remain.
+The targeted real ARM diagnostic must pass with this wrapper before another full
+publication request. Offline tests cover retry eligibility/bounds, no compiler
+retry, unrelated errors, final failure propagation and strictly owned cleanup.

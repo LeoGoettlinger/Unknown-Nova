@@ -38,7 +38,7 @@ jobs:
       - name: Build production ARM package after transient disk-busy diagnostic
         working-directory: launcher/crates/launcher
         shell: bash
-        run: python3 ../../tools/ci-run.py node ../../ui/node_modules/@tauri-apps/cli/tauri.js build --ci --no-sign --bundles dmg --target aarch64-apple-darwin --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked
+        run: python3 ../../tools/ci-production.py node ../../ui/node_modules/@tauri-apps/cli/tauri.js build --ci --no-sign --bundles dmg --target aarch64-apple-darwin --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked
       - name: Enforce unchanged source and actual dependency locks
         run: python3 .github/scripts/beta_release.py source-check
       - name: Stage and verify GPL-licensed DMG with bounded diagnostics
