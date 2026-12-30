@@ -1,4 +1,4 @@
-# Active batch: six Camera Comfort render effects (2026-12-05)
+# Accepted selected batch: six Camera Comfort render effects (2026-12-05)
 
 Existing camera-comfort, six independent Meteor NoRender adaptations: nausea
 HUD+warp, totem-only activation image, precipitation, blindness fog, darkness fog,
@@ -8,8 +8,18 @@ items/options/packet writes. No Sodium/Iris/lightmap/sky/particle/sound parity.
 54IDs/36HUD/372additive/14controls. Three distinct renderer hooks and a version-specific activation adapter are
 explicitly added:35mixins, archive cap374→378 with exact-class boundary tests.
 All six implemented before combined affected tests. Local266 source contracts/
-diffcheck PASS; hosted JVM/native/world validation PENDING. Only
-affected/transitive paths, skips not fresh evidence.
+diffcheck PASS. Accepted4f64e19/run52732490295 SUCCESS8selected: both production
+builds377/378 and378/378; all14actual controls320x240, six-key explicit false-default
+upgrade, no-world delegation; world2533/2530assertions and both new screen/world
+markers; three real server-confirmed consumed-totem/living pops per target;
+both native install/world/update/isolated restart paths PASS. Required activation
+adapter is GameRenderer26.2/LocalPlayer26.3, not an optional hook. Fixture-only
+repairs preserve actual callbacks/lethal-pop assertions and restore disposable
+arena/body/flight/effects/options. Core/distribution skipped, not fresh evidence:
+identical coreb6f119fc passed View310120/Profile4611 in174513c/run52727561586;
+unchanged production main/core/target adapters/NOTICE passed both distribution
+targets ina449f68/run52728943913. Only affected/transitive paths. Linux/software
+extraction, not physical input/GPU pixels/external-server/signed-release proof.
 [Scope](unknown-nova/CAMERA-COMFORT-EFFECTS.md),
 [provenance](provenance/comfort-effects.json). Full donor/all-module parity false.
 

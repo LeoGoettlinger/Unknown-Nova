@@ -7,6 +7,19 @@ The explicit per-ID inventory is `../provenance/module-parity-audit.json`, cover
 all54 registered IDs with no omissions. The legacy `portedModules` metadata field
 counts registrations; it is not a count of complete ports.
 
+## Latest Camera Comfort render-effect continuation
+
+[Selected scope/evidence](CAMERA-COMFORT-EFFECTS.md): six independent default-off
+nausea HUD+warp, totem-only image, precipitation, blindness fog, darkness fog and
+Vanilla distance-fog choices under existing camera-comfort. Original eight
+controls/defaults retained;14actual controls,35required mixins, explicit cap378.
+4f64e19/run52732490295 SUCCESS8selected: both native control/profile fixtures,
+world2533/2530assertions with three real consumed-totem/living pops per target,
+and both native install/update/isolated restarts PASS. Core/distribution skipped;
+exact unchanged-tree prior passing evidence in provenance/comfort-effects.json.
+Not full NoRender: no lightmap/sky/particle/sound/Sodium/Iris integration or
+physical-input/GPU/external-server/full-donor acceptance.
+
 ## Latest Auto Tool inventory continuation
 
 [Inventory/near-bed scope and evidence](AUTO-TOOL-INVENTORY.md):10 new settings,

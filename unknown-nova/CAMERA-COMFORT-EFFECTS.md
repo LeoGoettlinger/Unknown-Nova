@@ -1,6 +1,6 @@
 # Camera Comfort — six selected Meteor NoRender render effects
 
-**Implemented; combined affected JVM/native/world validation pending.**
+**Accepted for the six selected render-only features; full donor parity remains incomplete.**
 
 One existing `camera-comfort` identity. Original tilt/bob defaults and the six
 previous overlay defaults remain unchanged. All six new choices default false;
@@ -36,7 +36,7 @@ budget waiver. No donor renderer, new namespace/assets or embedded framework.
 Strict profiles still reject missing fields; explicit upgrade alone adds six
 built-in false defaults. Prior keys remain protected by their existing policy.
 
-## Validation scope (pending acceptance)
+## Validation scope and accepted evidence
 
 All six built before combined testing. Pure tests exhaust64 masks/6effects/
 32 context-original combinations and invalid selectors. Profiles cover all63
@@ -57,7 +57,33 @@ saved options and exact owned-profile restoration checked. Fixture restores aged
 original effects without resurrecting expired finite effects as infinite and
 restores original weather condition (not its exact natural future schedule).
 
-Pending fixtures are not acceptance evidence. Controlled integrated singleplayer,
+### Combined affected validation
+
+Accepted fixture commit `4f64e19a0c46688c20dce5435a770956540701d7`,
+[run52732490295](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52732490295)
+**SUCCESS: eight selected jobs**. Production unchanged since target correction
+`a449f68`; intervening failures and fixture corrections retained in provenance.
+
+- Local266 Python source contracts and `git diff --check` PASS; no local Java.
+- Both production builds PASS:26.2 has377/378 entries,26.3 has378/378.
+- Both actual native14-control320x240/profile-upgrade/no-world fixtures PASS;
+  transitive140screens x30frames included.
+- Integrated worlds PASS **2533/2530 assertions**, with both new screen/world
+  markers: separate ordinary nausea HUD and positive-warp callbacks; three real
+  server-confirmed consumed-totem/living pops each; received rain/effects and
+  independent fog selection/reversal/disable. Solid-ground arena/body/flight
+  setup and restoration are fixture-only, not production gameplay edits.
+- Both native DEBUG launcher install/production-client world, explicit descriptor
+  fixture update and separate isolated updated-descriptor world restart steps
+  PASS (job step API; full launcher log download returned EOF).
+- Core and standalone distribution were **skipped**, not fresh successes.
+  Exact unchanged core tree `b6f119fc` passed View310120/Profile4611 in
+  `52727561586@174513c`, job163188778974; unchanged production core/main/target
+  adapters/NOTICE passed distribution jobs163194151211/163194151255 in
+  `52728943913@a449f68`. Those earlier whole runs failed; only the named passing
+  jobs are reused. Unrelated JVM suites were not rerun.
+
+Controlled integrated singleplayer,
 software extraction, explicit server arrangements, not physical input/GPU pixels,
 natural remote gameplay, Sodium/Iris, external server, signed-release or all-platform
 proof. Full NoRender/full donor/all-module migration remains incomplete. Pinned

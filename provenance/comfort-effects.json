@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "implemented-pending-combined-validation",
+  "status": "accepted-selected-six-feature-scope",
   "canonical_id": "camera-comfort",
   "all_three_clients_complete": false,
   "six_feature_areas": [
@@ -295,8 +295,57 @@
     "World fixture temporarily changes screen-effect scale0/1 for separate nausea paths and restores it; arranges real weather/effects/lethal totem pops and restores aged effects and weather condition, not future weather schedule"
   ],
   "evidence": {
-    "local": "266 source contracts PASS; git diff --check PASS; local Java unavailable. Exact mixin allowlists/required classes and cap/cap+1 boundary fixtures updated for precisely3 reviewed new renderer hooks; old camera-hook count now3 (two motion plus nausea). No allowlist removal.",
-    "ci": "pending",
+    "local": "266 source contracts PASS; git diff --check PASS; local Java unavailable. Exact35-mixin allowlist, four additional required classfiles and cap378/cap+1 boundary fixtures maintained. No optional required hooks or allowlist removal.",
+    "ci": {
+      "run": 52732490295,
+      "commit": "4f64e19a0c46688c20dce5435a770956540701d7",
+      "result": "SUCCESS; eight selected jobs passed; core and standalone distribution skipped, not fresh passes",
+      "source": 163205310640,
+      "impact": 163205242189,
+      "builds": {
+        "26.2": {
+          "job": 163205386434,
+          "archive_entries": 377
+        },
+        "26.3": {
+          "job": 163205386419,
+          "archive_entries": 378
+        }
+      },
+      "runtime": {
+        "26.2": {
+          "job": 163205885793,
+          "world_assertions": 2533
+        },
+        "26.3": {
+          "job": 163205885910,
+          "world_assertions": 2530
+        },
+        "result": "Both actual14-control320x240/profile-upgrade/no-world fixtures and separate nausea HUD/positive-warp, three server-confirmed consumed-totem/living pops, received rain, independent received Blindness/Darkness fog and ordinary Vanilla fog selection/reversal/disable markers PASS. Transitive140screens x30frames included; not physical/GPU proof."
+      },
+      "launcher": {
+        "26.2": 163205885810,
+        "26.3": 163205885789,
+        "result": "Both native DEBUG install/production-client singleplayer world, explicit descriptor fixture update and separate updated-descriptor isolated world restart steps PASS. Job step API evidence; full log download unavailable (EOF). Linux/software only, not signed/all-platform release."
+      },
+      "core": {
+        "result": "Skipped final fixture-only run; identical core tree passed affected View/Profile suites in52727561586@174513c/job163188778974. Not all JVM suites or fresh final-run evidence.",
+        "tree": "b6f119fca96fa7b03af24c20bd15de998be2d7bd",
+        "ViewContracts": 310120,
+        "ProfileContracts": 4611
+      },
+      "distribution": {
+        "result": "Skipped final fixture-only run; unchanged production core/main/target adapters/NOTICE passed both targets in52728943913@a449f68. Not fresh final-run evidence or signed release.",
+        "26.2": 163194151211,
+        "26.3": 163194151255
+      },
+      "production_fabric_main_tree": "cc2662c5808b3bbb8fecf43d6ec68b4b06cff8cc",
+      "production_target_trees": {
+        "26.2": "9ac12a70010abed83ef6f67329c4434dc5df37b0",
+        "26.3": "ff113be8bc4eaf5483e7f27032211939b80f1637"
+      },
+      "production_unchanged_from_implementation": true
+    },
     "initial_ci": {
       "run": 52727561586,
       "commit": "174513c1500e3562e148e3749df1ce70b1beb56e",
@@ -323,6 +372,13 @@
       "commit": "1c6b38089ae2d1adaf41d25bb3e0957cdba2e931",
       "result": "not accepted; prerequisite exposed ServerPlayer Entity.tickCount not progressing as assumed in this fixture. Now measure MinecraftServer tick counter, establish explicit received creative-to-survival transition and assert authoritative damageable abilities before pop, emit accepted/health/offhand diagnostics. Keep lethal-pop and22actual-server-tick assertions. Fixture-only change."
     },
-    "safe_fixture_arena": "Explicitly establishes a received solid-ground disposable arena before changing inherited creative/flying mode to survival, checks living/unpaused context before server cooldown, restores arena blocks/original body position/angles/flight flags. Prevents inherited airborne state from killing player while waiting. Test setup only."
-  }
+    "safe_fixture_arena": "Explicitly establishes a received solid-ground disposable arena before changing inherited creative/flying mode to survival, checks living/unpaused context before server cooldown, restores arena blocks/original body position/angles/flight flags. Prevents inherited airborne state from killing player while waiting. Test setup only.",
+    "server_clock_ci": {
+      "run": 52732379400,
+      "commit": "6fd72ae14995eb4a8656e5a647dd0ec5819112d1",
+      "result": "FAIL, not accepted. Ungrounded inherited body state: diagnostics accepted=false/health20/offhand totem1 despite server clock advance. Final fixture establishes/restores solid-ground arena and living/unpaused context; production unchanged. Root cause not asserted beyond observed setup dependence."
+    }
+  },
+  "implementation_commit": "a449f68288b8599c31fba3c6d17add4c2c631395",
+  "accepted_fixture_commit": "4f64e19a0c46688c20dce5435a770956540701d7"
 }
