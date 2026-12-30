@@ -99,24 +99,6 @@ jobs:
           PYTHON
             exit "$code"
           fi
-      - name: Resolve candidate workspace lock for review only (does not accept the failed build)
-        if: failure() && runner.os == 'Linux'
-        working-directory: launcher
-        shell: bash
-        run: |
-          if ! grep -q 'cannot update the lock file' "$RUNNER_TEMP/nova-native-build.log"; then exit 0; fi
-          # Preserve external selections; never remove --locked from the acceptance command.
-          cargo update --workspace --offline
-          python - <<'PYTHON'
-          import base64, hashlib, pathlib, zlib
-          data=pathlib.Path('Cargo.lock').read_bytes()
-          encoded=base64.b64encode(zlib.compress(data,9)).decode('ascii')
-          print('::notice::NOVA_LOCK_CANDIDATE_SHA256='+hashlib.sha256(data).hexdigest())
-          chunks=[encoded[i:i+3900] for i in range(0,len(encoded),3900)]
-          for i,chunk in enumerate(chunks):
-              level='notice' if i < 8 else 'warning'
-              print(f'::{level}::NOVA_LOCK_CANDIDATE_{i:03d}_OF_{len(chunks):03d}='+chunk)
-          PYTHON
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

@@ -21,7 +21,7 @@
 
 ## Next acceptance gates (not completed)
 
-- Fresh Spectre26.2 build/game baseline; unchanged upstream validation files are historical evidence only.
+- Spectre26.2 build and Atlas CPU baseline passed (99577ee/run52854397368); actual game/GUI validation remains pending. Unchanged upstream validation files are historical evidence only.
 - Actual Spectre source/browser/render/mixin ports and runtime tests for26.3 and26.4.1. No version-string-only fallback.
 - Finish secure mod-management and remaining supported launcher settings in original donor surfaces; current unsupported bridge actions fail explicitly.
 - Native three-OS launcher/unit/real-account/game/package acceptance.
