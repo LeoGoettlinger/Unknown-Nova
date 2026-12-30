@@ -191,3 +191,22 @@ complete native three-OS suite must succeed first, then both Mac production
 packages can use the available hosted slots. All product/packaging/source/remote
 gates remain; no cancelled queue allocation counts as success. Ordinary pushes
 still use affected-path selection; explicit beta requests use the release gates.
+
+## Latest queued publication request
+
+Latest code/request commit: `4be4afe115b274c0a4dd9d9d5d5a1a35b47ad048`.
+Latest gated beta run: https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52759166039
+At this status update it is pending behind52757453470; that older run already
+failed the now-corrected intermediate-app staging assumption. Its Windows source
+restoration/staging passed after the checkout-filter fix. The source-only request
+52758373254 was cancelled by GitHub's normal single-pending-run concurrency
+replacement, not accepted or published. No beta has been published.
+
+The latest request includes final-DMG versus retained-Cargo-executable ARM64
+verification, checkout-filter-aware compatibility-export restoration, the full
+Intel-macOS native suite and serialization of packaging after native acceptance.
+Local CI/workflow/beta contracts:80 PASS. The first-party Markdown link review
+now covers64 files (61 existing plus the three beta documents), with0 broken
+local destinations. All product/publication gates still have to finish for this
+exact request. GitHub publication, if successful, is automatic after those gates;
+a green preflight, diagnostic or earlier run is not a substitute.
