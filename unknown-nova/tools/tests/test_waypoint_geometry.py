@@ -37,6 +37,6 @@ class WaypointGeometryContracts(unittest.TestCase):
         self.assertNotIn('geometry',profile)
         work=json.loads((ROOT/'provenance/module-worklist.json').read_text());self.assertEqual(len(work['implemented_canonical_ids']),54)
         verify=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text()
-        for token in ['MAX_ENTRIES=377','WaypointGeometry.class','WaypointGeometryScreen.class','WaypointReferenceScreen.class']:self.assertIn(token,verify)
+        for token in ['MAX_ENTRIES=378','WaypointGeometry.class','WaypointGeometryScreen.class','WaypointReferenceScreen.class']:self.assertIn(token,verify)
         self.assertIn('MAX_CARDS=36',(CORE/'main/java/dev/unknownnova/core/features/combined/HudLayoutTools.java').read_text())
 if __name__=='__main__':unittest.main()

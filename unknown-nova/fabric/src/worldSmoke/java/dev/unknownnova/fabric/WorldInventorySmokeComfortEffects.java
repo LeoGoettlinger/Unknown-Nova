@@ -37,7 +37,8 @@ final class WorldInventorySmokeComfortEffects {
         check.accept(hidden(i)==stopped,"unselected ordinary render effect delegates without latching: "+KEYS.get(i));
     }
     private void pop(){
-        world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.invulnerableTime=0;p.removeAllEffects();p.setAbsorptionAmount(0);p.setHealth(20);p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.TOTEM_OF_UNDYING));p.inventoryMenu.broadcastChanges();});
+        context.waitTicks(22); // Let ordinary Vanilla damage immunity expire, no private-field edit.
+        world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.removeAllEffects();p.setAbsorptionAmount(0);p.setHealth(20);p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.TOTEM_OF_UNDYING));p.inventoryMenu.broadcastChanges();});
         context.waitFor(client->client.player.getOffhandItem().is(Items.TOTEM_OF_UNDYING));
         world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.hurtServer(server.overworld(),p.damageSources().generic(),40);check.accept(p.isAlive() && p.getOffhandItem().isEmpty(),"actual authoritative lethal damage consumes totem and saves player regardless of render switch");});
         context.waitFor(client->client.player.getOffhandItem().isEmpty() && client.player.isAlive());

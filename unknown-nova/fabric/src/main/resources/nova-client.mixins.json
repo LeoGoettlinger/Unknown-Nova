@@ -36,7 +36,8 @@
     "SprintActionMixin",
     "ComfortWeatherMixin",
     "ComfortEffectFogMixin",
-    "ComfortFogMixin"
+    "ComfortFogMixin",
+    "ComfortActivationMixin"
   ],
   "injectors": {
     "defaultRequire": 1

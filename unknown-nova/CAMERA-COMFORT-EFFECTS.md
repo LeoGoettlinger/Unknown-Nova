@@ -26,10 +26,12 @@ Diagnostics are bounded scalar arrays/counters only, with separate Nausea HUD an
 positive-warp observations. No retained effects/entities/frames or entity scan.
 
 **54 IDs /36 HUD cards /372 additive keys /14 native controls.** Three additional
-required classes (`ComfortWeatherMixin`, `ComfortEffectFogMixin`, `ComfortFogMixin`)
-cover distinct renderer targets; existing GameRenderer/Hud/LocalPlayer mixins gain
-the remaining hooks. Required mixin count31→34 and explicit archive cap374→377.
-Exact required-class inventory and boundary fixtures updated, not an unbounded
+renderer classes (`ComfortWeatherMixin`, `ComfortEffectFogMixin`, `ComfortFogMixin`)
+cover distinct renderer targets; existing GameRenderer/Hud mixins gain nausea hooks, plus one mandatory
+activation adapter targets26.2 GameRenderer or26.3 LocalPlayer. Required mixin
+count31→35 and explicit archive cap374→378.
+Four additional classfiles per target, not five: two activation source variants
+produce one class. Exact required-class inventory and boundary fixtures updated, not an unbounded
 budget waiver. No donor renderer, new namespace/assets or embedded framework.
 Strict profiles still reject missing fields; explicit upgrade alone adds six
 built-in false defaults. Prior keys remain protected by their existing policy.

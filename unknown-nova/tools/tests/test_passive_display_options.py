@@ -40,7 +40,7 @@ class PassiveDisplayOptionsContracts(unittest.TestCase):
         self.assertEqual(telemetry.count('entitiesForRendering()'), 1)
         view = (JAVA / 'ViewModules.java').read_text()
         self.assertIn('if(chunkDetails.value())result.addAll(ViewRules.chunkLines(pos.getX(),pos.getY(),pos.getZ()))', view)
-        self.assertEqual(len([n for n in json.loads((ROOT / 'unknown-nova/fabric/src/main/resources/nova-client.mixins.json').read_text())['client'] if not n.startswith(('Freecam','AimAssist','Fly','Combat','Fullbright','ZoomHud','RespawnScreen','ToolMining','Sprint','ComfortWeather','ComfortEffectFog','ComfortFog'))]), 7)
+        self.assertEqual(len([n for n in json.loads((ROOT / 'unknown-nova/fabric/src/main/resources/nova-client.mixins.json').read_text())['client'] if not n.startswith(('Freecam','AimAssist','Fly','Combat','Fullbright','ZoomHud','RespawnScreen','ToolMining','Sprint','ComfortWeather','ComfortEffectFog','ComfortFog','ComfortActivation'))]), 7)
 
     def test_policies_and_executable_contracts_are_invoked(self):
         rules = (CORE / 'features/combined/HudRules.java').read_text()

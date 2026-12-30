@@ -5,8 +5,8 @@ HUD+warp, totem-only activation image, precipitation, blindness fog, darkness fo
 Vanilla distance fog. All false by default; previous tilt/bob/overlay defaults
 retained. Own world camera/client thread; no gameplay/health/effects/weather/
 items/options/packet writes. No Sodium/Iris/lightmap/sky/particle/sound parity.
-54IDs/36HUD/372additive/14controls. Three distinct required renderer hooks are
-explicitly added:34mixins, archive cap374→377 with exact-class boundary tests.
+54IDs/36HUD/372additive/14controls. Three distinct renderer hooks and a version-specific activation adapter are
+explicitly added:35mixins, archive cap374→378 with exact-class boundary tests.
 All six implemented before combined affected tests. Local266 source contracts/
 diffcheck PASS; hosted JVM/native/world validation PENDING. Only
 affected/transitive paths, skips not fresh evidence.

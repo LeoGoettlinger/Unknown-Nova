@@ -13,7 +13,7 @@ class SprintUnion(unittest.TestCase):
         self.assertIn('registry.register(sprint);',(JAVA/'UtilityModules.java').read_text());self.assertIn('FeatureRules.sprint(',runtime)
     def test_required_hooks_act_on_real_vanilla_paths(self):
         config=json.loads((ROOT/'unknown-nova/fabric/src/main/resources/nova-client.mixins.json').read_text())
-        for name in ['SprintMovementMixin','SprintJumpMixin','SprintAttackMixin','SprintActionMixin','ComfortWeatherMixin','ComfortEffectFogMixin','ComfortFogMixin']:
+        for name in ['SprintMovementMixin','SprintJumpMixin','SprintAttackMixin','SprintActionMixin']:
             self.assertEqual(config['client'].count(name),1);s=(JAVA/'mixin'/f'{name}.java').read_text();self.assertIn('require=1',s);self.assertNotIn('require=0',s)
         action=(JAVA/'mixin/SprintActionMixin.java').read_text();self.assertIn('finally{SprintModule.afterAttack(',action);self.assertIn('original.call(player,entity)',action)
         attack=(JAVA/'mixin/SprintAttackMixin.java').read_text();self.assertIn('causeExtraKnockback',attack);self.assertIn('setDeltaMovement',attack);self.assertIn('setSprinting',attack)

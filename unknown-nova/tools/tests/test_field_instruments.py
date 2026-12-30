@@ -25,7 +25,7 @@ class FieldContracts(unittest.TestCase):
         self.assertEqual(sum(any(k=='favorite.'+id or k.startswith('setting.'+id+'.') for id in IDS) for k in keys),31)
         self.assertIn('setting==null?"b:false":encode(setting.initialValue(),resourceKey(key))',profile)
         self.assertIn('MAX_CARDS=36',(CORE/'main/java/dev/unknownnova/core/features/combined/HudLayoutTools.java').read_text())
-        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=377',verifier);self.assertIn("'portedModules':54",verifier)
+        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=378',verifier);self.assertIn("'portedModules':54",verifier)
     def test_pure_ledger_is_bounded_and_not_pickup_attribution(self):
         s=(CORE/'main/java/dev/unknownnova/core/features/combined/FieldHudRules.java').read_text()
         for token in ['LIMIT=4','slots.size()!=36 && slots.size()!=27','recent.removeFirst()','previous=Map.copyOf(now)','TreeSet<String>(previous.keySet())','changes<Long.MAX_VALUE','Inventory delta owner thread','Keine Pickup-/Verbrauchszuordnung']:

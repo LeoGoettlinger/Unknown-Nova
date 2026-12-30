@@ -32,7 +32,7 @@ class CombatModules(unittest.TestCase):
         self.assertIn('consumeUse((Minecraft)',(JAVA/'mixin/CombatActionsMixin.java').read_text())
     def test_exact_reviewed_boundary_and_combined_fixtures(self):
         p=json.loads((ROOT/'provenance/combat-modules.json').read_text());self.assertEqual(len(p['reviewed_classfiles']),14)
-        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=377',verifier)
+        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=378',verifier)
         for name in p['reviewed_classfiles']:self.assertIn(name,verifier)
         profile=(ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text();keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',profile.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),372);self.assertEqual(len(set(keys)),372)
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text();self.assertIn('testCombatNoWorld(client)',native)

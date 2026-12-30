@@ -20,9 +20,9 @@
     "setting.camera-comfort.distance-fog"
   ],
   "additive_keys": 372,
-  "required_mixins": 34,
-  "archive_cap": 377,
-  "archive_growth": "374 to377, exactly three required classes for distinct LevelExtractor/MobEffectFogEnvironment/FogRenderer targets. No new module/HUD/namespace/assets/renderer; boundary fixture checks exact list and cap/cap+1.",
+  "required_mixins": 35,
+  "archive_cap": 378,
+  "archive_growth": "374 to378, exactly four required classfiles: LevelExtractor/MobEffectFogEnvironment/FogRenderer plus one target-specific26.2 GameRenderer/26.3 LocalPlayer activation adapter. Two source variants produce one classfile. No new module/HUD/renderer/namespace/assets. Exact required-class list/cap/cap+1 maintained.",
   "reference_files": [
     {
       "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/NoRender.java",
@@ -216,7 +216,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintMovementMixin.java",
-      "sha256": "c25636bbc1c49c578d027af700d9fa0941c0dad0e2a0cb61da1a0465a3076e47"
+      "sha256": "904c32e3f7a6d943c16dc4809982713aefda2e45031b12f046d5314c073b2af7"
     },
     {
       "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/ZoomHudMixin.java",
@@ -224,7 +224,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/main/resources/nova-client.mixins.json",
-      "sha256": "9becc59de09d2fa665003cf4aad459ab5cb60f885768baf98b164497a0614f76"
+      "sha256": "2fa5a33dcad775b091241e633f2ef3648ed1abe67dd503d5cb5700806fa083b9"
     },
     {
       "path": "unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java",
@@ -240,7 +240,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeComfortEffects.java",
-      "sha256": "88025dac5c4f479a916b899fecc1196bb0df17ca61cd925d3f36f91a393bdaa2"
+      "sha256": "40016edc64cd1744990443e843bcb1eff31ba151b711c80917182a54c7421e29"
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeComfortOverlays.java",
@@ -272,7 +272,15 @@
     },
     {
       "path": "unknown-nova/tools/verify-foundation.py",
-      "sha256": "9e79a36263106ddf1758d394e6cfefb0c403bf83bb22eb1f029210812660223f"
+      "sha256": "b26840e2588016a3512014f6ca66ddbdd858dbf548ee28b2ee8a6d856cea0c7c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/mc26.2/java/dev/unknownnova/fabric/mixin/ComfortActivationMixin.java",
+      "sha256": "257c24d4ec1ce21ce6bc5dd4642cf0f8475abe0d530ed739b9a1ddfa76ff46a7"
+    },
+    {
+      "path": "unknown-nova/fabric/src/mc26.3/java/dev/unknownnova/fabric/mixin/ComfortActivationMixin.java",
+      "sha256": "9c8441faf0d73ae3e679d846fa1241cd1d449d615f326e12a78f34e0a5d016e9"
     }
   ],
   "limits": [
@@ -283,11 +291,23 @@
     "Precipitation intensity only, not received/server weather, particles or sounds. Blindness/darkness fog only, no lightmap/pulsation/sky-blocking parity",
     "Vanilla fog buffer only, not Sodium/Iris shaders or distant/unreceived terrain",
     "Tick/enable-published six-bit mask, immediate reset on disable; fixed scalar arrays plus separate nausea HUD/positive-warp counters, no retained frame/entities/effects/scans",
-    "Three explicitly required new classfiles/mixins, no second renderer/HUD/module or donor event framework; full NoRender/all-donor/all-module parity false",
+    "Four explicitly required new classfiles/mixins, no second renderer/HUD/module or donor event framework; full NoRender/all-donor/all-module parity false",
     "World fixture temporarily changes screen-effect scale0/1 for separate nausea paths and restores it; arranges real weather/effects/lethal totem pops and restores aged effects and weather condition, not future weather schedule"
   ],
   "evidence": {
     "local": "266 source contracts PASS; git diff --check PASS; local Java unavailable. Exact mixin allowlists/required classes and cap/cap+1 boundary fixtures updated for precisely3 reviewed new renderer hooks; old camera-hook count now3 (two motion plus nausea). No allowlist removal.",
-    "ci": "pending"
+    "ci": "pending",
+    "initial_ci": {
+      "run": 52727561586,
+      "commit": "174513c1500e3562e148e3749df1ce70b1beb56e",
+      "result": "core/both builds/distribution PASS;26.2 required totem hook not found on LocalPlayer (method is on GameRenderer in26.2);26.3 native passed but world companion compilation rejected private Entity.invulnerableTime. Replaced with mandatory per-target activation adapter and fixture22normal ticks. No optional hooks or weakened real-pop assertion. Not accepted whole run.",
+      "core_job": 163188778974,
+      "ViewContracts": 310120,
+      "ProfileContracts": 4611,
+      "distribution": {
+        "26.2": 163189771032,
+        "26.3": 163189771239
+      }
+    }
   }
 }
