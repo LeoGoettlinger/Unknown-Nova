@@ -49,7 +49,10 @@ final class WorldInventorySmokeAmbience {
         for(int part=0;part<6;part++){
             final int p=part;long[] changed=context.computeOnClient(client->{long[] copy=new long[6];for(int n=0;n<6;n++)copy[n]=module.fogChanged(n);return copy;});
             set(FOG_FLAGS.get(p),true);context.waitFor(client->module.fogChanged(p)>changed[p]);
-            context.runOnClient(client->{fogExpected(p,module.fogValues());for(int n=0;n<6;n++)if(n!=p)check.accept(module.fogChanged(n)==changed[n],"independent fog flag does not activate peer "+n);});
+            context.runOnClient(client->{fogExpected(p,module.fogValues());for(int n=0;n<6;n++)if(n!=p)check.accept(module.fogChanged(n)==changed[n],"independent fog flag does not activate peer "+n);
+                var v=module.fogValues();if(p==4)for(int i=10;i<14;i++)check.accept(near(v[i],vanilla[i]),"final fog upload leaves world background RGBA unchanged "+i);
+                if(p==5)for(int i=6;i<10;i++)check.accept(near(v[i],vanilla[i]),"world background clear leaves uploaded fog RGBA unchanged "+i);
+            });
             set(FOG_FLAGS.get(p),false);long delegated=context.computeOnClient(client->module.fogDelegated(p));context.waitFor(client->module.fogDelegated(p)>delegated);
             context.runOnClient(client->{var restored=module.fogValues();for(int i=0;i<restored.length;i++)check.accept(near(restored[i],vanilla[i]),"toggle off delegates final Vanilla fog/background component "+i);});
         }

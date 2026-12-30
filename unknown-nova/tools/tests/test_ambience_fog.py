@@ -34,14 +34,17 @@ class AmbienceFog(unittest.TestCase):
         self.assertEqual(len(config['client']),40);self.assertTrue(config['required']);self.assertEqual(config['injectors']['defaultRequire'],1)
         for name in ['AmbienceFogMixin','AmbienceBackgroundMixin']:
             self.assertEqual(config['client'].count(name),1);self.assertIn(name+'.class',verify)
-            source=(JAVA/'mixin'/f'{name}.java').read_text()
-            self.assertIn('require=1',source);self.assertNotIn('require=0',source)
         fog=(JAVA/'mixin/AmbienceFogMixin.java').read_text()
         self.assertIn('method="setupFog",at=@At("RETURN")',fog)
         self.assertIn('method="updateBuffer(Ljava/nio/ByteBuffer;ILorg/joml/Vector4f;FFFFFF)V"',fog)
-        self.assertIn('argsOnly=true',fog)
-        background=(JAVA/'mixin/AmbienceBackgroundMixin.java').read_text()
-        self.assertIn('method="*"',background);self.assertIn('clearColorAndDepthTextures',background);self.assertIn('index=1,require=1,allow=1',background)
+        self.assertIn('argsOnly=true',fog);self.assertIn('require=1',fog)
+        self.assertFalse((JAVA/'mixin/AmbienceBackgroundMixin.java').exists())
+        for target,owner in [('26.2','com/mojang/blaze3d/systems/CommandEncoder'),('26.3','com/mojang/renderpearl/api/commands/CommandEncoder')]:
+            path=ROOT/f'unknown-nova/fabric/src/mc{target}/java/dev/unknownnova/fabric/mixin/AmbienceBackgroundMixin.java'
+            source=path.read_text();self.assertIn('method="lambda$render$0"',source)
+            self.assertIn(owner+';clearColorAndDepthTextures',source)
+            self.assertIn('index=1,require=1,allow=1',source);self.assertNotIn('require=0',source)
+            self.assertNotIn('lambda$addMainPass$',source)
 
     def test_own_world_render_only_and_no_retained_render_objects(self):
         source=(JAVA/'TimeChangerModule.java').read_text()

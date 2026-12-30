@@ -181,10 +181,6 @@
       "sha256": "a71eb4f10b9a5ff9abc27c582642b32a6f97bf3457aec598c6adebc66a765f07"
     },
     {
-      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/AmbienceBackgroundMixin.java",
-      "sha256": "e597c2d7e80791b37b77e8331e817fd14ef009a96583037193912a11410d3723"
-    },
-    {
       "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/AmbienceFogMixin.java",
       "sha256": "93208d27527ffbab21d5469bdfc785a67f35b62cc01489023455099c1f32a23e"
     },
@@ -265,8 +261,16 @@
       "sha256": "06ef09ad89dc84724bb9ec00e16e86c0722bcb3ab0d8e2653df31a71d9e92a28"
     },
     {
+      "path": "unknown-nova/fabric/src/mc26.2/java/dev/unknownnova/fabric/mixin/AmbienceBackgroundMixin.java",
+      "sha256": "2c649d83992cba62f3e564a20d659327b181bbbe4a08f304eda08be7e50a03b2"
+    },
+    {
       "path": "unknown-nova/fabric/src/mc26.2/java/dev/unknownnova/fabric/mixin/ComfortActivationMixin.java",
       "sha256": "257c24d4ec1ce21ce6bc5dd4642cf0f8475abe0d530ed739b9a1ddfa76ff46a7"
+    },
+    {
+      "path": "unknown-nova/fabric/src/mc26.3/java/dev/unknownnova/fabric/mixin/AmbienceBackgroundMixin.java",
+      "sha256": "d6a80c92d4480254b6b81d2c947003bf073c0d5098321c07c5989e1e638d4685"
     },
     {
       "path": "unknown-nova/fabric/src/mc26.3/java/dev/unknownnova/fabric/mixin/ComfortActivationMixin.java",
@@ -282,7 +286,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeAmbience.java",
-      "sha256": "bc30f9e2c5c6f40c486c76e89affdc67f3d763d1deb81ac8f27a9c21219e4004"
+      "sha256": "05b4f60b20efe2be8e38d2beb5822d9fec0e2b6c0a9497d6b6bc07d73cdfcd82"
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeComfortEffects.java",
@@ -360,6 +364,15 @@
       "run": 52842222619,
       "commit": "964c8189bfce0cd4e5163754857aa74691e37a2d",
       "result": "Source/core, both API-pinned builds and distribution probes passed. Actual26.2 javap shows Blaze3D CommandEncoder/GpuTexture owners with two clear calls;26.3 uses RenderPearl owners with one. Need containing-method diagnostics to select only26.2 world-background pass; do not apply new color to both without review. New170 runtime/native and169 compatibility probes pending."
+    },
+    "verified_background_abi": {
+      "run": 52843023745,
+      "commit": "20a943d4c6255643b8858b433270801b74b7e151",
+      "jobs": {
+        "26.2": 163581926168,
+        "26.3": 163581926159
+      },
+      "result": "Actual javap confirms lambda$render$0(Vector4f) is world-background clear on both.26.2 uses Blaze3D CommandEncoder/GpuTexture and also has a separate lambda$addMainPass$0 clear that MUST NOT be recolored.26.3 uses RenderPearl owners. Replaced shared hook with two exact required/allow1 target adapters, same single classfile per jar. Both targets and169/170 native/world revalidation pending."
     }
   }
 }
