@@ -210,3 +210,19 @@ now covers64 files (61 existing plus the three beta documents), with0 broken
 local destinations. All product/publication gates still have to finish for this
 exact request. GitHub publication, if successful, is automatic after those gates;
 a green preflight, diagnostic or earlier run is not a substitute.
+
+## Targeted ARM staging investigation after run52759166039
+
+Run52759166039@4be4afe passed the complete client/native three-OS acceptance,
+client distributions and Linux/Windows/Intel production packages. ARM production
+compilation passed but staging failed; publication was skipped. The full-log
+endpoint is unavailable from this workspace (EOF), and the original annotations
+did not include the subprocess traceback, so the cause is not yet established.
+
+The diagnostic workflow now builds/stages ONLY the ARM package, preserves the
+original exit status, emits bounded subprocess/traceback annotations, and saves
+short-lived diagnostic artifacts even on failure. It has read-only repository
+permissions and cannot publish; no release request is renewed until the failure
+is isolated. The main beta helper also emits bounded failure annotations for
+future runs. Local80 CI/workflow/beta contracts still pass; this does not replace
+a successful real ARM staging check or any publication gate.

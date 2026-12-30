@@ -13,6 +13,7 @@ import subprocess
 import struct
 import tempfile
 import tomllib
+import traceback
 
 ROOT = Path(__file__).resolve().parents[2]
 REPO = 'LeoGoettlinger/Unknown-Nova'
@@ -420,4 +421,11 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except Exception:
+        # Keep failures diagnosable when GitHub's full-log download is unavailable.
+        text = traceback.format_exc(limit=12)[-18000:]
+        for offset in range(0, len(text), 3000):
+            print('::error::Beta release failure: '+text[offset:offset+3000].replace('%','%25').replace('\r','%0D').replace('\n','%0A'), flush=True)
+        raise SystemExit(1)

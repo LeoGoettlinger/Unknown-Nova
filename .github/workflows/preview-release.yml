@@ -119,8 +119,8 @@ jobs:
         run: |
           bundle=launcher/target/release/bundle
           if [ -n "$BETA_BUILD_TARGET" ]; then bundle="launcher/target/$BETA_BUILD_TARGET/release/bundle"; fi
-          python3 launcher/tools/stage-preview.py --bundle "$bundle" --target '${{ matrix.platform }}' --version "$BETA_VERSION" --out beta-launcher
-          if [ -n "$BETA_BUILD_TARGET" ]; then python3 .github/scripts/beta_release.py arm-package; fi
+          python3 launcher/tools/ci-run.py python3 launcher/tools/stage-preview.py --bundle "$bundle" --target '${{ matrix.platform }}' --version "$BETA_VERSION" --out beta-launcher
+          if [ -n "$BETA_BUILD_TARGET" ]; then python3 launcher/tools/ci-run.py python3 .github/scripts/beta_release.py arm-package; fi
           printf '%s\n' "$GITHUB_SHA" > beta-launcher/BETA-COMMIT.txt
       - uses: actions/upload-artifact@v4
         with:

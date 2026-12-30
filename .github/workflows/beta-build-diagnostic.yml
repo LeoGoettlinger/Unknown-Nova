@@ -1,4 +1,4 @@
-name: Diagnose beta build source drift (never publishes)
+name: Diagnose beta ARM packaging (never publishes)
 on:
   push:
     branches: ['arena/3456389a-unknown-nova']
@@ -6,13 +6,18 @@ on:
 permissions:
   contents: read
 jobs:
-  inspect-preparation:
+  inspect-arm-package:
     runs-on: macos-15-intel
-    timeout-minutes: 15
+    timeout-minutes: 60
     env:
       NOVA_RELEASE_CHANNEL: preview
+      BETA_BUILD_TARGET: aarch64-apple-darwin
+      BETA_PLATFORM: macos-aarch64
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -22,25 +27,54 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: launcher
-      - name: Locked UI dependencies
-        run: npm ci --prefix launcher/ui --ignore-scripts --no-audit --no-fund
-      - name: Exercise CLI preparation only, NOT compilation or beta acceptance
-        shell: bash
-        working-directory: launcher/crates/launcher
+          cache-on-failure: true
+      - name: Locked frontend and explicit cross target
         run: |
-          # echo is deliberately not a compiler. This job cannot produce a release.
-          set +e
-          node ../../ui/node_modules/@tauri-apps/cli/tauri.js build --ci --no-sign --no-bundle --runner echo --target aarch64-apple-darwin --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked
-          code=$?
-          echo "Diagnostic non-compiler runner exit: $code (not product acceptance)"
-      - name: Expose bounded tracked-file changes for review (read only)
+          npm ci --prefix launcher/ui --ignore-scripts --no-audit --no-fund
+          npm audit --prefix launcher/ui --audit-level=moderate
+          rustup target add aarch64-apple-darwin
+          python3 .github/scripts/beta_release.py platform
+      - name: Build only the failing production ARM package, never publish
+        working-directory: launcher/crates/launcher
+        shell: bash
+        run: python3 ../../tools/ci-run.py node ../../ui/node_modules/@tauri-apps/cli/tauri.js build --ci --no-sign --bundles dmg --target aarch64-apple-darwin --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked
+      - name: Enforce unchanged source and actual dependency locks
+        run: python3 .github/scripts/beta_release.py source-check
+      - name: Capture exact staging error as bounded annotations
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(python3 -c 'import json; print(json.load(open("beta-release.json"))["version"])')
+          python3 launcher/tools/ci-run.py python3 launcher/tools/stage-preview.py --bundle launcher/target/aarch64-apple-darwin/release/bundle --target macos-aarch64 --version "$version" --out beta-launcher
+          python3 launcher/tools/ci-run.py python3 .github/scripts/beta_release.py arm-package
+      - name: Preserve bounded filesystem and binary diagnostics even on failure
         if: always()
+        shell: bash
         run: |
           python3 - <<'PY'
+          from pathlib import Path
           import subprocess
-          status=subprocess.check_output(['git','status','--porcelain','--untracked-files=no'],text=True)
-          diff=subprocess.check_output(['git','diff','--no-ext-diff','--no-textconv','HEAD'],text=True)
-          text=('DIAGNOSTIC ONLY; not release/game/compile acceptance\n'+status+'\n'+diff)[-18000:]
+          import traceback
+          root=Path('launcher/target/aarch64-apple-darwin/release')
+          lines=['ARM diagnostic only; not full acceptance or publication.']
+          for p in [root/'unknown-nova-launcher', *sorted(root.glob('bundle/*/*')), *sorted(Path('beta-launcher').glob('*'))]:
+              lines.append(str(p)+' symlink='+str(p.is_symlink())+' exists='+str(p.exists()))
+              if p.is_file():
+                  lines.append('size='+str(p.stat().st_size))
+                  result=subprocess.run(['file',str(p)],capture_output=True,text=True)
+                  lines.append(result.stdout+result.stderr)
+          text='\n'.join(lines)[-18000:]
+          Path('arm-diagnostic.txt').write_text(text)
           for i in range(0,len(text),3000):
               print('::notice::'+text[i:i+3000].replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
           PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arm-packaging-diagnostic-NOT-A-RELEASE
+          path: |
+            arm-diagnostic.txt
+            beta-launcher/*
+            launcher/target/aarch64-apple-darwin/release/unknown-nova-launcher
+          if-no-files-found: warn
+          retention-days: 3
