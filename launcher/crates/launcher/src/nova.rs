@@ -669,7 +669,7 @@ async fn nova_restore_account(state: State<'_, NovaState>) -> Result<Option<Summ
     match selection {
         Some(Selection::None) => return Ok(None),
         Some(Selection::Offline { name }) => {
-            let account = MinecraftAccount::auth_offline(name).await;
+            let account = MinecraftAccount::auth_offline(name);
             let value = summary(&account);
             *state.account.lock().unwrap() = Some(account);
             state.remember.store(false, Ordering::SeqCst);
@@ -699,7 +699,7 @@ async fn nova_offline_profile(state: State<'_, NovaState>, name: String, remembe
     // after a deliberately ephemeral local profile. It contains no name or tokens.
     let selection = if remember { Selection::Offline { name: name.clone() } } else { Selection::None };
     core::profiles::select(&path, selection).map_err(error)?;
-    let account = MinecraftAccount::auth_offline(name).await;
+    let account = MinecraftAccount::auth_offline(name);
     let value = summary(&account); *state.account.lock().unwrap() = Some(account);
     state.remember.store(false, Ordering::SeqCst);
     Ok(value)

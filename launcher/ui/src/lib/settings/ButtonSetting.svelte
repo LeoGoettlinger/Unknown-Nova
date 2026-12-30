@@ -2,7 +2,7 @@
     import { createEventDispatcher } from "svelte";
 
     export let text;
-    export let color = "#4677FF";
+    export let color = "#A478F2";
     export let disabled = false;
     /** Sized like the news "Read more" button, to sit inside a row. */
     export let small = false;

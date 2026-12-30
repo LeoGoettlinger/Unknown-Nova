@@ -57,7 +57,7 @@
     }
 
     .row.openable:hover, .row.openable:focus-within {
-        border-color: #4677FF;
+        border-color: #A478F2;
     }
 
     .icon {

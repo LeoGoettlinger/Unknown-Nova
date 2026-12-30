@@ -55,7 +55,7 @@
     <ButtonSetting
             text={$_("settings.premium.manageAccount")}
             on:click={() => openUrl("https://github.com/LeoGoettlinger/Unknown-Nova")}
-            color="#4677FF"
+            color="#A478F2"
     />
     <ButtonSetting
             text={$_("settings.premium.logout")}
@@ -70,6 +70,6 @@
     <ButtonSetting
             disabled={true} text={$_("settings.premium.login")}
             on:click={login}
-            color="#4677FF"
+            color="#A478F2"
     />
 {/if}

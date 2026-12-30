@@ -221,7 +221,7 @@
 <ButtonSetting
     text={$_("settings.general.signOut")}
     on:click={logout}
-    color="#4677FF"
+    color="#A478F2"
 />
 
 <ButtonSetting text={$_("settings.general.clearData")} on:click={clearData} color="#B83529" />

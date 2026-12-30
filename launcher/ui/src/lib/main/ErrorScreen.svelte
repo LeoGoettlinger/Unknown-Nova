@@ -37,7 +37,7 @@
         {/if}
 
         <div class="help-buttons">
-            <ButtonSetting text={$_("errorScreen.quickHelp")} color="#4677ff" on:click={() => openUrl('https://liquidbounce.net/docs/Tutorials/Fixing%20Nova Launcher')}></ButtonSetting>
+            <ButtonSetting text={$_("errorScreen.quickHelp")} color="#a478f2" on:click={() => openUrl('https://liquidbounce.net/docs/Tutorials/Fixing%20Nova Launcher')}></ButtonSetting>
             <ButtonSetting text={$_("errorScreen.contactSupport")} color="#45a049" on:click={() => openUrl('https://ccbluex.net/contact')}></ButtonSetting>
         </div>
     </div>

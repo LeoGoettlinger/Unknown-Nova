@@ -20,7 +20,7 @@
     <ButtonSetting
             text={$_("versionWarning.switch")}
             on:click={() => dispatch('switchToLatest')}
-            color="#4677FF"
+            color="#A478F2"
     />
     <ButtonSetting
             disabled={launchVersionWarningCountdown > 0}

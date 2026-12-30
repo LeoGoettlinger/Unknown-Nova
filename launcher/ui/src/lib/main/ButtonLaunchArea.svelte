@@ -23,7 +23,7 @@
     .button {
         background: unset;
         border: none;
-        background-color: #4677FF;
+        background-color: #A478F2;
         color: white;
         font-size: 14px;
         border-radius: 6px;
@@ -37,7 +37,7 @@
     }
 
     .button:hover {
-        background-color: #3E69E2;
+        background-color: #8A5BD1;
     }
 
     .button.active {

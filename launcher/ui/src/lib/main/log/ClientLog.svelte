@@ -86,7 +86,7 @@
 
     <div class="settings">
         <ToggleSetting title={$_("log.autoScroll")} disabled={false} bind:value={autoScroll} />
-        <ButtonSetting disabled={true} text={$_("log.upload")} color="#4677FF" small ></ButtonSetting>
+        <ButtonSetting disabled={true} text={$_("log.upload")} color="#A478F2" small ></ButtonSetting>
     </div>
 </div>
 
@@ -172,7 +172,7 @@
     }
 
     .filter input:focus-visible + span {
-        outline: solid 1px #4677FF;
+        outline: solid 1px #A478F2;
     }
 
     .button-hide {

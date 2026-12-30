@@ -6,7 +6,7 @@ The updated user upload `LiquidLauncher-main.zip` from main944f00f contains UI0.
 
 `App → Window → WindowFrame → LoginScreen / MainScreen → MainHeader + ContentWrapper → LaunchArea / Instances + NewsArea`
 
-Original settings tabs, client/build/mod views, news components, native-window frame, fonts, transitions and component CSS/layout remain. **No bespoke Nova home, sidebar, replacement news-card grid or hidden NovaWorkspace.** Source tests compare every donor component's CSS against the archive (ignoring trailing whitespace only). `LIQUIDLAUNCHER-FORK.json` records original/adapted hashes. Existing N/star logo retained.
+Original settings tabs, client/build/mod views, news components, native-window frame, fonts, transitions and component CSS/layout remain. **No bespoke Nova home, sidebar, replacement news-card grid or hidden NovaWorkspace.** Source tests compare every donor component's CSS against the archive (allowing only the documented fixed Nova purple color substitutions and trailing whitespace). `LIQUIDLAUNCHER-FORK.json` records original/adapted hashes. Existing N/star logo retained. The donor blue accent/hover/disabled colors are replaced with purple (including alpha-preserving banner/selection tints), without changing component geometry, typography or layout.
 
 ## Necessary service/safety adaptations, not a UI redesign
 

@@ -42,7 +42,7 @@
         </div>
 
         <div class="action-buttons">
-            <ButtonSetting text={$_("insecure.getWarp")} color="#4677ff" on:click={() => openUrl('https://1.1.1.1/')}></ButtonSetting>
+            <ButtonSetting text={$_("insecure.getWarp")} color="#a478f2" on:click={() => openUrl('https://1.1.1.1/')}></ButtonSetting>
             <ButtonSetting text={$_("insecure.allow")} color="#B83529" on:click={handleAllowConnection}></ButtonSetting>
             <ButtonSetting text={$_("common.cancel")} color="#707070" on:click={handleCancel}></ButtonSetting>
         </div>

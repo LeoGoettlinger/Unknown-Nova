@@ -48,7 +48,7 @@
     }
 
     .progress::-webkit-progress-value {
-        background-color: #4677ff;
+        background-color: #a478f2;
     }
 
     .labels {

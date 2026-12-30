@@ -26,6 +26,6 @@
     <ButtonSetting
             text={$_("common.continue")}
             on:click={() => dispatch('continue')}
-            color="#4677FF"
+            color="#A478F2"
     />
 </SettingsContainer>

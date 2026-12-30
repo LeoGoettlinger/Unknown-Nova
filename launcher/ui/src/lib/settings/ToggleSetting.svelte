@@ -60,12 +60,12 @@
     }
 
     .checkbox:checked + .slider {
-        background-color: #4860a7;
+        background-color: #73539c;
     }
 
     .checkbox:checked + .slider::before {
         transform: translateX(10px);
-        background-color: #4677ff;
+        background-color: #a478f2;
     }
 
     .checkbox:disabled + .slider {

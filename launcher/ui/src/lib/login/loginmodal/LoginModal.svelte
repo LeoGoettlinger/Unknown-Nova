@@ -189,7 +189,7 @@
         left: 50%;
         bottom: -20px;
         transform: translateX(-50%);
-        background-color: #4677FF;
+        background-color: #A478F2;
         border-radius: 5px;
     }
 
@@ -226,7 +226,7 @@
         border: none;
         padding: 0;
         margin: 0;
-        color: #4677FF;
+        color: #A478F2;
         font-weight: 600;
         font-size: inherit;
         font-family: inherit;
@@ -261,7 +261,7 @@
         padding: 0 14px;
         border: none;
         border-radius: 6px;
-        background: #4677FF;
+        background: #A478F2;
         color: white;
         font-family: "Inter", sans-serif;
         font-size: 12px;
@@ -272,7 +272,7 @@
     }
 
     .copy-button:hover {
-        background: #3E69E2;
+        background: #8A5BD1;
     }
 
     .qr-row {
@@ -326,7 +326,7 @@
         width: 7px;
         height: 7px;
         border-radius: 50%;
-        background: #4677FF;
+        background: #A478F2;
         animation: pulse 1.4s ease-in-out infinite;
     }
 

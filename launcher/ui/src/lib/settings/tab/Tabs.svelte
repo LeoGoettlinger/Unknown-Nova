@@ -34,6 +34,6 @@
     }
 
     .tab.active {
-        border-color: #4677FF;
+        border-color: #A478F2;
     }
 </style>

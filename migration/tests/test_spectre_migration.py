@@ -91,10 +91,13 @@ class SpectreMigrationContracts(unittest.TestCase):
                 with self.subTest(path=component['path']):
                     self.assertEqual(digest(original), component['upstream_sha256'])
                     self.assertEqual(digest(actual), component['adapted_sha256'])
-                    # Whitespace cleanup is allowed. No new component CSS/layout redesign.
+                    # Only the fixed Nova brand-color mapping and trailing whitespace may differ.
                     if component['path'].endswith('.svelte'):
                         styles = lambda data: ['\n'.join(line.rstrip() for line in part.strip().splitlines()) for part in re.findall(r'<style[^>]*>(.*?)</style>', data.decode(), re.S)]
-                        self.assertEqual(styles(original), styles(actual))
+                        branded = original.decode()
+                        for before, after in {'#4677FF':'#A478F2','#4677ff':'#a478f2','#3E69E2':'#8A5BD1','#4860a7':'#73539c','70, 119, 255':'164, 120, 242'}.items():
+                            branded = branded.replace(before, after)
+                        self.assertEqual(styles(branded.encode()), styles(actual))
         self.assertFalse(list((ROOT / 'launcher/ui/src').rglob('NovaWorkspace.svelte')))
         self.assertFalse(list((ROOT / 'launcher/ui/src').rglob('ModsSettings.svelte')))
         self.assertIn("from './bridge.js'", (ROOT / 'launcher/ui/src/nova/core.js').read_text())

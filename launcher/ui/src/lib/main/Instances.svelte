@@ -85,12 +85,12 @@
     }
 
     .card:hover {
-        border-color: rgba(70, 119, 255, .5);
+        border-color: rgba(164, 120, 242, .5);
     }
 
     .card.chosen {
-        border-color: #4677FF;
-        background-color: rgba(70, 119, 255, .16);
+        border-color: #A478F2;
+        background-color: rgba(164, 120, 242, .16);
     }
 
     .card:has(:focus-visible) {
