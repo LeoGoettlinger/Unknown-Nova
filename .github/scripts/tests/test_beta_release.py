@@ -268,6 +268,9 @@ class BetaContracts(unittest.TestCase):
                 def command(args, **kwargs):
                     if args[1] == 'attach':
                         self.assertIn('-readonly', args)
+                        self.assertEqual(kwargs.get('input'), 'Y\n')
+                        self.assertIs(kwargs.get('text'), True)
+                        self.assertEqual(kwargs.get('timeout'), 120)
                         mount = Path(args[args.index('-mountpoint')+1])
                         copied = mount/'Nova.app/Contents/MacOS/unknown-nova-launcher'
                         copied.parent.mkdir(parents=True)
@@ -336,3 +339,81 @@ class BetaContracts(unittest.TestCase):
             self.assertEqual(path.read_bytes(), b'original compatibility export\r\n')
             self.assertEqual(git('status', '--porcelain'), b'')
             self.assertEqual(git('diff', 'HEAD'), b'')
+
+    def test_complete_beta_assembly_offline_and_final_bytes_cannot_be_changed(self):
+        import hashlib
+        import io
+        import shutil
+        import subprocess
+        import tarfile
+        import zipfile
+        fixtures = beta.load('launcher/tools/tests/test_release.py', 'beta_assembly_fixtures')
+        builder = fixtures.release
+        data = beta.config(); version = data['version']
+        def real_tool(path, name):
+            spec = importlib.util.spec_from_file_location(name, ROOT/path)
+            module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+            return module
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ['beta-release.json', 'BETA-RELEASE.md', 'BETA-CHANGELOG.md', 'launcher/LICENSE', 'unknown-nova/LICENSE', 'unknown-nova/NOTICE_clients']:
+                path = root/name; path.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(ROOT/name, path)
+            def git(*args):
+                return subprocess.check_output(['git', *args], cwd=root, stderr=subprocess.PIPE)
+            git('init','-q'); git('config','user.name','Fixture'); git('config','user.email','fixture@example.invalid')
+            git('add','.'); git('commit','-qm','offline assembly fixture')
+            sha = git('rev-parse','HEAD').decode().strip()
+            incoming = root/'beta-input'; incoming.mkdir()
+            for target in data['targets']:
+                parent = json.dumps({'id': target, 'mainClass': 'net.minecraft.client.main.Main'}).encode()
+                loader = builder.TARGETS[target][0]
+                def fetch(url, **kwargs):
+                    if '/fabric-api/' in url: return b'fixture-not-fabric-api'
+                    if url.endswith('/profile/json'):
+                        return json.dumps({'id': f'fabric-loader-{loader}-{target}', 'inheritsFrom': target,
+                                           'mainClass': 'net.fabricmc.loader.impl.launch.knot.KnotClient', 'libraries': []}).encode()
+                    if url.endswith('version_manifest_v2.json'):
+                        return json.dumps({'versions': [{'id': target, 'url': 'https://piston-meta.mojang.com/fixture.json', 'sha1': hashlib.sha1(parent).hexdigest()}]}).encode()
+                    if url == 'https://piston-meta.mojang.com/fixture.json': return parent
+                    return fixtures.java_reply(url)
+                raw = io.BytesIO()
+                with zipfile.ZipFile(raw, 'w') as jar: fixtures.write_client(jar, target)
+                client = root/('client-'+target+'.jar')
+                with zipfile.ZipFile(raw) as source, zipfile.ZipFile(client, 'w') as out:
+                    for name in source.namelist():
+                        content = source.read(name)
+                        if name == 'fabric.mod.json':
+                            metadata = json.loads(content); metadata['version'] = version+'+mc'+target; content = json.dumps(metadata).encode()
+                        out.writestr(name, content)
+                folder = incoming/('beta-client-'+target)
+                with patch.object(builder, 'get', side_effect=fetch): builder.build(client, folder, version+'.mc'+target, 42, target)
+                (folder/'BETA-COMMIT.txt').write_text(sha+'\n')
+            for platform in beta.PLATFORMS:
+                folder = incoming/('beta-launcher-'+platform); folder.mkdir()
+                names = beta.installer_names(version, platform)
+                for name in names: (folder/name).write_bytes(b'fixture-not-a-real-installer-'+platform.encode())
+                (folder/f'SHA256SUMS-{platform}.txt').write_text(beta.checksum_text(folder, names))
+                (folder/'BETA-COMMIT.txt').write_text(sha+'\n')
+                if platform == 'macos-aarch64':
+                    proof = {'schema': 1, 'source_commit': sha, 'kind': 'cross-built-on-intel-macos',
+                             'target': 'aarch64-apple-darwin', 'executable_sha256': 'c'*64,
+                             'dmg_sha256': beta.digest(folder/next(iter(names))), 'dmg_executable_matches': True}
+                    (folder/'ARM64-VERIFICATION.json').write_text(json.dumps(proof))
+            with patch.object(beta, 'ROOT', root), patch.object(beta, 'load', side_effect=real_tool):
+                beta.assemble(version, sha)
+                beta.verify_output(version, sha)
+                self.assertEqual({p.name for p in (root/'beta-output').iterdir()}, set(beta.tags(version)))
+                for tag in beta.tags(version):
+                    folder = root/'beta-output'/tag
+                    with tarfile.open(folder/'unknown-nova-source.tar.gz') as archive:
+                        self.assertIn('unknown-nova/beta-release.json', archive.getnames())
+                    self.assertEqual((folder/'BETA-COMMIT.txt').read_text(), sha+'\n')
+                launcher = root/'beta-output'/beta.tags(version)[-1]
+                self.assertTrue((launcher/'ARM64-VERIFICATION.json').is_file())
+                path = launcher/next(iter(beta.installer_names(version, 'macos-aarch64')))
+                path.write_bytes(b'tampered fixture')
+                with self.assertRaises(ValueError): beta.verify_output(version, sha)
+                shutil.rmtree(root/'beta-output')
+                (incoming/'unapproved-artifact').mkdir()
+                with self.assertRaises(ValueError): beta.assemble(version, sha)
+                self.assertFalse((root/'beta-output').exists())

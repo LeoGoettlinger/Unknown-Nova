@@ -246,13 +246,16 @@ def verify_arm_package(version, sha):
     # a fresh owned directory. Never infer architecture from a filename/host.
     with tempfile.TemporaryDirectory(prefix='nova-arm64-dmg-') as temp:
         mount = Path(temp)
-        subprocess.run(['hdiutil', 'attach', '-readonly', '-nobrowse', '-mountpoint', str(mount), str(image)], check=True)
+        # Match the established package-smoke installer: the retained GPL
+        # license embedded in our DMG must be explicitly accepted in CI.
+        subprocess.run(['hdiutil', 'attach', '-readonly', '-nobrowse', '-mountpoint', str(mount), str(image)],
+                       input='Y\n', text=True, check=True, timeout=120)
         try:
             mounted = list(mount.glob('*.app'))
             if len(mounted) != 1 or mounted[0].is_symlink() or arm64_executable(mounted[0]/binary) != expected:
                 raise ValueError('Staged DMG does not contain the verified ARM64 executable')
         finally:
-            subprocess.run(['hdiutil', 'detach', str(mount)], check=True)
+            subprocess.run(['hdiutil', 'detach', str(mount)], check=True, timeout=120)
     proof = {'schema': 1, 'source_commit': sha, 'kind': 'cross-built-on-intel-macos',
              'target': 'aarch64-apple-darwin', 'executable_sha256': expected,
              'dmg_sha256': image_digest, 'dmg_executable_matches': True}

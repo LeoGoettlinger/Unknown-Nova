@@ -40,7 +40,7 @@ jobs:
         run: python3 ../../tools/ci-run.py node ../../ui/node_modules/@tauri-apps/cli/tauri.js build --ci --no-sign --bundles dmg --target aarch64-apple-darwin --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked
       - name: Enforce unchanged source and actual dependency locks
         run: python3 .github/scripts/beta_release.py source-check
-      - name: Capture exact staging error as bounded annotations
+      - name: Stage and verify GPL-licensed DMG with bounded diagnostics
         shell: bash
         run: |
           set -euo pipefail

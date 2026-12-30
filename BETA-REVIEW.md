@@ -226,3 +226,19 @@ permissions and cannot publish; no release request is renewed until the failure
 is isolated. The main beta helper also emits bounded failure annotations for
 future runs. Local80 CI/workflow/beta contracts still pass; this does not replace
 a successful real ARM staging check or any publication gate.
+
+## GPL-licensed ARM DMG mount fix (hosted verification pending)
+
+Source review found that the established macOS package smoke test supplies
+`Y\n` to `hdiutil attach` for the GPL license embedded in our DMG, while the
+beta ARM verifier did not. The beta verifier now supplies the same input in text
+mode and bounds attachment/detachment to 120 seconds. Read-only mounting,
+architecture inspection, retained-executable comparison and exact source/DMG
+binding remain mandatory. The targeted diagnostic is being repeated with this
+fix before renewing the full release request; its result is not yet known.
+
+The combined offline CI/workflow/beta suite now passes 81 tests. Its new complete
+assembly fixture covers both target clients, all platform installer inventories,
+Git source archives, ARM proof propagation, final-byte tampering and unexpected
+artifact rejection. Fixture installers are not real installers; these tests do
+not replace hosted packaging, native acceptance or publication verification.

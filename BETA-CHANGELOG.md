@@ -31,6 +31,8 @@ and release CI URL in the GitHub release body and `BETA-COMMIT.txt`.
 - Explicit Intel-macOS→ARM64 production cross-build with thin Mach-O validation,
   read-only inspection of the actual staged DMG and source/DMG-bound architecture
   evidence. Separate native macOS acceptance remains required.
+- Explicit GPL license acceptance when mounting the ARM64 DMG, matching the
+  existing installer smoke test; bounded mount/unmount timeouts prevent a hang.
 - All-platform production installer build gate, complete corresponding source,
   notices, checksums and exact remote asset size/digest verification before
   draft promotion. No overwrite/reuse of historical releases or tags.
