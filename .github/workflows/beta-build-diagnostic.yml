@@ -35,7 +35,7 @@ jobs:
           npm ci --prefix launcher/ui --ignore-scripts --no-audit --no-fund
           npm audit --prefix launcher/ui --audit-level=moderate
           rustup target add aarch64-apple-darwin
-      - name: Build only the failing production ARM package, never publish
+      - name: Build production ARM package after transient disk-busy diagnostic
         working-directory: launcher/crates/launcher
         shell: bash
         run: python3 ../../tools/ci-run.py node ../../ui/node_modules/@tauri-apps/cli/tauri.js build --ci --no-sign --bundles dmg --target aarch64-apple-darwin --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked
@@ -58,6 +58,8 @@ jobs:
           import traceback
           root=Path('launcher/target/aarch64-apple-darwin/release')
           lines=['ARM diagnostic only; not full acceptance or publication.']
+          disks=subprocess.run(['hdiutil', 'info'],capture_output=True,text=True,timeout=30)
+          lines.append(disks.stdout+disks.stderr)
           for p in [root/'unknown-nova-launcher', *sorted(root.glob('bundle/*/*')), *sorted(Path('beta-launcher').glob('*'))]:
               lines.append(str(p)+' symlink='+str(p.is_symlink())+' exists='+str(p.exists()))
               if p.is_file():

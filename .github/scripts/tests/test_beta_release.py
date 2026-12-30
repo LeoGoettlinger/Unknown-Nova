@@ -299,6 +299,16 @@ class BetaContracts(unittest.TestCase):
         self.assertNotIn('gh release', source)
         self.assertNotIn('beta_release.py publish', source)
         self.assertNotIn('contents: write', source)
+        commands = [s.get('run', '') for s in w['jobs']['inspect-arm-package']['steps']]
+        platform_index = next(i for i, c in enumerate(commands) if c.endswith('beta_release.py platform'))
+        npm_index = next(i for i, c in enumerate(commands) if 'npm ci' in c)
+        build_index = next(i for i, c in enumerate(commands) if 'tauri.js build' in c)
+        source_index = next(i for i, c in enumerate(commands) if c.endswith('beta_release.py source-check'))
+        stage_index = next(i for i, c in enumerate(commands) if 'stage-preview.py' in c)
+        self.assertLess(platform_index, npm_index)
+        self.assertLess(npm_index, build_index)
+        self.assertLess(build_index, source_index)
+        self.assertLess(source_index, stage_index)
 
     def test_only_unused_yarn_export_can_be_restored_never_actual_build_inputs(self):
         with tempfile.TemporaryDirectory() as tmp:

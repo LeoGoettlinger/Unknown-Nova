@@ -251,3 +251,11 @@ ordering defect, not new product evidence. The diagnostic now performs the
 clean-source/platform preflight before dependency installation, matching the
 production workflow; post-build restoration/guard remains unchanged. No source
 guard has been relaxed and no skipped build counts as success.
+
+
+Corrected diagnostic52781876433 passed platform/dependency preparation and
+compiled the release ARM64 executable, but Tauri's DMG creation failed while
+ejecting its own temporary disk (`hdiutil: Resource busy`). Staging and the fixed
+verifier did not execute. A targeted repeat now also records bounded `hdiutil
+info` disk state; no failed temporary image is staged or accepted and no full
+release request has yet been renewed. Diagnostic ordering is regression-tested.
