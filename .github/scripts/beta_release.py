@@ -74,11 +74,22 @@ def api(path):
     return json.loads(subprocess.check_output(['gh', 'api', f'repos/{REPO}/{path}'], text=True))
 
 
+def release_catalog():
+    # Explicit pagination works with older gh clients too (no --slurp flag).
+    releases = []
+    for page in range(1, 101):
+        batch = api(f'releases?per_page=100&page={page}')
+        if not isinstance(batch, list) or len(batch) > 100 or any(not isinstance(r, dict) or not isinstance(r.get('tag_name'), str) for r in batch):
+            raise ValueError('Invalid GitHub release catalog')
+        releases.extend(batch)
+        if len(batch) < 100:
+            return releases
+    raise ValueError('Release catalog pagination bound exceeded; refuse ambiguous publication')
+
+
 def absent(version):
     # Successful reads are required: auth/network errors must never mean "not found".
-    releases = json.loads(subprocess.check_output(
-        ['gh', 'api', '--paginate', '--slurp', f'repos/{REPO}/releases?per_page=100'], text=True))
-    existing = {r['tag_name'] for page in releases for r in page}
+    existing = {r['tag_name'] for r in release_catalog()}
     for tag in tags(version):
         references = api('git/matching-refs/tags/'+tag)
         if tag in existing or any(r['ref'] == 'refs/tags/'+tag for r in references):
@@ -246,7 +257,7 @@ def publish(version, sha):
         subprocess.run(['gh', 'release', 'create', tag, '--repo', REPO, '--target', sha, '--draft', '--prerelease',
                         '--title', 'Unknown Nova '+tag+' — unsigned beta', '--notes', notes,
                         *[str(p) for p in sorted(folder.iterdir())]], check=True)
-        candidates = api('releases?per_page=100')
+        candidates = release_catalog()
         matches = [r for r in candidates if r['tag_name'] == tag]
         if len(matches) != 1:
             raise ValueError('Draft is missing or ambiguous')

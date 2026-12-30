@@ -31,6 +31,7 @@ Public beta authorization does not waive tests or certify stable-release readine
 | Packaging runners could be mislabeled by assumed architecture | Actual OS/CPU validation before native packaging; all four advertised jobs required |
 | Risk of test artifacts, dirty sources or stale output being released | Exact production entrypoint/mixin/class boundary, embedded beta version, source SHA markers, clean checkout, same-run accepted artifact inputs and no-clobber staging |
 | Risk of an auth/network failure being mistaken for absent release | Successful paginated release and matching-tag API reads required; failures propagate |
+| Sandbox gh lacks the newer `--slurp` option | Explicit bounded API pagination; malformed/error responses fail closed; regression fixture covers page two and bound exhaustion |
 | Historical MD “current” headings implied stale counts/publication state | Explicit current guide across first-party docs; preserved historical evidence and upstream reference hashes |
 
 ## Local combined checks
@@ -39,7 +40,7 @@ After implementing the release path as a complete batch:
 
 - **266 client source contracts PASS.**
 - **157 launcher Python tests PASS.**
-- **73 CI-selection/workflow/beta regression tests PASS**, including exact target
+- **74 CI-selection/workflow/beta regression tests PASS**, including exact target
   identity, synchronized versions, API failure/no-clobber behavior, current-commit
   gates, production-only packaging, stable-channel blocking, tampered manifests/
   assets, remote byte mismatch, native architecture and dirty-source rejection.

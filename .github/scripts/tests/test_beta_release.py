@@ -55,13 +55,13 @@ class BetaContracts(unittest.TestCase):
 
     def test_releases_and_tags_are_never_treated_as_absent_on_api_failure(self):
         version = beta.config()['version']
-        with patch.object(beta.subprocess, 'check_output', return_value='[[]]'), patch.object(beta, 'api', return_value=[]):
+        with patch.object(beta, 'release_catalog', return_value=[]), patch.object(beta, 'api', return_value=[]):
             beta.absent(version)
-        with patch.object(beta.subprocess, 'check_output', return_value=json.dumps([[{'tag_name': beta.tags(version)[0]}]])), patch.object(beta, 'api', return_value=[]):
+        with patch.object(beta, 'release_catalog', return_value=[{'tag_name': beta.tags(version)[0]}]), patch.object(beta, 'api', return_value=[]):
             with self.assertRaises(ValueError): beta.absent(version)
-        with patch.object(beta.subprocess, 'check_output', return_value='[[]]'), patch.object(beta, 'api', return_value=[{'ref': 'refs/tags/'+beta.tags(version)[0]}]):
+        with patch.object(beta, 'release_catalog', return_value=[]), patch.object(beta, 'api', return_value=[{'ref': 'refs/tags/'+beta.tags(version)[0]}]):
             with self.assertRaises(ValueError): beta.absent(version)
-        with patch.object(beta.subprocess, 'check_output', side_effect=RuntimeError('HTTP403')):
+        with patch.object(beta, 'release_catalog', side_effect=RuntimeError('HTTP403')):
             with self.assertRaises(RuntimeError): beta.absent(version)
 
     def test_remote_verification_requires_exact_local_bytes_not_just_digest_shape(self):
@@ -201,3 +201,13 @@ class BetaContracts(unittest.TestCase):
             with self.assertRaises(ValueError): beta.commit()
         with patch.object(beta.subprocess, 'check_output', side_effect=['a'*40+'\n', ' M source.java']), patch.dict(os.environ, {'GITHUB_SHA': 'a'*40}):
             with self.assertRaises(ValueError): beta.commit()
+
+    def test_bounded_explicit_release_pagination_supports_older_gh_clients(self):
+        page = [{'tag_name': 'old-'+str(i)} for i in range(100)]
+        with patch.object(beta, 'api', side_effect=[page, [{'tag_name': 'last'}]]) as call:
+            self.assertEqual(len(beta.release_catalog()), 101)
+            self.assertTrue(call.call_args_list[-1].args[0].endswith('page=2'))
+        with patch.object(beta, 'api', return_value=page):
+            with self.assertRaises(ValueError): beta.release_catalog()
+        with patch.object(beta, 'api', return_value={'message': 'denied'}):
+            with self.assertRaises(ValueError): beta.release_catalog()
