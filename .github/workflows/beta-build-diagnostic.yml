@@ -1,0 +1,46 @@
+name: Diagnose beta build source drift (never publishes)
+on:
+  push:
+    branches: ['arena/3456389a-unknown-nova']
+    paths: ['.github/workflows/beta-build-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  inspect-preparation:
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    env:
+      NOVA_RELEASE_CHANNEL: preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.95.0'
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: launcher
+      - name: Locked UI dependencies
+        run: npm ci --prefix launcher/ui --ignore-scripts --no-audit --no-fund
+      - name: Exercise CLI preparation only, NOT compilation or beta acceptance
+        shell: bash
+        working-directory: launcher/crates/launcher
+        run: |
+          # echo is deliberately not a compiler. This job cannot produce a release.
+          set +e
+          node ../../ui/node_modules/@tauri-apps/cli/tauri.js build --ci --no-sign --no-bundle --runner echo --target aarch64-apple-darwin --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked
+          code=$?
+          echo "Diagnostic non-compiler runner exit: $code (not product acceptance)"
+      - name: Expose bounded tracked-file changes for review (read only)
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          status=subprocess.check_output(['git','status','--porcelain','--untracked-files=no'],text=True)
+          diff=subprocess.check_output(['git','diff','--no-ext-diff','--no-textconv','HEAD'],text=True)
+          text=('DIAGNOSTIC ONLY; not release/game/compile acceptance\n'+status+'\n'+diff)[-18000:]
+          for i in range(0,len(text),3000):
+              print('::notice::'+text[i:i+3000].replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+          PY

@@ -279,3 +279,13 @@ class BetaContracts(unittest.TestCase):
                         (folder/'arm.dmg').write_bytes(b'changed')
                         with self.assertRaises(ValueError): beta.verify_arm_proof(folder, '0.2.0-beta.1', 'a'*40)
                     self.assertEqual(run.call_args_list[-1].args[0][1], 'detach')
+
+    def test_source_diagnostic_cannot_compile_or_publish_a_release(self):
+        w = workflow('beta-build-diagnostic.yml')
+        self.assertEqual(w['permissions'], {'contents': 'read'})
+        source = (ROOT/'.github/workflows/beta-build-diagnostic.yml').read_text()
+        self.assertIn('--runner echo', source)
+        self.assertIn('--no-bundle', source)
+        self.assertNotIn('gh release', source)
+        self.assertNotIn('beta_release.py publish', source)
+        self.assertNotIn('contents: write', source)

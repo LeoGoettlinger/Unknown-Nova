@@ -19,7 +19,7 @@ FEATURE_CONTRACTS = {
     'SoundRoutes.java': 'SoundContracts', 'SessionExchange.java': 'SoundContracts', 'SoundHistory.java': 'SoundContracts', 'SoundHistoryView.java': 'SoundContracts', 'LightSurvey.java': 'EnvironmentContracts',
     'VisualClock.java': 'EnvironmentContracts', 'AmethystMarkers.java': 'EnvironmentContracts', 'ObservationRules.java': 'EnvironmentContracts', 'WaypointBook.java': 'ViewContracts', 'WaypointExchange.java': 'ViewContracts', 'WaypointDerivations.java': 'ViewContracts', 'WaypointGeometry.java': 'ViewContracts', 'WaypointSetAnalysis.java': 'ViewContracts',
 }
-POLICY_FILES = {'.github/workflows/preview-release.yml', '.github/scripts/beta_release.py', '.github/scripts/tests/test_beta_release.py','.github/workflows/build.yml', '.github/workflows/launcher.yml',
+POLICY_FILES = {'.github/workflows/beta-build-diagnostic.yml','.github/workflows/preview-release.yml', '.github/scripts/beta_release.py', '.github/scripts/tests/test_beta_release.py','.github/workflows/build.yml', '.github/workflows/launcher.yml',
                 '.github/scripts/ci_impact.py', '.github/scripts/.gitignore', '.github/scripts/tests/test_ci_impact.py',
                 '.github/scripts/tests/test_ci_workflows.py'}
 
