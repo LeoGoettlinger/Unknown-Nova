@@ -240,7 +240,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeComfortEffects.java",
-      "sha256": "856b34981b0de5a0ad9018a1194c550b3068eb154aa9af0ce70ddd003a073347"
+      "sha256": "8ecae62f03d685064aa3976b7ad8c3e89fc6bd889081555c436beb4f5d1679f4"
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeComfortOverlays.java",
@@ -322,6 +322,7 @@
       "run": 52730593055,
       "commit": "1c6b38089ae2d1adaf41d25bb3e0957cdba2e931",
       "result": "not accepted; prerequisite exposed ServerPlayer Entity.tickCount not progressing as assumed in this fixture. Now measure MinecraftServer tick counter, establish explicit received creative-to-survival transition and assert authoritative damageable abilities before pop, emit accepted/health/offhand diagnostics. Keep lethal-pop and22actual-server-tick assertions. Fixture-only change."
-    }
+    },
+    "safe_fixture_arena": "Explicitly establishes a received solid-ground disposable arena before changing inherited creative/flying mode to survival, checks living/unpaused context before server cooldown, restores arena blocks/original body position/angles/flight flags. Prevents inherited airborne state from killing player while waiting. Test setup only."
   }
 }

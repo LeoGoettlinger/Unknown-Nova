@@ -37,6 +37,7 @@ final class WorldInventorySmokeComfortEffects {
         check.accept(hidden(i)==stopped,"unselected ordinary render effect delegates without latching: "+KEYS.get(i));
     }
     private void pop(){
+        context.runOnClient(client->check.accept(client.player.isAlive() && !client.isPaused() && client.gui.screen()==null,"totem fixture requires living unpaused world before waiting for server cooldown"));
         int serverTick=world.getServer().computeOnServer(server->server.getTickCount());
         for(int i=0;i<200 && world.getServer().computeOnServer(server->server.getTickCount())-serverTick<22;i++)context.waitTick();
         check.accept(world.getServer().computeOnServer(server->server.getTickCount())-serverTick>=22,"totem fixture observes22 actual server ticks of ordinary damage cooldown, not client render ticks");
@@ -48,6 +49,11 @@ final class WorldInventorySmokeComfortEffects {
     void run(){
         byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());var saved=dev.unknownnova.core.profiles.ProfileCodec.decode(profile);
         boolean enabled=context.computeOnClient(client->nova.registry().state("camera-comfort")==ModuleRegistry.State.ENABLED);
+        var originalPosition=context.computeOnClient(client->client.player.position());
+        float[] originalAngles=context.computeOnClient(client->new float[]{client.player.getYRot(),client.player.getXRot()});
+        boolean[] originalFlight=world.getServer().computeOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();return new boolean[]{p.getAbilities().mayfly,p.getAbilities().flying};});
+        var arena=new LinkedHashMap<net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState>();
+        world.getServer().runOnServer(server->{for(int x=199;x<=203;x++)for(int y=200;y<=204;y++)for(int z=199;z<=203;z++){var pos=new net.minecraft.core.BlockPos(x,y,z);arena.put(pos,server.overworld().getBlockState(pos));}});
         var perspective=context.computeOnClient(client->client.options.getCameraType());var mode=context.computeOnClient(client->client.gameMode.getPlayerMode());
         double screenScale=context.computeOnClient(client->client.options.screenEffectScale().get());
         var originalOptions=context.computeOnClient(client->List.of(client.options.fov().get(),client.options.bobView().get(),client.options.damageTiltStrength().get(),client.options.sensitivity().get()));
@@ -60,6 +66,9 @@ final class WorldInventorySmokeComfortEffects {
         String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
         try{
             context.setScreen(()->null);context.runOnClient(client->{for(String id:automation)nova.registry().disable(id);nova.registry().disable("camera-comfort");for(var option:definition().settings())option.reset();client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);});
+            world.getServer().runCommand("fill 199 200 199 203 200 203 minecraft:stone");world.getServer().runCommand("fill 199 201 199 203 204 203 minecraft:air");
+            world.getServer().runCommand("tp @a 201.5 201 201.5 0 0");context.waitFor(client->client.player.position().distanceToSqr(new net.minecraft.world.phys.Vec3(201.5,201,201.5))<.01);
+            world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.resetFallDistance();p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);});context.runOnClient(client->{client.player.resetFallDistance();client.player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);});
             int attempts=context.computeOnClient(client->nova.inventoryFeatures().attempts());world.getServer().runOnServer(server->server.getPlayerList().getPlayers().getFirst().removeAllEffects());
             context.runOnClient(client->nova.registry().enable("camera-comfort"));context.waitTicks(2);
             // 1. Actual Nausea; prove HUD overlay AND positive-strength world warp separately.
@@ -87,7 +96,7 @@ final class WorldInventorySmokeComfortEffects {
             System.out.println("UNKNOWN_NOVA_COMFORT_EFFECT_WORLD_PASS: actual separate nausea HUD/positive-warp callbacks, three real server-confirmed lethal totem pops, received rain, separate received blindness/darkness fog applicability and ordinary Vanilla fog-buffer selection/reversal/disable; underlying gameplay/effects/weather/options/inventory remain, temporary fixture setup restored; software extraction not pixels/physical/external server/full NoRender parity");
         }catch(RuntimeException|Error failure){failure.printStackTrace();throw failure;}finally{
             context.setScreen(()->null);context.runOnClient(client->{nova.registry().disable("camera-comfort");for(var option:definition().settings())setting(option.id(),Boolean.parseBoolean(saved.get("setting.camera-comfort."+option.id()).substring(2)));client.options.setCameraType(perspective);client.options.screenEffectScale().set(screenScale);check.accept(Arrays.equals(profile,nova.profileFeatures().snapshot()),"render effect fixture restores exact owned comfort profile");if(enabled)nova.registry().enable("camera-comfort");});
-            world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.getInventory().setItem(slot,held.copy());p.setItemSlot(EquipmentSlot.OFFHAND,off.copy());p.removeAllEffects();for(var original:effects){int duration=original.isInfiniteDuration()?-1:original.getDuration()-Math.max(0,p.tickCount-effectAt);if(original.isInfiniteDuration()||duration>0){var restore=new MobEffectInstance(original);((dev.unknownnova.fabric.mixin.FullbrightEffectAccessor)(Object)restore).nova$duration(duration);p.addEffect(restore);}}p.setHealth(physiology[0]);p.setAbsorptionAmount(physiology[1]);p.getFoodData().setFoodLevel((int)physiology[2]);p.getFoodData().setSaturation(physiology[3]);p.inventoryMenu.broadcastChanges();});world.getServer().runCommand("gamemode "+mode.getName()+" @a");world.getServer().runCommand("weather "+weather);context.waitTicks(3);context.runOnClient(client->{for(String id:automation)nova.registry().enable(id);});
+            world.getServer().runOnServer(server->{var p=server.getPlayerList().getPlayers().getFirst();p.getInventory().setItem(slot,held.copy());p.setItemSlot(EquipmentSlot.OFFHAND,off.copy());p.removeAllEffects();for(var original:effects){int duration=original.isInfiniteDuration()?-1:original.getDuration()-Math.max(0,p.tickCount-effectAt);if(original.isInfiniteDuration()||duration>0){var restore=new MobEffectInstance(original);((dev.unknownnova.fabric.mixin.FullbrightEffectAccessor)(Object)restore).nova$duration(duration);p.addEffect(restore);}}p.setHealth(physiology[0]);p.setAbsorptionAmount(physiology[1]);p.getFoodData().setFoodLevel((int)physiology[2]);p.getFoodData().setSaturation(physiology[3]);p.inventoryMenu.broadcastChanges();});world.getServer().runCommand("gamemode "+mode.getName()+" @a");world.getServer().runCommand("weather "+weather);world.getServer().runCommand("tp @a "+originalPosition.x+" "+originalPosition.y+" "+originalPosition.z+" "+originalAngles[0]+" "+originalAngles[1]);world.getServer().runOnServer(server->{for(var entry:arena.entrySet())server.overworld().setBlockAndUpdate(entry.getKey(),entry.getValue());var p=server.getPlayerList().getPlayers().getFirst();p.resetFallDistance();p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);p.getAbilities().mayfly=originalFlight[0];p.getAbilities().flying=originalFlight[1];p.onUpdateAbilities();});context.waitTicks(3);context.runOnClient(client->{for(String id:automation)nova.registry().enable(id);});
         }
     }
 }
