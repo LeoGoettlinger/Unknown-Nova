@@ -21,7 +21,7 @@ Spectre's inherited validation files describe upstream evidence only. They are *
 
 | Target | Uploaded foundation | Current Nova evidence / remaining work |
 |---|---|---|
-| 26.2 | Native Spectre target: Java25, Loader0.19.3, API0.155.2+26.2 | Source imported; fresh full build/game acceptance pending. |
+| 26.2 | Native Spectre target: Java25, Loader0.19.3, API0.155.2+26.2 | Build and Atlas CPU contracts passed on99577ee/run52854397368. Native GUI/game acceptance remains pending. |
 | 26.3 | No Spectre source variant in upload | Port required: first inspect game/rendering/mixin differences and matching browser dependency. Not enabled by relabeling metadata. |
 | 26.4.1 | No Spectre source variant in upload | Same requirement. Updated Meteor provides version-specific reference code, not automatic Spectre compatibility. |
 
@@ -40,3 +40,5 @@ The uploaded `SECURITY-REPORT.md` explicitly documents plaintext saved account t
 Before distribution: assess ingame credential persistence, embedded browser/runtime downloads, addon loading, outbound feature connections, target ports, renderer compatibility, native account/launch/mod-management workflows and signing. Release workflows must remain blocked during migration. Never substitute previous Nova evidence for these checks.
 
 The inherited configuration/resource namespace is also still Spectre's during bootstrap. Before real-account/world acceptance, isolate Nova's writable configuration so an existing Spectre installation is not silently modified. Source compilation is not permission to migrate or load a user's saved credentials.
+
+Fresh hosted baseline: [52854397368](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52854397368), revision99577ee — actual Spectre26.2 build and Atlas CPU contracts passed. This is not a GUI/game/account or newer-target result.

@@ -77,9 +77,34 @@ jobs:
       - name: Linux native build dependencies
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev patchelf
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: New upstream native core plus retained Nova unit contracts (not game/account acceptance)
         working-directory: launcher
-        run: cargo test --workspace --locked
+        shell: bash
+        run: |
+          log="$RUNNER_TEMP/nova-native-build.log"
+          if cargo test --workspace --locked > "$log" 2>&1; then
+            tail -80 "$log"
+          else
+            code=$?
+            python - "$log" <<'PYTHON'
+          from pathlib import Path
+          import sys
+          text=Path(sys.argv[1]).read_text(errors='replace')[-12000:]
+          for start in range(0,len(text),3000):
+              part=text[start:start+3000].replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+              print('::error::Native migration build failed: '+part)
+          PYTHON
+            exit "$code"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: native-migration-diagnostics-${{ matrix.os }}-NOT-A-RELEASE
+          path: ${{ runner.temp }}/nova-native-build.log
+          if-no-files-found: warn
       - name: Record acceptance boundary
         shell: bash
         run: echo 'Native unit/build checks only. New UI driver, real Microsoft login, managed game startup, packaging and full mod-management UI acceptance remain pending.' >> "$GITHUB_STEP_SUMMARY"

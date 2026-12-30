@@ -7,3 +7,5 @@ See [fork details and explicit unconnected functions](LIQUIDLAUNCHER-FORK.md). N
 No new release or trusted Windows package. Historical acceptance records apply only to their recorded revisions. The complete former UI/tests are in `../backups/pre-spectre-9ecfb14/launcher-ui/`.
 
 Latest local phase checks:89 Node tests passed (including13 new service-bridge regressions and the actual new-App DOM path), production build345modules succeeded, npm audit0vulnerabilities. Separate migration source/layout/backup checks:8; CI selection/release-lock checks:14; fork/signing-source checks:5. No current Fabric/native compilation result is claimed by these local checks.
+
+Hosted99577ee: Spectre26.2 build and Atlas CPU contracts passed in run52854397368. Launcher UI passed in52854397391; native builds failed on all three OSes. Native integration is not accepted; bounded diagnostics are being added before resolving the failure.
