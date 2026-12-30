@@ -112,7 +112,7 @@ jobs:
           data=pathlib.Path('Cargo.lock').read_bytes()
           encoded=base64.b64encode(zlib.compress(data,9)).decode('ascii')
           print('::notice::NOVA_LOCK_CANDIDATE_SHA256='+hashlib.sha256(data).hexdigest())
-          chunks=[encoded[i:i+2800] for i in range(0,len(encoded),2800)]
+          chunks=[encoded[i:i+7000] for i in range(0,len(encoded),7000)]
           for i,chunk in enumerate(chunks):
               print(f'::notice::NOVA_LOCK_CANDIDATE_{i:03d}_OF_{len(chunks):03d}='+chunk)
           PYTHON
