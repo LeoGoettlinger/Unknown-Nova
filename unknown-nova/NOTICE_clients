@@ -200,3 +200,14 @@ adapted through the existing HUD Privacy identity and required Hud mixin. Donor
 false defaults retained, original seven broad group defaults unchanged. No donor
 settings/event/renderer framework, effects/item use/content/options deletion or
 identity protection. See provenance/privacy-details.json and HUD-PRIVACY-DETAILS.md.
+
+Camera Comfort render-effect continuation (2026-12-05):
+Meteor Development NoRender and Hud/GameRenderer/LocalPlayer/LevelExtractor/
+MobEffectFogEnvironment/FogRenderer mixins (GPLv3) concepts adapted into six
+independent default-off camera-comfort controls. Nausea overlay+warp, totem-only
+activation image, precipitation intensity, blindness/darkness fog applicability,
+and Vanilla fog-buffer choice. Three required renderer hooks added explicitly;
+no donor event/framework, no effect/weather/gameplay mutation by production.
+No Sodium shader, lightmap/sky-blocking, particles/sounds or immunity parity.
+Exact pinned sources and later evidence: provenance/comfort-effects.json,
+CAMERA-COMFORT-EFFECTS.md. Full donor/all-module migration remains incomplete.

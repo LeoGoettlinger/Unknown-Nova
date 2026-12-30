@@ -40,6 +40,19 @@ public final class ProfileContracts {
         for(var option:options){@SuppressWarnings("unchecked") var flag=(Setting<Boolean>)option;flag.set(!flag.value());}byte[] configured=manager.snapshot();manager.apply(before);check(Arrays.equals(before,manager.snapshot()));manager.apply(configured);check(Arrays.equals(configured,manager.snapshot()));manager.apply(before);
         for(String legacy:List.of("hotbar","sidebar","player-list")){var missing=new TreeMap<>(defaults);missing.remove("setting.hud-privacy."+legacy);rejects(()->manager.prepareUpgrade(new String(ProfileCodec.encode(missing),java.nio.charset.StandardCharsets.US_ASCII)));check(Arrays.equals(before,manager.snapshot()));}
     }
+    private static void comfortEffectUpgrade(Path root)throws Exception{
+        var registry=new ModuleRegistry();var timers=new ProgressTimerModule();registry.register(timers);
+        var keys=List.of("nausea","totem-animation","weather","blindness-fog","darkness-fog","distance-fog");var options=new java.util.ArrayList<Setting<?>>();options.add(Setting.flag("damage-tilt","Tilt",true));options.add(Setting.flag("walking-bob","Bob",true));for(String key:keys)options.add(Setting.flag(key,key,false));
+        registry.register(new ClientModule(){public ModuleDefinition definition(){return new ModuleDefinition("camera-comfort","Comfort","Render only",Category.VISUAL,options);}});
+        var manager=new ProfileManager(registry,timers,new RevisionSet<>(),new ProfileStore(root.resolve("comfort-effects")));byte[] before=manager.snapshot();var defaults=ProfileCodec.decode(before);
+        for(int mask=1;mask<64;mask++){
+            var old=new TreeMap<>(defaults);int count=0;for(int i=0;i<6;i++)if((mask&(1<<i))!=0){old.remove("setting.camera-comfort."+keys.get(i));count++;}
+            String text=new String(ProfileCodec.encode(old),java.nio.charset.StandardCharsets.US_ASCII);rejects(()->manager.prepareImport(text));var review=manager.prepareUpgrade(text);check(review.additions().size()==count);for(var addition:review.additions())check(addition.encodedDefault().equals("b:false"));check(Arrays.equals(before,manager.snapshot()));
+        }
+        for(int i=2;i<8;i++)for(String invalid:List.of("i:0","b:True","b:1","n:-","d:NaN")){var bad=new TreeMap<>(defaults);bad.put("setting.camera-comfort."+options.get(i).id(),invalid);rejects(()->manager.apply(ProfileCodec.encode(bad)));check(Arrays.equals(before,manager.snapshot()));}
+        for(var option:options){@SuppressWarnings("unchecked") var flag=(Setting<Boolean>)option;flag.set(!flag.value());}byte[] configured=manager.snapshot();manager.apply(before);check(Arrays.equals(before,manager.snapshot()));manager.apply(configured);check(Arrays.equals(configured,manager.snapshot()));manager.apply(before);
+        for(String legacy:List.of("damage-tilt","walking-bob")){var missing=new TreeMap<>(defaults);missing.remove("setting.camera-comfort."+legacy);rejects(()->manager.prepareUpgrade(new String(ProfileCodec.encode(missing),java.nio.charset.StandardCharsets.US_ASCII)));check(Arrays.equals(before,manager.snapshot()));}
+    }
     private static void comfortOverlayUpgrade(Path root)throws Exception{
         var registry=new ModuleRegistry();var timers=new ProgressTimerModule();registry.register(timers);
         var keys=List.of("fire-overlay","liquid-overlay","in-wall-overlay","portal-overlay","pumpkin-overlay","powdered-snow-overlay");var options=new java.util.ArrayList<Setting<?>>();options.add(Setting.flag("damage-tilt","Tilt",true));options.add(Setting.flag("walking-bob","Bob",true));for(String key:keys)options.add(Setting.flag(key,key,false));
@@ -574,7 +587,7 @@ public final class ProfileContracts {
     public static void main(String[] args)throws Exception{
         Path temp=Files.createTempDirectory("nova-profile-contract-");
         try{
-            totemFullbrightUpgrade(temp);combatUpgrade(temp);aimFlyUpgrade(temp);itemModuleUpgrade(temp);survivalModuleUpgrade(temp);autoToolUpgrade(temp);sprintUpgrade(temp);replenishUpgrade(temp);offhandUpgrade(temp);ambienceUpgrade(temp);entityEspUpgrade(temp);comfortOverlayUpgrade(temp);privacyDetailUpgrade(temp);freecamExpansionUpgrade(temp);zoomRespawnUpgrade(temp);freecamUpgrade(temp);
+            totemFullbrightUpgrade(temp);combatUpgrade(temp);aimFlyUpgrade(temp);itemModuleUpgrade(temp);survivalModuleUpgrade(temp);autoToolUpgrade(temp);sprintUpgrade(temp);replenishUpgrade(temp);offhandUpgrade(temp);ambienceUpgrade(temp);entityEspUpgrade(temp);comfortOverlayUpgrade(temp);comfortEffectUpgrade(temp);privacyDetailUpgrade(temp);freecamExpansionUpgrade(temp);zoomRespawnUpgrade(temp);freecamUpgrade(temp);
             fileReviewsAndComparisons(temp);loadReviews(temp);transfers(temp);utilityProfiles(temp);upgrades(temp);utilityModuleUpgrade(temp);utilityExtensionUpgrade(temp);passiveDisplayUpgrade(temp);adventureModuleUpgrade(temp);adventureToolUpgrade(temp);fieldModuleUpgrade(temp);fieldSessionUpgrade(temp);
             for(String name:List.of("default","a","raid_2","hello-world","a".repeat(32)))check(ProfileCodec.name(name).equals(name));
             for(String name:List.of("","..","../outside","a/b","a\\b","A","a b","x.nova-profile","con","nul","com1","lpt9","é","a".repeat(33)))rejects(()->ProfileCodec.name(name));

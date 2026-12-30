@@ -33,7 +33,10 @@
     "SprintMovementMixin",
     "SprintJumpMixin",
     "SprintAttackMixin",
-    "SprintActionMixin"
+    "SprintActionMixin",
+    "ComfortWeatherMixin",
+    "ComfortEffectFogMixin",
+    "ComfortFogMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -19,7 +19,7 @@ class SurvivalModuleContracts(unittest.TestCase):
         for token in ['net.minecraft','Files.','Socket','System.']:self.assertNotIn(token,s)
         work=json.loads((ROOT/'provenance/module-worklist.json').read_text());self.assertEqual(len(set(work['implemented_canonical_ids'])),54)
         for id in IDS:self.assertIn(id,work['implemented_canonical_ids'])
-        p=(CORE/'main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text();keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',p.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),366);self.assertEqual(len(set(keys)),366)
+        p=(CORE/'main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text();keys=re.findall(r'"((?:favorite|setting)\.[^"]+)"',p.split('ADDITIVE_KEYS=Set.of(',1)[1].split(');',1)[0]);self.assertEqual(len(keys),372);self.assertEqual(len(set(keys)),372)
         for id in IDS:
             for key in ['favorite.'+id,'setting.'+id+'.hud-x','setting.'+id+'.hud-y']:self.assertIn(key,keys)
         self.assertIn('MAX_CARDS=36',(CORE/'main/java/dev/unknownnova/core/features/combined/HudLayoutTools.java').read_text())
@@ -36,6 +36,6 @@ class SurvivalModuleContracts(unittest.TestCase):
         for token in ['testSixSurvivalModules();','UNKNOWN_NOVA_SURVIVAL_MODULES_WORLD_PASS','armor module received exact durability','effects module received luck','air module reflects actual own air','heading module matches own negative-yaw','recovery module matches own received death','controlled fixture resets local attack signal','six survival modules inherit F1','six survival modules inherit Nova privacy','actual disconnect clears survival module']:self.assertIn(token,world)
     def test_archive_and_impact_boundaries(self):
         verify=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text()
-        for token in ['MAX_ENTRIES=374','SurvivalHudRules.class','SurvivalHudModules.class',"'portedModules':54"]:self.assertIn(token,verify)
+        for token in ['MAX_ENTRIES=377','SurvivalHudRules.class','SurvivalHudModules.class',"'portedModules':54"]:self.assertIn(token,verify)
         impact=(ROOT/'.github/scripts/ci_impact.py').read_text();self.assertIn("'SurvivalHudRules.java': 'CombinedContracts'",impact)
 if __name__=='__main__':unittest.main()

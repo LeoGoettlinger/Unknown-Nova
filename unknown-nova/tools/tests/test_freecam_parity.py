@@ -11,7 +11,7 @@ class FreecamParity(unittest.TestCase):
         for t in ['.setPos(','.setDeltaMovement(','.getAbilities(','.send(','.setClipboard(','HudCards','HudElementRegistry']:self.assertNotIn(t,s)
         self.assertNotIn('freecam',(JAVA/'HudLayoutScreen.java').read_text())
     def test_exact_reviewed_archive_growth(self):
-        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=374',verifier);self.assertIn('archive316 entries +11 reviewed Freecam classfiles',verifier)
+        verifier=(ROOT/'unknown-nova/tools/verify-foundation.py').read_text();self.assertIn('MAX_ENTRIES=377',verifier);self.assertIn('archive316 entries +11 reviewed Freecam classfiles',verifier)
         for name in ['FreecamMotion$Position.class','FreecamMotion$Rotation.class','FreecamModule$1.class']:self.assertIn(name,verifier)
     def test_exact_required_hooks(self):
         config=json.loads((ROOT/'unknown-nova/fabric/src/main/resources/nova-client.mixins.json').read_text());self.assertTrue(config['required']);self.assertEqual(config['injectors']['defaultRequire'],1)

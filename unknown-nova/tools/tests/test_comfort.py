@@ -11,7 +11,7 @@ class ComfortContracts(unittest.TestCase):
         config=json.loads((ROOT/'unknown-nova/fabric/src/main/resources/nova-client.mixins.json').read_text())
         self.assertEqual(config['client'].count('CameraComfortMixin'),1)
         for method in ['bobHurt','bobView']:self.assertIn('method="'+method+'"',source)
-        self.assertEqual(source.count('require=1'),2)
+        self.assertEqual(source.count('require=1'),3) # Existing motion hooks plus required positive-nausea warp adapter.
         for forbidden in ['send(','setHealth(','setDeltaMovement(','.options.','getChunk(']:self.assertNotIn(forbidden,source)
         view=(JAVA/'ViewModules.java').read_text()
         for token in ['ViewRules.suppressMotion','HudCards.draw','level.hasChunkAt(pos)?level.getBiome(pos)','ViewRules.heading','ViewRules.horizontalSpeed']:

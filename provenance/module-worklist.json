@@ -721,5 +721,6 @@
   "freecam_expansion": "provenance/freecam-expansion.json",
   "entity_esp_expansion": "provenance/entity-esp-expansion.json",
   "comfort_overlays": "provenance/comfort-overlays.json",
-  "privacy_details": "provenance/privacy-details.json"
+  "privacy_details": "provenance/privacy-details.json",
+  "comfort_effects": "provenance/comfort-effects.json"
 }

@@ -20,6 +20,13 @@ public final class ViewContracts {
     private static void check(boolean valid){checks++;if(!valid)throw new AssertionError("View contract "+checks);}
     private static void invalid(double factor){try{ViewRules.zoom(90,true,factor);throw new AssertionError("Accepted factor");}catch(IllegalArgumentException expected){checks++;}}
     private static void bad(Runnable operation){try{operation.run();throw new AssertionError("Accepted invalid waypoint");}catch(IllegalArgumentException expected){checks++;}}
+    private static void effectSelectors(){
+        for(int mask=0;mask<64;mask++)for(int surface=0;surface<6;surface++)for(int context=0;context<32;context++){
+            boolean active=(context&1)!=0,world=(context&2)!=0,player=(context&4)!=0,own=(context&8)!=0,original=(context&16)!=0;
+            check(ViewRules.suppressEffect(active,world,player,own,mask,surface,original)==(context==31 && (mask&(1<<surface))!=0));
+        }
+        bad(()->ViewRules.suppressEffect(false,false,false,false,64,0,false));bad(()->ViewRules.suppressEffect(false,false,false,false,-1,0,false));bad(()->ViewRules.suppressEffect(false,false,false,false,0,-1,false));bad(()->ViewRules.suppressEffect(false,false,false,false,0,6,false));
+    }
     private static void overlaySelectors(){
         for(int mask=0;mask<64;mask++)for(int surface=0;surface<6;surface++)for(int ctx=0;ctx<32;ctx++){
             boolean active=(ctx&1)!=0,world=(ctx&2)!=0,player=(ctx&4)!=0,first=(ctx&8)!=0,own=(ctx&16)!=0;
@@ -478,7 +485,7 @@ public final class ViewContracts {
         check(HudAlignment.axis(320,20,103,false,0,targets.subList(0,35),true)!=null);bad(()->HudAlignment.axis(320,20,103,false,0,targets,true));
     }
     public static void main(String[] args)throws Exception{
-        overlaySelectors();
+        overlaySelectors();effectSelectors();
         zoomUnion();
         adventureLayoutBudget();
         passiveDisplayOptions();

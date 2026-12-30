@@ -36,6 +36,28 @@ final class ViewModules {
         if(world && player){if(result)active.overlaySuppressed[surface]++;else active.overlayDelegated[surface]++;}
         return result;
     }
+    private long nauseaOverlayHidden,nauseaOverlayVanilla,nauseaWarpHidden,nauseaWarpVanilla;
+    long nauseaOverlay(boolean hidden){return hidden?nauseaOverlayHidden:nauseaOverlayVanilla;}
+    long nauseaWarp(boolean hidden){return hidden?nauseaWarpHidden:nauseaWarpVanilla;}
+    static boolean nauseaOverlay(){
+        boolean hidden=suppressEffect(0,true);var active=owner;
+        if(active!=null && active.mc.isSameThread() && active.mc.level!=null && active.mc.player!=null){if(hidden)active.nauseaOverlayHidden++;else active.nauseaOverlayVanilla++;}return hidden;
+    }
+    static float nauseaWarp(float original){
+        boolean hidden=suppressEffect(0,original>0);var active=owner;
+        if(original>0 && active!=null && active.mc.isSameThread() && active.mc.level!=null && active.mc.player!=null){if(hidden)active.nauseaWarpHidden++;else active.nauseaWarpVanilla++;}return hidden?0:original;
+    }
+    private final long[] effectSuppressed=new long[6],effectDelegated=new long[6];
+    long effectSuppressed(int surface){return effectSuppressed[surface];}
+    long effectDelegated(int surface){return effectDelegated[surface];}
+    static boolean suppressEffect(int surface,boolean original){
+        var active=owner;if(active==null || !active.mc.isSameThread())return false;
+        boolean world=active.mc.level!=null,player=active.mc.player!=null;
+        boolean own=player && active.mc.getCameraEntity()==active.mc.player && !FreecamModule.active();
+        boolean result=ViewRules.suppressEffect(active.comfort.enabled,world,player,own,active.comfort.effectMask,surface,original);
+        if(world && player && original){if(result)active.effectSuppressed[surface]++;else active.effectDelegated[surface]++;}
+        return result;
+    }
     private int hurtSuppressed,bobSuppressed;
     int hurtSuppressed(){return hurtSuppressed;}
     int bobSuppressed(){return bobSuppressed;}
@@ -121,17 +143,20 @@ final class ViewModules {
     }
     private final class Comfort extends Base {
         final Setting<Boolean> hurt,bob;
-        private volatile int overlayMask;
+        private volatile int overlayMask,effectMask;
         Comfort(){this(Setting.flag("damage-tilt","Schadens-/Todestaumeln aus",true),Setting.flag("walking-bob","Gehwackeln aus (auch Hände)",true),
             Setting.flag("fire-overlay","Meteor: Feuer-Overlay aus",false),Setting.flag("liquid-overlay","Meteor: Unterwasser-Overlay aus",false),
             Setting.flag("in-wall-overlay","Meteor: Im-Block-Overlay aus",false),Setting.flag("portal-overlay","Meteor: Portal-Overlay aus",false),
-            Setting.flag("pumpkin-overlay","Meteor: Kürbis-Overlay aus",false),Setting.flag("powdered-snow-overlay","Meteor: Pulverschnee-Rand aus",false));}
+            Setting.flag("pumpkin-overlay","Meteor: Kürbis-Overlay aus",false),Setting.flag("powdered-snow-overlay","Meteor: Pulverschnee-Rand aus",false),
+            Setting.flag("nausea","Meteor: Übelkeitsbild und Verzerrung aus",false),Setting.flag("totem-animation","Meteor: Totem-Aktivierungsbild aus",false),
+            Setting.flag("weather","Meteor: Regen-/Schnee-Darstellung aus",false),Setting.flag("blindness-fog","Meteor: Blindheitsnebel aus (Effekt bleibt)",false),
+            Setting.flag("darkness-fog","Meteor: Dunkelheitsnebel aus (Effekt bleibt)",false),Setting.flag("distance-fog","Meteor: Distanznebel aus (Vanilla)",false));}
         @SafeVarargs Comfort(Setting<Boolean>... options){
-            super("camera-comfort","Camera Comfort","Kamera-Ruhe und sechs getrennte Meteor-Overlay-Filter, nur eigene Ego-Kamera. Kein Feuer-/Wasser-/Erfrier-/Schadensschutz, keine Sicht durch Weltblöcke oder Optionsänderung. Portalverzerrung bleibt.",options);hurt=options[0];bob=options[1];
+            super("camera-comfort","Camera Comfort","Kamera-Ruhe und sechs getrennte Meteor-Overlay-Filter, nur eigene Ego-Kamera. Kein Feuer-/Wasser-/Erfrier-/Schadensschutz, keine Sicht durch Weltblöcke oder Optionsänderung. Verzerrung, Totem-Bild und Wetter/Nebel separat wählbar; Effekte, Wetter und Gameplay bleiben.",options);hurt=options[0];bob=options[1];
         }
         public void onEnable(ModuleScope scope){onTick();super.onEnable(scope);}
-        public void onTick(){int mask=0;var settings=definition().settings();for(int i=0;i<6;i++)if(Boolean.TRUE.equals(settings.get(i+2).value()))mask|=1<<i;overlayMask=mask;}
-        public void onDisable(){super.onDisable();overlayMask=0;}
+        public void onTick(){int mask=0;var settings=definition().settings();for(int i=0;i<6;i++)if(Boolean.TRUE.equals(settings.get(i+2).value()))mask|=1<<i;overlayMask=mask;mask=0;for(int i=0;i<6;i++)if(Boolean.TRUE.equals(settings.get(i+8).value()))mask|=1<<i;effectMask=mask;}
+        public void onDisable(){super.onDisable();overlayMask=effectMask=0;}
     }
     private abstract static class Base implements ClientModule {
         private final ModuleDefinition definition;

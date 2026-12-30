@@ -16,7 +16,7 @@ class ComfortOverlays(unittest.TestCase):
         s=(JAVA/'ViewModules.java').read_text();bridge=s.split('static boolean suppressOverlay(',1)[1].split('private int hurtSuppressed',1)[0]
         for token in ['!active.mc.isSameThread()','active.mc.getCameraEntity()==active.mc.player','!FreecamModule.active()','isFirstPerson()','ViewRules.suppressOverlay(','if(world && player)']:self.assertIn(token,bridge)
         comfort=s.split('private final class Comfort',1)[1].split('private abstract static class Base',1)[0]
-        for token in ['private volatile int overlayMask','overlayMask=mask','overlayMask=0']:self.assertIn(token,comfort)
+        for token in ['private volatile int overlayMask','overlayMask=mask','overlayMask=effectMask=0']:self.assertIn(token,comfort)
         for token in ['.setRemainingFireTicks(','.setAirSupply(','.setTicksFrozen(','.setBlock','.setItemSlot(','.setClipboard(','.send(','.getServer()','.options.']:self.assertNotIn(token,comfort)
         screen=(JAVA/'mixin/FreecamOverlayMixin.java').read_text();hud=(JAVA/'mixin/ZoomHudMixin.java').read_text()
         for index,method in enumerate(['submitFire','submitWater','submitBlockSprite']):
@@ -29,7 +29,7 @@ class ComfortOverlays(unittest.TestCase):
     def test_tests_execute_real_callbacks_and_explicit_upgrade(self):
         core=ROOT/'unknown-nova/core/src/test/java/dev/unknownnova/core';self.assertIn('overlaySelectors();',(core/'ViewContracts.java').read_text());self.assertIn('comfortOverlayUpgrade(temp);',(core/'ProfileContracts.java').read_text())
         native=(ROOT/'unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java').read_text()
-        for token in ['testComfortOverlaysNoWorld(client);','d.settings().size()!=8','upgrade.additions().size()!=6','UNKNOWN_NOVA_COMFORT_OVERLAY_SCREEN_PASS']:self.assertIn(token,native)
+        for token in ['testComfortOverlaysNoWorld(client);','d.settings().size()!=14','upgrade.additions().size()!=6','UNKNOWN_NOVA_COMFORT_OVERLAY_SCREEN_PASS']:self.assertIn(token,native)
         world=(ROOT/'unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeComfortOverlays.java').read_text()
         for i in range(6):self.assertIn('exercise('+str(i)+')',world)
         for token in ['overlaySuppressed(i)>selected','overlayDelegated(i)>resume','THIRD_PERSON_BACK','setRemainingFireTicks(300)','interior("water")','interior("stone")','nether_portal[axis=x]','carved_pumpkin','interior("powder_snow")','setTicksFrozen(120)','UNKNOWN_NOVA_COMFORT_OVERLAY_WORLD_PASS']:self.assertIn(token,world)

@@ -11,6 +11,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Frame-local donor Zoom visibility, never changes F1 or the user's saved options. */
 @Mixin(Hud.class)
 abstract class ZoomHudMixin {
+    @Inject(method="extractConfusionOverlay",at=@At("HEAD"),cancellable=true,require=1)
+    private void nova$confusion(CallbackInfo ci){if(NovaRendering.suppressNauseaOverlay())ci.cancel();}
+
     @Inject(method="extractCrosshair",at=@At("HEAD"),cancellable=true,require=1)
     private void nova$crosshair(CallbackInfo ci){if(NovaRendering.hideHudDetail(0))ci.cancel();}
     @Inject(method="extractEffects",at=@At("HEAD"),cancellable=true,require=1)

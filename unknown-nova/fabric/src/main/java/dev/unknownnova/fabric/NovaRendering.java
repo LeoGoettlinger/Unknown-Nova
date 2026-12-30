@@ -5,6 +5,9 @@ import net.minecraft.world.entity.Entity;
 /** Narrow read-only mixin bridge, not a second module registry. */
 public final class NovaRendering {
     private NovaRendering() {}
+    public static boolean suppressNauseaOverlay(){return ViewModules.nauseaOverlay();}
+    public static float nauseaWarp(float original){return ViewModules.nauseaWarp(original);}
+    public static boolean suppressRenderEffect(int surface,boolean original){return ViewModules.suppressEffect(surface,original);}
     public static boolean hideHudDetail(int surface){return VisualModules.hideDetail(surface);}
     public static boolean suppressOverlay(int surface){return ViewModules.suppressOverlay(surface);}
     public static boolean suppressOverlayTexture(net.minecraft.resources.Identifier texture){

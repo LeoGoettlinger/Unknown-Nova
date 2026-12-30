@@ -1,3 +1,18 @@
+# Active batch: six Camera Comfort render effects (2026-12-05)
+
+Existing camera-comfort, six independent Meteor NoRender adaptations: nausea
+HUD+warp, totem-only activation image, precipitation, blindness fog, darkness fog,
+Vanilla distance fog. All false by default; previous tilt/bob/overlay defaults
+retained. Own world camera/client thread; no gameplay/health/effects/weather/
+items/options/packet writes. No Sodium/Iris/lightmap/sky/particle/sound parity.
+54IDs/36HUD/372additive/14controls. Three distinct required renderer hooks are
+explicitly added:34mixins, archive cap374→377 with exact-class boundary tests.
+All six implemented before combined affected tests. Local266 source contracts/
+diffcheck PASS; hosted JVM/native/world validation PENDING. Only
+affected/transitive paths, skips not fresh evidence.
+[Scope](unknown-nova/CAMERA-COMFORT-EFFECTS.md),
+[provenance](provenance/comfort-effects.json). Full donor/all-module parity false.
+
 # Accepted selected batch: six HUD Privacy details (2026-12-05)
 
 Existing hud-privacy only: independent Meteor NoRender crosshair, potion icons,

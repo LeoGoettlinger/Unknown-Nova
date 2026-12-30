@@ -311,5 +311,6 @@
     "effect_cleanup_tightening": "Fixture deterministically replaces only saved Speed effect and restores aged original only if actually infinite or still positive-duration. A finite original expiring to duration -1 must not be resurrected as infinite. No production change or relaxed callback assertions."
   },
   "implementation_commit": "1272273e7e754cf0318a275273456437857021e5",
-  "accepted_fixture_commit": "4e1ff6e16d8248fd59c97a437d8bc3bdb7a26913"
+  "accepted_fixture_commit": "4e1ff6e16d8248fd59c97a437d8bc3bdb7a26913",
+  "superseded_by": "provenance/comfort-effects.json"
 }
