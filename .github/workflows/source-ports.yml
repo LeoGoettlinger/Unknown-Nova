@@ -1,9 +1,9 @@
 name: Nova unaccepted 26.3 and 26.4.1 source ports
 on:
   push:
-    paths: ['unknown-nova/**', 'migration/**', '.github/workflows/source-ports.yml']
+    paths: ['unknown-nova/Spectre-26.2/src/main/**', 'unknown-nova/ports/**', 'unknown-nova/tools/**', 'unknown-nova/nova-targets.json', '.github/workflows/source-ports.yml', '!unknown-nova/**/*.md']
   pull_request:
-    paths: ['unknown-nova/**', 'migration/**', '.github/workflows/source-ports.yml']
+    paths: ['unknown-nova/Spectre-26.2/src/main/**', 'unknown-nova/ports/**', 'unknown-nova/tools/**', 'unknown-nova/nova-targets.json', '.github/workflows/source-ports.yml', '!unknown-nova/**/*.md']
   workflow_dispatch:
 permissions:
   contents: read

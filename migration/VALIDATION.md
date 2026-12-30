@@ -21,9 +21,9 @@ Native migration failures before `a210bc5` were genuine failures, not success: s
 ## Explicit remaining work
 
 - Actual Spectre game/GUI/world runtime validation; no physical rendering proof from jsdom/source/CPU tests.
-- Real source/dependency/mixin/render/browser ports and builds/runtime validation for26.3 and26.4.1. Only26.2 has a foundation project; helper refuses newer-target fallback.
+- Real source/dependency/mixin/render/browser ports and builds/runtime validation for26.3 and26.4.1. Only26.2 builds successfully; experimental newer-target projects are complete-source compile attempts, never a fallback.
 - First substantive six-feature cross-client behavior/settings integration batch, then focused combined tests. Uploaded existing modules are not counted as newly merged features.
-- Ingame plaintext account/proxy credential storage, writable configuration isolation, and browser/addon/outbound safety review. Do not enter real credentials into the imported client.
+- Runtime verification of the new session-only credential policy and isolated writable paths, plus remaining browser/addon/outbound/native ACL review. Old plaintext files are not automatically migrated/revoked. Do not enter real credentials into an unaccepted build.
 - Remaining secure launcher UI bindings, real account/OS-keyring/native-window/game/package acceptance, trusted signing and Smart App Control validation without bypasses.
 
 `SOURCE-IMPORT.json` records the import-time acceptance snapshot, not the later build results above. It does not grant release authorization. No new release is authorized or published; publication/signing remain locked.

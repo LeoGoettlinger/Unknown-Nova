@@ -58,3 +58,17 @@ class WorkflowContracts(unittest.TestCase):
         policy=next(s for s in job['steps'] if 'Affected CI policy' in s.get('name',''))
         self.assertEqual(policy['if'],"needs.impact.outputs.policy == 'true'")
         self.assertNotIn('CoreContracts',str(workflow('build.yml')))
+
+    def test_experimental_port_jobs_compile_real_targets_and_never_turn_failures_green(self):
+        w=workflow('source-ports.yml')
+        job=w['jobs']['compile-candidate']
+        self.assertEqual(job['strategy']['matrix']['target'],['26.3','26.4.1'])
+        self.assertEqual(job['strategy']['fail-fast'],'false')
+        self.assertNotIn('continue-on-error',str(job))
+        self.assertIn('--experimental',str(job))
+        self.assertIn('run-build-check.py',str(job))
+        self.assertIn('!unknown-nova/**/*.md',w['on']['push']['paths'])
+        self.assertNotIn('migration/**',w['on']['push']['paths'])
+        artifacts=next(s for s in job['steps'] if s.get('uses','').startswith('actions/upload-artifact'))
+        self.assertEqual(artifacts['with']['path'],'port-check.log')
+        self.assertIn('NOT-A-RELEASE',artifacts['with']['name'])

@@ -3,7 +3,7 @@
 ## Authoritative decisions
 
 - Active mod foundation is the actual uploaded **Spectre 0.9.1**, not the former Nova core/fabric project.
-- **Keep Spectre's GUI/UI.** No new native Nova ClickGUI. GUI Java sources are byte-identical to the uploaded archive.
+- **Keep Spectre's GUI/UI.** No new native Nova ClickGUI. GUI layout/drawing remains upstream; tests allow only documented writable-root and privacy-status adaptations.
 - Requested targets: **Minecraft 26.2, 26.3 and 26.4.1**. These are requirements, not three accepted builds.
 - Port only where necessary to make behavior correct for those targets; do not mechanically port entire donor clients first.
 - Launcher layout/components are from the new **LiquidLauncher 0.8.0** archive. Nova supplies branding and client services, not a replacement home/sidebar/news design.
