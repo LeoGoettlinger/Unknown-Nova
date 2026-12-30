@@ -11,6 +11,15 @@ The explicit per-ID inventory is `../provenance/module-parity-audit.json`, cover
 all54 registered IDs with no omissions. The legacy `portedModules` metadata field
 counts registrations; it is not a count of complete ports.
 
+## Final fog/background continuation — game validation pending
+
+[Six controls](AMBIENCE-FOG.md) under existing time-changer: environmental/render
+ranges, sky/cloud ends, final uploaded fog RGBA and independent background RGBA.
+All flags false,20new fields/40controls. Local Environment1,435,803/Profile4,972,
+276source/28tool checks pass; dual-target game validation pending.
+54IDs/36HUD/399additive/40required mixins/cap384. No weather/gameplay/Options writes,
+new module/HUD or full donor parity. Prior accepted scopes below are historical.
+
 ## Freecam camera/input continuation — selected scope accepted
 
 [Six additions](FREECAM-CONTINUATION.md): retained entry sneak, option-preserving

@@ -223,3 +223,15 @@ to received chunks, 90% toward an outline ray result, bound pick action only;
 no camera block interaction, player teleport, pathfinder or rotation framework.
 Pinned references and exact differences: provenance/freecam-continuation.json,
 FREECAM-CONTINUATION.md. Full donor parity remains incomplete.
+
+Ambience final-fog continuation (2026-12-05):
+CCBlueX CustomAmbience FogValueGroup and FogRenderer/LevelRenderer mixins
+(GPLv3-or-later): environmental/render-distance range, sky/cloud ends and
+independent background RGBA concepts. Meteor Development Ambience/FogRenderer
+(GPLv3): final fog-buffer RGBA override. Existing Time Changer identity and
+camera-clock/RGB behavior retained. Six independent default-off controls,
+render-only AmbienceFogMixin/AmbienceBackgroundMixin local-world adapters and
+ordered finite fog range math. No copied
+GPU renderer, shader framework, global option/effect/weather/world mutations.
+Fingerprints, differences and validation: provenance/ambience-fog.json and
+AMBIENCE-FOG.md. Full ambience/all-client feature parity remains incomplete.

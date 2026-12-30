@@ -308,5 +308,5 @@
   },
   "implementation_commit": "f0d4ca39420b787fa57c63eb2cae0bc445e68222",
   "accepted_fixture_commit": "603c11ab8b2435d6ebf3229df512d7da9ff1e8c6",
-  "superseded_by": "provenance/freecam-continuation.json"
+  "superseded_by": "provenance/ambience-fog.json"
 }

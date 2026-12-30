@@ -283,7 +283,7 @@ public final class FoundationSmoke implements ClientModInitializer {
     private void testAmbienceNoWorld(net.minecraft.client.Minecraft client){
         stage="time-ambience-native-controls";byte[] initial=nova.profileFeatures().snapshot();var extra=new java.util.HashSet<String>();
         var d=modules.definitions().stream().filter(v->v.id().equals("time-changer")).findFirst().orElseThrow();
-        if(d.settings().size()!=20)throw new IllegalStateException("Missing ambience controls");
+        if(d.settings().size()!=40)throw new IllegalStateException("Missing ambience controls");
         try{
             for(var option:d.settings()){
                 var controls=ModuleSettingsScreen.reveal(workspace,modules,d,option.id(),null,null);client.gui.setScreen(controls);controls.resize(320,240);Object old=option.value();
@@ -293,17 +293,25 @@ public final class FoundationSmoke implements ClientModInitializer {
                 }else{
                     var field=controls.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).filter(f->f.getMessage().getString().equals(option.title())).findFirst().orElseThrow();
                     var button=controls.children().stream().filter(Button.class::isInstance).map(Button.class::cast).filter(b->b.getY()==field.getY()&&b.getMessage().getString().equals("Setzen")).findFirst().orElseThrow();
-                    for(String invalid:option.id().equals("absolute-time")?List.of("NaN","-2000000001","2000000001"):List.of("NaN","-1","2000000001")){field.setValue(invalid);button.onPress(pointer(0,0,0));if(!option.value().equals(old))throw new IllegalStateException("Invalid ambience value accepted");}
-                    String valid=option.id().equals("absolute-time")?"-24001":"2";field.setValue(valid);button.onPress(pointer(0,0,0));if(!Integer.valueOf(valid).equals(option.value()))throw new IllegalStateException("Ambience setter ignored");field.setValue(old.toString());button.onPress(pointer(0,0,0));
+                    for(String invalid:option.id().equals("absolute-time")?List.of("NaN","-2000000001","2000000001"):List.of("NaN",option.id().startsWith("fog-environment-")?"-17":"-1","2000000001")){field.setValue(invalid);button.onPress(pointer(0,0,0));if(!option.value().equals(old))throw new IllegalStateException("Invalid ambience value accepted");}
+                    String valid=option.id().equals("absolute-time")?"-24001":"2";field.setValue(valid);button.onPress(pointer(0,0,0));if(!(old instanceof Double?(Object)Double.valueOf(valid):(Object)Integer.valueOf(valid)).equals(option.value()))throw new IllegalStateException("Ambience setter ignored");field.setValue(old.toString());button.onPress(pointer(0,0,0));
                 }
                 if(!option.value().equals(old))throw new IllegalStateException("Ambience native controls did not restore");
                 if(!option.id().equals("time"))extra.add("setting.time-changer."+option.id());
             }
             var legacy=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));extra.forEach(legacy::remove);String text=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(legacy),java.nio.charset.StandardCharsets.US_ASCII);
             try{nova.profileFeatures().prepareImport(text);throw new IllegalStateException("Implicit ambience profile upgrade");}catch(IllegalArgumentException expected){}
-            if(extra.size()!=19 || nova.profileFeatures().prepareUpgrade(text).additions().size()!=19)throw new IllegalStateException("Ambience upgrade fields");
+            if(extra.size()!=39 || nova.profileFeatures().prepareUpgrade(text).additions().size()!=39)throw new IllegalStateException("Ambience upgrade fields");
+            var fogLegacy=new java.util.TreeMap<>(dev.unknownnova.core.profiles.ProfileCodec.decode(initial));
+            for(String key:List.of("fog-environment-range","fog-environment-near","fog-environment-far","fog-render-range","fog-render-near","fog-render-far","fog-sky-range","fog-sky-end","fog-cloud-range","fog-cloud-end","fog-final-color","fog-final-red","fog-final-green","fog-final-blue","fog-final-alpha","fog-background-color","fog-background-red","fog-background-green","fog-background-blue","fog-background-alpha"))fogLegacy.remove("setting.time-changer."+key);
+            String fogText=new String(dev.unknownnova.core.profiles.ProfileCodec.encode(fogLegacy),java.nio.charset.StandardCharsets.US_ASCII);
+            try{nova.profileFeatures().prepareImport(fogText);throw new IllegalStateException("Implicit fog upgrade");}catch(IllegalArgumentException expected){}
+            if(nova.profileFeatures().prepareUpgrade(fogText).additions().size()!=20)throw new IllegalStateException("Fog upgrade fields");
+            var vector=new org.joml.Vector4f(.1f,.2f,.3f,.4f);
+            if(TimeChangerModule.fogColor(vector)!=vector||TimeChangerModule.backgroundColor(vector)!=vector)throw new IllegalStateException("No-world fog delegation");
             modules.enable("time-changer");modules.tick();modules.disable("time-changer");if(nova.timeFeatures().cached())throw new IllegalStateException("No-world ambience cache leaked");
-            System.out.println("UNKNOWN_NOVA_AMBIENCE_SCREEN_PASS: all20 native controls at320x240, signed absolute bounds, reversible four clock/seven preset choices and RGB toggles/channels, explicit19-field upgrade; no world or physical/pixel proof");
+            System.out.println("UNKNOWN_NOVA_FOG_SCREEN_PASS: six default-off flags, bounded doubles/RGBA through all40 native controls, explicit20-field fog upgrade; no physical/GPU/world proof");
+            System.out.println("UNKNOWN_NOVA_AMBIENCE_SCREEN_PASS: all40 native controls at320x240, signed absolute bounds, reversible four clock/seven preset choices and RGB toggles/channels, explicit39-field upgrade; no world or physical/pixel proof");
         }finally{modules.disable("time-changer");client.gui.setScreen(workspace);nova.profileFeatures().apply(initial);}
     }
     private void testExpandedParityNoWorld(net.minecraft.client.Minecraft client){

@@ -14,7 +14,8 @@ class FreecamContinuation(unittest.TestCase):
         self.assertFalse(meta['all_three_clients_complete'])
         self.assertEqual(len(meta['six_feature_areas']), 6)
         self.assertEqual(len(meta['new_profile_fields']), 7)
-        for item in meta['reference_files'] + meta['implementation_files']:
+        current = json.loads((ROOT/meta['superseded_by']).read_text()) if meta.get('superseded_by') else meta
+        for item in meta['reference_files'] + current['implementation_files']:
             self.assertEqual(hashlib.sha256((ROOT/item['path']).read_bytes()).hexdigest(), item['sha256'], item['path'])
         runtime = (JAVA/'FreecamModule.java').read_text()
         profiles = (ROOT/'unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java').read_text()
@@ -27,15 +28,15 @@ class FreecamContinuation(unittest.TestCase):
             else:
                 self.assertRegex(runtime, r'Setting.flag\("'+name+r'",[^\n]*?false\)')
         additive = profiles.split('ADDITIVE_KEYS=Set.of(', 1)[1].split(');', 1)[0]
-        self.assertEqual(len(re.findall(r'"([^"]+)"', additive)), 379)
+        self.assertEqual(len(re.findall(r'"([^"]+)"', additive)), 399)
 
     def test_three_new_hooks_are_required_and_observe_without_cancelling_motion_or_packets(self):
         config = json.loads((ROOT/'unknown-nova/fabric/src/main/resources/nova-client.mixins.json').read_text())
-        self.assertEqual(len(config['client']), 38)
+        self.assertEqual(len(config['client']), 40)
         self.assertTrue(config['required'])
         self.assertEqual(config['injectors']['defaultRequire'], 1)
         verify = (ROOT/'unknown-nova/tools/verify-foundation.py').read_text()
-        self.assertIn('MAX_ENTRIES=381', verify)
+        self.assertIn('MAX_ENTRIES=384', verify)
         for name, method, phase in [('Fov','getFieldOfViewModifier','RETURN'),('Move','move','HEAD'),('Correction','handleMovePlayer','RETURN')]:
             hook = 'Freecam'+name+'Mixin'
             self.assertEqual(config['client'].count(hook), 1)

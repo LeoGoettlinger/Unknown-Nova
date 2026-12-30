@@ -35,4 +35,17 @@ public final class VisualClock {
         return (rgb >>> (16-component*8) & 255)/255f;
     }
 
+    /** Ordered finite range for render-time use. Independent saved endpoints are not rewritten.
+     * A binary-exact minimum span prevents fog shader division by zero at equal endpoints. */
+    public record FogRange(float start,float end) {public FogRange{if(!Float.isFinite(start)||!Float.isFinite(end)||start>=end)throw new IllegalArgumentException("Ordered finite fog span");}}
+    public static FogRange fogRange(double first,double second,double min,double max){
+        if(!Double.isFinite(first)||!Double.isFinite(second)||!Double.isFinite(min)||!Double.isFinite(max)||min< -16||max>4096||max-min<1d/1024||first<min||first>max||second<min||second>max)throw new IllegalArgumentException("Fog range bounds");
+        double start=Math.min(first,second),end=Math.max(first,second);
+        if(end-start<1d/1024){if(end-min>=1d/1024)start=end-1d/1024;else end=start+1d/1024;}
+        float lo=(float)start,hi=(float)end;
+        if(hi-lo<1f/1024){if(hi-min>=1d/1024)lo=hi-1f/1024;else hi=lo+1f/1024;}
+        return new FogRange(lo,hi);
+    }
+    public static float opacity(int alpha){if(alpha<0||alpha>255)throw new IllegalArgumentException("Alpha channel");return alpha/255f;}
+
 }

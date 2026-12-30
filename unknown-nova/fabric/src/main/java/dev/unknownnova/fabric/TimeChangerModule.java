@@ -36,11 +36,30 @@ public final class TimeChangerModule implements ClientModule {
         cloudRed=channel("cloud-red","Wolken Rot",102),cloudGreen=channel("cloud-green","Wolken Grün",0),cloudBlue=channel("cloud-blue","Wolken Blau",0),
         fogRed=channel("fog-red","Nebel Rot",65),fogGreen=channel("fog-green","Nebel Grün",30),fogBlue=channel("fog-blue","Nebel Blau",90),
         lightRed=channel("skylight-red","Himmelslicht Rot",255),lightGreen=channel("skylight-green","Himmelslicht Grün",255),lightBlue=channel("skylight-blue","Himmelslicht Blau",255);
+    private final Setting<Boolean> environmentFog=Setting.flag("fog-environment-range","Umgebungsnebel-Abstand ersetzen",false),
+        distanceFog=Setting.flag("fog-render-range","Sichtweitennebel-Abstand ersetzen",false),
+        skyFog=Setting.flag("fog-sky-range","Himmelsnebel-Ende ersetzen",false),
+        cloudFog=Setting.flag("fog-cloud-range","Wolkennebel-Ende ersetzen",false),
+        finalFog=Setting.flag("fog-final-color","Endgültige Nebelfarbe RGBA ersetzen",false),
+        backgroundFog=Setting.flag("fog-background-color","Hintergrundfarbe RGBA ersetzen",false);
+    private final Setting<Double> environmentNear=Setting.decimal("fog-environment-near","Umgebungsnebel Anfang",5,-16,2048),
+        environmentFar=Setting.decimal("fog-environment-far","Umgebungsnebel Ende",40,-16,2048),
+        distanceNear=Setting.decimal("fog-render-near","Sichtweitennebel Anfang",230,0,1024),
+        distanceFar=Setting.decimal("fog-render-far","Sichtweitennebel Ende",256,0,1024),
+        skyEnd=Setting.decimal("fog-sky-end","Himmelsnebel Ende",40,0,1024),
+        cloudEnd=Setting.decimal("fog-cloud-end","Wolkennebel Ende",40,0,4096);
+    private final Setting<Integer> finalRed=channel("fog-final-red","Endnebel Rot",0),finalGreen=channel("fog-final-green","Endnebel Grün",125),finalBlue=channel("fog-final-blue","Endnebel Blau",255),finalAlpha=channel("fog-final-alpha","Endnebel Alpha",201),
+        backgroundRed=channel("fog-background-red","Hintergrund Rot",0),backgroundGreen=channel("fog-background-green","Hintergrund Grün",125),backgroundBlue=channel("fog-background-blue","Hintergrund Blau",255),backgroundAlpha=channel("fog-background-alpha","Hintergrund Alpha",201);
+    private final long[] fogChanged=new long[6],fogDelegated=new long[6];
+    // Bounded scalar diagnostics only, never keep render buffers, fog objects or vectors.
+    private final float[] fogValues=new float[14];
+    long fogChanged(int part){return fogChanged[part];}long fogDelegated(int part){return fogDelegated[part];}
+    float[] fogValues(){return fogValues.clone();}
     private static Setting<Integer> channel(String id,String title,int value){return Setting.integer(id,title,value,0,255);}
     private static int rgb(Setting<Integer> red,Setting<Integer> green,Setting<Integer> blue){return dev.unknownnova.core.features.combined.VisualClock.rgb(red.value(),green.value(),blue.value());}
     private final ModuleDefinition definition=new ModuleDefinition("time-changer","Time Changer",
-        "Nur Kamera-Umgebung im dynamischen Overworld-Himmel: Zeitmodelle und optionale RGB-Farben. Keine Welt-/Serverzeit, Wetter oder GPU-Lightmap ersetzen.",Category.VISUAL,
-        List.of(time,clockMode,preset,absolute,skyColor,skyRed,skyGreen,skyBlue,cloudColor,cloudRed,cloudGreen,cloudBlue,fogColor,fogRed,fogGreen,fogBlue,skylightColor,lightRed,lightGreen,lightBlue));
+        "Nur Kamera-Umgebung im dynamischen Overworld-Himmel: Zeitmodelle und optionale RGB-Farben. Optionale Nebelabstände/RGBA; keine Welt-/Serverzeit, Wetter oder GPU-Lightmap ändern.",Category.VISUAL,
+        List.of(time,clockMode,preset,absolute,skyColor,skyRed,skyGreen,skyBlue,cloudColor,cloudRed,cloudGreen,cloudBlue,fogColor,fogRed,fogGreen,fogBlue,skylightColor,lightRed,lightGreen,lightBlue,environmentFog,environmentNear,environmentFar,distanceFog,distanceNear,distanceFar,skyFog,skyEnd,cloudFog,cloudEnd,finalFog,finalRed,finalGreen,finalBlue,finalAlpha,backgroundFog,backgroundRed,backgroundGreen,backgroundBlue,backgroundAlpha));
     private boolean enabled;
     private ClientLevel world;
     private EnvironmentAttributeSystem environment;
@@ -67,6 +86,45 @@ public final class TimeChangerModule implements ClientModule {
     int builds(){return builds;}
     long sampledTime(){return visualTime;}
     int samples(){return samples;}
+    private static TimeChangerModule fogOwner(){
+        var self=owner;if(self==null||!self.mc.isSameThread()||self.mc.level==null||self.mc.player==null||!self.mc.player.isAlive()||self.mc.player.isRemoved()||self.mc.getCameraEntity()!=self.mc.player)return null;
+        return self;
+    }
+    /** Final render data only, all dimensions. Vanilla gameplay lighting/effects remain authoritative. */
+    public static void fogData(net.minecraft.client.renderer.fog.FogData fog){
+        var self=fogOwner();if(self==null||fog==null)return;
+        if(self.enabled&&self.environmentFog.value()){
+            var range=dev.unknownnova.core.features.combined.VisualClock.fogRange(self.environmentNear.value(),self.environmentFar.value(),-16,2048);
+            fog.environmentalStart=range.start();fog.environmentalEnd=range.end();self.fogChanged[0]++;
+        }else self.fogDelegated[0]++;
+        if(self.enabled&&self.distanceFog.value()){
+            var range=dev.unknownnova.core.features.combined.VisualClock.fogRange(self.distanceNear.value(),self.distanceFar.value(),0,1024);
+            fog.renderDistanceStart=range.start();fog.renderDistanceEnd=range.end();self.fogChanged[1]++;
+        }else self.fogDelegated[1]++;
+        if(self.enabled&&self.skyFog.value()){fog.skyEnd=self.skyEnd.value().floatValue();self.fogChanged[2]++;}else self.fogDelegated[2]++;
+        if(self.enabled&&self.cloudFog.value()){fog.cloudEnd=self.cloudEnd.value().floatValue();self.fogChanged[3]++;}else self.fogDelegated[3]++;
+        self.fogValues[0]=fog.environmentalStart;self.fogValues[1]=fog.environmentalEnd;self.fogValues[2]=fog.renderDistanceStart;self.fogValues[3]=fog.renderDistanceEnd;self.fogValues[4]=fog.skyEnd;self.fogValues[5]=fog.cloudEnd;
+    }
+    /** Meteor's final fog-buffer color override. Never overwrite the caller's input vector. */
+    public static org.joml.Vector4f fogColor(org.joml.Vector4f original){
+        var self=fogOwner();if(self==null||original==null)return original;
+        org.joml.Vector4f result=original;
+        if(self.enabled&&self.finalFog.value()){
+            int rgb=rgb(self.finalRed,self.finalGreen,self.finalBlue);
+            result=new org.joml.Vector4f(dev.unknownnova.core.features.combined.VisualClock.channel(rgb,0),dev.unknownnova.core.features.combined.VisualClock.channel(rgb,1),dev.unknownnova.core.features.combined.VisualClock.channel(rgb,2),dev.unknownnova.core.features.combined.VisualClock.opacity(self.finalAlpha.value()));self.fogChanged[4]++;
+        }else self.fogDelegated[4]++;
+        self.fogValues[6]=result.x();self.fogValues[7]=result.y();self.fogValues[8]=result.z();self.fogValues[9]=result.w();return result;
+    }
+    /** LiquidBounce's independent background clear; alpha=0 delegates the exact original. */
+    public static org.joml.Vector4fc backgroundColor(org.joml.Vector4fc original){
+        var self=fogOwner();if(self==null||original==null)return original;
+        org.joml.Vector4fc result=original;
+        if(self.enabled&&self.backgroundFog.value()&&self.backgroundAlpha.value()!=0){
+            int rgb=rgb(self.backgroundRed,self.backgroundGreen,self.backgroundBlue);
+            result=new org.joml.Vector4f(dev.unknownnova.core.features.combined.VisualClock.channel(rgb,0),dev.unknownnova.core.features.combined.VisualClock.channel(rgb,1),dev.unknownnova.core.features.combined.VisualClock.channel(rgb,2),dev.unknownnova.core.features.combined.VisualClock.opacity(self.backgroundAlpha.value()));self.fogChanged[5]++;
+        }else self.fogDelegated[5]++;
+        self.fogValues[10]=result.x();self.fogValues[11]=result.y();self.fogValues[12]=result.z();self.fogValues[13]=result.w();return result;
+    }
     public interface Clock { void nova$clock(LongSupplier clock); }
     public static <V> V sample(EnvironmentAttributeProbe probe,Level level,Vec3 position,SpatialAttributeInterpolator biomes,EnvironmentAttribute<V> attribute){
         TimeChangerModule self=owner;

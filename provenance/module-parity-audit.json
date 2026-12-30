@@ -78,7 +78,7 @@
     {
       "id": "time-changer",
       "status": "partial-or-unreviewed-donor-parity",
-      "scope": "Selected six-area camera-only ambience expansion accepted at77a03d2/run52571091589 (affected JVM/both builds/native/world PASS;2199/2196 runtime world assertions): exact LB presets/NoChange, bounded signed Meteor absolute ticks, independent sky/cloud/base-fog/skylight RGB and alpha retention through existing camera environment hook. Legacy/default flags and dynamic Overworld-only/fixed dimension delegation retained. No world/server clock/weather/packet/gameplay light/GPU lightmap writes. No weather/dimension palettes/full fog/lightmap parity. provenance/time-ambience-expansion.json",
+      "scope": "Selected six-area camera-only ambience expansion accepted at77a03d2/run52571091589 (affected JVM/both builds/native/world PASS;2199/2196 runtime world assertions): exact LB presets/NoChange, bounded signed Meteor absolute ticks, independent sky/cloud/base-fog/skylight RGB and alpha retention through existing camera environment hook. Legacy/default flags and dynamic Overworld-only/fixed dimension delegation retained. No world/server clock/weather/packet/gameplay light/GPU lightmap writes. No weather/dimension palettes/full fog/lightmap parity. provenance/time-ambience-expansion.json Final-fog continuation implemented: independent environmental/render ranges, sky/cloud ends, final fog RGBA and independent background RGBA. Six default-off flags/20new fields/40controls; local Environment1,435,803/Profile4,972 checks pass, dual-target game validation pending. See provenance/ambience-fog.json. Not full ambience/donor parity.",
       "all_three_clients_complete": false
     },
     {

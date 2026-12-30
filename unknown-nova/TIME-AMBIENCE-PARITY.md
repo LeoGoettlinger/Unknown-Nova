@@ -2,6 +2,9 @@
 > Scope/counts and “current” headings below belong to their recorded revisions;
 > they are not proof of current publication, complete donor parity or signing.
 
+> Development follow-up: [six final fog/background controls](AMBIENCE-FOG.md).
+> New game validation pending; counts/evidence below are historical.
+
 # Time Changer — selected six-area camera ambience expansion
 
 **Status: selected six-area scope accepted at `77a03d2`; full donor parity incomplete.**

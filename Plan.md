@@ -24,7 +24,19 @@ all-module-parity certification. Stable publishing remains blocked. Source,
 notices and checksums accompany every release. Historical records below do not
 override this verified release result or its limits.
 
-## Current development: six Freecam camera/input additions
+## Current development: six final-fog/background additions
+
+Continue existing time-changer/Ambience: independent environmental and render
+fog ranges, sky/cloud fog ends, final fog RGBA and background-clear RGBA. All six
+flags default off;20new profile fields/40controls.54IDs/36HUD/399additive/
+40required mixins/cap384. No world/weather/effect/Options/gameplay writes.
+[Scope and honest evidence](unknown-nova/AMBIENCE-FOG.md). Affected local
+Environment1,435,803/Profile4,972 +276source/28distribution-tool checks pass;
+required dual-target production/native/world validation pending. Six substantive
+features before combined testing; only affected/transitive paths, no skipped-job
+success claims. Published beta assets immutable, no new release requested.
+
+## Previous accepted batch: six Freecam camera/input additions
 
 Continue actual module donor feature unions, six substantive features before
 combined testing. Existing Freecam gains retained entry sneak, static movement

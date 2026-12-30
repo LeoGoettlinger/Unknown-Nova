@@ -9,6 +9,8 @@
     "VisualEnvironmentAccessor",
     "VisualTimelineMixin",
     "VisualTimeProbeMixin",
+    "AmbienceFogMixin",
+    "AmbienceBackgroundMixin",
     "CameraComfortMixin",
     "FreecamCameraMixin",
     "FreecamFovMixin",

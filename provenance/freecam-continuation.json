@@ -390,5 +390,6 @@
         }
       }
     }
-  }
+  },
+  "superseded_by": "provenance/ambience-fog.json"
 }

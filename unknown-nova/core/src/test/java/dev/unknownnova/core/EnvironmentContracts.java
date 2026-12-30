@@ -153,7 +153,22 @@ public final class EnvironmentContracts {
         watch.sample(java.util.List.of());var world=watch.prepareHistoryClear();var removal=watch.prepareRemoval("Alice");watch.clear();check(!world.current() && !watch.clearHistory(world) && !removal.current() && !watch.remove(removal));
         watch.add("Thread");var threadPlan=watch.prepareRemoval("Thread");var rejected=new AtomicBoolean();var worker=new Thread(()->{try{watch.remove(threadPlan);}catch(IllegalStateException expected){rejected.set(true);}});worker.start();worker.join();check(rejected.get() && threadPlan.current());
     }
-    public static void main(String[] args)throws Exception{
+    private static void fogRanges(){
+        for(double min:new double[]{-16,0})for(double max:new double[]{1024,2048,4096}){
+            double[] endpoints={min,min+1d/4096,min+1d/1024,5,40,230,256,max-1d/4096,max};
+            for(double a:endpoints)for(double b:endpoints){
+                var range=VisualClock.fogRange(a,b,min,max);check(range.equals(VisualClock.fogRange(b,a,min,max)));
+                check(range.start()>=min&&range.end()<=max&&range.end()>range.start());
+                check(Float.isFinite(range.start())&&Float.isFinite(range.end())&&range.end()-range.start()>=1f/1024);
+                if(Math.abs(a-b)>=1d/1024){check(range.start()==(float)Math.min(a,b));check(range.end()==(float)Math.max(a,b));}
+            }
+        }
+        for(int alpha=0;alpha<=255;alpha++){check(VisualClock.opacity(alpha)==alpha/255f);check(VisualClock.opacity(alpha)>=0&&VisualClock.opacity(alpha)<=1);}
+        for(double bad:new double[]{Double.NaN,Double.POSITIVE_INFINITY,Double.NEGATIVE_INFINITY,-17,4097}){invalid(()->VisualClock.fogRange(bad,0,-16,4096));invalid(()->VisualClock.fogRange(0,bad,-16,4096));}
+        invalid(()->VisualClock.fogRange(0,0,1,0));invalid(()->VisualClock.fogRange(0,0,0,0));invalid(()->VisualClock.fogRange(0,0,0,1d/4096));invalid(()->VisualClock.fogRange(0,0,Double.NaN,1));invalid(()->VisualClock.fogRange(0,0,0,Double.POSITIVE_INFINITY));
+        invalid(()->new VisualClock.FogRange(Float.NaN,1));invalid(()->new VisualClock.FogRange(1,1));invalid(()->new VisualClock.FogRange(2,1));invalid(()->VisualClock.opacity(-1));invalid(()->VisualClock.opacity(256));
+    }
+    public static void main(String[] args)throws Exception{fogRanges();
         watchExchange();watchManagement();
         observations();
         var survey=new LightSurvey();check(survey.result()==null && !survey.collecting());check(survey.step((x,y,z)->{throw new AssertionError("Unexpected read");})==0);

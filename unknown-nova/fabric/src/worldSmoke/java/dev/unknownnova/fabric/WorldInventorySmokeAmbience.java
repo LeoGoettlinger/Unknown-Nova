@@ -30,6 +30,44 @@ final class WorldInventorySmokeAmbience {
     }
     private void serverTime(int tick){world.getServer().runCommand("time set "+tick);context.waitFor(client->client.level.getDefaultClockTime()==tick);context.waitTicks(2);}
     private void waitTime(long ticks){context.waitFor(client->nova.timeFeatures().cached() && nova.timeFeatures().sampledTime()==ticks);}
+    private static final List<String> FOG_FLAGS=List.of("fog-environment-range","fog-render-range","fog-sky-range","fog-cloud-range","fog-final-color","fog-background-color");
+    private static boolean near(float actual,float expected){return Math.abs(actual-expected)<1e-5f;}
+    private void fogExpected(int part,float[] values){
+        int[] starts={0,2,4,5,6,10};int start=starts[part];
+        float[][] expected={{-8,96},{64,192},{128},{512},{17/255f,83/255f,211/255f,117/255f},{211/255f,17/255f,83/255f,173/255f}};
+        for(int i=0;i<expected[part].length;i++)check.accept(near(values[start+i],expected[part][i]),"actual final fog consumer has selected value part="+part+" component="+i+" actual="+values[start+i]);
+    }
+    private void fogContinuation(){
+        var module=nova.timeFeatures();
+        var options=context.computeOnClient(client->List.of(client.options.fov().get(),client.options.bobView().get(),client.options.renderDistance().get(),client.options.screenEffectScale().get()));
+        String clipboard=context.computeOnClient(client->client.keyboardHandler.getClipboard());
+        // All six mandatory ordinary consumers must first delegate before any opt-in.
+        for(int part=0;part<6;part++){final int p=part;long before=context.computeOnClient(client->module.fogDelegated(p));context.waitFor(client->module.fogDelegated(p)>before);}
+        float[] vanilla=context.computeOnClient(client->module.fogValues());
+        set("fog-environment-near",-8d);set("fog-environment-far",96d);set("fog-render-near",64d);set("fog-render-far",192d);set("fog-sky-end",128d);set("fog-cloud-end",512d);
+        for(String kind:List.of("fog-final","fog-background")){set(kind+"-red",kind.equals("fog-final")?17:211);set(kind+"-green",kind.equals("fog-final")?83:17);set(kind+"-blue",kind.equals("fog-final")?211:83);set(kind+"-alpha",kind.equals("fog-final")?117:173);}
+        for(int part=0;part<6;part++){
+            final int p=part;long[] changed=context.computeOnClient(client->{long[] copy=new long[6];for(int n=0;n<6;n++)copy[n]=module.fogChanged(n);return copy;});
+            set(FOG_FLAGS.get(p),true);context.waitFor(client->module.fogChanged(p)>changed[p]);
+            context.runOnClient(client->{fogExpected(p,module.fogValues());for(int n=0;n<6;n++)if(n!=p)check.accept(module.fogChanged(n)==changed[n],"independent fog flag does not activate peer "+n);});
+            set(FOG_FLAGS.get(p),false);long delegated=context.computeOnClient(client->module.fogDelegated(p));context.waitFor(client->module.fogDelegated(p)>delegated);
+            context.runOnClient(client->{var restored=module.fogValues();for(int i=0;i<restored.length;i++)check.accept(near(restored[i],vanilla[i]),"toggle off delegates final Vanilla fog/background component "+i);});
+        }
+        // Endpoints are ordered at render time; persisted user values remain exactly as entered.
+        set("fog-environment-near",96d);set("fog-environment-far",-8d);set("fog-environment-range",true);context.waitTicks(3);context.runOnClient(client->fogExpected(0,module.fogValues()));
+        set("fog-environment-near",-16d);set("fog-environment-far",-16d);context.waitTicks(3);context.runOnClient(client->{var v=module.fogValues();check.accept(v[0]==-16&&v[1]==-16+1f/1024,"equal minimum range retains ordered finite shader span");});
+        set("fog-environment-near",-8d);set("fog-environment-far",96d);set("fog-render-near",1024d);set("fog-render-far",1024d);set("fog-render-range",true);context.waitTicks(3);
+        context.runOnClient(client->{var v=module.fogValues();check.accept(v[2]==1024-1f/1024&&v[3]==1024,"equal maximum range remains bounded and nonzero");});set("fog-render-near",64d);set("fog-render-far",192d);
+        // Background alpha0 means exact delegation, whereas final fog alpha0 is an actual override.
+        set("fog-background-alpha",0);set("fog-background-color",true);long delegated=context.computeOnClient(client->module.fogDelegated(5));context.waitFor(client->module.fogDelegated(5)>delegated);
+        context.runOnClient(client->{var v=module.fogValues();for(int n=10;n<14;n++)check.accept(near(v[n],vanilla[n]),"transparent background delegates original RGBA "+n);});
+        set("fog-final-alpha",0);set("fog-final-color",true);long color=context.computeOnClient(client->module.fogChanged(4));context.waitFor(client->module.fogChanged(4)>color);context.runOnClient(client->check.accept(module.fogValues()[9]==0,"final fog alpha0 is preserved, not silently delegated"));
+        set("fog-final-alpha",117);set("fog-background-alpha",173);for(String flag:FOG_FLAGS)set(flag,true);context.waitTicks(4);
+        context.runOnClient(client->{for(int part=0;part<6;part++)fogExpected(part,module.fogValues());check.accept(options.equals(List.of(client.options.fov().get(),client.options.bobView().get(),client.options.renderDistance().get(),client.options.screenEffectScale().get()))&&clipboard.equals(client.keyboardHandler.getClipboard()),"all fog controls preserve saved options/render distance and clipboard");nova.registry().disable("time-changer");});
+        long[] stopped=context.computeOnClient(client->{long[] values=new long[6];for(int n=0;n<6;n++)values[n]=module.fogChanged(n);return values;});context.waitTicks(4);
+        context.runOnClient(client->{for(int n=0;n<6;n++)check.accept(module.fogChanged(n)==stopped[n],"disabled module delegates fog even while flag remains set "+n);var values=module.fogValues();for(int i=0;i<values.length;i++)check.accept(near(values[i],vanilla[i]),"disable restores Vanilla fog/background component "+i);});
+        System.out.println("UNKNOWN_NOVA_FOG_WORLD_PASS: six independent real final fog/background consumers; environmental/render ranges incl reversed/equal bounds, sky/cloud ends, final fog RGBA incl zero alpha and independent clear RGBA incl zero-alpha delegation, peer/toggle/disable/option isolation; ordinary render callbacks, not direct successful bridges, physical mouse, GPU pixels, shader mods or external server acceptance");
+    }
     void run(){
         byte[] profile=context.computeOnClient(client->nova.profileFeatures().snapshot());
         long original=world.getServer().computeOnServer(server->server.overworld().getDefaultClockTime());
@@ -77,6 +115,7 @@ final class WorldInventorySmokeAmbience {
             context.runOnClient(client->{check.accept(TimeChangerModule.sample(null,client.level,client.player.getEyePosition(),null,EnvironmentAttributes.SKY_COLOR)==null,"non-camera probe rejected even with live module");check.accept(client.level.getDefaultClockTime()==18000,"all six areas preserve received client clock");});
             world.getServer().runOnServer(server->{check.accept(server.overworld().getDefaultClockTime()==18000,"authoritative server clock retains latest fixture value after all visual overrides");check.accept(server.overworld().getGameTime()>game,"simulation continues advancing under camera overrides");check.accept(!server.overworld().isRaining() && !server.overworld().isThundering(),"camera-only features never change authoritative weather");});
             check.accept(context.computeOnClient(client->nova.inventoryFeatures().attempts())==clicks,"visual batch produces no inventory actions");
+            fogContinuation();
             context.runOnClient(client->{nova.registry().disable("time-changer");check.accept(!module.cached(),"disable drops all ambience world/timeline cache");});before=context.computeOnClient(client->module.samples());context.waitTicks(3);check.accept(context.computeOnClient(client->module.samples())==before,"disabled ambience normal rendering delegates without active samples");
             System.out.println("UNKNOWN_NOVA_AMBIENCE_WORLD_PASS: six selected camera-only areas; exact six presets/NoChange, signed absolute clocks/ABA cache, actual normal-render sky/cloud/base-fog/skylight RGB with immutable Vanilla values and alpha/toggle isolation, client/server time/weather and inventory isolation, cleanup; no GPU pixel/full fog/lightmap/weather/dimension palette or external-server/physical proof");
         }finally{
