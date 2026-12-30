@@ -1,3 +1,6 @@
+> **Current beta guidance:** [0.2.0-beta.1 release, installation and limits](../BETA-RELEASE.md).
+> Development changes below do not replace immutable published beta binaries.
+
 # Ambience: six final fog/background controls
 
 **Implemented; local core/source checks pass. Dual-target game validation pending.**

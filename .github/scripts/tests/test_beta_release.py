@@ -190,7 +190,7 @@ class BetaContracts(unittest.TestCase):
                     jar.writestr('nova-client.mixins.json', json.dumps(config))
                     jar.writestr('fabric.mod.json', json.dumps({'id': 'unknown-nova', 'version': version+'+mc'+target,
                         'environment': 'client', 'license': ['AGPL-3.0-only', 'GPL-3.0-only', 'GPL-3.0-or-later', 'MIT'],
-                        'depends': {'minecraft': '='+target}, 'entrypoints': {'client': ['dev.unknownnova.fabric.NovaClient']},
+                        'depends': {'minecraft': '='+target, 'fabric-api': '='+builder.TARGETS[target][1]}, 'entrypoints': {'client': ['dev.unknownnova.fabric.NovaClient']},
                         'mixins': ['nova-client.mixins.json'], 'custom': {'novaFoundation': 1, 'novaTarget': target, 'portedModules': 54}}))
                     for name in builder.client_verifier().REQUIRED_FILES: jar.writestr(name, b'fixture-not-bytecode')
                 with patch.object(builder, 'get', side_effect=fetch):

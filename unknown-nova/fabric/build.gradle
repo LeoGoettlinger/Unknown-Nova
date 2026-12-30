@@ -2,7 +2,11 @@ plugins { id 'net.fabricmc.fabric-loom' }
 def target = providers.gradleProperty('novaTarget').getOrElse('26.2')
 if (!(target in ['26.2', '26.3'])) throw new GradleException('novaTarget must be 26.2 or 26.3')
 def loader = target == '26.2' ? '0.19.3' : '0.20.1'
-def api = target == '26.2' ? '0.155.2+26.2' : '0.169.0+26.3'
+def defaultApi = target == '26.2' ? '0.155.2+26.2' : '0.170.0+26.3'
+def supportedApis = target == '26.2' ? ['0.155.2+26.2'] : ['0.169.0+26.3','0.170.0+26.3']
+def api = providers.gradleProperty('novaFabricApi').getOrElse(defaultApi)
+if (!supportedApis.contains(api)) throw new GradleException('Unsupported Fabric API for exact Minecraft target')
+def apiCompatibility = target == '26.2' ? "=${api}" : '>=0.169.0 <=0.170.0'
 version = "${rootProject.version}+mc${target}"
 base { archivesName = 'unknown-nova' }
 layout.buildDirectory = layout.projectDirectory.dir("build/${target}")
@@ -17,8 +21,8 @@ dependencies {
 java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 25 }
 processResources {
-    inputs.properties(version: project.version, target: target, loader: loader, api: api)
-    filesMatching('fabric.mod.json') { expand(version: project.version, target: target, loader: loader, api: api) }
+    inputs.properties(version: project.version, target: target, loader: loader, api: api, apiCompatibility: apiCompatibility)
+    filesMatching('fabric.mod.json') { expand(version: project.version, target: target, loader: loader, api: api, apiCompatibility: apiCompatibility) }
 }
 tasks.named('jar') {
     dependsOn project(':core').tasks.named('classes')
@@ -116,3 +120,20 @@ tasks.register('launcherProbeJar', Jar) {
     from(launcherTestModules) { into 'META-INF/jars' }
     from(rootProject.file('LICENSE'))
 }
+
+// Bounded ABI diagnostics for mandatory fog/background adapters. The actual mixins
+// still fail closed. Print invocation descriptors, not entire third-party classes.
+tasks.register('describeFogAdapterCalls') {
+    dependsOn tasks.named('compileJava')
+    doLast {
+        def home = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }.get().metadata.installationPath
+        def tool = home.file('bin/javap').asFile.absolutePath
+        def text = providers.exec {
+            commandLine tool, '-p', '-c', '-classpath', sourceSets.main.compileClasspath.asPath, 'net.minecraft.client.renderer.LevelRenderer'
+        }.standardOutput.asText.get()
+        def lines = text.readLines().findAll { it.toLowerCase(java.util.Locale.ROOT).contains('clear') && it.contains('invoke') }.take(32)
+        println 'NOVA_FOG_ADAPTER_CALLS target=' + target + ' api=' + api
+        lines.each { println it.trim() }
+    }
+}
+tasks.named('check') { dependsOn tasks.named('describeFogAdapterCalls') }

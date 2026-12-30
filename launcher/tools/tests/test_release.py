@@ -38,8 +38,9 @@ def java_reply(url):
     raise AssertionError('Unexpected Java catalog request: '+url)
 
 
-def write_client(jar,target):
-    jar.writestr('fabric.mod.json',json.dumps({'id':'unknown-nova','environment':'client','license':['AGPL-3.0-only','GPL-3.0-only','GPL-3.0-or-later','MIT'],'depends':{'minecraft':'='+target},'custom':{'novaFoundation':1,'novaTarget':target,'portedModules':54},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'mixins':['nova-client.mixins.json']}))
+def write_client(jar,target,api_requirement=None):
+    if api_requirement is None:api_requirement="="+release.TARGETS[target][1]
+    jar.writestr('fabric.mod.json',json.dumps({'id':'unknown-nova','environment':'client','license':['AGPL-3.0-only','GPL-3.0-only','GPL-3.0-or-later','MIT'],'depends':{'minecraft':'='+target,'fabric-api':api_requirement},'custom':{'novaFoundation':1,'novaTarget':target,'portedModules':54},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'mixins':['nova-client.mixins.json']}))
     config=json.loads((FILE.parents[2]/'unknown-nova/fabric/src/main/resources/nova-client.mixins.json').read_text())
     jar.writestr('nova-client.mixins.json',json.dumps(config))
     for name in release.client_verifier().REQUIRED_FILES:jar.writestr(name,b'fixture-not-real-bytecode')
@@ -120,13 +121,27 @@ class TwoTargetBuilderChecks(unittest.TestCase):
                     with self.assertRaises(ValueError):release.build(client,root/('smoke-'+target),'0.2.0-test',1,target)
             with self.assertRaises(ValueError):release.build(root/'missing',root/'unsupported','0.2.0',1,'26.4')
 
+    def test_client_api_mismatch_is_rejected_before_network_or_output(self):
+        for requirement in ['=0.169.0+26.3','*','>=0.169.0','=0.155.2+26.2']:
+            with tempfile.TemporaryDirectory() as d:
+                root=Path(d);client=root/'client.jar'
+                with zipfile.ZipFile(client,'w') as jar:write_client(jar,'26.3',requirement)
+                with patch.object(release,'get',side_effect=AssertionError('No network before API validation')):
+                    with self.assertRaisesRegex(ValueError,'Fabric API requirement'):release.build(client,root/'out','0.2.0-test',1,'26.3')
+                self.assertFalse((root/'out').exists())
+        for target in release.TARGETS:
+            release.validate_client_api({'depends':{'fabric-api':'='+release.TARGETS[target][1]}},target)
+            for bad in [None,[],{},'*','>=0.169.0']:
+                with self.assertRaises(ValueError):release.validate_client_api({'depends':{'fabric-api':bad}},target)
+        release.validate_client_api({'depends':{'fabric-api':'>=0.169.0 <=0.170.0'}},'26.3')
+
     def test_26_3_descriptor_exact_loader_api_and_parent(self):
         import hashlib
         parent=json.dumps({'id':'26.3','mainClass':'net.minecraft.client.main.Main'}).encode();requests=[]
         def fetch(url, **kwargs):
             requests.append(url)
             if '/fabric-api/' in url:
-                self.assertIn('0.169.0+26.3',url);return b'api-26.3'
+                self.assertIn('0.170.0+26.3',url);return b'api-26.3'
             if url.endswith('/profile/json'):
                 self.assertIn('/26.3/0.20.1/',url)
                 return json.dumps({'id':'fabric-loader-0.20.1-26.3','inheritsFrom':'26.3','mainClass':'net.fabricmc.loader.impl.launch.knot.KnotClient','libraries':[{'name':'net.fabricmc:fabric-loader:0.20.1','url':'https://maven.fabricmc.net/'}]}).encode()

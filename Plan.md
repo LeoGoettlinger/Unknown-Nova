@@ -24,6 +24,14 @@ all-module-parity certification. Stable publishing remains blocked. Source,
 notices and checksums accompany every release. Historical records below do not
 override this verified release result or its limits.
 
+## User-reported Fabric API mismatch
+
+Published beta26.3 requires exact API0.169.0+26.3; screenshot has0.170.0+26.3
+and duplicate aggregate jars. [Safe current-beta remedy and source fix](FABRIC-API-COMPATIBILITY.md).
+Development26.3 now builds/manages170 with bounded169..170 metadata, exactMC26.3
+retained.26.2 unchanged. Both169/170 real native/world probes required before
+compatibility acceptance. No existing release artifact edited or new release made.
+
 ## Current development: six final-fog/background additions
 
 Continue existing time-changer/Ambience: independent environmental and render

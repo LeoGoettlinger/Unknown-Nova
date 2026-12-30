@@ -20,7 +20,7 @@ import zipfile
 REPO = 'LeoGoettlinger/Unknown-Nova'
 FILES = ('unknown-nova.jar', 'fabric-api.jar', 'fabric-profile.json', 'minecraft-profile.json')
 MAX = 128 * 1024 * 1024
-TARGETS = {'26.2': ('0.19.3','0.155.2+26.2'), '26.3': ('0.20.1','0.169.0+26.3')}
+TARGETS = {'26.2': ('0.19.3','0.155.2+26.2'), '26.3': ('0.20.1','0.170.0+26.3')}
 
 _spec = importlib.util.spec_from_file_location('nova_temurin_catalog', Path(__file__).with_name('temurin_catalog.py'))
 temurin = importlib.util.module_from_spec(_spec)
@@ -148,6 +148,19 @@ def publish(stage, out):
         raise
 
 
+def validate_client_api(metadata, target):
+    """Fail before network/staging rather than bundle an API rejected by this client.
+    Explicit supported predicates only; not a permissive reimplementation of Fabric SemVer.
+    """
+    api = TARGETS[target][1]
+    requirement = metadata.get('depends', {}).get('fabric-api')
+    accepted = {'=' + api}
+    if target == '26.3':
+        accepted.add('>=0.169.0 <=0.170.0')
+    if not isinstance(requirement, str) or requirement not in accepted:
+        raise ValueError('Client Fabric API requirement is incompatible with the pinned managed API ' + api)
+
+
 def build(client, out, version, sequence, target="26.2", *, java_release=None, java_lock=None):
     client, out = Path(client), Path(out)
     if target not in TARGETS:
@@ -161,7 +174,8 @@ def build(client, out, version, sequence, target="26.2", *, java_release=None, j
     if os.path.lexists(out):
         raise ValueError('Output directory must not exist (never overwrite another release)')
     # No upstream request before the same current client/package/license/mixin/test-code boundary.
-    client_verifier().verify(client, target)
+    metadata = client_verifier().verify(client, target)
+    validate_client_api(metadata, target)
     lock = None
     if java_lock is not None:
         java_lock = Path(java_lock)

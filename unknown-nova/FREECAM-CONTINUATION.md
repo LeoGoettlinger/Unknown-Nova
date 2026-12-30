@@ -1,3 +1,6 @@
+> **Current beta guidance:** [0.2.0-beta.1 release, installation and limits](../BETA-RELEASE.md).
+> Development changes below do not replace immutable published beta binaries.
+
 # Freecam: six camera/input donor additions
 
 **Selected six-area scope accepted at `01cb5d9`; full donor parity incomplete.**

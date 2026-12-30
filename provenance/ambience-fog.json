@@ -62,11 +62,11 @@
   "implementation_files": [
     {
       "path": ".github/workflows/build.yml",
-      "sha256": "c6fd3021187fa15f4b2e3f204bafe7a8903689731ba2be9a59b888a3fd6de025"
+      "sha256": "34d64633495cc9c0a5d1da3dc21f0f333c4f9fc2999a460dc9bd1adee8425300"
     },
     {
       "path": "launcher/tools/build-release.py",
-      "sha256": "2d3f5cb8e4e59892c296b40273e8b5af83b0e43fe860712cf50e1abdd28c4252"
+      "sha256": "9acbe20c9461af9aac8de3290563a61ab978d63188973bb9c5c546b6c77ce18f"
     },
     {
       "path": "unknown-nova/NOTICE_clients",
@@ -131,6 +131,10 @@
     {
       "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/VisualContracts.java",
       "sha256": "b1f0764ea0632265d2de8134e7a35fc48aeff2be685af3aa0e15a5f04ee3f0dc"
+    },
+    {
+      "path": "unknown-nova/fabric/build.gradle",
+      "sha256": "6c095f6de6761805d1fca2d039937669cfc4b9999348e72291ad2f9debec7477"
     },
     {
       "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/FreecamModule.java",
@@ -253,6 +257,10 @@
       "sha256": "bdce714c26e1f591ecd413cdc463d01689b1d067ef1b01f90f6eb06cade6a3a3"
     },
     {
+      "path": "unknown-nova/fabric/src/main/resources/fabric.mod.json",
+      "sha256": "b50ca0e464b5e23bdd07d3135f981ab9026e1cdb234bc6ab87ef49342f63835d"
+    },
+    {
       "path": "unknown-nova/fabric/src/main/resources/nova-client.mixins.json",
       "sha256": "06ef09ad89dc84724bb9ec00e16e86c0722bcb3ab0d8e2653df31a71d9e92a28"
     },
@@ -338,6 +346,15 @@
       "run": 52839927762,
       "commit": "9b113829d069d44d3a8fcc566d9c40818affa1c1",
       "result": "Not accepted whole run. Core/source/both builds/distributions pass;26.2 startup rejected compiler-dependent background lambda$render$0 selector. Select the same exact full clear-invocation descriptor across LevelRenderer methods instead; require=1/allow=1 enforces exactly one actual callsite, not optional matching. Final runtime results pending."
+    },
+    "api_fix": {
+      "scope": "User screenshot: old beta exact169 API dependency rejected170, duplicate aggregate jars reported. Development26.3 default/managed API170, bounded169..170 metadata;26.2 unchanged. Additional actual169 startup/world compatibility probes. Published beta immutable; use one169 jar for old beta.",
+      "validation": "280 source/integrity,166 launcher-tool and81 workflow-policy local tests PASS after adding metadata/packager mismatch preflight cases. Hosted dual-boundary and target renderer ABI checks pending. Legacy missing beta navigation headers on new docs fixed, no policy test relaxed."
+    },
+    "background_retry": {
+      "run": 52840793236,
+      "commit": "2d45ef338140491bf1d53210a25d7961c4d32472",
+      "result": "26.2 still rejects background invocation target. Do not claim fixed. Add bounded javap invocation diagnostics to actual target builds before selecting a target-specific adapter. Both required hooks remain fail-closed."
     }
   }
 }
