@@ -62,3 +62,16 @@ real-account, physical input, hardware GPU/pixel, macOS game, external-server,
 full-module migration and owner signing acceptance remain documented limitations.
 GitHub's three-release publication is not atomic; partial publication after a
 later API failure must be reported honestly and cannot be silently overwritten.
+
+## Execution status
+
+Read-only preflight against GitHub passed: synchronized `0.2.0-beta.1` version,
+clean committed source and no conflicting beta releases/tags. Dispatching the
+beta workflow through the Arena GitHub connection returned **HTTP403: Resource
+not accessible by integration**. No beta was published and no gate was bypassed.
+The owner must reconnect GitHub with workflow-dispatch permission, or manually
+run **Publish verified Nova beta** on `arena/3456389a-unknown-nova` with
+`publish=true`. The initial automatic push client/launcher runs52742092034 and
+52742092125 were still in progress at this status update; they are not release
+publication evidence. Follow-up policy-only run52742209001 passed its impact/
+workflow tests with product jobs skipped, not newly accepted.
