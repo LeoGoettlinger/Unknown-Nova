@@ -134,7 +134,7 @@
     },
     {
       "path": "unknown-nova/fabric/build.gradle",
-      "sha256": "6c095f6de6761805d1fca2d039937669cfc4b9999348e72291ad2f9debec7477"
+      "sha256": "4df023c9759fbd91d261d7604c1031b8d651ca03c30eb3dbd2890dc2371ff328"
     },
     {
       "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/FreecamModule.java",
@@ -355,6 +355,11 @@
       "run": 52840793236,
       "commit": "2d45ef338140491bf1d53210a25d7961c4d32472",
       "result": "26.2 still rejects background invocation target. Do not claim fixed. Add bounded javap invocation diagnostics to actual target builds before selecting a target-specific adapter. Both required hooks remain fail-closed."
+    },
+    "api_build_ci": {
+      "run": 52842222619,
+      "commit": "964c8189bfce0cd4e5163754857aa74691e37a2d",
+      "result": "Source/core, both API-pinned builds and distribution probes passed. Actual26.2 javap shows Blaze3D CommandEncoder/GpuTexture owners with two clear calls;26.3 uses RenderPearl owners with one. Need containing-method diagnostics to select only26.2 world-background pass; do not apply new color to both without review. New170 runtime/native and169 compatibility probes pending."
     }
   }
 }
