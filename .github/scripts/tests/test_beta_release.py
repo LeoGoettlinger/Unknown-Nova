@@ -95,6 +95,7 @@ class BetaContracts(unittest.TestCase):
         self.assertNotIn('if', jobs['client-packages'])
         self.assertEqual(jobs['client-packages']['strategy']['matrix']['target'], ['26.2', '26.3'])
         self.assertEqual(jobs['launcher-packages']['env']['NOVA_RELEASE_CHANNEL'], 'preview')
+        self.assertEqual(set(jobs['launcher-packages']['needs']), {'preflight', 'launcher-acceptance'})
         platforms = jobs['launcher-packages']['strategy']['matrix']['include']
         self.assertEqual({p['platform'] for p in platforms}, set(beta.PLATFORMS))
         self.assertEqual(next(p for p in platforms if p['platform'] == 'macos-aarch64')['os'], 'macos-15-intel')

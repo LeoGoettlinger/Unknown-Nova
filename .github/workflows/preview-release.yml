@@ -46,7 +46,9 @@ jobs:
       # Production ARM64 output is cross-built and independently DMG-checked.
       macos_runner: macos-15-intel
   launcher-packages:
-    needs: preflight
+    # Do not queue three macOS jobs at once: the native acceptance suite must
+    # finish before the two production Mac packages compete for hosted slots.
+    needs: [preflight, launcher-acceptance]
     strategy:
       fail-fast: false
       matrix:

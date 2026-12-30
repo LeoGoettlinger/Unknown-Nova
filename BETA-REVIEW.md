@@ -182,3 +182,12 @@ actual read-only mounted DMG. No check depends on a disposable intermediate
 The mounted-image regression fixture deliberately has no intermediate app tree.
 That run also cancelled native ARM macOS acceptance for runner capacity, now
 addressed by the explicitly documented full Intel-macOS suite in the next scope.
+
+
+Production installer packaging is now sequenced after the full native launcher
+acceptance call. This prevents a third macOS job waiting behind two long-running
+Mac package builds until GitHub cancels its hosted-runner allocation. The
+complete native three-OS suite must succeed first, then both Mac production
+packages can use the available hosted slots. All product/packaging/source/remote
+gates remain; no cancelled queue allocation counts as success. Ordinary pushes
+still use affected-path selection; explicit beta requests use the release gates.

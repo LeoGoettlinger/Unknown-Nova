@@ -61,7 +61,9 @@ Pinned third-party `upstream/` Markdown is reference material and is not rewritt
 4. Full client acceptance covers the source/JAR boundaries, JVM contracts, both
    native screen/world paths, distribution installer probes and both actual
    Linux launcher→world/update/isolated restart paths. Full launcher acceptance
-   covers the existing three-OS native/UI/installer suite. Fresh release checks
+   covers the existing three-OS native/UI/installer suite. Production installer
+   packaging waits for that native suite to finish, avoiding three simultaneous
+   Mac jobs exhausting hosted slots. Fresh release checks
    are deliberate: ordinary development pushes still use affected-path selection.
 5. The pipeline assembles the exact production JARs from its own accepted client
    jobs, checks their embedded beta versions and targets, pins schema-2 manifests
