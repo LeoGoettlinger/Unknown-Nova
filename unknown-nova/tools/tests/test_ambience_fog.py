@@ -41,7 +41,7 @@ class AmbienceFog(unittest.TestCase):
         self.assertIn('method="updateBuffer(Ljava/nio/ByteBuffer;ILorg/joml/Vector4f;FFFFFF)V"',fog)
         self.assertIn('argsOnly=true',fog)
         background=(JAVA/'mixin/AmbienceBackgroundMixin.java').read_text()
-        self.assertIn('clearColorAndDepthTextures',background);self.assertIn('index=1,require=1,allow=1',background)
+        self.assertIn('method="*"',background);self.assertIn('clearColorAndDepthTextures',background);self.assertIn('index=1,require=1,allow=1',background)
 
     def test_own_world_render_only_and_no_retained_render_objects(self):
         source=(JAVA/'TimeChangerModule.java').read_text()

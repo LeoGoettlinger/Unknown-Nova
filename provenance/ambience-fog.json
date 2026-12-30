@@ -178,7 +178,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/AmbienceBackgroundMixin.java",
-      "sha256": "59f78a7d9d26551ce9f083f5571549a64c9891b83b59265cfd71b694df713958"
+      "sha256": "e597c2d7e80791b37b77e8331e817fd14ef009a96583037193912a11410d3723"
     },
     {
       "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/AmbienceFogMixin.java",
@@ -333,6 +333,11 @@
       "release_tools": 28,
       "release_tools_status": "PASS"
     },
-    "hosted": "Not run yet for this batch; prior accepted scopes do not validate new fog behavior."
+    "hosted": "Not run yet for this batch; prior accepted scopes do not validate new fog behavior.",
+    "initial_ci": {
+      "run": 52839927762,
+      "commit": "9b113829d069d44d3a8fcc566d9c40818affa1c1",
+      "result": "Not accepted whole run. Core/source/both builds/distributions pass;26.2 startup rejected compiler-dependent background lambda$render$0 selector. Select the same exact full clear-invocation descriptor across LevelRenderer methods instead; require=1/allow=1 enforces exactly one actual callsite, not optional matching. Final runtime results pending."
+    }
   }
 }
