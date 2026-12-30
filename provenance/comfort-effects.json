@@ -240,7 +240,7 @@
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeComfortEffects.java",
-      "sha256": "40016edc64cd1744990443e843bcb1eff31ba151b711c80917182a54c7421e29"
+      "sha256": "b9832a49d3767e14d57f41656724fdb70e5f9957c8c4b150ab7a7dbe1903eb3a"
     },
     {
       "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeComfortOverlays.java",
@@ -307,6 +307,15 @@
       "distribution": {
         "26.2": 163189771032,
         "26.3": 163189771239
+      }
+    },
+    "target_ci": {
+      "run": 52728943913,
+      "commit": "a449f68288b8599c31fba3c6d17add4c2c631395",
+      "result": "Both required per-target hooks/native controls/builds/distributions PASS; world Nausea paths passed, actual totem-pop prerequisite failed. Fixture now observes22 real server ticks rather than client ticks and uses1000 generic lethal damage to exceed inherited armor mitigation. Existing consumed-totem/living assertion retained. No production change.",
+      "distribution": {
+        "26.2": 163194151211,
+        "26.3": 163194151255
       }
     }
   }
