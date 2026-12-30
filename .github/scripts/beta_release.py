@@ -10,6 +10,8 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import struct
+import tempfile
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -177,13 +179,71 @@ def prepare_client(version, sha):
     (folder/'BETA-COMMIT.txt').write_text(sha+'\n', encoding='utf-8')
 
 
-def platform_check(expected):
+def platform_check(expected, build_target=None):
     system = platform.system()
     machine = platform.machine().lower()
     actual = {('Linux', 'x86_64'): 'linux-x86_64', ('Windows', 'amd64'): 'windows-x86_64',
               ('Darwin', 'arm64'): 'macos-aarch64', ('Darwin', 'x86_64'): 'macos-x86_64'}.get((system, machine))
+    if build_target:
+        if (actual, expected, build_target) != ('macos-x86_64', 'macos-aarch64', 'aarch64-apple-darwin'):
+            raise ValueError('Only explicit Intel-macOS to ARM64-macOS cross compilation is supported')
+        return
     if actual != expected:
         raise ValueError('Native runner architecture differs from advertised installer: '+str((system, machine, expected)))
+
+
+def arm64_executable(path):
+    digest_value = digest(path)
+    with path.open('rb') as stream:
+        header = stream.read(32)
+    if (len(header) != 32 or header[:4] != b'\xcf\xfa\xed\xfe'
+            or struct.unpack_from('<I', header, 4)[0] != 0x0100000c
+            or struct.unpack_from('<I', header, 12)[0] != 2):
+        raise ValueError('Expected a thin ARM64 Mach-O executable, not Intel/fat/debug metadata')
+    return digest_value
+
+
+def verify_arm_package(version, sha):
+    platform_check('macos-aarch64', os.environ.get('BETA_BUILD_TARGET') or None)
+    bundle = ROOT/'launcher/target/aarch64-apple-darwin/release/bundle'
+    apps = list((bundle/'macos').glob('*.app'))
+    if len(apps) != 1 or apps[0].is_symlink():
+        raise ValueError('Expected exactly one cross-built ARM64 app')
+    binary = Path('Contents/MacOS/unknown-nova-launcher')
+    expected = arm64_executable(apps[0]/binary)
+    staged = ROOT/'beta-launcher'
+    name = next(iter(installer_names(version, 'macos-aarch64')))
+    image = staged/name
+    image_digest = digest(image)
+    # Inspect the application INSIDE the actual staged DMG, mounted read-only in
+    # a fresh owned directory. Never infer architecture from a filename/host.
+    with tempfile.TemporaryDirectory(prefix='nova-arm64-dmg-') as temp:
+        mount = Path(temp)
+        subprocess.run(['hdiutil', 'attach', '-readonly', '-nobrowse', '-mountpoint', str(mount), str(image)], check=True)
+        try:
+            mounted = list(mount.glob('*.app'))
+            if len(mounted) != 1 or mounted[0].is_symlink() or arm64_executable(mounted[0]/binary) != expected:
+                raise ValueError('Staged DMG does not contain the verified ARM64 executable')
+        finally:
+            subprocess.run(['hdiutil', 'detach', str(mount)], check=True)
+    proof = {'schema': 1, 'source_commit': sha, 'kind': 'cross-built-on-intel-macos',
+             'target': 'aarch64-apple-darwin', 'executable_sha256': expected,
+             'dmg_sha256': image_digest, 'dmg_executable_matches': True}
+    path = staged/'ARM64-VERIFICATION.json'
+    if path.exists():
+        raise ValueError('Refusing existing architecture evidence')
+    path.write_text(json.dumps(proof, indent=2)+'\n', encoding='utf-8')
+
+
+def verify_arm_proof(folder, version, sha):
+    proof = json.loads((folder/'ARM64-VERIFICATION.json').read_text())
+    expected = {'schema': 1, 'source_commit': sha, 'kind': 'cross-built-on-intel-macos',
+                'target': 'aarch64-apple-darwin', 'executable_sha256': proof.get('executable_sha256'),
+                'dmg_sha256': digest(folder/next(iter(installer_names(version, 'macos-aarch64')))),
+                'dmg_executable_matches': True}
+    if (proof != expected or type(proof['schema']) is not int or proof['dmg_executable_matches'] is not True
+            or not isinstance(proof['executable_sha256'], str) or not re.fullmatch('[0-9a-f]{64}', proof['executable_sha256'])):
+        raise ValueError('ARM64 proof does not bind the exact staged DMG/source/architecture')
 
 
 def installer_names(version, platform):
@@ -207,7 +267,9 @@ def assemble(version, sha):
         folder = incoming/('beta-launcher-'+platform)
         names = installer_names(version, platform)
         checksums = f'SHA256SUMS-{platform}.txt'
-        exact(folder, names | {checksums, 'BETA-COMMIT.txt'})
+        exact(folder, names | {checksums, 'BETA-COMMIT.txt'} | ({'ARM64-VERIFICATION.json'} if platform == 'macos-aarch64' else set()))
+        if platform == 'macos-aarch64':
+            verify_arm_proof(folder, version, sha)
         if (folder/'BETA-COMMIT.txt').read_text() != sha+'\n':
             raise ValueError('Installer package commit mismatch')
         if (folder/checksums).read_text() != checksum_text(folder, names):
@@ -226,6 +288,7 @@ def assemble(version, sha):
             for platform in PLATFORMS:
                 for name in installer_names(version, platform):
                     shutil.copyfile(incoming/('beta-launcher-'+platform)/name, folder/name)
+            shutil.copyfile(incoming/'beta-launcher-macos-aarch64/ARM64-VERIFICATION.json', folder/'ARM64-VERIFICATION.json')
         shutil.copyfile(source, folder/source.name)
         for src, name in [('BETA-RELEASE.md', 'INSTALLATION.md'), ('BETA-CHANGELOG.md', 'RELEASE-NOTES.md'),
                           ('launcher/LICENSE', 'LAUNCHER-LICENSE.txt'), ('unknown-nova/LICENSE', 'CLIENT-LICENSE.txt'),
@@ -243,13 +306,15 @@ def verify_output(version, sha):
         raise ValueError('Wrong output releases')
     for tag in tags(version):
         folder = output/tag
-        names = CLIENT_FILES if tag.startswith('client-') else set().union(*(installer_names(version, p) for p in PLATFORMS))
+        names = CLIENT_FILES if tag.startswith('client-') else set().union(*(installer_names(version, p) for p in PLATFORMS)) | {'ARM64-VERIFICATION.json'}
         exact(folder, names | COMMON)
         if ((folder/'BETA-COMMIT.txt').read_text() != sha+'\n'
                 or (folder/'SHA256SUMS.txt').read_text() != checksum_text(folder, (names | COMMON)-{'SHA256SUMS.txt'})):
             raise ValueError('Changed release bytes/checksums/commit')
         if tag.startswith('client-'):
             verify_client(folder, tag.rsplit('.mc', 1)[1], version)
+        else:
+            verify_arm_proof(folder, version, sha)
 
 
 def validate_remote(release, tag, sha, folder, draft):
@@ -301,7 +366,7 @@ def publish(version, sha):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['preflight', 'platform', 'client', 'assemble', 'publish'])
+    parser.add_argument('command', choices=['preflight', 'platform', 'arm-package', 'client', 'assemble', 'publish'])
     args = parser.parse_args()
     version, sha = config()['version'], commit()
     if args.command == 'preflight':
@@ -311,7 +376,9 @@ def main():
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as stream:
             stream.write('version='+version+'\npublish='+str(authorized).lower()+'\n')
     elif args.command == 'platform':
-        platform_check(os.environ['BETA_PLATFORM'])
+        platform_check(os.environ['BETA_PLATFORM'], os.environ.get('BETA_BUILD_TARGET') or None)
+    elif args.command == 'arm-package':
+        verify_arm_package(version, sha)
     elif args.command == 'client':
         prepare_client(version, sha)
     elif args.command == 'assemble':

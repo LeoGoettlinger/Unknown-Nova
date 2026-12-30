@@ -54,8 +54,9 @@ jobs:
           - os: windows-latest
             platform: windows-x86_64
             bundles: nsis
-          - os: macos-15
+          - os: macos-15-intel
             platform: macos-aarch64
+            build_target: aarch64-apple-darwin
             bundles: dmg
           - os: macos-15-intel
             platform: macos-x86_64
@@ -66,6 +67,7 @@ jobs:
       # Existing compile-time preview catalog opt-in includes beta prereleases.
       # This does not alter the stable launcher or enable unsigned self-updates.
       NOVA_RELEASE_CHANNEL: preview
+      BETA_BUILD_TARGET: ${{ matrix.build_target }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -96,13 +98,22 @@ jobs:
       - name: Production beta installer build (unsigned, never debug)
         working-directory: launcher/crates/launcher
         shell: bash
-        run: python3 ../../tools/ci-run.py node ../../ui/node_modules/@tauri-apps/cli/tauri.js build --ci --no-sign --bundles '${{ matrix.bundles }}' --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked
+        run: |
+          target_args=()
+          if [ -n "$BETA_BUILD_TARGET" ]; then
+            rustup target add "$BETA_BUILD_TARGET"
+            target_args=(--target "$BETA_BUILD_TARGET")
+          fi
+          python3 ../../tools/ci-run.py node ../../ui/node_modules/@tauri-apps/cli/tauri.js build --ci --no-sign --bundles '${{ matrix.bundles }}' --config '{"bundle":{"createUpdaterArtifacts":false}}' "${target_args[@]}" -- --locked
       - name: Stage exact platform outputs without clobber
         shell: bash
         env:
           BETA_VERSION: ${{ needs.preflight.outputs.version }}
         run: |
-          python3 launcher/tools/stage-preview.py --bundle launcher/target/release/bundle --target '${{ matrix.platform }}' --version "$BETA_VERSION" --out beta-launcher
+          bundle=launcher/target/release/bundle
+          if [ -n "$BETA_BUILD_TARGET" ]; then bundle="launcher/target/$BETA_BUILD_TARGET/release/bundle"; fi
+          python3 launcher/tools/stage-preview.py --bundle "$bundle" --target '${{ matrix.platform }}' --version "$BETA_VERSION" --out beta-launcher
+          if [ -n "$BETA_BUILD_TARGET" ]; then python3 .github/scripts/beta_release.py arm-package; fi
           printf '%s\n' "$GITHUB_SHA" > beta-launcher/BETA-COMMIT.txt
       - uses: actions/upload-artifact@v4
         with:

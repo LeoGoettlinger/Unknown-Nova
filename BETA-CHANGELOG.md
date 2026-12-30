@@ -28,6 +28,9 @@ and release CI URL in the GitHub release body and `BETA-COMMIT.txt`.
   removed the obsolete hard-coded `0.2.0-port.9` artifact filename.
 - Separate target release manifests prevent 26.2/26.3 asset-name collisions.
 - Accepted production JARs are reused, never smoke/test companion JARs.
+- Explicit Intel-macOS→ARM64 production cross-build with thin Mach-O validation,
+  read-only inspection of the actual staged DMG and source/DMG-bound architecture
+  evidence. Separate native macOS acceptance remains required.
 - All-platform production installer build gate, complete corresponding source,
   notices, checksums and exact remote asset size/digest verification before
   draft promotion. No overwrite/reuse of historical releases or tags.

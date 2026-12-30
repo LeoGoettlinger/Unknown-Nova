@@ -97,7 +97,9 @@ class BetaContracts(unittest.TestCase):
         self.assertEqual(jobs['launcher-packages']['env']['NOVA_RELEASE_CHANNEL'], 'preview')
         platforms = jobs['launcher-packages']['strategy']['matrix']['include']
         self.assertEqual({p['platform'] for p in platforms}, set(beta.PLATFORMS))
-        self.assertEqual(next(p for p in platforms if p['platform'] == 'macos-aarch64')['os'], 'macos-15')
+        self.assertEqual(next(p for p in platforms if p['platform'] == 'macos-aarch64')['os'], 'macos-15-intel')
+        self.assertEqual(next(p for p in platforms if p['platform'] == 'macos-aarch64')['build_target'], 'aarch64-apple-darwin')
+        self.assertIn('beta_release.py arm-package', str(jobs['launcher-packages']))
         command = '\n'.join(s.get('run', '') for s in jobs['launcher-packages']['steps'])
         self.assertNotIn('--debug', command)
         self.assertIn('--locked', command)
@@ -232,3 +234,48 @@ class BetaContracts(unittest.TestCase):
             self.assertTrue(beta.publication_authorized(version))
         w = workflow('preview-release.yml')
         self.assertEqual(w['on']['push'], {'branches': ['arena/3456389a-unknown-nova'], 'paths': ['.github/beta-release-request.json']})
+
+    def test_arm64_cross_build_is_explicit_and_macho_must_be_arm64_executable(self):
+        import struct
+        with patch.object(beta.platform, 'system', return_value='Darwin'), patch.object(beta.platform, 'machine', return_value='x86_64'):
+            beta.platform_check('macos-aarch64', 'aarch64-apple-darwin')
+            for wrong in [None, 'x86_64-apple-darwin', 'aarch64-linux-gnu']:
+                with self.assertRaises(ValueError): beta.platform_check('macos-aarch64', wrong)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'app'
+            header = b'\xcf\xfa\xed\xfe'+struct.pack('<IIIIIII', 0x0100000c, 0, 2, 0, 0, 0, 0)
+            path.write_bytes(header+b'fixture-not-real-bytecode')
+            self.assertEqual(beta.arm64_executable(path), beta.digest(path))
+            for bad in [b'not macho', b'\xca\xfe\xba\xbe'+header[4:], header[:4]+struct.pack('<I', 0x01000007)+header[8:], header[:12]+struct.pack('<I', 6)+header[16:]]:
+                path.write_bytes(bad)
+                with self.assertRaises(ValueError): beta.arm64_executable(path)
+
+    def test_actual_staged_dmg_is_readonly_checked_and_detached_even_on_mismatch(self):
+        import struct
+        import shutil
+        data = b'\xcf\xfa\xed\xfe'+struct.pack('<IIIIIII', 0x0100000c, 0, 2, 0, 0, 0, 0)+b'fixture-not-real-bytecode'
+        for mismatch in [False, True]:
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                binary = root/'launcher/target/aarch64-apple-darwin/release/bundle/macos/Nova.app/Contents/MacOS/unknown-nova-launcher'
+                binary.parent.mkdir(parents=True)
+                binary.write_bytes(data)
+                folder = root/'beta-launcher'; folder.mkdir(); (folder/'arm.dmg').write_bytes(b'fixture-not-real-dmg')
+                def command(args, **kwargs):
+                    if args[1] == 'attach':
+                        self.assertIn('-readonly', args)
+                        mount = Path(args[args.index('-mountpoint')+1])
+                        copied = mount/'Nova.app/Contents/MacOS/unknown-nova-launcher'
+                        copied.parent.mkdir(parents=True)
+                        copied.write_bytes(data+(b'mismatch' if mismatch else b''))
+                with patch.object(beta, 'ROOT', root), patch.object(beta, 'platform_check'), patch.object(beta, 'installer_names', return_value={'arm.dmg'}), patch.object(beta.subprocess, 'run', side_effect=command) as run:
+                    if mismatch:
+                        with self.assertRaises(ValueError): beta.verify_arm_package('0.2.0-beta.1', 'a'*40)
+                        self.assertFalse((folder/'ARM64-VERIFICATION.json').exists())
+                    else:
+                        beta.verify_arm_package('0.2.0-beta.1', 'a'*40)
+                        beta.verify_arm_proof(folder, '0.2.0-beta.1', 'a'*40)
+                        with self.assertRaises(ValueError): beta.verify_arm_proof(folder, '0.2.0-beta.1', 'b'*40)
+                        (folder/'arm.dmg').write_bytes(b'changed')
+                        with self.assertRaises(ValueError): beta.verify_arm_proof(folder, '0.2.0-beta.1', 'a'*40)
+                    self.assertEqual(run.call_args_list[-1].args[0][1], 'detach')

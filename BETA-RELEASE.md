@@ -26,7 +26,13 @@ Pinned third-party `upstream/` Markdown is reference material and is not rewritt
 - Native **unsigned** launcher production packages for Linux x86_64 (`.deb`,
   `.AppImage`), Windows x86_64 (NSIS) and macOS ARM64/Intel (`.dmg`), **only if all
   four package jobs and both acceptance workflows pass**. No debug/test launcher
-  is published. The compile-time preview channel opts into beta client catalogs;
+  is published. The production ARM64 macOS package is explicitly cross-built on
+  Intel macOS using `--target aarch64-apple-darwin` when ARM runner capacity is
+  unavailable. CI checks a thin ARM64 Mach-O executable and mounts the staged DMG
+  read-only to require the exact same executable inside, publishing
+  `ARM64-VERIFICATION.json`. The separate native macOS acceptance job remains;
+  cross-building is not a physical Apple Silicon production-package test.
+  The compile-time preview channel opts into beta client catalogs;
   the normal stable channel remains unchanged and rejects prereleases.
 
 ## CI release procedure

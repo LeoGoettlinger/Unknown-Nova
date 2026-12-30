@@ -40,7 +40,7 @@ After implementing the release path as a complete batch:
 
 - **266 client source contracts PASS.**
 - **157 launcher Python tests PASS.**
-- **75 CI-selection/workflow/beta regression tests PASS**, including exact target
+- **77 CI-selection/workflow/beta regression tests PASS**, including exact target
   identity, synchronized versions, API failure/no-clobber behavior, current-commit
   gates, production-only packaging, stable-channel blocking, tampered manifests/
   assets, remote byte mismatch, native architecture and dirty-source rejection.
@@ -107,3 +107,24 @@ rather than capacity-constrained `macos-latest` (macOS26). Runtime CPU validatio
 and all four package/acceptance/remote verification gates are unchanged. The
 retry must pass independently; previous passing jobs are not relabeled as its
 fresh evidence. Runner label source: actions/runner-images README on GitHub.
+
+
+## ARM capacity second retry and explicit cross-build
+
+Run52746218903@a0ba9c7 also failed closed: ARM package job163251649569 was
+cancelled without executing a step, with the same hosted ARM capacity annotation.
+All executed product suites/packages passed; no beta was published. The ARM
+package is now explicitly cross-built on Intel macOS with Rust/Tauri target
+`aarch64-apple-darwin`, rather than requiring a second ARM runner. The separate
+native macOS acceptance matrix is retained, not skipped or reclassified.
+
+Host/target validation permits ONLY that explicit cross-build combination.
+Before upload, the staged DMG is mounted read-only in a fresh owned mountpoint;
+its executable must be thin ARM64 Mach-O and match the independently checked
+built application's executable hash. Detach runs even on mismatch. Required
+`ARM64-VERIFICATION.json` binds the source commit, exact DMG hash and executable
+hash, and is rechecked during assembly/publication. These are packaging checks,
+not a claim that the production DMG ran on physical Apple Silicon. Offline tests
+reject Intel/fat/non-executable headers, wrong cross-target/host, changed DMG or
+source proof and mismatched contained binaries. Synthetic fixtures are not real
+binaries/mounted-image acceptance; the CI job must execute the real check.
