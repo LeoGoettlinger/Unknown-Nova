@@ -49,6 +49,28 @@ def commit():
     return sha
 
 
+def publication_authorized(version):
+    event = os.environ.get('GITHUB_EVENT_NAME', '')
+    if event == 'workflow_dispatch':
+        value = os.environ.get('NOVA_BETA_PUBLISH', '')
+        if value not in ('true', 'false'):
+            raise ValueError('Explicit boolean publication input required')
+        return value == 'true'
+    if event != 'push':
+        raise ValueError('Only explicit dispatch or committed beta request may authorize publication')
+    request = json.loads((ROOT/'.github/beta-release-request.json').read_text())
+    branch = 'arena/3456389a-unknown-nova'
+    if (set(request) != {'schema', 'version', 'branch', 'publish', 'request_id'}
+            or type(request['schema']) is not int or request['schema'] != 1
+            or request['version'] != version or request['branch'] != branch
+            or request['publish'] is not True
+            or os.environ.get('GITHUB_REF') != 'refs/heads/'+branch
+            or not isinstance(request['request_id'], str)
+            or not re.fullmatch(r'[0-9a-f]{32}', request['request_id'])):
+        raise ValueError('Request must explicitly authorize this beta on the fixed working branch')
+    return True
+
+
 def tags(version):
     return [f'client-v{version}.mc26.2', f'client-v{version}.mc26.3', f'launcher-v{version}']
 
@@ -245,6 +267,8 @@ def validate_remote(release, tag, sha, folder, draft):
 def publish(version, sha):
     if os.environ.get('GITHUB_ACTIONS') != 'true':
         raise ValueError('Publication is CI-only')
+    if not publication_authorized(version):
+        raise ValueError('Publication was not explicitly authorized')
     synchronized(version)
     verify_output(version, sha)
     absent(version)
@@ -281,10 +305,11 @@ def main():
     args = parser.parse_args()
     version, sha = config()['version'], commit()
     if args.command == 'preflight':
+        authorized = publication_authorized(version)
         synchronized(version)
         absent(version)
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as stream:
-            stream.write('version='+version+'\n')
+            stream.write('version='+version+'\npublish='+str(authorized).lower()+'\n')
     elif args.command == 'platform':
         platform_check(os.environ['BETA_PLATFORM'])
     elif args.command == 'client':

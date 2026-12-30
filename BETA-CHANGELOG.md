@@ -22,7 +22,8 @@ and release CI URL in the GitHub release body and `BETA-COMMIT.txt`.
 
 ## Release and documentation fixes
 
-- CI-only, explicitly authorized beta publication; stable channels stay blocked.
+- CI-only, explicitly authorized beta publication by dispatch or version-bound
+  release-request commit on the fixed branch; stable channels stay blocked.
 - Synchronized client/launcher/UI beta versions and version-aware JAR lookup;
   removed the obsolete hard-coded `0.2.0-port.9` artifact filename.
 - Separate target release manifests prevent 26.2/26.3 asset-name collisions.

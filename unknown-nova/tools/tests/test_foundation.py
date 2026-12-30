@@ -133,7 +133,7 @@ class IndependentFoundationContracts(unittest.TestCase):
             self.assertNotIn('contents: write',workflow)
         beta=(REPO/'.github/workflows/preview-release.yml').read_text()
         self.assertIn('full: true',beta)
-        self.assertIn('if: inputs.publish == true',beta)
+        self.assertIn("if: needs.preflight.outputs.publish == 'true'",beta)
         self.assertIn('contents: write',beta)
         core=(REPO/'launcher/crates/nova-core/src/lib.rs').read_text()
         self.assertIn('self.schema == 2',core)

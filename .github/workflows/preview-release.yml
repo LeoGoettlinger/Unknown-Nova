@@ -1,5 +1,8 @@
 name: Publish verified Nova beta
 on:
+  push:
+    branches: ['arena/3456389a-unknown-nova']
+    paths: ['.github/beta-release-request.json']
   workflow_dispatch:
     inputs:
       publish:
@@ -16,6 +19,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.config.outputs.version }}
+      publish: ${{ steps.config.outputs.publish }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,6 +29,7 @@ jobs:
         name: Validate synchronized beta version and fail on existing release or tag
         env:
           GH_TOKEN: ${{ github.token }}
+          NOVA_BETA_PUBLISH: ${{ inputs.publish }}
         run: python3 .github/scripts/beta_release.py preflight
   client-acceptance:
     needs: preflight
@@ -157,7 +162,8 @@ jobs:
           path: beta-output/
           if-no-files-found: error
       - name: Create drafts, verify GitHub digests, then publish prereleases only
-        if: inputs.publish == true
+        if: needs.preflight.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          NOVA_BETA_PUBLISH: ${{ inputs.publish }}
         run: python3 .github/scripts/beta_release.py publish

@@ -75,7 +75,7 @@ class PreviewReleaseTests(unittest.TestCase):
         workflow = (ROOT/'.github/workflows/preview-release.yml').read_text()
         self.assertIn('Publish verified Nova beta', workflow)
         self.assertIn('NOVA_RELEASE_CHANNEL: preview', workflow)
-        self.assertIn('if: inputs.publish == true', workflow)
+        self.assertIn("if: needs.preflight.outputs.publish == 'true'", workflow)
         self.assertNotIn('build --debug', workflow)
         for name in ['client-release.yml','launcher-release.yml']:
             self.assertIn('reset-publication-block',(ROOT/'.github/workflows'/name).read_text())

@@ -40,6 +40,13 @@ Pinned third-party `upstream/` Markdown is reference material and is not rewritt
 3. Dispatch `.github/workflows/preview-release.yml` on that branch. `publish=false`
    runs the complete pipeline but only uploads staged CI artifacts. An explicit
    `publish=true` authorizes public beta publication after the same gates.
+   Alternatively, explicitly commit a new `.github/beta-release-request.json`
+   request on `arena/3456389a-unknown-nova`: exact schema1, current beta version,
+   that branch, `publish: true` and a new32-hex `request_id`. Only changes to that
+   file on that branch start the push-based beta workflow; routine code/docs
+   pushes do not. Preflight and publication both verify that explicit request.
+   The same full acceptance/production packaging/remote draft checks still apply.
+   This uses normal repository push automation, not a dispatch-token override.
 4. Full client acceptance covers the source/JAR boundaries, JVM contracts, both
    native screen/world paths, distribution installer probes and both actual
    Linux launcher→world/update/isolated restart paths. Full launcher acceptance

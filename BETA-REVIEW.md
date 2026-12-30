@@ -25,7 +25,7 @@ Public beta authorization does not waive tests or certify stable-release readine
 | --- | --- |
 | Client artifacts still used `0.2.0-port.9`, regardless of current feature scope | One beta config consumed by Gradle and verifier; synchronized Cargo/Tauri/npm and lock metadata; preflight rejects mismatch |
 | Verifier diagnostic incorrectly reported 37 modules | Corrected to 54; no change to exact 54-ID package metadata enforcement |
-| Old preview publication remains intentionally blocked | Separate explicitly dispatched beta authorization; stable workflows stay blocked; no push-triggered publication |
+| Old preview publication remains intentionally blocked | Separate explicitly dispatched beta authorization; stable workflows stay blocked; no ordinary code/docs push-triggered publication |
 | A naïve two-target release would collide on fixed asset names | Separate `.mc26.2` / `.mc26.3` client release tags/manifests, target/version/URL and byte checks |
 | Existing preview remote check only establishes digest presence/shape | Beta additionally requires exact local/remote asset inventory, sizes and SHA-256 values; wrong bytes/extra assets/states rejected |
 | Packaging runners could be mislabeled by assumed architecture | Actual OS/CPU validation before native packaging; all four advertised jobs required |
@@ -40,7 +40,7 @@ After implementing the release path as a complete batch:
 
 - **266 client source contracts PASS.**
 - **157 launcher Python tests PASS.**
-- **74 CI-selection/workflow/beta regression tests PASS**, including exact target
+- **75 CI-selection/workflow/beta regression tests PASS**, including exact target
   identity, synchronized versions, API failure/no-clobber behavior, current-commit
   gates, production-only packaging, stable-channel blocking, tampered manifests/
   assets, remote byte mismatch, native architecture and dirty-source rejection.
@@ -75,3 +75,17 @@ run **Publish verified Nova beta** on `arena/3456389a-unknown-nova` with
 52742092125 were still in progress at this status update; they are not release
 publication evidence. Follow-up policy-only run52742209001 passed its impact/
 workflow tests with product jobs skipped, not newly accepted.
+
+
+## Explicit push-request alternative
+
+Repeated workflow-dispatch attempts still returned HTTP403. The user asked to
+try another method; an explicit version-bound release-request commit now uses
+GitHub's supported push event on this fixed working branch. Publication still
+requires all existing gates, a strict request/schema/version/branch check at both
+preflight and publish, and the same isolated write-permission job. No token,
+repository permission or stable-release gate was changed. Routine code/docs
+pushes do not match the request-only trigger. New authorization regression
+checks cover false/nonboolean confirmation, wrong schema/version/branch/event,
+invalid request ID, unrelated refs and default-off manual dispatch. The push
+alternative is not publication success; its actual run must finish first.

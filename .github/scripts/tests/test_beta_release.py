@@ -91,7 +91,7 @@ class BetaContracts(unittest.TestCase):
         publish = jobs['publish']
         self.assertEqual(set(publish['needs']), {'preflight', 'client-acceptance', 'launcher-acceptance', 'launcher-packages', 'client-packages'})
         self.assertEqual(publish['permissions'], {'contents': 'write'})
-        self.assertEqual(publish['steps'][-1]['if'], 'inputs.publish == true')
+        self.assertEqual(publish['steps'][-1]['if'], "needs.preflight.outputs.publish == 'true'")
         self.assertNotIn('if', jobs['client-packages'])
         self.assertEqual(jobs['client-packages']['strategy']['matrix']['target'], ['26.2', '26.3'])
         self.assertEqual(jobs['launcher-packages']['env']['NOVA_RELEASE_CHANNEL'], 'preview')
@@ -211,3 +211,23 @@ class BetaContracts(unittest.TestCase):
             with self.assertRaises(ValueError): beta.release_catalog()
         with patch.object(beta, 'api', return_value={'message': 'denied'}):
             with self.assertRaises(ValueError): beta.release_catalog()
+
+    def test_push_publication_requires_exact_committed_request_and_fixed_branch(self):
+        version = beta.config()['version']
+        request = json.loads((ROOT/'.github/beta-release-request.json').read_text())
+        environment = {'GITHUB_EVENT_NAME': 'push', 'GITHUB_REF': 'refs/heads/arena/3456389a-unknown-nova'}
+        with patch.dict(os.environ, environment):
+            self.assertTrue(beta.publication_authorized(version))
+            for change in [{'publish': False}, {'publish': 1}, {'schema': True}, {'version': '0.2.0'},
+                           {'branch': 'main'}, {'request_id': ''}, {'extra': 'not allowed'}]:
+                with patch.object(Path, 'read_text', return_value=json.dumps({**request, **change})):
+                    with self.assertRaises(ValueError): beta.publication_authorized(version)
+        for event, ref in [('pull_request', environment['GITHUB_REF']), ('push', 'refs/heads/main'), ('push', 'refs/tags/beta')]:
+            with patch.dict(os.environ, {'GITHUB_EVENT_NAME': event, 'GITHUB_REF': ref}):
+                with self.assertRaises(ValueError): beta.publication_authorized(version)
+        with patch.dict(os.environ, {'GITHUB_EVENT_NAME': 'workflow_dispatch', 'NOVA_BETA_PUBLISH': 'false'}):
+            self.assertFalse(beta.publication_authorized(version))
+        with patch.dict(os.environ, {'GITHUB_EVENT_NAME': 'workflow_dispatch', 'NOVA_BETA_PUBLISH': 'true'}):
+            self.assertTrue(beta.publication_authorized(version))
+        w = workflow('preview-release.yml')
+        self.assertEqual(w['on']['push'], {'branches': ['arena/3456389a-unknown-nova'], 'paths': ['.github/beta-release-request.json']})

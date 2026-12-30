@@ -29,8 +29,8 @@ class ResetWorkflowContracts(unittest.TestCase):
     def test_beta_publication_is_explicit_full_acceptance_not_an_old_preview_bypass(self):
         text=(ROOT/'.github/workflows/preview-release.yml').read_text()
         self.assertEqual(text.count('full: true'),2)
-        self.assertIn('if: inputs.publish == true',text)
+        self.assertIn("if: needs.preflight.outputs.publish == 'true'",text)
         self.assertIn('default: false',text)
-        self.assertNotIn('push:',text)
+        self.assertIn("paths: ['.github/beta-release-request.json']",text)
         self.assertIn('launcher-packages',text)
         self.assertIn('client-packages',text)

@@ -4,11 +4,14 @@
 
 # Current beta channel preparation
 
-The new `preview-release.yml` is an explicitly dispatched beta-only pipeline,
+The new `preview-release.yml` is an explicitly authorized beta-only pipeline,
 not the retired preview publisher. It requires current-commit full client and
 launcher acceptance plus four unsigned production installer builds before any
 public release. Default dispatch only prepares artifacts; `publish=true` is
-required to promote verified drafts. Stable publication stays blocked. Version
+required to promote verified drafts by dispatch. A version-bound committed
+`.github/beta-release-request.json` on the fixed working branch can also request
+the same gated CI publication when workflow dispatch is unavailable. Other
+pushes never request publication. Stable publication stays blocked. Version
 0.2.0-beta.1 and two separate schema-2 client target releases are defined in
 `beta-release.json`. Publication is pending; no old preview asset is reused.
 Signing, physical/hardware/account and all-module acceptance remain incomplete.
