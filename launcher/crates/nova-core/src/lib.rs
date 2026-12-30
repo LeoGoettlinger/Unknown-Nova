@@ -6,7 +6,6 @@ use targets::Target;
 pub mod modrinth;
 pub mod profiles;
 pub mod modpacks;
-pub mod injection;
 pub mod launch_failure;
 pub mod local_files;
 use anyhow::{ensure, Context, Result};

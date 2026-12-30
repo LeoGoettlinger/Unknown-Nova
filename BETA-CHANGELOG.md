@@ -6,6 +6,15 @@ from source `a8e2e30a3300fbe493f9bfacdf60959e1a0e920b`. Download links and
 installation limits are in [the current beta guide](BETA-RELEASE.md).
 The release-embedded copy of these notes remains the original preparation snapshot.
 
+## Unreleased launcher follow-up (not in the beta assets above)
+
+- Removed the Inject navigation/page, process cards, selection state and scanner
+  action rather than hiding or renaming them.
+- Removed the backend scanner command/core classifier and unused direct launcher
+  dependency; retained Minecraft memory/architecture support.
+- Replaced scanner-success smoke assertions with unknown-command rejection and
+  added navigation/normal-launch regressions. No new release is requested here.
+
 ## Client
 
 - Independent Nova client for exact Minecraft 26.2 and 26.3 targets, Java 25.

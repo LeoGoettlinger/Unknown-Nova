@@ -7,6 +7,11 @@ async function (phase) {
   const report = payload => invoke('plugin:event|emit', {event: 'nova-native-smoke', payload: {phase, ...payload}});
   try {
     const initial = await invoke('nova_status');
+    assert(!document.querySelector('[data-page="inject"]'), 'Removed Inject navigation is still present');
+    let removedProcessScan = false;
+    try { await invoke('nova_minecraft_processes'); }
+    catch (e) { removedProcessScan = /command.*nova_minecraft_processes.*not found/i.test(String(e)); }
+    assert(removedProcessScan, 'Removed process scanner IPC is still available or not rejected as an unknown command');
     assert(!initial.installed, 'Expected isolated test data without a game installation');
     const restoredName = phase === 'restore' ? 'Local_Nova' : null;
     assert((initial.account?.name ?? null) === restoredName && (!initial.account || initial.account.microsoft === false), 'Unexpected restored local profile');
@@ -261,8 +266,6 @@ async function (phase) {
       assert((await invoke('nova_status')).account.name === 'SessionOnly', 'Ephemeral profile not active');
     }
     if (phase === 'cli') {
-      const candidates = await invoke('nova_minecraft_processes');
-      assert(Array.isArray(candidates) && candidates.every(p => p.live_injection_available === false && !('cmd' in p) && !('args' in p)), 'Process scan leaked arguments or claimed injection');
       await invoke('nova_logout');
     }
     const archiveBefore=await invoke('nova_pack_instances');
@@ -281,7 +284,7 @@ async function (phase) {
     if (phase!=='fresh') await invoke('nova_pack_instance_restore',{id:optionalInstance.id,confirmed:true});
     const archiveFinal=await invoke('nova_pack_instances');
     assert(archiveFinal.selected===archiveBefore.selected && archiveFinal.archived.length===(phase==='fresh' ? 1 : 0),'Archival round trip changed selected instance');
-    await report({instance_dependencies_checked:true,selected_dependencies:selectedDependencies,optional_dependencies:optionalDependencies,dependencies_checked:true,dependencies,archive_checked:true,archive_start:archiveStart,archive_before:archiveBefore,archive_moved:archiveMoved,archive_final:archiveFinal,archive_entry:archiveEntry,recovery_checked: true, recovery_before: recoveryBefore, recovery_after: recoveryAfter, recovery_final: await invoke('nova_pack_instances'), initial, status: await invoke('nova_status'), offline_commands_blocked: 12, local_profile_checked: true, modpack_checked: true, library_checked: true, mrpack_checked: true, download_guards_checked: true, plain_checked: true, plain_instance: plainInstance, plain_choice: plainChoice, optional_checked: true, optional_instance: optionalInstance, optional_choice: optionalChoice, instances_checked: true, installed_instance: installedInstance, instance_plan: instancePlan, overrides_checked: true, override_prepared: overridePrepared, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
+    await report({removed_process_scan_checked:true,instance_dependencies_checked:true,selected_dependencies:selectedDependencies,optional_dependencies:optionalDependencies,dependencies_checked:true,dependencies,archive_checked:true,archive_start:archiveStart,archive_before:archiveBefore,archive_moved:archiveMoved,archive_final:archiveFinal,archive_entry:archiveEntry,recovery_checked: true, recovery_before: recoveryBefore, recovery_after: recoveryAfter, recovery_final: await invoke('nova_pack_instances'), initial, status: await invoke('nova_status'), offline_commands_blocked: 12, local_profile_checked: true, modpack_checked: true, library_checked: true, mrpack_checked: true, download_guards_checked: true, plain_checked: true, plain_instance: plainInstance, plain_choice: plainChoice, optional_checked: true, optional_instance: optionalInstance, optional_choice: optionalChoice, instances_checked: true, installed_instance: installedInstance, instance_plan: instancePlan, overrides_checked: true, override_prepared: overridePrepared, invalid_settings_rejected: phase === 'fresh' ? 2 : 0});
   } catch (e) {
     await report({error: String(e)});
   }

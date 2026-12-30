@@ -25,6 +25,13 @@ retain their original implementation evidence, dates, failed attempts and limits
 older “current” headings describe those recorded revisions, not today's release.
 Pinned third-party `upstream/` Markdown is reference material and is not rewritten.
 
+## Development after this published beta
+
+The working branch removes the launcher's former read-only Inject/process-scan
+workspace and its backend IPC/classifier. This is an unreleased follow-up, not a
+change to the immutable beta downloads linked above. Normal client installation,
+regular launch/stop and local/Microsoft profiles remain available.
+
 ## What is included
 
 - Independent Fabric client: **54 canonical module IDs, 36 HUD cards, 372 additive

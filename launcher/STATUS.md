@@ -24,6 +24,22 @@ all-module-parity certification. Stable publishing remains blocked. Source,
 notices and checksums accompany every release. Historical records below do not
 override this verified release result or its limits.
 
+## Unreleased launcher follow-up: Inject removed
+
+The development launcher no longer includes the Inject tab, process-selection
+view or local process scanner. Its `nova_minecraft_processes` IPC command and
+core classifier are removed, along with the launcher's unused direct `sysinfo`
+dependency. Minecraft's memory/architecture dependency stays intact. Regular
+install/play/stop, accounts and offline profiles remain separate and unchanged.
+Native smoke checks now require the removed command to fail as unknown; this is
+not merely a hidden button or an offline-only rejection. UI regression checks
+cover the six remaining pages and the regular launch action.
+
+This change is **not included in the published 0.2.0-beta.1 assets**. No release
+is overwritten or requested by this change. Historical Inject references below
+describe older snapshots, not the current development feature set. Local results and hosted-validation limits for this follow-up are recorded in
+[VALIDATION.md](VALIDATION.md).
+
 ## Historical implementation/evidence records
 
 # Aktueller Sechserblock: verlässlicher Java25-Katalog für den Launcher

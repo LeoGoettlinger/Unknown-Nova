@@ -497,3 +497,19 @@ test('client-compiled 26.3 workspace shows exact target and never requests 26.2 
   assert.match(query('[data-target-workspace]').textContent,/--minecraft-target=26.3/);
   assert.match(query('[data-target-workspace]').textContent,/keine Weltmigration/);
 });
+
+
+test('all remaining launcher pages work without an Inject tab or process scan IPC', async t=>{
+  const env=await environment(t,{account:{name:'Local_Nova',microsoft:false}});await env.ready();
+  const expected=['home','account','mods','settings','logs','about'];
+  assert.deepEqual([...document.querySelectorAll('nav [data-page]')].map(button=>button.dataset.page),expected);
+  for(const page of expected) {
+    await click(`[data-page="${page}"]`);
+    assert.equal(query(`nav [data-page="${page}"]`).getAttribute('aria-current'),'page');
+    assert.equal(query('[data-page="inject"]'),null);
+    assert.doesNotMatch(query('main').textContent,/Live-Injection|Lokale Instanzen suchen/);
+  }
+  assert.ok(env.calls.every(([command])=>command!=='nova_minecraft_processes'));
+  await click('[data-page="home"]');await click('.launch');
+  assert.ok(env.calls.some(([command,args])=>command==='nova_play' && args.offline===true));
+});

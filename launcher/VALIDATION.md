@@ -24,6 +24,27 @@ all-module-parity certification. Stable publishing remains blocked. Source,
 notices and checksums accompany every release. Historical records below do not
 override this verified release result or its limits.
 
+## Unreleased launcher follow-up: Inject removed
+
+The development launcher no longer includes the Inject tab, process-selection
+view or local process scanner. Its `nova_minecraft_processes` IPC command and
+core classifier are removed, along with the launcher's unused direct `sysinfo`
+dependency. Minecraft's memory/architecture dependency stays intact. Regular
+install/play/stop, accounts and offline profiles remain separate and unchanged.
+Native smoke checks now require the removed command to fail as unknown; this is
+not merely a hidden button or an offline-only rejection. UI regression checks
+cover the six remaining pages and the regular launch action.
+
+This change is **not included in the published 0.2.0-beta.1 assets**. No release
+is overwritten or requested by this change. Historical Inject references below
+describe older snapshots, not the current development feature set. Combined local batch: **155 Node UI tests, 165 launcher Python tests and 81
+CI/workflow/beta tests PASS**; production UI build and npm audit (0 vulnerabilities)
+PASS. All64 first-party Markdown files have0 broken relative file destinations.
+No Rust toolchain is installed in the workspace, so no local Rust compilation or
+native execution is claimed. Affected hosted native three-OS, both target
+build/distribution and launcher-world checks remain pending at this update;
+unrelated client core/runtime jobs are not requested as fresh evidence.
+
 ## Historical implementation/evidence records
 
 # Launcher: nachgewiesene Ergebnisse und Grenzen

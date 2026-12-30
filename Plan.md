@@ -24,6 +24,15 @@ all-module-parity certification. Stable publishing remains blocked. Source,
 notices and checksums accompany every release. Historical records below do not
 override this verified release result or its limits.
 
+## Current development: remove launcher Inject
+
+User-requested removal covers navigation/UI/state/styles, process scanner IPC,
+core classifier and unused direct dependency, not normal install/launch/stop or
+profiles. Validate the combined affected UI/tool/policy batch and transitive
+native three-OS/distribution/launcher-world paths selected by CI. Do not rerun
+unrelated module suites or count skips as fresh passes. Published beta assets
+stay immutable; this follow-up does not request another release.
+
 ## Historical implementation/evidence records
 
 # Accepted selected batch: six Camera Comfort render effects (2026-12-05)
