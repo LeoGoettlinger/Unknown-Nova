@@ -22,3 +22,7 @@ Adapted from the uploaded Donut Client (`donut-client-main.zip`), MIT, copyright
 - Added26 JUnit cases:13 queue/concurrency/cache/shutdown,7 seed/scheduler,4 scratch ownership/link isolation,2 exact ore/immutable marker. These are synthetic CPU/block-registry tests, never a generation server or live client. Execution pending fresh integrated build.
 - Local migration/source/provenance contracts65PASS; CI-policy17PASS. Five new contracts cover integration and target-specific boundaries, not runtime behavior.
 - Fresh full26.2/26.3 source builds required. Live generation parity, no-tag mutation, actual resource lifecycle, world-switch/disconnect, config restart and GPU/HUD/mixin behavior remain **unaccepted**. No supported26.3 artifact, launcher change or release claim.
+
+### First integrated compile
+
+00880ff/run52977283112/job164027736645 failed at Java compilation: PackRepository exposes close(), but does not implement AutoCloseable. Cleanup now wraps its close method instead of assuming that interface. JUnit did not execute in that failed build. Fresh rerun required.

@@ -168,7 +168,7 @@ public final class VanillaOreGenerator implements PredictionQueue.Generator<OreM
         finally {
             closeResource(stem, "prediction resources");
             closeResource(storage, "prediction storage");
-            closeResource(packs, "prediction packs");
+            closeResource(packs == null ? null : packs::close, "prediction packs");
             closeResource(scratch, "owned prediction scratch");
         }
     }

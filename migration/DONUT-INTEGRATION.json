@@ -207,7 +207,7 @@
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/OrePredictionView.java": "5b2f1574f964e1362125b0dacff92d1f116b1738db18651a35bca3d4e3e0bb81",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/PredictionQueue.java": "f7850e84b69f21be27af1c04cf47ac21ac35fe0be9619f38e81135891ba76301",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/PredictionScratch.java": "cf79fe53071cf70e78c70abc2f16452b81e6e01f52aa038796c66bb3d75fe4dd",
-    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/VanillaOreGenerator.java": "566dd67cae364a3be70183f4c5ffffe78caef58de782573088f2f2937775bf25",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/VanillaOreGenerator.java": "7c9494cc0bfddf9fa7911ea12d2f3be8f3a84d89c92b85ee886673798a8bdcb9",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/progress/CountdownDuration.java": "225b5b67372e2f54a1b2beb3c5f81ed568c32f30a080c3a12785bfd0e20e682a",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/progress/ProgressBarSettings.java": "f367eb8fd4ea80c1caef7209bdd3157b861af3eac68a059946f4e3c1fb0724ac",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/progress/ProgressTimerSettings.java": "435b4ce1f689259eabe9e9df2f1ae3cf11e0a25c1a9636840d319772ff0db8c8",
