@@ -21,7 +21,8 @@
     "conclusion": "cancelled",
     "reason": "Superseded by subsequent launcher-diagnostic commit; not fresh baseline acceptance of this batch.",
     "latest_same_production_tree_full_success_run": 52983276040,
-    "latest_same_production_tree_full_success_job": 164047616246
+    "latest_same_production_tree_full_success_job": 164047616246,
+    "fresh_full_dispatch_attempt": "Requested build.yml on current branch after evidence commit; GitHub API refused with HTTP403 Resource not accessible by integration. No dispatched run exists; fresh full acceptance remains pending."
   },
   "local_checks": {
     "migration_source_contracts": 82,
