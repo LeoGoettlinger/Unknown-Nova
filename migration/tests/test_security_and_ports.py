@@ -152,7 +152,7 @@ class SecurityAndPortContracts(unittest.TestCase):
         for method in ['loadFonts','rebuildFontsIfScaleChanged','iniPath','computeScale','GuiPalette.refresh()']:
             self.assertIn(method,manager)
         config=json.loads((ROOT/'unknown-nova/ports/namespace-migrations.json').read_text())
-        self.assertEqual(len(config['additional_sources']),4)
+        self.assertEqual(len(config['additional_sources']),7)
         build=(ROOT/'unknown-nova/ports/spectre-candidate.gradle').read_text()
         self.assertIn("mixins.client.add('MixinSdlEvents')",build)
         self.assertNotIn('lwjgl-glfw',build)

@@ -47,7 +47,13 @@
     "this.spectre$overlay.keyPressed(event.key())": "this.spectre$overlay.keyPressed(net.spectre.client.input.LegacyKeys.legacy(event.key()))",
     "MouseInputEvent.dispatch(window, buttonInfo.button(), action, buttonInfo.modifiers())": "MouseInputEvent.dispatch(window, net.spectre.client.input.LegacyKeys.legacyMouseButton(buttonInfo.button()), action, net.spectre.client.input.LegacyKeys.modifiers(buttonInfo.modifiers()))",
     "new MouseButtonInfo(event.button, event.mods)": "new MouseButtonInfo(net.spectre.client.input.LegacyKeys.mouseButton(event.button), net.spectre.client.input.LegacyKeys.nativeModifiers(event.mods))",
-    "RedStoneWireBlock": "RedstoneWireBlock"
+    "RedStoneWireBlock": "RedstoneWireBlock",
+    "Util.getPlatform().openPath(": "net.spectre.client.platform.DesktopLinks.openPath(",
+    "Util.getPlatform().openUri(": "net.spectre.client.platform.DesktopLinks.openUri(",
+    ".mulPose(Axis.": ".rotate(Axis.",
+    ".mulPose(com.mojang.math.Axis.": ".rotate(com.mojang.math.Axis.",
+    ".mulPose(ROTATION.": ".rotate(ROTATION.",
+    "new OptionsScreen(this.screen, mc.options, false)": "new OptionsScreen(this.screen, mc.options)"
   },
   "target_replacements": {
     "26.4.1": {
@@ -65,6 +71,9 @@
     "net/spectre/client/input/LegacyKeys.java",
     "net/spectre/client/input/SdlInput.java",
     "net/spectre/client/imgui/SdlPlatform.java",
-    "com/example/client/mixin/MixinSdlEvents.java"
+    "com/example/client/mixin/MixinSdlEvents.java",
+    "net/spectre/client/platform/NativeFileDialogs.java",
+    "net/spectre/client/platform/DesktopLinks.java",
+    "net/spectre/client/media/MediaPixels.java"
   ]
 }

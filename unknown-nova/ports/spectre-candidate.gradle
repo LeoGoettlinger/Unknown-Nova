@@ -96,3 +96,18 @@ for (taskName in ['jar', 'sourcesJar']) {
         from('../IMGUI-JAVA-LICENSE.txt') { into 'META-INF/licenses/nova-sdl-input' }
     }
 }
+
+// Real new integration code, type-checked independently without hiding the full build's failures.
+tasks.register('compileMediaIntegration', JavaCompile) {
+    dependsOn 'prepareSourcePort'
+    source = fileTree(layout.buildDirectory.dir('generated/nova-source-port')) {
+        include 'net/spectre/client/platform/*.java'
+        include 'net/spectre/client/media/MediaPixels.java'
+        include 'net/spectre/client/media/VideoBrowser.java'
+        include 'net/spectre/client/gui/FileDialogs.java'
+    }
+    classpath = configurations.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('checks/media-integration')
+    options.release = 25
+    options.encoding = 'UTF-8'
+}

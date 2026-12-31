@@ -74,3 +74,42 @@ tasks.register('describeInputApi') {
         if (text.length() > 56000) throw new GradleException('Input API report exceeds its two-step annotation budget')
     }
 }
+
+// Public contracts for the next renderer integration, resolved from each exact game's own jars.
+tasks.register('describeRenderIntegrationApi') {
+    doLast {
+        def wanted = ['PoseStack','CommandEncoder','GpuDevice','RenderPass','CompiledRenderPipeline',
+            'GpuSurface','RenderTarget','TextureTarget','GpuTexture','TextureResources','TextureHandle',
+            'BindGroupLayout','BindGroup','ColorTargetState','Blaze3D','SwingAnimation','SwingSource'] as Set
+        def found = [] as Set
+        configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
+            new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                zip.entries().each { entry ->
+                    def simple = entry.name.tokenize('/').last().replace('.class','')
+                    if (entry.name.endsWith('.class') &&
+                        (wanted.contains(simple) || simple.contains('ItemInHandRenderer')) &&
+                        (entry.name.startsWith('com/mojang/') || entry.name.startsWith('net/minecraft/'))) {
+                        found.add(entry.name.replace('/','.').replace('.class',''))
+                    }
+                }
+            }
+        }
+        def javap = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
+        def report = new StringBuilder('CLASSES '+found.sort().join(',')+'\n')
+        found.sort().each { name ->
+            def text = providers.exec {
+                commandLine javap, '-public', '-classpath', configurations.compileClasspath.asPath, name
+                ignoreExitValue = true
+            }.standardOutput.asText.get()
+            report.append('\nCLASS ').append(name).append('\n').append(text).append('\n')
+        }
+        def text = report.toString()
+        int part = Integer.parseInt(providers.gradleProperty('novaRenderPart').getOrElse('0'))
+        if (part < 0 || part > 1) throw new GradleException('Invalid renderer API report part')
+        int start = part * 28000
+        for (int offset = start; offset < Math.min(text.length(),start+28000); offset += 3500) {
+            println('::notice::NOVA_RENDER_API_BLOCK='+minecraftTarget+':'+offset+':'+text.substring(offset,Math.min(text.length(),offset+3500)).replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+        }
+        if (text.length() > 56000) throw new GradleException('Renderer API report exceeds annotation budget')
+    }
+}

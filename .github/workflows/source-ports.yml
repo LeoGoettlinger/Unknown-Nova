@@ -36,11 +36,22 @@ jobs:
       - name: Inspect remaining SDL window bytecode without truncated annotations
         working-directory: unknown-nova/ports
         run: gradle --no-daemon :Spectre-${{ matrix.target }}:describeInputApi -PnovaInputPart=1
+      - name: Inspect public rendering and integration contracts, first part
+        working-directory: unknown-nova/ports
+        run: gradle --no-daemon :Spectre-${{ matrix.target }}:describeRenderIntegrationApi -PnovaRenderPart=0
+      - name: Inspect public rendering and integration contracts, remaining part
+        working-directory: unknown-nova/ports
+        run: gradle --no-daemon :Spectre-${{ matrix.target }}:describeRenderIntegrationApi -PnovaRenderPart=1
       - name: Check stable key, modifier and mouse-ID conversions (no native runtime claim)
         run: python3 unknown-nova/tools/check-port-input.py
       - name: Type-check SDL platform against actual game and pinned ImGui APIs (not runtime acceptance)
         working-directory: unknown-nova/ports
         run: gradle --no-daemon :Spectre-${{ matrix.target }}:compileSdlPlatform
+      - name: Check bounded media pixel conversion without a native runtime claim
+        run: python3 unknown-nova/tools/check-port-media.py
+      - name: Type-check real media upload and SDL dialogs against exact dependencies
+        working-directory: unknown-nova/ports
+        run: gradle --no-daemon :Spectre-${{ matrix.target }}:compileMediaIntegration
       - name: Compile real foundation and source-built browser against exact game target (not supported yet)
         if: ${{ !cancelled() }}
         run: python3 unknown-nova/tools/run-build-check.py --log port-check.log -- python3 unknown-nova/tools/build-target.py --target '${{ matrix.target }}' --experimental
