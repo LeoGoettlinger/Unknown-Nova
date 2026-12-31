@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "source": "a29b8ca8f5f9a34b26ac589061a1900c891a2121",
+  "observed_date": "2026-12-05",
+  "scope": "Actual current Spectre JAR static boundary plus synthetic schema2 assembly regressions. Not managed install or game acceptance.",
+  "boundary": "launcher/tools/verify-client.py",
+  "targets": {
+    "26.2": {
+      "run": 53007236201,
+      "job": 164128168674,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53007236201",
+      "conclusion": "success",
+      "static_boundary_step": "Validate actual 26.2 JAR at the managed-distribution boundary (static only)",
+      "static_boundary_conclusion": "success",
+      "integration_tests_passed": 115,
+      "skipped": 0
+    },
+    "26.3": {
+      "run": 53007236128,
+      "job": 164127884760,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53007236128",
+      "conclusion": "success",
+      "static_boundary_step": "Validate actual focused-target JAR at the managed-distribution boundary (static only)",
+      "static_boundary_conclusion": "success",
+      "integration_tests_passed": 115,
+      "skipped": 0
+    }
+  },
+  "local_regressions": {
+    "schema2_assembly_java_catalog_rollback": 29,
+    "adversarial_spectre_boundary": 13,
+    "migration_contracts": 122,
+    "ci_policy": 24
+  },
+  "accepted": {
+    "actual_jar_static_boundary": true,
+    "synthetic_schema2_assembly": true,
+    "real_managed_descriptor": false,
+    "core_install_probe": false,
+    "game_launch": false,
+    "real_accounts_proxies": false,
+    "signatures": false,
+    "release": false
+  }
+}

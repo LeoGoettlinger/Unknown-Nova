@@ -12,3 +12,6 @@ __pycache__/
 
 # Scoped mod beta staging; artifacts are built and verified in CI, not tracked.
 /beta-26.2-output/
+
+# Fresh managed-distribution candidates and disposable core storage, never source.
+/distribution-candidate-output/

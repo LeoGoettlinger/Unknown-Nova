@@ -159,3 +159,36 @@ class CurrentLauncherCandidateContracts(unittest.TestCase):
         self.assertLess(install,text.index('cargo test --workspace --locked'))
         self.assertIn('if: failure()',text)
         self.assertNotIn('continue-on-error',text)
+
+class CurrentDistributionCandidateContracts(unittest.TestCase):
+    def test_fresh_two_target_builds_and_real_core_probe_are_read_only_and_scoped(self):
+        w=workflow('distribution-candidate.yml')
+        self.assertEqual(w['permissions'],{'contents':'read'})
+        job=w['jobs']['distribution']
+        self.assertEqual(job['strategy']['matrix']['target'],['26.2','26.3'])
+        self.assertEqual(job['strategy']['fail-fast'],'false')
+        self.assertIn('refs/heads/arena/3456389a-unknown-nova',job['if'])
+        text=str(job)
+        for required in ['build-target.py --target', '--experimental', 'verify-client.py', 'build-release.py',
+                         'cargo test --locked -p unknown-nova-core', '--example distribution_smoke',
+                         'GITHUB_RUN_NUMBER', 'candidate-context.json', 'NOT-A-RELEASE']:
+            self.assertIn(required,text)
+        for forbidden in ['gh release', 'contents: write', 'secrets.', 'continue-on-error', '--release',
+                          'actions/download-artifact', 'git reset']:
+            self.assertNotIn(forbidden,text)
+        build=next(i for i,s in enumerate(job['steps']) if 'Fresh full exact-target' in s.get('name',''))
+        assembly=next(i for i,s in enumerate(job['steps']) if 'Assemble current schema2' in s.get('name',''))
+        probe=next(i for i,s in enumerate(job['steps']) if 'Actual core install' in s.get('name',''))
+        self.assertLess(build,assembly);self.assertLess(assembly,probe)
+        uploads=[s for s in job['steps'] if s.get('uses','').startswith('actions/upload-artifact')]
+        self.assertEqual(len(uploads),2)
+        self.assertNotIn('if',uploads[0])  # Successful candidates only, never always() after a failed gate.
+        self.assertEqual(uploads[1]['if'],'failure()')
+
+    def test_candidate_evidence_does_not_promote_core_probe_to_game_or_signature_acceptance(self):
+        text=(ROOT/'.github/workflows/distribution-candidate.yml').read_text()
+        for token in ["'actual_game_launch': False", "'native_ui': False", "'real_accounts_proxies_vault': False",
+                      "'trusted_signatures': False", "'smart_app_control': False", "'published': False",
+                      'probe-process restart only', 'NOT a Minecraft or Tauri restart']:
+            self.assertIn(token,text)
+        self.assertNotIn('RELEASE-GATES.json',text)

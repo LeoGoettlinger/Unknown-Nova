@@ -1,0 +1,119 @@
+name: Current Spectre managed distribution candidates (NOT A RELEASE)
+on:
+  push:
+    branches: ['arena/3456389a-unknown-nova']
+    paths: ['.github/workflows/distribution-candidate.yml', 'launcher/tools/build-release.py', 'launcher/tools/verify-client.py', 'launcher/tools/temurin_catalog.py', 'launcher/crates/nova-core/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nova-spectre-distribution-candidate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  distribution:
+    if: github.ref == 'refs/heads/arena/3456389a-unknown-nova'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ['26.2', '26.3']
+    env:
+      TARGET: ${{ matrix.target }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.0'
+      - name: Current Spectre boundary and assembly regressions before any candidate
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s launcher/tools/tests -p test_release.py -v
+          python3 -m unittest discover -s launcher/tools/tests -p test_verify_client.py -v
+      - name: Fresh full exact-target mod and source-built browser, no historical artifact reuse
+        run: |
+          set -euo pipefail
+          mkdir distribution-candidate-output
+          if [[ "$TARGET" == '26.2' ]]; then
+            python3 unknown-nova/tools/run-build-check.py --log distribution-candidate-output/mod-build.log -- python3 unknown-nova/tools/build-target.py --target "$TARGET"
+          else
+            python3 unknown-nova/tools/run-build-check.py --log distribution-candidate-output/mod-build.log -- python3 unknown-nova/tools/build-target.py --target "$TARGET" --experimental
+          fi
+      - name: Assemble current schema2 descriptor with actual API and Fabric/Minecraft profiles
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ "$TARGET" == '26.2' ]]; then
+            libs='unknown-nova/Spectre-26.2/build/libs'
+          else
+            libs='unknown-nova/ports/Spectre-26.3/build/libs'
+          fi
+          python3 launcher/tools/verify-client.py --target "$TARGET" --client-dir "$libs"
+          mapfile -t jars < <(find "$libs" -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar')
+          [[ "${#jars[@]}" -eq 1 ]]
+          # Unique internal versions/positive sequences. No release tag, catalog or updater is created.
+          version="0.9.3-nova-dist-candidate.${GITHUB_RUN_NUMBER}.mc${TARGET}"
+          python3 unknown-nova/tools/run-build-check.py --log distribution-candidate-output/assembly.log -- python3 launcher/tools/build-release.py --client "${jars[0]}" --out distribution-candidate-output/bundle --target "$TARGET" --version "$version" --sequence "$GITHUB_RUN_NUMBER"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.98.0'
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: launcher
+      - name: Production core regressions (no Tauri or game acceptance)
+        working-directory: launcher
+        run: cargo test --locked -p unknown-nova-core
+      - name: Actual core install update repair and offline probe-process restart in disposable storage
+        working-directory: launcher
+        run: |
+          set -euo pipefail
+          python3 ../unknown-nova/tools/run-build-check.py --log ../distribution-candidate-output/core-probe.log -- cargo run --locked -p unknown-nova-core --example distribution_smoke -- "$GITHUB_WORKSPACE/distribution-candidate-output/bundle" "$GITHUB_WORKSPACE/distribution-candidate-output/disposable-core-data"
+      - name: Record exact-source candidate scope without changing acceptance gates
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          root = Path('distribution-candidate-output')
+          probe = json.loads((root/'disposable-core-data/distribution-evidence.json').read_text())
+          manifest = json.loads((root/'bundle/unknown-nova-release.json').read_text())
+          if probe['minecraft'] != os.environ['TARGET'] or manifest['minecraft'] != os.environ['TARGET']:
+              raise ValueError('Candidate/probe target mismatch')
+          report = {'schema': 1, 'source': os.environ['GITHUB_SHA'], 'run': os.environ['GITHUB_RUN_ID'],
+                    'target': os.environ['TARGET'], 'version': manifest['version'],
+                    'manifest_sha256': hashlib.sha256((root/'bundle/unknown-nova-release.json').read_bytes()).hexdigest(),
+                    'client_sha256': probe['real_built_client_sha256'], 'core_probe': probe,
+                    'actual_game_launch': False, 'native_ui': False, 'real_accounts_proxies_vault': False,
+                    'trusted_signatures': False, 'smart_app_control': False, 'published': False}
+          (root/'candidate-context.json').write_text(json.dumps(report, indent=2)+'\n')
+          print('::notice::NOVA_CURRENT_DISTRIBUTION_CORE_PASS='+os.environ['TARGET']+'; actual core install/update/repair/probe-process restart only; NOT Minecraft, UI, account, signature or release acceptance')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: current-spectre-distribution-${{ matrix.target }}-UNACCEPTED-NOT-A-RELEASE-${{ github.sha }}
+          retention-days: 7
+          path: |
+            distribution-candidate-output/bundle/*
+            distribution-candidate-output/candidate-context.json
+            distribution-candidate-output/disposable-core-data/distribution-evidence.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: current-spectre-distribution-${{ matrix.target }}-failure-diagnostics-${{ github.sha }}
+          retention-days: 7
+          path: distribution-candidate-output/*.log
+          if-no-files-found: warn
+      - name: Acceptance boundary
+        if: always()
+        run: echo 'Internal current Spectre distribution/core probe only. No publication or catalog promotion. A process restart of the core probe is NOT a Minecraft or Tauri restart. GUI/game/account/proxy/vault/signing/Smart App Control acceptance remains separate.' >> "$GITHUB_STEP_SUMMARY"
