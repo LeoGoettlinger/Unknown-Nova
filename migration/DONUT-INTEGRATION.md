@@ -18,13 +18,15 @@ This is **not a claim of complete Donut settings parity or six accepted gameplay
 ## Validation
 
 - Local source/provenance/backup/branding contracts: 50 tests pass; 17 CI-policy tests pass. Actual launcher UI: 89 tests pass and production frontend build passes.
-- Donor JUnit tests ported: 28 incident-engine, 8 monotonic timer/serialized-state and 2 duration-format tests. Run by the real 26.2 Gradle build. Serialized-state tests are not restart/game acceptance of the Spectre module bridge.
-- Fresh exact-target 26.2 build, actual launcher frontend/native checks and focused 26.3 build: pending CI for this source revision. Prior green runs do not validate this batch.
-- First fresh 26.2 build `ca3c06f` / `52947693026`: failed on one Java error (getter collided with inherited final `settings()`). Renamed the detector getter; next fresh build pending.
+- Donor JUnit tests: **38 passed, 0 skipped**, reported by the real 26.2 Gradle build (`NOVA_DONUT_CPU_TESTS_PASS=38`): 28 incident-engine, 8 monotonic timer/serialized-state and 2 duration-format tests. Serialized-state tests are not restart/game acceptance of the Spectre module bridge.
+- Fresh exact-target 26.2 foundation: **780ced3 / run52948566379 SUCCESS**; build/CPU job163932398913. Build, Atlas and existing security/storage CPU contracts passed. No GPU/game acceptance implied.
+- Actual launcher frontend/native checks with the new icons: **ca3c06f / run52947693046 SUCCESS**. UI163929356886, Linux163929566177, Windows163929566079, macOS163929566040 all passed. The launcher tree is unchanged in the subsequent mod-only commits.
+- Focused 26.3: **780ced3 / run52948566503 FAILED, 152 errors**, including the new donor capture constant `LevelEvent.PARTICLES_AND_SOUND_WAX_ON` requiring a target adaptation. No supported 26.3 JAR is claimed.
+- First fresh 26.2 build `ca3c06f` / `52947693026`: failed on one Java error (getter collided with inherited final `settings()`). Renamed the detector getter; both subsequent full 26.2 builds passed.
 - Live game/GUI/mixin/held-item/privacy inspection: **not accepted**.
 
 ## Requested launcher release
 
-No new launcher was published by this batch. Historical `launcher-v0.2.0-beta.1` is not a release of the updated LiquidLauncher foundation. Latest previously checked updated-UI/native run `52944838981` passed all three OS tests, but is older than these icon changes and does not establish current installers, signatures, account restart/refresh or game acceptance.
+No new launcher was published by this batch. Historical `launcher-v0.2.0-beta.1` is not a release of the updated LiquidLauncher foundation. Fresh updated-UI/native run `52947693046` passed all three OS tests with the selected icons. This does not establish current installers, signatures, account restart/refresh or game acceptance.
 
 The existing release workflow is explicitly blocked. Windows signing also has an explicit pre-credential acceptance blocker. Repository integration access returned HTTP 403 for secret metadata; signing-identity availability could not be verified, and no secrets were requested, retrieved or changed. Do not infer that signing is configured or absent. No Smart App Control bypass or unsigned-as-trusted claim. Current 26.4.1 deferral does not waive these independent gates.

@@ -13,7 +13,7 @@
   "inventory_basis": "All module settings fields in uploaded Donut ClientConfig.java; an overlap is not a claim of behavior/settings parity.",
   "all_module_parity_accepted": false,
   "six_feature_batch_accepted": false,
-  "build_acceptance": "77377b8/run52947944422: 26.2 full foundation build and source jobs SUCCESS. Follow-up timer checkpoint notification fix and explicit CPU count diagnostics pending fresh CI.",
+  "build_acceptance": "780ced3/run52948566379: full 26.2 build SUCCESS; 38 donor CPU tests passed, 0 skipped. Runtime/mixin/GPU acceptance remains false.",
   "runtime_acceptance": false,
   "modules": [
     {
@@ -195,5 +195,7 @@
     "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/render/progress/CountdownDurationTest.java": "d8115b0c2a8eba58776a090c227bb794f9a71e24b2be75e8145684e1820547f6",
     "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/render/progress/ProgressTimersTest.java": "d50c1af6041cc73f5945be5d83a41485b22466eb23e5e414d803c803f79eee4a"
   },
-  "26.3_build": "77377b8/run52947944420: FAILURE, 152 errors including new LevelEvent.PARTICLES_AND_SOUND_WAX_ON adaptation gap. Full support not accepted."
+  "26.3_build": "780ced3/run52948566503: FAILURE, 152 errors including new LevelEvent.PARTICLES_AND_SOUND_WAX_ON adaptation gap. Full support not accepted.",
+  "launcher_validation": "ca3c06f/run52947693046: actual UI and native Linux/Windows/macOS jobs SUCCESS with new icons; launcher tree unchanged by subsequent mod-only fixes. Not installer/signature/game acceptance.",
+  "validation_evidence": "migration/DONUT-BATCH-RESULT.json"
 }

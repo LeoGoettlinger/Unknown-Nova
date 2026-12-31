@@ -54,3 +54,10 @@ Renderer continuation: [pipeline/encoder integration and measured limits](unknow
 Published [0.9.1-nova-beta.1+mc26.2](BETA-26.2.md), source2ff2345. Fresh source/build/package and three actual native vault jobs passed in52943826532; the final draft-lookup step failed and left a private draft. Separate52944410174 passed byte-for-byte remote checks before/after publishing that same prerelease. Full migration, stable, launcher and newer-target gates remain false. No regression-free/native-game acceptance claimed. Follow-up45 migration/source and17 CI-policy tests pass locally.
 
 Additional transitive launcher check found a high-severity `ws` dependency advisory (not a change to26.2 production Java). Narrow8.23.4 lockfile update: local npm audit0 findings,89 UI tests pass, UI build passes. Hosted follow-up required; no launcher release. Continue remaining151 /321 newer-target API errors, without folding those overlays into26.2.
+
+
+## Current Donut/branding batch (latest, overrides old pending-batch notes)
+
+See [inventory, concrete changes and remaining gaps](migration/DONUT-INTEGRATION.md) and [machine-readable fresh evidence](migration/DONUT-BATCH-RESULT.json). All 20 Donut module fields are mapped; new Sound Detector and Progress Bar integrated, held-item privacy enhances existing No Inv Leak. Complete donor setting parity/six accepted features are not claimed. Selected logo is actually wired to menu/splash/HUD/workspace; palette and all app icons updated without replacing donor layouts.
+
+780ced3/run52948566379: full26.2 foundation SUCCESS; 38 donor CPU tests PASS,0 skipped. ca3c06f/run52947693046: actual launcher UI/nativeLinux/Windows/macOS SUCCESS, with new artwork. Source50/CI17/UI89 tests pass locally. 26.3 remains failing (780ced3/run52948566503:152 compiler errors); 26.4.1 deferred. No new launcher or mod release from this batch; package/signature/game/account gates remain unaccepted.

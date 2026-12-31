@@ -10,14 +10,15 @@
   "gates": {
     "protected_persistent_storage": "functional-fixtures-pass-63e36ee-run52871493620",
     "native_vault_windows_macos_linux": "pass-63e36ee-run52871493674",
-    "26.2_build": "pass-59b54a1-run52887943363",
-    "26.3_build": "failing-151-errors-59b54a1-run52887943300",
+    "26.2_build": "pass-780ced3-run52948566379",
+    "26.3_build": "failing-152-errors-780ced3-run52948566503",
     "26.4.1_build": "failing-321-errors-59b54a1-run52887943300",
     "game_gui_input_mixins": "not-accepted",
     "real_account_refresh_proxy_browser": "not-accepted",
     "artifact_integrity_and_packaging": "not-accepted",
-    "current_donut_branding_26.2_build": "pending-fresh-CI",
-    "launcher_packages_signatures": "not-accepted"
+    "current_donut_branding_26.2_build": "pass-780ced3-run52948566379-with-38-donor-CPU-tests",
+    "launcher_packages_signatures": "not-accepted",
+    "launcher_ui_native_new_icons": "pass-ca3c06f-run52947693046; not package/signature/runtime acceptance"
   },
   "rule": "Release is requested, not technically accepted. Never publish stale beta artifacts or mark failed source ports supported.",
   "scoped_testing_beta": {
