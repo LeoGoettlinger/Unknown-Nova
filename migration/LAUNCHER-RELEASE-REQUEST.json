@@ -25,6 +25,6 @@
     "Historical distribution build tool imports removed unknown-nova/tools/verify-foundation.py; must migrate to current Spectre package boundary before using it"
   ],
   "existing_beta_unchanged": true,
-  "candidate_attempt": 3,
-  "candidate_attempt_reason": "Attempt2 repeated Linux success and Windows tracked-input rejection but unhandled Python stderr did not expose changed paths in the annotation API. Emit an escaped explicit failure annotation, keep rejection and all production/native/signature gates. Attempt1 macOS also rejected modified tracked inputs."
+  "candidate_attempt": 4,
+  "candidate_attempt_reason": "Attempt3 Windows explicitly identified launcher/ui/yarn.lock mutation. Tauri CLI2.13.0 selects first OS-dependent legacy lock when npm user-agent is missing. Select the actual installed npm version via npm_config_user_agent for direct-node CLI invocation; preserve Tauri version mismatch checks, all locks and post-build unchanged-input rejection. Fresh candidates required."
 }

@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "scope": "candidate build package-manager selection, not publication or trusted signing",
+  "observed_run": 52989480416,
+  "observed_source": "5012d956f1dfd0b1c142261c8d23699203d533ca",
+  "windows_job": 164069944195,
+  "windows": "Installer build success; unchanged-input checker failure annotation: M launcher/ui/yarn.lock; rejected",
+  "linux_job": 164069943940,
+  "linux": "production packages and post-build checks success",
+  "macos_job": 164069943935,
+  "macos": "last observed queued, not success",
+  "upstream_evidence": {
+    "repository": "https://github.com/tauri-apps/tauri",
+    "ref": "tauri-cli-v2.13.0",
+    "tree": "9379ff12ec0d87b969bb3e845acc5e34f19f5b31",
+    "files": [
+      {
+        "path": "crates/tauri-cli/src/build.rs",
+        "sha256": "49371895308874740db981a7d4f6390728d9e7099bf6c4f028cd18855660a769"
+      },
+      {
+        "path": "crates/tauri-cli/src/helpers/npm.rs",
+        "sha256": "62befdea736c4eaf5d58b3bfe6e1eb65280f874b2ed053d36a25c8375332ea88"
+      },
+      {
+        "path": "crates/tauri-cli/src/info/plugins.rs",
+        "sha256": "a9342079d6519589a5b422c2f9b9104152928f70bcbcc07af4fcbd5a35ba740d"
+      }
+    ],
+    "behavior": "build.setup calls check_mismatched_packages, which uses PackageManager::from_project. all_from_project first honors npm_config_user_agent; otherwise scans lock files through unsorted fs::read_dir. Yarn selection calls yarn list; npm selection calls npm list. Different legacy locks exist for inherited packaging."
+  },
+  "local_probe": "Yarn list on isolated copied manifests/symlinked npm node_modules attempted dependency resolution and failed network fetches; no lock mutation observed locally. Not a complete local reproduction of hosted mutation.",
+  "fix": "Export npm/<actual npm --version> before direct node Tauri invocation so detection matches npm ci; do not delete/update legacy locks, reset changes, skip version checks or relax candidate checker. macOS bounded bundle-only retry command shape unchanged.",
+  "fresh_candidate_attempt": 4,
+  "fresh_candidate_outcome": "pending",
+  "publish_ready": false
+}

@@ -82,6 +82,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Match the npm ci dependency graph. Without an npm lifecycle environment,
+          # Tauri selects the first legacy lock found by OS-dependent read_dir order.
+          npm_version="$(npm --version)"
+          export npm_config_user_agent="npm/$npm_version"
+          echo "::notice::NOVA_FRONTEND_PACKAGE_MANAGER=npm/$npm_version; Tauri version checks retained"
           python3 ../../tools/ci-production.py node ../../ui/node_modules/@tauri-apps/cli/tauri.js build --ci --no-sign --target '${{ matrix.build_target }}' --bundles '${{ matrix.bundles }}' --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked
       - name: Verify binary identity and architecture; stage uniquely named unsigned candidates
         shell: bash

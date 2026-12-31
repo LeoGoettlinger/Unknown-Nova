@@ -127,3 +127,13 @@ class CurrentLauncherCandidateContracts(unittest.TestCase):
         self.assertTrue(all(p['build_target'] for p in platforms))
         self.assertIn('Publication blocked',workflow('launcher-release.yml')['name'])
         self.assertIn('Block unaccepted Spectre migration packaging',str(workflow('windows-signing.yml')))
+
+    def test_tauri_uses_the_installed_npm_graph_without_bypassing_versions_or_mutation_gate(self):
+        workflow_text=(ROOT/'.github/workflows/launcher-candidate.yml').read_text()
+        self.assertIn('npm_version="$(npm --version)"',workflow_text)
+        self.assertIn('export npm_config_user_agent="npm/$npm_version"',workflow_text)
+        self.assertNotIn('--ignore-version-mismatches',workflow_text)
+        self.assertNotIn('git checkout',workflow_text)
+        self.assertNotIn('git reset',workflow_text)
+        self.assertIn('check-candidate-package.py',workflow_text)
+        self.assertIn('cargo test --workspace --locked',workflow_text)
