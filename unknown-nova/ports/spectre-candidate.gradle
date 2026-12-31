@@ -147,3 +147,6 @@ if (minecraftTarget == '26.3') {
         }
     }
 }
+
+// Exact declarations for remaining worldgen/render/hand-state blockers, not runtime acceptance.
+apply from: '../describe-blocker-api.gradle'

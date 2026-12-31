@@ -25,3 +25,5 @@ Fresh full26.2regression and26.3build required. Render/hand-render-state/legacy 
 ## Fresh measured result —056142d
 
 [`INTERACTION-26.3-RESULT.json`](../../migration/INTERACTION-26.3-RESULT.json):26.2run52981218430/job164040756207SUCCESS (full build, Atlas/security/storage,115JUnit/0skipped).26.3run52981218410/job164040581416FAIL**74errors**, down from113(**39fewer**). No ported interaction/vehicle/passive consumer appears in the error inventory; not isolated/mixin/runtime acceptance. Exact declaration and vanilla call windows now confirm LocalPlayer.itemUsed.26.3JUnit cannot execute until remaining main-source errors are fixed.
+
+Next-blocker signature inspection is wired against the actual target classpath: legacy noise/carver/feature classes, render-pass dispatcher/output targets, hand renderer/render state and entity invulnerability API. No source exclusion or guessed global namespace substitution; signatures alone will not count as a successful port.

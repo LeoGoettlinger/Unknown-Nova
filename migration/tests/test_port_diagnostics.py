@@ -32,3 +32,13 @@ class PortDiagnosticsContracts(unittest.TestCase):
             missing = subprocess.run([sys.executable,str(SCRIPT),'--log',str(path.parent/'absent'),'--part','0'],capture_output=True,text=True,check=True)
             self.assertIn('earlier workflow failures remain failures',missing.stdout)
             self.assertNotIn('PASS',missing.stdout)
+
+    def test_remaining_blocker_signatures_use_actual_classpath_without_executing_game(self):
+        task=(ROOT/'unknown-nova/ports/describe-blocker-api.gradle').read_text()
+        for token in ['configurations.compileClasspath','javap','NOVA_BLOCKER_API_BLOCK','NoiseBasedChunkGenerator','FeatureRenderDispatcher','FirstPersonHandsAndItemsRenderer','56000','3500']:
+            self.assertIn(token,task)
+        self.assertNotIn('Class.forName',task)
+        self.assertNotIn('JavaExec',task)
+        workflow=(ROOT/'.github/workflows/source-ports.yml').read_text()
+        self.assertIn('describeBlockerApi -PnovaBlockerPart=0',workflow)
+        self.assertIn('describeBlockerApi -PnovaBlockerPart=1',workflow)
