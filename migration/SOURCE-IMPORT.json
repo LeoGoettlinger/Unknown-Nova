@@ -258,7 +258,7 @@
     "Spectre-26.2/src/main/java/net/spectre/client/module/setting/Setting.java": "b57a955141589c6a11b5c878d8b78fc429da5d308cb13f06a1eae485aa925aa9",
     "Spectre-26.2/src/main/java/net/spectre/client/proxy/Proxies.java": "fda2de655bb6d703ef3568eaf6ec0894ee6b181cf2d862b10de605bb0b8d9534",
     "Spectre-26.2/src/main/java/net/spectre/client/proxy/ProxyChecker.java": "f322cda3153cf18a0df4b6c3625202afcdab0d0722d9bf2faaa7efa32b6c45a5",
-    "Spectre-26.2/src/main/java/net/spectre/client/util/BlockEntityLeakTracker.java": "8c9e7adf7f4fd4a3ac26573d50504658a7f7ced5e8bef4f193b264749ca81b03",
+    "Spectre-26.2/src/main/java/net/spectre/client/util/BlockEntityLeakTracker.java": "0ba8845da371ebe9af391414e100b9a848203d107353ed2b470ee1128268bef4",
     "Spectre-26.2/src/main/java/net/spectre/client/util/netherite/NetheriteChunkTracker.java": "3b3d029bd402bc5884761892aea5d036c82a439d2c34214fc004c721e595e167",
     "Spectre-26.2/src/main/java/net/spectre/client/util/playerbypass/LightDataClassifier.java": "49bbae3c9c6ae52620780bd3386e1ac123b9f0cb1e82c03fb02dc58e7159acd1",
     "Spectre-26.2/src/main/java/net/spectre/client/util/playerbypass/PlayerBypassLightTracker.java": "abb6b3a28d3013b9b22c32b0b1d636de86ac3a606c28d4df6c25e5c4283cb76c",

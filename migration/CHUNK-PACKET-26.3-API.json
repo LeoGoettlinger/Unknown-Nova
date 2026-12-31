@@ -98,5 +98,12 @@
     "net/spectre/client/util/playerbypass/LightDataClassifier.java",
     "net/spectre/client/util/playerbypass/PlayerBypassLightTracker.java"
   ],
-  "acceptance": "API evidence and source wiring, not runtime success. Fresh builds pending."
+  "acceptance": "API evidence and source wiring, not runtime success. Fresh builds pending.",
+  "block_entity_visitor": {
+    "class": "net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData",
+    "declaration": "public void forEachBlockEntityTag(int, int, net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData$BlockEntityTagOutput);",
+    "old": "getBlockEntitiesTagsConsumer(x,z).accept(output)",
+    "new": "forEachBlockEntityTag(x,z,output)",
+    "scope": "Visitor invocation becomes directly applied in26.3; same BlockEntityTagOutput callback receives position/type/tag. No payload filtering or copying."
+  }
 }

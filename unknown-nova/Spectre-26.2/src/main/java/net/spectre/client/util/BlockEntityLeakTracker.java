@@ -66,7 +66,7 @@ public final class BlockEntityLeakTracker {
          ClientboundLevelChunkPacketData data = ChunkPackets.chunkData(chunkPacket);
 
          try {
-            data.getBlockEntitiesTagsConsumer(ChunkPackets.x(chunkPacket), ChunkPackets.z(chunkPacket)).accept((pos, type, tag) -> {
+            ChunkPackets.visitBlockEntities(data, ChunkPackets.x(chunkPacket), ChunkPackets.z(chunkPacket), (pos, type, tag) -> {
                if (type != null) {
                   put(pos, type);
                }

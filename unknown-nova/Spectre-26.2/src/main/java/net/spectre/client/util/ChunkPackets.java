@@ -23,4 +23,5 @@ public final class ChunkPackets {
     public static BitSet emptyBlockYMask(ClientboundLightUpdatePacketData packet) { return packet.getEmptyBlockYMask(); }
     public static List<byte[]> skyUpdates(ClientboundLightUpdatePacketData packet) { return packet.getSkyUpdates(); }
     public static List<byte[]> blockUpdates(ClientboundLightUpdatePacketData packet) { return packet.getBlockUpdates(); }
+    public static void visitBlockEntities(ClientboundLevelChunkPacketData data, int x, int z, ClientboundLevelChunkPacketData.BlockEntityTagOutput output) { data.getBlockEntitiesTagsConsumer(x,z).accept(output); }
 }

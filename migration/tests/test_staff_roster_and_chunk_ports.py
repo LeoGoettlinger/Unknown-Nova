@@ -86,6 +86,11 @@ class StaffRosterAndChunkPortContracts(unittest.TestCase):
             self.assertIn('ChunkPackets.',(JAVA/name).read_text())
         self.assertGreaterEqual(evidence['callsite_count'],38)
         self.assertNotIn('getX()',transformed)
+        self.assertIn('data.forEachBlockEntityTag(x,z,output)',transformed)
+        self.assertIn('data.getBlockEntitiesTagsConsumer(x,z).accept(output)',source)
+        consumer=(JAVA/'net/spectre/client/util/BlockEntityLeakTracker.java').read_text()
+        self.assertIn('ChunkPackets.visitBlockEntities(data,',consumer)
+
 
     def test_freecam_boost_and_camera_safeguards_do_not_remove_existing_body_controls(self):
         source=(JAVA/'net/spectre/client/module/impl/misc/FreecamModule.java').read_text()

@@ -52,7 +52,7 @@ See [`DONUT-SOUND-FOLLOWUP-RESULT.json`](DONUT-SOUND-FOLLOWUP-RESULT.json). At *
 
 ## Staff / Freecam / chunk-accessor follow-up (2026-12-05)
 
-These are enhancements to existing modules, not new duplicate registry entries or six newly accepted gameplay features. Fresh Java/build and live acceptance are pending; previous sound evidence above remains scoped to6343323.
+These are enhancements to existing modules, not new duplicate registry entries or six newly accepted gameplay features. The first fresh26.2 run52958331063 at480c9dc passes full build and89donorCPU tests/0skipped; live acceptance remains pending. Previous sound evidence above remains scoped to6343323.
 
 ### Staff List: optional observed roster
 
@@ -76,6 +76,8 @@ These are enhancements to existing modules, not new duplicate registry entries o
 ### Validation boundary
 
 - Local source/provenance/GUI-exception contracts: **60 pass**. CI-policy: **17 pass**. Diff check passes.
-- Added **36 Java tests**:16 adapted donor staff engine cases,10 private roster/binding/uncertainty cases and10 camera-arithmetic cases. They are **not yet reported executed**. Fresh26.2/full26.3 builds pending.
+- Added **36 Java tests**:16 adapted donor staff engine cases,10 private roster/binding/uncertainty cases and10 camera-arithmetic cases. All **89 donor CPU tests pass, 0 skipped**, at480c9dc/run52958331063/job163964894261 (53 previous +36 added). Build/Atlas and existing security/storage CPU checks also pass; no game acceptance.
 - Existing Sus Chunk Finder already contains donor Classic/ANBS+/Activity clues, growth thresholds, per-object colors/range and inspect panel; existing Light Debug settings match the donor. These comparisons do **not** add cosmetic feature counts.
 - No runtime/mixin/restart/visual/network/package/signature acceptance; launcher assets/code unchanged; no release publication.
+
+- First26.3 follow-up at480c9dc/run52958331169/job163964732281 fails with **114 errors** (previous151). No new Staff/Freecam/ChunkPackets files occur in the compiler-error file inventory; that is not isolated compilation or runtime acceptance. Resolving the chunk-data getter exposed the next old visitor call in BlockEntityLeakTracker. Exact API already confirms `forEachBlockEntityTag(int,int,BlockEntityTagOutput)`, so the same typed boundary now adapts that callback invocation; final rerun pending.

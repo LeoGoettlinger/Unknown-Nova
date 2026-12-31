@@ -106,7 +106,8 @@
       "public static BitSet emptySkyYMask(ClientboundLightUpdatePacketData packet) { return packet.getEmptySkyYMask(); }": "public static BitSet emptySkyYMask(ClientboundLightUpdatePacketData packet) { return packet.emptySkyYMask(); }",
       "public static BitSet emptyBlockYMask(ClientboundLightUpdatePacketData packet) { return packet.getEmptyBlockYMask(); }": "public static BitSet emptyBlockYMask(ClientboundLightUpdatePacketData packet) { return packet.emptyBlockYMask(); }",
       "public static List<byte[]> skyUpdates(ClientboundLightUpdatePacketData packet) { return packet.getSkyUpdates(); }": "public static List<byte[]> skyUpdates(ClientboundLightUpdatePacketData packet) { return packet.skyUpdates(); }",
-      "public static List<byte[]> blockUpdates(ClientboundLightUpdatePacketData packet) { return packet.getBlockUpdates(); }": "public static List<byte[]> blockUpdates(ClientboundLightUpdatePacketData packet) { return packet.blockUpdates(); }"
+      "public static List<byte[]> blockUpdates(ClientboundLightUpdatePacketData packet) { return packet.getBlockUpdates(); }": "public static List<byte[]> blockUpdates(ClientboundLightUpdatePacketData packet) { return packet.blockUpdates(); }",
+      "public static void visitBlockEntities(ClientboundLevelChunkPacketData data, int x, int z, ClientboundLevelChunkPacketData.BlockEntityTagOutput output) { data.getBlockEntitiesTagsConsumer(x,z).accept(output); }": "public static void visitBlockEntities(ClientboundLevelChunkPacketData data, int x, int z, ClientboundLevelChunkPacketData.BlockEntityTagOutput output) { data.forEachBlockEntityTag(x,z,output); }"
     }
   },
   "additional_sources": [
