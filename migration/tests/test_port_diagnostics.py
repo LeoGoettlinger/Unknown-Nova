@@ -52,3 +52,16 @@ class PortDiagnosticsContracts(unittest.TestCase):
         workflow=(ROOT/'.github/workflows/source-ports.yml').read_text()
         for part in [0,1]:
             self.assertIn('describeRenderBlockerCode -PnovaRenderBlockerPart='+str(part),workflow)
+
+    def test_historical_bulk_reports_do_not_exhaust_default_compiler_annotation_budget(self):
+        text=(ROOT/'.github/workflows/source-ports.yml').read_text()
+        for title in ['Inspect exact gameplay packet and animation contracts part 1',
+                      'Inspect exact gameplay packet and animation contracts part 2',
+                      'Inspect exact target prediction API declarations part 1',
+                      'Inspect exact target prediction API declarations part 2']:
+            self.assertIn('- name: '+title+"\n        if: github.event_name == 'workflow_dispatch'",text)
+        for title in ['Inspect remaining worldgen render-pass and hand-state blocker declarations part 1',
+                      'Inspect exact hand submission and icon-clear instruction windows part 1']:
+            self.assertIn('- name: '+title+'\n        working-directory:',text)
+        self.assertIn('Compile real foundation and source-built browser against exact game target',text)
+        self.assertIn('summarize-port-diagnostics.py',text)

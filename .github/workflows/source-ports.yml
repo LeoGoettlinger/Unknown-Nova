@@ -69,15 +69,19 @@ jobs:
         working-directory: unknown-nova/ports
         run: gradle --no-daemon :Spectre-${{ matrix.target }}:describePipelinePortApi -PnovaPipelinePart=3
       - name: Inspect exact gameplay packet and animation contracts part 1
+        if: github.event_name == 'workflow_dispatch'
         working-directory: unknown-nova/ports
         run: gradle --no-daemon :Spectre-${{ matrix.target }}:describeGameplayPortApi -PnovaGameplayPart=0
       - name: Inspect exact gameplay packet and animation contracts part 2
+        if: github.event_name == 'workflow_dispatch'
         working-directory: unknown-nova/ports
         run: gradle --no-daemon :Spectre-${{ matrix.target }}:describeGameplayPortApi -PnovaGameplayPart=1
       - name: Inspect exact target prediction API declarations part 1
+        if: github.event_name == 'workflow_dispatch'
         working-directory: unknown-nova/ports
         run: gradle --no-daemon :Spectre-${{ matrix.target }}:describePredictionApi -PnovaPredictionPart=0
       - name: Inspect exact target prediction API declarations part 2
+        if: github.event_name == 'workflow_dispatch'
         working-directory: unknown-nova/ports
         run: gradle --no-daemon :Spectre-${{ matrix.target }}:describePredictionApi -PnovaPredictionPart=1
       - name: Inspect remaining worldgen render-pass and hand-state blocker declarations part 1
