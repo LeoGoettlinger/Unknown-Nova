@@ -83,7 +83,7 @@ public final class DuskMenu {
       float track = 2.0F * s;
       float ty = y + (h - c.textHeight(font)) * 0.5F + (1.0F - a) * 8.0F * s;
       float tx = cx - c.spacedWidth(font, label, track) * 0.5F;
-      int color = enabled ? SpectreDraw.mix(-923950, 0xffeaf8ff, k) : -7372954;
+      int color = enabled ? SpectreDraw.mix(-923950, 0xfff2eafa, k) : -7372954;
       float alpha = (action == MenuAction.QUIT ? 0.75F + 0.25F * k : 0.85F + 0.14999998F * k) * a;
       if (enabled) {
          DuskPill.halo(c, font, tx, ty, track, k * a, label);
@@ -98,7 +98,7 @@ public final class DuskMenu {
       float r = 9.0F * s;
       float reach = 34.0F * s * 0.5F;
       float k = a > 0.5F ? c.control(action, cx - reach, cy - reach, reach * 2.0F, reach * 2.0F) : c.hover(action, false);
-      MenuIcons.draw(c.bg(), action, cx, cy, r, SpectreDraw.col(SpectreDraw.mix(-4676216, 0xffeaf8ff, k), a), Math.max(1.2F, 1.5F * s));
+      MenuIcons.draw(c.bg(), action, cx, cy, r, SpectreDraw.col(SpectreDraw.mix(-4676216, 0xfff2eafa, k), a), Math.max(1.2F, 1.5F * s));
       if (k > 0.5F) {
          String name = action == MenuAction.ACCOUNTS ? action.label() + "  ·  " + c.displayName() : action.label();
          c.tooltip(name, Math.min(cx, c.width() - c.textWidth(c.tagFont(), name) * 0.5F - 18.0F * s), cy - reach - c.textHeight(c.tagFont()) - 14.0F * s);

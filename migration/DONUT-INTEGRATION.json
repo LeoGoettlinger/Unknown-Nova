@@ -1,0 +1,198 @@
+{
+  "schema": 1,
+  "source_archive": "donut-client-main.zip",
+  "license": "MIT",
+  "copyright": "2026 Donut Client contributors",
+  "target_focus": [
+    "26.2",
+    "26.3"
+  ],
+  "deferred_targets": [
+    "26.4.1"
+  ],
+  "inventory_basis": "All module settings fields in uploaded Donut ClientConfig.java; an overlap is not a claim of behavior/settings parity.",
+  "all_module_parity_accepted": false,
+  "six_feature_batch_accepted": false,
+  "build_acceptance": "pending fresh exact-target CI",
+  "runtime_acceptance": false,
+  "modules": [
+    {
+      "donor": "freecam",
+      "nova_ids": [
+        "freecam"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing Freecam; setting-by-setting review pending."
+    },
+    {
+      "donor": "autoBuilder",
+      "nova_ids": [
+        "builder"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing full builder; Donut queue/placement parity pending."
+    },
+    {
+      "donor": "chunkFinder",
+      "nova_ids": [
+        "sus-chunk-finder",
+        "chunk-scanner"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing scanners; Donut detector parity pending."
+    },
+    {
+      "donor": "lightDebug",
+      "nova_ids": [
+        "light-debug"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing light renderer; donor controls need comparison."
+    },
+    {
+      "donor": "soundDetector",
+      "nova_ids": [
+        "sound-detector"
+      ],
+      "decision": "new-module",
+      "status": "New bounded incident engine, category/range/score filters, deduplication, local prediction suppression, nine post-vanilla packet routes and toast/chat output wired. Advanced rules/zones/profiles UI, client-derived capture, markers and custom card presentation remain pending."
+    },
+    {
+      "donor": "staffDetector",
+      "nova_ids": [
+        "staff-list",
+        "anti-vanish"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing detection/list surfaces; donor join/leave rules pending comparison."
+    },
+    {
+      "donor": "blockEsp",
+      "nova_ids": [
+        "block-esp"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing equivalent; donor target presets need comparison."
+    },
+    {
+      "donor": "playerEsp",
+      "nova_ids": [
+        "esp"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing entity renderer; donor filter controls pending comparison."
+    },
+    {
+      "donor": "timeChanger",
+      "nova_ids": [
+        "time-changer"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing environment-time override; donor modes need comparison."
+    },
+    {
+      "donor": "amethyst",
+      "nova_ids": [
+        "amethyst-bypass"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing equivalent; donor controls pending comparison."
+    },
+    {
+      "donor": "fullbright",
+      "nova_ids": [
+        "fullbright"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing equivalent; donor modes need comparison."
+    },
+    {
+      "donor": "fly",
+      "nova_ids": [
+        "fly"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing equivalent; donor modes need comparison."
+    },
+    {
+      "donor": "crystalAura",
+      "nova_ids": [
+        "crystal-aura"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing equivalent; timing/target controls need comparison."
+    },
+    {
+      "donor": "autoTotem",
+      "nova_ids": [
+        "autoinvtotem"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing refill state machine; donor safety/selection controls need comparison."
+    },
+    {
+      "donor": "anchorMacro",
+      "nova_ids": [
+        "anchor-macro"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing equivalent; donor sequence/controls need comparison."
+    },
+    {
+      "donor": "triggerbot",
+      "nova_ids": [
+        "triggerbot"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing equivalent; donor attack gating needs comparison."
+    },
+    {
+      "donor": "aimAssist",
+      "nova_ids": [
+        "aim-assist"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing equivalent; donor target/smoothing controls need comparison."
+    },
+    {
+      "donor": "progressBar",
+      "nova_ids": [
+        "progress-bar"
+      ],
+      "decision": "new-module",
+      "status": "New three-stage overlay, independent monotonic countdowns, start/pause/reset, persisted checkpoints, bases counter, position and scale. Shiny outline and graphical drag editing not ported."
+    },
+    {
+      "donor": "nameHider",
+      "nova_ids": [
+        "name-protect"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing name aliases already cover sidebar title, width and drawing. Existing DonutNamePrivacy additionally masks self on Donut. Scoreboard-region blur is not ported."
+    },
+    {
+      "donor": "hotbar",
+      "nova_ids": [
+        "no-inv-leak"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing item/name/selection privacy retained; new render-only first/third-person held-item hiding. Donut variable hotbar blur is not ported."
+    }
+  ],
+  "adapted_source_sha256": {
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/LocalActionTracker.java": "ccb8f4a69732797fabad068fce3129d3ba1b483f389fd736dbe16bd8c65df8a6",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundCapture.java": "a37457492038bd47bbbac78dca52613b4e93b002e27beb13f4b364d27561c360",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundCatalog.java": "7cb9479e8e3b0726b49cc6d9563229138643ae05584deadde29f21d7b67c4dab",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundDetectorSettings.java": "cb6f8fb830c9d76bf34dbaf4142bdbda96a914d4eb3ea1d3426a6c3d69f32e22",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundEngine.java": "ee570ddd865d441fd43f62ab639e65f301072a65390f03ba83b7bbc3962c8b0d",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundIncident.java": "797783ccf52724240fd01c4cde6f5d88d07070811da03c10dc55b2948fb03036",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundObservation.java": "f0a3ff41adee9b99616528f5ea39cf53a7887e3dcbbf0fc1ab1181704ed60678",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/progress/CountdownDuration.java": "225b5b67372e2f54a1b2beb3c5f81ed568c32f30a080c3a12785bfd0e20e682a",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/progress/ProgressBarSettings.java": "f367eb8fd4ea80c1caef7209bdd3157b861af3eac68a059946f4e3c1fb0724ac",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/progress/ProgressTimerSettings.java": "435b4ce1f689259eabe9e9df2f1ae3cf11e0a25c1a9636840d319772ff0db8c8",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/progress/ProgressTimers.java": "4243b860d0731f2eeedce14856569c6c976d10fb91198c5ae2eecbbf8a0054c4",
+    "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/misc/sound/SoundEngineTest.java": "31b6127fa1929bcffdf689b74fbc0965b298f7c899474d891c88343408e7c060",
+    "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/render/progress/CountdownDurationTest.java": "d8115b0c2a8eba58776a090c227bb794f9a71e24b2be75e8145684e1820547f6",
+    "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/render/progress/ProgressTimersTest.java": "d50c1af6041cc73f5945be5d83a41485b22466eb23e5e414d803c803f79eee4a"
+  }
+}

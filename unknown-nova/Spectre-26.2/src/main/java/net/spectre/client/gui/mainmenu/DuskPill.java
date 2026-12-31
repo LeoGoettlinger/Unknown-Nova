@@ -20,12 +20,12 @@ final class DuskPill {
       float r = h * 0.5F;
       if (hover > 0.01F) {
          float glow = hover * glow(c) * a;
-         stroke(dl, x, y, w, h, r, SpectreDraw.col(0xff72e6ef, 0.1F * glow), 7.0F * s);
-         stroke(dl, x, y, w, h, r, SpectreDraw.col(0xff72e6ef, 0.18F * glow), 3.5F * s);
+         stroke(dl, x, y, w, h, r, SpectreDraw.col(0xffa478f2, 0.1F * glow), 7.0F * s);
+         stroke(dl, x, y, w, h, r, SpectreDraw.col(0xffa478f2, 0.18F * glow), 3.5F * s);
       }
 
       stroke(dl, x, y, w, h, r, SpectreDraw.col(-16777216, 0.2F * a), 3.0F * s);
-      stroke(dl, x, y, w, h, r, SpectreDraw.col(SpectreDraw.mix(0xff72e6ef, 0xffeaf8ff, hover), (0.7F + 0.3F * hover) * a), Math.max(1.0F, s));
+      stroke(dl, x, y, w, h, r, SpectreDraw.col(SpectreDraw.mix(0xffa478f2, 0xfff2eafa, hover), (0.7F + 0.3F * hover) * a), Math.max(1.0F, s));
       if (pass >= 0.0F) {
          light(dl, x, y, w, h, r, s, pass, a);
       }
@@ -41,7 +41,7 @@ final class DuskPill {
                double angle = i * Math.PI / 4.0;
                float d = ring * 1.8F * s;
                c.spacedText(
-                  c.bg(), font, x + (float)Math.cos(angle) * d, y + (float)Math.sin(angle) * d, track, 0xff72e6ef, (ring == 1 ? 0.1F : 0.06F) * amount, label
+                  c.bg(), font, x + (float)Math.cos(angle) * d, y + (float)Math.sin(angle) * d, track, 0xffa478f2, (ring == 1 ? 0.1F : 0.06F) * amount, label
                );
             }
          }
@@ -66,8 +66,8 @@ final class DuskPill {
          float k = DuskEmblem.smooth(1.0F - Math.abs(start + (i + 0.5F) * step - centre) / half);
          if (!(k < 0.02F) && !(x1 <= x0)) {
             dl.pushClipRect(x0, y - pad, x1, y + h + pad, true);
-            stroke(dl, x, y, w, h, r, SpectreDraw.col(0xff72e6ef, 0.26F * k * a), 8.0F * s);
-            stroke(dl, x, y, w, h, r, SpectreDraw.col(0xffeaf8ff, 0.42F * k * a), 4.5F * s);
+            stroke(dl, x, y, w, h, r, SpectreDraw.col(0xffa478f2, 0.26F * k * a), 8.0F * s);
+            stroke(dl, x, y, w, h, r, SpectreDraw.col(0xfff2eafa, 0.42F * k * a), 4.5F * s);
             stroke(dl, x, y, w, h, r, SpectreDraw.col(-3633, 0.95F * k * a), Math.max(2.0F, 2.0F * s));
             dl.popClipRect();
          }

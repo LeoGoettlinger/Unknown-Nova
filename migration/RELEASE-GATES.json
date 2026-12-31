@@ -4,8 +4,7 @@
   "request_date": "2026-12-05",
   "required_targets": [
     "26.2",
-    "26.3",
-    "26.4.1"
+    "26.3"
   ],
   "publish_ready": false,
   "gates": {
@@ -16,7 +15,9 @@
     "26.4.1_build": "failing-321-errors-59b54a1-run52887943300",
     "game_gui_input_mixins": "not-accepted",
     "real_account_refresh_proxy_browser": "not-accepted",
-    "artifact_integrity_and_packaging": "not-accepted"
+    "artifact_integrity_and_packaging": "not-accepted",
+    "current_donut_branding_26.2_build": "pending-fresh-CI",
+    "launcher_packages_signatures": "not-accepted"
   },
   "rule": "Release is requested, not technically accepted. Never publish stale beta artifacts or mark failed source ports supported.",
   "scoped_testing_beta": {
@@ -25,5 +26,9 @@
     "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/client-v0.9.1-nova-beta.1.mc26.2",
     "evidence": "migration/BETA-26.2-RESULT.json",
     "scope": "Explicit later user request: mod-only testing prerelease; not full migration, stable, launcher or newer-target acceptance."
-  }
+  },
+  "deferred_targets": [
+    "26.4.1"
+  ],
+  "user_requested_launcher_release": true
 }

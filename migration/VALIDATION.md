@@ -1,3 +1,5 @@
+> **Current Donut/branding batch:** [implementation, validation and remaining gaps](DONUT-INTEGRATION.md). Current priority: 26.2 + 26.3; 26.4.1 deferred. Earlier all-three-target requirements below are historical; no new package or gameplay acceptance is implied.
+
 > **Current development · 2026-12-05:** [Persistent credentials, Nova mod branding and exact-target port status](PERSISTENCE-REBRAND.md). Spectre GUI layout is retained; 26.3/26.4.1 remain unaccepted. Historical beta/upstream evidence below is not a new release.
 
 # Restart validation evidence — scoped, not full acceptance

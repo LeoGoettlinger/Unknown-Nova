@@ -7,7 +7,7 @@ import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public final class DuskBackdrop {
-   public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("spectre", "textures/gui/spectre_backdrop.png");
+   public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("unknownnova", "backdrop.png");
 
    private DuskBackdrop() {
    }

@@ -43,14 +43,16 @@ class ModBetaContracts(unittest.TestCase):
             path=Path(tmp)/'candidate.jar';path.write_bytes(zip_bytes(entries))
             return BETA.inspect_jar(path,BETA.request()['version'])
 
-    def test_current_authorization_is_only_26_2_testing_mod_not_global_release(self):
+    def test_published_beta_scope_is_26_2_mod_and_latest_request_does_not_waive_gates(self):
         request=BETA.request()
         self.assertEqual(request['target'],'26.2')
         self.assertFalse(request['native_gameplay_accepted'])
         self.assertFalse(request['launcher'])
         gates=json.loads((ROOT/'migration/RELEASE-GATES.json').read_text())
         self.assertFalse(gates['publish_ready'])
-        self.assertEqual(gates['required_targets'],['26.2','26.3','26.4.1'])
+        self.assertEqual(gates['required_targets'],['26.2','26.3'])
+        self.assertEqual(gates['deferred_targets'],['26.4.1'])
+        self.assertTrue(gates['user_requested_launcher_release'])
 
     def test_packaging_fixture_pass_is_not_a_real_build_claim(self):
         self.assertTrue(all(self.inspect(self.fixture()).values()))

@@ -1,5 +1,5 @@
 {
-  "scope": "Java string literals only; serialization prefixes, mod IDs, class/package/mixin names, geometry and authorship preserved.",
+  "scope": "Literal/resource/palette changes plus enumerated logo draw-path substitutions only; Spectre layout, hitboxes, registry IDs and authorship retained.",
   "literal_replacements": {
     "\" - Spectre Client\"": "\" - Unknown Nova Client\"",
     "\" overlaps Spectre' own (net.spectre.client)\"": "\" overlaps Unknown Nova' own (net.spectre.client)\"",
@@ -182,5 +182,157 @@
       "0xFF56DCCB": "0xFFA478F2"
     }
   },
-  "logo_source": "launcher/ui/public/nova.png"
+  "logo_source": "branding/nova-logo-master.png",
+  "source_replacements": {
+    "ClickGuiRenderer.java": [
+      {
+        "before": "      drawShadow(workspaceX, workspaceY, workspaceW, workspaceH, 18, 8);\r\n      bg.addRectFilled(workspaceX, workspaceY, workspaceX + workspaceW, workspaceY + workspaceH, studioColor(0x1B120C, open), 18);\r\n      bg.addRect(workspaceX, workspaceY, workspaceX + workspaceW, workspaceY + workspaceH, studioColor(0x4C3B2C, open), 18, 0, 1);\r\n      bg.addLine(workspaceX + 1, workspaceY + 76, workspaceX + workspaceW - 1, workspaceY + 76, studioColor(0x4C3B2C, open), 1);\r\n      bg.addLine(workspaceX + 1, workspaceY + workspaceH - 38, workspaceX + workspaceW - 1, workspaceY + workspaceH - 38, studioColor(0x4C3B2C, open), 1);\r\n      studioText(bg, workspaceX + 26, workspaceY + workspaceH - 25, \"NOVA   /   YOUR WORKSPACE\", 0xAA9987);\r\n      String count = ModuleRegistry.all().stream().filter(ClientModule::isEnabled).count() + \" modules active\";\r\n      studioText(bg, workspaceX + workspaceW - 180, workspaceY + workspaceH - 25, count, 0xAA9987);\r\n      ImGui.setNextWindowPos(workspaceX + 12, workspaceY + 12, 1);\r\n",
+        "after": "      drawShadow(workspaceX, workspaceY, workspaceW, workspaceH, 18, 8);\r\n      bg.addRectFilled(workspaceX, workspaceY, workspaceX + workspaceW, workspaceY + workspaceH, studioColor(0x190D10, open), 18);\r\n      bg.addRect(workspaceX, workspaceY, workspaceX + workspaceW, workspaceY + workspaceH, studioColor(0x49344E, open), 18, 0, 1);\r\n      bg.addLine(workspaceX + 1, workspaceY + 76, workspaceX + workspaceW - 1, workspaceY + 76, studioColor(0x49344E, open), 1);\r\n      bg.addLine(workspaceX + 1, workspaceY + workspaceH - 38, workspaceX + workspaceW - 1, workspaceY + workspaceH - 38, studioColor(0x49344E, open), 1);\r\n      studioText(bg, workspaceX + 26, workspaceY + workspaceH - 25, \"NOVA   /   YOUR WORKSPACE\", 0xBDA5B8);\r\n      String count = ModuleRegistry.all().stream().filter(ClientModule::isEnabled).count() + \" modules active\";\r\n      studioText(bg, workspaceX + workspaceW - 180, workspaceY + workspaceH - 25, count, 0xBDA5B8);\r\n      ImGui.setNextWindowPos(workspaceX + 12, workspaceY + 12, 1);\r\n"
+      },
+      {
+        "before": "      float x = ImGui.getWindowPosX(), y = ImGui.getWindowPosY();\r\n      dl.addCircleFilled(x + 24, y + 25, 16, studioColor(0xCBDC56, 0.12F), 32);\r\n      drawCategoryIcon(dl, ModuleCategory.CLIENT, x + 24, y + 25, 8, GuiPalette.accent());\r\n      studioText(dl, x + 50, y + 9, \"NOVA\", 0x7ACDF4);\r\n      studioText(dl, x + 50, y + 29, \"MODULE CONTROL\", 0xAA9987);\r\n      float navW = Math.min(96, (workspaceW - 250) / 5);\r\n",
+        "after": "      float x = ImGui.getWindowPosX(), y = ImGui.getWindowPosY();\r\n      dl.addCircleFilled(x + 24, y + 25, 16, studioColor(0xF278A4, 0.12F), 32);\r\n      drawCategoryIcon(dl, ModuleCategory.CLIENT, x + 24, y + 25, 8, GuiPalette.accent());\r\n      studioText(dl, x + 50, y + 9, \"NOVA\", 0xF5B5CF);\r\n      studioText(dl, x + 50, y + 29, \"MODULE CONTROL\", 0xBDA5B8);\r\n      float navW = Math.min(96, (workspaceW - 250) / 5);\r\n"
+      },
+      {
+        "before": "         float h = SpectreWidgets.animate(ImGui.getItemID(), tab == item || ImGui.isItemHovered(), 16);\r\n         if (h > 0.01F) dl.addRectFilled(x + navX + i * navW, y + 5, x + navX + i * navW + navW - 4, y + 47, studioColor(0xCBDC56, h * 0.09F), 9);\r\n         float tw = ImGui.calcTextSize(label).x;\r\n         studioText(dl, x + navX + i * navW + (navW - 4 - tw) / 2, y + 18, label, tab == item ? 0xE7EEF0 : 0xCDC2B6);\r\n\r\n",
+        "after": "         float h = SpectreWidgets.animate(ImGui.getItemID(), tab == item || ImGui.isItemHovered(), 16);\r\n         if (h > 0.01F) dl.addRectFilled(x + navX + i * navW, y + 5, x + navX + i * navW + navW - 4, y + 47, studioColor(0xF278A4, h * 0.09F), 9);\r\n         float tw = ImGui.calcTextSize(label).x;\r\n         studioText(dl, x + navX + i * navW + (navW - 4 - tw) / 2, y + 18, label, tab == item ? 0xFAEAF2 : 0xD6B5C4);\r\n\r\n"
+      },
+      {
+        "before": "      dl.addRectFilled(x + navX + indicator * navW + 20, y + 48,\r\n         x + navX + indicator * navW + navW - 24, y + 50, studioColor(0xCBDC56, open), 2);\r\n      ImGui.setCursorPos(workspaceW - 56, 12);\r\n      if (ImGui.invisibleButton(\"##studio_close\", 22, 26)) Minecraft.getInstance().gui.setScreen(null);\r\n      studioText(dl, x + workspaceW - 52, y + 17, \"x\", 0xCDC2B6);\r\n      ImGui.end();\r\n",
+        "after": "      dl.addRectFilled(x + navX + indicator * navW + 20, y + 48,\r\n         x + navX + indicator * navW + navW - 24, y + 50, studioColor(0xF278A4, open), 2);\r\n      ImGui.setCursorPos(workspaceW - 56, 12);\r\n      if (ImGui.invisibleButton(\"##studio_close\", 22, 26)) Minecraft.getInstance().gui.setScreen(null);\r\n      studioText(dl, x + workspaceW - 52, y + 17, \"x\", 0xD6B5C4);\r\n      ImGui.end();\r\n"
+      },
+      {
+        "before": "      ImDrawList dl = ImGui.getWindowDrawList();\r\n      dl.addRectFilled(ImGui.getWindowPosX(), ImGui.getWindowPosY(), ImGui.getWindowPosX() + rail, ImGui.getWindowPosY() + contentH - 8, studioColor(0x231810, 1), 9);\r\n      studioText(dl, ImGui.getWindowPosX() + 14, ImGui.getWindowPosY() + 13, \"WORKSPACE\", 0x7ACDF4);\r\n      renderWorkspaceCategory(null, \"All modules\", 42, rail, dt);\r\n",
+        "after": "      ImDrawList dl = ImGui.getWindowDrawList();\r\n      dl.addRectFilled(ImGui.getWindowPosX(), ImGui.getWindowPosY(), ImGui.getWindowPosX() + rail, ImGui.getWindowPosY() + contentH - 8, studioColor(0x211117, 1), 9);\r\n      studioText(dl, ImGui.getWindowPosX() + 14, ImGui.getWindowPosY() + 13, \"WORKSPACE\", 0xF5B5CF);\r\n      renderWorkspaceCategory(null, \"All modules\", 42, rail, dt);\r\n"
+      },
+      {
+        "before": "      float checkX = ImGui.getItemRectMinX(), checkY = ImGui.getItemRectMinY();\r\n      dl.addCircleFilled(checkX + 8, checkY + 17, 3, studioColor(workspaceEnabledOnly ? 0xB0DE77 : 0x685746, 1), 12);\r\n      studioText(dl, checkX + 22, checkY + 10, \"Enabled only\", workspaceEnabledOnly ? 0xD9F3C8 : 0xCDC2B6);\r\n      ImGui.end();\r\n",
+        "after": "      float checkX = ImGui.getItemRectMinX(), checkY = ImGui.getItemRectMinY();\r\n      dl.addCircleFilled(checkX + 8, checkY + 17, 3, studioColor(workspaceEnabledOnly ? 0xB0DE77 : 0x705468, 1), 12);\r\n      studioText(dl, checkX + 22, checkY + 10, \"Enabled only\", workspaceEnabledOnly ? 0xD9F3C8 : 0xD6B5C4);\r\n      ImGui.end();\r\n"
+      },
+      {
+        "before": "      String title = workspaceCategory == null ? \"All modules\" : workspaceCategory.displayName();\r\n      dl.addRectFilled(bx + 4, by + 4, bx + bodyW - 4, by + 114, studioColor(0x352B17, 1), 10);\r\n      dl.addRect(bx + 4, by + 4, bx + bodyW - 4, by + 114, studioColor(0x55492C, 1), 10, 0, 1);\r\n      studioText(dl, bx + 20, by + 19, \"YOUR MODULE DESK\", 0xCBDC56);\r\n      SpectreWidgets.text(dl, ImGuiManager.getInstance().titleFont(), bx + 20, by + 42, 0xFFE7EEF0, title);\r\n      studioText(dl, bx + 20, by + 72, \"Hover to explore. Select to configure.\", 0xCDC2B6);\r\n      WorkspaceMascot.draw(dl, bx + bodyW - 108, by + 7, 100,\r\n         workspaceSelected != null ? MascotAnimation.Mood.WORK : workspaceDetails != null ? MascotAnimation.Mood.WATCH : MascotAnimation.Mood.IDLE);\r\n      ImGui.setCursorPos(4, 132);\r\n",
+        "after": "      String title = workspaceCategory == null ? \"All modules\" : workspaceCategory.displayName();\r\n      dl.addRectFilled(bx + 4, by + 4, bx + bodyW - 4, by + 114, studioColor(0x392137, 1), 10);\r\n      dl.addRect(bx + 4, by + 4, bx + bodyW - 4, by + 114, studioColor(0x59406B, 1), 10, 0, 1);\r\n      studioText(dl, bx + 20, by + 19, \"YOUR MODULE DESK\", 0xF278A4);\r\n      SpectreWidgets.text(dl, ImGuiManager.getInstance().titleFont(), bx + 20, by + 42, 0xFFFAEAF2, title);\r\n      studioText(dl, bx + 20, by + 72, \"Hover to explore. Select to configure.\", 0xD6B5C4);\r\n      SpectreBrand.mark(dl, bx + bodyW - 58, by + 57, 100, 0, 1);\r\n      ImGui.setCursorPos(4, 132);\r\n"
+      },
+      {
+        "before": "      ImDrawList dl = ImGui.getWindowDrawList();\r\n      dl.addRectFilled(x, sy, x + w - 12, sy + 38, studioColor(0xCBDC56, hover * 0.08F), 8);\r\n      if (chosen) dl.addRectFilled(x, sy + 10, x + 3, sy + 28, studioColor(0xCBDC56, 1), 2);\r\n      if (category != null) drawCategoryIcon(dl, category, x + 20, sy + 19, 7, chosen ? GuiPalette.accent() : 0xFF8C847A);\r\n      else { dl.addRect(x + 14, sy + 13, x + 25, sy + 24, studioColor(0xCDC2B6, 1), 3, 0, 1); }\r\n      studioText(dl, x + 36, sy + 12, title, chosen ? 0xE7EEF0 : 0xCDC2B6);\r\n   }\r\n",
+        "after": "      ImDrawList dl = ImGui.getWindowDrawList();\r\n      dl.addRectFilled(x, sy, x + w - 12, sy + 38, studioColor(0xF278A4, hover * 0.08F), 8);\r\n      if (chosen) dl.addRectFilled(x, sy + 10, x + 3, sy + 28, studioColor(0xF278A4, 1), 2);\r\n      if (category != null) drawCategoryIcon(dl, category, x + 20, sy + 19, 7, chosen ? GuiPalette.accent() : 0xFFB49AAE);\r\n      else { dl.addRect(x + 14, sy + 13, x + 25, sy + 24, studioColor(0xD6B5C4, 1), 3, 0, 1); }\r\n      studioText(dl, x + 36, sy + 12, title, chosen ? 0xFAEAF2 : 0xD6B5C4);\r\n   }\r\n"
+      },
+      {
+        "before": "      ImDrawList dl = ImGui.getWindowDrawList();\r\n      dl.addRectFilled(sx, sy, sx + w, sy + 78, studioColor(0x302218, phase), 11);\r\n      dl.addRectFilled(sx, sy, sx + w, sy + 78, studioColor(0xCBDC56, h * 0.055F * phase), 11);\r\n      dl.addRect(sx, sy, sx + w, sy + 78, studioColor(workspaceSelected == module ? 0xCBDC56 : 0x4C3B2C, phase), 11, 0, 1);\r\n      if (module.isEnabled()) dl.addRectFilled(sx + 1, sy + 16, sx + 3, sy + 62, studioColor(0xCBDC56, phase), 2);\r\n      String label = SpectreWidgets.ellipsize(ImGui.getFont(), module.name(), w - 70);\r\n      studioText(dl, sx + 14, sy + 16, label, 0xE7EEF0);\r\n      studioText(dl, sx + 14, sy + 46, module.isAction() ? \"ACTION\" : module.isEnabled() ? \"ACTIVE\" : \"INACTIVE\", module.isEnabled() ? 0xB0DE77 : 0xAA9987);\r\n      ImGui.setCursorPos(x + w - 42, y + 13);\r\n",
+        "after": "      ImDrawList dl = ImGui.getWindowDrawList();\r\n      dl.addRectFilled(sx, sy, sx + w, sy + 78, studioColor(0x2F1921, phase), 11);\r\n      dl.addRectFilled(sx, sy, sx + w, sy + 78, studioColor(0xF278A4, h * 0.055F * phase), 11);\r\n      dl.addRect(sx, sy, sx + w, sy + 78, studioColor(workspaceSelected == module ? 0xF278A4 : 0x49344E, phase), 11, 0, 1);\r\n      if (module.isEnabled()) dl.addRectFilled(sx + 1, sy + 16, sx + 3, sy + 62, studioColor(0xF278A4, phase), 2);\r\n      String label = SpectreWidgets.ellipsize(ImGui.getFont(), module.name(), w - 70);\r\n      studioText(dl, sx + 14, sy + 16, label, 0xFAEAF2);\r\n      studioText(dl, sx + 14, sy + 46, module.isAction() ? \"ACTION\" : module.isEnabled() ? \"ACTIVE\" : \"INACTIVE\", module.isEnabled() ? 0xB0DE77 : 0xBDA5B8);\r\n      ImGui.setCursorPos(x + w - 42, y + 13);\r\n"
+      },
+      {
+        "before": "      float on = SpectreWidgets.animate(ImGui.getItemID(), module.isEnabled(), 16);\r\n      if (module.isAction()) studioText(dl, sx + w - 27, sy + 29, \"+\", 0xCBDC56);\r\n      else {\r\n         dl.addRectFilled(sx + w - 39, sy + 25, sx + w - 9, sy + 42, studioColor(on > 0.5F ? 0xB0DE77 : 0x594535, phase), 9);\r\n         dl.addCircleFilled(sx + w - 31 + on * 13, sy + 33.5F, 5.5F, studioColor(0xE7EEF0, phase), 24);\r\n      }\r\n",
+        "after": "      float on = SpectreWidgets.animate(ImGui.getItemID(), module.isEnabled(), 16);\r\n      if (module.isAction()) studioText(dl, sx + w - 27, sy + 29, \"+\", 0xF278A4);\r\n      else {\r\n         dl.addRectFilled(sx + w - 39, sy + 25, sx + w - 9, sy + 42, studioColor(on > 0.5F ? 0xB0DE77 : 0x59405C, phase), 9);\r\n         dl.addCircleFilled(sx + w - 31 + on * 13, sy + 33.5F, 5.5F, studioColor(0xFAEAF2, phase), 24);\r\n      }\r\n"
+      },
+      {
+        "before": "      ImDrawList dl = ImGui.getWindowDrawList();\r\n      dl.addRectFilled(x, y, x + w, y + h, studioColor(0x231810, 1), 12);\r\n      dl.addRect(x, y, x + w, y + h, studioColor(0x4C3B2C, 1), 12, 0, 1);\r\n      studioText(dl, x + 20, y + 20, workspaceDetails == workspaceSelected && workspaceDetails != null ? \"MODULE SETTINGS\" : \"MODULE PREVIEW\", 0xAA9987);\r\n      if (workspaceDetails == null) {\r\n         studioText(dl, x + 20, y + 76, \"Explore your modules\", 0xE7EEF0);\r\n         ImGui.setCursorPos(20, 108);\r\n",
+        "after": "      ImDrawList dl = ImGui.getWindowDrawList();\r\n      dl.addRectFilled(x, y, x + w, y + h, studioColor(0x211117, 1), 12);\r\n      dl.addRect(x, y, x + w, y + h, studioColor(0x49344E, 1), 12, 0, 1);\r\n      studioText(dl, x + 20, y + 20, workspaceDetails == workspaceSelected && workspaceDetails != null ? \"MODULE SETTINGS\" : \"MODULE PREVIEW\", 0xBDA5B8);\r\n      if (workspaceDetails == null) {\r\n         studioText(dl, x + 20, y + 76, \"Explore your modules\", 0xFAEAF2);\r\n         ImGui.setCursorPos(20, 108);\r\n"
+      },
+      {
+        "before": "      float top = Math.max(186, ImGui.getCursorPosY() + 24);\r\n      dl.addLine(x + 20, y + top - 10, x + w - 20, y + top - 10, studioColor(0x4C3B2C, fade), 1);\r\n      ImGui.setCursorPos(20, top);\r\n",
+        "after": "      float top = Math.max(186, ImGui.getCursorPosY() + 24);\r\n      dl.addLine(x + 20, y + top - 10, x + w - 20, y + top - 10, studioColor(0x49344E, fade), 1);\r\n      ImGui.setCursorPos(20, top);\r\n"
+      },
+      {
+        "before": "      float x = ImGui.getWindowPosX(), y = ImGui.getWindowPosY();\r\n      dl.addRectFilled(x, y, x + w, y + h, GuiPalette.abgr(0xFF101823), 12);\r\n      ImGui.setCursorPos(pad, pad);\r\n",
+        "after": "      float x = ImGui.getWindowPosX(), y = ImGui.getWindowPosY();\r\n      dl.addRectFilled(x, y, x + w, y + h, GuiPalette.abgr(0xFF171121), 12);\r\n      ImGui.setCursorPos(pad, pad);\r\n"
+      },
+      {
+        "before": "      ImGui.pushStyleVar(3, cardRounding());\r\n      ImGui.pushStyleColor(2, GuiPalette.abgr(0xFF101823));\r\n      int flags = 59 | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoSavedSettings;\r\n",
+        "after": "      ImGui.pushStyleVar(3, cardRounding());\r\n      ImGui.pushStyleColor(2, GuiPalette.abgr(0xFF171121));\r\n      int flags = 59 | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoSavedSettings;\r\n"
+      }
+    ],
+    "GuiPalette.java": [
+      {
+        "before": "public final class GuiPalette {\n   private static int accent = -624588;\n   private static int accentHover = -486564;\n   private static int panelBg = -349691361;\n   private static int cardBg = -149022441;\n   private static int tabBarBg = -149022441;\n   private static float rounding = 10.0F;\n",
+        "after": "public final class GuiPalette {\n   private static int accent = 0xfff278a4;\n   private static int accentHover = 0xfff593b6;\n   private static int panelBg = 0xeb2f1921;\n   private static int cardBg = 0xf7211117;\n   private static int tabBarBg = 0xf7211117;\n   private static float rounding = 10.0F;\n"
+      }
+    ],
+    "HudEmblem.java": [
+      {
+        "before": "\n/** Uses the HUD mascot's own character geometry for the compact brand mark. */\nfinal class HudEmblem {\n",
+        "after": "\n/** Uses the same selected Nova artwork as the menu and app icons. */\nfinal class HudEmblem {\n"
+      },
+      {
+        "before": "    static void draw(ImDrawList dl,float x,float y,int size,float alpha) {\n        WorkspaceMascot.drawHudEmblem(dl,x+size*.5f,y+size*.5f,size,alpha);\n    }\n",
+        "after": "    static void draw(ImDrawList dl,float x,float y,int size,float alpha) {\n        SpectreBrand.mark(dl,x+size*.5f,y+size*.5f,size,0,alpha);\n    }\n"
+      }
+    ],
+    "SpectreBrand.java": [
+      {
+        "before": "\n/** Shared Spectre artwork and colors for startup, menus and the gameplay HUD. */\npublic final class SpectreBrand {\n    public static final String LOGO_RESOURCE = \"/assets/unknownnova/logo.png\";\n    public static final String BACKDROP_RESOURCE = \"/assets/spectre/textures/gui/spectre_backdrop.png\";\n    public static final int ACCENT = 0xffa478f2;\n    public static final int TEXT = 0xffeaf8ff;\n    public static final int MUTED = 0xff93afc4;\n    private SpectreBrand() {}\n",
+        "after": "\n/** Shared Unknown Nova artwork and colors for startup, menus and the gameplay HUD. */\npublic final class SpectreBrand {\n    public static final String LOGO_RESOURCE = \"/assets/unknownnova/logo.png\";\n    public static final String BACKDROP_RESOURCE = \"/assets/unknownnova/backdrop.png\";\n    public static final int ACCENT = 0xffa478f2;\n    public static final int TEXT = 0xfff2eafa;\n    public static final int MUTED = 0xffad9bc6;\n    private SpectreBrand() {}\n"
+      },
+      {
+        "before": "        dl.addRectFilledMultiColor(0, 0, w, h,\n            SpectreDraw.col(0xff080f1d, alpha), SpectreDraw.col(0xff101a30, alpha),\n            SpectreDraw.col(0xff070d18, alpha), SpectreDraw.col(0xff091e28, alpha));\n        var backdrop=SpectreDraw.texture(BACKDROP_RESOURCE);\n",
+        "after": "        dl.addRectFilledMultiColor(0, 0, w, h,\n            SpectreDraw.col(0xff100d19, alpha), SpectreDraw.col(0xff21152f, alpha),\n            SpectreDraw.col(0xff100c18, alpha), SpectreDraw.col(0xff291538, alpha));\n        var backdrop=SpectreDraw.texture(BACKDROP_RESOURCE);\n"
+      },
+      {
+        "before": "        SpectreDraw.glow(dl, cx, cy, size * .66f, ACCENT, .12f * alpha);\n        WorkspaceMascot.drawSplash(dl, cx, cy, size, alpha, 1);\n    }\n",
+        "after": "        SpectreDraw.glow(dl, cx, cy, size * .66f, ACCENT, .12f * alpha);\n        var image=logo();\n        if(image!=null) dl.addImage(image.id(),cx-size*.5f,cy-size*.5f,cx+size*.5f,cy+size*.5f,\n            0,0,1,1,SpectreDraw.col(0xffffffff,alpha));\n    }\n"
+      }
+    ],
+    "SpectreSplash.java": [
+      {
+        "before": "        }\n        WorkspaceMascot.drawSplash(dl,cx,cy,size,alpha,progress);\n    }\n",
+        "after": "        }\n        SpectreBrand.mark(dl,cx,cy,size,time,alpha);\n    }\n"
+      }
+    ],
+    "SpectreTheme.java": [
+      {
+        "before": "   public static final float SMALL_FONT_SIZE = 13.0F;\n   public static final int GUI_SURFACE = -13226454;\n   public static final int GUI_SURFACE_HOVER = -12240588;\n   public static final int GUI_DIVIDER = 268435455;\n",
+        "after": "   public static final float SMALL_FONT_SIZE = 13.0F;\n   public static final int GUI_SURFACE = 0xff2f1921;\n   public static final int GUI_SURFACE_HOVER = 0xff49304a;\n   public static final int GUI_DIVIDER = 268435455;\n"
+      },
+      {
+        "before": "   public static final int GUI_TEXT_MUTED = -4542808;\n   public static final int GUI_SWITCH_OFF = -11911366;\n   public static final int GUI_KNOB = -461067;\n",
+        "after": "   public static final int GUI_TEXT_MUTED = -4542808;\n   public static final int GUI_SWITCH_OFF = 0xff59405c;\n   public static final int GUI_KNOB = -461067;\n"
+      }
+    ],
+    "WorkspaceMascot.java": [
+      {
+        "before": "    public static void drawBrand(ImDrawList dl,float cx,float cy,float size,float alpha) {\n        float scale=size/120f;\n        drawRig(dl,cx-128*scale,cy-142*scale,256*scale,alpha,brandRig,\"idle\");\n    }\n",
+        "after": "    public static void drawBrand(ImDrawList dl,float cx,float cy,float size,float alpha) {\n        SpectreBrand.mark(dl,cx,cy,size,0,alpha);\n    }\n"
+      }
+    ],
+    "DuskBackdrop.java": [
+      {
+        "before": "public final class DuskBackdrop {\n   public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(\"spectre\", \"textures/gui/spectre_backdrop.png\");\n\n",
+        "after": "public final class DuskBackdrop {\n   public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(\"unknownnova\", \"backdrop.png\");\n\n"
+      }
+    ],
+    "DuskMenu.java": [
+      {
+        "before": "      float tx = cx - c.spacedWidth(font, label, track) * 0.5F;\n      int color = enabled ? SpectreDraw.mix(-923950, 0xffeaf8ff, k) : -7372954;\n      float alpha = (action == MenuAction.QUIT ? 0.75F + 0.25F * k : 0.85F + 0.14999998F * k) * a;\n",
+        "after": "      float tx = cx - c.spacedWidth(font, label, track) * 0.5F;\n      int color = enabled ? SpectreDraw.mix(-923950, 0xfff2eafa, k) : -7372954;\n      float alpha = (action == MenuAction.QUIT ? 0.75F + 0.25F * k : 0.85F + 0.14999998F * k) * a;\n"
+      },
+      {
+        "before": "      float k = a > 0.5F ? c.control(action, cx - reach, cy - reach, reach * 2.0F, reach * 2.0F) : c.hover(action, false);\n      MenuIcons.draw(c.bg(), action, cx, cy, r, SpectreDraw.col(SpectreDraw.mix(-4676216, 0xffeaf8ff, k), a), Math.max(1.2F, 1.5F * s));\n      if (k > 0.5F) {\n",
+        "after": "      float k = a > 0.5F ? c.control(action, cx - reach, cy - reach, reach * 2.0F, reach * 2.0F) : c.hover(action, false);\n      MenuIcons.draw(c.bg(), action, cx, cy, r, SpectreDraw.col(SpectreDraw.mix(-4676216, 0xfff2eafa, k), a), Math.max(1.2F, 1.5F * s));\n      if (k > 0.5F) {\n"
+      }
+    ],
+    "DuskPill.java": [
+      {
+        "before": "         float glow = hover * glow(c) * a;\n         stroke(dl, x, y, w, h, r, SpectreDraw.col(0xff72e6ef, 0.1F * glow), 7.0F * s);\n         stroke(dl, x, y, w, h, r, SpectreDraw.col(0xff72e6ef, 0.18F * glow), 3.5F * s);\n      }\n",
+        "after": "         float glow = hover * glow(c) * a;\n         stroke(dl, x, y, w, h, r, SpectreDraw.col(0xffa478f2, 0.1F * glow), 7.0F * s);\n         stroke(dl, x, y, w, h, r, SpectreDraw.col(0xffa478f2, 0.18F * glow), 3.5F * s);\n      }\n"
+      },
+      {
+        "before": "      stroke(dl, x, y, w, h, r, SpectreDraw.col(-16777216, 0.2F * a), 3.0F * s);\n      stroke(dl, x, y, w, h, r, SpectreDraw.col(SpectreDraw.mix(0xff72e6ef, 0xffeaf8ff, hover), (0.7F + 0.3F * hover) * a), Math.max(1.0F, s));\n      if (pass >= 0.0F) {\n",
+        "after": "      stroke(dl, x, y, w, h, r, SpectreDraw.col(-16777216, 0.2F * a), 3.0F * s);\n      stroke(dl, x, y, w, h, r, SpectreDraw.col(SpectreDraw.mix(0xffa478f2, 0xfff2eafa, hover), (0.7F + 0.3F * hover) * a), Math.max(1.0F, s));\n      if (pass >= 0.0F) {\n"
+      },
+      {
+        "before": "               c.spacedText(\n                  c.bg(), font, x + (float)Math.cos(angle) * d, y + (float)Math.sin(angle) * d, track, 0xff72e6ef, (ring == 1 ? 0.1F : 0.06F) * amount, label\n               );\n",
+        "after": "               c.spacedText(\n                  c.bg(), font, x + (float)Math.cos(angle) * d, y + (float)Math.sin(angle) * d, track, 0xffa478f2, (ring == 1 ? 0.1F : 0.06F) * amount, label\n               );\n"
+      },
+      {
+        "before": "            dl.pushClipRect(x0, y - pad, x1, y + h + pad, true);\n            stroke(dl, x, y, w, h, r, SpectreDraw.col(0xff72e6ef, 0.26F * k * a), 8.0F * s);\n            stroke(dl, x, y, w, h, r, SpectreDraw.col(0xffeaf8ff, 0.42F * k * a), 4.5F * s);\n            stroke(dl, x, y, w, h, r, SpectreDraw.col(-3633, 0.95F * k * a), Math.max(2.0F, 2.0F * s));\n",
+        "after": "            dl.pushClipRect(x0, y - pad, x1, y + h + pad, true);\n            stroke(dl, x, y, w, h, r, SpectreDraw.col(0xffa478f2, 0.26F * k * a), 8.0F * s);\n            stroke(dl, x, y, w, h, r, SpectreDraw.col(0xfff2eafa, 0.42F * k * a), 4.5F * s);\n            stroke(dl, x, y, w, h, r, SpectreDraw.col(-3633, 0.95F * k * a), Math.max(2.0F, 2.0F * s));\n"
+      }
+    ],
+    "DuskScene.java": [
+      {
+        "before": "    public static void veil(ImDrawList dl, float width, float height, float amount) {\n        dl.addRectFilled(0, 0, width, height, SpectreDraw.col(0xff080f1d, amount));\n    }\n",
+        "after": "    public static void veil(ImDrawList dl, float width, float height, float amount) {\n        dl.addRectFilled(0, 0, width, height, SpectreDraw.col(0xff100d19, amount));\n    }\n"
+      }
+    ]
+  }
 }

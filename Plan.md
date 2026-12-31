@@ -1,3 +1,5 @@
+> **Latest scope · 2026-12-05:** Donut integrations first, enhancing existing equivalents. Focus **26.2 and 26.3**; **26.4.1 is deferred**, not a current release prerequisite. Selected redesigned logo is now connected to menu/splash/HUD/workspace rendering and app icons. See [current batch and remaining gaps](migration/DONUT-INTEGRATION.md). Earlier three-target requirements/evidence below are historical. Launcher release requested; current package/signature/game gates remain unaccepted.
+
 > **Current development · 2026-12-05:** [Persistent credentials, Nova mod branding and exact-target port status](migration/PERSISTENCE-REBRAND.md). Spectre GUI layout is retained; 26.3/26.4.1 remain unaccepted. Historical beta/upstream evidence below is not a new release.
 
 # Unknown Nova — current migration plan
@@ -7,7 +9,7 @@
 1. Keep a verified complete copy of the pre-Spectre mod, then replace the original mod directory with the uploaded Spectre source.
 2. Keep **Spectre's ingame GUI/UI**. The previous request to design another Nova ClickGUI is superseded.
 3. Rebuild launcher from uploaded **LiquidLauncher0.8.0**. Keep donor layout/components; adapt branding and Nova client services only. No bespoke Nova home/sidebar/news cards.
-4. Required versions: **26.2, 26.3, 26.4.1**. Port code only where actual integration/version differences require it.
+4. Current required versions: **26.2, 26.3**; **26.4.1 deferred**. Port code only where actual integration/version differences require it.
 5. Use updated LiquidBounce, Meteor and Donut archives from main944f00f. Combine meaningful existing behavior/settings on Spectre, not three independent duplicate registries.
 6. Prefer a batch of six substantive combined features before joint tests. First establish a fresh foundation baseline; an imported module count is not six newly combined features.
 7. Test affected and transitive paths. Old/skipped tests are not current acceptance. The user now requests a release after security and version-support completion; technical gates still block publication.

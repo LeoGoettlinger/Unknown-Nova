@@ -2,13 +2,13 @@ package net.spectre.client.gui;
 
 import imgui.ImDrawList;
 
-/** Shared Spectre artwork and colors for startup, menus and the gameplay HUD. */
+/** Shared Unknown Nova artwork and colors for startup, menus and the gameplay HUD. */
 public final class SpectreBrand {
     public static final String LOGO_RESOURCE = "/assets/unknownnova/logo.png";
-    public static final String BACKDROP_RESOURCE = "/assets/spectre/textures/gui/spectre_backdrop.png";
+    public static final String BACKDROP_RESOURCE = "/assets/unknownnova/backdrop.png";
     public static final int ACCENT = 0xffa478f2;
-    public static final int TEXT = 0xffeaf8ff;
-    public static final int MUTED = 0xff93afc4;
+    public static final int TEXT = 0xfff2eafa;
+    public static final int MUTED = 0xffad9bc6;
     private SpectreBrand() {}
 
     public static ThemeImages.Texture logo() { return SpectreDraw.texture(LOGO_RESOURCE); }
@@ -16,8 +16,8 @@ public final class SpectreBrand {
     public static void backdrop(ImDrawList dl, float w, float h, float time, float alpha) {
         float t = GuiPalette.animationSpeed() <= 0 ? 0 : time;
         dl.addRectFilledMultiColor(0, 0, w, h,
-            SpectreDraw.col(0xff080f1d, alpha), SpectreDraw.col(0xff101a30, alpha),
-            SpectreDraw.col(0xff070d18, alpha), SpectreDraw.col(0xff091e28, alpha));
+            SpectreDraw.col(0xff100d19, alpha), SpectreDraw.col(0xff21152f, alpha),
+            SpectreDraw.col(0xff100c18, alpha), SpectreDraw.col(0xff291538, alpha));
         var backdrop=SpectreDraw.texture(BACKDROP_RESOURCE);
         if(backdrop!=null&&w>0&&h>0){
             float aspect=(float)backdrop.width()/backdrop.height(),screen=w/h;
@@ -36,6 +36,8 @@ public final class SpectreBrand {
 
     public static void mark(ImDrawList dl, float cx, float cy, float size, float time, float alpha) {
         SpectreDraw.glow(dl, cx, cy, size * .66f, ACCENT, .12f * alpha);
-        WorkspaceMascot.drawSplash(dl, cx, cy, size, alpha, 1);
+        var image=logo();
+        if(image!=null) dl.addImage(image.id(),cx-size*.5f,cy-size*.5f,cx+size*.5f,cy+size*.5f,
+            0,0,1,1,SpectreDraw.col(0xffffffff,alpha));
     }
 }

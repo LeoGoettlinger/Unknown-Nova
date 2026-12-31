@@ -1,10 +1,15 @@
-name: Nova unaccepted 26.3 and 26.4.1 source ports
+name: Nova unaccepted exact-target source ports
 on:
   push:
     paths: ['unknown-nova/Spectre-26.2/src/main/**', 'unknown-nova/ports/**', 'unknown-nova/tools/**', 'unknown-nova/nova-targets.json', '.github/workflows/source-ports.yml', '!unknown-nova/**/*.md']
   pull_request:
     paths: ['unknown-nova/Spectre-26.2/src/main/**', 'unknown-nova/ports/**', 'unknown-nova/tools/**', 'unknown-nova/nova-targets.json', '.github/workflows/source-ports.yml', '!unknown-nova/**/*.md']
   workflow_dispatch:
+    inputs:
+      include_deferred_target:
+        type: boolean
+        default: false
+        description: Also check deferred 26.4.1 (not required for current scope)
 permissions:
   contents: read
 concurrency:
@@ -17,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: ['26.3', '26.4.1']
+        target: ${{ fromJSON(inputs.include_deferred_target == true && '["26.3","26.4.1"]' || '["26.3"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5

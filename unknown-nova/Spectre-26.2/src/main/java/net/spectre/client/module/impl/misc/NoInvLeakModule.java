@@ -35,6 +35,7 @@ public final class NoInvLeakModule extends ClientModule {
    private final BooleanSetting itemName = this.addSetting("hide-item-name", new BooleanSetting("Hide Item Name", true));
    private final BooleanSetting selectedSlot = this.addSetting("hide-selected-slot", new BooleanSetting("Hide Selected Slot", true));
    private final BooleanSetting hud = this.addSetting("spectre-hud", new BooleanSetting("Unknown Nova HUD", true));
+   private final BooleanSetting heldItems = this.addSetting("hide-held-items", new BooleanSetting("Hide Held Items", false));
    private final FakeLoadout loadout = new FakeLoadout();
 
    public NoInvLeakModule() {
@@ -140,6 +141,12 @@ public final class NoInvLeakModule extends ClientModule {
    public static boolean hidesTooltips() {
       NoInvLeakModule module = active;
       return module != null && module.tooltips.get();
+   }
+
+   /** Render-only Donut privacy integration; never changes inventory or outgoing item-use data. */
+   public static boolean hidesHeldItems() {
+      NoInvLeakModule module = active;
+      return module != null && module.heldItems.get();
    }
 
    public static boolean hidesItemName() {

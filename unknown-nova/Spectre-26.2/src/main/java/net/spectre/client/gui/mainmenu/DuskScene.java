@@ -14,6 +14,6 @@ public final class DuskScene {
         SpectreBrand.backdrop(dl, width, height, time, 1);
     }
     public static void veil(ImDrawList dl, float width, float height, float amount) {
-        dl.addRectFilled(0, 0, width, height, SpectreDraw.col(0xff080f1d, amount));
+        dl.addRectFilled(0, 0, width, height, SpectreDraw.col(0xff100d19, amount));
     }
 }

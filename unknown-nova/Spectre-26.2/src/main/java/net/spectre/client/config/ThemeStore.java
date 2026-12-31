@@ -32,7 +32,7 @@ public final class ThemeStore {
    private static final int CONFIG_VERSION = 2;
    private static final String THEME_KEY = "spectreTheme";
    public static final List<ThemeStore.Preset> PRESETS = List.of(
-      new ThemeStore.Preset("Default", 0xFFA478F2, 0xFF182230, 0xFF101823),
+      new ThemeStore.Preset("Default", 0xFFA478F2, 0xFF21192F, 0xFF171121),
       new ThemeStore.Preset("Midnight", -7643914, -15001050, -15461603),
       new ThemeStore.Preset("Rose", -770210, -14410720, -15002344),
       new ThemeStore.Preset("Mint", -15681151, -15064288, -15459560),
@@ -49,9 +49,9 @@ public final class ThemeStore {
    public final BooleanSetting customMainMenu = new BooleanSetting("Custom menus", true);
    public final BooleanSetting customVanillaUi = new BooleanSetting("Custom vanilla UI", true);
    public final BooleanSetting donutNamePrivacy = new BooleanSetting("Scramble my name on Donut", true);
-   public final Surface panels = new Surface("panels", "Panels", false, 0xFF182230, 0.92F, 0.45F);
-   public final Surface cards = new Surface("cards", "Cards", true, 0xFF101823, 0.97F, 0.85F);
-   public final Surface tabBar = new Surface("tabbar", "Tab bar", false, 0xFF101823, 0.97F, 0.5F);
+   public final Surface panels = new Surface("panels", "Panels", false, 0xFF21192F, 0.92F, 0.45F);
+   public final Surface cards = new Surface("cards", "Cards", true, 0xFF171121, 0.97F, 0.85F);
+   public final Surface tabBar = new Surface("tabbar", "Tab bar", false, 0xFF171121, 0.97F, 0.5F);
    private final List<Surface> surfaces = List.of(this.panels, this.cards, this.tabBar);
    private final List<Setting> shared;
    private final List<Setting> settings;
@@ -183,6 +183,7 @@ public final class ThemeStore {
                   if (version <= 2) {
                      if (root.has("values") && root.get("values").isJsonObject()) {
                         apply(this.settings, root.getAsJsonObject("values"), true);
+                        migrateNovaPalette();
                      }
 
                      return;
@@ -196,6 +197,14 @@ public final class ThemeStore {
                this.readOnly = true;
             }
          }
+      }
+   }
+
+   /** Upgrade only known untouched palettes. Explicitly customized colors/backgrounds survive. */
+   private void migrateNovaPalette() {
+      int a=this.accent.rgb(),p=this.panels.color.rgb(),c=this.cards.color.rgb(),t=this.tabBar.color.rgb();
+      if ((a==0xA478F2 || a==0xF67834) && p==0x182230 && c==0x101823 && t==0x101823) {
+         this.applyPreset(PRESETS.getFirst());
       }
    }
 

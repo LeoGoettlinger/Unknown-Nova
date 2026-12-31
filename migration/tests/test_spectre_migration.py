@@ -59,7 +59,7 @@ class SpectreMigrationContracts(unittest.TestCase):
             self.assertFalse((ROOT / 'unknown-nova' / rejected).exists())
         self.assertIn("include 'Spectre-26.2'", (ROOT / 'unknown-nova/settings.gradle').read_text())
 
-    def test_spectre_gui_layout_is_preserved_with_only_paths_notices_and_brand_literals(self):
+    def test_spectre_gui_layout_is_preserved_with_enumerated_brand_draw_exceptions(self):
         count = 0
         with zipfile.ZipFile(ROOT / 'Spectre-main.zip') as archive:
             for name in archive.namelist():
@@ -82,15 +82,21 @@ class SpectreMigrationContracts(unittest.TestCase):
                     expected = expected.replace(before,after)
                 for before,after in brand['color_replacements'].get(name.rsplit('/',1)[1],{}).items():
                     expected = expected.replace(before,after)
+                for rule in brand.get('source_replacements', {}).get(name.rsplit('/',1)[1], []):
+                    self.assertEqual(expected.count(rule['before']), 1, name)
+                    expected = expected.replace(rule['before'], rule['after'], 1)
                 self.assertEqual(installed.read_bytes(), expected.encode(), name)
                 count += 1
         self.assertGreater(count, 70)
 
-    def test_mod_brand_assets_reuse_existing_logo_and_keep_upstream_authorship(self):
+    def test_mod_brand_assets_derive_from_selected_logo_and_keep_upstream_authorship(self):
         import struct
         base=ROOT/'unknown-nova/Spectre-26.2'
         assets=base/'src/main/resources/assets/unknownnova'
-        self.assertEqual((assets/'logo.png').read_bytes(),(ROOT/'launcher/ui/public/nova.png').read_bytes())
+        artwork=json.loads((ROOT/'branding/ASSETS.json').read_text())
+        self.assertEqual(digest((ROOT/artwork['master']).read_bytes()), artwork['master_sha256'])
+        for path, expected in artwork['outputs'].items():
+            self.assertEqual(digest((ROOT/path).read_bytes()), expected, path)
         for size in [16,32,48,64,128,256]:
             image=(assets/'icons'/f'icon_{size}.png').read_bytes()
             self.assertEqual(image[:8],b'\x89PNG\r\n\x1a\n')
@@ -147,7 +153,7 @@ class SpectreMigrationContracts(unittest.TestCase):
         self.assertFalse(list((ROOT / 'launcher/ui/src').rglob('NovaWorkspace.svelte')))
         self.assertFalse(list((ROOT / 'launcher/ui/src').rglob('ModsSettings.svelte')))
         self.assertIn("from './bridge.js'", (ROOT / 'launcher/ui/src/nova/core.js').read_text())
-        self.assertEqual(digest((ROOT / 'launcher/ui/public/nova.png').read_bytes()), record['kept_original_nova_logo_sha256'])
+        self.assertEqual(digest((ROOT / 'launcher/ui/public/nova.png').read_bytes()), record['selected_nova_logo_sha256'])
 
     def test_launcher_has_no_remote_log_upload_or_html_changelog(self):
         log = (ROOT / 'launcher/ui/src/lib/main/log/ClientLog.svelte').read_text()
@@ -162,7 +168,9 @@ class SpectreMigrationContracts(unittest.TestCase):
         gates=json.loads((ROOT/'migration/RELEASE-GATES.json').read_text())
         self.assertTrue(gates['user_requested_release'])
         self.assertFalse(gates['publish_ready'])
-        self.assertEqual(gates['required_targets'],['26.2','26.3','26.4.1'])
+        self.assertEqual(gates['required_targets'],['26.2','26.3'])
+        self.assertEqual(gates['deferred_targets'],['26.4.1'])
+        self.assertTrue(gates['user_requested_launcher_release'])
         beta = (ROOT / '.github/workflows/preview-release.yml').read_text()
         self.assertIn('Spectre migration publication lock', beta)
         self.assertLess(beta.index('Spectre migration publication lock'), beta.index('beta_release.py preflight'))

@@ -2,7 +2,7 @@ package net.spectre.client.gui;
 
 import imgui.ImDrawList;
 
-/** Uses the HUD mascot's own character geometry for the compact brand mark. */
+/** Uses the same selected Nova artwork as the menu and app icons. */
 final class HudEmblem {
     private static Icon sized;
     private HudEmblem() {}
@@ -14,6 +14,6 @@ final class HudEmblem {
         return sized;
     }
     static void draw(ImDrawList dl,float x,float y,int size,float alpha) {
-        WorkspaceMascot.drawHudEmblem(dl,x+size*.5f,y+size*.5f,size,alpha);
+        SpectreBrand.mark(dl,x+size*.5f,y+size*.5f,size,0,alpha);
     }
 }

@@ -543,7 +543,6 @@
     }
   ],
   "nova_adapter": "launcher/ui/src/nova/bridge.js",
-  "kept_original_nova_logo_sha256": "40afe107d92cce0e85ee11f872ffc963cfd015c46e707a1f7adbd3ea41de97bc",
   "ui_policy": "Preserve upstream Svelte components, markup/layout and CSS; branding, service routing and documented safety/runtime corrections only.",
   "limits": [
     "Native build and game/account acceptance pending.",
@@ -556,5 +555,8 @@
     "#3E69E2": "#8A5BD1",
     "#4860a7": "#73539c",
     "70, 119, 255": "164, 120, 242"
-  }
+  },
+  "historical_original_nova_logo_sha256": "40afe107d92cce0e85ee11f872ffc963cfd015c46e707a1f7adbd3ea41de97bc",
+  "selected_nova_logo_sha256": "68b300f899f7c92a67714672b141231a3000a7e65db206af074f0a0193fa8ace",
+  "selected_logo_manifest": "branding/ASSETS.json"
 }

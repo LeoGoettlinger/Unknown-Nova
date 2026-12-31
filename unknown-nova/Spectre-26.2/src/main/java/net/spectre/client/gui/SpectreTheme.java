@@ -9,13 +9,13 @@ public final class SpectreTheme {
    public static final float MODULE_FONT_SIZE = 16.0F;
    public static final float TITLE_FONT_SIZE = 24.0F;
    public static final float SMALL_FONT_SIZE = 13.0F;
-   public static final int GUI_SURFACE = -13226454;
-   public static final int GUI_SURFACE_HOVER = -12240588;
+   public static final int GUI_SURFACE = 0xff2f1921;
+   public static final int GUI_SURFACE_HOVER = 0xff49304a;
    public static final int GUI_DIVIDER = 268435455;
    public static final int GUI_TEXT = -461582;
    public static final int GUI_TEXT_ROW = -2042416;
    public static final int GUI_TEXT_MUTED = -4542808;
-   public static final int GUI_SWITCH_OFF = -11911366;
+   public static final int GUI_SWITCH_OFF = 0xff59405c;
    public static final int GUI_KNOB = -461067;
    public static final int GUI_SHADOW = 335544320;
    public static final int HUD_LABEL = -7106930;

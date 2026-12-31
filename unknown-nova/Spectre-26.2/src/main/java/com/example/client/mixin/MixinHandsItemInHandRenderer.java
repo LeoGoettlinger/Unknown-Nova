@@ -13,12 +13,19 @@ import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Environment(EnvType.CLIENT)
 @Mixin(ItemInHandRenderer.class)
 public abstract class MixinHandsItemInHandRenderer {
+   // Donut-style render input substitution. The actual held stack remains unchanged.
+   @ModifyVariable(method = "submitArmWithItem", at = @At("HEAD"), argsOnly = true)
+   private ItemStack nova$privateHeldStack(ItemStack original) {
+      return net.spectre.client.module.impl.misc.NoInvLeakModule.hidesHeldItems() ? ItemStack.EMPTY : original;
+   }
+
    @Inject(method = "submitArmWithItem", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", shift = Shift.AFTER))
    private void spectre$handsPose(
       AbstractClientPlayer player,

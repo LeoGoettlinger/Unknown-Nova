@@ -62,7 +62,8 @@ class WorkflowContracts(unittest.TestCase):
     def test_experimental_port_jobs_compile_real_targets_and_never_turn_failures_green(self):
         w=workflow('source-ports.yml')
         job=w['jobs']['compile-candidate']
-        self.assertEqual(job['strategy']['matrix']['target'],['26.3','26.4.1'])
+        self.assertIn('inputs.include_deferred_target', job['strategy']['matrix']['target'])
+        self.assertEqual(w['on']['workflow_dispatch']['inputs']['include_deferred_target']['default'], 'false')
         self.assertEqual(job['strategy']['fail-fast'],'false')
         self.assertNotIn('continue-on-error',str(job))
         self.assertIn('--experimental',str(job))

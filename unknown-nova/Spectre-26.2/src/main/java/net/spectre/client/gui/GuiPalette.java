@@ -7,11 +7,11 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public final class GuiPalette {
-   private static int accent = -624588;
-   private static int accentHover = -486564;
-   private static int panelBg = -349691361;
-   private static int cardBg = -149022441;
-   private static int tabBarBg = -149022441;
+   private static int accent = 0xfff278a4;
+   private static int accentHover = 0xfff593b6;
+   private static int panelBg = 0xeb2f1921;
+   private static int cardBg = 0xf7211117;
+   private static int tabBarBg = 0xf7211117;
    private static float rounding = 10.0F;
    private static float animationSpeed = 1.0F;
 

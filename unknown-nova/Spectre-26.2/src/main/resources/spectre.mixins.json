@@ -150,7 +150,9 @@
     "MixinWindow",
     "MixinSpectreGui",
     "MixinNoRenderRainParticles",
-    "MixinRenderExtraction"
+    "MixinRenderExtraction",
+    "MixinDonutSoundLocal",
+    "MixinDonutAvatarPrivacy"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -31,8 +31,7 @@ public final class WorkspaceMascot {
     }
     /** The same character as the HUD, in its neutral pose for branding. */
     public static void drawBrand(ImDrawList dl,float cx,float cy,float size,float alpha) {
-        float scale=size/120f;
-        drawRig(dl,cx-128*scale,cy-142*scale,256*scale,alpha,brandRig,"idle");
+        SpectreBrand.mark(dl,cx,cy,size,0,alpha);
     }
     public static void drawSplash(ImDrawList dl,float cx,float cy,float size,float alpha,float progress) {
         float scale=size/160f;
