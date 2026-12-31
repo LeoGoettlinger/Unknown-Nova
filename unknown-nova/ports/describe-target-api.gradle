@@ -164,6 +164,7 @@ tasks.register('describeGameplayPortApi') {
             'ClientboundLightUpdatePacketData','ClientboundLevelChunkPacketData','ServerboundMoveVehiclePacket',
             'LivingEntity','LocalPlayer','MultiPlayerGameMode','ItemStack','SwingAnimation','SwingSource',
             'GameRenderer','MaterialInfo','RenderTypes','ItemInHandRenderer','ItemInHandLayerRenderer',
+            'PositionAndRotation','FirstPersonHandsAndItemsRenderer',
             'LevelEvent','ClientLevel'] as Set
         def found = [] as Set
         configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
@@ -196,6 +197,29 @@ tasks.register('describeGameplayPortApi') {
             if (name.endsWith('.RenderTypes'))
                 text = text.readLines().findAll { it.contains('entityTranslucent') || it.contains('class ') }.join('\n')
             report.append('\nCLASS ').append(name).append('\n').append(text).append('\n')
+        }
+        // Behavior evidence for the26.3 hand-animation split; no gameplay or networking is executed.
+        [
+            ['net.minecraft.client.Minecraft', ['startAttack(', 'continueAttack(', 'startUseItem(']],
+            ['net.minecraft.client.multiplayer.MultiPlayerGameMode', ['attack(', 'piercingAttack(']],
+            ['net.minecraft.world.entity.LivingEntity', ['swing(', 'swingAndResetAttackStrength(']]
+        ].each { item ->
+            def bytecode = providers.exec {
+                commandLine javap, '-p', '-c', '-classpath', configurations.compileClasspath.asPath, item[0]
+                ignoreExitValue = true
+            }.standardOutput.asText.get()
+            bytecode.split('\n\n').findAll { block -> item[1].any { block.readLines().take(2).join(' ').contains(it) } }.each { block ->
+                def lines = block.readLines()
+                def selected = new TreeSet<Integer>()
+                (0..<Math.min(3,lines.size())).each { selected.add(it) }
+                lines.eachWithIndex { line, index ->
+                    if (line.contains('swing') || line.contains('Swing') || line.contains('Animation') || line.contains('piercingAttack') || line.contains('Packet') || line.contains('send(')) {
+                        (Math.max(0,index-9)..<Math.min(lines.size(),index+5)).each { selected.add(it) }
+                    }
+                }
+                report.append('\nBEHAVIOR ').append(item[0]).append(' (selected instruction windows)\n')
+                report.append(selected.collect { lines[it] }.join('\n')).append('\n')
+            }
         }
         def text = report.toString()
         int part = Integer.parseInt(providers.gradleProperty('novaGameplayPart').getOrElse('0'))
