@@ -65,3 +65,7 @@ Additional transitive launcher check found a high-severity `ws` dependency advis
 See [inventory, concrete changes and remaining gaps](migration/DONUT-INTEGRATION.md) and [machine-readable fresh evidence](migration/DONUT-BATCH-RESULT.json). All 20 Donut module fields are mapped; new Sound Detector and Progress Bar integrated, held-item privacy enhances existing No Inv Leak. Complete donor setting parity/six accepted features are not claimed. Selected logo is actually wired to menu/splash/HUD/workspace; palette and all app icons updated without replacing donor layouts.
 
 780ced3/run52948566379: full26.2 foundation SUCCESS; 38 donor CPU tests PASS,0 skipped. ca3c06f/run52947693046: actual launcher UI/nativeLinux/Windows/macOS SUCCESS, with new artwork. Source50/CI17/UI89 tests pass locally. 26.3 remains failing (780ced3/run52948566503:152 compiler errors); 26.4.1 deferred. No new launcher or mod release from this batch; package/signature/game/account gates remain unaccepted.
+
+## Current Block ESP enhancement
+
+The existing scanner now has an opt-in explicit-seed original ore source, not a replacement or duplicate module. See [implementation and unaccepted runtime gates](migration/ORE-PREDICTION.md) and [exact-target API evidence](migration/ORE-PREDICTION-API.json).26new Java cases and5source contracts added; fresh integrated full builds pending. Prior89JUnit/26.2success and26.3failure113 remain scoped historical evidence, not acceptance of this change. No launcher/beta changes or publication.

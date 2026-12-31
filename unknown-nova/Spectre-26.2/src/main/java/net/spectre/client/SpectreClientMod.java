@@ -96,6 +96,7 @@ public final class SpectreClientMod implements ClientModInitializer {
          ThemeStore.get().save();
          HudTheme.get().save();
          ProtectedChunkStore.get().flushAndWait();
+         net.spectre.client.module.impl.render.BlockEspModule.closePrediction();
          StreamOverlay.stop();
       });
       openGuiKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.spectre.open_gui", Type.KEYSYM, 344, KEY_CATEGORY));

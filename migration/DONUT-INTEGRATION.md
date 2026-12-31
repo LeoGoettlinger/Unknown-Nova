@@ -90,3 +90,7 @@ These are enhancements to existing modules, not new duplicate registry entries o
 - **26.3 run52958824940/job163966352670 FAILED:113 compiler errors**, down from151at6343323. New staff/freecam/chunk-boundary files and converted scanner/tracker consumers are absent from the error-file inventory. That does not establish isolated compilation, mixin application or runtime acceptance.
 - Local source/provenance/GUI-exception tests **60PASS**, CI-policy **17PASS**, pure camera ECJ Java25 compile and diff check pass.
 - No launcher revalidation/publication: its code/assets are unchanged. Package/signature/real-account/game gates remain unaccepted. No mod or launcher release was published. All-module parity and six-feature acceptance remain false.
+
+## Existing Block ESP: explicit-seed source
+
+[Implementation, bounds, provenance and acceptance limits](ORE-PREDICTION.md). The received-block scanner remains the default; a supplied-seed vanilla Overworld prediction source adds original deepslate emerald/coal positions to the same module. Generation/runtime parity is not accepted from API declarations or CPU helper tests. Fresh integrated builds pending; no duplicate module, six-feature acceptance or release claim.

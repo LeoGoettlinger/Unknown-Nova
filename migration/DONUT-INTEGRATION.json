@@ -72,7 +72,7 @@
         "block-esp"
       ],
       "decision": "enhance-existing-not-duplicate",
-      "status": "Important corrected gap: existing block-esp scans received real blocks; Donut BlockEspController instead predicts original emerald/coal positions from a supplied seed. Not equivalent. Target-correct generation behavior remains unintegrated; no seed prediction parity claimed."
+      "status": "Existing block-esp now has opt-in Seed prediction alongside default received-block scanner; MIT Donut FULL vanilla-chunk generator adapted to exact target APIs, private decimal seed, ore/radius/color/opacity/tracer/HUD/rescan controls; bounded single-worker/cache/publication and owned no-follow scratch cleanup. Integrated build/JUnit and generation/GUI/lifecycle parity pending fresh validation; see ORE-PREDICTION.md. No duplicate module or current-block proof claim."
     },
     {
       "donor": "playerEsp",
@@ -199,6 +199,15 @@
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/staff/StaffRosterData.java": "13ba2cd51d02657f057211736da1bcd61cf9d14f50313df007d860bd151a5370",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/staff/StaffRosterMonitor.java": "87492906df751cd813cfe924d621bcd39df173ada91c82de708d1c44ecdd1284",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/staff/StaffRosterPresentation.java": "d94fe2c37795bc34ff66cccf0be1eb0a48bcf5e12dd38a94391313b09ca04d9d",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/ChunkPlan.java": "0ff69e482fb0f4c3308f57d04fcb5e776b909ff17296abbfa1c1fc34ae90ae8a",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/OreMarker.java": "22b02e2b03018803fa7a907d0e5c20e746ae9af518a7ca3472c106c1b7f669cc",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/OrePredictionController.java": "cd5e27cb119a3672f454ac9e24d02e04e232924cc0e2fc0f7526d8fd71ff2598",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/OrePredictionControls.java": "a499259a51dce92a8475de0ab9557db758cf97f490db61cd5b4a904344df3879",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/OrePredictionSettings.java": "042a2a6c8d67876888bb28b6b7cca91a705b4c0f6a93a52d8fec1276d6e29d3a",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/OrePredictionView.java": "5b2f1574f964e1362125b0dacff92d1f116b1738db18651a35bca3d4e3e0bb81",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/PredictionQueue.java": "f7850e84b69f21be27af1c04cf47ac21ac35fe0be9619f38e81135891ba76301",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/PredictionScratch.java": "cf79fe53071cf70e78c70abc2f16452b81e6e01f52aa038796c66bb3d75fe4dd",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/VanillaOreGenerator.java": "566dd67cae364a3be70183f4c5ffffe78caef58de782573088f2f2937775bf25",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/progress/CountdownDuration.java": "225b5b67372e2f54a1b2beb3c5f81ed568c32f30a080c3a12785bfd0e20e682a",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/progress/ProgressBarSettings.java": "f367eb8fd4ea80c1caef7209bdd3157b861af3eac68a059946f4e3c1fb0724ac",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/progress/ProgressTimerSettings.java": "435b4ce1f689259eabe9e9df2f1ae3cf11e0a25c1a9636840d319772ff0db8c8",
@@ -209,6 +218,10 @@
     "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/misc/sound/SoundPolicyTest.java": "3f301eb0f91bae87e2d32065ecc316142ec5913f72de24f40f7f2bcbae928bc4",
     "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/misc/staff/StaffDetectorEngineTest.java": "06e5162181a1572a3d83d3499c14a20e577ac7aaca53072c6afe85b0e18a5bfb",
     "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/misc/staff/StaffRosterDataTest.java": "dc76502ca04d3bf0dd7df103967acae904d7bc0d90a9425811b55d391e098bbb",
+    "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/render/ore/OreMarkerTest.java": "286ddfa11beebc73f19ff51c8b13110bca955115b6a41eba0b9a1dc3157206ea",
+    "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/render/ore/OreSettingsAndPlanTest.java": "150a0a59dff365083c7cff9df40f7d2d780fe5a549b6286c290c42dd0657004c",
+    "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/render/ore/PredictionQueueTest.java": "3a78498f32f03aaca623978f9666da4321aa96c164bf5a6bafd091e281cd8c06",
+    "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/render/ore/PredictionScratchTest.java": "560eb8d030f298436a9f1dd1ac4ca1a1ec3b83512e097230bcae2a1b5128299e",
     "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/render/progress/CountdownDurationTest.java": "d8115b0c2a8eba58776a090c227bb794f9a71e24b2be75e8145684e1820547f6",
     "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/render/progress/ProgressTimersTest.java": "d50c1af6041cc73f5945be5d83a41485b22466eb23e5e414d803c803f79eee4a"
   },

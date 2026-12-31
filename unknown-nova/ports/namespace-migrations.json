@@ -107,7 +107,10 @@
       "public static BitSet emptyBlockYMask(ClientboundLightUpdatePacketData packet) { return packet.getEmptyBlockYMask(); }": "public static BitSet emptyBlockYMask(ClientboundLightUpdatePacketData packet) { return packet.emptyBlockYMask(); }",
       "public static List<byte[]> skyUpdates(ClientboundLightUpdatePacketData packet) { return packet.getSkyUpdates(); }": "public static List<byte[]> skyUpdates(ClientboundLightUpdatePacketData packet) { return packet.skyUpdates(); }",
       "public static List<byte[]> blockUpdates(ClientboundLightUpdatePacketData packet) { return packet.getBlockUpdates(); }": "public static List<byte[]> blockUpdates(ClientboundLightUpdatePacketData packet) { return packet.blockUpdates(); }",
-      "public static void visitBlockEntities(ClientboundLevelChunkPacketData data, int x, int z, ClientboundLevelChunkPacketData.BlockEntityTagOutput output) { data.getBlockEntitiesTagsConsumer(x,z).accept(output); }": "public static void visitBlockEntities(ClientboundLevelChunkPacketData data, int x, int z, ClientboundLevelChunkPacketData.BlockEntityTagOutput output) { data.forEachBlockEntityTag(x,z,output); }"
+      "public static void visitBlockEntities(ClientboundLevelChunkPacketData data, int x, int z, ClientboundLevelChunkPacketData.BlockEntityTagOutput output) { data.getBlockEntitiesTagsConsumer(x,z).accept(output); }": "public static void visitBlockEntities(ClientboundLevelChunkPacketData data, int x, int z, ClientboundLevelChunkPacketData.BlockEntityTagOutput output) { data.forEachBlockEntityTag(x,z,output); }",
+      "RegistryLayer.WORLDGEN": "RegistryLayer.WORLD",
+      "RegistryDataLoader.WORLDGEN_REGISTRIES": "RegistryDataLoader.WORLD_REGISTRIES",
+      "Services.create(new com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService(Proxy.NO_PROXY), scratch.toFile())": "Services.create(com.mojang.authlib.services.MinecraftServicesDiscoveryService.create(Proxy.NO_PROXY), scratch.toFile())"
     }
   },
   "additional_sources": [
