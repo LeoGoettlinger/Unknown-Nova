@@ -2,7 +2,7 @@ package net.spectre.client.security;
 
 import com.google.gson.JsonObject;
 
-/** Allowlisted persistent local records. Tokens/passwords are intentionally saved, not disguised as encrypted. */
+/** Allowlisted in-memory JSON records; the production adapters encrypt the complete file through ProtectedCredentialFiles. */
 public final class CredentialMetadata {
     private CredentialMetadata() {}
     public static JsonObject account(String id, String type, String name, String uuid, String secret) {

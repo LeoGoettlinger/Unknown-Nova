@@ -4,7 +4,7 @@ tasks.register('describeTargetApi') {
         def wanted = ['GlStateManager','GlTexture','GlDevice','RenderPipeline','RenderPipelines','BlendFunction',
             'ProfileResult','YggdrasilAuthenticationService','OreConfiguration','ConfiguredFeature','PlacedFeature',
             'CarvingContext','ConfiguredWorldCarver','RedStoneWireBlock','RedstoneWireBlock','WorldGenerationContext',
-            'Window','InputConstants','SDLEventHandler'] as Set
+            'Window','InputConstants','SDLEventHandler','KeyEvent','GpuTexture','MinecraftServicesDiscoveryService','DirectStateAccess'] as Set
         def found = [] as Set
         configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
             new java.util.zip.ZipFile(jar).withCloseable { zip ->
@@ -21,15 +21,21 @@ tasks.register('describeTargetApi') {
         println('::notice::NOVA_TARGET_CLASSES=' + minecraftTarget + ':' + found.sort().join(','))
         def classpath = configurations.compileClasspath.asPath
         def javap = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
+        def report = new StringBuilder()
         found.sort().each { name ->
             def output = providers.exec {
                 commandLine javap, '-public', '-classpath', classpath, name
                 ignoreExitValue = true
             }.standardOutput.asText.get().take(14000)
-            for (int offset = 0; offset < output.length(); offset += 3000) {
-                def chunk = output.substring(offset, Math.min(output.length(), offset + 3000))
-                println('::notice::NOVA_TARGET_API=' + minecraftTarget + ':' + name + ':' + chunk.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
-            }
+            // Avoid burning GitHub's ten-annotation-per-step budget on pages of constant fields.
+            def lines = output.readLines().findAll { !it.contains(' static final ') }
+            if (name.endsWith('.GlStateManager')) lines = lines.findAll { it.contains('class ') || it.contains('_viewport') }
+            report.append('\nCLASS ').append(name).append('\n').append(lines.join('\n').take(3500)).append('\n')
+        }
+        def text = report.toString().take(45000)
+        for (int offset = 0; offset < text.length(); offset += 5500) {
+            def chunk = text.substring(offset, Math.min(text.length(), offset + 5500))
+            println('::notice::NOVA_TARGET_API_BLOCK=' + minecraftTarget + ':' + chunk.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
         }
     }
 }

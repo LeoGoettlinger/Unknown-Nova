@@ -1,3 +1,5 @@
+> **Latest request:** [OS-backed encrypted persistence and release gates](PROTECTED-STORAGE.md). The previous plaintext design is superseded. Release is requested, but unfinished target/runtime gates still block publication.
+
 # Persistent credentials, Nova mod branding and incremental version work
 
 Updated 2026-12-05. Implementation: `bb938df`. This is development source, not an accepted release.

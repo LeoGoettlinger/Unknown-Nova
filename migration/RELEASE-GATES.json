@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "user_requested_release": true,
+  "request_date": "2026-12-05",
+  "required_targets": [
+    "26.2",
+    "26.3",
+    "26.4.1"
+  ],
+  "publish_ready": false,
+  "gates": {
+    "protected_persistent_storage": "functional-fixtures-pass-63e36ee-run52871493620",
+    "native_vault_windows_macos_linux": "pass-63e36ee-run52871493674",
+    "26.2_build": "pass-63e36ee-run52871493620",
+    "26.3_build": "failing-source-port",
+    "26.4.1_build": "failing-source-port",
+    "game_gui_input_mixins": "not-accepted",
+    "real_account_refresh_proxy_browser": "not-accepted",
+    "artifact_integrity_and_packaging": "not-accepted"
+  },
+  "rule": "Release is requested, not technically accepted. Never publish stale beta artifacts or mark failed source ports supported."
+}

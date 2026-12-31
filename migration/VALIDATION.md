@@ -53,3 +53,15 @@ Implementation `bb938df`: donor inspection first, restored persistent local cred
 Detailed donor paths and implementation boundaries: [PERSISTENCE-REBRAND.md](PERSISTENCE-REBRAND.md). Historical backups, uploaded archives, third-party license texts and old donor/provenance records are not rewritten as current acceptance. No new release.
 
 Follow-up local checks: **19 migration/provenance/branding/build-tool tests PASS**, **15 CI-policy tests PASS**, and `git diff --check` PASS. They also cover exact Nova logo bytes, PNG icon sizes, preserved authorship/mod compatibility ID, archive-name propagation and Windows staging of the source-built MCEF inputs. Windows PowerShell staging and the static packaging verifier have not been executed against a fresh Windows package in this turn; source assertions are not native runtime acceptance.
+
+
+## Safer persistent storage / release request
+
+The user now requests a release after storage hardening and version completion; older “no release authorization” wording is historical. Technical gates are still enforced by `RELEASE-GATES.json`.
+
+- `63e36ee` / [52871493620](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52871493620): **SUCCESS**, full 26.2 build, 55 security / 31 JSON-codec / 37 actual account-proxy persistence / 26 protected-file functional checks, Atlas and source checks.
+- `63e36ee` / [52871493674](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52871493674): **SUCCESS**, synthetic functional and **real native OS vault round-trips on Windows/macOS/Linux**. Disposable test entries/keychains only, no real accounts. All native jobs ran; none is claimed from a skip.
+- `63e36ee` / [52871493626](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52871493626): full-source newer builds still **FAIL**, 361 / 543 errors on 26.3 / 26.4.1. Actual-target API inspection passed and revealed that RenderPipeline's package differs between those targets. Further target-specific rules must be measured separately.
+- Follow-up local source contracts: **21 PASS**, CI policy **15 PASS** before push. Includes encrypted production wiring and version-specific API rules; not a substitute for actual game/native behavior.
+
+See `PROTECTED-STORAGE.md` and `../unknown-nova/NOVA-SECURITY.md` for the current encrypted design and migration/recovery limits. Earlier plaintext/session-only evidence remains revision-scoped. Versions, mixins, rendering/input, real provider/proxy/browser/game behavior and new artifact acceptance still block publication; no stale beta or foreign-target fallback.

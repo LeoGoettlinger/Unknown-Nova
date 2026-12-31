@@ -10,9 +10,11 @@
 4. Required versions: **26.2, 26.3, 26.4.1**. Port code only where actual integration/version differences require it.
 5. Use updated LiquidBounce, Meteor and Donut archives from main944f00f. Combine meaningful existing behavior/settings on Spectre, not three independent duplicate registries.
 6. Prefer a batch of six substantive combined features before joint tests. First establish a fresh foundation baseline; an imported module count is not six newly combined features.
-7. Test affected and transitive paths. Old/skipped tests are not current acceptance. No new release authorization.
+7. Test affected and transitive paths. Old/skipped tests are not current acceptance. The user now requests a release after security and version-support completion; technical gates still block publication.
 
 8. Preserve convenience: persist accounts/tokens and authenticated proxies after inspecting donor implementations. Rebrand the mod without replacing its GUI; improve exact-target ports and keep active Markdown current.
+
+9. New correction: make persistence safer without removing convenience, finish all three exact-target ports, then release. Authorization is recorded separately from technical acceptance in `migration/RELEASE-GATES.json`.
 
 ## Completed source changes in this phase
 
@@ -22,7 +24,7 @@
 - Updated native upstream code imported/merged while retaining Nova integrity, keyring, offline and instance boundaries. Native compilation/workspace tests passed on Windows/macOS/Linux (a210bc5/run52857869659); account/game/package acceptance remains pending.
 - Source/backup/style provenance checks, real client-compiled new-App test and new bridge regressions added. Prior old-UI safety tests preserved in the backup, not claimed against the new UI.
 - Persistent credential format 3, visible write failures/read-only preservation, Nova mod branding, and an SDL-native window-icon override for newer targets implemented; see `migration/PERSISTENCE-REBRAND.md`.
-- Publication and signing blocked during unaccepted migration.
+- Release requested; publication remains blocked until the actual new implementation and all requested targets pass their technical gates. No stale beta reuse.
 
 ## Next acceptance gates (not completed)
 
@@ -30,7 +32,7 @@
 - Complete experimental Spectre source/render/SDL/mixin ports and runtime tests for26.3 and26.4.1. Exact-target compile projects and pinned source-built browser dependencies are now present; no version-string-only fallback.
 - Finish secure mod-management and remaining supported launcher settings in original donor surfaces; current unsupported bridge actions fail explicitly.
 - Real-account/OS-keyring/native-window/game/package acceptance. Native three-OS compilation/unit checks are passed, not a substitute for those runtime checks.
-- Verify persistent ingame accounts/tokens/authenticated proxies through real restart/refresh/connection flows. Persistent sensitive local JSON is restored per user correction; no session-only fallback or extra browser/addon opt-in JVM requirement. Lyrics remains off. Complete browser/native/Windows ACL review.
+- Verify persistent ingame accounts/tokens/authenticated proxies through real restart/refresh/connection flows. OS-vault-backed encrypted persistent files replace the sensitive plaintext design; no session-only fallback or extra browser/addon opt-in JVM requirement. Lyrics remains off. Complete browser/native/Windows ACL review.
 - Compare overlapping Spectre/donor behavior, implement the first coherent six-feature merge batch, then its focused tests.
 
 See `unknown-nova/NOVA-MIGRATION.md`, `migration/SOURCE-IMPORT.json` and `launcher/LIQUIDLAUNCHER-FORK.md`. The previous plan is retained at `migration/history/Plan.md`.

@@ -111,6 +111,39 @@ class SecurityAndPortContracts(unittest.TestCase):
         self.assertFalse(config['release_accepted'])
         for target in ['26.3','26.4.1']:self.assertEqual(config['targets'][target]['state'],'port-in-progress')
 
+    def test_render_pipeline_migrations_are_target_specific_not_assumed_from_donors(self):
+        path=ROOT/'unknown-nova/tools/prepare-port-sources.py'
+        spec=importlib.util.spec_from_file_location('port_api_rules',path)
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        config=json.loads((ROOT/'unknown-nova/ports/namespace-migrations.json').read_text())
+        source='import com.mojang.blaze3d.pipeline.RenderPipeline; import net.minecraft.client.renderer.RenderPipelines;'
+        old=module.transform(source,module.replacements_for('26.3',config))
+        new=module.transform(source,module.replacements_for('26.4.1',config))
+        self.assertIn('com.mojang.renderpearl.api.pipeline.RenderPipeline;',old)
+        self.assertIn('com.mojang.blaze3d.pipeline.RenderPipeline;',new)
+        self.assertIn('net.minecraft.client.renderer.pipeline.RenderPipelines;',new)
+        key='InputConstants.isKeyDown(mc.getWindow(), key.getValue())'
+        self.assertEqual(module.transform(key,module.replacements_for('26.3',config)),'InputConstants.isKeyDown(key.getValue())')
+        with self.assertRaises(ValueError):module.replacements_for('26.4',config)
+
+    def test_credentials_use_protection_facade_and_no_plaintext_or_colocated_key_fallback(self):
+        protection=(JAVA/'security/ProtectedCredentialFiles.java').read_text()
+        vault=(JAVA/'security/OsCredentialKeys.java').read_text()
+        self.assertIn('Cipher.getInstance("AES/GCM/NoPadding")',protection)
+        self.assertIn('new GCMParameterSpec(128, nonce)',protection)
+        self.assertIn('keys.load(alias(path), false)',protection)
+        self.assertIn('StorageProvider.getCredentialStorage(true, StorageProvider.SecureOption.REQUIRED)',vault)
+        self.assertNotIn('SecureOption.PREFERRED',vault)
+        self.assertNotIn('Files.write',vault)
+        for path in ['account/Accounts.java','proxy/Proxies.java']:
+            code=(JAVA/path).read_text()
+            self.assertIn('if (migrate && !this.readOnly) this.save()',code)
+            self.assertNotIn('LocalFiles.write(',code)
+        for project in ['Spectre-26.2/build.gradle','ports/spectre-candidate.gradle','vault-tests/build.gradle']:
+            code=(ROOT/'unknown-nova'/project).read_text()
+            self.assertIn('com.microsoft:credential-secure-storage:1.0.0',code)
+            self.assertIn('net.java.dev.jna:jna-platform:5.17.0',code)
+
     def test_build_diagnostic_helper_preserves_nonzero_exit_status(self):
         with tempfile.TemporaryDirectory() as temp:
             result=subprocess.run([sys.executable,str(ROOT/'unknown-nova/tools/run-build-check.py'),'--log',str(Path(temp)/'fixture.log'),'--',sys.executable,'-c','print("fixture error: % marker"); raise SystemExit(7)'],capture_output=True,text=True)
@@ -132,7 +165,7 @@ class SecurityAndPortContracts(unittest.TestCase):
             for name,original in before.items():
                 overlay=ROOT/'unknown-nova/ports/shared/src/main/java'/name
                 origin=overlay.read_bytes() if overlay.is_file() else original
-                expected=module.transform(origin.decode(),config['replacements']).encode()
+                expected=module.transform(origin.decode(),module.replacements_for(target,config)).encode()
                 self.assertEqual(actual[name],expected,name)
             self.assertIn(b'com.mojang.renderpearl.api.textures.GpuTexture',actual[Path('net/spectre/client/gui/ItemIcons.java')])
             self.assertIn(Path('net/spectre/client/imgui/ImGuiManager.java'),actual)

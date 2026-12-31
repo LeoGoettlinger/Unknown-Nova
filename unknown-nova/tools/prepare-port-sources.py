@@ -14,10 +14,17 @@ def transform(data, replacements):
     return data
 
 
+def replacements_for(target, config):
+    if target not in config['targets']:
+        raise ValueError('No experimental API migration for target')
+    return {**config['replacements'], **config.get('target_replacements', {}).get(target, {})}
+
+
 def prepare(target):
     config = json.loads((ROOT/'ports/namespace-migrations.json').read_text())
     if target not in config['targets']:
         raise ValueError('No experimental namespace migration for target')
+    replacements = replacements_for(target, config)
     source = ROOT/'Spectre-26.2/src/main/java'
     destination = ROOT/'ports'/('Spectre-'+target)/'build/generated/nova-source-port'
     destination.mkdir(parents=True, exist_ok=True)
@@ -32,7 +39,7 @@ def prepare(target):
         result = destination/relative
         result.parent.mkdir(parents=True, exist_ok=True)
         origin = overlay/relative if (overlay/relative).is_file() else path
-        data = transform(origin.read_bytes().decode('utf-8'), config['replacements']).encode('utf-8')
+        data = transform(origin.read_bytes().decode('utf-8'), replacements).encode('utf-8')
         if not result.is_file() or result.read_bytes() != data:
             result.write_bytes(data)
     # Only discard stale GENERATED Java files in this fixed build directory. Never touch source/repository roots.
