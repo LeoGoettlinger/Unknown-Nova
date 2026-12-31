@@ -111,3 +111,18 @@ tasks.register('compileMediaIntegration', JavaCompile) {
     options.release = 25
     options.encoding = 'UTF-8'
 }
+
+// Three complete post-effect paths checked against the real renderer, without stubs.
+// Hand/outline capture, GUI and other modules remain in the mandatory full build below.
+tasks.register('compilePostEffects', JavaCompile) {
+    dependsOn 'prepareSourcePort'
+    source = fileTree(layout.buildDirectory.dir('generated/nova-source-port')) {
+        include 'net/spectre/client/module/impl/render/AuraBlur.java'
+        include 'net/spectre/client/module/impl/render/ColorGradingPass.java'
+        include 'net/spectre/client/module/impl/render/MotionBlurPass.java'
+    }
+    classpath = configurations.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('checks/post-effects')
+    options.release = 25
+    options.encoding = 'UTF-8'
+}

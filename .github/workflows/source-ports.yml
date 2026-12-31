@@ -64,6 +64,9 @@ jobs:
       - name: Type-check real media upload and SDL dialogs against exact dependencies
         working-directory: unknown-nova/ports
         run: gradle --no-daemon :Spectre-${{ matrix.target }}:compileMediaIntegration
+      - name: Type-check actual color grading, motion blur and separable aura passes
+        working-directory: unknown-nova/ports
+        run: gradle --no-daemon :Spectre-${{ matrix.target }}:compilePostEffects
       - name: Compile real foundation and source-built browser against exact game target (not supported yet)
         if: ${{ !cancelled() }}
         run: python3 unknown-nova/tools/run-build-check.py --log port-check.log -- python3 unknown-nova/tools/build-target.py --target '${{ matrix.target }}' --experimental

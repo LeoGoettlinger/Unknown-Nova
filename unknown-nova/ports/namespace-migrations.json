@@ -53,13 +53,32 @@
     ".mulPose(Axis.": ".rotate(Axis.",
     ".mulPose(com.mojang.math.Axis.": ".rotate(com.mojang.math.Axis.",
     ".mulPose(ROTATION.": ".rotate(ROTATION.",
-    "new OptionsScreen(this.screen, mc.options, false)": "new OptionsScreen(this.screen, mc.options)"
+    "new OptionsScreen(this.screen, mc.options, false)": "new OptionsScreen(this.screen, mc.options)",
+    "com.mojang.blaze3d.pipeline.BindGroupLayout": "com.mojang.renderpearl.api.pipeline.BindGroupLayout",
+    "com.mojang.blaze3d.pipeline.ColorTargetState": "com.mojang.renderpearl.api.pipeline.ColorTargetState",
+    "com.mojang.blaze3d.pipeline.DepthStencilState": "com.mojang.renderpearl.api.pipeline.DepthStencilState",
+    "com.mojang.blaze3d.platform.CompareOp": "com.mojang.renderpearl.api.pipeline.CompareOp",
+    "pass.bindTexture(": "pass.setUniform(",
+    ", width, height, false, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM)": ", width, height, com.mojang.renderpearl.api.GpuFormat.RGBA8_UNORM, null)",
+    ", width, height, true, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM)": ", width, height, com.mojang.renderpearl.api.GpuFormat.RGBA8_UNORM, com.mojang.renderpearl.api.GpuFormat.D32_FLOAT)",
+    "pass.draw(0, 3, 0, 1)": "pass.draw(3, 1, 0, 0)",
+    "device.precompilePipeline(PIPELINE).isValid()": "(RenderSystem.getCompiledPipelineNullable(PIPELINE) != null)",
+    "pass.setPipeline(PIPELINE)": "pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE))",
+    "pass.setPipeline(this.pipeline)": "pass.setPipeline(RenderSystem.getCompiledPipeline(this.pipeline))",
+    "PIPELINE.getFragmentShader()": "PIPELINE.getLocation()",
+    ".withColorTargetState(": ".withColorTargetState(0, ",
+    "net.minecraft.client.renderer.BindGroupLayouts.MATRICES_PROJECTION": "net.minecraft.client.renderer.BindGroupLayouts.DYNAMIC_TRANSFORMS).withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.PROJECTION",
+    "BindGroupLayouts.MATRICES_PROJECTION": "BindGroupLayouts.DYNAMIC_TRANSFORMS).withBindGroupLayout(BindGroupLayouts.PROJECTION"
   },
   "target_replacements": {
     "26.4.1": {
       "com.mojang.blaze3d.pipeline.RenderPipeline": "com.mojang.blaze3d.pipeline.RenderPipeline",
       "net.minecraft.client.renderer.RenderPipelines": "net.minecraft.client.renderer.pipeline.RenderPipelines",
-      "new KeyEvent(event.key, event.scancode, event.mods)": "new KeyEvent(net.spectre.client.input.LegacyKeys.scancode(event.key), event.scancode, net.spectre.client.input.LegacyKeys.nativeModifiers(event.mods), event.action == com.mojang.blaze3d.platform.InputConstants.REPEAT)"
+      "new KeyEvent(event.key, event.scancode, event.mods)": "new KeyEvent(net.spectre.client.input.LegacyKeys.scancode(event.key), event.scancode, net.spectre.client.input.LegacyKeys.nativeModifiers(event.mods), event.action == com.mojang.blaze3d.platform.InputConstants.REPEAT)",
+      "device.precompilePipeline(PIPELINE).isValid()": "(RenderSystem.getCompiledPipelineNullable(PIPELINE, net.minecraft.client.renderer.RenderPassLayouts.COLOR_ONLY.subpass(0)) != null)",
+      "pass.setPipeline(PIPELINE)": "pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE, pass.activeSubpass()))",
+      "pass.setPipeline(this.pipeline)": "pass.setPipeline(RenderSystem.getCompiledPipeline(this.pipeline, pass.activeSubpass()))",
+      ", com.mojang.blaze3d.GpuFormat.RGBA8_UNORM, 7)": ", 7)"
     },
     "26.3": {
       "MinecraftServicesDiscoveryService.create(mc.getProxy(), net.minecraft.SharedConstants.getCurrentVersion().id())": "MinecraftServicesDiscoveryService.create(mc.getProxy())",
