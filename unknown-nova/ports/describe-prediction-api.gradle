@@ -65,7 +65,7 @@ tasks.register('describeStartupRuntimeApi') {
          'net.minecraft.client.gui.screens.DisconnectedScreen', 'net.minecraft.network.Connection',
          'net.minecraft.network.DisconnectionDetails'].each { name ->
             def output = providers.exec {
-                commandLine javap, '-p', '-c', '-classpath', configurations.compileClasspath.asPath, name
+                commandLine ([javap, '-p'] + (name.endsWith('.LocalPlayer') ? ['-c'] : []) + ['-classpath', configurations.compileClasspath.asPath, name])
             }.standardOutput.asText.get()
             report.append('\nCLASS ').append(name).append('\n')
             def blocks = []
@@ -84,7 +84,7 @@ tasks.register('describeStartupRuntimeApi') {
                     def selected = [0] as Set
                     lines.eachWithIndex { line, index ->
                         if (line.contains('keyPresses:')) {
-                            for (int i=Math.max(0,index-8); i<Math.min(lines.size(),index+12); i++) selected.add(i)
+                            for (int i=Math.max(0,index-3); i<Math.min(lines.size(),index+6); i++) selected.add(i)
                         }
                     }
                     report.append(selected.sort().collect { lines[it] }.join('\n')).append('\n')
