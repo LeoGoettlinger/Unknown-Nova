@@ -3,7 +3,7 @@ tasks.register('describeBlockerApi') {
     doLast {
         def wanted = ['DirectStateAccess','GlDevice','MaterialInfo','Entity','AvatarRenderState',
             'LivingEntityRenderState','ArmedEntityRenderState','SwingState','SwingAnimationState','SwingDescription',
-            'FirstPersonHandsAndItemsRenderer','FirstPersonHandsAndItemsRenderState',
+            'FirstPersonHandsAndItemsRenderer','FirstPersonHandsAndItemsRenderState','PlayerRenderState',
             'NoiseBasedChunkGenerator','NoiseGeneratorSettings','NoiseChunk','RandomState',
             'BiomeGenerationSettings','ConfiguredFeature','ConfiguredWorldCarver','CarvingContext',
             'WorldGenerationContext','ChunkStatus','PlacedFeature','Feature','RuleTest',

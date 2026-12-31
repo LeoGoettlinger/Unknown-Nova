@@ -175,6 +175,31 @@
       },
       "com/example/client/mixin/AccessorBoatFlyServerboundMoveVehiclePacket.java": {
         "   @Mutable\n   @Accessor(\"position\")\n   void spectre$setPosition(Vec3 var1);": "   @Accessor(\"movingTo\")\n   net.minecraft.core.PositionAndRotation spectre$getMovingTo();\n\n   @Mutable\n   @Accessor(\"movingTo\")\n   void spectre$setMovingTo(net.minecraft.core.PositionAndRotation value);\n\n   default void spectre$setPosition(Vec3 position) {\n      var current = spectre$getMovingTo();\n      spectre$setMovingTo(net.minecraft.core.PositionAndRotation.of(position, current.yRot(), current.xRot()));\n   }"
+      },
+      "com/example/client/mixin/MixinGlDevice.java": {
+        "com.mojang.blaze3d.opengl.DirectStateAccess": "com.mojang.renderpearl.backend.opengl.DirectStateAccess",
+        "Lcom/mojang/blaze3d/opengl/GlDevice;USE_GL_ARB_direct_state_access:Z": "Lcom/mojang/renderpearl/backend/opengl/GlDevice;USE_GL_ARB_direct_state_access:Z"
+      },
+      "com/example/client/mixin/MixinSwingAnimationItemInHandRenderer.java": {
+        "net.minecraft.client.renderer.ItemInHandRenderer": "net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer",
+        "@Mixin(ItemInHandRenderer.class)": "@Mixin(FirstPersonHandsAndItemsRenderer.class)",
+        "ItemInHandRenderer renderer,": "FirstPersonHandsAndItemsRenderer renderer,",
+        "Lnet/minecraft/client/renderer/ItemInHandRenderer;swingArm": "Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;swingArm"
+      },
+      "com/example/client/mixin/MixinHandsItemInHandRenderer.java": {
+        "import net.minecraft.client.player.AbstractClientPlayer;": "import net.minecraft.client.renderer.state.level.PlayerRenderState;\nimport net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;",
+        "import net.minecraft.client.renderer.ItemInHandRenderer;": "import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;",
+        "@Mixin(ItemInHandRenderer.class)": "@Mixin(FirstPersonHandsAndItemsRenderer.class)",
+        "      AbstractClientPlayer player,": "      PlayerRenderState playerState,\n      FirstPersonHandsAndItemsRenderState state,",
+        "player.getMainArm()": "playerState.avatarRenderState.mainArm"
+      },
+      "net/spectre/client/module/impl/render/character/CharacterJoints.java": {
+        "import net.minecraft.world.entity.HumanoidArm;": "import net.minecraft.world.entity.HumanoidArm;\nimport net.minecraft.world.InteractionHand;",
+        "state.attackTime > 0.0F && state.attackArm == arm && state.swingAnimationType == SwingAnimationType.WHACK": "state.currentSwing != null && state.swingAnimation > 0.0F\n               && (state.currentSwing.hand() == InteractionHand.MAIN_HAND ? state.mainArm : state.mainArm.getOpposite()) == arm\n               && state.currentSwing.animation().type() == SwingAnimationType.WHACK",
+        "Mth.sin(state.attackTime * (float) Math.PI)": "Mth.sin(state.swingAnimation * (float) Math.PI)"
+      },
+      "net/spectre/client/module/impl/combat/crystal/CrystalDamage.java": {
+        "entity.invulnerableTime <= 10": "entity.getInvulnerableTime() <= 10"
       }
     }
   }
