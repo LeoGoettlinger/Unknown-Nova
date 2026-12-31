@@ -10,17 +10,17 @@
   "gates": {
     "protected_persistent_storage": "functional-fixtures-pass-63e36ee-run52871493620",
     "native_vault_windows_macos_linux": "pass-63e36ee-run52871493674",
-    "26.2_build": "pass-a29b8ca-run53007236201-including-actual-Spectre-JAR-static-boundary",
-    "26.3_build": "pass-a29b8ca-run53007236128-full-source-MCEF-115-integration-tests-zero-skipped-actual-JAR-static-boundary-not-runtime",
+    "26.2_build": "pass-6f8829d-run53008083696-full-build-and-actual-Spectre-JAR-static-boundary",
+    "26.3_build": "pass-6f8829d-run53008083859-job164130712141-fresh-full-build-and-actual-JAR-static-boundary; separate-integration115-zero-skipped-a29b8ca-run53007236128-not-runtime",
     "26.4.1_build": "deferred-not-required; historical failure retained in prior evidence",
     "game_gui_input_mixins": "not-accepted",
     "real_account_refresh_proxy_browser": "not-accepted",
-    "artifact_integrity_and_packaging": "not-accepted",
-    "current_donut_branding_26.2_build": "pass-a29b8ca-run53007236201-including-actual-Spectre-JAR-static-boundary",
+    "artifact_integrity_and_packaging": "partial-pass-6f8829d-run53008083859-real-managed-bundles-hosted-hash-and-core-checks; independent-artifact-rehash-and-final-installers-not-accepted",
+    "current_donut_branding_26.2_build": "pass-6f8829d-run53008083696-full-build-and-actual-Spectre-JAR-static-boundary",
     "launcher_packages_signatures": "not-accepted; attempt5 e933e37 run52998472847 UI+Linux+Windows+macOS unsigned production candidates SUCCESS including strict mutation gates; install/game/restart/signature/SmartAppControl pending; no public release",
     "launcher_ui_native_new_icons": "pass-ca3c06f-run52947693046; not package/signature/runtime acceptance",
     "ore_prediction_generation_accuracy_tag_isolation_lifecycle": "not-accepted; synthetic CPU tests and build pass, not actual generation/game acceptance",
-    "launcher_distribution_boundary": "pass-a29b8ca-actual-26.2-and-26.3-JAR-static-checks; real schema2 assembly and disposable core install probe requested, not yet accepted"
+    "launcher_distribution_boundary": "pass-6f8829d-run53008083859-both-targets-real-schema2-assembly-core-install-update-repair-offline-probe-process-restart; NOT game-Tauri-account-signature-acceptance"
   },
   "rule": "Release is requested, not technically accepted. Never publish stale beta artifacts or mark failed source ports supported.",
   "scoped_testing_beta": {
@@ -49,5 +49,6 @@
   "render_semantics_26_3_evidence": "migration/RENDER-SEMANTICS-26.3-RESULT.json",
   "source_port_26_3_compile_evidence": "migration/SOURCE-PORT-26.3-COMPILE-RESULT.json",
   "terrain_pipeline_26_3_evidence": "migration/TERRAIN-PIPELINE-26.3-API.json",
-  "launcher_distribution_boundary_evidence": "migration/LAUNCHER-SPECTRE-DISTRIBUTION-BOUNDARY-RESULT.json"
+  "launcher_distribution_boundary_evidence": "migration/LAUNCHER-SPECTRE-DISTRIBUTION-BOUNDARY-RESULT.json",
+  "managed_distribution_candidate_evidence": "migration/MANAGED-DISTRIBUTION-CANDIDATE-RESULT.json"
 }

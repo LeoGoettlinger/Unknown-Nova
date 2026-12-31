@@ -41,5 +41,6 @@
     "real_accounts_proxies": false,
     "signatures": false,
     "release": false
-  }
+  },
+  "followup_real_distribution_assembly": "migration/MANAGED-DISTRIBUTION-CANDIDATE-RESULT.json"
 }
