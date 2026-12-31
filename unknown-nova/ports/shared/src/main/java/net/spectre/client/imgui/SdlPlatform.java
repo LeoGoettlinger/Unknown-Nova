@@ -27,7 +27,7 @@ import static org.lwjgl.sdl.SDLVideo.*;
  * See INPUT-PORT.md for upstream API references and remaining acceptance gates. */
 final class SdlPlatform {
     private final BooleanSupplier active;
-    private final boolean[] captured = new boolean[512];
+    private final LegacyKeys.Capture capture = new LegacyKeys.Capture();
     private final long[] cursors = new long[9];
     private long window;
     private int windowId;
@@ -70,13 +70,11 @@ final class SdlPlatform {
                 var key = event.key();
                 if (key.windowID() != windowId) return false;
                 int scan = key.scancode();
-                if (scan < 0 || scan >= captured.length) return false;
                 boolean down = type == SDL_EVENT_KEY_DOWN;
                 int mods = LegacyKeys.modifiers(key.mod());
                 int legacy = LegacyKeys.legacy(scan);
-                boolean feed = down ? active.getAsBoolean() && !(scan == 43 && (mods & 2) != 0) : captured[scan];
+                boolean feed = capture.accept(scan, down, key.repeat(), active.getAsBoolean(), mods);
                 if (!feed) return false;
-                captured[scan] = down;
                 io.addKeyEvent(ImGuiKey.ModCtrl, (mods & 2) != 0);
                 io.addKeyEvent(ImGuiKey.ModShift, (mods & 1) != 0);
                 io.addKeyEvent(ImGuiKey.ModAlt, (mods & 4) != 0);
@@ -115,7 +113,7 @@ final class SdlPlatform {
                 boolean focused = type == SDL_EVENT_WINDOW_FOCUS_GAINED;
                 io.addFocusEvent(focused);
                 if (!focused) {
-                    Arrays.fill(captured, false);
+                    capture.clear();
                     io.addMousePosEvent(-Float.MAX_VALUE, -Float.MAX_VALUE);
                     restoreOwnedState();
                 }
@@ -184,7 +182,7 @@ final class SdlPlatform {
     void shutdown() {
         restoreOwnedState();
         for (long cursor : cursors) if (cursor != 0) SDL_DestroyCursor(cursor);
-        Arrays.fill(cursors, 0); Arrays.fill(captured, false);
+        Arrays.fill(cursors, 0); capture.clear();
         window = 0; windowId = 0;
         ImGui.getIO().removeBackendFlags(ImGuiBackendFlags.HasMouseCursors);
         ImGui.getIO().setBackendPlatformName(null);

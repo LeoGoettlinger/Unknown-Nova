@@ -37,5 +37,17 @@
       "26.4.1": 443
     },
     "native_runtime_accepted": false
+  },
+  "input_platform_typecheck": {
+    "revision": "0f12a7dbecdb930a1373840d775a31ec2c11967c",
+    "run": 52877409902,
+    "26.3": "PASS real classpath compileSdlPlatform",
+    "26.4.1": "PASS real classpath compileSdlPlatform",
+    "full_build_compiler_errors": {
+      "26.3": 266,
+      "26.4.1": 442
+    },
+    "runtime_accepted": false,
+    "Window_mixin_contract": "Both targets have private boolean fullscreenRequested/borderlessFullscreen; setMode()V, useBorderlessFullscreenWindow()Z, applyFullscreen()Z and applyWindowed()Z. applyFullscreen delegates existing borderless-window transitions. Follow-up MixinBorderlessWindow uses those hooks, not removed actuallyFullscreen/GLFW geometry."
   }
 }

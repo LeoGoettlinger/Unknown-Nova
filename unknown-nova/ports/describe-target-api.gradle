@@ -48,7 +48,7 @@ tasks.register('describeInputApi') {
         [
             ['com.mojang.blaze3d.platform.InputConstants', ['isKeyDown','KEY_RSHIFT','MOUSE_BUTTON','MOD_']],
             ['com.mojang.blaze3d.platform.SDLEventHandler', ['pollEvents','handleKeyEvent','handleMouseButtonEvent']],
-            ['com.mojang.blaze3d.platform.Window', ['applyFullscreen','applyWindowed','setMode']]
+            ['com.mojang.blaze3d.platform.Window', ['applyFullscreen','applyWindowed','setMode','applyBorderlessFullscreenWindow','useBorderlessFullscreenWindow']]
         ].each { item ->
             def text = providers.exec {
                 commandLine javap, '-p', '-c', '-constants', '-classpath', configurations.compileClasspath.asPath, item[0]

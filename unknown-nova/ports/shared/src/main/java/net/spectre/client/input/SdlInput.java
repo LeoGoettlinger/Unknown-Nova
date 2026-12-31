@@ -2,6 +2,7 @@ package net.spectre.client.input;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import java.nio.FloatBuffer;
+import net.minecraft.client.Minecraft;
 import org.lwjgl.sdl.SDLKeyboard;
 import org.lwjgl.sdl.SDLMouse;
 
@@ -12,7 +13,7 @@ public final class SdlInput {
     private SdlInput() {}
     public static boolean keyDown(int legacyKey) {
         int scan = LegacyKeys.scancode(legacyKey);
-        return scan >= 0 && SDLKeyboard.SDL_GetKeyboardFocus() != 0 && InputConstants.isKeyDown(scan);
+        return scan >= 0 && SDLKeyboard.SDL_GetKeyboardFocus() == Minecraft.getInstance().getWindow().handle() && InputConstants.isKeyDown(scan);
     }
     public static boolean mouseDown(long window, int legacyButton) {
         return nativeMouseDown(window, LegacyKeys.mouseButton(legacyButton));

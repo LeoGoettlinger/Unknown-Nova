@@ -139,7 +139,7 @@ class SecurityAndPortContracts(unittest.TestCase):
         for contract in ['windowID() != windowId','SDL_EVENT_TEXT_INPUT','SDL_EVENT_WINDOW_FOCUS_LOST',
                          'SDL_StartTextInput','SDL_StopTextInput','SDL_DestroyCursor',
                          'SDL_GetClipboardText','SDL_SetClipboardText','SDL_MOUSEWHEEL_FLIPPED',
-                         'io.setKeyEventNativeData(imguiKey, legacy, scan)', 'captured[scan]']:
+                         'io.setKeyEventNativeData(imguiKey, legacy, scan)', 'capture.accept(scan, down, key.repeat()']:
             self.assertIn(contract,platform)
         self.assertIn('SDL_PollEvent(Lorg/lwjgl/sdl/SDL_Event;)Z',routing)
         self.assertIn('while (original.call(event))',routing)
@@ -169,6 +169,23 @@ class SecurityAndPortContracts(unittest.TestCase):
             self.assertIn('LegacyKeys.scancode(event.key)',event)
             self.assertIn('LegacyKeys.nativeModifiers(event.mods)',event)
             self.assertIn('LegacyKeys.legacyMouseButton',module.transform('MouseInputEvent.dispatch(window, buttonInfo.button(), action, buttonInfo.modifiers())',rules))
+
+    def test_newer_borderless_mixin_delegates_sdl_transitions_instead_of_using_old_glfw_fields(self):
+        base=ROOT/'unknown-nova/ports/shared/src/main/java'
+        mixin=(base/'com/example/client/mixin/MixinBorderlessWindow.java').read_text()
+        control=(base/'net/spectre/client/gui/BorderlessFullscreen.java').read_text()
+        for member in ['useBorderlessFullscreenWindow','applyFullscreen','applyWindowed','fullscreenRequested','borderlessFullscreen','setMode()']:
+            self.assertIn(member,mixin)
+        self.assertNotIn('GLFW.',mixin)
+        self.assertNotIn('actuallyFullscreen',mixin)
+        self.assertNotIn('.isFullscreen()',control)
+        self.assertIn('spectre$isFullscreenRequested()',control)
+        self.assertIn('NoInvLeakModule.wantsBorderless()',control)
+        self.assertIn('if (cir.getReturnValueZ())',mixin)
+        # Do not remove the required original mixin or edit baseline26.2 window/GUI code.
+        resources=json.loads((ROOT/'unknown-nova/Spectre-26.2/src/main/resources/spectre.mixins.json').read_text())
+        self.assertIn('MixinBorderlessWindow',resources['client'])
+        self.assertTrue(resources['required'])
 
     def test_credentials_use_protection_facade_and_no_plaintext_or_colocated_key_fallback(self):
         protection=(JAVA/'security/ProtectedCredentialFiles.java').read_text()

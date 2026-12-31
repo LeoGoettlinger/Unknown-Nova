@@ -46,7 +46,8 @@
     "this.menu.keyPressed(event.key())": "this.menu.keyPressed(net.spectre.client.input.LegacyKeys.legacy(event.key()))",
     "this.spectre$overlay.keyPressed(event.key())": "this.spectre$overlay.keyPressed(net.spectre.client.input.LegacyKeys.legacy(event.key()))",
     "MouseInputEvent.dispatch(window, buttonInfo.button(), action, buttonInfo.modifiers())": "MouseInputEvent.dispatch(window, net.spectre.client.input.LegacyKeys.legacyMouseButton(buttonInfo.button()), action, net.spectre.client.input.LegacyKeys.modifiers(buttonInfo.modifiers()))",
-    "new MouseButtonInfo(event.button, event.mods)": "new MouseButtonInfo(net.spectre.client.input.LegacyKeys.mouseButton(event.button), net.spectre.client.input.LegacyKeys.nativeModifiers(event.mods))"
+    "new MouseButtonInfo(event.button, event.mods)": "new MouseButtonInfo(net.spectre.client.input.LegacyKeys.mouseButton(event.button), net.spectre.client.input.LegacyKeys.nativeModifiers(event.mods))",
+    "RedStoneWireBlock": "RedstoneWireBlock"
   },
   "target_replacements": {
     "26.4.1": {

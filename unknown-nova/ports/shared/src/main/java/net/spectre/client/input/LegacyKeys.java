@@ -53,4 +53,19 @@ public final class LegacyKeys {
     public static int legacyMouseButton(int button) {
         return switch (button) { case 1 -> 0; case 3 -> 1; case 2 -> 2; default -> button >= 4 && button <= 8 ? button - 1 : -1; };
     }
+    /** Event ownership shared by the SDL router and CPU regression fixture. */
+    public static final class Capture {
+        private final boolean[] keys = new boolean[512];
+        public boolean accept(int scan, boolean down, boolean repeat, boolean active, int legacyMods) {
+            if (scan < 0 || scan >= keys.length) return false;
+            // A key held before opening the GUI still belongs to Minecraft. Do not steal
+            // its release after seeing an auto-repeat, leaving a game mapping stuck down.
+            if (down && repeat && !keys[scan]) return false;
+            boolean capture = keys[scan] || (down && active && !(scan == 43 && (legacyMods & 2) != 0));
+            if (capture) keys[scan] = down;
+            return capture;
+        }
+        public void clear() { Arrays.fill(keys, false); }
+    }
+
 }

@@ -11,9 +11,9 @@
   "gates": {
     "protected_persistent_storage": "functional-fixtures-pass-63e36ee-run52871493620",
     "native_vault_windows_macos_linux": "pass-63e36ee-run52871493674",
-    "26.2_build": "pass-a2b2c30-run52876804738",
-    "26.3_build": "failing-267-errors-a2b2c30-run52876804670",
-    "26.4.1_build": "failing-443-errors-a2b2c30-run52876804670",
+    "26.2_build": "pass-0f12a7d-run52877409869",
+    "26.3_build": "failing-266-errors-0f12a7d-run52877409902",
+    "26.4.1_build": "failing-442-errors-0f12a7d-run52877409902",
     "game_gui_input_mixins": "not-accepted",
     "real_account_refresh_proxy_browser": "not-accepted",
     "artifact_integrity_and_packaging": "not-accepted"

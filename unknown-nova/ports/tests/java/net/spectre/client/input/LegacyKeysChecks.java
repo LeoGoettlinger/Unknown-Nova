@@ -50,6 +50,24 @@ public final class LegacyKeysChecks {
             equal(mods, LegacyKeys.modifiers(LegacyKeys.nativeModifiers(mods)), "modifier category round trip");
         equal(192, LegacyKeys.nativeModifiers(2), "control mask in native KeyEvent");
         equal(1, LegacyKeys.mouseButton(0), "left click in native MouseButtonInfo");
+        var capture = new LegacyKeys.Capture();
+        equal(0, capture.accept(4, true, false, false, 0) ? 1 : 0, "inactive press passes through");
+        equal(0, capture.accept(4, true, true, true, 0) ? 1 : 0, "preheld repeat retains game ownership");
+        equal(0, capture.accept(4, false, false, true, 0) ? 1 : 0, "preheld release reaches game");
+        equal(1, capture.accept(4, true, false, true, 0) ? 1 : 0, "active press captured");
+        equal(1, capture.accept(4, true, true, true, 0) ? 1 : 0, "owned repeat captured");
+        equal(1, capture.accept(4, false, false, false, 0) ? 1 : 0, "paired release after GUI closes");
+        equal(0, capture.accept(4, false, false, true, 0) ? 1 : 0, "duplicate release not stolen");
+        equal(0, capture.accept(43, true, false, true, 2) ? 1 : 0, "Ctrl Tab remains a game shortcut");
+        equal(0, capture.accept(43, false, false, true, 2) ? 1 : 0, "Ctrl Tab release remains a game event");
+        equal(1, capture.accept(43, true, false, true, 0) ? 1 : 0, "ordinary Tab captured");
+        equal(1, capture.accept(43, true, true, true, 2) ? 1 : 0, "modifier changes do not change repeat ownership");
+        equal(1, capture.accept(43, false, false, false, 2) ? 1 : 0, "Tab still releases after modifiers change");
+        equal(1, capture.accept(5, true, false, true, 0) ? 1 : 0, "new capture before focus loss");
+        capture.clear();
+        equal(0, capture.accept(5, false, false, false, 0) ? 1 : 0, "focus loss clears ownership");
+        equal(0, capture.accept(-1, true, false, true, 0) ? 1 : 0, "unknown scan not captured");
+        equal(0, capture.accept(512, true, false, true, 0) ? 1 : 0, "scan overflow not captured");
         System.out.println("NOVA_INPUT_ID_CHECKS_PASS=" + checks + "; mapped=" + mapped + "; native_runtime_accepted=false");
     }
 }
