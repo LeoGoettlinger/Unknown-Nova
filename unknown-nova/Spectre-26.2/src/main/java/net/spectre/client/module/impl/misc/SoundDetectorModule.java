@@ -38,7 +38,7 @@ public final class SoundDetectorModule extends ClientModule {
         monitor=new SoundMonitor(settings,this::externalNamePrivacy,this::profileLoaded);
         editor=new SoundPolicyEditor(settings,controls,monitor::policyChanged,this::message,this::playerZone);
         controls.action("mute-minute","Mute For One Minute","Evidence",()->monitor.mute(60));
-        controls.action("clear","Clear Incidents","Evidence",monitor::disconnect);
+        controls.action("clear","Clear Incidents","Evidence",monitor::policyChanged);
         controls.action("clear-history","Clear History Only","Evidence",monitor::clearHistory);
         controls.action("acknowledge","Acknowledge Newest Alert","Evidence",monitor::acknowledge);
         controls.action("mute-source","Mute Newest Source For One Minute","Evidence",()->monitor.history().stream().findFirst().ifPresent(i->monitor.muteSource(i.id(),60)));
@@ -93,7 +93,7 @@ public final class SoundDetectorModule extends ClientModule {
             if(settings.borderThickness>0)dl.addRect(x,top,x+w,top+h,SpectreDraw.col(0xff000000|border,alpha*(float)settings.borderOpacity),r,0,settings.borderThickness*scale);
             var lines=SoundPresentation.lines(settings,incident,monitor.hiddenNames(),mc.player.getX(),mc.player.getY(),mc.player.getZ(),now);
             dl.pushClipRect(x,top,x+w,top+h,true);
-            try{float font=ImGui.getFont().getFontSize()*(float)settings.fontScale*scale;int color=SpectreDraw.col(0xff000000|settings.textColor,alpha*(float)settings.textOpacity);dl.addText(ImGui.getFont(),font,x+pad,top+pad,color,lines[0]);dl.addText(ImGui.getFont(),font,x+pad,top+pad+font+4*scale,color,lines[1]);}finally{dl.popClipRect();}
+            try{int font=Math.max(1,Math.round(ImGui.getFont().getFontSize()*(float)settings.fontScale*scale));int color=SpectreDraw.col(0xff000000|settings.textColor,alpha*(float)settings.textOpacity);dl.addText(ImGui.getFont(),font,x+pad,top+pad,color,lines[0]);dl.addText(ImGui.getFont(),font,x+pad,top+pad+font+4*scale,color,lines[1]);}finally{dl.popClipRect();}
             y+=h+6*scale;if(y>=screenH)break;
         }
     }
