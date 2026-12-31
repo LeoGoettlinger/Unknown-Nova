@@ -20,6 +20,7 @@ This is **not a claim of complete Donut settings parity or six accepted gameplay
 - Local source/provenance/backup/branding contracts: 50 tests pass; 17 CI-policy tests pass. Actual launcher UI: 89 tests pass and production frontend build passes.
 - Donor JUnit tests ported: 28 incident-engine, 8 monotonic timer/serialized-state and 2 duration-format tests. Run by the real 26.2 Gradle build. Serialized-state tests are not restart/game acceptance of the Spectre module bridge.
 - Fresh exact-target 26.2 build, actual launcher frontend/native checks and focused 26.3 build: pending CI for this source revision. Prior green runs do not validate this batch.
+- First fresh 26.2 build `ca3c06f` / `52947693026`: failed on one Java error (getter collided with inherited final `settings()`). Renamed the detector getter; next fresh build pending.
 - Live game/GUI/mixin/held-item/privacy inspection: **not accepted**.
 
 ## Requested launcher release

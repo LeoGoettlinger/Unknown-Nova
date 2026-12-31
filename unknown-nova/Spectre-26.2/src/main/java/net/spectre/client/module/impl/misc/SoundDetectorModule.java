@@ -50,7 +50,7 @@ public final class SoundDetectorModule extends ClientModule {
 
     public static SoundDetectorModule get() { return instance; }
     public static boolean enabled() { return instance != null && instance.isEnabled(); }
-    public SoundDetectorSettings settings() { return settings; }
+    public SoundDetectorSettings detectorSettings() { return settings; }
     public static void observe(SoundObservation observation) {
         var module=instance;
         var mc=Minecraft.getInstance();

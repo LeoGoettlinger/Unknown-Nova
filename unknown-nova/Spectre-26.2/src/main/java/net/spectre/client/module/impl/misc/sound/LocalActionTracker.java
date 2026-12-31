@@ -26,7 +26,7 @@ public final class LocalActionTracker {
     }
     public static boolean matches(double x, double y, double z, String category, long now) {
         net.spectre.client.module.impl.misc.SoundDetectorModule controller = net.spectre.client.module.impl.misc.SoundDetectorModule.get();
-        double seconds = controller == null ? 1 : controller.settings().selfWindowSeconds;
+        double seconds = controller == null ? 1 : controller.detectorSettings().selfWindowSeconds;
         return matches(x, y, z, category, now, seconds);
     }
     static boolean matches(double x, double y, double z, String category, long now, double seconds) {

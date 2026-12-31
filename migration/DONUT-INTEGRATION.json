@@ -13,7 +13,7 @@
   "inventory_basis": "All module settings fields in uploaded Donut ClientConfig.java; an overlap is not a claim of behavior/settings parity.",
   "all_module_parity_accepted": false,
   "six_feature_batch_accepted": false,
-  "build_acceptance": "pending fresh exact-target CI",
+  "build_acceptance": "First fresh 26.2 build ca3c06f/run52947693026 failed on inherited final settings() name collision; getter renamed, revalidation pending.",
   "runtime_acceptance": false,
   "modules": [
     {
@@ -180,7 +180,7 @@
     }
   ],
   "adapted_source_sha256": {
-    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/LocalActionTracker.java": "ccb8f4a69732797fabad068fce3129d3ba1b483f389fd736dbe16bd8c65df8a6",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/LocalActionTracker.java": "95f0a4ef70d6cd54c4ceac7754c17a80ef1cf5224820a611ab716f3315027bb0",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundCapture.java": "a37457492038bd47bbbac78dca52613b4e93b002e27beb13f4b364d27561c360",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundCatalog.java": "7cb9479e8e3b0726b49cc6d9563229138643ae05584deadde29f21d7b67c4dab",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundDetectorSettings.java": "cb6f8fb830c9d76bf34dbaf4142bdbda96a914d4eb3ea1d3426a6c3d69f32e22",
