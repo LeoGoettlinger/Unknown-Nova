@@ -17,9 +17,20 @@ class TargetRouting(unittest.TestCase):
         self.assertLess(play.index('targets::validate_profiles('),play.index('let account: MinecraftAccount'))
         self.assertNotIn('Some("26.2")',play)
     def test_real_distribution_proof_never_publishes_or_calls_itself_game_acceptance(self):
-        workflow=(ROOT.parent/'.github/workflows/build.yml').read_text()
-        self.assertIn('distribution-smoke:',workflow)
-        self.assertIn('actions/download-artifact@v4',workflow)
-        self.assertIn('--target',workflow)
+        workflow=(ROOT.parent/'.github/workflows/distribution-candidate.yml').read_text()
+        self.assertIn('distribution:',workflow)
+        self.assertIn("target: ['26.2', '26.3']",workflow)
+        self.assertIn('cargo run --locked -p unknown-nova-core --example distribution_smoke',workflow)
+        self.assertIn('core install/update/repair/probe-process restart only; NOT Minecraft',workflow)
+        self.assertIn('contents: read',workflow)
+        for forbidden in ['contents: write', 'gh release create', 'gh release upload']:
+            self.assertNotIn(forbidden,workflow)
+        # Game evidence is a distinct job using actual IPC and two managed JVM launches.
+        native=workflow.split('  native-world:',1)[1]
+        self.assertIn('needs: distribution',native)
+        self.assertIn('actions/download-artifact@v4',native)
+        self.assertIn('launcher/tools/distribution-game-smoke.py',native)
+        self.assertIn('--phase create',native)
+        self.assertIn('--phase restart',native)
         example=(ROOT/'crates/nova-core/examples/distribution_smoke.rs').read_text()
         for token in ['install_ci_bundle','Command::new(std::env::current_exe()?)','simulated managed corruption','foreign-world','NOT actual launcher-to-game acceptance']:self.assertIn(token,example)

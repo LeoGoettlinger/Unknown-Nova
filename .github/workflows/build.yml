@@ -52,6 +52,8 @@ jobs:
         run: |
           python3 -m unittest discover -s launcher/tools/tests -p test_release.py -v
           python3 -m unittest discover -s launcher/tools/tests -p test_verify_client.py -v
+      - name: Complete launcher tooling and current pipeline source regressions (not runtime acceptance)
+        run: python3 -m unittest discover -s launcher/tools/tests -v
       - name: Report requested target status without claiming pending ports passed
         run: |
           cat unknown-nova/nova-targets.json

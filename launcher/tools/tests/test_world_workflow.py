@@ -4,20 +4,32 @@ from pathlib import Path
 import unittest
 ROOT=Path(__file__).resolve().parents[3]
 class ResetWorkflowContracts(unittest.TestCase):
-    def test_new_builds_are_independent_and_both_targets_remain_separate(self):
-        text=(ROOT/'.github/workflows/build.yml').read_text()
-        self.assertEqual(text.count('target: ${{ fromJSON(needs.impact.outputs.targets) }}'),4)
+    def test_current_spectre_targets_use_distinct_source_builds_not_retired_core(self):
+        import json
+        foundation=(ROOT/'.github/workflows/build.yml').read_text()
+        ports=(ROOT/'.github/workflows/source-ports.yml').read_text()
+        distribution=(ROOT/'.github/workflows/distribution-candidate.yml').read_text()
+        self.assertIn('build-target.py --target 26.2',foundation)
+        self.assertIn('python3 -m unittest discover -s launcher/tools/tests -v',foundation)
+        self.assertIn("build-target.py --target '${{ matrix.target }}' --experimental",ports)
+        self.assertIn("target: ['26.2', '26.3']",distribution)
+        self.assertIn('python3 unknown-nova/tools/build-target.py --target "$TARGET" --experimental',distribution)
+        targets=json.loads((ROOT/'unknown-nova/nova-targets.json').read_text())
+        self.assertEqual(targets['foundation'],'Spectre 0.9.1')
+        self.assertEqual(targets['targets']['26.2']['project'],'Spectre-26.2')
+        self.assertEqual(targets['targets']['26.3']['project'],'Spectre-26.3')
+        self.assertEqual(targets['targets']['26.3']['build_root'],'ports')
+        self.assertFalse(targets['release_accepted'])
         spec=importlib.util.spec_from_file_location('workflow_impact',ROOT/'.github/scripts/ci_impact.py')
         impact=importlib.util.module_from_spec(spec);spec.loader.exec_module(impact)
-        self.assertEqual(impact.select([],full=True)['targets'],['26.2','26.3'])
-        spec=importlib.util.spec_from_file_location('workflow_core',ROOT/'unknown-nova/tools/run-core-contracts.py')
-        core=importlib.util.module_from_spec(spec);spec.loader.exec_module(core)
-        self.assertIn(':core:check',core.command(None))
-        self.assertIn('python3 tools/run-core-contracts.py',text)
-        self.assertIn('verify-foundation.py',text)
-        self.assertNotIn('--source public',text)
-        self.assertNotIn('published-client-game-smoke',text)
-        self.assertIn('NOT-A-RELEASE',text)
+        self.assertEqual(impact.select([],full=True),dict.fromkeys(impact.KEYS,True))
+        self.assertEqual(impact.select(['unknown-nova/ports/namespace-migrations.json'])['mod'],True)
+        for text in [foundation,ports,distribution]:
+            for retired in ['run-core-contracts.py','verify-foundation.py','--source public','published-client-game-smoke']:
+                self.assertNotIn(retired,text)
+            self.assertIn('NOT-A-RELEASE',text)
+            self.assertNotIn('contents: write',text)
+
     def test_all_publication_paths_fail_closed_without_write_permission(self):
         for name in ['client-release.yml','launcher-release.yml']:
             text=(ROOT/'.github/workflows'/name).read_text()

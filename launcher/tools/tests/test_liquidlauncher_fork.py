@@ -18,7 +18,13 @@ class LiquidLauncherForkContracts(unittest.TestCase):
                 with self.subTest(path=component['path']):
                     self.assertEqual(digest(archive.read(component['archive_path'])), component['upstream_sha256'])
                     self.assertEqual(digest((ROOT / component['path']).read_bytes()), component['adapted_sha256'])
-        self.assertEqual(digest((ROOT / 'launcher/ui/public/nova.png').read_bytes()), record['kept_original_nova_logo_sha256'])
+        self.assertEqual(record['schema'], 2)
+        branding = json.loads((ROOT / record['selected_logo_manifest']).read_text())
+        logo = 'launcher/ui/public/nova.png'
+        self.assertEqual(digest((ROOT / logo).read_bytes()), record['selected_nova_logo_sha256'])
+        self.assertEqual(record['selected_nova_logo_sha256'], branding['outputs'][logo])
+        self.assertNotEqual(record['historical_original_nova_logo_sha256'], record['selected_nova_logo_sha256'])
+        self.assertFalse(branding['runtime_visual_acceptance'])
 
     def test_real_donor_entrypoint_is_used_without_old_workspace_embedding(self):
         ui = ROOT / 'launcher/ui/src'

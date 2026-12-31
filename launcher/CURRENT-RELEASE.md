@@ -102,3 +102,7 @@ baad358/run53014078043FAILURE: fresh distributions/core/companionsPASS;26.2world
 ### Exact input/disconnect contract evidence obtained
 
 Both e92f243foundation/sourceport workflowsPASS, including new bounded startup API inspection.26.3moves the same3input-packet reads from tick to sendChanges: exact Sneak retargeting preserves strict3/3requirement and behavior. Test-only companion logs first actual disconnect screen narration for26.2diagnosis, not a world-check waiver.130migration and11harness fixturesPASS; fresh hosted companion/native world/offline restart still pending. Last completed runtimeFAIL; `migration/STARTUP-INPUT-DISCONNECT-API.json` is API inspection, not acceptance. No public release or scheduler configured.
+
+### Six stale tooling contracts migrated, not skipped
+
+Full Python tools suite201PASS locally,0failures/errors/skips. Contracts now check selected-logo provenance, scoped candidate-version synchronization while retaining historical beta metadata, DEBUG-only legacy bridge isolation rather than nonexistent old UI-driver workflow runs, and real current Spectre target/core/native job boundaries. Full suite added to foundation source CI; hosted confirmation pending. `migration/LAUNCHER-TOOLS-CONTRACT-MIGRATION.json`. Current real runtime run53016623860on0e02db2has passed both actual distribution/companion/core jobs; native world/restart checks remain in progress, not accepted by these unit tests.

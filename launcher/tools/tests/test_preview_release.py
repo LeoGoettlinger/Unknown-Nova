@@ -84,7 +84,14 @@ class PreviewReleaseTests(unittest.TestCase):
         import json
         import tomllib
         workspace = tomllib.loads((TOOLS.parent/'Cargo.toml').read_text())['workspace']['package']['version']
-        self.assertEqual(workspace, json.loads((ROOT/'beta-release.json').read_text())['version'])
+        request = json.loads((ROOT/'migration/LAUNCHER-RELEASE-REQUEST.json').read_text())
+        self.assertEqual(request['scope'], 'launcher-testing-prerelease-request')
+        self.assertTrue(request['authorized'])
+        self.assertFalse(request['publish_ready'])
+        self.assertTrue(request['candidate_only_until_accepted'])
+        self.assertEqual(workspace, request['version'])
+        # Historical published preview metadata is not the current candidate's version source.
+        self.assertEqual(json.loads((ROOT/'beta-release.json').read_text())['version'], '0.2.0-beta.1')
         for filename in ('crates/launcher/tauri.conf.json', 'ui/package.json', 'ui/package-lock.json'):
             self.assertEqual(json.loads((TOOLS.parent/filename).read_text())['version'], workspace)
         lock = tomllib.loads((TOOLS.parent/'Cargo.lock').read_text())
