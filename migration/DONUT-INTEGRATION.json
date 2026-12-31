@@ -13,7 +13,7 @@
   "inventory_basis": "All module settings fields in uploaded Donut ClientConfig.java; an overlap is not a claim of behavior/settings parity.",
   "all_module_parity_accepted": false,
   "six_feature_batch_accepted": false,
-  "build_acceptance": "ef3a04f/run52958825066: full26.2 build SUCCESS;89donor/integrationCPU tests passed,0skipped. Runtime/mixin/restart/visual/network acceptance remains false.26.3FAIL113/run52958824940.",
+  "build_acceptance": "c2435e4/run52978253601: full26.2 build SUCCESS;115donor/integrationJUnit tests passed,0skipped.26.3FAIL113/run52978253589. Runtime/generation accuracy/tag isolation/mixin/restart/visual acceptance false.",
   "runtime_acceptance": false,
   "modules": [
     {
@@ -72,7 +72,7 @@
         "block-esp"
       ],
       "decision": "enhance-existing-not-duplicate",
-      "status": "Existing block-esp now has opt-in Seed prediction alongside default received-block scanner; MIT Donut FULL vanilla-chunk generator adapted to exact target APIs, private decimal seed, ore/radius/color/opacity/tracer/HUD/rescan controls; bounded single-worker/cache/publication and owned no-follow scratch cleanup. Integrated build/JUnit and generation/GUI/lifecycle parity pending fresh validation; see ORE-PREDICTION.md. No duplicate module or current-block proof claim."
+      "status": "Existing block-esp has opt-in Seed prediction alongside default received-block scanner; MIT Donut FULL vanilla-chunk generator adapted to exact target APIs, private decimal seed, ore/radius/color/opacity/tracer/HUD/rescan controls; bounded single-worker/cache/publication and owned no-follow scratch cleanup. Fresh full26.2PASS c2435e4/run52978253601;115JUnit/0skipped (26new).26.3FAIL113/run52978253589; no new prediction files in error inventory, not isolated/runtime success. Actual generation accuracy/tag isolation/config-restart/lifecycle/GUI parity unaccepted. No duplicate module/current-block proof claim; ORE-PREDICTION-RESULT.json."
     },
     {
       "donor": "playerEsp",

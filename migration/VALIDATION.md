@@ -125,3 +125,7 @@ Latest measured `0f12a7d`:
 ## Published26.2 testing beta — scoped exception, not global acceptance
 
 See [beta verification/limitations](../BETA-26.2.md) and [machine-readable result](BETA-26.2-RESULT.json). Original52943826532 source/build/package/native-Linux/native-Windows/native-macOS jobs all succeeded; publication failed on untagged draft lookup. Follow-up52944410174 **SUCCESS** verified original jobs/inputs and seven remote file hashes before publishing the unchanged draft as a prerelease, then checked it again. Source2ff2345 retains the same production tree as59b54a1. Local follow-up45 migration/source /17 policy tests pass. No real game/account/graphics acceptance; full migration gates remain false. Fresh newer run52943826304 still fails151 /321, not published.
+
+## Latest explicit-seed Block ESP enhancement — c2435e4
+
+See [canonical result](ORE-PREDICTION-RESULT.json) and [behavior/limits](ORE-PREDICTION.md).26.2run52978253601/job164030953748SUCCESS: full build, Atlas/security/storage fixtures and115integrationJUnit tests/0skipped (26new).26.3run52978253589/job164030907179FAIL113errors. No new prediction files in error inventory; this is not isolated/mixin/runtime acceptance.65migration/source/GUI provenance and17policy tests pass locally. Actual generation/tag isolation/lifecycle/game/GUI/config-restart acceptance pending. Launcher unchanged/not retested; historical beta untouched; no new release.

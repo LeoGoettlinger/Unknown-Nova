@@ -33,5 +33,22 @@
     "public net.minecraft.server.notifications.NotificationManager();"
   ],
   "registry_load_contract": "RegistryDataLoader.load(ResourceManager, List<RegistryLookup<?>>, List<RegistryData<?>>, Executor) returns CompletableFuture<RegistryAccess.Frozen>",
-  "acceptance": "API signature evidence only. Integrated generator build, actual generation, isolation, accuracy, cleanup and game/render behavior still require validation."
+  "acceptance": "API signature evidence only. Integrated generator build, actual generation, isolation, accuracy, cleanup and game/render behavior still require validation.",
+  "pack_repository_followup": {
+    "source_commit": "c2435e4d922b30009b0db845e681d3950412572e",
+    "targets": {
+      "26.2": {
+        "run": 52978253601,
+        "job": 164030953748,
+        "report_sha256": "bd7f2edfb8dc1c9d8234265b751f510025b21497128f80da4d04f2b2b33dfa14"
+      },
+      "26.3": {
+        "run": 52978253589,
+        "job": 164030907179,
+        "report_sha256": "afd54763736d61d550918f208fc1ec4a2e8736bf92eedb41fd3ff7953f4d4ab6"
+      }
+    },
+    "declaration": "public class net.minecraft.server.packs.repository.PackRepository; no close() method or AutoCloseable interface; openAllSelected() returns List<PackResources>",
+    "resource_owner": "WorldStem/resource manager owns opened packs; do not call PackRepository.close()"
+  }
 }

@@ -94,3 +94,7 @@ These are enhancements to existing modules, not new duplicate registry entries o
 ## Existing Block ESP: explicit-seed source
 
 [Implementation, bounds, provenance and acceptance limits](ORE-PREDICTION.md). The received-block scanner remains the default; a supplied-seed vanilla Overworld prediction source adds original deepslate emerald/coal positions to the same module. Generation/runtime parity is not accepted from API declarations or CPU helper tests. Fresh integrated builds pending; no duplicate module, six-feature acceptance or release claim.
+
+### Recorded ore prediction result
+
+See [canonical scoped result](ORE-PREDICTION-RESULT.json): source**c2435e4**, full26.2run**52978253601**/job164030953748SUCCESS, **115JUnit/0skipped**,26new.26.3run**52978253589**/job164030907179FAIL**113errors**. New prediction files absent from error inventory is not isolated/runtime acceptance.65source/17policy local tests pass. Generation correctness/tag isolation, lifecycle/config restart and live GPU/HUD behavior remain unaccepted; no launcher/beta change or release.

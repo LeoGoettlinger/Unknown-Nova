@@ -26,3 +26,13 @@ Adapted from the uploaded Donut Client (`donut-client-main.zip`), MIT, copyright
 ### First integrated compile
 
 00880ff/run52977283112/job164027736645 failed at Java compilation: PackRepository does not implement AutoCloseable. The attempted method-reference fix at ed6fc8f/run52977730211/job164029216673 also failed because this target has no PackRepository.close() method. That extra cleanup call is removed: opened pack resources belong to WorldStem / its resource manager. The donor did not close PackRepository either. Repository declarations added to exact API diagnostics. JUnit did not execute in either failed build. Fresh rerun required.
+
+## Fresh integrated result — c2435e4
+
+[`ORE-PREDICTION-RESULT.json`](ORE-PREDICTION-RESULT.json) is the canonical scoped result, superseding the pending-build wording above:
+
+- **26.2 [52978253601](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52978253601)/job164030953748 SUCCESS**: full build, Atlas and security/storage fixtures. **115 JUnit passed,0skipped** (89previous +26added). CPU tests do not initialize a generation world or game client.
+- **26.3 [52978253589](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52978253589)/job164030907179 FAILED:113 compiler errors**. No new prediction or BlockEspModule files occur in the reported error inventory. This is not isolated compilation, mixin or runtime acceptance.
+- Local migration/source/provenance/GUI contracts65PASS; CI-policy17PASS; pure-helper ECJ25 compilation and diff check pass.
+- Exact26.2/26.3 PackRepository declarations now confirm no AutoCloseable/close() API. WorldStem/resource manager owns opened pack resources; API follow-up is recorded separately from the earlier42cb984 report.
+- Generation parity, static-tag isolation and real lifecycle/GUI/config-restart behavior remain unaccepted. Full26.3, all-module parity and launcher package/signature/account/game gates remain open. Launcher and published26.2beta unchanged; no publication.
