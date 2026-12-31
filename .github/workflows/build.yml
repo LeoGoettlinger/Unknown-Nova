@@ -66,6 +66,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.5.1'
+      - name: Inspect exact 26.2 prediction server and registry API declarations part 1
+        working-directory: unknown-nova
+        run: gradle --no-daemon :Spectre-26.2:describePredictionApi -PnovaPredictionPart=0
+      - name: Inspect exact 26.2 prediction API declarations part 2
+        working-directory: unknown-nova
+        run: gradle --no-daemon :Spectre-26.2:describePredictionApi -PnovaPredictionPart=1
       - name: Compile the actual uploaded 26.2 foundation, no relabeled newer target
         run: python3 unknown-nova/tools/run-build-check.py --log unknown-nova/build-26.2.log -- python3 unknown-nova/tools/build-target.py --target 26.2
       - name: Upstream atlas CPU contracts (not native GUI/game acceptance)

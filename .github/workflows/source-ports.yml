@@ -74,6 +74,12 @@ jobs:
       - name: Inspect exact gameplay packet and animation contracts part 2
         working-directory: unknown-nova/ports
         run: gradle --no-daemon :Spectre-${{ matrix.target }}:describeGameplayPortApi -PnovaGameplayPart=1
+      - name: Inspect exact target prediction API declarations part 1
+        working-directory: unknown-nova/ports
+        run: gradle --no-daemon :Spectre-${{ matrix.target }}:describePredictionApi -PnovaPredictionPart=0
+      - name: Inspect exact target prediction API declarations part 2
+        working-directory: unknown-nova/ports
+        run: gradle --no-daemon :Spectre-${{ matrix.target }}:describePredictionApi -PnovaPredictionPart=1
       - name: Check stable key, modifier and mouse-ID conversions (no native runtime claim)
         run: python3 unknown-nova/tools/check-port-input.py
       - name: Type-check SDL platform against actual game and pinned ImGui APIs (not runtime acceptance)

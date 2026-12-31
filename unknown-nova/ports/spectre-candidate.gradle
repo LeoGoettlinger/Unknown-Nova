@@ -126,3 +126,5 @@ tasks.register('compilePostEffects', JavaCompile) {
     options.release = 25
     options.encoding = 'UTF-8'
 }
+
+apply from: '../describe-prediction-api.gradle'

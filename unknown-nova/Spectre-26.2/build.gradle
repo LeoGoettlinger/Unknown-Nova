@@ -123,3 +123,6 @@ tasks.named('test') {
         }
     }
 }
+
+// API declarations only; no prediction worker or server is started by this task.
+apply from: '../ports/describe-prediction-api.gradle'

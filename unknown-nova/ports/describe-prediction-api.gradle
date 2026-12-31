@@ -1,0 +1,49 @@
+// Read only exact-target dependency declarations; never initialize a server or inspect user data.
+tasks.register('describePredictionApi') {
+    doLast {
+        def target = project.findProperty('minecraftTarget') ?: '26.2'
+        def classes = [
+            'net.minecraft.server.MinecraftServer': ['abstract ', 'MinecraftServer(', 'createLevels(', 'getAllLevels(', 'getConnection(', 'notificationManager(', 'getOrThrow('],
+            'net.minecraft.server.Services': [],
+            'net.minecraft.server.WorldStem': [],
+            'net.minecraft.server.RegistryLayer': [],
+            'net.minecraft.server.ReloadableServerResources': ['loadResources(', 'getOrThrow('],
+            'net.minecraft.resources.RegistryDataLoader': [],
+            'net.minecraft.world.level.levelgen.presets.WorldPresets': ['createNormalWorldDimensions('],
+            'net.minecraft.world.level.levelgen.WorldOptions': [],
+            'net.minecraft.world.level.LevelSettings': [],
+            'net.minecraft.world.level.storage.PrimaryLevelData': ['PrimaryLevelData(', 'setInitialized('],
+            'net.minecraft.world.level.storage.LevelStorageSource': ['createDefault(', 'createAccess('],
+            'net.minecraft.world.level.storage.LevelStorageSource$LevelStorageAccess': ['createPlayerStorage(', 'close('],
+            'net.minecraft.server.packs.repository.ServerPacksSource': ['createVanillaTrustedRepository('],
+            'net.minecraft.server.players.PlayerList': ['PlayerList('],
+            'net.minecraft.server.level.progress.LevelLoadListener': [],
+            'net.minecraft.server.level.progress.LevelLoadListener$Stage': [],
+            'net.minecraft.server.level.ServerLevel': ['getChunkSource(', 'close('],
+            'net.minecraft.server.level.ServerChunkCache': ['tick(', 'pollTask(', 'deactivateTicketsOnClosing('],
+            'net.minecraft.server.permissions.LevelBasedPermissionSet': [],
+            'net.minecraft.server.permissions.PermissionSet': [],
+            'net.minecraft.world.level.gamerules.GameRules': ['GameRules('],
+            'net.fabricmc.fabric.api.resource.v1.DataResourceStore$Key': [],
+            'net.fabricmc.fabric.impl.resource.FabricDataResourceStoreHolder': [],
+            'net.minecraft.world.level.chunk.ChunkAccess': ['getSections(', 'getSectionYFromSectionIndex(', 'getPos(']
+        ]
+        def report = new StringBuilder()
+        def javap = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
+        classes.each { name, wanted ->
+            def text = providers.exec {
+                commandLine javap, '-p', '-classpath', configurations.compileClasspath.asPath, name
+                ignoreExitValue = true
+            }.standardOutput.asText.get()
+            def lines = text.readLines().findAll { line -> wanted.isEmpty() || line.contains('class ') || line.contains('interface ') || wanted.any { line.contains(it) } }
+            report.append('\nCLASS ').append(name).append('\n').append(lines.join('\n')).append('\n')
+        }
+        def text = report.toString()
+        int part = Integer.parseInt(providers.gradleProperty('novaPredictionPart').getOrElse('0'))
+        if (part < 0 || part > 1) throw new GradleException('Invalid prediction API part')
+        for (int offset = part*28000; offset < Math.min(text.length(),(part+1)*28000); offset += 3500) {
+            println('::notice::NOVA_PREDICTION_API_BLOCK='+target+':'+offset+':'+text.substring(offset,Math.min(text.length(),offset+3500)).replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+        }
+        if (text.length()>56000) throw new GradleException('Prediction API report exceeds annotation budget')
+    }
+}
