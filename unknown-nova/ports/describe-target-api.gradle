@@ -163,7 +163,8 @@ tasks.register('describeGameplayPortApi') {
             'ClientboundLevelParticlesPacket','ClientboundLevelChunkWithLightPacket','ClientboundLightUpdatePacket',
             'ClientboundLightUpdatePacketData','ClientboundLevelChunkPacketData','ServerboundMoveVehiclePacket',
             'LivingEntity','LocalPlayer','MultiPlayerGameMode','ItemStack','SwingAnimation','SwingSource',
-            'GameRenderer','MaterialInfo','RenderTypes','ItemInHandRenderer','ItemInHandLayerRenderer'] as Set
+            'GameRenderer','MaterialInfo','RenderTypes','ItemInHandRenderer','ItemInHandLayerRenderer',
+            'LevelEvent','ClientLevel'] as Set
         def found = [] as Set
         configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
             new java.util.zip.ZipFile(jar).withCloseable { zip ->
@@ -181,7 +182,7 @@ tasks.register('describeGameplayPortApi') {
         def javap = new File(System.getProperty('java.home'),'bin/javap').absolutePath
         found.sort().each { name ->
             def text = providers.exec {
-                commandLine javap, '-public', '-classpath', configurations.compileClasspath.asPath, name
+                commandLine javap, '-public', '-constants', '-classpath', configurations.compileClasspath.asPath, name
                 ignoreExitValue = true
             }.standardOutput.asText.get()
             if (name.endsWith('.LivingEntity') || name.endsWith('.LocalPlayer'))
@@ -190,6 +191,8 @@ tasks.register('describeGameplayPortApi') {
                 text = text.readLines().findAll { it.contains('Animation') || it.contains('class ') }.join('\n')
             if (name.endsWith('.GameRenderer'))
                 text = text.readLines().findAll { it.toLowerCase().contains('hand') || it.contains('class ') }.join('\n')
+            if (name.endsWith('.ClientLevel'))
+                text = text.readLines().findAll { it.contains('Sound') || it.contains('class ') }.join('\n')
             if (name.endsWith('.RenderTypes'))
                 text = text.readLines().findAll { it.contains('entityTranslucent') || it.contains('class ') }.join('\n')
             report.append('\nCLASS ').append(name).append('\n').append(text).append('\n')
