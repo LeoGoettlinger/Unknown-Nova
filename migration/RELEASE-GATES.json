@@ -21,8 +21,8 @@
     "launcher_ui_native_new_icons": "pass-ca3c06f-run52947693046; not package/signature/runtime acceptance",
     "ore_prediction_generation_accuracy_tag_isolation_lifecycle": "not-accepted; synthetic CPU tests and build pass, not actual generation/game acceptance",
     "launcher_distribution_boundary": "pass-6f8829d-run53008083859-both-targets-real-schema2-assembly-core-install-update-repair-offline-probe-process-restart; NOT game-Tauri-account-signature-acceptance",
-    "current_spectre_native_launch_world_restart": "failing-e5baba5-run53010114699;26.3mixin-prepare-default-interface-accessor;26.2exit255-root-cause-not-yet-visible;corrections-and-better-diagnostics-prepared-not-accepted",
-    "launcher_microsoft_persistence": "mandatory transactional login-and-refresh correction prepared; no session-only fallback; hosted Rust/native/provider acceptance pending"
+    "current_spectre_native_launch_world_restart": "failing-9389ef6-run53011428996;26.2SoundControls mixed-case stable-ID registration;26.3stale swing/surface mixin targets; exact corrections prepared, fresh runtime required",
+    "launcher_microsoft_persistence": "source9389ef6 mandatory transactional login-and-refresh and five synthetic tests PASS in all-three-OS locked native workspace run53011429040; real provider/OS-vault/token-size acceptance pending"
   },
   "rule": "Release is requested, not technically accepted. Never publish stale beta artifacts or mark failed source ports supported.",
   "scoped_testing_beta": {
@@ -54,10 +54,11 @@
   "launcher_distribution_boundary_evidence": "migration/LAUNCHER-SPECTRE-DISTRIBUTION-BOUNDARY-RESULT.json",
   "managed_distribution_candidate_evidence": "migration/MANAGED-DISTRIBUTION-CANDIDATE-RESULT.json",
   "requested_1_0_release": "migration/RELEASE-1.0-REQUEST.json",
-  "current_spectre_native_attempt": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT1.json",
+  "current_spectre_native_attempt": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT2.json",
   "signing_environment_inventory": {
     "total_count": 0,
     "names": [],
     "scope": "GitHub repository environment inventory only, no secret values retrieved; trusted publisher identity still must be provisioned securely by owner"
-  }
+  },
+  "launcher_persistence_regressions": "migration/LAUNCHER-PERSISTENCE-REGRESSION-RESULT.json"
 }

@@ -6,6 +6,7 @@ import io
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 from test_release import write_client
 FILE=Path(__file__).resolve().parents[1]/'distribution-game-smoke.py'
@@ -92,3 +93,30 @@ class DistributionGameChecks(unittest.TestCase):
             with zipfile.ZipFile(bundle/'unknown-nova.jar','a') as z:z.writestr('net/unknownnova/probe/LauncherDistributionProbe.class',b'not shippable')
             module=__import__('test_release').release.client_verifier()
             with self.assertRaisesRegex(ValueError,'Test/retired/removed classes'):module.verify(bundle/'unknown-nova.jar','26.2')
+
+    def test_failed_native_process_surfaces_game_and_crash_details_without_acceptance(self):
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d).resolve();bundle,jar=self.inputs(base,'26.2');data=base/'data'
+            root=probe.prepare(bundle,jar,data,'26.2');binary=base/'binary';binary.write_bytes(b'not executed')
+            game=root/'instances/default';(game/'logs').mkdir();(game/'logs/latest.log').write_text('client initialization before fatal exception')
+            reports=game/'crash-reports';reports.mkdir();(reports/'crash-fixture.txt').write_text('caused by: actionable fixture failure')
+            failed=probe.subprocess.CompletedProcess([],7,stdout='already-redacted native stdout',stderr='native fixture stderr')
+            with patch.object(probe,'prepare',return_value=root),patch.object(probe.subprocess,'run',return_value=failed):
+                with self.assertRaises(RuntimeError) as error:probe.run(binary,data,'26.2','create',bundle,jar)
+            message=str(error.exception)
+            for detail in ['exited 7','already-redacted native stdout','client initialization','actionable fixture failure']:
+                self.assertIn(detail,message)
+            self.assertFalse((root/'native-distribution-create.json').exists())
+            self.assertTrue((root/'distribution-create.log').is_file())
+
+    def test_native_timeout_surfaces_partial_output_and_remains_failure(self):
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d).resolve();bundle,jar=self.inputs(base,'26.3');data=base/'data'
+            root=probe.prepare(bundle,jar,data,'26.3');binary=base/'binary';binary.write_bytes(b'not executed')
+            timeout=probe.subprocess.TimeoutExpired('fixture',1230,output=b'bounded partial stdout',stderr=b'partial stderr')
+            with patch.object(probe,'prepare',return_value=root),patch.object(probe.subprocess,'run',side_effect=timeout):
+                with self.assertRaises(RuntimeError) as error:probe.run(binary,data,'26.3','create',bundle,jar)
+            self.assertIn('exceeded its time budget',str(error.exception))
+            self.assertIn('bounded partial stdout',str(error.exception))
+            self.assertIn('partial stderr',str(error.exception))
+            self.assertFalse((root/'native-distribution-create.json').exists())

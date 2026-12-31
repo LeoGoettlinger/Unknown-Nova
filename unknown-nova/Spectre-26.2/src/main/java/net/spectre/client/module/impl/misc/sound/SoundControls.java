@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 import net.spectre.client.module.setting.*;
+import net.spectre.client.module.StableId;
 
 /** Uses existing Spectre setting widgets; no additional GUI, registry or config file. */
 public final class SoundControls {
@@ -67,7 +68,7 @@ public final class SoundControls {
         material.visibleWhen(() -> section.is("Presentation"));reads.add(() -> material.set(state.material));writes.add(() -> state.material=material.get());material.onChange(() -> {if(!loading)state.material=material.get();});
         bool("auto-profiles","Auto Load Server Profile","autoLoadProfiles","Profiles");
     }
-    public <T extends Setting> T add(String id,T setting) {register.accept(id,setting);setting.onChange(() -> {if(!loading)dirty=true;});return setting;}
+    public <T extends Setting> T add(String id,T setting) {register.accept(StableId.legacy(label(id)),setting);setting.onChange(() -> {if(!loading)dirty=true;});return setting;}
     public void action(String id,String label,String group,Runnable action) {add(id,new ActionSetting(label,action)).visibleWhen(() -> section.is(group));}
     public void pull() {loading=true;try {reads.forEach(Runnable::run);}finally {loading=false;}}
     public void push() {writes.forEach(Runnable::run);state.sanitize();pull();dirty=false;}

@@ -77,3 +77,18 @@ class Interaction263Contracts(unittest.TestCase):
             generated=self.generated(path.relative_to(ROOT/'unknown-nova/Spectre-26.2/src/main/java').as_posix())
             if 'public interface ' in generated and '@Mixin(' in generated:
                 self.assertNotIn('default ',generated,path.name)
+
+    def test_startup_mixins_use_exact_26_3_swing_and_surface_targets(self):
+        living=self.generated('com/example/client/mixin/MixinLivingEntity.java')
+        self.assertIn('getModifiedSwingDuration(Lnet/minecraft/world/item/component/SwingAnimation;)I',living)
+        self.assertNotIn('getCurrentSwingDuration',living)
+        self.assertIn('at = @At("RETURN"), cancellable = true',living)
+        self.assertIn('(Object)this == Minecraft.getInstance().player',living)
+        renderer=self.generated('com/example/client/mixin/MixinGameRenderer.java')
+        self.assertIn('Lcom/mojang/renderpearl/api/device/GpuSurface;present()V',renderer)
+        self.assertNotIn('Lcom/mojang/blaze3d/systems/GpuSurface;',renderer)
+        self.assertIn('StreamOverlay.endFrame();',renderer)
+        self.assertIn('ImGuiManager.getInstance().renderIfActive();',renderer)
+        for text in [living,renderer]:
+            self.assertNotIn('require = 0',text)
+            self.assertNotIn('require=0',text)

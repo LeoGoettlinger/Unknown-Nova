@@ -184,7 +184,7 @@
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/LocalActionTracker.java": "95f0a4ef70d6cd54c4ceac7754c17a80ef1cf5224820a611ab716f3315027bb0",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundCapture.java": "6dd8308bdc360d2af6dff9e23cae1a142adb43a9a0a1ed24bd7b15e98d682def",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundCatalog.java": "7cb9479e8e3b0726b49cc6d9563229138643ae05584deadde29f21d7b67c4dab",
-    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundControls.java": "e754c0c60e7791f36cc01aec034505e60a77c2410a01c3008de97629cc2e9704",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundControls.java": "0039dcf1f8bcc2c2f4ef61e7349456091da4c911683f296dc5c5217638ea2d37",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundDetectorSettings.java": "cb6f8fb830c9d76bf34dbaf4142bdbda96a914d4eb3ea1d3426a6c3d69f32e22",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundEngine.java": "ee570ddd865d441fd43f62ab639e65f301072a65390f03ba83b7bbc3962c8b0d",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundIncident.java": "797783ccf52724240fd01c4cde6f5d88d07070811da03c10dc55b2948fb03036",

@@ -306,6 +306,12 @@
         " target.target)": " target.target())",
         "VBlock.of(target.state)": "VBlock.of(target.state())",
         "\"writes \" + target.state": "\"writes \" + target.state()"
+      },
+      "com/example/client/mixin/MixinLivingEntity.java": {
+        "method = \"getCurrentSwingDuration\"": "method = \"getModifiedSwingDuration(Lnet/minecraft/world/item/component/SwingAnimation;)I\""
+      },
+      "com/example/client/mixin/MixinGameRenderer.java": {
+        "Lcom/mojang/blaze3d/systems/GpuSurface;present()V": "Lcom/mojang/renderpearl/api/device/GpuSurface;present()V"
       }
     }
   }
