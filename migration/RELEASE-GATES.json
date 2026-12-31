@@ -10,13 +10,13 @@
   "gates": {
     "protected_persistent_storage": "functional-fixtures-pass-63e36ee-run52871493620",
     "native_vault_windows_macos_linux": "pass-63e36ee-run52871493674",
-    "26.2_build": "pass-6343323-run52955971014",
-    "26.3_build": "failing-151-errors-6343323-run52955970984",
+    "26.2_build": "pass-ef3a04f-run52958825066",
+    "26.3_build": "failing-113-errors-ef3a04f-run52958824940",
     "26.4.1_build": "failing-321-errors-59b54a1-run52887943300",
     "game_gui_input_mixins": "not-accepted",
     "real_account_refresh_proxy_browser": "not-accepted",
     "artifact_integrity_and_packaging": "not-accepted",
-    "current_donut_branding_26.2_build": "pass-6343323-run52955971014-with-53-donor-CPU-tests",
+    "current_donut_branding_26.2_build": "pass-ef3a04f-run52958825066-with-89-donor-integration-CPU-tests",
     "launcher_packages_signatures": "not-accepted",
     "launcher_ui_native_new_icons": "pass-ca3c06f-run52947693046; not package/signature/runtime acceptance"
   },

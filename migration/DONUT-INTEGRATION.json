@@ -13,7 +13,7 @@
   "inventory_basis": "All module settings fields in uploaded Donut ClientConfig.java; an overlap is not a claim of behavior/settings parity.",
   "all_module_parity_accepted": false,
   "six_feature_batch_accepted": false,
-  "build_acceptance": "780ced3/run52948566379: full 26.2 build SUCCESS; 38 donor CPU tests passed, 0 skipped. Runtime/mixin/GPU acceptance remains false.",
+  "build_acceptance": "ef3a04f/run52958825066: full26.2 build SUCCESS;89donor/integrationCPU tests passed,0skipped. Runtime/mixin/restart/visual/network acceptance remains false.26.3FAIL113/run52958824940.",
   "runtime_acceptance": false,
   "modules": [
     {
@@ -22,7 +22,7 @@
         "freecam"
       ],
       "decision": "enhance-existing-not-duplicate",
-      "status": "Enhanced existing freecam with sprint boost1\u201310 (default3), optional normalized diagonals (defaulttrue), optional pitch movement (defaultfalse), menu/pause camera guard and finite supported-world bounds. Existing smoothing/vertical/body/scroll/chunk controls and persistEnabledfalse retained. 10 camera arithmetic tests added; original body-driving behavior is NOT a donor camera-only/neutral-input acceptance claim."
+      "status": "Enhanced existing freecam with sprint boost1\u201310 (default3), optional normalized diagonals (defaulttrue), optional pitch movement (defaultfalse), menu/pause camera guard and finite supported-world bounds. Existing smoothing/vertical/body/scroll/chunk controls and persistEnabledfalse retained. 10 camera arithmetic tests pass within89totalCPU tests/0skipped; full26.2PASS at ef3a04f/run52958825066; original body-driving behavior is NOT a donor camera-only/neutral-input acceptance claim."
     },
     {
       "donor": "autoBuilder",
@@ -64,7 +64,7 @@
         "anti-vanish"
       ],
       "decision": "enhance-existing-not-duplicate",
-      "status": "Enhanced existing staff-list with opt-in Observed roster source: private per-server name/exact-UUID roster editor and bounded received-profile identity binding; donor evidence engine/packet bridge, spectator/invisible/unlisted/removal signals and default-off correlated /msg completions; existing Staff HUD text adapter preserves uncertainty. Original Donut-list mode retained as default. 16 donor engine and10 roster/privacy tests added; fresh builds/runtime acceptance pending."
+      "status": "Enhanced existing staff-list with opt-in Observed roster source: private per-server name/exact-UUID roster editor and bounded received-profile identity binding; donor evidence engine/packet bridge, spectator/invisible/unlisted/removal signals and default-off correlated /msg completions; existing Staff HUD text adapter preserves uncertainty. Original Donut-list mode retained as default. 16 donor engine and10 roster/privacy tests pass within89totalCPU tests/0skipped; full26.2PASS at ef3a04f/run52958825066.26.3fullsourceFAIL113; new staff files absent from compiler-error file inventory, not isolated/runtime acceptance. Live mixin/restart/visual/network acceptance pending."
     },
     {
       "donor": "blockEsp",
@@ -216,5 +216,5 @@
   "launcher_validation": "ca3c06f/run52947693046: actual UI and native Linux/Windows/macOS jobs SUCCESS with new icons; launcher tree unchanged by subsequent mod-only fixes. Not installer/signature/game acceptance.",
   "validation_evidence": "migration/DONUT-BATCH-RESULT.json",
   "current_sound_followup": "6343323: full26.2 build +53donorCPU tests/0skipped PASS run52955971014;26.3FAIL151 run52955970984, no new sound files in compiler-error file inventory (not isolated/mixin/runtime acceptance). See DONUT-SOUND-FOLLOWUP-RESULT.json.",
-  "current_staff_freecam_followup": "Existing-module enhancements +typed chunk/light accessor adaptation; fresh joint validation pending. Previous SOUND-FOLLOWUP-RESULT.json remains scoped to6343323."
+  "current_staff_freecam_followup": "ef3a04f: full26.2 build+89CPU tests/0skipped PASS run52958825066;26.3FAIL113 run52958824940 (previous151). New staff/freecam/chunk boundary absent from compiler-error file inventory, not isolated/mixin/runtime success. See DONUT-STAFF-FREECAM-RESULT.json."
 }

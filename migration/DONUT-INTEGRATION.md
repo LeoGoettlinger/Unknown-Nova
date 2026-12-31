@@ -80,4 +80,13 @@ These are enhancements to existing modules, not new duplicate registry entries o
 - Existing Sus Chunk Finder already contains donor Classic/ANBS+/Activity clues, growth thresholds, per-object colors/range and inspect panel; existing Light Debug settings match the donor. These comparisons do **not** add cosmetic feature counts.
 - No runtime/mixin/restart/visual/network/package/signature acceptance; launcher assets/code unchanged; no release publication.
 
-- First26.3 follow-up at480c9dc/run52958331169/job163964732281 fails with **114 errors** (previous151). No new Staff/Freecam/ChunkPackets files occur in the compiler-error file inventory; that is not isolated compilation or runtime acceptance. Resolving the chunk-data getter exposed the next old visitor call in BlockEntityLeakTracker. Exact API already confirms `forEachBlockEntityTag(int,int,BlockEntityTagOutput)`, so the same typed boundary now adapts that callback invocation; final rerun pending.
+- First26.3 follow-up at480c9dc/run52958331169/job163964732281 fails with **114 errors** (previous151). No new Staff/Freecam/ChunkPackets files occur in the compiler-error file inventory; that is not isolated compilation or runtime acceptance. Resolving the chunk-data getter exposed the next old visitor call in BlockEntityLeakTracker. Exact API already confirms `forEachBlockEntityTag(int,int,BlockEntityTagOutput)`, so the same typed boundary now adapts that callback invocation. Final run52958824940 at ef3a04f reports113 errors, with the block-entity visitor error gone; full26.3 remains blocked.
+
+### Recorded Staff / Freecam / chunk result
+
+[`DONUT-STAFF-FREECAM-RESULT.json`](DONUT-STAFF-FREECAM-RESULT.json) records source **ef3a04f**:
+
+- **26.2 run52958825066/job163966506456 SUCCESS**: full build, Atlas and existing security/storage CPU contracts; **89 donor/integration JUnit tests passed,0skipped**. Of these,36were added in this follow-up. These89 are **not** the historical launcher UI89 tests.
+- **26.3 run52958824940/job163966352670 FAILED:113 compiler errors**, down from151at6343323. New staff/freecam/chunk-boundary files and converted scanner/tracker consumers are absent from the error-file inventory. That does not establish isolated compilation, mixin application or runtime acceptance.
+- Local source/provenance/GUI-exception tests **60PASS**, CI-policy **17PASS**, pure camera ECJ Java25 compile and diff check pass.
+- No launcher revalidation/publication: its code/assets are unchanged. Package/signature/real-account/game gates remain unaccepted. No mod or launcher release was published. All-module parity and six-feature acceptance remain false.
