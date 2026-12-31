@@ -94,3 +94,7 @@ Current companions/distributions/core checksPASS in e5baba5/run53010114699, but 
 ### Startup attempt3partial progression, not world acceptance
 
 ccbd159/run53012780101failed both native jobs; distributions/companions/corePASS. SoundControls real binding regressions PASS117/0on both target suites.26.2probe now progresses through title/ImGui to worldBuilder.create but disconnects and times out; earlier cause hidden by repeated loading logs. Bounded distinct-error context capture added, no timeout/gate weakening.26.3remaining swing-animation void-signature/field hook adapted to cached-duration/accepted-boolean semantics. `migration/CURRENT-SPECTRE-NATIVE-ATTEMPT3.json` retains honest failed evidence. Real world/offline restart still blocked.
+
+### Attempt4remains blocked
+
+baad358/run53014078043FAILURE: fresh distributions/core/companionsPASS;26.2world disconnect unresolved,26.3SneakLocalPlayer field hook0/3. Read-only exact-target input/disconnect API inspection added; no require0or guessed fatal-warning fix. Uncurated tools suite also exposes six stale historical contracts (200tests,5failures/1error); targeted current suites are not represented as that entire suite passing. Evidence `migration/CURRENT-SPECTRE-NATIVE-ATTEMPT4.json`.1.0still not scheduled/published.

@@ -113,7 +113,7 @@ def critical_game_log(path):
         lines=stream.read(8*1024*1024).decode('utf-8',errors='replace').splitlines()
     contexts=[];seen=set()
     for index,line in enumerate(lines):
-        if not any(word in line for word in ['/ERROR]', 'Caused by:', 'Exception:', 'Disconnected:','Connection lost','Failed to handle packet']):continue
+        if not (any(word in line for word in ['/ERROR]', 'Caused by:', 'Exception:', 'Failed to handle packet']) or any(word in line.lower() for word in ['disconnected:', 'disconnecting', 'lost connection', 'connection lost', 'failed to connect', 'disconnect reason'])):continue
         # Timestamps differ on repeated errors; compare only the actual error payload.
         key=line.split(']: ',1)[-1]
         if key in seen:continue
