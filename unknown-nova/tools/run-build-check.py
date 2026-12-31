@@ -45,7 +45,7 @@ def main():
             print('::notice::'+summary[offset:offset+3500].replace('%','%25'))
     else:
         for line in text.splitlines():
-            if line.startswith('::notice::NOVA_STARTUP_RUNTIME_API='):
+            if line.startswith(('::notice::NOVA_STARTUP_RUNTIME_API=', '::notice::NOVA_INTERACTION_HOOK_API=')):
                 print(line)
             elif 'NOVA_' in line and 'PASS' in line:
                 print('::notice::'+line[:1000].replace('%', '%25'))
