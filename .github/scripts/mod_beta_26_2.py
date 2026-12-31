@@ -221,24 +221,70 @@ def publish(output):
     subprocess.run(['gh', 'release', 'create', data['tag'], '--repo', REPO, '--target', sha, '--draft', '--prerelease',
                     '--latest=false', '--title', 'Unknown Nova '+data['version']+' — 26.2 testing beta',
                     '--notes-file', str(output/'BETA-NOTES.md'), *[str(p) for p in sorted(output.iterdir())]], check=True)
-    release = api('releases/tags/'+data['tag'])
+    # GitHub's tag endpoint cannot resolve an auto-tagged draft until publication.
+    drafts = [r for r in api('releases?per_page=100') if r['tag_name'] == data['tag']]
+    require(len(drafts) == 1, 'Expected exactly one newly created draft')
+    release = api('releases/'+str(drafts[0]['id']))
     verify_remote(release, output, sha, True)
     subprocess.run(['gh', 'release', 'edit', data['tag'], '--repo', REPO, '--draft=false', '--prerelease', '--latest=false'], check=True)
     verify_remote(api('releases/'+str(release['id'])), output, sha, False)
     print('BETA_PUBLISHED=https://github.com/'+REPO+'/releases/tag/'+data['tag'])
 
 
+
+def resume_verified_draft(output, run_id, release_id):
+    """Finish only a byte-identical draft whose original source/build/native jobs succeeded."""
+    data, current_sha = context()
+    require(run_id > 0 and release_id > 0, 'Explicit original run and draft IDs required')
+    run = api('actions/runs/'+str(run_id))
+    require(run['path'] == '.github/workflows/mod-beta-26.2.yml' and run['event'] == 'push', 'Wrong originating workflow/event')
+    require(run['head_branch'] == BRANCH and run['status'] == 'completed', 'Unfinished/foreign source run')
+    sha = run['head_sha']
+    require(re.fullmatch(r'[0-9a-f]{40}', sha), 'Invalid source SHA')
+    jobs = api('actions/runs/'+str(run_id)+'/jobs?per_page=100')['jobs']
+    required = {'source-policy', 'build-candidate',
+                'native-vault / native-vault (ubuntu-24.04)',
+                'native-vault / native-vault (windows-latest)',
+                'native-vault / native-vault (macos-latest)'}
+    require({j['name'] for j in jobs if j['conclusion'] == 'success'} >= required, 'Original source/build/native jobs did not all succeed')
+    for path in ['unknown-nova/Spectre-26.2', 'unknown-nova/MCEF-26.2', 'unknown-nova/settings.gradle',
+                 'unknown-nova/ports/vendor/mcef-26.2', 'unknown-nova/ports/mcef-candidate.gradle',
+                 'unknown-nova/tools/beta-26.2.init.gradle', 'migration/BETA-26.2.json']:
+        require(git('rev-parse', sha+':'+path) == git('rev-parse', current_sha+':'+path), 'Candidate build inputs changed since verified run')
+    report = json.loads((output/'BUILD-INFO.json').read_text())
+    require(report['commit'] == sha and str(report['run_id']) == str(run_id), 'Artifact not from original verified build')
+    require(report['version'] == data['version'] and report['native_gameplay_accepted'] is False, 'Artifact identity/runtime claim mismatch')
+    require(all(report['checks'].values()) and json.loads((output/'BETA-REQUEST.json').read_text()) == data, 'Artifact request/check mismatch')
+    checked = set()
+    for row in (output/'SHA256SUMS.txt').read_text().splitlines():
+        expected, name = row.split('  ', 1)
+        require(Path(name).name == name and name not in checked, 'Unsafe/duplicate checksum entry')
+        require(digest(output/name) == expected, 'Changed verified build artifact')
+        checked.add(name)
+    require(checked == {p.name for p in output.iterdir()}-{'SHA256SUMS.txt'}, 'Unverified additional file')
+    inspect_jar(output/('unknown-nova-'+data['version']+'.jar'), data['version'])
+    release = api('releases/'+str(release_id))
+    verify_remote(release, output, sha, True)
+    subprocess.run(['gh', 'release', 'edit', data['tag'], '--repo', REPO, '--draft=false', '--prerelease', '--latest=false'], check=True)
+    verify_remote(api('releases/'+str(release_id)), output, sha, False)
+    print('BETA_PUBLISHED=https://github.com/'+REPO+'/releases/tag/'+data['tag'])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['preflight', 'stage', 'publish'])
+    parser.add_argument('command', choices=['preflight', 'stage', 'publish', 'resume-verified-draft'])
     parser.add_argument('--output', type=Path, default=ROOT/'beta-26.2-output')
+    parser.add_argument('--verified-run', type=int, default=0)
+    parser.add_argument('--draft-id', type=int, default=0)
     args = parser.parse_args()
     if args.command == 'preflight':
         print(json.dumps(context()[0], indent=2))
     elif args.command == 'stage':
         stage(args.output)
-    else:
+    elif args.command == 'publish':
         publish(args.output)
+    else:
+        resume_verified_draft(args.output, args.verified_run, args.draft_id)
 
 
 if __name__ == '__main__':

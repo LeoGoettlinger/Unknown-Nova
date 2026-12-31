@@ -91,3 +91,24 @@ class ModBetaContracts(unittest.TestCase):
         self.assertIn("'--latest=false'",source)
         self.assertNotIn('--clobber',source)
         self.assertNotIn('--no-verify',source)
+
+    def test_draft_verifier_rejects_wrong_commit_channel_and_asset_set(self):
+        data=BETA.request()
+        for change in [{'target_commitish':'b'*40},{'draft':False},{'prerelease':False},{'assets':[{'name':'extra'}]}]:
+            release={'tag_name':data['tag'],'target_commitish':'a'*40,'draft':True,'prerelease':True,'assets':[]}
+            release.update(change)
+            with tempfile.TemporaryDirectory() as tmp,patch.object(BETA.subprocess,'check_output',side_effect=AssertionError('no download')):
+                with self.assertRaises(ValueError):BETA.verify_remote(release,Path(tmp),'a'*40,True)
+
+    def test_resume_refuses_failed_or_missing_original_native_job(self):
+        data=BETA.request()
+        run={'path':'.github/workflows/mod-beta-26.2.yml','event':'push','head_branch':BETA.BRANCH,'status':'completed','head_sha':'a'*40}
+        jobs={'jobs':[{'name':'source-policy','conclusion':'success'},{'name':'build-candidate','conclusion':'success'},
+                      {'name':'native-vault / native-vault (windows-latest)','conclusion':'skipped'}]}
+        with patch.object(BETA,'context',return_value=(data,'b'*40)),patch.object(BETA,'api',side_effect=[run,jobs]),patch.object(BETA,'git',side_effect=AssertionError('no inputs inspected')):
+            with self.assertRaises(ValueError):BETA.resume_verified_draft(Path('absent'),12,34)
+
+    def test_resume_refuses_unrelated_workflow(self):
+        run={'path':'.github/workflows/preview-release.yml','event':'push'}
+        with patch.object(BETA,'context',return_value=(BETA.request(),'b'*40)),patch.object(BETA,'api',return_value=run):
+            with self.assertRaises(ValueError):BETA.resume_verified_draft(Path('absent'),12,34)

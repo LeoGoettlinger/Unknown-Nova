@@ -2,7 +2,7 @@ name: Verified Minecraft 26.2 mod testing beta
 on:
   push:
     branches: ['arena/3456389a-unknown-nova']
-    paths: ['migration/BETA-26.2.json', '.github/workflows/mod-beta-26.2.yml', '.github/scripts/mod_beta_26_2.py', 'unknown-nova/tools/beta-26.2.init.gradle']
+    paths: ['migration/BETA-26.2.json']
   workflow_dispatch:
 permissions:
   contents: read
