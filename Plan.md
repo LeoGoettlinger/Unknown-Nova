@@ -71,3 +71,7 @@ See [inventory, concrete changes and remaining gaps](migration/DONUT-INTEGRATION
 The existing scanner now has an opt-in explicit-seed original ore source, not a replacement or duplicate module. See [implementation and unaccepted runtime gates](migration/ORE-PREDICTION.md) and [exact-target API evidence](migration/ORE-PREDICTION-API.json).26new Java cases and5source contracts added; fresh integrated full builds pending. Prior89JUnit/26.2success and26.3failure113 remain scoped historical evidence, not acceptance of this change. No launcher/beta changes or publication.
 
 Block ESP fresh result: **c2435e4**,26.2run52978253601/job164030953748SUCCESS,**115JUnit/0skipped** (26new).26.3run52978253589/job164030907179FAIL**113errors**; new prediction files absent from error inventory, not isolated/runtime acceptance. Local65source/17policyPASS. [Canonical evidence](migration/ORE-PREDICTION-RESULT.json). Generation accuracy/tag isolation/lifecycle and GUI runtime remain unaccepted; no launcher/beta change or release.
+
+## Latest user request: release now, then focus26.3
+
+Prepare a new0.9.2-nova-beta.1+mc26.2 mod-only testing prerelease from the reviewed current production tree; fresh build/JUnit, three-OS vault, packaging/source and remote hash gates mandatory. Original0.9.1beta untouched; no stable/launcher/26.3 acceptance inferred. Request migration/BETA-26.2-0.9.2.json; new isolated publication workflow. After publication prioritize actual26.3compiler/API blockers, not more donor modules or26.4.1.

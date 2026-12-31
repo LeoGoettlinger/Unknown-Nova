@@ -95,3 +95,14 @@ class ScopedBetaWorkflowContracts(unittest.TestCase):
         self.assertNotIn('tauri',str(w))
         self.assertNotIn('--experimental',str(w))
         self.assertIn('mod_beta_26_2.py publish',str(jobs['publish-testing-prerelease']))
+
+    def test_current_testing_release_retains_all_gates_and_selects_only_new_request(self):
+        w=workflow('mod-beta-26.2-current.yml');jobs=w['jobs']
+        self.assertEqual(w['env']['NOVA_MOD_BETA_REQUEST'],'migration/BETA-26.2-0.9.2.json')
+        self.assertEqual(w['on']['push']['paths'],['migration/BETA-26.2-0.9.2.json'])
+        self.assertEqual(set(needs(jobs['publish-testing-prerelease'])),{'source-policy','native-vault','build-candidate'})
+        self.assertEqual(jobs['native-vault']['uses'],'./.github/workflows/credential-vault.yml')
+        self.assertNotIn('continue-on-error',str(w))
+        self.assertNotIn('always()',str(jobs['publish-testing-prerelease']))
+        self.assertIn('mod_beta_26_2.py stage',str(jobs['build-candidate']))
+        self.assertEqual(jobs['publish-testing-prerelease']['permissions'],{'contents':'write'})

@@ -31,9 +31,11 @@ class ModBetaContracts(unittest.TestCase):
         nested=[mcef,'META-INF/jars/credential-secure-storage.jar','META-INF/jars/jna-platform.jar']
         meta['jars']=[{'file':name} for name in nested]
         entries={'fabric.mod.json':meta,'spectre.mixins.json':{'client':['MixinMinecraft']},'spectre.accesswidener':'accessWidener v2 named',
-                 'LICENSE_spectre':'GPL','GONUTS-LICENSE.txt':'notice'}
+                 'LICENSE_spectre':'GPL','GONUTS-LICENSE.txt':'notice','LICENSE_donut-client.txt':'MIT'}
         for name in ['ProtectedCredentialFiles','OsCredentialKeys','PrivacyPolicy','LocalFiles']:
             entries['net/spectre/client/security/'+name+'.class']=b'fixture-not-bytecode'
+        for cls in ['render/ProgressBarModule','misc/SoundDetectorModule','render/ore/VanillaOreGenerator','misc/staff/StaffRosterMonitor']:
+            entries['net/spectre/client/module/impl/'+cls+'.class']=b'fixture-not-bytecode'
         for name in nested:entries[name]=b'fixture'
         entries[mcef]=zip_bytes({'fabric.mod.json':{'depends':{'minecraft':'=26.2'},'jars':[{'file':'META-INF/jars/jcef-api.jar'}]},'LICENSE_mcef-modern':'LGPL'})
         return entries
@@ -114,3 +116,17 @@ class ModBetaContracts(unittest.TestCase):
         run={'path':'.github/workflows/preview-release.yml','event':'push'}
         with patch.object(BETA,'context',return_value=(BETA.request(),'b'*40)),patch.object(BETA,'api',return_value=run):
             with self.assertRaises(ValueError):BETA.resume_verified_draft(Path('absent'),12,34)
+
+    def test_current_release_uses_new_version_and_pinned_review_without_mutating_original_request(self):
+        original=(ROOT/'migration/BETA-26.2.json').read_bytes()
+        with patch.dict(BETA.os.environ,{'NOVA_MOD_BETA_REQUEST':'migration/BETA-26.2-0.9.2.json'}):
+            data=BETA.request()
+            self.assertEqual(data['version'],'0.9.2-nova-beta.1+mc26.2')
+            self.assertEqual(BETA.REVIEWED[data['version']],'c2435e4d922b30009b0db845e681d3950412572e')
+            entries=self.fixture();del entries['LICENSE_donut-client.txt']
+            with self.assertRaises(ValueError):self.inspect(entries)
+        self.assertEqual(original,(ROOT/'migration/BETA-26.2.json').read_bytes())
+
+    def test_unreviewed_request_path_is_rejected_before_reading_files(self):
+        with patch.dict(BETA.os.environ,{'NOVA_MOD_BETA_REQUEST':'../../untrusted.json'}):
+            with self.assertRaisesRegex(ValueError,'Unreviewed'):BETA.request()

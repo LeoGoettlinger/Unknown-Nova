@@ -2,7 +2,10 @@
 // Never loads ports/shared or changes tracked production Java/resources.
 gradle.afterProject { project ->
     if (project.path == ':Spectre-26.2') {
-        def request = new groovy.json.JsonSlurper().parse(new File(project.rootDir, '../migration/BETA-26.2.json'))
+        def requestPath = System.getenv('NOVA_MOD_BETA_REQUEST') ?: 'migration/BETA-26.2.json'
+        if (!(requestPath in ['migration/BETA-26.2.json', 'migration/BETA-26.2-0.9.2.json']))
+            throw new GradleException('Unreviewed beta request path')
+        def request = new groovy.json.JsonSlurper().parse(new File(project.rootDir, '../' + requestPath))
         if (request.target != '26.2' || request.scope != 'mod-only-testing-prerelease' || request.authorized != true || request.prerelease != true || request.latest != false)
             throw new GradleException('No scoped 26.2 testing-beta authorization')
         if (['smokeTest','builderTest','susChunkTest','vanillaUiTest','showcase'].any { project.hasProperty(it) })

@@ -16,6 +16,17 @@ ROOT = Path(__file__).resolve().parents[2]
 REPO = 'LeoGoettlinger/Unknown-Nova'
 BRANCH = 'arena/3456389a-unknown-nova'
 BASELINE = '59b54a1d3946b3bdd57502a3b368f941729d460d'
+REVIEWED = {'0.9.1-nova-beta.1+mc26.2': BASELINE,
+            '0.9.2-nova-beta.1+mc26.2': 'c2435e4d922b30009b0db845e681d3950412572e'}
+REQUESTS = {'migration/BETA-26.2.json', 'migration/BETA-26.2-0.9.2.json'}
+
+
+def request_path():
+    path = os.environ.get('NOVA_MOD_BETA_REQUEST', 'migration/BETA-26.2.json')
+    require(path in REQUESTS, 'Unreviewed beta request path')
+    return path
+
+
 CHECKS = ['source-policy', 'fresh-26.2-build', 'security-and-atlas-fixtures', 'native-vault-three-os',
           'exact-target-package-integrity', 'complete-corresponding-source', 'remote-asset-digests']
 
@@ -26,14 +37,16 @@ def require(condition, message):
 
 
 def request():
-    data = json.loads((ROOT/'migration/BETA-26.2.json').read_text())
+    data = json.loads((ROOT/request_path()).read_text())
     require(data['schema'] == 1 and data['authorized'] is True, 'Missing beta authorization')
     require(data['branch'] == BRANCH and data['target'] == '26.2', 'Wrong branch/target')
     require(data['scope'] == 'mod-only-testing-prerelease', 'Not a testing-mod beta request')
     require(data['prerelease'] is True and data['latest'] is False, 'Never stable/latest')
     for flag in ['launcher', 'newer_targets', 'stable_release_accepted', 'native_gameplay_accepted']:
         require(data[flag] is False, 'Unsupported scope or false runtime claim')
-    require(re.fullmatch(r'0\.9\.1-nova-beta\.[1-9][0-9]*\+mc26\.2', data['version']), 'Invalid beta version')
+    require(data['version'] in REVIEWED, 'Invalid or unreviewed beta version')
+    expected = 'migration/BETA-26.2.json' if data['version'].startswith('0.9.1-') else 'migration/BETA-26.2-0.9.2.json'
+    require(request_path() == expected, 'Version/request mismatch')
     require(data['tag'] == 'client-v'+data['version'].replace('+mc', '.mc'), 'Tag/version mismatch')
     require(data['required_checks'] == CHECKS, 'Required checks cannot be dropped')
     require(len(data['limitations']) >= 3 and 'Unsigned' in data['signing_claim'], 'Missing limitations')
@@ -55,7 +68,7 @@ def context():
     # Newer-version work must not silently change the known baseline in this beta.
     for folder in ['src/main/java', 'src/main/resources']:
         path = 'unknown-nova/Spectre-26.2/'+folder
-        require(git('rev-parse', sha+':'+path) == git('rev-parse', BASELINE+':'+path), '26.2 production tree changed; beta needs new review')
+        require(git('rev-parse', sha+':'+path) == git('rev-parse', REVIEWED[data['version']]+':'+path), '26.2 production tree changed; beta needs new review')
     return data, sha
 
 
@@ -100,6 +113,11 @@ def inspect_jar(path, version):
             require(browser_meta['depends']['minecraft'] == '=26.2', 'Foreign-target MCEF')
             require('LICENSE_mcef-modern' in browser.namelist(), 'Browser license absent')
             require(any('jcef-api' in x['file'] for x in browser_meta['jars']), 'JCEF API not packaged')
+    if version.startswith('0.9.2-'):
+        with zipfile.ZipFile(path) as jar:
+            for cls in ['render/ProgressBarModule', 'misc/SoundDetectorModule', 'render/ore/VanillaOreGenerator', 'misc/staff/StaffRosterMonitor']:
+                require('net/spectre/client/module/impl/'+cls+'.class' in jar.namelist(), 'Current integration missing: '+cls)
+            require('LICENSE_donut-client.txt' in jar.namelist(), 'Donut MIT attribution missing')
     return {'identity': True, 'exact_target': True, 'production_only': True, 'protected_storage_packaged': True,
             'source_built_browser': True, 'attribution': True}
 
@@ -120,7 +138,8 @@ def stage(output):
     archive = output/('unknown-nova-'+data['version']+'-complete-source.tar.gz')
     subprocess.run(['git', 'archive', '--format=tar.gz', '--output='+str(archive.resolve()), sha,
                     'LICENSE', 'unknown-nova', 'migration/BETA-26.2.json', 'migration/SOURCE-IMPORT.json',
-                    '.github/scripts/mod_beta_26_2.py', '.github/workflows/mod-beta-26.2.yml'], cwd=ROOT, check=True)
+                    '.github/scripts/mod_beta_26_2.py', '.github/workflows/mod-beta-26.2.yml',
+                    request_path(), '.github/workflows/mod-beta-26.2-current.yml', 'migration/ORE-PREDICTION-RESULT.json'], cwd=ROOT, check=True)
     with tarfile.open(archive) as tar:
         files = set(tar.getnames())
         for name in ['unknown-nova/settings.gradle', 'unknown-nova/Spectre-26.2/build.gradle',
@@ -164,8 +183,8 @@ Do not disable OS security controls if an alert occurs. Stable/launcher/global m
 Spectre foundation: Cody / cody-raves, GPL-3.0-only. Nova integration contributors and inherited notices
 remain in the JAR/source. Source-built MCEF and other dependencies retain their own licenses.
 Complete corresponding source/build inputs are included in the `-complete-source.tar.gz` archive.
-Rebuild with Java25, Gradle9.5.1, working dependency access:
-`cd unknown-nova && gradle --no-daemon -I tools/beta-26.2.init.gradle :Spectre-26.2:build :Spectre-26.2:atlasChecks`.
+Rebuild with Java25, Gradle9.9.0, working dependency access:
+`cd unknown-nova && NOVA_MOD_BETA_REQUEST='''+request_path()+''' gradle --no-daemon -I tools/beta-26.2.init.gradle :Spectre-26.2:build :Spectre-26.2:atlasChecks`.
 `SHA256SUMS.txt` checks integrity, not publisher authenticity or an independent security audit.
 '''
     (output/'BETA-NOTES.md').write_text(notes)
