@@ -51,12 +51,18 @@ public final class Accounts {
    private volatile boolean loaded;
    private boolean readOnly;
    private final Path storagePath;
+   private final net.spectre.client.security.ProtectedCredentialFiles credentialFiles;
    private volatile String storageStatus = net.spectre.client.security.PrivacyPolicy.ACCOUNT_NOTICE;
 
    private Accounts() { this(null); }
 
    /** Isolated store for disposable persistence tests; normal singleton uses NovaPaths. */
-   private Accounts(Path storagePath) { this.storagePath = storagePath; }
+   private Accounts(Path storagePath) { this(storagePath, net.spectre.client.security.ProtectedCredentialFiles.system()); }
+
+   private Accounts(Path storagePath, net.spectre.client.security.ProtectedCredentialFiles credentialFiles) {
+      this.storagePath = storagePath;
+      this.credentialFiles = credentialFiles;
+   }
 
    public static Accounts get() {
       return INSTANCE;
@@ -324,10 +330,13 @@ public final class Accounts {
 
    private synchronized void load() {
       if (this.loaded) return;
+      boolean migrate = false;
       try {
          Path path = configPath();
          if (Files.exists(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-            JsonObject root = JsonParser.parseString(net.spectre.client.security.LocalFiles.read(path)).getAsJsonObject();
+            var stored = this.credentialFiles.read(path);
+            JsonObject root = JsonParser.parseString(stored.text()).getAsJsonObject();
+            migrate = !stored.protectedAtRest();
             int version = root.has("version") ? root.get("version").getAsInt() : 0;
             if (version < 1 || version > CONFIG_VERSION || !root.has("accounts") || !root.get("accounts").isJsonArray())
                throw new IllegalArgumentException("Unsupported account format");
@@ -341,11 +350,12 @@ public final class Accounts {
       } catch (RuntimeException | IOException failure) {
          this.accounts.clear();
          this.readOnly = true;
-         this.storageStatus = "Account file could not be read; original preserved, saving blocked.";
+         this.storageStatus = "Account file could not be read; original preserved, saving blocked. Unlock OS vault/check file and restart.";
          LOGGER.warn("[Nova] Account list unavailable; original preserved (contents not logged)");
       }
       this.publish();
       this.loaded = true;
+      if (migrate && !this.readOnly) this.save();
    }
 
    private static Account read(JsonObject json) {
@@ -387,7 +397,7 @@ public final class Accounts {
       if (!this.readOnly) {
          JsonObject root = new JsonObject();
          root.addProperty("version", CONFIG_VERSION);
-         root.addProperty("credentialStorage", "local-sensitive-unencrypted");
+         root.addProperty("credentialStorage", "os-vault-aes256gcm");
          JsonArray list = new JsonArray();
 
          for (Account account : this.accounts) {
@@ -398,10 +408,10 @@ public final class Accounts {
 
          root.add("accounts", list);
          try {
-            net.spectre.client.security.LocalFiles.write(configPath(), GSON.toJson(root));
+            this.credentialFiles.write(configPath(), GSON.toJson(root));
             this.storageStatus = net.spectre.client.security.PrivacyPolicy.ACCOUNT_NOTICE;
          } catch (RuntimeException | IOException var11) {
-            this.storageStatus = "NOT SAVED: account file could not be written. Previous file preserved.";
+            this.storageStatus = "NOT SAVED: unlock OS vault/check file permissions and restart. Previous account file preserved.";
             LOGGER.warn("[Nova] Account persistence failed; previous file preserved (contents not logged)");
          }
       }

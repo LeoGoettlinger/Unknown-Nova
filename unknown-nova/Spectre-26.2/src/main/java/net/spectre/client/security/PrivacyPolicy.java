@@ -1,10 +1,10 @@
 package net.spectre.client.security;
 
-/** Persistent local configuration, matching donor convenience. It is sensitive data, not encryption. */
+/** Persistent local configuration with OS-vault-backed encrypted credential files. */
 public final class PrivacyPolicy {
     private PrivacyPolicy() {}
-    public static final String ACCOUNT_NOTICE = "Accounts are saved locally (unencrypted). Keep config private.";
-    public static final String PROXY_NOTICE = "Proxies are saved locally (unencrypted). Keep config private.";
+    public static final String ACCOUNT_NOTICE = "Persistent accounts use OS-vault-backed encrypted storage.";
+    public static final String PROXY_NOTICE = "Persistent proxies use OS-vault-backed encrypted storage.";
     public static boolean persistAccount(String type, String secret) {
         return "CRACKED".equals(type) ? secret == null || secret.isEmpty()
             : ("SESSION".equals(type) || "MICROSOFT".equals(type)) && secret != null && !secret.isEmpty();

@@ -11,11 +11,16 @@ import net.spectre.client.proxy.Proxies;
 /** Real account/proxy load/save adapters; temporary paths, no game/provider login or real user data. */
 public final class CredentialPersistenceChecks {
     private static int checks;
+    private static final java.util.Map<String,byte[]> KEYS = new java.util.HashMap<>();
+    private static final ProtectedCredentialFiles FILES = new ProtectedCredentialFiles((alias,create) -> {
+        if (create && !KEYS.containsKey(alias)) { byte[] key = new byte[32]; new java.security.SecureRandom().nextBytes(key); KEYS.put(alias,key); }
+        return KEYS.containsKey(alias) ? KEYS.get(alias).clone() : null;
+    });
     private static void check(boolean condition) { checks++; if (!condition) throw new AssertionError("Persistence check " + checks); }
     private static <T> T open(Class<T> type, Path path) throws Exception {
-        Constructor<T> constructor = type.getDeclaredConstructor(Path.class);
+        Constructor<T> constructor = type.getDeclaredConstructor(Path.class, ProtectedCredentialFiles.class);
         constructor.setAccessible(true);
-        return constructor.newInstance(path);
+        return constructor.newInstance(path, FILES);
     }
     private static void save(Object store) throws Exception {
         Method method = store.getClass().getDeclaredMethod("save"); method.setAccessible(true); method.invoke(store);
@@ -32,8 +37,9 @@ public final class CredentialPersistenceChecks {
                 LocalFiles.write(accountFile, accounts);
                 Accounts loaded = open(Accounts.class, accountFile);
                 check(loaded.list().size() == 2);
+                check(!LocalFiles.read(accountFile).contains("fixture-only"));
                 save(loaded);
-                var stored = JsonParser.parseString(LocalFiles.read(accountFile)).getAsJsonObject();
+                var stored = JsonParser.parseString(FILES.read(accountFile).text()).getAsJsonObject();
                 check(stored.get("version").getAsInt() == 3);
                 var entries = stored.getAsJsonArray("accounts");
                 check(entries.get(0).getAsJsonObject().get("token").getAsString().equals("fixture-only-session"));

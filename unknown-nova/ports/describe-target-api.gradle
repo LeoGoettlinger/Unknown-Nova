@@ -1,0 +1,35 @@
+// Diagnostics inspect ONLY exact-target compile dependencies, not user config, credentials or runtime state.
+tasks.register('describeTargetApi') {
+    doLast {
+        def wanted = ['GlStateManager','GlTexture','GlDevice','RenderPipeline','RenderPipelines','BlendFunction',
+            'ProfileResult','YggdrasilAuthenticationService','OreConfiguration','ConfiguredFeature','PlacedFeature',
+            'CarvingContext','ConfiguredWorldCarver','RedStoneWireBlock','RedstoneWireBlock','WorldGenerationContext',
+            'Window','InputConstants','SDLEventHandler'] as Set
+        def found = [] as Set
+        configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
+            new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                zip.entries().each { entry ->
+                    if (entry.name.endsWith('.class') && !entry.name.contains('$')) {
+                        def simple = entry.name.tokenize('/').last().replace('.class','')
+                        if (wanted.contains(simple) && (entry.name.startsWith('com/mojang/') || entry.name.startsWith('net/minecraft/'))) {
+                            found.add(entry.name.replace('/','.').replace('.class',''))
+                        }
+                    }
+                }
+            }
+        }
+        println('::notice::NOVA_TARGET_CLASSES=' + minecraftTarget + ':' + found.sort().join(','))
+        def classpath = configurations.compileClasspath.asPath
+        def javap = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
+        found.sort().each { name ->
+            def output = providers.exec {
+                commandLine javap, '-public', '-classpath', classpath, name
+                ignoreExitValue = true
+            }.standardOutput.asText.get().take(14000)
+            for (int offset = 0; offset < output.length(); offset += 3000) {
+                def chunk = output.substring(offset, Math.min(output.length(), offset + 3000))
+                println('::notice::NOVA_TARGET_API=' + minecraftTarget + ':' + name + ':' + chunk.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+            }
+        }
+    }
+}

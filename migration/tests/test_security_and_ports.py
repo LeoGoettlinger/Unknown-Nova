@@ -19,12 +19,12 @@ class SecurityAndPortContracts(unittest.TestCase):
             code=(JAVA/source).read_text()
             save=code[code.index('   private void save()'):]
             self.assertIn('CredentialMetadata.'+kind+'(',save)
-            self.assertIn('LocalFiles.write(',save)
+            self.assertIn('this.credentialFiles.write(',save)
             for secret in ['token','password','username']:
                 self.assertNotIn('addProperty("'+secret+'"',save)
             self.assertIn('version < 1 || version > CONFIG_VERSION',code)
             self.assertIn('CONFIG_VERSION = 3',code)
-            self.assertIn('LocalFiles.read(',code)
+            self.assertIn('this.credentialFiles.read(',code)
             self.assertNotIn('setAside(',code)  # Do not rename/erase a user's legacy credential file.
         self.assertIn('PrivacyPolicy.persistAccount(type.name()', (JAVA/'account/Accounts.java').read_text())
         self.assertIn('proxy.password = string(json, "password")', (JAVA/'proxy/Proxies.java').read_text())

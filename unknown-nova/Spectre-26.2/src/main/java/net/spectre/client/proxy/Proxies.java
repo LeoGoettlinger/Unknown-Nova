@@ -42,6 +42,7 @@ public final class Proxies {
    private volatile boolean loaded;
    private boolean readOnly;
    private final Path storagePath;
+   private final net.spectre.client.security.ProtectedCredentialFiles credentialFiles;
    private volatile String storageStatus = net.spectre.client.security.PrivacyPolicy.PROXY_NOTICE;
 
    public String storageStatus() { return this.storageStatus; }
@@ -49,7 +50,12 @@ public final class Proxies {
    private Proxies() { this(null); }
 
    /** Isolated store for disposable persistence tests; normal singleton uses NovaPaths. */
-   private Proxies(Path storagePath) { this.storagePath = storagePath; }
+   private Proxies(Path storagePath) { this(storagePath, net.spectre.client.security.ProtectedCredentialFiles.system()); }
+
+   private Proxies(Path storagePath, net.spectre.client.security.ProtectedCredentialFiles credentialFiles) {
+      this.storagePath = storagePath;
+      this.credentialFiles = credentialFiles;
+   }
 
    public static Proxies get() {
       return INSTANCE;
@@ -288,11 +294,14 @@ public final class Proxies {
 
    private synchronized void load() {
       if (this.loaded) return;
+      boolean migrate = false;
       List<Proxy> saved = new ArrayList<>();
       try {
          Path path = configPath();
          if (Files.exists(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-            JsonObject root = JsonParser.parseString(net.spectre.client.security.LocalFiles.read(path)).getAsJsonObject();
+            var stored = this.credentialFiles.read(path);
+            JsonObject root = JsonParser.parseString(stored.text()).getAsJsonObject();
+            migrate = !stored.protectedAtRest();
             int version = integer(root, "version");
             if (version < 1 || version > CONFIG_VERSION || !root.has("proxies") || !root.get("proxies").isJsonArray())
                throw new IllegalArgumentException("Unsupported proxy format");
@@ -304,12 +313,13 @@ public final class Proxies {
       } catch (RuntimeException | IOException failure) {
          saved.clear();
          this.readOnly = true;
-         this.storageStatus = "Proxy file could not be read; original preserved, saving blocked.";
+         this.storageStatus = "Proxy file could not be read; original preserved, saving blocked. Unlock OS vault/check file and restart.";
          LOGGER.warn("[Nova] Proxy list unavailable; original preserved (contents not logged)");
       }
       this.proxies.addAll(saved);
       this.keepOneEnabled();
       this.loaded = true;
+      if (migrate && !this.readOnly) this.save();
    }
 
    private static Proxy readEntry(JsonObject json) {
@@ -344,7 +354,7 @@ public final class Proxies {
       if (!this.readOnly) {
          JsonObject root = new JsonObject();
          root.addProperty("version", CONFIG_VERSION);
-         root.addProperty("credentialStorage", "local-sensitive-unencrypted");
+         root.addProperty("credentialStorage", "os-vault-aes256gcm");
          JsonArray list = new JsonArray();
 
          for (Proxy proxy : this.proxies) {
@@ -356,10 +366,10 @@ public final class Proxies {
 
          root.add("proxies", list);
          try {
-            net.spectre.client.security.LocalFiles.write(configPath(), GSON.toJson(root));
+            this.credentialFiles.write(configPath(), GSON.toJson(root));
             this.storageStatus = net.spectre.client.security.PrivacyPolicy.PROXY_NOTICE;
          } catch (RuntimeException | IOException var11) {
-            this.storageStatus = "NOT SAVED: proxy file could not be written. Previous file preserved.";
+            this.storageStatus = "NOT SAVED: unlock OS vault/check file permissions and restart. Previous proxy file preserved.";
             LOGGER.warn("[Nova] Proxy persistence failed; previous file preserved (contents not logged)");
          }
       }

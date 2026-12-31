@@ -5,6 +5,8 @@ group = 'net.spectre'
 base { archivesName = "nova-UNACCEPTED-${minecraftTarget}" }
 repositories { mavenCentral() }
 dependencies {
+    implementation(include('com.microsoft:credential-secure-storage:1.0.0')) { transitive = false }
+    implementation(include('net.java.dev.jna:jna-platform:5.17.0')) { transitive = false }
     minecraft "com.mojang:minecraft:${minecraftTarget}"
     implementation 'net.fabricmc:fabric-loader:0.20.1'
     implementation "net.fabricmc.fabric-api:fabric-api:${fabricApiTarget}"
@@ -67,3 +69,5 @@ tasks.register('diagnoseNativeStack') {
     }
 }
 tasks.named('compileJava') { dependsOn 'diagnoseNativeStack' }
+
+apply from: '../describe-target-api.gradle'
