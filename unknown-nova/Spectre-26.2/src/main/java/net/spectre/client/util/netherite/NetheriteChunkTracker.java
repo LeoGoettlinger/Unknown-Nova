@@ -1,5 +1,7 @@
 package net.spectre.client.util.netherite;
 
+import net.spectre.client.util.ChunkPackets;
+
 import java.lang.ref.WeakReference;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
@@ -43,8 +45,8 @@ public final class NetheriteChunkTracker {
          if (packet instanceof ClientboundLevelChunkWithLightPacket chunk) {
             trackLevel(level);
 
-            for (int sectionY : HiddenDebrisScanner.findHiddenSections(chunk.getChunkData(), level.getSectionsCount(), level.getMinSectionY(), ANCIENT_STATE_ID)) {
-               add(new NetheriteChunkTracker.Candidate(chunk.getX(), chunk.getZ(), sectionY));
+            for (int sectionY : HiddenDebrisScanner.findHiddenSections(ChunkPackets.chunkData(chunk), level.getSectionsCount(), level.getMinSectionY(), ANCIENT_STATE_ID)) {
+               add(new NetheriteChunkTracker.Candidate(ChunkPackets.x(chunk), ChunkPackets.z(chunk), sectionY));
             }
          } else if (packet instanceof ClientboundBlockUpdatePacket update) {
             onBlockUpdate(update.getPos(), update.getBlockState());

@@ -1,5 +1,7 @@
 package net.spectre.client.util.playerbypass;
 
+import net.spectre.client.util.ChunkPackets;
+
 import java.util.BitSet;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -43,7 +45,7 @@ public final class LightDataClassifier {
    }
 
    public static void apply(ClientboundLightUpdatePacketData data, ChunkLightSnapshot snapshot) {
-      applyTrack(data.getSkyYMask(), data.getEmptySkyYMask(), data.getSkyUpdates(), snapshot.sky);
+      applyTrack(ChunkPackets.skyYMask(data), ChunkPackets.emptySkyYMask(data), ChunkPackets.skyUpdates(data), snapshot.sky);
    }
 
    static void applyTrack(BitSet mask, BitSet emptyMask, List<byte[]> updates, LightSectionStatus[] out) {

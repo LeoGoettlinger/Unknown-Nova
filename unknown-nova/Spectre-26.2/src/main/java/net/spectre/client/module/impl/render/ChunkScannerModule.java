@@ -1,5 +1,7 @@
 package net.spectre.client.module.impl.render;
 
+import net.spectre.client.util.ChunkPackets;
+
 import it.unimi.dsi.fastutil.longs.Long2IntMaps;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -203,16 +205,16 @@ public final class ChunkScannerModule extends ClientModule {
    @EventHandler
    public void onPacketApplied(PacketAppliedEvent event) {
       if (this.advanced != null && event.packet instanceof ClientboundLevelChunkWithLightPacket arrived) {
-         this.advanced.chunkArrived(arrived.getX(), arrived.getZ());
+         this.advanced.chunkArrived(ChunkPackets.x(arrived), ChunkPackets.z(arrived));
       }
 
       if (event.packet instanceof ClientboundLevelChunkWithLightPacket chunk) {
-         this.enqueue(ChunkPos.pack(chunk.getX(), chunk.getZ()));
+         this.enqueue(ChunkPos.pack(ChunkPackets.x(chunk), ChunkPackets.z(chunk)));
 
          for (int var7 = -1; var7 <= 1; var7++) {
             for (int dz = -1; dz <= 1; dz++) {
                if (var7 != 0 || dz != 0) {
-                  this.enqueue(ChunkPos.pack(chunk.getX() + var7, chunk.getZ() + dz));
+                  this.enqueue(ChunkPos.pack(ChunkPackets.x(chunk) + var7, ChunkPackets.z(chunk) + dz));
                }
             }
          }

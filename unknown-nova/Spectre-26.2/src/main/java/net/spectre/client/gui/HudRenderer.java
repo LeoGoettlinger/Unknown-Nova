@@ -1467,9 +1467,7 @@ public final class HudRenderer {
 
       for (StaffListModule.HudRow row : list.rows()) {
          int face = this.staffFace(row.id(), row.nameHidden());
-         String status = row.presence() == StaffListModule.Presence.VANISHED
-            ? "VANISHED"
-            : (row.presence() == StaffListModule.Presence.SPECTATOR ? "SPECTATOR" : "");
+         String status = row.statusLabel();
          float statusW = status.isEmpty() ? 0.0F : HudChrome.width(t.label(), t.labelPx(), status);
          if (row.sameServer()) {
             String value = row.nearby() ? row.distanceLabel() : row.sameServerAge();

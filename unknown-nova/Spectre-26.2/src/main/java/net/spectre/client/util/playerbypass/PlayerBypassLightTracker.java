@@ -1,5 +1,7 @@
 package net.spectre.client.util.playerbypass;
 
+import net.spectre.client.util.ChunkPackets;
+
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -50,17 +52,17 @@ public final class PlayerBypassLightTracker {
       int chunkZ;
       ClientboundLightUpdatePacketData data;
       if (packet instanceof ClientboundLevelChunkWithLightPacket chunk) {
-         chunkX = chunk.getX();
-         chunkZ = chunk.getZ();
-         data = chunk.getLightData();
+         chunkX = ChunkPackets.x(chunk);
+         chunkZ = ChunkPackets.z(chunk);
+         data = ChunkPackets.lightData(chunk);
       } else {
          if (!(packet instanceof ClientboundLightUpdatePacket light)) {
             return;
          }
 
-         chunkX = light.getX();
-         chunkZ = light.getZ();
-         data = light.getLightData();
+         chunkX = ChunkPackets.x(light);
+         chunkZ = ChunkPackets.z(light);
+         data = ChunkPackets.lightData(light);
       }
 
       Minecraft mc = Minecraft.getInstance();

@@ -1,5 +1,7 @@
 package net.spectre.client.module.impl.misc;
 
+import net.spectre.client.util.ChunkPackets;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -166,7 +168,7 @@ public final class QuantumModule extends ClientModule {
          if (mc.player != null && level != null) {
             this.ensureSession(level);
             if (LevelUtil.isOverworld(level)) {
-               ChunkPos pos = new ChunkPos(packet.getX(), packet.getZ());
+               ChunkPos pos = new ChunkPos(ChunkPackets.x(packet), ChunkPackets.z(packet));
                if (chunksInRange(mc.player.chunkPosition()).contains(pos)) {
                   if (LevelUtil.isLoaded(level, pos.x(), pos.z())) {
                      PalettedContainer<BlockState>[] current = extractSections(level.getChunk(pos.x(), pos.z()));

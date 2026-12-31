@@ -1,5 +1,7 @@
 package net.spectre.client.module.impl.misc;
 
+import net.spectre.client.util.ChunkPackets;
+
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -182,7 +184,7 @@ public final class AmethystBypassModule extends ClientModule {
    public void onPacketApplied(PacketAppliedEvent event) {
       if (this.method.is("Bypass")) {
          if (event.packet instanceof ClientboundLevelChunkWithLightPacket chunk) {
-            this.dirtyBypassChunk(chunk.getX(), chunk.getZ());
+            this.dirtyBypassChunk(ChunkPackets.x(chunk), ChunkPackets.z(chunk));
          } else if (event.packet instanceof ClientboundBlockUpdatePacket update) {
             this.dirtyBypassChunk(update.getPos().getX() >> 4, update.getPos().getZ() >> 4);
          } else if (event.packet instanceof ClientboundSectionBlocksUpdatePacket sectionUpdate) {

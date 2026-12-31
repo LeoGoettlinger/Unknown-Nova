@@ -1,5 +1,7 @@
 package net.spectre.client.util;
 
+import net.spectre.client.util.ChunkPackets;
+
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -61,10 +63,10 @@ public final class BlockEntityLeakTracker {
 
    public static void ingest(Packet<?> packet) {
       if (packet instanceof ClientboundLevelChunkWithLightPacket chunkPacket) {
-         ClientboundLevelChunkPacketData data = chunkPacket.getChunkData();
+         ClientboundLevelChunkPacketData data = ChunkPackets.chunkData(chunkPacket);
 
          try {
-            data.getBlockEntitiesTagsConsumer(chunkPacket.getX(), chunkPacket.getZ()).accept((pos, type, tag) -> {
+            data.getBlockEntitiesTagsConsumer(ChunkPackets.x(chunkPacket), ChunkPackets.z(chunkPacket)).accept((pos, type, tag) -> {
                if (type != null) {
                   put(pos, type);
                }

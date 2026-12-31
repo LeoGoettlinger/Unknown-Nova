@@ -1,5 +1,7 @@
 package net.spectre.client.module.impl.render;
 
+import net.spectre.client.util.ChunkPackets;
+
 import it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
@@ -174,9 +176,9 @@ public final class SusChunkFinderModule extends ClientModule {
    @EventHandler
    public void onPacketApplied(PacketAppliedEvent event) {
       if (event.packet instanceof ClientboundLevelChunkWithLightPacket chunk) {
-         this.enqueue(ChunkPos.pack(chunk.getX(), chunk.getZ()));
+         this.enqueue(ChunkPos.pack(ChunkPackets.x(chunk), ChunkPackets.z(chunk)));
       } else if (event.packet instanceof ClientboundLightUpdatePacket light && this.method.is("ANBS+ Scan")) {
-         this.enqueue(ChunkPos.pack(light.getX(), light.getZ()));
+         this.enqueue(ChunkPos.pack(ChunkPackets.x(light), ChunkPackets.z(light)));
       } else if(event.packet instanceof net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket forget){
          this.forgetChunk(ChunkPos.pack(forget.pos().x(),forget.pos().z()));
       } else {

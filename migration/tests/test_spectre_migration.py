@@ -59,7 +59,7 @@ class SpectreMigrationContracts(unittest.TestCase):
             self.assertFalse((ROOT / 'unknown-nova' / rejected).exists())
         self.assertIn("include 'Spectre-26.2'", (ROOT / 'unknown-nova/settings.gradle').read_text())
 
-    def test_spectre_gui_layout_is_preserved_with_enumerated_brand_draw_exceptions(self):
+    def test_spectre_gui_layout_is_preserved_with_enumerated_brand_and_evidence_text_exceptions(self):
         count = 0
         with zipfile.ZipFile(ROOT / 'Spectre-main.zip') as archive:
             for name in archive.namelist():
@@ -83,6 +83,10 @@ class SpectreMigrationContracts(unittest.TestCase):
                 for before,after in brand['color_replacements'].get(name.rsplit('/',1)[1],{}).items():
                     expected = expected.replace(before,after)
                 for rule in brand.get('source_replacements', {}).get(name.rsplit('/',1)[1], []):
+                    self.assertEqual(expected.count(rule['before']), 1, name)
+                    expected = expected.replace(rule['before'], rule['after'], 1)
+                ui = json.loads((ROOT/'migration/DONUT-UI.json').read_text())
+                for rule in ui['source_replacements'].get(name.rsplit('/',1)[1], []):
                     self.assertEqual(expected.count(rule['before']), 1, name)
                     expected = expected.replace(rule['before'], rule['after'], 1)
                 self.assertEqual(installed.read_bytes(), expected.encode(), name)

@@ -153,7 +153,8 @@
     "MixinRenderExtraction",
     "MixinDonutSoundLocal",
     "MixinDonutAvatarPrivacy",
-    "MixinDonutClientSound"
+    "MixinDonutClientSound",
+    "MixinDonutStaffRoster"
   ],
   "injectors": {
     "defaultRequire": 1

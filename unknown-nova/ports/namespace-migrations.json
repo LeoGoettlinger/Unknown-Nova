@@ -93,7 +93,20 @@
       "com.mojang.blaze3d.opengl.GlStateManager": "com.mojang.renderpearl.backend.opengl.GlStateManager",
       "com.mojang.blaze3d.opengl.GlTexture": "com.mojang.renderpearl.backend.opengl.GlTexture",
       "LevelEvent.PARTICLES_AND_SOUND_WAX_ON": "LevelEvent.PARTICLES_WAX_ON",
-      "SoundCapture.forgetChunk(p.getX(),p.getZ())": "SoundCapture.forgetChunk(p.x(),p.z())"
+      "SoundCapture.forgetChunk(p.getX(),p.getZ())": "SoundCapture.forgetChunk(p.x(),p.z())",
+      "public static int x(ClientboundLevelChunkWithLightPacket packet) { return packet.getX(); }": "public static int x(ClientboundLevelChunkWithLightPacket packet) { return packet.x(); }",
+      "public static int z(ClientboundLevelChunkWithLightPacket packet) { return packet.getZ(); }": "public static int z(ClientboundLevelChunkWithLightPacket packet) { return packet.z(); }",
+      "public static ClientboundLightUpdatePacketData lightData(ClientboundLevelChunkWithLightPacket packet) { return packet.getLightData(); }": "public static ClientboundLightUpdatePacketData lightData(ClientboundLevelChunkWithLightPacket packet) { return packet.lightData(); }",
+      "public static int x(ClientboundLightUpdatePacket packet) { return packet.getX(); }": "public static int x(ClientboundLightUpdatePacket packet) { return packet.x(); }",
+      "public static int z(ClientboundLightUpdatePacket packet) { return packet.getZ(); }": "public static int z(ClientboundLightUpdatePacket packet) { return packet.z(); }",
+      "public static ClientboundLightUpdatePacketData lightData(ClientboundLightUpdatePacket packet) { return packet.getLightData(); }": "public static ClientboundLightUpdatePacketData lightData(ClientboundLightUpdatePacket packet) { return packet.lightData(); }",
+      "public static ClientboundLevelChunkPacketData chunkData(ClientboundLevelChunkWithLightPacket packet) { return packet.getChunkData(); }": "public static ClientboundLevelChunkPacketData chunkData(ClientboundLevelChunkWithLightPacket packet) { return packet.chunkData(); }",
+      "public static BitSet skyYMask(ClientboundLightUpdatePacketData packet) { return packet.getSkyYMask(); }": "public static BitSet skyYMask(ClientboundLightUpdatePacketData packet) { return packet.skyYMask(); }",
+      "public static BitSet blockYMask(ClientboundLightUpdatePacketData packet) { return packet.getBlockYMask(); }": "public static BitSet blockYMask(ClientboundLightUpdatePacketData packet) { return packet.blockYMask(); }",
+      "public static BitSet emptySkyYMask(ClientboundLightUpdatePacketData packet) { return packet.getEmptySkyYMask(); }": "public static BitSet emptySkyYMask(ClientboundLightUpdatePacketData packet) { return packet.emptySkyYMask(); }",
+      "public static BitSet emptyBlockYMask(ClientboundLightUpdatePacketData packet) { return packet.getEmptyBlockYMask(); }": "public static BitSet emptyBlockYMask(ClientboundLightUpdatePacketData packet) { return packet.emptyBlockYMask(); }",
+      "public static List<byte[]> skyUpdates(ClientboundLightUpdatePacketData packet) { return packet.getSkyUpdates(); }": "public static List<byte[]> skyUpdates(ClientboundLightUpdatePacketData packet) { return packet.skyUpdates(); }",
+      "public static List<byte[]> blockUpdates(ClientboundLightUpdatePacketData packet) { return packet.getBlockUpdates(); }": "public static List<byte[]> blockUpdates(ClientboundLightUpdatePacketData packet) { return packet.blockUpdates(); }"
     }
   },
   "additional_sources": [

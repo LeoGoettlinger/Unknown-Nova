@@ -1,6 +1,7 @@
 package net.spectre.client.module.impl.misc;
 
 import com.example.client.mixin.AccessorMovementClientInput;
+import net.spectre.client.module.impl.misc.freecam.CameraMotion;
 import net.spectre.client.event.impl.TickEvent;
 import net.spectre.client.module.ClientModule;
 import net.spectre.client.module.ModuleCategory;
@@ -39,6 +40,9 @@ public final class FreecamModule extends ClientModule {
    private static final float SCROLL_STEP = 1.2F;
    public static volatile FreecamModule active;
    private final NumberSetting speed = this.addSetting("speed", new NumberSetting("Speed", 1.0F, 0.1F, 50.0F).step(0.1F));
+   private final NumberSetting boostMultiplier = this.addSetting("boost-multiplier", new NumberSetting("Sprint Boost", 3, 1, 10).step(.1F));
+   private final BooleanSetting normalizeMotion = this.addSetting("normalize-motion", new BooleanSetting("Normalize Diagonal Motion", true));
+   private final BooleanSetting pitchMovement = this.addSetting("pitch-movement", new BooleanSetting("Move Along Camera Pitch", false));
    private final NumberSetting verticalSpeed = this.addSetting("vertical-speed", new NumberSetting("Vertical", 1.0F, 0.2F, 5.0F).step(0.05F));
    private final BooleanSetting smoothing = this.addSetting("smoothing", new BooleanSetting("Smooth", true));
    private final BooleanSetting showOwnBody = this.addSetting("show-own-body", new BooleanSetting("Body", true));
@@ -123,7 +127,7 @@ public final class FreecamModule extends ClientModule {
             player.getAbilities().flying = false;
          }
 
-         this.stepCamera(mc.options);
+         if (mc.gui.screen() == null && !mc.isPaused()) this.stepCamera(mc.options);
          this.followChunks(mc);
       }
    }
@@ -163,10 +167,9 @@ public final class FreecamModule extends ClientModule {
       double ahead = (options.keyUp.isDown() ? 1 : 0) - (options.keyDown.isDown() ? 1 : 0);
       double side = (options.keyLeft.isDown() ? 1 : 0) - (options.keyRight.isDown() ? 1 : 0);
       double rise = (options.keyJump.isDown() ? 1 : 0) - (options.keyShift.isDown() ? 1 : 0);
-      double step = this.speed.get() * (this.smoothing.get() ? 0.5 : 1.0);
-      Vec3 look = Vec3.directionFromRotation(0.0F, this.yaw);
-      Vec3 left = new Vec3(look.z, 0.0, -look.x);
-      this.pos = this.pos.add((look.x * ahead + left.x * side) * step, rise * step * this.verticalSpeed.get(), (look.z * ahead + left.z * side) * step);
+      var next = CameraMotion.step(new CameraMotion.Position(pos.x,pos.y,pos.z),ahead,side,rise,yaw,pitch,
+         speed.get()*(smoothing.get()?.5:1),verticalSpeed.get(),boostMultiplier.get(),options.keySprint.isDown(),normalizeMotion.get(),pitchMovement.get());
+      this.pos = new Vec3(next.x(),next.y(),next.z());
    }
 
    private void absorb(LocalPlayer player, boolean opening) {

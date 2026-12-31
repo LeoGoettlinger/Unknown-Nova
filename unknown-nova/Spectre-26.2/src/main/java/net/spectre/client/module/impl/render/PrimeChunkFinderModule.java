@@ -1,5 +1,7 @@
 package net.spectre.client.module.impl.render;
 
+import net.spectre.client.util.ChunkPackets;
+
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -160,18 +162,18 @@ public final class PrimeChunkFinderModule extends ClientModule {
             }
          });
       } else if (event.packet instanceof ClientboundLevelChunkWithLightPacket packet) {
-         int chunkX = packet.getX();
-         int chunkZ = packet.getZ();
-         ClientboundLightUpdatePacketData data = packet.getLightData();
+         int chunkX = ChunkPackets.x(packet);
+         int chunkZ = ChunkPackets.z(packet);
+         ClientboundLightUpdatePacketData data = ChunkPackets.lightData(packet);
          mc.execute(() -> {
             if (this.isEnabled() && mc.level != null) {
                this.baselineChunk(chunkX, chunkZ, data);
             }
          });
       } else if (event.packet instanceof ClientboundLightUpdatePacket packet) {
-         int chunkX = packet.getX();
-         int chunkZ = packet.getZ();
-         ClientboundLightUpdatePacketData data = packet.getLightData();
+         int chunkX = ChunkPackets.x(packet);
+         int chunkZ = ChunkPackets.z(packet);
+         ClientboundLightUpdatePacketData data = ChunkPackets.lightData(packet);
          mc.execute(() -> {
             if (this.isEnabled() && mc.level != null) {
                this.detectChanges(chunkX, chunkZ, data);
@@ -398,8 +400,8 @@ public final class PrimeChunkFinderModule extends ClientModule {
       boolean compare,
       PrimeChunkFinderModule.ChangeSummary summary
    ) {
-      BitSet mask = data.getBlockYMask();
-      List<byte[]> updates = data.getBlockUpdates();
+      BitSet mask = ChunkPackets.blockYMask(data);
+      List<byte[]> updates = ChunkPackets.blockUpdates(data);
       int next = 0;
 
       for (int bit = mask.nextSetBit(0); bit >= 0 && next < updates.size(); bit = mask.nextSetBit(bit + 1)) {
@@ -419,7 +421,7 @@ public final class PrimeChunkFinderModule extends ClientModule {
       boolean compare,
       PrimeChunkFinderModule.ChangeSummary summary
    ) {
-      BitSet empty = data.getEmptyBlockYMask();
+      BitSet empty = ChunkPackets.emptyBlockYMask(data);
 
       for (int bit = empty.nextSetBit(0); bit >= 0; bit = empty.nextSetBit(bit + 1)) {
          int sectionY = this.lightSectionY(bit);

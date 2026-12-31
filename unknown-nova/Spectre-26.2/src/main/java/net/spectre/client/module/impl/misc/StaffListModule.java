@@ -27,6 +27,8 @@ import net.spectre.client.module.ClientModule;
 import net.spectre.client.module.ModuleCategory;
 import net.spectre.client.module.ModuleRegistry;
 import net.spectre.client.module.setting.BooleanSetting;
+import net.spectre.client.module.setting.ModeSetting;
+import net.spectre.client.module.impl.misc.staff.*;
 import net.spectre.client.util.NameFilter;
 import net.spectre.client.util.staff.ShardTracker;
 import net.spectre.client.util.staff.StaffAlarm;
@@ -98,6 +100,10 @@ public final class StaffListModule extends ClientModule {
    private static final long SIGHTING_GRACE_MS = 10000L;
    private static final Pattern ACCOUNT_NAME = Pattern.compile("[.*]?[A-Za-z0-9_]{1,16}");
    private final BooleanSetting regionAlert = this.addSetting("server-alert", new BooleanSetting("Region Alert", true));
+   private final ModeSetting detection = this.addSetting("detection-source", new ModeSetting("Detection Source", "Donut list", "Donut list", "Observed roster"));
+   private final StaffDetectorSettings rosterSettings = new StaffDetectorSettings();
+   private final StaffRosterMonitor rosterMonitor;
+   private final StaffRosterControls rosterControls;
    private final Map<UUID, StaffListModule.Staff> staff = new LinkedHashMap<>();
    private List<StaffListModule.Staff> sorted = List.of();
    private boolean resort;
@@ -115,8 +121,26 @@ public final class StaffListModule extends ClientModule {
    private int tickCount;
 
    public StaffListModule() {
-      super("staff-list", "Staff List", "Lists online DonutSMP staff.", ModuleCategory.DONUT);
+      super("staff-list", "Staff List", "Lists known Donut staff or a server-scoped observed UUID roster.", ModuleCategory.DONUT);
       this.usesNotifications();
+      this.rosterMonitor = new StaffRosterMonitor(rosterSettings, this::rosterSaved, this::rosterNamePrivacy);
+      this.rosterControls = new StaffRosterControls(rosterSettings, (id, setting) -> addSetting(id, setting),
+         this::observedRoster, () -> StaffRosterMonitor.serverKey(Minecraft.getInstance()), rosterMonitor::disconnect,
+         text -> ModuleChat.send(this, text));
+      this.rosterControls.action("roster-status", "Roster Evidence / Query Status", "Presentation", () -> {
+         ModuleChat.send(this, rosterMonitor.status());
+         ModuleChat.send(this, rosterMonitor.diagnostics());
+         ModuleChat.send(this, rosterMonitor.queryStatus());
+      });
+      this.rosterControls.action("roster-copy", "Copy Private All-Server Rosters", "Members", () -> {
+         Minecraft.getInstance().keyboardHandler.setClipboard(StaffRosterData.snapshot(rosterSettings).toString());
+         ModuleChat.send(this, "Private rosters copied; clipboard contains server names, usernames and UUIDs.");
+      });
+      this.rosterControls.action("roster-paste", "Replace All Rosters From Clipboard", "Members", () -> rosterControls.mutate(() ->
+         StaffRosterData.restore(rosterSettings, Minecraft.getInstance().keyboardHandler.getClipboard())));
+      this.rosterControls.action("roster-clear-evidence", "Clear Roster Evidence", "Presentation", rosterMonitor::disconnect);
+      this.detection.onChange(() -> { this.forget(); this.rosterMonitor.disconnect(); this.syncRoster(); });
+      this.regionAlert.visibleWhen(() -> !observedRoster());
       this.regionAlert.onChange(() -> {
          if (!this.regionAlert.get()) {
             this.forgetShard();
@@ -124,9 +148,32 @@ public final class StaffListModule extends ClientModule {
       });
    }
 
+   private boolean observedRoster() { return detection.is("Observed roster"); }
+   private void syncRoster() { rosterControls.sync(); rosterSettings.enabled=isEnabled() && observedRoster(); }
+   private void rosterSaved() { rosterControls.touch(); }
+   private boolean rosterNamePrivacy() {
+      var names=ModuleRegistry.get(NameProtectModule.class);
+      return names!=null && names.isEnabled() || net.spectre.client.gui.DonutNamePrivacy.enabled();
+   }
+   private HudList rosterHudRows() {
+      var views=rosterMonitor.views();
+      if (!rosterSettings.showHud) return HudList.EMPTY;
+      int shown=Math.min(rosterSettings.maxHudRows,views.size());
+      List<HudRow> rows=new ArrayList<>(shown);
+      for(int i=0;i<shown;i++) {
+         var view=views.get(i);
+         String name=rosterNamePrivacy()?"Staff member":NameFilter.apply(view.name());
+         rows.add(new HudRow(name,view.id(),Presence.ONLINE,false,-1,false,-1,0,
+            !name.equals(view.name()),StaffRosterPresentation.status(view)));
+      }
+      return new HudList(rows,views.size()-shown);
+   }
+
    @Override
    protected void onEnable() {
       this.forget();
+      this.syncRoster();
+      this.rosterMonitor.disconnect();
       Minecraft mc = Minecraft.getInstance();
       this.connection = mc.getConnection();
       this.shard.clear();
@@ -139,6 +186,8 @@ public final class StaffListModule extends ClientModule {
 
    @Override
    protected void onDisable() {
+      this.rosterSettings.enabled=false;
+      this.rosterMonitor.disconnect();
       this.forget();
       this.connection = null;
       this.shard.clear();
@@ -161,12 +210,13 @@ public final class StaffListModule extends ClientModule {
 
    public static boolean shouldShowHud() {
       StaffListModule module = instance();
-      return module != null && module.isEnabled() && !module.sorted.isEmpty();
+      return module != null && module.isEnabled() && (module.observedRoster() ? !module.rosterHudRows().rows().isEmpty() : !module.sorted.isEmpty());
    }
 
    public static StaffListModule.HudList hudRows() {
       StaffListModule module = instance();
       if (module != null && module.isEnabled()) {
+         if (module.observedRoster()) return module.rosterHudRows();
          List<StaffListModule.Staff> all = module.sorted;
          int shown = all.size() <= 8 ? all.size() : 7;
          long now = System.currentTimeMillis();
@@ -252,7 +302,7 @@ public final class StaffListModule extends ClientModule {
    }
 
    private void onPacketNetty(PacketReceiveNettyEvent event) {
-      if (this.regionAlert.get()) {
+      if (!this.observedRoster() && this.regionAlert.get()) {
          if (event.packet instanceof ClientboundPlayerInfoUpdatePacket info) {
             this.queueSwitches(info);
          } else if (event.packet instanceof ClientboundBundlePacket bundle) {
@@ -277,6 +327,9 @@ public final class StaffListModule extends ClientModule {
    }
 
    private void onTick(TickEvent event) {
+      this.syncRoster();
+      this.rosterMonitor.tick(Minecraft.getInstance());
+      if (this.observedRoster()) return;
       this.alarm.tick();
       Minecraft mc = Minecraft.getInstance();
       ClientPacketListener conn = mc.getConnection();
@@ -692,8 +745,16 @@ public final class StaffListModule extends ClientModule {
       boolean nearby,
       float distance,
       float alertLevel,
-      boolean nameHidden
+      boolean nameHidden,
+      String observedStatus
    ) {
+      public HudRow(String name, UUID id, Presence presence, boolean sameServer, long age,
+                    boolean nearby, float distance, float alertLevel, boolean hidden) {
+         this(name,id,presence,sameServer,age,nearby,distance,alertLevel,hidden,"");
+      }
+      public String statusLabel() {
+         return !observedStatus.isEmpty() ? observedStatus : presence==Presence.VANISHED ? "VANISHED" : presence==Presence.SPECTATOR ? "SPECTATOR" : "";
+      }
       public String sameServerAge() {
          return this.sameServer ? StaffListModule.formatAge(this.sameServerAgeMs) : "";
       }

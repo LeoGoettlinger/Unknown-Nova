@@ -49,3 +49,33 @@ This is one existing-module enhancement, not six newly accepted modules. No dupl
 ### Recorded follow-up result
 
 See [`DONUT-SOUND-FOLLOWUP-RESULT.json`](DONUT-SOUND-FOLLOWUP-RESULT.json). At **6343323**, 26.2 run**52955971014**/job**163957093969** passes the full build, Atlas/security/storage CPU checks and **53 donor JUnit tests, 0 skipped**. 26.3 run**52955970984**/job**163956923422** fails with **151 errors**. Local migration tests **54 pass**, CI-policy tests **17 pass**, diff check passes. Launcher code/assets are unchanged in this follow-up and were not retested; previous UI/native evidence is explicitly historical. No package/signature/runtime acceptance or publication is claimed.
+
+## Staff / Freecam / chunk-accessor follow-up (2026-12-05)
+
+These are enhancements to existing modules, not new duplicate registry entries or six newly accepted gameplay features. Fresh Java/build and live acceptance are pending; previous sound evidence above remains scoped to6343323.
+
+### Staff List: optional observed roster
+
+- **Detection Source** retains the existing **Donut list** as default and adds **Observed roster**. Existing rank/region/alarm behavior remains in the former mode. In the latter, only a server-scoped explicitly configured username/exact UUID is watched, and a username must first bind to a received profile UUID. An already bound identity is not replaced when another UUID later uses that name. No external profile lookup.
+- Donor evidence engine and post-vanilla packet hooks observe player-info updates/removals, reported spectator changes and nearby invisible bodies. A bounded4096-profile received-history cache is scoped to the exact connection. Historical profiles establish identity, never current online state. Runtime snapshots64, evidence128 and notification32 limits are retained.
+- Optional `/msg` completion requests are **off by default**, only run in active Observed roster mode, require a known UUID/available command and multiple matched replies, and use a bounded interval, dedicated request IDs, timeout and reset rules. They are a server request when explicitly enabled; this differs from the Sound Detector's purely passive capture. Silence/missing replies never establish hidden presence.
+- Staff HUD uses its **existing** layout/render path. A single enumerated status-text expression delegates to evidence labels (`DONUT-UI.json`), with no geometry, input or font replacement. Roster rows never set the legacy region/“WATCHING YOU” flag. Spectator, unlisted profiles, removal and completion mismatches retain uncertainty; a spectator report is not a viewing-target or proximity claim.
+- Standard Spectre widgets provide add/load/remove slot controls, per-signal settings, ranges/lifetimes/cooldowns, summary/diagnostics and explicit private clipboard interchange. Saved rosters are a hidden **private** module setting excluded from ordinary module sharing. They persist in normal local module config, not a credential vault: no credentials are involved. Explicit copy warns that the clipboard contains server names/usernames/UUIDs. Import is transactional, size/depth bounded and preserves old data on invalid input.
+
+### Freecam: camera movement enhancement
+
+- Sprint boost1–10 (default3), normalized diagonals (defaulttrue; switchable to legacy axis magnitudes), optional pitch-following movement (defaultfalse), menu/pause camera-motion guard, finite coordinates and supported-world bounds.
+- Existing smoothing, vertical factor, scroll speed, chunk-following, body/hand visibility and optional body-driving controls remain. Enabled state still does not persist. This is **not** a claim that the existing Freecam was replaced with Donut's neutral-input/camera-only lifecycle; body behavior and live camera/mixin acceptance remain separate gaps.
+
+### Shared exact26.3 packet boundary
+
+- `ChunkPackets` delegates original26.2 getters without copying/mutating payloads. Only explicit typed method declarations become the confirmed26.3 record accessors, not global `getX()` replacements.
+-38 getter callsites in nine existing scanner/tracker consumers now share that boundary: coordinates, chunk/light data, light masks and byte-array update lists. Existing algorithms, complete source generation and module inventory remain present. No26.4.1 adaptation is inferred from26.3.
+- Exact declarations and callsite inventory are recorded in `CHUNK-PACKET-26.3-API.json`; API evidence comes from run52953876898/job163949887234, not guessed method names.
+
+### Validation boundary
+
+- Local source/provenance/GUI-exception contracts: **60 pass**. CI-policy: **17 pass**. Diff check passes.
+- Added **36 Java tests**:16 adapted donor staff engine cases,10 private roster/binding/uncertainty cases and10 camera-arithmetic cases. They are **not yet reported executed**. Fresh26.2/full26.3 builds pending.
+- Existing Sus Chunk Finder already contains donor Classic/ANBS+/Activity clues, growth thresholds, per-object colors/range and inspect panel; existing Light Debug settings match the donor. These comparisons do **not** add cosmetic feature counts.
+- No runtime/mixin/restart/visual/network/package/signature acceptance; launcher assets/code unchanged; no release publication.
