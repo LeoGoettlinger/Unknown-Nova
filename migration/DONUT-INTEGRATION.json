@@ -55,7 +55,7 @@
         "sound-detector"
       ],
       "decision": "new-module",
-      "status": "New bounded incident engine, category/range/score filters, deduplication, local prediction suppression, nine post-vanilla packet routes and toast/chat output wired. Advanced rules/zones/profiles UI, client-derived capture, markers and custom card presentation remain pending."
+      "status": "Engine and bounded capture/runtime, rule/zone/trusted-UUID editor, per-server profiles, private policy persistence/interchange, client-derived capture with packet dedupe, cards/audio/markers and redacted history export implemented; fresh build and live mixin/GPU/game acceptance pending."
     },
     {
       "donor": "staffDetector",
@@ -72,7 +72,7 @@
         "block-esp"
       ],
       "decision": "enhance-existing-not-duplicate",
-      "status": "Existing equivalent; donor target presets need comparison."
+      "status": "Important corrected gap: existing block-esp scans received real blocks; Donut BlockEspController instead predicts original emerald/coal positions from a supplied seed. Not equivalent. Target-correct generation behavior remains unintegrated; no seed prediction parity claimed."
     },
     {
       "donor": "playerEsp",
@@ -181,21 +181,29 @@
   ],
   "adapted_source_sha256": {
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/LocalActionTracker.java": "95f0a4ef70d6cd54c4ceac7754c17a80ef1cf5224820a611ab716f3315027bb0",
-    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundCapture.java": "a37457492038bd47bbbac78dca52613b4e93b002e27beb13f4b364d27561c360",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundCapture.java": "6dd8308bdc360d2af6dff9e23cae1a142adb43a9a0a1ed24bd7b15e98d682def",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundCatalog.java": "7cb9479e8e3b0726b49cc6d9563229138643ae05584deadde29f21d7b67c4dab",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundControls.java": "e754c0c60e7791f36cc01aec034505e60a77c2410a01c3008de97629cc2e9704",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundDetectorSettings.java": "cb6f8fb830c9d76bf34dbaf4142bdbda96a914d4eb3ea1d3426a6c3d69f32e22",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundEngine.java": "ee570ddd865d441fd43f62ab639e65f301072a65390f03ba83b7bbc3962c8b0d",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundIncident.java": "797783ccf52724240fd01c4cde6f5d88d07070811da03c10dc55b2948fb03036",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundMonitor.java": "bc9c610e0db70dd75f3e7e4b27764808569233af1021b4fc794237b34c68420d",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundObservation.java": "f0a3ff41adee9b99616528f5ea39cf53a7887e3dcbbf0fc1ab1181704ed60678",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundPolicy.java": "bb0ebcb8ae89951a294f1b7e425a79ceab97d94d4b28e463eaaa880c9c390055",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundPolicyEditor.java": "2cc40f81bfd852899ae313e1441c5b1ec4fb0533e3c68009dc5c01a860803434",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundPresentation.java": "e4b920e24fd2186a4f1cc763029197a8fcc006f8a25bb1fd69963d0577f4c18a",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/progress/CountdownDuration.java": "225b5b67372e2f54a1b2beb3c5f81ed568c32f30a080c3a12785bfd0e20e682a",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/progress/ProgressBarSettings.java": "f367eb8fd4ea80c1caef7209bdd3157b861af3eac68a059946f4e3c1fb0724ac",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/progress/ProgressTimerSettings.java": "435b4ce1f689259eabe9e9df2f1ae3cf11e0a25c1a9636840d319772ff0db8c8",
     "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/progress/ProgressTimers.java": "4243b860d0731f2eeedce14856569c6c976d10fb91198c5ae2eecbbf8a0054c4",
+    "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/misc/sound/SoundDetectorSettingsTest.java": "c8336e959edffcdd8c7c1d979e3894c38b5a80f3347cc950577479264a98e0d3",
     "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/misc/sound/SoundEngineTest.java": "31b6127fa1929bcffdf689b74fbc0965b298f7c899474d891c88343408e7c060",
+    "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/misc/sound/SoundPolicyTest.java": "3f301eb0f91bae87e2d32065ecc316142ec5913f72de24f40f7f2bcbae928bc4",
     "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/render/progress/CountdownDurationTest.java": "d8115b0c2a8eba58776a090c227bb794f9a71e24b2be75e8145684e1820547f6",
     "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/render/progress/ProgressTimersTest.java": "d50c1af6041cc73f5945be5d83a41485b22466eb23e5e414d803c803f79eee4a"
   },
   "26.3_build": "780ced3/run52948566503: FAILURE, 152 errors including new LevelEvent.PARTICLES_AND_SOUND_WAX_ON adaptation gap. Full support not accepted.",
   "launcher_validation": "ca3c06f/run52947693046: actual UI and native Linux/Windows/macOS jobs SUCCESS with new icons; launcher tree unchanged by subsequent mod-only fixes. Not installer/signature/game acceptance.",
-  "validation_evidence": "migration/DONUT-BATCH-RESULT.json"
+  "validation_evidence": "migration/DONUT-BATCH-RESULT.json",
+  "current_sound_followup": "Advanced integration pending joint tests and fresh exact-target builds; historical batch result remains scoped to 780ced3."
 }

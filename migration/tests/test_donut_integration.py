@@ -34,10 +34,11 @@ class DonutIntegrationContracts(unittest.TestCase):
         for method in ['SoundEvent','SoundEntityEvent','BlockEvent','LevelEvent','BlockDestruction','EntityEvent','DamageEvent','Explosion','StopSoundEvent']:
             self.assertIn(f'@Inject(method = "handle{method}", at = @At("RETURN"))',bridge)
             self.assertIn(f'private void nova$after{method}',bridge)
-        self.assertIn('on(PacketAppliedEvent.TYPE, Stage.PRE',module)
+        self.assertRegex(module, r'on\(PacketAppliedEvent.TYPE,\s*Stage.PRE')
         self.assertIn('SoundCapture.forgetChunk',module)
-        self.assertIn('engine.reset(); SoundCapture.clear()',module)
-        self.assertNotIn('.send(',module)
+        monitor=(JAVA/'net/spectre/client/module/impl/misc/sound/SoundMonitor.java').read_text()
+        self.assertIn('engine.reset(); SoundCapture.clear()',monitor)
+        self.assertNotIn('getConnection().send(',module+monitor)
         mixins=json.loads((ROOT/'unknown-nova/Spectre-26.2/src/main/resources/spectre.mixins.json').read_text())
         self.assertIn('MixinDonutSoundLocal',mixins['client'])
         self.assertIn('MixinDonutAvatarPrivacy',mixins['client'])
@@ -78,3 +79,46 @@ class DonutIntegrationContracts(unittest.TestCase):
         self.assertIn('ProgressTimers.captureAndPause(state)',module)
         self.assertIn('30_000_000_000L',module)
         self.assertNotIn('Files.',module)
+
+    def test_advanced_sound_policy_is_private_and_reuses_existing_widgets(self):
+        sound=JAVA/'net/spectre/client/module/impl/misc/sound'
+        editor=(sound/'SoundPolicyEditor.java').read_text()
+        controls=(sound/'SoundControls.java').read_text()
+        module=(JAVA/'net/spectre/client/module/impl/misc/SoundDetectorModule.java').read_text()
+        self.assertIn('persistent.privateValue()',editor)
+        for action in ['rule-new','rule-save','zone-here','zone-new','trusted-add']:
+            self.assertIn('"'+action+'"',editor)
+        for action in ['save-profile','load-profile','copy-history','paste-policy']:
+            self.assertIn('"'+action+'"',module)
+        self.assertIn('new ModeSetting(',controls)
+        self.assertNotIn('ImGui.begin(',controls+editor)
+        monitor=(sound/'SoundMonitor.java').read_text()
+        self.assertIn('processed < 256',monitor)
+        self.assertIn('self.pending.size() >= limit',monitor)
+        self.assertIn('audio.size() < 32',monitor)
+        self.assertIn('SoundCapture.withoutCapture',monitor)
+        self.assertIn('TagKey.create(Registries.BLOCK, tagId)',monitor)
+        self.assertIn('profileLoaded.run()',monitor)
+
+    def test_client_sound_capture_suppresses_packet_duplicates_and_is_registered(self):
+        sound=JAVA/'net/spectre/client/module/impl/misc/sound'
+        capture=(sound/'SoundCapture.java').read_text()
+        bridge=(JAVA/'com/example/client/mixin/MixinClientPacketListener.java').read_text()
+        self.assertIn('SoundCapture.enterPacket()',bridge)
+        self.assertEqual(bridge.count('SoundCapture.leavePacket()'),9)
+        self.assertIn('packetDepth > 0',capture)
+        self.assertIn('includeClientDerived',capture)
+        mixins=json.loads((ROOT/'unknown-nova/Spectre-26.2/src/main/resources/spectre.mixins.json').read_text())
+        self.assertIn('MixinDonutClientSound',mixins['client'])
+
+    def test_wax_event_rename_is_exact_target_only_and_grounded_in_api_report(self):
+        manifest=json.loads((ROOT/'unknown-nova/ports/namespace-migrations.json').read_text())
+        old='LevelEvent.PARTICLES_AND_SOUND_WAX_ON'
+        new='LevelEvent.PARTICLES_WAX_ON'
+        self.assertNotIn(old,manifest['replacements'])
+        self.assertEqual(manifest['target_replacements']['26.3'][old],new)
+        original=(JAVA/'net/spectre/client/module/impl/misc/sound/SoundCapture.java').read_text()
+        self.assertIn(old,original)
+        evidence=json.loads((ROOT/'migration/SOUND-26.3-API.json').read_text())
+        self.assertEqual(evidence['target'],'26.3')
+        self.assertIn('PARTICLES_WAX_ON = 3003',evidence['level_event']['declaration'])

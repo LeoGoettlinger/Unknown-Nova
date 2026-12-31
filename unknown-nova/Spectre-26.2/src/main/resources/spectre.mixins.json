@@ -152,7 +152,8 @@
     "MixinNoRenderRainParticles",
     "MixinRenderExtraction",
     "MixinDonutSoundLocal",
-    "MixinDonutAvatarPrivacy"
+    "MixinDonutAvatarPrivacy",
+    "MixinDonutClientSound"
   ],
   "injectors": {
     "defaultRequire": 1

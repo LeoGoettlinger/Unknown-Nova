@@ -59,7 +59,7 @@ public final class SoundCapture {
                 packet.getVolume(), packet.getPitch(), packet.getSeed(), 0, 0, false);
     }
     public static void clientSound(SoundEvent sound, SoundSource source, Vec3 position, Entity entity, float volume, float pitch) {
-        if (!active() || excludedDepth > 0) return;
+        if (!active() || excludedDepth > 0 || !net.spectre.client.module.impl.misc.SoundDetectorModule.get().detectorSettings().includeClientDerived) return;
         if (packetDepth > 0) {
             // A third-party handler can throw before RETURN. A stale depth must not silence later dispatch forever.
             if (dispatchWalker.walk(frames -> frames.limit(48).anyMatch(frame -> frame.getDeclaringClass() == ClientPacketListener.class))) return;

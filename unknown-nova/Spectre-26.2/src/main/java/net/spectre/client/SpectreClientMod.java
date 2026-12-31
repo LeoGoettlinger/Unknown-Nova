@@ -76,7 +76,10 @@ public final class SpectreClientMod implements ClientModInitializer {
       ImGuiManager.getInstance().setStreamRenderer(StreamOverlay::drawFakes, StreamOverlay::hasFakes);
       ImGuiManager.getInstance().setToastRenderer(ToggleToasts::render, ToggleToasts::hasWork);
       ImGuiManager.getInstance().setOverlayRenderer(LoadingScreens::render, LoadingScreens::hasWork);
-      ImGuiManager.getInstance().setAlertRenderer(StaffGhost::render, StaffGhost::hasWork);
+      ImGuiManager.getInstance().setAlertRenderer(() -> {
+         StaffGhost.render();
+         net.spectre.client.module.impl.misc.SoundDetectorModule.renderAlerts();
+      }, () -> StaffGhost.hasWork() || net.spectre.client.module.impl.misc.SoundDetectorModule.hasAlerts());
       Render2DEvent.TYPE.listen(StaffGhost.class, StaffGhost::renderNote);
       ChunkScanner.init();
       PacketReceiveNettyEvent.TYPE.listen(LEAK_TRACKER_OWNER, event -> BlockEntityLeakTracker.ingest(event.packet));

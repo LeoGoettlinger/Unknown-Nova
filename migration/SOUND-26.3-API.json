@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "source_commit": "0d3872ac7df29ca69eaae0ed0327e6d87894e246",
+  "run": 52953876898,
+  "job": 163949887234,
+  "target": "26.3",
+  "inspection": "javap -public -constants against actual exact-target compile classpath, describeGameplayPortApi",
+  "level_event": {
+    "class": "net.minecraft.world.level.block.LevelEvent",
+    "declaration": "public static final int PARTICLES_WAX_ON = 3003;",
+    "not_present": "PARTICLES_AND_SOUND_WAX_ON"
+  },
+  "client_level_sound_hooks": [
+    "playLocalSound(Entity, SoundEvent, SoundSource, float, float)",
+    "playSeededSound(Entity, Entity, Holder<SoundEvent>, SoundSource, float, float, long)",
+    "playPlayerSound(SoundEvent, SoundSource, float, float)",
+    "playSeededSound(Entity, double, double, double, Holder<SoundEvent>, SoundSource, float, float, long)",
+    "playLocalSound(double, double, double, SoundEvent, SoundSource, float, float, boolean)"
+  ],
+  "acceptance": "API signature evidence, not a full build, mixin or sound/runtime result"
+}
