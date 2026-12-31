@@ -66,9 +66,10 @@ class RenderSemantics263Contracts(unittest.TestCase):
         self.assertNotIn('win.isMinimized()',text)
         generation=self.generated(FILES[3])
         self.assertIn('RandomState.create(lookup.lookupOrThrow(Registries.NOISE), seed, this.settings)',generation)
-        # The still-unported terrain/carver pipeline must not be hidden to make compilation green.
-        self.assertIn('this.generator.fillFromNoise(',generation)
-        self.assertIn('CarvingContext',generation)
+        # Reviewed26.3 buildTerrain owns fill/surface/carvers and their NoiseChunk lifetime.
+        self.assertIn('this.generator.buildTerrain(',generation)
+        self.assertIn('chunk.setPersistedStatus(ChunkStatus.TERRAIN)',generation)
+        self.assertIn('this.biomeManager, null, Set.of()).join();',generation)
 
     def test_changed_sources_fail_before_silent_partial_rewrite(self):
         for name in FILES:

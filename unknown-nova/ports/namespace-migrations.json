@@ -239,7 +239,28 @@
         "win.isMinimized()": "win.isIconified()"
       },
       "net/spectre/client/util/seedscan/SeedWorldgen.java": {
-        "RandomState.create(this.settings, lookup.lookupOrThrow(Registries.NOISE), seed)": "RandomState.create(lookup.lookupOrThrow(Registries.NOISE), seed, this.settings)"
+        "RandomState.create(this.settings, lookup.lookupOrThrow(Registries.NOISE), seed)": "RandomState.create(lookup.lookupOrThrow(Registries.NOISE), seed, this.settings)",
+        ".add(Registries.CONFIGURED_CARVER, Carvers::bootstrap)": ".add(Registries.CARVER, Carvers::bootstrap)",
+        ".add(Registries.CONFIGURED_FEATURE, FeatureUtils::bootstrap)": ".add(Registries.FEATURE, FeatureUtils::bootstrap)",
+        ".add(Registries.NOISE_SETTINGS, NoiseGeneratorSettings::bootstrap)": ".add(Registries.MATERIAL_CONDITION, net.minecraft.data.worldgen.material.VanillaMaterialConditions::bootstrap)\n         .add(Registries.MATERIAL_RULE, net.minecraft.data.worldgen.material.VanillaMaterialRules::bootstrap)\n         .add(Registries.NOISE_SETTINGS, NoiseGeneratorSettings::bootstrap)",
+        "      this.generator.fillFromNoise(Blender.empty(), this.randomState, this.noStructures, chunk).join();\n      chunk.setPersistedStatus(ChunkStatus.NOISE);\n      this.generator\n         .buildSurface(chunk, new WorldGenerationContext(this.generator, chunk), this.randomState, this.noStructures, this.biomeManager, null, java.util.Set.of());\n      chunk.setPersistedStatus(ChunkStatus.SURFACE);\n      this.carve(chunk);\n      chunk.setPersistedStatus(ChunkStatus.CARVERS);\n": "      // 26.3 owns fill, material surface and regionless carvers in one scoped NoiseChunk.\n      this.generator.buildTerrain(chunk, Blender.empty(), this.randomState, this.noStructures,\n         this.biomeManager, null, Set.of()).join();\n      chunk.setPersistedStatus(ChunkStatus.TERRAIN);\n",
+        "   void carve(ProtoChunk chunk) {\n      if (this.carverBiomes.size() > 65536) {\n         this.carverBiomes.clear();\n      }\n\n      BiomeManager carverBiomeManager = new BiomeManager((x, y, z) -> this.biomeSource.getNoiseBiome(x, y, z, this.randomState.sampler()), this.zoomSeed);\n      WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(RandomSupport.generateUniqueSeed()));\n      ChunkPos pos = chunk.getPos();\n      NoiseChunk noise = chunk.getOrCreateNoiseChunk(c -> {\n         throw new IllegalStateException(\"carving before the noise fill\");\n      });\n      Aquifer aquifer = noise.aquifer();\n      CarvingContext context = new CarvingContext(\n         this.generator, CARVER_REGISTRIES, chunk.getHeightAccessorForGeneration(), noise, this.randomState, this.settings.surfaceRule()\n      );\n      CarvingMask mask = chunk.getOrCreateCarvingMask();\n\n      for (int dx = -8; dx <= 8; dx++) {\n         for (int dz = -8; dz <= 8; dz++) {\n            ChunkPos from = new ChunkPos(pos.x() + dx, pos.z() + dz);\n            BiomeGenerationSettings biome = this.carverBiomes\n               .computeIfAbsent(\n                  from.pack(),\n                  k -> this.generator\n                     .getBiomeGenerationSettings(\n                        this.biomeSource\n                           .getNoiseBiome(QuartPos.fromBlock(from.getMinBlockX()), 0, QuartPos.fromBlock(from.getMinBlockZ()), this.randomState.sampler())\n                     )\n               );\n            int index = 0;\n\n            for (Holder<ConfiguredWorldCarver<?>> holder : biome.getCarvers()) {\n               random.setLargeFeatureSeed(this.seed + index, from.x(), from.z());\n               if (holder.value().isStartChunk(random)) {\n                  holder.value().carve(context, chunk, carverBiomeManager::getBiome, random, aquifer, from, mask);\n               }\n\n               index++;\n            }\n         }\n      }\n   }\n\n": "   // Carving is performed by the exact-target buildTerrain pipeline above, not skipped or repeated.\n\n",
+        "   private final Map<Long, BiomeGenerationSettings> carverBiomes = new ConcurrentHashMap<>();\n": "",
+        "   private static final int MAX_CARVER_BIOMES = 65536;\n": "",
+        "   private static final RegistryAccess CARVER_REGISTRIES = new ImmutableRegistryAccess(\n      List.of(new MappedRegistry<>(Registries.BIOME, Lifecycle.stable()).freeze())\n   );\n": "",
+        "import com.mojang.serialization.Lifecycle;\n": "",
+        "import net.minecraft.core.MappedRegistry;\n": "",
+        "import net.minecraft.core.RegistryAccess.ImmutableRegistryAccess;\n": "",
+        "import net.minecraft.world.level.biome.BiomeGenerationSettings;\n": "",
+        "import net.minecraft.world.level.chunk.CarvingMask;\n": "",
+        "import net.minecraft.world.level.levelgen.Aquifer;\n": "",
+        "import net.minecraft.world.level.levelgen.LegacyRandomSource;\n": "",
+        "import net.minecraft.world.level.levelgen.NoiseChunk;\n": "",
+        "import net.minecraft.world.level.levelgen.RandomSupport;\n": "",
+        "import net.minecraft.world.level.levelgen.WorldGenerationContext;\n": "",
+        "import net.minecraft.world.level.levelgen.WorldgenRandom;\n": "",
+        "import net.minecraft.world.level.levelgen.carver.CarvingContext;\n": "",
+        "import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;\n": ""
       },
       "net/spectre/client/builder/GhostBlocks.java": {
         "try{mc.gameRenderer.featureRenderDispatcher().renderAllFeatures(submissions);renderedFaces=batches.values().stream().mapToInt(List::size).sum()+chests.size()*18;}": "try{\n            try(var frame=mc.gameRenderer.featureRenderDispatcher().prepareFrame(submissions)){\n                var encoder=RenderSystem.getDevice().createCommandEncoder();\n                var target=mc.gameRenderer.mainRenderTarget();\n                try(var pass=encoder.createRenderPass(()->\"Unknown Nova ghost blocks\",target.getColorTextureView(),Optional.empty(),target.getDepthTextureView(),OptionalDouble.empty())){\n                    RenderSystem.bindDefaultUniforms(pass);\n                    net.minecraft.client.renderer.feature.FeatureRenderDispatcher.renderAllFeatures(pass,frame);\n                }\n                encoder.submit();\n            }\n            renderedFaces=batches.values().stream().mapToInt(List::size).sum()+chests.size()*18;\n        }",
@@ -270,6 +291,20 @@
       },
       "net/spectre/client/module/impl/render/character/WornCharacter.java": {
         "RenderTypes.entityTranslucentCullItemTarget(texture)": "RenderTypes.entityTranslucentCull(texture)"
+      },
+      "net/spectre/client/util/seedscan/OreSpec.java": {
+        "import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;\n": "",
+        "import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;": "import net.minecraft.world.level.levelgen.feature.OreFeature;",
+        "import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration.TargetBlockState;": "import net.minecraft.world.level.levelgen.feature.BlockReplacement;",
+        "               ConfiguredFeature<?, ?> configured = placed.feature().value();\n               if (configured.feature() == Feature.ORE) {\n                  OreConfiguration config = (OreConfiguration)configured.config();": "               Feature configured = placed.feature().value();\n               if (configured instanceof OreFeature config) {",
+        "OreConfiguration config": "OreFeature config",
+        "config.discardChanceOnAirExposure": "config.discardChanceOnAirExposure()",
+        "config.targetStates": "config.targetStates()",
+        "config.size": "config.size()",
+        "for (TargetBlockState target :": "for (BlockReplacement target :",
+        " target.target)": " target.target())",
+        "VBlock.of(target.state)": "VBlock.of(target.state())",
+        "\"writes \" + target.state": "\"writes \" + target.state()"
       }
     }
   }
