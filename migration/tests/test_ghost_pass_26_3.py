@@ -23,12 +23,13 @@ class GhostPass263(unittest.TestCase):
         self.assertIn('finally{modelView.popMatrix();RenderSystem.restoreProjectionMatrix();RenderSystem.setShaderFog(previousFog);}',text)
         self.assertNotIn('renderAllFeatures(submissions)',text)
 
-    def test_no_unreviewed_shading_or_render_type_semantic_change(self):
+    def test_current_shading_and_exact_false_emissive_factory_keep_submissions(self):
         text=PORT.transform_for_file(SOURCE,'26.3',NAME,CONFIG)
-        self.assertIn('q.materialInfo().shade()?',text)
-        # New one-argument emissive factory hardcodes true, while Nova explicitly used false.
-        self.assertIn('entityTranslucentEmissive(batch.getKey(),false)',text)
-        self.assertIn('entityTranslucentEmissive(sprite.atlasLocation(),false)',text)
+        self.assertIn('shadeDirectionOverride()!=null?q.materialInfo().shadeDirectionOverride():q.direction()',text)
+        self.assertNotIn('.shade()',text)
+        # breezeEyes uses the shared emissive factory with false, unlike the true-valued default.
+        self.assertIn('RenderTypes.breezeEyes(batch.getKey())',text)
+        self.assertIn('RenderTypes.breezeEyes(sprite.atlasLocation())',text)
         self.assertIn('submissions.submitModel(model,0F',text)
         self.assertIn('submissions.submitCustomGeometry(',text)
 

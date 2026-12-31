@@ -23,5 +23,15 @@
     "full_compile": "pending",
     "live_world_snapshot": false,
     "generation": false
+  },
+  "followup": {
+    "source": "b6199ae8aa0fde33773fe08f36c63e2b70bf4d34",
+    "run": 52999155702,
+    "job": 164100697875,
+    "conclusion": "failure",
+    "compiler_error_count": 32,
+    "previous_count": 34,
+    "snapshot_absent_from_inventory": true,
+    "runtime_accepted": false
   }
 }

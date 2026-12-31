@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "evidence": {
+    "source": "b6199ae8aa0fde33773fe08f36c63e2b70bf4d34",
+    "run": 52999155702,
+    "job": 164100697875,
+    "full_compile_conclusion": "failure",
+    "compiler_error_count": 32,
+    "previous_count": 34,
+    "selected_bytecode_characters": 46387,
+    "selected_bytecode_sha256": "da5031d4289df9b3252e8893865c17388190d0fe902f532f13bdc8bbb9414c7b",
+    "26.2_run": 52999155736,
+    "26.2_job": 164100978045,
+    "26.2_conclusion": "success"
+  },
+  "observations": {
+    "directional_shading": "BlockModelLighter.getDirectionalBrightness reads material.shadeDirectionOverride; nonnull\u2192lighting.byFace(override), null\u2192lighting.byFace(actualDirection). UnbakedCuboidGeometry forwards element override to FaceBakery. Null does NOT disable shade.",
+    "emissive_false": "RenderTypes.breezeEyes(Identifier) invokes the same ENTITY_TRANSLUCENT_EMISSIVE BiFunction with Boolean.FALSE; entityTranslucentEmissive(Identifier) passes TRUE. Shared lambda$static$21 uses ENTITY_TRANSLUCENT_EMISSIVE pipeline/OIT_ENTITY_EMISSIVE, texture and overlay; boolean selects outline AFFECTS_OUTLINE versus NONE.",
+    "translucent_cull": "Public entityTranslucentCull delegates to ENTITY_TRANSLUCENT_CULL; material-phase lambda$static$13 builds ENTITY_TRANSLUCENT_CULL/OIT_ENTITY_CULL, texture/lightmap/overlay/sorting/outline and retains render-type label entity_translucent_cull_item_target."
+  },
+  "implementation": {
+    "scope": "26.3 only exact target/path-scoped rules;26.2unchanged,26.4.1deferred",
+    "ghost_and_atlas": "Resolve override if nonnull, otherwise actual quad direction, then retain each subsystem existing directional brightness factors. No removed shade boolean.",
+    "emissive": "Use public breezeEyes alias for both block and chest ghost draws, preserving affectsOutline=false rather than default true. No new custom GPU pipeline or copied shader.",
+    "worn_character": "Use current public entityTranslucentCull factory for ghost layer; solid/decal untouched."
+  },
+  "validation": {
+    "source_contracts": 112,
+    "new_full_compile": "pending",
+    "resource_pack_shading": false,
+    "gpu_oit_and_chest": false,
+    "mixin_application": false,
+    "runtime": false
+  }
+}

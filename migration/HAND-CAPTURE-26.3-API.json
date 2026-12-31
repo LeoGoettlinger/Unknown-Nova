@@ -40,5 +40,14 @@
     "26.2_conclusion": "success",
     "junit_passed": 115,
     "junit_skipped": 0
+  },
+  "lifetime_refinement_compile_followup": {
+    "source": "b6199ae8aa0fde33773fe08f36c63e2b70bf4d34",
+    "run": 52999155702,
+    "job": 164100697875,
+    "conclusion": "failure",
+    "compiler_error_count": 32,
+    "hand_and_snapshot_absent_from_inventory": true,
+    "runtime_accepted": false
   }
 }
