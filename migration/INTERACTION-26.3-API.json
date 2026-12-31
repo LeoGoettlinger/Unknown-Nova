@@ -15,6 +15,13 @@
     "vehicle": "ServerboundMoveVehiclePacket(PositionAndRotation,boolean); movingTo() returns pose; PositionAndRotation.of(Vec3,float yaw,float pitch). Retain angles/onGround when replacing only Y.",
     "passive_packets": "UseItemOn hand()/hitResult(); LevelParticles particle()/x()/y()/z() records. AntiVanish listens to new punch type; do not add sends."
   },
-  "item_used_followup": "Updated26.3LiquidBounce interaction code calls LocalPlayer.itemUsed(hand), not the render-only FirstPersonHandsAndItemsRenderer. Exact LocalPlayer declaration and Minecraft instruction window added to next report for verification.",
+  "item_used_followup": {
+    "source": "056142d301767bbebe8c17d113483a299fc51727",
+    "run": 52981218410,
+    "job": 164040581416,
+    "verified_declaration": "public void itemUsed(net.minecraft.world.InteractionHand);",
+    "vanilla_callsite": "Minecraft.startUseItem invokes LocalPlayer.itemUsed at bytecode offsets363and444",
+    "full_port_status": "fails74errors; no successful isolated/mixin/runtime claim"
+  },
   "acceptance": "API/bytecode evidence, not successful full build, game/mixin/animation/network acceptance."
 }

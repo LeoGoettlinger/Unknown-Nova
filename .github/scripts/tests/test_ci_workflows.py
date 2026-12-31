@@ -106,3 +106,24 @@ class ScopedBetaWorkflowContracts(unittest.TestCase):
         self.assertNotIn('always()',str(jobs['publish-testing-prerelease']))
         self.assertIn('mod_beta_26_2.py stage',str(jobs['build-candidate']))
         self.assertEqual(jobs['publish-testing-prerelease']['permissions'],{'contents':'write'})
+
+class CurrentLauncherCandidateContracts(unittest.TestCase):
+    def test_current_candidates_are_production_read_only_and_never_publish_or_sign(self):
+        w=workflow('launcher-candidate.yml')
+        self.assertEqual(w['permissions'],{'contents':'read'})
+        self.assertEqual(w['on']['push']['paths'],['migration/LAUNCHER-RELEASE-REQUEST.json'])
+        self.assertEqual(needs(w['jobs']['packages']),['ui'])
+        commands=str(w['jobs'])
+        for required in ['cargo test --workspace --locked','check-candidate-package.py','stage-preview.py','--no-sign','createUpdaterArtifacts','NOT-A-RELEASE']:
+            self.assertIn(required,commands)
+        for forbidden in ['contents: write','gh release','secrets.','continue-on-error']:
+            self.assertNotIn(forbidden,commands)
+        self.assertNotIn('--debug',commands)
+
+    def test_candidate_platforms_use_explicit_native_targets_and_old_release_locks_remain(self):
+        w=workflow('launcher-candidate.yml')
+        platforms=w['jobs']['packages']['strategy']['matrix']['include']
+        self.assertEqual({p['target'] for p in platforms},{'linux-x86_64','windows-x86_64','macos-aarch64'})
+        self.assertTrue(all(p['build_target'] for p in platforms))
+        self.assertIn('Publication blocked',workflow('launcher-release.yml')['name'])
+        self.assertIn('Block unaccepted Spectre migration packaging',str(workflow('windows-signing.yml')))

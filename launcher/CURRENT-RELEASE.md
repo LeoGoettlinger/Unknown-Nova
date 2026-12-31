@@ -1,0 +1,19 @@
+# Current launcher release request —0.3.0-beta.1 candidate
+
+User explicitly requested a launcher release as well as continuing26.3 compatibility. The actual LiquidLauncher0.8 frontend and selected Nova artwork/layout are retained. **No new launcher release is published yet.** Historical0.2.0beta packages are not reused or overwritten.
+
+## Work now prepared
+
+- Candidate version0.3.0-beta.1 synchronized across Cargo workspace/local lock entries, Tauri, UI and npm lock metadata. External dependency resolutions unchanged. No new shell or GUI geometry/layout replacement.
+- Separate read-only candidate workflow runs actual89UI tests, production frontend build, audit and full locked native workspace regressions before building actual release-mode DEB/AppImage, Windows NSIS and macOS arm64 DMG candidates.
+- Explicit Rust target triples, binary PE/ELF/Mach-O architecture validation, synchronized source versions and unchanged tracked build inputs. Generated installers are uniquely named, checksummed and retained **only as internal CI artifacts marked UNSIGNED-NOT-A-RELEASE**. No signing secrets, publication token, updater promotion or OS policy bypass.
+- Four synthetic format/version rejection tests added. Local89UI tests, frontend build and npm audit0findings pass. This is not installer execution, real-account/game or signature acceptance. Candidate CI pending.
+
+## Concrete blockers to publication
+
+1. Current mod-only26.2beta release505450605 has no `unknown-nova-release.json` distribution descriptor or managed Fabric/Minecraft profiles. The launcher correctly ignores it rather than guessing/loosening hash/manifest validation. A current Spectre distribution must be assembled and accepted first.
+2. Historical `tools/build-release.py` still imports removed `unknown-nova/tools/verify-foundation.py`; its old independent-client fixtures are not current Spectre packaging tests. Do not restore the discarded client or silently reuse this verifier. Port the production distribution boundary and tests explicitly.
+3. Real managed install/start/restart with current Spectre, real account refresh/proxy/vault and physical GUI checks remain unaccepted.
+4. GitHub environment secret/variable metadata requests for `windows-signing` returned404. This does **not** establish that a CA-issued identity is absent; current access cannot verify it. Existing signing/publication locks remain. Trusted publisher identity, timestamps, the actual installer and Smart App Control behavior must be checked without bypasses. No passwords/certificates/private keys are requested in chat.
+
+Request: [`migration/LAUNCHER-RELEASE-REQUEST.json`](../migration/LAUNCHER-RELEASE-REQUEST.json). Global gates stay false. Source/UI/native/package-candidate success is not authorization to label an unsigned Windows installer trusted or publish a nonfunctional current-client integration.

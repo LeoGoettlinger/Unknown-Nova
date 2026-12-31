@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "source_commit": "056142d301767bbebe8c17d113483a299fc51727",
+  "scope": "26.3 target/path-scoped attack/interact/piercing, vehicle pose/accessor and passive record packet port;26.2production unchanged",
+  "26.2": {
+    "run": 52981218430,
+    "job": 164040756207,
+    "conclusion": "success",
+    "full_build_atlas_security_storage": "pass",
+    "integration_junit_passed": 115,
+    "integration_junit_skipped": 0
+  },
+  "26.3": {
+    "run": 52981218410,
+    "job": 164040581416,
+    "conclusion": "failure",
+    "compiler_error_count": 74,
+    "previous_compiler_error_count": 113,
+    "reduction": 39,
+    "ported_interaction_vehicle_passive_packet_files_in_error_inventory": false,
+    "junit_execution": "not reached: main compilation fails",
+    "caveat": "No errors attributed to these files is not successful isolated compile, mixin or runtime acceptance."
+  },
+  "verified_semantics_followup": {
+    "report_sha256": "b903b452f13a71d176118918158fdd32948ddcb1211e7ecf836f70274ab39409",
+    "localplayer_item_used": "public void itemUsed(InteractionHand); Minecraft.startUseItem invokes it at offsets363and444",
+    "report_source": "same26.3run/job"
+  },
+  "local_checks": {
+    "source_provenance_gui_contracts": 74,
+    "ci_policy_contracts_at_source": 18,
+    "original_main26_2_sources_changed": false,
+    "generated_source_inventory": 682,
+    "excluded_modules_or_gui": 0
+  },
+  "remaining": [
+    "Legacy SeedWorldgen/OreSpec/ShownChunk API port",
+    "RenderPass/feature dispatcher/offscreen targets and hand-render-state/mixins",
+    "Actual26.3JUnit execution then startup/game/GPU/lifecycle/packet validation"
+  ],
+  "runtime_accepted": false,
+  "26.3_release_published": false
+}

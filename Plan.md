@@ -77,3 +77,9 @@ Block ESP fresh result: **c2435e4**,26.2run52978253601/job164030953748SUCCESS,**
 Prepare a new0.9.2-nova-beta.1+mc26.2 mod-only testing prerelease from the reviewed current production tree; fresh build/JUnit, three-OS vault, packaging/source and remote hash gates mandatory. Original0.9.1beta untouched; no stable/launcher/26.3 acceptance inferred. Request migration/BETA-26.2-0.9.2.json; new isolated publication workflow. After publication prioritize actual26.3compiler/API blockers, not more donor modules or26.4.1.
 
 Published current26.2testing prerelease: dc08048/run52980261144SUCCESS, release505450605,115JUnit/0skipped plus fresh3OSnative vault/package/remote hashes. [Download/evidence](BETA-0.9.2-MC26.2.md). Original7asset metadata digests remain unchanged.26.3priority now: per-file/per-target attack-vs-interaction/piercing/pose-record/passivepacket ports, same115JUnit regressions wired after full compile; fresh26.3build pending.74source/18policy local tests pass; no main26.2source edits.
+
+## Continuation:26.3 result and explicit launcher request
+
+056142d: fresh26.2run52981218430SUCCESS/115JUnit0skipped; full26.3run52981218410FAIL**74errors**,39fewer than113. [Canonical result](migration/INTERACTION-26.3-RESULT.json). Next26.3blockers: legacy worldgen, render passes/offscreen targets and hand-render-state/mixins.
+
+Launcher requested again explicitly. New0.3.0-beta.1candidate metadata, read-only actual production installer CI and binary-format/version checks prepared; no public release yet. [Concrete distribution/signature/runtime blockers](launcher/CURRENT-RELEASE.md). Current26.2mod beta505450605 remains published and unchanged; historical launcher beta not reused. Keep26.3priority; no optional26.4.1expansion.

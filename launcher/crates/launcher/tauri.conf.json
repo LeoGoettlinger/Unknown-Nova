@@ -1,6 +1,6 @@
 {
   "productName": "Unknown Nova Launcher",
-  "version": "0.2.0-beta.1",
+  "version": "0.3.0-beta.1",
   "identifier": "net.unknownnova.launcher",
   "build": {
     "beforeBuildCommand": {

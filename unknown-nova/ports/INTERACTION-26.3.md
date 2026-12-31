@@ -21,3 +21,7 @@ Exact dependency declarations and selected vanilla instruction windows: [`migrat
 Local74source/provenance/GUI contracts and18CI-policy tests pass. Seven new source tests cover target/file isolation, semantic separation, mixed routes, passive observations, piercing, pose/accessor shape and fail-closed drift/path handling. Generated tree682Java paths; complete baseline plus the existing7declared helpers, zero exclusions. No runtime/network/mixin acceptance from source-string tests.
 
 Fresh full26.2regression and26.3build required. Render/hand-render-state/legacy seed-worldgen and remaining API errors still block support; do not label26.3 compatible until measured. GPU/game, startup/mixins, real accounts/proxies and global release gates remain separate.
+
+## Fresh measured result —056142d
+
+[`INTERACTION-26.3-RESULT.json`](../../migration/INTERACTION-26.3-RESULT.json):26.2run52981218430/job164040756207SUCCESS (full build, Atlas/security/storage,115JUnit/0skipped).26.3run52981218410/job164040581416FAIL**74errors**, down from113(**39fewer**). No ported interaction/vehicle/passive consumer appears in the error inventory; not isolated/mixin/runtime acceptance. Exact declaration and vanilla call windows now confirm LocalPlayer.itemUsed.26.3JUnit cannot execute until remaining main-source errors are fixed.

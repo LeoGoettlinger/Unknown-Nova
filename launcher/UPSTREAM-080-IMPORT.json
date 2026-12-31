@@ -69,8 +69,8 @@
   ],
   "conflicts": [],
   "manually_resolved": {
-    "Cargo.lock": "Merged upstream external package resolutions; native --locked acceptance pending.",
-    "Cargo.toml": "Retained Nova workspace and branding, added upstream opener/semver dependencies.",
+    "Cargo.lock": "Merged upstream external resolutions retained; only four workspace package versions synchronized to0.3.0-beta.1; fresh locked native acceptance required.",
+    "Cargo.toml": "Retained Nova workspace and branding, upstream opener/semver dependencies; current launcher candidate0.3.0-beta.1, not historical0.2.0 release.",
     "crates/launcher/Cargo.toml": "Retained Nova secure service entrypoint/dependencies, not donor LiquidBounce command registration.",
     "crates/launcher/capabilities/main.json": "Retained least-privilege local Nova permissions; no marketplace/login capability expansion.",
     "crates/launcher/tauri.conf.json": "Retained Nova identifier, hardened CSP and package signing policy.",

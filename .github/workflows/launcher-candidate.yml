@@ -1,0 +1,107 @@
+name: Current LiquidLauncher production package candidates (NOT A RELEASE)
+on:
+  push:
+    branches: ['arena/3456389a-unknown-nova']
+    paths: ['migration/LAUNCHER-RELEASE-REQUEST.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nova-current-launcher-candidate-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  ui:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Real donor UI, audit and candidate policy (not installation acceptance)
+        run: |
+          npm ci --prefix launcher/ui --ignore-scripts --no-audit --no-fund
+          npm audit --prefix launcher/ui --audit-level=moderate
+          npm test --prefix launcher/ui
+          npm run build --prefix launcher/ui
+          python3 -m unittest discover -s migration/tests -v
+          python3 -m unittest discover -s launcher/tools/tests -p test_candidate_package.py -v
+  packages:
+    needs: ui
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: linux-x86_64
+            bundles: deb,appimage
+            build_target: x86_64-unknown-linux-gnu
+          - os: windows-latest
+            target: windows-x86_64
+            bundles: nsis
+            build_target: x86_64-pc-windows-msvc
+          - os: macos-latest
+            target: macos-aarch64
+            bundles: dmg
+            build_target: aarch64-apple-darwin
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      NOVA_RELEASE_CHANNEL: preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.98.0'
+          targets: ${{ matrix.build_target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: launcher
+      - name: Linux production prerequisites
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev patchelf libdbus-1-dev libfuse2t64
+      - name: Exact frontend and native workspace regressions before packaging
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --prefix launcher/ui --ignore-scripts --no-audit --no-fund
+          npm run build --prefix launcher/ui
+          cd launcher
+          cargo test --workspace --locked
+      - name: Build actual production installers for internal inspection only
+        working-directory: launcher/crates/launcher
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ../../tools/ci-production.py node ../../ui/node_modules/@tauri-apps/cli/tauri.js build --ci --no-sign --target '${{ matrix.build_target }}' --bundles '${{ matrix.bundles }}' --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked
+      - name: Verify binary identity and architecture; stage uniquely named unsigned candidates
+        shell: bash
+        env:
+          CANDIDATE_TARGET: ${{ matrix.target }}
+          BUILD_TARGET: ${{ matrix.build_target }}
+        run: |
+          set -euo pipefail
+          directory="launcher/target/$BUILD_TARGET/release"
+          binary="$directory/unknown-nova-launcher"
+          if [ "$CANDIDATE_TARGET" = windows-x86_64 ]; then binary="$binary.exe"; fi
+          version=$(python3 -c 'import json;print(json.load(open("migration/LAUNCHER-RELEASE-REQUEST.json"))["version"])')
+          python3 launcher/tools/stage-preview.py --bundle "$directory/bundle" --target "$CANDIDATE_TARGET" --version "$version" --out "$RUNNER_TEMP/launcher-candidate"
+          python3 launcher/tools/check-candidate-package.py --binary "$binary" --target "$CANDIDATE_TARGET" --report "$RUNNER_TEMP/launcher-candidate/CANDIDATE-INFO.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-current-${{ matrix.target }}-UNSIGNED-NOT-A-RELEASE
+          path: ${{ runner.temp }}/launcher-candidate/*
+          if-no-files-found: error
+          retention-days: 7
+      - name: Publication boundary
+        shell: bash
+        run: echo 'Internal unsigned production package candidate only. Current Spectre managed distribution, install/game/restart and trusted signatures remain blockers. No publication credentials or security-policy bypass.' >> "$GITHUB_STEP_SUMMARY"

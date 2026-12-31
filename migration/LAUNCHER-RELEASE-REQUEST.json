@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "authorized": true,
+  "version": "0.3.0-beta.1",
+  "scope": "launcher-testing-prerelease-request",
+  "branch": "arena/3456389a-unknown-nova",
+  "publish_ready": false,
+  "candidate_only_until_accepted": true,
+  "preserve_original_liquidlauncher_ui": true,
+  "platforms": [
+    "linux-x86_64",
+    "windows-x86_64",
+    "macos-aarch64"
+  ],
+  "required_before_publication": [
+    "Fresh actual UI/native tests and production installer package checks",
+    "Current Spectre distribution descriptor, API and Fabric/Minecraft profiles with pinned hashes",
+    "Install/launch/restart acceptance using current client",
+    "Windows trusted signing plus package/Smart App Control checks without bypass",
+    "Explicitly scoped account/proxy/runtime limits and corresponding source/remote hashes"
+  ],
+  "signing_visibility": "GitHub windows-signing environment secret/variable metadata returned404; identity availability unknown, not proven absent. No secret values requested.",
+  "known_integration_blockers": [
+    "Published26.2mod beta has no unknown-nova-release.json expected by managed catalog",
+    "Historical distribution build tool imports removed unknown-nova/tools/verify-foundation.py; must migrate to current Spectre package boundary before using it"
+  ],
+  "existing_beta_unchanged": true
+}
