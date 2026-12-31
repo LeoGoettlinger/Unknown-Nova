@@ -38,11 +38,11 @@ public final class ProtectedChunkStore {
    private static final String DEFAULT_PORT_SUFFIX = ":25565";
    private static final int NAME_PART_LENGTH = 40;
    private static final long NOT_AN_INT = Long.MIN_VALUE;
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final ProtectedChunkStore INSTANCE = new ProtectedChunkStore();
    private final Map<String, ProtectedChunkStore.Bucket> buckets = new HashMap<>();
    private final Executor writer = Executors.newSingleThreadExecutor(task -> {
-      Thread thread = new Thread(task, "Spectre Player Bypass saves");
+      Thread thread = new Thread(task, "Unknown Nova Player Bypass saves");
       thread.setDaemon(true);
       return thread;
    });
@@ -158,7 +158,7 @@ public final class ProtectedChunkStore {
       } catch (InterruptedException var2) {
          Thread.currentThread().interrupt();
       } catch (TimeoutException | ExecutionException var3) {
-         LOGGER.warn("[Spectre] Player Bypass protected chunks may not all be saved", var3);
+         LOGGER.warn("[Unknown Nova] Player Bypass protected chunks may not all be saved", var3);
       }
    }
 
@@ -208,7 +208,7 @@ public final class ProtectedChunkStore {
          try {
             write(bucket, chunks);
          } catch (RuntimeException | IOException var4) {
-            LOGGER.warn("[Spectre] Failed to save Player Bypass protected chunks to {}", bucket.file, var4);
+            LOGGER.warn("[Unknown Nova] Failed to save Player Bypass protected chunks to {}", bucket.file, var4);
             bucket.writeFailed = true;
             this.writeFailed = true;
          }
@@ -301,7 +301,7 @@ public final class ProtectedChunkStore {
 
             json.close();
          } catch (RuntimeException | IOException var11) {
-            LOGGER.warn("[Spectre] Failed to load Player Bypass protected chunks from {}; preserving the file", bucket.file, var11);
+            LOGGER.warn("[Unknown Nova] Failed to load Player Bypass protected chunks from {}; preserving the file", bucket.file, var11);
             bucket.chunks.clear();
             bucket.readOnly = true;
             return;
@@ -309,7 +309,7 @@ public final class ProtectedChunkStore {
 
          if (version > 1) {
             LOGGER.warn(
-               "[Spectre] Player Bypass protected chunks file {} is version {}, newer than supported {}; skipping load", new Object[]{bucket.file, version, 1}
+               "[Unknown Nova] Player Bypass protected chunks file {} is version {}, newer than supported {}; skipping load", new Object[]{bucket.file, version, 1}
             );
             bucket.chunks.clear();
             bucket.readOnly = true;

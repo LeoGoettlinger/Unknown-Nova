@@ -13,7 +13,7 @@ final class AtmosphereAurora {
    private static final int COLUMNS = 64;
    private static final int ROWS = 6;
    private static final float[][] CURTAINS = new float[][]{{-40.0F, 22.0F, 78.0F, 18.0F}, {6.0F, 28.0F, 100.0F, 23.0F}, {54.0F, 20.0F, 70.0F, 16.0F}};
-   private final SkyMesh mesh = new SkyMesh("Spectre aurora", SkyMesh.GLOW, CURTAINS.length * 64 * 6);
+   private final SkyMesh mesh = new SkyMesh("Unknown Nova aurora", SkyMesh.GLOW, CURTAINS.length * 64 * 6);
    private final float[] x = new float[455];
    private final float[] y = new float[this.x.length];
    private final float[] z = new float[this.x.length];

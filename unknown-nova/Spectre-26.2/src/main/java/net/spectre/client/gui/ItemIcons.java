@@ -49,7 +49,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class ItemIcons {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final int SHEET_SIDE = 512;
    private static final int MIN_PX = 8;
    private static final int MAX_PX = 96;
@@ -297,11 +297,11 @@ public final class ItemIcons {
    private static void allocate(ItemIcons.Sheet sheet) {
       GpuDevice device = RenderSystem.getDevice();
       if (depth == null) {
-         depth = device.createTexture("Spectre HUD icon depth", GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_COPY_DST, GpuFormat.D32_FLOAT, 512, 512, 1, 1);
+         depth = device.createTexture("Unknown Nova HUD icon depth", GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_COPY_DST, GpuFormat.D32_FLOAT, 512, 512, 1, 1);
          depthView = device.createTextureView(depth);
       }
 
-      sheet.color = device.createTexture("Spectre HUD icons " + sheet.px, 15, GpuFormat.RGBA8_UNORM, 512, 512, 1, 1);
+      sheet.color = device.createTexture("Unknown Nova HUD icons " + sheet.px, 15, GpuFormat.RGBA8_UNORM, 512, 512, 1, 1);
       sheet.colorView = device.createTextureView(sheet.color);
       device.createCommandEncoder().clearColorAndDepthTextures(sheet.color, new org.joml.Vector4f(), depth, 0.0);
       if (sheet.color instanceof GlTexture gl) {
@@ -331,7 +331,7 @@ public final class ItemIcons {
          RenderSystem.outputColorTextureOverride = targetView;
          RenderSystem.outputDepthTextureOverride = targetDepthView;
          if (projection == null) {
-            projection = new ProjectionMatrixBuffer("Spectre icons");
+            projection = new ProjectionMatrixBuffer("Unknown Nova icons");
          }
 
          var iconProjection = new net.minecraft.client.renderer.Projection();
@@ -369,7 +369,7 @@ public final class ItemIcons {
                   readback.close();
                }
 
-               readback = device.createBuffer(() -> "Spectre icon readback", 9, whole);
+               readback = device.createBuffer(() -> "Unknown Nova icon readback", 9, whole);
             }
 
             if (straightened == null || straightened.capacity() < bytes) {

@@ -63,7 +63,7 @@ public final class ProxyChecker {
 
    private synchronized void pump() {
       if (this.group == null) {
-         this.group = new MultiThreadIoEventLoopGroup(2, new DefaultThreadFactory("Spectre proxy check", true), NioIoHandler.newFactory());
+         this.group = new MultiThreadIoEventLoopGroup(2, new DefaultThreadFactory("Unknown Nova proxy check", true), NioIoHandler.newFactory());
       }
 
       while (this.running < 32 && !this.queue.isEmpty()) {

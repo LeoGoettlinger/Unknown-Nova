@@ -34,7 +34,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class ThemeImages {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final ThemeImages INSTANCE = new ThemeImages();
    private static final int MAX_SIZE = 8192;
    private static final long RESCAN_MS = 2000L;
@@ -139,7 +139,7 @@ public final class ThemeImages {
                return name;
             }
          } catch (RuntimeException | IOException var4) {
-            LOGGER.warn("[Spectre] Failed to import header image {}", source, var4);
+            LOGGER.warn("[Unknown Nova] Failed to import header image {}", source, var4);
             return null;
          }
       } else {
@@ -152,7 +152,7 @@ public final class ThemeImages {
          try {
             Files.deleteIfExists(ThemeStore.backgroundsDir().resolve(fileName));
          } catch (RuntimeException | IOException var8) {
-            LOGGER.warn("[Spectre] Failed to delete header image {}", fileName, var8);
+            LOGGER.warn("[Unknown Nova] Failed to delete header image {}", fileName, var8);
             return false;
          }
 
@@ -221,11 +221,11 @@ public final class ThemeImages {
                   stack.close();
                }
             } catch (Throwable var11) {
-               LOGGER.warn("[Spectre] File dialog failed", var11);
+               LOGGER.warn("[Unknown Nova] File dialog failed", var11);
             } finally {
                this.dialogOpen = false;
             }
-         }, "Spectre theme file dialog");
+         }, "Unknown Nova theme file dialog");
          thread.setDaemon(true);
          thread.start();
       }
@@ -243,7 +243,7 @@ public final class ThemeImages {
          Files.createDirectories(dir);
          Util.getPlatform().openPath(dir);
       } catch (RuntimeException | IOException var2) {
-         LOGGER.warn("[Spectre] Failed to open backgrounds folder", var2);
+         LOGGER.warn("[Unknown Nova] Failed to open backgrounds folder", var2);
       }
    }
 
@@ -345,7 +345,7 @@ public final class ThemeImages {
          try {
             return decode(Files.readAllBytes(path), path.getFileName().toString(), false);
          } catch (RuntimeException | IOException var2) {
-            LOGGER.warn("[Spectre] Failed to load {}", path.getFileName(), var2);
+            LOGGER.warn("[Unknown Nova] Failed to load {}", path.getFileName(), var2);
             return null;
          }
       }
@@ -370,7 +370,7 @@ public final class ThemeImages {
                   IntBuffer channels = stack.mallocInt(1);
                   pixels = STBImage.stbi_load_from_memory(file, w, h, channels, 4);
                   if (pixels == null) {
-                     LOGGER.warn("[Spectre] Can't decode {}: {}", name, STBImage.stbi_failure_reason());
+                     LOGGER.warn("[Unknown Nova] Can't decode {}: {}", name, STBImage.stbi_failure_reason());
                      var19 = null;
                      break label179;
                   }
@@ -382,7 +382,7 @@ public final class ThemeImages {
                      break label180;
                   }
 
-                  LOGGER.warn("[Spectre] {} is larger than {}px", name, 8192);
+                  LOGGER.warn("[Unknown Nova] {} is larger than {}px", name, 8192);
                   var20 = null;
                } catch (Throwable var17) {
                   if (stack != null) {

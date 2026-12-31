@@ -14,7 +14,7 @@ public final class MediaScreen extends Screen {
     private int left,top,viewW,viewH;
     private boolean browserFocus,mouseHeld;
     private String message;
-    public MediaScreen(Screen parent){super(Component.literal("Spectre Media Player"));this.parent=parent;}
+    public MediaScreen(Screen parent){super(Component.literal("Unknown Nova Media Player"));this.parent=parent;}
     @Override protected void init(){
         left=12;top=78;viewW=Math.max(100,width-24);viewH=Math.max(80,height-top-24);
         address=addRenderableWidget(new EditBox(font,12,48,Math.max(80,width-84),20,Component.literal("YouTube or SoundCloud link")));

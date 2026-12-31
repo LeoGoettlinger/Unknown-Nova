@@ -45,7 +45,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class LyricsService implements AutoCloseable {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final String MOD_ID = "spectre";
    private static final URI LRCLIB = URI.create("https://lrclib.net/");
    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(8L);
@@ -92,7 +92,7 @@ public final class LyricsService implements AutoCloseable {
       Path cacheDir = defaultCacheDir();
       this.disk = cacheDir == null ? null : new LyricsDiskCache(cacheDir, 400, 6291456L);
       this.userAgent = defaultUserAgent();
-      this.worker = new ThreadPoolExecutor(1, 1, 30000L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>(), daemonThreads("Spectre-Lyrics"));
+      this.worker = new ThreadPoolExecutor(1, 1, 30000L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>(), daemonThreads("Unknown Nova-Lyrics"));
       this.worker.allowCoreThreadTimeOut(true);
    }
 
@@ -206,11 +206,11 @@ public final class LyricsService implements AutoCloseable {
          Thread.currentThread().interrupt();
          return;
       } catch (IOException var36) {
-         LOGGER.debug("[Spectre] Lyrics lookup for \"{}\" failed: {}", query.title(), var36.toString());
+         LOGGER.debug("[Unknown Nova] Lyrics lookup for \"{}\" failed: {}", query.title(), var36.toString());
          this.remember(key, stored != null ? Lyrics.of(stored.track()) : Lyrics.UNAVAILABLE, this.retryAt());
          return;
       } catch (RuntimeException var37) {
-         LOGGER.debug("[Spectre] Lyrics lookup for \"" + query.title() + "\" failed", var37);
+         LOGGER.debug("[Unknown Nova] Lyrics lookup for \"" + query.title() + "\" failed", var37);
          this.remember(key, Lyrics.UNAVAILABLE, this.retryAt());
          return;
       } finally {
@@ -361,7 +361,7 @@ public final class LyricsService implements AutoCloseable {
       } else if (this.closed) {
          throw new InterruptedException("lyrics service closed");
       } else {
-         ExecutorService executor = Executors.newCachedThreadPool(daemonThreads("Spectre-Lyrics-Http"));
+         ExecutorService executor = Executors.newCachedThreadPool(daemonThreads("Unknown Nova-Lyrics-Http"));
          client = HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).followRedirects(Redirect.NORMAL).executor(executor).build();
          this.httpExecutor = executor;
          this.http = client;
@@ -472,7 +472,7 @@ public final class LyricsService implements AutoCloseable {
          version = version.substring(0, build);
       }
 
-      return "Spectre Client/" + version;
+      return "Unknown Nova Client/" + version;
    }
 
    @Environment(EnvType.CLIENT)

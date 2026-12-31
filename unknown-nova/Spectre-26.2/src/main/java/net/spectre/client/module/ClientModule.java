@@ -21,7 +21,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public class ClientModule {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    public static final String SHOW_IN_HUD_SETTING = "Show in HUD";
    private final String id;
    private final String name;

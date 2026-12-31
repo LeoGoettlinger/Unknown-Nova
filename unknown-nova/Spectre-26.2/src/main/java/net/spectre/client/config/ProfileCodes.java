@@ -57,7 +57,7 @@ final class ProfileCodes {
    }
 
    static JsonObject decode(String text) throws ProfileException {
-      return decode(text, "SpectreProfile:", "No Spectre profile code on the clipboard");
+      return decode(text, "SpectreProfile:", "No Unknown Nova profile code on the clipboard");
    }
 
    static JsonObject decode(String text, String prefix, String missing) throws ProfileException {

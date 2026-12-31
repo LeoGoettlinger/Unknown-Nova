@@ -35,7 +35,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class SpotifyHudModule extends ClientModule {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final long POLL_INTERVAL_MS = 500L;
    private static final long WINDOW_POLL_MS = 1000L;
    private static final long REPOLL_AFTER_KEY_MS = 250L;
@@ -335,7 +335,7 @@ public final class SpotifyHudModule extends ClientModule {
       Poller() {
          this.lyricsService.setOnline(SpotifyHudModule.this.lyricsOnline.get());
          this.executor = new ScheduledThreadPoolExecutor(1, runnable -> {
-            Thread thread = new Thread(runnable, "Spectre-Spotify");
+            Thread thread = new Thread(runnable, "Unknown Nova-Spotify");
             thread.setDaemon(true);
             return thread;
          });
@@ -395,7 +395,7 @@ public final class SpotifyHudModule extends ClientModule {
                   SpotifyHudModule.this.publish(this, next, this.lyricsFor(next));
                }
             } catch (LinkageError | RuntimeException var4) {
-               SpotifyHudModule.LOGGER.debug("[Spectre] Spotify HUD poll failed", var4);
+               SpotifyHudModule.LOGGER.debug("[Unknown Nova] Spotify HUD poll failed", var4);
             }
          }
       }
@@ -408,7 +408,7 @@ public final class SpotifyHudModule extends ClientModule {
                try {
                   this.media = new MediaSession(null);
                } catch (LinkageError var3) {
-                  SpotifyHudModule.LOGGER.warn("[Spectre] Spotify HUD: media session unavailable ({})", var3.toString());
+                  SpotifyHudModule.LOGGER.warn("[Unknown Nova] Spotify HUD: media session unavailable ({})", var3.toString());
                   this.mediaFailed = true;
                   return null;
                }
@@ -445,7 +445,7 @@ public final class SpotifyHudModule extends ClientModule {
                   try {
                      this.art = AlbumArt.decode(snapshot.thumbnail(), 256);
                   } catch (RuntimeException | LinkageError var3) {
-                     SpotifyHudModule.LOGGER.debug("[Spectre] Spotify HUD: album art could not be decoded", var3);
+                     SpotifyHudModule.LOGGER.debug("[Unknown Nova] Spotify HUD: album art could not be decoded", var3);
                   }
                }
             }
@@ -480,7 +480,7 @@ public final class SpotifyHudModule extends ClientModule {
       }
 
       private void windowFailed(LinkageError failure) {
-         SpotifyHudModule.LOGGER.warn("[Spectre] Spotify HUD: Win32 access unavailable ({})", failure.toString());
+         SpotifyHudModule.LOGGER.warn("[Unknown Nova] Spotify HUD: Win32 access unavailable ({})", failure.toString());
          this.window = null;
          this.windowFailed = true;
       }
@@ -532,13 +532,13 @@ public final class SpotifyHudModule extends ClientModule {
                   return;
                }
 
-               SpotifyHudModule.LOGGER.debug("[Spectre] Spotify HUD: media session control failed ({}); sending the media key", this.media.lastError());
+               SpotifyHudModule.LOGGER.debug("[Unknown Nova] Spotify HUD: media session control failed ({}); sending the media key", this.media.lastError());
             }
 
             try {
                SpotifyWindow.tap(key);
             } catch (RuntimeException | LinkageError var3) {
-               SpotifyHudModule.LOGGER.debug("[Spectre] Spotify HUD media key failed", var3);
+               SpotifyHudModule.LOGGER.debug("[Unknown Nova] Spotify HUD media key failed", var3);
             }
          }
       }
@@ -549,7 +549,7 @@ public final class SpotifyHudModule extends ClientModule {
             if (!Objects.equals(error, this.lastError) || now - this.lastErrorLoggedAt >= 60000L) {
                this.lastError = error;
                this.lastErrorLoggedAt = now;
-               SpotifyHudModule.LOGGER.debug("[Spectre] Spotify HUD media session: {}", error);
+               SpotifyHudModule.LOGGER.debug("[Unknown Nova] Spotify HUD media session: {}", error);
             }
          }
       }

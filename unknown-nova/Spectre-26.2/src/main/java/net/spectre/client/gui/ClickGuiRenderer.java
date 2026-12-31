@@ -233,7 +233,7 @@ public final class ClickGuiRenderer {
       bg.addRect(workspaceX, workspaceY, workspaceX + workspaceW, workspaceY + workspaceH, studioColor(0x4C3B2C, open), 18, 0, 1);
       bg.addLine(workspaceX + 1, workspaceY + 76, workspaceX + workspaceW - 1, workspaceY + 76, studioColor(0x4C3B2C, open), 1);
       bg.addLine(workspaceX + 1, workspaceY + workspaceH - 38, workspaceX + workspaceW - 1, workspaceY + workspaceH - 38, studioColor(0x4C3B2C, open), 1);
-      studioText(bg, workspaceX + 26, workspaceY + workspaceH - 25, "SPECTRE   /   YOUR WORKSPACE", 0xAA9987);
+      studioText(bg, workspaceX + 26, workspaceY + workspaceH - 25, "NOVA   /   YOUR WORKSPACE", 0xAA9987);
       String count = ModuleRegistry.all().stream().filter(ClientModule::isEnabled).count() + " modules active";
       studioText(bg, workspaceX + workspaceW - 180, workspaceY + workspaceH - 25, count, 0xAA9987);
       ImGui.setNextWindowPos(workspaceX + 12, workspaceY + 12, 1);
@@ -245,7 +245,7 @@ public final class ClickGuiRenderer {
       float x = ImGui.getWindowPosX(), y = ImGui.getWindowPosY();
       dl.addCircleFilled(x + 24, y + 25, 16, studioColor(0xCBDC56, 0.12F), 32);
       drawCategoryIcon(dl, ModuleCategory.CLIENT, x + 24, y + 25, 8, GuiPalette.accent());
-      studioText(dl, x + 50, y + 9, "SPECTRE", 0x7ACDF4);
+      studioText(dl, x + 50, y + 9, "NOVA", 0x7ACDF4);
       studioText(dl, x + 50, y + 29, "MODULE CONTROL", 0xAA9987);
       float navW = Math.min(96, (workspaceW - 250) / 5);
       float navX = workspaceW - 24 - navW * 5 - 34;
@@ -1826,7 +1826,7 @@ public final class ClickGuiRenderer {
       if (FileDialogs.busy()) {
          this.setConfigMessage("A file window is already open", true);
       } else {
-         FileDialogs.openProfile("Import an Spectre profile", this::importProfile);
+         FileDialogs.openProfile("Import an Unknown Nova profile", this::importProfile);
       }
    }
 
@@ -2399,7 +2399,7 @@ public final class ClickGuiRenderer {
       ImGui.setCursorPos(pad + buttonW + gap, y);
       if (SpectreWidgets.chipButton("##pastetheme", "Paste theme", buttonW, h, false)) {
          boolean applied = theme.importString(Minecraft.getInstance().keyboardHandler.getClipboard());
-         this.showThemeMessage(applied ? "Theme applied from the clipboard" : "The clipboard doesn't contain an Spectre theme", !applied);
+         this.showThemeMessage(applied ? "Theme applied from the clipboard" : "The clipboard doesn't contain an Unknown Nova theme", !applied);
       }
 
       ImGui.setCursorPos(pad + (buttonW + gap) * 2.0F, y);
@@ -2996,7 +2996,7 @@ public final class ClickGuiRenderer {
       ImGui.setCursorPos(pad + buttonW + gap, y);
       if (SpectreWidgets.chipButton("##pastehudtheme", "Paste theme", buttonW, h, false)) {
          boolean applied = theme.importString(Minecraft.getInstance().keyboardHandler.getClipboard());
-         this.showHudMessage(applied ? "HUD theme applied from the clipboard" : "The clipboard doesn't contain an Spectre HUD theme", !applied);
+         this.showHudMessage(applied ? "HUD theme applied from the clipboard" : "The clipboard doesn't contain an Unknown Nova HUD theme", !applied);
       }
 
       ImGui.setCursorPos(pad + (buttonW + gap) * 2.0F, y);

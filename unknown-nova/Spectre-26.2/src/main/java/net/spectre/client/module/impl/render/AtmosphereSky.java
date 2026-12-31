@@ -24,10 +24,10 @@ final class AtmosphereSky {
    private static final int DAY_HORIZON = 11850996;
    private static final int DAY_GLOW = 16774362;
    private static final int BLUE_HOUR_ZENITH = 1319497;
-   private final SkyMesh dome = new SkyMesh("Spectre sky dome", SkyMesh.PAINT, (RINGS.length - 1) * 48);
-   private final SkyMesh endDome = new SkyMesh("Spectre end sky", SkyMesh.PAINT, (RINGS.length - 1) * 48);
-   private final SkyMesh halo = new SkyMesh("Spectre sun and moon glow", SkyMesh.GLOW, 256);
-   private final SkyMesh meteorMesh = new SkyMesh("Spectre shooting stars", SkyMesh.GLOW, 12);
+   private final SkyMesh dome = new SkyMesh("Unknown Nova sky dome", SkyMesh.PAINT, (RINGS.length - 1) * 48);
+   private final SkyMesh endDome = new SkyMesh("Unknown Nova end sky", SkyMesh.PAINT, (RINGS.length - 1) * 48);
+   private final SkyMesh halo = new SkyMesh("Unknown Nova sun and moon glow", SkyMesh.GLOW, 256);
+   private final SkyMesh meteorMesh = new SkyMesh("Unknown Nova shooting stars", SkyMesh.GLOW, 12);
    private final RandomSource random = RandomSource.create();
    private int zenith;
    private int horizon;

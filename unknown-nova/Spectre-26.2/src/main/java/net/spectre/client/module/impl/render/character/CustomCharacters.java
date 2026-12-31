@@ -28,7 +28,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 final class CustomCharacters {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final long MAX_FILE = 268435456L;
    private static final int MAX_TEXTURE = 8192;
 
@@ -70,7 +70,7 @@ final class CustomCharacters {
             ids.add(id);
             out.add(new BakedDesign(id, name, () -> open(filex, id)));
          } catch (IOException var9) {
-            LOGGER.warn("[Spectre] Skipping custom character {}: {}", filex, var9.toString());
+            LOGGER.warn("[Unknown Nova] Skipping custom character {}: {}", filex, var9.toString());
          }
       }
 
@@ -106,7 +106,7 @@ final class CustomCharacters {
          CharacterModule.baking(name);
          long start = System.nanoTime();
          CharacterBake.Result result = CharacterBake.bake(Files.readAllBytes(file), new CharacterBake.Options(), CustomCharacters::decode);
-         LOGGER.info("[Spectre] Baked custom character {} in {} ms, moving {}", new Object[]{name, (System.nanoTime() - start) / 1000000L, result.limbs()});
+         LOGGER.info("[Unknown Nova] Baked custom character {} in {} ms, moving {}", new Object[]{name, (System.nanoTime() - start) / 1000000L, result.limbs()});
          if (result.limbs().size() < 3) {
             CharacterModule.notice(name, result.limbs());
          }

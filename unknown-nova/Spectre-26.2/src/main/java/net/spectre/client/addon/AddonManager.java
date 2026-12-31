@@ -16,7 +16,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class AddonManager {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    public static final String ENTRYPOINT = "spectre";
    private static final String CLIENT_PACKAGE = "net.spectre.client";
    private static List<SpectreAddon> addons;
@@ -34,7 +34,7 @@ public final class AddonManager {
       if (addons == null) {
          if (!net.spectre.client.security.PrivacyPolicy.allowAddons()) {
             addons = List.of();
-            LOGGER.info("[Nova] Spectre addon entrypoints are off; explicit -Dunknownnova.allowAddons=true opts in to trusted addon code (not a sandbox)");
+            LOGGER.info("[Nova] Installed addons disabled by -Dunknownnova.disableAddons=true (not a sandbox)");
             return;
          }
          List<SpectreAddon> loaded = create();
@@ -50,7 +50,7 @@ public final class AddonManager {
 
          for (SpectreAddon addon : loaded) {
             LOGGER.info(
-               "[Spectre] Loaded addon {} v{} by {}",
+               "[Unknown Nova] Loaded addon {} v{} by {}",
                new Object[]{addon.name(), addon.version(), addon.authors().isEmpty() ? "unknown" : String.join(", ", addon.authors())}
             );
          }
@@ -82,7 +82,7 @@ public final class AddonManager {
       try {
          containers = FabricLoader.getInstance().getEntrypointContainers("spectre", SpectreAddon.class);
       } catch (LinkageError | RuntimeException var8) {
-         LOGGER.error("[Spectre] Could not list addons; starting without them", var8);
+         LOGGER.error("[Unknown Nova] Could not list addons; starting without them", var8);
          return created;
       }
 
@@ -95,14 +95,14 @@ public final class AddonManager {
             addon = (SpectreAddon)container.getEntrypoint();
             pkg = addon.getPackage();
          } catch (LinkageError | RuntimeException var9) {
-            LOGGER.error("[Spectre] Addon {} ({}) could not be created and is skipped", new Object[]{metadata.getName(), metadata.getId(), var9});
+            LOGGER.error("[Unknown Nova] Addon {} ({}) could not be created and is skipped", new Object[]{metadata.getName(), metadata.getId(), var9});
             continue;
          }
 
          addon.bind(metadata);
          String problem = packageProblem(addon, pkg, created);
          if (problem != null) {
-            LOGGER.error("[Spectre] Addon {} is skipped: {}", addon.name(), problem);
+            LOGGER.error("[Unknown Nova] Addon {} is skipped: {}", addon.name(), problem);
          } else {
             addon.packageName = pkg;
             created.add(addon);
@@ -115,7 +115,7 @@ public final class AddonManager {
    private static String packageProblem(SpectreAddon addon, String pkg, List<SpectreAddon> created) {
       if (pkg != null && addon.getClass().getName().startsWith(pkg + ".")) {
          if (overlap(pkg, "net.spectre.client")) {
-            return "its package " + pkg + " overlaps Spectre' own (net.spectre.client)";
+            return "its package " + pkg + " overlaps Unknown Nova' own (net.spectre.client)";
          } else {
             for (SpectreAddon other : created) {
                if (overlap(pkg, other.packageName)) {
@@ -145,7 +145,7 @@ public final class AddonManager {
          action.accept(addon);
          return true;
       } catch (LinkageError | RuntimeException var4) {
-         LOGGER.error("[Spectre] Addon {} failed to {} and is skipped{}", new Object[]{addon.name(), step, reportHint(addon), var4});
+         LOGGER.error("[Unknown Nova] Addon {} failed to {} and is skipped{}", new Object[]{addon.name(), step, reportHint(addon), var4});
          return false;
       }
    }

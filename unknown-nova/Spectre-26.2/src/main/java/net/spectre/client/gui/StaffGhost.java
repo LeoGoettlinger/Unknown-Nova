@@ -25,7 +25,7 @@ public final class StaffGhost {
    private static final float NOTE_IN = 0.5F;
    private static final float NOTE_STAY = 2.5F;
    private static final float NOTE_OUT = 1.0F;
-   private static final Component NOTE = Component.literal("Goodluck Spectre User, Be Careful");
+   private static final Component NOTE = Component.literal("Goodluck Unknown Nova User, Be Careful");
    private static final int NOTE_COLOR = 16777045;
    private static final float DISTANCE = 1.49F;
    private static final float LIFT = 0.24F;

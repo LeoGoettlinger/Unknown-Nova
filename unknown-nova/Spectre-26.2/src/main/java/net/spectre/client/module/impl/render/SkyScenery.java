@@ -7,11 +7,11 @@ import org.joml.Vector3f;
 
 /** Bounded decorative sky geometry. It never creates entities, chunks or server traffic. */
 final class SkyScenery {
-    private final SkyMesh objects=new SkyMesh("Spectre sky visitors",SkyMesh.PAINT,256);
-    private final SkyMesh moon=new SkyMesh("Spectre ghost moon",SkyMesh.PAINT,256);
-    private final SkyMesh moonGlow=new SkyMesh("Spectre ghost moon glow",SkyMesh.GLOW,512);
-    private final SkyMesh sun=new SkyMesh("Spectre spectral sun",SkyMesh.PAINT,256);
-    private final SkyMesh corona=new SkyMesh("Spectre solar corona",SkyMesh.GLOW,768);
+    private final SkyMesh objects=new SkyMesh("Unknown Nova sky visitors",SkyMesh.PAINT,256);
+    private final SkyMesh moon=new SkyMesh("Unknown Nova ghost moon",SkyMesh.PAINT,256);
+    private final SkyMesh moonGlow=new SkyMesh("Unknown Nova ghost moon glow",SkyMesh.GLOW,512);
+    private final SkyMesh sun=new SkyMesh("Unknown Nova spectral sun",SkyMesh.PAINT,256);
+    private final SkyMesh corona=new SkyMesh("Unknown Nova solar corona",SkyMesh.GLOW,768);
     private int sunTint;
     private int moonTint;
     void render(PoseStack pose,long now,float visibility,int tint,boolean satellites,boolean ufos,int density){

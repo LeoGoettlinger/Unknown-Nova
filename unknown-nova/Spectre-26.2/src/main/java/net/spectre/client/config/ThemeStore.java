@@ -26,20 +26,20 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class ThemeStore {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final ThemeStore INSTANCE = new ThemeStore();
    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
    private static final int CONFIG_VERSION = 2;
    private static final String THEME_KEY = "spectreTheme";
    public static final List<ThemeStore.Preset> PRESETS = List.of(
-      new ThemeStore.Preset("Default", 0xFF56DCCB, 0xFF182230, 0xFF101823),
+      new ThemeStore.Preset("Default", 0xFFA478F2, 0xFF182230, 0xFF101823),
       new ThemeStore.Preset("Midnight", -7643914, -15001050, -15461603),
       new ThemeStore.Preset("Rose", -770210, -14410720, -15002344),
       new ThemeStore.Preset("Mint", -15681151, -15064288, -15459560),
       new ThemeStore.Preset("Amber", -680437, -14409445, -15001324),
       new ThemeStore.Preset("Mono", -1710101, -14671840, -15263977)
    );
-   public final ColorSetting accent = new ColorSetting("Accent", 0xFF56DCCB);
+   public final ColorSetting accent = new ColorSetting("Accent", 0xFFA478F2);
    public final NumberSetting rounding = new NumberSetting("Corner radius", 10.0F, 0.0F, 16.0F).step(1.0F);
    public final NumberSetting backgroundDim = new NumberSetting("Background dim", 0.25F, 0.0F, 0.8F).step(0.05F);
    public final BooleanSetting menuBlur = new BooleanSetting("Menu blur", true);
@@ -189,10 +189,10 @@ public final class ThemeStore {
                   }
 
                   this.readOnly = true;
-                  LOGGER.warn("[Spectre] Theme version {} is newer than supported {}; skipping load", version, 2);
+                  LOGGER.warn("[Unknown Nova] Theme version {} is newer than supported {}; skipping load", version, 2);
                }
             } catch (RuntimeException | IOException var7) {
-               LOGGER.warn("[Spectre] Failed to load theme; preserving the file", var7);
+               LOGGER.warn("[Unknown Nova] Failed to load theme; preserving the file", var7);
                this.readOnly = true;
             }
          }
@@ -220,7 +220,7 @@ public final class ThemeStore {
                Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING);
             }
          } catch (IOException var10) {
-            LOGGER.warn("[Spectre] Failed to save theme", var10);
+            LOGGER.warn("[Unknown Nova] Failed to save theme", var10);
          }
       }
    }

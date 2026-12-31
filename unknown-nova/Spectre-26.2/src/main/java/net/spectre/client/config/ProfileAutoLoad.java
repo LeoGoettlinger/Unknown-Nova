@@ -21,7 +21,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class ProfileAutoLoad {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final Object OWNER = new Object();
    private static final long TOAST_WAIT_NANOS = 15000000000L;
    private static WeakReference<Connection> handled = new WeakReference<>(null);
@@ -52,7 +52,7 @@ public final class ProfileAutoLoad {
                handled = new WeakReference<>(connection);
                List<String> loaded = ConfigProfiles.getInstance().loadForServer(server.ip);
                if (!loaded.isEmpty()) {
-                  LOGGER.info("[Spectre] Joined {} - loaded profile {}", server.ip, String.join(", ", loaded));
+                  LOGGER.info("[Unknown Nova] Joined {} - loaded profile {}", server.ip, String.join(", ", loaded));
                   pendingTitle = loaded.size() == 1 ? "Profile loaded" : "Profiles loaded";
                   pendingMessage = String.join(", ", loaded);
                   pendingSince = System.nanoTime();

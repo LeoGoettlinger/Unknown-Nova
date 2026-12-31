@@ -47,7 +47,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class SpectreClientMod implements ClientModInitializer {
-   public static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   public static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    public static final Identifier SPAWNER_NOTIFY_SOUND_ID = Identifier.fromNamespaceAndPath("spectre", "spawner_notify");
    public static final SoundEvent SPAWNER_NOTIFY_SOUND = SoundEvent.createVariableRangeEvent(SPAWNER_NOTIFY_SOUND_ID);
    public static final Category KEY_CATEGORY = Category.register(Identifier.fromNamespaceAndPath("spectre", "controls"));
@@ -67,7 +67,7 @@ public final class SpectreClientMod implements ClientModInitializer {
       try { net.spectre.client.security.LocalFiles.directory(net.spectre.client.security.NovaPaths.config()); }
       catch (java.io.IOException error) { throw new java.io.UncheckedIOException("Nova storage is not safe to initialize", error); }
       net.spectre.client.media.MediaPlayer.register();
-      LOGGER.info("[Spectre] Initialising");
+      LOGGER.info("[Unknown Nova] Initialising");
       net.spectre.client.map.AtlasResources.install();
       net.spectre.client.builder.SchematicPreview.INSTANCE.install();
       ClientTickEvents.END_CLIENT_TICK.register(net.spectre.client.builder.CreativeBuilder.INSTANCE::tick);

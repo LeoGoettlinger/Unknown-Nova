@@ -12,7 +12,7 @@ import net.minecraft.client.Minecraft;
 /** First builder milestone: imports, preview, placement and persistent material plans. */
 public final class BuilderPanel {
     private static boolean openRequested, initialized;
-    private static final ExecutorService IO=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"Spectre schematic loader");t.setDaemon(true);return t;});
+    private static final ExecutorService IO=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"Unknown Nova schematic loader");t.setDaemon(true);return t;});
     private record Loaded(Path file,String hash,Schematic schematic,List<Schematic.Block> blocks,Map<String,Long> counts) { }
     private static List<Path> files=List.of();
     private static CompletableFuture<Loaded> pending;

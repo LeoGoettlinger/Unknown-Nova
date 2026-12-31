@@ -59,7 +59,7 @@ class SpectreMigrationContracts(unittest.TestCase):
             self.assertFalse((ROOT / 'unknown-nova' / rejected).exists())
         self.assertIn("include 'Spectre-26.2'", (ROOT / 'unknown-nova/settings.gradle').read_text())
 
-    def test_spectre_gui_layout_is_preserved_with_only_storage_paths_and_privacy_notices(self):
+    def test_spectre_gui_layout_is_preserved_with_only_paths_notices_and_brand_literals(self):
         count = 0
         with zipfile.ZipFile(ROOT / 'Spectre-main.zip') as archive:
             for name in archive.namelist():
@@ -75,6 +75,13 @@ class SpectreMigrationContracts(unittest.TestCase):
                 if name.endswith('/ConnectionsPanel.java'):
                     expected = expected.replace('this.message(added == 0 ? "Not added: already saved, or not host:port" : null, added == 0);', 'this.message(added == 0 ? "Not added: already saved, or not host:port" : net.spectre.client.security.PrivacyPolicy.PROXY_NOTICE, added == 0);')
                     expected = expected.replace('         this.statusRight(this.proxyMessage, this.proxyError, lx, fx + fw, y, a);\n      }', '         this.statusRight(this.proxyMessage, this.proxyError, lx, fx + fw, y, a);\n      } else {\n         this.statusRight(net.spectre.client.security.PrivacyPolicy.PROXY_NOTICE, false, lx, fx + fw, y, a);\n      }')
+                expected = expected.replace('net.spectre.client.security.PrivacyPolicy.PROXY_NOTICE', 'Proxies.get().storageStatus()')
+                brand = json.loads((ROOT/'migration/NOVA-BRANDING.json').read_text())
+                expected = re.sub(r'"(?:[^"\\]|\\.)*"', lambda m: brand['literal_replacements'].get(m[0],m[0]), expected)
+                for before,after in brand['resource_replacements'].items():
+                    expected = expected.replace(before,after)
+                for before,after in brand['color_replacements'].get(name.rsplit('/',1)[1],{}).items():
+                    expected = expected.replace(before,after)
                 self.assertEqual(installed.read_bytes(), expected.encode(), name)
                 count += 1
         self.assertGreater(count, 70)

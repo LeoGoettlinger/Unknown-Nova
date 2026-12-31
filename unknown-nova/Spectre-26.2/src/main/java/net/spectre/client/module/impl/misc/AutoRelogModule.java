@@ -21,7 +21,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class AutoRelogModule extends ClientModule {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final int REARM_HEIGHT = 4;
    private static final int REARM_TICKS = 40;
    private final NumberSetting yLevel = this.addSetting("y-level", new NumberSetting("Y Level", 0.0F, -60.0F, 16.0F).step(1.0F));
@@ -96,7 +96,7 @@ public final class AutoRelogModule extends ClientModule {
    private void relog(Minecraft mc, double y) {
       ServerData server = mc.isLocalServer() ? null : mc.getCurrentServer();
       if (server != null && !server.isRealm()) {
-         LOGGER.info("[Spectre] Auto Relog: reached Y {}, relogging", (int)Math.floor(y));
+         LOGGER.info("[Unknown Nova] Auto Relog: reached Y {}, relogging", (int)Math.floor(y));
          this.rejoin = server;
          this.disconnected = false;
          this.rejoinTicks = Math.round(this.delay.get() * 20.0F);

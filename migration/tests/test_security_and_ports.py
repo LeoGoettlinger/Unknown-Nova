@@ -22,12 +22,12 @@ class SecurityAndPortContracts(unittest.TestCase):
             self.assertIn('LocalFiles.write(',save)
             for secret in ['token','password','username']:
                 self.assertNotIn('addProperty("'+secret+'"',save)
-            self.assertIn('version != CONFIG_VERSION',code)
-            self.assertIn('CONFIG_VERSION = 2',code)
+            self.assertIn('version < 1 || version > CONFIG_VERSION',code)
+            self.assertIn('CONFIG_VERSION = 3',code)
             self.assertIn('LocalFiles.read(',code)
             self.assertNotIn('setAside(',code)  # Do not rename/erase a user's legacy credential file.
         self.assertIn('PrivacyPolicy.persistAccount(type.name()', (JAVA/'account/Accounts.java').read_text())
-        self.assertIn('!entry.has("username") && !entry.has("password")', (JAVA/'proxy/Proxies.java').read_text())
+        self.assertIn('proxy.password = string(json, "password")', (JAVA/'proxy/Proxies.java').read_text())
 
     def test_old_spectre_writable_roots_are_not_used_or_auto_imported(self):
         for path in JAVA.rglob('*.java'):
@@ -35,10 +35,10 @@ class SecurityAndPortContracts(unittest.TestCase):
             self.assertNotRegex(code,r'getConfigDir\(\)\.resolve\("spectre(?:/|"\))',str(path))
             self.assertNotIn('getGameDir().resolve("spectre/',code,str(path))
         self.assertIn('"unknown-nova"',(JAVA/'security/NovaPaths.java').read_text())
-        self.assertIn('PrivacyPolicy.PROXY_NOTICE',(JAVA/'gui/mainmenu/ConnectionsPanel.java').read_text())
+        self.assertIn('Proxies.get().storageStatus()',(JAVA/'gui/mainmenu/ConnectionsPanel.java').read_text())
         self.assertIn('PrivacyPolicy.ACCOUNT_NOTICE',(JAVA/'account/Accounts.java').read_text())
 
-    def test_sensitive_optional_services_are_opt_in_before_their_initializers(self):
+    def test_optional_services_honor_explicit_disable_before_initializing(self):
         addon=(JAVA/'addon/AddonManager.java').read_text()
         self.assertLess(addon.index('PrivacyPolicy.allowAddons()'),addon.index('List<SpectreAddon> loaded = create()'))
         browser=(JAVA/'media/MediaRuntime.java').read_text()
@@ -73,7 +73,7 @@ class SecurityAndPortContracts(unittest.TestCase):
                 self.assertEqual(hashlib.sha256((base/name).read_bytes()).hexdigest(),digest)
             impl=(base/'src/main/java/net/dimaskama/mcef/impl/MCEFApiImpl.java').read_text()
             self.assertNotIn('--disable-web-security',impl)
-            self.assertIn('Boolean.getBoolean("unknownnova.allowBrowser")',impl)
+            self.assertIn('Boolean.getBoolean("unknownnova.disableBrowser")',impl)
             self.assertIn('resolve("unknown-nova")',(base/'src/main/java/net/dimaskama/mcef/impl/MCEFModern.java').read_text())
         baseline=(ROOT/'unknown-nova/Spectre-26.2/build.gradle').read_text()
         self.assertIn("include(project(':MCEF-26.2'))",baseline)
@@ -130,7 +130,9 @@ class SecurityAndPortContracts(unittest.TestCase):
             actual={p.relative_to(directory):p.read_bytes() for p in directory.rglob('*.java')}
             self.assertEqual(set(actual),set(before));self.assertEqual(count,len(before))
             for name,original in before.items():
-                expected=module.transform(original.decode(),config['replacements']).encode()
+                overlay=ROOT/'unknown-nova/ports/shared/src/main/java'/name
+                origin=overlay.read_bytes() if overlay.is_file() else original
+                expected=module.transform(origin.decode(),config['replacements']).encode()
                 self.assertEqual(actual[name],expected,name)
             self.assertIn(b'com.mojang.renderpearl.api.textures.GpuTexture',actual[Path('net/spectre/client/gui/ItemIcons.java')])
             self.assertIn(Path('net/spectre/client/imgui/ImGuiManager.java'),actual)

@@ -69,7 +69,7 @@ public final class EventBus {
             } catch (RuntimeException var11) {
                long count = ++this.failedTasks;
                if (count <= 4L || count % 256L == 0L) {
-                  System.err.println("[SpectreEventBus] Async task failed (#" + count + ")");
+                  System.err.println("[Unknown NovaEventBus] Async task failed (#" + count + ")");
                   var11.printStackTrace();
                }
             }

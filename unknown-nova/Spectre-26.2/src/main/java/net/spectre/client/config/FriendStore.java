@@ -26,7 +26,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class FriendStore {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final FriendStore INSTANCE = new FriendStore();
    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
    private static final int CONFIG_VERSION = 1;
@@ -105,7 +105,7 @@ public final class FriendStore {
                   int version = root.has("version") ? root.get("version").getAsInt() : 0;
                   if (version > 1) {
                      this.readOnly = true;
-                     LOGGER.warn("[Spectre] Friend list version {} is newer than supported {}; skipping load", version, 1);
+                     LOGGER.warn("[Unknown Nova] Friend list version {} is newer than supported {}; skipping load", version, 1);
                      return;
                   }
 
@@ -123,7 +123,7 @@ public final class FriendStore {
                   }
                }
             } catch (RuntimeException | IOException var10) {
-               LOGGER.warn("[Spectre] Failed to load friend list; preserving the file", var10);
+               LOGGER.warn("[Unknown Nova] Failed to load friend list; preserving the file", var10);
                this.friends.clear();
                this.readOnly = true;
             }
@@ -158,7 +158,7 @@ public final class FriendStore {
                Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING);
             }
          } catch (IOException var11) {
-            LOGGER.warn("[Spectre] Failed to save friend list", var11);
+            LOGGER.warn("[Unknown Nova] Failed to save friend list", var11);
          }
       }
    }

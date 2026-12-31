@@ -29,7 +29,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 final class MotionBlurPass {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final RenderPipeline PIPELINE = RenderPipeline.builder()
       .withLocation(Identifier.fromNamespaceAndPath("spectre", "pipeline/motion_blur"))
       .withVertexShader("core/screenquad")
@@ -41,8 +41,8 @@ final class MotionBlurPass {
       .withDepthStencilState(java.util.Optional.empty())
       .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
       .build();
-   private static final Supplier<String> PASS_LABEL = () -> "Spectre motion blur";
-   private static final Supplier<String> CONFIG_LABEL = () -> "Spectre motion blur config";
+   private static final Supplier<String> PASS_LABEL = () -> "Unknown Nova motion blur";
+   private static final Supplier<String> CONFIG_LABEL = () -> "Unknown Nova motion blur config";
    private static final int CONFIG_SIZE = 16;
    private static final long STALE_NANOS = 1000000000L;
    private static final float MIN_RETENTION = 0.003921569F;
@@ -132,7 +132,7 @@ final class MotionBlurPass {
    }
 
    private static void allocate(int width, int height) {
-      history = new TextureTarget("Spectre motion blur history", width, height, false, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM);
+      history = new TextureTarget("Unknown Nova motion blur history", width, height, false, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM);
       config = RenderSystem.getDevice().createBuffer(CONFIG_LABEL, 136, 16L);
       configSlice = config.slice();
       configData = BufferUtils.createByteBuffer(16);

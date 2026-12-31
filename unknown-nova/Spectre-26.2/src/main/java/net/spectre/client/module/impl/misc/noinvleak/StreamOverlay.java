@@ -33,7 +33,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class StreamOverlay {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final int SLOTS = 41;
    private static final int CURSOR = 41;
    private static final int ENTRIES = 42;
@@ -229,7 +229,7 @@ public final class StreamOverlay {
          } catch (LinkageError | RuntimeException var11) {
             failed = true;
             fakeMask = 0L;
-            LOGGER.warn("[Spectre] No Inv Leak: stream-only overlay unavailable ({}); items stay hidden", var11.toString());
+            LOGGER.warn("[Unknown Nova] No Inv Leak: stream-only overlay unavailable ({}); items stay hidden", var11.toString());
             net.spectre.client.util.RenderBridge.clearIcons();
             release();
          }
@@ -437,9 +437,9 @@ public final class StreamOverlay {
    private static void allocate(int px) {
       int side = 7 * px;
       GpuDevice device = RenderSystem.getDevice();
-      scratch = device.createTexture("Spectre overlay icons", 15, GpuFormat.RGBA8_UNORM, side, side, 1, 1);
+      scratch = device.createTexture("Unknown Nova overlay icons", 15, GpuFormat.RGBA8_UNORM, side, side, 1, 1);
       scratchView = device.createTextureView(scratch);
-      scratchDepth = device.createTexture("Spectre overlay icon depth", 8, GpuFormat.D32_FLOAT, side, side, 1, 1);
+      scratchDepth = device.createTexture("Unknown Nova overlay icon depth", 8, GpuFormat.D32_FLOAT, side, side, 1, 1);
       scratchDepthView = device.createTextureView(scratchDepth);
       device.createCommandEncoder().clearColorAndDepthTextures(scratch, new org.joml.Vector4f(), scratchDepth, 0.0);
       iconPx = px;
@@ -476,7 +476,7 @@ public final class StreamOverlay {
                readback.close();
             }
 
-            readback = device.createBuffer(() -> "Spectre overlay readback", 9, needed);
+            readback = device.createBuffer(() -> "Unknown Nova overlay readback", 9, needed);
          }
 
          CommandEncoder encoder = device.createCommandEncoder();
@@ -524,7 +524,7 @@ public final class StreamOverlay {
                asyncBuffer.close();
             }
 
-            asyncBuffer = device.createBuffer(() -> "Spectre overlay background", 9, frameBytes);
+            asyncBuffer = device.createBuffer(() -> "Unknown Nova overlay background", 9, frameBytes);
          }
 
          CommandEncoder encoder = device.createCommandEncoder();

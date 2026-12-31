@@ -4,9 +4,9 @@ import imgui.ImDrawList;
 
 /** Shared Spectre artwork and colors for startup, menus and the gameplay HUD. */
 public final class SpectreBrand {
-    public static final String LOGO_RESOURCE = "/assets/spectre/textures/gui/logo.png";
+    public static final String LOGO_RESOURCE = "/assets/unknownnova/logo.png";
     public static final String BACKDROP_RESOURCE = "/assets/spectre/textures/gui/spectre_backdrop.png";
-    public static final int ACCENT = 0xff72e6ef;
+    public static final int ACCENT = 0xffa478f2;
     public static final int TEXT = 0xffeaf8ff;
     public static final int MUTED = 0xff93afc4;
     private SpectreBrand() {}

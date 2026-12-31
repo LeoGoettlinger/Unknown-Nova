@@ -23,11 +23,11 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 final class CharacterCache {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final int KEEP = 4;
    private static final ForkJoinPool POOL = new ForkJoinPool(Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() - 2)), pool -> {
       ForkJoinWorkerThread thread = ForkJoinPool.defaultForkJoinWorkerThreadFactory.newThread(pool);
-      thread.setName("Spectre Character Builder " + thread.getPoolIndex());
+      thread.setName("Unknown Nova Character Builder " + thread.getPoolIndex());
       thread.setDaemon(true);
       thread.setPriority(4);
       return thread;
@@ -95,13 +95,13 @@ final class CharacterCache {
       try {
          CharacterModel model = CharacterBuilder.build(entry.design, entry.detail);
          LOGGER.info(
-            "[Spectre] 3D Character '{}' ({}) built: {} triangles in {} ms",
+            "[Unknown Nova] 3D Character '{}' ({}) built: {} triangles in {} ms",
             new Object[]{entry.design.name(), entry.detail.label, model.triangles(), model.buildMillis}
          );
          entry.model = model;
       } catch (Throwable var2) {
          entry.failed = true;
-         LOGGER.error("[Spectre] 3D Character '{}' ({}) failed to build", new Object[]{entry.design.name(), entry.detail.label, var2});
+         LOGGER.error("[Unknown Nova] 3D Character '{}' ({}) failed to build", new Object[]{entry.design.name(), entry.detail.label, var2});
          CharacterModule.failed(entry.design, var2);
       }
    }

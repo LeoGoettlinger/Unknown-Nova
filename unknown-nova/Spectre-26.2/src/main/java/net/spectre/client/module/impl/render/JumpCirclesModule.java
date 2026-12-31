@@ -89,7 +89,7 @@ public final class JumpCirclesModule extends ClientModule {
    private int levelKey;
 
    public JumpCirclesModule() {
-      super("jump-circles", "Jump Circles", "Draws a fading Spectre ring where you jump.", ModuleCategory.VISUALS);
+      super("jump-circles", "Jump Circles", "Draws a fading Unknown Nova ring where you jump.", ModuleCategory.VISUALS);
       this.color.visibleWhen(() -> this.colorMode.is("Custom"));
    }
 

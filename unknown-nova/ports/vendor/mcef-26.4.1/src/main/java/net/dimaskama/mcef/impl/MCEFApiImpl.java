@@ -34,8 +34,8 @@ public class MCEFApiImpl implements MCEFApi {
     }
 
     public static Initialization initialize() {
-        if (!Boolean.getBoolean("unknownnova.allowBrowser"))
-            throw new IllegalStateException("Nova embedded browser requires explicit opt-in");
+        if (Boolean.getBoolean("unknownnova.disableBrowser"))
+            throw new IllegalStateException("Nova embedded browser explicitly disabled");
         if (initialization == null) {
             synchronized (MCEFApiImpl.class) {
                 if (initialization == null) {

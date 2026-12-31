@@ -70,7 +70,7 @@ jobs:
         run: python3 unknown-nova/tools/run-build-check.py --log unknown-nova/build-26.2.log -- python3 unknown-nova/tools/build-target.py --target 26.2
       - name: Upstream atlas CPU contracts (not native GUI/game acceptance)
         working-directory: unknown-nova
-        run: python3 tools/run-build-check.py --log security-and-atlas.log -- gradle --no-daemon :Spectre-26.2:atlasChecks :Spectre-26.2:securityChecks :Spectre-26.2:credentialMetadataChecks
+        run: python3 tools/run-build-check.py --log security-and-atlas.log -- gradle --no-daemon :Spectre-26.2:atlasChecks :Spectre-26.2:securityChecks :Spectre-26.2:credentialMetadataChecks :Spectre-26.2:credentialPersistenceChecks
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

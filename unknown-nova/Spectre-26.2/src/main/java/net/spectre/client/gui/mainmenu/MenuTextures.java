@@ -17,7 +17,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 final class MenuTextures {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final Map<String, ThemeImages.Texture> TEXTURES = new HashMap<>();
 
    private MenuTextures() {
@@ -51,7 +51,7 @@ final class MenuTextures {
 
          try (InputStream in = MenuTextures.class.getResourceAsStream(resource)) {
             if (in == null) {
-               LOGGER.warn("[Spectre] Missing menu image {}", resource);
+               LOGGER.warn("[Unknown Nova] Missing menu image {}", resource);
             } else {
                MenuTextures.Pixels p = decode(in.readAllBytes(), resource);
                if (p != null) {
@@ -60,7 +60,7 @@ final class MenuTextures {
                }
             }
          } catch (Exception var9) {
-            LOGGER.warn("[Spectre] Failed to load menu image {}", key, var9);
+            LOGGER.warn("[Unknown Nova] Failed to load menu image {}", key, var9);
          }
 
          TEXTURES.put(key, texture);
@@ -135,7 +135,7 @@ final class MenuTextures {
                IntBuffer channels = stack.mallocInt(1);
                rgba = STBImage.stbi_load_from_memory(file, w, h, channels, 4);
                if (rgba == null) {
-                  LOGGER.warn("[Spectre] Can't decode {}: {}", name, STBImage.stbi_failure_reason());
+                  LOGGER.warn("[Unknown Nova] Can't decode {}: {}", name, STBImage.stbi_failure_reason());
                   var23 = null;
                   break label148;
                }

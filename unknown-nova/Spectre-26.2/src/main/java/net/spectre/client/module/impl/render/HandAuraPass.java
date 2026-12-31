@@ -30,7 +30,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 final class HandAuraPass {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final RenderPipeline PIPELINE = RenderPipeline.builder()
       .withLocation(Identifier.fromNamespaceAndPath("spectre", "pipeline/hand_aura"))
       .withVertexShader("core/screenquad")
@@ -43,8 +43,8 @@ final class HandAuraPass {
       .withDepthStencilState(java.util.Optional.empty())
       .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
       .build();
-   private static final Supplier<String> PASS_LABEL = () -> "Spectre hand aura";
-   private static final Supplier<String> CONFIG_LABEL = () -> "Spectre hand aura config";
+   private static final Supplier<String> PASS_LABEL = () -> "Unknown Nova hand aura";
+   private static final Supplier<String> CONFIG_LABEL = () -> "Unknown Nova hand aura config";
    private static final int CONFIG_SIZE = 48;
    private static TextureTarget hand;
    private static AuraBlur blur;
@@ -145,8 +145,8 @@ final class HandAuraPass {
    }
 
    private static void allocate(int width, int height) {
-      hand = new TextureTarget("Spectre hand aura", width, height, true, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM);
-      blur = new AuraBlur("Spectre hand aura");
+      hand = new TextureTarget("Unknown Nova hand aura", width, height, true, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM);
+      blur = new AuraBlur("Unknown Nova hand aura");
       config = RenderSystem.getDevice().createBuffer(CONFIG_LABEL, 136, 48L);
       configSlice = config.slice();
       configData = BufferUtils.createByteBuffer(48);

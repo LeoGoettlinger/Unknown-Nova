@@ -392,7 +392,7 @@ public final class ImGuiManager {
          Files.createDirectories(dir);
          return dir.resolve("gui.ini").toString();
       } catch (RuntimeException | IOException var1) {
-         System.err.println("[Spectre] GUI layout will not be saved: " + var1.getMessage());
+         System.err.println("[Unknown Nova] GUI layout will not be saved: " + var1.getMessage());
          return null;
       }
    }
@@ -414,7 +414,7 @@ public final class ImGuiManager {
       try {
          io.getFonts().setFreeTypeRenderer(true);
       } catch (Throwable var3) {
-         System.err.println("[Spectre] FreeType unavailable, using stb_truetype: " + var3.getMessage());
+         System.err.println("[Unknown Nova] FreeType unavailable, using stb_truetype: " + var3.getMessage());
       }
 
       float s = this.uiScale;
@@ -454,7 +454,7 @@ public final class ImGuiManager {
          ImFont var7;
          try (InputStream in = ImGuiManager.class.getResourceAsStream(resourcePath)) {
             if (in == null) {
-               System.err.println("[Spectre] Font resource not found: " + resourcePath);
+               System.err.println("[Unknown Nova] Font resource not found: " + resourcePath);
                return null;
             }
 
@@ -474,7 +474,7 @@ public final class ImGuiManager {
 
          return var7;
       } catch (RuntimeException | IOException var16) {
-         System.err.println("[Spectre] Failed to load font " + resourcePath + ": " + var16.getMessage());
+         System.err.println("[Unknown Nova] Failed to load font " + resourcePath + ": " + var16.getMessage());
          return null;
       }
    }

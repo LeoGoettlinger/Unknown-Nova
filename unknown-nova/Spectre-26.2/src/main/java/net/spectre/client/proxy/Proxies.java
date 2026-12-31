@@ -31,19 +31,25 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class Proxies {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final Proxies INSTANCE = new Proxies();
    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-   private static final int CONFIG_VERSION = 2;
+   private static final int CONFIG_VERSION = 3;
    private static final Pattern IPV4 = Pattern.compile("\\d{1,3}(?:\\.\\d{1,3}){3}");
    private static final Pattern HOST_NAME = Pattern.compile("[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*");
    private final List<Proxy> proxies = new CopyOnWriteArrayList<>();
    private final List<Proxy> view = Collections.unmodifiableList(this.proxies);
    private volatile boolean loaded;
    private boolean readOnly;
+   private final Path storagePath;
+   private volatile String storageStatus = net.spectre.client.security.PrivacyPolicy.PROXY_NOTICE;
 
-   private Proxies() {
-   }
+   public String storageStatus() { return this.storageStatus; }
+
+   private Proxies() { this(null); }
+
+   /** Isolated store for disposable persistence tests; normal singleton uses NovaPaths. */
+   private Proxies(Path storagePath) { this.storagePath = storagePath; }
 
    public static Proxies get() {
       return INSTANCE;
@@ -281,47 +287,43 @@ public final class Proxies {
    }
 
    private synchronized void load() {
-      if (!this.loaded) {
+      if (this.loaded) return;
+      List<Proxy> saved = new ArrayList<>();
+      try {
          Path path = configPath();
-         List<Proxy> saved = new ArrayList<>();
-         if (Files.isRegularFile(path)) {
-            try (Reader reader = new java.io.StringReader(net.spectre.client.security.LocalFiles.read(path))) {
-               JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
-               int version = integer(root, "version");
-               if (version != CONFIG_VERSION) {
-                  this.readOnly = true;
-                  LOGGER.warn("[Spectre] Proxy list version {} is unsupported (expected {}); no automatic credential import", version, CONFIG_VERSION);
-               } else {
-                  JsonElement var7 = root.get("proxies");
-                  if (var7 instanceof JsonArray) {
-                     for (JsonElement element : (JsonArray)var7) {
-                        if (element instanceof JsonObject entry) {
-                           if (!entry.has("username") && !entry.has("password")) saved.add(readEntry(entry));
-                        }
-                     }
-                  }
-               }
-            } catch (RuntimeException | IOException var12) {
-               LOGGER.warn("[Nova] Could not read proxy metadata; preserving the file without logging its contents");
-               saved.clear();
-               this.readOnly = true;
+         if (Files.exists(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            JsonObject root = JsonParser.parseString(net.spectre.client.security.LocalFiles.read(path)).getAsJsonObject();
+            int version = integer(root, "version");
+            if (version < 1 || version > CONFIG_VERSION || !root.has("proxies") || !root.get("proxies").isJsonArray())
+               throw new IllegalArgumentException("Unsupported proxy format");
+            for (JsonElement element : root.getAsJsonArray("proxies")) {
+               if (!element.isJsonObject()) throw new IllegalArgumentException("Unsupported proxy entry");
+               saved.add(readEntry(element.getAsJsonObject()));
             }
          }
-
-         this.proxies.addAll(saved);
-         this.keepOneEnabled();
-         this.loaded = true;
+      } catch (RuntimeException | IOException failure) {
+         saved.clear();
+         this.readOnly = true;
+         this.storageStatus = "Proxy file could not be read; original preserved, saving blocked.";
+         LOGGER.warn("[Nova] Proxy list unavailable; original preserved (contents not logged)");
       }
+      this.proxies.addAll(saved);
+      this.keepOneEnabled();
+      this.loaded = true;
    }
 
    private static Proxy readEntry(JsonObject json) {
       Proxy proxy = new Proxy();
       proxy.name = string(json, "name");
       ProxyType type = ProxyType.parse(string(json, "type"));
-      proxy.type = type == null ? ProxyType.SOCKS5 : type;
-      proxy.address = string(json, "address");
+      if (type == null) throw new IllegalArgumentException("Unknown proxy type");
+      proxy.type = type;
+      proxy.address = normalizeHost(string(json, "address").trim());
       proxy.port = integer(json, "port");
-      // Authenticated proxies are accepted only from explicit session input, never from disk.
+      if (proxy.address == null || proxy.port < 1 || proxy.port > 65535)
+         throw new IllegalArgumentException("Invalid proxy address or port");
+      proxy.username = string(json, "username");
+      proxy.password = string(json, "password");
       proxy.enabled = json.get("enabled") instanceof JsonPrimitive flag && flag.isBoolean() && flag.getAsBoolean();
       if (json.get("ping") instanceof JsonPrimitive ping && ping.isNumber()) {
          proxy.ping = Math.max(-1, ping.getAsInt());
@@ -342,6 +344,7 @@ public final class Proxies {
       if (!this.readOnly) {
          JsonObject root = new JsonObject();
          root.addProperty("version", CONFIG_VERSION);
+         root.addProperty("credentialStorage", "local-sensitive-unencrypted");
          JsonArray list = new JsonArray();
 
          for (Proxy proxy : this.proxies) {
@@ -352,17 +355,17 @@ public final class Proxies {
          }
 
          root.add("proxies", list);
-         Path path = configPath();
-
          try {
-            net.spectre.client.security.LocalFiles.write(path, GSON.toJson(root));
-         } catch (IOException var11) {
-            LOGGER.warn("[Nova] Could not save non-authenticated proxy metadata; credentials remain session-only");
+            net.spectre.client.security.LocalFiles.write(configPath(), GSON.toJson(root));
+            this.storageStatus = net.spectre.client.security.PrivacyPolicy.PROXY_NOTICE;
+         } catch (RuntimeException | IOException var11) {
+            this.storageStatus = "NOT SAVED: proxy file could not be written. Previous file preserved.";
+            LOGGER.warn("[Nova] Proxy persistence failed; previous file preserved (contents not logged)");
          }
       }
    }
 
-   private static Path configPath() {
-      return net.spectre.client.security.NovaPaths.config("proxies.json");
+   private Path configPath() {
+      return this.storagePath != null ? this.storagePath : net.spectre.client.security.NovaPaths.config("proxies.json");
    }
 }

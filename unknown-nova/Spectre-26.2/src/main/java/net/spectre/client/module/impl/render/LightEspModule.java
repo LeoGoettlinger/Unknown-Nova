@@ -35,7 +35,7 @@ public class LightEspModule extends ClientModule {
    private static final long SCAN_COOLDOWN_MS = 1000L;
    private static final int MAX_BOXES = 12000;
    private static final float LINE_WIDTH = 1.5F;
-   private final SessionWorker<Map<Integer, List<AABB>>> worker = new SessionWorker<>("Spectre-Light");
+   private final SessionWorker<Map<Integer, List<AABB>>> worker = new SessionWorker<>("Unknown Nova-Light");
    private ClientLevel sessionLevel;
    private LightSnapshot collecting;
    private long lastScanTime;

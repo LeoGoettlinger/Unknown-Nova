@@ -16,7 +16,7 @@ final class MediaRuntime {
     static volatile String progress="Preparing browser";
     static synchronized CompletableFuture<CefClient> initialize(){
         if (!net.spectre.client.security.PrivacyPolicy.allowBrowser()) {
-            progress="Embedded browser is off. Explicit -Dunknownnova.allowBrowser=true opts in to native runtime downloads and third-party sites.";
+            progress="Embedded browser disabled by -Dunknownnova.disableBrowser=true.";
             return CompletableFuture.failedFuture(new IllegalStateException(progress));
         }
         if(future!=null)return future;

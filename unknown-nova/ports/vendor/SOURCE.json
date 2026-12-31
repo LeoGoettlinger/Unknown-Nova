@@ -26,10 +26,10 @@
         "src/main/java/net/dimaskama/mcef/api/MCEFApi.java": "a43519a7a6f5c9cc771c9de418d899359a0093ffa530f31993b4489a88e11cb2",
         "src/main/java/net/dimaskama/mcef/api/MCEFBrowser.java": "6c7272e4d8892fe0aad8092eda95ce98a05d15b647140a05b5c7449d86d7e77c",
         "src/main/java/net/dimaskama/mcef/impl/ExtraCursorTypes.java": "0a8be58954b12162b2bf5a8c38fb1ce6186bc65d62c53c4b52753109cdfea525",
-        "src/main/java/net/dimaskama/mcef/impl/MCEFApiImpl.java": "76f36a2bff9cd8793ba93e3568ee4a15a0d80eacba4b662d0b6574a986f228f4",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFApiImpl.java": "06bd63295fcd5290b016f553dad13c313c20df2119bab9781bcaa57794c97b22",
         "src/main/java/net/dimaskama/mcef/impl/MCEFBrowserImpl.java": "bc16d6c9b125cfe2f5a9b35f28698d4f9da5fdee7e55a2f6db9ae7317eb694cd",
         "src/main/java/net/dimaskama/mcef/impl/MCEFModern.java": "7c4951fa93df049b9d50fcb16c20c31423240e90055d06e213be16d4ce9f4861",
-        "src/main/java/net/dimaskama/mcef/impl/MCEFModernPreLaunch.java": "8ea60203631aae8901a781dd645f1aac5c43d46ce39ea9b6d062bcb0290162c7",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFModernPreLaunch.java": "a9744375ba8358fd6c6856a5fa7e1199991e7b7769bbe3fb6b875dfa9fff834f",
         "src/main/java/net/dimaskama/mcef/impl/MainThreadAwareWaiter.java": "30bfbfc708f11c0d55741822e3cbaefbaef75a1fa58223d3c491736c108e0c8a",
         "src/main/java/org/cef/browser/CustomCefBrowserOsr.java": "21bae27e56a3d4f1967760da99dca70715d973352e2b1b27234e1e5dc1da47fc",
         "src/main/resources/assets/mcef-modern/icon.png": "7e005030b111445f1417e9b88c6f5b49b352cde46f488680b80c096212e13d45",
@@ -37,7 +37,7 @@
       },
       "adaptations": [
         "Own Nova data directory",
-        "Explicit browser opt-in before library init/prelaunch",
+        "User opening the browser initializes it unless explicitly disabled; no mandatory opt-in JVM flag",
         "Removed unsafe web-security/autoplay/DRM argument overrides"
       ]
     },
@@ -64,10 +64,10 @@
         "src/main/java/net/dimaskama/mcef/api/MCEFApi.java": "a43519a7a6f5c9cc771c9de418d899359a0093ffa530f31993b4489a88e11cb2",
         "src/main/java/net/dimaskama/mcef/api/MCEFBrowser.java": "6c7272e4d8892fe0aad8092eda95ce98a05d15b647140a05b5c7449d86d7e77c",
         "src/main/java/net/dimaskama/mcef/impl/ExtraCursorTypes.java": "0a8be58954b12162b2bf5a8c38fb1ce6186bc65d62c53c4b52753109cdfea525",
-        "src/main/java/net/dimaskama/mcef/impl/MCEFApiImpl.java": "76f36a2bff9cd8793ba93e3568ee4a15a0d80eacba4b662d0b6574a986f228f4",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFApiImpl.java": "06bd63295fcd5290b016f553dad13c313c20df2119bab9781bcaa57794c97b22",
         "src/main/java/net/dimaskama/mcef/impl/MCEFBrowserImpl.java": "bc16d6c9b125cfe2f5a9b35f28698d4f9da5fdee7e55a2f6db9ae7317eb694cd",
         "src/main/java/net/dimaskama/mcef/impl/MCEFModern.java": "446acd6b223855718306eb51181e5da4e112c94bfa711efe72755d70d06487d0",
-        "src/main/java/net/dimaskama/mcef/impl/MCEFModernPreLaunch.java": "8ea60203631aae8901a781dd645f1aac5c43d46ce39ea9b6d062bcb0290162c7",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFModernPreLaunch.java": "a9744375ba8358fd6c6856a5fa7e1199991e7b7769bbe3fb6b875dfa9fff834f",
         "src/main/java/net/dimaskama/mcef/impl/MainThreadAwareWaiter.java": "30bfbfc708f11c0d55741822e3cbaefbaef75a1fa58223d3c491736c108e0c8a",
         "src/main/java/org/cef/browser/CustomCefBrowserOsr.java": "21bae27e56a3d4f1967760da99dca70715d973352e2b1b27234e1e5dc1da47fc",
         "src/main/resources/assets/mcef-modern/icon.png": "7e005030b111445f1417e9b88c6f5b49b352cde46f488680b80c096212e13d45",
@@ -75,7 +75,7 @@
       },
       "adaptations": [
         "Own Nova data directory",
-        "Explicit browser opt-in before library init/prelaunch",
+        "User opening the browser initializes it unless explicitly disabled; no mandatory opt-in JVM flag",
         "Removed unsafe web-security/autoplay/DRM argument overrides"
       ]
     },
@@ -101,17 +101,17 @@
         "src/main/java/net/dimaskama/mcef/api/MCEFApi.java": "dcac6b7df3fb11a49a7b8eaf4620df5fa2c3c8aec1a061b29d151d5160ed8df0",
         "src/main/java/net/dimaskama/mcef/api/MCEFBrowser.java": "0893f5aff87bcaf4034b16078e06749214a6df8966a6bdf3c965a66179916b95",
         "src/main/java/net/dimaskama/mcef/impl/ExtraCursorTypes.java": "497a72ebbd79b82d1d20e795cd08f876b7455f0f1fa48e23caeba716cb9fe63b",
-        "src/main/java/net/dimaskama/mcef/impl/MCEFApiImpl.java": "76f36a2bff9cd8793ba93e3568ee4a15a0d80eacba4b662d0b6574a986f228f4",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFApiImpl.java": "06bd63295fcd5290b016f553dad13c313c20df2119bab9781bcaa57794c97b22",
         "src/main/java/net/dimaskama/mcef/impl/MCEFBrowserImpl.java": "6feaae08a5bdbb29b98fd60cb1f69274ffa79b4017ecdcb802701d613ff6f472",
         "src/main/java/net/dimaskama/mcef/impl/MCEFModern.java": "616a3a2b586a704228bf0d014a09ef14cd2ff2d1b947b91b03f757cd57937152",
-        "src/main/java/net/dimaskama/mcef/impl/MCEFModernPreLaunch.java": "8ea60203631aae8901a781dd645f1aac5c43d46ce39ea9b6d062bcb0290162c7",
+        "src/main/java/net/dimaskama/mcef/impl/MCEFModernPreLaunch.java": "a9744375ba8358fd6c6856a5fa7e1199991e7b7769bbe3fb6b875dfa9fff834f",
         "src/main/java/org/cef/browser/CustomCefBrowserOsr.java": "21bae27e56a3d4f1967760da99dca70715d973352e2b1b27234e1e5dc1da47fc",
         "src/main/resources/assets/mcef-modern/icon.png": "7e005030b111445f1417e9b88c6f5b49b352cde46f488680b80c096212e13d45",
         "src/main/resources/fabric.mod.json": "2b9d66a8830ee743c1e53052e24845086c709e69ae0a67dcbf4df84f92d6ece0"
       },
       "adaptations": [
         "Own Nova data directory",
-        "Explicit browser opt-in before library init/prelaunch",
+        "User opening the browser initializes it unless explicitly disabled; no mandatory opt-in JVM flag",
         "Removed unsafe web-security/autoplay/DRM argument overrides"
       ]
     }

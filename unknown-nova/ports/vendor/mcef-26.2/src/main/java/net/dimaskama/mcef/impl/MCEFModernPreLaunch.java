@@ -9,7 +9,7 @@ public class MCEFModernPreLaunch implements PreLaunchEntrypoint {
 
     @Override
     public void onPreLaunch() {
-        if (!Boolean.getBoolean("unknownnova.allowBrowser")) return;
+        if (Boolean.getBoolean("unknownnova.disableBrowser")) return;
         System.setProperty("java.awt.headless", "false");
         try {
             Files.createDirectories(MCEFModern.JCEF_PATH);

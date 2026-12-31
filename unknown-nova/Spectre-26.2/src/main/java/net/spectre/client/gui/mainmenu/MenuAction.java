@@ -13,7 +13,7 @@ public enum MenuAction {
    QUIT("Quit"),
    LANGUAGE("Language"),
    ACCESSIBILITY("Accessibility"),
-   SPECTRE("Spectre Client"),
+   SPECTRE("Unknown Nova Client"),
    MODS("Mods Folder"),
    ACCOUNTS("Accounts");
 

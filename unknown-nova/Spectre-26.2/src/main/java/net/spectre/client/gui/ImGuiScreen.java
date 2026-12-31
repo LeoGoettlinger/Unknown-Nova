@@ -19,7 +19,7 @@ public final class ImGuiScreen extends Screen {
    public boolean builderWorkspaceOpen(){return clickGui.builderWorkspaceOpen();}
 
    public ImGuiScreen() {
-      super(Component.literal("SPECTRE"));
+      super(Component.literal("NOVA"));
    }
 
    @Override

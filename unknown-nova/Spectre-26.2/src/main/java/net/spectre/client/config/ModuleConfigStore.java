@@ -30,7 +30,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class ModuleConfigStore {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final ModuleConfigStore INSTANCE = new ModuleConfigStore();
    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
    private static final int CONFIG_VERSION = 3;
@@ -86,7 +86,7 @@ public final class ModuleConfigStore {
                }
             }
          } catch (RuntimeException | IOException var8) {
-            LOGGER.warn("[Spectre] Failed to load module config; preserving the file", var8);
+            LOGGER.warn("[Unknown Nova] Failed to load module config; preserving the file", var8);
             this.orphanModules.clear();
             this.pendingEnabled.clear();
             this.readOnly = true;
@@ -141,7 +141,7 @@ public final class ModuleConfigStore {
 
             this.savedRevision = revision;
          } catch (IOException var12) {
-            LOGGER.warn("[Spectre] Failed to save module config", var12);
+            LOGGER.warn("[Unknown Nova] Failed to save module config", var12);
          }
       }
    }
@@ -404,7 +404,7 @@ public final class ModuleConfigStore {
          int version = root.has("version") ? root.get("version").getAsInt() : 0;
          if (version > 3) {
             this.readOnly = true;
-            LOGGER.warn("[Spectre] Module config version {} is newer than supported {}; skipping load", version, 3);
+            LOGGER.warn("[Unknown Nova] Module config version {} is newer than supported {}; skipping load", version, 3);
          } else if (root.has("modules") && root.get("modules").isJsonObject()) {
             JsonObject modules = renameModules(root.getAsJsonObject("modules"), version);
 
@@ -522,7 +522,7 @@ public final class ModuleConfigStore {
             try {
                module.migrateSettings(saved);
             } catch (RuntimeException var5) {
-               LOGGER.warn("[Spectre] Failed to migrate settings of '{}' from version {}", new Object[]{module.id(), saved, var5});
+               LOGGER.warn("[Unknown Nova] Failed to migrate settings of '{}' from version {}", new Object[]{module.id(), saved, var5});
             }
          }
       }

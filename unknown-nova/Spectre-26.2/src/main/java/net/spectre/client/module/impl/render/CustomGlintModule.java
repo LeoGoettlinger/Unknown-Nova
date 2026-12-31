@@ -26,7 +26,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class CustomGlintModule extends ClientModule {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    public static volatile CustomGlintModule active;
    private static final String COLOR_CUSTOM = "Custom";
    private static final String COLOR_ACCENT = "Accent";
@@ -201,7 +201,7 @@ public final class CustomGlintModule extends ClientModule {
 
                return var19;
             } catch (RuntimeException | IOException var18) {
-               CustomGlintModule.LOGGER.warn("[Spectre] Custom Glint could not read {}", this.id, var18);
+               CustomGlintModule.LOGGER.warn("[Unknown Nova] Custom Glint could not read {}", this.id, var18);
                return false;
             }
          }
@@ -240,7 +240,7 @@ public final class CustomGlintModule extends ClientModule {
 
             return y != 0;
          } catch (RuntimeException var9) {
-            CustomGlintModule.LOGGER.warn("[Spectre] Custom Glint could not write {}", this.id, var9);
+            CustomGlintModule.LOGGER.warn("[Unknown Nova] Custom Glint could not write {}", this.id, var9);
             return false;
          }
       }

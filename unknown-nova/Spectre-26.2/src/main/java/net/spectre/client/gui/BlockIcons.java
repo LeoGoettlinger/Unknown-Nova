@@ -38,7 +38,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 final class BlockIcons {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final float SPRITE_TEXELS = 16.0F;
    private static final int PAGE_SIDE = 1024;
    private static final int RENDERS_PER_FRAME = 48;
@@ -240,11 +240,11 @@ final class BlockIcons {
    private static void addPage(BlockIcons.Sheet sheet) {
       GpuDevice device = RenderSystem.getDevice();
       if (sheet.depth == null) {
-         sheet.depth = device.createTexture("Spectre block icons depth", 8, GpuFormat.D32_FLOAT, 1024, 1024, 1, 1);
+         sheet.depth = device.createTexture("Unknown Nova block icons depth", 8, GpuFormat.D32_FLOAT, 1024, 1024, 1, 1);
          sheet.depthView = device.createTextureView(sheet.depth);
       }
 
-      GpuTexture page = device.createTexture("Spectre block icons " + sheet.cell + "px", 15, GpuFormat.RGBA8_UNORM, 1024, 1024, 1, 1);
+      GpuTexture page = device.createTexture("Unknown Nova block icons " + sheet.cell + "px", 15, GpuFormat.RGBA8_UNORM, 1024, 1024, 1, 1);
       CommandEncoder encoder = device.createCommandEncoder();
       encoder.clearColorAndDepthTextures(page, new org.joml.Vector4f(), sheet.depth, 0.0);
       sheet.pages.add(page);

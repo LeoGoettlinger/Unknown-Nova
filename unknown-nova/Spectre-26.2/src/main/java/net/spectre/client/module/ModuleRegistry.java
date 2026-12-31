@@ -15,7 +15,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class ModuleRegistry {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final List<ModuleProvider> PROVIDERS = new ArrayList<>(List.of(new BuiltinModuleProvider()));
    private static final List<ClientModule> STAGED = new ArrayList<>();
    private static volatile ModuleList modules;
@@ -198,7 +198,7 @@ public final class ModuleRegistry {
                }
 
                if (!names.add(module.name())) {
-                  LOGGER.warn("[Spectre] Duplicate module name '{}' from provider '{}' — skipped", module.name(), provider.id());
+                  LOGGER.warn("[Unknown Nova] Duplicate module name '{}' from provider '{}' — skipped", module.name(), provider.id());
                } else {
                   module.captureDefaults();
                   collected.add(module);
@@ -206,7 +206,7 @@ public final class ModuleRegistry {
                }
             }
 
-            LOGGER.info("[Spectre] Module provider '{}' contributed {} modules", provider.id(), collected.size() - before);
+            LOGGER.info("[Unknown Nova] Module provider '{}' contributed {} modules", provider.id(), collected.size() - before);
          }
 
          int before = collected.size();
@@ -217,12 +217,12 @@ public final class ModuleRegistry {
                collected.add(module);
                ids.add(module.id());
             } else {
-               LOGGER.warn("[Spectre] Module '{}' ({}) clashes with a provided module's name or id — skipped", module.name(), module.id());
+               LOGGER.warn("[Unknown Nova] Module '{}' ({}) clashes with a provided module's name or id — skipped", module.name(), module.id());
             }
          }
 
          if (!STAGED.isEmpty()) {
-            LOGGER.info("[Spectre] Addons contributed {} modules", collected.size() - before);
+            LOGGER.info("[Unknown Nova] Addons contributed {} modules", collected.size() - before);
          }
 
          STAGED.clear();

@@ -55,7 +55,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 final class ShaderEspPass {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final RenderPipeline PIPELINE = RenderPipeline.builder()
       .withLocation(Identifier.fromNamespaceAndPath("spectre", "pipeline/glow_esp"))
       .withVertexShader("core/screenquad")
@@ -68,8 +68,8 @@ final class ShaderEspPass {
       .withDepthStencilState(java.util.Optional.empty())
       .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
       .build();
-   private static final Supplier<String> PASS_LABEL = () -> "Spectre glow esp";
-   private static final Supplier<String> CONFIG_LABEL = () -> "Spectre glow esp config";
+   private static final Supplier<String> PASS_LABEL = () -> "Unknown Nova glow esp";
+   private static final Supplier<String> CONFIG_LABEL = () -> "Unknown Nova glow esp config";
    private static final int CONFIG_SIZE = 32;
    private static final CameraRenderState CAMERA = new CameraRenderState();
    private static final PoseStack POSE = new PoseStack();
@@ -238,8 +238,8 @@ final class ShaderEspPass {
    }
 
    private static void allocate(int width, int height) {
-      mask = new TextureTarget("Spectre glow esp mask", width, height, false, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM);
-      blur = new AuraBlur("Spectre glow esp aura");
+      mask = new TextureTarget("Unknown Nova glow esp mask", width, height, false, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM);
+      blur = new AuraBlur("Unknown Nova glow esp aura");
       config = RenderSystem.getDevice().createBuffer(CONFIG_LABEL, 136, 32L);
       configSlice = config.slice();
       configData = BufferUtils.createByteBuffer(32);

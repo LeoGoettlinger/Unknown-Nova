@@ -21,9 +21,9 @@ final class AtmosphereStars {
    private static final int NEBULA_COLUMNS = 72;
    private static final int NEBULA_ROWS = 36;
    private static final Vector3f BAND_NORMAL = new Vector3f(0.42F, 0.5F, 0.76F).normalize();
-   private final SkyMesh starMesh = new SkyMesh("Spectre stars", SkyMesh.GLOW, 5200);
-   private final SkyMesh bandMesh = new SkyMesh("Spectre milky way", SkyMesh.GLOW, 2160);
-   private final SkyMesh nebulaMesh = new SkyMesh("Spectre end nebulae", SkyMesh.GLOW, 2592);
+   private final SkyMesh starMesh = new SkyMesh("Unknown Nova stars", SkyMesh.GLOW, 5200);
+   private final SkyMesh bandMesh = new SkyMesh("Unknown Nova milky way", SkyMesh.GLOW, 2160);
+   private final SkyMesh nebulaMesh = new SkyMesh("Unknown Nova end nebulae", SkyMesh.GLOW, 2592);
    private final float[] dir = new float[7800];
    private final float[] size = new float[2600];
    private final float[] light = new float[2600];

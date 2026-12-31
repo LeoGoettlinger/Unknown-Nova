@@ -13,7 +13,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class SpectreDraw {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    public static final int GOLD = -871878;
    public static final int GOLD_LIGHT = -11654;
    public static final int GOLD_TEXT = -1326998;
@@ -123,10 +123,10 @@ public final class SpectreDraw {
             if (in != null) {
                texture = ThemeImages.decode(in.readAllBytes(), resource, false);
             } else {
-               LOGGER.warn("[Spectre+] Missing texture {}", resource);
+               LOGGER.warn("[Unknown Nova+] Missing texture {}", resource);
             }
          } catch (RuntimeException | IOException var7) {
-            LOGGER.warn("[Spectre+] Failed to load {}", resource, var7);
+            LOGGER.warn("[Unknown Nova+] Failed to load {}", resource, var7);
          }
 
          TEXTURES.put(resource, texture);

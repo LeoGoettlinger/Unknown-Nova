@@ -217,7 +217,7 @@ public final class SkinChangeModule extends ClientModule {
       HttpURLConnection conn = (HttpURLConnection)URI.create(url).toURL().openConnection();
       conn.setConnectTimeout(5000);
       conn.setReadTimeout(5000);
-      conn.setRequestProperty("User-Agent", "Spectre/1.0");
+      conn.setRequestProperty("User-Agent", "Unknown Nova/1.0");
       return conn;
    }
 

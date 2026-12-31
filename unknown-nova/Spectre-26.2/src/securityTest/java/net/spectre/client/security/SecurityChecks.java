@@ -18,14 +18,18 @@ public final class SecurityChecks {
     }
     public static void main(String[] args) throws Exception {
         check(PrivacyPolicy.persistAccount("CRACKED", ""));
-        check(!PrivacyPolicy.persistAccount("SESSION", "fixture-token-not-a-real-credential"));
+        check(PrivacyPolicy.persistAccount("SESSION", "fixture-token-not-a-real-credential"));
         check(!PrivacyPolicy.persistAccount("MICROSOFT", ""));
         check(!PrivacyPolicy.persistAccount("CRACKED", "fixture-secret"));
         check(!PrivacyPolicy.persistAccount("UNKNOWN", ""));
         check(PrivacyPolicy.persistProxy(null, ""));
-        check(!PrivacyPolicy.persistProxy("fixture-user", ""));
-        check(!PrivacyPolicy.persistProxy("", "fixture-password"));
+        check(PrivacyPolicy.persistProxy("fixture-user", ""));
+        check(PrivacyPolicy.persistProxy("", "fixture-password"));
+        check(PrivacyPolicy.allowAddons()); check(PrivacyPolicy.allowBrowser());
+        System.setProperty("unknownnova.disableAddons", "true");
+        System.setProperty("unknownnova.disableBrowser", "true");
         check(!PrivacyPolicy.allowAddons()); check(!PrivacyPolicy.allowBrowser());
+        System.clearProperty("unknownnova.disableAddons"); System.clearProperty("unknownnova.disableBrowser");
         for (String bad : List.of("http://login.live.com/oauth20_token.srf", "https://login.live.com.evil.invalid/oauth20_token.srf",
             "https://user@login.live.com/oauth20_token.srf", "https://login.live.com:443/oauth20_token.srf",
             "https://login.live.com/oauth20_token.srf?fixture", "https://api.minecraftservices.com/not-a-login", "file:///fixture"))

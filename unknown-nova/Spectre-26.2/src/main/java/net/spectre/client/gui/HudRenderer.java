@@ -802,7 +802,7 @@ public final class HudRenderer {
       float emblemW = 0.0F;
       HudEmblem.Icon emblem = this.hudModule != null && this.hudModule.logo() && !segments.isEmpty() ? HudEmblem.forHeight(Math.round(24.0F * s)) : null;
       if (emblem != null) {
-         emblemW = emblem.width() + 6.0F * s + HudChrome.width(t.label(), t.labelPx(), "SPECTRE");
+         emblemW = emblem.width() + 6.0F * s + HudChrome.width(t.label(), t.labelPx(), "NOVA");
          total += emblemW + 10.0F * s * 2.0F + 1.0F;
       }
 
@@ -830,7 +830,7 @@ public final class HudRenderer {
             float ey = Math.round(y + (h - emblem.height()) * 0.5F);
             if(this.hudModule.mascot())HudEmblem.draw(dl, ex, ey, emblem.height(), a);
             HudChrome.text(dl, t.label(), t.labelPx(), ex + emblem.width() + 6.0F * s, labelTop,
-               HudChrome.scaleAlpha(this.hudAccent(), a), "SPECTRE", guard);
+               HudChrome.scaleAlpha(this.hudAccent(), a), "NOVA", guard);
             cx += plan.emblemW();
             HudChrome.divider(dl, cx + 10.0F * s, y + h * 0.5F, 12.0F * s, a);
             cx += 10.0F * s * 2.0F + 1.0F;

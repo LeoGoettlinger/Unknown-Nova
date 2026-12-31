@@ -71,7 +71,7 @@ public final class AdvancedScanner implements AutoCloseable {
 
    private AdvancedScanner(long seed) {
       this.seed = seed;
-      this.worker = new Thread(this::work, "Spectre Advanced Scanner");
+      this.worker = new Thread(this::work, "Unknown Nova Advanced Scanner");
       this.worker.setDaemon(true);
       this.worker.setPriority(2);
       this.worker.start();

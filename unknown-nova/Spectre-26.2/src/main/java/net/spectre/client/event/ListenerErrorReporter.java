@@ -20,7 +20,7 @@ final class ListenerErrorReporter {
       if (count <= 4) {
          System.err
             .println(
-               "[SpectreEventBus] Listener threw (failure #"
+               "[Unknown NovaEventBus] Listener threw (failure #"
                   + count
                   + "): owner="
                   + owner
@@ -34,7 +34,7 @@ final class ListenerErrorReporter {
          ex.printStackTrace();
       } else if (count % 256 == 0) {
          System.err
-            .println("[SpectreEventBus] Listener still failing (" + count + " total): owner=" + owner + " event=" + event.getClass().getSimpleName() + ": " + ex);
+            .println("[Unknown NovaEventBus] Listener still failing (" + count + " total): owner=" + owner + " event=" + event.getClass().getSimpleName() + ": " + ex);
       }
    }
 }

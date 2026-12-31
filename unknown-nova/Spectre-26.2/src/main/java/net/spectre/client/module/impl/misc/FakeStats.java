@@ -41,7 +41,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class FakeStats extends ClientModule {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final String OBJECTIVE = "spectre_fs";
    private static final String SHOWN_BY_DEFAULT = ".gg/spectre";
    private static final int LINES = 15;

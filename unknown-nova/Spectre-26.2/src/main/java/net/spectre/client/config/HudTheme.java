@@ -23,7 +23,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class HudTheme {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final HudTheme INSTANCE = new HudTheme();
    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
    private static final int CONFIG_VERSION = 1;
@@ -209,10 +209,10 @@ public final class HudTheme {
                   }
 
                   this.readOnly = true;
-                  LOGGER.warn("[Spectre] HUD theme version {} is newer than supported {}; skipping load", version, 1);
+                  LOGGER.warn("[Unknown Nova] HUD theme version {} is newer than supported {}; skipping load", version, 1);
                }
             } catch (RuntimeException | IOException var7) {
-               LOGGER.warn("[Spectre] Failed to load HUD theme; preserving the file", var7);
+               LOGGER.warn("[Unknown Nova] Failed to load HUD theme; preserving the file", var7);
                this.readOnly = true;
             }
          }
@@ -240,7 +240,7 @@ public final class HudTheme {
                Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING);
             }
          } catch (IOException var10) {
-            LOGGER.warn("[Spectre] Failed to save HUD theme", var10);
+            LOGGER.warn("[Unknown Nova] Failed to save HUD theme", var10);
          }
       }
    }

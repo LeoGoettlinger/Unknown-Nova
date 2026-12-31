@@ -19,7 +19,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class WindowIcon {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final int[] SIZES = new int[]{16, 32, 48, 64, 128, 256};
 
    private WindowIcon() {
@@ -39,7 +39,7 @@ public final class WindowIcon {
                   int count = 0;
 
                   for (int size : SIZES) {
-                     ByteBuffer image = load("/assets/spectre/icons/icon_" + size + ".png", stack);
+                     ByteBuffer image = load("/assets/unknownnova/icons/icon_" + size + ".png", stack);
                      if (image != null) {
                         pixels.add(image);
                         images.position(count++);
@@ -108,7 +108,7 @@ public final class WindowIcon {
 
          return var8;
       } catch (RuntimeException | IOException var17) {
-         LOGGER.warn("[Spectre+] Failed to load window icon {}", resource, var17);
+         LOGGER.warn("[Unknown Nova+] Failed to load window icon {}", resource, var17);
          return null;
       }
    }

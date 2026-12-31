@@ -42,7 +42,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class ConfigProfiles {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final ConfigProfiles INSTANCE = new ConfigProfiles();
    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
    private static final Pattern VALID_NAME = Pattern.compile("[\\p{L}\\p{Nd} _()-]{1,32}");
@@ -190,7 +190,7 @@ public final class ConfigProfiles {
       try {
          Files.deleteIfExists(this.file(profile.name()));
       } catch (IOException var4) {
-         LOGGER.warn("[Spectre] Failed to delete profile '{}'", profile.name(), var4);
+         LOGGER.warn("[Unknown Nova] Failed to delete profile '{}'", profile.name(), var4);
          throw new ProfileException("Could not delete " + profile.name());
       }
 
@@ -232,7 +232,7 @@ public final class ConfigProfiles {
                   Files.move(from, to);
                }
             } catch (IOException var12) {
-               LOGGER.warn("[Spectre] Failed to rename profile '{}' to '{}'", new Object[]{profile.name(), wanted, var12});
+               LOGGER.warn("[Unknown Nova] Failed to rename profile '{}' to '{}'", new Object[]{profile.name(), wanted, var12});
                throw new ProfileException("Could not rename " + profile.name());
             }
 
@@ -299,7 +299,7 @@ public final class ConfigProfiles {
       try {
          Files.writeString(target, GSON.toJson(shared), StandardCharsets.UTF_8);
       } catch (RuntimeException | IOException var5) {
-         LOGGER.warn("[Spectre] Failed to export profile '{}' to {}", new Object[]{name, target, var5});
+         LOGGER.warn("[Unknown Nova] Failed to export profile '{}' to {}", new Object[]{name, target, var5});
          throw new ProfileException("Could not write " + target.getFileName());
       }
    }
@@ -327,14 +327,14 @@ public final class ConfigProfiles {
       String fileName = source.getFileName().toString();
       int dot = fileName.lastIndexOf(46);
       String fallback = dot > 0 ? fileName.substring(0, dot) : fileName;
-      return this.importRoot(ProfileCodes.parseObject(text, "That file isn't an Spectre profile"), fallback);
+      return this.importRoot(ProfileCodes.parseObject(text, "That file isn't an Unknown Nova profile"), fallback);
    }
 
    public synchronized String importCode(String text) throws ProfileException {
       try {
          return this.importRoot(ProfileCodes.decode(text), "Shared profile");
       } catch (ProfileException var3) {
-         LOGGER.warn("[Spectre] Share code import failed ({} characters on the clipboard): {}", text == null ? 0 : text.length(), var3.getMessage());
+         LOGGER.warn("[Unknown Nova] Share code import failed ({} characters on the clipboard): {}", text == null ? 0 : text.length(), var3.getMessage());
          throw var3;
       }
    }
@@ -394,7 +394,7 @@ public final class ConfigProfiles {
                this.load(match.name());
                loaded.add(match.name());
             } catch (ProfileException var12) {
-               LOGGER.warn("[Spectre] Could not load profile '{}' for {}: {}", new Object[]{match.name(), joined, var12.getMessage()});
+               LOGGER.warn("[Unknown Nova] Could not load profile '{}' for {}: {}", new Object[]{match.name(), joined, var12.getMessage()});
             }
          }
 
@@ -433,7 +433,7 @@ public final class ConfigProfiles {
    private String importRoot(JsonObject root, String fallbackName) throws ProfileException {
       ConfigProfiles.Contents contents = this.shareable(parse(root, false), "That profile is damaged");
       if (contents.data.isEmpty()) {
-         throw new ProfileException("That profile has nothing Spectre can use");
+         throw new ProfileException("That profile has nothing Unknown Nova can use");
       } else {
          JsonElement named = root.get("name");
          String wanted = named != null && named.isJsonPrimitive() ? named.getAsString() : fallbackName;
@@ -465,7 +465,7 @@ public final class ConfigProfiles {
             }
          });
       } catch (RuntimeException var5) {
-         LOGGER.warn("[Spectre] Failed to capture the {} part of a profile", part.key, var5);
+         LOGGER.warn("[Unknown Nova] Failed to capture the {} part of a profile", part.key, var5);
          throw new ProfileException("Could not read your current " + part.label);
       }
    }
@@ -495,7 +495,7 @@ public final class ConfigProfiles {
             }
          };
       } catch (RuntimeException var4) {
-         LOGGER.warn("[Spectre] Failed to apply the {} part of a profile", part.key, var4);
+         LOGGER.warn("[Unknown Nova] Failed to apply the {} part of a profile", part.key, var4);
          return false;
       }
    }
@@ -534,7 +534,7 @@ public final class ConfigProfiles {
 
          return kept;
       } catch (RuntimeException var7) {
-         LOGGER.warn("[Spectre] Failed to filter a profile for sharing", var7);
+         LOGGER.warn("[Unknown Nova] Failed to filter a profile for sharing", var7);
          throw new ProfileException(failure);
       }
    }
@@ -605,15 +605,15 @@ public final class ConfigProfiles {
          try {
             format = root.get("spectreProfile").getAsInt();
          } catch (RuntimeException var10) {
-            throw new ProfileException("That isn't an Spectre profile");
+            throw new ProfileException("That isn't an Unknown Nova profile");
          }
 
          if (format > 1) {
-            throw new ProfileException("Made by a newer Spectre - update to open it");
+            throw new ProfileException("Made by a newer Unknown Nova - update to open it");
          }
 
          if (format < 1) {
-            throw new ProfileException("That isn't an Spectre profile");
+            throw new ProfileException("That isn't an Unknown Nova profile");
          }
 
          JsonElement data = root.get("data");
@@ -636,7 +636,7 @@ public final class ConfigProfiles {
          }
       } else {
          if (!root.has("modules") || !root.get("modules").isJsonObject()) {
-            throw new ProfileException("That isn't an Spectre profile");
+            throw new ProfileException("That isn't an Unknown Nova profile");
          }
 
          contents.data.put(ConfigProfiles.Part.MODULES, root);
@@ -685,7 +685,7 @@ public final class ConfigProfiles {
             return var5;
          }
       } catch (RuntimeException | IOException var8) {
-         LOGGER.warn("[Spectre] Failed to read profile '{}'", name, var8);
+         LOGGER.warn("[Unknown Nova] Failed to read profile '{}'", name, var8);
          throw new ProfileException("Could not read " + name);
       }
    }
@@ -717,7 +717,7 @@ public final class ConfigProfiles {
             Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING);
          }
       } catch (RuntimeException | IOException var13) {
-         LOGGER.warn("[Spectre] Failed to save profile '{}'", name, var13);
+         LOGGER.warn("[Unknown Nova] Failed to save profile '{}'", name, var13);
          throw new ProfileException("Could not save " + name);
       }
 
@@ -803,7 +803,7 @@ public final class ConfigProfiles {
                }
             }
          } catch (IOException var11) {
-            LOGGER.warn("[Spectre] Failed to list profiles", var11);
+            LOGGER.warn("[Unknown Nova] Failed to list profiles", var11);
          }
 
          Set<String> names = new HashSet<>();
@@ -880,7 +880,7 @@ public final class ConfigProfiles {
 
          reader.close();
       } catch (RuntimeException | IOException var11) {
-         LOGGER.warn("[Spectre] Failed to read profile '{}'", name, var11);
+         LOGGER.warn("[Unknown Nova] Failed to read profile '{}'", name, var11);
          return new ConfigProfiles.Profile(name, Set.of(), List.of(), true);
       }
 

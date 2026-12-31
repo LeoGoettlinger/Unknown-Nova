@@ -21,7 +21,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 final class GifAnimation {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final int MAX_SIDE = 1024;
    private static final int MAX_FRAMES = 300;
    private static final long MAX_PIXELS = 33554432L;
@@ -29,7 +29,7 @@ final class GifAnimation {
    private static final int QUEUE_FRAMES = 8;
    private static final long UPLOAD_BUDGET_NANOS = 2000000L;
    private static final ExecutorService POSTERS = Executors.newSingleThreadExecutor(task -> {
-      Thread thread = new Thread(task, "Spectre GIF posters");
+      Thread thread = new Thread(task, "Unknown Nova GIF posters");
       thread.setDaemon(true);
       return thread;
    });
@@ -53,7 +53,7 @@ final class GifAnimation {
       if (poster) {
          POSTERS.execute(() -> animation.decode(path));
       } else {
-         Thread.ofPlatform().daemon().name("Spectre GIF decoder").start(() -> animation.decode(path));
+         Thread.ofPlatform().daemon().name("Unknown Nova GIF decoder").start(() -> animation.decode(path));
       }
 
       return animation;
@@ -121,18 +121,18 @@ final class GifAnimation {
             int outW = Math.max(1, (int)Math.round(w * scale));
             int outH = Math.max(1, (int)Math.round(h * scale));
             if (!this.poster && frames < gif.frameCount()) {
-               LOGGER.info("[Spectre] {} has {} frames; only the first {} will play", new Object[]{this.name, gif.frameCount(), frames});
+               LOGGER.info("[Unknown Nova] {} has {} frames; only the first {} will play", new Object[]{this.name, gif.frameCount(), frames});
             }
 
             if (!this.poster && outW < w) {
-               LOGGER.info("[Spectre] {} ({}x{}, {} frames) plays at {}x{} to keep its memory use down", new Object[]{this.name, w, h, frames, outW, outH});
+               LOGGER.info("[Unknown Nova] {} ({}x{}, {} frames) plays at {}x{} to keep its memory use down", new Object[]{this.name, w, h, frames, outW, outH});
             }
 
             gif.decode(outW, outH, frames, this::offer);
             return;
          }
       } catch (RuntimeException | IOException var13) {
-         LOGGER.warn("[Spectre] Failed to load {}", this.name, var13);
+         LOGGER.warn("[Unknown Nova] Failed to load {}", this.name, var13);
          return;
       } finally {
          this.decoded = true;

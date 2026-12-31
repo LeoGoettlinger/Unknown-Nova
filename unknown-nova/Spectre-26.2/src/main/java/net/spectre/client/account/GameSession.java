@@ -21,7 +21,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class GameSession {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private YggdrasilAuthenticationService mojangAuth;
 
    GameSession() {
@@ -37,7 +37,7 @@ public final class GameSession {
       try {
          properties = api.fetchProperties();
       } catch (AuthenticationException var9) {
-         LOGGER.warn("[Spectre] Couldn't fetch user properties for {}", credentials.name(), var9);
+         LOGGER.warn("[Unknown Nova] Couldn't fetch user properties for {}", credentials.name(), var9);
          properties = UserApiService.OFFLINE_PROPERTIES;
       }
 

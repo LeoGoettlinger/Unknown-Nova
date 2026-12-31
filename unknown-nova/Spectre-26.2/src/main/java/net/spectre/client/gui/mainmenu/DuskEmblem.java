@@ -10,8 +10,8 @@ final class DuskEmblem {
         SpectreBrand.mark(c.bg(), cx, cy, size, c.time(), c.intro(0));
         var font = c.nameFont();
         float track = 6 * c.scale();
-        float left = cx - c.spacedWidth(font, "SPECTRE CLIENT", track) * .5f;
-        c.spacedText(c.bg(), font, left, nameY, track, SpectreBrand.TEXT, c.intro(.3f), "SPECTRE CLIENT");
+        float left = cx - c.spacedWidth(font, "NOVA CLIENT", track) * .5f;
+        c.spacedText(c.bg(), font, left, nameY, track, SpectreBrand.TEXT, c.intro(.3f), "NOVA CLIENT");
     }
     static float buttonPass(MenuContext c, int index) {
         float cycle = (c.time() - 1.1f) % 8;

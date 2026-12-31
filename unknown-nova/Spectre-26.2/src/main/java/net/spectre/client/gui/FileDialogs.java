@@ -17,9 +17,9 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 final class FileDialogs {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final String PATTERN = "*.json";
-   private static final String DESCRIPTION = "Spectre profile (*.json)";
+   private static final String DESCRIPTION = "Unknown Nova profile (*.json)";
    private static volatile boolean open;
    private static volatile Path lastFolder;
 
@@ -31,11 +31,11 @@ final class FileDialogs {
    }
 
    static void openProfile(String title, Consumer<Path> picked) {
-      show(stack -> TinyFileDialogs.tinyfd_openFileDialog(title, startIn(null), filters(stack), "Spectre profile (*.json)", false), picked);
+      show(stack -> TinyFileDialogs.tinyfd_openFileDialog(title, startIn(null), filters(stack), "Unknown Nova profile (*.json)", false), picked);
    }
 
    static void saveProfile(String title, String fileName, Consumer<Path> picked) {
-      show(stack -> TinyFileDialogs.tinyfd_saveFileDialog(title, startIn(fileName), filters(stack), "Spectre profile (*.json)"), picked);
+      show(stack -> TinyFileDialogs.tinyfd_saveFileDialog(title, startIn(fileName), filters(stack), "Unknown Nova profile (*.json)"), picked);
    }
 
    private static PointerBuffer filters(MemoryStack stack) {
@@ -88,7 +88,7 @@ final class FileDialogs {
                   stack.close();
                }
             } catch (Throwable var15) {
-               LOGGER.warn("[Spectre] File dialog failed", var15);
+               LOGGER.warn("[Unknown Nova] File dialog failed", var15);
             } finally {
                open = false;
             }
@@ -107,7 +107,7 @@ final class FileDialogs {
 
                Minecraft.getInstance().execute(() -> picked.accept(path));
             }
-         }, "Spectre file dialog");
+         }, "Unknown Nova file dialog");
          thread.setDaemon(true);
          thread.start();
       }

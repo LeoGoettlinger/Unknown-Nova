@@ -34,12 +34,12 @@ public final class AtmosphereModule extends ClientModule {
    private static final AtmosphereModule.Theme[] THEMES = new AtmosphereModule.Theme[]{
       new AtmosphereModule.Theme("Borealis", 198414, 729648, 13073302, 3080090, 9063935, 13163263),
       new AtmosphereModule.Theme("Nebula", 459791, 2233916, 14053304, 16732120, 5991679, 15124735),
-      new AtmosphereModule.Theme("Spectre", 657157, 2890512, 15239498, 16757306, 16730670, 16769200),
+      new AtmosphereModule.Theme("Unknown Nova", 657157, 2890512, 15239498, 16757306, 16730670, 16769200),
       new AtmosphereModule.Theme("Frost", 264724, 1454154, 11057384, 8382719, 15135999, 14544639),
       new AtmosphereModule.Theme("Crimson", 721926, 3018260, 15227490, 16724821, 16751164, 16765640)
    };
    private final ModeSetting theme = this.addSetting(
-      "theme", new ModeSetting("Sky palette", "Follow GUI", "Follow GUI", "Default", "Midnight", "Rose", "Mint", "Amber", "Mono", "Teal Nebula", "Violet Aurora", "Borealis", "Nebula", "Spectre", "Frost", "Crimson", "Custom")
+      "theme", new ModeSetting("Sky palette", "Follow GUI", "Follow GUI", "Default", "Midnight", "Rose", "Mint", "Amber", "Mono", "Teal Nebula", "Violet Aurora", "Borealis", "Nebula", "Unknown Nova", "Frost", "Crimson", "Custom")
    );
    private final ModeSetting skyStyle=this.addSetting("sky-style",new ModeSetting("Sky style","Nebula","Nebula","Aurora","Both"));
    private final BooleanSetting satellites=this.addSetting("satellites",new BooleanSetting("Satellites",true));
@@ -82,7 +82,7 @@ public final class AtmosphereModule extends ClientModule {
    private boolean moonScaled;
 
    public AtmosphereModule() {
-      super("atmosphere", "Spectre Sky", "GUI-matched nebulae and auroras, a ghost moon, shooting stars, satellites and UFO sightings.", ModuleCategory.VISUALS);
+      super("atmosphere", "Unknown Nova Sky", "GUI-matched nebulae and auroras, a ghost moon, shooting stars, satellites and UFO sightings.", ModuleCategory.VISUALS);
       this.ghostMoonGlow.visibleWhen(this.ghostMoon::get);
       this.sunGlow.visibleWhen(this.spectralSun::get);
       this.spaceDensity.visibleWhen(()->this.satellites.get()||this.ufos.get());

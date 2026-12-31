@@ -17,7 +17,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 final class MainMenuRenderer {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final float NOWHERE = -10000.0F;
    private final MenuContext context;
    private final ConnectionsPanel accounts = new ConnectionsPanel(() -> {});
@@ -68,7 +68,7 @@ final class MainMenuRenderer {
          DuskMenu.render(this.context);
       } catch (RuntimeException var16) {
          if (!this.failed) {
-            LOGGER.error("[Spectre] Main menu failed to render", var16);
+            LOGGER.error("[Unknown Nova] Main menu failed to render", var16);
          }
 
          this.failed = true;

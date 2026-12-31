@@ -34,7 +34,7 @@ public final class NoInvLeakModule extends ClientModule {
    private final BooleanSetting tooltips = this.addSetting("hide-tooltips", new BooleanSetting("Hide Tooltips", true));
    private final BooleanSetting itemName = this.addSetting("hide-item-name", new BooleanSetting("Hide Item Name", true));
    private final BooleanSetting selectedSlot = this.addSetting("hide-selected-slot", new BooleanSetting("Hide Selected Slot", true));
-   private final BooleanSetting hud = this.addSetting("spectre-hud", new BooleanSetting("Spectre HUD", true));
+   private final BooleanSetting hud = this.addSetting("spectre-hud", new BooleanSetting("Unknown Nova HUD", true));
    private final FakeLoadout loadout = new FakeLoadout();
 
    public NoInvLeakModule() {

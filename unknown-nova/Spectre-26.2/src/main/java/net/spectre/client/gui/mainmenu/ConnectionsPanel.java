@@ -437,7 +437,7 @@ public final class ConnectionsPanel {
       float fieldW = fw - fh - 8.0F * s;
       if (this.ui.textField(this.proxyInput, fx, y, fieldW, fh) && !this.proxyInput.text().isBlank()) {
          int added = Proxies.get().importText(this.proxyInput.text());
-         this.message(added == 0 ? "Not added: already saved, or not host:port" : net.spectre.client.security.PrivacyPolicy.PROXY_NOTICE, added == 0);
+         this.message(added == 0 ? "Not added: already saved, or not host:port" : Proxies.get().storageStatus(), added == 0);
          if (added > 0) {
             this.proxyInput.setText("");
          }
@@ -471,7 +471,7 @@ public final class ConnectionsPanel {
       } else if (this.proxyMessage != null) {
          this.statusRight(this.proxyMessage, this.proxyError, lx, fx + fw, y, a);
       } else {
-         this.statusRight(net.spectre.client.security.PrivacyPolicy.PROXY_NOTICE, false, lx, fx + fw, y, a);
+         this.statusRight(Proxies.get().storageStatus(), false, lx, fx + fw, y, a);
       }
 
       y += this.frame.textHeight(font) + 18.0F * s;
@@ -685,7 +685,7 @@ public final class ConnectionsPanel {
                }
             });
          }
-      }, "Spectre proxy import");
+      }, "Unknown Nova proxy import");
       thread.setDaemon(true);
       thread.start();
    }

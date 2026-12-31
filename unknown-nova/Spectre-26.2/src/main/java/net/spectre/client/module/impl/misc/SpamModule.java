@@ -23,7 +23,7 @@ public final class SpamModule extends ClientModule {
    public static volatile SpamModule active;
    private static final char SEPARATOR = '|';
    private static final int MAX_MESSAGE_LENGTH = 256;
-   private final StringSetting messages = this.addSetting("messages", new StringSetting("Messages (separate with |)", "Spectre was here!"));
+   private final StringSetting messages = this.addSetting("messages", new StringSetting("Messages (separate with |)", "Unknown Nova was here!"));
    private final NumberSetting delay = this.addSetting("delay", new NumberSetting("Delay", 20.0F, 0.0F, 1200.0F).step(1.0F));
    private final BooleanSetting disableOnLeave = this.addSetting("disable-on-leave", new BooleanSetting("Disable On Leave", true));
    private final BooleanSetting disableOnDisconnect = this.addSetting("disable-on-disconnect", new BooleanSetting("Disable On Disconnect", true));

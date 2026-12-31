@@ -21,13 +21,18 @@ def prepare(target):
     source = ROOT/'Spectre-26.2/src/main/java'
     destination = ROOT/'ports'/('Spectre-'+target)/'build/generated/nova-source-port'
     destination.mkdir(parents=True, exist_ok=True)
+    overlay = ROOT/'ports/shared/src/main/java'
     expected = set()
+    unknown = {p.relative_to(overlay) for p in overlay.rglob('*.java')} - {p.relative_to(source) for p in source.rglob('*.java')}
+    if unknown:
+        raise ValueError('Port overrides must replace an existing source: ' + str(unknown))
     for path in sorted(source.rglob('*.java')):
         relative = path.relative_to(source)
         expected.add(relative)
         result = destination/relative
         result.parent.mkdir(parents=True, exist_ok=True)
-        data = transform(path.read_bytes().decode('utf-8'), config['replacements']).encode('utf-8')
+        origin = overlay/relative if (overlay/relative).is_file() else path
+        data = transform(origin.read_bytes().decode('utf-8'), config['replacements']).encode('utf-8')
         if not result.is_file() or result.read_bytes() != data:
             result.write_bytes(data)
     # Only discard stale GENERATED Java files in this fixed build directory. Never touch source/repository roots.

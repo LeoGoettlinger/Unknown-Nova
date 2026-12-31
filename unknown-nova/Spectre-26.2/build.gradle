@@ -3,7 +3,7 @@ plugins {
 }
 version = '0.9.1+mc26.2'
 group = 'net.spectre'
-base { archivesName = 'spectre' }
+base { archivesName = 'unknown-nova' }
 repositories {
     mavenCentral()
     maven { url = uri('https://maven.dimaskama.net/releases'); content { includeGroup 'net.dimaskama' } }
@@ -97,7 +97,7 @@ tasks.register('compileSecurityChecks', JavaCompile) {
     javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
     options.release = 25
 }
-['securityChecks': 'SecurityChecks', 'credentialMetadataChecks': 'CredentialMetadataChecks'].each { taskName, checkClass ->
+['securityChecks': 'SecurityChecks', 'credentialMetadataChecks': 'CredentialMetadataChecks', 'credentialPersistenceChecks': 'CredentialPersistenceChecks'].each { taskName, checkClass ->
     tasks.register(taskName, JavaExec) {
         dependsOn 'compileSecurityChecks'
         classpath = files(layout.buildDirectory.dir('security-checks')) + sourceSets.main.output + configurations.runtimeClasspath
@@ -105,4 +105,4 @@ tasks.register('compileSecurityChecks', JavaCompile) {
         javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
     }
 }
-tasks.named('check') { dependsOn 'securityChecks', 'credentialMetadataChecks' }
+tasks.named('check') { dependsOn 'securityChecks', 'credentialMetadataChecks', 'credentialPersistenceChecks' }

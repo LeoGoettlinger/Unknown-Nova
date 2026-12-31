@@ -23,7 +23,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class PanelStateStore {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final PanelStateStore INSTANCE = new PanelStateStore();
    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
    private static final int CONFIG_VERSION = 1;
@@ -63,7 +63,7 @@ public final class PanelStateStore {
                   int version = root.has("version") ? root.get("version").getAsInt() : 0;
                   if (version > 1) {
                      this.readOnly = true;
-                     LOGGER.warn("[Spectre] ClickGUI state version {} is newer than supported {}; skipping load", version, 1);
+                     LOGGER.warn("[Unknown Nova] ClickGUI state version {} is newer than supported {}; skipping load", version, 1);
                      return;
                   }
 
@@ -78,7 +78,7 @@ public final class PanelStateStore {
                   }
                }
             } catch (RuntimeException | IOException var9) {
-               LOGGER.warn("[Spectre] Failed to load the ClickGUI state; preserving the file", var9);
+               LOGGER.warn("[Unknown Nova] Failed to load the ClickGUI state; preserving the file", var9);
                this.collapsed.clear();
                this.readOnly = true;
             }
@@ -113,7 +113,7 @@ public final class PanelStateStore {
                Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING);
             }
          } catch (IOException var11) {
-            LOGGER.warn("[Spectre] Failed to save the ClickGUI state", var11);
+            LOGGER.warn("[Unknown Nova] Failed to save the ClickGUI state", var11);
          }
       }
    }

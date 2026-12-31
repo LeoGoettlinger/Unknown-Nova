@@ -28,7 +28,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 public final class ChunkScanner {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final Object OWNER = new Object();
    private static final ChunkScanner.Consumer[] NONE = new ChunkScanner.Consumer[0];
    private static final List<ChunkScanner.Consumer> consumers = new ArrayList<>();
@@ -232,7 +232,7 @@ public final class ChunkScanner {
    }
 
    private static void drop(ChunkScanner.Consumer consumer, RuntimeException e) {
-      LOGGER.error("[Spectre] Chunk scan consumer {} failed; disabling it", consumer.getClass().getSimpleName(), e);
+      LOGGER.error("[Unknown Nova] Chunk scan consumer {} failed; disabling it", consumer.getClass().getSimpleName(), e);
       consumers.remove(consumer);
       snapshot = consumers.toArray(NONE);
    }

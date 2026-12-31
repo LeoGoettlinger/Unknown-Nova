@@ -288,7 +288,7 @@ public final class HudLayoutStore {
             Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING);
          }
       } catch (IOException var10) {
-         SpectreClientMod.LOGGER.warn("[Spectre] Failed to save HUD layout config", var10);
+         SpectreClientMod.LOGGER.warn("[Unknown Nova] Failed to save HUD layout config", var10);
       }
    }
 
@@ -307,7 +307,7 @@ public final class HudLayoutStore {
                   }
                }
             } catch (RuntimeException | IOException var7) {
-               SpectreClientMod.LOGGER.warn("[Spectre] Failed to load HUD layout config; using defaults", var7);
+               SpectreClientMod.LOGGER.warn("[Unknown Nova] Failed to load HUD layout config; using defaults", var7);
                this.elements.clear();
                this.installDefaults();
             }

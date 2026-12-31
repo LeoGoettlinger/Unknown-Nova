@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 @Environment(EnvType.CLIENT)
 public final class HudEditorScreen extends Screen {
    public HudEditorScreen() {
-      super(Component.literal("SPECTRE HUD Layout"));
+      super(Component.literal("NOVA HUD Layout"));
    }
 
    @Override

@@ -2,7 +2,7 @@ package net.spectre.client.security;
 
 import com.google.gson.JsonObject;
 
-/** Allowlisted, secret-free on-disk records. Session credentials never enter the serializable object. */
+/** Allowlisted persistent local records. Tokens/passwords are intentionally saved, not disguised as encrypted. */
 public final class CredentialMetadata {
     private CredentialMetadata() {}
     public static JsonObject account(String id, String type, String name, String uuid, String secret) {
@@ -10,15 +10,17 @@ public final class CredentialMetadata {
         JsonObject value = new JsonObject();
         value.addProperty("id", id); value.addProperty("type", type);
         value.addProperty("name", name); value.addProperty("uuid", uuid);
+        if (!"CRACKED".equals(type)) value.addProperty("token", secret);
         return value;
     }
     public static JsonObject proxy(String name, String type, String address, int port, String username,
                                    String password, boolean enabled, int ping) {
-        if (!PrivacyPolicy.persistProxy(username, password)) return null;
         JsonObject value = new JsonObject();
         value.addProperty("name", name == null ? "" : name);
         value.addProperty("type", type); value.addProperty("address", address == null ? "" : address.trim());
         value.addProperty("port", port); value.addProperty("enabled", enabled);
+        if (username != null && !username.isEmpty()) value.addProperty("username", username);
+        if (password != null && !password.isEmpty()) value.addProperty("password", password);
         if (ping != -2) value.addProperty("ping", ping);
         return value;
     }

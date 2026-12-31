@@ -28,7 +28,7 @@ import org.slf4j.LoggerFactory;
 
 @Environment(EnvType.CLIENT)
 final class ColorGradingPass {
-   private static final Logger LOGGER = LoggerFactory.getLogger("Spectre");
+   private static final Logger LOGGER = LoggerFactory.getLogger("Unknown Nova");
    private static final RenderPipeline PIPELINE = RenderPipeline.builder()
       .withLocation(Identifier.fromNamespaceAndPath("spectre", "pipeline/color_grading"))
       .withVertexShader("core/screenquad")
@@ -41,8 +41,8 @@ final class ColorGradingPass {
       .withDepthStencilState(java.util.Optional.empty())
       .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
       .build();
-   private static final Supplier<String> PASS_LABEL = () -> "Spectre color grading";
-   private static final Supplier<String> CONFIG_LABEL = () -> "Spectre color grading config";
+   private static final Supplier<String> PASS_LABEL = () -> "Unknown Nova color grading";
+   private static final Supplier<String> CONFIG_LABEL = () -> "Unknown Nova color grading config";
    private static final int CONFIG_SIZE = 32;
    private static TextureTarget copy;
    private static GpuBuffer config;
@@ -106,7 +106,7 @@ final class ColorGradingPass {
    }
 
    private static void allocate(int width, int height) {
-      copy = new TextureTarget("Spectre color grading copy", width, height, false, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM);
+      copy = new TextureTarget("Unknown Nova color grading copy", width, height, false, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM);
       config = RenderSystem.getDevice().createBuffer(CONFIG_LABEL, 136, 32L);
       configSlice = config.slice();
       configData = BufferUtils.createByteBuffer(32);
