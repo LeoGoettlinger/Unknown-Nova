@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "target": "26.3",
+  "scope": "semantic icon clear, skin-hand renderer, minimized privacy and RandomState argument order; fresh build pending",
+  "api_source_commit": "6d8a094f5a7fd2bd9dd9b6b95bd57797da929e7c",
+  "api_run": 52990869104,
+  "api_job": 164072872313,
+  "bytecode_inspection_steps": "both success; main compile still failed, not acceptance",
+  "selected_report_bytes": 24799,
+  "selected_report_sha256": "f0225733a59e6b881c664b193da891586d383a7dfd72bed0f47f46d11b9940b9",
+  "verified": {
+    "icon_clear": "GuiItemAtlas.drawToSlot offsets53..71 pass x, textureSize-bottom, slotSize, slotSize, 0 to DIIIII clear overload. GlCommandEncoder overload loads locals6,7,8,9 into _scissorBox and local10 into FrameBufferCache.getFbo(..., int). Final int is mip level; four-argument whole-texture overload disables scissor and loops all mip levels.",
+    "skin_hand": "renderPlayerHand loads PlayerRenderState.avatarRenderState at offset2, checks null, calls EntityRenderDispatcher.getRenderer(AvatarRenderState) at22, reads snapshot.skin for texture at29; right/left hand descriptors unchanged. renderMapHand calls renderPlayerHand at71.",
+    "random_state": "Exact declaration RandomState.create(HolderGetter<NormalNoise>, long, NoiseGeneratorSettings) from bounded blocker report; preserve same lookup, seed and settings, reorder only.",
+    "minimized_window": "Prior exact26.3Window declaration scratch report nova-target-26.3-api.txt includes public boolean isIconified(); refresh compile required, no OS/window behavior test inferred."
+  },
+  "implemented_pending_build": [
+    "Icon cell clear keeps x/glY/cell/cell and adds only final mip0, explicitly submits encoder; no full-atlas clear",
+    "Skin wrapper targets shared renderPlayerHand for both normal/map hands, uses snapshot id/skin, public model renderer lookup and restores temporary snapshot skin in finally; same original draw args once, no removed dispatcher shadow",
+    "StreamOverlay isIconified guard retains fakeMask reset and hideAll",
+    "RandomState creation argument order only; terrain/carver pipeline still present and failing, never omitted"
+  ],
+  "local_contracts": {
+    "added_source_tests": 7,
+    "total_source_tests": 96,
+    "ci_policy_tests": 20,
+    "candidate_checker_tests": 5,
+    "java_source_inventory": 682,
+    "excluded_modules_or_gui": 0
+  },
+  "fresh_full_compile": "pending",
+  "junit_26_3": "blocked until main compile succeeds",
+  "runtime_mixin_gpu_generation_accepted": false,
+  "public_release": false
+}

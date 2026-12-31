@@ -208,7 +208,8 @@
         "      GpuTextureView colorBefore = RenderSystem.outputColorTextureOverride;\n      GpuTextureView depthBefore = RenderSystem.outputDepthTextureOverride;\n": "",
         "         RenderSystem.outputColorTextureOverride = targetView;\n         RenderSystem.outputDepthTextureOverride = targetDepthView;\n": "",
         "         RenderSystem.outputColorTextureOverride = colorBefore;\n         RenderSystem.outputDepthTextureOverride = depthBefore;\n": "",
-        "net.spectre.client.util.RenderBridge.flushIcons();": "net.spectre.client.util.RenderBridge.flushIcons(targetView, targetDepthView, x, glY, cell);"
+        "net.spectre.client.util.RenderBridge.flushIcons();": "net.spectre.client.util.RenderBridge.flushIcons(targetView, targetDepthView, x, glY, cell);",
+        "      RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target, new org.joml.Vector4f(), targetDepth, 0.0, x, glY, cell, cell);": "      var clear = RenderSystem.getDevice().createCommandEncoder();\n      clear.clearColorAndDepthTextures(target, new org.joml.Vector4f(), targetDepth, 0.0, x, glY, cell, cell, 0);\n      clear.submit();"
       },
       "net/spectre/client/util/ShaderOverlay.java": {
         "mc.gameRenderer.featureRenderDispatcher().renderAllFeatures(submissions);": "net.spectre.client.util.RenderBridge.renderFeatures(submissions, mc.gameRenderer.mainRenderTarget().getColorTextureView(), mc.gameRenderer.mainRenderTarget().getDepthTextureView());",
@@ -219,6 +220,26 @@
         "      RenderSystem.outputColorTextureOverride = mask.getColorTextureView();\n      RenderSystem.outputDepthTextureOverride = null;\n": "",
         "         try (var frame = rig.features.prepareFrame(rig.storage)) { frame.executeOutline(); }": "         var encoder = RenderSystem.getDevice().createCommandEncoder();\n         try (var frame = rig.features.prepareFrame(rig.storage)) {\n            try (RenderPass pass = encoder.createRenderPass(() -> \"Unknown Nova outline capture\", mask.getColorTextureView(), java.util.Optional.empty())) {\n               RenderSystem.bindDefaultUniforms(pass);\n               frame.executeOutline(pass);\n            }\n            encoder.submit();\n         }",
         "         RenderSystem.outputColorTextureOverride = previousColor;\n         RenderSystem.outputDepthTextureOverride = previousDepth;\n": ""
+      },
+      "com/example/client/mixin/MixinSkinChangeItemInHandRenderer.java": {
+        "import com.llamalad7.mixinextras.injector.wrapoperation.Operation;": "import com.llamalad7.mixinextras.injector.wrapoperation.Operation;\nimport com.llamalad7.mixinextras.sugar.Local;",
+        "import net.minecraft.client.renderer.ItemInHandRenderer;": "import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;\nimport net.minecraft.client.renderer.state.level.PlayerRenderState;",
+        "@Mixin(ItemInHandRenderer.class)": "@Mixin(FirstPersonHandsAndItemsRenderer.class)",
+        "   @Shadow\n   @Final\n   private Minecraft minecraft;\n   @Shadow\n   @Final\n   private EntityRenderDispatcher entityRenderDispatcher;\n\n": "",
+        "method = {\"renderPlayerArm\", \"renderMapHand\"}": "method = \"renderPlayerHand\"",
+        "Identifier texture, boolean sleeve, Operation<Void> original": "Identifier texture, boolean sleeve, Operation<Void> original,\n      @Local(argsOnly = true) PlayerRenderState state",
+        "      SkinChangeModule mod = ModuleRegistry.get(SkinChangeModule.class);\n      LocalPlayer player = this.minecraft.player;\n      if (mod != null && mod.isEnabled() && player != null) {\n         PlayerSkin own = player.getSkin();\n         PlayerSkin skin = mod.skinFor(player.getId(), own);\n         if (skin != own) {\n            texture = skin.body().texturePath();\n            AvatarRenderer<AbstractClientPlayer> byModel = ((AccessorSkinChangeEntityRenderDispatcher)this.entityRenderDispatcher)\n               .spectre$skinChangePlayerRenderers()\n               .get(skin.model());\n            if (byModel != null) {\n               renderer = byModel;\n            }\n         }\n      }\n\n": "      SkinChangeModule mod = ModuleRegistry.get(SkinChangeModule.class);\n      var avatar = state.avatarRenderState;\n      if (mod != null && mod.isEnabled() && avatar != null) {\n         PlayerSkin own = avatar.skin;\n         PlayerSkin skin = mod.skinFor(avatar.id, own);\n         if (skin != own) {\n            texture = skin.body().texturePath();\n            // Vanilla selects both model and texture from this snapshot, including map hands.\n            // Restore it even if public renderer lookup throws; never shadow a removed dispatcher field.\n            avatar.skin = skin;\n            try {\n               var byModel = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(avatar);\n               if (byModel != null) renderer = byModel;\n            } finally {\n               avatar.skin = own;\n            }\n         }\n      }\n\n",
+        "import net.minecraft.client.player.AbstractClientPlayer;\n": "",
+        "import net.minecraft.client.player.LocalPlayer;\n": "",
+        "import net.minecraft.client.renderer.entity.EntityRenderDispatcher;\n": "",
+        "import org.spongepowered.asm.mixin.Final;\n": "",
+        "import org.spongepowered.asm.mixin.Shadow;\n": ""
+      },
+      "net/spectre/client/module/impl/misc/noinvleak/StreamOverlay.java": {
+        "win.isMinimized()": "win.isIconified()"
+      },
+      "net/spectre/client/util/seedscan/SeedWorldgen.java": {
+        "RandomState.create(this.settings, lookup.lookupOrThrow(Registries.NOISE), seed)": "RandomState.create(lookup.lookupOrThrow(Registries.NOISE), seed, this.settings)"
       }
     }
   }

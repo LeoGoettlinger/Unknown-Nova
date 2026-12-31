@@ -45,8 +45,9 @@ class ExplicitPass263Contracts(unittest.TestCase):
         self.assertIn('RenderBridge.flushIcons(targetView, targetDepthView, x, glY, cell)', icons)
         self.assertNotIn('outputColorTextureOverride', icons)
         self.assertNotIn('outputDepthTextureOverride', icons)
-        # Do not mask the remaining clear-region API error with a full-atlas clear.
-        self.assertIn('targetDepth, 0.0, x, glY, cell, cell)', icons)
+        # Exact vanilla/backend instruction windows confirm final mip-level zero, not a full-atlas clear.
+        self.assertIn('targetDepth, 0.0, x, glY, cell, cell, 0)', icons)
+        self.assertIn('clear.submit();', icons)
         for restore in ['RenderSystem.setShaderLights(lightsBefore)', 'modelView.popMatrix()', 'GlStateManager._viewport(VIEWPORT[0]']:
             self.assertIn(restore, icons)
 
