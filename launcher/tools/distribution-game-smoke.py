@@ -106,6 +106,22 @@ def validate(root,data,target,phase):
     if target=='26.3' and (data/'installed.json').exists():raise ValueError('26.3 wrote a 26.2 pointer')
     return proof
 
+def critical_game_log(path):
+    """Bounded first/last distinct error contexts survive repetitive frame-log flooding."""
+    if not path.is_file() or path.is_symlink():return ''
+    with path.open('rb') as stream:
+        lines=stream.read(8*1024*1024).decode('utf-8',errors='replace').splitlines()
+    contexts=[];seen=set()
+    for index,line in enumerate(lines):
+        if not any(word in line for word in ['/ERROR]', 'Caused by:', 'Exception:', 'Disconnected:','Connection lost','Failed to handle packet']):continue
+        # Timestamps differ on repeated errors; compare only the actual error payload.
+        key=line.split(']: ',1)[-1]
+        if key in seen:continue
+        seen.add(key)
+        contexts.append('\n'.join(lines[max(0,index-2):index+17])[:1800])
+    selected=contexts if len(contexts)<=8 else contexts[:4]+contexts[-4:]
+    return '\nCritical game-log contexts (bounded; not acceptance):\n'+'\n---\n'.join(selected) if selected else ''
+
 def run(binary,data,target,phase,bundle=None,probe=None):
     binary=binary.resolve(strict=True);data=data.resolve();root=root_for(data,target)
     if phase=='create':
@@ -127,6 +143,7 @@ def run(binary,data,target,phase,bundle=None,probe=None):
         captured=(error.stdout or b'')+(error.stderr or b'') if isinstance(error.stdout or b'',bytes) else (error.stdout or '')+(error.stderr or '')
         if isinstance(captured,bytes):captured=captured.decode('utf-8',errors='replace')
         detail+='\n'+captured[-12000:]
+        detail+=critical_game_log(log)
         raise RuntimeError(f'Native distribution {phase} exceeded its time budget: {detail}') from error
     (root/f'{native_phase}.log').write_text(result.stdout+'\n'+result.stderr,encoding='utf-8')
     if result.returncode or not marker.is_file():
@@ -141,6 +158,7 @@ def run(binary,data,target,phase,bundle=None,probe=None):
             if report.is_file() and not report.is_symlink():
                 with report.open('rb') as stream:
                     stream.seek(max(0,report.stat().st_size-16000));detail+='\nCrash diagnostic: '+stream.read(16000).decode('utf-8',errors='replace')
+        detail+=critical_game_log(game_log)
         raise RuntimeError(f'Native distribution phase {phase} exited {result.returncode}: {detail}')
     proof=validate(root,data,target,native_phase)
     if before is not None and (root/'installed.json').read_bytes()!=before:raise ValueError('Offline game restart changed active release')

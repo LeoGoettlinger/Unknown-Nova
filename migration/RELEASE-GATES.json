@@ -21,7 +21,7 @@
     "launcher_ui_native_new_icons": "pass-ca3c06f-run52947693046; not package/signature/runtime acceptance",
     "ore_prediction_generation_accuracy_tag_isolation_lifecycle": "not-accepted; synthetic CPU tests and build pass, not actual generation/game acceptance",
     "launcher_distribution_boundary": "pass-6f8829d-run53008083859-both-targets-real-schema2-assembly-core-install-update-repair-offline-probe-process-restart; NOT game-Tauri-account-signature-acceptance",
-    "current_spectre_native_launch_world_restart": "failing-9389ef6-run53011428996;26.2SoundControls mixed-case stable-ID registration;26.3stale swing/surface mixin targets; exact corrections prepared, fresh runtime required",
+    "current_spectre_native_launch_world_restart": "failing-ccbd159-run53012780101;26.2progressed through title/ImGui to worldBuilder but disconnect then timeout, root cause hidden by frame-log flood;26.3remaining swing latch/tempo mixin signature; corrections prepared not accepted",
     "launcher_microsoft_persistence": "source9389ef6 mandatory transactional login-and-refresh and five synthetic tests PASS in all-three-OS locked native workspace run53011429040; real provider/OS-vault/token-size acceptance pending"
   },
   "rule": "Release is requested, not technically accepted. Never publish stale beta artifacts or mark failed source ports supported.",
@@ -54,7 +54,7 @@
   "launcher_distribution_boundary_evidence": "migration/LAUNCHER-SPECTRE-DISTRIBUTION-BOUNDARY-RESULT.json",
   "managed_distribution_candidate_evidence": "migration/MANAGED-DISTRIBUTION-CANDIDATE-RESULT.json",
   "requested_1_0_release": "migration/RELEASE-1.0-REQUEST.json",
-  "current_spectre_native_attempt": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT2.json",
+  "current_spectre_native_attempt": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT3.json",
   "signing_environment_inventory": {
     "total_count": 0,
     "names": [],

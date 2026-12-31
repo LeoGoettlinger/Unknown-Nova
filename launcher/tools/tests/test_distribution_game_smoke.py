@@ -120,3 +120,15 @@ class DistributionGameChecks(unittest.TestCase):
             self.assertIn('bounded partial stdout',str(error.exception))
             self.assertIn('partial stderr',str(error.exception))
             self.assertFalse((root/'native-distribution-create.json').exists())
+
+    def test_critical_error_context_survives_frame_log_flood_with_bounded_output(self):
+        with tempfile.TemporaryDirectory() as d:
+            log=Path(d)/'latest.log'
+            log.write_text('[00:00:01] [Render thread/ERROR]: Failed to handle packet fixture\nCaused by: fixture root exception\n' + '[00:00:02] [Render thread/INFO]: World loading finished: null DisconnectedScreen\n'*12000)
+            detail=probe.critical_game_log(log)
+            self.assertIn('Failed to handle packet fixture',detail)
+            self.assertIn('fixture root exception',detail)
+            self.assertLess(len(detail),15000)
+            alias=Path(d)/'alias.log';alias.symlink_to(log)
+            self.assertEqual(probe.critical_game_log(alias),'')
+            self.assertEqual(probe.critical_game_log(Path(d)/'absent.log'),'')

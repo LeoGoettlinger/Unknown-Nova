@@ -92,3 +92,16 @@ class Interaction263Contracts(unittest.TestCase):
         for text in [living,renderer]:
             self.assertNotIn('require = 0',text)
             self.assertNotIn('require=0',text)
+
+    def test_swing_animation_tempo_is_cached_and_latch_only_follows_accepted_local_swing(self):
+        text=self.generated('com/example/client/mixin/MixinSwingAnimationLivingEntity.java')
+        descriptor='swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z'
+        self.assertEqual(text.count(descriptor),2)
+        self.assertIn('getModifiedSwingDuration(Lnet/minecraft/world/item/component/SwingAnimation;)I',text)
+        self.assertIn('module.swingTicks(ticks)',text)
+        self.assertIn('CallbackInfoReturnable<Boolean> cir',text)
+        self.assertIn('Boolean.TRUE.equals(cir.getReturnValue()) && module != null',text)
+        self.assertEqual(text.count('(Object)this == Minecraft.getInstance().player'),2)
+        self.assertIn('module.latch();',text)
+        for stale in ['getCurrentSwingDuration', 'updateSwingTime', 'swinging:Z', 'require = 0', 'require=0']:
+            self.assertNotIn(stale,text)

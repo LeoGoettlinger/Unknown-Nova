@@ -90,3 +90,7 @@ Current companions/distributions/core checksPASS in e5baba5/run53010114699, but 
 ### Persistence tests pass all three native OS; startup attempt2diagnosed
 
 9389ef6/run53011429040SUCCESS on donor UI and native Linux/macOS/Windows locked Cargo workspace, including five synthetic persistence tests. Not real-provider/OS-vault or size acceptance. Current runtime run53011428996FAIL despite both distribution/core/companion jobsPASS. Crash capture now proves26.2SoundControls generated invalid mixed-case stable IDs during registry initialization; exact control-ID canonicalization plus actual binding tests prepared.26.3passed the previous accessor prepare failure but exposes stale swing-duration/surface Mixin targets; file-scoped corrections preserve strict injections and behavior. Evidence: `migration/CURRENT-SPECTRE-NATIVE-ATTEMPT2.json`; no GUI/world/offline restart/release acceptance.
+
+### Startup attempt3partial progression, not world acceptance
+
+ccbd159/run53012780101failed both native jobs; distributions/companions/corePASS. SoundControls real binding regressions PASS117/0on both target suites.26.2probe now progresses through title/ImGui to worldBuilder.create but disconnects and times out; earlier cause hidden by repeated loading logs. Bounded distinct-error context capture added, no timeout/gate weakening.26.3remaining swing-animation void-signature/field hook adapted to cached-duration/accepted-boolean semantics. `migration/CURRENT-SPECTRE-NATIVE-ATTEMPT3.json` retains honest failed evidence. Real world/offline restart still blocked.
