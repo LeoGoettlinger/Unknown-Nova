@@ -155,3 +155,52 @@ tasks.register('describePipelinePortApi') {
         if (text.length()>112000) throw new GradleException('Pipeline API report exceeds annotation budget')
     }
 }
+
+// Gameplay boundary inventory; packet records and hand animation APIs are not interchangeable.
+tasks.register('describeGameplayPortApi') {
+    doLast {
+        def wanted = ['ServerboundPunchPacket','ServerboundSwingPacket','ServerboundUseItemOnPacket',
+            'ClientboundLevelParticlesPacket','ClientboundLevelChunkWithLightPacket','ClientboundLightUpdatePacket',
+            'ClientboundLightUpdatePacketData','ClientboundLevelChunkPacketData','ServerboundMoveVehiclePacket',
+            'LivingEntity','LocalPlayer','MultiPlayerGameMode','ItemStack','SwingAnimation','SwingSource',
+            'GameRenderer','MaterialInfo','RenderTypes','ItemInHandRenderer','ItemInHandLayerRenderer'] as Set
+        def found = [] as Set
+        configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
+            new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                zip.entries().each { entry ->
+                    def simple = entry.name.tokenize('/').last().replace('.class','')
+                    if (entry.name.endsWith('.class') &&
+                        (wanted.contains(simple) || simple.endsWith('$SwingSource') || simple.contains('ItemInHand')) &&
+                        (entry.name.startsWith('com/mojang/') || entry.name.startsWith('net/minecraft/'))) {
+                        found.add(entry.name.replace('/','.').replace('.class',''))
+                    }
+                }
+            }
+        }
+        def report = new StringBuilder('CLASSES '+found.sort().join(',')+'\n')
+        def javap = new File(System.getProperty('java.home'),'bin/javap').absolutePath
+        found.sort().each { name ->
+            def text = providers.exec {
+                commandLine javap, '-public', '-classpath', configurations.compileClasspath.asPath, name
+                ignoreExitValue = true
+            }.standardOutput.asText.get()
+            if (name.endsWith('.LivingEntity') || name.endsWith('.LocalPlayer'))
+                text = text.readLines().findAll { it.contains('swing') || it.contains('AttackAnimation') || it.contains('class ') }.join('\n')
+            if (name.endsWith('.ItemStack'))
+                text = text.readLines().findAll { it.contains('Animation') || it.contains('class ') }.join('\n')
+            if (name.endsWith('.GameRenderer'))
+                text = text.readLines().findAll { it.toLowerCase().contains('hand') || it.contains('class ') }.join('\n')
+            if (name.endsWith('.RenderTypes'))
+                text = text.readLines().findAll { it.contains('entityTranslucent') || it.contains('class ') }.join('\n')
+            report.append('\nCLASS ').append(name).append('\n').append(text).append('\n')
+        }
+        def text = report.toString()
+        int part = Integer.parseInt(providers.gradleProperty('novaGameplayPart').getOrElse('0'))
+        if (part < 0 || part > 1) throw new GradleException('Invalid gameplay API report part')
+        int start = part * 28000
+        for (int offset = start; offset < Math.min(text.length(),start+28000); offset += 3500) {
+            println('::notice::NOVA_GAMEPLAY_API_BLOCK='+minecraftTarget+':'+offset+':'+text.substring(offset,Math.min(text.length(),offset+3500)).replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+        }
+        if (text.length()>56000) throw new GradleException('Gameplay API report exceeds annotation budget')
+    }
+}

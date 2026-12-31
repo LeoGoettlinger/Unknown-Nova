@@ -48,17 +48,27 @@ jobs:
         working-directory: unknown-nova/ports
         run: gradle --no-daemon :Spectre-${{ matrix.target }}:describeRenderIntegrationApi -PnovaRenderPart=1
       - name: Inspect exact pipeline construction and compilation contracts part 1
+        if: github.event_name == 'workflow_dispatch'
         working-directory: unknown-nova/ports
         run: gradle --no-daemon :Spectre-${{ matrix.target }}:describePipelinePortApi -PnovaPipelinePart=0
       - name: Inspect exact pipeline construction and compilation contracts part 2
+        if: github.event_name == 'workflow_dispatch'
         working-directory: unknown-nova/ports
         run: gradle --no-daemon :Spectre-${{ matrix.target }}:describePipelinePortApi -PnovaPipelinePart=1
       - name: Inspect exact pipeline construction and compilation contracts part 3
+        if: github.event_name == 'workflow_dispatch'
         working-directory: unknown-nova/ports
         run: gradle --no-daemon :Spectre-${{ matrix.target }}:describePipelinePortApi -PnovaPipelinePart=2
       - name: Inspect exact pipeline construction and compilation contracts part 4
+        if: github.event_name == 'workflow_dispatch'
         working-directory: unknown-nova/ports
         run: gradle --no-daemon :Spectre-${{ matrix.target }}:describePipelinePortApi -PnovaPipelinePart=3
+      - name: Inspect exact gameplay packet and animation contracts part 1
+        working-directory: unknown-nova/ports
+        run: gradle --no-daemon :Spectre-${{ matrix.target }}:describeGameplayPortApi -PnovaGameplayPart=0
+      - name: Inspect exact gameplay packet and animation contracts part 2
+        working-directory: unknown-nova/ports
+        run: gradle --no-daemon :Spectre-${{ matrix.target }}:describeGameplayPortApi -PnovaGameplayPart=1
       - name: Check stable key, modifier and mouse-ID conversions (no native runtime claim)
         run: python3 unknown-nova/tools/check-port-input.py
       - name: Type-check SDL platform against actual game and pinned ImGui APIs (not runtime acceptance)
