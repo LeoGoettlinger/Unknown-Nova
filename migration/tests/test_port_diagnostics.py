@@ -42,3 +42,13 @@ class PortDiagnosticsContracts(unittest.TestCase):
         workflow=(ROOT/'.github/workflows/source-ports.yml').read_text()
         self.assertIn('describeBlockerApi -PnovaBlockerPart=0',workflow)
         self.assertIn('describeBlockerApi -PnovaBlockerPart=1',workflow)
+
+    def test_semantic_render_inspection_selects_bounded_bytecode_not_guessed_int_arguments(self):
+        task=(ROOT/'unknown-nova/ports/describe-blocker-api.gradle').read_text()
+        for token in ['describeRenderBlockerCode','drawToSlot','renderPlayerHand','renderMapHand',
+                      'clearColorAndDepthTextures',"javap, '-p', '-c'",'NOVA_RENDER_BLOCKER_CODE',
+                      "No reviewed renderer method found",'56000']:
+            self.assertIn(token,task)
+        workflow=(ROOT/'.github/workflows/source-ports.yml').read_text()
+        for part in [0,1]:
+            self.assertIn('describeRenderBlockerCode -PnovaRenderBlockerPart='+str(part),workflow)

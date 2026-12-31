@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "source_commit": "5012d956f1dfd0b1c142261c8d23699203d533ca",
+  "scope": "four exact26.3isolated render-pass adapters; production26.2unchanged",
+  "26.2": {
+    "run": 52989480315,
+    "job": 164068409688,
+    "conclusion": "success",
+    "integration_junit_passed": 115,
+    "integration_junit_skipped": 0,
+    "security_cpu_checks": 55,
+    "credential_metadata_checks": 31,
+    "credential_persistence_checks": 37,
+    "protected_credential_checks": 26,
+    "full_build_atlas_security_storage": "pass"
+  },
+  "26.3": {
+    "run": 52989480519,
+    "job": 164068175219,
+    "conclusion": "failure",
+    "compiler_error_count": 46,
+    "previous_compiler_error_count": 62,
+    "reduction": 16,
+    "compiler_file_inventory": [
+      "com/example/client/mixin/MixinSkinChangeItemInHandRenderer.java",
+      "net/spectre/client/builder/GhostBlocks.java",
+      "net/spectre/client/gui/ItemIcons.java",
+      "net/spectre/client/map/AtlasModels.java",
+      "net/spectre/client/module/impl/misc/noinvleak/StreamOverlay.java",
+      "net/spectre/client/module/impl/render/HandAuraPass.java",
+      "net/spectre/client/module/impl/render/character/WornCharacter.java",
+      "net/spectre/client/util/seedscan/OreSpec.java",
+      "net/spectre/client/util/seedscan/SeedWorldgen.java",
+      "net/spectre/client/util/seedscan/ShownChunk.java"
+    ],
+    "file_inventory_counts_are_not_error_total": "Source summary double-counts repeated log excerpts; official javac count46 is authoritative.",
+    "render_bridge_shader_overlay_shader_esp_in_error_inventory": false,
+    "item_icons_still_has_error": true,
+    "junit_execution": "not reached: main compile fails",
+    "mixin_gpu_runtime_accepted": false
+  },
+  "actual_api_report": {
+    "characters": 44966,
+    "sha256": "3efb5f092a853dc4a8e3b9cf4ea28232cacd0613a193a1d5b5b8342733dd77a2",
+    "render_area": "public RenderPass.RenderArea(int,int,int,int), x/y/width/height accessors; explicit six-argument createRenderPass overload confirmed",
+    "clear_region": "nine-argument clearColorAndDepthTextures exists, but fifth int semantics/order not derived from declaration alone; no guessed integer or whole-atlas clear"
+  },
+  "local_checks_at_implementation": {
+    "source_contracts": 88,
+    "ci_policy_contracts": 20,
+    "candidate_synthetic_contracts": 5,
+    "generated_java": 682,
+    "excluded_modules_or_gui": 0
+  },
+  "next_read_only_inspection": "selected renderPlayerHand/renderMapHand, GuiItemAtlas.drawToSlot and backend clearColorAndDepthTextures bytecode to resolve semantics before porting",
+  "runtime_accepted": false,
+  "new_public_release": false
+}

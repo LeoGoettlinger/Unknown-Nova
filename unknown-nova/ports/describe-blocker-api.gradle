@@ -52,3 +52,39 @@ tasks.register('describeBlockerApi') {
         if (text.length()>56000) throw new GradleException('Blocker API report exceeds two-step annotation budget: '+text.length())
     }
 }
+
+// Selected instruction windows for semantic ports; never load/execute game classes.
+tasks.register('describeRenderBlockerCode') {
+    doLast {
+        def wanted = [
+            'net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer': ['renderPlayerHand','renderMapHand'],
+            'net.minecraft.client.gui.render.GuiItemAtlas': ['drawToSlot'],
+            'com.mojang.renderpearl.backend.opengl.GlCommandEncoder': ['clearColorAndDepthTextures']
+        ]
+        def report = new StringBuilder()
+        def javap = new File(System.getProperty('java.home'),'bin/javap').absolutePath
+        wanted.each { name, methods ->
+            def output = providers.exec {
+                commandLine javap, '-p', '-c', '-classpath', configurations.compileClasspath.asPath, name
+            }.standardOutput.asText.get()
+            def selected = false
+            def count = 0
+            report.append('\nCLASS ').append(name).append('\n')
+            output.readLines().each { line ->
+                if (line ==~ /^  \S.*\(.*\).*$/) {
+                    selected = methods.any { method -> line.contains(' '+method+'(') }
+                    if (selected) count++
+                }
+                if (selected) report.append(line).append('\n')
+            }
+            if (count == 0) throw new GradleException('No reviewed renderer method found: '+name)
+        }
+        def text = report.toString()
+        int part = Integer.parseInt(providers.gradleProperty('novaRenderBlockerPart').getOrElse('0'))
+        if (part < 0 || part > 1) throw new GradleException('Invalid renderer bytecode part')
+        for (int offset=part*28000; offset<Math.min(text.length(),(part+1)*28000); offset+=3500) {
+            println('::notice::NOVA_RENDER_BLOCKER_CODE='+minecraftTarget+':'+offset+':'+text.substring(offset,Math.min(text.length(),offset+3500)).replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+        }
+        if (text.length()>56000) throw new GradleException('Renderer bytecode exceeds bounded report: '+text.length())
+    }
+}
