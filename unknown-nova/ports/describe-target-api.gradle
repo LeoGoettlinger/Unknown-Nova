@@ -113,3 +113,45 @@ tasks.register('describeRenderIntegrationApi') {
         if (text.length() > 56000) throw new GradleException('Renderer API report exceeds annotation budget')
     }
 }
+
+// Pipeline construction/compilation differs structurally between 26.3 and 26.4.1.
+// Inventory concrete nested contracts too, without replacing modules by donor guesses.
+tasks.register('describePipelinePortApi') {
+    doLast {
+        def wanted = ['RenderPipeline','RenderPipeline$Builder','CompiledRenderPipeline$Pending',
+            'CompiledRenderPipeline$CreateInfo','ShaderSource','ShaderSource$CachedIncludeSource',
+            'PipelineBuilder','PipelineCache','PipelineCache$Key','ShaderManager','ShaderType',
+            'RenderPassLayout','RenderPassLayout$Subpass','RenderPassLayouts','RenderPassDescriptor',
+            'RenderSystem','BindGroupLayouts','DepthStencilState','CompareOp','RenderPipeline$Snippet',
+            'ColorTargetState','GpuFormat','RenderPipeline$Builder','PipelineBuilder$Pending'] as Set
+        def found = [] as Set
+        configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
+            new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                zip.entries().each { entry ->
+                    def simple = entry.name.tokenize('/').last().replace('.class','')
+                    if (entry.name.endsWith('.class') && wanted.contains(simple) &&
+                        (entry.name.startsWith('com/mojang/') || entry.name.startsWith('net/minecraft/'))) {
+                        found.add(entry.name.replace('/','.').replace('.class',''))
+                    }
+                }
+            }
+        }
+        def report = new StringBuilder('CLASSES '+found.sort().join(',')+'\n')
+        def javap = new File(System.getProperty('java.home'),'bin/javap').absolutePath
+        found.sort().each { name ->
+            def text = providers.exec {
+                commandLine javap, '-public', '-classpath', configurations.compileClasspath.asPath, name
+                ignoreExitValue = true
+            }.standardOutput.asText.get()
+            report.append('\nCLASS ').append(name).append('\n').append(text).append('\n')
+        }
+        def text = report.toString()
+        int part = Integer.parseInt(providers.gradleProperty('novaPipelinePart').getOrElse('0'))
+        if (part < 0 || part > 3) throw new GradleException('Invalid pipeline API report part')
+        int start = part * 28000
+        for (int offset = start; offset < Math.min(text.length(),start+28000); offset += 3500) {
+            println('::notice::NOVA_PIPELINE_API_BLOCK='+minecraftTarget+':'+offset+':'+text.substring(offset,Math.min(text.length(),offset+3500)).replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+        }
+        if (text.length()>112000) throw new GradleException('Pipeline API report exceeds annotation budget')
+    }
+}
