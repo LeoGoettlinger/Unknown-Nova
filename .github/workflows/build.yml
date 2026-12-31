@@ -70,6 +70,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.5.1'
+      - name: Inspect exact 26.2 startup input and disconnect APIs
+        working-directory: unknown-nova
+        run: gradle --no-daemon :Spectre-26.2:describeStartupRuntimeApi
       - name: Inspect exact 26.2 prediction server and registry API declarations part 1
         working-directory: unknown-nova
         run: gradle --no-daemon :Spectre-26.2:describePredictionApi -PnovaPredictionPart=0

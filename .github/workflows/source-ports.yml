@@ -32,6 +32,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.9.0'
+      - name: Inspect exact startup input and disconnect APIs before porting
+        working-directory: unknown-nova/ports
+        run: gradle --no-daemon :Spectre-${{ matrix.target }}:describeStartupRuntimeApi
       - name: Inspect actual target APIs before porting, not guessed donor namespaces
         if: github.event_name == 'workflow_dispatch'
         working-directory: unknown-nova/ports
