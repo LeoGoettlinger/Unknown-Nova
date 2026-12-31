@@ -14,7 +14,7 @@
 ## Current documentation
 
 - [Current plan and remaining gates](Plan.md)
-- [Measured media/dialog ports: 203 /379 remaining target compile errors, no release](unknown-nova/ports/MEDIA-INTEGRATION.md)
+- [Measured renderer ports: 151 /321 remaining target compile errors, no release](unknown-nova/ports/PIPELINE-PORT.md)
 - [Spectre migration, target and security boundaries](unknown-nova/NOVA-MIGRATION.md)
 - [New LiquidLauncher fork and integration limits](launcher/LIQUIDLAUNCHER-FORK.md)
 - [Source archive record](migration/SOURCE-IMPORT.json)

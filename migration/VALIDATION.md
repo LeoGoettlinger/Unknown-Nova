@@ -103,10 +103,19 @@ Latest measured `0f12a7d`:
 - All636 baseline production source paths retained, plus four declared helpers; zero module/GUI exclusions. Current local migration/source25 and policy15 checks pass.
 - RenderPearl/Vulkan, texture/present/render pipelines, dialogs, remaining Minecraft contracts and real-game acceptance still block support and release. Complete compact diagnostics are available for the next port batch. No release published.
 
-## Latest media/dialog batch result —2408764
+## Previous media/dialog batch result —2408764
 
 - Baseline [52881960817](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52881960817): **SUCCESS** (full26.2, Atlas, source/policy and55 security /31 codec /37 persistence /26 protected-file fixtures). Protected storage is unchanged.
 - Newer targets [52881960815](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52881960815): **FAIL203 (26.3) /379 (26.4.1)**. Both actual-classpath SDL platform and media/dialog integration compilations **PASS on both**;253 input and2074 pixel/puffer CPU assertions pass. Full builds are not accepted.
 - All636 inherited production source paths retained, plus seven declared helpers (643 total); no GUI/module exclusions. Local30 migration/source and15 CI-policy checks pass.
 - [Media/dialog implementation](../unknown-nova/ports/MEDIA-INTEGRATION.md) retains existing profile/image/proxy UI and behavior at the integration boundary. GPU/native-dialog/game/mixin acceptance remains pending. Fresh exact-target public renderer API inspection also passes, as evidence for subsequent adapters, not functional renderer acceptance.
 - No release created/published. Still blocked on full newer builds, real gameplay/GUI/native/browser/account/proxy acceptance and artifact/signing controls.
+
+## Latest pipeline/encoder batch result —59b54a1
+
+- Baseline [52887943363](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52887943363): **SUCCESS** (full26.2, Atlas, source/policy and55 security /31 codec /37 persistence /26 protected-file fixtures). Storage and26.2 sources/resources are unchanged.
+- Full newer builds [52887943300](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52887943300): **FAIL151 (26.3) /321 (26.4.1)**, previously203 /379. Actual-classpath `compilePostEffects` (AuraBlur, ColorGradingPass, MotionBlurPass), SDL platform and media/dialog compilations **PASS on both**. CPU input/media checks253 /2074 also pass. Whole builds are not accepted.
+- Pipeline-cache/subpass/layout/uniform/format adaptations and explicit encoder submission are described in [the renderer port](../unknown-nova/ports/PIPELINE-PORT.md). No errors are attributed to AuraBlur, ColorGradingPass, MotionBlurPass or SkyMesh in either full-target report. This is not shader compilation, GPU, native or visual/game acceptance.
+- All636 inherited production Java paths plus seven declared helpers retained (643 total), no module/GUI exclusions. Local35 migration/source and15 CI-policy contracts pass.
+- First55cf9e8 run52887181008:26.3 stopped on a dependency HTTP429 (not a compiler acceptance result);26.4.1 compiled with335 remaining errors but failed the isolated effect check. Rerun requests were rejected by GitHub; corrected source has the separate fresh run above. Earlier inventory steps are now manual-dispatch only to keep routine compiler reports within GitHub's aggregate annotation budget. Mandatory tests/full builds are not made optional.
+- Remaining gates: complete source builds, hand/outline capture and other Minecraft APIs, actual native/GPU/game/mixin/provider/proxy/browser tests, packaging and signing. No release created/published.

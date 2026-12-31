@@ -135,7 +135,7 @@
     "release_authorized": false
   },
   "spectre_adapted_sha256": {
-    "README.md": "30b6924ede1bb0db0b19a8e069f90cec63afd685e6df146c4e5aa876b58caaf5",
+    "README.md": "a88e85fc4989a699a63f893a0b1815d694f941beb31df8066d40f92661178806",
     "SECURITY-REPORT.md": "90c6f232cd12f805be1b901ac851c7143b2c3f007e046a33f8d7800be8206ef5",
     "Spectre-26.2/build.gradle": "69266f94f9a6eec76cd979df57c8e1f27852d5d75c0c12e5a75a068763db2f37",
     "Spectre-26.2/src/main/java/com/example/client/mixin/MixinMinecraft.java": "77b49627b248752de32e9ba4cfd176a4e61b68b4fec0db47f994dfc172f8598f",

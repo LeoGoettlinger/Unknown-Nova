@@ -1,3 +1,5 @@
+> **Newer renderer evidence:** [pipeline port](PIPELINE-PORT.md).59b54a1 / run52887943300: SDL/media/post-effect isolated checks pass, full newer builds still fail151 /321. The media batch results below remain revision-scoped.
+
 # Dialog / media / transform port batch
 
 Experimental26.3/26.4.1 only. This batch does not promote support or authorize artifacts. Latest measured source `2408764` / [run52881960815](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52881960815) still **fails203 /379 errors** (previously256 /432). Both isolated actual-classpath SDL platform and media/dialog compilations pass. Baseline26.2 [run52881960817](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52881960817) passes. No native/GPU/game acceptance.

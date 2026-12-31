@@ -20,9 +20,9 @@ Original Spectre was created by **Cody / cody-raves**. GPL-3.0-only and inherite
 
 | Target | Fabric API / Loader | Status |
 |---|---|---|
-| 26.2 | 0.155.2+26.2 / 0.19.3 | Current protected-storage implementation compiles (2408764/run52881960817). Game/GUI acceptance pending. |
-| 26.3 | 0.170.0+26.3 / 0.20.1 | SDL platform type-check passes; full build fails203 errors (2408764/run52881960815). Not supported. |
-| 26.4.1 | 0.170.1+26.4.1 / 0.20.1 | SDL platform type-check passes; full build fails379 errors (2408764/run52881960815). Not supported. |
+| 26.2 | 0.155.2+26.2 / 0.19.3 | Current protected-storage implementation compiles (59b54a1/run52887943363). Game/GUI acceptance pending. |
+| 26.3 | 0.170.0+26.3 / 0.20.1 | SDL platform type-check passes; full build fails151 errors (59b54a1/run52887943300). Not supported. |
+| 26.4.1 | 0.170.1+26.4.1 / 0.20.1 | SDL platform type-check passes; full build fails321 errors (59b54a1/run52887943300). Not supported. |
 
 Java 25 is required. No foreign-target Fabric API or browser binary substitution. Details: [ports](ports/README.md), [validation](../migration/VALIDATION.md), [migration plan](NOVA-MIGRATION.md).
 

@@ -1,4 +1,4 @@
-> **Newer media/dialog evidence:** [integration port](../unknown-nova/ports/MEDIA-INTEGRATION.md).2408764: baseline26.2 passes; actual-classpath SDL platform and media/dialog checks pass on26.3/26.4.1; complete newer builds still fail203 /379. Release remains blocked. Earlier revision-specific counts below are historical.
+> **Newer renderer evidence:** [pipeline port](../unknown-nova/ports/PIPELINE-PORT.md).59b54a1: baseline26.2 passes; actual-classpath SDL, media/dialog and post-effect checks pass on26.3/26.4.1; complete newer builds still fail151 /321. No GPU/native/game acceptance. Release remains blocked. Earlier revision-specific counts below are historical.
 
 # OS-backed persistent storage and release request
 
