@@ -39,3 +39,31 @@ tasks.register('describeTargetApi') {
         }
     }
 }
+
+// Dedicated bytecode evidence for boundaries whose public signatures do not show units or ID semantics.
+tasks.register('describeInputApi') {
+    doLast {
+        def javap = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
+        def report = new StringBuilder()
+        [
+            ['com.mojang.blaze3d.platform.InputConstants', ['isKeyDown','KEY_RSHIFT','MOUSE_BUTTON','MOD_']],
+            ['com.mojang.blaze3d.platform.InputConstants$Type', ['KEYBOARD','MOUSE','getOrCreate','static {}']],
+            ['com.mojang.blaze3d.platform.SDLEventHandler', ['pollEvents','handleKeyEvent','handleMouseButtonEvent','handleMouseWheelEvent']],
+            ['com.mojang.blaze3d.platform.Window', ['setMode','fullscreen','windowed','handle','setWindowed','setFullscreen']],
+            ['net.minecraft.client.KeyboardHandler', ['keyPress']],
+            ['net.minecraft.client.MouseHandler', ['onButton']]
+        ].each { item ->
+            def text = providers.exec {
+                commandLine javap, '-p', '-c', '-constants', '-classpath', configurations.compileClasspath.asPath, item[0]
+                ignoreExitValue = true
+            }.standardOutput.asText.get()
+            // javap separates members with a blank line. Keep only named contracts, not whole-game dumps.
+            def members = text.split('\n\n').findAll { block -> item[1].any { wanted -> block.readLines().take(2).join(' ').contains(wanted) } }
+            report.append('\nCLASS ').append(item[0]).append('\n').append(members.join('\n\n').take(15000)).append('\n')
+        }
+        def text = report.toString().take(49000)
+        for (int offset = 0; offset < text.length(); offset += 5500) {
+            println('::notice::NOVA_INPUT_API_BLOCK=' + minecraftTarget + ':' + text.substring(offset, Math.min(text.length(), offset+5500)).replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+        }
+    }
+}

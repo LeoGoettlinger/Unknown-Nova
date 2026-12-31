@@ -75,3 +75,11 @@ Latest `875bf86` validation:
 - [52873096374](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52873096374) **FAILURE**: **321 / 499 compiler errors** remain on 26.3 / 26.4.1. No compiler errors are attributed to the new services-discovery `GameSession` or SDL `OverlayWindow` sources in the per-file diagnostic summaries; whole builds still fail, so this is not native/game acceptance.
 - All **636** current production Java source paths remain generated per target, including the two new production storage classes. No GUI/module exclusions.
 - No release has been created/published. The user's request is authorized, but all-three-target and game/runtime/artifact gates are still false. Do not conflate a requested release with a verified artifact.
+
+## SDL input/platform continuation — local evidence only
+
+- Port-only source changes retain every one of the636 production paths and add four declared helpers (640 emitted paths per target), rather than excluding GUI/modules. The26.2 foundation's source/resources are unchanged.
+- Pure Java input-ID fixture: **171 assertions PASS**,118 mapped keys; negative/unknown values, round trips, right/middle/extra mouse buttons, modifier-side/lock masks. No native libraries are loaded by this fixture.
+- Migration/source/provenance contracts **22 PASS**; CI policy contracts **15 PASS**; `git diff --check` clean.
+- SDL/ImGui input/text/focus/clipboard/cursor/scaling source implementation is not yet a whole-target/native/game acceptance result. The prior **321 /499** failures still describe875bf86, not an assumed result for this work. CI gains actual input/window bytecode inspection and reruns full target builds.
+- RenderPearl/Vulkan, remaining rendering/texture/present/window mixins, dialogs and game API contracts remain blockers. [Input details and limits](../unknown-nova/ports/INPUT-PORT.md). Release gates stay closed.

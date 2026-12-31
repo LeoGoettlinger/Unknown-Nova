@@ -131,6 +131,33 @@ class SecurityAndPortContracts(unittest.TestCase):
         self.assertEqual(module.transform(call,module.replacements_for('26.4.1',config)),call)
         with self.assertRaises(ValueError):module.replacements_for('26.4',config)
 
+    def test_sdl_port_routes_real_events_and_keeps_legacy_config_ids(self):
+        base=ROOT/'unknown-nova/ports/shared/src/main/java'
+        platform=(base/'net/spectre/client/imgui/SdlPlatform.java').read_text()
+        manager=(base/'net/spectre/client/imgui/ImGuiManager.java').read_text()
+        routing=(base/'com/example/client/mixin/MixinSdlEvents.java').read_text()
+        for contract in ['windowID() != windowId','SDL_EVENT_TEXT_INPUT','SDL_EVENT_WINDOW_FOCUS_LOST',
+                         'SDL_StartTextInput','SDL_StopTextInput','SDL_DestroyCursor',
+                         'SDL_GetClipboardText','SDL_SetClipboardText','SDL_MOUSEWHEEL_FLIPPED',
+                         'io.setKeyEventNativeData(imguiKey, legacy, scan)', 'captured[scan]']:
+            self.assertIn(contract,platform)
+        self.assertIn('SDL_PollEvent(Lorg/lwjgl/sdl/SDL_Event;)Z',routing)
+        self.assertIn('while (original.call(event))',routing)
+        self.assertNotIn('org.lwjgl.glfw',platform+manager+routing)
+        self.assertIn('Vulkan renderer port is not complete',manager)
+        self.assertIn('this.platform.restoreOwnedState()',manager)
+        # Every renderer layer and inherited font/layout path is retained, not replaced by an empty GUI.
+        for layer in ['stream','hud','active','toast','alert','overlay']:
+            self.assertIn('this.'+layer+'Renderer.run()',manager)
+        for method in ['loadFonts','rebuildFontsIfScaleChanged','iniPath','computeScale','GuiPalette.refresh()']:
+            self.assertIn(method,manager)
+        config=json.loads((ROOT/'unknown-nova/ports/namespace-migrations.json').read_text())
+        self.assertEqual(len(config['additional_sources']),4)
+        build=(ROOT/'unknown-nova/ports/spectre-candidate.gradle').read_text()
+        self.assertIn("mixins.client.add('MixinSdlEvents')",build)
+        self.assertNotIn('lwjgl-glfw',build)
+        self.assertIn('MixinSdlEvents',routing)
+
     def test_credentials_use_protection_facade_and_no_plaintext_or_colocated_key_fallback(self):
         protection=(JAVA/'security/ProtectedCredentialFiles.java').read_text()
         vault=(JAVA/'security/OsCredentialKeys.java').read_text()
@@ -166,7 +193,8 @@ class SecurityAndPortContracts(unittest.TestCase):
         for target in ['26.3','26.4.1']:
             directory,count=module.prepare(target)
             actual={p.relative_to(directory):p.read_bytes() for p in directory.rglob('*.java')}
-            self.assertEqual(set(actual),set(before));self.assertEqual(count,len(before))
+            additions={Path(name) for name in config.get('additional_sources',[])}
+            self.assertEqual(set(actual),set(before)|additions);self.assertEqual(count,len(before)+len(additions))
             for name,original in before.items():
                 overlay=ROOT/'unknown-nova/ports/shared/src/main/java'/name
                 origin=overlay.read_bytes() if overlay.is_file() else original

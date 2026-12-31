@@ -50,3 +50,7 @@ Follow-up code ports the inherited account session to authlib services discovery
 
 
 Latest `875bf86` / [52873096374](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52873096374): both newer builds **still FAIL**, with **321 / 499 errors** (26.3 / 26.4.1). No errors attributed to the new GameSession / OverlayWindow replacements in per-file summaries. Full ImGui/SDL, graphics backend and remaining method/mixin contracts still block support and the requested release. All 636 production paths remain in generated trees; zero exclusions.
+
+## SDL input continuation (new source work, not yet measured target acceptance)
+
+See [INPUT-PORT.md](INPUT-PORT.md). A coherent input/platform batch now supplies real SDL state queries, stable-config/scancode conversion, a required game-thread event-routing mixin and an imgui-java1.90.0-compatible platform backend (text, focus, wheel, clipboard, scaling and cursor lifecycle). All636 inherited production paths remain, plus four explicitly declared helpers. Local CPU checks pass171 assertions; migration/source22 and CI policy15 pass. Whole-target compile, private input/window contracts, RenderPearl/Vulkan rendering and real-game behavior are still pending. No release is produced.

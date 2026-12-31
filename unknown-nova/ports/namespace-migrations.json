@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "scope": "Type and exact method-contract adaptations evidenced by the actual target compile classpath (describeTargetApi). Not a renderer/input compatibility shim.",
+  "scope": "Exact-target type/method and explicit legacy-input boundary adaptations. SDL/ImGui source overrides are experimental; no runtime/backend acceptance.",
   "targets": [
     "26.3",
     "26.4.1"
@@ -22,18 +22,46 @@
     "net.minecraft.world.level.block.RedStoneWireBlock": "net.minecraft.world.level.block.RedstoneWireBlock",
     "InputConstants.isKeyDown(mc.getWindow(), ": "InputConstants.isKeyDown(",
     "InputConstants.isKeyDown(client.getWindow(), ": "InputConstants.isKeyDown(",
-    "event.scancode()": "event.keycode()"
+    "event.scancode()": "event.keycode()",
+    "org.lwjgl.glfw.GLFW;": "net.spectre.client.input.SdlInput;",
+    "GLFW.GLFW_KEY_": "SdlInput.KEY_",
+    "GLFW.GLFW_PRESS": "SdlInput.PRESS",
+    "InputConstants.isKeyDown(mc.getWindow(), key)": "net.spectre.client.input.SdlInput.keyDown(key)",
+    "InputConstants.isKeyDown(client.getWindow(), key)": "net.spectre.client.input.SdlInput.keyDown(key)",
+    "GLFW.glfwGetKey(handle, key) == 1": "SdlInput.keyDown(key)",
+    "GLFW.glfwGetKeyName(key, -1)": "SdlInput.keyName(key)",
+    "org.lwjgl.glfw.GLFW.glfwGetKey(Minecraft.getInstance().getWindow().handle(),256)==1": "net.spectre.client.input.SdlInput.keyDown(256)",
+    "Type.KEYSYM": "Type.KEYBOARD",
+    "case KEYSYM ->": "case KEYBOARD ->",
+    "new KeyEvent(event.key, event.scancode, event.mods)": "new KeyEvent(net.spectre.client.input.LegacyKeys.scancode(event.key), event.scancode, event.mods)",
+    "Type.KEYSYM, 344, KEY_CATEGORY": "Type.KEYBOARD, InputConstants.KEY_RSHIFT, KEY_CATEGORY",
+    "GLFW.glfwGetMouseButton(client.getWindow().handle(), key - 1000) == 1": "SdlInput.mouseDown(client.getWindow().handle(), key - 1000)",
+    "GLFW.glfwGetMouseButton(handle, button) == 1": "SdlInput.mouseDown(handle, button)",
+    "GLFW.glfwGetMouseButton(mc.getWindow().handle(), key - 1000) == 1": "SdlInput.mouseDown(mc.getWindow().handle(), key - 1000)",
+    "GLFW.glfwGetMouseButton(mc.getWindow().handle(), 1) == 1": "SdlInput.mouseDown(mc.getWindow().handle(), 1)",
+    "GLFW.glfwGetMouseButton(mc.getWindow().handle(), value) == 1": "SdlInput.mouseDown(mc.getWindow().handle(), value)",
+    "GLFW.glfwGetMouseButton(mc.getWindow().handle(), key.getValue()) == 1": "SdlInput.mouseDown(mc.getWindow().handle(), key.getValue())",
+    "KeyInputEvent.dispatch(event.key(), event.scancode(), action, event.modifiers())": "KeyInputEvent.dispatch(net.spectre.client.input.LegacyKeys.legacy(event.key()), event.keycode(), action, net.spectre.client.input.LegacyKeys.modifiers(event.modifiers()))",
+    "event.key() == 256": "net.spectre.client.input.LegacyKeys.legacy(event.key()) == 256",
+    "this.menu.keyPressed(event.key())": "this.menu.keyPressed(net.spectre.client.input.LegacyKeys.legacy(event.key()))",
+    "this.spectre$overlay.keyPressed(event.key())": "this.spectre$overlay.keyPressed(net.spectre.client.input.LegacyKeys.legacy(event.key()))"
   },
   "target_replacements": {
     "26.4.1": {
       "com.mojang.blaze3d.pipeline.RenderPipeline": "com.mojang.blaze3d.pipeline.RenderPipeline",
       "net.minecraft.client.renderer.RenderPipelines": "net.minecraft.client.renderer.pipeline.RenderPipelines",
-      "new KeyEvent(event.key, event.scancode, event.mods)": "new KeyEvent(event.key, event.scancode, event.mods, event.action == com.mojang.blaze3d.platform.InputConstants.REPEAT)"
+      "new KeyEvent(event.key, event.scancode, event.mods)": "new KeyEvent(net.spectre.client.input.LegacyKeys.scancode(event.key), event.scancode, event.mods, event.action == com.mojang.blaze3d.platform.InputConstants.REPEAT)"
     },
     "26.3": {
       "MinecraftServicesDiscoveryService.create(mc.getProxy(), net.minecraft.SharedConstants.getCurrentVersion().id())": "MinecraftServicesDiscoveryService.create(mc.getProxy())",
       "com.mojang.blaze3d.opengl.GlStateManager": "com.mojang.renderpearl.backend.opengl.GlStateManager",
       "com.mojang.blaze3d.opengl.GlTexture": "com.mojang.renderpearl.backend.opengl.GlTexture"
     }
-  }
+  },
+  "additional_sources": [
+    "net/spectre/client/input/LegacyKeys.java",
+    "net/spectre/client/input/SdlInput.java",
+    "net/spectre/client/imgui/SdlPlatform.java",
+    "com/example/client/mixin/MixinSdlEvents.java"
+  ]
 }

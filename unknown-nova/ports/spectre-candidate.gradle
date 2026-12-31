@@ -43,6 +43,10 @@ processResources {
         json.depends.minecraft = "=${minecraftTarget}"
         json.depends['fabric-api'] = ">=${fabricApiTarget}"
         json.depends.fabricloader = '>=0.20.1'
+        def mixinsFile = destinationDir.toPath().resolve('spectre.mixins.json').toFile()
+        def mixins = new groovy.json.JsonSlurper().parse(mixinsFile)
+        mixins.client.add('MixinSdlEvents')
+        mixinsFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(mixins))
         json.custom['unknownnova:unacceptedSourcePort'] = true
         json.custom['unknownnova:target'] = minecraftTarget
         metadata.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json))

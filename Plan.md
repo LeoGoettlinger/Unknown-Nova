@@ -40,3 +40,5 @@ See `unknown-nova/NOVA-MIGRATION.md`, `migration/SOURCE-IMPORT.json` and `launch
 Scoped current evidence: [`migration/VALIDATION.md`](migration/VALIDATION.md). The first substantive six-feature donor integration is still outstanding, not silently counted from imported source.
 
 Current security batch: [`unknown-nova/NOVA-SECURITY.md`](unknown-nova/NOVA-SECURITY.md). Experimental version-build boundaries: [`unknown-nova/ports/README.md`](unknown-nova/ports/README.md). No new six-feature donor merge is claimed by this security/version batch.
+
+SDL continuation: [input/platform implementation and acceptance limits](unknown-nova/ports/INPUT-PORT.md). All636 inherited production sources remain, plus four declared helpers. Local171 input-ID assertions,22 migration/source checks and15 CI-policy checks pass; exact-target/native/renderer/mixin/runtime acceptance is still required. This port batch is not counted as the outstanding six-feature donor gameplay merge.

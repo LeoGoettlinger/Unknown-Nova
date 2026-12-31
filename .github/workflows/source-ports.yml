@@ -30,6 +30,11 @@ jobs:
       - name: Inspect actual target APIs before porting, not guessed donor namespaces
         working-directory: unknown-nova/ports
         run: gradle --no-daemon :Spectre-${{ matrix.target }}:describeTargetApi
+      - name: Inspect SDL event, scancode, mouse and window bytecode contracts
+        working-directory: unknown-nova/ports
+        run: gradle --no-daemon :Spectre-${{ matrix.target }}:describeInputApi
+      - name: Check stable key, modifier and mouse-ID conversions (no native runtime claim)
+        run: python3 unknown-nova/tools/check-port-input.py
       - name: Compile real foundation and source-built browser against exact game target (not supported yet)
         run: python3 unknown-nova/tools/run-build-check.py --log port-check.log -- python3 unknown-nova/tools/build-target.py --target '${{ matrix.target }}' --experimental
       - name: Diagnostic log only, never publish unaccepted candidate JARs

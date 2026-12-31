@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def transform(data, replacements):
-    # Longest first protects nested class names; fully qualified names only, not arbitrary short identifiers.
+    # Longest first protects specific call-site contracts from generic namespace rules.
     for before in sorted(replacements, key=len, reverse=True):
         data = data.replace(before, replacements[before])
     return data
@@ -30,7 +30,13 @@ def prepare(target):
     destination.mkdir(parents=True, exist_ok=True)
     overlay = ROOT/'ports/shared/src/main/java'
     expected = set()
-    unknown = {p.relative_to(overlay) for p in overlay.rglob('*.java')} - {p.relative_to(source) for p in source.rglob('*.java')}
+    additions = {Path(name) for name in config.get('additional_sources', [])}
+    if any(p.is_absolute() or '..' in p.parts or p.suffix != '.java' for p in additions):
+        raise ValueError('Unsafe additional port source path')
+    available = {p.relative_to(overlay) for p in overlay.rglob('*.java')}
+    if not additions <= available:
+        raise ValueError('Missing explicitly declared port helper')
+    unknown = {p.relative_to(overlay) for p in overlay.rglob('*.java')} - {p.relative_to(source) for p in source.rglob('*.java')} - additions
     if unknown:
         raise ValueError('Port overrides must replace an existing source: ' + str(unknown))
     for path in sorted(source.rglob('*.java')):
@@ -40,6 +46,13 @@ def prepare(target):
         result.parent.mkdir(parents=True, exist_ok=True)
         origin = overlay/relative if (overlay/relative).is_file() else path
         data = transform(origin.read_bytes().decode('utf-8'), replacements).encode('utf-8')
+        if not result.is_file() or result.read_bytes() != data:
+            result.write_bytes(data)
+    for relative in sorted(additions):
+        expected.add(relative)
+        result = destination/relative
+        result.parent.mkdir(parents=True, exist_ok=True)
+        data = transform((overlay/relative).read_text(), replacements).encode('utf-8')
         if not result.is_file() or result.read_bytes() != data:
             result.write_bytes(data)
     # Only discard stale GENERATED Java files in this fixed build directory. Never touch source/repository roots.
