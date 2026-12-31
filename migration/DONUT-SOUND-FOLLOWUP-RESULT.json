@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "source_commit": "6343323ca31ef6bec2a05954714869a118d82b55",
+  "development_mod_version": "0.9.2-nova-dev.1+mc26.2",
+  "scope": "Advanced enhancement of the existing Sound Detector, not six newly accepted modules. Historical DONUT-BATCH-RESULT.json remains first-batch evidence.",
+  "26.2": {
+    "run": 52955971014,
+    "job": 163957093969,
+    "conclusion": "success",
+    "donor_cpu_tests_passed": 53,
+    "donor_cpu_tests_skipped": 0,
+    "new_cpu_tests": 15,
+    "cpu_count_evidence": "GitHub check-run annotation: NOVA_DONUT_CPU_TESTS_PASS=53; skipped=0; not game acceptance",
+    "build_and_atlas_security_storage_cpu_checks": "pass",
+    "live_game_mixin_restart_visual_accepted": false
+  },
+  "26.3": {
+    "run": 52955970984,
+    "job": 163956923422,
+    "conclusion": "failure",
+    "compiler_error_count": 151,
+    "new_sound_files_in_error_file_inventory": false,
+    "confirmed_adaptations": [
+      "LevelEvent.PARTICLES_AND_SOUND_WAX_ON -> LevelEvent.PARTICLES_WAX_ON, 26.3 only",
+      "SoundCapture.forgetChunk packet getX/getZ -> record x/z, exact callsite and 26.3 only"
+    ],
+    "caveat": "Absence from compiler-error inventory is not a successful isolated sound build, mixin application or runtime acceptance."
+  },
+  "local_checks": {
+    "migration_source_tests": 54,
+    "ci_policy_tests": 17,
+    "git_diff_check": "pass"
+  },
+  "launcher": {
+    "unchanged": true,
+    "historical_fresh_icon_run": 52947693046,
+    "retested_this_sound_followup": false,
+    "package_signature_game_accepted": false
+  },
+  "remaining": [
+    "Full 26.3 source port (151 compiler errors)",
+    "Minecraft runtime/mixin application, config restart and visual acceptance",
+    "Complete donor behavior/settings parity; seed-prediction Block ESP is not loaded-block scanning",
+    "Launcher packages/signatures/real-account refresh/proxy/game acceptance"
+  ],
+  "all_module_parity_accepted": false,
+  "six_feature_batch_accepted": false,
+  "release_published": false,
+  "publish_ready": false
+}

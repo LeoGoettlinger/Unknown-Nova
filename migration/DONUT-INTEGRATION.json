@@ -55,7 +55,7 @@
         "sound-detector"
       ],
       "decision": "new-module",
-      "status": "Engine and bounded capture/runtime, rule/zone/trusted-UUID editor, per-server profiles, private policy persistence/interchange, client-derived capture with packet dedupe, cards/audio/markers and redacted history export implemented; fresh build and live mixin/GPU/game acceptance pending."
+      "status": "Engine and bounded capture/runtime, rule/zone/trusted-UUID editor, per-server profiles, private policy persistence/interchange, client-derived capture with packet dedupe, cards/audio/markers and redacted history export implemented. Fresh full26.2 build and53donorCPU tests pass at6343323; live mixin/GPU/game/config-restart acceptance still pending. 26.3 fullsource FAIL151; no new sound files in compiler-error file inventory, not isolated sound acceptance."
     },
     {
       "donor": "staffDetector",
@@ -205,5 +205,5 @@
   "26.3_build": "780ced3/run52948566503: FAILURE, 152 errors including new LevelEvent.PARTICLES_AND_SOUND_WAX_ON adaptation gap. Full support not accepted.",
   "launcher_validation": "ca3c06f/run52947693046: actual UI and native Linux/Windows/macOS jobs SUCCESS with new icons; launcher tree unchanged by subsequent mod-only fixes. Not installer/signature/game acceptance.",
   "validation_evidence": "migration/DONUT-BATCH-RESULT.json",
-  "current_sound_followup": "Advanced integration pending joint tests and fresh exact-target builds; historical batch result remains scoped to 780ced3."
+  "current_sound_followup": "6343323: full26.2 build +53donorCPU tests/0skipped PASS run52955971014;26.3FAIL151 run52955970984, no new sound files in compiler-error file inventory (not isolated/mixin/runtime acceptance). See DONUT-SOUND-FOLLOWUP-RESULT.json."
 }
