@@ -25,4 +25,4 @@ Adapted from the uploaded Donut Client (`donut-client-main.zip`), MIT, copyright
 
 ### First integrated compile
 
-00880ff/run52977283112/job164027736645 failed at Java compilation: PackRepository exposes close(), but does not implement AutoCloseable. Cleanup now wraps its close method instead of assuming that interface. JUnit did not execute in that failed build. Fresh rerun required.
+00880ff/run52977283112/job164027736645 failed at Java compilation: PackRepository does not implement AutoCloseable. The attempted method-reference fix at ed6fc8f/run52977730211/job164029216673 also failed because this target has no PackRepository.close() method. That extra cleanup call is removed: opened pack resources belong to WorldStem / its resource manager. The donor did not close PackRepository either. Repository declarations added to exact API diagnostics. JUnit did not execute in either failed build. Fresh rerun required.

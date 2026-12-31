@@ -168,7 +168,7 @@ public final class VanillaOreGenerator implements PredictionQueue.Generator<OreM
         finally {
             closeResource(stem, "prediction resources");
             closeResource(storage, "prediction storage");
-            closeResource(packs == null ? null : packs::close, "prediction packs");
+            // PackRepository is metadata, not closeable on this target; WorldStem closes its opened pack resources.
             closeResource(scratch, "owned prediction scratch");
         }
     }

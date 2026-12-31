@@ -21,6 +21,7 @@ tasks.register('describePredictionApi') {
             'net.minecraft.world.level.LevelHeightAccessor': [],
             'net.minecraft.world.level.storage.LevelStorageSource': ['createDefault(', 'createAccess('],
             'net.minecraft.world.level.storage.LevelStorageSource$LevelStorageAccess': ['createPlayerStorage(', 'close('],
+            'net.minecraft.server.packs.repository.PackRepository': [],
             'net.minecraft.server.packs.repository.ServerPacksSource': ['createVanillaTrustedRepository('],
             'net.minecraft.server.players.PlayerList': ['PlayerList('],
             'net.minecraft.server.level.progress.LevelLoadListener': [],
