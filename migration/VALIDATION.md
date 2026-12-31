@@ -65,3 +65,6 @@ The user now requests a release after storage hardening and version completion; 
 - Follow-up local source contracts: **21 PASS**, CI policy **15 PASS** before push. Includes encrypted production wiring and version-specific API rules; not a substitute for actual game/native behavior.
 
 See `PROTECTED-STORAGE.md` and `../unknown-nova/NOVA-SECURITY.md` for the current encrypted design and migration/recovery limits. Earlier plaintext/session-only evidence remains revision-scoped. Versions, mixins, rendering/input, real provider/proxy/browser/game behavior and new artifact acceptance still block publication; no stale beta or foreign-target fallback.
+
+
+Further measured source port: `cb5aa70` / [52872629249](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52872629249) still **FAILS**, now **347 errors (26.3) / 507 (26.4.1)** after target-specific pipeline, profile-result/block-type and physical-key-polling rules. Its separate baseline [52872629396](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52872629396) **passed**. API signatures are recorded in `../unknown-nova/ports/API-EVIDENCE.json`. Follow-up services-discovery/session, SDL Win32 owner-handle and key-event constructor changes require their own fresh compile; no future result is assumed.

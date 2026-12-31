@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Spectre migration publication lock
         run: |
-          echo '::error::Spectre migration is not accepted on all three requested targets; no release or package publication is authorized.'
+          echo '::error::Release requested by the user, but all-three-target source/runtime/artifact gates are not accepted; publication remains blocked.'
           exit 1
       - uses: actions/setup-python@v5
         with:

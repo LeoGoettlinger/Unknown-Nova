@@ -11,7 +11,7 @@
 - Requested targets: **Minecraft 26.2, 26.3 and 26.4.1**. These are requirements, not three accepted builds.
 - Port only where necessary to make behavior correct for those targets; do not mechanically port entire donor clients first.
 - Launcher layout/components are from the new **LiquidLauncher 0.8.0** archive. Nova supplies branding and client services, not a replacement home/sidebar/news design.
-- No new release is authorized.
+- Release is requested after security and all-three-target completion; technical acceptance still blocks publication.
 
 ## What is installed now
 

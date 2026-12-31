@@ -124,6 +124,11 @@ class SecurityAndPortContracts(unittest.TestCase):
         self.assertIn('net.minecraft.client.renderer.pipeline.RenderPipelines;',new)
         key='InputConstants.isKeyDown(mc.getWindow(), key.getValue())'
         self.assertEqual(module.transform(key,module.replacements_for('26.3',config)),'InputConstants.isKeyDown(key.getValue())')
+        self.assertIn('com.mojang.blaze3d.opengl.GlTexture',module.replacements_for('26.3',config))
+        self.assertNotIn('com.mojang.blaze3d.opengl.GlTexture',module.replacements_for('26.4.1',config))
+        call='MinecraftServicesDiscoveryService.create(mc.getProxy(), net.minecraft.SharedConstants.getCurrentVersion().id())'
+        self.assertEqual(module.transform(call,module.replacements_for('26.3',config)),'MinecraftServicesDiscoveryService.create(mc.getProxy())')
+        self.assertEqual(module.transform(call,module.replacements_for('26.4.1',config)),call)
         with self.assertRaises(ValueError):module.replacements_for('26.4',config)
 
     def test_credentials_use_protection_facade_and_no_plaintext_or_colocated_key_fallback(self):

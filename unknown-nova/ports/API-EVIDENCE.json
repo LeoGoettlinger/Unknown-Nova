@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "revision": "cb5aa70c4c474a9498443c88609d5f9ff79c9962",
+  "run": 52872629249,
+  "method": "javap -public on actual resolved exact-target compile classpath; not donor imports or runtime acceptance",
+  "26.3": {
+    "RenderPipeline": "com.mojang.renderpearl.api.pipeline.RenderPipeline",
+    "RenderPipelines": "net.minecraft.client.renderer.RenderPipelines",
+    "GlTexture": "public com.mojang.renderpearl.backend.opengl.GlTexture; public int glId()",
+    "GlStateManager": "public com.mojang.renderpearl.backend.opengl.GlStateManager; public static void _viewport(int,int,int,int)",
+    "MinecraftServicesDiscoveryService": "create(java.net.Proxy), no client-version argument",
+    "KeyEvent": "(int key, int keycode, int modifiers)",
+    "isKeyDown": "com.mojang.blaze3d.platform.InputConstants.isKeyDown(int)",
+    "compiler_errors": 347,
+    "accepted": false
+  },
+  "26.4.1": {
+    "RenderPipeline": "com.mojang.blaze3d.pipeline.RenderPipeline",
+    "RenderPipelines": "net.minecraft.client.renderer.pipeline.RenderPipelines",
+    "GlTexture": "package-private com.mojang.renderpearl.backend.opengl.GlTexture; direct external import is NOT valid",
+    "GlStateManager": "no public _viewport(int,int,int,int) in inspected target API",
+    "MinecraftServicesDiscoveryService": "create(java.net.Proxy,java.lang.String clientVersion)",
+    "KeyEvent": "(int key, int keycode, int modifiers, boolean repeat)",
+    "isKeyDown": "com.mojang.blaze3d.platform.InputConstants.isKeyDown(int)",
+    "compiler_errors": 507,
+    "accepted": false
+  }
+}

@@ -40,3 +40,10 @@ Previous measured baseline 0b68f87/[52863270738](https://github.com/LeoGoettling
 This is **not** a complete ImGui/input/GPU texture/mixin port. The previous 394/576 errors belong to the preceding revision; current compiler results must be recorded separately in `../../migration/VALIDATION.md`, not assumed to have decreased. No version is promoted to supported by these changes.
 
 Fresh `bb938df` / [52867562481](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52867562481): both full-source candidates still **FAIL**, now **361 / 543 compiler errors** for 26.3 / 26.4.1. The per-file compiler summaries report no errors for the new SDL `WindowIcon`. This is diagnostic source/API evidence, not whole-client/native-window runtime acceptance. Baseline 26.2 passed separately in [52867562453](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52867562453).
+
+
+## Evidence-driven target splits
+
+Actual resolved APIs, not donor imports, are recorded in `API-EVIDENCE.json`. On `cb5aa70` / [52872629249](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52872629249) compiler errors reduce further to **347 / 507**, but builds still **FAIL**. RenderPipeline and authlib discovery factory signatures differ between 26.3 and 26.4.1. GlTexture is public in 26.3, package-private in 26.4.1: do not apply the same direct backend import to both. KeyEvent now uses key/keycode, with a repeat constructor argument on 26.4.1.
+
+Follow-up code ports the inherited account session to authlib services discovery with the exact factory per target, keeps account/friend-list lifecycle intact, adapts key-event construction, and obtains the Windows overlay's HWND from SDL properties rather than calling GLFW on an SDL handle. These changes still do not supply a complete ImGui/renderer/input/mixin implementation; release gates remain false.

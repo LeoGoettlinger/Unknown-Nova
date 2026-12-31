@@ -159,6 +159,10 @@ class SpectreMigrationContracts(unittest.TestCase):
         self.assertNotIn('avatar.liquidbounce.net', account)
 
     def test_publication_is_explicitly_blocked_while_acceptance_is_pending(self):
+        gates=json.loads((ROOT/'migration/RELEASE-GATES.json').read_text())
+        self.assertTrue(gates['user_requested_release'])
+        self.assertFalse(gates['publish_ready'])
+        self.assertEqual(gates['required_targets'],['26.2','26.3','26.4.1'])
         beta = (ROOT / '.github/workflows/preview-release.yml').read_text()
         self.assertIn('Spectre migration publication lock', beta)
         self.assertLess(beta.index('Spectre migration publication lock'), beta.index('beta_release.py preflight'))

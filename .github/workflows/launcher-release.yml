@@ -9,5 +9,5 @@ jobs:
     steps:
       - name: Refuse stale client or launcher publication
         run: |
-          echo '::error::Independent client reset: new two-version game, provenance, account, hardware and signing gates are not accepted. No publication permitted.'
+          echo '::error::Independent client reset: release requested, but new 26.2/26.3/26.4.1 game, provenance, account, packaging and signing gates are not accepted. Publication remains blocked.'
           exit 1

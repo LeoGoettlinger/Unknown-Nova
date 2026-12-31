@@ -37,7 +37,7 @@ python3 unknown-nova/tools/build-target.py --target 26.2
 
 Updated uploads from main944f00f: `Spectre-main.zip`, `LiquidLauncher-main.zip`, `LiquidBounce-main.zip`, `meteor-client-master.zip`, `donut-client-main.zip`. Earlier expanded `upstream/` trees and older archive names are historical references, not the current integration inputs.
 
-Retain Spectre/CCBlueX/Meteor/Donut and dependency copyright/license notices. See the original notices within each uploaded source. New combined mod work is GPL-compatible; this repository does not claim exclusive authorship of donor code. No new release is authorized while migration acceptance is pending.
+Retain Spectre/CCBlueX/Meteor/Donut and dependency copyright/license notices. See the original notices within each uploaded source. New combined mod work is GPL-compatible; this repository does not claim exclusive authorship of donor code. A new release is requested, but blocked while migration acceptance is pending.
 
 The former root overview is preserved at [`migration/history/README.md`](migration/history/README.md).
 

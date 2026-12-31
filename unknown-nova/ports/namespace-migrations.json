@@ -21,12 +21,19 @@
     "com.mojang.authlib.yggdrasil.ProfileResult": "com.mojang.authlib.services.ProfileResult",
     "net.minecraft.world.level.block.RedStoneWireBlock": "net.minecraft.world.level.block.RedstoneWireBlock",
     "InputConstants.isKeyDown(mc.getWindow(), ": "InputConstants.isKeyDown(",
-    "InputConstants.isKeyDown(client.getWindow(), ": "InputConstants.isKeyDown("
+    "InputConstants.isKeyDown(client.getWindow(), ": "InputConstants.isKeyDown(",
+    "event.scancode()": "event.keycode()"
   },
   "target_replacements": {
     "26.4.1": {
       "com.mojang.blaze3d.pipeline.RenderPipeline": "com.mojang.blaze3d.pipeline.RenderPipeline",
-      "net.minecraft.client.renderer.RenderPipelines": "net.minecraft.client.renderer.pipeline.RenderPipelines"
+      "net.minecraft.client.renderer.RenderPipelines": "net.minecraft.client.renderer.pipeline.RenderPipelines",
+      "new KeyEvent(event.key, event.scancode, event.mods)": "new KeyEvent(event.key, event.scancode, event.mods, event.action == com.mojang.blaze3d.platform.InputConstants.REPEAT)"
+    },
+    "26.3": {
+      "MinecraftServicesDiscoveryService.create(mc.getProxy(), net.minecraft.SharedConstants.getCurrentVersion().id())": "MinecraftServicesDiscoveryService.create(mc.getProxy())",
+      "com.mojang.blaze3d.opengl.GlStateManager": "com.mojang.renderpearl.backend.opengl.GlStateManager",
+      "com.mojang.blaze3d.opengl.GlTexture": "com.mojang.renderpearl.backend.opengl.GlTexture"
     }
   }
 }
