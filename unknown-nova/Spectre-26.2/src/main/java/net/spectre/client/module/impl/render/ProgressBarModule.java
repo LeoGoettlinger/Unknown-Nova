@@ -28,6 +28,8 @@ public final class ProgressBarModule extends ClientModule implements HudOverlayP
     private final NumberSetting[] durations=new NumberSetting[3];
     private boolean inWorld;
     private long checkpoint;
+    private Setting timerCheckpoints;
+    private final boolean[] wasRunning = new boolean[3];
 
     public ProgressBarModule() {
         super("progress-bar","Progress Bar","Three dimension stages, independent countdowns and a manual bases counter.",ModuleCategory.RENDER);
@@ -42,7 +44,7 @@ public final class ProgressBarModule extends ClientModule implements HudOverlayP
         addSetting("base-found",new ActionSetting("Add Base Found",() -> bases.set(Math.min(999999,bases.getInt()+1))));
         addSetting("next-stage",new ActionSetting("Complete Next Stage",() -> stages.set(Math.min(3,stages.getInt()+1))));
         // Snapshot on the normal config save path; no per-tick filesystem writes or persisted wall clocks.
-        addSetting("remaining-millis",new Setting("Timer Checkpoints") {
+        timerCheckpoints=addSetting("remaining-millis",new Setting("Timer Checkpoints") {
             @Override public JsonElement serialize() {
                 JsonArray result=new JsonArray();
                 for(int i=0;i<3;i++) result.add(ProgressTimers.remainingMillis(state,i));
@@ -60,7 +62,7 @@ public final class ProgressBarModule extends ClientModule implements HudOverlayP
             }
         }).visibleWhen(() -> false);
     }
-    private void changed() { net.spectre.client.module.ModuleRevision.changed(); }
+    private void changed() { if(timerCheckpoints!=null) timerCheckpoints.notifyChanged(); }
     private void syncDuration(int index) {
         if(state.timers[index].durationSeconds!=durations[index].getInt())
             ProgressTimers.setDurationSeconds(state,index,durations[index].getInt());
@@ -73,6 +75,10 @@ public final class ProgressBarModule extends ClientModule implements HudOverlayP
             if(inWorld && !current) ProgressTimers.captureAndPause(state);
             inWorld=current;
             ProgressTimers.tick(state);
+            for(int i=0;i<3;i++) {
+                boolean running=ProgressTimers.isRunning(state,i);
+                if(wasRunning[i]!=running) { wasRunning[i]=running; changed(); }
+            }
             if(System.nanoTime()-checkpoint>30_000_000_000L) {
                 checkpoint=System.nanoTime();
                 for(int i=0;i<3;i++) if(ProgressTimers.isRunning(state,i)) { changed(); break; }

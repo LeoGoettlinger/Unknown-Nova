@@ -150,7 +150,7 @@
   "spectre_adapted_sha256": {
     "README.md": "bf21f27c0a6bdef69c267982ddc1da3b2e93f92facb85eef83a4302b2879d537",
     "SECURITY-REPORT.md": "90c6f232cd12f805be1b901ac851c7143b2c3f007e046a33f8d7800be8206ef5",
-    "Spectre-26.2/build.gradle": "335445ba5e25698205435d775770056d2363f4e924a00fb13b4e452d13cfe720",
+    "Spectre-26.2/build.gradle": "6240ea87559b656bf0157290e17f768f82ce3b830658546ea7209fc7bea95654",
     "Spectre-26.2/src/main/java/com/example/client/mixin/MixinClientPacketListener.java": "df82ed40cd803278169884f635a75dbfb079b9b653172a2ebabf0e711e17a3f1",
     "Spectre-26.2/src/main/java/com/example/client/mixin/MixinHandsItemInHandRenderer.java": "7e00be031eed31027bc40747df30bbd9670bb5731aaf816342d02894badbc558",
     "Spectre-26.2/src/main/java/com/example/client/mixin/MixinMinecraft.java": "77b49627b248752de32e9ba4cfd176a4e61b68b4fec0db47f994dfc172f8598f",

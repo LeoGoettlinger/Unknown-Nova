@@ -13,7 +13,7 @@
   "inventory_basis": "All module settings fields in uploaded Donut ClientConfig.java; an overlap is not a claim of behavior/settings parity.",
   "all_module_parity_accepted": false,
   "six_feature_batch_accepted": false,
-  "build_acceptance": "First fresh 26.2 build ca3c06f/run52947693026 failed on inherited final settings() name collision; getter renamed, revalidation pending.",
+  "build_acceptance": "77377b8/run52947944422: 26.2 full foundation build and source jobs SUCCESS. Follow-up timer checkpoint notification fix and explicit CPU count diagnostics pending fresh CI.",
   "runtime_acceptance": false,
   "modules": [
     {
@@ -194,5 +194,6 @@
     "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/misc/sound/SoundEngineTest.java": "31b6127fa1929bcffdf689b74fbc0965b298f7c899474d891c88343408e7c060",
     "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/render/progress/CountdownDurationTest.java": "d8115b0c2a8eba58776a090c227bb794f9a71e24b2be75e8145684e1820547f6",
     "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/render/progress/ProgressTimersTest.java": "d50c1af6041cc73f5945be5d83a41485b22466eb23e5e414d803c803f79eee4a"
-  }
+  },
+  "26.3_build": "77377b8/run52947944420: FAILURE, 152 errors including new LevelEvent.PARTICLES_AND_SOUND_WAX_ON adaptation gap. Full support not accepted."
 }
