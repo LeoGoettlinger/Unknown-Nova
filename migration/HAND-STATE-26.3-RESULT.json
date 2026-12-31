@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "source_commit": "13ab11f602f5fe6d1e9a182330de723dc7411933",
+  "scope": "26.3-only target/path-scoped GL DSA, first-person Hands/swing, character swing description and public invulnerability getter; baseline production unchanged",
+  "26.3": {
+    "run": 52984185662,
+    "job": 164050475760,
+    "conclusion": "failure",
+    "compiler_error_count": 62,
+    "previous_compiler_error_count": 74,
+    "reduction": 12,
+    "junit_execution": "not reached: main compilation fails",
+    "declaration_steps": "both success, includes PlayerRenderState.avatarRenderState",
+    "source_sdl_media_postfx_steps": "success",
+    "complete_error_inventory_locally_retrieved": false,
+    "limitations": "API annotations contain explicit error-count62 and bounded compiler excerpts; full log download returned EOF, compact-detail annotations unavailable. Do not infer complete absence of reviewed files from incomplete excerpts."
+  },
+  "26.2": {
+    "run": 52984185637,
+    "baseline_job": 164050710176,
+    "conclusion": "cancelled",
+    "reason": "Superseded by subsequent launcher-diagnostic commit; not fresh baseline acceptance of this batch.",
+    "latest_same_production_tree_full_success_run": 52983276040,
+    "latest_same_production_tree_full_success_job": 164047616246
+  },
+  "local_checks": {
+    "migration_source_contracts": 82,
+    "ci_policy_contracts": 20,
+    "candidate_package_synthetic_contracts": 5,
+    "source_files": 682,
+    "excluded_modules_or_gui": 0,
+    "main_26_2_sources_changed": false,
+    "optional_26_4_1_rules_changed": false
+  },
+  "remaining": [
+    "Skin-hand mixin state/renderer redesign",
+    "RenderPass feature dispatcher/offscreen target and icon/shading migration",
+    "Legacy SeedWorldgen/OreSpec/ShownChunk semantic migration",
+    "Fresh full26.2 regression,26.3main compilation thenJUnit, mixin/game/GPU validation"
+  ],
+  "runtime_accepted": false,
+  "release_published": false
+}
