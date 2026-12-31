@@ -57,7 +57,7 @@ tasks.register('describeBlockerApi') {
 tasks.register('describeRenderBlockerCode') {
     doLast {
         def phase = providers.gradleProperty('novaRenderBlockerPhase').getOrElse('geometry')
-        if (!(phase in ['geometry','legacy-hands'])) throw new GradleException('Unknown selected renderer phase')
+        if (!(phase in ['geometry','legacy-hands','materials'])) throw new GradleException('Unknown selected renderer phase')
         def wanted = phase == 'legacy-hands' ? [
             'net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer': ['renderPlayerHand','renderMapHand'],
             'net.minecraft.client.gui.render.GuiItemAtlas': ['drawToSlot'],
@@ -81,12 +81,48 @@ tasks.register('describeRenderBlockerCode') {
             }
             if (!wanted.keySet().any { it.endsWith('.FaceBakery') }) throw new GradleException('Actual geometry baker class not found')
         }
+        if (phase == 'materials') {
+            wanted = [:]
+            // Discover consumers by constant-pool symbols, not guessed model package names.
+            configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
+                new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                    zip.entries().each { entry ->
+                        if (entry.name.startsWith('net/minecraft/client/') && entry.name.endsWith('.class')) {
+                            def symbols = zip.getInputStream(entry).withCloseable { stream ->
+                                new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.ISO_8859_1)
+                            }
+                            if (symbols.contains('shadeDirectionOverride') || symbols.contains('/FaceBakery') || entry.name.endsWith('/rendertype/RenderTypes.class'))
+                                wanted[entry.name.replace('/','.').replace('.class','')] = []
+                        }
+                    }
+                }
+            }
+            if (wanted.isEmpty() || wanted.size() > 24) throw new GradleException('Material consumer discovery outside bounded class budget: '+wanted.size())
+        }
         def report = new StringBuilder('PHASE '+phase+'\n')
         def javap = new File(System.getProperty('java.home'),'bin/javap').absolutePath
         wanted.each { name, methods ->
             def output = providers.exec {
                 commandLine javap, '-p', '-c', '-classpath', configurations.compileClasspath.asPath, name
             }.standardOutput.asText.get()
+            if (phase == 'materials') {
+                def blocks = []
+                def block = new StringBuilder()
+                output.readLines().each { line ->
+                    if (line ==~ /^  \S.*\(.*\).*$/ || line.trim() == 'static {};') {
+                        if (block.length()) blocks.add(block.toString())
+                        block = new StringBuilder()
+                    }
+                    block.append(line).append('\n')
+                }
+                if (block.length()) blocks.add(block.toString())
+                def selectedBlocks = blocks.findAll { body ->
+                    !body.startsWith('  static {};') &&
+                    ['shadeDirectionOverride:', '/FaceBakery.bakeQuad:', 'ENTITY_TRANSLUCENT_EMISSIVE', 'RenderPipelines.ENTITY_TRANSLUCENT_CULL'].any { body.contains(it) }
+                }
+                if (!selectedBlocks.isEmpty()) report.append('\nCLASS ').append(name).append('\n').append(selectedBlocks.join('\n'))
+                return
+            }
             def selected = false
             def count = 0
             report.append('\nCLASS ').append(name).append('\n')
@@ -100,6 +136,8 @@ tasks.register('describeRenderBlockerCode') {
             if (count == 0) throw new GradleException('No reviewed renderer method found: '+name)
         }
         def text = report.toString()
+        if (phase == 'materials' && !text.contains('/FaceBakery.bakeQuad:')) throw new GradleException('Material baking caller semantics missing')
+        if (phase == 'materials' && !text.contains('shadeDirectionOverride:')) throw new GradleException('Material shading consumer semantics missing')
         int part = Integer.parseInt(providers.gradleProperty('novaRenderBlockerPart').getOrElse('0'))
         if (part < 0 || part > 1) throw new GradleException('Invalid renderer bytecode part')
         for (int offset=part*28000; offset<Math.min(text.length(),(part+1)*28000); offset+=3500) {

@@ -12,18 +12,33 @@
   "implementation": {
     "scope": "Exact-target26.3 per-file fail-closed rules;26.2 sources and deferred26.4.1 behavior unchanged",
     "capture": "Wrap the vanilla pass creation, substitute owned color/depth attachments only if beginCapture succeeds, preserve clear options and vanilla fallback. Vanilla draws each hand submission once.",
-    "composition": "Wrap whole renderItemInHand in try/finally; after vanilla pass/frame close, submit captured encoder then endCapture(success); shader including original hand body composes once. No nested pass or rendering/reusing a PreparedFrame.",
-    "failure": "Record encoder before createRenderPass. Original failure or encoder submission failure calls endCapture(false) and resets invocation ownership without composition. Early returns never start capture.",
+    "composition": "Wrap vanilla RenderPass.close: close pass then submit captured encoder before PreparedFrame.close. Wrap whole renderItemInHand in try/finally: after vanilla frame closure/matrix restoration, endCapture(drawn && submitted); body-containing shader composes once. No nested pass or rendering/reusing PreparedFrame.",
+    "failure": "Record encoder before createRenderPass. Reset submission flag before capture. Pass-close/submit/original failure clears invocation ownership and ends without composition; early returns never start capture. Only submit once on successful pass closure, before frame disposal.",
     "removed": "outputColorTextureOverride/outputDepthTextureOverride globals and removed renderAllFeatures(storage) mixin target"
   },
   "reference": "Updated LiquidBounce timing examined locally, but its extra-capture/additive-only approach not copied because Nova shader includes the original body. No external source copied; original Nova aura settings/shader retained.",
   "validation": {
-    "source_contracts": 104,
+    "source_contracts": 108,
     "generated_java_files": 682,
     "excluded_modules_or_gui": 0,
     "full_compile": "pending",
     "mixin_application": false,
     "gpu": false,
     "body_alpha_and_shaderpack_runtime": false
+  },
+  "first_compile_followup": {
+    "source": "e933e375fdf770414daa2e19f006819d682e98f9",
+    "run": 52998472723,
+    "job": 164098404685,
+    "conclusion": "failure",
+    "compiler_error_count": 34,
+    "previous_count": 40,
+    "hand_aura_files_absent_from_error_inventory": true,
+    "caveat": "Not isolated successful compilation or mixin/GPU acceptance. Pass-close submission refinement after this result still needs fresh compile.",
+    "26.2_run": 52998472883,
+    "26.2_job": 164098617792,
+    "26.2_conclusion": "success",
+    "junit_passed": 115,
+    "junit_skipped": 0
   }
 }

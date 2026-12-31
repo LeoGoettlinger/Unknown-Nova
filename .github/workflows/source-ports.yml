@@ -90,12 +90,12 @@ jobs:
       - name: Inspect remaining worldgen render-pass and hand-state blocker declarations part 2
         working-directory: unknown-nova/ports
         run: gradle --no-daemon :Spectre-${{ matrix.target }}:describeBlockerApi -PnovaBlockerPart=1
-      - name: Inspect exact geometry shading hand-capture and terrain predicates part 1
+      - name: Inspect material shading consumers and explicit render-type factories part 1
         working-directory: unknown-nova/ports
-        run: gradle --no-daemon :Spectre-${{ matrix.target }}:describeRenderBlockerCode -PnovaRenderBlockerPhase=geometry -PnovaRenderBlockerPart=0
-      - name: Inspect exact geometry shading hand-capture and terrain predicates part 2
+        run: gradle --no-daemon :Spectre-${{ matrix.target }}:describeRenderBlockerCode -PnovaRenderBlockerPhase=materials -PnovaRenderBlockerPart=0
+      - name: Inspect material shading consumers and explicit render-type factories part 2
         working-directory: unknown-nova/ports
-        run: gradle --no-daemon :Spectre-${{ matrix.target }}:describeRenderBlockerCode -PnovaRenderBlockerPhase=geometry -PnovaRenderBlockerPart=1
+        run: gradle --no-daemon :Spectre-${{ matrix.target }}:describeRenderBlockerCode -PnovaRenderBlockerPhase=materials -PnovaRenderBlockerPart=1
       - name: Check stable key, modifier and mouse-ID conversions (no native runtime claim)
         run: python3 unknown-nova/tools/check-port-input.py
       - name: Type-check SDL platform against actual game and pinned ImGui APIs (not runtime acceptance)
