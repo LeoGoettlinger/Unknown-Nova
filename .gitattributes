@@ -4,6 +4,7 @@ backups/** -text
 unknown-nova/** -text
 launcher/ui/src/** -text
 launcher/ui/public/** -text
+launcher/packaging/legacy-locks/** -text
 
 # Preserve imported CRLF while still checking genuine trailing whitespace.
 *.java whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

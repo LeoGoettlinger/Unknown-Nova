@@ -25,6 +25,6 @@
     "Historical distribution build tool imports removed unknown-nova/tools/verify-foundation.py; must migrate to current Spectre package boundary before using it"
   ],
   "existing_beta_unchanged": true,
-  "candidate_attempt": 4,
-  "candidate_attempt_reason": "Attempt3 Windows explicitly identified launcher/ui/yarn.lock mutation. Tauri CLI2.13.0 selects first OS-dependent legacy lock when npm user-agent is missing. Select the actual installed npm version via npm_config_user_agent for direct-node CLI invocation; preserve Tauri version mismatch checks, all locks and post-build unchanged-input rejection. Fresh candidates required."
+  "candidate_attempt": 5,
+  "candidate_attempt_reason": "Reproduced npm ci itself rewriting project-root Yarn export for win32/x64 and darwin/arm64 even with scripts disabled; npm11 also reproduces. Preserve exact Yarn export/Bun export config outside active npm frontend, retain Bun/Nix lock, canonical npm lock and strict mutation/version gates. Add fail-closed phase fingerprints to localize any remaining hosted mutation. Fresh packages required; not publication authorization."
 }

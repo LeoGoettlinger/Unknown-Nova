@@ -137,3 +137,12 @@ class CurrentLauncherCandidateContracts(unittest.TestCase):
         self.assertNotIn('git reset',workflow_text)
         self.assertIn('check-candidate-package.py',workflow_text)
         self.assertIn('cargo test --workspace --locked',workflow_text)
+
+    def test_mutation_checkpoints_isolate_install_frontend_native_and_packaging(self):
+        text=(ROOT/'.github/workflows/launcher-candidate.yml').read_text()
+        for phase in ['checkout','npm-ci','frontend','native','production','failure-observation']:
+            self.assertIn('check-build-inputs.py --phase '+phase,text)
+        install=text.index('check-build-inputs.py --phase npm-ci')
+        self.assertLess(install,text.index('cargo test --workspace --locked'))
+        self.assertIn('if: failure()',text)
+        self.assertNotIn('continue-on-error',text)

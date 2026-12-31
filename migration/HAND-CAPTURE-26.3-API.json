@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "evidence": {
+    "source": "7e863e8e5921d9d234bb720688edb83ca4a33c1f",
+    "run": 52995066730,
+    "job": 164087038995,
+    "bytecode_sha256": "e897dc619ac790b2c549c765a48aa1e0dd56bdbdf48d9562b8d5b9e672dabab0",
+    "method": "GameRenderer.renderItemInHand(CameraRenderState,PlayerRenderState,GpuTextureView)",
+    "descriptor": "CommandEncoder.createRenderPass(Supplier,GpuTextureView,Optional,GpuTextureView,OptionalDouble)",
+    "lifetime": "prepareFrame\u2192createRenderPass\u2192bindDefaultUniforms\u2192renderAllFeatures\u2192close RenderPass\u2192close PreparedFrame\u2192return"
+  },
+  "implementation": {
+    "scope": "Exact-target26.3 per-file fail-closed rules;26.2 sources and deferred26.4.1 behavior unchanged",
+    "capture": "Wrap the vanilla pass creation, substitute owned color/depth attachments only if beginCapture succeeds, preserve clear options and vanilla fallback. Vanilla draws each hand submission once.",
+    "composition": "Wrap whole renderItemInHand in try/finally; after vanilla pass/frame close, submit captured encoder then endCapture(success); shader including original hand body composes once. No nested pass or rendering/reusing a PreparedFrame.",
+    "failure": "Record encoder before createRenderPass. Original failure or encoder submission failure calls endCapture(false) and resets invocation ownership without composition. Early returns never start capture.",
+    "removed": "outputColorTextureOverride/outputDepthTextureOverride globals and removed renderAllFeatures(storage) mixin target"
+  },
+  "reference": "Updated LiquidBounce timing examined locally, but its extra-capture/additive-only approach not copied because Nova shader includes the original body. No external source copied; original Nova aura settings/shader retained.",
+  "validation": {
+    "source_contracts": 104,
+    "generated_java_files": 682,
+    "excluded_modules_or_gui": 0,
+    "full_compile": "pending",
+    "mixin_application": false,
+    "gpu": false,
+    "body_alpha_and_shaderpack_runtime": false
+  }
+}

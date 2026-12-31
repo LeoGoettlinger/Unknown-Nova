@@ -28,6 +28,7 @@ jobs:
           npm run build --prefix launcher/ui
           python3 -m unittest discover -s migration/tests -v
           python3 -m unittest discover -s launcher/tools/tests -p test_candidate_package.py -v
+          python3 -m unittest discover -s launcher/tools/tests -p test_build_inputs.py -v
   packages:
     needs: ui
     strategy:
@@ -73,10 +74,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 launcher/tools/check-build-inputs.py --phase checkout
           npm ci --prefix launcher/ui --ignore-scripts --no-audit --no-fund
+          python3 launcher/tools/check-build-inputs.py --phase npm-ci
           npm run build --prefix launcher/ui
+          python3 launcher/tools/check-build-inputs.py --phase frontend
           cd launcher
           cargo test --workspace --locked
+          cd ..
+          python3 launcher/tools/check-build-inputs.py --phase native
       - name: Build actual production installers for internal inspection only
         working-directory: launcher/crates/launcher
         shell: bash
@@ -88,6 +94,7 @@ jobs:
           export npm_config_user_agent="npm/$npm_version"
           echo "::notice::NOVA_FRONTEND_PACKAGE_MANAGER=npm/$npm_version; Tauri version checks retained"
           python3 ../../tools/ci-production.py node ../../ui/node_modules/@tauri-apps/cli/tauri.js build --ci --no-sign --target '${{ matrix.build_target }}' --bundles '${{ matrix.bundles }}' --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked
+          python3 ../../tools/check-build-inputs.py --phase production
       - name: Verify binary identity and architecture; stage uniquely named unsigned candidates
         shell: bash
         env:
@@ -107,6 +114,10 @@ jobs:
           path: ${{ runner.temp }}/launcher-candidate/*
           if-no-files-found: error
           retention-days: 7
+      - name: Preserve failed build phase metadata without modifying inputs
+        if: failure()
+        shell: bash
+        run: python3 launcher/tools/check-build-inputs.py --phase failure-observation
       - name: Publication boundary
         shell: bash
         run: echo 'Internal unsigned production package candidate only. Current Spectre managed distribution, install/game/restart and trusted signatures remain blockers. No publication credentials or security-policy bypass.' >> "$GITHUB_STEP_SUMMARY"
