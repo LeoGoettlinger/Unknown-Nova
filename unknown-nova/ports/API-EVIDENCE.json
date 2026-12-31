@@ -49,5 +49,29 @@
     },
     "runtime_accepted": false,
     "Window_mixin_contract": "Both targets have private boolean fullscreenRequested/borderlessFullscreen; setMode()V, useBorderlessFullscreenWindow()Z, applyFullscreen()Z and applyWindowed()Z. applyFullscreen delegates existing borderless-window transitions. Follow-up MixinBorderlessWindow uses those hooks, not removed actuallyFullscreen/GLFW geometry."
+  },
+  "latest_measured": {
+    "revision": "543a33b547eb76556fab6e065f25002dbfdfdb63",
+    "ports_run": 52877969037,
+    "baseline_run": 52877969007,
+    "full_build_compiler_errors": {
+      "26.3": 256,
+      "26.4.1": 432
+    },
+    "sdl_platform_actual_classpath_typecheck": "PASS both targets",
+    "input_cpu_assertions": 253,
+    "mapped_keys": 118,
+    "all_baseline_java_paths_preserved": 636,
+    "additional_declared_port_helpers": 4,
+    "no_errors_attributed_to": [
+      "SdlPlatform",
+      "SdlInput",
+      "LegacyKeys",
+      "ImGuiManager",
+      "MixinSdlEvents",
+      "MixinBorderlessWindow",
+      "BorderlessFullscreen"
+    ],
+    "caveat": "No compiler errors for those sources is not native input/mixin/renderer/game acceptance. Full newer builds fail. No release."
   }
 }

@@ -1,6 +1,6 @@
 # Experimental SDL input / ImGui port
 
-This is source work for **26.3 / 26.4.1**, not accepted version support. Baseline 26.2 remains byte-for-byte unchanged by this batch. The measured continuation build at `a2b2c30` / run52876804670 still fails: **267 / 443** errors (previously321 /499). Baseline26.2 passed in run52876804738. Further changes require their own measurement.
+This is source work for **26.3 / 26.4.1**, not accepted version support. Baseline 26.2 remains byte-for-byte unchanged by this batch. Latest measured source `543a33b` / run52877969037 still fails: **256 / 432** errors (previously321 /499 before this continuation). Baseline26.2 passes in run52877969007. SDL platform actual-classpath compilation passes on both newer targets; runtime acceptance remains pending.
 
 ## Implemented together
 
@@ -29,4 +29,4 @@ The SDL platform design was checked against SpaiR/imgui-java's GLFW backend at `
 
 Actual `0f12a7d` bytecode provides a private SDL borderless-window path in both games. The newer override now requests that path only for the existing Windows NoInvLeak setting; Minecraft retains window geometry, framebuffer refresh, mouse grab and windowed restoration. It uses the real `fullscreenRequested` / `borderlessFullscreen` fields and method contracts, not fake GLFW state. The baseline26.2 implementation is unchanged.
 
-The event-capture state machine is shared with the pure Java fixture: a key held before the GUI opened remains Minecraft-owned even when it auto-repeats, preventing its release from being stolen. Captured press/release ownership survives GUI closure and modifier changes; Ctrl+Tab remains a game shortcut; focus loss clears ownership. Keyboard polling now requires focus on the main SDL window, not merely any SDL window. These new changes require their own compile/runtime result.
+The event-capture state machine is shared with the pure Java fixture: a key held before the GUI opened remains Minecraft-owned even when it auto-repeats, preventing its release from being stolen. Captured press/release ownership survives GUI closure and modifier changes; Ctrl+Tab remains a game shortcut; focus loss clears ownership. Keyboard polling now requires focus on the main SDL window, not merely any SDL window. At543a33b / run52877969037 these sources have no attributed compiler errors, and the focused actual-classpath platform compilation passes on both targets. Whole builds still fail256 /432; mixin application and native/game behavior are not accepted.

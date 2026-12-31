@@ -1,3 +1,5 @@
+> **Newer SDL/window evidence:** [input/platform port](../unknown-nova/ports/INPUT-PORT.md).543a33b: baseline26.2 passes; SDL platform type-check passes on26.3/26.4.1; complete newer builds still fail256 /432. Release remains blocked. Earlier revision-specific counts below are historical.
+
 # OS-backed persistent storage and release request
 
 Updated 2026-12-05. The user requests safer persistent credentials, completed Minecraft 26.2/26.3/26.4.1 support, then a release. This **supersedes the earlier no-release authorization**, but not the requirement for successful technical validation. Status: [RELEASE-GATES.json](RELEASE-GATES.json).

@@ -94,3 +94,11 @@ Latest measured `0f12a7d`:
 - [52877409902](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52877409902): **SDL platform actual-classpath type-check PASS on both targets**; CPU ID checks pass; complete newer builds remain **FAIL266 /442**. These focused passes do not certify rendering or mixin application. Full diagnostics are now available through bounded indexed annotations as well as the log artifact.
 - [52877409869](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52877409869): baseline **SUCCESS**, including source/policy checks.
 - Follow-up source uses the evidenced native Window borderless transition and a tested key-event ownership state machine; all636 baseline paths plus four helpers remain. Local current **253 input assertions PASS**, **25 migration/source PASS**, **15 CI-policy PASS**. Target compile/application/native behavior of this follow-up is pending, not inferred from0f12a7d. No release.
+
+## Latest SDL/window batch result —543a33b
+
+- Baseline 543a33b / [52877969007](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52877969007): **SUCCESS** (full26.2, Atlas, source/policy,55 security /31 codec /37 persistence /26 protected-file checks).
+- Newer targets 543a33b / [52877969037](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52877969037): SDL platform actual-classpath type-check and253 CPU assertions **PASS on both**; whole builds **FAIL256 (26.3) /432 (26.4.1)**.
+- No compiler errors attributed to the SDL manager/platform/input helpers, event-routing mixin or new native-borderless override. That does not prove required mixin application or native rendering/input behavior.
+- All636 baseline production source paths retained, plus four declared helpers; zero module/GUI exclusions. Current local migration/source25 and policy15 checks pass.
+- RenderPearl/Vulkan, texture/present/render pipelines, dialogs, remaining Minecraft contracts and real-game acceptance still block support and release. Complete compact diagnostics are available for the next port batch. No release published.
