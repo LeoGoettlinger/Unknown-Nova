@@ -27,7 +27,13 @@
     "ci_policy_tests": 28,
     "diff_check": "pass"
   },
-  "hosted_result": "Pending for this correction; active current native runtime run53016623860 at0e02db2 is unaffected and remains separate.",
+  "hosted_result": {
+    "source": "26283bf2f4c7033a729957ad7c6ccf1fd756bbae",
+    "run": 53017058598,
+    "source_job": 164160846792,
+    "conclusion": "success",
+    "scope": "Foundation source CI ran the full201tooling tests and migration/policy checks; separate native game run53016623860FAIL remains failed."
+  },
   "runtime_accepted": false,
   "release_ready": false
 }

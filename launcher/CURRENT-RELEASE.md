@@ -106,3 +106,7 @@ Both e92f243foundation/sourceport workflowsPASS, including new bounded startup A
 ### Six stale tooling contracts migrated, not skipped
 
 Full Python tools suite201PASS locally,0failures/errors/skips. Contracts now check selected-logo provenance, scoped candidate-version synchronization while retaining historical beta metadata, DEBUG-only legacy bridge isolation rather than nonexistent old UI-driver workflow runs, and real current Spectre target/core/native job boundaries. Full suite added to foundation source CI; hosted confirmation pending. `migration/LAUNCHER-TOOLS-CONTRACT-MIGRATION.json`. Current real runtime run53016623860on0e02db2has passed both actual distribution/companion/core jobs; native world/restart checks remain in progress, not accepted by these unit tests.
+
+### Full tooling CIgreen; native attempt5still fails
+
+26283bf/run53017058598SUCCESS includes full201tooling checks in source164160846792; six stale contracts resolved without skips/deletions.0e02db2native run53016623860FAIL: both fresh production/companion/core jobsPASS but26.3Window/Freecam callback descriptors require exact new signatures (corrections prepared),26.2actual disconnect narration confirms network-protocol error during world entry. Underlying packet exception remains unknown; bounded packet-report capture added.132migration/202tools/12harness fixturesPASS locally. Evidence `migration/CURRENT-SPECTRE-NATIVE-ATTEMPT5.json`; no world/offline restart or1.0publication acceptance.

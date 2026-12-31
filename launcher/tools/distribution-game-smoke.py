@@ -125,6 +125,24 @@ def critical_game_log(path):
     if disconnect and disconnect[-1] not in selected:selected.append(disconnect[-1])
     return '\nCritical game-log contexts (bounded; not acceptance):\n'+'\n---\n'.join(selected) if selected else ''
 
+def packet_report_diagnostics(game):
+    """Minecraft can store the underlying protocol exception in a separate packet report."""
+    if not game.is_dir():return ''
+    real=game.resolve();reports=[]
+    for directory in ['debug', 'reports', 'logs']:
+        folder=game/directory
+        if folder.is_symlink() or not folder.is_dir():continue
+        # Test-owned world only; bound directory traversal and number/size of reports.
+        import itertools
+        for path in itertools.islice(folder.rglob('*.txt'),256):
+            if not any(word in path.name.lower() for word in ['packet','disconnect','network']):continue
+            if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(real):continue
+            reports.append(path)
+    if not reports:return ''
+    newest=sorted(reports,key=lambda p:p.name)[-1]
+    with newest.open('rb') as stream:content=stream.read(12000).decode('utf-8',errors='replace')
+    return '\nMinecraft protocol diagnostic '+newest.relative_to(game).as_posix()+':\n'+content
+
 def run(binary,data,target,phase,bundle=None,probe=None):
     binary=binary.resolve(strict=True);data=data.resolve();root=root_for(data,target)
     if phase=='create':
@@ -147,6 +165,7 @@ def run(binary,data,target,phase,bundle=None,probe=None):
         if isinstance(captured,bytes):captured=captured.decode('utf-8',errors='replace')
         detail+='\n'+captured[-12000:]
         detail+=critical_game_log(log)
+        detail+=packet_report_diagnostics(root/'instances/default')
         raise RuntimeError(f'Native distribution {phase} exceeded its time budget: {detail}') from error
     (root/f'{native_phase}.log').write_text(result.stdout+'\n'+result.stderr,encoding='utf-8')
     if result.returncode or not marker.is_file():
@@ -162,6 +181,7 @@ def run(binary,data,target,phase,bundle=None,probe=None):
                 with report.open('rb') as stream:
                     stream.seek(max(0,report.stat().st_size-16000));detail+='\nCrash diagnostic: '+stream.read(16000).decode('utf-8',errors='replace')
         detail+=critical_game_log(game_log)
+        detail+=packet_report_diagnostics(game)
         raise RuntimeError(f'Native distribution phase {phase} exited {result.returncode}: {detail}')
     proof=validate(root,data,target,native_phase)
     if before is not None and (root/'installed.json').read_bytes()!=before:raise ValueError('Offline game restart changed active release')

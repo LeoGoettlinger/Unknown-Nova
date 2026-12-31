@@ -141,3 +141,17 @@ class DistributionGameChecks(unittest.TestCase):
             lines += [f'[00:00:03] [Render thread/ERROR]: unrelated later {i}' for i in range(8)]
             log.write_text('\n'.join(lines))
             self.assertIn('NOVA_PROBE_DISCONNECT_REASON: fixture actual disconnect',probe.critical_game_log(log))
+
+    def test_packet_report_context_is_bounded_and_does_not_follow_foreign_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d);game=base/'game';reports=game/'debug/client';reports.mkdir(parents=True)
+            report=reports/'packet-2026-12-05.txt';report.write_text('actual packet fixture cause\n'+'x'*20000)
+            foreign=base/'foreign.txt';foreign.write_text('must not read external data')
+            (reports/'packet-9999.txt').symlink_to(foreign)
+            detail=probe.packet_report_diagnostics(game)
+            self.assertIn('actual packet fixture cause',detail)
+            self.assertIn('debug/client/packet-',detail)
+            self.assertNotIn('must not read external data',detail)
+            self.assertLess(len(detail),12200)
+            report.unlink();self.assertEqual(probe.packet_report_diagnostics(game),'')
+            self.assertEqual(probe.packet_report_diagnostics(base/'missing'),'')

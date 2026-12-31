@@ -320,6 +320,15 @@
       },
       "com/example/client/mixin/MixinSneakLocalPlayer.java": {
         "method = \"tick\"": "method = \"sendChanges\""
+      },
+      "com/example/client/mixin/MixinWindow.java": {
+        "net.minecraft.server.packs.PackResources": "net.minecraft.server.packs.PackMetadataResources",
+        "spectre$setIcon(PackResources resources, IconSet iconSet, CallbackInfo ci)": "spectre$setIcon(PackMetadataResources resources, IconSet iconSet, CallbackInfo ci)",
+        "method = \"setIcon\"": "method = \"setIcon(Lnet/minecraft/server/packs/PackMetadataResources;Lcom/mojang/blaze3d/platform/IconSet;)V\""
+      },
+      "com/example/client/mixin/MixinFreecamLevelRenderer.java": {
+        "spectre$freecamEntitiesReady(BlockPos pos, CallbackInfoReturnable<Boolean> cir)": "spectre$freecamEntitiesReady(BlockPos pos, long sectionKey, CallbackInfoReturnable<Boolean> cir)",
+        "method = \"isSectionCompiledAndVisible\"": "method = \"isSectionCompiledAndVisible(Lnet/minecraft/core/BlockPos;J)Z\""
       }
     }
   }

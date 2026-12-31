@@ -21,9 +21,9 @@
     "launcher_ui_native_new_icons": "pass-ca3c06f-run52947693046; not package/signature/runtime acceptance",
     "ore_prediction_generation_accuracy_tag_isolation_lifecycle": "not-accepted; synthetic CPU tests and build pass, not actual generation/game acceptance",
     "launcher_distribution_boundary": "pass-6f8829d-run53008083859-both-targets-real-schema2-assembly-core-install-update-repair-offline-probe-process-restart; NOT game-Tauri-account-signature-acceptance",
-    "current_spectre_native_launch_world_restart": "last completed runtime baad358-run53014078043FAIL; exact e92f243API inspectionPASS both targets;26.3Sneak retargeted to sendChanges with require3/allow3;26.2actual disconnect narration capture prepared; fresh complete runtime still required",
+    "current_spectre_native_launch_world_restart": "0e02db2-run53016623860FAIL both targets;26.3Window/Freecam callback descriptor fixes prepared;26.2actual network-protocol disconnect captured, underlying packet exception still pending; fresh full world/restart required",
     "launcher_microsoft_persistence": "source9389ef6 mandatory transactional login-and-refresh and five synthetic tests PASS in all-three-OS locked native workspace run53011429040; real provider/OS-vault/token-size acceptance pending",
-    "uncurated_launcher_tools_suite": "local201PASS/0failures/0errors/0skips after deliberate historical-to-current contract migration; hosted full suite pending; not native game acceptance"
+    "uncurated_launcher_tools_suite": "201PASS hosted in26283bf-run53017058598-source164160846792; local202PASS after new packet-report fixture; no skipped/deleted historical contract tests"
   },
   "rule": "Release is requested, not technically accepted. Never publish stale beta artifacts or mark failed source ports supported.",
   "scoped_testing_beta": {
@@ -55,7 +55,7 @@
   "launcher_distribution_boundary_evidence": "migration/LAUNCHER-SPECTRE-DISTRIBUTION-BOUNDARY-RESULT.json",
   "managed_distribution_candidate_evidence": "migration/MANAGED-DISTRIBUTION-CANDIDATE-RESULT.json",
   "requested_1_0_release": "migration/RELEASE-1.0-REQUEST.json",
-  "current_spectre_native_attempt": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT4.json",
+  "current_spectre_native_attempt": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT5.json",
   "signing_environment_inventory": {
     "total_count": 0,
     "names": [],

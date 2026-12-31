@@ -206,5 +206,7 @@ jobs:
             ${{ runner.temp }}/nova-current-runtime-*/**/screenshots/*.png
             ${{ runner.temp }}/nova-current-runtime-*/**/crash-reports/crash-*.txt
             ${{ runner.temp }}/nova-current-runtime-*/**/hs_err_pid*.log
+            ${{ runner.temp }}/nova-current-runtime-*/**/debug/**/*.txt
+            ${{ runner.temp }}/nova-current-runtime-*/**/reports/**/*packet*.txt
             ${{ runner.temp }}/current-native-build.log
           if-no-files-found: warn

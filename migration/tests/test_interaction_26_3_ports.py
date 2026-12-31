@@ -115,3 +115,21 @@ class Interaction263Contracts(unittest.TestCase):
         self.assertIn('ClientInput;keyPresses:Lnet/minecraft/world/entity/player/Input;',text)
         self.assertIn('sneak.doPacket()',text)
         self.assertIn('original.jump(), true, original.sprint()',text)
+
+    def test_window_icon_hook_uses_actual_metadata_resources_signature(self):
+        text=self.generated('com/example/client/mixin/MixinWindow.java')
+        self.assertIn('import net.minecraft.server.packs.PackMetadataResources;',text)
+        self.assertIn('setIcon(Lnet/minecraft/server/packs/PackMetadataResources;Lcom/mojang/blaze3d/platform/IconSet;)V',text)
+        self.assertIn('spectre$setIcon(PackMetadataResources resources, IconSet iconSet, CallbackInfo ci)',text)
+        self.assertIn('@At("TAIL")',text)
+        self.assertIn('WindowIcon.apply(this.handle());',text)
+        self.assertNotIn('PackResources',text)
+
+    def test_freecam_visibility_hook_preserves_gating_and_exact_added_section_key(self):
+        text=self.generated('com/example/client/mixin/MixinFreecamLevelRenderer.java')
+        self.assertIn('isSectionCompiledAndVisible(Lnet/minecraft/core/BlockPos;J)Z',text)
+        self.assertIn('BlockPos pos, long sectionKey, CallbackInfoReturnable<Boolean> cir',text)
+        self.assertIn('@At("HEAD"), cancellable = true',text)
+        self.assertIn('if (FreecamModule.active != null)',text)
+        self.assertIn('cir.setReturnValue(true)',text)
+        self.assertNotIn('require = 0',text)
