@@ -6,6 +6,7 @@ import shutil
 import struct
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[3]
 SPEC=importlib.util.spec_from_file_location('candidate',ROOT/'launcher/tools/check-candidate-package.py')
@@ -42,3 +43,14 @@ class CandidatePackageTests(unittest.TestCase):
                 root=Path(temporary);self.fixture(root)
                 path=root/name;data=json.loads(path.read_text());data[field]=value;path.write_text(json.dumps(data))
                 with self.assertRaises(ValueError):CANDIDATE.versions(root)
+
+    def test_tracked_build_mutation_is_rejected_and_path_reported_without_a_report_file(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root=Path(temporary);binary=root/'candidate';report=root/'report.json'
+            elf=bytearray(64);elf[:6]=b'\x7fELF\x02\x01';struct.pack_into('<H',elf,18,62)
+            binary.write_bytes(elf)
+            with patch.object(CANDIDATE,'versions',return_value='0.3.0-beta.1'),patch.object(CANDIDATE.subprocess,'check_output',side_effect=['a'*40,' M launcher/fixture.toml\n']):
+                with self.assertRaisesRegex(ValueError,r'candidate rejected; no reset.*launcher/fixture.toml'):
+                    CANDIDATE.check(binary,'linux-x86_64',report)
+            self.assertFalse(report.exists())
+            self.assertEqual(binary.read_bytes(),elf)

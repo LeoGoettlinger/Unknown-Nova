@@ -19,3 +19,12 @@ User explicitly requested a launcher release as well as continuing26.3 compatibi
 Request: [`migration/LAUNCHER-RELEASE-REQUEST.json`](../migration/LAUNCHER-RELEASE-REQUEST.json). Global gates stay false. Source/UI/native/package-candidate success is not authorization to label an unsigned Windows installer trusted or publish a nonfunctional current-client integration.
 
 Candidate CI started atba447ed: run52982276952; actual outcomes still pending. No public launcher release is inferred from a queued/running workflow. Fresh local totals:89UI tests,4candidate-format tests,74migration/source checks,20CI-policy checks; frontend build and npm audit0findings pass.
+
+## First production-package observation (ba447ed/run52982276952)
+
+- UI job164044102986 SUCCESS.
+- Linux job164044333386 SUCCESS: actual release-mode DEB/AppImage packaging and ELF architecture/unchanged-input checks. Internal artifact18337971301,105916615bytes, GitHub archive digest `sha256:923f2e900706b394200a2cf7f532e465e8884045c652af0fc05e78e978de3d2c`. Metadata/CI evidence only; no local archive download or installer execution claim.
+- Windows job164044333381 FAIL: production installer step succeeded, but the post-build checker reports **Build modified tracked inputs**. No candidate staged or accepted. Root cause still unknown: job-log redirect download returned EOF in this sandbox. Checker now preserves rejection and includes only changed path/status metadata to diagnose the next run; it never resets or silently allows changes. Fifth synthetic checker test verifies rejection before report creation.
+- macOSjob164044333397 last observed queued; no result yet.
+
+Attempt2 is requested to obtain the missing Windows mutation evidence with the same production/native/security gates. No public release or signature/trusted-publisher acceptance.

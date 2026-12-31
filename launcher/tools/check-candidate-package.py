@@ -58,8 +58,11 @@ def check(binary, target, report):
     with binary.open('rb') as stream:
         architecture(stream.read(4*1024*1024), target)
     sha = subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
-    if subprocess.check_output(['git','status','--porcelain','--untracked-files=no'],cwd=ROOT,text=True):
-        raise ValueError('Build modified tracked inputs')
+    changed = subprocess.check_output(['git','status','--porcelain','--untracked-files=no'],cwd=ROOT,text=True)
+    if changed:
+        # Report only tracked path/status metadata, never file contents or credentials.
+        # Keep rejecting the candidate; do not reset, normalize or allowlist changes.
+        raise ValueError('Build modified tracked inputs (candidate rejected; no reset): '+changed[:4000].replace('\n', '; '))
     with binary.open('rb') as stream:
         digest = hashlib.file_digest(stream,'sha256').hexdigest()
     result = {'schema':1,'scope':'internal-production-package-candidate-NOT-A-RELEASE','version':version,'source_commit':sha,'target':target,'binary_sha256':digest,'architecture_checked':True,'release_build':True,'signing_accepted':False,'managed_current_spectre_distribution_accepted':False,'install_game_account_restart_accepted':False,'publish_ready':False,'notice':'Unsigned internal candidate. Never disable OS security controls. UI/native tests and binary format checks are not installer/runtime/signature acceptance.'}
