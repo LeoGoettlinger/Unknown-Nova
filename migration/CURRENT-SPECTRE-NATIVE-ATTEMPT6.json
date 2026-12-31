@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "source": "7bc1ccb9e89dddd7b6ab18080e28243b34553980",
+  "run": 53018147627,
+  "conclusion": "failure",
+  "distribution_jobs": {
+    "26.2": {
+      "id": 164164360825,
+      "conclusion": "success"
+    },
+    "26.3": {
+      "id": 164164361228,
+      "conclusion": "success"
+    }
+  },
+  "native_jobs": {
+    "26.2": {
+      "id": 164165405947,
+      "conclusion": "failure",
+      "root_cause": "Login packet handling triggers MultiPlayerGameMode transformation; MixinDonutSoundLocal targets missing interactAt. Captured from bounded debug/disconnect-*-client.txt; not an account/proxy401 failure."
+    },
+    "26.3": {
+      "id": 164165406018,
+      "conclusion": "failure",
+      "root_cause": "SDL3 OpenGL context creation fails: Could not find matching GLX visual. Vulkan fallback reports missing VK_KHR_surface. No world/restart proof.",
+      "callback_port_status": "Previous icon/Freecam errors absent; cannot infer whole-mixin or runtime acceptance from progress to render backend."
+    }
+  },
+  "exact_interaction_api": {
+    "source": "d9c098ee70aef8bbe95048df5c4a6f3542840726",
+    "26.2": {
+      "run": 53020857976,
+      "job": 164173688106,
+      "conclusion": "success",
+      "annotation_sha256": "cd7a257dd8168525b753ced4a6b481052d481004d7ca716d854ca79e1faa2da6"
+    },
+    "26.3": {
+      "run": 53020857820,
+      "job": 164173463889,
+      "conclusion": "success",
+      "annotation_sha256": "e5a93a31a7096211f06fb4618c64be68d5a1155a1cba6100892436684104c77f"
+    },
+    "signature": "interact(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/EntityHitResult;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;",
+    "finding": "Both exact targets expose one combined interact entrypoint and no interactAt. Block use and mining signatures also retained in API annotations."
+  },
+  "corrections_prepared": [
+    "Observe combined interact once after successful consumesAction return; remove obsolete duplicate callbacks, not behavior; require1/full descriptors on all four local action hooks.",
+    "CI-only SDL_VIDEO_FORCE_EGL=1 plus explicit Mesa EGL/GLX libraries to try SDL3 documented EGL context creation under Xvfb; no headless/dummy driver, render bypass, timeout increase or runtime gate waiver."
+  ],
+  "sdl_hint_source": "https://github.com/libsdl-org/SDL/blob/release-3.4.14/include/SDL3/SDL_hints.h",
+  "sdl_hint": "SDL_HINT_VIDEO_FORCE_EGL / SDL_VIDEO_FORCE_EGL; available since3.2.0, set before SDL initialization. Old VIDEO_X11_FORCE_EGL not present in3.4.14.",
+  "local_checks": {
+    "migration": 134,
+    "launcher_tools": 202,
+    "workflow_policy": 29,
+    "generated_java": 682,
+    "excluded_modules": 0
+  },
+  "accepted": {
+    "world_restart": false,
+    "real_account_proxy_vault": false,
+    "trusted_signatures": false,
+    "release": false
+  }
+}

@@ -142,6 +142,9 @@ jobs:
     env:
       LIBGL_ALWAYS_SOFTWARE: '1'
       GALLIUM_DRIVER: llvmpipe
+      # SDL3's GLX visual selection fails on this Xvfb runner. Use its documented
+      # EGL OpenGL context path; still render the real game and require both phases.
+      SDL_VIDEO_FORCE_EGL: '1'
       TARGET: ${{ matrix.target }}
     steps:
       - uses: actions/checkout@v4
@@ -162,7 +165,7 @@ jobs:
         with:
           workspaces: launcher
       - name: Native WebKit/X11 and software-rendering dependencies, not OS security bypasses
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev patchelf dbus-x11 xvfb mesa-utils libgl1-mesa-dri
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev patchelf dbus-x11 xvfb mesa-utils libgl1-mesa-dri libegl1 libegl-mesa0 libglx-mesa0
       - name: Build actual retained LiquidLauncher UI and locked debug-only native acceptance bridge
         run: |
           set -euo pipefail

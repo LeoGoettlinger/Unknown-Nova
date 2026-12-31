@@ -110,3 +110,7 @@ Full Python tools suite201PASS locally,0failures/errors/skips. Contracts now che
 ### Full tooling CIgreen; native attempt5still fails
 
 26283bf/run53017058598SUCCESS includes full201tooling checks in source164160846792; six stale contracts resolved without skips/deletions.0e02db2native run53016623860FAIL: both fresh production/companion/core jobsPASS but26.3Window/Freecam callback descriptors require exact new signatures (corrections prepared),26.2actual disconnect narration confirms network-protocol error during world entry. Underlying packet exception remains unknown; bounded packet-report capture added.132migration/202tools/12harness fixturesPASS locally. Evidence `migration/CURRENT-SPECTRE-NATIVE-ATTEMPT5.json`; no world/offline restart or1.0publication acceptance.
+
+### Attempt6 root cause identified; fresh native verification required
+
+7bc1ccb/run53018147627FAIL:26.2packet report identifies missing sound `interactAt` mixin target during login;26.3fails SDL3 GLX visual/context creation, then unavailable Vulkan surface. d9c098eexact26.2/26.3API CIbothPASS and proves one combined `interact(Player,Entity,EntityHitResult,InteractionHand)`. Hook correction preserves successful local-action tracking once, pins four full descriptors and require1. CItries documented SDL3 EGL OpenGL context plus Mesa EGL libs without bypassing rendering/world/restart checks.134migration/202tools/29policyPASS locally. Evidence `migration/CURRENT-SPECTRE-NATIVE-ATTEMPT6.json`; still not native/world/account/signing/release acceptance.

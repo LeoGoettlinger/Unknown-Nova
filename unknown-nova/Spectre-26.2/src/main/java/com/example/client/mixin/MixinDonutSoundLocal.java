@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** Successful local predictions contribute probable-self context only; no interactions are fabricated. */
 @Mixin(MultiPlayerGameMode.class)
 abstract class MixinDonutSoundLocal {
-    @Inject(method = "useItemOn", at = @At("RETURN"))
+    @Inject(method = "useItemOn(Lnet/minecraft/client/player/LocalPlayer;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult;", at = @At("RETURN"), require = 1)
     private void donut$soundUse(LocalPlayer player, InteractionHand hand, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> ci) {
         if (!SoundCapture.active() || !ci.getReturnValue().consumesAction()) return;
         var level = Minecraft.getInstance().level;
@@ -40,20 +40,18 @@ abstract class MixinDonutSoundLocal {
             LocalActionTracker.record(hit.getBlockPos().relative(hit.getDirection()), "building");
         }
     }
-    @Inject(method = "startDestroyBlock", at = @At("RETURN"))
+    @Inject(method = "startDestroyBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z", at = @At("RETURN"), require = 1)
     private void donut$soundStartBreak(BlockPos pos, Direction direction, CallbackInfoReturnable<Boolean> ci) {
         if (Boolean.TRUE.equals(ci.getReturnValue())) LocalActionTracker.record(pos, "building");
     }
-    @Inject(method = "continueDestroyBlock", at = @At("RETURN"))
+    @Inject(method = "continueDestroyBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z", at = @At("RETURN"), require = 1)
     private void donut$soundContinueBreak(BlockPos pos, Direction direction, CallbackInfoReturnable<Boolean> ci) {
         if (Boolean.TRUE.equals(ci.getReturnValue())) LocalActionTracker.record(pos, "building");
     }
-    @Inject(method = "interact", at = @At("RETURN"))
-    private void donut$soundInteract(Player player, Entity target, InteractionHand hand, CallbackInfoReturnable<InteractionResult> ci) {
-        if (SoundCapture.active() && ci.getReturnValue().consumesAction()) LocalActionTracker.record(target.position(), "farming");
-    }
-    @Inject(method = "interactAt", at = @At("RETURN"))
-    private void donut$soundInteractAt(Player player, Entity target, EntityHitResult hit, InteractionHand hand, CallbackInfoReturnable<InteractionResult> ci) {
+    // Both exact targets expose one combined entity interaction entrypoint.
+    // Observe it once, after success; do not duplicate probable-self evidence.
+    @Inject(method = "interact(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/EntityHitResult;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;", at = @At("RETURN"), require = 1)
+    private void donut$soundInteract(Player player, Entity target, EntityHitResult hit, InteractionHand hand, CallbackInfoReturnable<InteractionResult> ci) {
         if (SoundCapture.active() && ci.getReturnValue().consumesAction()) LocalActionTracker.record(target.position(), "farming");
     }
 }

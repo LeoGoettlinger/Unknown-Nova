@@ -133,3 +133,23 @@ class Interaction263Contracts(unittest.TestCase):
         self.assertIn('if (FreecamModule.active != null)',text)
         self.assertIn('cir.setReturnValue(true)',text)
         self.assertNotIn('require = 0',text)
+
+    def test_local_sound_actions_use_one_combined_entity_hook_on_both_exact_targets(self):
+        name='com/example/client/mixin/MixinDonutSoundLocal.java'
+        for target in ['26.2','26.3']:
+            text=(SOURCE/name).read_text() if target=='26.2' else self.generated(name)
+            with self.subTest(target=target):
+                self.assertIn('interact(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/EntityHitResult;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;',text)
+                self.assertIn('Player player, Entity target, EntityHitResult hit, InteractionHand hand, CallbackInfoReturnable<InteractionResult> ci',text)
+                self.assertEqual(text.count('LocalActionTracker.record(target.position(), "farming")'),1)
+                self.assertIn('SoundCapture.active() && ci.getReturnValue().consumesAction()',text)
+                self.assertNotIn('interactAt',text)
+                self.assertEqual(text.count('@Inject('),4)
+                self.assertEqual(text.count('require = 1'),4)
+                self.assertIn('useItemOn(Lnet/minecraft/client/player/LocalPlayer;',text)
+                for method in ['startDestroyBlock','continueDestroyBlock']:
+                    self.assertIn(method+'(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z',text)
+                self.assertEqual(text.count('LocalActionTracker.record(pos, "building")'),2)
+                self.assertIn('ChestBlock.getConnectedBlockPos',text)
+                for forbidden in ['require = 0','ci.cancel(','.send(','.setReturnValue(']:
+                    self.assertNotIn(forbidden,text)

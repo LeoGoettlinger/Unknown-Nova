@@ -72,6 +72,16 @@ class WorkflowContracts(unittest.TestCase):
             self.assertIn('test_release.py',str(job));self.assertIn('test_verify_client.py',str(job))
         self.assertNotIn('continue-on-error',baseline+port)
 
+    def test_native_software_context_uses_documented_sdl3_egl_without_waiving_real_game(self):
+        job=workflow('distribution-candidate.yml')['jobs']['native-world']
+        self.assertEqual(job['env']['SDL_VIDEO_FORCE_EGL'],'1')
+        self.assertEqual(job['env']['LIBGL_ALWAYS_SOFTWARE'],'1')
+        commands='\n'.join(s.get('run','') for s in job['steps'])
+        for required in ['libegl1','libegl-mesa0','libglx-mesa0','--phase create','--phase restart']:
+            self.assertIn(required,commands)
+        for forbidden in ['continue-on-error','SDL_VIDEO_X11_FORCE_EGL','--headless','|| true']:
+            self.assertNotIn(forbidden,str(job))
+
     def test_experimental_port_jobs_compile_real_targets_and_never_turn_failures_green(self):
         w=workflow('source-ports.yml')
         job=w['jobs']['compile-candidate']
