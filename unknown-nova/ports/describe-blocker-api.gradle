@@ -56,12 +56,32 @@ tasks.register('describeBlockerApi') {
 // Selected instruction windows for semantic ports; never load/execute game classes.
 tasks.register('describeRenderBlockerCode') {
     doLast {
-        def wanted = [
+        def phase = providers.gradleProperty('novaRenderBlockerPhase').getOrElse('geometry')
+        if (!(phase in ['geometry','legacy-hands'])) throw new GradleException('Unknown selected renderer phase')
+        def wanted = phase == 'legacy-hands' ? [
             'net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer': ['renderPlayerHand','renderMapHand'],
             'net.minecraft.client.gui.render.GuiItemAtlas': ['drawToSlot'],
             'com.mojang.renderpearl.backend.opengl.GlCommandEncoder': ['clearColorAndDepthTextures']
+        ] : [
+            'net.minecraft.client.renderer.GameRenderer': ['renderItemInHand'],
+            'net.minecraft.client.resources.model.geometry.BakedQuad$MaterialInfo': ['of','flags'],
+            'net.minecraft.client.renderer.rendertype.RenderTypes': ['entityTranslucentEmissive','entityTranslucentCull'],
+            'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase': ['isSolid'],
+            'net.minecraft.world.level.levelgen.Heightmap$Types': ['static {}','lambda$']
         ]
-        def report = new StringBuilder()
+        if (phase == 'geometry') {
+            // Discover the actual baker namespace instead of guessing a moved package.
+            configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
+                new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                    zip.entries().each { entry ->
+                        if (entry.name.startsWith('net/minecraft/') && entry.name.endsWith('/FaceBakery.class'))
+                            wanted[entry.name.replace('/','.').replace('.class','')] = ['bake']
+                    }
+                }
+            }
+            if (!wanted.keySet().any { it.endsWith('.FaceBakery') }) throw new GradleException('Actual geometry baker class not found')
+        }
+        def report = new StringBuilder('PHASE '+phase+'\n')
         def javap = new File(System.getProperty('java.home'),'bin/javap').absolutePath
         wanted.each { name, methods ->
             def output = providers.exec {
@@ -71,8 +91,8 @@ tasks.register('describeRenderBlockerCode') {
             def count = 0
             report.append('\nCLASS ').append(name).append('\n')
             output.readLines().each { line ->
-                if (line ==~ /^  \S.*\(.*\).*$/) {
-                    selected = methods.any { method -> line.contains(' '+method+'(') }
+                if (line ==~ /^  \S.*\(.*\).*$/ || line.trim() == 'static {};') {
+                    selected = methods.any { method -> method == 'static {}' ? line.trim() == 'static {};' : line.contains(' '+method+'(') || (method in ['bake','lambda$'] && line.contains(method)) }
                     if (selected) count++
                 }
                 if (selected) report.append(line).append('\n')

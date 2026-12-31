@@ -10,13 +10,13 @@
   "gates": {
     "protected_persistent_storage": "functional-fixtures-pass-63e36ee-run52871493620",
     "native_vault_windows_macos_linux": "pass-63e36ee-run52871493674",
-    "26.2_build": "pass-97f039d-run52992285099-with-115-JUnit-0skipped",
-    "26.3_build": "failing-46-errors-5012d95-run52989480519",
+    "26.2_build": "pass-dc9f7a6-run52993566841-with-115-JUnit-0skipped",
+    "26.3_build": "failing-41-errors-dc9f7a6-run52993566796",
     "26.4.1_build": "failing-321-errors-59b54a1-run52887943300",
     "game_gui_input_mixins": "not-accepted",
     "real_account_refresh_proxy_browser": "not-accepted",
     "artifact_integrity_and_packaging": "not-accepted",
-    "current_donut_branding_26.2_build": "pass-97f039d-run52992285099-with-115-JUnit-0skipped",
+    "current_donut_branding_26.2_build": "pass-dc9f7a6-run52993566841-with-115-JUnit-0skipped",
     "launcher_packages_signatures": "not-accepted; attempt3 Windows yarn.lock mutation identified/rejected; npm-selection fix attempt4 run52993244247 packages pending, no public release",
     "launcher_ui_native_new_icons": "pass-ca3c06f-run52947693046; not package/signature/runtime acceptance",
     "ore_prediction_generation_accuracy_tag_isolation_lifecycle": "not-accepted; synthetic CPU tests and build pass, not actual generation/game acceptance"

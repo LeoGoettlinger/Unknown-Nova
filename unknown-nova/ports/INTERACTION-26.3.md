@@ -61,3 +61,9 @@ Seven more source-only contracts added:96source/20policy/5candidate checks pass 
 [Canonical observation](../../migration/RENDER-SEMANTICS-26.3-RESULT.json):26.2run52992285099/job164077794545SUCCESS115JUnit/0skipped/full build/Atlas/security/storage.26.3run52992285128/job164077623911stillFAIL; check-run reports exactly50annotations and the returned set lacks the authoritative error-count/inventory. Do not infer41or any reduction from callsite changes. Last authoritative total remains46at5012d95.
 
 To reserve default annotation budget for actual compiler results, historical gameplay/prediction bulk probes are now workflow-dispatch diagnostics; the current blocker API/selected renderer code probes and mandatory full compile stay active. No modules/tests are skipped to make the build green; omitted diagnostic refreshes are not newly accepted API evidence. Local97source/21policy/5candidate/5production-wrapper tests plus89actualUItests/build/audit0pass.
+
+### Recovered authoritative count —dc9f7a6
+
+26.3run52993566796/job164081955981FAIL**41errors** (5fewer than46); compact4878character error inventory transported completely. The semantic icon/skin/window/RandomState callsites no longer appear in the inventory, not runtime acceptance. Same-source26.2run52993566841/job164082266871SUCCESS115JUnit/0skipped/full build/Atlas/security/storage. Canonical follow-up recorded in RENDER-SEMANTICS-26.3-RESULT.json.
+
+Next read-only renderer phase inspects actual GameRenderer hand-pass boundaries, material/baker shading, explicit render-type factories and heightmap/state solidity predicates. Actual baker namespace discovered from compileClasspath, not guessed. Legacy hand/icon bytecode remains selectable with novaRenderBlockerPhase=legacy-hands; mandatory main compile retained. No additional implementation/support claim from this diagnostic change.
