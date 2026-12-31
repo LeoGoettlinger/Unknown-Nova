@@ -1,6 +1,6 @@
 # Experimental SDL input / ImGui port
 
-This is source work for **26.3 / 26.4.1**, not accepted version support. Baseline 26.2 remains byte-for-byte unchanged by this batch. Latest measured source `543a33b` / run52877969037 still fails: **256 / 432** errors (previously321 /499 before this continuation). Baseline26.2 passes in run52877969007. SDL platform actual-classpath compilation passes on both newer targets; runtime acceptance remains pending.
+This is source work for **26.3 / 26.4.1**, not accepted version support. Baseline 26.2 remains byte-for-byte unchanged by this batch. Latest measured source `2408764` / run52881960815 still fails: **203 / 379** errors (previously321 /499 before this continuation). Baseline26.2 passes in run52881960817. SDL platform actual-classpath compilation passes on both newer targets; runtime acceptance remains pending.
 
 ## Implemented together
 
@@ -11,7 +11,7 @@ This is source work for **26.3 / 26.4.1**, not accepted version support. Baselin
 5. SDL clipboard callbacks and text-input activation are wired. Text-input activation is only stopped when this backend started it; existing Minecraft ownership is not blindly stopped.
 6. SDL cursors have explicit creation/destruction, focus/GUI ownership and restoration. No unsupported gamepad, platform-viewports or mouse-warp capability is advertised. All six inherited renderer layers, fonts, scaling and `gui.ini` handling are retained.
 
-The source generator preserves **all636** production paths and explicitly adds **four** port-only helper/mixin paths (640 total); additions must be declared in `namespace-migrations.json`. This is not a module exclusion mechanism. Required mixin registration is added only to generated newer-target resources. The original Spectre resource files are unchanged.
+The source generator preserves **all636** production paths and explicitly adds **seven** port-only helper/mixin paths (643 total); additions must be declared in `namespace-migrations.json`. This is not a module exclusion mechanism. Required mixin registration is added only to generated newer-target resources. The original Spectre resource files are unchanged.
 
 ## Validation boundaries
 
@@ -29,4 +29,4 @@ The SDL platform design was checked against SpaiR/imgui-java's GLFW backend at `
 
 Actual `0f12a7d` bytecode provides a private SDL borderless-window path in both games. The newer override now requests that path only for the existing Windows NoInvLeak setting; Minecraft retains window geometry, framebuffer refresh, mouse grab and windowed restoration. It uses the real `fullscreenRequested` / `borderlessFullscreen` fields and method contracts, not fake GLFW state. The baseline26.2 implementation is unchanged.
 
-The event-capture state machine is shared with the pure Java fixture: a key held before the GUI opened remains Minecraft-owned even when it auto-repeats, preventing its release from being stolen. Captured press/release ownership survives GUI closure and modifier changes; Ctrl+Tab remains a game shortcut; focus loss clears ownership. Keyboard polling now requires focus on the main SDL window, not merely any SDL window. At543a33b / run52877969037 these sources have no attributed compiler errors, and the focused actual-classpath platform compilation passes on both targets. Whole builds still fail256 /432; mixin application and native/game behavior are not accepted.
+The event-capture state machine is shared with the pure Java fixture: a key held before the GUI opened remains Minecraft-owned even when it auto-repeats, preventing its release from being stolen. Captured press/release ownership survives GUI closure and modifier changes; Ctrl+Tab remains a game shortcut; focus loss clears ownership. Keyboard polling now requires focus on the main SDL window, not merely any SDL window. At2408764 / run52881960815 these sources have no attributed compiler errors, and the focused actual-classpath platform compilation passes on both targets. Whole builds still fail203 /379; mixin application and native/game behavior are not accepted.

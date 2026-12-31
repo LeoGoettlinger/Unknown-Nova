@@ -1,4 +1,4 @@
-> **Newer SDL/window evidence:** [input/platform port](../unknown-nova/ports/INPUT-PORT.md).543a33b: baseline26.2 passes; SDL platform type-check passes on26.3/26.4.1; complete newer builds still fail256 /432. Release remains blocked. Earlier revision-specific counts below are historical.
+> **Newer media/dialog evidence:** [integration port](../unknown-nova/ports/MEDIA-INTEGRATION.md).2408764: baseline26.2 passes; actual-classpath SDL platform and media/dialog checks pass on26.3/26.4.1; complete newer builds still fail203 /379. Release remains blocked. Earlier revision-specific counts below are historical.
 
 > **Latest request:** [OS-backed encrypted persistence and release gates](PROTECTED-STORAGE.md). The previous plaintext design is superseded. Release is requested, but unfinished target/runtime gates still block publication.
 

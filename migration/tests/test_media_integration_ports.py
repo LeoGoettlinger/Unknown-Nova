@@ -27,6 +27,7 @@ class MediaIntegrationContracts(unittest.TestCase):
             self.assertEqual(original,port,name)
         theme=(PORT/'net/spectre/client/gui/ThemeImages.java').read_text()
         self.assertIn('"png;jpg;jpeg;gif"',theme)
+        self.assertIn('if (path != null) this.pendingImport = path;',theme)
         proxy=(PORT/'net/spectre/client/gui/mainmenu/ConnectionsPanel.java').read_text()
         self.assertIn('if (path != null) this.importFrom(path)',proxy)
 
@@ -47,6 +48,7 @@ class MediaIntegrationContracts(unittest.TestCase):
         profile=(PORT/'net/spectre/client/gui/FileDialogs.java').read_text()
         self.assertIn('lastFolder = path.getParent()',profile)
         self.assertIn('if (!started) open = false',profile)
+        self.assertIn('} catch (RuntimeException error) {\n            open = false;\n            return;',profile)
 
     def test_video_upload_uses_bounded_rgba_public_encoder_and_preserves_coalescing(self):
         code=(PORT/'net/spectre/client/media/VideoBrowser.java').read_text()

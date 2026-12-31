@@ -1,6 +1,6 @@
 # Dialog / media / transform port batch
 
-Experimental26.3/26.4.1 only. This batch does not promote support or authorize artifacts. Latest preceding full compile is543a33b / run52877969037: **256 /432 errors**, while26.2 and the focused SDL input backend pass.
+Experimental26.3/26.4.1 only. This batch does not promote support or authorize artifacts. Latest measured source `2408764` / [run52881960815](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52881960815) still **fails203 /379 errors** (previously256 /432). Both isolated actual-classpath SDL platform and media/dialog compilations pass. Baseline26.2 [run52881960817](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52881960817) passes. No native/GPU/game acceptance.
 
 ## Source changes implemented together
 
@@ -21,3 +21,5 @@ The pixel upload contract is present in the pinned, source-built exact-target MC
 CPU fixtures cover RGBA channels/alpha, heap/direct/read-only-source/sliced buffers, nonzero positions, unchanged byte order/limits and rejected dimensions/short buffers. They do **not** load Chromium, display a dialog, submit GPU work or apply mixins. Source contracts verify retained GUI drawing and native ownership wiring. The workflow adds an isolated real-classpath integration compilation and fresh full-target builds; failures stay failures. Renderer API inventories are recorded from each exact dependency classpath for subsequent work, not guessed from donor imports.
 
 Remaining gates include render passes/pipelines, texture handles, present/mixin hooks, world-generation and other Minecraft APIs, actual native dialogs on each OS, media playback and real-game GUI/backend tests. No release is ready.
+
+Local batch totals:2074 pixel/puffer assertions,253 input/ownership assertions,30 migration/source contracts and15 CI-policy contracts **PASS**. Final source revision also preserves pending image imports when a subsequent browse is cancelled and resets profile busy state for invalid starting paths.

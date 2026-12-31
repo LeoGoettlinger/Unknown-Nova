@@ -25,9 +25,9 @@ Spectre's inherited validation files describe upstream evidence only. They are *
 
 | Target | Uploaded foundation | Current Nova evidence / remaining work |
 |---|---|---|
-| 26.2 | Native Spectre target: Java25, Loader0.19.3, API0.155.2+26.2 | Build and Atlas CPU contracts passed on99577ee/run52854397368. Native GUI/game acceptance remains pending. |
-| 26.3 | No source variant in upload | SDL input/platform and native borderless source ports implemented;256 compiler errors remain on543a33b/run52877969037. Focused platform type-check passes. Full source preserved, no accepted build/runtime. |
-| 26.4.1 | No source variant in upload | SDL input/platform and native borderless source ports implemented;432 compiler errors remain on543a33b/run52877969037. Focused platform type-check passes. Full source preserved, no accepted build/runtime. |
+| 26.2 | Native Spectre target: Java25, Loader0.19.3, API0.155.2+26.2 | Build, security fixtures and Atlas CPU contracts passed on2408764/run52881960817. Native GUI/game acceptance remains pending. |
+| 26.3 | No source variant in upload | SDL input/platform and native borderless source ports implemented;203 compiler errors remain on2408764/run52881960815. Focused SDL platform and media/dialog type-checks pass. Full source preserved, no accepted build/runtime. |
+| 26.4.1 | No source variant in upload | SDL input/platform and native borderless source ports implemented;379 compiler errors remain on2408764/run52881960815. Focused SDL platform and media/dialog type-checks pass. Full source preserved, no accepted build/runtime. |
 
 The uploaded build used a prebuilt26.2 MCEF dependency. Nova now builds pinned, licensed, hardened MCEF source separately for each exact Minecraft target; see `ports/vendor/SOURCE.json`. No foreign-target browser JAR substitution. The target helper rejects newer targets unless the caller explicitly requests an unaccepted experimental compile.
 

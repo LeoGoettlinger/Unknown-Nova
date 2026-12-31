@@ -51,6 +51,24 @@
     "Window_mixin_contract": "Both targets have private boolean fullscreenRequested/borderlessFullscreen; setMode()V, useBorderlessFullscreenWindow()Z, applyFullscreen()Z and applyWindowed()Z. applyFullscreen delegates existing borderless-window transitions. Follow-up MixinBorderlessWindow uses those hooks, not removed actuallyFullscreen/GLFW geometry."
   },
   "latest_measured": {
+    "revision": "2408764ff6bb65a685fb0d6c0f819c806c13b43e",
+    "ports_run": 52881960815,
+    "baseline_run": 52881960817,
+    "full_build_compiler_errors": {
+      "26.3": 203,
+      "26.4.1": 379
+    },
+    "sdl_platform_actual_classpath_typecheck": "PASS both targets",
+    "media_dialog_actual_classpath_typecheck": "PASS both targets",
+    "input_cpu_assertions": 253,
+    "mapped_keys": 118,
+    "media_cpu_assertions": 2074,
+    "all_baseline_java_paths_preserved": 636,
+    "additional_declared_port_helpers": 7,
+    "native_dialog_gpu_browser_game_runtime_accepted": false,
+    "caveat": "Both complete newer builds fail. Isolated real-classpath compilation and pure CPU checks are not native/GPU/game acceptance. No release."
+  },
+  "previous_sdl_window_measured": {
     "revision": "543a33b547eb76556fab6e065f25002dbfdfdb63",
     "ports_run": 52877969037,
     "baseline_run": 52877969007,
@@ -73,5 +91,22 @@
       "BorderlessFullscreen"
     ],
     "caveat": "No compiler errors for those sources is not native input/mixin/renderer/game acceptance. Full newer builds fail. No release."
+  },
+  "render_integration_api": {
+    "revision": "2408764ff6bb65a685fb0d6c0f819c806c13b43e",
+    "run": 52881960815,
+    "method": "javap -public from exact-target compile classpaths, two bounded parts per target",
+    "both_targets": {
+      "PoseStack": "rotate(Quaternionfc); rotate(Axis,float); rotateDegrees(Axis,float); mulPose retained for Matrix4fc and Transformation",
+      "CommandEncoder": "writeToTexture(GpuTexture,ByteBuffer,int,int,int,int,int,int); submit()",
+      "RenderTarget": "constructor(String,GpuFormat,GpuFormat); no boolean useDepth parameter",
+      "RenderPass": "setPipeline(CompiledRenderPipeline); setUniform(String,GpuTextureView,GpuSampler), not bindTexture",
+      "Blaze3D": "public static openUri(URI) and openPath(Path)"
+    },
+    "GpuDevice_by_target": {
+      "26.3": "compilePipeline(RenderPipeline,ShaderSource,Executor) -> CompletableFuture<CompiledRenderPipeline.Pending>",
+      "26.4.1": "compilePipeline(CompiledRenderPipeline.CreateInfo) -> CompiledRenderPipeline.Pending"
+    },
+    "caveat": "Signatures are API evidence, not completed renderer port or GPU/runtime tests."
   }
 }

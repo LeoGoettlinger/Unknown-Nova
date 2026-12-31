@@ -95,10 +95,18 @@ Latest measured `0f12a7d`:
 - [52877409869](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52877409869): baseline **SUCCESS**, including source/policy checks.
 - Follow-up source uses the evidenced native Window borderless transition and a tested key-event ownership state machine; all636 baseline paths plus four helpers remain. Local current **253 input assertions PASS**, **25 migration/source PASS**, **15 CI-policy PASS**. Target compile/application/native behavior of this follow-up is pending, not inferred from0f12a7d. No release.
 
-## Latest SDL/window batch result —543a33b
+## Previous SDL/window batch result —543a33b
 
 - Baseline 543a33b / [52877969007](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52877969007): **SUCCESS** (full26.2, Atlas, source/policy,55 security /31 codec /37 persistence /26 protected-file checks).
 - Newer targets 543a33b / [52877969037](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52877969037): SDL platform actual-classpath type-check and253 CPU assertions **PASS on both**; whole builds **FAIL256 (26.3) /432 (26.4.1)**.
 - No compiler errors attributed to the SDL manager/platform/input helpers, event-routing mixin or new native-borderless override. That does not prove required mixin application or native rendering/input behavior.
 - All636 baseline production source paths retained, plus four declared helpers; zero module/GUI exclusions. Current local migration/source25 and policy15 checks pass.
 - RenderPearl/Vulkan, texture/present/render pipelines, dialogs, remaining Minecraft contracts and real-game acceptance still block support and release. Complete compact diagnostics are available for the next port batch. No release published.
+
+## Latest media/dialog batch result —2408764
+
+- Baseline [52881960817](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52881960817): **SUCCESS** (full26.2, Atlas, source/policy and55 security /31 codec /37 persistence /26 protected-file fixtures). Protected storage is unchanged.
+- Newer targets [52881960815](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52881960815): **FAIL203 (26.3) /379 (26.4.1)**. Both actual-classpath SDL platform and media/dialog integration compilations **PASS on both**;253 input and2074 pixel/puffer CPU assertions pass. Full builds are not accepted.
+- All636 inherited production source paths retained, plus seven declared helpers (643 total); no GUI/module exclusions. Local30 migration/source and15 CI-policy checks pass.
+- [Media/dialog implementation](../unknown-nova/ports/MEDIA-INTEGRATION.md) retains existing profile/image/proxy UI and behavior at the integration boundary. GPU/native-dialog/game/mixin acceptance remains pending. Fresh exact-target public renderer API inspection also passes, as evidence for subsequent adapters, not functional renderer acceptance.
+- No release created/published. Still blocked on full newer builds, real gameplay/GUI/native/browser/account/proxy acceptance and artifact/signing controls.
