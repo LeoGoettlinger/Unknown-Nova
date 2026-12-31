@@ -194,7 +194,7 @@ public final class ThemeImages {
       this.dialogOpen = true;
       boolean started = net.spectre.client.platform.NativeFileDialogs.choose(false, "Choose a header image", null,
          "Images (png, jpg, gif)", "png;jpg;jpeg;gif", path -> {
-            this.pendingImport = path;
+            if (path != null) this.pendingImport = path;
             this.dialogOpen = false;
          });
       if (!started) this.dialogOpen = false;

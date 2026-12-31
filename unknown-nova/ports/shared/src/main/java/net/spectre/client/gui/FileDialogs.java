@@ -17,9 +17,15 @@ final class FileDialogs {
     private static void show(boolean save, String title, String name, Consumer<Path> picked) {
         if (open) return;
         open = true;
-        Path folder = lastFolder;
-        if (folder == null || !Files.isDirectory(folder)) folder = defaultFolder();
-        Path initial = name == null ? folder : folder.resolve(name);
+        Path initial;
+        try {
+            Path folder = lastFolder;
+            if (folder == null || !Files.isDirectory(folder)) folder = defaultFolder();
+            initial = name == null ? folder : folder.resolve(name);
+        } catch (RuntimeException error) {
+            open = false;
+            return;
+        }
         boolean started = NativeFileDialogs.choose(save, title, initial, "Unknown Nova profile (*.json)", "json", path -> {
             open = false;
             if (path != null) {
