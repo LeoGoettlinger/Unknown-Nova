@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "evidence": {
+    "source": "ed60f055ecb82c9d40021b5edeba84e5670044c9",
+    "run": 53000891356,
+    "job": 164106512155,
+    "conclusion": "failure",
+    "compiler_error_count": 27,
+    "previous_count": 28,
+    "remaining_files": [
+      "SeedWorldgen",
+      "OreSpec"
+    ],
+    "declarations_characters": 34766,
+    "declarations_sha256": "eb5597b6d64545081ef2faffc8d7a80b4ed21543801b68e7f5299c1a2208c214",
+    "selected_bytecode_characters": 16791,
+    "selected_bytecode_sha256": "80c359c258b4be167f623d16e50a57d7fcc4ac1513042e65d8399614cb939d03"
+  },
+  "observations": {
+    "terrain_pipeline": "buildTerrain creates NoiseChunk within async callback, acquires sections, doFill, releases sections, resolves materialRule, buildSurface, generateCarvers, then closes NoiseChunk including failure cleanup. Replacing old three stages is only valid after region/context ownership inspection.",
+    "registry": "Registries.CARVER and FEATURE now hold configured WorldCarver and Feature directly; old CONFIGURED_CARVER/CONFIGURED_FEATURE absent. Noise settings also use Holder<MaterialRule>.",
+    "ore": "PlacedFeature.feature() returns Holder<Feature>; OreFeature extends AbstractOreFeature and takes List<BlockReplacement>, size and discard. Must inspect parent/target record, not discard placement/biome/tag validation.",
+    "carving": "WorldCarver.carve now takes WorldGenerationContext, random, source+target chunk positions and CarverOutput.",
+    "climate": "RandomState.createClimateSampler requires SamplerContext; old shared sampler removed."
+  },
+  "next_readonly_evidence": "Parent ore/replacement/context declarations, material bootstrap names, and buildTerrain internal generateCarvers/createNoiseChunk ownership/region semantics; no missing stages excluded.",
+  "accepted": {
+    "compile": false,
+    "real_generation_parity": false,
+    "runtime": false
+  }
+}

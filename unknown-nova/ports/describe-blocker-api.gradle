@@ -14,13 +14,14 @@ tasks.register('describeBlockerApi') {
             'RandomState','BiomeGenerationSettings','WorldCarver','CaveWorldCarver','NetherWorldCarver',
             'OreFeature','TargetBlockState','Feature','PlacedFeature','Registries','Carvers','FeatureUtils',
             'CarvingMask','ProtoChunk','Beardifier','SurfaceSystem','WorldGenerationContext','TerrainContext',
-            'DensityVolume','DensitySamplerSet','OrderedSubmitNodeCollector','UvMapping','TextureAtlasSprite'] as Set
+            'DensityVolume','DensitySamplerSet','OrderedSubmitNodeCollector','UvMapping','TextureAtlasSprite',
+            'AbstractOreFeature','BlockReplacement','SamplerContext','CarverOutput','MaterialRules','MaterialConditions'] as Set
         def found = [] as Set
         configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
             new java.util.zip.ZipFile(jar).withCloseable { zip ->
                 zip.entries().each { entry ->
                     def simple = entry.name.tokenize('/').last().replace('.class','').tokenize('$').last()
-                    if (entry.name.endsWith('.class') && wanted.contains(simple) &&
+                    if (entry.name.endsWith('.class') && (wanted.contains(simple) || (apiPhase == 'terrain' && entry.name.startsWith('net/minecraft/data/worldgen/') && simple.contains('Material'))) &&
                         (entry.name.startsWith('com/mojang/') || entry.name.startsWith('net/minecraft/'))) {
                         found.add(entry.name.replace('/','.').replace('.class',''))
                     }
@@ -38,6 +39,8 @@ tasks.register('describeBlockerApi') {
                 declaration = declaration.readLines().findAll { it.contains('class ') || ['FEATURE','CARVER','MATERIAL','DENSITY','NOISE','BIOME','PROCESSOR'].any { word -> it.contains(word) } }.join('\n')
             if (name.endsWith('.ProtoChunk'))
                 declaration = declaration.readLines().findAll { it.contains('class ') || ['ProtoChunk(', 'Noise', 'Terrain', 'Carv', 'Status', 'Biome', 'setBlockState'].any { word -> it.contains(word) } }.join('\n')
+            if (apiPhase == 'terrain' && name.startsWith('net.minecraft.data.worldgen.') && name.contains('Material'))
+                declaration = declaration.readLines().findAll { it.contains('class ') || it.contains('interface ') || it.contains('bootstrap(') }.join('\n')
             if (name.endsWith('.FeatureUtils'))
                 declaration = declaration.readLines().findAll { it.contains('class ') || it.contains('bootstrap(') }.join('\n')
             if (name.endsWith('.Entity'))
@@ -83,8 +86,9 @@ tasks.register('describeRenderBlockerCode') {
             'net.minecraft.world.level.levelgen.Heightmap$Types': ['static {}','lambda$']
         ]
         if (phase == 'terrain') wanted = [
-            'net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator': ['buildTerrain','lambda$buildTerrain$'],
-            'net.minecraft.world.level.levelgen.RandomState': ['create']
+            'net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator': ['buildTerrain','lambda$buildTerrain$','generateCarvers','createNoiseChunk'],
+            'net.minecraft.world.level.levelgen.RandomState': ['create'],
+            'net.minecraft.world.level.levelgen.NoiseGeneratorSettings': ['bootstrap','overworld']
         ]
         if (phase == 'geometry') {
             // Discover the actual baker namespace instead of guessing a moved package.

@@ -69,8 +69,25 @@
         "production"
       ],
       "macos_job": 164098608296,
-      "macos_at_observation": "in_progress; frontend/native regressions before packaging",
-      "accepted_scope": "Internal unsigned production package/architecture/input checks only; not installation/game/restart/signature/Smart App Control acceptance"
+      "macos_at_observation": "completed success",
+      "accepted_scope": "Internal unsigned production package/architecture/input checks only; not installation/game/restart/signature/Smart App Control acceptance",
+      "macos": "success",
+      "macos_clean_phases": [
+        "checkout",
+        "npm-ci",
+        "frontend",
+        "native",
+        "production"
+      ],
+      "macos_annotations": "LAUNCHER_CANDIDATE_PACKAGE=macos-aarch64; architecture and tracked-input checks PASS; NOT A RELEASE",
+      "overall_run_conclusion": "success",
+      "separate_native_migration_run": {
+        "run": 52998472881,
+        "conclusion": "failure",
+        "macos_job": 164098619751,
+        "macos_conclusion": "cancelled",
+        "caveat": "Do not relabel cancelled separate native job as success. Candidate macOS job independently executed native workspace regressions and production packaging successfully."
+      }
     },
     "security": "Existing strict candidate gate, Tauri versions, npm audit, locked Rust build and signing/publication blockers retained",
     "local_npm_10_9_9_post_archive_checks": [

@@ -52,3 +52,7 @@ Attempt4macOS164081339324also completedFAIL with same tracked Yarn mutation. Dir
 ### Attempt5 hosted Windows/Linux results
 
 Sourcee933e37/run52998472847: UI164098405138, Linux164098608340, **Windows164098608400SUCCESS**. Windows fresh annotations explicitly confirm clean tracked inputs at checkout/npm-ci/frontend/native/production and final PE x86_64 architecture+strict-input checksPASS. Internal unsigned installers only; not installation/game/restart/signature/SmartAppControl acceptance. macOS164098608296in_progress at frontend/native regression step at observation. No new public release; exact evidence in migration/LAUNCHER-NPM-CI-LOCK-WRITER.json.
+
+### Attempt5 all-platform candidate build complete
+
+Run52998472847 overallSUCCESS on sourcee933e37: UI164098405138, Linux164098608340, Windows164098608400 and macOS164098608296SUCCESS. macOS independently ran native workspace regressions, productionDMG, all clean phase checkpoints and Mach-Oarm64/strict-input checks. No public release or install/game/restart/signature/SmartAppControl acceptance. Separate native migration52998472881macOS164098619751cancelled (run failed), not success; retained separately in evidence.

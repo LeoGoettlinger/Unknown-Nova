@@ -81,3 +81,9 @@ class PortDiagnosticsContracts(unittest.TestCase):
         workflow=(ROOT/'.github/workflows/source-ports.yml').read_text()
         self.assertIn('-PnovaBlockerApiPhase=terrain',workflow)
         self.assertIn('Compile real foundation and source-built browser',workflow)
+
+    def test_terrain_ownership_and_ore_record_discovery_are_explicit(self):
+        text=(ROOT/'unknown-nova/ports/describe-blocker-api.gradle').read_text()
+        for token in ["'AbstractOreFeature'", "'BlockReplacement'", "'SamplerContext'", "'CarverOutput'",
+                      "'generateCarvers'", "'createNoiseChunk'", "simple.contains('Material')"]:
+            self.assertIn(token,text)
