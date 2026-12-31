@@ -33,5 +33,17 @@
   "fix": "Export npm/<actual npm --version> before direct node Tauri invocation so detection matches npm ci; do not delete/update legacy locks, reset changes, skip version checks or relax candidate checker. macOS bounded bundle-only retry command shape unchanged.",
   "fresh_candidate_attempt": 4,
   "fresh_candidate_outcome": "pending",
-  "publish_ready": false
+  "publish_ready": false,
+  "attempt4_observed_windows_result": {
+    "run": 52993244247,
+    "job": 164081339289,
+    "conclusion": "failure",
+    "package_manager_annotation": "NOVA_FRONTEND_PACKAGE_MANAGER=npm/10.9.9; Tauri version checks retained",
+    "failure": "Build modified tracked inputs (candidate rejected; no reset):  M launcher/ui/yarn.lock;",
+    "interpretation": "Explicit npm selection did not resolve mutation. Hosted writer attribution remains unproven; do not mark fix accepted or bypass mutation gate.",
+    "linux_job": 164081339294,
+    "linux_conclusion": "success",
+    "macos_job": 164081339324,
+    "macos_status_at_observation": "in_progress production installers"
+  }
 }

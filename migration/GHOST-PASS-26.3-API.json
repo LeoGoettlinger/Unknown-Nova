@@ -24,5 +24,16 @@
     "gpu": false,
     "runtime": false,
     "full_compile_after_this_change": "pending"
+  },
+  "followup": {
+    "source": "bb0e67d1bc93c14d68c85baecea09f6ab08afb89",
+    "run": 52995841124,
+    "job": 164089585538,
+    "conclusion": "failure",
+    "compiler_error_count": 40,
+    "previous_count": 41,
+    "scope": "Old ghost renderAllFeatures(submissions) error removed; shade and emissive(false) still blocked, not successful isolated compile/runtime.",
+    "26.2_run": 52995841070,
+    "26.2_conclusion": "success"
   }
 }
