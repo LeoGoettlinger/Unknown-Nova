@@ -111,15 +111,18 @@ def critical_game_log(path):
     if not path.is_file() or path.is_symlink():return ''
     with path.open('rb') as stream:
         lines=stream.read(8*1024*1024).decode('utf-8',errors='replace').splitlines()
-    contexts=[];seen=set()
+    contexts=[];seen=set();disconnect=[]
     for index,line in enumerate(lines):
         if not (any(word in line for word in ['/ERROR]', 'Caused by:', 'Exception:', 'Failed to handle packet']) or any(word in line.lower() for word in ['disconnected:', 'disconnecting', 'lost connection', 'connection lost', 'failed to connect', 'disconnect reason'])):continue
         # Timestamps differ on repeated errors; compare only the actual error payload.
         key=line.split(']: ',1)[-1]
         if key in seen:continue
         seen.add(key)
-        contexts.append('\n'.join(lines[max(0,index-2):index+17])[:1800])
+        context='\n'.join(lines[max(0,index-2):index+17])[:1800]
+        contexts.append(context)
+        if 'NOVA_PROBE_DISCONNECT_REASON:' in line:disconnect.append(context)
     selected=contexts if len(contexts)<=8 else contexts[:4]+contexts[-4:]
+    if disconnect and disconnect[-1] not in selected:selected.append(disconnect[-1])
     return '\nCritical game-log contexts (bounded; not acceptance):\n'+'\n---\n'.join(selected) if selected else ''
 
 def run(binary,data,target,phase,bundle=None,probe=None):

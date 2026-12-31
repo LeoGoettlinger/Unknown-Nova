@@ -13,6 +13,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.DisconnectedScreen;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
@@ -96,6 +99,15 @@ public final class LauncherDistributionProbe implements FabricClientGameTest {
             Path java = Path.of(System.getProperty("java.home")).toRealPath();
             require(java.startsWith(loader.getGameDir().toRealPath().getParent().getParent().resolve("minecraft-cache/runtimes").toRealPath()),
                     "Not the launcher's managed runtime");
+            // Diagnostic only: retain the actual screen's accessible disconnect reason
+            // before Fabric's repeated world-loading messages can obscure it. No bypass.
+            var disconnectReported = new AtomicBoolean();
+            ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                if (client.gui.screen() instanceof DisconnectedScreen screen && disconnectReported.compareAndSet(false, true)) {
+                    org.slf4j.LoggerFactory.getLogger("Nova launcher probe").error(
+                            "NOVA_PROBE_DISCONNECT_REASON: {}", screen.getNarrationMessage().getString());
+                }
+            });
             context.waitForScreen(TitleScreen.class);
             context.runOnClient(client -> {
                 require(ModuleRegistry.all().size() >= 114, "Current module registry incomplete");

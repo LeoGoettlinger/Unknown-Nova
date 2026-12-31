@@ -317,6 +317,9 @@
         "import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;": "import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;\nimport net.minecraft.world.item.component.SwingAnimation;",
         "@ModifyExpressionValue(method = {\"updateSwingTime\", \"swing\"}, at = @At(value = \"INVOKE\", target = \"Lnet/minecraft/world/entity/LivingEntity;getCurrentSwingDuration()I\"))": "@ModifyExpressionValue(method = \"swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z\", at = @At(value = \"INVOKE\", target = \"Lnet/minecraft/world/entity/LivingEntity;getModifiedSwingDuration(Lnet/minecraft/world/item/component/SwingAnimation;)I\"))",
         "@Inject(method = \"swing(Lnet/minecraft/world/InteractionHand;Z)V\", at = @At(value = \"FIELD\", target = \"Lnet/minecraft/world/entity/LivingEntity;swinging:Z\", opcode = 181))\n   private void spectre$latchSwing(InteractionHand hand, boolean broadcast, CallbackInfo ci) {\n      SwingAnimationModule module = SwingAnimationModule.active;\n      if (module != null && (Object)this == Minecraft.getInstance().player) {": "// 26.3 caches duration in SwingState and returns whether startIfAble accepted.\n   // A rejected swing must not relatch; tempo still modifies the duration before caching.\n   @Inject(method = \"swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z\", at = @At(\"RETURN\"))\n   private void spectre$latchSwing(InteractionHand hand, SwingAnimation animation, boolean broadcast, CallbackInfoReturnable<Boolean> cir) {\n      SwingAnimationModule module = SwingAnimationModule.active;\n      if (Boolean.TRUE.equals(cir.getReturnValue()) && module != null && (Object)this == Minecraft.getInstance().player) {"
+      },
+      "com/example/client/mixin/MixinSneakLocalPlayer.java": {
+        "method = \"tick\"": "method = \"sendChanges\""
       }
     }
   }

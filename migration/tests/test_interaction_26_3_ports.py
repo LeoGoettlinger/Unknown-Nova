@@ -105,3 +105,13 @@ class Interaction263Contracts(unittest.TestCase):
         self.assertIn('module.latch();',text)
         for stale in ['getCurrentSwingDuration', 'updateSwingTime', 'swinging:Z', 'require = 0', 'require=0']:
             self.assertNotIn(stale,text)
+
+    def test_packet_sneak_moves_to_send_changes_without_weakening_three_site_invariant(self):
+        text=self.generated('com/example/client/mixin/MixinSneakLocalPlayer.java')
+        self.assertIn('method = "sendChanges"',text)
+        self.assertNotIn('method = "tick"',text)
+        self.assertIn('require = 3',text)
+        self.assertIn('allow = 3',text)
+        self.assertIn('ClientInput;keyPresses:Lnet/minecraft/world/entity/player/Input;',text)
+        self.assertIn('sneak.doPacket()',text)
+        self.assertIn('original.jump(), true, original.sprint()',text)

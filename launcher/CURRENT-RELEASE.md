@@ -98,3 +98,7 @@ ccbd159/run53012780101failed both native jobs; distributions/companions/corePASS
 ### Attempt4remains blocked
 
 baad358/run53014078043FAILURE: fresh distributions/core/companionsPASS;26.2world disconnect unresolved,26.3SneakLocalPlayer field hook0/3. Read-only exact-target input/disconnect API inspection added; no require0or guessed fatal-warning fix. Uncurated tools suite also exposes six stale historical contracts (200tests,5failures/1error); targeted current suites are not represented as that entire suite passing. Evidence `migration/CURRENT-SPECTRE-NATIVE-ATTEMPT4.json`.1.0still not scheduled/published.
+
+### Exact input/disconnect contract evidence obtained
+
+Both e92f243foundation/sourceport workflowsPASS, including new bounded startup API inspection.26.3moves the same3input-packet reads from tick to sendChanges: exact Sneak retargeting preserves strict3/3requirement and behavior. Test-only companion logs first actual disconnect screen narration for26.2diagnosis, not a world-check waiver.130migration and11harness fixturesPASS; fresh hosted companion/native world/offline restart still pending. Last completed runtimeFAIL; `migration/STARTUP-INPUT-DISCONNECT-API.json` is API inspection, not acceptance. No public release or scheduler configured.

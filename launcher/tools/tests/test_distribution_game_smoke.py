@@ -132,3 +132,12 @@ class DistributionGameChecks(unittest.TestCase):
             alias=Path(d)/'alias.log';alias.symlink_to(log)
             self.assertEqual(probe.critical_game_log(alias),'')
             self.assertEqual(probe.critical_game_log(Path(d)/'absent.log'),'')
+
+    def test_actual_disconnect_reason_is_retained_between_unrelated_errors(self):
+        with tempfile.TemporaryDirectory() as d:
+            log=Path(d)/'latest.log'
+            lines=[f'[00:00:01] [Render thread/ERROR]: unrelated early {i}' for i in range(8)]
+            lines+=['[00:00:02] [Render thread/ERROR]: NOVA_PROBE_DISCONNECT_REASON: fixture actual disconnect']
+            lines += [f'[00:00:03] [Render thread/ERROR]: unrelated later {i}' for i in range(8)]
+            log.write_text('\n'.join(lines))
+            self.assertIn('NOVA_PROBE_DISCONNECT_REASON: fixture actual disconnect',probe.critical_game_log(log))

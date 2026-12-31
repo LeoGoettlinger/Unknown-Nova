@@ -21,7 +21,7 @@
     "launcher_ui_native_new_icons": "pass-ca3c06f-run52947693046; not package/signature/runtime acceptance",
     "ore_prediction_generation_accuracy_tag_isolation_lifecycle": "not-accepted; synthetic CPU tests and build pass, not actual generation/game acceptance",
     "launcher_distribution_boundary": "pass-6f8829d-run53008083859-both-targets-real-schema2-assembly-core-install-update-repair-offline-probe-process-restart; NOT game-Tauri-account-signature-acceptance",
-    "current_spectre_native_launch_world_restart": "failing-baad358-run53014078043;26.2world disconnect root cause unresolved;26.3SneakLocalPlayer field hook0/3; inspect exact startup APIs before corrections",
+    "current_spectre_native_launch_world_restart": "last completed runtime baad358-run53014078043FAIL; exact e92f243API inspectionPASS both targets;26.3Sneak retargeted to sendChanges with require3/allow3;26.2actual disconnect narration capture prepared; fresh complete runtime still required",
     "launcher_microsoft_persistence": "source9389ef6 mandatory transactional login-and-refresh and five synthetic tests PASS in all-three-OS locked native workspace run53011429040; real provider/OS-vault/token-size acceptance pending",
     "uncurated_launcher_tools_suite": "200tests,5failures1error in obsolete workflow/version/fork contracts; not green; current targeted suites separately pass"
   },
@@ -61,5 +61,6 @@
     "names": [],
     "scope": "GitHub repository environment inventory only, no secret values retrieved; trusted publisher identity still must be provisioned securely by owner"
   },
-  "launcher_persistence_regressions": "migration/LAUNCHER-PERSISTENCE-REGRESSION-RESULT.json"
+  "launcher_persistence_regressions": "migration/LAUNCHER-PERSISTENCE-REGRESSION-RESULT.json",
+  "startup_input_disconnect_api": "migration/STARTUP-INPUT-DISCONNECT-API.json"
 }
