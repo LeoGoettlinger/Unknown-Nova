@@ -50,7 +50,28 @@
       "production",
       "failure-observation"
     ],
-    "hosted_acceptance": "pending fresh attempt5",
+    "hosted_acceptance": {
+      "source": "e933e375fdf770414daa2e19f006819d682e98f9",
+      "attempt": 5,
+      "run": 52998472847,
+      "ui_job": 164098405138,
+      "ui": "success",
+      "linux_job": 164098608340,
+      "linux": "success",
+      "windows_job": 164098608400,
+      "windows": "success",
+      "windows_annotations": "LAUNCHER_CANDIDATE_PACKAGE=windows-x86_64; architecture and tracked-input checks PASS; NOT A RELEASE",
+      "windows_clean_phases": [
+        "checkout",
+        "npm-ci",
+        "frontend",
+        "native",
+        "production"
+      ],
+      "macos_job": 164098608296,
+      "macos_at_observation": "in_progress; frontend/native regressions before packaging",
+      "accepted_scope": "Internal unsigned production package/architecture/input checks only; not installation/game/restart/signature/Smart App Control acceptance"
+    },
     "security": "Existing strict candidate gate, Tauri versions, npm audit, locked Rust build and signing/publication blockers retained",
     "local_npm_10_9_9_post_archive_checks": [
       {

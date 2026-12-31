@@ -48,3 +48,7 @@ Latest observed follow-up:bb0e67d26.3run52995841124/job164089585538FAIL**40error
 ### Attempt5 — reproduced npm-ci writer, pending hosted confirmation
 
 Attempt4macOS164081339324also completedFAIL with same tracked Yarn mutation. Direct isolated npm10.9.9ci reproduces target-specific Yarn optional dependency rewrites before Tauri, even with scripts disabled; npm11.21.3same. Full source-path/hash evidence and Linux-host emulation limits in migration/LAUNCHER-NPM-CI-LOCK-WRITER.json. Preserve byte-exact Yarn export and Bun export config under packaging/legacy-locks rather than keeping an unsupported second graph in active npm UI project. Canonical npm lock/Bun Nix lock unchanged; no mutation exemption/reset/version-check bypass. Post-archive isolated Linux/win32/darwin override installs preserve all fixture inputs. Added phase checkpoints to fail at first dirty phase. Fresh attempt5requested; installer/runtime/signature/publication gates still pending.
+
+### Attempt5 hosted Windows/Linux results
+
+Sourcee933e37/run52998472847: UI164098405138, Linux164098608340, **Windows164098608400SUCCESS**. Windows fresh annotations explicitly confirm clean tracked inputs at checkout/npm-ci/frontend/native/production and final PE x86_64 architecture+strict-input checksPASS. Internal unsigned installers only; not installation/game/restart/signature/SmartAppControl acceptance. macOS164098608296in_progress at frontend/native regression step at observation. No new public release; exact evidence in migration/LAUNCHER-NPM-CI-LOCK-WRITER.json.

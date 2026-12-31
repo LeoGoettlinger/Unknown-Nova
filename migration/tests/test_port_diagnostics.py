@@ -51,7 +51,7 @@ class PortDiagnosticsContracts(unittest.TestCase):
             self.assertIn(token,task)
         workflow=(ROOT/'.github/workflows/source-ports.yml').read_text()
         for part in [0,1]:
-            self.assertIn('describeRenderBlockerCode -PnovaRenderBlockerPhase=materials -PnovaRenderBlockerPart='+str(part),workflow)
+            self.assertIn('describeRenderBlockerCode -PnovaRenderBlockerPhase=terrain -PnovaRenderBlockerPart='+str(part),workflow)
 
     def test_historical_bulk_reports_do_not_exhaust_default_compiler_annotation_budget(self):
         text=(ROOT/'.github/workflows/source-ports.yml').read_text()
@@ -61,7 +61,7 @@ class PortDiagnosticsContracts(unittest.TestCase):
                       'Inspect exact target prediction API declarations part 2']:
             self.assertIn('- name: '+title+"\n        if: github.event_name == 'workflow_dispatch'",text)
         for title in ['Inspect remaining worldgen render-pass and hand-state blocker declarations part 1',
-                      'Inspect material shading consumers and explicit render-type factories part 1']:
+                      'Inspect terrain pipeline entrypoint and owned noise lifecycle part 1']:
             self.assertIn('- name: '+title+'\n        working-directory:',text)
         self.assertIn('Compile real foundation and source-built browser against exact game target',text)
         self.assertIn('summarize-port-diagnostics.py',text)
@@ -72,3 +72,12 @@ class PortDiagnosticsContracts(unittest.TestCase):
                       "symbols.contains('/FaceBakery')",'wanted.size() > 24',"!body.startsWith('  static {};')",
                       'Material baking caller semantics missing','Material shading consumer semantics missing']:
             self.assertIn(token,text)
+
+    def test_terrain_phase_exposes_replacements_without_executing_or_omitting_generation(self):
+        text=(ROOT/'unknown-nova/ports/describe-blocker-api.gradle').read_text()
+        for token in ["apiPhase == 'terrain'", "phase == 'terrain'", 'lambda$buildTerrain$',
+                      "'OreFeature'", "'WorldCarver'", "'TargetBlockState'", "'Registries'", 'novaBlockerApiPhase']:
+            self.assertIn(token,text)
+        workflow=(ROOT/'.github/workflows/source-ports.yml').read_text()
+        self.assertIn('-PnovaBlockerApiPhase=terrain',workflow)
+        self.assertIn('Compile real foundation and source-built browser',workflow)

@@ -25,11 +25,30 @@
     "worn_character": "Use current public entityTranslucentCull factory for ghost layer; solid/decal untouched."
   },
   "validation": {
-    "source_contracts": 112,
+    "source_contracts": 114,
     "new_full_compile": "pending",
     "resource_pack_shading": false,
     "gpu_oit_and_chest": false,
     "mixin_application": false,
     "runtime": false
+  },
+  "followup": {
+    "source": "48de6f4855c5833d220de7c99e8717d52348c5ef",
+    "run": 53000312961,
+    "job": 164104572181,
+    "conclusion": "failure",
+    "compiler_error_count": 28,
+    "previous_count": 32,
+    "remaining_files": [
+      "GhostBlocks",
+      "SeedWorldgen",
+      "OreSpec"
+    ],
+    "latent_chest_error": "Once render-type resolution succeeded, javac exposed removed trailing crumbling-overlay argument in GhostBlocks.submitModel. Follow-up removes only final null, retaining sprite UV mapping, outline0, tint, light and pose.",
+    "signature_reference": "Updated LiquidBounce MixinShieldSpecialRenderer and Meteor SimpleBlockRenderer both use RenderType/light/overlay/tint/UvMapping/outline nine-argument submitModel; no copied implementation. Exact-target declaration inspection requested with terrain API phase.",
+    "26.2_run": 53000312982,
+    "26.2_job": 164104798030,
+    "26.2_conclusion": "success",
+    "next_full_compile": "pending"
   }
 }

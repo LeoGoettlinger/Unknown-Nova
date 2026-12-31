@@ -28,6 +28,11 @@ class MaterialSemantics263(unittest.TestCase):
         self.assertNotIn('entityTranslucentEmissive(',text)
         self.assertIn('submissions.submitCustomGeometry(',text)
         self.assertIn('submissions.submitModel(model,0F',text)
+    def test_chest_submission_preserves_uv_outline_tint_without_removed_crumbling_argument(self):
+        text=self.generated(0)
+        self.assertIn('RenderTypes.breezeEyes(sprite.atlasLocation()),0xF000F0,OverlayTexture.NO_OVERLAY,chest.conflict?0x88FF9999:0x88EBFFFF,sprite,0);',text)
+        self.assertNotIn('sprite,0,null)',text)
+
     def test_worn_ghost_keeps_separate_solid_decal_and_translucent_cull(self):
         text=self.generated(2)
         self.assertIn('this.solid = RenderTypes.entitySolid(texture)',text)

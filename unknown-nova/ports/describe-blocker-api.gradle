@@ -8,6 +8,13 @@ tasks.register('describeBlockerApi') {
             'BiomeGenerationSettings','ConfiguredFeature','ConfiguredWorldCarver','CarvingContext',
             'WorldGenerationContext','ChunkStatus','PlacedFeature','Feature','RuleTest',
             'RenderSystem','FeatureRenderDispatcher','PreparedFrame','BlockStateBase','CommandEncoder','RenderArea'] as Set
+        def apiPhase = providers.gradleProperty('novaBlockerApiPhase').getOrElse('legacy')
+        if (!(apiPhase in ['legacy','terrain'])) throw new GradleException('Unknown blocker declaration phase')
+        if (apiPhase == 'terrain') wanted = ['NoiseBasedChunkGenerator','NoiseGeneratorSettings','NoiseChunk',
+            'RandomState','BiomeGenerationSettings','WorldCarver','CaveWorldCarver','NetherWorldCarver',
+            'OreFeature','TargetBlockState','Feature','PlacedFeature','Registries','Carvers','FeatureUtils',
+            'CarvingMask','ProtoChunk','Beardifier','SurfaceSystem','WorldGenerationContext','TerrainContext',
+            'DensityVolume','DensitySamplerSet','OrderedSubmitNodeCollector','UvMapping','TextureAtlasSprite'] as Set
         def found = [] as Set
         configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
             new java.util.zip.ZipFile(jar).withCloseable { zip ->
@@ -27,6 +34,12 @@ tasks.register('describeBlockerApi') {
                 commandLine javap, '-p', '-classpath', configurations.compileClasspath.asPath, name
                 ignoreExitValue = true
             }.standardOutput.asText.get()
+            if (name.endsWith('.Registries'))
+                declaration = declaration.readLines().findAll { it.contains('class ') || ['FEATURE','CARVER','MATERIAL','DENSITY','NOISE','BIOME','PROCESSOR'].any { word -> it.contains(word) } }.join('\n')
+            if (name.endsWith('.ProtoChunk'))
+                declaration = declaration.readLines().findAll { it.contains('class ') || ['ProtoChunk(', 'Noise', 'Terrain', 'Carv', 'Status', 'Biome', 'setBlockState'].any { word -> it.contains(word) } }.join('\n')
+            if (name.endsWith('.FeatureUtils'))
+                declaration = declaration.readLines().findAll { it.contains('class ') || it.contains('bootstrap(') }.join('\n')
             if (name.endsWith('.Entity'))
                 declaration = declaration.readLines().findAll { it.toLowerCase().contains('invulner') || it.contains('class ') }.join('\n')
             if (name.endsWith('.RenderSystem'))
@@ -57,7 +70,7 @@ tasks.register('describeBlockerApi') {
 tasks.register('describeRenderBlockerCode') {
     doLast {
         def phase = providers.gradleProperty('novaRenderBlockerPhase').getOrElse('geometry')
-        if (!(phase in ['geometry','legacy-hands','materials'])) throw new GradleException('Unknown selected renderer phase')
+        if (!(phase in ['geometry','legacy-hands','materials','terrain'])) throw new GradleException('Unknown selected renderer phase')
         def wanted = phase == 'legacy-hands' ? [
             'net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer': ['renderPlayerHand','renderMapHand'],
             'net.minecraft.client.gui.render.GuiItemAtlas': ['drawToSlot'],
@@ -68,6 +81,10 @@ tasks.register('describeRenderBlockerCode') {
             'net.minecraft.client.renderer.rendertype.RenderTypes': ['entityTranslucentEmissive','entityTranslucentCull'],
             'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase': ['isSolid'],
             'net.minecraft.world.level.levelgen.Heightmap$Types': ['static {}','lambda$']
+        ]
+        if (phase == 'terrain') wanted = [
+            'net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator': ['buildTerrain','lambda$buildTerrain$'],
+            'net.minecraft.world.level.levelgen.RandomState': ['create']
         ]
         if (phase == 'geometry') {
             // Discover the actual baker namespace instead of guessing a moved package.
@@ -128,7 +145,7 @@ tasks.register('describeRenderBlockerCode') {
             report.append('\nCLASS ').append(name).append('\n')
             output.readLines().each { line ->
                 if (line ==~ /^  \S.*\(.*\).*$/ || line.trim() == 'static {};') {
-                    selected = methods.any { method -> method == 'static {}' ? line.trim() == 'static {};' : line.contains(' '+method+'(') || (method in ['bake','lambda$'] && line.contains(method)) }
+                    selected = methods.any { method -> method == 'static {}' ? line.trim() == 'static {};' : line.contains(' '+method+'(') || ((method == 'bake' || method.endsWith('$')) && line.contains(method)) }
                     if (selected) count++
                 }
                 if (selected) report.append(line).append('\n')
