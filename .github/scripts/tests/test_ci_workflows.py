@@ -59,6 +59,19 @@ class WorkflowContracts(unittest.TestCase):
         self.assertEqual(policy['if'],"needs.impact.outputs.policy == 'true'")
         self.assertNotIn('CoreContracts',str(workflow('build.yml')))
 
+    def test_distribution_boundary_runs_against_actual_jars_and_fixtures(self):
+        for event in ['push', 'pull_request']:
+            self.assertIn('launcher/tools/**', workflow('build.yml')['on'][event]['paths'])
+            self.assertIn('launcher/tools/verify-client.py', workflow('source-ports.yml')['on'][event]['paths'])
+        baseline=str(workflow('build.yml')['jobs']['spectre-baseline'])
+        port=str(workflow('source-ports.yml')['jobs']['compile-candidate'])
+        self.assertIn('verify-client.py --target 26.2 --client-dir unknown-nova/Spectre-26.2/build/libs',baseline)
+        self.assertIn('verify-client.py --target',port)
+        self.assertIn('/build/libs',port)
+        for job in [workflow('build.yml')['jobs']['source'], workflow('launcher-candidate.yml')['jobs']['ui']]:
+            self.assertIn('test_release.py',str(job));self.assertIn('test_verify_client.py',str(job))
+        self.assertNotIn('continue-on-error',baseline+port)
+
     def test_experimental_port_jobs_compile_real_targets_and_never_turn_failures_green(self):
         w=workflow('source-ports.yml')
         job=w['jobs']['compile-candidate']

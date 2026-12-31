@@ -28,7 +28,7 @@ _spec.loader.exec_module(temurin)
 
 
 def client_verifier():
-    path=Path(__file__).resolve().parents[2]/'unknown-nova/tools/verify-foundation.py'
+    path=Path(__file__).with_name('verify-client.py')
     spec=importlib.util.spec_from_file_location('nova_distribution_boundary',path)
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
     return module
@@ -154,9 +154,7 @@ def validate_client_api(metadata, target):
     """
     api = TARGETS[target][1]
     requirement = metadata.get('depends', {}).get('fabric-api')
-    accepted = {'=' + api}
-    if target == '26.3':
-        accepted.update({'>=0.169.0 <=0.170.0', '>=0.164.0 <=0.170.0'})
+    accepted = {'=' + api, '>=' + api}
     if not isinstance(requirement, str) or requirement not in accepted:
         raise ValueError('Client Fabric API requirement is incompatible with the pinned managed API ' + api)
 
@@ -193,6 +191,8 @@ def build(client, out, version, sequence, target="26.2", *, java_release=None, j
 def _assemble(client, out, version, sequence, target, lock, java_release):
     loader, api_version = TARGETS[target]
     shutil.copyfile(client, out / FILES[0])
+    # Revalidate the staged bytes, so a changed source path cannot evade the boundary.
+    validate_client_api(client_verifier().verify(out / FILES[0], target), target)
     api = get(f'https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{api_version}/fabric-api-{api_version}.jar')
     (out / FILES[1]).write_bytes(api)
     fabric = document(f'https://meta.fabricmc.net/v2/versions/loader/{target}/{loader}/profile/json')

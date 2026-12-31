@@ -22,6 +22,13 @@ class ImpactContracts(unittest.TestCase):
         for path in ['launcher/crates/minecraft/src/version.rs','launcher/ui/package-lock.json','LiquidLauncher-main.zip']:
             plan=impact.select([path]);self.assertTrue(plan['native']);self.assertTrue(plan['ui']);self.assertFalse(plan['mod'])
 
+    def test_distribution_boundary_changes_select_real_mod_and_transitive_launcher(self):
+        for path in ['launcher/tools/verify-client.py', 'launcher/tools/build-release.py',
+                     'launcher/tools/tests/test_verify_client.py', 'launcher/tools/tests/test_release.py']:
+            plan=impact.select([path])
+            self.assertTrue(plan['source']);self.assertTrue(plan['mod'])
+            self.assertTrue(plan['native']);self.assertTrue(plan['ui'])
+
     def test_archives_backups_and_docs_do_not_claim_new_runtime_acceptance(self):
         self.assertTrue(impact.select(['Spectre-main.zip'])['mod'])
         for path in ['LiquidBounce-main.zip','meteor-client-master.zip','donut-client-main.zip','backups/pre-spectre-9ecfb14/unknown-nova/core/example.java']:

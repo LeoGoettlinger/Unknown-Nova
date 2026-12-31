@@ -10,16 +10,17 @@
   "gates": {
     "protected_persistent_storage": "functional-fixtures-pass-63e36ee-run52871493620",
     "native_vault_windows_macos_linux": "pass-63e36ee-run52871493674",
-    "26.2_build": "pass-48de6f4-run53000312982",
-    "26.3_build": "failing-27-errors-ed60f05-run53000891356-only-SeedWorldgen-and-OreSpec",
-    "26.4.1_build": "failing-321-errors-59b54a1-run52887943300",
+    "26.2_build": "pass-f661eff-run53005938596",
+    "26.3_build": "pass-f661eff-run53005938572-full-source-and-MCEF-115-integration-tests-zero-skipped-not-runtime",
+    "26.4.1_build": "deferred-not-required; historical failure retained in prior evidence",
     "game_gui_input_mixins": "not-accepted",
     "real_account_refresh_proxy_browser": "not-accepted",
     "artifact_integrity_and_packaging": "not-accepted",
-    "current_donut_branding_26.2_build": "pass-48de6f4-run53000312982",
+    "current_donut_branding_26.2_build": "pass-f661eff-run53005938596",
     "launcher_packages_signatures": "not-accepted; attempt5 e933e37 run52998472847 UI+Linux+Windows+macOS unsigned production candidates SUCCESS including strict mutation gates; install/game/restart/signature/SmartAppControl pending; no public release",
     "launcher_ui_native_new_icons": "pass-ca3c06f-run52947693046; not package/signature/runtime acceptance",
-    "ore_prediction_generation_accuracy_tag_isolation_lifecycle": "not-accepted; synthetic CPU tests and build pass, not actual generation/game acceptance"
+    "ore_prediction_generation_accuracy_tag_isolation_lifecycle": "not-accepted; synthetic CPU tests and build pass, not actual generation/game acceptance",
+    "launcher_distribution_boundary": "Spectre-specific verifier and schema2 synthetic assembly implemented; hosted actual-JAR check pending; no current managed distribution published"
   },
   "rule": "Release is requested, not technically accepted. Never publish stale beta artifacts or mark failed source ports supported.",
   "scoped_testing_beta": {
@@ -45,5 +46,7 @@
   "launcher_release_request": "migration/LAUNCHER-RELEASE-REQUEST.json",
   "hand_state_26_3_evidence": "migration/HAND-STATE-26.3-RESULT.json",
   "explicit_render_26_3_evidence": "migration/EXPLICIT-RENDER-26.3-RESULT.json",
-  "render_semantics_26_3_evidence": "migration/RENDER-SEMANTICS-26.3-RESULT.json"
+  "render_semantics_26_3_evidence": "migration/RENDER-SEMANTICS-26.3-RESULT.json",
+  "source_port_26_3_compile_evidence": "migration/SOURCE-PORT-26.3-COMPILE-RESULT.json",
+  "terrain_pipeline_26_3_evidence": "migration/TERRAIN-PIPELINE-26.3-API.json"
 }

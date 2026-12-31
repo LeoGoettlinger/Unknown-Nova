@@ -25,7 +25,7 @@
   },
   "next_readonly_evidence": "Parent ore/replacement/context declarations, material bootstrap names, and buildTerrain internal generateCarvers/createNoiseChunk ownership/region semantics; no missing stages excluded.",
   "accepted": {
-    "compile": false,
+    "compile": true,
     "real_generation_parity": false,
     "runtime": false
   },
@@ -56,9 +56,14 @@
     "source_contracts": 122,
     "generated_java": 682,
     "excluded_modules_or_gui": 0,
-    "full_compile": "pending",
+    "full_compile": "pass-f661eff-run53005938572",
     "actual_world_generation": false,
     "live_tag_and_biome_parity": false,
-    "runtime": false
-  }
+    "runtime": false,
+    "synthetic_integration_tests": {
+      "passed": 115,
+      "skipped": 0
+    }
+  },
+  "compile_followup": "migration/SOURCE-PORT-26.3-COMPILE-RESULT.json"
 }

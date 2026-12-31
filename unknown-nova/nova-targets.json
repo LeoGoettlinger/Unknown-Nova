@@ -19,7 +19,7 @@
     "26.3": {
       "project": "Spectre-26.3",
       "state": "port-in-progress",
-      "blocker": "Experimental exact-target compile only; RenderPearl/SDL, mixins and runtime port not accepted",
+      "blocker": "Full exact-target build and 115 synthetic integration tests pass at f661eff/run53005938572. Actual generation, RenderPearl/SDL, mixins, GUI and runtime remain unaccepted.",
       "build_root": "ports",
       "loader": "0.20.1",
       "fabric_api": "0.170.0+26.3",

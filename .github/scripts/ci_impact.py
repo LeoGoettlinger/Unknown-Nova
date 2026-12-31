@@ -26,6 +26,8 @@ def select(paths, full=False):
             plan.update(source=True, ui=True, native=True)
         elif path.startswith('launcher/ui/'):
             plan.update(source=True, ui=True)
+        elif path in ('launcher/tools/verify-client.py', 'launcher/tools/build-release.py', 'launcher/tools/tests/test_verify_client.py', 'launcher/tools/tests/test_release.py'):
+            plan.update(source=True, mod=True, ui=True, native=True)
         elif path.startswith('launcher/'):
             if not path.endswith('.md'):
                 plan.update(source=True, ui=True, native=True)

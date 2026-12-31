@@ -1,0 +1,197 @@
+{
+  "schema": 1,
+  "source": "f661eff8aba8fabe6eb40c8d26833330fae53244",
+  "observed_date": "2026-12-05",
+  "target": "26.3",
+  "run": 53005938572,
+  "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53005938572",
+  "job": 164123521512,
+  "conclusion": "success",
+  "scope": "Full exact-target source build including source-built MCEF and 115 synthetic JUnit integration tests; not actual Minecraft generation, native GUI or gameplay acceptance.",
+  "integration_tests": {
+    "passed": 115,
+    "skipped": 0,
+    "annotation": "NOVA_26_3_INTEGRATION_TESTS_PASS=115; skipped=0; not game acceptance"
+  },
+  "source_generation": {
+    "java_files": 682,
+    "excluded_modules_or_gui": 0
+  },
+  "completed_steps": [
+    {
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/checkout@v4",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/setup-java@v5",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run gradle/actions/setup-gradle@v4",
+      "conclusion": "success"
+    },
+    {
+      "name": "Inspect actual target APIs before porting, not guessed donor namespaces",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Inspect SDL event, scancode, mouse and window bytecode contracts",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Inspect remaining SDL window bytecode without truncated annotations",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Inspect public rendering and integration contracts, first part",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Inspect public rendering and integration contracts, remaining part",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Inspect exact pipeline construction and compilation contracts part 1",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Inspect exact pipeline construction and compilation contracts part 2",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Inspect exact pipeline construction and compilation contracts part 3",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Inspect exact pipeline construction and compilation contracts part 4",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Inspect exact gameplay packet and animation contracts part 1",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Inspect exact gameplay packet and animation contracts part 2",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Inspect exact target prediction API declarations part 1",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Inspect exact target prediction API declarations part 2",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Inspect remaining worldgen render-pass and hand-state blocker declarations part 1",
+      "conclusion": "success"
+    },
+    {
+      "name": "Inspect remaining worldgen render-pass and hand-state blocker declarations part 2",
+      "conclusion": "success"
+    },
+    {
+      "name": "Inspect terrain pipeline entrypoint and owned noise lifecycle part 1",
+      "conclusion": "success"
+    },
+    {
+      "name": "Inspect terrain pipeline entrypoint and owned noise lifecycle part 2",
+      "conclusion": "success"
+    },
+    {
+      "name": "Check stable key, modifier and mouse-ID conversions (no native runtime claim)",
+      "conclusion": "success"
+    },
+    {
+      "name": "Type-check SDL platform against actual game and pinned ImGui APIs (not runtime acceptance)",
+      "conclusion": "success"
+    },
+    {
+      "name": "Check bounded media pixel conversion without a native runtime claim",
+      "conclusion": "success"
+    },
+    {
+      "name": "Type-check real media upload and SDL dialogs against exact dependencies",
+      "conclusion": "success"
+    },
+    {
+      "name": "Type-check actual color grading, motion blur and separable aura passes",
+      "conclusion": "success"
+    },
+    {
+      "name": "Detailed post-effect diagnostics (never suppress compilation failure)",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Compile real foundation and source-built browser against exact game target (not supported yet)",
+      "conclusion": "success"
+    },
+    {
+      "name": "Compact full-source diagnostics 1 (never suppress build failure)",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Compact full-source diagnostics 2 (never suppress build failure)",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Compact full-source diagnostics 3 (never suppress build failure)",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Diagnostic log only, never publish unaccepted candidate JARs",
+      "conclusion": "success"
+    },
+    {
+      "name": "Acceptance boundary",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Run gradle/actions/setup-gradle@v4",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Run actions/setup-java@v5",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Run actions/checkout@v4",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ],
+  "foundation_26_2": {
+    "run": 53005938596,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53005938596",
+    "conclusion": "success",
+    "jobs": [
+      164123521975,
+      164123583613,
+      164123668472
+    ],
+    "integration_tests_passed": 115,
+    "skipped": 0
+  },
+  "accepted": {
+    "compile": true,
+    "synthetic_integration": true,
+    "actual_world_generation": false,
+    "mixins": false,
+    "native_gui": false,
+    "gameplay": false,
+    "managed_distribution": false,
+    "release": false
+  },
+  "supersedes_build_failure": {
+    "source": "5f2d798745dc922ed50b8a3e6b36a9808abb820c",
+    "run": 53004998212,
+    "compiler_errors": 27
+  }
+}

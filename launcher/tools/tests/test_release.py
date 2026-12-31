@@ -38,12 +38,55 @@ def java_reply(url):
     raise AssertionError('Unexpected Java catalog request: '+url)
 
 
-def write_client(jar,target,api_requirement=None):
-    if api_requirement is None:api_requirement="="+release.TARGETS[target][1]
-    jar.writestr('fabric.mod.json',json.dumps({'id':'unknown-nova','environment':'client','license':['AGPL-3.0-only','GPL-3.0-only','GPL-3.0-or-later','MIT'],'depends':{'minecraft':'='+target,'fabric-api':api_requirement},'custom':{'novaFoundation':1,'novaTarget':target,'portedModules':54},'entrypoints':{'client':['dev.unknownnova.fabric.NovaClient']},'mixins':['nova-client.mixins.json']}))
-    config=json.loads((FILE.parents[2]/'unknown-nova/fabric/src/main/resources/nova-client.mixins.json').read_text())
-    jar.writestr('nova-client.mixins.json',json.dumps(config))
-    for name in release.client_verifier().REQUIRED_FILES:jar.writestr(name,b'fixture-not-real-bytecode')
+def client_entries(target, api_requirement=None):
+    """Synthetic ZIP fixtures, not compiled bytecode or runtime acceptance."""
+    boundary = release.client_verifier()
+    meta = json.loads((boundary.RESOURCES/'fabric.mod.json').read_text())
+    loader, api = release.TARGETS[target]
+    meta['depends'].update(minecraft='='+target, fabricloader='>='+loader)
+    meta['depends']['fabric-api'] = api_requirement if api_requirement is not None else '>='+api
+    meta['custom']['unknownnova:target'] = target
+    meta['version'] = '0.9.3-fixture+mc'+target
+    browser = 'META-INF/jars/mcef-modern-nova-source-'+target+'-fixture.jar'
+    vault = 'META-INF/jars/credential-secure-storage-1.0.0.jar'
+    jna = 'META-INF/jars/jna-platform-5.17.0.jar'
+    meta['jars'] = [{'file':n} for n in (browser, vault, jna)]
+    entries = {'fabric.mod.json': json.dumps(meta),
+               'spectre.accesswidener': (boundary.RESOURCES/'spectre.accesswidener').read_bytes(),
+               meta['icon']: b'\x89PNG\r\n\x1a\nfixture'}
+    bytecode = b'\xca\xfe\xba\xbe\x00\x00\x00\x45fixture-not-bytecode'
+    for name in boundary.REQUIRED_FILES:
+        entries[name] = bytecode
+    for name in boundary.LICENSES:
+        entries[name] = b'fixture license, not production attribution evidence'
+    for config in ('spectre.mixins.json', 'spectre.indigo.mixins.json'):
+        mixins = json.loads((boundary.RESOURCES/config).read_text())
+        if target == '26.3' and config == 'spectre.mixins.json':
+            mixins['client'].append('MixinSdlEvents')
+        entries[config] = json.dumps(mixins)
+        for name in mixins['client']:
+            entries[(mixins['package']+'.'+name).replace('.', '/')+'.class'] = bytecode
+        if 'plugin' in mixins:
+            entries[mixins['plugin'].replace('.', '/')+'.class'] = bytecode
+    if target == '26.3':
+        for name in boundary.PORT_FILES:
+            entries[name] = bytecode
+    def archive(values):
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, 'w') as nested:
+            for name, data in values.items(): nested.writestr(name, data)
+        return buffer.getvalue()
+    for name in (vault, jna):
+        entries[name] = archive({'fixture.txt': b'synthetic dependency'})
+    jcef = 'META-INF/jars/jcef-api-fixture.jar'
+    entries[browser] = archive({'fabric.mod.json': json.dumps({'depends': {'minecraft':'='+target}, 'jars':[{'file':jcef}]}),
+                                'LICENSE_mcef-modern': b'fixture license', jcef: archive({'fixture.txt':b'JCEF fixture'})})
+    return entries
+
+
+def write_client(jar, target, api_requirement=None):
+    for name, data in client_entries(target, api_requirement).items():
+        jar.writestr(name, data)
 
 
 class ReleaseBuilderChecks(unittest.TestCase):
@@ -133,7 +176,7 @@ class TwoTargetBuilderChecks(unittest.TestCase):
             release.validate_client_api({'depends':{'fabric-api':'='+release.TARGETS[target][1]}},target)
             for bad in [None,[],{},'*','>=0.169.0']:
                 with self.assertRaises(ValueError):release.validate_client_api({'depends':{'fabric-api':bad}},target)
-        release.validate_client_api({'depends':{'fabric-api':'>=0.169.0 <=0.170.0'}},'26.3')
+        release.validate_client_api({'depends':{'fabric-api':'>=0.170.0+26.3'}},'26.3')
 
     def test_26_3_descriptor_exact_loader_api_and_parent(self):
         import hashlib

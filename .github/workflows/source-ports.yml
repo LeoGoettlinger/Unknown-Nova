@@ -1,9 +1,9 @@
 name: Nova unaccepted exact-target source ports
 on:
   push:
-    paths: ['unknown-nova/Spectre-26.2/src/main/**', 'unknown-nova/ports/**', 'unknown-nova/tools/**', 'unknown-nova/nova-targets.json', '.github/workflows/source-ports.yml', '!unknown-nova/**/*.md']
+    paths: ['unknown-nova/Spectre-26.2/src/main/**', 'unknown-nova/ports/**', 'unknown-nova/tools/**', 'unknown-nova/nova-targets.json', 'launcher/tools/verify-client.py', 'launcher/tools/tests/test_verify_client.py', '.github/workflows/source-ports.yml', '!unknown-nova/**/*.md']
   pull_request:
-    paths: ['unknown-nova/Spectre-26.2/src/main/**', 'unknown-nova/ports/**', 'unknown-nova/tools/**', 'unknown-nova/nova-targets.json', '.github/workflows/source-ports.yml', '!unknown-nova/**/*.md']
+    paths: ['unknown-nova/Spectre-26.2/src/main/**', 'unknown-nova/ports/**', 'unknown-nova/tools/**', 'unknown-nova/nova-targets.json', 'launcher/tools/verify-client.py', 'launcher/tools/tests/test_verify_client.py', '.github/workflows/source-ports.yml', '!unknown-nova/**/*.md']
   workflow_dispatch:
     inputs:
       include_deferred_target:
@@ -116,6 +116,9 @@ jobs:
       - name: Compile real foundation and source-built browser against exact game target (not supported yet)
         if: ${{ !cancelled() }}
         run: python3 unknown-nova/tools/run-build-check.py --log port-check.log -- python3 unknown-nova/tools/build-target.py --target '${{ matrix.target }}' --experimental
+      - name: Validate actual focused-target JAR at the managed-distribution boundary (static only)
+        if: success() && matrix.target == '26.3'
+        run: python3 launcher/tools/verify-client.py --target '${{ matrix.target }}' --client-dir 'unknown-nova/ports/Spectre-${{ matrix.target }}/build/libs'
       - name: Compact full-source diagnostics 1 (never suppress build failure)
         if: failure()
         run: python3 unknown-nova/tools/summarize-port-diagnostics.py --log port-check.log --part 0

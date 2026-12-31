@@ -29,6 +29,8 @@ jobs:
           python3 -m unittest discover -s migration/tests -v
           python3 -m unittest discover -s launcher/tools/tests -p test_candidate_package.py -v
           python3 -m unittest discover -s launcher/tools/tests -p test_build_inputs.py -v
+          python3 -m unittest discover -s launcher/tools/tests -p test_release.py -v
+          python3 -m unittest discover -s launcher/tools/tests -p test_verify_client.py -v
   packages:
     needs: ui
     strategy:

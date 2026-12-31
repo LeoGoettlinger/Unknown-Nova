@@ -1,9 +1,9 @@
 name: Nova Spectre foundation migration
 on:
   push:
-    paths: ['unknown-nova/**', '*.zip', '.github/scripts/**', '.github/workflows/**', 'migration/**', 'backups/**', 'launcher/LIQUIDLAUNCHER-FORK.json', 'launcher/ui/**']
+    paths: ['unknown-nova/**', '*.zip', '.github/scripts/**', '.github/workflows/**', 'migration/**', 'backups/**', 'launcher/LIQUIDLAUNCHER-FORK.json', 'launcher/ui/**', 'launcher/tools/**']
   pull_request:
-    paths: ['unknown-nova/**', '*.zip', '.github/scripts/**', '.github/workflows/**', 'migration/**', 'backups/**', 'launcher/LIQUIDLAUNCHER-FORK.json', 'launcher/ui/**']
+    paths: ['unknown-nova/**', '*.zip', '.github/scripts/**', '.github/workflows/**', 'migration/**', 'backups/**', 'launcher/LIQUIDLAUNCHER-FORK.json', 'launcher/ui/**', 'launcher/tools/**']
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -48,6 +48,10 @@ jobs:
         run: |
           python3 -m pip install 'PyYAML==6.0.3'
           python3 -m unittest discover -s .github/scripts/tests -v
+      - name: Current Spectre distribution boundary and schema2 assembly fixtures (not game acceptance)
+        run: |
+          python3 -m unittest discover -s launcher/tools/tests -p test_release.py -v
+          python3 -m unittest discover -s launcher/tools/tests -p test_verify_client.py -v
       - name: Report requested target status without claiming pending ports passed
         run: |
           cat unknown-nova/nova-targets.json
@@ -74,6 +78,8 @@ jobs:
         run: gradle --no-daemon :Spectre-26.2:describePredictionApi -PnovaPredictionPart=1
       - name: Compile the actual uploaded 26.2 foundation, no relabeled newer target
         run: python3 unknown-nova/tools/run-build-check.py --log unknown-nova/build-26.2.log -- python3 unknown-nova/tools/build-target.py --target 26.2
+      - name: Validate actual 26.2 JAR at the managed-distribution boundary (static only)
+        run: python3 launcher/tools/verify-client.py --target 26.2 --client-dir unknown-nova/Spectre-26.2/build/libs
       - name: Upstream atlas CPU contracts (not native GUI/game acceptance)
         working-directory: unknown-nova
         run: python3 tools/run-build-check.py --log security-and-atlas.log -- gradle --no-daemon :Spectre-26.2:atlasChecks :Spectre-26.2:securityChecks :Spectre-26.2:credentialMetadataChecks :Spectre-26.2:credentialPersistenceChecks :Spectre-26.2:protectedCredentialChecks
