@@ -75,3 +75,24 @@ tasks.register('diagnoseNativeStack') {
 tasks.named('compileJava') { dependsOn 'diagnoseNativeStack' }
 
 apply from: '../describe-target-api.gradle'
+
+// Independently type-check the real SDL platform backend against the exact game/ImGui dependencies.
+// No stubs, excluded production modules, or claim that this replaces the full source build.
+tasks.register('compileSdlPlatform', JavaCompile) {
+    dependsOn 'prepareSourcePort'
+    source = fileTree(layout.buildDirectory.dir('generated/nova-source-port')) {
+        include 'net/spectre/client/input/LegacyKeys.java'
+        include 'net/spectre/client/input/SdlInput.java'
+        include 'net/spectre/client/imgui/SdlPlatform.java'
+    }
+    classpath = configurations.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('checks/sdl-platform')
+    options.release = 25
+    options.encoding = 'UTF-8'
+}
+
+for (taskName in ['jar', 'sourcesJar']) {
+    tasks.named(taskName) {
+        from('../IMGUI-JAVA-LICENSE.txt') { into 'META-INF/licenses/nova-sdl-input' }
+    }
+}

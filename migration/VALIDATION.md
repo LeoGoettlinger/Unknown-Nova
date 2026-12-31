@@ -83,3 +83,9 @@ Latest `875bf86` validation:
 - Migration/source/provenance contracts **22 PASS**; CI policy contracts **15 PASS**; `git diff --check` clean.
 - SDL/ImGui input/text/focus/clipboard/cursor/scaling source implementation is not yet a whole-target/native/game acceptance result. The prior **321 /499** failures still describe875bf86, not an assumed result for this work. CI gains actual input/window bytecode inspection and reruns full target builds.
 - RenderPearl/Vulkan, remaining rendering/texture/present/window mixins, dialogs and game API contracts remain blockers. [Input details and limits](../unknown-nova/ports/INPUT-PORT.md). Release gates stay closed.
+
+Measured SDL input batch `a2b2c30`:
+- Full26.2/source/policy/Atlas/security baseline [52876804738](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52876804738) **SUCCESS**.
+- Exact newer-source builds [52876804670](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52876804670) **FAIL267 /443** errors, down from321 /499, not accepted. No per-file errors attributed to `SdlPlatform` / `SdlInput` / `MixinSdlEvents`; the manager still has an invalid GL-context API owner, corrected in follow-up source. That correction is not assumed to pass without a new build.
+- Actual input bytecode confirms SDL scancodes, one-based mouse IDs and SDL modifier masks. Follow-up explicitly separates native Minecraft mapping polling and legacy persisted bind polling, and converts reconstructed events back to native categories.
+- Current follow-up local batch: **237 input assertions PASS**, **24 migration/source checks PASS**, **15 policy checks PASS**. A dedicated actual-classpath SDL platform compilation and compact error transport (below GitHub4096-character annotation truncation) are added. Full newer builds still run even if this focused check fails. No release.

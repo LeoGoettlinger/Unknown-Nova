@@ -157,6 +157,18 @@ class SecurityAndPortContracts(unittest.TestCase):
         self.assertIn("mixins.client.add('MixinSdlEvents')",build)
         self.assertNotIn('lwjgl-glfw',build)
         self.assertIn('MixinSdlEvents',routing)
+        spec=importlib.util.spec_from_file_location('sdl_contract_rules',ROOT/'unknown-nova/tools/prepare-port-sources.py')
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        for target in ['26.3','26.4.1']:
+            rules=module.replacements_for(target,config)
+            native_mouse='GLFW.glfwGetMouseButton(mc.getWindow().handle(), key.getValue()) == 1'
+            legacy_mouse='GLFW.glfwGetMouseButton(mc.getWindow().handle(), key - 1000) == 1'
+            self.assertIn('nativeMouseDown',module.transform(native_mouse,rules))
+            self.assertNotIn('nativeMouseDown',module.transform(legacy_mouse,rules))
+            event=module.transform('new KeyEvent(event.key, event.scancode, event.mods)',rules)
+            self.assertIn('LegacyKeys.scancode(event.key)',event)
+            self.assertIn('LegacyKeys.nativeModifiers(event.mods)',event)
+            self.assertIn('LegacyKeys.legacyMouseButton',module.transform('MouseInputEvent.dispatch(window, buttonInfo.button(), action, buttonInfo.modifiers())',rules))
 
     def test_credentials_use_protection_facade_and_no_plaintext_or_colocated_key_fallback(self):
         protection=(JAVA/'security/ProtectedCredentialFiles.java').read_text()

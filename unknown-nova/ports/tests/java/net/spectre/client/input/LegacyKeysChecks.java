@@ -46,6 +46,10 @@ public final class LegacyKeysChecks {
         for (int leftRight : new int[]{0x400,0x800,0xc00}) equal(8, LegacyKeys.modifiers(leftRight), "super sides");
         equal(63, LegacyKeys.modifiers(0x3fc3), "all modifiers plus locks");
         equal(0, LegacyKeys.modifiers(0x4000), "mode flag is not control");
+        for (int mods = 0; mods < 64; mods++)
+            equal(mods, LegacyKeys.modifiers(LegacyKeys.nativeModifiers(mods)), "modifier category round trip");
+        equal(192, LegacyKeys.nativeModifiers(2), "control mask in native KeyEvent");
+        equal(1, LegacyKeys.mouseButton(0), "left click in native MouseButtonInfo");
         System.out.println("NOVA_INPUT_ID_CHECKS_PASS=" + checks + "; mapped=" + mapped + "; native_runtime_accepted=false");
     }
 }

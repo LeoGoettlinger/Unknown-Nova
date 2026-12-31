@@ -39,6 +39,13 @@ public final class LegacyKeys {
             | ((sdl & 0x0300) != 0 ? 4 : 0) | ((sdl & 0x0c00) != 0 ? 8 : 0)
             | ((sdl & 0x2000) != 0 ? 16 : 0) | ((sdl & 0x1000) != 0 ? 32 : 0);
     }
+    /** Reconstitute modifier categories at Minecraft event-construction boundaries.
+     * Side identity belongs to the physical key event, not these category flags. */
+    public static int nativeModifiers(int legacy) {
+        return ((legacy & 1) != 0 ? 0x0003 : 0) | ((legacy & 2) != 0 ? 0x00c0 : 0)
+            | ((legacy & 4) != 0 ? 0x0300 : 0) | ((legacy & 8) != 0 ? 0x0c00 : 0)
+            | ((legacy & 16) != 0 ? 0x2000 : 0) | ((legacy & 32) != 0 ? 0x1000 : 0);
+    }
     /** GLFW-order config buttons -> SDL button ordinals (right and middle differ). */
     public static int mouseButton(int button) {
         return switch (button) { case 0 -> 1; case 1 -> 3; case 2 -> 2; default -> button >= 3 && button <= 7 ? button + 1 : -1; };

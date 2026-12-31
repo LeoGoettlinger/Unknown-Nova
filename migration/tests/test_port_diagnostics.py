@@ -1,0 +1,34 @@
+"""Diagnostic transport tests, not game/API acceptance."""
+import importlib.util
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = ROOT/'unknown-nova/tools/summarize-port-diagnostics.py'
+
+
+class PortDiagnosticsContracts(unittest.TestCase):
+    def test_compact_keeps_unique_source_context_not_runner_paths_or_download_noise(self):
+        spec = importlib.util.spec_from_file_location('port_diagnostics',SCRIPT)
+        module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+        error = '/home/runner/project/build/generated/nova-source-port/net/spectre/Foo.java:12: error: cannot find symbol\n  example();\n  ^\n  symbol: method example()\n  location: class Foo\n'
+        report = module.compact('Downloading something\n'+error+error)
+        self.assertNotIn('Downloading',report)
+        self.assertNotIn('/home/runner',report)
+        self.assertEqual(report.count('12: cannot find symbol'),1)
+        self.assertIn('symbol: method example()',report)
+        self.assertIn('net/spectre/Foo.java',report)
+
+    def test_annotations_escape_workflow_commands_and_missing_log_is_not_fake_pass(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)/'port.log'
+            path.write_text('/tmp/Foo.java:3: error: percent % and ::error::\n')
+            result = subprocess.run([sys.executable,str(SCRIPT),'--log',str(path),'--part','0'],capture_output=True,text=True,check=True)
+            self.assertIn('%25',result.stdout)
+            self.assertIn('::notice::NOVA_COMPILER_DETAIL_BLOCK=',result.stdout)
+            missing = subprocess.run([sys.executable,str(SCRIPT),'--log',str(path.parent/'absent'),'--part','0'],capture_output=True,text=True,check=True)
+            self.assertIn('earlier workflow failures remain failures',missing.stdout)
+            self.assertNotIn('PASS',missing.stdout)

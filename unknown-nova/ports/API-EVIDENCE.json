@@ -24,5 +24,18 @@
     "isKeyDown": "com.mojang.blaze3d.platform.InputConstants.isKeyDown(int)",
     "compiler_errors": 507,
     "accepted": false
+  },
+  "input_boundary_evidence": {
+    "revision": "a2b2c306836927a0065bee00cca37fcd8daa0b0c",
+    "run": 52876804670,
+    "method": "Actual exact-target javap -p -c -constants; some original 5500-character annotations truncated at4096; follow-up output is3500-character indexed chunks",
+    "InputConstants": "KEY_RSHIFT=229; mouse left/middle/right=1/2/3; MOD_SHIFT=3, CONTROL=192, ALT=768, SUPER=3072, CAPS=8192, NUM=4096 on both targets",
+    "SDLEventHandler": "MouseButtonInfo receives raw SDL_MouseButtonEvent.button and SDL_GetModState, not zero-based legacy IDs. Type.KEYBOARD key values are SDL scancodes; InputConstants.isKeyDown indexes SDL_GetKeyboardState.",
+    "Window": "fullscreenRequested/fullscreen replace old fullscreen/actuallyFullscreen; setMode delegates applyFullscreen/applyWindowed. Borderless mixin still requires adaptation.",
+    "compiler_errors": {
+      "26.3": 267,
+      "26.4.1": 443
+    },
+    "native_runtime_accepted": false
   }
 }

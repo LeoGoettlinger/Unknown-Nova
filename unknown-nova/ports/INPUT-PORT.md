@@ -1,6 +1,6 @@
 # Experimental SDL input / ImGui port
 
-This is source work for **26.3 / 26.4.1**, not accepted version support. Baseline 26.2 remains byte-for-byte unchanged by this batch. A new compile result is required; the previous measured failures are 321 / 499 at `875bf86` / run52873096374.
+This is source work for **26.3 / 26.4.1**, not accepted version support. Baseline 26.2 remains byte-for-byte unchanged by this batch. The measured continuation build at `a2b2c30` / run52876804670 still fails: **267 / 443** errors (previously321 /499). Baseline26.2 passed in run52876804738. Further changes require their own measurement.
 
 ## Implemented together
 
@@ -15,7 +15,7 @@ The source generator preserves **all636** production paths and explicitly adds *
 
 ## Validation boundaries
 
-Local CPU checks: **171 assertions / 118 mapped keys PASS**; migration/source contracts **22 PASS**, CI policy **15 PASS**. Those do not validate native input, actual target bytecode, mixin application or rendering. CI now records input/window bytecode contracts in addition to compiling the whole targets. In particular, native Minecraft button/modifier units and private handler descriptors must be checked against that output, not inferred from the older GLFW implementation.
+Local CPU checks: **237 assertions / 118 mapped keys PASS**; migration/source contracts **24 PASS**, CI policy **15 PASS**. Those do not validate native input, actual target bytecode, mixin application or rendering. CI now records input/window bytecode contracts in addition to compiling the whole targets. The actual bytecode confirms Minecraft mouse KeyMappings/events use raw SDL one-based buttons and SDL modifier masks. Follow-up source separates native mapping queries from persisted legacy bind queries and converts both event boundaries accordingly. The SDL platform files have no errors attributed in the a2b2c30 per-file summaries, but the full builds fail. An isolated real-classpath platform compilation is added for explicit API evidence; it is not a replacement for the full build.
 
 The graphics port is **not finished**: the current draw path is OpenGL-only. SDL Vulkan windows are explicitly rejected instead of making invalid GL calls or claiming invisible GUI rendering is success. The RenderPearl/Vulkan renderer, texture uploads/handles, present hook, borderless-window mixin, file dialogs and remaining game API changes still block release. The GL branch now restores native framebuffer bindings and viewport after overlay rendering, but this is not backend/render integration acceptance.
 

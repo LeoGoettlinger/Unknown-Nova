@@ -33,24 +33,26 @@
     "org.lwjgl.glfw.GLFW.glfwGetKey(Minecraft.getInstance().getWindow().handle(),256)==1": "net.spectre.client.input.SdlInput.keyDown(256)",
     "Type.KEYSYM": "Type.KEYBOARD",
     "case KEYSYM ->": "case KEYBOARD ->",
-    "new KeyEvent(event.key, event.scancode, event.mods)": "new KeyEvent(net.spectre.client.input.LegacyKeys.scancode(event.key), event.scancode, event.mods)",
+    "new KeyEvent(event.key, event.scancode, event.mods)": "new KeyEvent(net.spectre.client.input.LegacyKeys.scancode(event.key), event.scancode, net.spectre.client.input.LegacyKeys.nativeModifiers(event.mods))",
     "Type.KEYSYM, 344, KEY_CATEGORY": "Type.KEYBOARD, InputConstants.KEY_RSHIFT, KEY_CATEGORY",
     "GLFW.glfwGetMouseButton(client.getWindow().handle(), key - 1000) == 1": "SdlInput.mouseDown(client.getWindow().handle(), key - 1000)",
     "GLFW.glfwGetMouseButton(handle, button) == 1": "SdlInput.mouseDown(handle, button)",
     "GLFW.glfwGetMouseButton(mc.getWindow().handle(), key - 1000) == 1": "SdlInput.mouseDown(mc.getWindow().handle(), key - 1000)",
     "GLFW.glfwGetMouseButton(mc.getWindow().handle(), 1) == 1": "SdlInput.mouseDown(mc.getWindow().handle(), 1)",
-    "GLFW.glfwGetMouseButton(mc.getWindow().handle(), value) == 1": "SdlInput.mouseDown(mc.getWindow().handle(), value)",
-    "GLFW.glfwGetMouseButton(mc.getWindow().handle(), key.getValue()) == 1": "SdlInput.mouseDown(mc.getWindow().handle(), key.getValue())",
+    "GLFW.glfwGetMouseButton(mc.getWindow().handle(), value) == 1": "SdlInput.nativeMouseDown(mc.getWindow().handle(), value)",
+    "GLFW.glfwGetMouseButton(mc.getWindow().handle(), key.getValue()) == 1": "SdlInput.nativeMouseDown(mc.getWindow().handle(), key.getValue())",
     "KeyInputEvent.dispatch(event.key(), event.scancode(), action, event.modifiers())": "KeyInputEvent.dispatch(net.spectre.client.input.LegacyKeys.legacy(event.key()), event.keycode(), action, net.spectre.client.input.LegacyKeys.modifiers(event.modifiers()))",
     "event.key() == 256": "net.spectre.client.input.LegacyKeys.legacy(event.key()) == 256",
     "this.menu.keyPressed(event.key())": "this.menu.keyPressed(net.spectre.client.input.LegacyKeys.legacy(event.key()))",
-    "this.spectre$overlay.keyPressed(event.key())": "this.spectre$overlay.keyPressed(net.spectre.client.input.LegacyKeys.legacy(event.key()))"
+    "this.spectre$overlay.keyPressed(event.key())": "this.spectre$overlay.keyPressed(net.spectre.client.input.LegacyKeys.legacy(event.key()))",
+    "MouseInputEvent.dispatch(window, buttonInfo.button(), action, buttonInfo.modifiers())": "MouseInputEvent.dispatch(window, net.spectre.client.input.LegacyKeys.legacyMouseButton(buttonInfo.button()), action, net.spectre.client.input.LegacyKeys.modifiers(buttonInfo.modifiers()))",
+    "new MouseButtonInfo(event.button, event.mods)": "new MouseButtonInfo(net.spectre.client.input.LegacyKeys.mouseButton(event.button), net.spectre.client.input.LegacyKeys.nativeModifiers(event.mods))"
   },
   "target_replacements": {
     "26.4.1": {
       "com.mojang.blaze3d.pipeline.RenderPipeline": "com.mojang.blaze3d.pipeline.RenderPipeline",
       "net.minecraft.client.renderer.RenderPipelines": "net.minecraft.client.renderer.pipeline.RenderPipelines",
-      "new KeyEvent(event.key, event.scancode, event.mods)": "new KeyEvent(net.spectre.client.input.LegacyKeys.scancode(event.key), event.scancode, event.mods, event.action == com.mojang.blaze3d.platform.InputConstants.REPEAT)"
+      "new KeyEvent(event.key, event.scancode, event.mods)": "new KeyEvent(net.spectre.client.input.LegacyKeys.scancode(event.key), event.scancode, net.spectre.client.input.LegacyKeys.nativeModifiers(event.mods), event.action == com.mojang.blaze3d.platform.InputConstants.REPEAT)"
     },
     "26.3": {
       "MinecraftServicesDiscoveryService.create(mc.getProxy(), net.minecraft.SharedConstants.getCurrentVersion().id())": "MinecraftServicesDiscoveryService.create(mc.getProxy())",

@@ -283,7 +283,7 @@ public final class ImGuiManager {
    private void initIfNeeded() {
       if (!this.initialized) {
          long windowHandle = Minecraft.getInstance().getWindow().handle();
-         if (org.lwjgl.sdl.SDLOpenGL.SDL_GL_GetCurrentContext() == 0) {
+         if (org.lwjgl.sdl.SDLVideo.SDL_GL_GetCurrentContext() == 0) {
             throw new UnsupportedOperationException("Nova ImGui RenderPearl/Vulkan renderer port is not complete; this candidate is not release-ready");
          }
          ImGui.createContext();

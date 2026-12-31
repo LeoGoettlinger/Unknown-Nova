@@ -15,8 +15,11 @@ public final class SdlInput {
         return scan >= 0 && SDLKeyboard.SDL_GetKeyboardFocus() != 0 && InputConstants.isKeyDown(scan);
     }
     public static boolean mouseDown(long window, int legacyButton) {
-        int button = LegacyKeys.mouseButton(legacyButton);
-        return button > 0 && SDLMouse.SDL_GetMouseFocus() == window
+        return nativeMouseDown(window, LegacyKeys.mouseButton(legacyButton));
+    }
+    /** Minecraft's own mouse KeyMappings already contain SDL's one-based button ID. */
+    public static boolean nativeMouseDown(long window, int button) {
+        return button >= 1 && button <= 8 && SDLMouse.SDL_GetMouseFocus() == window
             && (SDLMouse.SDL_GetMouseState((FloatBuffer) null, null) & (1 << (button - 1))) != 0;
     }
     public static String keyName(int legacyKey) {
