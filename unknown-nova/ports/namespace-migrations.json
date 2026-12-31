@@ -92,7 +92,8 @@
       "MinecraftServicesDiscoveryService.create(mc.getProxy(), net.minecraft.SharedConstants.getCurrentVersion().id())": "MinecraftServicesDiscoveryService.create(mc.getProxy())",
       "com.mojang.blaze3d.opengl.GlStateManager": "com.mojang.renderpearl.backend.opengl.GlStateManager",
       "com.mojang.blaze3d.opengl.GlTexture": "com.mojang.renderpearl.backend.opengl.GlTexture",
-      "LevelEvent.PARTICLES_AND_SOUND_WAX_ON": "LevelEvent.PARTICLES_WAX_ON"
+      "LevelEvent.PARTICLES_AND_SOUND_WAX_ON": "LevelEvent.PARTICLES_WAX_ON",
+      "SoundCapture.forgetChunk(p.getX(),p.getZ())": "SoundCapture.forgetChunk(p.x(),p.z())"
     }
   },
   "additional_sources": [

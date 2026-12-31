@@ -122,3 +122,14 @@ class DonutIntegrationContracts(unittest.TestCase):
         evidence=json.loads((ROOT/'migration/SOUND-26.3-API.json').read_text())
         self.assertEqual(evidence['target'],'26.3')
         self.assertIn('PARTICLES_WAX_ON = 3003',evidence['level_event']['declaration'])
+
+    def test_sound_chunk_replacement_is_callsite_specific_and_target_scoped(self):
+        manifest=json.loads((ROOT/'unknown-nova/ports/namespace-migrations.json').read_text())
+        old='SoundCapture.forgetChunk(p.getX(),p.getZ())'
+        new='SoundCapture.forgetChunk(p.x(),p.z())'
+        self.assertNotIn(old,manifest['replacements'])
+        self.assertEqual(manifest['target_replacements']['26.3'][old],new)
+        original=(JAVA/'net/spectre/client/module/impl/misc/SoundDetectorModule.java').read_text()
+        self.assertIn('ClientboundLevelChunkWithLightPacket p)'+old,original)
+        evidence=json.loads((ROOT/'migration/SOUND-26.3-API.json').read_text())
+        self.assertEqual(evidence['chunk_packet']['declarations'],['public int x();','public int z();'])

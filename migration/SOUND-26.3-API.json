@@ -17,5 +17,13 @@
     "playSeededSound(Entity, double, double, double, Holder<SoundEvent>, SoundSource, float, float, long)",
     "playLocalSound(double, double, double, SoundEvent, SoundSource, float, float, boolean)"
   ],
-  "acceptance": "API signature evidence, not a full build, mixin or sound/runtime result"
+  "acceptance": "API signature evidence, not a full build, mixin or sound/runtime result",
+  "chunk_packet": {
+    "class": "net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket",
+    "declarations": [
+      "public int x();",
+      "public int z();"
+    ],
+    "adaptation": "Only the SoundCapture.forgetChunk call in generated 26.3 sources uses record x()/z(); authoritative 26.2 remains getX()/getZ()."
+  }
 }
