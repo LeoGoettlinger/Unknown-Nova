@@ -68,7 +68,12 @@
     "PIPELINE.getFragmentShader()": "PIPELINE.getLocation()",
     ".withColorTargetState(": ".withColorTargetState(0, ",
     "net.minecraft.client.renderer.BindGroupLayouts.MATRICES_PROJECTION": "net.minecraft.client.renderer.BindGroupLayouts.DYNAMIC_TRANSFORMS).withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.PROJECTION",
-    "BindGroupLayouts.MATRICES_PROJECTION": "BindGroupLayouts.DYNAMIC_TRANSFORMS).withBindGroupLayout(BindGroupLayouts.PROJECTION"
+    "BindGroupLayouts.MATRICES_PROJECTION": "BindGroupLayouts.DYNAMIC_TRANSFORMS).withBindGroupLayout(BindGroupLayouts.PROJECTION",
+    ".withSampler(\"InSampler\")": ".withUniform(\"InSampler\", com.mojang.renderpearl.api.pipeline.UniformType.COMBINED_IMAGE_SAMPLER)",
+    ".withSampler(\"CaptureSampler\")": ".withUniform(\"CaptureSampler\", com.mojang.renderpearl.api.pipeline.UniformType.COMBINED_IMAGE_SAMPLER)",
+    ".withSampler(\"HaloSampler\")": ".withUniform(\"HaloSampler\", com.mojang.renderpearl.api.pipeline.UniformType.COMBINED_IMAGE_SAMPLER)",
+    ".withSampler(\"Sampler0\")": ".withUniform(\"Sampler0\", com.mojang.renderpearl.api.pipeline.UniformType.COMBINED_IMAGE_SAMPLER)",
+    ".withSampler(\"SilhouetteSampler\")": ".withUniform(\"SilhouetteSampler\", com.mojang.renderpearl.api.pipeline.UniformType.COMBINED_IMAGE_SAMPLER)"
   },
   "target_replacements": {
     "26.4.1": {
@@ -78,7 +83,10 @@
       "device.precompilePipeline(PIPELINE).isValid()": "(RenderSystem.getCompiledPipelineNullable(PIPELINE, net.minecraft.client.renderer.RenderPassLayouts.COLOR_ONLY.subpass(0)) != null)",
       "pass.setPipeline(PIPELINE)": "pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE, pass.activeSubpass()))",
       "pass.setPipeline(this.pipeline)": "pass.setPipeline(RenderSystem.getCompiledPipeline(this.pipeline, pass.activeSubpass()))",
-      ", com.mojang.blaze3d.GpuFormat.RGBA8_UNORM, 7)": ", 7)"
+      ", com.mojang.blaze3d.GpuFormat.RGBA8_UNORM, 7)": ", 7)",
+      "encoder.createRenderPass(PASS_LABEL, ": "encoder.createRenderPass(PASS_LABEL, net.minecraft.client.renderer.RenderPassLayouts.COLOR_ONLY, ",
+      "encoder.createRenderPass(this.passLabel, ": "encoder.createRenderPass(this.passLabel, net.minecraft.client.renderer.RenderPassLayouts.COLOR_ONLY, ",
+      "encoder.createRenderPass(() -> this.label, ": "encoder.createRenderPass(() -> this.label, net.minecraft.client.renderer.RenderPassLayouts.COLOR_DEPTH, "
     },
     "26.3": {
       "MinecraftServicesDiscoveryService.create(mc.getProxy(), net.minecraft.SharedConstants.getCurrentVersion().id())": "MinecraftServicesDiscoveryService.create(mc.getProxy())",

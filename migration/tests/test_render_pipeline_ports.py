@@ -49,6 +49,9 @@ class RenderPipelineContracts(unittest.TestCase):
                 text=self.transformed(name,target)
                 self.assertIn('pass.draw(3, 1, 0, 0)',text)
                 self.assertNotIn('pass.bindTexture(',text)
+                self.assertNotIn('.withSampler(',text)
+                self.assertIn('UniformType.COMBINED_IMAGE_SAMPLER',text)
+                self.assertEqual('RenderPassLayouts.COLOR_ONLY, ' in text,target=='26.4.1')
                 # No lost or changed config values/effect math; the API port changes command wiring.
                 for line in baseline.splitlines():
                     if 'configData.putFloat(' in line or 'private static final int CONFIG_SIZE' in line:

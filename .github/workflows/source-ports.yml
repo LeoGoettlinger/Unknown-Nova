@@ -28,18 +28,23 @@ jobs:
         with:
           gradle-version: '9.9.0'
       - name: Inspect actual target APIs before porting, not guessed donor namespaces
+        if: github.event_name == 'workflow_dispatch'
         working-directory: unknown-nova/ports
         run: gradle --no-daemon :Spectre-${{ matrix.target }}:describeTargetApi
       - name: Inspect SDL event, scancode, mouse and window bytecode contracts
+        if: github.event_name == 'workflow_dispatch'
         working-directory: unknown-nova/ports
         run: gradle --no-daemon :Spectre-${{ matrix.target }}:describeInputApi -PnovaInputPart=0
       - name: Inspect remaining SDL window bytecode without truncated annotations
+        if: github.event_name == 'workflow_dispatch'
         working-directory: unknown-nova/ports
         run: gradle --no-daemon :Spectre-${{ matrix.target }}:describeInputApi -PnovaInputPart=1
       - name: Inspect public rendering and integration contracts, first part
+        if: github.event_name == 'workflow_dispatch'
         working-directory: unknown-nova/ports
         run: gradle --no-daemon :Spectre-${{ matrix.target }}:describeRenderIntegrationApi -PnovaRenderPart=0
       - name: Inspect public rendering and integration contracts, remaining part
+        if: github.event_name == 'workflow_dispatch'
         working-directory: unknown-nova/ports
         run: gradle --no-daemon :Spectre-${{ matrix.target }}:describeRenderIntegrationApi -PnovaRenderPart=1
       - name: Inspect exact pipeline construction and compilation contracts part 1
@@ -66,7 +71,11 @@ jobs:
         run: gradle --no-daemon :Spectre-${{ matrix.target }}:compileMediaIntegration
       - name: Type-check actual color grading, motion blur and separable aura passes
         working-directory: unknown-nova/ports
-        run: gradle --no-daemon :Spectre-${{ matrix.target }}:compilePostEffects
+        run: python3 ../tools/run-build-check.py --log post-effects-check.log -- gradle --no-daemon :Spectre-${{ matrix.target }}:compilePostEffects
+      - name: Detailed post-effect diagnostics (never suppress compilation failure)
+        if: failure()
+        working-directory: unknown-nova/ports
+        run: python3 ../tools/summarize-port-diagnostics.py --log post-effects-check.log --part 0
       - name: Compile real foundation and source-built browser against exact game target (not supported yet)
         if: ${{ !cancelled() }}
         run: python3 unknown-nova/tools/run-build-check.py --log port-check.log -- python3 unknown-nova/tools/build-target.py --target '${{ matrix.target }}' --experimental
