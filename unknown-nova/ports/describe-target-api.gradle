@@ -187,7 +187,7 @@ tasks.register('describeGameplayPortApi') {
                 ignoreExitValue = true
             }.standardOutput.asText.get()
             if (name.endsWith('.LivingEntity') || name.endsWith('.LocalPlayer'))
-                text = text.readLines().findAll { it.contains('swing') || it.contains('AttackAnimation') || it.contains('class ') }.join('\n')
+                text = text.readLines().findAll { it.contains('swing') || it.contains('AttackAnimation') || it.contains('itemUsed') || it.contains('class ') }.join('\n')
             if (name.endsWith('.ItemStack'))
                 text = text.readLines().findAll { it.contains('Animation') || it.contains('class ') }.join('\n')
             if (name.endsWith('.GameRenderer'))
@@ -213,7 +213,7 @@ tasks.register('describeGameplayPortApi') {
                 def selected = new TreeSet<Integer>()
                 (0..<Math.min(3,lines.size())).each { selected.add(it) }
                 lines.eachWithIndex { line, index ->
-                    if (line.contains('swing') || line.contains('Swing') || line.contains('Animation') || line.contains('piercingAttack') || line.contains('Packet') || line.contains('send(')) {
+                    if (line.contains('swing') || line.contains('Swing') || line.contains('Animation') || line.contains('piercingAttack') || line.contains('Packet') || line.contains('send(') || line.contains('itemUsed')) {
                         (Math.max(0,index-9)..<Math.min(lines.size(),index+5)).each { selected.add(it) }
                     }
                 }

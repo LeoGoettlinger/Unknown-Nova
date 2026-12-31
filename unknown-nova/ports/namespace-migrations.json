@@ -121,5 +121,61 @@
     "net/spectre/client/platform/NativeFileDialogs.java",
     "net/spectre/client/platform/DesktopLinks.java",
     "net/spectre/client/media/MediaPixels.java"
-  ]
+  ],
+  "target_file_replacements": {
+    "26.3": {
+      "net/spectre/client/module/impl/misc/AntiVanishModule.java": {
+        "ServerboundSwingPacket": "ServerboundPunchPacket",
+        "useOn.getHitResult()": "useOn.hitResult()",
+        "useOn.getHand()": "useOn.hand()",
+        "particles.getParticle()": "particles.particle()",
+        "particles.getX()": "particles.x()",
+        "particles.getY()": "particles.y()",
+        "particles.getZ()": "particles.z()"
+      },
+      "net/spectre/client/module/impl/combat/melee/MeleeAttacks.java": {
+        "player.swing(InteractionHand.MAIN_HAND);": "player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getAttackAnimation(), false); player.connection.send(net.minecraft.network.protocol.game.ServerboundPunchPacket.INSTANCE);"
+      },
+      "net/spectre/client/module/impl/combat/KillAuraModule.java": {
+        "player.swing(InteractionHand.MAIN_HAND);": "player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getAttackAnimation(), false); player.connection.send(net.minecraft.network.protocol.game.ServerboundPunchPacket.INSTANCE);"
+      },
+      "net/spectre/client/builder/CreativeBuilder.java": {
+        "mc.player.swing(InteractionHand.MAIN_HAND);": "mc.player.swing(InteractionHand.MAIN_HAND, mc.player.getMainHandItem().getInteractAnimation(), false);"
+      },
+      "net/spectre/client/builder/ScaffoldAccess.java": {
+        "mc.player.swing(InteractionHand.MAIN_HAND);next(7);": "mc.player.swing(InteractionHand.MAIN_HAND, mc.player.getMainHandItem().getAttackAnimation(), false); mc.player.connection.send(net.minecraft.network.protocol.game.ServerboundPunchPacket.INSTANCE);next(7);",
+        "mc.player.swing(InteractionHand.MAIN_HAND);": "mc.player.swing(InteractionHand.MAIN_HAND, mc.player.getMainHandItem().getInteractAnimation(), false);"
+      },
+      "net/spectre/client/module/impl/movement/elytrafly/ElytraFlightMode.java": {
+        "player.swing(InteractionHand.MAIN_HAND);": "player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getInteractAnimation(), false);",
+        "player.swing(InteractionHand.OFF_HAND);": "player.swing(InteractionHand.OFF_HAND, player.getOffhandItem().getInteractAnimation(), false);"
+      },
+      "net/spectre/client/module/impl/combat/SingleAnchorMacroModule.java": {
+        "player.swing(InteractionHand.MAIN_HAND);": "player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getInteractAnimation(), false);",
+        "SwingSource.CLIENT": "SwingSource.PREDICTED",
+        "mc.gameRenderer.itemInHandRenderer.itemUsed(": "player.itemUsed("
+      },
+      "net/spectre/client/module/impl/combat/crystal/Crystals.java": {
+        "player.swing(InteractionHand.MAIN_HAND);": "player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getAttackAnimation(), false); player.connection.send(net.minecraft.network.protocol.game.ServerboundPunchPacket.INSTANCE);",
+        "player.swing(hand);": "player.swing(hand, player.getItemInHand(hand).getInteractAnimation(), false);",
+        "SwingSource.CLIENT": "SwingSource.PREDICTED",
+        "mc.gameRenderer.itemInHandRenderer.itemUsed(": "player.itemUsed("
+      },
+      "net/spectre/client/module/impl/misc/SpawnerProtectModule.java": {
+        "gameMode.continueDestroyBlock(this.targetBlock, Direction.UP);\r\n                  player.swing(InteractionHand.MAIN_HAND);": "gameMode.continueDestroyBlock(this.targetBlock, Direction.UP);\r\n                  player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getAttackAnimation(), false); player.connection.send(net.minecraft.network.protocol.game.ServerboundPunchPacket.INSTANCE);",
+        "player.swing(InteractionHand.MAIN_HAND);": "player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getInteractAnimation(), false);"
+      },
+      "net/spectre/client/module/impl/combat/SpearLungeModule.java": {
+        "mc.gameMode.piercingAttack(weapon);\n               player.swing(InteractionHand.MAIN_HAND);": "mc.gameMode.piercingAttack(spear.getAttackAnimation(), weapon);"
+      },
+      "net/spectre/client/module/impl/movement/entitycontrol/VehicleAntiKick.java": {
+        "current.position()": "current.movingTo().position()",
+        "new ServerboundMoveVehiclePacket(new Vec3(pos.x, this.lastPacketY, pos.z), current.yRot(), current.xRot(), current.onGround())": "new ServerboundMoveVehiclePacket(net.minecraft.core.PositionAndRotation.of(new Vec3(pos.x, this.lastPacketY, pos.z), current.movingTo().yRot(), current.movingTo().xRot()), current.onGround())",
+        "packet.position()": "packet.movingTo().position()"
+      },
+      "com/example/client/mixin/AccessorBoatFlyServerboundMoveVehiclePacket.java": {
+        "   @Mutable\n   @Accessor(\"position\")\n   void spectre$setPosition(Vec3 var1);": "   @Accessor(\"movingTo\")\n   net.minecraft.core.PositionAndRotation spectre$getMovingTo();\n\n   @Mutable\n   @Accessor(\"movingTo\")\n   void spectre$setMovingTo(net.minecraft.core.PositionAndRotation value);\n\n   default void spectre$setPosition(Vec3 position) {\n      var current = spectre$getMovingTo();\n      spectre$setMovingTo(net.minecraft.core.PositionAndRotation.of(position, current.yRot(), current.xRot()));\n   }"
+      }
+    }
+  }
 }

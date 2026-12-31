@@ -1,0 +1,69 @@
+"""Exact26.3 source selection contracts; no game, mixin, animation or packet acceptance."""
+import importlib.util
+import json
+from pathlib import Path
+import unittest
+ROOT=Path(__file__).resolve().parents[2]
+SPEC=importlib.util.spec_from_file_location('interaction_ports',ROOT/'unknown-nova/tools/prepare-port-sources.py')
+PORT=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(PORT)
+CONFIG=json.loads((ROOT/'unknown-nova/ports/namespace-migrations.json').read_text())
+SOURCE=ROOT/'unknown-nova/Spectre-26.2/src/main/java'
+
+class Interaction263Contracts(unittest.TestCase):
+    def generated(self,name,target='26.3'):
+        return PORT.transform_for_file((SOURCE/name).read_bytes().decode(),target,name,CONFIG)
+
+    def test_scoped_rules_only_affect_reviewed_target_and_files(self):
+        self.assertEqual(set(CONFIG['target_file_replacements']),{'26.3'})
+        for name in CONFIG['target_file_replacements']['26.3']:
+            original=(SOURCE/name).read_bytes().decode()
+            self.assertEqual(self.generated(name,'26.4.1'),PORT.transform(original,PORT.replacements_for('26.4.1',CONFIG)))
+        text='player.swing(InteractionHand.MAIN_HAND);'
+        self.assertEqual(PORT.transform_for_file(text,'26.3','unrelated/Module.java',CONFIG),text)
+
+    def test_attacks_and_interactions_keep_distinct_animations_and_packet_paths(self):
+        attack=self.generated('net/spectre/client/module/impl/combat/melee/MeleeAttacks.java')
+        self.assertIn('getAttackAnimation(), false)',attack)
+        self.assertIn('ServerboundPunchPacket.INSTANCE',attack)
+        interaction=self.generated('net/spectre/client/module/impl/combat/SingleAnchorMacroModule.java')
+        self.assertIn('getInteractAnimation(), false)',interaction)
+        self.assertNotIn('ServerboundPunchPacket.INSTANCE',interaction)
+        self.assertIn('SwingSource.PREDICTED',interaction)
+        self.assertNotIn('SwingSource.CLIENT',interaction)
+        self.assertIn('player.itemUsed(',interaction)
+
+    def test_mixed_mining_placement_files_do_not_use_a_blanket_animation(self):
+        for name,attacks,interactions in [('builder/ScaffoldAccess.java',1,1),('module/impl/misc/SpawnerProtectModule.java',1,2)]:
+            text=self.generated('net/spectre/client/'+name)
+            self.assertEqual(text.count('getAttackAnimation()'),attacks)
+            self.assertEqual(text.count('ServerboundPunchPacket.INSTANCE'),attacks)
+            self.assertEqual(text.count('getInteractAnimation()'),interactions)
+
+    def test_passive_anti_vanish_observes_record_accessors_without_adding_sends(self):
+        name='net/spectre/client/module/impl/misc/AntiVanishModule.java'
+        original=(SOURCE/name).read_text();text=self.generated(name)
+        for before,after in [('useOn.getHitResult()','useOn.hitResult()'),('useOn.getHand()','useOn.hand()'),('particles.getParticle()','particles.particle()'),('particles.getX()','particles.x()'),('particles.getY()','particles.y()'),('particles.getZ()','particles.z()')]:
+            self.assertNotIn(before,text);self.assertIn(after,text)
+        self.assertNotIn('ServerboundSwingPacket',text)
+        self.assertEqual(text.count('.send('),original.count('.send('))
+
+    def test_drift_and_unsafe_paths_fail_instead_of_silently_skipping(self):
+        with self.assertRaises(ValueError):PORT.transform_for_file('changed source','26.3','net/spectre/client/module/impl/combat/melee/MeleeAttacks.java',CONFIG)
+        for name in ['../../source.java','/absolute.java','not-java.txt']:
+            with self.assertRaises(ValueError):PORT.transform_for_file('','26.3',name,CONFIG)
+
+    def test_piercing_keeps_stab_route_without_a_second_swing_or_punch(self):
+        text=self.generated('net/spectre/client/module/impl/combat/SpearLungeModule.java')
+        self.assertIn('piercingAttack(spear.getAttackAnimation(), weapon)',text)
+        self.assertNotIn('player.swing(',text)
+        self.assertNotIn('ServerboundPunchPacket.INSTANCE',text)
+
+    def test_vehicle_pose_record_and_accessor_preserve_rotation_and_ground_state(self):
+        text=self.generated('net/spectre/client/module/impl/movement/entitycontrol/VehicleAntiKick.java')
+        self.assertIn('current.movingTo().position()',text)
+        self.assertIn('current.movingTo().yRot(), current.movingTo().xRot()), current.onGround()',text)
+        self.assertIn('packet.movingTo().position()',text)
+        accessor=self.generated('com/example/client/mixin/AccessorBoatFlyServerboundMoveVehiclePacket.java')
+        self.assertEqual(accessor.count('@Accessor("movingTo")'),2)
+        self.assertIn('PositionAndRotation.of(position, current.yRot(), current.xRot())',accessor)
+        self.assertNotIn('@Accessor("position")',accessor)

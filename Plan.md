@@ -75,3 +75,5 @@ Block ESP fresh result: **c2435e4**,26.2run52978253601/job164030953748SUCCESS,**
 ## Latest user request: release now, then focus26.3
 
 Prepare a new0.9.2-nova-beta.1+mc26.2 mod-only testing prerelease from the reviewed current production tree; fresh build/JUnit, three-OS vault, packaging/source and remote hash gates mandatory. Original0.9.1beta untouched; no stable/launcher/26.3 acceptance inferred. Request migration/BETA-26.2-0.9.2.json; new isolated publication workflow. After publication prioritize actual26.3compiler/API blockers, not more donor modules or26.4.1.
+
+Published current26.2testing prerelease: dc08048/run52980261144SUCCESS, release505450605,115JUnit/0skipped plus fresh3OSnative vault/package/remote hashes. [Download/evidence](BETA-0.9.2-MC26.2.md). Original7asset metadata digests remain unchanged.26.3priority now: per-file/per-target attack-vs-interaction/piercing/pose-record/passivepacket ports, same115JUnit regressions wired after full compile; fresh26.3build pending.74source/18policy local tests pass; no main26.2source edits.

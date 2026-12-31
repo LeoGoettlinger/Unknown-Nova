@@ -128,3 +128,22 @@ tasks.register('compilePostEffects', JavaCompile) {
 }
 
 apply from: '../describe-prediction-api.gradle'
+
+// Run the same synthetic integration regressions on the focused target once the full source compiles.
+// A failed main compilation remains a failure, never an excuse to replace the source with test stubs.
+if (minecraftTarget == '26.3') {
+    sourceSets.test.java.srcDir file('../../Spectre-26.2/src/test/java')
+    dependencies {
+        testImplementation platform('org.junit:junit-bom:5.12.2')
+        testImplementation 'org.junit.jupiter:junit-jupiter'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+    tasks.named('test') {
+        useJUnitPlatform()
+        afterSuite { descriptor, result ->
+            if (!descriptor.parent && result.failedTestCount == 0 && result.testCount > 0) {
+                println "::notice::NOVA_26_3_INTEGRATION_TESTS_PASS=${result.testCount}; skipped=${result.skippedTestCount}; not game acceptance"
+            }
+        }
+    }
+}

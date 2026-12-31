@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "scope": "mod-only-testing-prerelease",
+  "version": "0.9.2-nova-beta.1+mc26.2",
+  "target": "26.2",
+  "source_commit": "dc080485c4d6f41caa41ad09edd492004314e24d",
+  "reviewed_production_source": "c2435e4d922b30009b0db845e681d3950412572e",
+  "run": 52980261144,
+  "conclusion": "success",
+  "successful_jobs": {
+    "source_policy": 164037415765,
+    "native_macos": 164037416163,
+    "native_linux": 164037416187,
+    "native_windows": 164037416345,
+    "build_and_package": 164037530254,
+    "publish_and_remote_verification": 164038259194
+  },
+  "junit_passed": 115,
+  "junit_skipped": 0,
+  "release_id": 505450605,
+  "tag": "client-v0.9.2-nova-beta.1.mc26.2",
+  "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/client-v0.9.2-nova-beta.1.mc26.2",
+  "draft": false,
+  "prerelease": true,
+  "latest": false,
+  "assets": [
+    {
+      "name": "BETA-NOTES.md",
+      "id": 978453413,
+      "size": 3178,
+      "sha256": "a4b09b9d322cb65dbcf168af0b8b2190d4276e5cfac64455b9993b96f1da6d4b",
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/download/client-v0.9.2-nova-beta.1.mc26.2/BETA-NOTES.md"
+    },
+    {
+      "name": "BETA-REQUEST.json",
+      "id": 978453406,
+      "size": 1470,
+      "sha256": "6aefbe7fe0ea8010bd7b50d9cd324e16ebdd9b3cdd15f0114e660a424a17970c",
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/download/client-v0.9.2-nova-beta.1.mc26.2/BETA-REQUEST.json"
+    },
+    {
+      "name": "BUILD-INFO.json",
+      "id": 978453408,
+      "size": 1314,
+      "sha256": "01a3ebb93f2d202582172e967442ca275b7504a4f99493b674f621cd2563f63b",
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/download/client-v0.9.2-nova-beta.1.mc26.2/BUILD-INFO.json"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "id": 978453407,
+      "size": 597,
+      "sha256": "53673ae1d2ff89cc80b1d119941fb54d64de90f38d675bba160a29a15bfb9edb",
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/download/client-v0.9.2-nova-beta.1.mc26.2/SHA256SUMS.txt"
+    },
+    {
+      "name": "unknown-nova-0.9.2-nova-beta.1+mc26.2-complete-source.tar.gz",
+      "id": 978453410,
+      "size": 19670189,
+      "sha256": "1c2f9846e8037b2acf8c9ffb28d294ef6e5b3a3925a49efdc3b06baf72c73ba4",
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/download/client-v0.9.2-nova-beta.1.mc26.2/unknown-nova-0.9.2-nova-beta.1%2Bmc26.2-complete-source.tar.gz"
+    },
+    {
+      "name": "unknown-nova-0.9.2-nova-beta.1+mc26.2-sources.jar",
+      "id": 978453452,
+      "size": 18672665,
+      "sha256": "a279739d49e7720eb4d2ddd91b027cbe67245e507c9f5d144c2c4676b261724e",
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/download/client-v0.9.2-nova-beta.1.mc26.2/unknown-nova-0.9.2-nova-beta.1%2Bmc26.2-sources.jar"
+    },
+    {
+      "name": "unknown-nova-0.9.2-nova-beta.1+mc26.2.jar",
+      "id": 978453453,
+      "size": 29631746,
+      "sha256": "ea98a9bda97372a425e59670f6651d2466977a33c40873521d9545b789998c9c",
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/download/client-v0.9.2-nova-beta.1.mc26.2/unknown-nova-0.9.2-nova-beta.1%2Bmc26.2.jar"
+    }
+  ],
+  "digest_evidence": "Successful publishing job downloaded and independently hashed all seven remote assets before and after publishing. Digests recorded here also match GitHub asset metadata. Sandbox direct release-assets host download is blocked; not claimed as a second local byte download.",
+  "original_beta_unchanged": {
+    "release_id": 505187371,
+    "source": "2ff2345215ec28dbe93517bb0d91becaf94d3807",
+    "all_seven_remote_metadata_digests_match_original_result": true
+  },
+  "launcher_published": false,
+  "native_gameplay_accepted": false,
+  "stable_release_accepted": false,
+  "26.3_included": false,
+  "limitations": "Unsigned Java test mod, not a launcher/installer/signature/Smart App Control certification. Real account/proxy/browser/mixin/GUI/game and new ore-generation accuracy/lifecycle acceptance remain open."
+}

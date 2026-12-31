@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "target": "26.3",
+  "source_commit": "26bfcc5c6b8d85aaecfc8b4b347cb5edf626264c",
+  "run": 52980454894,
+  "job": 164038171055,
+  "inspection": "javap exact compileClasspath public declarations and selected Minecraft/MultiPlayerGameMode/LivingEntity bytecode instruction windows; never execute game or networking",
+  "report_sha256": "4f09a804210271b3d8569982212eb857b30a48d9fbab1ff74d11f55effe848e8",
+  "report_bytes": 48486,
+  "observed_semantics": {
+    "attack_break": "Minecraft.startAttack and continueAttack obtain ItemStack.getAttackAnimation, call LocalPlayer.swing(hand,animation,false), then send ServerboundPunchPacket.INSTANCE",
+    "interaction": "Minecraft.startUseItem obtains getInteractAnimation and calls swing(hand,animation,false) only for SwingSource.PREDICTED, with no punch route",
+    "piercing": "Minecraft.startAttack passes attack animation plus weapon to MultiPlayerGameMode.piercingAttack and returns; that method sends STAB and performs the local swing itself. Do not add a second swing or punch.",
+    "entity_attack": "MultiPlayerGameMode.attack sends ServerboundAttackPacket, not ServerboundPunchPacket; preserving attack then punch mirrors vanilla",
+    "vehicle": "ServerboundMoveVehiclePacket(PositionAndRotation,boolean); movingTo() returns pose; PositionAndRotation.of(Vec3,float yaw,float pitch). Retain angles/onGround when replacing only Y.",
+    "passive_packets": "UseItemOn hand()/hitResult(); LevelParticles particle()/x()/y()/z() records. AntiVanish listens to new punch type; do not add sends."
+  },
+  "item_used_followup": "Updated26.3LiquidBounce interaction code calls LocalPlayer.itemUsed(hand), not the render-only FirstPersonHandsAndItemsRenderer. Exact LocalPlayer declaration and Minecraft instruction window added to next report for verification.",
+  "acceptance": "API/bytecode evidence, not successful full build, game/mixin/animation/network acceptance."
+}

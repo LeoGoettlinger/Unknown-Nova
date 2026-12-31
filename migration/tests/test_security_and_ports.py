@@ -227,7 +227,7 @@ class SecurityAndPortContracts(unittest.TestCase):
             for name,original in before.items():
                 overlay=ROOT/'unknown-nova/ports/shared/src/main/java'/name
                 origin=overlay.read_bytes() if overlay.is_file() else original
-                expected=module.transform(origin.decode(),module.replacements_for(target,config)).encode()
+                expected=module.transform_for_file(origin.decode(),target,name,config).encode()
                 self.assertEqual(actual[name],expected,name)
             self.assertIn(b'com.mojang.renderpearl.api.textures.GpuTexture',actual[Path('net/spectre/client/gui/ItemIcons.java')])
             self.assertIn(Path('net/spectre/client/imgui/ImGuiManager.java'),actual)
