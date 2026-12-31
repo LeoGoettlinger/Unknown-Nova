@@ -26,8 +26,8 @@ Spectre's inherited validation files describe upstream evidence only. They are *
 | Target | Uploaded foundation | Current Nova evidence / remaining work |
 |---|---|---|
 | 26.2 | Native Spectre target: Java25, Loader0.19.3, API0.155.2+26.2 | Build and Atlas CPU contracts passed on99577ee/run52854397368. Native GUI/game acceptance remains pending. |
-| 26.3 | No source variant in upload | Experimental exact-target compile and first RenderPearl type port implemented;361 compiler errors remain onbb938df/run52867562481. Full source preserved, no accepted build/runtime. |
-| 26.4.1 | No source variant in upload | Experimental exact-target compile and first RenderPearl type port implemented;543 compiler errors remain onbb938df/run52867562481. Full source preserved, no accepted build/runtime. |
+| 26.3 | No source variant in upload | Experimental exact-target compile and first RenderPearl type port implemented;321 compiler errors remain on875bf86/run52873096374. Full source preserved, no accepted build/runtime. |
+| 26.4.1 | No source variant in upload | Experimental exact-target compile and first RenderPearl type port implemented;499 compiler errors remain on875bf86/run52873096374. Full source preserved, no accepted build/runtime. |
 
 The uploaded build used a prebuilt26.2 MCEF dependency. Nova now builds pinned, licensed, hardened MCEF source separately for each exact Minecraft target; see `ports/vendor/SOURCE.json`. No foreign-target browser JAR substitution. The target helper rejects newer targets unless the caller explicitly requests an unaccepted experimental compile.
 
@@ -39,7 +39,7 @@ Before a first six-feature implementation batch, establish a fresh compile/runti
 
 ## Security / release blockers
 
-The uploaded `SECURITY-REPORT.md` is historical. The current [storage policy](NOVA-SECURITY.md) **persists** Microsoft/session tokens and authenticated proxies in sensitive unencrypted local JSON, following inspected LiquidBounce/Meteor convenience. The rejected session-only policy is superseded. Bounded no-link atomic IO, auth destination/body restrictions and visible persistence failures remain. Browser/addons no longer need extra opt-in JVM flags; lyrics remains off. Launcher OS-keyring handling is separate and unchanged.
+The uploaded `SECURITY-REPORT.md` is historical. The current [storage policy](NOVA-SECURITY.md) persists Microsoft/session tokens and authenticated proxies in **OS-vault-backed encrypted files**. This supersedes the rejected session-only policy and its subsequent plaintext persistence design. Standard JCE AES-GCM protects the entire inner record; persistent secure OS storage holds the key. Real native OS-store fixtures passed on Windows/macOS/Linux. Missing/locked keys never trigger plaintext fallback or key/file replacement. Bounded no-link atomic IO and auth destination/body restrictions remain. Launcher OS-keyring handling stays separate. User-requested release is technically blocked by incomplete newer ports/runtime acceptance.
 
 Before distribution: assess ingame credential persistence, embedded browser/runtime downloads, addon loading, outbound feature connections, target ports, renderer compatibility, native account/launch/mod-management workflows and signing. Release workflows must remain blocked during migration. Never substitute previous Nova evidence for these checks.
 

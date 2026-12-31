@@ -11,7 +11,7 @@ Original Spectre was created by **Cody / cody-raves**. GPL-3.0-only and inherite
 ## Current behavior and limits
 
 - Existing Spectre ClickGUI, menus, HUD editing, profiles, building/world tools and media features remain the foundation. Imported modules are not counted as newly integrated donor features.
-- Account tokens and authenticated proxies are **saved persistently** in `config/unknown-nova/{accounts,proxies}.json`. These are sensitive **unencrypted** files. Do not share them. Microsoft refresh-token handling is retained; pasted session access tokens can expire.
+- Account tokens and authenticated proxies are **saved persistently** in `config/unknown-nova/{accounts,proxies}.json`. The complete sensitive records are now **encrypted with OS-vault-backed keys**, not saved as plaintext. Do not share config/vault data. Microsoft refresh-token handling is retained; pasted session access tokens can expire.
 - Unsupported/corrupt credential files are preserved read-only, not silently emptied. Save failures appear in the original status surfaces. No automatic import from old Spectre directories.
 - Browser/addons need no extra opt-in JVM flags; explicit disable switches remain. Lyrics Online defaults off. See [current storage/security boundaries](NOVA-SECURITY.md).
 - The launcher uses the uploaded LiquidLauncher 0.8 UI with Nova integration; it is not the former custom Nova shell.
@@ -20,7 +20,7 @@ Original Spectre was created by **Cody / cody-raves**. GPL-3.0-only and inherite
 
 | Target | Fabric API / Loader | Status |
 |---|---|---|
-| 26.2 | 0.155.2+26.2 / 0.19.3 | Current persistent-storage/rebrand implementation compiles (bb938df/run52867562453). Game/GUI acceptance pending. |
+| 26.2 | 0.155.2+26.2 / 0.19.3 | Current protected-storage implementation compiles (875bf86/run52873096385). Game/GUI acceptance pending. |
 | 26.3 | 0.170.0+26.3 / 0.20.1 | Experimental full-source port; not a supported build. |
 | 26.4.1 | 0.170.1+26.4.1 / 0.20.1 | Experimental full-source port; not a supported build. |
 

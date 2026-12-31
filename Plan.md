@@ -23,7 +23,7 @@
 - New LiquidLauncher0.8 UI restored, including donor CSS/layout. Closed Nova service adapter, original components, no older embedded shell.
 - Updated native upstream code imported/merged while retaining Nova integrity, keyring, offline and instance boundaries. Native compilation/workspace tests passed on Windows/macOS/Linux (a210bc5/run52857869659); account/game/package acceptance remains pending.
 - Source/backup/style provenance checks, real client-compiled new-App test and new bridge regressions added. Prior old-UI safety tests preserved in the backup, not claimed against the new UI.
-- Persistent credential format 3, visible write failures/read-only preservation, Nova mod branding, and an SDL-native window-icon override for newer targets implemented; see `migration/PERSISTENCE-REBRAND.md`.
+- OS-vault-backed AES-GCM persistence now supersedes plaintext format-3 storage; full 26.2 and real Windows/macOS/Linux vault fixtures passed. Nova mod branding and SDL-native window/icon/owner-handle and authlib service ports implemented; see `migration/PERSISTENCE-REBRAND.md`.
 - Release requested; publication remains blocked until the actual new implementation and all requested targets pass their technical gates. No stale beta reuse.
 
 ## Next acceptance gates (not completed)

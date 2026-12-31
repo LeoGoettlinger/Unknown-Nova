@@ -8,9 +8,9 @@ Requested targets remain **26.2,26.3,26.4.1**. They are not interchangeable Mine
 
 | Target | Fabric API / Loader | Actual state |
 |---|---|---|
-|26.2|0.155.2+26.2 /0.19.3|Real Spectre build, source-built hardened26.2 MCEF, security CPU/serialization checks and Atlas CPU checks passed onbb938df/run52867562453. No actual game/GUI/account runtime acceptance.|
-|26.3|0.170.0+26.3 /0.20.1|Explicit experimental source compile, not yet buildable. Measured compiler errors652→394→361 on bb938df/run52867562481. SDL/backend/method/mixin work remains.|
-|26.4.1|0.170.1+26.4.1 /0.20.1|Explicit experimental source compile, not yet buildable. Measured compiler errors773→576→543 on bb938df/run52867562481. Additional rendering API changes remain.|
+|26.2|0.155.2+26.2 /0.19.3|Real Spectre build, source-built hardened26.2 MCEF, security CPU/serialization checks and Atlas CPU checks passed on875bf86/run52873096385. No actual game/GUI/account runtime acceptance.|
+|26.3|0.170.0+26.3 /0.20.1|Explicit experimental source compile, not yet buildable. Measured compiler errors652→394→361→347→321 on 875bf86/run52873096374. SDL/backend/method/mixin work remains.|
+|26.4.1|0.170.1+26.4.1 /0.20.1|Explicit experimental source compile, not yet buildable. Measured compiler errors773→576→543→507→499 on 875bf86/run52873096374. Additional rendering API changes remain.|
 
 All use Java25. Newer compile attempts are real builds of the full shared Spectre source, not relabeled26.2 binaries or module-excluded variants. They rebuild the pinned MCEF sources against the exact game/API target;26.4 MCEF source is recompiled for26.4.1, not shipped as a foreign-target prebuilt JAR. Generated mod metadata uses exact Minecraft predicates.
 

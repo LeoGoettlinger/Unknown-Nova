@@ -68,3 +68,10 @@ See `PROTECTED-STORAGE.md` and `../unknown-nova/NOVA-SECURITY.md` for the curren
 
 
 Further measured source port: `cb5aa70` / [52872629249](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52872629249) still **FAILS**, now **347 errors (26.3) / 507 (26.4.1)** after target-specific pipeline, profile-result/block-type and physical-key-polling rules. Its separate baseline [52872629396](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52872629396) **passed**. API signatures are recorded in `../unknown-nova/ports/API-EVIDENCE.json`. Follow-up services-discovery/session, SDL Win32 owner-handle and key-event constructor changes require their own fresh compile; no future result is assumed.
+
+
+Latest `875bf86` validation:
+- [52873096385](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52873096385) **SUCCESS**: full 26.2, source/policy checks, Atlas and 55 security / 31 codec / 37 adapter / 26 protected-file fixtures. Core protected-storage implementation is unchanged from the three-OS native-vault pass on63e36ee.
+- [52873096374](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52873096374) **FAILURE**: **321 / 499 compiler errors** remain on 26.3 / 26.4.1. No compiler errors are attributed to the new services-discovery `GameSession` or SDL `OverlayWindow` sources in the per-file diagnostic summaries; whole builds still fail, so this is not native/game acceptance.
+- All **636** current production Java source paths remain generated per target, including the two new production storage classes. No GUI/module exclusions.
+- No release has been created/published. The user's request is authorized, but all-three-target and game/runtime/artifact gates are still false. Do not conflate a requested release with a verified artifact.
