@@ -1,8 +1,10 @@
+> **Current development · 2026-12-05:** [Persistent credentials, Nova mod branding and exact-target port status](migration/PERSISTENCE-REBRAND.md). Spectre GUI layout is retained; 26.3/26.4.1 remain unaccepted. Historical beta/upstream evidence below is not a new release.
+
 # Unknown Nova
 
 **Active development: migration to the uploaded Spectre foundation and LiquidLauncher0.8.0. Not a new accepted release.**
 
-- **Mod:** actual Spectre source at [`unknown-nova/`](unknown-nova/). Spectre's GUI stays; no replacement Nova ClickGUI.
+- **Mod:** actual Spectre source at [`unknown-nova/`](unknown-nova/). Spectre's GUI layout stays with Nova text/logo/icons/purple branding; no replacement ClickGUI.
 - **Launcher:** actual new LiquidLauncher UI/components/layout, Nova branding and client-service integration. No old embedded Nova launcher shell.
 - **Requested Minecraft targets:**26.2,26.3,26.4.1. The upload contains only a Spectre26.2 target. Exact-target experimental newer source builds are in progress; actual rendering/input/mixin ports and runtime acceptance remain pending; all-three compatibility is **not** claimed.
 - **Previous mod:** full verified backup at [`backups/pre-spectre-9ecfb14/unknown-nova/`](backups/pre-spectre-9ecfb14/unknown-nova/). Existing historical releases are unchanged.
@@ -27,7 +29,7 @@ npm run build --prefix launcher/ui
 python3 unknown-nova/tools/build-target.py --target 26.2
 ```
 
-`--target26.3` and `--target26.4.1` (with the space shown in the command above) fail explicitly until real source ports exist. Source tests, jsdom/IPC doubles and old donor validation records do not certify game behavior, native accounts, physical rendering or distribution safety.
+`--target 26.3` and `--target 26.4.1` are rejected without `--experimental`; with it they attempt exact-target full-source builds, which are not yet supported. Source tests, jsdom/IPC doubles and old donor validation records do not certify game behavior, native accounts, physical rendering or distribution safety.
 
 ## Sources and licensing
 
@@ -37,4 +39,4 @@ Retain Spectre/CCBlueX/Meteor/Donut and dependency copyright/license notices. Se
 
 The former root overview is preserved at [`migration/history/README.md`](migration/history/README.md).
 
-Active security changes: [session-only account/proxy secrets and isolated Nova state](unknown-nova/NOVA-SECURITY.md). Experimental builds: [real source ports, not accepted support](unknown-nova/ports/README.md). The uploaded Spectre security report remains historical; it is not a current Nova audit.
+Active security changes: [persistent local account/proxy credentials and isolated Nova state](unknown-nova/NOVA-SECURITY.md). Experimental builds: [real source ports, not accepted support](unknown-nova/ports/README.md). The uploaded Spectre security report remains historical; it is not a current Nova audit.

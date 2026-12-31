@@ -1,11 +1,13 @@
+> **Current development · 2026-12-05:** [Persistent credentials, Nova mod branding and exact-target port status](PERSISTENCE-REBRAND.md). Spectre GUI layout is retained; 26.3/26.4.1 remain unaccepted. Historical beta/upstream evidence below is not a new release.
+
 # Restart validation evidence — scoped, not full acceptance
 
 ## Source and UI invariants
 
 - Verified backup:549 recorded files under `backups/pre-spectre-9ecfb14/`.
-- Actual uploaded Spectre foundation installed. The initial import retained73GUI/imgui Java files byte-identically. The later security batch changes only writable-root references and privacy status text in those GUI files; tests enforce the exact allowed transformations, preserving layout/draw instructions. All other upstream overrides have recorded hashes.
+- Actual uploaded Spectre foundation installed. The initial import retained73GUI/imgui Java files byte-identically. The security/rebrand batches change only writable-root/status references and enumerated brand string/resource/color substitutions in those GUI files; tests enforce the exact allowed transformations, preserving layout/draw instructions. All other upstream overrides have recorded hashes.
 - Actual uploaded LiquidLauncher0.8.0 components and CSS/layout retained, with recorded Nova logo/purple-color substitutions and necessary service/safety adapters. No old NovaWorkspace embedding.
-- Local current checks: migration8/8; launcher UI89/89 (including actual App/jsdom and13 new adapter cases); fork2/2; signing policy3/3; CI selection/release-lock14/14. Frontend production build345modules and npm audit0vulnerabilities. Node tests report zero skipped/failed.
+- Earlier import checks (historical revisions, not current totals): migration8/8; launcher UI89/89 (including actual App/jsdom and13 new adapter cases); fork2/2; signing policy3/3; CI selection/release-lock14/14. Frontend production build345modules and npm audit0vulnerabilities. Node tests report zero skipped/failed.
 
 ## Hosted results
 
@@ -23,7 +25,7 @@ Native migration failures before `a210bc5` were genuine failures, not success: s
 - Actual Spectre game/GUI/world runtime validation; no physical rendering proof from jsdom/source/CPU tests.
 - Real source/dependency/mixin/render/browser ports and builds/runtime validation for26.3 and26.4.1. Only26.2 builds successfully; experimental newer-target projects are complete-source compile attempts, never a fallback.
 - First substantive six-feature cross-client behavior/settings integration batch, then focused combined tests. Uploaded existing modules are not counted as newly merged features.
-- Runtime verification of the new session-only credential policy and isolated writable paths, plus remaining browser/addon/outbound/native ACL review. Old plaintext files are not automatically migrated/revoked. Do not enter real credentials into an unaccepted build.
+- Runtime verification of persistent account/proxy credentials and isolated writable paths, plus remaining browser/addon/outbound/native ACL review. Old plaintext files are not automatically migrated/revoked. Do not enter real credentials into an unaccepted build.
 - Remaining secure launcher UI bindings, real account/OS-keyring/native-window/game/package acceptance, trusted signing and Smart App Control validation without bypasses.
 
 `SOURCE-IMPORT.json` records the import-time acceptance snapshot, not the later build results above. It does not grant release authorization. No new release is authorized or published; publication/signing remain locked.
@@ -36,4 +38,18 @@ Native migration failures before `a210bc5` were genuine failures, not success: s
 - `0b68f87`, [52863270897](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52863270897): full26.2 build/security/serialization/Atlas and17source/GUI-preservation/wiring checks passed again.
 - `0b68f87`, [52863270738](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52863270738): explicit RenderPearl type migrations applied to complete copies of all634Java source files; actual compiler errors reduced to394/576. Both newer targets still fail compilation. No GUI/module exclusion, no foreign-target browser JAR, no supported-version claim.
 
-The active security policy is described in `unknown-nova/NOVA-SECURITY.md`: no persisted online tokens or authenticated-proxy credentials, isolated Nova writable state, guarded metadata IO, bounded exact-destination authentication, opt-in browser/addons, and lyrics-off defaults. Old plaintext user files are not read/deleted/revoked automatically. Real account/proxy/browser/native ACL and game/mixin/runtime checks remain outstanding. None of this is a newly combined six-feature donor batch or release authorization.
+The earlier 53/10 checks above encode the superseded session-only policy. The active policy in `unknown-nova/NOVA-SECURITY.md` persists online tokens and authenticated proxies in sensitive unencrypted JSON, retaining isolated state, guarded IO and bounded exact-destination authentication. Browser/addons no longer need opt-in JVM flags; lyrics remains off. Old plaintext user files are not read/deleted/revoked automatically. Real account/proxy/browser/native ACL and game/mixin/runtime checks remain outstanding. None of this is a newly combined six-feature donor batch or release authorization.
+
+
+## Persistent credentials / mod rebranding / incremental SDL work
+
+Implementation `bb938df`: donor inspection first, restored persistent local credentials, known-format reads, visible save failures, corrupt/unknown-file preservation, Nova mod text/logo/icons/default purple accent, two additional RenderPearl type moves, and a real SDL window-icon override. Source generation still retains all 634 production Java files. This is not the first six-feature gameplay integration batch.
+
+- Implementation-local checks on `bb938df`: **17 migration/provenance/layout/wiring tests PASS**, **15 CI-policy tests PASS**, **55 JDK security cases PASS**, `git diff --check` PASS. These use disposable synthetic files, not real credentials.
+- Hosted `bb938df`: **full 26.2 build, 55 JDK security cases, 31 persistent JSON/codec cases, 34 actual account/proxy adapter persistence cases and Atlas CPU checks PASS**. Adapter fixtures exercise known format reloads, session/refresh-token persistence, authenticated proxy restart/enabled/removal, corrupt/unknown-file preservation and visible write failure, using temporary synthetic data only.
+- Baseline [52867562453](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52867562453): **SUCCESS** (source and actual baseline jobs ran). Newer-target run [52867562481](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52867562481): **FAILURE**, with **361 errors for 26.3 / 543 for 26.4.1**, down from 394/576. Both remain unaccepted. The SDL window-icon source no longer contributes GLFW/missing-type errors; the wider renderer/input/mixin port is unfinished.
+- Launcher source is unchanged by this implementation. Prior three-OS evidence remains pinned to its recorded revision; it is not a fresh test of this mod change.
+
+Detailed donor paths and implementation boundaries: [PERSISTENCE-REBRAND.md](PERSISTENCE-REBRAND.md). Historical backups, uploaded archives, third-party license texts and old donor/provenance records are not rewritten as current acceptance. No new release.
+
+Follow-up local checks: **19 migration/provenance/branding/build-tool tests PASS**, **15 CI-policy tests PASS**, and `git diff --check` PASS. They also cover exact Nova logo bytes, PNG icon sizes, preserved authorship/mod compatibility ID, archive-name propagation and Windows staging of the source-built MCEF inputs. Windows PowerShell staging and the static packaging verifier have not been executed against a fresh Windows package in this turn; source assertions are not native runtime acceptance.

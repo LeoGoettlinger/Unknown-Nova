@@ -16,7 +16,7 @@ def main():
     args = parser.parse_args()
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.observed_date)
     version = re.search(r"version = '([^']+)'", (ROOT / "Spectre-26.2/build.gradle").read_text())[1]
-    artifacts = [ROOT / f"dist/spectre-{version}.jar", ROOT / f"dist/spectre-{version}-sources.jar"]
+    artifacts = [ROOT / f"dist/unknown-nova-{version}.jar", ROOT / f"dist/unknown-nova-{version}-sources.jar"]
     checks = []
 
     with zipfile.ZipFile(artifacts[0]) as jar:
@@ -67,7 +67,7 @@ def main():
     digests = []
     for artifact in artifacts:
         digests.append(f"{hashlib.sha256(artifact.read_bytes()).hexdigest()}  {artifact.name}")
-    report = [f"Spectre {version} release packaging verification", f"Observed: {args.observed_date}", "", *checks, "", "SHA-256", *digests, "",
+    report = [f"Unknown Nova {version} static packaging verification (not release authorization)", f"Observed: {args.observed_date}", "", *checks, "", "SHA-256", *digests, "",
               "Scope: automated static packaging and metadata checks only.",
               "No authenticated runtime traffic capture or third-party/native-code audit.",
               "These checks are not proof that software is malware-free.",

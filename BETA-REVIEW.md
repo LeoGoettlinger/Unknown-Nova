@@ -1,3 +1,5 @@
+> **Current development · 2026-12-05:** [Persistent credentials, Nova mod branding and exact-target port status](migration/PERSISTENCE-REBRAND.md). Spectre GUI layout is retained; 26.3/26.4.1 remain unaccepted. Historical beta/upstream evidence below is not a new release.
+
 # Beta preparation review — 0.2.0-beta.1
 
 This is a bounded bug/release-readiness review, **not a guarantee of no bugs**.

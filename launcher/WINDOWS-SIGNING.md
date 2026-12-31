@@ -1,3 +1,5 @@
+> **Current development · 2026-12-05:** [Persistent credentials, Nova mod branding and exact-target port status](../migration/PERSISTENCE-REBRAND.md). Spectre GUI layout is retained; 26.3/26.4.1 remain unaccepted. Historical beta/upstream evidence below is not a new release.
+
 > **Spectre-Migration:** Der Workflow bricht vor dem Zugriff auf Signierzugangsdaten ausdrücklich ab, bis die neue Basis und alle Zielversionen abgenommen sind. Kein neues signiertes Paket.
 
 # Windows Smart App Control und signierte Pakete

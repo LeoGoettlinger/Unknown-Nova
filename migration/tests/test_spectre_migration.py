@@ -86,6 +86,35 @@ class SpectreMigrationContracts(unittest.TestCase):
                 count += 1
         self.assertGreater(count, 70)
 
+    def test_mod_brand_assets_reuse_existing_logo_and_keep_upstream_authorship(self):
+        import struct
+        base=ROOT/'unknown-nova/Spectre-26.2'
+        assets=base/'src/main/resources/assets/unknownnova'
+        self.assertEqual((assets/'logo.png').read_bytes(),(ROOT/'launcher/ui/public/nova.png').read_bytes())
+        for size in [16,32,48,64,128,256]:
+            image=(assets/'icons'/f'icon_{size}.png').read_bytes()
+            self.assertEqual(image[:8],b'\x89PNG\r\n\x1a\n')
+            self.assertEqual(struct.unpack('>II',image[16:24]),(size,size))
+        metadata=json.loads((base/'src/main/resources/fabric.mod.json').read_text())
+        self.assertEqual(metadata['name'],'Unknown Nova')
+        self.assertEqual(metadata['id'],'spectre')
+        self.assertEqual(metadata['authors'],['cody-raves'])
+        self.assertEqual(metadata['license'],'GPL-3.0-only')
+        self.assertEqual(metadata['icon'],'assets/unknownnova/icons/icon_128.png')
+        theme=(base/'src/main/java/net/spectre/client/config/ThemeStore.java').read_text()
+        self.assertIn('new ColorSetting("Accent", 0xFFA478F2)',theme)
+
+    def test_nova_archive_name_reaches_staging_and_static_packaging_checks(self):
+        base=ROOT/'unknown-nova'
+        self.assertIn("archivesName = 'unknown-nova'",(base/'Spectre-26.2/build.gradle').read_text())
+        staging=(base/'build.ps1').read_text()
+        self.assertIn("-Filter 'unknown-nova-*.jar'",staging)
+        self.assertIn("'MCEF-26.2\\build.gradle'",staging)
+        self.assertIn("'ports\\mcef-candidate.gradle'",staging)
+        self.assertIn('Unsafe MCEF staging path.',staging)
+        self.assertIn('MCEF source staging failed:',staging)
+        self.assertIn('dist/unknown-nova-',(base/'tools/verify-release.py').read_text())
+
     def test_target_selector_never_relabels_or_silently_falls_back(self):
         spec = importlib.util.spec_from_file_location('nova_build_target', ROOT / 'unknown-nova/tools/build-target.py')
         module = importlib.util.module_from_spec(spec)

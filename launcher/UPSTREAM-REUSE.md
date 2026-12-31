@@ -1,3 +1,5 @@
+> **Current development · 2026-12-05:** [Persistent credentials, Nova mod branding and exact-target port status](../migration/PERSISTENCE-REBRAND.md). Spectre GUI layout is retained; 26.3/26.4.1 remain unaccepted. Historical beta/upstream evidence below is not a new release.
+
 # Launcher upstream reuse
 
 The current source baseline is the newly uploaded **LiquidLauncher0.8.0**, not the previous0.7.1 adaptation. Its full UI source/resources were copied into `launcher/ui/`, then branding, service calls and documented safety/runtime corrections applied. Original component styles/layout remain verified against the archive.

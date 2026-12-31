@@ -1,3 +1,5 @@
+> **Current development · 2026-12-05:** [Persistent credentials, Nova mod branding and exact-target port status](../migration/PERSISTENCE-REBRAND.md). Spectre GUI layout is retained; 26.3/26.4.1 remain unaccepted. Historical beta/upstream evidence below is not a new release.
+
 # Historical Nova feature provenance
 
 The feature records in this directory describe the **pre-Spectre implementation** at their recorded revisions. That implementation is now backed up at `../backups/pre-spectre-9ecfb14/unknown-nova/`.

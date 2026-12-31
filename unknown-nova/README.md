@@ -1,86 +1,40 @@
-# Spectre
+> **Current development · 2026-12-05:** [Persistent credentials, Nova mod branding and exact-target port status](../migration/PERSISTENCE-REBRAND.md). Spectre GUI layout is retained; 26.3/26.4.1 remain unaccepted. Historical beta/upstream evidence below is not a new release.
 
-A fully open-source Fabric client for **Minecraft 26.2**, with a custom interface, 114 built-in modules, schematic previews and building, world inspection, media playback, and theme-matched skies.
+# Unknown Nova — Spectre foundation
 
-**Created by Cody (cody-raves).**
+Nova uses the complete uploaded Spectre 0.9.1 implementation, preserving its **GUI structure and existing modules**. Visible branding, window/mod icons, the shared logo and default purple accent identify Nova; compatibility class/mod IDs remain `spectre`/`net.spectre` where required. This is an unaccepted migration build, **not a new release**.
 
-**[Download the JAR](https://github.com/cody-raves/Spectre/releases/latest)** · **[Documentation & module guide](https://cody-raves.github.io/Spectre/)** · **[Report an issue](https://github.com/cody-raves/Spectre/issues)**
+Original Spectre was created by **Cody / cody-raves**. GPL-3.0-only and inherited third-party notices remain. The untouched original README is available in the recorded `Spectre-main.zip`; old Nova is preserved in `../backups/pre-spectre-9ecfb14/`.
 
-## Behavior and security
+## Current behavior and limits
 
-Read the [behavior report](SECURITY-REPORT.md) for the account-switcher token flow, feature connections, local storage, known weaknesses, and verification limits. Version 0.9.1 removes the Discord invite, Presence integration, and webhook notification features.
+- Existing Spectre ClickGUI, menus, HUD editing, profiles, building/world tools and media features remain the foundation. Imported modules are not counted as newly integrated donor features.
+- Account tokens and authenticated proxies are **saved persistently** in `config/unknown-nova/{accounts,proxies}.json`. These are sensitive **unencrypted** files. Do not share them. Microsoft refresh-token handling is retained; pasted session access tokens can expire.
+- Unsupported/corrupt credential files are preserved read-only, not silently emptied. Save failures appear in the original status surfaces. No automatic import from old Spectre directories.
+- Browser/addons need no extra opt-in JVM flags; explicit disable switches remain. Lyrics Online defaults off. See [current storage/security boundaries](NOVA-SECURITY.md).
+- The launcher uses the uploaded LiquidLauncher 0.8 UI with Nova integration; it is not the former custom Nova shell.
 
-## Install
+## Minecraft targets
 
-1. Install **Java 25**, **Minecraft 26.2**, and **Fabric Loader 0.19.3 or later**.
-2. Add **Fabric API 0.155.2+26.2 or later compatible with 26.2** to the instance's `mods` folder.
-3. Download `spectre-0.9.1+mc26.2.jar` from Releases and put it in the same folder. The `-sources.jar` is for developers and is not the installable mod.
-4. Launch Minecraft and press **Right Shift** to open Spectre. Left-click a module to toggle it or open its tool; right-click for settings.
+| Target | Fabric API / Loader | Status |
+|---|---|---|
+| 26.2 | 0.155.2+26.2 / 0.19.3 | Current persistent-storage/rebrand implementation compiles (bb938df/run52867562453). Game/GUI acceptance pending. |
+| 26.3 | 0.170.0+26.3 / 0.20.1 | Experimental full-source port; not a supported build. |
+| 26.4.1 | 0.170.1+26.4.1 / 0.20.1 | Experimental full-source port; not a supported build. |
 
-## Highlights
+Java 25 is required. No foreign-target Fabric API or browser binary substitution. Details: [ports](ports/README.md), [validation](../migration/VALIDATION.md), [migration plan](NOVA-MIGRATION.md).
 
-- **Base Builder:** import `.schem` and `.litematic` files, position a textured ghost preview, inspect materials, and build in creative single-player with normal movement and placement interactions.
-- **Scaffolding access:** reuse access columns, climb with Jump, connect supported spans between owned towers, then descend and remove temporary scaffolding after a successful build.
-- **Redstone verification:** functional fixtures exercise pistons, sticky pistons, repeater delay, subtract comparators, hoppers, a furnace, a crafter, a dispenser, and a dropper.
-- **World inspection:** Hive Map, Region Map, block/entity overlays, storage outlines, and configurable activity clues from received world data.
-- **Media Player:** YouTube and SoundCloud inside Minecraft, with an optional desktop media HUD.
-- **Spectre Sky:** GUI-matched palettes, nebulae, auroras, stars, a spectral sun, and a ghost moon.
-- **Custom interface:** themed vanilla menus, configurable appearance, profiles, hotkeys, and HUD editing.
+## Build and synthetic checks
 
-The construction executor currently requires **creative single-player** and the relevant items in inventory. Survival resupply and restoration of block-entity contents are not implemented. Importing a schematic does not guarantee every machine or block recipe is supported. See the guide for current limits and tested behavior.
-
-## Build from source
-
-Use a **Java 25 JDK**. On Windows:
-
-```powershell
-.\build.ps1 -JavaHome "C:\path\to\jdk-25"
-```
-
-The script downloads Gradle 9.5.1 with SHA-256 verification, stages the active project outside synced folders, and writes the mod and sources JARs into `dist/`. It does not bundle Minecraft itself.
-
-With Java 25 and Gradle 9.5.1 installed, the standard build is:
+From the repository root, with Java 25 JDK, Gradle 9.5.1 and access to the required Maven/Fabric/Mojang repositories:
 
 ```sh
-gradle :Spectre-26.2:build
+python3 -m unittest discover -s migration/tests -v
+python3 unknown-nova/tools/build-target.py --target 26.2
+cd unknown-nova
+gradle :Spectre-26.2:securityChecks :Spectre-26.2:credentialMetadataChecks :Spectre-26.2:credentialPersistenceChecks :Spectre-26.2:atlasChecks
 ```
 
-The complete active source, assets, test fixtures, and build configuration are in this repository. GitHub's source archives for each release include the build scripts.
+Newer candidates require Gradle 9.9.0 / Loom 1.20.2 and explicit `--experimental`; they do not fall back to 26.2 or authorize distribution. The normal target selector rejects them.
 
-## Validate
-
-These opt-in checks launch disposable creative worlds. Their test initializer is excluded from the normal JAR.
-
-```powershell
-.\build.ps1 -BuilderScaffoldTest -JavaHome "C:\path\to\jdk-25"
-.\build.ps1 -BuilderRedstoneDemo -JavaHome "C:\path\to\jdk-25"
-.\build.ps1 -VanillaUiTest -JavaHome "C:\path\to\jdk-25"
-```
-
-The release's redstone demo is a continuous **1× first-person recording**. Results from the verified build are in `validation/scaffold-smoke-pass.txt` and `validation/builder-redstone/builder-demo-pass.txt`. Detailed local usage notes are in [README.txt](README.txt).
-
-The GitHub Pages site is static HTML/CSS/JavaScript in `docs/`. Regenerate its module catalog after changing module metadata or settings:
-
-```sh
-python tools/generate-docs.py
-```
-
-## Open source
-
-Spectre was created by Cody and builds on existing open-source work. The source is public so others can inspect, modify, and build on it.
-
-**GPL-3.0-only.** Applicable license notices are included with the source. GoNuts-derived portions retain their MIT notice, and dependencies retain their respective licenses.
-
-## Verify, don’t just trust
-
-A JAR is a ZIP-based archive: anyone can open it and inspect its resources, metadata, dependencies, and compiled classes. Java bytecode can often be decompiled. Obfuscation makes that code harder to understand, not secret; decompilation does not recover the exact original source or comments.
-
-Do not rely only on the maintainer’s claims. Read the source and dependencies, seek independent review, or build the release tag yourself. Open source enables inspection; it is not an automatic safety guarantee.
-
-Release assets include `SHA256SUMS.txt`. Check your download in PowerShell:
-
-```powershell
-Get-FileHash -Algorithm SHA256 .\spectre-0.9.1+mc26.2.jar
-```
-
-Compare it with the published value. To list the archive contents with a JDK, run `jar tf spectre-0.9.1+mc26.2.jar`, or open it with an archive tool. A checksum verifies that the download matches the published artifact, not that the code is safe. Byte-for-byte reproducible builds have not been established; your local rebuild is not promised to have an identical hash.
+The inherited opt-in smoke tests launch disposable creative worlds and are not part of the installable mod. Uploaded `validation/` records and `SECURITY-REPORT.md` describe upstream evidence, not fresh Nova game/native/account acceptance. No newly combined six-feature batch or new signed/public release is claimed.

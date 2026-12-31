@@ -1,3 +1,5 @@
+> **Current development · 2026-12-05:** [Persistent credentials, Nova mod branding and exact-target port status](migration/PERSISTENCE-REBRAND.md). Spectre GUI layout is retained; 26.3/26.4.1 remain unaccepted. Historical beta/upstream evidence below is not a new release.
+
 # Unknown Nova — current migration plan
 
 ## User-approved foundation and UI decisions
@@ -10,13 +12,16 @@
 6. Prefer a batch of six substantive combined features before joint tests. First establish a fresh foundation baseline; an imported module count is not six newly combined features.
 7. Test affected and transitive paths. Old/skipped tests are not current acceptance. No new release authorization.
 
+8. Preserve convenience: persist accounts/tokens and authenticated proxies after inspecting donor implementations. Rebrand the mod without replacing its GUI; improve exact-target ports and keep active Markdown current.
+
 ## Completed source changes in this phase
 
 - Verified full old mod backup: `backups/pre-spectre-9ecfb14/unknown-nova/`.
-- Actual Spectre source installed at `unknown-nova/`; GUI/imgui layout preserved; only documented writable-path references and privacy status messages are adapted.
+- Actual Spectre source installed at `unknown-nova/`; GUI/imgui layout preserved; only documented writable-path/status references, brand string literals, resources and default accent are adapted.
 - New LiquidLauncher0.8 UI restored, including donor CSS/layout. Closed Nova service adapter, original components, no older embedded shell.
 - Updated native upstream code imported/merged while retaining Nova integrity, keyring, offline and instance boundaries. Native compilation/workspace tests passed on Windows/macOS/Linux (a210bc5/run52857869659); account/game/package acceptance remains pending.
 - Source/backup/style provenance checks, real client-compiled new-App test and new bridge regressions added. Prior old-UI safety tests preserved in the backup, not claimed against the new UI.
+- Persistent credential format 3, visible write failures/read-only preservation, Nova mod branding, and an SDL-native window-icon override for newer targets implemented; see `migration/PERSISTENCE-REBRAND.md`.
 - Publication and signing blocked during unaccepted migration.
 
 ## Next acceptance gates (not completed)
@@ -25,7 +30,7 @@
 - Complete experimental Spectre source/render/SDL/mixin ports and runtime tests for26.3 and26.4.1. Exact-target compile projects and pinned source-built browser dependencies are now present; no version-string-only fallback.
 - Finish secure mod-management and remaining supported launcher settings in original donor surfaces; current unsupported bridge actions fail explicitly.
 - Real-account/OS-keyring/native-window/game/package acceptance. Native three-OS compilation/unit checks are passed, not a substitute for those runtime checks.
-- Verify the new session-only ingame account/authenticated-proxy persistence policy and isolated writable paths. Browser/addon initialization is opt-in; lyrics default off. Complete native/browser/runtime/Windows ACL review before distribution.
+- Verify persistent ingame accounts/tokens/authenticated proxies through real restart/refresh/connection flows. Persistent sensitive local JSON is restored per user correction; no session-only fallback or extra browser/addon opt-in JVM requirement. Lyrics remains off. Complete browser/native/Windows ACL review.
 - Compare overlapping Spectre/donor behavior, implement the first coherent six-feature merge batch, then its focused tests.
 
 See `unknown-nova/NOVA-MIGRATION.md`, `migration/SOURCE-IMPORT.json` and `launcher/LIQUIDLAUNCHER-FORK.md`. The previous plan is retained at `migration/history/Plan.md`.

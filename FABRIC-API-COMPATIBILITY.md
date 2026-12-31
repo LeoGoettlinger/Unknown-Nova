@@ -1,12 +1,14 @@
+> **Current development · 2026-12-05:** [Persistent credentials, Nova mod branding and exact-target port status](migration/PERSISTENCE-REBRAND.md). Spectre GUI layout is retained; 26.3/26.4.1 remain unaccepted. Historical beta/upstream evidence below is not a new release.
+
 # Exact-target compatibility on the Spectre foundation
 
 Requested targets remain **26.2,26.3,26.4.1**. They are not interchangeable Minecraft/API/browser JARs.
 
 | Target | Fabric API / Loader | Actual state |
 |---|---|---|
-|26.2|0.155.2+26.2 /0.19.3|Real Spectre build, source-built hardened26.2 MCEF, security CPU/serialization checks and Atlas CPU checks passed on0b68f87/run52863270897. No actual game/GUI/account runtime acceptance.|
-|26.3|0.170.0+26.3 /0.20.1|Explicit experimental source compile, not yet buildable. First RenderPearl type moves reduce reported compiler errors652→394. SDL/backend/method/mixin work remains.|
-|26.4.1|0.170.1+26.4.1 /0.20.1|Explicit experimental source compile, not yet buildable. First RenderPearl type moves reduce reported compiler errors773→576. Additional rendering API changes remain.|
+|26.2|0.155.2+26.2 /0.19.3|Real Spectre build, source-built hardened26.2 MCEF, security CPU/serialization checks and Atlas CPU checks passed onbb938df/run52867562453. No actual game/GUI/account runtime acceptance.|
+|26.3|0.170.0+26.3 /0.20.1|Explicit experimental source compile, not yet buildable. Measured compiler errors652→394→361 on bb938df/run52867562481. SDL/backend/method/mixin work remains.|
+|26.4.1|0.170.1+26.4.1 /0.20.1|Explicit experimental source compile, not yet buildable. Measured compiler errors773→576→543 on bb938df/run52867562481. Additional rendering API changes remain.|
 
 All use Java25. Newer compile attempts are real builds of the full shared Spectre source, not relabeled26.2 binaries or module-excluded variants. They rebuild the pinned MCEF sources against the exact game/API target;26.4 MCEF source is recompiled for26.4.1, not shipped as a foreign-target prebuilt JAR. Generated mod metadata uses exact Minecraft predicates.
 

@@ -37,6 +37,8 @@
     "26.4.1"
   ],
   "spectre_modified_upstream_files": [
+    "README.md",
+    "SECURITY-REPORT.md",
     "Spectre-26.2/build.gradle",
     "Spectre-26.2/src/main/java/com/example/client/mixin/MixinMinecraft.java",
     "Spectre-26.2/src/main/java/net/spectre/client/ClientBrand.java",
@@ -121,7 +123,9 @@
     "Spectre-26.2/src/main/java/net/spectre/client/util/seedscan/AdvancedScanner.java",
     "Spectre-26.2/src/main/java/net/spectre/client/util/spotify/LyricsService.java",
     "Spectre-26.2/src/main/resources/fabric.mod.json",
-    "settings.gradle"
+    "build.ps1",
+    "settings.gradle",
+    "tools/verify-release.py"
   ],
   "acceptance": {
     "source_import_only": true,
@@ -131,6 +135,8 @@
     "release_authorized": false
   },
   "spectre_adapted_sha256": {
+    "README.md": "836c2515e0b1fdef3ce5c347f4d0e61d301529c183355ef2c9b1d765f9b76789",
+    "SECURITY-REPORT.md": "90c6f232cd12f805be1b901ac851c7143b2c3f007e046a33f8d7800be8206ef5",
     "Spectre-26.2/build.gradle": "7550d79acd12b1b4e10daf4223c11b7f3e953679f42853b015075f7d187e51c0",
     "Spectre-26.2/src/main/java/com/example/client/mixin/MixinMinecraft.java": "77b49627b248752de32e9ba4cfd176a4e61b68b4fec0db47f994dfc172f8598f",
     "Spectre-26.2/src/main/java/net/spectre/client/ClientBrand.java": "8cc5269a2a6171acdf6c443d55dc4a715c0780a4733a7cb3615016c10bea039f",
@@ -215,7 +221,9 @@
     "Spectre-26.2/src/main/java/net/spectre/client/util/seedscan/AdvancedScanner.java": "d1243eb4ba3a33b4c8afda5b9c52b5a08ff4ad39bc8d8fc0ffbe94cc1f0fc76d",
     "Spectre-26.2/src/main/java/net/spectre/client/util/spotify/LyricsService.java": "16cc40a15f7bb9755ff378820e1737062fc82f6ed4e0c11a4ee499b1199f5bf6",
     "Spectre-26.2/src/main/resources/fabric.mod.json": "52ce10f812e047fa2493765863c7dfbf749862b7f46d1e3ed486544be8087fe0",
-    "settings.gradle": "c03837148374bfbec7c7fd499c706ea5f59a1c4e9cbb27eb4eff85e7d2dfc6d2"
+    "build.ps1": "f7e03730500e801e94dfdd109f19e740df9392162b179c489cc0080a468a2ba1",
+    "settings.gradle": "c03837148374bfbec7c7fd499c706ea5f59a1c4e9cbb27eb4eff85e7d2dfc6d2",
+    "tools/verify-release.py": "5c700add26ff2f516d3a356324225be86795113ba1b872b62001349f171b62b2"
   },
   "modification_scope": "Branding; no-secret persistence; writable-root isolation; opt-in browser/addons and lyrics-off; bounded exact-endpoint auth; source-built hardened target-specific browser dependency; security CPU checks. Spectre module ownership and GUI layout retained."
 }

@@ -1,6 +1,8 @@
+> **Current development · 2026-12-05:** [Persistent credentials, Nova mod branding and exact-target port status](../../migration/PERSISTENCE-REBRAND.md). Spectre GUI layout is retained; 26.3/26.4.1 remain unaccepted. Historical beta/upstream evidence below is not a new release.
+
 # Experimental source ports — NOT supported builds yet
 
-The entire active Spectre implementation remains the shared source at `../Spectre-26.2/src/main`. No modules or rendering code are silently omitted to manufacture a passing newer-target build. Each candidate compiles that actual source against its **own** Minecraft/Fabric API/Loader inputs. There is no fallback to a26.2 binary.
+The entire active Spectre implementation remains the shared source at `../Spectre-26.2/src/main`. No modules or rendering code are silently omitted to manufacture a passing newer-target build. Each candidate compiles that full source, plus explicit target-specific replacements for existing classes, against its **own** Minecraft/Fabric API/Loader inputs. There is no fallback to a26.2 binary.
 
 | Target | Minecraft | Fabric API | Loader | Current state |
 |---|---|---|---|---|
@@ -20,10 +22,19 @@ Without `--experimental`, the target helper still rejects these targets as unsup
 
 `vendor/SOURCE.json` pins original revisions, original source digests, adapted digests and licenses for MCEF Modern26.2/26.3/26.4 source.26.4 source is **recompiled against26.4.1**, not included as a26.4 binary. Each browser subproject has exact-target Minecraft/API dependencies and generated exact Minecraft metadata, including the26.2 browser subproject used by the baseline. Copyright/license files remain in source and nested JARs; sources JAR tasks are retained.
 
-Local adaptations isolate writable state, require explicit browser opt-in before library initialization and remove unsafe web-security argument overrides. See `../NOVA-SECURITY.md`. This does not certify the embedded native Chromium runtime.
+Local adaptations isolate writable state, honor an explicit browser-disable switch without requiring an extra opt-in JVM flag and remove unsafe web-security argument overrides. See `../NOVA-SECURITY.md`. This does not certify the embedded native Chromium runtime.
 
 Known upstream API changes include SDL input and `com.mojang.renderpearl` rendering. Shared source must actually be adapted and mixins/runtime validated before any target state changes to supported. A metadata rewrite alone does not count as support.
 
 The first real compile attempts on009285d reported652 compiler errors for26.3 and773 for26.4.1. The next step applies an explicit namespace migration map for moved RenderPearl buffer/texture/command types to a generated complete copy of all634Java sources. Original26.2 source and GUI draw code are not rewritten or excluded. SDL/input and changed GPU method contracts still require real adaptations.
 
-Latest0b68f87/[52863270738](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52863270738): real full-source compilation still fails, now394errors for26.3 and576for26.4.1 after the RenderPearl type migrations. Both exact-target browser source subprojects compile. The resolved native stacks are LWJGL3.4.3 (26.3) and3.4.3-mojang (26.4.1); neither includes GLFW/TinyFD by default. Do not add GLFW and feed it an SDL window handle to fake compatibility. Next work must adapt the actual input/window/ImGui backend, GPU-native texture access and remaining changed Minecraft method contracts while retaining GUI drawing/layout.
+Previous measured baseline 0b68f87/[52863270738](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52863270738): real full-source compilation still fails, now394errors for26.3 and576for26.4.1 after the RenderPearl type migrations. Both exact-target browser source subprojects compile. The resolved native stacks are LWJGL3.4.3 (26.3) and3.4.3-mojang (26.4.1); neither includes GLFW/TinyFD by default. Do not add GLFW and feed it an SDL window handle to fake compatibility. Next work must adapt the actual input/window/ImGui backend, GPU-native texture access and remaining changed Minecraft method contracts while retaining GUI drawing/layout.
+
+
+## Current incremental SDL/API changes
+
+`bb938df` adds evidenced `PrimitiveTopology` / `UniformType` RenderPearl moves and an SDL-native `WindowIcon` override. `shared/src/main/java` replaces only existing source paths during generation; all 634 production Java sources are still emitted. Gradle tracks those overrides as build inputs. Baseline 26.2 keeps its own GLFW implementation. SDL surface and pixel-memory lifetimes are managed explicitly; no GLFW dependency is added to consume SDL handles.
+
+This is **not** a complete ImGui/input/GPU texture/mixin port. The previous 394/576 errors belong to the preceding revision; current compiler results must be recorded separately in `../../migration/VALIDATION.md`, not assumed to have decreased. No version is promoted to supported by these changes.
+
+Fresh `bb938df` / [52867562481](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52867562481): both full-source candidates still **FAIL**, now **361 / 543 compiler errors** for 26.3 / 26.4.1. The per-file compiler summaries report no errors for the new SDL `WindowIcon`. This is diagnostic source/API evidence, not whole-client/native-window runtime acceptance. Baseline 26.2 passed separately in [52867562453](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52867562453).

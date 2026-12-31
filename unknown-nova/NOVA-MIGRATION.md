@@ -1,9 +1,11 @@
+> **Current development · 2026-12-05:** [Persistent credentials, Nova mod branding and exact-target port status](../migration/PERSISTENCE-REBRAND.md). Spectre GUI layout is retained; 26.3/26.4.1 remain unaccepted. Historical beta/upstream evidence below is not a new release.
+
 # Nova → Spectre foundation migration
 
 ## Authoritative decisions
 
 - Active mod foundation is the actual uploaded **Spectre 0.9.1**, not the former Nova core/fabric project.
-- **Keep Spectre's GUI/UI.** No new native Nova ClickGUI. GUI layout/drawing remains upstream; tests allow only documented writable-root and privacy-status adaptations.
+- **Keep Spectre's GUI/UI.** No new native Nova ClickGUI. GUI layout/drawing remains upstream; tests allow only documented writable-root/status and brand literal/resource/color adaptations.
 - Requested targets: **Minecraft 26.2, 26.3 and 26.4.1**. These are requirements, not three accepted builds.
 - Port only where necessary to make behavior correct for those targets; do not mechanically port entire donor clients first.
 - Launcher layout/components are from the new **LiquidLauncher 0.8.0** archive. Nova supplies branding and client services, not a replacement home/sidebar/news design.
@@ -22,8 +24,8 @@ Spectre's inherited validation files describe upstream evidence only. They are *
 | Target | Uploaded foundation | Current Nova evidence / remaining work |
 |---|---|---|
 | 26.2 | Native Spectre target: Java25, Loader0.19.3, API0.155.2+26.2 | Build and Atlas CPU contracts passed on99577ee/run52854397368. Native GUI/game acceptance remains pending. |
-| 26.3 | No source variant in upload | Experimental exact-target compile and first RenderPearl type port implemented;394 compiler errors remain on0b68f87. Full source preserved, no accepted build/runtime. |
-| 26.4.1 | No source variant in upload | Experimental exact-target compile and first RenderPearl type port implemented;576 compiler errors remain on0b68f87. Full source preserved, no accepted build/runtime. |
+| 26.3 | No source variant in upload | Experimental exact-target compile and first RenderPearl type port implemented;361 compiler errors remain onbb938df/run52867562481. Full source preserved, no accepted build/runtime. |
+| 26.4.1 | No source variant in upload | Experimental exact-target compile and first RenderPearl type port implemented;543 compiler errors remain onbb938df/run52867562481. Full source preserved, no accepted build/runtime. |
 
 The uploaded build used a prebuilt26.2 MCEF dependency. Nova now builds pinned, licensed, hardened MCEF source separately for each exact Minecraft target; see `ports/vendor/SOURCE.json`. No foreign-target browser JAR substitution. The target helper rejects newer targets unless the caller explicitly requests an unaccepted experimental compile.
 
@@ -35,12 +37,14 @@ Before a first six-feature implementation batch, establish a fresh compile/runti
 
 ## Security / release blockers
 
-The uploaded `SECURITY-REPORT.md` is historical. The active [Nova security batch](NOVA-SECURITY.md) removes token/password persistence: online accounts and authenticated proxies are session-only; offline/proxy metadata uses bounded no-link atomic IO. Authentication destinations/bodies/error output are restricted. Browser/addons require explicit opt-in; lyrics default off. This is not an independent audit or real-account acceptance. Launcher OS-keyring handling remains separate.
+The uploaded `SECURITY-REPORT.md` is historical. The current [storage policy](NOVA-SECURITY.md) **persists** Microsoft/session tokens and authenticated proxies in sensitive unencrypted local JSON, following inspected LiquidBounce/Meteor convenience. The rejected session-only policy is superseded. Bounded no-link atomic IO, auth destination/body restrictions and visible persistence failures remain. Browser/addons no longer need extra opt-in JVM flags; lyrics remains off. Launcher OS-keyring handling is separate and unchanged.
 
 Before distribution: assess ingame credential persistence, embedded browser/runtime downloads, addon loading, outbound feature connections, target ports, renderer compatibility, native account/launch/mod-management workflows and signing. Release workflows must remain blocked during migration. Never substitute previous Nova evidence for these checks.
 
-Nova writable configuration is now isolated in `config/unknown-nova`, with game data under `unknown-nova/`. Original Spectre asset/mod IDs remain for source compatibility. Existing Spectre files are neither imported nor erased. GUI layout/drawing remains Spectre's; only storage references and privacy status messages were adapted. Source compilation is not permission to migrate or load a user's saved credentials.
+Nova writable configuration is now isolated in `config/unknown-nova`, with game data under `unknown-nova/`. Original Spectre asset/mod IDs remain for source compatibility. Existing Spectre files are neither imported nor erased. GUI layout/drawing remains Spectre's; only storage/status references, brand literals/resources and the default accent were adapted. No automatic Spectre/foreign-client credential import occurs; Nova loads its own known file formats.
 
 Fresh hosted baseline: [52854397368](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52854397368), revision99577ee — actual Spectre26.2 build and Atlas CPU contracts passed. This is not a GUI/game/account or newer-target result.
 
 Security batch fresh evidence:0b68f87/[52863270897](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52863270897) passed full26.2 build,53 JVM security checks,10 production-codec serialization checks, Atlas CPU and17 provenance/wiring/GUI-preservation tests. Newer compile attempts [52863270738](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52863270738) failed honestly; neither newer target is accepted.
+
+Current persistence/rebrand build: `bb938df` / [52867562453](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52867562453) **SUCCESS**: full 26.2, 55 security, 31 JSON/codec and 34 production-adapter persistence fixtures plus Atlas CPU/source checks. The account/proxy fixtures are synthetic, not live provider/game/physical GUI acceptance. Newer full-source compile errors decreased to361/543, but both builds still fail. No supported-version promotion.

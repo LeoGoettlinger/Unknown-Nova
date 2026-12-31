@@ -42,7 +42,7 @@ if (!$JavaHome -or !(Test-Path -LiteralPath (Join-Path $JavaHome 'bin\javac.exe'
 $env:JAVA_HOME = $JavaHome
 & (Join-Path $JavaHome 'bin\java.exe') -version
 if ($LASTEXITCODE -ne 0) { throw 'Java could not start.' }
-$cache = Join-Path $env:LOCALAPPDATA 'Spectre'
+$cache = Join-Path $env:LOCALAPPDATA 'UnknownNova'
 New-Item -ItemType Directory -Force -Path $cache | Out-Null
 if (!$GradleHome) {
     $GradleHome = Join-Path $cache 'tools\gradle-9.5.1'
@@ -74,6 +74,17 @@ if (!$destination.StartsWith($stage + '\',[StringComparison]::OrdinalIgnoreCase)
 # /MIR deletes stale files only in the verified private staging src directory.
 & robocopy $source $destination /MIR /COPY:DT /DCOPY:T /NFL /NDL /NJH /NJS /NP
 if ($LASTEXITCODE -ge 8) { throw "Source staging failed: $LASTEXITCODE" }
+# The baseline now source-builds MCEF. Stage its exact-target inputs as well.
+$mcefModule = Join-Path $stage 'MCEF-26.2'
+$ports = Join-Path $stage 'ports'
+New-Item -ItemType Directory -Force -Path $mcefModule,$ports | Out-Null
+Copy-Item -LiteralPath (Join-Path $root 'MCEF-26.2\build.gradle') -Destination $mcefModule -Force
+Copy-Item -LiteralPath (Join-Path $root 'ports\mcef-candidate.gradle') -Destination $ports -Force
+$mcefSource = Join-Path $root 'ports\vendor\mcef-26.2'
+$mcefDestination = [IO.Path]::GetFullPath((Join-Path $ports 'vendor\mcef-26.2'))
+if (!$mcefDestination.StartsWith($stage + '\',[StringComparison]::OrdinalIgnoreCase) -or !(Test-Path -LiteralPath $mcefSource)) { throw 'Unsafe MCEF staging path.' }
+& robocopy $mcefSource $mcefDestination /MIR /COPY:DT /DCOPY:T /NFL /NDL /NJH /NJS /NP
+if ($LASTEXITCODE -ge 8) { throw "MCEF source staging failed: $LASTEXITCODE" }
 $arguments = @('-p',$stage,'--daemon')
 if ($SmokeTest) {
     $passFile = Join-Path $module 'run\atlas-smoke-pass.txt'
@@ -198,6 +209,8 @@ if ($SmokeTest) {
 } else {
     $dist = Join-Path $root 'dist'
     New-Item -ItemType Directory -Force -Path $dist | Out-Null
-    Get-ChildItem -LiteralPath (Join-Path $module 'build\libs') -Filter 'spectre-*.jar' | Copy-Item -Destination $dist -Force
+    $artifacts = @(Get-ChildItem -LiteralPath (Join-Path $module 'build\libs') -Filter 'unknown-nova-*.jar' -File)
+    if ($artifacts.Count -lt 2) { throw 'Expected both Nova mod and sources JARs; no complete artifact set was staged.' }
+    $artifacts | Copy-Item -Destination $dist -Force
     Write-Host "26.2 artifacts: $dist"
 }
