@@ -11,6 +11,7 @@ use core::profiles::Selection;
 
 #[cfg(test)]
 mod local_files_tests;
+mod persistent_account;
 
 #[cfg(debug_assertions)]
 mod live_replacement_smoke;
@@ -665,9 +666,12 @@ fn nova_settings(value: Settings, state: State<NovaState>) -> Result<(), String>
 async fn nova_restore_account(state: State<'_, NovaState>) -> Result<Option<Summary>, String> {
     let _busy = Busy::enter(&state).map_err(error)?;
     let selection = core::profiles::read(&root().map_err(error)?).map_err(error)?;
-    *state.account.lock().unwrap() = None; state.remember.store(false, Ordering::SeqCst);
+    let required = matches!(&selection, Some(Selection::Microsoft));
     match selection {
-        Some(Selection::None) => return Ok(None),
+        Some(Selection::None) => {
+            *state.account.lock().unwrap() = None; state.remember.store(false, Ordering::SeqCst);
+            return Ok(None);
+        },
         Some(Selection::Offline { name }) => {
             let account = MinecraftAccount::auth_offline(name);
             let value = summary(&account);
@@ -683,11 +687,13 @@ async fn nova_restore_account(state: State<'_, NovaState>) -> Result<Option<Summ
         match keyring::Entry::new(credential_service()?, "minecraft")?.get_password() {
             Ok(value) => Ok(Some(value)), Err(keyring::Error::NoEntry) => Ok(None), Err(e) => Err(e.into()),
         }
-    }).await.map_err(|_| "Kontospeicher nicht erreichbar".to_owned())?.map_err(|_| "OS-Kontospeicher nicht verfügbar. Anmeldung funktioniert für diese Sitzung; nichts wird unverschlüsselt gespeichert.".to_owned())?;
+    }).await.map_err(|_| "Kontospeicher nicht erreichbar".to_owned())?.map_err(|_| "OS-Kontospeicher nicht verfügbar. Vorhandenes Konto und Auswahl bleiben unverändert; kein Sitzungs-Fallback.".to_owned())?;
     if let Some(value) = value {
         let account: MinecraftAccount = serde_json::from_str(&value).map_err(|_| "Gespeichertes Konto ungültig; bitte erneut anmelden".to_owned())?;
         let result = summary(&account); *state.account.lock().unwrap() = Some(account); state.remember.store(true, Ordering::SeqCst); return Ok(Some(result));
     }
+    if required { return Err("Das ausgewählte Microsoft-Konto fehlt im OS-Kontospeicher; vorhandene Daten unverändert. Bitte Speicher entsperren oder ausdrücklich neu anmelden.".into()); }
+    *state.account.lock().unwrap() = None; state.remember.store(false, Ordering::SeqCst);
     Ok(None)
 }
 #[tauri::command]
@@ -704,14 +710,32 @@ async fn nova_offline_profile(state: State<'_, NovaState>, name: String, remembe
     state.remember.store(false, Ordering::SeqCst);
     Ok(value)
 }
-async fn save_account(account: &MinecraftAccount) -> Result<()> {
+struct AccountVault(keyring::Entry);
+impl persistent_account::Vault for AccountVault {
+    fn read(&self) -> Result<Option<String>> {
+        match self.0.get_password() { Ok(value) => Ok(Some(value)), Err(keyring::Error::NoEntry) => Ok(None), Err(e) => Err(e.into()) }
+    }
+    fn write(&self, value: &str) -> Result<()> { self.0.set_password(value)?; Ok(()) }
+    fn remove(&self) -> Result<()> {
+        match self.0.delete_credential() { Ok(()) | Err(keyring::Error::NoEntry) => Ok(()), Err(e) => Err(e.into()) }
+    }
+}
+async fn persist_account(account: &MinecraftAccount, selection_root: Option<PathBuf>) -> Result<()> {
     let value = serde_json::to_string(account)?;
-    tokio::task::spawn_blocking(move || -> Result<()> { keyring::Entry::new(credential_service()?, "minecraft")?.set_password(&value)?; Ok(()) }).await??;
+    tokio::task::spawn_blocking(move || -> Result<()> {
+        let vault = AccountVault(keyring::Entry::new(credential_service()?, "minecraft")?);
+        persistent_account::commit(&vault, &value, || {
+            if let Some(path) = selection_root { core::profiles::select(&path, Selection::Microsoft)?; }
+            Ok(())
+        })
+    }).await.map_err(|_| anyhow::anyhow!("OS-Kontospeicher nicht erreichbar; kein neues Konto aktiviert"))??;
     Ok(())
 }
+async fn save_account(account: &MinecraftAccount) -> Result<()> { persist_account(account, None).await }
 #[tauri::command]
 async fn nova_login(window: Window, state: State<'_, NovaState>, remember: bool) -> Result<Summary, String> {
     require_network().map_err(error)?;
+    if !remember { return Err("Microsoft-Konten müssen im OS-Kontospeicher bleiben; Anmeldung nur für eine Sitzung wird nicht unterstützt.".into()); }
     let _busy = Busy::enter(&state).map_err(error)?;
     let (cancel, cancelled) = oneshot::channel(); *state.cancel_login.lock().unwrap() = Some(cancel);
     let login = MinecraftAccount::auth_msa_device_code(move |code| {
@@ -721,19 +745,11 @@ async fn nova_login(window: Window, state: State<'_, NovaState>, remember: bool)
     *state.cancel_login.lock().unwrap() = None;
     let account = result?;
     let path = root().map_err(error)?; let _lock = core::acquire(&path).map_err(error)?;
-    core::profiles::select(&path, Selection::None).map_err(error)?;
+    // Persist first; a vault/profile failure must preserve the previous live account and selection.
+    persist_account(&account, Some(path)).await.map_err(error)?;
     let result = summary(&account);
-    let saved = if remember { save_account(&account).await.is_ok() } else { true };
     *state.account.lock().unwrap() = Some(account);
-    state.remember.store(remember && saved, Ordering::SeqCst);
-    if !remember {
-        let cleared = tokio::task::spawn_blocking(|| -> Result<()> {
-            match keyring::Entry::new(credential_service()?, "minecraft")?.delete_credential() { Ok(()) | Err(keyring::Error::NoEntry) => Ok(()), Err(e) => Err(e.into()) }
-        }).await;
-        if !matches!(cleared, Ok(Ok(()))) { return Err("Angemeldet nur für diese Sitzung. Ein früherer Eintrag im OS-Kontospeicher konnte nicht gelöscht werden; bitte dort entfernen. Die automatische Wiederherstellung ist deaktiviert.".into()); }
-    }
-    if remember && saved { core::profiles::select(&path, Selection::Microsoft).map_err(error)?; }
-    if !saved { return Err("Angemeldet, aber OS-Kontospeicher konnte nicht schreiben. Das Konto gilt nur für diese Sitzung; ein früherer gespeicherter Eintrag kann noch vorhanden sein.".into()); }
+    state.remember.store(true, Ordering::SeqCst);
     Ok(result)
 }
 #[tauri::command]
@@ -810,7 +826,7 @@ impl Output {
         let line: String = value.chars().take(8192).collect();
         #[cfg(debug_assertions)]
         if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some()
-            && std::env::var("NOVA_NATIVE_SMOKE_PHASE").is_ok_and(|p| p.starts_with("game-")) {
+            && std::env::var("NOVA_NATIVE_SMOKE_PHASE").is_ok_and(|p| (p.starts_with("game-") || p.starts_with("distribution-"))) {
             // Headless CI has no person reading the WebView log; preserve the already
             // redacted output in the isolated test driver's captured stderr as well.
             eprintln!("[game] {line}");
@@ -846,14 +862,14 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
     let user_type = if matches!(&account, MinecraftAccount::OfflineAccount { .. }) { "legacy" } else { "msa" };
     let (name, uuid, access_token) = match account {
         MinecraftAccount::MsaAccount { state: auth_state, name, id } => {
+            ensure!(state.remember.load(Ordering::SeqCst), "Microsoft-Konto ist nicht dauerhaft gesichert; bitte OS-Kontospeicher entsperren und neu anmelden");
             if offline { (name, id.to_string(), "-".to_owned()) }
             else {
                 let manager = JavaAuthManager::from_json(HTTP_CLIENT.clone(), &auth_state).map_err(|_| anyhow::anyhow!("Kontositzung ungültig; bitte neu anmelden"))?;
                 let token = manager.minecraft_token().await.map_err(|_| anyhow::anyhow!("Minecraft-Sitzung konnte nicht erneuert werden; bitte neu anmelden"))?;
                 let updated = MinecraftAccount::MsaAccount { state: manager.to_json().await?, name: name.clone(), id };
-                if state.remember.load(Ordering::SeqCst) && save_account(&updated).await.is_err() {
-                    let _ = window.emit("nova-log", "Erneuerte Sitzung nur im Arbeitsspeicher: OS-Kontospeicher konnte nicht aktualisiert werden.");
-                }
+                // Never launch on a refreshed token that failed durable storage.
+                save_account(&updated).await.context("Erneuerte Sitzung konnte nicht dauerhaft gespeichert werden; Start abgebrochen, vorheriges Konto unverändert")?;
                 *state.account.lock().unwrap() = Some(updated);
                 (name, id.to_string(), token.access_token)
             }

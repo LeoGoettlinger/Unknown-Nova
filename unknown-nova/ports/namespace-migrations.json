@@ -171,10 +171,11 @@
       "net/spectre/client/module/impl/movement/entitycontrol/VehicleAntiKick.java": {
         "current.position()": "current.movingTo().position()",
         "new ServerboundMoveVehiclePacket(new Vec3(pos.x, this.lastPacketY, pos.z), current.yRot(), current.xRot(), current.onGround())": "new ServerboundMoveVehiclePacket(net.minecraft.core.PositionAndRotation.of(new Vec3(pos.x, this.lastPacketY, pos.z), current.movingTo().yRot(), current.movingTo().xRot()), current.onGround())",
-        "packet.position()": "packet.movingTo().position()"
+        "packet.position()": "packet.movingTo().position()",
+        "               ((AccessorBoatFlyServerboundMoveVehiclePacket)(Object)packet).spectre$setPosition(new Vec3(pos.x, this.lastPacketY - 0.0313, pos.z));": "               var accessor = (AccessorBoatFlyServerboundMoveVehiclePacket)(Object)packet;\n               var movingTo = accessor.spectre$getMovingTo();\n               accessor.spectre$setMovingTo(net.minecraft.core.PositionAndRotation.of(\n                  new Vec3(pos.x, this.lastPacketY - 0.0313, pos.z), movingTo.yRot(), movingTo.xRot()));"
       },
       "com/example/client/mixin/AccessorBoatFlyServerboundMoveVehiclePacket.java": {
-        "   @Mutable\n   @Accessor(\"position\")\n   void spectre$setPosition(Vec3 var1);": "   @Accessor(\"movingTo\")\n   net.minecraft.core.PositionAndRotation spectre$getMovingTo();\n\n   @Mutable\n   @Accessor(\"movingTo\")\n   void spectre$setMovingTo(net.minecraft.core.PositionAndRotation value);\n\n   default void spectre$setPosition(Vec3 position) {\n      var current = spectre$getMovingTo();\n      spectre$setMovingTo(net.minecraft.core.PositionAndRotation.of(position, current.yRot(), current.xRot()));\n   }"
+        "   @Mutable\n   @Accessor(\"position\")\n   void spectre$setPosition(Vec3 var1);": "   @Accessor(\"movingTo\")\n   net.minecraft.core.PositionAndRotation spectre$getMovingTo();\n\n   @Mutable\n   @Accessor(\"movingTo\")\n   void spectre$setMovingTo(net.minecraft.core.PositionAndRotation value);"
       },
       "com/example/client/mixin/MixinGlDevice.java": {
         "com.mojang.blaze3d.opengl.DirectStateAccess": "com.mojang.renderpearl.backend.opengl.DirectStateAccess",

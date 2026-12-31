@@ -106,3 +106,14 @@ test('failed or early-exiting native launch cannot fabricate a running process',
         assert.deepEqual(await e.bridge.invoke('list_instances'),[]);
     }
 });
+
+test('failed mandatory Microsoft persistence keeps previous UI profile and has no offline/session fallback',async()=>{
+    const e=environment({account:{name:'Original',microsoft:true},fail:{nova_login:new Error('OS vault unavailable')}});
+    const options=await e.bridge.invoke('get_options');
+    await assert.rejects(e.bridge.invoke('login_microsoft_device_code'),/OS vault unavailable/);
+    assert.equal(options.start.account.name,'Original');
+    assert.equal(e.status.account.name,'Original');
+    assert.equal(e.calls.find(([n])=>n==='nova_login')[1].remember,true);
+    assert.equal(e.calls.some(([n])=>n==='nova_offline_profile'||n==='nova_logout'),false);
+    e.bridge.dispose();
+});

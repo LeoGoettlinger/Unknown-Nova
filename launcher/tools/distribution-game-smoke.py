@@ -124,6 +124,9 @@ def run(binary,data,target,phase,bundle=None,probe=None):
     except subprocess.TimeoutExpired as error:
         log=root/'instances/default/logs/latest.log'
         detail=log.read_text(encoding='utf-8',errors='replace')[-18000:] if log.is_file() else 'No game log; native preparation did not reach Minecraft'
+        captured=(error.stdout or b'')+(error.stderr or b'') if isinstance(error.stdout or b'',bytes) else (error.stdout or '')+(error.stderr or '')
+        if isinstance(captured,bytes):captured=captured.decode('utf-8',errors='replace')
+        detail+='\n'+captured[-12000:]
         raise RuntimeError(f'Native distribution {phase} exceeded its time budget: {detail}') from error
     (root/f'{native_phase}.log').write_text(result.stdout+'\n'+result.stderr,encoding='utf-8')
     if result.returncode or not marker.is_file():
@@ -131,6 +134,13 @@ def run(binary,data,target,phase,bundle=None,probe=None):
         if marker.is_file():detail+='\n'+marker.read_text(encoding='utf-8')
         game_log=root/'instances/default/logs/latest.log'
         if game_log.is_file():detail+='\n'+game_log.read_text(encoding='utf-8',errors='replace')[-18000:]
+        game=root/'instances/default'
+        reports=sorted([*game.glob('crash-reports/crash-*.txt'),*game.glob('hs_err_pid*.log')],key=lambda p:p.name)
+        if reports:
+            report=reports[-1]
+            if report.is_file() and not report.is_symlink():
+                with report.open('rb') as stream:
+                    stream.seek(max(0,report.stat().st_size-16000));detail+='\nCrash diagnostic: '+stream.read(16000).decode('utf-8',errors='replace')
         raise RuntimeError(f'Native distribution phase {phase} exited {result.returncode}: {detail}')
     proof=validate(root,data,target,native_phase)
     if before is not None and (root/'installed.json').read_bytes()!=before:raise ValueError('Offline game restart changed active release')

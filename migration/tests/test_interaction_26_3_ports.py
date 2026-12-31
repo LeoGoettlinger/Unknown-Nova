@@ -65,5 +65,15 @@ class Interaction263Contracts(unittest.TestCase):
         self.assertIn('packet.movingTo().position()',text)
         accessor=self.generated('com/example/client/mixin/AccessorBoatFlyServerboundMoveVehiclePacket.java')
         self.assertEqual(accessor.count('@Accessor("movingTo")'),2)
-        self.assertIn('PositionAndRotation.of(position, current.yRot(), current.xRot())',accessor)
+        self.assertNotIn('default ',accessor)
+        self.assertIn('movingTo.yRot(), movingTo.xRot()',text)
+        self.assertIn('accessor.spectre$setMovingTo(',text)
+        self.assertNotIn('spectre$setPosition(',text)
         self.assertNotIn('@Accessor("position")',accessor)
+
+    def test_accessor_interfaces_are_pure_accessors_not_class_targeting_interface_mixins(self):
+        from pathlib import Path
+        for path in (ROOT/'unknown-nova/Spectre-26.2/src/main/java/com/example/client/mixin').rglob('*.java'):
+            generated=self.generated(path.relative_to(ROOT/'unknown-nova/Spectre-26.2/src/main/java').as_posix())
+            if 'public interface ' in generated and '@Mixin(' in generated:
+                self.assertNotIn('default ',generated,path.name)

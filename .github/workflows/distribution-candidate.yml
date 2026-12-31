@@ -2,7 +2,7 @@ name: Current Spectre managed distribution candidates (NOT A RELEASE)
 on:
   push:
     branches: ['arena/3456389a-unknown-nova']
-    paths: ['.github/workflows/distribution-candidate.yml', 'launcher/tools/build-release.py', 'launcher/tools/verify-client.py', 'launcher/tools/temurin_catalog.py', 'launcher/crates/nova-core/**', 'unknown-nova/launcher-probe/**', 'unknown-nova/Spectre-26.2/src/main/**', 'unknown-nova/Spectre-26.2/build.gradle', 'unknown-nova/ports/**', 'launcher/tools/distribution-game-smoke.py', 'launcher/tools/tests/test_distribution_game_smoke.py', 'launcher/crates/launcher/src/nova/distribution*', 'launcher/ui/tests/distribution-game-smoke.test.js']
+    paths: ['.github/workflows/distribution-candidate.yml', 'launcher/tools/build-release.py', 'launcher/tools/verify-client.py', 'launcher/tools/temurin_catalog.py', 'launcher/crates/nova-core/**', 'unknown-nova/launcher-probe/**', 'unknown-nova/Spectre-26.2/src/main/**', 'unknown-nova/Spectre-26.2/build.gradle', 'unknown-nova/ports/**', 'launcher/tools/distribution-game-smoke.py', 'launcher/tools/tests/test_distribution_game_smoke.py', 'launcher/crates/launcher/**', 'launcher/ui/tests/distribution-game-smoke.test.js']
   workflow_dispatch:
 permissions:
   contents: read
@@ -171,7 +171,7 @@ jobs:
           npm run build --prefix launcher/ui
           python3 -m unittest discover -s launcher/tools/tests -p test_distribution_game_smoke.py -v
           cd launcher
-          cargo build --locked -p unknown-nova-launcher
+          python3 ../unknown-nova/tools/run-build-check.py --log "$RUNNER_TEMP/current-native-build.log" -- cargo build --locked -p unknown-nova-launcher
       - name: Real install managed JVM Spectre GUI and disposable world through native IPC
         run: |
           set -euo pipefail
@@ -204,4 +204,7 @@ jobs:
             ${{ runner.temp }}/nova-current-runtime-*/**/distribution-*.log
             ${{ runner.temp }}/nova-current-runtime-*/**/logs/latest.log
             ${{ runner.temp }}/nova-current-runtime-*/**/screenshots/*.png
+            ${{ runner.temp }}/nova-current-runtime-*/**/crash-reports/crash-*.txt
+            ${{ runner.temp }}/nova-current-runtime-*/**/hs_err_pid*.log
+            ${{ runner.temp }}/current-native-build.log
           if-no-files-found: warn

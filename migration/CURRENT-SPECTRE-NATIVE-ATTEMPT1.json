@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "source": "e5baba5ed176c6651191fc50ea95681d40bd18ae",
+  "run": 53010114699,
+  "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53010114699",
+  "conclusion": "failure",
+  "scope": "First current Spectre native launcher -> managed Java -> client start attempt. Failed runtime checks remain failures; successful compile/core jobs are not GUI/world acceptance.",
+  "jobs": [
+    {
+      "id": 164137550634,
+      "name": "distribution (26.2)",
+      "conclusion": "success",
+      "failed_steps": []
+    },
+    {
+      "id": 164137550654,
+      "name": "distribution (26.3)",
+      "conclusion": "success",
+      "failed_steps": []
+    },
+    {
+      "id": 164138956636,
+      "name": "native-world (26.3)",
+      "conclusion": "failure",
+      "failed_steps": [
+        "Real install managed JVM Spectre GUI and disposable world through native IPC"
+      ]
+    },
+    {
+      "id": 164138956688,
+      "name": "native-world (26.2)",
+      "conclusion": "failure",
+      "failed_steps": [
+        "Real install managed JVM Spectre GUI and disposable world through native IPC"
+      ]
+    }
+  ],
+  "observations": {
+    "26.3": "Managed game reached Fabric/Mixin preparation; AccessorBoatFlyServerboundMoveVehiclePacket contains a default interface implementation, causing Mixin to classify it as a non-accessor interface targeting a concrete class. No GUI/world reached.",
+    "26.2": "Managed game loaded Fabric/Spectre and logged client initialization, then exited255. Existing bounded latest.log exposed only an expected unauthenticated local-profile properties401, not a demonstrated root cause. Do not treat that401as the fatal diagnosis. Native stdout/stderr was not mirrored for distribution phases; add already-redacted debug output and crash-report capture.",
+    "compiled_companions": "Both exact-target companions and fresh production distributions/core probes succeeded before runtime attempts."
+  },
+  "corrections_prepared": {
+    "accessor": "Keep26.3interface pure annotated abstract accessors; move pose-update logic to exact-scoped VehicleAntiKick callsite, retaining position delta and both rotation components. No module/mixin removal.",
+    "diagnostics": "Mirror already-redacted native game output in debug distribution phases, capture bounded crash/JVM reports and native build logs; failure/timeout still fail.",
+    "persistence": "Separate mandatory transactional Microsoft login/refresh correction with rollback; synthetic Rust tests await hosted compilation."
+  },
+  "accepted": {
+    "full_compile": true,
+    "separate_companion_compile": true,
+    "core_install_probe": true,
+    "native_world": false,
+    "gui": false,
+    "offline_native_game_restart": false,
+    "generation": false,
+    "real_accounts_proxies": false,
+    "trusted_signatures": false,
+    "release": false
+  },
+  "diagnostic_annotations": {
+    "26.2": {
+      "sha256": "e4faae43d5696cd3ac08282d68508e541c903a290bd4c645c115f1f250d912b3",
+      "characters": 6486
+    },
+    "26.3": {
+      "sha256": "1a165bcce8356c030e6ac694317eefa951820a5c4ac59665a01184393c31c7b3",
+      "characters": 10429
+    }
+  }
+}
