@@ -2,7 +2,7 @@
 tasks.register('describeBlockerApi') {
     doLast {
         def wanted = ['DirectStateAccess','GlDevice','MaterialInfo','Entity','AvatarRenderState',
-            'LivingEntityRenderState','ArmedEntityRenderState','SwingState','SwingAnimationState',
+            'LivingEntityRenderState','ArmedEntityRenderState','SwingState','SwingAnimationState','SwingDescription',
             'FirstPersonHandsAndItemsRenderer','FirstPersonHandsAndItemsRenderState',
             'NoiseBasedChunkGenerator','NoiseGeneratorSettings','NoiseChunk','RandomState',
             'BiomeGenerationSettings','ConfiguredFeature','ConfiguredWorldCarver','CarvingContext',
@@ -33,6 +33,14 @@ tasks.register('describeBlockerApi') {
                 declaration = declaration.readLines().findAll { it.toLowerCase().contains('pass') || it.toLowerCase().contains('target') || it.toLowerCase().contains('output') || it.contains('class ') }.join('\n')
             if (name.endsWith('$BlockStateBase'))
                 declaration = declaration.readLines().findAll { it.toLowerCase().contains('solid') || it.toLowerCase().contains('motion') || it.toLowerCase().contains('collision') || it.contains('class ') }.join('\n')
+            // Private compiler-generated helpers and bulk feature constants are not APIs used by the port.
+            // Keep private hand-renderer injection targets and Entity invulnerability visibility evidence.
+            declaration = declaration.readLines().findAll { line ->
+                if (line.contains('lambda$')) return false
+                if (line.trim().startsWith('private ') && !name.endsWith('.FirstPersonHandsAndItemsRenderer') && !name.endsWith('.Entity')) return false
+                if (name.endsWith('.Feature') && line.contains('public static final ') && !line.contains('ORE')) return false
+                return true
+            }.join('\n')
             report.append('\nCLASS ').append(name).append('\n').append(declaration).append('\n')
         }
         def text = report.toString()
@@ -41,6 +49,6 @@ tasks.register('describeBlockerApi') {
         for (int offset=part*28000; offset<Math.min(text.length(),(part+1)*28000); offset+=3500) {
             println('::notice::NOVA_BLOCKER_API_BLOCK='+minecraftTarget+':'+offset+':'+text.substring(offset,Math.min(text.length(),offset+3500)).replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
         }
-        if (text.length()>56000) throw new GradleException('Blocker API report exceeds two-step annotation budget')
+        if (text.length()>56000) throw new GradleException('Blocker API report exceeds two-step annotation budget: '+text.length())
     }
 }
