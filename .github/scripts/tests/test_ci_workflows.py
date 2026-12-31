@@ -72,3 +72,25 @@ class WorkflowContracts(unittest.TestCase):
         artifacts=next(s for s in job['steps'] if s.get('uses','').startswith('actions/upload-artifact'))
         self.assertEqual(artifacts['with']['path'],'port-check.log')
         self.assertIn('NOT-A-RELEASE',artifacts['with']['name'])
+
+class ScopedBetaWorkflowContracts(unittest.TestCase):
+    def test_scoped_beta_publication_needs_fresh_native_source_and_build_jobs(self):
+        w=workflow('mod-beta-26.2.yml');jobs=w['jobs']
+        self.assertEqual(set(needs(jobs['publish-testing-prerelease'])),{'source-policy','native-vault','build-candidate'})
+        self.assertEqual(jobs['native-vault']['uses'],'./.github/workflows/credential-vault.yml')
+        self.assertIn('workflow_call',workflow('credential-vault.yml')['on'])
+        self.assertEqual(w['permissions'],{'contents':'read'})
+        self.assertEqual(jobs['publish-testing-prerelease']['permissions'],{'contents':'write'})
+        self.assertNotIn('continue-on-error',str(w))
+        self.assertNotIn('always()',str(jobs['publish-testing-prerelease']))
+        self.assertIn('refs/heads/arena/3456389a-unknown-nova',jobs['publish-testing-prerelease']['if'])
+
+    def test_scoped_beta_uses_exact_source_build_not_old_beta_assets_or_launcher(self):
+        w=workflow('mod-beta-26.2.yml');jobs=w['jobs']
+        commands=str(jobs['build-candidate'])
+        for check in ['beta-26.2.init.gradle',':Spectre-26.2:build',':Spectre-26.2:atlasChecks',':Spectre-26.2:protectedCredentialChecks','mod_beta_26_2.py stage']:
+            self.assertIn(check,commands)
+        self.assertNotIn('beta_release.py',str(w))
+        self.assertNotIn('tauri',str(w))
+        self.assertNotIn('--experimental',str(w))
+        self.assertIn('mod_beta_26_2.py publish',str(jobs['publish-testing-prerelease']))

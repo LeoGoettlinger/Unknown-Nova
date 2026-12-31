@@ -9,3 +9,6 @@
 # Local Python regression caches are not source/provenance artifacts.
 __pycache__/
 *.py[cod]
+
+# Scoped mod beta staging; artifacts are built and verified in CI, not tracked.
+/beta-26.2-output/
