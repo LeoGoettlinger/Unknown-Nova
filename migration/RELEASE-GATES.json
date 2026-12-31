@@ -20,7 +20,8 @@
     "launcher_packages_signatures": "not-accepted; attempt5 e933e37 run52998472847 UI+Linux+Windows+macOS unsigned production candidates SUCCESS including strict mutation gates; install/game/restart/signature/SmartAppControl pending; no public release",
     "launcher_ui_native_new_icons": "pass-ca3c06f-run52947693046; not package/signature/runtime acceptance",
     "ore_prediction_generation_accuracy_tag_isolation_lifecycle": "not-accepted; synthetic CPU tests and build pass, not actual generation/game acceptance",
-    "launcher_distribution_boundary": "pass-6f8829d-run53008083859-both-targets-real-schema2-assembly-core-install-update-repair-offline-probe-process-restart; NOT game-Tauri-account-signature-acceptance"
+    "launcher_distribution_boundary": "pass-6f8829d-run53008083859-both-targets-real-schema2-assembly-core-install-update-repair-offline-probe-process-restart; NOT game-Tauri-account-signature-acceptance",
+    "current_spectre_native_launch_world_restart": "current companion and retained LiquidLauncher driver ported; two-target real native managed-JVM/world/GUI/terrain workflow prepared, outcome pending; no runtime acceptance inferred"
   },
   "rule": "Release is requested, not technically accepted. Never publish stale beta artifacts or mark failed source ports supported.",
   "scoped_testing_beta": {
@@ -50,5 +51,6 @@
   "source_port_26_3_compile_evidence": "migration/SOURCE-PORT-26.3-COMPILE-RESULT.json",
   "terrain_pipeline_26_3_evidence": "migration/TERRAIN-PIPELINE-26.3-API.json",
   "launcher_distribution_boundary_evidence": "migration/LAUNCHER-SPECTRE-DISTRIBUTION-BOUNDARY-RESULT.json",
-  "managed_distribution_candidate_evidence": "migration/MANAGED-DISTRIBUTION-CANDIDATE-RESULT.json"
+  "managed_distribution_candidate_evidence": "migration/MANAGED-DISTRIBUTION-CANDIDATE-RESULT.json",
+  "requested_1_0_release": "migration/RELEASE-1.0-REQUEST.json"
 }

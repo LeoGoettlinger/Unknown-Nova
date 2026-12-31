@@ -126,3 +126,7 @@ tasks.named('test') {
 
 // API declarations only; no prediction worker or server is started by this task.
 apply from: '../ports/describe-prediction-api.gradle'
+
+// Separately packaged current-client runtime acceptance companion, never the production JAR.
+ext.novaProbeDirectory = file('../launcher-probe')
+apply from: new File(novaProbeDirectory, 'companion.gradle')

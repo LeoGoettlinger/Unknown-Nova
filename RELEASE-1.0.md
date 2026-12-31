@@ -1,0 +1,18 @@
+# Requested Unknown Nova 1.0 release
+
+**Target: 1 January 2027, 00:00:00 Munich (Europe/Berlin/CET), equivalent to 31 December 2026, 23:00:00 UTC.** The user explicitly confirmed this timestamp. Version requested: **1.0.0** for the current26.2/26.3mod and Nova launcher scope;26.4.1remains deferred.
+
+**Not published, not scheduled, not technically accepted.** Exact-second publication cannot be guaranteed by GitHub Actions runner/cron/API/network timing. No early/late publication or weakened acceptance is authorized by the machine request (`migration/RELEASE-1.0-REQUEST.json`). Do not call a request or queued workflow an actual release.
+
+## Order of work
+
+1. Finish the current launcher/runtime path, not the discarded independent client.
+2. Establish actual current-client launch/restart and native GUI/mixin/generation evidence, real persistent account/proxy/vault behavior, complete package/source/integrity checks and trusted Windows signing/Smart App Control without bypasses.
+3. Prepare synchronized1.0versions/fresh release candidates and publish only with accepted gates and honest timing.
+4. Resume substantive missing Donut modules after the launcher is finished; enhance equivalents rather than inflate module counts. Spectre GUI/layout and actual LiquidLauncher frontend remain retained.
+
+## Current work
+
+Fresh26.2and26.3managed bundle/core installation checks already pass (`migration/MANAGED-DISTRIBUTION-CANDIDATE-RESULT.json`). This is not Minecraft or native launcher-to-game execution. A separate current-Spectre companion now replaces the stale old-client companion. It checks loaded JAR identity/hash, actual managed runtime, multiple rendered ImGui frames, a disposable survival world and actual terrain bootstrap/determinism with vanilla tags already loaded. The donor frontend probe now waits for real donor login/main components instead of nonexistent retired ready/busy datasets. Hosted compilation/runtime results are pending, not projected successes.
+
+The next workflow runs two real native launcher processes and managed games per target, including offline restart; reports and package boundaries reject companion code in production. Software-rendered CI remains distinct from physical GPU/input, full vanilla prediction parity, real Microsoft/proxy/browser traffic, trusted signatures and Smart App Control. All historical releases and the verified old-client backup remain intact.

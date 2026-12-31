@@ -2,7 +2,7 @@ name: Current Spectre managed distribution candidates (NOT A RELEASE)
 on:
   push:
     branches: ['arena/3456389a-unknown-nova']
-    paths: ['.github/workflows/distribution-candidate.yml', 'launcher/tools/build-release.py', 'launcher/tools/verify-client.py', 'launcher/tools/temurin_catalog.py', 'launcher/crates/nova-core/**']
+    paths: ['.github/workflows/distribution-candidate.yml', 'launcher/tools/build-release.py', 'launcher/tools/verify-client.py', 'launcher/tools/temurin_catalog.py', 'launcher/crates/nova-core/**', 'unknown-nova/launcher-probe/**', 'unknown-nova/Spectre-26.2/src/main/**', 'unknown-nova/Spectre-26.2/build.gradle', 'unknown-nova/ports/**', 'launcher/tools/distribution-game-smoke.py', 'launcher/tools/tests/test_distribution_game_smoke.py', 'launcher/crates/launcher/src/nova/distribution*', 'launcher/ui/tests/distribution-game-smoke.test.js']
   workflow_dispatch:
 permissions:
   contents: read
@@ -49,6 +49,18 @@ jobs:
           else
             python3 unknown-nova/tools/run-build-check.py --log distribution-candidate-output/mod-build.log -- python3 unknown-nova/tools/build-target.py --target "$TARGET" --experimental
           fi
+      - name: Compile separate exact-target Spectre runtime companion, never instrument production
+        run: |
+          set -euo pipefail
+          if [[ "$TARGET" == '26.2' ]]; then
+            python3 unknown-nova/tools/run-build-check.py --log distribution-candidate-output/probe-build.log -- gradle --no-daemon -p unknown-nova :Spectre-26.2:launcherProbeJar
+            probe='unknown-nova/Spectre-26.2/build/launcher-probe/nova-launcher-probe.jar'
+          else
+            python3 unknown-nova/tools/run-build-check.py --log distribution-candidate-output/probe-build.log -- gradle --no-daemon -p unknown-nova/ports ":Spectre-$TARGET:launcherProbeJar"
+            probe="unknown-nova/ports/Spectre-$TARGET/build/launcher-probe/nova-launcher-probe.jar"
+          fi
+          mkdir distribution-candidate-output/launcher-probe
+          cp "$probe" distribution-candidate-output/launcher-probe/
       - name: Assemble current schema2 descriptor with actual API and Fabric/Minecraft profiles
         env:
           GH_TOKEN: ${{ github.token }}
@@ -104,6 +116,7 @@ jobs:
           retention-days: 7
           path: |
             distribution-candidate-output/bundle/*
+            distribution-candidate-output/launcher-probe/*
             distribution-candidate-output/candidate-context.json
             distribution-candidate-output/disposable-core-data/distribution-evidence.json
           if-no-files-found: error
@@ -117,3 +130,78 @@ jobs:
       - name: Acceptance boundary
         if: always()
         run: echo 'Internal current Spectre distribution/core probe only. No publication or catalog promotion. A process restart of the core probe is NOT a Minecraft or Tauri restart. GUI/game/account/proxy/vault/signing/Smart App Control acceptance remains separate.' >> "$GITHUB_STEP_SUMMARY"
+
+  native-world:
+    needs: distribution
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ['26.2', '26.3']
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      GALLIUM_DRIVER: llvmpipe
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: current-spectre-distribution-${{ matrix.target }}-UNACCEPTED-NOT-A-RELEASE-${{ github.sha }}
+          path: current-runtime-input
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.98.0'
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: launcher
+      - name: Native WebKit/X11 and software-rendering dependencies, not OS security bypasses
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev patchelf dbus-x11 xvfb mesa-utils libgl1-mesa-dri
+      - name: Build actual retained LiquidLauncher UI and locked debug-only native acceptance bridge
+        run: |
+          set -euo pipefail
+          npm ci --prefix launcher/ui --ignore-scripts --no-audit --no-fund
+          npm test --prefix launcher/ui
+          npm run build --prefix launcher/ui
+          python3 -m unittest discover -s launcher/tools/tests -p test_distribution_game_smoke.py -v
+          cd launcher
+          cargo build --locked -p unknown-nova-launcher
+      - name: Real install managed JVM Spectre GUI and disposable world through native IPC
+        run: |
+          set -euo pipefail
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1600x900x24' python3 launcher/tools/distribution-game-smoke.py --binary launcher/target/debug/unknown-nova-launcher --target "$TARGET" --phase create --data "$RUNNER_TEMP/nova-current-runtime-$TARGET" --bundle current-runtime-input/bundle --probe current-runtime-input/launcher-probe/nova-launcher-probe.jar
+      - name: Actual new launcher process and offline managed JVM/world restart
+        run: |
+          set -euo pipefail
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1600x900x24' python3 launcher/tools/distribution-game-smoke.py --binary launcher/target/debug/unknown-nova-launcher --target "$TARGET" --phase restart --data "$RUNNER_TEMP/nova-current-runtime-$TARGET"
+      - name: Bounded runtime outcome, never label failure or timeout successful
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/('nova-current-runtime-'+os.environ['TARGET'])
+          if os.environ['TARGET']=='26.3':root=root/'targets/26.3'
+          for phase in ['distribution-create','distribution-restart']:
+              p=root/'instances/default'/(phase+'.json')
+              if p.is_file():
+                  print('::notice::NOVA_CURRENT_SPECTRE_JVM_PROOF='+json.dumps(json.loads(p.read_text()),separators=(',',':')))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: current-spectre-native-world-${{ matrix.target }}-NOT-A-RELEASE-${{ github.sha }}
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/nova-current-runtime-*/**/native-*.json
+            ${{ runner.temp }}/nova-current-runtime-*/**/distribution-*.json
+            ${{ runner.temp }}/nova-current-runtime-*/**/distribution-*.log
+            ${{ runner.temp }}/nova-current-runtime-*/**/logs/latest.log
+            ${{ runner.temp }}/nova-current-runtime-*/**/screenshots/*.png
+          if-no-files-found: warn

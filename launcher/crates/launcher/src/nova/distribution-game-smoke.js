@@ -1,7 +1,9 @@
 // DEBUG-only real IPC driver. Success also requires independent Rust/JVM/Python evidence.
 async function(phase) {
-  const shell=document.querySelector('.shell');
-  if(window.__novaDistributionStarted || shell?.dataset.ready!=='true' || shell?.dataset.busy!=='false')return;
+  // Wait for the retained LiquidLauncher login/main composition, not retired shell-only datasets.
+  const donor=document.querySelector('.window[data-launcher-base="LiquidLauncher-0.8.0"]');
+  const ready=document.querySelector('.modal') || document.querySelector('.launch-area');
+  if(window.__novaDistributionStarted || !donor || !ready || !window.__TAURI_INTERNALS__?.invoke)return;
   window.__novaDistributionStarted=true;
   const invoke=window.__TAURI_INTERNALS__.invoke;
   const assert=(value,message)=>{if(!value)throw new Error(message);};

@@ -45,3 +45,16 @@ for(const [options,message] of [[{allowOffline:true},/Offline gate failed/],[{ex
     assert.match(e.reports[0].error,message);assert.notEqual(e.reports[0].launched,true);
   });
 }
+
+for (const ready of [false,true]) {
+  test(`current donor readiness ${ready}: retired data-ready/data-busy not required`, async()=>{
+    const e=env('26.2',true);
+    e.document.querySelector=selector=>selector.startsWith('.window[')?{}:ready&&selector==='.modal'?{}:null;
+    await exercise(e.window,e.document,'distribution-create');
+    assert.equal(e.reports.length,ready?1:0);
+  });
+}
+test('no real Tauri IPC: rendered preview cannot start distribution probe',async()=>{
+  const e=env('26.3',true);delete e.window.__TAURI_INTERNALS__;
+  await exercise(e.window,e.document,'distribution-create');assert.equal(e.calls.length,0);
+});

@@ -24,8 +24,8 @@ class DistributionGameChecks(unittest.TestCase):
                 buf=io.BytesIO()
                 with zipfile.ZipFile(buf,'w') as dep:dep.writestr('fabric.mod.json',json.dumps({'id':name}))
                 path='META-INF/jars/'+name+'.jar';nested.append({'file':path});z.writestr(path,buf.getvalue())
-            z.writestr('fabric.mod.json',json.dumps({'id':'nova-launcher-probe','depends':{'minecraft':'='+target},'jars':nested}))
-            z.writestr('dev/unknownnova/fabric/LauncherDistributionProbe.class',b'fixture')
+            z.writestr('fabric.mod.json',json.dumps({'id':'nova-launcher-probe','depends':{'minecraft':'='+target,'spectre':'*'},'entrypoints':{'fabric-client-gametest':['net.unknownnova.probe.LauncherDistributionProbe']},'custom':{'novaLauncherProbe':True},'jars':nested}))
+            z.writestr('net/unknownnova/probe/LauncherDistributionProbe.class',b'fixture')
         return bundle,jar
     def evidence(self,root,target,phase):
         first=phase=='distribution-create';manifest=probe.load(root/('bundle/unknown-nova-release.json' if first else 'bundle-update/unknown-nova-release.json'))
@@ -34,7 +34,7 @@ class DistributionGameChecks(unittest.TestCase):
             release=root/'releases'/desc['manifest_sha256'];release.mkdir(parents=True,exist_ok=True)
             for f in desc['manifest']['files']:(release/f['name']).write_bytes((root/'bundle'/f['name']).read_bytes())
         home=root/'minecraft-cache/runtimes/temurin_25_linux_x64'/('a'*64)/'jdk';(home/'bin').mkdir(parents=True,exist_ok=True);(home/'bin/java').write_bytes(b'fixture')
-        proof={'world_pass':True,'phase':phase,'minecraft':target,'fabric_loader':probe.TARGETS[target],'client_sha256':probe.digest(root/'bundle/unknown-nova.jar'),'client_path':str(root/'releases'/played['manifest_sha256']/'unknown-nova.jar'),'manifest_sha256':played['manifest_sha256'],'java_major':25,'java_home':str(home)}
+        proof={'world_pass':True,'spectre_gui_rendered':True,'checks':98320,'terrain':{'real_registry_bootstrap':True,'repeated_chunk_deterministic':True,'sample_live_ore_tags_unchanged':True,'non_air_blocks':30000,'ore_specifications':25},'phase':phase,'minecraft':target,'fabric_loader':probe.TARGETS[target],'client_sha256':probe.digest(root/'bundle/unknown-nova.jar'),'client_path':str(root/'releases'/played['manifest_sha256']/'unknown-nova.jar'),'manifest_sha256':played['manifest_sha256'],'java_major':25,'java_home':str(home)}
         game=root/'instances/default';probe.write_json(game/f'{phase}.json',proof)
         status={'installed':pointer,'account':{'name':'Nova_World','microsoft':False},'minecraft':target,'fabric_loader':probe.TARGETS[target],'data_path':str(root)}
         initial={'installed':None if first else played,'account':None if first else status['account']}
@@ -75,6 +75,20 @@ class DistributionGameChecks(unittest.TestCase):
     def test_shipped_client_rejects_companion_class_even_without_test_entrypoint(self):
         with tempfile.TemporaryDirectory() as d:
             base=Path(d);bundle,jar=self.inputs(base,'26.2')
-            with zipfile.ZipFile(bundle/'unknown-nova.jar','a') as z:z.writestr('dev/unknownnova/fabric/LauncherDistributionProbe.class',b'not shippable')
+            with zipfile.ZipFile(bundle/'unknown-nova.jar','a') as z:z.writestr('net/unknownnova/probe/LauncherDistributionProbe.class',b'not shippable')
             module=__import__('test_release').release.client_verifier()
-            with self.assertRaisesRegex(ValueError,'Disposable test class'):module.verify(bundle/'unknown-nova.jar','26.2')
+            with self.assertRaisesRegex(ValueError,'Test/retired/removed classes'):module.verify(bundle/'unknown-nova.jar','26.2')
+
+    def test_current_gui_and_real_terrain_evidence_cannot_be_omitted(self):
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d).resolve();bundle,jar=self.inputs(base,'26.3');data=base/'data';root=probe.prepare(bundle,jar,data,'26.3');value,proof=self.evidence(root,'26.3','distribution-create')
+            for key,bad in [('spectre_gui_rendered',False),('checks',0),('terrain',{})]:
+                probe.write_json(root/'instances/default/distribution-create.json',{**proof,key:bad})
+                with self.subTest(key=key),self.assertRaises(ValueError):probe.validate(root,data,'26.3','distribution-create')
+
+    def test_current_companion_cannot_be_smuggled_inside_production(self):
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d);bundle,jar=self.inputs(base,'26.2')
+            with zipfile.ZipFile(bundle/'unknown-nova.jar','a') as z:z.writestr('net/unknownnova/probe/LauncherDistributionProbe.class',b'not shippable')
+            module=__import__('test_release').release.client_verifier()
+            with self.assertRaisesRegex(ValueError,'Test/retired/removed classes'):module.verify(bundle/'unknown-nova.jar','26.2')

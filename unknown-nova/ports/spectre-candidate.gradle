@@ -150,3 +150,7 @@ if (minecraftTarget == '26.3') {
 
 // Exact declarations for remaining worldgen/render/hand-state blockers, not runtime acceptance.
 apply from: '../describe-blocker-api.gradle'
+
+// The same separate companion is compiled against each actual target's APIs.
+ext.novaProbeDirectory = file('../../launcher-probe')
+apply from: new File(novaProbeDirectory, 'companion.gradle')

@@ -192,3 +192,41 @@ class CurrentDistributionCandidateContracts(unittest.TestCase):
                       'probe-process restart only', 'NOT a Minecraft or Tauri restart']:
             self.assertIn(token,text)
         self.assertNotIn('RELEASE-GATES.json',text)
+
+class CurrentSpectreNativeWorldContracts(unittest.TestCase):
+    def test_real_current_companion_and_two_native_processes_are_required(self):
+        w=workflow('distribution-candidate.yml');job=w['jobs']['native-world']
+        self.assertEqual(needs(job),['distribution'])
+        self.assertEqual(job['strategy']['matrix']['target'],['26.2','26.3'])
+        commands=str(job)
+        for required in ['actions/download-artifact@v4','github.sha','npm test','cargo build --locked',
+                         'distribution-game-smoke.py','--phase create','--phase restart','xvfb-run','dbus-run-session']:
+            self.assertIn(required,commands)
+        for forbidden in ['continue-on-error','secrets.','disable-sandbox','--no-sandbox','gh release','contents: write']:
+            self.assertNotIn(forbidden,commands)
+        bundle=str(w['jobs']['distribution'])
+        self.assertIn('launcherProbeJar',bundle)
+        self.assertIn('launcher-probe/*',bundle)
+        probe=(ROOT/'unknown-nova/launcher-probe/src/main/java/net/unknownnova/probe/LauncherDistributionProbe.java').read_text()
+        for token in ['getModContainer("spectre")','SpectreClientMod.class','worldBuilder().create()',
+                      'ImGuiManager.getInstance().frameCount()', 'SeedWorldgen.create(', 'generateTerrain(-1, 0)',
+                      'sample_live_ore_tags_unchanged','StandardOpenOption.CREATE_NEW']:
+            self.assertIn(token,probe)
+        self.assertNotIn('NovaClient',probe)
+        self.assertNotIn('updateStaticRegistryTags',probe)
+
+    def test_confirmed_munich_new_year_request_is_exact_but_not_falsely_scheduled(self):
+        import json
+        from datetime import datetime, timezone
+        from zoneinfo import ZoneInfo
+        request=json.loads((ROOT/'migration/RELEASE-1.0-REQUEST.json').read_text())
+        local=datetime.fromisoformat(request['requested_release_local'])
+        utc=datetime.fromisoformat(request['requested_release_utc'].replace('Z','+00:00'))
+        self.assertEqual(local,utc)
+        self.assertEqual(utc.astimezone(ZoneInfo(request['release_timezone'])).isoformat(),local.isoformat())
+        self.assertEqual(local.strftime('%Y-%m-%d %H:%M:%S'),'2027-01-01 00:00:00')
+        self.assertEqual(utc.strftime('%Y-%m-%d %H:%M:%S'),'2026-12-31 23:00:00')
+        self.assertEqual(request['requested_version'],'1.0.0')
+        self.assertFalse(request['publish_ready']);self.assertFalse(request['release_created'])
+        self.assertFalse(request['timing']['scheduler_configured'])
+        self.assertFalse(request['timing']['exact_second_guaranteed'])

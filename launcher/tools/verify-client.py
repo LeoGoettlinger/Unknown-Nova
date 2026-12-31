@@ -28,7 +28,7 @@ REQUIRED_FILES = tuple('net/spectre/client/' + name + '.class' for name in (
 LICENSES = ('LICENSE_spectre', 'GONUTS-LICENSE.txt', 'LICENSE_donut-client.txt')
 FORBIDDEN = ('SmokeClient', 'SmokeBrandingCapture', 'SmokeBuilderCamera', 'DemoClient',
              'ShowcaseCapture', 'FoundationSmoke', '/fixtures/', 'DiscordPresenceModule', '/webhook/', '/discord/',
-             'dev/unknownnova/fabric/')
+             'dev/unknownnova/fabric/', 'net/unknownnova/probe/')
 PORT_FILES = ('net/spectre/client/input/LegacyKeys.class', 'net/spectre/client/imgui/SdlPlatform.class',
               'net/spectre/client/platform/NativeFileDialogs.class')
 

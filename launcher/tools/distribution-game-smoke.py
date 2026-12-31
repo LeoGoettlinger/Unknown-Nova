@@ -33,21 +33,25 @@ def prepare(bundle,probe,data,target):
         path=bundle/file['name']
         if path.stat().st_size!=file['size'] or digest(path)!=file['sha256']:raise ValueError('Bundle integrity failure')
     # Share the strict production artifact boundary; never accept an instrumented substitute.
-    verifier=Path(__file__).resolve().parents[2]/'unknown-nova/tools/verify-foundation.py'
+    verifier=Path(__file__).with_name('verify-client.py')
     spec=importlib.util.spec_from_file_location('boundary',verifier);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
     module.verify(bundle/'unknown-nova.jar',target)
     with zipfile.ZipFile(probe) as jar:
-        names=set(jar.namelist());metadata=json.loads(jar.read('fabric.mod.json'))
+        names=set(jar.namelist())
+        if len(names)!=len(jar.namelist()):raise ValueError('Duplicate companion entries')
+        metadata=module.json_object(jar.read('fabric.mod.json'));module.archive_entries(jar)
         if metadata['id']!='nova-launcher-probe' or metadata['depends']['minecraft']!='='+target:raise ValueError('Wrong companion target')
         classes={n for n in names if n.endswith('.class')}
-        if not classes or not any(n.endswith('/LauncherDistributionProbe.class') for n in classes) or any(not n.startswith(('dev/unknownnova/fabric/WorldInventorySmoke','dev/unknownnova/fabric/LauncherDistributionProbe')) for n in classes):raise ValueError('Companion embeds production/foreign classes')
+        if metadata.get('entrypoints') != {'fabric-client-gametest':['net.unknownnova.probe.LauncherDistributionProbe']} or metadata.get('depends',{}).get('spectre') != '*' or metadata.get('custom',{}).get('novaLauncherProbe') is not True:raise ValueError('Not the current test-only Spectre companion')
+        if not classes or 'net/unknownnova/probe/LauncherDistributionProbe.class' not in classes or any(not (n=='net/unknownnova/probe/LauncherDistributionProbe.class' or n.startswith('net/unknownnova/probe/LauncherDistributionProbe$')) for n in classes):raise ValueError('Companion embeds production/foreign classes')
         nested=metadata.get('jars',[])
         nested_names=[entry['file'] for entry in nested]
         if len(nested_names)!=2 or len(set(nested_names))!=2:raise ValueError('Two separate test-only Fabric modules required')
         ids=set()
         for name in nested_names:
             if not name.startswith('META-INF/jars/') or not name.endswith('.jar') or '..' in name or jar.getinfo(name).file_size>2*1024*1024:raise ValueError('Invalid nested test dependency')
-            with zipfile.ZipFile(io.BytesIO(jar.read(name))) as dependency:ids.add(json.loads(dependency.read('fabric.mod.json'))['id'])
+            with zipfile.ZipFile(io.BytesIO(jar.read(name))) as dependency:
+                module.archive_entries(dependency);ids.add(module.json_object(dependency.read('fabric.mod.json'))['id'])
         if ids!={'fabric-client-gametest-api-v1','fabric-gametest-api-v1'}:raise ValueError('Foreign nested test dependency')
     root.mkdir(parents=True)
     (root/'distribution-owned.txt').write_bytes(OWNER)
@@ -80,6 +84,9 @@ def validate(root,data,target,phase):
     proof=load(root/'instances/default'/f'{phase}.json')
     client=next(f for f in expected['files'] if f['name']=='unknown-nova.jar')
     if proof.get('world_pass') is not True or proof['phase']!=phase or proof['minecraft']!=target or proof['fabric_loader']!=TARGETS[target] or proof['client_sha256']!=client['sha256'] or proof['manifest_sha256']!=played['manifest_sha256']:raise ValueError('JVM/world evidence differs from actual played artifact')
+    if proof.get('spectre_gui_rendered') is not True or not isinstance(proof.get('checks'),int) or proof['checks'] <= 1000:raise ValueError('Missing actual Spectre GUI/terrain checks')
+    terrain=proof.get('terrain',{})
+    if not all(terrain.get(k) is True for k in ['real_registry_bootstrap','repeated_chunk_deterministic','sample_live_ore_tags_unchanged']) or terrain.get('non_air_blocks',0)<=1000 or terrain.get('ore_specifications',0)<=0:raise ValueError('Missing actual registry/terrain evidence')
     actual_client=(root/'releases'/played['manifest_sha256']/'unknown-nova.jar').resolve(strict=True)
     if Path(proof['client_path']).resolve(strict=True)!=actual_client or digest(actual_client)!=client['sha256']:raise ValueError('Wrong executed production JAR')
     # Require the actual managed, checksum-addressed Java installation, not the CI JDK.
