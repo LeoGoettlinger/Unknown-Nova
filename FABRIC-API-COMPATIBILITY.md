@@ -1,3 +1,5 @@
+> **26.2 testing mod beta is available:** [scope, installation and evidence](BETA-26.2.md). The newer targets below remain unaccepted and are not shipped.
+
 > **Latest request:** [OS-backed encrypted persistence and release gates](migration/PROTECTED-STORAGE.md). The previous plaintext design is superseded. Release is requested, but unfinished target/runtime gates still block publication.
 
 > **Current development · 2026-12-05:** [Persistent credentials, Nova mod branding and exact-target port status](migration/PERSISTENCE-REBRAND.md). Spectre GUI layout is retained; 26.3/26.4.1 remain unaccepted. Historical beta/upstream evidence below is not a new release.

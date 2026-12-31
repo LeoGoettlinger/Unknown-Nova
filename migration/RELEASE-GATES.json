@@ -18,5 +18,12 @@
     "real_account_refresh_proxy_browser": "not-accepted",
     "artifact_integrity_and_packaging": "not-accepted"
   },
-  "rule": "Release is requested, not technically accepted. Never publish stale beta artifacts or mark failed source ports supported."
+  "rule": "Release is requested, not technically accepted. Never publish stale beta artifacts or mark failed source ports supported.",
+  "scoped_testing_beta": {
+    "target": "26.2",
+    "published": true,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/client-v0.9.1-nova-beta.1.mc26.2",
+    "evidence": "migration/BETA-26.2-RESULT.json",
+    "scope": "Explicit later user request: mod-only testing prerelease; not full migration, stable, launcher or newer-target acceptance."
+  }
 }

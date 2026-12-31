@@ -1,3 +1,5 @@
+> **Published26.2 testing beta:** [download, verification and known limits](../BETA-26.2.md). Mod only; no stable/launcher/newer-target acceptance. Earlier no-release statements below are revision-scoped or refer to the full migration.
+
 # Nova persistent storage and security boundaries
 
 Updated 2026-12-05. Current implementation uses **OS-vault-backed encrypted credential files**. It supersedes both the earlier session-only policy and the subsequent plaintext persistence design. Persistence/convenience is retained; no independent security certification is claimed.

@@ -8,7 +8,13 @@
       "state": "imported-unvalidated",
       "loader": "0.19.3",
       "fabric_api": "0.155.2+26.2",
-      "java": 25
+      "java": 25,
+      "testing_beta": {
+        "version": "0.9.1-nova-beta.1+mc26.2",
+        "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/client-v0.9.1-nova-beta.1.mc26.2",
+        "source_commit": "2ff2345215ec28dbe93517bb0d91becaf94d3807",
+        "runtime_accepted": false
+      }
     },
     "26.3": {
       "project": "Spectre-26.3",

@@ -46,3 +46,9 @@ SDL continuation: [input/platform implementation and acceptance limits](unknown-
 Media/dialog continuation: [native integrations and exact acceptance limits](unknown-nova/ports/MEDIA-INTEGRATION.md). Profile/image/proxy selection, desktop links, public media texture upload, quaternion rotations and options-menu construction are ported together.2074 CPU pixel checks pass; actual-classpath media/dialog type-check passes on both targets. Remaining renderer/pipeline/worldgen/API work blocks the full builds and release.
 
 Renderer continuation: [pipeline/encoder integration and measured limits](unknown-nova/ports/PIPELINE-PORT.md).Six existing render paths retain their settings/GUI while receiving version-specific compiled-pipeline lookups, uniforms, attachment layouts/formats and encoder ownership. Three complete post-effect paths now type-check on both exact targets; full builds remain151 /321 failures. This is not six accepted donor gameplay features or GPU/game acceptance.
+
+## Later explicit request:26.2 mod-only testing beta
+
+Published [0.9.1-nova-beta.1+mc26.2](BETA-26.2.md), source2ff2345. Fresh source/build/package and three actual native vault jobs passed in52943826532; the final draft-lookup step failed and left a private draft. Separate52944410174 passed byte-for-byte remote checks before/after publishing that same prerelease. Full migration, stable, launcher and newer-target gates remain false. No regression-free/native-game acceptance claimed. Follow-up45 migration/source and17 CI-policy tests pass locally.
+
+Additional transitive launcher check found a high-severity `ws` dependency advisory (not a change to26.2 production Java). Narrow8.23.4 lockfile update: local npm audit0 findings,89 UI tests pass, UI build passes. Hosted follow-up required; no launcher release. Continue remaining151 /321 newer-target API errors, without folding those overlays into26.2.

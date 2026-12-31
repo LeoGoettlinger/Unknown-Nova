@@ -135,7 +135,7 @@
     "release_authorized": false
   },
   "spectre_adapted_sha256": {
-    "README.md": "a88e85fc4989a699a63f893a0b1815d694f941beb31df8066d40f92661178806",
+    "README.md": "bf21f27c0a6bdef69c267982ddc1da3b2e93f92facb85eef83a4302b2879d537",
     "SECURITY-REPORT.md": "90c6f232cd12f805be1b901ac851c7143b2c3f007e046a33f8d7800be8206ef5",
     "Spectre-26.2/build.gradle": "69266f94f9a6eec76cd979df57c8e1f27852d5d75c0c12e5a75a068763db2f37",
     "Spectre-26.2/src/main/java/com/example/client/mixin/MixinMinecraft.java": "77b49627b248752de32e9ba4cfd176a4e61b68b4fec0db47f994dfc172f8598f",
@@ -225,5 +225,12 @@
     "settings.gradle": "c03837148374bfbec7c7fd499c706ea5f59a1c4e9cbb27eb4eff85e7d2dfc6d2",
     "tools/verify-release.py": "5c700add26ff2f516d3a356324225be86795113ba1b872b62001349f171b62b2"
   },
-  "modification_scope": "Branding; no-secret persistence; writable-root isolation; opt-in browser/addons and lyrics-off; bounded exact-endpoint auth; source-built hardened target-specific browser dependency; security CPU checks. Spectre module ownership and GUI layout retained."
+  "modification_scope": "Branding; no-secret persistence; writable-root isolation; opt-in browser/addons and lyrics-off; bounded exact-endpoint auth; source-built hardened target-specific browser dependency; security CPU checks. Spectre module ownership and GUI layout retained.",
+  "scoped_testing_beta": {
+    "target": "26.2",
+    "published": true,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/client-v0.9.1-nova-beta.1.mc26.2",
+    "evidence": "migration/BETA-26.2-RESULT.json",
+    "scope": "Explicit later user request: mod-only testing prerelease; not full migration, stable, launcher or newer-target acceptance."
+  }
 }

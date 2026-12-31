@@ -1,3 +1,5 @@
+> **Published26.2 testing beta:** [download, verification and known limits](../BETA-26.2.md). Mod only; no stable/launcher/newer-target acceptance. Earlier no-release statements below are revision-scoped or refer to the full migration.
+
 > **Newer renderer evidence:** [pipeline port](../unknown-nova/ports/PIPELINE-PORT.md).59b54a1: baseline26.2 passes; actual-classpath SDL, media/dialog and post-effect checks pass on26.3/26.4.1; complete newer builds still fail151 /321. No GPU/native/game acceptance. Release remains blocked. Earlier revision-specific counts below are historical.
 
 > **Latest request:** [OS-backed encrypted persistence and release gates](PROTECTED-STORAGE.md). The previous plaintext design is superseded. Release is requested, but unfinished target/runtime gates still block publication.
