@@ -7,7 +7,7 @@ tasks.register('describeBlockerApi') {
             'NoiseBasedChunkGenerator','NoiseGeneratorSettings','NoiseChunk','RandomState',
             'BiomeGenerationSettings','ConfiguredFeature','ConfiguredWorldCarver','CarvingContext',
             'WorldGenerationContext','ChunkStatus','PlacedFeature','Feature','RuleTest',
-            'RenderSystem','FeatureRenderDispatcher','PreparedFrame','BlockStateBase'] as Set
+            'RenderSystem','FeatureRenderDispatcher','PreparedFrame','BlockStateBase','CommandEncoder','RenderArea'] as Set
         def found = [] as Set
         configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
             new java.util.zip.ZipFile(jar).withCloseable { zip ->
@@ -36,7 +36,7 @@ tasks.register('describeBlockerApi') {
             // Private compiler-generated helpers and bulk feature constants are not APIs used by the port.
             // Keep private hand-renderer injection targets and Entity invulnerability visibility evidence.
             declaration = declaration.readLines().findAll { line ->
-                if (line.contains('lambda$')) return false
+                if (line.contains('lambda$') || line.trim().startsWith('private static final ')) return false
                 if (line.trim().startsWith('private ') && !name.endsWith('.FirstPersonHandsAndItemsRenderer') && !name.endsWith('.Entity')) return false
                 if (name.endsWith('.Feature') && line.contains('public static final ') && !line.contains('ORE')) return false
                 return true

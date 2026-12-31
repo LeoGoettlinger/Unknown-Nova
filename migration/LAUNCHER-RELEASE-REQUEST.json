@@ -25,6 +25,6 @@
     "Historical distribution build tool imports removed unknown-nova/tools/verify-foundation.py; must migrate to current Spectre package boundary before using it"
   ],
   "existing_beta_unchanged": true,
-  "candidate_attempt": 2,
-  "candidate_attempt_reason": "First Linux production candidate passed; Windows installer build completed but post-build tracked-input check rejected it. Keep rejection and expose changed path/status metadata for diagnosis; no reset, allowlist or publication."
+  "candidate_attempt": 3,
+  "candidate_attempt_reason": "Attempt2 repeated Linux success and Windows tracked-input rejection but unhandled Python stderr did not expose changed paths in the annotation API. Emit an escaped explicit failure annotation, keep rejection and all production/native/signature gates. Attempt1 macOS also rejected modified tracked inputs."
 }

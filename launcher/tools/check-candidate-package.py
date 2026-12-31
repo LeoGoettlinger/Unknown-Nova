@@ -62,7 +62,10 @@ def check(binary, target, report):
     if changed:
         # Report only tracked path/status metadata, never file contents or credentials.
         # Keep rejecting the candidate; do not reset, normalize or allowlist changes.
-        raise ValueError('Build modified tracked inputs (candidate rejected; no reset): '+changed[:4000].replace('\n', '; '))
+        message = 'Build modified tracked inputs (candidate rejected; no reset): '+changed[:4000].replace('\n', '; ')
+        # Unhandled Python stderr is not reliably exposed by GitHub's annotation API.
+        print('::error::'+message.replace('%','%25').replace('\r','%0D').replace('\n','%0A'), flush=True)
+        raise ValueError(message)
     with binary.open('rb') as stream:
         digest = hashlib.file_digest(stream,'sha256').hexdigest()
     result = {'schema':1,'scope':'internal-production-package-candidate-NOT-A-RELEASE','version':version,'source_commit':sha,'target':target,'binary_sha256':digest,'architecture_checked':True,'release_build':True,'signing_accepted':False,'managed_current_spectre_distribution_accepted':False,'install_game_account_restart_accepted':False,'publish_ready':False,'notice':'Unsigned internal candidate. Never disable OS security controls. UI/native tests and binary format checks are not installer/runtime/signature acceptance.'}

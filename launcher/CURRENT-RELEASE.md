@@ -25,6 +25,12 @@ Candidate CI started atba447ed: run52982276952; actual outcomes still pending. N
 - UI job164044102986 SUCCESS.
 - Linux job164044333386 SUCCESS: actual release-mode DEB/AppImage packaging and ELF architecture/unchanged-input checks. Internal artifact18337971301,105916615bytes, GitHub archive digest `sha256:923f2e900706b394200a2cf7f532e465e8884045c652af0fc05e78e978de3d2c`. Metadata/CI evidence only; no local archive download or installer execution claim.
 - Windows job164044333381 FAIL: production installer step succeeded, but the post-build checker reports **Build modified tracked inputs**. No candidate staged or accepted. Root cause still unknown: job-log redirect download returned EOF in this sandbox. Checker now preserves rejection and includes only changed path/status metadata to diagnose the next run; it never resets or silently allows changes. Fifth synthetic checker test verifies rejection before report creation.
-- macOSjob164044333397 last observed queued; no result yet.
+- macOSjob164044333397 FAIL: production/native build steps completed but unchanged-input checker rejected modified tracked inputs; no macOS candidate accepted.
 
 Attempt2 is requested to obtain the missing Windows mutation evidence with the same production/native/security gates. No public release or signature/trusted-publisher acceptance.
+
+## Attempt2 and diagnostic transport correction
+
+Run52984589659/sourcee5da94b: UI164058193838SUCCESS, Linux164058437413SUCCESS, Windows164058437220FAIL at unchanged-input check after successful installer build, macOS164058437195last observed queued. Unfortunately extending a Python exception alone did not expose its path list in the GitHub annotation API; the Windows API had only a generic exit-code failure. Attempt3 prints an explicit escaped `::error::` annotation before raising the same rejection. No resetting, allowlisting or staging rejected inputs. Synthetic test checks exact percent escaping and absence of any candidate report.
+
+The original launcher UI/native regression workflow52984589669at e5da94b completed SUCCESS; this does not override the package rejection or managed-distribution/signature/game gates.

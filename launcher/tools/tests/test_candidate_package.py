@@ -49,8 +49,9 @@ class CandidatePackageTests(unittest.TestCase):
             root=Path(temporary);binary=root/'candidate';report=root/'report.json'
             elf=bytearray(64);elf[:6]=b'\x7fELF\x02\x01';struct.pack_into('<H',elf,18,62)
             binary.write_bytes(elf)
-            with patch.object(CANDIDATE,'versions',return_value='0.3.0-beta.1'),patch.object(CANDIDATE.subprocess,'check_output',side_effect=['a'*40,' M launcher/fixture.toml\n']):
-                with self.assertRaisesRegex(ValueError,r'candidate rejected; no reset.*launcher/fixture.toml'):
+            with patch.object(CANDIDATE,'versions',return_value='0.3.0-beta.1'),patch.object(CANDIDATE.subprocess,'check_output',side_effect=['a'*40,' M launcher/fixture%file.toml\n']),patch('builtins.print') as output:
+                with self.assertRaisesRegex(ValueError,r'candidate rejected; no reset.*launcher/fixture%file.toml'):
                     CANDIDATE.check(binary,'linux-x86_64',report)
+                output.assert_called_once_with('::error::Build modified tracked inputs (candidate rejected; no reset):  M launcher/fixture%25file.toml; ',flush=True)
             self.assertFalse(report.exists())
             self.assertEqual(binary.read_bytes(),elf)

@@ -200,6 +200,25 @@
       },
       "net/spectre/client/module/impl/combat/crystal/CrystalDamage.java": {
         "entity.invulnerableTime <= 10": "entity.getInvulnerableTime() <= 10"
+      },
+      "net/spectre/client/util/RenderBridge.java": {
+        "    public static void flushIcons(){\n        try{Minecraft.getInstance().gameRenderer.featureRenderDispatcher().renderAllFeatures(icons);}\n        finally{clearIcons();}\n    }": "    public static void flushIcons(com.mojang.renderpearl.api.textures.GpuTextureView color,\n                                  com.mojang.renderpearl.api.textures.GpuTextureView depth, int x, int y, int cell){\n        try{renderFeatures(icons, color, depth, new com.mojang.renderpearl.api.commands.RenderPass.RenderArea(x, y, cell, cell));}\n        finally{clearIcons();}\n    }\n    /** Own only this submission frame/pass; never drain the game's main queue or redirect global outputs. */\n    public static void renderFeatures(SubmitNodeStorage storage,\n                                      com.mojang.renderpearl.api.textures.GpuTextureView color,\n                                      com.mojang.renderpearl.api.textures.GpuTextureView depth){\n        renderFeatures(storage, color, depth, null);\n    }\n    private static void renderFeatures(SubmitNodeStorage storage,\n                                       com.mojang.renderpearl.api.textures.GpuTextureView color,\n                                       com.mojang.renderpearl.api.textures.GpuTextureView depth,\n                                       com.mojang.renderpearl.api.commands.RenderPass.RenderArea area){\n        var dispatcher=Minecraft.getInstance().gameRenderer.featureRenderDispatcher();\n        var encoder=com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder();\n        try(var frame=dispatcher.prepareFrame(storage)){\n            try(var pass=area!=null\n                ? encoder.createRenderPass(() -> \"Unknown Nova isolated icon cell\", color, java.util.Optional.empty(), depth, java.util.OptionalDouble.empty(), area)\n                : depth==null\n                ? encoder.createRenderPass(() -> \"Unknown Nova isolated features\", color, java.util.Optional.empty())\n                : encoder.createRenderPass(() -> \"Unknown Nova isolated features\", color, java.util.Optional.empty(), depth, java.util.OptionalDouble.empty())){\n                com.mojang.blaze3d.systems.RenderSystem.bindDefaultUniforms(pass);\n                net.minecraft.client.renderer.feature.FeatureRenderDispatcher.renderAllFeatures(pass, frame);\n            }\n            encoder.submit();\n        }\n    }"
+      },
+      "net/spectre/client/gui/ItemIcons.java": {
+        "      GpuTextureView colorBefore = RenderSystem.outputColorTextureOverride;\n      GpuTextureView depthBefore = RenderSystem.outputDepthTextureOverride;\n": "",
+        "         RenderSystem.outputColorTextureOverride = targetView;\n         RenderSystem.outputDepthTextureOverride = targetDepthView;\n": "",
+        "         RenderSystem.outputColorTextureOverride = colorBefore;\n         RenderSystem.outputDepthTextureOverride = depthBefore;\n": "",
+        "net.spectre.client.util.RenderBridge.flushIcons();": "net.spectre.client.util.RenderBridge.flushIcons(targetView, targetDepthView, x, glY, cell);"
+      },
+      "net/spectre/client/util/ShaderOverlay.java": {
+        "mc.gameRenderer.featureRenderDispatcher().renderAllFeatures(submissions);": "net.spectre.client.util.RenderBridge.renderFeatures(submissions, mc.gameRenderer.mainRenderTarget().getColorTextureView(), mc.gameRenderer.mainRenderTarget().getDepthTextureView());",
+        "                  RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(mc.gameRenderer.mainRenderTarget().getDepthTexture(), 0.0);": "                  var clear = RenderSystem.getDevice().createCommandEncoder();\n                  clear.clearDepthTexture(mc.gameRenderer.mainRenderTarget().getDepthTexture(), 0.0);\n                  clear.submit();"
+      },
+      "net/spectre/client/module/impl/render/ShaderEspPass.java": {
+        "      GpuTextureView previousColor = RenderSystem.outputColorTextureOverride;\n      GpuTextureView previousDepth = RenderSystem.outputDepthTextureOverride;\n": "",
+        "      RenderSystem.outputColorTextureOverride = mask.getColorTextureView();\n      RenderSystem.outputDepthTextureOverride = null;\n": "",
+        "         try (var frame = rig.features.prepareFrame(rig.storage)) { frame.executeOutline(); }": "         var encoder = RenderSystem.getDevice().createCommandEncoder();\n         try (var frame = rig.features.prepareFrame(rig.storage)) {\n            try (RenderPass pass = encoder.createRenderPass(() -> \"Unknown Nova outline capture\", mask.getColorTextureView(), java.util.Optional.empty())) {\n               RenderSystem.bindDefaultUniforms(pass);\n               frame.executeOutline(pass);\n            }\n            encoder.submit();\n         }",
+        "         RenderSystem.outputColorTextureOverride = previousColor;\n         RenderSystem.outputDepthTextureOverride = previousDepth;\n": ""
       }
     }
   }

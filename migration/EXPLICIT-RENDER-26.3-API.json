@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "target": "26.3",
+  "scope": "four exact-target/path-scoped render adapters; no26.2production or optional26.4.1change",
+  "basis": {
+    "actual_api_run": 52984185662,
+    "actual_api_job": 164050475760,
+    "actual_api_source": "13ab11f602f5fe6d1e9a182330de723dc7411933",
+    "actual_declarations": [
+      "FeatureRenderDispatcher.prepareFrame(SubmitNodeStorage)",
+      "static FeatureRenderDispatcher.renderAllFeatures(RenderPass, PreparedFrame)",
+      "PreparedFrame.executeOutline(RenderPass)"
+    ],
+    "existing_exact_target_usage": "ports/shared SkyMesh creates explicit color/depth pass, binds defaults and submits encoder after closing pass",
+    "donor_reference": "Updated LiquidBounce render/RenderPassExtensions.kt and render/atlas/AbstractAtlasRenderer.kt use explicit RenderPass.RenderArea(x, textureSize-y-height, width, height); API-pattern review, not copied renderer implementation"
+  },
+  "changes": [
+    "RenderBridge explicitly owns passed storage, PreparedFrame/pass lifetime, attachment selection and encoder submission; never drains vanilla queue",
+    "ItemIcons passes target color/depth and GL-flipped bounded icon cell area, removes removed global output overrides, retains restoration and existing unresolved clear-region call",
+    "ShaderOverlay standard and on-top submissions target explicit main attachments; submits depth-clear command before on-top pass and preserves fog/projection restoration",
+    "ShaderEspPass captures outlines into a color-only mask pass without global output mutation; closes pass, submits while frame alive, resets own storage in finally"
+  ],
+  "known_remaining": [
+    "ItemIcons subregion-clear overload still unresolved: preserve bounded region, never replace with full-atlas clear",
+    "Skin-hand state rendering, material shading, legacy worldgen and hand-aura capture remain unaccepted"
+  ],
+  "local_source_contracts_added": 6,
+  "runtime_gpu_mixin_accepted": false,
+  "fresh_full_build": "pending",
+  "notes": [
+    "Source contracts are not functional renderer/installer execution tests.",
+    "No source exclusion, disabled module or removed GUI used to lower errors."
+  ]
+}
