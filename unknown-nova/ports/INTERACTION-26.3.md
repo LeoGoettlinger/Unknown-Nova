@@ -67,3 +67,9 @@ To reserve default annotation budget for actual compiler results, historical gam
 26.3run52993566796/job164081955981FAIL**41errors** (5fewer than46); compact4878character error inventory transported completely. The semantic icon/skin/window/RandomState callsites no longer appear in the inventory, not runtime acceptance. Same-source26.2run52993566841/job164082266871SUCCESS115JUnit/0skipped/full build/Atlas/security/storage. Canonical follow-up recorded in RENDER-SEMANTICS-26.3-RESULT.json.
 
 Next read-only renderer phase inspects actual GameRenderer hand-pass boundaries, material/baker shading, explicit render-type factories and heightmap/state solidity predicates. Actual baker namespace discovered from compileClasspath, not guessed. Legacy hand/icon bytecode remains selectable with novaRenderBlockerPhase=legacy-hands; mandatory main compile retained. No additional implementation/support claim from this diagnostic change.
+
+### Explicit ghost-model pass
+
+7e863e8 geometry report succeeded; full26.3still41errors,26.2run52995066737SUCCESS. GhostBlocks now prepares frame before pass, binds defaults, renders all existing custom/chest submissions into the main color+depth without clear, closes pass and submits before disposing frame. Existing finally restores render state. Source-only contracts100PASS; fresh compile/GPU pending.
+
+Do not replace emissive(false) with new single-argument factory: bytecode supplies true. Do not assume isSolid equals blocksMotion: actual method returns legacySolid. MaterialInfo shadeDirectionOverride caller semantics still unresolved. Evidence/provenance: migration/GHOST-PASS-26.3-API.json.

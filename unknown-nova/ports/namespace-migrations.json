@@ -240,6 +240,9 @@
       },
       "net/spectre/client/util/seedscan/SeedWorldgen.java": {
         "RandomState.create(this.settings, lookup.lookupOrThrow(Registries.NOISE), seed)": "RandomState.create(lookup.lookupOrThrow(Registries.NOISE), seed, this.settings)"
+      },
+      "net/spectre/client/builder/GhostBlocks.java": {
+        "try{mc.gameRenderer.featureRenderDispatcher().renderAllFeatures(submissions);renderedFaces=batches.values().stream().mapToInt(List::size).sum()+chests.size()*18;}": "try{\n            try(var frame=mc.gameRenderer.featureRenderDispatcher().prepareFrame(submissions)){\n                var encoder=RenderSystem.getDevice().createCommandEncoder();\n                var target=mc.gameRenderer.mainRenderTarget();\n                try(var pass=encoder.createRenderPass(()->\"Unknown Nova ghost blocks\",target.getColorTextureView(),Optional.empty(),target.getDepthTextureView(),OptionalDouble.empty())){\n                    RenderSystem.bindDefaultUniforms(pass);\n                    net.minecraft.client.renderer.feature.FeatureRenderDispatcher.renderAllFeatures(pass,frame);\n                }\n                encoder.submit();\n            }\n            renderedFaces=batches.values().stream().mapToInt(List::size).sum()+chests.size()*18;\n        }"
       }
     }
   }
