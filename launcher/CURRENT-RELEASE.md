@@ -1,6 +1,6 @@
 # Current launcher / requested 1.0 release status
 
-**Not published or scheduled.** The requested1.0deadline and remaining acceptance gates are documented in [`../RELEASE-1.0.md`](../RELEASE-1.0.md). Historical candidate versions below are not new stable releases.
+**Stable1.0 not published or scheduled.** A later explicit testing-only publication is now authorized in [`../migration/TESTING-PRERELEASE.json`](../migration/TESTING-PRERELEASE.json); see [`../TESTING-PRERELEASE.md`](../TESTING-PRERELEASE.md) for source/version scope and publication status. Existing candidate reports and stable acceptance flags are not rewritten. The requested1.0deadline and remaining acceptance gates are documented in [`../RELEASE-1.0.md`](../RELEASE-1.0.md). Historical candidate versions below are not new stable releases.
 
 ## Latest completed verification
 

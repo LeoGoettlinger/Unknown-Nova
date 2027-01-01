@@ -4,6 +4,10 @@
 
 **Not published, not scheduled, not technically accepted.** Exact-second publication cannot be guaranteed by GitHub Actions runner/cron/API/network timing. No early/late publication or weakened acceptance is authorized by the machine request (`migration/RELEASE-1.0-REQUEST.json`). Do not call a request or queued workflow an actual release.
 
+## Later explicit testing-publication authorization
+
+The user subsequently directed actual publication after feasible preparation, not another status-only hold. [`migration/TESTING-PRERELEASE.json`](migration/TESTING-PRERELEASE.json) authorizes a separate **testing-only, prerelease/not-latest** publication of exact already-tested builds, superseding the original time restriction for that scope only. Stable1.0acceptance and all original candidate flags remain false. The source-bound workflow includes matching full sources, locked Rust/npm dependency sources and original licenses, exact target/tag URLs, draft download/rehash and public download/rehash. Launcher DEB/NSIS/arm64DMG first, then26.2/26.3managed distributions. AppImage withheld for additional bundled-library source/license/runtime work. Publication is not claimed until the workflow and public remote checks succeed.
+
 ## Order of work
 
 1. Finish the current launcher/runtime path, not the discarded independent client.

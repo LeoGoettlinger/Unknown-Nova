@@ -3,8 +3,14 @@
   "authorized_request": true,
   "branch": "arena/3456389a-unknown-nova",
   "requested_version": "1.0.0",
-  "components": ["Spectre-based mod 26.2", "Spectre-based mod 26.3", "LiquidLauncher-based Nova launcher"],
-  "deferred_targets": ["26.4.1"],
+  "components": [
+    "Spectre-based mod 26.2",
+    "Spectre-based mod 26.3",
+    "LiquidLauncher-based Nova launcher"
+  ],
+  "deferred_targets": [
+    "26.4.1"
+  ],
   "release_timezone": "Europe/Berlin",
   "requested_release_local": "2027-01-01T00:00:00+01:00",
   "requested_release_utc": "2026-12-31T23:00:00Z",
@@ -16,7 +22,10 @@
     "if_gates_fail": "Do not publish an unaccepted 1.0 merely to meet the requested time; report the blockers.",
     "early_or_late_publication_authorized_by_this_file": false
   },
-  "priority": ["Finish launcher/runtime and release readiness", "Continue substantive missing Donut module integration after launcher completion"],
+  "priority": [
+    "Finish launcher/runtime and release readiness",
+    "Continue substantive missing Donut module integration after launcher completion"
+  ],
   "publish_ready": false,
   "release_created": false,
   "gates": "migration/RELEASE-GATES.json",
@@ -28,5 +37,10 @@
     "Persistent accounts/tokens/authenticated proxies via OS vault without plaintext/session/key-file fallback",
     "Trusted Windows signing and Smart App Control checks without bypasses",
     "Fresh source/native/package/remote-integrity evidence and corresponding source/licenses"
-  ]
+  ],
+  "later_completion_based_testing_authorization": {
+    "request": "migration/TESTING-PRERELEASE.json",
+    "scope": "Explicit testing prereleases after feasible preparation; timing restriction above does not block this later scoped authorization. Stable 1.0 gates are not waived.",
+    "supersedes_original_time_for_testing_only": true
+  }
 }

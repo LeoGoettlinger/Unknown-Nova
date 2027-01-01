@@ -1,0 +1,101 @@
+name: Publish source-bound testing prereleases (NOT stable 1.0)
+on:
+  push:
+    branches: ['arena/3456389a-unknown-nova']
+    paths: ['migration/TESTING-PRERELEASE.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nova-explicit-testing-publication
+  cancel-in-progress: false
+jobs:
+  regressions:
+    if: github.repository == 'LeoGoettlinger/Unknown-Nova' && github.ref == 'refs/heads/arena/3456389a-unknown-nova'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fresh policy, source, packaging and actual retained frontend checks
+        run: |
+          python3 -m pip install PyYAML==6.0.3
+          python3 .github/scripts/run_python_tests.py migration/tests
+          python3 .github/scripts/run_python_tests.py launcher/tools/tests
+          python3 .github/scripts/run_python_tests.py .github/scripts/tests
+          npm ci --prefix launcher/ui --ignore-scripts --no-audit --no-fund
+          npm audit --prefix launcher/ui --audit-level=moderate
+          npm test --prefix launcher/ui
+          npm run build --prefix launcher/ui
+  prepare:
+    needs: regressions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.98.0'
+      - name: Download the exact already-tested producer runs, never latest or historical substitutes
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/testing-input/launcher" "$RUNNER_TEMP/testing-input/mods"
+          gh run download 53169855877 --repo LeoGoettlinger/Unknown-Nova --pattern 'launcher-current-*-UNSIGNED-NOT-A-RELEASE' --dir "$RUNNER_TEMP/testing-input/launcher"
+          gh run download 53152201458 --repo LeoGoettlinger/Unknown-Nova --pattern 'current-spectre-distribution-*' --dir "$RUNNER_TEMP/testing-input/mods"
+      - name: Matching locked dependency source archives and original license texts (no npm package scripts)
+        run: python3 .github/scripts/testing_prerelease.py sources --output "$RUNNER_TEMP/testing-dependencies"
+      - name: Verify every input and exact descriptor URL, preserve source/build reports, stage only explicit test scope
+        run: python3 .github/scripts/testing_prerelease.py stage --input "$RUNNER_TEMP/testing-input" --dependencies "$RUNNER_TEMP/testing-dependencies" --output "$RUNNER_TEMP/testing-output"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-bound-testing-publication-${{ github.sha }}
+          path: ${{ runner.temp }}/testing-output/*/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+  publish:
+    needs: [regressions, prepare]
+    if: github.repository == 'LeoGoettlinger/Unknown-Nova' && github.ref == 'refs/heads/arena/3456389a-unknown-nova'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: source-bound-testing-publication-${{ github.sha }}
+          path: ${{ runner.temp }}/testing-output
+      - name: Refuse existing tags/releases; verify every draft by independent download, publish launcher first, reverify public bytes
+        run: python3 .github/scripts/testing_prerelease.py publish --output "$RUNNER_TEMP/testing-output"
+      - name: Publication scope
+        if: always()
+        run: echo 'Explicit testing-only publication. Stable/candidate policies and original acceptance flags are unchanged. No AppImage, updater promotion, trusted signing, real-provider or physical-hardware acceptance is claimed.' >> "$GITHUB_STEP_SUMMARY"

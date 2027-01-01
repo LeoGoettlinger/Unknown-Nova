@@ -1,0 +1,249 @@
+"""Testing-only publisher contracts. Fixtures are not actual release/runtime evidence."""
+import base64
+import copy
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+import yaml
+
+ROOT = Path(__file__).resolve().parents[3]
+spec = importlib.util.spec_from_file_location('testing_pub', ROOT/'.github/scripts/testing_prerelease.py')
+pub = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(pub)
+
+
+class TestingPublicationContracts(unittest.TestCase):
+    def test_authorization_is_testing_only_and_exact_old_sources_not_1_0_relabel(self):
+        request = pub.request()
+        self.assertTrue(request['publish'])
+        self.assertFalse(request['stable_1_0_accepted'])
+        self.assertFalse(request['latest'])
+        self.assertFalse(request['overwrite_existing'])
+        self.assertEqual(request['launcher']['version'], '0.3.0-beta.1')
+        self.assertNotIn('appimage', request['launcher']['formats'])
+        self.assertEqual(request['mods']['targets'], ['26.2', '26.3'])
+
+    def test_request_refuses_promotion_overwrite_wrong_source_formats_and_branch(self):
+        original = pub.request()
+        changes = [('latest', True), ('prerelease', False), ('stable_1_0_accepted', True), ('overwrite_existing', True),
+                   ('authorized', False), ('publish', False), ('branch', 'main'), ('scope', 'stable')]
+        for key, value in changes:
+            altered = copy.deepcopy(original)
+            altered[key] = value
+            with self.subTest(key=key), patch.object(pub.json, 'loads', return_value=altered):
+                with self.assertRaises(ValueError):
+                    pub.request()
+        for key, value in [('source', '0'*40), ('run', 1), ('version', '1.0.0'), ('formats', ['deb', 'nsis', 'dmg', 'appimage'])]:
+            altered = copy.deepcopy(original)
+            altered['launcher'][key] = value
+            with self.subTest(key=key), patch.object(pub.json, 'loads', return_value=altered):
+                with self.assertRaises(ValueError):
+                    pub.request()
+
+    def test_context_refuses_foreign_repo_branch_or_event_before_network(self):
+        for env in [{}, {'GITHUB_REPOSITORY': pub.REPO, 'GITHUB_REF': 'refs/heads/main'},
+                    {'GITHUB_REPOSITORY': pub.REPO, 'GITHUB_REF': 'refs/heads/'+pub.BRANCH, 'GITHUB_EVENT_NAME': 'pull_request'}]:
+            with patch.dict(pub.os.environ, env, clear=True), patch.object(pub, 'api', side_effect=AssertionError('network')):
+                with self.assertRaises(ValueError):
+                    pub.context()
+
+    def test_source_hashes_and_build_inputs_exist_in_pinned_git_trees(self):
+        for source, paths in [(pub.LAUNCHER_SOURCE, ['launcher/Cargo.lock', 'launcher/ui/package-lock.json', 'launcher/ui/src/font/OFL.txt']),
+                              (pub.MOD_SOURCE, ['unknown-nova/tools/prepare-port-sources.py', 'unknown-nova/ports/vendor/mcef-26.3/LICENSE'])]:
+            for path in paths:
+                self.assertEqual(len(pub.git('rev-parse', source+':'+path)), 40)
+
+    def test_integrity_accepts_exact_source_and_rejects_changed_ambiguous_invalid_values(self):
+        content = b'package source fixture'
+        for algorithm in ['sha512', 'sha256', 'sha1']:
+            sri = algorithm+'-'+base64.b64encode(hashlib.new(algorithm, content).digest()).decode()
+            pub.check_sri(content, sri)
+            with self.assertRaises(ValueError):
+                pub.check_sri(content+b'x', sri)
+        for sri in ['md5-YWJj', 'sha512-!!!!', 'sha512-YWJj sha256-YWJj', None]:
+            with self.subTest(sri=sri), self.assertRaises(ValueError):
+                pub.check_sri(content, sri)
+
+    def test_source_fetch_rejects_unreviewed_schemes_hosts_before_network(self):
+        for url in ['http://registry.npmjs.org/a', 'https://evil.invalid/a', 'file:///etc/passwd', 'https://registry.npmjs.org.evil.invalid/a']:
+            with self.subTest(url=url), patch.object(pub.urllib.request, 'urlopen', side_effect=AssertionError('network')):
+                with self.assertRaises(ValueError):
+                    pub.fetch(url)
+
+    def test_fresh_output_refuses_existing_directory_file_and_symlink(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            pub.fresh(root/'fresh')
+            (root/'file').write_text('preserve')
+            (root/'link').symlink_to(root/'absent')
+            for path in [root/'fresh', root/'file', root/'link']:
+                with self.subTest(path=path), self.assertRaises(ValueError):
+                    pub.fresh(path)
+            self.assertEqual((root/'file').read_text(), 'preserve')
+
+    def test_checksums_bind_every_asset_and_refuse_links_directories_and_unsafe_names(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root/'asset.jar').write_bytes(b'first')
+            first = pub.checksums(root)
+            (root/'SHA256SUMS.txt').write_text(first)
+            self.assertEqual(pub.checksums(root), first)
+            (root/'asset.jar').write_bytes(b'changed')
+            self.assertNotEqual(pub.checksums(root), first)
+            (root/'link').symlink_to(root/'asset.jar')
+            with self.assertRaises(ValueError):
+                pub.checksums(root)
+            (root/'link').unlink()
+            (root/'bad name').write_text('x')
+            with self.assertRaises(ValueError):
+                pub.checksums(root)
+            (root/'bad name').unlink()
+            (root/'directory').mkdir()
+            with self.assertRaises(ValueError):
+                pub.checksums(root)
+
+    def test_verify_staged_rejects_changed_bytes_before_any_source_network(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root/'SHA256SUMS.txt').write_text('not correct')
+            with patch.object(pub, 'request', side_effect=AssertionError('request should not be reached')):
+                with self.assertRaisesRegex(ValueError, 'bytes/inventory changed'):
+                    pub.verify_staged(root)
+
+    def test_remote_verification_refuses_channel_source_and_inventory_before_download(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            (folder/'test.txt').write_bytes(b'fixture')
+            report = {'tag': 'launcher-v0.3.0-beta.1', 'source': pub.LAUNCHER_SOURCE}
+            release = {'tag_name': report['tag'], 'target_commitish': report['source'], 'draft': True,
+                       'prerelease': True, 'assets': [{'name': 'test.txt', 'id': 42, 'size': 7}]}
+            variants = [dict(release, draft=False), dict(release, prerelease=False), dict(release, target_commitish='main'),
+                        dict(release, tag_name='launcher-v1.0.0'), dict(release, assets=[]),
+                        dict(release, assets=release['assets']*2)]
+            for altered in variants:
+                with self.subTest(altered=altered), patch.object(pub.subprocess, 'run', side_effect=AssertionError('must not download')):
+                    with self.assertRaises(ValueError):
+                        pub.verify_remote(altered, folder, report, True)
+
+    def test_remote_hash_mismatch_fails_even_with_matching_github_digest(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            (folder/'test.txt').write_bytes(b'fixture')
+            report = {'tag': 'launcher-v0.3.0-beta.1', 'source': pub.LAUNCHER_SOURCE}
+            release = {'tag_name': report['tag'], 'target_commitish': report['source'], 'draft': True, 'prerelease': True,
+                       'assets': [{'name': 'test.txt', 'id': 42, 'size': 7, 'digest': 'sha256:'+pub.digest(folder/'test.txt')}]}
+            def changed_download(*args, **kwargs):
+                kwargs['stdout'].write(b'changed')
+            with patch.object(pub.subprocess, 'run', side_effect=changed_download):
+                with self.assertRaisesRegex(ValueError, 'remote asset hash differs'):
+                    pub.verify_remote(release, folder, report, True)
+
+    def test_remote_success_actually_rehashes_downloaded_bytes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            (folder/'test.txt').write_bytes(b'fixture')
+            report = {'tag': 'launcher-v0.3.0-beta.1', 'source': pub.LAUNCHER_SOURCE}
+            release = {'tag_name': report['tag'], 'target_commitish': report['source'], 'draft': False, 'prerelease': True,
+                       'assets': [{'name': 'test.txt', 'id': 42, 'size': 7, 'digest': 'sha256:'+pub.digest(folder/'test.txt')}]}
+            def exact_download(*args, **kwargs):
+                kwargs['stdout'].write(b'fixture')
+            with patch.object(pub.subprocess, 'run', side_effect=exact_download) as run:
+                pub.verify_remote(release, folder, report, False)
+                self.assertEqual(run.call_count, 1)
+                self.assertIn('Accept: application/octet-stream', run.call_args.args[0])
+
+    def test_notes_are_explicit_about_unpassed_gates_and_no_security_bypasses(self):
+        request = pub.request()
+        for is_launcher in [True, False]:
+            spec = request['launcher'] if is_launcher else {'version': 'candidate', 'target': '26.3', **request['mods']}
+            text = pub.notes(spec, request, is_launcher)
+            self.assertIn('NOT stable 1.0', text)
+            self.assertIn('unsigned', text)
+            self.assertIn('Do not disable', text if is_launcher else pub.notes(request['launcher'], request, True))
+            self.assertIn('real', text)
+            self.assertIn('not', text)
+            self.assertIn(spec['source'], text)
+        self.assertIn('--experimental', pub.notes({'version': 'candidate', 'target': '26.3', **request['mods']}, request, False))
+
+    def test_workflow_read_only_preparation_and_gated_write_only_publisher(self):
+        workflow = yaml.load((ROOT/'.github/workflows/testing-prerelease.yml').read_text(), Loader=yaml.BaseLoader)
+        self.assertEqual(workflow['permissions']['contents'], 'read')
+        self.assertEqual(workflow['concurrency']['cancel-in-progress'], 'false')
+        jobs = workflow['jobs']
+        self.assertEqual(jobs['prepare']['needs'], 'regressions')
+        self.assertEqual(set(jobs['publish']['needs']), {'regressions', 'prepare'})
+        self.assertEqual(jobs['publish']['permissions']['contents'], 'write')
+        self.assertNotIn('continue-on-error', str(workflow))
+        commands = '\n'.join(step.get('run', '') for step in jobs['prepare']['steps'])
+        self.assertIn('53169855877', commands)
+        self.assertIn('53152201458', commands)
+        self.assertNotIn(' latest ', commands)
+        self.assertNotIn('publish --output', commands)
+
+    def test_publication_orders_all_verified_drafts_before_launcher_first_edit(self):
+        text = (ROOT/'.github/scripts/testing_prerelease.py').read_text()
+        publish = text.split('def publish(output):', 1)[1].split('def main():', 1)[0]
+        self.assertIn("not p.name.startswith('launcher-')", publish)
+        self.assertLess(publish.index('verify_remote(release, folder, report, True)'), publish.index("'--draft=false'"))
+        self.assertIn('verify_remote(public, folder, report, False)', publish)
+        self.assertIn('Tag already exists; no overwrite', publish)
+        self.assertNotIn('--clobber', publish)
+        self.assertNotIn("'delete'", publish)
+
+    def test_existing_release_or_tag_is_refused_before_any_mutation(self):
+        for existing_release in [True, False]:
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                names = ['launcher-v0.3.0-beta.1', 'client-va', 'client-vb']
+                for name in names:
+                    (root/name).mkdir()
+                with patch.object(pub, 'context'), \
+                     patch.object(pub, 'verify_staged', side_effect=lambda p: {'tag': p.name, 'source': 'fixture'}), \
+                     patch.object(pub, 'api', return_value=[{'tag_name': names[0]}] if existing_release else []), \
+                     patch.object(pub.subprocess, 'check_output', return_value=b'existing tag' if not existing_release else b''), \
+                     patch.object(pub.subprocess, 'run', side_effect=AssertionError('must not mutate')):
+                    with self.assertRaisesRegex(ValueError, 'already exists'):
+                        pub.publish(root)
+
+    def test_failed_second_draft_check_never_publishes_any_draft(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in ['launcher-v0.3.0-beta.1', 'client-va', 'client-vb']:
+                (root/name).mkdir()
+                (root/name/'RELEASE-NOTES.md').write_text('fixture')
+            verified = []
+            def remote(release, folder, report, draft):
+                self.assertTrue(draft)
+                verified.append(folder.name)
+                if len(verified) == 2:
+                    raise ValueError('remote mismatch fixture')
+            with patch.object(pub, 'context'), \
+                 patch.object(pub, 'verify_staged', side_effect=lambda p: {'tag': p.name, 'source': 'fixture'}), \
+                 patch.object(pub, 'api', side_effect=lambda p: [] if p.startswith('releases?') else {'id': 42}), \
+                 patch.object(pub.subprocess, 'check_output', return_value=b''), \
+                 patch.object(pub.subprocess, 'run') as commands, \
+                 patch.object(pub, 'verify_remote', side_effect=remote):
+                with self.assertRaisesRegex(ValueError, 'remote mismatch'):
+                    pub.publish(root)
+                self.assertEqual(verified[0], 'launcher-v0.3.0-beta.1')
+                self.assertEqual(commands.call_count, 2)
+                for call in commands.call_args_list:
+                    self.assertIn('create', call.args[0])
+                    self.assertIn('--draft', call.args[0])
+                    self.assertIn('--latest=false', call.args[0])
+                    self.assertNotIn('edit', call.args[0])
+
+    def test_candidate_flags_and_stable_workflow_locks_remain_unchanged(self):
+        request = json.loads((ROOT/'migration/LAUNCHER-RELEASE-REQUEST.json').read_text())
+        self.assertFalse(request['publish_ready'])
+        self.assertTrue(request['candidate_only_until_accepted'])
+        for filename in ['launcher-release.yml', 'client-release.yml', 'preview-release.yml']:
+            self.assertIn('exit 1', (ROOT/'.github/workflows'/filename).read_text())
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,71 @@
+# Explicit current-build testing prereleases
+
+**Preparation in progress; no new publication claimed yet.** The user explicitly requested
+actual publication after feasible preparation. `migration/TESTING-PRERELEASE.json` is the
+scoped authorization. The original requested stable1.0timestamp does not prohibit this
+later testing-only request; stable1.0is still not accepted or scheduled.
+
+## Exact scope
+
+1. **Launcher0.3.0-beta.1**: unchanged production binaries from
+   `958aab16451d765a2c54c84146ce5c2d627241dd`, successful8-job run
+   [53169855877](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53169855877).
+   Windows x86_64NSIS, Linux x86_64DEB, macOS Apple Silicon DMG. Hosted installation/removal,
+   exact installed binary/plugin hashes and fixture preservation passed. The installed
+   production launcher/game was **not** executed in those checks.
+2. **Managed mod distributions for26.2and26.3**: unchanged production JARs/descriptors from
+   `9bb96d07f47b328d5e8e4d59f125eef5b08ae29b`, successful4-job run
+   [53152201458](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53152201458).
+   Exact `client-v<descriptor version>` tags preserve all embedded remote URLs. Internal
+   dist-candidate version labels are retained, not relabelled1.0. Both targets had separate
+   real native Linux launcher→managed JVM→Spectre GUI→disposable world→offline new-process
+   restart checks with software rendering and simulated input. The runtime probe JAR is
+   not included in the release.
+
+**AppImage is withheld**, not silently counted as released: it additionally bundles many OS
+libraries; their corresponding-source/license inventory and portable execution acceptance
+are not complete. No Intel-macOS or Windows/Linux ARM launcher package was built in this run.
+26.4.1stays deferred. Original LiquidLauncher frontend and Spectre GUI are retained.
+
+## Source, licenses and safe publication
+
+The dedicated `testing-prerelease.yml` workflow leaves legacy/stable/candidate publication
+locks untouched. It requires fresh full local-style Python policy/source/tool and actual
+frontend tests/build/audit before preparing any release. It validates the original CI runs
+and exact product trees, downloads the exact pinned artifacts, checks container digests
+against the reviewed installation evidence, and checks mod JARs against the reviewed native
+runtime digests. No failed/skipped jobs are accepted as fresh passes.
+
+Each release includes the complete tracked source at **its own binary source commit**,
+original/adapted sources, pinned build scripts/lockfiles, source-built MCEF sources,
+transformations and license notices. The launcher additionally includes all locked Rust
+dependency sources (Cargo vendor, including git-source replacement configuration), original
+SRI-verified npm package source tarballs with notices, pinned Tauri CLI/bundler sources and
+GStreamer asset-plugin sources, plus a machine-readable dependency/license inventory.
+Sources and reports are companion downloads, not installer files. OS-supplied components
+are distinct from bundled code. No AppImage system-library source-completeness claim.
+
+Before any write, all three planned release tags/releases must be absent. Every draft's
+complete asset set/size is checked and every uploaded file independently downloaded and
+SHA256-rehashed before the **first** publication. Publish **launcher first**, then both
+exact-target mod distributions, all `prerelease=true`, `latest=false`. Independently download
+and hash every public asset again. Failures leave drafts intact for inspection, never
+clobber/delete assets or rewrite historical tags. Partial publication, if any, must be
+reported as partial, not complete. A rerun refuses existing tags/releases rather than
+silently resuming or replacing them.
+
+GitHub content/digests and SHA256SUMS establish scoped byte integrity, **not independent
+publisher authenticity, reproducible builds or signed-platform trust**.
+
+## Outstanding stable acceptance
+
+Unsigned/unnotarized. No Smart App Control/Gatekeeper acceptance. **Do not disable OS
+protections** to run a blocked package. No self-updater promotion. Real Microsoft refresh,
+persistent real-account/vault capacity, authenticated proxy/native browser, installed
+production launcher/game/account restart, physical GPU/input, full visual/module and world
+generation parity remain unaccepted. Test in a separate instance; back up valuable worlds
+and config. Do not share vault/account data. These remain open work, not passed tests.
+
+The old candidate reports deliberately retain `NOT-A-RELEASE` and false acceptance flags:
+they describe the original verification scope. The later testing authorization does not
+rewrite that historical evidence or falsely certify stable1.0.

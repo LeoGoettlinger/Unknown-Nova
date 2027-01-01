@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "authorized": true,
+  "authorization": "User explicitly directs publication after feasible preparation; scoped testing prerelease, not stable acceptance. Supersedes the old timing restriction for this testing publication only.",
+  "branch": "arena/3456389a-unknown-nova",
+  "scope": "existing-exact-tested-builds-testing-prerelease",
+  "publish": true,
+  "prerelease": true,
+  "latest": false,
+  "stable_1_0_accepted": false,
+  "overwrite_existing": false,
+  "launcher": {
+    "tag": "launcher-v0.3.0-beta.1",
+    "version": "0.3.0-beta.1",
+    "source": "958aab16451d765a2c54c84146ce5c2d627241dd",
+    "run": 53169855877,
+    "formats": ["deb", "nsis", "dmg"],
+    "withheld": "AppImage: additional bundled system-library corresponding-source/license inventory and actual portable runtime not accepted. No Intel macOS or ARM Windows/Linux payload was built in this run."
+  },
+  "mods": {
+    "source": "9bb96d07f47b328d5e8e4d59f125eef5b08ae29b",
+    "run": 53152201458,
+    "targets": ["26.2", "26.3"],
+    "tag_policy": "client-v plus the exact version from each verified existing descriptor; never retag descriptor URLs"
+  },
+  "plugin_source": {
+    "repository": "tauri-apps/tauri-gstreamer-plugin",
+    "commit": "17eb91d8402ed0286ed0be6a086acad8e10e6c15",
+    "tag": "gst-plugin-tauri-v0.0.2"
+  },
+  "limitations": [
+    "Unsigned and unnotarized. No trusted signing, Smart App Control or Gatekeeper acceptance; never disable security controls to run a package.",
+    "Hosted production install/remove passed on three OSes, but these installed release binaries have not executed the launcher/game/account restart acceptance.",
+    "Separate Linux native managed-game/world/offline-restart checks use software rendering and disposable fixtures, not physical GPU/input/provider acceptance.",
+    "Real Microsoft refresh, persistent real account/vault capacity, authenticated proxy and native-browser acceptance remain open.",
+    "Full module/visual/world-generation parity is not established. 26.4.1 remains excluded.",
+    "No self-update catalog promotion, stable/latest publication, historical release overwrite or relaxed existing candidate/stable policy."
+  ]
+}
