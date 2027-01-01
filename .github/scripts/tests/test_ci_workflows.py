@@ -203,6 +203,24 @@ class CurrentLauncherCandidateContracts(unittest.TestCase):
         for forbidden in ['continue-on-error', 'gh release', 'secrets.', 'always()']:
             self.assertNotIn(forbidden,str(job))
 
+    def test_production_install_roundtrip_uses_fresh_matching_hosts_after_all_download_checks(self):
+        w=workflow('launcher-candidate.yml');job=w['jobs']['install-roundtrip']
+        self.assertEqual(needs(job), ['download-integrity'])
+        self.assertNotIn('if',job)
+        self.assertEqual(job['strategy']['fail-fast'],'false')
+        self.assertEqual([row['target'] for row in job['strategy']['matrix']['include']],
+                         ['linux-x86_64','windows-x86_64','macos-aarch64'])
+        text=str(job)
+        for token in ['production-install-smoke.py', 'REMOTE-INTEGRITY.json', '--phase production-install',
+                      'launcher-current-download-integrity-NOT-A-RELEASE', 'squashfs-tools', 'INSTALL-ROUNDTRIP']:
+            self.assertIn(token,text)
+        self.assertIn('test_production_install.py',str(w['jobs']['ui']))
+        for forbidden in ['continue-on-error','always()', 'package-smoke.py', 'NOVA_NATIVE_SMOKE_DIR',
+                          '--debug','--noverify','spctl','xattr','DisableRealtimeMonitoring','gh release','secrets.']:
+            self.assertNotIn(forbidden,text)
+        upload=next(s for s in job['steps'] if s.get('uses','').startswith('actions/upload-artifact'))
+        self.assertNotIn('if',upload)
+
 class CurrentDistributionCandidateContracts(unittest.TestCase):
     def test_fresh_two_target_builds_and_real_core_probe_are_read_only_and_scoped(self):
         w=workflow('distribution-candidate.yml')

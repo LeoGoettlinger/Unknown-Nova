@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "status": "implemented, hosted execution pending",
+  "version": "0.3.0-beta.1",
+  "candidate_attempt": 10,
+  "scope": "Disposable production installation/removal only; NEVER a debug-probe or installed launcher/game/account/runtime/signature acceptance",
+  "preconditions": [
+    "Exact session branch on matching GitHub-hosted ephemeral runner only",
+    "Fresh same-run downloaded3platform/four-container candidates pass complete source/version/report/checksum/inventory/hash revalidation",
+    "Entire successful prior remote-integrity proof must equal fresh local rehash before any installation",
+    "Refuse pre-existing user-data/install/report paths; fixed reviewed Debian package identity and filesystem preflight reject overwrites/links/foreign paths"
+  ],
+  "platform_operations": {
+    "linux-x86_64": "Actual apt install --no-remove then dpkg --remove; exact installed binary digest/architecture and all package files removed. AppImage private portable copy, executable bit, exact container hash and re-extracted payload, then file removal; do NOT run AppImage.",
+    "windows-x86_64": "Execute standard /S NSIS installer in fresh whitespace-free direct RUNNER_TEMP child; exact installed binary digest/architecture, regular generated uninstaller copied outside installation and standard synchronous /S _?= removal; no policy switches.",
+    "macos-aarch64": "Default-verified readonly private DMG attachment, exact image/single canonical mount/app identity and cleanup. Copy complete .app into fresh private runner location, compare exact installed executable then remove only owned copy. No launcher launch, xattr/Gatekeeper change or /Applications/customer data deletion."
+  },
+  "user_fixture": "Fresh CI-created settings plus26.2and26.3world sentinels in normal runner user data location. Require exact inventory/bytes after install/removal; never adopt existing data or recursively delete altered/unknown fixture data after failure.",
+  "local_contract_tests": 9,
+  "hosted_result": null,
+  "installation_roundtrip_verified": false,
+  "launcher_executed": false,
+  "installed_game_account_restart_accepted": false,
+  "real_user_machine_accepted": false,
+  "signing_accepted": false,
+  "publish_ready": false
+}

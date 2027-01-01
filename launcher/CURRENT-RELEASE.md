@@ -25,6 +25,10 @@ Evidence includes full per-format size/SHA256/transformation proofs, separate Gi
 
 **Scope remains unsigned internal candidates, version0.3.0-beta.1.** No installer/launcher execution is performed by these checks. Not physical GUI/account acceptance, payload re-extraction on the consumer, reproducible builds, independent publisher authenticity, trusted signatures/SmartAppControl or permission to publish. Actual production installation/uninstallation, corresponding-source/license completeness and remaining provider/physical/parity gates stay open. Existing releases unchanged; no1.0publication/schedule.
 
+## Actual production installation/removal — attempt10 prepared
+
+A separate fresh3OSmatrix now follows successful payload and independent transport checks. Before executing any installer it rehashes all downloaded containers again and requires the complete prior transport proof to agree. Hosted-only/exact-branch/platform/fresh-path guards, fixed package identity and Debian overwrite preflight prevent accidentally operating on an existing installation or user data. Linux uses real apt/dpkg, Windows standard silent NSIS/synchronous uninstall, macOS readonly mounted app-copy/removal. AppImage scope is private portable placement/permissions/payload re-extraction/removal, not runtime. Exact installed main binary size/SHA256/architecture must match producer proofs, and CI-created settings plus26.2/26.3world sentinels must survive in normal runner user-data paths. No launcher execution, debug hooks, real account access, signing, OS-policy changes or publication.9new OS-command/failure/guard/provenance tests PASS; **actual hosted install results are pending**, not inferred from mocks. Evidence: [`../migration/LAUNCHER-PRODUCTION-INSTALL.json`](../migration/LAUNCHER-PRODUCTION-INSTALL.json).
+
 ## Historical preparation / attempts (not current blockers or acceptance)
 
 ### Current launcher release request —0.3.0-beta.1 candidate

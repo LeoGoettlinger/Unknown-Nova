@@ -30,6 +30,7 @@ jobs:
           python3 -m unittest discover -s launcher/tools/tests -p test_candidate_package.py -v
           python3 -m unittest discover -s launcher/tools/tests -p test_installer_payloads.py -v
           python3 -m unittest discover -s launcher/tools/tests -p test_candidate_download.py -v
+          python3 -m unittest discover -s launcher/tools/tests -p test_production_install.py -v
           python3 -m unittest discover -s launcher/tools/tests -p test_build_inputs.py -v
           python3 -m unittest discover -s launcher/tools/tests -p test_release.py -v
           python3 -m unittest discover -s launcher/tools/tests -p test_verify_client.py -v
@@ -163,5 +164,55 @@ jobs:
         with:
           name: launcher-current-download-integrity-NOT-A-RELEASE
           path: ${{ runner.temp }}/REMOTE-INTEGRITY.json
+          if-no-files-found: error
+          retention-days: 7
+
+  install-roundtrip:
+    needs: download-integrity
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: linux-x86_64
+          - os: windows-latest
+            target: windows-x86_64
+          - os: macos-latest
+            target: macos-aarch64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download exact same-run platform artifacts before production installation
+        uses: actions/download-artifact@v4
+        with:
+          pattern: launcher-current-*-UNSIGNED-NOT-A-RELEASE
+          path: ${{ runner.temp }}/install-candidates
+          merge-multiple: false
+      - name: Download the successful independent transport-consistency report
+        uses: actions/download-artifact@v4
+        with:
+          name: launcher-current-download-integrity-NOT-A-RELEASE
+          path: ${{ runner.temp }}/install-transport
+      - name: Standard Linux package repositories and portable inspection tool
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y squashfs-tools
+      - name: Install and remove actual production candidate; preserve fixture user data
+        shell: bash
+        env:
+          INSTALL_TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          python3 launcher/tools/check-build-inputs.py --phase checkout
+          python3 launcher/tools/production-install-smoke.py --download "$RUNNER_TEMP/install-candidates" --transport-report "$RUNNER_TEMP/install-transport/REMOTE-INTEGRITY.json" --target "$INSTALL_TARGET" --install "$RUNNER_TEMP/nova-production-install" --report "$RUNNER_TEMP/INSTALL-ROUNDTRIP-$INSTALL_TARGET.json"
+          python3 launcher/tools/check-build-inputs.py --phase production-install
+          echo 'Disposable hosted production installation/removal only, downloaded bytes rechecked. Launcher/game/login never executed. Not user-machine/Gatekeeper/SmartAppControl/signature/release acceptance.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-current-${{ matrix.target }}-INSTALL-ROUNDTRIP-NOT-A-RELEASE
+          path: ${{ runner.temp }}/INSTALL-ROUNDTRIP-${{ matrix.target }}.json
           if-no-files-found: error
           retention-days: 7

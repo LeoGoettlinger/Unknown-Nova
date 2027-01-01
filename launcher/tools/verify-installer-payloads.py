@@ -6,6 +6,7 @@ bundle-type stamping (never normalize the extracted payload). Never signs, publi
 normalizes a binary, disables OS policy, or substitutes a format-only pass.
 """
 import argparse
+from contextlib import contextmanager
 import hashlib
 import importlib.util
 import io
@@ -295,7 +296,8 @@ def nsis_payload(package, expected, target):
     return result
 
 
-def dmg_payload(package, expected, target):
+@contextmanager
+def mounted_dmg(package):
     with tempfile.TemporaryDirectory(prefix='nova-payload-') as directory:
         mount = Path(directory) / 'volume'
         mount.mkdir()
@@ -332,13 +334,18 @@ def dmg_payload(package, expected, target):
             metadata = plistlib.loads(info.read_bytes())
             if metadata.get('CFBundleIdentifier') != 'net.unknownnova.launcher' or metadata.get('CFBundleExecutable') != 'unknown-nova-launcher':
                 raise ValueError('Foreign DMG app identity')
-            result = file_digest(executable, target)
-            compare(result, expected)
-            return result
+            yield apps[0], executable
         finally:
             if attached or mount.is_mount():
                 # Only our exact private mount, never arbitrary disks or system volumes.
                 command_output(['hdiutil', 'detach', mount])
+
+
+def dmg_payload(package, expected, target):
+    with mounted_dmg(package) as (_, executable):
+        result = file_digest(executable, target)
+        compare(result, expected)
+        return result
 
 
 def unique_metadata(pairs):

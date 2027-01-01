@@ -21,13 +21,13 @@
   ],
   "signing_visibility": "Repository environment inventory returned zero configured environments, not proof about individual repository secrets. Trusted publisher identity must be provisioned securely by owner; no secret values requested.",
   "known_integration_blockers": [
-    "Final production installer payload/installation and independent artifact integrity acceptance",
+    "Actual production installation/removal and installed-runtime acceptance, corresponding-source/license completeness and remaining managed-distribution independent remote integrity (unsigned launcher payload/download checks already PASS)",
     "Real Microsoft refresh/persistence, authenticated proxy/native browser and physical GPU/input acceptance",
     "Full module/generation parity and owner-provisioned trusted platform signing/Smart App Control acceptance"
   ],
   "existing_beta_unchanged": true,
-  "candidate_attempt": 9,
-  "candidate_attempt_reason": "Attempt7Windows NSIS exact predicted payload PASS, Linux AppImage exceeds raw-sized bound (RPATH transformation addressed8), macOS rejects mount inventory. Require single canonical mount identity (/var vs /private/var aliases), not path spelling; reject other/multiple mounts with bounded diagnostics. Attempt8already running and could not be cancelled (Actions permission); no result fabricated. Keep same-tool AppImage prediction and all3platform independent download rehash gates. No signing/publication/installer execution/OS bypass.",
+  "candidate_attempt": 10,
+  "candidate_attempt_reason": "After all3OS payload and fresh-runner four-container download rehash PASS85dc199/run53157927083, execute actual production installation/removal on new matching GitHub-hosted runners. Rehash all downloaded candidates again and require entire prior transport proof agreement before any installation. Linux apt/dpkg plus portable AppImage placement/reinspection; Windows standard silent NSIS install/synchronous uninstall; macOS readonly verified DMG-to-private-app-copy/removal. Verify installed main binary size/hash/architecture and fixture26.2/26.3world/settings preservation in normal user-data location. No launcher execution, debug hooks, real accounts, signing/publication or OS-policy bypass; unknown/pre-existing paths fail closed.",
   "historical_integration_blockers_resolved": {
     "evidence": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT14.json",
     "scope": "Fresh schema2managed distributions and native26.2/26.3world/restart now pass; historical mod-only published beta assets are unchanged, not retrofitted into a distribution. Retired verifier was explicitly ported, not restored.",
@@ -35,5 +35,11 @@
       "Published26.2mod beta has no unknown-nova-release.json expected by managed catalog",
       "Historical distribution build tool imports removed unknown-nova/tools/verify-foundation.py; must migrate to current Spectre package boundary before using it"
     ]
+  },
+  "completed_unsigned_candidate_checks": {
+    "source": "85dc19940dd99073f7585aa861d6ec9977436f5a",
+    "run": 53157927083,
+    "scope": "all3OS/four-container exact predicted payload plus fresh-runner downloaded-container rehashPASS; not installer execution or publisher authenticity",
+    "evidence": "migration/LAUNCHER-INSTALLER-PAYLOADS.json"
   }
 }
