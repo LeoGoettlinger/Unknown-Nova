@@ -654,7 +654,7 @@ def publish(output, recover=False, drafts_only=False):
     # Every draft must be remotely byte-verified before the first publication. Launcher first.
     if drafts_only:
         proof = byte_proof(folders, reports, drafts, public=False)
-        print('::notice::NOVA_TESTING_DRAFTS_VERIFIED='+json.dumps(proof, separators=(',', ':')), flush=True)
+        emit_proof(proof, public=False)
         return proof
     results = []
     for folder, report, release in zip(folders, reports, drafts):
@@ -683,7 +683,23 @@ def byte_proof(folders, reports, releases, public):
                          for folder, report, release in zip(folders, reports, releases)]}
 
 
-def verify_public(output):
+def emit_proof(proof, public):
+    # GitHub truncates long annotation messages at4096characters. Transport the
+    # complete proof in bounded chunks, then a short digest-bound completion notice.
+    encoded = json.dumps(proof, sort_keys=True, separators=(',', ':'))
+    sha = hashlib.sha256(encoded.encode()).hexdigest()
+    chunks = [encoded[i:i+1800] for i in range(0, len(encoded), 1800)]
+    for index, chunk in enumerate(chunks):
+        record = {'index': index, 'total': len(chunks), 'sha256': sha, 'data': chunk}
+        print('::notice::NOVA_TESTING_PROOF_CHUNK='+json.dumps(record, separators=(',', ':')), flush=True)
+    summary = {key: value for key, value in proof.items() if key != 'releases'}
+    summary.update({'proof_sha256': sha, 'proof_chunks': len(chunks),
+                    'releases': [{'id': r['id'], 'tag': r['tag'], 'assets': len(r['assets'])} for r in proof['releases']]})
+    marker = 'NOVA_TESTING_PUBLIC_VERIFIED=' if public else 'NOVA_TESTING_DRAFTS_VERIFIED='
+    print('::notice::'+marker+json.dumps(summary, separators=(',', ':')), flush=True)
+
+
+def verify_public(output, public=True):
     context()
     recovery = recovery_request()
     folders = sorted(output.iterdir(), key=lambda p: (not p.name.startswith('launcher-'), p.name))
@@ -693,17 +709,17 @@ def verify_public(output):
     for folder in folders:
         report = verify_staged(folder, recovery['policy_source'], recovery['staged_run'])
         release = api('releases/'+str(ids[folder.name]))
-        verify_remote(release, folder, report, False)
+        verify_remote(release, folder, report, not public)
         reports.append(report)
         releases.append(release)
-    proof = byte_proof(folders, reports, releases, public=True)
-    print('::notice::NOVA_TESTING_PUBLIC_VERIFIED='+json.dumps(proof, separators=(',', ':')), flush=True)
+    proof = byte_proof(folders, reports, releases, public=public)
+    emit_proof(proof, public=public)
     return proof
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['sources', 'stage', 'publish', 'recover', 'verify-public'])
+    parser.add_argument('command', choices=['sources', 'stage', 'publish', 'recover', 'verify-public', 'verify-drafts'])
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--input', type=Path)
     parser.add_argument('--dependencies', type=Path)
@@ -713,8 +729,8 @@ def main():
     elif args.command == 'stage':
         require(args.input and args.dependencies, 'Stage needs input and dependency sources')
         stage(args.input.resolve(), args.dependencies.resolve(), args.output.resolve())
-    elif args.command == 'verify-public':
-        verify_public(args.output.resolve())
+    elif args.command in ('verify-public', 'verify-drafts'):
+        verify_public(args.output.resolve(), public=args.command == 'verify-public')
     else:
         publish(args.output.resolve(), recover=args.command == 'recover', drafts_only=args.command == 'recover')
 

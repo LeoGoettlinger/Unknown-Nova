@@ -1,0 +1,44 @@
+name: Rehash all completed drafts and emit bounded approval (no mutations)
+on:
+  push:
+    branches: ['arena/3456389a-unknown-nova']
+    paths: ['migration/TESTING-PRERELEASE-DRAFT-VERIFY.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  draft-integrity:
+    if: github.repository == 'LeoGoettlinger/Unknown-Nova' && github.ref == 'refs/heads/arena/3456389a-unknown-nova'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # GitHub draft visibility needs collaborator/write access. The entrypoint
+    # below only uses GET/download operations; no release/tag/asset mutations.
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fresh source, tool and publisher regression tests
+        run: |
+          python3 -m pip install PyYAML==6.0.3
+          python3 .github/scripts/run_python_tests.py migration/tests
+          python3 .github/scripts/run_python_tests.py launcher/tools/tests
+          python3 .github/scripts/run_python_tests.py .github/scripts/tests
+      - uses: actions/download-artifact@v4
+        with:
+          name: source-bound-testing-publication-7cc14d8143b63666370767de4804cec617c22e17
+          run-id: 53176724755
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/testing-output
+      - name: Independently rehash all3completed draft inventories and emit digest-bound bounded proof chunks; no publication
+        run: python3 .github/scripts/testing_prerelease.py verify-drafts --output "$RUNNER_TEMP/testing-output"

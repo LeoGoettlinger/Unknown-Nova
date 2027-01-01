@@ -404,6 +404,26 @@ class TestingPublicationContracts(unittest.TestCase):
         self.assertNotIn('publish --output', commands)
         self.assertNotIn('gh release', commands)
 
+    def test_complete_large_proof_roundtrips_through_bounded_digest_bound_annotation_chunks(self):
+        proof = {'schema': 1, 'run': 1, 'stable_accepted': False,
+                 'releases': [{'id': n, 'tag': 'fixture-'+str(n), 'assets': [{'name': 'asset-'+str(a), 'size': a+1, 'sha256': 'a'*64} for a in range(30)]} for n in range(3)]}
+        stream = io.StringIO()
+        with patch('sys.stdout', stream):
+            pub.emit_proof(proof, public=False)
+        lines = stream.getvalue().splitlines()
+        self.assertTrue(all(len(line.encode()) < 4096 for line in lines))
+        chunks = [json.loads(line.split('NOVA_TESTING_PROOF_CHUNK=', 1)[1]) for line in lines if 'NOVA_TESTING_PROOF_CHUNK=' in line]
+        self.assertGreater(len(chunks), 1)
+        self.assertEqual([c['index'] for c in chunks], list(range(len(chunks))))
+        encoded = ''.join(c['data'] for c in chunks)
+        sha = hashlib.sha256(encoded.encode()).hexdigest()
+        self.assertEqual(json.loads(encoded), proof)
+        self.assertTrue(all(c['sha256'] == sha and c['total'] == len(chunks) for c in chunks))
+        summary = json.loads(lines[-1].split('NOVA_TESTING_DRAFTS_VERIFIED=', 1)[1])
+        self.assertEqual(summary['proof_sha256'], sha)
+        self.assertEqual(summary['proof_chunks'], len(chunks))
+        self.assertEqual([r['assets'] for r in summary['releases']], [30]*3)
+
     def test_candidate_flags_and_stable_workflow_locks_remain_unchanged(self):
         request = json.loads((ROOT/'migration/LAUNCHER-RELEASE-REQUEST.json').read_text())
         self.assertFalse(request['publish_ready'])
