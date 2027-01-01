@@ -119,15 +119,52 @@ def source_callbacks(text):
     return results, skipped
 
 
+def source_noninject_selectors(text):
+    """Literal target methods only; handler/local/invocation-site semantics need runtime."""
+    text = re.sub(r'/\*.*?\*/|//[^\n]*', '', text, flags=re.S)
+    kinds = 'ModifyArg|ModifyArgs|ModifyVariable|ModifyConstant|ModifyExpressionValue|WrapOperation|WrapWithCondition|Redirect'
+    declarations = list(re.finditer(r'@('+kinds+r')\s*\(', text))
+    if not declarations: return [], []
+    package = re.search(r'\bpackage\s+([\w.]+)\s*;', text)
+    imports = {name.rsplit('.',1)[-1]:name for name in re.findall(r'\bimport\s+([\w.$]+)\s*;', text)}
+    owner = re.search(r'@Mixin\s*\(\s*(?:value\s*=\s*)?([\w.$]+)\.class', text)
+    if not package or not owner: return [], ['unsupported non-Inject mixin owner']*len(declarations)
+    owner = imports.get(owner[1], owner[1])
+    if '.' not in owner: owner = package[1]+'.'+owner
+    results=[]; skipped=[]
+    for declaration in declarations:
+        start=declaration.end(); depth=1; quoted=False; escape=False; end=start
+        while end < len(text) and depth:
+            char=text[end]
+            if quoted:
+                if escape: escape=False
+                elif char=='\\': escape=True
+                elif char=='"': quoted=False
+            elif char=='"': quoted=True
+            elif char=='(': depth+=1
+            elif char==')': depth-=1
+            end+=1
+        annotation=text[start:end-1]
+        methods=re.search(r'\bmethod\s*=\s*(\{[^}]*\}|"[^"]+")',annotation,re.S)
+        if depth or not methods:
+            skipped.append(declaration[1]+': unsupported non-Inject selector'); continue
+        results.append({'owner':owner,'callback':'@'+declaration[1],
+                        'selectors':re.findall(r'"([^"]+)"',methods[1]),'args':None})
+    return results, skipped
+
+
 def audit(source, classpath):
     archives = []
     try:
         for item in classpath:
             path = Path(item)
             if path.is_file() and path.suffix == '.jar': archives.append(zipfile.ZipFile(path))
-        cache = {}; issues = []; skipped = []; checked = 0
+        cache = {}; issues = []; skipped = []; checked = 0; noninject_checked = 0
         for file in sorted(source.rglob('*.java')):
-            hooks, unsupported = source_callbacks(file.read_text())
+            text=file.read_text()
+            hooks, unsupported = source_callbacks(text)
+            other, unsupported_other = source_noninject_selectors(text)
+            hooks += other; unsupported += unsupported_other
             skipped += [{'file':file.name,'reason':reason} for reason in unsupported]
             for hook in hooks:
                 owner = hook['owner']; entry = type_descriptor(owner,{},'')[1:-1]+'.class'
@@ -146,11 +183,12 @@ def audit(source, classpath):
                         skipped.append({'file':file.name,'reason':'unsupported selector: '+selector}); continue
                     name = selector.split('(',1)[0]
                     targets = [(n,d) for n,d in methods if n == name and ('(' not in selector or n+d == selector)]
-                    checked += 1
+                    if hook['args'] is None: noninject_checked += 1
+                    else: checked += 1
                     if not targets or (hook['args'] and not any(descriptor_args(d) == hook['args'] for _,d in targets)):
                         issues.append({'file':file.name,'callback':hook['callback'],'selector':selector,'actual_callback_args':hook['args'],'target_descriptors':[d for _,d in targets], 'same_name_descriptors':[d for n,d in methods if n==name], 'available_methods':[(n,d) for n,d in methods if n not in ['<init>','<clinit>']] if not any(n==name for n,d in methods) else []})
         return {'scope':'Read-only source/dependency descriptor diagnostics, not full Mixin validation or runtime acceptance',
-                'checked_selectors':checked,'issues':issues,'unsupported':skipped,'runtime_accepted':False}
+                'checked_selectors':checked,'checked_noninject_target_selectors':noninject_checked,'noninject_scope':'Target method existence only; INVOKE sites, locals, field targets and handler descriptors are NOT validated','issues':issues,'unsupported':skipped,'runtime_accepted':False}
     finally:
         for archive in archives: archive.close()
 

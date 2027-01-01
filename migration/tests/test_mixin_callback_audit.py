@@ -75,3 +75,30 @@ class CallbackAuditTests(unittest.TestCase):
         self.assertEqual(AUDIT.type_descriptor('Outer.Inner',{'Outer':'fixture.Outer'},'fixture.mixin'),'Lfixture/Outer$Inner;')
         self.assertEqual(AUDIT.type_descriptor('Context',{'Context':'fixture.Provider.Context'},'fixture.mixin'),'Lfixture/Provider$Context;')
         self.assertEqual(AUDIT.type_descriptor('net.minecraft.client.DeltaTracker.Timer',{},''),'Lnet/minecraft/client/DeltaTracker$Timer;')
+
+    def test_noninject_targets_resolve_literal_descriptors_and_missing_methods(self):
+        text='''package fixture;
+        @Mixin(Target.class) class Hooks {
+          @WrapWithCondition(method="missing", at=@At(value="INVOKE", target="Lfixture/Other;call()V"))
+          private boolean hook(Object receiver) { return true; }
+          @ModifyExpressionValue(method={"render()V", "extract"}, at=@At("HEAD"))
+          private boolean value(boolean original) { return original; }
+        }'''
+        hooks,unsupported=AUDIT.source_noninject_selectors(text)
+        self.assertEqual(unsupported,[])
+        self.assertEqual(hooks[0]['selectors'],['missing'])
+        self.assertEqual(hooks[1]['selectors'],['render()V','extract'])
+        self.assertIsNone(hooks[0]['args'])
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);source=root/'src';source.mkdir();jar=root/'target.jar'
+            (source/'Hooks.java').write_text(text)
+            with zipfile.ZipFile(jar,'w') as z:
+                z.writestr('fixture/Target.class',fixture_class([('render','()V'),('extract','(I)V')]))
+            report=AUDIT.audit(source,[str(jar)])
+            self.assertEqual(report['checked_noninject_target_selectors'],3)
+            self.assertEqual(report['checked_selectors'],0)
+            self.assertEqual(len(report['issues']),1)
+            self.assertEqual(report['issues'][0]['selector'],'missing')
+            self.assertFalse(report['runtime_accepted'])
+            self.assertIn('NOT validated',report['noninject_scope'])
+        self.assertTrue(AUDIT.source_noninject_selectors(text.replace('method="missing"','method=COMPUTED'))[1])
