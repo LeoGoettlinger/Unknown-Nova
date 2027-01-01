@@ -2,6 +2,26 @@
 allprojects {
     afterEvaluate { project ->
         if (project.name.startsWith('Spectre-') && project.configurations.findByName('compileClasspath') != null) {
+            project.tasks.register('auditMixinCallbackDescriptors') {
+                if (project.tasks.findByName('prepareSourcePort') != null) dependsOn 'prepareSourcePort'
+                doLast {
+                    def target = project.findProperty('minecraftTarget') ?: '26.2'
+                    def script = project.rootProject.file('tools/audit-mixin-callbacks.py')
+                    if (!script.isFile()) script = project.rootProject.file('../tools/audit-mixin-callbacks.py')
+                    def source = project.sourceSets.main.java.srcDirs.find { it.isDirectory() }
+                    if (source == null || !script.isFile()) throw new GradleException('Missing callback audit inputs')
+                    def directory = project.layout.buildDirectory.dir('reports/mixin-callback-audit').get().asFile
+                    directory.mkdirs()
+                    def classpath = new File(directory, 'classpath.json')
+                    classpath.text = groovy.json.JsonOutput.toJson(project.configurations.compileClasspath.files.collect { it.absolutePath })
+                    def result = project.providers.exec {
+                        commandLine 'python3', script.absolutePath, '--source', source.absolutePath,
+                                '--classpath-json', classpath.absolutePath, '--out', new File(directory, 'report.json').absolutePath,
+                                '--target', target
+                    }.standardOutput.asText.get()
+                    println(result)
+                }
+            }
             project.tasks.register('describeAtmosphereHooksApi') {
                 doLast {
                     def target = project.findProperty('minecraftTarget') ?: '26.2'

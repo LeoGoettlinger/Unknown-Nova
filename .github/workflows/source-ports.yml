@@ -35,6 +35,9 @@ jobs:
       - name: Inspect exact startup input and disconnect APIs before porting
         working-directory: unknown-nova/ports
         run: python3 ../tools/run-build-check.py --log startup-api.log -- gradle --no-daemon -I ../tools/describe-interaction-hooks.init.gradle :Spectre-${{ matrix.target }}:describeStartupRuntimeApi :Spectre-${{ matrix.target }}:describeInteractionHooksApi
+      - name: Audit resolvable mixin callback descriptors together (diagnostics, not runtime acceptance)
+        working-directory: unknown-nova/ports
+        run: gradle --no-daemon -I ../tools/describe-interaction-hooks.init.gradle :Spectre-${{ matrix.target }}:auditMixinCallbackDescriptors
       - name: Inspect exact cloud color owner and render-state flow
         working-directory: unknown-nova/ports
         run: python3 ../tools/run-build-check.py --log atmosphere-api.log -- gradle --no-daemon -I ../tools/describe-interaction-hooks.init.gradle :Spectre-${{ matrix.target }}:describeAtmosphereHooksApi

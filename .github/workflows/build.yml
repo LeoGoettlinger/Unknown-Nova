@@ -75,6 +75,9 @@ jobs:
       - name: Inspect exact 26.2 startup input and disconnect APIs
         working-directory: unknown-nova
         run: python3 tools/run-build-check.py --log startup-api.log -- gradle --no-daemon -I tools/describe-interaction-hooks.init.gradle :Spectre-26.2:describeStartupRuntimeApi :Spectre-26.2:describeInteractionHooksApi
+      - name: Audit resolvable mixin callback descriptors together (diagnostics, not runtime acceptance)
+        working-directory: unknown-nova
+        run: gradle --no-daemon -I tools/describe-interaction-hooks.init.gradle :Spectre-26.2:auditMixinCallbackDescriptors
       - name: Inspect exact cloud color owner and render-state flow
         working-directory: unknown-nova
         run: python3 tools/run-build-check.py --log atmosphere-api.log -- gradle --no-daemon -I tools/describe-interaction-hooks.init.gradle :Spectre-26.2:describeAtmosphereHooksApi
