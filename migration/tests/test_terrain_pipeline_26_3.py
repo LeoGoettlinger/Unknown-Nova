@@ -87,7 +87,7 @@ class TerrainPipeline263(unittest.TestCase):
         for forbidden in ['have.containsAll', 'want.containsAll', '.bindTags(', '.resetTags(', 'catch (IllegalStateException']:
             self.assertNotIn(forbidden,text)
         inventory=(ROOT/'unknown-nova/tools/describe-interaction-hooks.init.gradle').read_text()
-        for retained in ['deepslate_ore_replaceables', "MessageDigest.getInstance('SHA-256')", "zip.getEntry(path)"]:
+        for retained in ['deepslate_ore_replaceables', 'height_specific_ore_replaceables', "MessageDigest.getInstance('SHA-256')", "zip.getEntry(path)"]:
             self.assertIn(retained,inventory)
 
     def test_other_targets_files_and_source_drift_remain_fail_closed(self):

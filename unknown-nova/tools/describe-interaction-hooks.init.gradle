@@ -40,7 +40,7 @@ allprojects {
                     }
                     if (classes.size() > 20) throw new GradleException('Unexpected cloud class inventory')
                     def report = new StringBuilder()
-                    def tagPaths = ['base_stone_overworld', 'stone_ore_replaceables', 'deepslate_ore_replaceables'].collect { 'data/minecraft/tags/block/'+it+'.json' }
+                    def tagPaths = ['base_stone_overworld', 'stone_ore_replaceables', 'deepslate_ore_replaceables', 'height_specific_ore_replaceables'].collect { 'data/minecraft/tags/block/'+it+'.json' }
                     project.configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
                         new java.util.zip.ZipFile(jar).withCloseable { zip ->
                             tagPaths.each { path ->
