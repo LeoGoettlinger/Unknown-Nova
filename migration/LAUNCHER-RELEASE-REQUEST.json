@@ -26,8 +26,8 @@
     "Full module/generation parity and owner-provisioned trusted platform signing/Smart App Control acceptance"
   ],
   "existing_beta_unchanged": true,
-  "candidate_attempt": 6,
-  "candidate_attempt_reason": "Fresh production candidates after both-target managed world/restart PASS. Require non-executing DEB/AppImage/NSIS/DMG payload inspection: exact checked release-binary bytes, architecture, source/version provenance, staged-container digest binding and unchanged tracked inputs before artifact upload. No binary normalization, signing, publication or OS-policy bypass; installer execution remains separate.",
+  "candidate_attempt": 7,
+  "candidate_attempt_reason": "Attempt6 rejected all payloads (53154477129): raw binary is restored after format-specific Tauri bundle-type stamping on Linux/Windows; macOS hdiutil attach output was not a clean plist. Forward-model only pinned CLI2.13.0 first bundle-marker replacement, compare exact full predicted SHA256/size/architecture without normalizing extracted bytes; DMG inventory queried separately after successful default-verified readonly attach. Unknown transformations/layouts still fail closed. No signing/publication/OS bypass/installer execution acceptance.",
   "historical_integration_blockers_resolved": {
     "evidence": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT14.json",
     "scope": "Fresh schema2managed distributions and native26.2/26.3world/restart now pass; historical mod-only published beta assets are unchanged, not retrofitted into a distribution. Retired verifier was explicitly ported, not restored.",

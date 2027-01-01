@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Inspect self-built unsigned installer payloads without running a launcher/installer.
 
-Require exact bytes from the checked release binary. Never signs, publishes,
+Require exact bytes predicted from the checked release binary and pinned Tauri
+bundle-type stamping (never normalize the extracted payload). Never signs, publishes,
 normalizes a binary, disables OS policy, or substitutes a format-only pass.
 """
 import argparse
@@ -27,6 +28,11 @@ MAX_PACKAGE = 2 * 1024**3
 MAX_BINARY = 256 * 1024**2
 MAX_TAR = 512 * 1024**2
 HEADER = 4 * 1024**2
+# Tauri CLI2.13.0, commit9379ff12ec0d87b969bb3e845acc5e34f19f5b31,
+# crates/tauri-bundler/src/bundle.rs: patch_binary() replaces the FIRST marker
+# then bundle_project() restores the raw binary after every format. No skip flag.
+BUNDLE_TOKEN = b'__TAURI_BUNDLE_TYPE_VAR_UNK'
+BUNDLE_TYPES = {'deb': b'DEB', 'appimage': b'APP', 'nsis': b'NSS'}
 PATHS = {
     'linux-x86_64': [('deb', '*.deb'), ('appimage', '*.AppImage')],
     'windows-x86_64': [('nsis', '*-setup.exe')],
@@ -65,6 +71,28 @@ def file_digest(path, target):
                 raise ValueError('Binary exceeded size bound')
             result.write(data)
     return result.result(target)
+
+
+def expected_payload(binary, target, kind):
+    raw = file_digest(binary, target)
+    if kind == 'dmg' and target == 'macos-aarch64':
+        return raw, {'type': 'none', 'raw_binary': raw}
+    if kind not in BUNDLE_TYPES or (kind == 'nsis') != (target == 'windows-x86_64'):
+        raise ValueError('Unsupported bundle-type prediction')
+    # Forward-model the pinned bundler's intended bytes in memory, never modify
+    # the raw binary or the extracted payload, never mask arbitrary differences.
+    data = binary.read_bytes()
+    if len(data) != raw['size'] or hashlib.sha256(data).hexdigest() != raw['sha256']:
+        raise ValueError('Reference binary changed during prediction')
+    offset = data.find(BUNDLE_TOKEN)
+    if offset < 0:
+        raise ValueError('Pinned Tauri bundle marker missing; refuse unstamped fallback')
+    marker = BUNDLE_TOKEN[:-3] + BUNDLE_TYPES[kind]
+    predicted = data[:offset] + marker + data[offset + len(marker):]
+    digest = Digest(); digest.write(predicted)
+    return digest.result(target), {'type': 'tauri-cli-2.13.0-first-bundle-marker',
+                                   'offset': offset, 'from': BUNDLE_TOKEN.decode(),
+                                   'to': marker.decode(), 'raw_binary': raw}
 
 
 def stream_command(args, sink, limit, *, input_bytes=None, timeout=180):
@@ -125,7 +153,7 @@ def command_output(args, limit=2 * 1024**2, **kwargs):
 
 def compare(actual, expected):
     if actual != expected:
-        raise ValueError('Installer payload differs from the checked release binary (no normalization or fallback)')
+        raise ValueError('Installer payload differs from predicted checked release binary (no normalization or fallback): expected ' + json.dumps(expected, sort_keys=True) + '; actual ' + json.dumps(actual, sort_keys=True))
 
 
 def safe_tar_path(name):
@@ -242,10 +270,17 @@ def dmg_payload(package, expected, target):
         attached = False
         try:
             # Explicitly accept only the bundled GPL license in this disposable CI check.
-            output = command_output(['hdiutil', 'attach', '-readonly', '-nobrowse', '-noautoopen', '-plist', '-mountpoint', mount, package], input_bytes=b'Y\n')
+            # License text/prompts can precede attach's XML even with -plist.
+            # Do not strip/guess XML: require successful attach, then query the
+            # clean machine-readable inventory separately (no license prompt).
+            command_output(['hdiutil', 'attach', '-readonly', '-nobrowse', '-noautoopen', '-plist', '-mountpoint', mount, package], input_bytes=b'Y\n')
             attached = True
-            inventory = plistlib.loads(output)
-            mounts = [e.get('mount-point') for e in inventory.get('system-entities', []) if 'mount-point' in e]
+            inventory = plistlib.loads(command_output(['hdiutil', 'info', '-plist']))
+            images = [image for image in inventory.get('images', [])
+                      if Path(image.get('image-path', '')).resolve() == package.resolve()]
+            if len(images) != 1:
+                raise ValueError('Cannot identify exact mounted DMG image')
+            mounts = [e.get('mount-point') for e in images[0].get('system-entities', []) if 'mount-point' in e]
             if mounts != [str(mount)]:
                 raise ValueError('Unexpected DMG mount inventory')
             apps = list(mount.glob('*.app'))
@@ -312,8 +347,12 @@ def verify(bundle, binary, target, candidate_report, report):
         package = found[0]
         size = regular(package, MAX_PACKAGE)
         digest = digest_file(package)
-        actual = inspect[kind](package.resolve(), expected, target)
-        compare(actual, expected)
+        predicted, transformation = expected_payload(binary, target, kind)
+        try:
+            actual = inspect[kind](package.resolve(), predicted, target)
+            compare(actual, predicted)
+        except Exception as error:
+            raise ValueError(kind + ' payload inspection: ' + str(error)) from error
         if regular(package, MAX_PACKAGE) != size or digest_file(package) != digest:
             raise ValueError('Build installer changed during inspection')
         suffix = {'deb': '.deb', 'appimage': '.AppImage', 'nsis': '-setup.exe', 'dmg': '.dmg'}[kind]
@@ -321,7 +360,9 @@ def verify(bundle, binary, target, candidate_report, report):
         if regular(staged, MAX_PACKAGE) != size or digest_file(staged) != digest:
             raise ValueError('Staged installer differs from inspected build installer')
         packages.append({'file': staged.name, 'build_package': package.name, 'format': kind, 'size': size,
-                         'sha256': digest, 'payload': actual, 'exact_binary_match': True})
+                         'sha256': digest, 'payload': actual, 'exact_predicted_binary_match': True,
+                         'expected_transformation': transformation})
+    compare(file_digest(binary, target), expected)
     result = {'schema': 1, 'source_commit': source, 'version': candidate['version'], 'target': target,
               'scope': 'internal-unsigned-installer-payload-inspection-NOT-A-RELEASE',
               'reference_binary': expected, 'packages': packages, 'payload_identity_verified': True,

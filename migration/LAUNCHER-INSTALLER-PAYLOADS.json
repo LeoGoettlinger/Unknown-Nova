@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "scope": "installer payload prediction diagnosis, NOT installer execution or release acceptance",
+  "attempt6": {
+    "source": "7752a3ad95cd58cc7ac14777b49233ed6861b955",
+    "run": 53154477129,
+    "conclusion": "failure",
+    "jobs": {
+      "ui": {
+        "id": 164600871993,
+        "conclusion": "success"
+      },
+      "linux": {
+        "id": 164601076466,
+        "conclusion": "failure",
+        "error": "Installer payload differs from checked release binary"
+      },
+      "windows": {
+        "id": 164601076476,
+        "conclusion": "failure",
+        "error": "Installer payload differs from checked release binary"
+      },
+      "macos": {
+        "id": 164601076505,
+        "conclusion": "failure",
+        "error": "Invalid file during DMG payload inspection"
+      }
+    }
+  },
+  "upstream": {
+    "repository": "tauri-apps/tauri",
+    "commit": "9379ff12ec0d87b969bb3e845acc5e34f19f5b31",
+    "cli": "2.13.0",
+    "source": "https://github.com/tauri-apps/tauri/blob/9379ff12ec0d87b969bb3e845acc5e34f19f5b31/crates/tauri-bundler/src/bundle.rs",
+    "source_sha256": "8d6e0bdd34ed4e52452a172aea76d59df3365073d4d44bffec01ff19c87a0ebd",
+    "behavior": "patch_binary replaces FIRST __TAURI_BUNDLE_TYPE_VAR_UNK with same-length DEB/APP/NSS marker. bundle_project restores raw unsigned unpatched binary after each package. macOS-native bundles skip marker patching. No --no-binary-patching used."
+  },
+  "correction": {
+    "reference": "Full size/SHA256 of forward predicted bytes from checked raw release binary and exactly pinned first-marker replacement; DMG raw unchanged",
+    "no_payload_normalization": true,
+    "strict_unknown_differences_rejected": true,
+    "marker_missing_rejected": true,
+    "dmg": "Do not guess XML from license prompt. Require successful readonly attach then separate hdiutil info -plist exact image-path and private mount inventory; detach even after failure."
+  },
+  "attempt7": {
+    "status": "requested-not-yet-observed",
+    "installer_execution_accepted": false,
+    "signing_accepted": false,
+    "publish_ready": false
+  }
+}

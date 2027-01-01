@@ -27,6 +27,7 @@ def binary(target='linux-x86_64'):
         data[96:100] = b'PE\0\0'; struct.pack_into('<H', data, 100, 0x8664)
     else:
         struct.pack_into('<II', data, 0, 0xfeedfacf, 0x0100000c)
+    data[128:128+len(TOOL.BUNDLE_TOKEN)] = TOOL.BUNDLE_TOKEN
     return bytes(data)
 
 
@@ -66,10 +67,10 @@ class InstallerPayloadTests(unittest.TestCase):
         bundle, raw, candidate, report, _, expected = fixture
         with patch.object(TOOL.CANDIDATE, 'versions', return_value='0.3.0-beta.1'), \
              patch.object(TOOL.subprocess, 'check_output', return_value='a' * 40), \
-             patch.object(TOOL, 'deb_payload', **patches.get('deb', {'return_value': expected})), \
-             patch.object(TOOL, 'appimage_payload', **patches.get('appimage', {'return_value': expected})), \
-             patch.object(TOOL, 'nsis_payload', return_value=expected), \
-             patch.object(TOOL, 'dmg_payload', return_value=expected), patch('builtins.print'):
+             patch.object(TOOL, 'deb_payload', **patches.get('deb', {'side_effect': lambda package, predicted, target: predicted})), \
+             patch.object(TOOL, 'appimage_payload', **patches.get('appimage', {'side_effect': lambda package, predicted, target: predicted})), \
+             patch.object(TOOL, 'nsis_payload', side_effect=lambda package, predicted, target: predicted), \
+             patch.object(TOOL, 'dmg_payload', side_effect=lambda package, predicted, target: predicted), patch('builtins.print'):
             return TOOL.verify(bundle, raw, target, candidate, report)
 
     @unittest.skipUnless(shutil.which('dpkg-deb'), 'requires actual dpkg-deb, no simulated extractor fallback')
@@ -100,8 +101,24 @@ class InstallerPayloadTests(unittest.TestCase):
                 for package in result['packages']:
                     staged = fixture[3].parent / package['file']
                     self.assertEqual(hashlib.sha256(staged.read_bytes()).hexdigest(), package['sha256'])
-                    self.assertEqual(package['payload'], fixture[-1])
-                    self.assertTrue(package['exact_binary_match'])
+                    self.assertEqual(package['payload'], TOOL.expected_payload(fixture[1], target, package['format'])[0])
+                    self.assertTrue(package['exact_predicted_binary_match'])
+                    self.assertEqual(package['expected_transformation']['raw_binary'], fixture[-1])
+
+    def test_pinned_bundle_marker_prediction_is_exact_forward_only_and_format_specific(self):
+        for target, kinds in [('linux-x86_64', ['deb', 'appimage']), ('windows-x86_64', ['nsis']), ('macos-aarch64', ['dmg'])]:
+            with self.subTest(target=target), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / 'raw'; data = binary(target) + TOOL.BUNDLE_TOKEN; path.write_bytes(data)
+                for kind in kinds:
+                    predicted, change = TOOL.expected_payload(path, target, kind)
+                    wanted = data if kind == 'dmg' else data.replace(TOOL.BUNDLE_TOKEN, TOOL.BUNDLE_TOKEN[:-3] + TOOL.BUNDLE_TYPES[kind], 1)
+                    self.assertEqual(predicted, self.digest(wanted, target))
+                    self.assertEqual(path.read_bytes(), data)
+                    self.assertEqual(change['raw_binary'], self.digest(data, target))
+                    if kind != 'dmg': self.assertEqual(change['offset'], 128)
+                path.write_bytes(data.replace(TOOL.BUNDLE_TOKEN, b'x' * len(TOOL.BUNDLE_TOKEN)))
+                if target != 'macos-aarch64':
+                    with self.assertRaisesRegex(ValueError, 'marker missing'): TOOL.expected_payload(path, target, kinds[0])
 
     def test_candidate_provenance_and_false_publication_flags_cannot_be_forged(self):
         for key, bad in [('schema', 2), ('scope', 'release'), ('source_commit', 'b' * 40),
@@ -246,13 +263,18 @@ class InstallerPayloadTests(unittest.TestCase):
             def output(args, **kwargs):
                 calls.append(args)
                 if args[1] == 'detach': return b''
+                if args[1] == 'info':
+                    if bad == 'invalid-plist': return b'invalid'
+                    mount = calls[0][calls[0].index('-mountpoint')+1]
+                    return plistlib.dumps({'images': [{'image-path': str(Path('fixture.dmg').resolve()),
+                        'system-entities': [{'mount-point': str(mount)}]}]})
                 self.assertEqual(kwargs['input_bytes'], b'Y\n')
                 self.assertIn('-readonly', args); self.assertNotIn('-noverify', args)
                 mount = args[args.index('-mountpoint')+1]
                 app = mount / 'Unknown Nova Launcher.app/Contents'; (app / 'MacOS').mkdir(parents=True)
                 (app / 'MacOS/unknown-nova-launcher').write_bytes(binary('macos-aarch64'))
                 (app / 'Info.plist').write_bytes(plistlib.dumps({'CFBundleIdentifier': 'foreign' if bad else 'net.unknownnova.launcher', 'CFBundleExecutable': 'unknown-nova-launcher'}))
-                return b'invalid' if bad == 'invalid-plist' else plistlib.dumps({'system-entities': [{'mount-point': str(mount)}]})
+                return b'Bundled GPL license text and license acceptance prompt.\n' + plistlib.dumps({'system-entities': [{'mount-point': str(mount)}]})
             with self.subTest(bad=bad), patch.object(TOOL, 'command_output', side_effect=output):
                 expected = self.digest(binary('macos-aarch64'), 'macos-aarch64')
                 if bad:
