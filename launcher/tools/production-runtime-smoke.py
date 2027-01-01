@@ -42,7 +42,7 @@ def command(args, timeout=60, check=True):
     result = subprocess.run([str(a) for a in args], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
     require(len(result.stdout) <= 8*1024**2 and len(result.stderr) <= 8*1024**2, 'Command output exceeded bound')
     if check and result.returncode:
-        raise ValueError('Command failed: '+str(args[0])+' '+result.stderr.decode(errors='replace')[-2000:])
+        raise ValueError('Command failed: '+str(args[0])+' stdout: '+result.stdout.decode(errors='replace')[-3000:]+' stderr: '+result.stderr.decode(errors='replace')[-2000:])
     return result
 
 
@@ -360,6 +360,7 @@ def run(package, work):
         command(['sudo','-n','unshare','--net','--','bash',ROOT/'launcher/tools/offline-production-runtime.sh',str(os.getuid()),str(os.getgid()),Path.home(),sys.executable,ROOT,work,os.environ['GITHUB_SHA']],timeout=900)
     finally:
         if attempted: command(['sudo','-n','dpkg','--remove',INSTALL.PACKAGE],timeout=300)
+        diagnostics(work)
     require(not any(p.exists() or p.is_symlink() for p in files), 'Production removal left installed files')
     verify_data(data,set(TARGETS)); INSTALL.package_digest(package,record())
     ui = json.loads((work/'UI-RUNTIME.json').read_text())
@@ -376,6 +377,15 @@ def run(package, work):
     summary['full_report_sha256'] = PAYLOAD.digest_file(work/'PRODUCTION-RUNTIME.json')
     print('::notice::NOVA_PRODUCTION_RUNTIME='+json.dumps(summary,separators=(',',':')),flush=True)
     return result
+
+
+def diagnostics(work):
+    # CI-owned screen text/process logs only; never dump env or user/provider stores.
+    for path in sorted(work.glob('*/*.txt'))+sorted(work.glob('*/launcher.log')):
+        require(not path.is_symlink() and path.is_file(), 'Redirected diagnostic')
+        text = path.read_text(errors='replace')[-1600:]
+        safe = (path.parent.name+'/'+path.name+': '+text).replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+        print('::notice::NOVA_PRODUCTION_RUNTIME_DIAGNOSTIC='+safe,flush=True)
 
 
 def main():
