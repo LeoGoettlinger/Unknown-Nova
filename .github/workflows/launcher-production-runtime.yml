@@ -1,0 +1,51 @@
+name: Published launcher Linux production UI restart
+on:
+  push:
+    branches: ['arena/3456389a-unknown-nova']
+    paths: ['.github/workflows/launcher-production-runtime.yml', 'launcher/tools/production-runtime-smoke.py', 'launcher/tools/offline-production-runtime.sh', 'launcher/tools/tests/test_production_runtime.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nova-production-runtime-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  linux-production-ui:
+    if: github.ref == 'refs/heads/arena/3456389a-unknown-nova'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Harness regression tests (not production runtime evidence)
+        run: python3 -m unittest discover -s launcher/tools/tests -p test_production_runtime.py -v
+      - name: Disposable desktop and OCR dependencies (no sandbox bypass)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-0 libayatana-appindicator3-1 libxdo3 dbus-x11 xvfb xauth openbox xdotool imagemagick tesseract-ocr tesseract-ocr-eng iproute2 util-linux libgl1-mesa-dri libegl1 libegl-mesa0 libglx-mesa0
+      - name: Download pinned published DEB, never rebuild or replace release assets
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/nova-runtime-download"
+          gh api -H 'Accept: application/octet-stream' repos/LeoGoettlinger/Unknown-Nova/releases/assets/985104438 > "$RUNNER_TEMP/nova-runtime-download/unknown-nova-launcher-0.3.0-beta.1-linux-x86_64.deb"
+      - name: Install exact release, real UI offline profile and settings, normal close and restart on 26.2 and 26.3, then remove
+        run: |
+          python3 launcher/tools/production-runtime-smoke.py --package "$RUNNER_TEMP/nova-runtime-download/unknown-nova-launcher-0.3.0-beta.1-linux-x86_64.deb" --work "$RUNNER_TEMP/nova-production-runtime"
+      - name: Retain actual rendered UI, ordinary process logs and bounded proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: published-linux-production-ui-runtime-NOT-STABLE-ACCEPTANCE
+          path: ${{ runner.temp }}/nova-production-runtime
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Scope of passing runtime proof
+        if: success()
+        run: |
+          echo '### Installed public Linux DEB: UI offline-profile/settings restart' >> "$GITHUB_STEP_SUMMARY"
+          echo 'The unchanged published release ran as a nonroot user without an external network interface. Real X11 input and screenshot OCR verified profile creation, RAM setting persistence and new-process restart independently for 26.2 and 26.3, with existing-world fixture preservation. No production test hook or WebKit sandbox disable was added.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'NOT accepted here: Windows/macOS runtime, actual game start, Microsoft/refresh/keyring-provider login, physical hardware, signatures or stable 1.0.' >> "$GITHUB_STEP_SUMMARY"
