@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "evidence": {
+    "source": "fb147763f019321e7a54b6f59f76da5586e35fc5",
+    "source_port_run": 53147829934,
+    "source_port_job": 164580001798,
+    "source_port_conclusion": "success",
+    "native_run": 53147830184,
+    "native_job": 164580942644,
+    "native_conclusion": "failure",
+    "inventory_sha256": "d3e38db677e619c9e56130d12a1302ed7309d9a752efdec6dc3163d039dee7d2"
+  },
+  "vanilla_world_lookup": "net.minecraft.data.registries.VanillaRegistries.createWorldLookup() verified by exact-classpath declarations and fresh compilation/runtime bootstrap",
+  "vanilla_tag_resources": {
+    "data/minecraft/tags/block/base_stone_overworld.json": {
+      "sha256_from_dependency_bytes": "dbc51469f7d53ba1abd680a073c2cc25ba98985f0028404f1119e141dad0218f",
+      "json": {
+        "values": [
+          "minecraft:stone",
+          "minecraft:granite",
+          "minecraft:diorite",
+          "minecraft:andesite",
+          "minecraft:tuff",
+          "minecraft:deepslate"
+        ]
+      }
+    },
+    "data/minecraft/tags/block/stone_ore_replaceables.json": {
+      "sha256_from_dependency_bytes": "73e4e80760bec9744d8f16343b21c396ce656e21593512264034b71f39164b27",
+      "json": {
+        "values": [
+          "minecraft:stone",
+          "minecraft:granite",
+          "minecraft:diorite",
+          "minecraft:andesite"
+        ]
+      }
+    },
+    "data/minecraft/tags/block/deepslate_ore_replaceables.json": {
+      "sha256_from_dependency_bytes": "358db693d329fa6830f0db25a6287812f04ca16bc76007bd02b27a9a783a09b0",
+      "json": {
+        "values": [
+          "minecraft:deepslate"
+        ]
+      }
+    }
+  },
+  "failing_ore": "ore_coal_upper",
+  "encoded_target_rule": {
+    "rules": [
+      {
+        "rules": [
+          {
+            "tag": "minecraft:height_specific_ore_replaceables",
+            "predicate_type": "minecraft:tag_match"
+          },
+          {
+            "min_inclusive": 0,
+            "max_inclusive": 2031,
+            "predicate_type": "minecraft:height_match"
+          }
+        ],
+        "predicate_type": "minecraft:all_of"
+      },
+      {
+        "rules": [
+          {
+            "rule": {
+              "tag": "minecraft:height_specific_ore_replaceables",
+              "predicate_type": "minecraft:tag_match"
+            },
+            "predicate_type": "minecraft:not"
+          },
+          {
+            "tag": "minecraft:stone_ore_replaceables",
+            "predicate_type": "minecraft:tag_match"
+          }
+        ],
+        "predicate_type": "minecraft:all_of"
+      }
+    ],
+    "predicate_type": "minecraft:any_of"
+  },
+  "interpretation": "Vanilla26.3 uses any_of/all_of/not/tag_match/height_match predicates. The old tag-only parser correctly rejects this target; flattening into a permissive tag set is not correct.",
+  "next_required_work": [
+    "Inspect exact height_specific_ore_replaceables dependency resource (inventory extended, pending).",
+    "Implement and validate target/block/height applicability, including negation and height boundaries, while preserving exact placement/RNG/biome/write-order behavior.",
+    "Review compressed VBlock categories (STONE and DEEPSLATE currently share one category) before claiming mask/target correctness.",
+    "Do not mutate live tags, accept unknown predicate types, skip an ore, remove checkTags, catch the failure or substitute trivial terrain.",
+    "Rerun exact-target native world and offline restart; retain separate full prediction parity gate."
+  ],
+  "accepted": {
+    "exact_target_source_compilation": true,
+    "vanilla_tag_equality_for_three_checked_tags": true,
+    "composite_ore_target_parser": false,
+    "full_vanilla_prediction_parity": false,
+    "26.3_native_world_restart": false,
+    "release": false
+  }
+}
