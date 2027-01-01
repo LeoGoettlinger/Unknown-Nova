@@ -1,0 +1,67 @@
+name: Finish exact verified testing draft (no asset replacement)
+on:
+  push:
+    branches: ['arena/3456389a-unknown-nova']
+    paths: ['migration/TESTING-PRERELEASE-RECOVERY.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nova-explicit-testing-publication
+  cancel-in-progress: false
+jobs:
+  regressions:
+    if: github.repository == 'LeoGoettlinger/Unknown-Nova' && github.ref == 'refs/heads/arena/3456389a-unknown-nova'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fresh policy, source, package and retained frontend regressions before recovery
+        run: |
+          python3 -m pip install PyYAML==6.0.3
+          python3 .github/scripts/run_python_tests.py migration/tests
+          python3 .github/scripts/run_python_tests.py launcher/tools/tests
+          python3 .github/scripts/run_python_tests.py .github/scripts/tests
+          npm ci --prefix launcher/ui --ignore-scripts --no-audit --no-fund
+          npm audit --prefix launcher/ui --audit-level=moderate
+          npm test --prefix launcher/ui
+          npm run build --prefix launcher/ui
+  recover:
+    needs: regressions
+    if: github.repository == 'LeoGoettlinger/Unknown-Nova' && github.ref == 'refs/heads/arena/3456389a-unknown-nova'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: source-bound-testing-publication-7cc14d8143b63666370767de4804cec617c22e17
+          run-id: 53176724755
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/testing-output
+      - name: Verify pinned original artifact/draft ID and all bytes, create missing drafts only, verify every draft then publish and rehash
+        run: python3 .github/scripts/testing_prerelease.py recover --output "$RUNNER_TEMP/testing-output"
+      - name: Recovery boundary
+        if: always()
+        run: echo 'Only the explicitly named unpublished draft may be adopted. No asset upload/overwrite/delete for that draft; public releases/tags remain refused. Original staged request, source commits, metadata sequence and all acceptance limits remain unchanged.' >> "$GITHUB_STEP_SUMMARY"

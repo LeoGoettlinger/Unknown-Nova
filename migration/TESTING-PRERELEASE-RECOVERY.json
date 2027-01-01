@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "authorized": true,
+  "scope": "finish-exact-unpublished-testing-draft-without-replacing-assets",
+  "reason": "The original prepare/regressions succeeded and all launcher assets uploaded, but draft lookup by tag returned404 before remote verification. GitHub drafts can have untagged URLs and no git tag. Resume only this exact draft and immutable staged artifact, verifying all bytes before any publication. No published release may be adopted or changed.",
+  "policy_source": "7cc14d8143b63666370767de4804cec617c22e17",
+  "staged_run": 53176724755,
+  "artifact_id": 18416857084,
+  "artifact_name": "source-bound-testing-publication-7cc14d8143b63666370767de4804cec617c22e17",
+  "artifact_digest": "sha256:5a9587f538ac2668ee83d4de3d6e902ed585b3d6e2a07a489ffd1d754634ae69",
+  "existing_drafts": {
+    "launcher-v0.3.0-beta.1": 506745459
+  },
+  "expected_tags": [
+    "launcher-v0.3.0-beta.1",
+    "client-v0.9.3-nova-dist-candidate.23.mc26.2",
+    "client-v0.9.3-nova-dist-candidate.23.mc26.3"
+  ],
+  "prerelease": true,
+  "latest": false,
+  "stable_accepted": false,
+  "allow_asset_replacement": false,
+  "allow_published_release": false
+}

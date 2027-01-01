@@ -1,6 +1,6 @@
 # Explicit current-build testing prereleases
 
-**Preparation in progress; no new publication claimed yet.** The user explicitly requested
+**Preparation passed; one launcher draft exists, no new public release claimed yet.** The user explicitly requested
 actual publication after feasible preparation. `migration/TESTING-PRERELEASE.json` is the
 scoped authorization. The original requested stable1.0timestamp does not prohibit this
 later testing-only request; stable1.0is still not accepted or scheduled.
@@ -74,3 +74,22 @@ and config. Do not share vault/account data. These remain open work, not passed 
 The old candidate reports deliberately retain `NOT-A-RELEASE` and false acceptance flags:
 they describe the original verification scope. The later testing authorization does not
 rewrite that historical evidence or falsely certify stable1.0.
+
+## Publication transport follow-up
+
+Source7cc14d8/run53176724755: fresh regressions PASS, complete preparation PASS, all667
+locked Rust sources and183SRI-verified npm archives inventoried, sources/notices staged.
+All3release directories passed byte/source/target checks. Prior public schema2sequences
+were52803497820for each target; the newly staged sequence53176724755is greater.
+The publisher uploaded the19-asset launcher draft506745459, then its tag lookup returned404
+because an unpublished draft can have no Git tag. No public release was made by that run.
+
+`migration/TESTING-PRERELEASE-RECOVERY.json` authorizes finishing only that exact draft plus
+the two absent target releases, using the original immutable artifact18416857084 from that
+same successful preparation (archive digest pinned). `testing-prerelease-recovery.yml`
+requires fresh regressions again; it rechecks the source run, artifact digest, original
+request, draft numeric ID/state/source and every local/remote asset byte. It never replaces
+an adopted draft asset or adopts an already public release/tag. All3drafts must verify
+before the first publication, launcher first, followed by independent public rehashes.
+Ordinary publication still refuses all existing releases; this is explicit ID-bound recovery,
+not an automatic/clobbering resume mode. Original failed runs remain failures.

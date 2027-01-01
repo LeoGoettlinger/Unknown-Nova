@@ -258,12 +258,12 @@ def checksums(folder):
     return ''.join(digest(p)+'  '+p.name+'\n' for p in paths if p.name != 'SHA256SUMS.txt')
 
 
-def verify_staged(folder):
+def verify_staged(folder, policy_source=None, publication_sequence=None):
     require(folder.is_dir() and not folder.is_symlink(), 'No staged directory')
     require((folder/'SHA256SUMS.txt').read_text() == checksums(folder), 'Release bytes/inventory changed')
     report = json.loads((folder/'TESTING-RELEASE.json').read_text())
     require(report['schema'] == 1 and report['prerelease'] is True and report['latest'] is False
-            and report['stable_accepted'] is False and report['policy_source'] == git('rev-parse', 'HEAD'), 'Wrong staged channel/source')
+            and report['stable_accepted'] is False and report['policy_source'] == (policy_source or git('rev-parse', 'HEAD')), 'Wrong staged channel/source')
     require(report['request'] == request(), 'Staged authorization differs')
     allowed = {'launcher-v0.3.0-beta.1': LAUNCHER_SOURCE}
     for target, version in report.get('mod_versions', {}).items():
@@ -294,7 +294,7 @@ def verify_staged(folder):
             'ORIGINAL-CANDIDATE-RELEASE-BUILD.json'}
         manifest = json.loads((folder/'unknown-nova-release.json').read_text())
         original = json.loads((folder/'ORIGINAL-CANDIDATE-MANIFEST.json').read_text())
-        require(type(manifest['sequence']) is int and manifest['sequence'] == int(os.environ['GITHUB_RUN_ID'])
+        require(type(manifest['sequence']) is int and manifest['sequence'] == (publication_sequence or int(os.environ['GITHUB_RUN_ID']))
                 and manifest['sequence'] > max(original['sequence'], 53152201458), 'Wrong publication sequence')
         require({k: v for k, v in manifest.items() if k != 'sequence'} == {k: v for k, v in original.items() if k != 'sequence'}, 'Only publication sequence may change')
         build_report = json.loads((folder/'release-build.json').read_text())
@@ -546,6 +546,8 @@ def verify_remote(release, folder, report, draft):
         for asset in assets:
             path = local[asset['name']]
             require(asset['size'] == path.stat().st_size, 'Remote asset size mismatch')
+            if not draft:
+                require(asset.get('browser_download_url') == f'https://github.com/{REPO}/releases/download/{report["tag"]}/{path.name}', 'Wrong public asset URL')
             remote = Path(temp)/'asset'
             with remote.open('wb') as stream:
                 subprocess.run(['gh', 'api', '-H', 'Accept: application/octet-stream',
@@ -556,30 +558,86 @@ def verify_remote(release, folder, report, draft):
             remote.unlink()
 
 
-def publish(output):
+def recovery_request():
+    data = json.loads((ROOT/'migration/TESTING-PRERELEASE-RECOVERY.json').read_text())
+    require(data['schema'] == 1 and data['authorized'] is True
+            and data['scope'] == 'finish-exact-unpublished-testing-draft-without-replacing-assets', 'No draft recovery authorization')
+    require(data['policy_source'] == '7cc14d8143b63666370767de4804cec617c22e17' and data['staged_run'] == 53176724755
+            and data['artifact_id'] == 18416857084
+            and data['artifact_name'] == 'source-bound-testing-publication-'+data['policy_source']
+            and data['artifact_digest'] == 'sha256:5a9587f538ac2668ee83d4de3d6e902ed585b3d6e2a07a489ffd1d754634ae69'
+            and data['existing_drafts'] == {'launcher-v0.3.0-beta.1': 506745459}, 'Unreviewed recovery identity')
+    require(data['prerelease'] is True and data['latest'] is False and data['stable_accepted'] is False
+            and data['allow_asset_replacement'] is False and data['allow_published_release'] is False, 'No overwrite/published recovery')
+    require(set(data['expected_tags']) == {'launcher-v0.3.0-beta.1', 'client-v0.9.3-nova-dist-candidate.23.mc26.2',
+                                         'client-v0.9.3-nova-dist-candidate.23.mc26.3'}, 'Wrong recovery tag set')
+    artifact = api('actions/artifacts/'+str(data['artifact_id']))
+    require(artifact['name'] == data['artifact_name'] and artifact['digest'] == data['artifact_digest']
+            and artifact['expired'] is False and artifact['workflow_run']['id'] == data['staged_run']
+            and artifact['workflow_run']['head_sha'] == data['policy_source'], 'Recovery artifact provenance differs')
+    run = api('actions/runs/'+str(data['staged_run']))
+    require(run['head_sha'] == data['policy_source'] and run['status'] == 'completed' and run['conclusion'] == 'failure', 'Original recovery run differs')
+    jobs = api('actions/runs/'+str(data['staged_run'])+'/jobs?per_page=100')['jobs']
+    require({j['name']: j['conclusion'] for j in jobs} == {'regressions': 'success', 'prepare': 'success', 'publish': 'failure'},
+            'Original regression/preparation was not accepted')
+    require(git('show', data['policy_source']+':'+REQUEST) == (ROOT/REQUEST).read_text().strip(), 'Original testing authorization changed')
+    return data
+
+
+def draft_by_tag(tag):
+    # A draft may have no tag ref and releases/tags/TAG can legitimately return404.
+    # Resolve its immutable numeric ID from the authenticated list, never guess.
+    releases = api('releases?per_page=100')
+    require(len(releases) < 100, 'Need paginated draft lookup')
+    matches = [r for r in releases if r['tag_name'] == tag]
+    require(len(matches) == 1, 'Missing/ambiguous created draft')
+    return matches[0]
+
+
+def publish(output, recover=False):
     context()
+    recovery = recovery_request() if recover else None
     folders = sorted(output.iterdir(), key=lambda p: (not p.name.startswith('launcher-'), p.name))
     require(len(folders) == 3 and sum(p.name.startswith('launcher-') for p in folders) == 1, 'Require complete three-release set')
-    reports = [verify_staged(folder) for folder in folders]
-    # Check every target before any draft creation; refuse existing tags/releases, no clobber.
+    if recovery:
+        require({p.name for p in folders} == set(recovery['expected_tags']), 'Recovery staging tag set differs')
+        reports = [verify_staged(folder, recovery['policy_source'], recovery['staged_run']) for folder in folders]
+    else:
+        reports = [verify_staged(folder) for folder in folders]
+    # Check every target before any draft creation. Only explicit ID-bound draft
+    # recovery can adopt an existing release; public releases/tags are never adopted.
     existing = api('releases?per_page=100')
     require(len(existing) < 100, 'Need paginated existing-release review')
+    adopted = {}
     for report in reports:
-        require(not any(r['tag_name'] == report['tag'] for r in existing), 'Release already exists; no overwrite/resume')
+        matches = [r for r in existing if r['tag_name'] == report['tag']]
+        expected_id = recovery['existing_drafts'].get(report['tag']) if recovery else None
+        if expected_id:
+            require(len(matches) == 1 and matches[0]['id'] == expected_id and matches[0]['draft'] is True
+                    and matches[0]['prerelease'] is True and matches[0]['target_commitish'] == report['source'], 'Recovery draft identity/state differs')
+            adopted[report['tag']] = matches[0]
+        else:
+            require(not matches, 'Release already exists; no overwrite/resume')
         remote = subprocess.check_output(['git', 'ls-remote', '--tags', 'origin', 'refs/tags/'+report['tag']], cwd=ROOT)
         require(not remote.strip(), 'Tag already exists; no overwrite')
     drafts = []
     for folder, report in zip(folders, reports):
-        subprocess.run(['gh', 'release', 'create', report['tag'], '--repo', REPO, '--target', report['source'], '--draft',
-                        '--prerelease', '--latest=false', '--title', 'Unknown Nova '+report['tag']+' — testing only',
-                        '--notes-file', str(folder/'RELEASE-NOTES.md'), *[str(p) for p in sorted(folder.iterdir())]], check=True)
-        release = api('releases/tags/'+report['tag'])
+        if report['tag'] in adopted:
+            release = adopted[report['tag']]
+        else:
+            subprocess.run(['gh', 'release', 'create', report['tag'], '--repo', REPO, '--target', report['source'], '--draft',
+                            '--prerelease', '--latest=false', '--title', 'Unknown Nova '+report['tag']+' — testing only',
+                            '--notes-file', str(folder/'RELEASE-NOTES.md'), *[str(p) for p in sorted(folder.iterdir())]], check=True)
+            release = draft_by_tag(report['tag'])
         verify_remote(release, folder, report, True)
         drafts.append(release)
     # Every draft must be remotely byte-verified before the first publication. Launcher first.
     results = []
     for folder, report, release in zip(folders, reports, drafts):
-        verify_staged(folder)
+        if recovery:
+            verify_staged(folder, recovery['policy_source'], recovery['staged_run'])
+        else:
+            verify_staged(folder)
         subprocess.run(['gh', 'release', 'edit', report['tag'], '--repo', REPO, '--draft=false', '--prerelease', '--latest=false'], check=True)
         public = api('releases/'+str(release['id']))
         verify_remote(public, folder, report, False)
@@ -591,7 +649,7 @@ def publish(output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['sources', 'stage', 'publish'])
+    parser.add_argument('command', choices=['sources', 'stage', 'publish', 'recover'])
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--input', type=Path)
     parser.add_argument('--dependencies', type=Path)
@@ -602,7 +660,7 @@ def main():
         require(args.input and args.dependencies, 'Stage needs input and dependency sources')
         stage(args.input.resolve(), args.dependencies.resolve(), args.output.resolve())
     else:
-        publish(args.output.resolve())
+        publish(args.output.resolve(), recover=args.command == 'recover')
 
 
 if __name__ == '__main__':

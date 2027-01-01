@@ -195,7 +195,7 @@ class TestingPublicationContracts(unittest.TestCase):
             (folder/'test.txt').write_bytes(b'fixture')
             report = {'tag': 'launcher-v0.3.0-beta.1', 'source': pub.LAUNCHER_SOURCE}
             release = {'tag_name': report['tag'], 'target_commitish': report['source'], 'draft': True, 'prerelease': True,
-                       'assets': [{'name': 'test.txt', 'id': 42, 'size': 7, 'digest': 'sha256:'+pub.digest(folder/'test.txt')}]}
+                       'assets': [{'name': 'test.txt', 'id': 42, 'size': 7, 'digest': 'sha256:'+pub.digest(folder/'test.txt'), 'browser_download_url': 'https://github.com/'+pub.REPO+'/releases/download/'+report['tag']+'/test.txt'}]}
             def changed_download(*args, **kwargs):
                 kwargs['stdout'].write(b'changed')
             with patch.object(pub.subprocess, 'run', side_effect=changed_download):
@@ -208,7 +208,7 @@ class TestingPublicationContracts(unittest.TestCase):
             (folder/'test.txt').write_bytes(b'fixture')
             report = {'tag': 'launcher-v0.3.0-beta.1', 'source': pub.LAUNCHER_SOURCE}
             release = {'tag_name': report['tag'], 'target_commitish': report['source'], 'draft': False, 'prerelease': True,
-                       'assets': [{'name': 'test.txt', 'id': 42, 'size': 7, 'digest': 'sha256:'+pub.digest(folder/'test.txt')}]}
+                       'assets': [{'name': 'test.txt', 'id': 42, 'size': 7, 'digest': 'sha256:'+pub.digest(folder/'test.txt'), 'browser_download_url': 'https://github.com/'+pub.REPO+'/releases/download/'+report['tag']+'/test.txt'}]}
             def exact_download(*args, **kwargs):
                 kwargs['stdout'].write(b'fixture')
             with patch.object(pub.subprocess, 'run', side_effect=exact_download) as run:
@@ -246,7 +246,7 @@ class TestingPublicationContracts(unittest.TestCase):
 
     def test_publication_orders_all_verified_drafts_before_launcher_first_edit(self):
         text = (ROOT/'.github/scripts/testing_prerelease.py').read_text()
-        publish = text.split('def publish(output):', 1)[1].split('def main():', 1)[0]
+        publish = text.split('def publish(output, recover=False):', 1)[1].split('def main():', 1)[0]
         self.assertIn("not p.name.startswith('launcher-')", publish)
         self.assertLess(publish.index('verify_remote(release, folder, report, True)'), publish.index("'--draft=false'"))
         self.assertIn('verify_remote(public, folder, report, False)', publish)
@@ -304,7 +304,8 @@ class TestingPublicationContracts(unittest.TestCase):
                     raise ValueError('remote mismatch fixture')
             with patch.object(pub, 'context'), \
                  patch.object(pub, 'verify_staged', side_effect=lambda p: {'tag': p.name, 'source': 'fixture'}), \
-                 patch.object(pub, 'api', side_effect=lambda p: [] if p.startswith('releases?') else {'id': 42}), \
+                 patch.object(pub, 'api', return_value=[]), \
+                 patch.object(pub, 'draft_by_tag', return_value={'id': 42}), \
                  patch.object(pub.subprocess, 'check_output', return_value=b''), \
                  patch.object(pub.subprocess, 'run') as commands, \
                  patch.object(pub, 'verify_remote', side_effect=remote):
@@ -317,6 +318,60 @@ class TestingPublicationContracts(unittest.TestCase):
                     self.assertIn('--draft', call.args[0])
                     self.assertIn('--latest=false', call.args[0])
                     self.assertNotIn('edit', call.args[0])
+
+    def test_draft_lookup_uses_authenticated_list_not_missing_tag_endpoint(self):
+        value = {'id': 42, 'tag_name': 'fixture', 'draft': True}
+        with patch.object(pub, 'api', return_value=[value]) as api:
+            self.assertEqual(pub.draft_by_tag('fixture'), value)
+            self.assertEqual(api.call_args.args[0], 'releases?per_page=100')
+        for values in [[], [value, value]]:
+            with patch.object(pub, 'api', return_value=values), self.assertRaises(ValueError):
+                pub.draft_by_tag('fixture')
+
+    def test_recovery_authorization_is_bound_to_original_successful_preparation_and_artifact(self):
+        request = json.loads((ROOT/'migration/TESTING-PRERELEASE-RECOVERY.json').read_text())
+        def response(path):
+            if path.startswith('actions/artifacts/'):
+                return {'name': request['artifact_name'], 'digest': request['artifact_digest'], 'expired': False,
+                        'workflow_run': {'id': request['staged_run'], 'head_sha': request['policy_source']}}
+            if '/jobs?' in path:
+                return {'jobs': [{'name': k, 'conclusion': v} for k, v in {'regressions': 'success', 'prepare': 'success', 'publish': 'failure'}.items()]}
+            return {'head_sha': request['policy_source'], 'status': 'completed', 'conclusion': 'failure'}
+        with patch.object(pub, 'api', side_effect=response), patch.object(pub, 'git', return_value=(ROOT/pub.REQUEST).read_text().strip()):
+            self.assertEqual(pub.recovery_request(), request)
+        def wrong_artifact(path):
+            value = response(path)
+            if path.startswith('actions/artifacts/'):
+                value['digest'] = 'sha256:'+'0'*64
+            return value
+        with patch.object(pub, 'api', side_effect=wrong_artifact), self.assertRaisesRegex(ValueError, 'artifact provenance'):
+            pub.recovery_request()
+
+    def test_recovery_refuses_public_or_wrong_id_draft_before_any_write(self):
+        recovery = json.loads((ROOT/'migration/TESTING-PRERELEASE-RECOVERY.json').read_text())
+        for is_draft, asset_id in [(False, 506745459), (True, 42)]:
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                for name in recovery['expected_tags']:
+                    (root/name).mkdir()
+                release = {'tag_name': 'launcher-v0.3.0-beta.1', 'id': asset_id, 'draft': is_draft,
+                           'prerelease': True, 'target_commitish': pub.LAUNCHER_SOURCE}
+                with patch.object(pub, 'context'), patch.object(pub, 'recovery_request', return_value=recovery), \
+                     patch.object(pub, 'verify_staged', side_effect=lambda p, *args: {'tag': p.name, 'source': pub.LAUNCHER_SOURCE}), \
+                     patch.object(pub, 'api', return_value=[release]), \
+                     patch.object(pub.subprocess, 'run', side_effect=AssertionError('must not write')):
+                    with self.assertRaisesRegex(ValueError, 'Recovery draft identity/state'):
+                        pub.publish(root, recover=True)
+
+    def test_recovery_workflow_reuses_only_the_explicit_immutable_original_artifact(self):
+        workflow = yaml.load((ROOT/'.github/workflows/testing-prerelease-recovery.yml').read_text(), Loader=yaml.BaseLoader)
+        self.assertEqual(workflow['permissions']['contents'], 'read')
+        self.assertEqual(workflow['jobs']['recover']['needs'], 'regressions')
+        self.assertEqual(workflow['jobs']['recover']['permissions']['contents'], 'write')
+        download = next(s for s in workflow['jobs']['recover']['steps'] if s.get('uses') == 'actions/download-artifact@v4')
+        self.assertEqual(download['with']['run-id'], '53176724755')
+        self.assertEqual(download['with']['name'], 'source-bound-testing-publication-7cc14d8143b63666370767de4804cec617c22e17')
+        self.assertNotIn('continue-on-error', str(workflow))
 
     def test_candidate_flags_and_stable_workflow_locks_remain_unchanged(self):
         request = json.loads((ROOT/'migration/LAUNCHER-RELEASE-REQUEST.json').read_text())
