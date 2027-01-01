@@ -43,6 +43,19 @@ class OreTargetRulesTest {
         assertFalse(rules.allows((byte)-1, 0)); assertFalse(rules.allows((byte)16, 0));
     }
 
+    @Test void complementaryHeightTargetsCanHaveConstantCompressedApplicability() {
+        JsonObject tuff = tag("height_specific_ore_replaceables");
+        JsonObject stone = combine("any_of", combine("all_of", tuff, height(0, 2031)),
+                combine("all_of", not(tuff), tag("stone_ore_replaceables")));
+        JsonObject deep = combine("any_of", combine("all_of", tuff, height(-2032, -1)),
+                combine("all_of", not(tuff), tag("deepslate_ore_replaceables")));
+        OreTargetRules rules = OreTargetRules.compile(List.of(stone, deep));
+        for (int y = -64; y <= 319; y++) for (byte kind = 0; kind < 16; kind++) {
+            assertEquals(kind >= 3 && kind <= 7, rules.allows(kind, y));
+            assertFalse(rules.restrictedAt(y));
+        }
+    }
+
     @Test void bothHeightBoundsAndClippingAreExact() {
         for (int[] interval : new int[][]{{-32, 5}, {-64, -64}, {319, 319}, {-2032, 2031}, {400, 500}}) {
             OreTargetRules rules = profile(interval[0], interval[1]);

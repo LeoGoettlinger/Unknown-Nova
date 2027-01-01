@@ -89,9 +89,10 @@ def validate(root,data,target,phase):
     if not all(terrain.get(k) is True for k in ['real_registry_bootstrap','repeated_chunk_deterministic','sample_live_ore_tags_unchanged']) or terrain.get('non_air_blocks',0)<=1000 or terrain.get('ore_specifications',0)<=0:raise ValueError('Missing actual registry/terrain evidence')
     if target == '26.3':
         targets=terrain.get('ore_targets',{})
-        if not isinstance(targets,dict) or not all(targets.get(k) is True for k in ['applicable','original_vanilla_rule_tests','all_world_heights','target_rng_unchanged']):raise ValueError('Missing original vanilla ore-target oracle checks')
-        for key in ['comparisons','features','height_changing_tuff_profiles']:
+        if not isinstance(targets,dict) or not all(targets.get(k) is True for k in ['applicable','original_vanilla_rule_tests','all_world_heights','target_rng_unchanged','compressed_output_kinds']):raise ValueError('Missing original vanilla ore-target oracle checks')
+        for key in ['comparisons','features','height_predicate_nodes']:
             if type(targets.get(key)) is not int or targets[key] <= 0:raise ValueError('Missing actual ore-target comparison counts')
+        if type(targets.get('height_changing_tuff_profiles')) is not int or targets['height_changing_tuff_profiles'] < 0:raise ValueError('Invalid compressed Tuff profile count')
         if targets['features'] != terrain['ore_specifications'] or targets['comparisons'] != targets['features']*384*10:raise ValueError('Incomplete original ore-target comparison coverage')
         if targets.get('full_generation_parity') is not False:raise ValueError('Ore-target oracle is not full generation parity')
         clock=proof.get('display_clock',{})

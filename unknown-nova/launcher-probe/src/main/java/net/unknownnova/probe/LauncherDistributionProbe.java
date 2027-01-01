@@ -57,6 +57,18 @@ public final class LauncherDistributionProbe implements FabricClientGameTest {
         context.setScreen(() -> null);
         context.waitTicks(3);
     }
+    private static int countHeightPredicates(com.google.gson.JsonElement value) {
+        if (value.isJsonObject()) {
+            var object = value.getAsJsonObject();
+            int count = object.has("predicate_type") && object.get("predicate_type").isJsonPrimitive()
+                    && object.get("predicate_type").getAsString().equals("minecraft:height_match") ? 1 : 0;
+            for (var entry : object.entrySet()) count += countHeightPredicates(entry.getValue());
+            return count;
+        }
+        int count = 0;
+        if (value.isJsonArray()) for (var child : value.getAsJsonArray()) count += countHeightPredicates(child);
+        return count;
+    }
     private Map<String, Object> oreTargets(SeedWorldgen generator) {
         if (!property("minecraft").equals("26.3")) return Map.of("applicable", false);
         try {
@@ -79,14 +91,17 @@ public final class LauncherDistributionProbe implements FabricClientGameTest {
             var random = RandomSource.create(8141L);
             var untouched = RandomSource.create(8141L);
             var position = new BlockPos.MutableBlockPos();
-            int comparisons = 0, changingTuffProfiles = 0;
+            int comparisons = 0, changingTuffProfiles = 0, heightPredicates = 0;
             for (var spec : generator.specs()) {
                 Object configured = placements.get(spec.id());
                 require(configured != null, "Missing original vanilla placed feature: " + spec.id());
                 var replacements = (java.util.List<?>)configured.getClass().getMethod("targetStates").invoke(configured);
                 var rules = new java.util.ArrayList<RuleTest>();
                 for (Object replacement : replacements) {
-                    rules.add((RuleTest)targetAccessor.invoke(replacement));
+                    var rule = (RuleTest)targetAccessor.invoke(replacement);
+                    rules.add(rule);
+                    heightPredicates += countHeightPredicates((com.google.gson.JsonElement)RuleTest.CODEC
+                            .encodeStart(com.mojang.serialization.JsonOps.INSTANCE, rule).getOrThrow());
                     require(VBlock.of((BlockState)stateAccessor.invoke(replacement)) == spec.kind(),
                             "Target output compression differs: " + spec.id());
                 }
@@ -106,11 +121,14 @@ public final class LauncherDistributionProbe implements FabricClientGameTest {
                     }
                 }
             }
-            require(changingTuffProfiles > 0, "Height-aware Tuff profiles were not exercised");
+            // Complementary stone/deepslate targets can route TUFF to different
+            // ore variants by Y while their compressed union stays constant.
+            require(heightPredicates > 0, "Original height predicates were not exercised");
             require(random.nextLong() == untouched.nextLong(), "Supported vanilla target predicates consumed RNG");
             return Map.of("applicable", true, "original_vanilla_rule_tests", true,
                     "all_world_heights", true, "comparisons", comparisons, "features", generator.specs().size(),
-                    "height_changing_tuff_profiles", changingTuffProfiles, "target_rng_unchanged", true,
+                    "height_changing_tuff_profiles", changingTuffProfiles, "height_predicate_nodes", heightPredicates,
+                    "compressed_output_kinds", true, "target_rng_unchanged", true,
                     "full_generation_parity", false);
         } catch (ReflectiveOperationException error) {
             throw new AssertionError("Exact26.3 vanilla ore-target oracle failed", error);

@@ -59,7 +59,7 @@ class OreTargetPortTests(unittest.TestCase):
         verifier=(ROOT/'launcher/tools/verify-client.py').read_text()
         self.assertIn('net/spectre/client/util/seedscan/OreTargetRules.class',verifier)
         tests=(ROOT/'unknown-nova/ports/tests/junit'/PREFIX/'OreTargetRulesTest.java').read_text()
-        self.assertEqual(tests.count('@Test '),9)
+        self.assertEqual(tests.count('@Test '),10)
         for needle in ['exactCoalShapePreservesNegationAndInclusiveHeights', 'unrepresentableCompressedStateAndNonbaseRulesFailClosed',
                        'previousCertainAndPossibleWritesUseThreeValuedJoin', 'unknownShownExternalAndGenericStatesNeverBecomeCertain']:
             self.assertIn(needle,tests)

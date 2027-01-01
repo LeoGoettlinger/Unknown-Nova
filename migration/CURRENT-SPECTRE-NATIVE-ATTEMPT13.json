@@ -126,5 +126,15 @@
     "trusted_windows_signing_smart_app_control": false,
     "release": false,
     "scheduled_publication": false
+  },
+  "oracle_first_attempt": {
+    "source": "2842a7070ad35b2a1b8049b07a070810fc613ef6",
+    "run": 53151236167,
+    "26.2_native_job": 164591786818,
+    "26.2_native_conclusion": "success",
+    "26.3_native_job": 164591786880,
+    "26.3_native_conclusion": "failure",
+    "finding": "All direct original RuleTest comparisons completed, then probe-only assertion required a changing compressed Tuff profile. Complementary stone/deepslate target output variants both map to ORE; compressed union can be constant. No completed oracle proof.",
+    "probe_correction": "Require original height-predicate nodes >0; allow changing compressed profiles >=0; enforce compressed_output_kinds scope. Retain all original comparisons, exact counts, unchanged RNG and full parity false. Add complementary-height JUnit regression (now10new tests)."
   }
 }
