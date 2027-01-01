@@ -26,7 +26,7 @@ allprojects {
                 doLast {
                     def target = project.findProperty('minecraftTarget') ?: '26.2'
                     def javap = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
-                    def classes = ['net.minecraft.client.renderer.CloudRenderer', 'net.minecraft.client.ClientClockManager', 'net.minecraft.client.gui.Hud', 'net.minecraft.client.gui.GuiGraphicsExtractor'] as Set
+                    def classes = ['net.minecraft.client.renderer.CloudRenderer', 'net.minecraft.client.ClientClockManager', 'net.minecraft.client.gui.Hud', 'net.minecraft.client.gui.GuiGraphicsExtractor', 'net.minecraft.data.registries.VanillaRegistries'] as Set
                     project.configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
                         new java.util.zip.ZipFile(jar).withCloseable { zip ->
                             zip.entries().each { entry ->

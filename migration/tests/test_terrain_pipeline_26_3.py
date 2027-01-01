@@ -14,7 +14,7 @@ class TerrainPipeline263(unittest.TestCase):
         n=FILES[index];return PORT.transform_for_file((BASE/n).read_text(),'26.3',n,CONFIG)
     def test_complete_vanilla_registry_graph_replaces_incomplete_manual_bootstrap(self):
         text=self.generated(0)
-        self.assertIn('Provider lookup = net.minecraft.data.registries.VanillaRegistries.createLookup();',text)
+        self.assertIn('Provider lookup = net.minecraft.data.registries.VanillaRegistries.createWorldLookup();',text)
         self.assertNotIn('new RegistrySetBuilder()',text)
         self.assertNotIn('.add(Registries.',text)
         for token in ['lookup.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD)',
