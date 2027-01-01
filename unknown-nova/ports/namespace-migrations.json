@@ -122,7 +122,8 @@
     "net/spectre/client/platform/DesktopLinks.java",
     "net/spectre/client/media/MediaPixels.java",
     "net/spectre/client/module/impl/render/DisplayedClock.java",
-    "com/example/client/mixin/MixinTimeChangerClockInstance.java"
+    "com/example/client/mixin/MixinTimeChangerClockInstance.java",
+    "net/spectre/client/util/seedscan/OreTargetRules.java"
   ],
   "target_file_replacements": {
     "26.3": {
@@ -300,13 +301,12 @@
         "               ConfiguredFeature<?, ?> configured = placed.feature().value();\n               if (configured.feature() == Feature.ORE) {\n                  OreConfiguration config = (OreConfiguration)configured.config();": "               Feature configured = placed.feature().value();\n               if (configured instanceof OreFeature config) {",
         "OreConfiguration config": "OreFeature config",
         "config.discardChanceOnAirExposure": "config.discardChanceOnAirExposure()",
-        "config.targetStates": "config.targetStates()",
         "config.size": "config.size()",
-        "for (TargetBlockState target :": "for (BlockReplacement target :",
-        " target.target)": " target.target())",
-        "VBlock.of(target.state)": "VBlock.of(target.state())",
-        "\"writes \" + target.state": "\"writes \" + target.state()",
-        "expect(BlockTags.DEEPSLATE_ORE_REPLACEABLES, Blocks.DEEPSLATE, Blocks.TUFF);": "expect(BlockTags.DEEPSLATE_ORE_REPLACEABLES, Blocks.DEEPSLATE);"
+        "expect(BlockTags.DEEPSLATE_ORE_REPLACEABLES, Blocks.DEEPSLATE, Blocks.TUFF);": "expect(BlockTags.DEEPSLATE_ORE_REPLACEABLES, Blocks.DEEPSLATE);\n      expect(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,\n         net.minecraft.resources.Identifier.withDefaultNamespace(\"height_specific_ore_replaceables\")), Blocks.TUFF);",
+        "   private static byte kindOf(String id, OreConfiguration config) {\n      Set<String> tags = new HashSet<>();\n      byte kind = -1;\n\n      for (TargetBlockState target : config.targetStates) {\n         JsonObject test = ((JsonElement)RuleTest.CODEC.encodeStart(JsonOps.INSTANCE, target.target).getOrThrow()).getAsJsonObject();\n         if (!test.get(\"predicate_type\").getAsString().equals(\"minecraft:tag_match\")) {\n            throw unsupported(id, \"target \" + test);\n         }\n\n         tags.add(test.get(\"tag\").getAsString());\n         byte written = VBlock.of(target.state);\n         if (written == 12 || written == 0 || kind != -1 && kind != written) {\n            throw unsupported(id, \"writes \" + target.state);\n         }\n\n         kind = written;\n      }\n\n      boolean covered = tags.equals(Set.of(\"minecraft:base_stone_overworld\"))\n         || tags.equals(Set.of(\"minecraft:stone_ore_replaceables\", \"minecraft:deepslate_ore_replaceables\"));\n      if (covered && kind != -1) {\n         return kind;\n      } else {\n         throw unsupported(id, \"targets \" + tags);\n      }\n   }\n\n": "   private record TargetDescriptor(byte kind, OreTargetRules rules) {}\n\n   private static TargetDescriptor targetOf(String id, OreFeature config) {\n      List<JsonObject> predicates = new ArrayList<>();\n      byte kind = -1;\n      for (BlockReplacement target : config.targetStates()) {\n         JsonObject test = ((JsonElement)RuleTest.CODEC.encodeStart(JsonOps.INSTANCE, target.target()).getOrThrow()).getAsJsonObject();\n         byte written = VBlock.of(target.state());\n         if (written == VBlock.OTHER || written == VBlock.AIR || kind != -1 && kind != written) {\n            throw unsupported(id, \"writes \" + target.state());\n         }\n         predicates.add(test);\n         kind = written;\n      }\n      if (kind == -1) throw unsupported(id, \"empty targets\");\n      // Compile the entire boolean/height predicate, never a flattened tag list.\n      return new TargetDescriptor(kind, OreTargetRules.compile(predicates));\n   }\n\n",
+        "   Set<Holder<Biome>> biomes\n) {": "   OreTargetRules targets,\n   Set<Holder<Biome>> biomes\n) {",
+        "               return new OreSpec(": "               TargetDescriptor target = targetOf(id, config);\n               return new OreSpec(",
+        "                  kindOf(id, config),": "                  target.kind(),\n                  target.rules(),"
       },
       "com/example/client/mixin/MixinLivingEntity.java": {
         "method = \"getCurrentSwingDuration\"": "method = \"getModifiedSwingDuration(Lnet/minecraft/world/item/component/SwingAnimation;)I\""
@@ -391,6 +391,14 @@
       },
       "com/example/client/mixin/MixinNoInvLeakGui.java": {
         "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V": "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"
+      },
+      "net/spectre/client/util/seedscan/OrePredictor.java": {
+        "      @Override\n      public byte base(int x, int y, int z) {\n         byte base;\n         if (this.spec.drawsOnTerrain()) {\n            base = (byte)(this.answers(x, y, z) & 3);\n            if (base == 1 && this.ownFogCovers(x, y, z)) {\n               base = 2;\n            }\n         } else if (this.spec.discard() > 0.0F) {\n            base = (byte)(this.answers(x, y, z) >> 2 & 3);\n         } else {\n            base = (byte)(VBlock.isBase(this.terrain(x, z).kind(x, y, z)) ? 1 : 0);\n         }\n\n": "      @Override\n      public byte base(int x, int y, int z) {\n         OreTargetRules rules = this.spec.targets();\n         if (!rules.restrictedAt(y)) return this.baseWithoutHeightTargets(x, y, z);\n         byte base;\n         if (this.spec.drawsOnTerrain()) {\n            base = (byte)(this.answers(x, y, z) & 3);\n            if (base == 1 && this.ownFogCovers(x, y, z)) {\n               base = 2;\n            }\n         } else if (this.spec.discard() > 0.0F) {\n            base = (byte)(this.answers(x, y, z) >> 2 & 3);\n         } else {\n            base = (byte)(VBlock.isBase(this.terrain(x, z).kind(x, y, z)) ? 1 : 0);\n         }\n\n         base = rules.initial(base, this.terrain(x, z).kind(x, y, z),\n            this.inputs.shown(x, y, z), this.inputs.othersMayWrite(x, y, z), y);\n         ShortArrayList own = this.builder.at(BlockPos.asLong(x, y, z));\n         if (own != null) {\n            for (int n = 0; n < own.size(); n++) {\n               short write = own.getShort(n);\n               base = rules.afterWrite(base, ChunkDecoration.kind(write), ChunkDecoration.possible(write), y);\n            }\n         }\n         // Fog records lost precise writes; a restricted target cannot treat them as certain.\n         for (ChunkDecoration.Fog fog : this.builder.fogList()) {\n            if (fog.contains(x, y, z)) return 2;\n         }\n         return base;\n      }\n\n      private byte baseWithoutHeightTargets(int x, int y, int z) {\n         byte base;\n         if (this.spec.drawsOnTerrain()) {\n            base = (byte)(this.answers(x, y, z) & 3);\n            if (base == 1 && this.ownFogCovers(x, y, z)) {\n               base = 2;\n            }\n         } else if (this.spec.discard() > 0.0F) {\n            base = (byte)(this.answers(x, y, z) >> 2 & 3);\n         } else {\n            base = (byte)(VBlock.isBase(this.terrain(x, z).kind(x, y, z)) ? 1 : 0);\n         }\n\n"
+      },
+      "net/spectre/client/util/seedscan/OreSim.java": {
+        "      boolean baseKind = VBlock.isBase(spec.kind());\n": "",
+        "baseNow(world, written, baseKind, ae, ag, ai, key)": "baseNow(world, written, spec, ae, ag, ai, key)",
+        "   private static byte baseNow(OreSim.World world, Long2ByteOpenHashMap written, boolean baseKind, int x, int y, int z, long key) {\n      byte before = written.get(key);\n      if (before != 0 && !baseKind) {\n         return (byte)(before == 1 ? 0 : 2);\n      } else {\n         return world.base(x, y, z);\n      }\n   }\n\n": "   private static byte baseNow(OreSim.World world, Long2ByteOpenHashMap written, OreSpec spec, int x, int y, int z, long key) {\n      byte before = written.get(key);\n      if (spec.targets().restrictedAt(y)) {\n         byte original = world.base(x, y, z);\n         return before == 0 ? original : spec.targets().afterWrite(original, spec.kind(), before == 2, y);\n      }\n      // Original flat-target behavior, including its uncertainty and RNG ownership.\n      if (before != 0 && !VBlock.isBase(spec.kind())) {\n         return (byte)(before == 1 ? 0 : 2);\n      } else {\n         return world.base(x, y, z);\n      }\n   }\n\n"
       }
     }
   }

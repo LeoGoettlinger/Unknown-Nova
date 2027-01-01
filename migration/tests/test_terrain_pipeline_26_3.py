@@ -72,9 +72,8 @@ class TerrainPipeline263(unittest.TestCase):
                       'throw unsupported(id, "first modifier " + first)',
                       'generator.getBiomeGenerationSettings(biome).hasFeature(placed)',
                       'carriers.size() == biomes.size() ? null : Set.copyOf(carriers)',
-                      'tags.equals(Set.of("minecraft:base_stone_overworld"))',
-                      '"minecraft:stone_ore_replaceables", "minecraft:deepslate_ore_replaceables"',
-                      'if (!have.equals(want))', 'RuleTest.CODEC.encodeStart', '"minecraft:tag_match"']:
+                      'OreTargetRules.compile(predicates)', 'target.rules()',
+                      'if (!have.equals(want))', 'RuleTest.CODEC.encodeStart', 'throw unsupported(id, "empty targets")']:
             self.assertIn(token,text)
     def test_target_specific_tag_equality_remains_strict_without_mutating_live_tags(self):
         text=self.generated(1)

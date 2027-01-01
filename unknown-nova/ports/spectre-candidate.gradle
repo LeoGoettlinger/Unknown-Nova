@@ -135,6 +135,7 @@ apply from: '../describe-prediction-api.gradle'
 // A failed main compilation remains a failure, never an excuse to replace the source with test stubs.
 if (minecraftTarget == '26.3') {
     sourceSets.test.java.srcDir file('../../Spectre-26.2/src/test/java')
+    sourceSets.test.java.srcDir file('../tests/junit')
     dependencies {
         testImplementation platform('org.junit:junit-bom:5.12.2')
         testImplementation 'org.junit.jupiter:junit-jupiter'

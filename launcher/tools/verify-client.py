@@ -32,7 +32,8 @@ FORBIDDEN = ('SmokeClient', 'SmokeBrandingCapture', 'SmokeBuilderCamera', 'DemoC
 PORT_FILES = ('net/spectre/client/input/LegacyKeys.class', 'net/spectre/client/imgui/SdlPlatform.class',
               'net/spectre/client/platform/NativeFileDialogs.class',
               'net/spectre/client/module/impl/render/DisplayedClock.class',
-              'com/example/client/mixin/MixinTimeChangerClockInstance.class')
+              'com/example/client/mixin/MixinTimeChangerClockInstance.class',
+              'net/spectre/client/util/seedscan/OreTargetRules.class')
 
 
 def require(condition, message):

@@ -158,7 +158,8 @@ class SecurityAndPortContracts(unittest.TestCase):
             'net/spectre/client/platform/NativeFileDialogs.java', 'net/spectre/client/platform/DesktopLinks.java',
             'net/spectre/client/media/MediaPixels.java',
             'net/spectre/client/module/impl/render/DisplayedClock.java',
-            'com/example/client/mixin/MixinTimeChangerClockInstance.java'})
+            'com/example/client/mixin/MixinTimeChangerClockInstance.java',
+            'net/spectre/client/util/seedscan/OreTargetRules.java'})
         build=(ROOT/'unknown-nova/ports/spectre-candidate.gradle').read_text()
         self.assertIn("mixins.client.add('MixinSdlEvents')",build)
         self.assertNotIn('lwjgl-glfw',build)

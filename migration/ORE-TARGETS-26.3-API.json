@@ -43,6 +43,17 @@
           "minecraft:deepslate"
         ]
       }
+    },
+    "data/minecraft/tags/block/height_specific_ore_replaceables.json": {
+      "sha256_from_dependency_bytes": "4b5787e3d7aec6d70ce5f9a7919df0aab705e2e368695065e6abcd21005f1681",
+      "json": {
+        "values": [
+          "minecraft:tuff"
+        ]
+      },
+      "source": "f91e80c0d94d404e9a524d71a31b59505b62b8bc",
+      "run": 53148628822,
+      "job": 164582517248
     }
   },
   "failing_ore": "ore_coal_upper",
@@ -96,5 +107,18 @@
     "full_vanilla_prediction_parity": false,
     "26.3_native_world_restart": false,
     "release": false
+  },
+  "prepared_implementation": {
+    "scope": "26.3-only exact file-scoped OreSpec/OrePredictor/OreSim adapters;26.2unchanged,26.4.1deferred",
+    "predicate_compiler": "OreTargetRules: deterministic any_of/all_of/not/tag_match/height_match; exact fields, known tags, inclusive integer heights, bounded complexity; union of identically compressed writes",
+    "compression_gate": "For every world Y, reject non-base acceptance, unequal STONE/DEEPSLATE applicability, and any profile except full base or base excluding TUFF. No permissive compression fallback.",
+    "consumers": "Retain per-spec immutable mask profile; only restricted heights use explicit three-valued eligibility and ordered previous-write replay. External/unknown/fog states remain uncertain. Original flat eligibility body and geometry/RNG loops preserved.",
+    "strict_tag_gate": "All four vanilla tag sets must match exactly before predicates compile; no live registry writes or ignored ores.",
+    "local_contracts": 156,
+    "launcher_tools": 205,
+    "policy_tests": 29,
+    "java_behavior_tests_added": 9,
+    "java_tests_executed": false,
+    "native_runtime_accepted": false
   }
 }
