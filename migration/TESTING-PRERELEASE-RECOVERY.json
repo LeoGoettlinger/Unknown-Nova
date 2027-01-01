@@ -20,5 +20,11 @@
   "latest": false,
   "stable_accepted": false,
   "allow_asset_replacement": false,
-  "allow_published_release": false
+  "allow_published_release": false,
+  "recovery_attempt": 2,
+  "previous_attempt": {
+    "run": 53177609512,
+    "result": "Fresh regressions PASS; original source/artifact/request and all local stages accepted; adopted launcher draft downloaded/rehash-verified. Creation of the first missing mod draft failed; no mod draft, tag or public release was created.",
+    "follow_up": "Capture bounded gh release stderr in failure annotations rather than only generic CalledProcessError."
+  }
 }

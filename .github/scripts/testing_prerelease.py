@@ -584,6 +584,13 @@ def recovery_request():
     return data
 
 
+def release_command(command):
+    try:
+        subprocess.run(command, check=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    except subprocess.CalledProcessError as error:
+        raise ValueError('Release '+command[2]+' failed: '+(error.stderr or '')[-5000:]) from None
+
+
 def draft_by_tag(tag):
     # A draft may have no tag ref and releases/tags/TAG can legitimately return404.
     # Resolve its immutable numeric ID from the authenticated list, never guess.
@@ -625,9 +632,9 @@ def publish(output, recover=False):
         if report['tag'] in adopted:
             release = adopted[report['tag']]
         else:
-            subprocess.run(['gh', 'release', 'create', report['tag'], '--repo', REPO, '--target', report['source'], '--draft',
-                            '--prerelease', '--latest=false', '--title', 'Unknown Nova '+report['tag']+' — testing only',
-                            '--notes-file', str(folder/'RELEASE-NOTES.md'), *[str(p) for p in sorted(folder.iterdir())]], check=True)
+            release_command(['gh', 'release', 'create', report['tag'], '--repo', REPO, '--target', report['source'], '--draft',
+                             '--prerelease', '--latest=false', '--title', 'Unknown Nova '+report['tag']+' — testing only',
+                             '--notes-file', str(folder/'RELEASE-NOTES.md'), *[str(p) for p in sorted(folder.iterdir())]])
             release = draft_by_tag(report['tag'])
         verify_remote(release, folder, report, True)
         drafts.append(release)
@@ -638,7 +645,7 @@ def publish(output, recover=False):
             verify_staged(folder, recovery['policy_source'], recovery['staged_run'])
         else:
             verify_staged(folder)
-        subprocess.run(['gh', 'release', 'edit', report['tag'], '--repo', REPO, '--draft=false', '--prerelease', '--latest=false'], check=True)
+        release_command(['gh', 'release', 'edit', report['tag'], '--repo', REPO, '--draft=false', '--prerelease', '--latest=false'])
         public = api('releases/'+str(release['id']))
         verify_remote(public, folder, report, False)
         results.append({'tag': public['tag_name'], 'id': public['id'], 'url': public['html_url'],
