@@ -1,0 +1,285 @@
+{
+  "schema": 1,
+  "source": "9bb96d07f47b328d5e8e4d59f125eef5b08ae29b",
+  "run": 53152201458,
+  "conclusion": "success",
+  "jobs": [
+    {
+      "id": 164593691811,
+      "name": "distribution (26.3)",
+      "conclusion": "success"
+    },
+    {
+      "id": 164593691960,
+      "name": "distribution (26.2)",
+      "conclusion": "success"
+    },
+    {
+      "id": 164594635846,
+      "name": "native-world (26.3)",
+      "conclusion": "success"
+    },
+    {
+      "id": 164594635891,
+      "name": "native-world (26.2)",
+      "conclusion": "success"
+    }
+  ],
+  "proofs": {
+    "26.2": [
+      {
+        "phase": "distribution-restart",
+        "minecraft": "26.2",
+        "fabric_loader": "0.19.3",
+        "client_sha256": "888061a27d80cbf9e224e6f941f4d72290660d2746d71f60b4a305c798775d5d",
+        "client_path": "/home/runner/work/_temp/nova-current-runtime-26.2/releases/f7e8b919927590fd0357d44b2d2695eb47ef4236ed2fe6d30abf54459ca74849/unknown-nova.jar",
+        "manifest_sha256": "f7e8b919927590fd0357d44b2d2695eb47ef4236ed2fe6d30abf54459ca74849",
+        "java_major": 25,
+        "java_home": "/home/runner/work/_temp/nova-current-runtime-26.2/minecraft-cache/runtimes/temurin_25_linux_x64/2edef9e4f81ec5ee426d023336d4cfbd7b4644e99884e7a73a6a867b70b17acf/jdk-25.0.5.1+2-jre",
+        "world_pass": true,
+        "display_clock": {
+          "applicable": false
+        },
+        "spectre_gui_rendered": true,
+        "checks": 98320,
+        "terrain": {
+          "sample_live_ore_tags_unchanged": true,
+          "repeated_chunk_deterministic": true,
+          "ore_targets": {
+            "applicable": false
+          },
+          "full_vanilla_generation_parity": false,
+          "ore_specifications": 30,
+          "non_air_blocks": 32250,
+          "real_registry_bootstrap": true
+        },
+        "scope": "Unmodified Spectre via real native launcher IPC, managed JVM and disposable integrated world; simulated GUI/software rendering, not physical input, full ore parity, Microsoft/proxy/browser/signature acceptance"
+      },
+      {
+        "phase": "distribution-create",
+        "minecraft": "26.2",
+        "fabric_loader": "0.19.3",
+        "client_sha256": "888061a27d80cbf9e224e6f941f4d72290660d2746d71f60b4a305c798775d5d",
+        "client_path": "/home/runner/work/_temp/nova-current-runtime-26.2/releases/866d11796fbf3cdf1addf39bd41917caab0c68ef2f9cabff56b19b27183d1f8f/unknown-nova.jar",
+        "manifest_sha256": "866d11796fbf3cdf1addf39bd41917caab0c68ef2f9cabff56b19b27183d1f8f",
+        "java_major": 25,
+        "java_home": "/home/runner/work/_temp/nova-current-runtime-26.2/minecraft-cache/runtimes/temurin_25_linux_x64/2edef9e4f81ec5ee426d023336d4cfbd7b4644e99884e7a73a6a867b70b17acf/jdk-25.0.5.1+2-jre",
+        "world_pass": true,
+        "display_clock": {
+          "applicable": false
+        },
+        "spectre_gui_rendered": true,
+        "checks": 98320,
+        "terrain": {
+          "sample_live_ore_tags_unchanged": true,
+          "real_registry_bootstrap": true,
+          "non_air_blocks": 32250,
+          "ore_specifications": 30,
+          "full_vanilla_generation_parity": false,
+          "ore_targets": {
+            "applicable": false
+          },
+          "repeated_chunk_deterministic": true
+        },
+        "scope": "Unmodified Spectre via real native launcher IPC, managed JVM and disposable integrated world; simulated GUI/software rendering, not physical input, full ore parity, Microsoft/proxy/browser/signature acceptance"
+      }
+    ],
+    "26.3": [
+      {
+        "phase": "distribution-restart",
+        "minecraft": "26.3",
+        "fabric_loader": "0.20.1",
+        "client_sha256": "a7562dc7141e29d13cc7aa2e23c892ad9ae97888c76f7e774a93b010e8e9788e",
+        "client_path": "/home/runner/work/_temp/nova-current-runtime-26.3/targets/26.3/releases/e9e3beb1d38b992e9575d37a632e0032c46fa4850e4ef3d5b4a7c6295e5acfe5/unknown-nova.jar",
+        "manifest_sha256": "e9e3beb1d38b992e9575d37a632e0032c46fa4850e4ef3d5b4a7c6295e5acfe5",
+        "java_major": 25,
+        "java_home": "/home/runner/work/_temp/nova-current-runtime-26.3/targets/26.3/minecraft-cache/runtimes/temurin_25_linux_x64/2edef9e4f81ec5ee426d023336d4cfbd7b4644e99884e7a73a6a867b70b17acf/jdk-25.0.5.1+2-jre",
+        "world_pass": true,
+        "display_clock": {
+          "isolated_client_instances": true,
+          "applicable": true,
+          "enabled_override": true,
+          "identity_preserved": true,
+          "partial_tick_and_rate_unchanged": true,
+          "live_server_clock_tested": false,
+          "overworld_only": true,
+          "disabled_passthrough": true,
+          "synchronized_fields_unchanged": true
+        },
+        "spectre_gui_rendered": true,
+        "checks": 213612,
+        "terrain": {
+          "sample_live_ore_tags_unchanged": true,
+          "real_registry_bootstrap": true,
+          "non_air_blocks": 32250,
+          "ore_specifications": 30,
+          "full_vanilla_generation_parity": false,
+          "ore_targets": {
+            "original_vanilla_rule_tests": true,
+            "compressed_output_kinds": true,
+            "height_predicate_nodes": 40,
+            "comparisons": 115200,
+            "height_changing_tuff_profiles": 0,
+            "target_rng_unchanged": true,
+            "features": 30,
+            "full_generation_parity": false,
+            "all_world_heights": true,
+            "applicable": true
+          },
+          "repeated_chunk_deterministic": true
+        },
+        "scope": "Unmodified Spectre via real native launcher IPC, managed JVM and disposable integrated world; simulated GUI/software rendering, not physical input, full ore parity, Microsoft/proxy/browser/signature acceptance"
+      },
+      {
+        "phase": "distribution-create",
+        "minecraft": "26.3",
+        "fabric_loader": "0.20.1",
+        "client_sha256": "a7562dc7141e29d13cc7aa2e23c892ad9ae97888c76f7e774a93b010e8e9788e",
+        "client_path": "/home/runner/work/_temp/nova-current-runtime-26.3/targets/26.3/releases/259cee213f8fed2411a2566e08ea80f41597b6b915b3a770588bc34b81c1fab6/unknown-nova.jar",
+        "manifest_sha256": "259cee213f8fed2411a2566e08ea80f41597b6b915b3a770588bc34b81c1fab6",
+        "java_major": 25,
+        "java_home": "/home/runner/work/_temp/nova-current-runtime-26.3/targets/26.3/minecraft-cache/runtimes/temurin_25_linux_x64/2edef9e4f81ec5ee426d023336d4cfbd7b4644e99884e7a73a6a867b70b17acf/jdk-25.0.5.1+2-jre",
+        "world_pass": true,
+        "display_clock": {
+          "identity_preserved": true,
+          "partial_tick_and_rate_unchanged": true,
+          "live_server_clock_tested": false,
+          "overworld_only": true,
+          "disabled_passthrough": true,
+          "synchronized_fields_unchanged": true,
+          "isolated_client_instances": true,
+          "applicable": true,
+          "enabled_override": true
+        },
+        "spectre_gui_rendered": true,
+        "checks": 213612,
+        "terrain": {
+          "sample_live_ore_tags_unchanged": true,
+          "real_registry_bootstrap": true,
+          "non_air_blocks": 32250,
+          "ore_specifications": 30,
+          "full_vanilla_generation_parity": false,
+          "ore_targets": {
+            "height_predicate_nodes": 40,
+            "comparisons": 115200,
+            "height_changing_tuff_profiles": 0,
+            "target_rng_unchanged": true,
+            "features": 30,
+            "full_generation_parity": false,
+            "all_world_heights": true,
+            "applicable": true,
+            "original_vanilla_rule_tests": true,
+            "compressed_output_kinds": true
+          },
+          "repeated_chunk_deterministic": true
+        },
+        "scope": "Unmodified Spectre via real native launcher IPC, managed JVM and disposable integrated world; simulated GUI/software rendering, not physical input, full ore parity, Microsoft/proxy/browser/signature acceptance"
+      }
+    ]
+  },
+  "target_oracle": {
+    "original_vanilla_rule_tests": true,
+    "compressed_output_scope": true,
+    "features": 30,
+    "world_heights": 384,
+    "block_states": 10,
+    "comparisons_per_game_process": 115200,
+    "actual_height_predicate_nodes": 40,
+    "changing_compressed_tuff_profiles": 0,
+    "complementary_height_rules": "Stone/deepslate ore variants can differ by Y while both compress to ORE; compare union applicability to original rules, not an assumed changing compressed profile.",
+    "target_rng_unchanged": true,
+    "full_generation_parity": false
+  },
+  "java_tests": {
+    "job": 164593691811,
+    "count": 127,
+    "skipped": 0,
+    "new_ore_target_cases": 10,
+    "conclusion": "success"
+  },
+  "source_port": {
+    "run": 53152201427,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 164593691930,
+        "name": "compile-candidate (26.3)",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "launcher_workspace": {
+    "run": 53152201614,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 164593692620,
+        "name": "impact",
+        "conclusion": "success"
+      },
+      {
+        "id": 164593744311,
+        "name": "ui",
+        "conclusion": "success"
+      },
+      {
+        "id": 164593867268,
+        "name": "native (windows-latest)",
+        "conclusion": "success"
+      },
+      {
+        "id": 164593867292,
+        "name": "native (ubuntu-24.04)",
+        "conclusion": "success"
+      },
+      {
+        "id": 164593867299,
+        "name": "native (macos-latest)",
+        "conclusion": "success"
+      }
+    ],
+    "scope": "Actual embedded frontend build/audit/tests and cargo test --workspace --locked on Windows/macOS/Linux. Not final installer execution, real provider traffic or signatures."
+  },
+  "native_vault_fixtures": {
+    "run": 53152210101,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 164593717882,
+        "name": "native-vault (windows-latest)",
+        "conclusion": "success"
+      },
+      {
+        "id": 164593718228,
+        "name": "native-vault (macos-latest)",
+        "conclusion": "success"
+      },
+      {
+        "id": 164593718283,
+        "name": "native-vault (ubuntu-24.04)",
+        "conclusion": "success"
+      }
+    ],
+    "scope": "Native OS vault fixture roundtrip, not real Microsoft/provider token lifecycle acceptance."
+  },
+  "local_checks": {
+    "migration": 156,
+    "launcher_tools": 207,
+    "workflow_policy": 29,
+    "generated_java": 686,
+    "excluded_modules_or_gui": 0
+  },
+  "accepted": {
+    "26.2_software_simulated_native_world_restart": true,
+    "26.3_software_simulated_native_world_restart": true,
+    "isolated_client_display_clock": true,
+    "original_vanilla_target_predicate_compressed_applicability": true,
+    "full_vanilla_generation_parity": false,
+    "full_module_visual_parity": false,
+    "real_microsoft_proxy_browser_physical_io": false,
+    "trusted_windows_signing_smart_app_control": false,
+    "final_installers_remote_integrity": false,
+    "release": false,
+    "scheduled_publication": false
+  }
+}

@@ -9,21 +9,21 @@
   "publish_ready": false,
   "gates": {
     "protected_persistent_storage": "functional-fixtures-pass-63e36ee-run52871493620",
-    "native_vault_windows_macos_linux": "pass-fb14776-run53147836438 all3OS native fixture roundtrips; not real provider lifecycle acceptance",
-    "26.2_build": "pass-6f8829d-run53008083696-full-build-and-actual-Spectre-JAR-static-boundary",
-    "26.3_build": "pass-6f8829d-run53008083859-job164130712141-fresh-full-build-and-actual-JAR-static-boundary; separate-integration115-zero-skipped-a29b8ca-run53007236128-not-runtime",
+    "native_vault_windows_macos_linux": "pass-9bb96d0-run53152210101 all3OS native fixture roundtrips; not real Microsoft/provider lifecycle acceptance",
+    "26.2_build": "pass-9bb96d0-run53152201458-job164593691960-fresh-full-source-and-strict-managed-JAR-boundary",
+    "26.3_build": "pass-9bb96d0-run53152201458-job164593691811-fresh-full-source-strict-package-boundary-127Java-tests-zero-skipped",
     "26.4.1_build": "deferred-not-required; historical failure retained in prior evidence",
-    "game_gui_input_mixins": "not-accepted",
+    "game_gui_input_mixins": "partial-pass-9bb96d0-run53152201458 actual GUI/world/offline process restart on BOTH26.2/26.3; Linux llvmpipe/simulated input only. Physical input/GPU/full module visual parity not accepted.",
     "real_account_refresh_proxy_browser": "not-accepted",
     "artifact_integrity_and_packaging": "partial-pass-6f8829d-run53008083859-real-managed-bundles-hosted-hash-and-core-checks; independent-artifact-rehash-and-final-installers-not-accepted",
     "current_donut_branding_26.2_build": "pass-6f8829d-run53008083696-full-build-and-actual-Spectre-JAR-static-boundary",
-    "launcher_packages_signatures": "not-accepted; attempt5 e933e37 run52998472847 UI+Linux+Windows+macOS unsigned production candidates SUCCESS including strict mutation gates; install/game/restart/signature/SmartAppControl pending; no public release",
+    "launcher_packages_signatures": "not-accepted; historical unsigned production candidates e933e37/run52998472847PASS and current locked3OS workspace53152201614PASS. Current native game/restart nowPASS for both targets on Linux. Final installers, trusted signatures and SmartAppControl remain unaccepted; no release.",
     "launcher_ui_native_new_icons": "pass-ca3c06f-run52947693046; not package/signature/runtime acceptance",
-    "ore_prediction_generation_accuracy_tag_isolation_lifecycle": "not-accepted; actual26.2deterministic terrain samples pass,26.3new composite/height-specific ore target rejected honestly. Must preserve full predicates, RNG/placement/biome/order and validate compressed state applicability; no skipped ores or synthetic tag changes. migration/ORE-TARGETS-26.3-API.json",
-    "launcher_distribution_boundary": "pass-6f8829d-run53008083859-both-targets-real-schema2-assembly-core-install-update-repair-offline-probe-process-restart; NOT game-Tauri-account-signature-acceptance",
-    "current_spectre_native_launch_world_restart": "fb14776/run53147830184: both distributionsPASS;26.2native164580942709PASS world/GUI/offline restart;26.3native164580942644passes startup/title/worldGUI/isolated clocks/vanilla bootstrap+three exact tag checks then FAILS newly composite+height-aware ore target in OreSpec. Parser remains fail-closed; no26.3world/restartacceptance.",
+    "ore_prediction_generation_accuracy_tag_isolation_lifecycle": "partial-pass-9bb96d0-run53152201458: both actual deterministic terrain samples;26.3all384heights/10blockstates/30features=115200original RuleTest comparisons per process, compressed applicability and unchanged target RNG/tags. Full decoration/generation parity remains NOT accepted. migration/ORE-TARGETS-26.3-API.json",
+    "launcher_distribution_boundary": "pass-9bb96d0-run53152201458 fresh26.2/26.3schema2 assembly/core install-update-repair/offline probe restart plus actual native launcher-to-game world/restart. Final installers/independent remote rehash/signatures remain separate.",
+    "current_spectre_native_launch_world_restart": "pass-9bb96d0-run53152201458 BOTH targets:26.2native164594635891 and26.3native164594635846 actual launcherIPC/managedJava25/SpectreGUI/disposableworld/offline new-process restart. Software rendering/simulated input only; no provider/physical/signature/full-parity acceptance.",
     "launcher_microsoft_persistence": "source9389ef6 mandatory transactional login-and-refresh and five synthetic tests PASS in all-three-OS locked native workspace run53011429040; real provider/OS-vault/token-size acceptance pending",
-    "uncurated_launcher_tools_suite": "205localPASS with no skipped tests;151migration/29policyPASS. Hosted foundation53147836259and source ports53147829934PASS forfb14776; runtime/provider/package/signing gates remain separate."
+    "uncurated_launcher_tools_suite": "207localPASS;156migration/29policyPASS; no skipped tests. Java127/zero skipped, fresh hosted both-target/native PASS. Launcher workspace53152201614 UI/audit/locked Rust testsPASS Windows/macOS/Linux; real providers/signing/full parity remain separate."
   },
   "rule": "Release is requested, not technically accepted. Never publish stale beta artifacts or mark failed source ports supported.",
   "scoped_testing_beta": {
@@ -55,7 +55,7 @@
   "launcher_distribution_boundary_evidence": "migration/LAUNCHER-SPECTRE-DISTRIBUTION-BOUNDARY-RESULT.json",
   "managed_distribution_candidate_evidence": "migration/MANAGED-DISTRIBUTION-CANDIDATE-RESULT.json",
   "requested_1_0_release": "migration/RELEASE-1.0-REQUEST.json",
-  "current_spectre_native_attempt": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT12.json",
+  "current_spectre_native_attempt": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT14.json",
   "signing_environment_inventory": {
     "total_count": 0,
     "names": [],
@@ -64,5 +64,6 @@
   "launcher_persistence_regressions": "migration/LAUNCHER-PERSISTENCE-REGRESSION-RESULT.json",
   "startup_input_disconnect_api": "migration/STARTUP-INPUT-DISCONNECT-API.json",
   "launcher_tools_contract_migration": "migration/LAUNCHER-TOOLS-CONTRACT-MIGRATION.json",
-  "ore_target_26_3_evidence": "migration/ORE-TARGETS-26.3-API.json"
+  "ore_target_26_3_evidence": "migration/ORE-TARGETS-26.3-API.json",
+  "launcher_workspace_latest": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT14.json"
 }
