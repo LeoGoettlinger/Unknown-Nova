@@ -122,3 +122,7 @@ Full Python tools suite201PASS locally,0failures/errors/skips. Contracts now che
 ### Attempt8:26.2 world/offline restart revalidated after activation split
 
 d55599a/run53061713871/job164309135153PASS full simulated Linux native create/world/GUI/offline restart again.26.3job164309135120FAIL obsolete color-grading render arguments. Exact9f43API proves render()V and GameRenderState.shouldRenderLevel world gate before unchanged FogRenderer.endFrame boundary; color/motion callbacks corrected26.3only with strict selectors/require1.137migration/202tools/29policy fixturesPASS; fresh native verification pending. Evidence `migration/CURRENT-SPECTRE-NATIVE-ATTEMPT8.json`. Still no release/account/proxy/vault/trusted-signature acceptance.
+
+### PR3 and attempt9:26.2 remains green;26.3 camera callback corrected
+
+Draft PR https://github.com/LeoGoettlinger/Unknown-Nova/pull/3 opened on request; not release-ready.1238294/run53063136124: distributionsPASS,26.2native164313651521PASS world/GUI/offline restart;26.3native164313651502FAIL Camera.extractRenderState expected DeltaTracker notfloat.26.3only exact callback/selector corrected with TAIL/require1 and all effect/culling gates retained.138migration/202tools/29policy fixturesPASS; fresh native validation pending. Evidence `migration/CURRENT-SPECTRE-NATIVE-ATTEMPT9.json`. No1.0release/version bump/schedule; real-account/proxy/vault/signing gates remain open.

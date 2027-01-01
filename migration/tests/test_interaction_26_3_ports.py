@@ -199,3 +199,17 @@ class Interaction263Contracts(unittest.TestCase):
         self.assertIn('Ljava/lang/Math;max(FF)F',text)
         self.assertIn('freecam != null && freecam.keepHands() || firstPerson',text)
         self.assertIn('NoRenderModule.hideNauseaPortal() ? 0.0F',text)
+
+    def test_camera_state_callback_uses_delta_tracker_without_changing_effect_or_culling_gates(self):
+        name='com/example/client/mixin/MixinCamera.java'
+        original=(SOURCE/name).read_text();text=self.generated(name)
+        self.assertIn('CameraRenderState state,float tick,CallbackInfo ci',original)
+        self.assertIn('extractRenderState(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lnet/minecraft/client/DeltaTracker;)V',text)
+        self.assertIn('CameraRenderState state,net.minecraft.client.DeltaTracker deltaTracker,CallbackInfo ci',text)
+        self.assertIn('at=@At("TAIL"),require=1',text)
+        for gate in ['NoRenderModule.hideBlindnessDarkness())state.entityRenderState.doesMobEffectBlockSky=false',
+                     'FreecamModule.active!=null || ((Camera)(Object)this).isDetached()&&FreelookModule.throughBlocks())state.smartCull=false']:
+            self.assertIn(gate,text)
+        self.assertIn('freecam.getX(partialTick)',text)
+        self.assertIn('freelook.cameraYaw(), freelook.cameraPitch()',text)
+        self.assertNotIn('require=0',text)

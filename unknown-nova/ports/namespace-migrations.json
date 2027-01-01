@@ -351,6 +351,10 @@
       "com/example/client/mixin/MixinGameRendererEffects.java": {
         "method = \"renderItemInHand\"": "method = \"renderItemInHand(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lcom/mojang/renderpearl/api/textures/GpuTextureView;)V\"",
         "method = \"renderLevel\"": "method = \"renderLevel()V\""
+      },
+      "com/example/client/mixin/MixinCamera.java": {
+        "@Inject(method=\"extractRenderState\",at=@At(\"TAIL\"))": "@Inject(method=\"extractRenderState(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lnet/minecraft/client/DeltaTracker;)V\",at=@At(\"TAIL\"),require=1)",
+        "CameraRenderState state,float tick,CallbackInfo ci": "CameraRenderState state,net.minecraft.client.DeltaTracker deltaTracker,CallbackInfo ci"
       }
     }
   }
