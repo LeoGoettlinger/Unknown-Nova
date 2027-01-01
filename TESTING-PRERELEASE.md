@@ -1,6 +1,14 @@
 # Explicit current-build testing prereleases
 
-**Preparation passed;3explicit unpublished drafts exist, no new public release claimed yet.** The user explicitly requested
+**Published: launcher0.3.0-beta.1and both exact-target mod testing distributions.**
+Independent draft download/rehash of all63assets PASS; session publication and public
+metadata/URL verification PASS. Final independent public-byte rehash is running, not yet claimed.
+
+- [Launcher — Windows x86_64NSIS, Linux x86_64DEB, macOS Apple Silicon DMG](https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/launcher-v0.3.0-beta.1)
+- [Minecraft26.2testing distribution](https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/client-v0.9.3-nova-dist-candidate.23.mc26.2)
+- [Minecraft26.3testing distribution](https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/client-v0.9.3-nova-dist-candidate.23.mc26.3)
+
+**All prerelease, not Latest, not stable1.0.** The user explicitly requested
 actual publication after feasible preparation. `migration/TESTING-PRERELEASE.json` is the
 scoped authorization. The original requested stable1.0timestamp does not prohibit this
 later testing-only request; stable1.0is still not accepted or scheduled.

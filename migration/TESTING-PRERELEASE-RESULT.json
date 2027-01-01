@@ -1,0 +1,506 @@
+{
+  "schema": 1,
+  "published": true,
+  "stable_accepted": false,
+  "public_independent_byte_verification": "pending; metadata-only public checks passed, not yet final remote byte proof",
+  "draft_approval": {
+    "run": {
+      "id": 53178865135,
+      "head_sha": "fd7db44c5584c2e6f09e393b7e96565a0954a420",
+      "conclusion": "success",
+      "html_url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53178865135"
+    },
+    "jobs": [
+      {
+        "id": 164677736639,
+        "name": "draft-integrity",
+        "conclusion": "success"
+      }
+    ],
+    "summary": {
+      "schema": 1,
+      "scope": "draft-byte-roundtrip-only-not-public",
+      "workflow_source": "fd7db44c5584c2e6f09e393b7e96565a0954a420",
+      "run": 53178865135,
+      "staged_policy": "7cc14d8143b63666370767de4804cec617c22e17",
+      "staged_run": 53176724755,
+      "all_assets_independently_downloaded_and_rehashed": true,
+      "stable_accepted": false,
+      "proof_sha256": "aa9327e9f30ae1c6fbe17be48132563b3b23d162e38d2763d6d581e0662292ab",
+      "proof_chunks": 6,
+      "releases": [
+        {
+          "id": 506745459,
+          "tag": "launcher-v0.3.0-beta.1",
+          "assets": 19
+        },
+        {
+          "id": 506752293,
+          "tag": "client-v0.9.3-nova-dist-candidate.23.mc26.2",
+          "assets": 22
+        },
+        {
+          "id": 506752302,
+          "tag": "client-v0.9.3-nova-dist-candidate.23.mc26.3",
+          "assets": 22
+        }
+      ]
+    },
+    "proof": {
+      "all_assets_independently_downloaded_and_rehashed": true,
+      "releases": [
+        {
+          "assets": [
+            {
+              "id": 985104276,
+              "name": "DEPENDENCY-SOURCES.json",
+              "sha256": "9d8a6ed5a41f2b8c3928802cec67ea9082dbf38654937c75a61414d7902646b6",
+              "size": 181192
+            },
+            {
+              "id": 985104341,
+              "name": "download-integrity.json",
+              "sha256": "bec83b51a3ef5bc15283b038e02ad213d10a62c5253f6d4fd0637a6f8cffa0ed",
+              "size": 1344
+            },
+            {
+              "id": 985104340,
+              "name": "launcher-dependency-sources.tar.gz",
+              "sha256": "97f282478355baeb0031e48fb2dd3aeb10300efa89cc3f86b053d5c6fc4fdeb6",
+              "size": 526131382
+            },
+            {
+              "id": 985104281,
+              "name": "LICENSE-Inter-OFL.txt",
+              "sha256": "6e6410f2892d61813f54654098dc9654d0a3af2e92172999bee07eec13b0a75a",
+              "size": 4376
+            },
+            {
+              "id": 985104285,
+              "name": "LICENSE-LiquidLauncher.txt",
+              "sha256": "115191989947dcc58b05127739cb84471cb7c0e6e872d3b8263d0c575fce0fa9",
+              "size": 35012
+            },
+            {
+              "id": 985104295,
+              "name": "LICENSE-Nova.txt",
+              "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+              "size": 35149
+            },
+            {
+              "id": 985104345,
+              "name": "linux-x86_64-CANDIDATE-INFO.json",
+              "sha256": "f6daa6c1ce687b676590c7cc2e1106f18c3fe7868923c5d0f99fad9baf3ecd5b",
+              "size": 680
+            },
+            {
+              "id": 985104388,
+              "name": "linux-x86_64-INSTALLER-PAYLOADS.json",
+              "sha256": "fd2a7ddb258b97db61fd7dc88a55293a92e973020c9676faad18062d5b25fb4b",
+              "size": 2502
+            },
+            {
+              "id": 985104395,
+              "name": "macos-aarch64-CANDIDATE-INFO.json",
+              "sha256": "e0d68c9ea60a157802015308e094426d0d4ea360cda963feaed0c1a306cb8dd9",
+              "size": 681
+            },
+            {
+              "id": 985104405,
+              "name": "macos-aarch64-INSTALLER-PAYLOADS.json",
+              "sha256": "8696e02ef3523373db3763da96da51307d26283cf702d898c4668fe1e8e6c51c",
+              "size": 1184
+            },
+            {
+              "id": 985104294,
+              "name": "RELEASE-NOTES.md",
+              "sha256": "b01a63dfe07921c952f3b68b62c7623f9ecfb1eabe54c7ca40873038bb76ab57",
+              "size": 4171
+            },
+            {
+              "id": 985104332,
+              "name": "SHA256SUMS.txt",
+              "sha256": "15c3984100c69ce238a1e525afd4c20cd9afc45c6e711c16c71bf1648e68de2f",
+              "size": 1792
+            },
+            {
+              "id": 985104333,
+              "name": "TESTING-RELEASE.json",
+              "sha256": "0ff0028262a68c3e490c78e0e8ab5873f5d6ee5569f85c03f9f907a64bc3bca2",
+              "size": 4507
+            },
+            {
+              "id": 985104402,
+              "name": "unknown-nova-complete-source.tar.gz",
+              "sha256": "9043ed4debfec085ed2c3e9213f2ea9236ec7eb8b0b60c2a56c852910a742763",
+              "size": 74686680
+            },
+            {
+              "id": 985104438,
+              "name": "unknown-nova-launcher-0.3.0-beta.1-linux-x86_64.deb",
+              "sha256": "393804df12d47c4885d26b43b986054db5ec03d573332aabd0524fc053668966",
+              "size": 9532428
+            },
+            {
+              "id": 985104447,
+              "name": "unknown-nova-launcher-0.3.0-beta.1-macos-aarch64.dmg",
+              "sha256": "934ef39098e87ed66a4e03783a9c467b167ebf81963cf6eb6cbce7568a02de08",
+              "size": 8806820
+            },
+            {
+              "id": 985104477,
+              "name": "unknown-nova-launcher-0.3.0-beta.1-windows-x86_64-setup.exe",
+              "sha256": "387d30ed751fcf29b2a498cb5c53a65f18b7d1febfbe1cb9c72f6f56590a4762",
+              "size": 8564817
+            },
+            {
+              "id": 985104546,
+              "name": "windows-x86_64-CANDIDATE-INFO.json",
+              "sha256": "566d43323f77f65299e967d3c5f61c8405d1288bd31f7aa4e2f1a2f79a9474ff",
+              "size": 697
+            },
+            {
+              "id": 985104621,
+              "name": "windows-x86_64-INSTALLER-PAYLOADS.json",
+              "sha256": "9309fc94ab16615446f46dbb9f0c7bc8daf41d4d1e19a1681e7a693568e9d651",
+              "size": 1386
+            }
+          ],
+          "draft": true,
+          "id": 506745459,
+          "prerelease": true,
+          "source": "958aab16451d765a2c54c84146ce5c2d627241dd",
+          "tag": "launcher-v0.3.0-beta.1"
+        },
+        {
+          "assets": [
+            {
+              "id": 985152258,
+              "name": "EMBEDDED-NOTICES.json",
+              "sha256": "ef75b8762a31f7a302f8aa5c2adb8c6f12cb258803a28baaf668fc5a1f377c4d",
+              "size": 847
+            },
+            {
+              "id": 985152362,
+              "name": "fabric-api.jar",
+              "sha256": "d6518c770024cbe8a556248f16fcdbb91c6a62f50227a6c3bae8190511e2c1b8",
+              "size": 2530080
+            },
+            {
+              "id": 985152392,
+              "name": "fabric-profile.json",
+              "sha256": "41900d2bf52cbe5c9b3ff82eedd10ce28adca948a207d4c8822a946d24d0cd17",
+              "size": 5623
+            },
+            {
+              "id": 985152267,
+              "name": "GONUTS-LICENSE.txt",
+              "sha256": "2fb35a37a7f25488f85445520059ed2082bd4d635c3441194d42699befa2d47d",
+              "size": 1067
+            },
+            {
+              "id": 985152395,
+              "name": "java-packages.lock.json",
+              "sha256": "2350e37b05b9a69678933c389f02dfa7e9638a9b5892b0ed04713a479a9b56c3",
+              "size": 2762
+            },
+            {
+              "id": 985152257,
+              "name": "LICENSE-Inter-OFL.txt",
+              "sha256": "6e6410f2892d61813f54654098dc9654d0a3af2e92172999bee07eec13b0a75a",
+              "size": 4376
+            },
+            {
+              "id": 985152270,
+              "name": "LICENSE-LiquidLauncher.txt",
+              "sha256": "115191989947dcc58b05127739cb84471cb7c0e6e872d3b8263d0c575fce0fa9",
+              "size": 35012
+            },
+            {
+              "id": 985152265,
+              "name": "LICENSE-Nova.txt",
+              "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+              "size": 35149
+            },
+            {
+              "id": 985152309,
+              "name": "LICENSE_credential-secure-storage.txt",
+              "sha256": "0827c9c4862af4c17dd2e70b7e894553616efc5128372ff02d17ac78b07224af",
+              "size": 1082
+            },
+            {
+              "id": 985152313,
+              "name": "LICENSE_donut-client.txt",
+              "sha256": "2b09ba55f2b4c79cb86fefe45685ac51a853307e07833c8f0c2f35927dbc306b",
+              "size": 1082
+            },
+            {
+              "id": 985152314,
+              "name": "LICENSE_spectre",
+              "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+              "size": 35149
+            },
+            {
+              "id": 985152399,
+              "name": "minecraft-profile.json",
+              "sha256": "bfb656fb7ee8da067380996647918bd7cf949adcbf430e51509ec02596dfd753",
+              "size": 52407
+            },
+            {
+              "id": 985152315,
+              "name": "NOTICE_credential-secure-storage.txt",
+              "sha256": "e6d6911e38e88b680c37fe3288d16cfa61fac0c96f8e125e6341dbd61e9df2fb",
+              "size": 271
+            },
+            {
+              "id": 985152320,
+              "name": "ORIGINAL-CANDIDATE-MANIFEST.json",
+              "sha256": "b52a124c86a6e3c1b1ade5b23f448bb084c1865878e3dc470c099c8aa50e0d6f",
+              "size": 3353
+            },
+            {
+              "id": 985152351,
+              "name": "ORIGINAL-CANDIDATE-RELEASE-BUILD.json",
+              "sha256": "8629e70e2a8aa9bb91bde253638456b4c64fe911c27b71bc264dad62d994e221",
+              "size": 1804
+            },
+            {
+              "id": 985152398,
+              "name": "release-build.json",
+              "sha256": "628a28b76ff1036e4f2cfdfdd691e0fe7edddf579ac5bee5700658bf7a3c390e",
+              "size": 1804
+            },
+            {
+              "id": 985152353,
+              "name": "RELEASE-NOTES.md",
+              "sha256": "aa3897606178271c217e6a5e399fe5e739f04f5affe007b28a23ed3f45ac9168",
+              "size": 3825
+            },
+            {
+              "id": 985152359,
+              "name": "SHA256SUMS.txt",
+              "sha256": "b904ccecab375fe77b6b8a541f75c84bbfa2706efec6c655df838f0c1504f796",
+              "size": 1898
+            },
+            {
+              "id": 985152358,
+              "name": "TESTING-RELEASE.json",
+              "sha256": "f0b1cc79a9b15e59399936bf1f460575e5a4d7b9707034c0823e737e0aa89f30",
+              "size": 4632
+            },
+            {
+              "id": 985152437,
+              "name": "unknown-nova-complete-source.tar.gz",
+              "sha256": "bbec665c17b333482e7b4c6a546e5c42877830525b4a84bf938a23af10dd6fd9",
+              "size": 74648078
+            },
+            {
+              "id": 985152452,
+              "name": "unknown-nova-release.json",
+              "sha256": "e39c9d04d01819e871a823b2e1f0eda4c82b1788e72424ea877dbe04910aed4b",
+              "size": 3362
+            },
+            {
+              "id": 985152459,
+              "name": "unknown-nova.jar",
+              "sha256": "888061a27d80cbf9e224e6f941f4d72290660d2746d71f60b4a305c798775d5d",
+              "size": 29632391
+            }
+          ],
+          "draft": true,
+          "id": 506752293,
+          "prerelease": true,
+          "source": "9bb96d07f47b328d5e8e4d59f125eef5b08ae29b",
+          "tag": "client-v0.9.3-nova-dist-candidate.23.mc26.2"
+        },
+        {
+          "assets": [
+            {
+              "id": 985153415,
+              "name": "EMBEDDED-NOTICES.json",
+              "sha256": "6b0957e129ca398399e971e7d00cf93d5cf54a5bde93a0efef54b528e1705003",
+              "size": 847
+            },
+            {
+              "id": 985153525,
+              "name": "fabric-api.jar",
+              "sha256": "b09d2387498d66f1abaf68a88ad7d26e9f59d2a3eb75e6f7c4cd25b4972ce63b",
+              "size": 1838256
+            },
+            {
+              "id": 985153552,
+              "name": "fabric-profile.json",
+              "sha256": "88e3378d5cad73576823f8b946daad0da444448c5881354163dc52632078655f",
+              "size": 5623
+            },
+            {
+              "id": 985153414,
+              "name": "GONUTS-LICENSE.txt",
+              "sha256": "2fb35a37a7f25488f85445520059ed2082bd4d635c3441194d42699befa2d47d",
+              "size": 1067
+            },
+            {
+              "id": 985153546,
+              "name": "java-packages.lock.json",
+              "sha256": "2350e37b05b9a69678933c389f02dfa7e9638a9b5892b0ed04713a479a9b56c3",
+              "size": 2762
+            },
+            {
+              "id": 985153417,
+              "name": "LICENSE-Inter-OFL.txt",
+              "sha256": "6e6410f2892d61813f54654098dc9654d0a3af2e92172999bee07eec13b0a75a",
+              "size": 4376
+            },
+            {
+              "id": 985153416,
+              "name": "LICENSE-LiquidLauncher.txt",
+              "sha256": "115191989947dcc58b05127739cb84471cb7c0e6e872d3b8263d0c575fce0fa9",
+              "size": 35012
+            },
+            {
+              "id": 985153418,
+              "name": "LICENSE-Nova.txt",
+              "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+              "size": 35149
+            },
+            {
+              "id": 985153453,
+              "name": "LICENSE_credential-secure-storage.txt",
+              "sha256": "0827c9c4862af4c17dd2e70b7e894553616efc5128372ff02d17ac78b07224af",
+              "size": 1082
+            },
+            {
+              "id": 985153452,
+              "name": "LICENSE_donut-client.txt",
+              "sha256": "2b09ba55f2b4c79cb86fefe45685ac51a853307e07833c8f0c2f35927dbc306b",
+              "size": 1082
+            },
+            {
+              "id": 985153458,
+              "name": "LICENSE_spectre",
+              "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+              "size": 35149
+            },
+            {
+              "id": 985153557,
+              "name": "minecraft-profile.json",
+              "sha256": "7c80d00e62a953bfd2ae3509c4d01f8f785d6fef2d27842d34d79de409a3f3c9",
+              "size": 46016
+            },
+            {
+              "id": 985153457,
+              "name": "NOTICE_credential-secure-storage.txt",
+              "sha256": "e6d6911e38e88b680c37fe3288d16cfa61fac0c96f8e125e6341dbd61e9df2fb",
+              "size": 271
+            },
+            {
+              "id": 985153459,
+              "name": "ORIGINAL-CANDIDATE-MANIFEST.json",
+              "sha256": "82abcfd4729848e3429d21af3ce173927cd8f2cc1e66821801bba15818e6ca65",
+              "size": 3353
+            },
+            {
+              "id": 985153500,
+              "name": "ORIGINAL-CANDIDATE-RELEASE-BUILD.json",
+              "sha256": "3a1e55eaf6607776d5b810536667c4b0387e127cb5101ba3da591e0780f6ea16",
+              "size": 1804
+            },
+            {
+              "id": 985153559,
+              "name": "release-build.json",
+              "sha256": "89e5cff27b00d21db949ec0a475052026bd5c38cc2cc4bf49967a39ef2f3e058",
+              "size": 1804
+            },
+            {
+              "id": 985153503,
+              "name": "RELEASE-NOTES.md",
+              "sha256": "7f106023e5998710d3a11c98bb63b84d7082c6a6defc439244595c3325a1dd36",
+              "size": 3840
+            },
+            {
+              "id": 985153517,
+              "name": "SHA256SUMS.txt",
+              "sha256": "95479899c94a339ffb11c9563bf83cdce18faa542c4719af0ab753b368d3164c",
+              "size": 1898
+            },
+            {
+              "id": 985153520,
+              "name": "TESTING-RELEASE.json",
+              "sha256": "7796f5515a9aea21f37586649c453f79060384f66e4e4cf4a50a39d36a3ee61f",
+              "size": 4632
+            },
+            {
+              "id": 985153586,
+              "name": "unknown-nova-complete-source.tar.gz",
+              "sha256": "bbec665c17b333482e7b4c6a546e5c42877830525b4a84bf938a23af10dd6fd9",
+              "size": 74648078
+            },
+            {
+              "id": 985153610,
+              "name": "unknown-nova-release.json",
+              "sha256": "df68a1f737e9dd3e20cda0c358f6eccfae94103296679345cf49ed5d57ce1204",
+              "size": 3362
+            },
+            {
+              "id": 985153608,
+              "name": "unknown-nova.jar",
+              "sha256": "a7562dc7141e29d13cc7aa2e23c892ad9ae97888c76f7e774a93b010e8e9788e",
+              "size": 29661773
+            }
+          ],
+          "draft": true,
+          "id": 506752302,
+          "prerelease": true,
+          "source": "9bb96d07f47b328d5e8e4d59f125eef5b08ae29b",
+          "tag": "client-v0.9.3-nova-dist-candidate.23.mc26.3"
+        }
+      ],
+      "run": 53178865135,
+      "schema": 1,
+      "scope": "draft-byte-roundtrip-only-not-public",
+      "stable_accepted": false,
+      "staged_policy": "7cc14d8143b63666370767de4804cec617c22e17",
+      "staged_run": 53176724755,
+      "workflow_source": "fd7db44c5584c2e6f09e393b7e96565a0954a420"
+    }
+  },
+  "publication_receipt": {
+    "schema": 1,
+    "authorization": "migration/TESTING-PRERELEASE.json",
+    "approval_run": 53178865135,
+    "approval_proof_sha256": "aa9327e9f30ae1c6fbe17be48132563b3b23d162e38d2763d6d581e0662292ab",
+    "publication_via": "existing authorized session GitHub connection",
+    "prerelease": true,
+    "latest": false,
+    "stable_accepted": false,
+    "releases": [
+      {
+        "id": 506745459,
+        "tag_name": "launcher-v0.3.0-beta.1",
+        "target_commitish": "958aab16451d765a2c54c84146ce5c2d627241dd",
+        "html_url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/launcher-v0.3.0-beta.1",
+        "draft": false,
+        "prerelease": true,
+        "published_at": "2027-01-01T18:16:20Z"
+      },
+      {
+        "id": 506752293,
+        "tag_name": "client-v0.9.3-nova-dist-candidate.23.mc26.2",
+        "target_commitish": "9bb96d07f47b328d5e8e4d59f125eef5b08ae29b",
+        "html_url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/client-v0.9.3-nova-dist-candidate.23.mc26.2",
+        "draft": false,
+        "prerelease": true,
+        "published_at": "2027-01-01T18:16:23Z"
+      },
+      {
+        "id": 506752302,
+        "tag_name": "client-v0.9.3-nova-dist-candidate.23.mc26.3",
+        "target_commitish": "9bb96d07f47b328d5e8e4d59f125eef5b08ae29b",
+        "html_url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/client-v0.9.3-nova-dist-candidate.23.mc26.3",
+        "draft": false,
+        "prerelease": true,
+        "published_at": "2027-01-01T18:16:25Z"
+      }
+    ]
+  }
+}
