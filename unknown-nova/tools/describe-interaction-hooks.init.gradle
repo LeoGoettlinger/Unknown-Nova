@@ -2,6 +2,49 @@
 allprojects {
     afterEvaluate { project ->
         if (project.name.startsWith('Spectre-') && project.configurations.findByName('compileClasspath') != null) {
+            project.tasks.register('describeAtmosphereHooksApi') {
+                doLast {
+                    def target = project.findProperty('minecraftTarget') ?: '26.2'
+                    def javap = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
+                    def classes = ['net.minecraft.client.renderer.CloudRenderer'] as Set
+                    project.configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
+                        new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                            zip.entries().each { entry ->
+                                if (entry.name.startsWith('net/minecraft/client/renderer/') && entry.name.endsWith('.class') && entry.name.contains('Cloud')) {
+                                    classes.add(entry.name.replace('/', '.').replace('.class', ''))
+                                }
+                            }
+                        }
+                    }
+                    if (classes.size() > 20) throw new GradleException('Unexpected cloud class inventory')
+                    def report = new StringBuilder()
+                    classes.sort().each { name ->
+                        def output = project.providers.exec {
+                            commandLine javap, '-p', '-s', '-classpath', project.configurations.compileClasspath.asPath, name
+                        }.standardOutput.asText.get()
+                        report.append('\nCLASS ').append(name).append('\n').append(output)
+                    }
+                    def code = project.providers.exec {
+                        commandLine javap, '-p', '-c', '-classpath', project.configurations.compileClasspath.asPath,
+                                'net.minecraft.client.renderer.CloudRenderer'
+                    }.standardOutput.asText.get()
+                    code.split('\n\n').each { body ->
+                        def lines = body.readLines()
+                        def selected = [0] as Set
+                        lines.eachWithIndex { line, index ->
+                            if (line =~ /(?i)color|colour/) {
+                                for (int i=Math.max(0,index-5); i<Math.min(lines.size(),index+6); i++) selected.add(i)
+                            }
+                        }
+                        if (selected.size() > 1) report.append('\nBEHAVIOR CloudRenderer color instruction windows\n').append(selected.sort().collect { lines[it] }.join('\n')).append('\n')
+                    }
+                    def text = report.toString()
+                    if (text.length() > 28000) throw new GradleException('Cloud API report exceeds annotation budget')
+                    for (int offset=0; offset<text.length(); offset+=3000) {
+                        println('::notice::NOVA_ATMOSPHERE_HOOK_API='+target+':'+offset+':'+text.substring(offset,Math.min(text.length(),offset+3000)).replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+                    }
+                }
+            }
             project.tasks.register('describePostEffectsRuntimeApi') {
                 doLast {
                     def target = project.findProperty('minecraftTarget') ?: '26.2'

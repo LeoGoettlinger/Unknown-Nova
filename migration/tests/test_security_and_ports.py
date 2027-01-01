@@ -212,7 +212,7 @@ class SecurityAndPortContracts(unittest.TestCase):
             self.assertIn('::error::',result.stdout);self.assertIn('%25 marker',result.stdout)
 
     def test_interaction_api_notice_survives_large_build_output(self):
-        for marker in ['NOVA_INTERACTION_HOOK_API','NOVA_RENDER_EFFECTS_HOOK_API','NOVA_POST_EFFECTS_RUNTIME_API']:
+        for marker in ['NOVA_INTERACTION_HOOK_API','NOVA_RENDER_EFFECTS_HOOK_API','NOVA_POST_EFFECTS_RUNTIME_API','NOVA_ATMOSPHERE_HOOK_API']:
             with self.subTest(marker=marker),tempfile.TemporaryDirectory() as temp:
                 notice='::notice::'+marker+'=fixture:0:exact descriptor'
                 result=subprocess.run([sys.executable,str(ROOT/'unknown-nova/tools/run-build-check.py'),'--log',str(Path(temp)/'fixture.log'),'--',sys.executable,'-c',
