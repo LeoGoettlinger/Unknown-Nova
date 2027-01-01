@@ -26,11 +26,13 @@ allprojects {
                 doLast {
                     def target = project.findProperty('minecraftTarget') ?: '26.2'
                     def javap = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
-                    def classes = ['net.minecraft.client.renderer.CloudRenderer'] as Set
+                    def classes = ['net.minecraft.client.renderer.CloudRenderer', 'net.minecraft.client.ClientClockManager'] as Set
                     project.configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
                         new java.util.zip.ZipFile(jar).withCloseable { zip ->
                             zip.entries().each { entry ->
-                                if (entry.name.startsWith('net/minecraft/client/renderer/') && entry.name.endsWith('.class') && entry.name.contains('Cloud')) {
+                                if ((entry.name.startsWith('net/minecraft/client/renderer/') && entry.name.endsWith('.class') && entry.name.contains('Cloud')) ||
+                                        (entry.name.startsWith('net/minecraft/client/ClientClockManager$') && entry.name.endsWith('.class')) ||
+                                        entry.name in ['net/minecraft/world/clock/ClockInstance.class', 'net/minecraft/world/clock/ClockManager.class']) {
                                     classes.add(entry.name.replace('/', '.').replace('.class', ''))
                                 }
                             }
