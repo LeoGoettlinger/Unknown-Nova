@@ -1,4 +1,4 @@
-name: Finish exact verified testing draft (no asset replacement)
+name: Verify exact testing drafts for session publication (no replacement)
 on:
   push:
     branches: ['arena/3456389a-unknown-nova']
@@ -60,8 +60,8 @@ jobs:
           run-id: 53176724755
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/testing-output
-      - name: Verify pinned original artifact/draft ID and all bytes, create missing drafts only, verify every draft then publish and rehash
+      - name: Verify pinned artifact and draft IDs, upload only into the two exact empty drafts, rehash all3drafts; NEVER publish
         run: python3 .github/scripts/testing_prerelease.py recover --output "$RUNNER_TEMP/testing-output"
       - name: Recovery boundary
         if: always()
-        run: echo 'Only the explicitly named unpublished draft may be adopted. No asset upload/overwrite/delete for that draft; public releases/tags remain refused. Original staged request, source commits, metadata sequence and all acceptance limits remain unchanged.' >> "$GITHUB_STEP_SUMMARY"
+        run: echo 'Only the3explicit unpublished IDs may be adopted. Existing launcher assets are immutable; mod assets may upload only once to the2exact empty drafts. Never publish here. Session publication requires the all-assets independent draft-byte-approval notice; read-only public verification follows. No asset replacement/deletion or public-release adoption.' >> "$GITHUB_STEP_SUMMARY"

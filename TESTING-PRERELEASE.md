@@ -1,6 +1,6 @@
 # Explicit current-build testing prereleases
 
-**Preparation passed; one launcher draft exists, no new public release claimed yet.** The user explicitly requested
+**Preparation passed;3explicit unpublished drafts exist, no new public release claimed yet.** The user explicitly requested
 actual publication after feasible preparation. `migration/TESTING-PRERELEASE.json` is the
 scoped authorization. The original requested stable1.0timestamp does not prohibit this
 later testing-only request; stable1.0is still not accepted or scheduled.
@@ -93,3 +93,21 @@ an adopted draft asset or adopts an already public release/tag. All3drafts must 
 before the first publication, launcher first, followed by independent public rehashes.
 Ordinary publication still refuses all existing releases; this is explicit ID-bound recovery,
 not an automatic/clobbering resume mode. Original failed runs remain failures.
+
+### Actions-token permission boundary
+
+Recovery runs53177609512and53177872736both passed fresh regressions, original-artifact
+validation and independent full launcher-draft download/rehash. Creation of mod drafts
+using the ephemeral Actions token fails with403Resource not accessible by integration.
+The existing session GitHub connection successfully created empty exact-target drafts
+506752293(26.2) and506752302(26.3), with original staged notes/source and no assets.
+
+Recovery is now explicitly **draft preparation/byte approval only, never publication**.
+Only the2exact empty draft IDs may receive a first upload; any nonempty draft is refused
+rather than resumed/clobbered. Existing launcher assets are never uploaded/replaced.
+After all3drafts independently download/hash-verify against the original immutable stage,
+CI emits a complete ID/name/size/SHA256 approval. The authorized session connection then
+compares fresh API metadata against that approval and publishes launcher first. A separate
+contents:read-only workflow downloads and independently hashes every final public asset
+and checks exact public URLs, source commits and prerelease state. No token/credential
+export, broader Actions permission or OS/signature bypass is introduced.

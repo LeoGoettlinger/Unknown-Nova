@@ -21,10 +21,23 @@
   "stable_accepted": false,
   "allow_asset_replacement": false,
   "allow_published_release": false,
-  "recovery_attempt": 2,
-  "previous_attempt": {
-    "run": 53177609512,
-    "result": "Fresh regressions PASS; original source/artifact/request and all local stages accepted; adopted launcher draft downloaded/rehash-verified. Creation of the first missing mod draft failed; no mod draft, tag or public release was created.",
-    "follow_up": "Capture bounded gh release stderr in failure annotations rather than only generic CalledProcessError."
-  }
+  "recovery_attempt": 3,
+  "empty_drafts": {
+    "client-v0.9.3-nova-dist-candidate.23.mc26.2": 506752293,
+    "client-v0.9.3-nova-dist-candidate.23.mc26.3": 506752302
+  },
+  "workflow_may_publish": false,
+  "publication_via": "explicit-session-github-connection-after-hosted-byte-approval",
+  "previous_attempts": [
+    {
+      "run": 53177609512,
+      "result": "Fresh regressions PASS; original source/artifact/request and all local stages accepted; adopted launcher draft downloaded/rehash-verified. Creation of the first missing mod draft failed; no mod draft, tag or public release was created.",
+      "follow_up": "Capture bounded gh release stderr in failure annotations rather than only generic CalledProcessError."
+    },
+    {
+      "run": 53177872736,
+      "result": "Fresh regressions, pinned source/request/stage validation and full launcher draft byte download/rehash PASS. Actions token receives403 Resource not accessible by integration for creation of mod drafts. Nothing published.",
+      "resolution": "Existing session GitHub connection successfully created exact empty drafts506752293 and506752302 without assets. CI may upload once only into those exact empty drafts, rehash every asset on all3drafts and emit approval. It may NOT publish. Session connection publishes only after approval; separate read-only CI rehashes all public assets."
+    }
+  ]
 }

@@ -246,7 +246,7 @@ class TestingPublicationContracts(unittest.TestCase):
 
     def test_publication_orders_all_verified_drafts_before_launcher_first_edit(self):
         text = (ROOT/'.github/scripts/testing_prerelease.py').read_text()
-        publish = text.split('def publish(output, recover=False):', 1)[1].split('def main():', 1)[0]
+        publish = text.split('def publish(output, recover=False, drafts_only=False):', 1)[1].split('def main():', 1)[0]
         self.assertIn("not p.name.startswith('launcher-')", publish)
         self.assertLess(publish.index('verify_remote(release, folder, report, True)'), publish.index("'--draft=false'"))
         self.assertIn('verify_remote(public, folder, report, False)', publish)
@@ -361,7 +361,7 @@ class TestingPublicationContracts(unittest.TestCase):
                      patch.object(pub, 'api', return_value=[release]), \
                      patch.object(pub.subprocess, 'run', side_effect=AssertionError('must not write')):
                     with self.assertRaisesRegex(ValueError, 'Recovery draft identity/state'):
-                        pub.publish(root, recover=True)
+                        pub.publish(root, recover=True, drafts_only=True)
 
     def test_recovery_workflow_reuses_only_the_explicit_immutable_original_artifact(self):
         workflow = yaml.load((ROOT/'.github/workflows/testing-prerelease-recovery.yml').read_text(), Loader=yaml.BaseLoader)
@@ -372,6 +372,37 @@ class TestingPublicationContracts(unittest.TestCase):
         self.assertEqual(download['with']['run-id'], '53176724755')
         self.assertEqual(download['with']['name'], 'source-bound-testing-publication-7cc14d8143b63666370767de4804cec617c22e17')
         self.assertNotIn('continue-on-error', str(workflow))
+
+    def test_recovery_cannot_publish_and_no_reupload_into_nonempty_mod_draft(self):
+        recovery = json.loads((ROOT/'migration/TESTING-PRERELEASE-RECOVERY.json').read_text())
+        with patch.object(pub, 'context'), patch.object(pub, 'recovery_request', return_value=recovery):
+            with self.assertRaisesRegex(ValueError, 'cannot publish'):
+                pub.publish(Path('/not-used'), recover=True, drafts_only=False)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in recovery['expected_tags']:
+                (root/name).mkdir()
+            ids = recovery['existing_drafts'] | recovery['empty_drafts']
+            releases = [{'id': ids[name], 'tag_name': name, 'draft': True, 'prerelease': True,
+                         'target_commitish': pub.LAUNCHER_SOURCE if name.startswith('launcher-') else pub.MOD_SOURCE,
+                         'assets': [{'id': 42, 'name': 'existing-do-not-overwrite'}]} for name in ids]
+            with patch.object(pub, 'context'), patch.object(pub, 'recovery_request', return_value=recovery), \
+                 patch.object(pub, 'verify_staged', side_effect=lambda p, *args: {'tag': p.name, 'source': pub.LAUNCHER_SOURCE if p.name.startswith('launcher-') else pub.MOD_SOURCE}), \
+                 patch.object(pub, 'api', return_value=releases), patch.object(pub.subprocess, 'check_output', return_value=b''), \
+                 patch.object(pub.subprocess, 'run', side_effect=AssertionError('must not write')):
+                with self.assertRaisesRegex(ValueError, 'exactly empty'):
+                    pub.publish(root, recover=True, drafts_only=True)
+
+    def test_public_verification_workflow_cannot_write_or_publish(self):
+        workflow = yaml.load((ROOT/'.github/workflows/testing-prerelease-public-verify.yml').read_text(), Loader=yaml.BaseLoader)
+        self.assertEqual(workflow['permissions'], {'contents': 'read', 'actions': 'read'})
+        self.assertNotIn('write', str(workflow.get('permissions', {})))
+        steps = workflow['jobs']['public-integrity']['steps']
+        commands = '\n'.join(step.get('run', '') for step in steps)
+        self.assertIn('verify-public --output', commands)
+        self.assertNotIn('recover --output', commands)
+        self.assertNotIn('publish --output', commands)
+        self.assertNotIn('gh release', commands)
 
     def test_candidate_flags_and_stable_workflow_locks_remain_unchanged(self):
         request = json.loads((ROOT/'migration/LAUNCHER-RELEASE-REQUEST.json').read_text())

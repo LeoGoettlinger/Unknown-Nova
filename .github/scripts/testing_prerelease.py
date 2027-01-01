@@ -566,9 +566,12 @@ def recovery_request():
             and data['artifact_id'] == 18416857084
             and data['artifact_name'] == 'source-bound-testing-publication-'+data['policy_source']
             and data['artifact_digest'] == 'sha256:5a9587f538ac2668ee83d4de3d6e902ed585b3d6e2a07a489ffd1d754634ae69'
-            and data['existing_drafts'] == {'launcher-v0.3.0-beta.1': 506745459}, 'Unreviewed recovery identity')
+            and data['existing_drafts'] == {'launcher-v0.3.0-beta.1': 506745459}
+            and data['empty_drafts'] == {'client-v0.9.3-nova-dist-candidate.23.mc26.2': 506752293,
+                                         'client-v0.9.3-nova-dist-candidate.23.mc26.3': 506752302}, 'Unreviewed recovery identity')
     require(data['prerelease'] is True and data['latest'] is False and data['stable_accepted'] is False
-            and data['allow_asset_replacement'] is False and data['allow_published_release'] is False, 'No overwrite/published recovery')
+            and data['allow_asset_replacement'] is False and data['allow_published_release'] is False
+            and data['workflow_may_publish'] is False and data['publication_via'] == 'explicit-session-github-connection-after-hosted-byte-approval', 'No overwrite/published recovery')
     require(set(data['expected_tags']) == {'launcher-v0.3.0-beta.1', 'client-v0.9.3-nova-dist-candidate.23.mc26.2',
                                          'client-v0.9.3-nova-dist-candidate.23.mc26.3'}, 'Wrong recovery tag set')
     artifact = api('actions/artifacts/'+str(data['artifact_id']))
@@ -601,9 +604,10 @@ def draft_by_tag(tag):
     return matches[0]
 
 
-def publish(output, recover=False):
+def publish(output, recover=False, drafts_only=False):
     context()
     recovery = recovery_request() if recover else None
+    require(not recover or drafts_only, 'Recovery workflow cannot publish; explicit session publication requires hosted byte approval')
     folders = sorted(output.iterdir(), key=lambda p: (not p.name.startswith('launcher-'), p.name))
     require(len(folders) == 3 and sum(p.name.startswith('launcher-') for p in folders) == 1, 'Require complete three-release set')
     if recovery:
@@ -618,10 +622,12 @@ def publish(output, recover=False):
     adopted = {}
     for report in reports:
         matches = [r for r in existing if r['tag_name'] == report['tag']]
-        expected_id = recovery['existing_drafts'].get(report['tag']) if recovery else None
+        expected_id = (recovery['existing_drafts'] | recovery['empty_drafts']).get(report['tag']) if recovery else None
         if expected_id:
             require(len(matches) == 1 and matches[0]['id'] == expected_id and matches[0]['draft'] is True
                     and matches[0]['prerelease'] is True and matches[0]['target_commitish'] == report['source'], 'Recovery draft identity/state differs')
+            if report['tag'] in recovery['empty_drafts']:
+                require(matches[0]['assets'] == [], 'Only exactly empty named mod drafts may receive assets')
             adopted[report['tag']] = matches[0]
         else:
             require(not matches, 'Release already exists; no overwrite/resume')
@@ -631,6 +637,13 @@ def publish(output, recover=False):
     for folder, report in zip(folders, reports):
         if report['tag'] in adopted:
             release = adopted[report['tag']]
+            if report['tag'] in recovery['empty_drafts']:
+                current = api('releases/'+str(release['id']))
+                require(current['draft'] is True and current['assets'] == [], 'Draft changed before first asset upload')
+                require(current['body'] == (folder/'RELEASE-NOTES.md').read_text(), 'Empty draft notes differ from original staged notes')
+                release_command(['gh', 'release', 'upload', report['tag'], '--repo', REPO,
+                                 *[str(p) for p in sorted(folder.iterdir())]])
+                release = api('releases/'+str(release['id']))
         else:
             release_command(['gh', 'release', 'create', report['tag'], '--repo', REPO, '--target', report['source'], '--draft',
                              '--prerelease', '--latest=false', '--title', 'Unknown Nova '+report['tag']+' — testing only',
@@ -639,6 +652,10 @@ def publish(output, recover=False):
         verify_remote(release, folder, report, True)
         drafts.append(release)
     # Every draft must be remotely byte-verified before the first publication. Launcher first.
+    if drafts_only:
+        proof = byte_proof(folders, reports, drafts, public=False)
+        print('::notice::NOVA_TESTING_DRAFTS_VERIFIED='+json.dumps(proof, separators=(',', ':')), flush=True)
+        return proof
     results = []
     for folder, report, release in zip(folders, reports, drafts):
         if recovery:
@@ -654,9 +671,39 @@ def publish(output, recover=False):
     return results
 
 
+def byte_proof(folders, reports, releases, public):
+    return {'schema': 1, 'scope': 'public-byte-roundtrip' if public else 'draft-byte-roundtrip-only-not-public',
+            'workflow_source': git('rev-parse', 'HEAD'), 'run': int(os.environ['GITHUB_RUN_ID']),
+            'staged_policy': '7cc14d8143b63666370767de4804cec617c22e17', 'staged_run': 53176724755,
+            'all_assets_independently_downloaded_and_rehashed': True, 'stable_accepted': False,
+            'releases': [{'id': release['id'], 'tag': report['tag'], 'source': report['source'],
+                          'draft': not public, 'prerelease': True,
+                          'assets': [{'id': asset['id'], 'name': asset['name'], 'size': asset['size'],
+                                      'sha256': digest(folder/asset['name'])} for asset in release['assets']]}
+                         for folder, report, release in zip(folders, reports, releases)]}
+
+
+def verify_public(output):
+    context()
+    recovery = recovery_request()
+    folders = sorted(output.iterdir(), key=lambda p: (not p.name.startswith('launcher-'), p.name))
+    require({p.name for p in folders} == set(recovery['expected_tags']) and len(folders) == 3, 'Wrong public verification staging')
+    ids = recovery['existing_drafts'] | recovery['empty_drafts']
+    reports, releases = [], []
+    for folder in folders:
+        report = verify_staged(folder, recovery['policy_source'], recovery['staged_run'])
+        release = api('releases/'+str(ids[folder.name]))
+        verify_remote(release, folder, report, False)
+        reports.append(report)
+        releases.append(release)
+    proof = byte_proof(folders, reports, releases, public=True)
+    print('::notice::NOVA_TESTING_PUBLIC_VERIFIED='+json.dumps(proof, separators=(',', ':')), flush=True)
+    return proof
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['sources', 'stage', 'publish', 'recover'])
+    parser.add_argument('command', choices=['sources', 'stage', 'publish', 'recover', 'verify-public'])
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--input', type=Path)
     parser.add_argument('--dependencies', type=Path)
@@ -666,8 +713,10 @@ def main():
     elif args.command == 'stage':
         require(args.input and args.dependencies, 'Stage needs input and dependency sources')
         stage(args.input.resolve(), args.dependencies.resolve(), args.output.resolve())
+    elif args.command == 'verify-public':
+        verify_public(args.output.resolve())
     else:
-        publish(args.output.resolve(), recover=args.command == 'recover')
+        publish(args.output.resolve(), recover=args.command == 'recover', drafts_only=args.command == 'recover')
 
 
 if __name__ == '__main__':
