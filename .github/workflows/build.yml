@@ -74,7 +74,10 @@ jobs:
           gradle-version: '9.5.1'
       - name: Inspect exact 26.2 startup input and disconnect APIs
         working-directory: unknown-nova
-        run: python3 tools/run-build-check.py --log startup-api.log -- gradle --no-daemon -I tools/describe-interaction-hooks.init.gradle :Spectre-26.2:describeStartupRuntimeApi :Spectre-26.2:describeInteractionHooksApi :Spectre-26.2:describeRenderEffectsHooksApi
+        run: python3 tools/run-build-check.py --log startup-api.log -- gradle --no-daemon -I tools/describe-interaction-hooks.init.gradle :Spectre-26.2:describeStartupRuntimeApi :Spectre-26.2:describeInteractionHooksApi
+      - name: Inspect exact renderer effects and activation hooks separately from startup annotation budget
+        working-directory: unknown-nova
+        run: python3 tools/run-build-check.py --log render-effects-api.log -- gradle --no-daemon -I tools/describe-interaction-hooks.init.gradle :Spectre-26.2:describeRenderEffectsHooksApi
       - name: Inspect exact 26.2 prediction server and registry API declarations part 1
         working-directory: unknown-nova
         run: gradle --no-daemon :Spectre-26.2:describePredictionApi -PnovaPredictionPart=0
