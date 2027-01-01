@@ -25,7 +25,8 @@
     "launcher_microsoft_persistence": "source9389ef6 mandatory transactional login-and-refresh and five synthetic tests PASS in all-three-OS locked native workspace run53011429040; real provider/OS-vault/token-size acceptance pending",
     "uncurated_launcher_tools_suite": "552localPASS=156migration+241tools+62policy+93UI; frontendbuildPASS/audit0. Hosted fresh regressions53178404247PASS and source/tools/policy53178865135PASS; all3drafts/63assets remote byte proofPASS, final public readonly53179217083PASS. Historical failed attempts retained; provider/installed-runtime/signing/full parity not accepted.",
     "launcher_candidate_download_integrity": "pass-958aab1-run53169855877-job164654958138 all3same-run artifacts/four downloaded containers exact source/version/inventory/reports/checksums/size/SHA256. Rechecked by all3installation consumers before any installer. Not publisher authenticity/reproducibility.",
-    "launcher_production_install_remove": "pass-scoped-958aab1-run53169855877: WindowsNSIS164655067761 actual install/uninstall, Linux164655067812 actual apt/dpkg+exact pinned plugin/portable AppImage placement-reinspection-removal, macOS164655067760 readonly private app-copy/removal. All exact installed main binaries and fixture settings/26.2+26.3world bytes preserved. NOT installed launcher/game/account/user-machine/signature acceptance. migration/LAUNCHER-PRODUCTION-INSTALL.json"
+    "launcher_production_install_remove": "pass-scoped-958aab1-run53169855877: WindowsNSIS164655067761 actual install/uninstall, Linux164655067812 actual apt/dpkg+exact pinned plugin/portable AppImage placement-reinspection-removal, macOS164655067760 readonly private app-copy/removal. All exact installed main binaries and fixture settings/26.2+26.3world bytes preserved. NOT installed launcher/game/account/user-machine/signature acceptance. migration/LAUNCHER-PRODUCTION-INSTALL.json",
+    "launcher_production_linux_offline_ui_restart": "pass-scoped-published958aab1-harness9548d03-run53193172676-job164723008947: unchanged public DEB/installed binary, nonroot loopback-only desktop, real X11/OCR UI profile+RAM writes, four normal-exit processes26.2/26.3, new-process restore, both world fixtures intact and install/removePASS. Full digest-bound20screenshot report migration/LAUNCHER-PRODUCTION-RUNTIME.json. NOT game/real-provider/Windows/macOS runtime/physical/signatures/stable acceptance; empty offline distribution UX still open."
   },
   "rule": "Stable1.0 remains technically unaccepted. Later explicit scoped testing publication is complete and independently byte-verified; do not rewrite historical candidate flags or claim stable/provider/physical/signature/full-parity acceptance.",
   "scoped_testing_beta": {
@@ -85,5 +86,6 @@
     "assets": 63,
     "public_verification_run": 53179217083,
     "scope": "Exact tested launcher0.3.0-beta.1 DEB/NSIS/arm64DMG and both26.2/26.3 managed test distributions; no AppImage or stable updater/signature/provider/hardware acceptance."
-  }
+  },
+  "launcher_production_runtime_evidence": "migration/LAUNCHER-PRODUCTION-RUNTIME.json"
 }

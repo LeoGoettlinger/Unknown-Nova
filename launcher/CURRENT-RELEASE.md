@@ -1,5 +1,7 @@
 # Current launcher / requested 1.0 release status
 
+> **New scoped production runtime PASS:** [Published Linux DEB: real offline-profile/settings UI, normal close and new-process restart for26.2/26.3](PRODUCTION-RUNTIME.md), [run53193172676](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53193172676). Four actual release processes,20screenshot checkpoints, unchanged installed payload and preserved world fixtures. No game/real-provider/Windows/macOS-runtime/physical/signature/stable acceptance; release assets unchanged.
+
 > **Current published testing releases:** [Launcher0.3.0-beta.1and exact Minecraft26.2/26.3distributions — downloads, sources and limits](../TESTING-PRERELEASE.md). **All63public assets independently re-downloaded/SHA256-verified PASS** ([read-only CI53179217083](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53179217083)). Windows x86_64NSIS, Linux x86_64DEB, macOS Apple Silicon DMG; AppImage withheld. All prerelease/not-Latest, unsigned/unnotarized, **not stable1.0acceptance**. Earlier no-release/0.2-only/current-development sections below are historical; provider/installed-production-runtime/physical-hardware/signing/full-parity gates remain open.
 
 

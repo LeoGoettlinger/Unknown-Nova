@@ -47,3 +47,17 @@ Evidence: [`migration/LAUNCHER-PRODUCTION-INSTALL.json`](migration/LAUNCHER-PROD
 - Final synchronized1.0versioning, candidate provenance/corresponding source/licenses, explicit accepted release checks and publication timing.
 
 No account password, token, certificate or private key should be posted in chat. Existing historical releases, prereleases and the verified old-client backup remain unchanged. Draft [PR3](https://github.com/LeoGoettlinger/Unknown-Nova/pull/3) carries this work; it is not a stable release.
+
+## Installed production Linux UI follow-up (scoped PASS)
+
+[Run53193172676](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53193172676)
+executes the unchanged **public** Linux0.3.0-beta.1DEB, rather than debug code: actual
+offline-profile/settings UI, normal exits and fresh-process restoration on26.2/26.3,
+with exact installed-binary hashes and preserved world fixtures. Four processes and
+20screenshot checkpoints; complete locally reconstructed/digest-verified report in
+[`migration/LAUNCHER-PRODUCTION-RUNTIME.json`](migration/LAUNCHER-PRODUCTION-RUNTIME.json).
+[Method and explicit limits](launcher/PRODUCTION-RUNTIME.md). This closes only that Linux
+launcher UI subset of the installed-runtime gate. Installed game/real-provider restart,
+Windows/macOS runtime, physical hardware, trusted signatures and stable1.0remain open.
+Fresh offline/no-distribution empty-state UX may still show Loading..., not game readiness.
+Historical install-only reports remain unchanged. No public asset mutation or new release.

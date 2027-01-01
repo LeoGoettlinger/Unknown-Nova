@@ -70,6 +70,16 @@ silently resuming or replacing them.
 GitHub content/digests and SHA256SUMS establish scoped byte integrity, **not independent
 publisher authenticity, reproducible builds or signed-platform trust**.
 
+## Installed production launcher runtime follow-up
+
+**Scoped Linux PASS:** the unchanged public DEB ran four real production processes for
+26.2/26.3 offline-profile creation, UI memory changes, normal close and new-process
+restoration. Existing world fixtures remained intact and package install/removal passed.
+[Exact evidence,20screenshot checkpoints and limitations](launcher/PRODUCTION-RUNTIME.md),
+[run53193172676](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53193172676).
+No production app/game/account acceptance is retroactively attributed to the earlier
+install-only run. No assets, versions, tags or source companions were changed.
+
 ## Outstanding stable acceptance
 
 Unsigned/unnotarized. No Smart App Control/Gatekeeper acceptance. **Do not disable OS
