@@ -103,9 +103,9 @@
   "accepted": {
     "exact_target_source_compilation": true,
     "vanilla_tag_equality_for_three_checked_tags": true,
-    "composite_ore_target_parser": false,
+    "composite_ore_target_parser": true,
     "full_vanilla_prediction_parity": false,
-    "26.3_native_world_restart": false,
+    "26.3_native_world_restart": true,
     "release": false
   },
   "prepared_implementation": {
@@ -118,7 +118,12 @@
     "launcher_tools": 205,
     "policy_tests": 29,
     "java_behavior_tests_added": 9,
-    "java_tests_executed": false,
-    "native_runtime_accepted": false
-  }
+    "java_tests_executed": true,
+    "native_runtime_accepted": true,
+    "java_test_run": 53150175815,
+    "java_test_job": 164587362928,
+    "java_total_tests": 126,
+    "native_evidence": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT13.json"
+  },
+  "native_oracle_pending": "Separate companion now compares to original RuleTest.test(BlockState,BlockPos,RandomSource) for all world heights; require fresh run before accepting this extra evidence."
 }

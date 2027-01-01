@@ -20,6 +20,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.clock.WorldClocks;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
+import net.minecraft.util.RandomSource;
+import net.spectre.client.util.seedscan.VBlock;
 import net.spectre.client.module.impl.render.TimeChangerModule;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
@@ -52,6 +57,65 @@ public final class LauncherDistributionProbe implements FabricClientGameTest {
         context.setScreen(() -> null);
         context.waitTicks(3);
     }
+    private Map<String, Object> oreTargets(SeedWorldgen generator) {
+        if (!property("minecraft").equals("26.3")) return Map.of("applicable", false);
+        try {
+            // Independent oracle: execute the ORIGINAL vanilla RuleTest objects on
+            // actual block states and positions, not a second copy of our JSON evaluator.
+            var lookup = (HolderLookup.Provider)Class.forName("net.minecraft.data.registries.VanillaRegistries")
+                    .getMethod("createWorldLookup").invoke(null);
+            var placements = new java.util.HashMap<String, Object>();
+            lookup.lookupOrThrow(Registries.PLACED_FEATURE).listElements().forEach(holder ->
+                    placements.put(holder.key().identifier().getPath(), holder.value().feature().value()));
+            var replacementClass = Class.forName("net.minecraft.world.level.levelgen.feature.BlockReplacement");
+            var targetAccessor = replacementClass.getMethod("target");
+            var stateAccessor = replacementClass.getMethod("state");
+            var test = RuleTest.class.getMethod("test", BlockState.class, BlockPos.class, RandomSource.class);
+            BlockState[] states = {Blocks.STONE.defaultBlockState(), Blocks.DEEPSLATE.defaultBlockState(),
+                    Blocks.GRANITE.defaultBlockState(), Blocks.DIORITE.defaultBlockState(),
+                    Blocks.ANDESITE.defaultBlockState(), Blocks.TUFF.defaultBlockState(),
+                    Blocks.AIR.defaultBlockState(), Blocks.WATER.defaultBlockState(),
+                    Blocks.DIRT.defaultBlockState(), Blocks.DIAMOND_ORE.defaultBlockState()};
+            var random = RandomSource.create(8141L);
+            var untouched = RandomSource.create(8141L);
+            var position = new BlockPos.MutableBlockPos();
+            int comparisons = 0, changingTuffProfiles = 0;
+            for (var spec : generator.specs()) {
+                Object configured = placements.get(spec.id());
+                require(configured != null, "Missing original vanilla placed feature: " + spec.id());
+                var replacements = (java.util.List<?>)configured.getClass().getMethod("targetStates").invoke(configured);
+                var rules = new java.util.ArrayList<RuleTest>();
+                for (Object replacement : replacements) {
+                    rules.add((RuleTest)targetAccessor.invoke(replacement));
+                    require(VBlock.of((BlockState)stateAccessor.invoke(replacement)) == spec.kind(),
+                            "Target output compression differs: " + spec.id());
+                }
+                Object profile = spec.getClass().getMethod("targets").invoke(spec);
+                var allows = profile.getClass().getMethod("allows", byte.class, int.class);
+                if (!allows.invoke(profile, (byte)7, -1).equals(allows.invoke(profile, (byte)7, 0))) changingTuffProfiles++;
+                for (int y = SeedWorldgen.MIN_Y; y <= SeedWorldgen.MAX_Y; y++) {
+                    position.set(0, y, 0);
+                    for (BlockState state : states) {
+                        boolean expected = false;
+                        for (RuleTest rule : rules) {
+                            if ((Boolean)test.invoke(rule, state, position, random)) { expected = true; break; }
+                        }
+                        require(((Boolean)allows.invoke(profile, VBlock.of(state), y)) == expected,
+                                "Vanilla target mismatch: " + spec.id() + " at " + y + " for " + state);
+                        comparisons++;
+                    }
+                }
+            }
+            require(changingTuffProfiles > 0, "Height-aware Tuff profiles were not exercised");
+            require(random.nextLong() == untouched.nextLong(), "Supported vanilla target predicates consumed RNG");
+            return Map.of("applicable", true, "original_vanilla_rule_tests", true,
+                    "all_world_heights", true, "comparisons", comparisons, "features", generator.specs().size(),
+                    "height_changing_tuff_profiles", changingTuffProfiles, "target_rng_unchanged", true,
+                    "full_generation_parity", false);
+        } catch (ReflectiveOperationException error) {
+            throw new AssertionError("Exact26.3 vanilla ore-target oracle failed", error);
+        }
+    }
     private Map<String, Object> terrain(ClientGameTestContext context) {
         // Run only after an actual integrated world has loaded the vanilla static tags.
         // Do not synthesize/bind/replace tags merely to make prediction initialization pass.
@@ -61,6 +125,7 @@ public final class LauncherDistributionProbe implements FabricClientGameTest {
             require(stoneTag && deepTag, "Vanilla ore tags must already be loaded by the world");
             SeedWorldgen generator = SeedWorldgen.create(2611262L);
             require(!generator.specs().isEmpty(), "Actual vanilla ore specifications were not derived");
+            Map<String, Object> targetEvidence = oreTargets(generator);
             var first = generator.generateTerrain(-1, 0);
             var repeated = generator.generateTerrain(-1, 0);
             int nonAir = 0;
@@ -80,7 +145,8 @@ public final class LauncherDistributionProbe implements FabricClientGameTest {
                     "Predictor changed live world's vanilla ore tags");
             return Map.<String, Object>of("real_registry_bootstrap", true, "repeated_chunk_deterministic", true,
                     "non_air_blocks", nonAir, "ore_specifications", generator.specs().size(),
-                    "sample_live_ore_tags_unchanged", true, "full_vanilla_generation_parity", false);
+                    "sample_live_ore_tags_unchanged", true, "full_vanilla_generation_parity", false,
+                    "ore_targets", targetEvidence);
         });
     }
     private Map<String, Object> displayClock(ClientGameTestContext context, String target) {

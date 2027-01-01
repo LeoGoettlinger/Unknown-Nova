@@ -39,6 +39,7 @@ class DistributionGameChecks(unittest.TestCase):
         if target=='26.3':
             proof['display_clock']={k:True for k in ['applicable','isolated_client_instances','overworld_only','enabled_override','disabled_passthrough','identity_preserved','synchronized_fields_unchanged','partial_tick_and_rate_unchanged']}
             proof['display_clock']['live_server_clock_tested']=False
+            proof['terrain']['ore_targets']={'applicable':True,'original_vanilla_rule_tests':True,'all_world_heights':True,'target_rng_unchanged':True,'features':25,'comparisons':25*384*10,'height_changing_tuff_profiles':3,'full_generation_parity':False}
         game=root/'instances/default';probe.write_json(game/f'{phase}.json',proof)
         status={'installed':pointer,'account':{'name':'Nova_World','microsoft':False},'minecraft':target,'fabric_loader':probe.TARGETS[target],'data_path':str(root)}
         initial={'installed':None if first else played,'account':None if first else status['account']}
@@ -178,3 +179,24 @@ class DistributionGameChecks(unittest.TestCase):
                        'clockEvidence = displayClock(context, target)', 'evidence.put("display_clock", clockEvidence)']:
             self.assertIn(needle,text)
         self.assertIn('finally {\n                module.setEnabled(previouslyEnabled);',text)
+
+    def test_original_ore_target_oracle_cannot_be_omitted_falsified_or_overclaimed(self):
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d).resolve();bundle,jar=self.inputs(base,'26.3');data=base/'data'
+            root=probe.prepare(bundle,jar,data,'26.3');_,proof=self.evidence(root,'26.3','distribution-create')
+            good=proof['terrain']['ore_targets']
+            bad_values=[None,{},[],dict(good,full_generation_parity=True),dict(good,features=24),dict(good,comparisons=1)]
+            bad_values += [dict(good,**{key:False}) for key in ['applicable','original_vanilla_rule_tests','all_world_heights','target_rng_unchanged']]
+            bad_values += [dict(good,**{key:bad}) for key in ['features','comparisons','height_changing_tuff_profiles'] for bad in [0,True,-1,'25']]
+            for bad in bad_values:
+                changed=copy.deepcopy(proof);changed['terrain']['ore_targets']=bad
+                probe.write_json(root/'instances/default/distribution-create.json',changed)
+                with self.subTest(bad=bad),self.assertRaises(ValueError):probe.validate(root,data,'26.3','distribution-create')
+
+    def test_target_oracle_executes_original_rule_objects_and_checks_rng_and_all_heights(self):
+        text=(Path(__file__).resolve().parents[3]/'unknown-nova/launcher-probe/src/main/java/net/unknownnova/probe/LauncherDistributionProbe.java').read_text()
+        for needle in ['RuleTest.class.getMethod("test", BlockState.class, BlockPos.class, RandomSource.class)',
+                       'test.invoke(rule, state, position, random)', 'SeedWorldgen.MIN_Y; y <= SeedWorldgen.MAX_Y',
+                       'random.nextLong() == untouched.nextLong()', '"full_generation_parity", false',
+                       '"ore_targets", targetEvidence']:
+            self.assertIn(needle,text)
