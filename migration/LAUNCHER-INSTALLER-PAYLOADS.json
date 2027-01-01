@@ -439,5 +439,12 @@
   },
   "installer_execution_accepted": false,
   "signing_accepted": false,
-  "publish_ready": false
+  "publish_ready": false,
+  "subsequent_production_installation": {
+    "source": "958aab16451d765a2c54c84146ce5c2d627241dd",
+    "run": 53169855877,
+    "conclusion": "success",
+    "scope": "Fresh production payload/download gates rerun successfully, followed by scoped hosted3OSinstallation/removal (AppImage portable placement only); not installed launcher/game/account/publisher acceptance",
+    "evidence": "migration/LAUNCHER-PRODUCTION-INSTALL.json"
+  }
 }
