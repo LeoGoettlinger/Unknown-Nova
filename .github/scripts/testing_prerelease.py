@@ -126,6 +126,20 @@ def check_sri(content, sri):
     require(hashlib.new(algorithm, content).digest() == base64.b64decode(encoded, validate=True), 'npm source integrity mismatch')
 
 
+def npm_metadata(content):
+    # @types and some older npm publishers use the package name, not 'package',
+    # as their tar root. Accept one unambiguous root/package.json; never extract.
+    with tarfile.open(fileobj=io.BytesIO(content), mode='r:gz') as tar:
+        candidates = [m for m in tar if len(m.name.split('/')) == 2
+                      and m.name.split('/')[0] not in ('', '.', '..') and m.name.endswith('/package.json')]
+        require(len(candidates) == 1, 'Missing/ambiguous npm package metadata')
+        member = candidates[0]
+        require(member.isfile() and member.size <= 1024**2, 'Invalid npm package metadata')
+        result = json.load(tar.extractfile(member))
+        require(isinstance(result, dict), 'Invalid npm package object')
+        return result
+
+
 def dependency_sources(output):
     """Vendor exact locked Rust sources; retain npm source tarballs, no package scripts."""
     context()
@@ -168,10 +182,8 @@ def dependency_sources(output):
         check_sri(content, package['integrity'])
         name = f'{index:04d}.tgz'
         (npm_dir/name).write_bytes(content)
-        with tarfile.open(fileobj=io.BytesIO(content), mode='r:gz') as tar:
-            member = tar.getmember('package/package.json')
-            require(member.isfile() and member.size <= 1024**2, 'Invalid npm package metadata')
-            meta = json.load(tar.extractfile(member))
+        meta = npm_metadata(content)
+        require(meta['version'] == package['version'] and meta['name'] == path.rsplit('node_modules/', 1)[-1], 'npm package identity/version mismatch')
         license_value = meta.get('license') or meta.get('licenses') or package.get('license')
         require(license_value, 'Missing npm license: '+path)
         npm.append({'path': path, 'file': name, 'name': meta['name'], 'version': meta['version'], 'license': license_value,
@@ -220,6 +232,26 @@ reproducibility, signed publisher authenticity or complete stable acceptance.
     return report
 
 
+def resequence(folder, sequence):
+    """New, unpublished metadata only; never edits a previously published descriptor."""
+    manifest_path = folder/'unknown-nova-release.json'
+    report_path = folder/'release-build.json'
+    original = manifest_path.read_bytes()
+    manifest = json.loads(original)
+    report = json.loads(report_path.read_text())
+    require(manifest['schema'] == 2 and type(sequence) is int and 53152201458 < sequence < 2**64
+            and type(manifest['sequence']) is int and sequence > manifest['sequence'], 'New publication needs increasing run-ID sequence')
+    require(report['manifest_sha256'] == hashlib.sha256(original).hexdigest(), 'Original build manifest hash mismatch')
+    require(not (folder/'ORIGINAL-CANDIDATE-MANIFEST.json').exists()
+            and not (folder/'ORIGINAL-CANDIDATE-RELEASE-BUILD.json').exists(), 'Refuse repeated metadata repackaging')
+    shutil.copy2(manifest_path, folder/'ORIGINAL-CANDIDATE-MANIFEST.json')
+    shutil.copy2(report_path, folder/'ORIGINAL-CANDIDATE-RELEASE-BUILD.json')
+    manifest['sequence'] = sequence
+    manifest_path.write_text(json.dumps(manifest, indent=2)+'\n')
+    report['manifest_sha256'] = digest(manifest_path)
+    report_path.write_text(json.dumps(report, indent=2, sort_keys=True)+'\n')
+
+
 def checksums(folder):
     paths = sorted(folder.iterdir())
     require(all(p.is_file() and not p.is_symlink() and re.fullmatch(r'[A-Za-z0-9_.+-]+', p.name) for p in paths), 'Unsafe release inventory')
@@ -258,8 +290,18 @@ def verify_staged(folder):
         expected = common | {'unknown-nova.jar', 'fabric-api.jar', 'fabric-profile.json', 'minecraft-profile.json',
             'unknown-nova-release.json', 'release-build.json', 'java-packages.lock.json', 'LICENSE_spectre',
             'LICENSE_donut-client.txt', 'GONUTS-LICENSE.txt', 'LICENSE_credential-secure-storage.txt',
-            'NOTICE_credential-secure-storage.txt', 'EMBEDDED-NOTICES.json'}
+            'NOTICE_credential-secure-storage.txt', 'EMBEDDED-NOTICES.json', 'ORIGINAL-CANDIDATE-MANIFEST.json',
+            'ORIGINAL-CANDIDATE-RELEASE-BUILD.json'}
         manifest = json.loads((folder/'unknown-nova-release.json').read_text())
+        original = json.loads((folder/'ORIGINAL-CANDIDATE-MANIFEST.json').read_text())
+        require(type(manifest['sequence']) is int and manifest['sequence'] == int(os.environ['GITHUB_RUN_ID'])
+                and manifest['sequence'] > max(original['sequence'], 53152201458), 'Wrong publication sequence')
+        require({k: v for k, v in manifest.items() if k != 'sequence'} == {k: v for k, v in original.items() if k != 'sequence'}, 'Only publication sequence may change')
+        build_report = json.loads((folder/'release-build.json').read_text())
+        original_report = json.loads((folder/'ORIGINAL-CANDIDATE-RELEASE-BUILD.json').read_text())
+        require(build_report['manifest_sha256'] == digest(folder/'unknown-nova-release.json')
+                and original_report['manifest_sha256'] == digest(folder/'ORIGINAL-CANDIDATE-MANIFEST.json')
+                and {k: v for k, v in build_report.items() if k != 'manifest_sha256'} == {k: v for k, v in original_report.items() if k != 'manifest_sha256'}, 'Only manifest digest may change in build report')
         target = manifest['minecraft']
         require(target in report['mod_versions'] and manifest['version'] == report['mod_versions'][target]
                 and report['tag'] == 'client-v'+manifest['version'], 'Wrong staged target/tag')
@@ -287,8 +329,39 @@ def add_common(folder, spec, sources, data, mod_versions):
     verify_staged(folder)
 
 
+def prior_sequences():
+    releases = api('releases?per_page=100')
+    require(len(releases) < 100, 'Need paginated catalog review')
+    result = {'26.2': 0, '26.3': 0}
+    with tempfile.TemporaryDirectory(prefix='nova-prior-descriptors-') as temp:
+        for release in releases:
+            if release['draft'] or not release['tag_name'].startswith('client-v'):
+                continue
+            assets = [a for a in release['assets'] if a['name'] == 'unknown-nova-release.json']
+            require(len(assets) <= 1, 'Ambiguous prior descriptor')
+            if not assets:
+                continue  # explicit historical mod-only releases have no managed descriptor
+            asset = assets[0]
+            require(type(asset['size']) is int and 0 < asset['size'] <= 1024**2, 'Unbounded prior descriptor')
+            path = Path(temp)/'descriptor.json'
+            with path.open('wb') as stream:
+                subprocess.run(['gh', 'api', '-H', 'Accept: application/octet-stream',
+                                f'repos/{REPO}/releases/assets/{asset["id"]}'], stdout=stream, check=True)
+            require(path.stat().st_size == asset['size'] and asset.get('digest') == 'sha256:'+digest(path), 'Prior descriptor integrity failed')
+            manifest = json.loads(path.read_text())
+            if manifest['schema'] == 1:
+                continue  # same historical-schema exclusion as the production core
+            require(manifest['schema'] == 2 and manifest['minecraft'] in result
+                    and type(manifest['sequence']) is int and manifest['sequence'] > 0, 'Invalid prior managed descriptor')
+            result[manifest['minecraft']] = max(result[manifest['minecraft']], manifest['sequence'])
+    return result
+
+
 def stage(incoming, dependencies, output):
     data = context()
+    prior = prior_sequences()
+    require(all(int(os.environ['GITHUB_RUN_ID']) > n for n in prior.values()), 'Publication would be hidden by prior higher catalog sequence')
+    print('::notice::NOVA_TESTING_PRIOR_CATALOG_SEQUENCES='+json.dumps(prior), flush=True)
     fresh(output)
     temp = output/'sources'
     temp.mkdir()
@@ -353,6 +426,7 @@ def stage(incoming, dependencies, output):
         require(load('launcher/tools/verify-client.py').verify(bundle/'unknown-nova.jar', target), 'Production JAR boundary failed')
         for name in ('unknown-nova-release.json', 'release-build.json', 'java-packages.lock.json'):
             shutil.copy2(bundle/name, folder/name)
+        resequence(folder, int(os.environ['GITHUB_RUN_ID']))
         spec = {'tag': tag, 'version': version, 'target': target, **{k: data['mods'][k] for k in ('source', 'run')}}
         (folder/'RELEASE-NOTES.md').write_text(notes(spec, data, launcher=False))
         # Preserve all original/adapted mod notices, including source-built MCEF.
@@ -415,6 +489,9 @@ This preview-channel launcher only uses valid published exact-target distributio
 no guessed fallback or use of historical mod-only releases. Allow publication of the separate
 26.2/26.3 distributions to finish before testing online installation. Preview support is compiled
 in; this does not promote any stable updater or waive manifest/hash checks.
+Default game target is26.2. For the separate26.3workspace, start the executable with
+`--minecraft-target=26.3`; this is not an in-place26.2world/pack migration. Existing nonempty
+26.3extra-mod/pack selections are refused rather than silently adopted or discarded.
 
 '''
     else:
@@ -425,8 +502,11 @@ in; this does not promote any stable updater or waive manifest/hash checks.
 Exactly Minecraft **{target}**, Java **25**, Fabric Loader **{loader}**, Fabric API **{fabric}**.
 For manual use, put `unknown-nova.jar` and `fabric-api.jar` in a fresh matching Fabric test
 instance's mods directory. Do not install alongside Spectre: compatibility mod ID is `spectre`.
-For managed use the unchanged schema2 descriptor pins these files and public profile metadata;
-its exact version/tag URLs are retained. Minecraft binaries/assets are not redistributed.
+For managed use the schema2 descriptor pins these unchanged files and public profile metadata;
+its exact version/tag URLs are retained. Only its publication sequence is raised to the current
+publication workflow run ID (older internal run-number sequences would lose to historical releases).
+The original candidate descriptor/build report are also included; only the sequence and matching
+manifest digest in release-build.json change. Minecraft binaries/assets are not redistributed.
 The version deliberately says dist-candidate; publishing it as a test is NOT stable acceptance.
 
 Separate native Linux software-rendered launcher/game/disposable-world and offline new-process

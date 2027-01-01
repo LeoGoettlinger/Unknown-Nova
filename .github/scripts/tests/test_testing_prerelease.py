@@ -4,6 +4,8 @@ import copy
 import hashlib
 import importlib.util
 import json
+import io
+import tarfile
 from pathlib import Path
 import tempfile
 import unittest
@@ -71,6 +73,32 @@ class TestingPublicationContracts(unittest.TestCase):
             with self.subTest(sri=sri), self.assertRaises(ValueError):
                 pub.check_sri(content, sri)
 
+    def test_npm_metadata_accepts_standard_and_types_roots_without_extraction(self):
+        for root in ['package', 'estree']:
+            stream = io.BytesIO()
+            with tarfile.open(fileobj=stream, mode='w:gz') as tar:
+                content = b'{"name":"fixture","version":"1.0.0","license":"MIT"}'
+                member = tarfile.TarInfo(root+'/package.json')
+                member.size = len(content)
+                tar.addfile(member, io.BytesIO(content))
+            self.assertEqual(pub.npm_metadata(stream.getvalue())['name'], 'fixture')
+
+    def test_npm_metadata_refuses_ambiguous_parent_root_and_link_metadata(self):
+        for names, linked in [(['a/package.json', 'b/package.json'], False), (['../package.json'], False),
+                              (['/package.json'], False), (['a/package.json'], True)]:
+            stream = io.BytesIO()
+            with tarfile.open(fileobj=stream, mode='w:gz') as tar:
+                for name in names:
+                    member = tarfile.TarInfo(name)
+                    content = b'{}'
+                    member.size = len(content)
+                    if linked:
+                        member.type = tarfile.SYMTYPE
+                        member.linkname = '/etc/passwd'
+                    tar.addfile(member, io.BytesIO(content))
+            with self.subTest(names=names, linked=linked), self.assertRaises(ValueError):
+                pub.npm_metadata(stream.getvalue())
+
     def test_source_fetch_rejects_unreviewed_schemes_hosts_before_network(self):
         for url in ['http://registry.npmjs.org/a', 'https://evil.invalid/a', 'file:///etc/passwd', 'https://registry.npmjs.org.evil.invalid/a']:
             with self.subTest(url=url), patch.object(pub.urllib.request, 'urlopen', side_effect=AssertionError('network')):
@@ -87,6 +115,35 @@ class TestingPublicationContracts(unittest.TestCase):
                 with self.subTest(path=path), self.assertRaises(ValueError):
                     pub.fresh(path)
             self.assertEqual((root/'file').read_text(), 'preserve')
+
+    def test_resequence_changes_only_unpublished_sequence_and_matching_build_digest(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            manifest = {'schema': 2, 'sequence': 94, 'minecraft': '26.3', 'version': 'fixture', 'files': [{'name': 'unknown-nova.jar', 'sha256': 'unchanged'}]}
+            (root/'unknown-nova-release.json').write_text(json.dumps(manifest)+'\n')
+            original_bytes = (root/'unknown-nova-release.json').read_bytes()
+            report = {'schema': 1, 'manifest_sha256': pub.digest(root/'unknown-nova-release.json'), 'client_sha256': 'unchanged'}
+            (root/'release-build.json').write_text(json.dumps(report)+'\n')
+            pub.resequence(root, 53176242405)
+            changed = json.loads((root/'unknown-nova-release.json').read_text())
+            self.assertEqual(changed, dict(manifest, sequence=53176242405))
+            self.assertEqual((root/'ORIGINAL-CANDIDATE-MANIFEST.json').read_bytes(), original_bytes)
+            self.assertEqual(json.loads((root/'ORIGINAL-CANDIDATE-RELEASE-BUILD.json').read_text()), report)
+            self.assertEqual(json.loads((root/'release-build.json').read_text()), dict(report, manifest_sha256=pub.digest(root/'unknown-nova-release.json')))
+
+    def test_resequence_refuses_nonincreasing_boolean_small_or_nonmatching_inputs(self):
+        for sequence, schema, valid_digest in [(94, 2, True), (True, 2, True), (1, 2, True), (2**64, 2, True),
+                                                (53176242405, 1, True), (53176242405, 2, False)]:
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                manifest = {'schema': schema, 'sequence': 94}
+                (root/'unknown-nova-release.json').write_text(json.dumps(manifest)+'\n')
+                report = {'manifest_sha256': pub.digest(root/'unknown-nova-release.json') if valid_digest else 'changed'}
+                (root/'release-build.json').write_text(json.dumps(report))
+                with self.subTest(sequence=sequence, schema=schema, valid_digest=valid_digest), self.assertRaises(ValueError):
+                    pub.resequence(root, sequence)
+                self.assertFalse((root/'ORIGINAL-CANDIDATE-MANIFEST.json').exists())
+                self.assertEqual(json.loads((root/'unknown-nova-release.json').read_text()), manifest)
 
     def test_checksums_bind_every_asset_and_refuse_links_directories_and_unsafe_names(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -196,6 +253,27 @@ class TestingPublicationContracts(unittest.TestCase):
         self.assertIn('Tag already exists; no overwrite', publish)
         self.assertNotIn('--clobber', publish)
         self.assertNotIn("'delete'", publish)
+
+    def test_prior_catalog_sequence_uses_byte_verified_public_descriptors_only(self):
+        payloads = {1: b'{"schema":2,"minecraft":"26.2","sequence":52803497820}',
+                    2: b'{"schema":2,"minecraft":"26.3","sequence":52803497820}',
+                    3: b'{"schema":1,"sequence":999999999999999}'}
+        releases = []
+        for asset_id, content in payloads.items():
+            releases.append({'tag_name': 'client-vfixture'+str(asset_id), 'draft': False,
+                             'assets': [{'id': asset_id, 'name': 'unknown-nova-release.json', 'size': len(content),
+                                         'digest': 'sha256:'+hashlib.sha256(content).hexdigest()}]})
+        releases += [{'tag_name': 'client-vdraft', 'draft': True, 'assets': []},
+                     {'tag_name': 'launcher-vfixture', 'draft': False, 'assets': []},
+                     {'tag_name': 'client-vmod-only', 'draft': False, 'assets': []}]
+        def download(command, **kwargs):
+            kwargs['stdout'].write(payloads[int(command[-1].rsplit('/', 1)[-1])])
+        with patch.object(pub, 'api', return_value=releases), patch.object(pub.subprocess, 'run', side_effect=download):
+            self.assertEqual(pub.prior_sequences(), {'26.2': 52803497820, '26.3': 52803497820})
+        releases[0]['assets'][0]['digest'] = 'sha256:'+'0'*64
+        with patch.object(pub, 'api', return_value=releases), patch.object(pub.subprocess, 'run', side_effect=download):
+            with self.assertRaisesRegex(ValueError, 'integrity failed'):
+                pub.prior_sequences()
 
     def test_existing_release_or_tag_is_refused_before_any_mutation(self):
         for existing_release in [True, False]:

@@ -13,11 +13,16 @@ later testing-only request; stable1.0is still not accepted or scheduled.
    Windows x86_64NSIS, Linux x86_64DEB, macOS Apple Silicon DMG. Hosted installation/removal,
    exact installed binary/plugin hashes and fixture preservation passed. The installed
    production launcher/game was **not** executed in those checks.
-2. **Managed mod distributions for26.2and26.3**: unchanged production JARs/descriptors from
+2. **Managed mod distributions for26.2and26.3**: unchanged production JARs/files from
    `9bb96d07f47b328d5e8e4d59f125eef5b08ae29b`, successful4-job run
    [53152201458](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53152201458).
    Exact `client-v<descriptor version>` tags preserve all embedded remote URLs. Internal
-   dist-candidate version labels are retained, not relabelled1.0. Both targets had separate
+   dist-candidate version labels are retained, not relabelled1.0. Only the previously unpublished
+   descriptor sequence is raised from its internal run number to the publication workflow run ID,
+   plus the matching manifest digest in release-build.json; original descriptors/reports are retained.
+   All other descriptor fields and payload bytes stay identical. This prevents the preview launcher
+   selecting an older release merely because its sequence was a larger workflow run ID. Prior
+   public descriptor bytes/digests and sequence maxima are independently checked first. Both targets had separate
    real native Linux launcher→managed JVM→Spectre GUI→disposable world→offline new-process
    restart checks with software rendering and simulated input. The runtime probe JAR is
    not included in the release.
