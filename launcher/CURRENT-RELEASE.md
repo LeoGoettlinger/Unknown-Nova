@@ -126,3 +126,7 @@ d55599a/run53061713871/job164309135153PASS full simulated Linux native create/wo
 ### PR3 and attempt9:26.2 remains green;26.3 camera callback corrected
 
 Draft PR https://github.com/LeoGoettlinger/Unknown-Nova/pull/3 opened on request; not release-ready.1238294/run53063136124: distributionsPASS,26.2native164313651521PASS world/GUI/offline restart;26.3native164313651502FAIL Camera.extractRenderState expected DeltaTracker notfloat.26.3only exact callback/selector corrected with TAIL/require1 and all effect/culling gates retained.138migration/202tools/29policy fixturesPASS; fresh native validation pending. Evidence `migration/CURRENT-SPECTRE-NATIVE-ATTEMPT9.json`. No1.0release/version bump/schedule; real-account/proxy/vault/signing gates remain open.
+
+### Attempt10:26.2 native stillPASS;26.3 cloud color port corrected
+
+4aa7111/run53137584290:26.2native164548748472PASS world/GUI/offline restart,26.3native164548748148FAIL old cloud render color hook0/1. f181exactAPI+ARGB uniform bytecode proves former first-int color now enters CloudRenderer.prepare. Strict26.3only fullselector/HEAD/argsOnly/ordinal0/require1 correction preserves Atmosphere behavior.139migration/202tools/29policy fixturesPASS; fresh native check required. Draft PR3 stays open, not merged/released. Evidence `migration/CURRENT-SPECTRE-NATIVE-ATTEMPT10.json`; no1.0release or automatic schedule.

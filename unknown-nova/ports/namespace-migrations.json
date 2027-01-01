@@ -355,6 +355,9 @@
       "com/example/client/mixin/MixinCamera.java": {
         "@Inject(method=\"extractRenderState\",at=@At(\"TAIL\"))": "@Inject(method=\"extractRenderState(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lnet/minecraft/client/DeltaTracker;)V\",at=@At(\"TAIL\"),require=1)",
         "CameraRenderState state,float tick,CallbackInfo ci": "CameraRenderState state,net.minecraft.client.DeltaTracker deltaTracker,CallbackInfo ci"
+      },
+      "com/example/client/mixin/MixinAtmosphereCloudRenderer.java": {
+        "@ModifyVariable(method = \"render\", at = @At(\"HEAD\"), argsOnly = true, ordinal = 0)": "@ModifyVariable(method = \"prepare(ILnet/minecraft/client/CloudStatus;FILnet/minecraft/world/phys/Vec3;JF)V\", at = @At(\"HEAD\"), argsOnly = true, ordinal = 0, require = 1)"
       }
     }
   }

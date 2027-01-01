@@ -213,3 +213,15 @@ class Interaction263Contracts(unittest.TestCase):
         self.assertIn('freecam.getX(partialTick)',text)
         self.assertIn('freelook.cameraYaw(), freelook.cameraPitch()',text)
         self.assertNotIn('require=0',text)
+
+    def test_cloud_color_moves_to_preparation_without_modifying_quality_or_draw_pass(self):
+        name='com/example/client/mixin/MixinAtmosphereCloudRenderer.java'
+        original=(SOURCE/name).read_text();text=self.generated(name)
+        self.assertIn('@ModifyVariable(method = "render"',original)
+        self.assertIn('prepare(ILnet/minecraft/client/CloudStatus;FILnet/minecraft/world/phys/Vec3;JF)V',text)
+        self.assertIn('at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 1',text)
+        self.assertIn('private int spectre$cloudColour(int color)',text)
+        self.assertIn('AtmosphereModule atmosphere = AtmosphereModule.get()',text)
+        self.assertIn('return atmosphere != null ? atmosphere.clouds(color) : color',text)
+        self.assertNotIn('require = 0',text)
+        self.assertEqual(text.count('@ModifyVariable'),1)
