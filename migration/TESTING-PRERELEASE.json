@@ -43,11 +43,19 @@
     "Full module/visual/world-generation parity is not established. 26.4.1 remains excluded.",
     "No self-update catalog promotion, stable/latest publication, historical release overwrite or relaxed existing candidate/stable policy."
   ],
-  "preparation_attempt": 2,
-  "previous_attempt": {
-    "source": "6edfaa10ca8d2c4fc49f9d437390f8509aed6a19",
-    "run": 53175883881,
-    "result": "Unit-test checkout lacked pinned historical objects; prepare and publish were skipped. No release/draft created.",
-    "correction": "Generic unit test uses current tracked paths; actual pinned source identity remains checked with full history by preparation. Dedicated regression checkout also fetches full history."
-  }
+  "preparation_attempt": 3,
+  "previous_attempts": [
+    {
+      "source": "6edfaa10ca8d2c4fc49f9d437390f8509aed6a19",
+      "run": 53175883881,
+      "result": "Unit-test checkout lacked pinned historical objects; prepare and publish were skipped. No release/draft created.",
+      "correction": "Generic unit test uses current tracked paths; actual pinned source identity remains checked with full history by preparation. Dedicated regression checkout also fetches full history."
+    },
+    {
+      "source": "d665ecf",
+      "run": 53175998145,
+      "result": "Fresh regressions PASS. Exact original artifact downloads PASS on hosted runner. Dependency-source preparation failed before staging/publication; publish skipped, no draft/release created.",
+      "follow_up": "Add bounded phase/failure annotations so a source/license failure can be diagnosed through the API without inaccessible blob log transport."
+    }
+  ]
 }

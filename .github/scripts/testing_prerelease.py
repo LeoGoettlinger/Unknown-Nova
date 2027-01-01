@@ -18,6 +18,7 @@ import subprocess
 import tarfile
 import tempfile
 import tomllib
+import traceback
 import urllib.request
 import zipfile
 
@@ -137,8 +138,11 @@ def dependency_sources(output):
         tar.extractall(source_root, filter='data')
     (output/'input.tar').unlink()
     vendor = output/'cargo-vendor'
+    print('::notice::NOVA_TESTING_SOURCE_PHASE=cargo-vendor; exact locked inputs, no build scripts', flush=True)
     result = subprocess.run(['cargo', 'vendor', '--locked', '--versioned-dirs', '--manifest-path',
-                             str(source_root/'launcher/Cargo.toml'), str(vendor)], check=True, text=True, stdout=subprocess.PIPE)
+                             str(source_root/'launcher/Cargo.toml'), str(vendor)], text=True,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    require(result.returncode == 0, 'Locked cargo vendor failed:\n'+result.stderr[-8000:])
     require('replace-with' in result.stdout, 'Cargo did not produce vendor configuration')
     (output/'cargo-config.toml').write_text(result.stdout.replace(str(vendor), 'vendor'))
     cargo = []
@@ -151,6 +155,7 @@ def dependency_sources(output):
     lock = tomllib.loads((source_root/'launcher/Cargo.lock').read_text())
     require({(p['name'], p['version']) for p in lock['package'] if p.get('source')} == {(p['name'], p['version']) for p in cargo},
             'Cargo vendor inventory differs from locked dependencies')
+    print('::notice::NOVA_TESTING_SOURCE_PHASE=cargo-inventory-complete; crates='+str(len(cargo)), flush=True)
     npm_dir = output/'npm-sources'
     npm_dir.mkdir()
     packages = json.loads((source_root/'launcher/ui/package-lock.json').read_text())['packages']
@@ -171,6 +176,7 @@ def dependency_sources(output):
         require(license_value, 'Missing npm license: '+path)
         npm.append({'path': path, 'file': name, 'name': meta['name'], 'version': meta['version'], 'license': license_value,
                     'url': url, 'integrity': package['integrity'], 'sha256': hashlib.sha256(content).hexdigest()})
+    print('::notice::NOVA_TESTING_SOURCE_PHASE=npm-inventory-complete; packages='+str(len(npm)), flush=True)
     extras = []
     for repository, revision, name in [('tauri-apps/tauri-gstreamer-plugin', PLUGIN_SOURCE, 'tauri-gstreamer-plugin'),
                                        ('tauri-apps/tauri', TAURI_SOURCE, 'tauri-cli-bundler')]:
@@ -520,4 +526,11 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except Exception:
+        # Bounded traceback/commands only: never dump environment, auth headers or tokens.
+        text = traceback.format_exc()[-12000:]
+        escaped = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+        print('::error::Testing publication stopped: '+escaped, flush=True)
+        raise
