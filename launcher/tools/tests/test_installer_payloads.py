@@ -43,6 +43,16 @@ def tar_bytes(entries):
 
 
 class InstallerPayloadTests(unittest.TestCase):
+    def setUp(self):
+        # Parser/provenance fixtures are intentionally not native ELF programs.
+        # Exercise the external same-tool RPATH model separately below.
+        def reference(data, target):
+            return self.digest(data, target), {'linuxdeploy_commit': '07333c6e942c7d71782b66be924c5d867f9dfdfc',
+                'value': '$ORIGIN/../lib', 'no_redundant_strip': True,
+                'tool_sha256': 'f' * 64, 'tool_version': 'patchelf 0.18.0'}
+        self.rpath = patch.object(TOOL, 'appimage_reference', side_effect=reference)
+        self.rpath.start(); self.addCleanup(self.rpath.stop)
+
     def digest(self, data, target='linux-x86_64'):
         digest = TOOL.Digest(); digest.write(data); return digest.result(target)
 
@@ -119,6 +129,31 @@ class InstallerPayloadTests(unittest.TestCase):
                 path.write_bytes(data.replace(TOOL.BUNDLE_TOKEN, b'x' * len(TOOL.BUNDLE_TOKEN)))
                 if target != 'macos-aarch64':
                     with self.assertRaisesRegex(ValueError, 'marker missing'): TOOL.expected_payload(path, target, kinds[0])
+
+    def test_same_tool_rpath_forward_model_modifies_only_private_expected_copy(self):
+        self.rpath.stop()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); tool = root / 'patchelf'; tool.write_bytes(b'synthetic external tool')
+            calls = []
+            def output(args, **kwargs):
+                calls.append(args)
+                if args[1] == '--version': return b'patchelf 0.18.0\n'
+                if args[1] == '--set-rpath':
+                    self.assertEqual(args[2], '$ORIGIN/../lib')
+                    self.assertEqual(args[3].read_bytes(), binary())
+                    args[3].write_bytes(binary() + b'explicit RPATH modification')
+                    return b''
+                self.assertEqual(args[1], '--print-rpath')
+                return b'$ORIGIN/../lib\n'
+            with patch.dict(TOOL.os.environ, {'PATCHELF': str(tool), 'NO_STRIP': '1'}), patch.object(TOOL, 'command_output', side_effect=output):
+                actual, info = TOOL.appimage_reference(binary(), 'linux-x86_64')
+            self.assertEqual(actual, self.digest(binary() + b'explicit RPATH modification'))
+            self.assertEqual(info['tool_sha256'], hashlib.sha256(tool.read_bytes()).hexdigest())
+            self.assertEqual(len(calls), 3)
+            self.assertFalse(calls[1][3].exists())
+            for env in [{'PATCHELF': str(tool)}, {'PATCHELF': 'patchelf', 'NO_STRIP': '1'}]:
+                with patch.dict(TOOL.os.environ, env, clear=True), self.assertRaisesRegex(ValueError, 'packaging contract'):
+                    TOOL.appimage_reference(binary(), 'linux-x86_64')
 
     def test_candidate_provenance_and_false_publication_flags_cannot_be_forged(self):
         for key, bad in [('schema', 2), ('scope', 'release'), ('source_commit', 'b' * 40),

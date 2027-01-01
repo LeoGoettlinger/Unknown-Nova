@@ -10,6 +10,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path, PurePosixPath
 import plistlib
 import re
@@ -90,9 +91,40 @@ def expected_payload(binary, target, kind):
     marker = BUNDLE_TOKEN[:-3] + BUNDLE_TYPES[kind]
     predicted = data[:offset] + marker + data[offset + len(marker):]
     digest = Digest(); digest.write(predicted)
-    return digest.result(target), {'type': 'tauri-cli-2.13.0-first-bundle-marker',
-                                   'offset': offset, 'from': BUNDLE_TOKEN.decode(),
-                                   'to': marker.decode(), 'raw_binary': raw}
+    result = digest.result(target)
+    transformation = {'type': 'tauri-cli-2.13.0-first-bundle-marker',
+                      'offset': offset, 'from': BUNDLE_TOKEN.decode(),
+                      'to': marker.decode(), 'raw_binary': raw}
+    if kind == 'appimage':
+        result, transformation['elf_rpath'] = appimage_reference(predicted, target)
+    return result, transformation
+
+
+def appimage_reference(predicted, target):
+    # linuxdeploy07333c6 sets usr/bin executable RPATH to $ORIGIN/../lib.
+    # Use the SAME explicitly selected tool as production packaging, and avoid
+    # a redundant second strip (Rust release.strip=true). Never touch payload.
+    tool = Path(os.environ.get('PATCHELF', ''))
+    if os.environ.get('NO_STRIP') != '1' or not tool.is_absolute():
+        raise ValueError('Require explicit same-tool PATCHELF and NO_STRIP=1 packaging contract')
+    regular(tool, 32 * 1024**2)
+    tool_sha = digest_file(tool)
+    version = command_output([tool, '--version'], limit=1024).decode('ascii').strip()
+    if not re.fullmatch(r'patchelf [0-9]+(?:\.[0-9]+){1,3}(?:[a-z0-9.+-]*)', version):
+        raise ValueError('Unknown patchelf version output')
+    with tempfile.TemporaryDirectory(prefix='nova-expected-appimage-') as directory:
+        reference = Path(directory) / 'reference'
+        reference.write_bytes(predicted)
+        command_output([tool, '--set-rpath', '$ORIGIN/../lib', reference], limit=1024)
+        rpath = command_output([tool, '--print-rpath', reference], limit=1024)
+        if rpath != b'$ORIGIN/../lib\n':
+            raise ValueError('Unexpected predicted AppImage RPATH')
+        result = file_digest(reference, target)
+    if digest_file(tool) != tool_sha:
+        raise ValueError('Patchelf tool changed during prediction')
+    return result, {'linuxdeploy_commit': '07333c6e942c7d71782b66be924c5d867f9dfdfc',
+                    'value': '$ORIGIN/../lib', 'no_redundant_strip': True,
+                    'tool_sha256': tool_sha, 'tool_version': version}
 
 
 def stream_command(args, sink, limit, *, input_bytes=None, timeout=180):

@@ -180,9 +180,28 @@ class CurrentLauncherCandidateContracts(unittest.TestCase):
                          '--candidate-report','check-build-inputs.py --phase installer-payloads']:
             self.assertIn(required,steps[validation]['run'])
         self.assertIn('squashfs-tools',str(steps))
+        for required in ['PATCHELF=/usr/bin/patchelf', 'NO_STRIP=1']:
+            self.assertIn(required,str(steps))
         self.assertIn('test_installer_payloads.py',str(w['jobs']['ui']))
         for forbidden in ['continue-on-error', 'gh release', 'secrets.', '--noverify']:
             self.assertNotIn(forbidden,str(steps))
+
+    def test_fresh_runner_must_download_all_platforms_and_rehash_before_report_upload(self):
+        w=workflow('launcher-candidate.yml');job=w['jobs']['download-integrity']
+        self.assertEqual(needs(job), ['packages'])
+        self.assertNotIn('if',job)
+        steps=job['steps']
+        download=next(i for i,s in enumerate(steps) if s.get('uses','').startswith('actions/download-artifact'))
+        self.assertEqual(steps[download]['with']['pattern'],'launcher-current-*-UNSIGNED-NOT-A-RELEASE')
+        self.assertEqual(steps[download]['with']['merge-multiple'],'false')
+        verify=next(i for i,s in enumerate(steps) if 'verify-candidate-download.py' in s.get('run',''))
+        upload=next(i for i,s in enumerate(steps) if s.get('uses','').startswith('actions/upload-artifact'))
+        self.assertLess(download,verify);self.assertLess(verify,upload)
+        for required in ['--source "$GITHUB_SHA"', '--version "$version"', 'REMOTE-INTEGRITY.json']:
+            self.assertIn(required,steps[verify]['run'])
+        self.assertIn('test_candidate_download.py',str(w['jobs']['ui']))
+        for forbidden in ['continue-on-error', 'gh release', 'secrets.', 'always()']:
+            self.assertNotIn(forbidden,str(job))
 
 class CurrentDistributionCandidateContracts(unittest.TestCase):
     def test_fresh_two_target_builds_and_real_core_probe_are_read_only_and_scoped(self):

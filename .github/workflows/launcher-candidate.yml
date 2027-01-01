@@ -29,6 +29,7 @@ jobs:
           python3 -m unittest discover -s migration/tests -v
           python3 -m unittest discover -s launcher/tools/tests -p test_candidate_package.py -v
           python3 -m unittest discover -s launcher/tools/tests -p test_installer_payloads.py -v
+          python3 -m unittest discover -s launcher/tools/tests -p test_candidate_download.py -v
           python3 -m unittest discover -s launcher/tools/tests -p test_build_inputs.py -v
           python3 -m unittest discover -s launcher/tools/tests -p test_release.py -v
           python3 -m unittest discover -s launcher/tools/tests -p test_verify_client.py -v
@@ -73,6 +74,15 @@ jobs:
       - name: Linux production prerequisites
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev patchelf libdbus-1-dev libfuse2t64 squashfs-tools
+      - name: Explicit AppImage transformation tools (same-tool forward prediction)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -x /usr/bin/patchelf
+          echo 'PATCHELF=/usr/bin/patchelf' >> "$GITHUB_ENV"
+          echo 'NO_STRIP=1' >> "$GITHUB_ENV"
+          /usr/bin/patchelf --version
       - name: Exact frontend and native workspace regressions before packaging
         shell: bash
         run: |
@@ -126,3 +136,32 @@ jobs:
       - name: Publication boundary
         shell: bash
         run: echo 'Internal unsigned production package candidate only. Payload inspection does not execute an installer or establish trusted signatures. Scoped managed-game/world/restart evidence remains separate from final installed-production acceptance. No publication credentials or security-policy bypass.' >> "$GITHUB_STEP_SUMMARY"
+
+  download-integrity:
+    needs: packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download all three same-run platform artifacts on a fresh runner
+        uses: actions/download-artifact@v4
+        with:
+          pattern: launcher-current-*-UNSIGNED-NOT-A-RELEASE
+          path: ${{ runner.temp }}/downloaded-launcher-candidates
+          merge-multiple: false
+      - name: Independently rehash downloaded containers and require source/report agreement
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(python3 -c 'import json;print(json.load(open("migration/LAUNCHER-RELEASE-REQUEST.json"))["version"])')
+          python3 launcher/tools/verify-candidate-download.py --download "$RUNNER_TEMP/downloaded-launcher-candidates" --source "$GITHUB_SHA" --version "$version" --report "$RUNNER_TEMP/REMOTE-INTEGRITY.json"
+          echo 'Same-run downloaded container hashes/report consistency only. Not publisher authenticity, reproducible build, payload re-extraction, installer execution, signatures or publication acceptance.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-current-download-integrity-NOT-A-RELEASE
+          path: ${{ runner.temp }}/REMOTE-INTEGRITY.json
+          if-no-files-found: error
+          retention-days: 7

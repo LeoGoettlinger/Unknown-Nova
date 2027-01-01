@@ -43,6 +43,28 @@
     "dmg": "Do not guess XML from license prompt. Require successful readonly attach then separate hdiutil info -plist exact image-path and private mount inventory; detach even after failure."
   },
   "attempt7": {
+    "source": "6f3f58bc066f26813596d2273e258eedb8aad023",
+    "run": 53156002983,
+    "status": "in-progress at observation; UI PASS; Linux/Windows production builds running, macOS queued",
+    "acceptance": false
+  },
+  "appimage_forward_model": {
+    "upstream": "linuxdeploy/linuxdeploy",
+    "commit": "07333c6e942c7d71782b66be924c5d867f9dfdfc",
+    "selection_source": "Tauri CLI2.13.0 linux/appimage/linuxdeploy.rs LINUXDEPLOY_COMMIT_HASH",
+    "files_sha256": {
+      "src/core/appdir.cpp": "423012147296494d9817ac79c8ca9923d6aa1e1bc06cf2325bd29b44c1252b0a",
+      "src/core/elf_file.cpp": "3e7c79b32b8a3fcc4a850644af3ff62ba1b9d21e9f0674c7091a1ca6bd9e28af"
+    },
+    "behavior": "deployDependenciesForExistingFiles assigns usr/bin executable RPATH=$ORIGIN/../lib; setRPath runs PATCHELF --set-rpath. NO_STRIP clears only redundant strip operations; release Rust profile already strip=true. Set explicit /usr/bin/patchelf and NO_STRIP=1 during packaging; independently apply same tool+RPATH to private forward-predicted reference, record tool version/hash and compare full expected bytes. Never alter/normalize extracted payload or disable format patching.",
+    "local_actual_elf_check": "GCC synthetic ELF compilation + first marker + real patchelf0.19.3 forward prediction/hash/reference-immutability PASS; executable never run; production package acceptance still pending."
+  },
+  "download_integrity": {
+    "scope": "Fresh runner must download all3same-run candidate artifacts; independently rehash all4containers against checksums and producer payload reports, require exact inventory/source/version/target/false acceptance flags/transformation provenance. Not reproducible build, independent publisher authentication, payload re-extraction or installer execution.",
+    "local_tests": 7,
+    "status": "implemented; hosted acceptance pending"
+  },
+  "attempt8": {
     "status": "requested-not-yet-observed",
     "installer_execution_accepted": false,
     "signing_accepted": false,
