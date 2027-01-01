@@ -225,3 +225,68 @@ class Interaction263Contracts(unittest.TestCase):
         self.assertIn('return atmosphere != null ? atmosphere.clouds(color) : color',text)
         self.assertNotIn('require = 0',text)
         self.assertEqual(text.count('@ModifyVariable'),1)
+
+    def test_weather_render_callback_keeps_opt_in_cancellation_with_exact_pass_arguments(self):
+        name='com/example/client/mixin/MixinNoRenderWeather.java'
+        text=self.generated(name)
+        self.assertIn('render(Lnet/minecraft/client/renderer/state/level/WeatherRenderState;Lcom/mojang/renderpearl/api/commands/RenderPass;)V',text)
+        self.assertIn('WeatherRenderState state, com.mojang.renderpearl.api.commands.RenderPass pass, CallbackInfo ci',text)
+        self.assertIn('at = @At("HEAD"), cancellable = true, require = 1',text)
+        self.assertIn('if (NoRenderModule.hideWeather())',text)
+        self.assertEqual(text.count('ci.cancel();'),1)
+        self.assertNotIn('Vec3 camera, WeatherRenderState',text)
+        self.assertNotIn('require = 0',text)
+
+    def test_sky_callbacks_capture_exact_pass_and_vector_types_without_dropping_any_effect(self):
+        name='com/example/client/mixin/MixinAtmosphereSkyRenderer.java'
+        original=(SOURCE/name).read_text();text=self.generated(name)
+        self.assertEqual(text.count('@Inject('),original.count('@Inject('))
+        self.assertEqual(text.count('ci.cancel();'),original.count('ci.cancel();'))
+        self.assertIn('RenderPass pass, org.joml.Vector3fc color',text)
+        self.assertIn('float sunAngle, org.joml.Vector4fc color',text)
+        self.assertIn('renderMoon(Lcom/mojang/renderpearl/api/commands/RenderPass;Lnet/minecraft/world/level/MoonPhase;',text)
+        self.assertEqual(text.count('RenderPass pass, PoseStack pose, float sunAngle, float moonAngle'),3)
+        for call in ['atmosphere.renderSpectralSun(pose,visibility)','atmosphere.renderGhostMoon(pose,visibility)',
+                     'atmosphere.extract(level, partialTick, state)','atmosphere.skyDisc()',
+                     'atmosphere.replacesSunrise()','atmosphere.stars(pose)','atmosphere.beforeMoon(pose)',
+                     'atmosphere.afterMoon(pose)','atmosphere.afterCelestials()','atmosphere.endSky()']:
+            self.assertIn(call,text)
+        self.assertIn('shift = Shift.AFTER',text)
+        self.assertNotIn('require = 0',text)
+
+    def test_falling_block_culling_captures_added_partial_tick_without_changing_hide_gate(self):
+        text=self.generated('com/example/client/mixin/MixinFallingBlockRenderer.java')
+        self.assertIn('Frustum;DDDF)Z',text)
+        self.assertIn('double z, float partialTick, CallbackInfoReturnable<Boolean> cir',text)
+        self.assertIn('if (NoRenderModule.hideFallingBlocks())',text)
+        self.assertIn('cir.setReturnValue(false)',text)
+        self.assertIn('at = @At("HEAD"), cancellable = true',text)
+
+    def test_vanilla_gui_descriptors_use_actual_pipeline_namespace_and_keep_branding_logic(self):
+        name='com/example/client/mixin/MixinVanillaUiGraphics.java'
+        original=(SOURCE/name).read_text();text=self.generated(name)
+        self.assertNotIn('Lcom/mojang/blaze3d/pipeline/RenderPipeline;',text)
+        self.assertEqual(text.count('Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;'),3)
+        for call in ['VanillaUi.containerCanvas(', 'VanillaUi.auxiliaryCanvas(', 'VanillaUi.sprite(',
+                     'VanillaUi.textureTint(texture,color)', 'VanillaUi.textColor(color)']:
+            self.assertIn(call,text)
+        self.assertEqual(original.count('@Inject('),text.count('@Inject('))
+        self.assertEqual(original.count('@ModifyVariable('),text.count('@ModifyVariable('))
+        self.assertNotIn('require=0',text)
+
+    def test_time_changer_tracks_only_client_overworld_identity_without_mutating_clock_data(self):
+        text=self.generated('com/example/client/mixin/MixinTimeChangerClientLevel.java')
+        child=(ROOT/'unknown-nova/ports/shared/src/main/java/com/example/client/mixin/MixinTimeChangerClockInstance.java').read_text()
+        self.assertIn('getInstance(Lnet/minecraft/core/Holder;)Lnet/minecraft/client/ClientClockManager$ClientClockInstance;',text)
+        self.assertIn('clock.is(WorldClocks.OVERWORLD)',text)
+        self.assertIn('((DisplayedClock)(Object)cir.getReturnValue()).nova$markOverworldDisplay()',text)
+        self.assertNotIn('cir.setReturnValue',text)
+        self.assertIn('@Mixin(ClientClockInstance.class)',child)
+        self.assertIn('totalTicks()J',child)
+        self.assertIn('nova$overworldDisplay && module != null',child)
+        self.assertIn('cir.setReturnValue(module.forcedDayTime())',child)
+        self.assertIn('require = 1',child)
+        for forbidden in ['@Shadow','partialTick =','totalTicks =','rate =','.tick(','.handleUpdates(', 'new ClientClockInstance']:
+            self.assertNotIn(forbidden,text+child)
+        gradle=(ROOT/'unknown-nova/ports/spectre-candidate.gradle').read_text()
+        self.assertIn("if (minecraftTarget == '26.3') mixins.client.add('MixinTimeChangerClockInstance')",gradle)

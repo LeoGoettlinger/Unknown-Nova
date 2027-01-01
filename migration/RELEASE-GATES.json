@@ -21,7 +21,7 @@
     "launcher_ui_native_new_icons": "pass-ca3c06f-run52947693046; not package/signature/runtime acceptance",
     "ore_prediction_generation_accuracy_tag_isolation_lifecycle": "not-accepted; synthetic CPU tests and build pass, not actual generation/game acceptance",
     "launcher_distribution_boundary": "pass-6f8829d-run53008083859-both-targets-real-schema2-assembly-core-install-update-repair-offline-probe-process-restart; NOT game-Tauri-account-signature-acceptance",
-    "current_spectre_native_launch_world_restart": "4aa7111/run53137584290:26.2native164548748472PASS world/GUI/offline restart;26.3native164548748148FAIL AtmosphereCloudRenderer old render color hook0/1. f181exact API/ARGB uniform bytecode proves color first int moved to prepare; strict target-only correction prepared, fresh native required. Both distributionsPASS;26.3unaccepted.",
+    "current_spectre_native_launch_world_restart": "5a062af/run53139360268:26.2native164554233582PASS world/GUI/offline restart;26.3native164554233508FAIL Weather callback descriptor. Batch exact-classfile audit found13real callback/selector mismatches; weather,sky,falling-block,GUI and display-clock corrections prepared together. Fresh native required; no26.3acceptance or release.",
     "launcher_microsoft_persistence": "source9389ef6 mandatory transactional login-and-refresh and five synthetic tests PASS in all-three-OS locked native workspace run53011429040; real provider/OS-vault/token-size acceptance pending",
     "uncurated_launcher_tools_suite": "201PASS hosted in26283bf-run53017058598-source164160846792; local202PASS after new packet-report fixture; no skipped/deleted historical contract tests"
   },
@@ -55,7 +55,7 @@
   "launcher_distribution_boundary_evidence": "migration/LAUNCHER-SPECTRE-DISTRIBUTION-BOUNDARY-RESULT.json",
   "managed_distribution_candidate_evidence": "migration/MANAGED-DISTRIBUTION-CANDIDATE-RESULT.json",
   "requested_1_0_release": "migration/RELEASE-1.0-REQUEST.json",
-  "current_spectre_native_attempt": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT10.json",
+  "current_spectre_native_attempt": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT11.json",
   "signing_environment_inventory": {
     "total_count": 0,
     "names": [],

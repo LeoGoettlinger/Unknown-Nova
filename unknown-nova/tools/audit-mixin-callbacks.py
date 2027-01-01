@@ -100,7 +100,7 @@ def source_callbacks(text):
         methods = re.search(r'\bmethod\s*=\s*(\{[^}]*\}|"[^"]+")', annotation, re.S)
         if not methods: skipped.append(name+': unsupported selector'); continue
         selectors = re.findall(r'"([^"]+)"', methods[1])
-        before = re.split(r'\bCallbackInfo(?:Returnable)?\b', params, maxsplit=1)
+        before = re.split(r'(?:org\.spongepowered\.asm\.mixin\.injection\.callback\.)?\bCallbackInfo(?:Returnable)?\b', params, maxsplit=1)
         if len(before) != 2 or '@' in before[0]:
             skipped.append(name+': unsupported callback parameters'); continue
         captured = re.sub(r'<[^<>]*>', '', before[0])

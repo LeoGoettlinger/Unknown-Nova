@@ -42,7 +42,7 @@ class CallbackAuditTests(unittest.TestCase):
           @Inject(method="extract", at=@At("TAIL"))
           private void hook(State state, float tick, CallbackInfo ci) {}
           @Inject(method={"render()V"}, at=@At("HEAD"))
-          private void noArgs(CallbackInfo ci) {}
+          private void noArgs(org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {}
         }'''
         hooks,skipped=AUDIT.source_callbacks(source)
         self.assertEqual(skipped,[]); self.assertEqual(len(hooks),2)

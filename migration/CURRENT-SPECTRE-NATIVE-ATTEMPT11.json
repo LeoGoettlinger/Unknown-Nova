@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "source": "5a062af03ef455d17054b46d0e6d200e5947772c",
+  "run": 53139360268,
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "id": 164553357373,
+      "name": "distribution (26.2)",
+      "conclusion": "success"
+    },
+    {
+      "id": 164553357714,
+      "name": "distribution (26.3)",
+      "conclusion": "success"
+    },
+    {
+      "id": 164554233508,
+      "name": "native-world (26.3)",
+      "conclusion": "failure"
+    },
+    {
+      "id": 164554233582,
+      "name": "native-world (26.2)",
+      "conclusion": "success"
+    }
+  ],
+  "26.2_proofs": [
+    {
+      "phase": "distribution-restart",
+      "minecraft": "26.2",
+      "fabric_loader": "0.19.3",
+      "client_sha256": "888061a27d80cbf9e224e6f941f4d72290660d2746d71f60b4a305c798775d5d",
+      "client_path": "/home/runner/work/_temp/nova-current-runtime-26.2/releases/06f9950951321719c2f3a9884c4ab8fa752d4c7d48baa310d67fbcd065242379/unknown-nova.jar",
+      "manifest_sha256": "06f9950951321719c2f3a9884c4ab8fa752d4c7d48baa310d67fbcd065242379",
+      "java_major": 25,
+      "java_home": "/home/runner/work/_temp/nova-current-runtime-26.2/minecraft-cache/runtimes/temurin_25_linux_x64/2edef9e4f81ec5ee426d023336d4cfbd7b4644e99884e7a73a6a867b70b17acf/jdk-25.0.5.1+2-jre",
+      "world_pass": true,
+      "spectre_gui_rendered": true,
+      "checks": 98320,
+      "terrain": {
+        "full_vanilla_generation_parity": false,
+        "ore_specifications": 30,
+        "sample_live_ore_tags_unchanged": true,
+        "real_registry_bootstrap": true,
+        "non_air_blocks": 32250,
+        "repeated_chunk_deterministic": true
+      },
+      "scope": "Unmodified Spectre via real native launcher IPC, managed JVM and disposable integrated world; simulated GUI/software rendering, not physical input, full ore parity, Microsoft/proxy/browser/signature acceptance"
+    },
+    {
+      "phase": "distribution-create",
+      "minecraft": "26.2",
+      "fabric_loader": "0.19.3",
+      "client_sha256": "888061a27d80cbf9e224e6f941f4d72290660d2746d71f60b4a305c798775d5d",
+      "client_path": "/home/runner/work/_temp/nova-current-runtime-26.2/releases/e35eed106d79a1f7fb859c1806b63aa3c706fea1668fd3e4929e517c1bcb821c/unknown-nova.jar",
+      "manifest_sha256": "e35eed106d79a1f7fb859c1806b63aa3c706fea1668fd3e4929e517c1bcb821c",
+      "java_major": 25,
+      "java_home": "/home/runner/work/_temp/nova-current-runtime-26.2/minecraft-cache/runtimes/temurin_25_linux_x64/2edef9e4f81ec5ee426d023336d4cfbd7b4644e99884e7a73a6a867b70b17acf/jdk-25.0.5.1+2-jre",
+      "world_pass": true,
+      "spectre_gui_rendered": true,
+      "checks": 98320,
+      "terrain": {
+        "ore_specifications": 30,
+        "full_vanilla_generation_parity": false,
+        "repeated_chunk_deterministic": true,
+        "non_air_blocks": 32250,
+        "real_registry_bootstrap": true,
+        "sample_live_ore_tags_unchanged": true
+      },
+      "scope": "Unmodified Spectre via real native launcher IPC, managed JVM and disposable integrated world; simulated GUI/software rendering, not physical input, full ore parity, Microsoft/proxy/browser/signature acceptance"
+    }
+  ],
+  "26.3_finding": "Weather renderer callback expects WeatherRenderState,RenderPass instead of Vec3,WeatherRenderState. Cloud hook progressed.",
+  "batch_diagnostics": {
+    "source": "e57055d0d9074b4cca7c1fa09b9fed59e755cdaf",
+    "run": 53143256695,
+    "job": 164565589422,
+    "checked_inject_selectors": 159,
+    "real_mismatches": 13,
+    "unsupported_forms": 1,
+    "report": "migration/MIXIN-CALLBACK-AUDIT-26.3.json",
+    "scope": "Source/classfile structural diagnostic only. Nested class resolution corrected; remaining fully-qualified CallbackInfo form now supported. Never runtime acceptance."
+  },
+  "prepared_corrections": [
+    "Weather exact RenderPass callback; active NoRender-only cancellation preserved.",
+    "Eight Atmosphere SkyRenderer callback signatures and moon callsite descriptors: exact added RenderPass and vector colors; all existing custom sky effects/gates retained.",
+    "FallingBlockRenderer.shouldRender added float parameter; original NoRender gate retained.",
+    "Three GuiGraphicsExtractor pipeline descriptors corrected to renderpearl; existing Nova branding/tint/widget logic unchanged.",
+    "Time Changer26.3 manager getInstance marks only original overworld client instances; registered client-instance totalTicks RETURN hook overrides display only while enabled. No instance replacement, server clock mutation, or partial-tick/rate changes."
+  ],
+  "clock_api": {
+    "source": "fb5f9394c26aa94de16a2e086dd9bad479dab4e0",
+    "run": 53143769627,
+    "job": 164567196744,
+    "conclusion": "success",
+    "annotation_sha256": "857eb3f5174d4e17606edc4480be4486f4ca24e6ba2e10dedd44ab97b58e41a3"
+  },
+  "checks": {
+    "migration": 148,
+    "launcher_tools": 202,
+    "policy": 29,
+    "generated_java": 685,
+    "excluded_modules": 0
+  },
+  "accepted": {
+    "26.2_software_simulated_native_world_restart": true,
+    "26.3_native_world_restart": false,
+    "full_module_visual_parity": false,
+    "real_accounts_proxies_browser_vault": false,
+    "trusted_signing_smart_app_control": false,
+    "release": false,
+    "scheduled_publication": false
+  }
+}

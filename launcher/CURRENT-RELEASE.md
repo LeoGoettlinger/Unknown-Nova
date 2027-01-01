@@ -130,3 +130,7 @@ Draft PR https://github.com/LeoGoettlinger/Unknown-Nova/pull/3 opened on request
 ### Attempt10:26.2 native stillPASS;26.3 cloud color port corrected
 
 4aa7111/run53137584290:26.2native164548748472PASS world/GUI/offline restart,26.3native164548748148FAIL old cloud render color hook0/1. f181exactAPI+ARGB uniform bytecode proves former first-int color now enters CloudRenderer.prepare. Strict26.3only fullselector/HEAD/argsOnly/ordinal0/require1 correction preserves Atmosphere behavior.139migration/202tools/29policy fixturesPASS; fresh native check required. Draft PR3 stays open, not merged/released. Evidence `migration/CURRENT-SPECTRE-NATIVE-ATTEMPT10.json`; no1.0release or automatic schedule.
+
+### Attempt11: batch correction of remaining callback signatures
+
+26.2native world/offline restart remainsPASS (5a062af/run53139360268/job164554233582).26.3next Weather signature failure led to batch audit:159Inject selectors checked,13real mismatches identified; all13corrected together across weather/sky/falling-block/GUI/clock, with original module gates/effects preserved. Client-clock marking preserves original synchronized objects/ticks/rate and changes only overworld display while enabled.148migration/202tools/29policy fixturesPASS;685Java/zero exclusions. Fresh exact-classfile audit and native world/restart stillrequired; not release acceptance. Evidence `migration/CURRENT-SPECTRE-NATIVE-ATTEMPT11.json` and `migration/MIXIN-CALLBACK-AUDIT-26.3.json`.

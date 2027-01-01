@@ -152,7 +152,13 @@ class SecurityAndPortContracts(unittest.TestCase):
         for method in ['loadFonts','rebuildFontsIfScaleChanged','iniPath','computeScale','GuiPalette.refresh()']:
             self.assertIn(method,manager)
         config=json.loads((ROOT/'unknown-nova/ports/namespace-migrations.json').read_text())
-        self.assertEqual(len(config['additional_sources']),7)
+        self.assertEqual(set(config['additional_sources']), {
+            'net/spectre/client/input/LegacyKeys.java', 'net/spectre/client/input/SdlInput.java',
+            'net/spectre/client/imgui/SdlPlatform.java', 'com/example/client/mixin/MixinSdlEvents.java',
+            'net/spectre/client/platform/NativeFileDialogs.java', 'net/spectre/client/platform/DesktopLinks.java',
+            'net/spectre/client/media/MediaPixels.java',
+            'net/spectre/client/module/impl/render/DisplayedClock.java',
+            'com/example/client/mixin/MixinTimeChangerClockInstance.java'})
         build=(ROOT/'unknown-nova/ports/spectre-candidate.gradle').read_text()
         self.assertIn("mixins.client.add('MixinSdlEvents')",build)
         self.assertNotIn('lwjgl-glfw',build)

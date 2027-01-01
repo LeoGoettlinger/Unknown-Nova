@@ -46,6 +46,8 @@ processResources {
         def mixinsFile = destinationDir.toPath().resolve('spectre.mixins.json').toFile()
         def mixins = new groovy.json.JsonSlurper().parse(mixinsFile)
         mixins.client.add('MixinSdlEvents')
+        //26.4.1 remains deferred; do not register an unreviewed clock port there.
+        if (minecraftTarget == '26.3') mixins.client.add('MixinTimeChangerClockInstance')
         mixinsFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(mixins))
         json.custom['unknownnova:unacceptedSourcePort'] = true
         json.custom['unknownnova:target'] = minecraftTarget
