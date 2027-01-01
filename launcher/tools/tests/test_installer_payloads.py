@@ -293,7 +293,7 @@ class InstallerPayloadTests(unittest.TestCase):
             self.assertEqual(TOOL.nsis_payload(Path('fixture-setup.exe'), expected, 'windows-x86_64'), expected)
 
     def test_dmg_is_readonly_private_and_detached_even_after_bad_metadata(self):
-        for bad in [False, True, 'invalid-plist']:
+        for bad in [False, True, 'invalid-plist', 'foreign-mount', 'duplicate-mount', 'canonical-alias']:
             calls = []
             def output(args, **kwargs):
                 calls.append(args)
@@ -301,18 +301,22 @@ class InstallerPayloadTests(unittest.TestCase):
                 if args[1] == 'info':
                     if bad == 'invalid-plist': return b'invalid'
                     mount = calls[0][calls[0].index('-mountpoint')+1]
+                    mounts = [str(mount)]
+                    if bad == 'foreign-mount': mounts = [str(mount.parent / 'foreign')]
+                    if bad == 'duplicate-mount': mounts *= 2
+                    if bad == 'canonical-alias': mounts = [str(mount / '..' / mount.name)]
                     return plistlib.dumps({'images': [{'image-path': str(Path('fixture.dmg').resolve()),
-                        'system-entities': [{'mount-point': str(mount)}]}]})
+                        'system-entities': [{'mount-point': value} for value in mounts]}]})
                 self.assertEqual(kwargs['input_bytes'], b'Y\n')
                 self.assertIn('-readonly', args); self.assertNotIn('-noverify', args)
                 mount = args[args.index('-mountpoint')+1]
                 app = mount / 'Unknown Nova Launcher.app/Contents'; (app / 'MacOS').mkdir(parents=True)
                 (app / 'MacOS/unknown-nova-launcher').write_bytes(binary('macos-aarch64'))
-                (app / 'Info.plist').write_bytes(plistlib.dumps({'CFBundleIdentifier': 'foreign' if bad else 'net.unknownnova.launcher', 'CFBundleExecutable': 'unknown-nova-launcher'}))
+                (app / 'Info.plist').write_bytes(plistlib.dumps({'CFBundleIdentifier': 'foreign' if bad is True else 'net.unknownnova.launcher', 'CFBundleExecutable': 'unknown-nova-launcher'}))
                 return b'Bundled GPL license text and license acceptance prompt.\n' + plistlib.dumps({'system-entities': [{'mount-point': str(mount)}]})
             with self.subTest(bad=bad), patch.object(TOOL, 'command_output', side_effect=output):
                 expected = self.digest(binary('macos-aarch64'), 'macos-aarch64')
-                if bad:
+                if bad and bad != 'canonical-alias':
                     with self.assertRaises((ValueError, plistlib.InvalidFileException)): TOOL.dmg_payload(Path('fixture.dmg'), expected, 'macos-aarch64')
                 else: self.assertEqual(TOOL.dmg_payload(Path('fixture.dmg'), expected, 'macos-aarch64'), expected)
                 self.assertEqual(calls[-1][0:2], ['hdiutil', 'detach'])

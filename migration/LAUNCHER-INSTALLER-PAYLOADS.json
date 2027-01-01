@@ -45,8 +45,72 @@
   "attempt7": {
     "source": "6f3f58bc066f26813596d2273e258eedb8aad023",
     "run": 53156002983,
-    "status": "in-progress at observation; UI PASS; Linux/Windows production builds running, macOS queued",
-    "acceptance": false
+    "status": "completed",
+    "acceptance": false,
+    "conclusion": "failure",
+    "jobs": [
+      {
+        "id": 164605630309,
+        "target": "ui",
+        "conclusion": "success"
+      },
+      {
+        "id": 164605776065,
+        "target": "windows-x86_64",
+        "conclusion": "success"
+      },
+      {
+        "id": 164605776106,
+        "target": "linux-x86_64",
+        "conclusion": "failure",
+        "error": "appimage payload inspection: Extractor output exceeded bound"
+      },
+      {
+        "id": 164605776067,
+        "target": "macos-aarch64",
+        "conclusion": "failure",
+        "error": "dmg payload inspection: Unexpected DMG mount inventory"
+      }
+    ],
+    "windows_payload_proof": {
+      "schema": 1,
+      "source_commit": "6f3f58bc066f26813596d2273e258eedb8aad023",
+      "version": "0.3.0-beta.1",
+      "target": "windows-x86_64",
+      "scope": "internal-unsigned-installer-payload-inspection-NOT-A-RELEASE",
+      "reference_binary": {
+        "size": 22160384,
+        "sha256": "410ab93d287007ca3e0c6ec6688fe1be2c1c8a70dc8dc57ab3b5506503f23b17"
+      },
+      "packages": [
+        {
+          "file": "unknown-nova-launcher-0.3.0-beta.1-windows-x86_64-setup.exe",
+          "build_package": "Unknown Nova Launcher_0.3.0-beta.1_x64-setup.exe",
+          "format": "nsis",
+          "size": 8562864,
+          "sha256": "268d6a3dfdb1030ef848c43848ba521d67b0bad57ab3e9d943fd7496c9116e9a",
+          "payload": {
+            "size": 22160384,
+            "sha256": "1770cea4c430aaeb76ec5c5f41a1e03b803b120214d98b7b1ec1078b6bb1a10f"
+          },
+          "exact_predicted_binary_match": true,
+          "expected_transformation": {
+            "type": "tauri-cli-2.13.0-first-bundle-marker",
+            "offset": 17791824,
+            "from": "__TAURI_BUNDLE_TYPE_VAR_UNK",
+            "to": "__TAURI_BUNDLE_TYPE_VAR_NSS",
+            "raw_binary": {
+              "size": 22160384,
+              "sha256": "410ab93d287007ca3e0c6ec6688fe1be2c1c8a70dc8dc57ab3b5506503f23b17"
+            }
+          }
+        }
+      ],
+      "payload_identity_verified": true,
+      "installer_execution_accepted": false,
+      "signing_accepted": false,
+      "publish_ready": false
+    }
   },
   "appimage_forward_model": {
     "upstream": "linuxdeploy/linuxdeploy",
@@ -65,7 +129,16 @@
     "status": "implemented; hosted acceptance pending"
   },
   "attempt8": {
+    "status": "in-progress at observation; macOS canonical-path follow-up now requested9. Supersede cancellation was denied by Actions permission; do not claim cancelled.",
+    "installer_execution_accepted": false,
+    "signing_accepted": false,
+    "publish_ready": false,
+    "source": "dcbf136a1df3b63b088361d2f8dd8fca3a8c59d8",
+    "run": 53156958277
+  },
+  "attempt9": {
     "status": "requested-not-yet-observed",
+    "reason": "Mac hdiutil reports canonical mount paths; compare exact single canonical directory identity instead of /var vs /private/var spelling, still reject foreign/multiple mounts; retain bounded actual mount diagnostics if rejection persists. Full3OS + fresh-runner remote rehash required.",
     "installer_execution_accepted": false,
     "signing_accepted": false,
     "publish_ready": false

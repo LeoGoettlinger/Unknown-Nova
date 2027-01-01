@@ -26,8 +26,8 @@
     "Full module/generation parity and owner-provisioned trusted platform signing/Smart App Control acceptance"
   ],
   "existing_beta_unchanged": true,
-  "candidate_attempt": 8,
-  "candidate_attempt_reason": "Extend strict predicted-payload contract for pinned linuxdeploy07333c6 AppImage RPATH: same explicit PATCHELF during packaging and forward prediction, NO_STRIP=1 avoids redundant second stripping of already stripped Rust release; no installer payload normalization. Fresh consumer job downloads/re-hashes exact3platform/4container inventory against source/version/checksums/payload reports. Attempt7still running at request; no production success claimed. No signing/publication/installer execution/OS bypass.",
+  "candidate_attempt": 9,
+  "candidate_attempt_reason": "Attempt7Windows NSIS exact predicted payload PASS, Linux AppImage exceeds raw-sized bound (RPATH transformation addressed8), macOS rejects mount inventory. Require single canonical mount identity (/var vs /private/var aliases), not path spelling; reject other/multiple mounts with bounded diagnostics. Attempt8already running and could not be cancelled (Actions permission); no result fabricated. Keep same-tool AppImage prediction and all3platform independent download rehash gates. No signing/publication/installer execution/OS bypass.",
   "historical_integration_blockers_resolved": {
     "evidence": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT14.json",
     "scope": "Fresh schema2managed distributions and native26.2/26.3world/restart now pass; historical mod-only published beta assets are unchanged, not retrofitted into a distribution. Retired verifier was explicitly ported, not restored.",

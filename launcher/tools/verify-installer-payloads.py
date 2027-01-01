@@ -313,8 +313,12 @@ def dmg_payload(package, expected, target):
             if len(images) != 1:
                 raise ValueError('Cannot identify exact mounted DMG image')
             mounts = [e.get('mount-point') for e in images[0].get('system-entities', []) if 'mount-point' in e]
-            if mounts != [str(mount)]:
-                raise ValueError('Unexpected DMG mount inventory')
+            # macOS reports /private/var/... for the /var/... tempfile alias.
+            # Compare canonical identity, not spelling, still exactly one mount
+            # and never accept a different directory or additional volume.
+            if (len(mounts) != 1 or not isinstance(mounts[0], str)
+                    or Path(mounts[0]).resolve() != mount.resolve()):
+                raise ValueError('Unexpected DMG mount inventory: ' + json.dumps({'expected': str(mount.resolve()), 'reported': mounts})[:2000])
             apps = list(mount.glob('*.app'))
             if len(apps) != 1 or apps[0].name != 'Unknown Nova Launcher.app' or apps[0].is_symlink():
                 raise ValueError('Ambiguous or foreign app in DMG')
