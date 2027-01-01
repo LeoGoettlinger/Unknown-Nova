@@ -12,19 +12,31 @@ FILES=['net/spectre/client/util/seedscan/SeedWorldgen.java','net/spectre/client/
 class TerrainPipeline263(unittest.TestCase):
     def generated(self,index):
         n=FILES[index];return PORT.transform_for_file((BASE/n).read_text(),'26.3',n,CONFIG)
-    def test_configured_registries_now_hold_direct_carvers_and_features(self):
+    def test_complete_vanilla_registry_graph_replaces_incomplete_manual_bootstrap(self):
         text=self.generated(0)
-        self.assertIn('.add(Registries.CARVER, Carvers::bootstrap)',text)
-        self.assertIn('.add(Registries.FEATURE, FeatureUtils::bootstrap)',text)
-        self.assertNotIn('Registries.CONFIGURED_',text)
-        for token in ['Registries.PROCESSOR_LIST','Registries.PLACED_FEATURE','Registries.BIOME',
-                      'Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST','Registries.DENSITY_FUNCTION','Registries.NOISE_SETTINGS']:
+        self.assertIn('Provider lookup = net.minecraft.data.registries.VanillaRegistries.createLookup();',text)
+        self.assertNotIn('new RegistrySetBuilder()',text)
+        self.assertNotIn('.add(Registries.',text)
+        for token in ['lookup.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD)',
+                      'lookup.lookupOrThrow(Registries.NOISE)',
+                      'lookup.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)',
+                      'lookup.lookupOrThrow(Registries.PLACED_FEATURE).listElements()',
+                      'lookup.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS)',
+                      'RandomState.create(lookup.lookupOrThrow(Registries.NOISE), seed, this.settings)']:
             self.assertIn(token,text)
-    def test_material_rule_and_condition_registries_are_bootstrapped_not_synthetic(self):
+        for bad in ['catch (', '.bindTags(', '.resetTags(', 'RegistryAccess.EMPTY']:
+            self.assertNotIn(bad,text)
+    def test_predictor_bootstrap_remains_seed_local_not_live_world_data(self):
         text=self.generated(0)
-        self.assertIn('.add(Registries.MATERIAL_CONDITION, net.minecraft.data.worldgen.material.VanillaMaterialConditions::bootstrap)',text)
-        self.assertIn('.add(Registries.MATERIAL_RULE, net.minecraft.data.worldgen.material.VanillaMaterialRules::bootstrap)',text)
-        self.assertIn('RandomState.create(lookup.lookupOrThrow(Registries.NOISE), seed, this.settings)',text)
+        start=text.index('private SeedWorldgen(long seed)');end=text.index('public static SeedWorldgen create(',start)
+        constructor=text[start:end]
+        for retained in ['this.seed = seed;', 'new NoiseBasedChunkGenerator(this.biomeSource, settingsHolder)',
+                         'OreSpec.derive(steps, biomes, this.generator', 'new WorldOptions(seed, false, false)']:
+            self.assertIn(retained,constructor)
+        for forbidden in ['Minecraft.getInstance()', 'client.level', 'getServer()', '.registryAccess()',
+                          'new MappedRegistry', 'registerForHolder', 'bindTag']:
+            self.assertNotIn(forbidden,constructor)
+
     def test_whole_vanilla_pipeline_finishes_before_terrain_status(self):
         text=self.generated(0)
         start=text.index('public ProtoChunk generateTerrain(');end=text.index('public TerrainChunk terrain(',start)
