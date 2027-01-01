@@ -26,7 +26,7 @@ allprojects {
                 doLast {
                     def target = project.findProperty('minecraftTarget') ?: '26.2'
                     def javap = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
-                    def classes = ['net.minecraft.client.renderer.CloudRenderer', 'net.minecraft.client.ClientClockManager'] as Set
+                    def classes = ['net.minecraft.client.renderer.CloudRenderer', 'net.minecraft.client.ClientClockManager', 'net.minecraft.client.gui.Hud', 'net.minecraft.client.gui.GuiGraphicsExtractor'] as Set
                     project.configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
                         new java.util.zip.ZipFile(jar).withCloseable { zip ->
                             zip.entries().each { entry ->
@@ -44,6 +44,9 @@ allprojects {
                         def output = project.providers.exec {
                             commandLine javap, '-p', '-s', '-classpath', project.configurations.compileClasspath.asPath, name
                         }.standardOutput.asText.get()
+                        if (name in ['net.minecraft.client.gui.Hud', 'net.minecraft.client.gui.GuiGraphicsExtractor']) {
+                            output = output.readLines().findAll { it =~ /(?i)extract.*Hotbar|extractSlot|blitSprite|innerBlit/ }.join('\n')
+                        }
                         report.append('\nCLASS ').append(name).append('\n').append(output)
                     }
                     def code = project.providers.exec {

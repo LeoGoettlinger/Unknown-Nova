@@ -290,3 +290,15 @@ class Interaction263Contracts(unittest.TestCase):
             self.assertNotIn(forbidden,text+child)
         gradle=(ROOT/'unknown-nova/ports/spectre-candidate.gradle').read_text()
         self.assertIn("if (minecraftTarget == '26.3') mixins.client.add('MixinTimeChangerClockInstance')",gradle)
+
+    def test_no_inventory_leak_selection_keeps_private_stream_overlay_gate(self):
+        text=self.generated('com/example/client/mixin/MixinNoInvLeakGui.java')
+        self.assertIn('Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V',text)
+        for needle in ['@WrapWithCondition(', 'method = "extractItemHotbar"',
+                       'NoInvLeakModule.hidesSelectedSlot() && SPECTRE$SELECTION.equals(sprite)',
+                       'if (NoInvLeakModule.overlaying())', 'StreamOverlay.selection(x, y)',
+                       'NoInvLeakModule.hotbar(stack, x, y, seed)', 'NoInvLeakModule.hidesItemName()',
+                       'StreamOverlay.itemName(this.lastToolHighlight, alpha, y)', 'ci.cancel()']:
+            self.assertIn(needle,text)
+        self.assertNotIn('Lcom/mojang/blaze3d/pipeline/RenderPipeline;',text)
+        self.assertNotIn('require = 0',text)

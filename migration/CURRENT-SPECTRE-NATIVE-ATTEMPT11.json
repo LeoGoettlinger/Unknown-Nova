@@ -97,8 +97,8 @@
     "annotation_sha256": "857eb3f5174d4e17606edc4480be4486f4ca24e6ba2e10dedd44ab97b58e41a3"
   },
   "checks": {
-    "migration": 148,
-    "launcher_tools": 203,
+    "migration": 149,
+    "launcher_tools": 205,
     "policy": 29,
     "generated_java": 685,
     "excluded_modules": 0
@@ -123,5 +123,33 @@
     "package_boundary": "Rejected new required clock child mixin absent from static verifier allowlist. Exact allowlist/required classes and adversarial tests corrected, not disabled.",
     "baseline_dependency_failure": "53144608740/job164569991797: Maven429 for kotlin-metadata-jvm2.3.20. Not source acceptance.",
     "native_world_restart": "Not reached by run53144601821 because26.3package boundary rejected;26.2distributionPASS."
+  },
+  "next_native_result": {
+    "source": "dda6c3fcc6c77353e9f270ad112e80a004f44645",
+    "run": 53145151137,
+    "jobs": [
+      {
+        "id": 164571577706,
+        "name": "distribution (26.2)",
+        "conclusion": "success"
+      },
+      {
+        "id": 164571577943,
+        "name": "distribution (26.3)",
+        "conclusion": "success"
+      },
+      {
+        "id": 164572568046,
+        "name": "native-world (26.3)",
+        "conclusion": "failure"
+      },
+      {
+        "id": 164572568048,
+        "name": "native-world (26.2)",
+        "conclusion": "success"
+      }
+    ],
+    "finding": "26.3 progressed past batch Inject fixes; NoInvLeak WrapWithCondition still references old Blaze3d pipeline namespace in INVOKE descriptor. Exact file-scoped correction prepared; no privacy gate or require weakened.",
+    "companion_extension": "New26.3 isolated real client clock-instance checks for enabled override/disabled passthrough/other-clock isolation/identity/raw ticks/partial tick/rate, module restored in finally; no live server clock acceptance claim."
   }
 }

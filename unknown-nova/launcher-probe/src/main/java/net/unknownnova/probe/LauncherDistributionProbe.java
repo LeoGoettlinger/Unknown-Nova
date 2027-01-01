@@ -17,6 +17,10 @@ import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.clock.WorldClocks;
+import net.spectre.client.module.impl.render.TimeChangerModule;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.spectre.client.SpectreClientMod;
@@ -79,6 +83,57 @@ public final class LauncherDistributionProbe implements FabricClientGameTest {
                     "sample_live_ore_tags_unchanged", true, "full_vanilla_generation_parity", false);
         });
     }
+    private Map<String, Object> displayClock(ClientGameTestContext context, String target) {
+        if (!target.equals("26.3")) return Map.of("applicable", false);
+        // Exact26.3 API exercised through reflection so the SAME test companion source
+        // still compiles for26.2. Only private fields of NEW disposable instances are seeded;
+        // never write to the live client's or integrated server's synchronized clock.
+        return context.computeOnClient(client -> {
+            var module = (TimeChangerModule) ModuleRegistry.resolve("time-changer");
+            require(module != null, "Time Changer not registered");
+            boolean previouslyEnabled = module.isEnabled();
+            try {
+                module.setEnabled(false);
+                var managerClass = Class.forName("net.minecraft.client.ClientClockManager");
+                var instanceClass = Class.forName("net.minecraft.client.ClientClockManager$ClientClockInstance");
+                var manager = managerClass.getConstructor().newInstance();
+                var holder = client.level.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK).getOrThrow(WorldClocks.OVERWORLD);
+                var getInstance = managerClass.getMethod("getInstance", Holder.class);
+                var overworld = getInstance.invoke(manager, holder);
+                var other = getInstance.invoke(manager, Holder.direct(holder.value()));
+                require(overworld != other, "Distinct clock holders unexpectedly share an instance");
+                var ticks = instanceClass.getDeclaredField("totalTicks");
+                var partial = instanceClass.getDeclaredField("partialTick");
+                var rate = instanceClass.getDeclaredField("rate");
+                ticks.setAccessible(true); partial.setAccessible(true); rate.setAccessible(true);
+                long originalTicks = module.forcedDayTime() + 12345;
+                ticks.setLong(overworld, originalTicks); ticks.setLong(other, originalTicks + 6789);
+                partial.setFloat(overworld, 0.25F); rate.setFloat(overworld, 0.5F);
+                var totalTicks = instanceClass.getMethod("totalTicks");
+                require(((Long)totalTicks.invoke(overworld)) == originalTicks, "Disabled display changes raw ticks");
+                module.setEnabled(true);
+                require(TimeChangerModule.active == module, "Time Changer failed activation");
+                require(((Long)totalTicks.invoke(overworld)) == module.forcedDayTime(), "Overworld display override absent");
+                require(((Long)totalTicks.invoke(other)) == originalTicks + 6789, "Display override leaked to another clock");
+                require(getInstance.invoke(manager, holder) == overworld, "Display adapter replaced clock identity");
+                require(ticks.getLong(overworld) == originalTicks, "Display adapter mutated synchronized ticks");
+                require(((Float)instanceClass.getMethod("partialTick").invoke(overworld)) == 0.25F
+                        && ((Float)instanceClass.getMethod("rate").invoke(overworld)) == 0.5F,
+                        "Display adapter changed partial ticks or rate");
+                module.setEnabled(false);
+                require(TimeChangerModule.active == null && ((Long)totalTicks.invoke(overworld)) == originalTicks,
+                        "Disabling Time Changer did not restore raw clock reads");
+                return Map.<String, Object>of("applicable", true, "isolated_client_instances", true,
+                        "overworld_only", true, "enabled_override", true, "disabled_passthrough", true,
+                        "identity_preserved", true, "synchronized_fields_unchanged", true,
+                        "partial_tick_and_rate_unchanged", true, "live_server_clock_tested", false);
+            } catch (ReflectiveOperationException error) {
+                throw new AssertionError("Exact26.3 display clock probe failed", error);
+            } finally {
+                module.setEnabled(previouslyEnabled);
+            }
+        });
+    }
     @Override public void runTest(ClientGameTestContext context) {
         try {
             var loader = FabricLoader.getInstance();
@@ -114,7 +169,7 @@ public final class LauncherDistributionProbe implements FabricClientGameTest {
                 require(ModuleRegistry.resolve("sound-detector") != null, "Current Donut integration missing");
             });
             gui(context, "nova-spectre-title-gui");
-            Map<String, Object> terrainEvidence;
+            Map<String, Object> terrainEvidence, clockEvidence;
             try (var world = context.worldBuilder().create()) {
                 context.waitFor(client -> client.level != null && client.player != null && client.gui.screen() == null);
                 context.waitTicks(10);
@@ -122,6 +177,7 @@ public final class LauncherDistributionProbe implements FabricClientGameTest {
                 context.waitFor(client -> !client.player.isCreative() && !client.player.isSpectator() && client.player.isAlive());
                 context.takeScreenshot("nova-spectre-world-hud");
                 gui(context, "nova-spectre-world-gui");
+                clockEvidence = displayClock(context, target);
                 terrainEvidence = terrain(context);
             }
             var evidence = new LinkedHashMap<String, Object>();
@@ -129,6 +185,7 @@ public final class LauncherDistributionProbe implements FabricClientGameTest {
             evidence.put("client_sha256", hash); evidence.put("client_path", expected.toString());
             evidence.put("manifest_sha256", property("manifest")); evidence.put("java_major", Runtime.version().feature());
             evidence.put("java_home", java.toString()); evidence.put("world_pass", true);
+            evidence.put("display_clock", clockEvidence);
             evidence.put("spectre_gui_rendered", true); evidence.put("checks", checks); evidence.put("terrain", terrainEvidence);
             evidence.put("scope", "Unmodified Spectre via real native launcher IPC, managed JVM and disposable integrated world; simulated GUI/software rendering, not physical input, full ore parity, Microsoft/proxy/browser/signature acceptance");
             Files.writeString(loader.getGameDir().resolve(phase + ".json"), new Gson().toJson(evidence), StandardOpenOption.CREATE_NEW);

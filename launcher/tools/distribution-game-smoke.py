@@ -87,6 +87,10 @@ def validate(root,data,target,phase):
     if proof.get('spectre_gui_rendered') is not True or not isinstance(proof.get('checks'),int) or proof['checks'] <= 1000:raise ValueError('Missing actual Spectre GUI/terrain checks')
     terrain=proof.get('terrain',{})
     if not all(terrain.get(k) is True for k in ['real_registry_bootstrap','repeated_chunk_deterministic','sample_live_ore_tags_unchanged']) or terrain.get('non_air_blocks',0)<=1000 or terrain.get('ore_specifications',0)<=0:raise ValueError('Missing actual registry/terrain evidence')
+    if target == '26.3':
+        clock=proof.get('display_clock',{})
+        if not isinstance(clock,dict) or not all(clock.get(k) is True for k in ['applicable','isolated_client_instances','overworld_only','enabled_override','disabled_passthrough','identity_preserved','synchronized_fields_unchanged','partial_tick_and_rate_unchanged']):raise ValueError('Missing actual26.3 display-clock behavior checks')
+        if clock.get('live_server_clock_tested') is not False:raise ValueError('Isolated clock check must not claim live server clock acceptance')
     actual_client=(root/'releases'/played['manifest_sha256']/'unknown-nova.jar').resolve(strict=True)
     if Path(proof['client_path']).resolve(strict=True)!=actual_client or digest(actual_client)!=client['sha256']:raise ValueError('Wrong executed production JAR')
     # Require the actual managed, checksum-addressed Java installation, not the CI JDK.

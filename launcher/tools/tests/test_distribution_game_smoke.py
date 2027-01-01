@@ -36,6 +36,9 @@ class DistributionGameChecks(unittest.TestCase):
             for f in desc['manifest']['files']:(release/f['name']).write_bytes((root/'bundle'/f['name']).read_bytes())
         home=root/'minecraft-cache/runtimes/temurin_25_linux_x64'/('a'*64)/'jdk';(home/'bin').mkdir(parents=True,exist_ok=True);(home/'bin/java').write_bytes(b'fixture')
         proof={'world_pass':True,'spectre_gui_rendered':True,'checks':98320,'terrain':{'real_registry_bootstrap':True,'repeated_chunk_deterministic':True,'sample_live_ore_tags_unchanged':True,'non_air_blocks':30000,'ore_specifications':25},'phase':phase,'minecraft':target,'fabric_loader':probe.TARGETS[target],'client_sha256':probe.digest(root/'bundle/unknown-nova.jar'),'client_path':str(root/'releases'/played['manifest_sha256']/'unknown-nova.jar'),'manifest_sha256':played['manifest_sha256'],'java_major':25,'java_home':str(home)}
+        if target=='26.3':
+            proof['display_clock']={k:True for k in ['applicable','isolated_client_instances','overworld_only','enabled_override','disabled_passthrough','identity_preserved','synchronized_fields_unchanged','partial_tick_and_rate_unchanged']}
+            proof['display_clock']['live_server_clock_tested']=False
         game=root/'instances/default';probe.write_json(game/f'{phase}.json',proof)
         status={'installed':pointer,'account':{'name':'Nova_World','microsoft':False},'minecraft':target,'fabric_loader':probe.TARGETS[target],'data_path':str(root)}
         initial={'installed':None if first else played,'account':None if first else status['account']}
@@ -155,3 +158,23 @@ class DistributionGameChecks(unittest.TestCase):
             self.assertLess(len(detail),12200)
             report.unlink();self.assertEqual(probe.packet_report_diagnostics(game),'')
             self.assertEqual(probe.packet_report_diagnostics(base/'missing'),'')
+
+    def test_26_3_clock_evidence_is_required_and_cannot_claim_server_acceptance(self):
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d).resolve();bundle,jar=self.inputs(base,'26.3');data=base/'data'
+            root=probe.prepare(bundle,jar,data,'26.3');_,proof=self.evidence(root,'26.3','distribution-create')
+            good=proof['display_clock']
+            bad_values=[None,{},[],dict(good,live_server_clock_tested=True)]
+            bad_values += [dict(good,**{key:False}) for key in good if key!='live_server_clock_tested']
+            for bad in bad_values:
+                probe.write_json(root/'instances/default/distribution-create.json',dict(proof,display_clock=bad))
+                with self.subTest(bad=bad),self.assertRaisesRegex(ValueError,'clock'):probe.validate(root,data,'26.3','distribution-create')
+
+    def test_clock_companion_tests_only_disposable_instances_and_restores_module(self):
+        text=(Path(__file__).resolve().parents[3]/'unknown-nova/launcher-probe/src/main/java/net/unknownnova/probe/LauncherDistributionProbe.java').read_text()
+        for needle in ['managerClass.getConstructor().newInstance()', 'Holder.direct(holder.value())',
+                       'getInstance.invoke(manager, holder) == overworld', 'ticks.getLong(overworld) == originalTicks',
+                       'module.setEnabled(previouslyEnabled)', '"live_server_clock_tested", false',
+                       'clockEvidence = displayClock(context, target)', 'evidence.put("display_clock", clockEvidence)']:
+            self.assertIn(needle,text)
+        self.assertIn('finally {\n                module.setEnabled(previouslyEnabled);',text)
