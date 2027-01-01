@@ -32,6 +32,8 @@
     "failed": "Der Launcher konnte sich nicht updaten und versucht es beim nächsten Start erneut.\n\n{error}"
   },
   "main": {
+    "noClient": "Kein Client verfügbar",
+    "noClientDescription": "Für das gewählte Minecraft-Ziel ist kein verifizierter Client verfügbar. Zum Offline-Spielen muss bereits ein Client für dieses Ziel installiert sein. Installiere vor dem Offline-Start eine veröffentlichte Distribution.",
     "welcome": "Willkommen zurück, {name}.",
     "lowMemory": "Du startest den Client mit weniger als {memory} MB RAM. Das kann zu Leistungsproblemen führen. Trotzdem fortfahren?",
     "startFailed": "Der Client konnte nicht gestartet werden: {error}"

@@ -185,13 +185,13 @@
       "path": "launcher/ui/src/lib/main/Instances.svelte",
       "archive_path": "LiquidLauncher-main/ui/src/lib/main/Instances.svelte",
       "upstream_sha256": "1054f071345899350f21dbaf6d5978391123f71cf2e27cc4c96d159a1302cb96",
-      "adapted_sha256": "2e53cd74de76ecb1c801be9fe4bc617d01c6257a8437f213ed2b80c320bb947b"
+      "adapted_sha256": "3b528870144b3aadfc733689f5299ba2aad6a137582f4ee2544c8cba09465f12"
     },
     {
       "path": "launcher/ui/src/lib/main/LaunchArea.svelte",
       "archive_path": "LiquidLauncher-main/ui/src/lib/main/LaunchArea.svelte",
       "upstream_sha256": "7442fc0309eb6b7cab10ac3b8407c82d844ab28e630b19978a40626dfdfe74a2",
-      "adapted_sha256": "3029124e2a47cc6c84cb9efd9e09a59652bc4a0d3d93562be720e5e2a0d4d7df"
+      "adapted_sha256": "d202601b698e617f03fc5b5b9958ef80e95e47c5a47fdab9dd0414709c00ca10"
     },
     {
       "path": "launcher/ui/src/lib/main/LoadingScreen.svelte",
@@ -209,7 +209,7 @@
       "path": "launcher/ui/src/lib/main/MainScreen.svelte",
       "archive_path": "LiquidLauncher-main/ui/src/lib/main/MainScreen.svelte",
       "upstream_sha256": "03f677b1a5b92ab207942fbf42000be443072cec338fca53543a397743853ab5",
-      "adapted_sha256": "55de20589993c113164844e2911d960e3fde0296d4e26f22f1ab512bec05e14f"
+      "adapted_sha256": "4f2ad0ddea1f951e4cdfb43258f8a06bfc831e10bdfbf5afb8f07a9f78380e82"
     },
     {
       "path": "launcher/ui/src/lib/main/NonSecureConnectionScreen.svelte",
@@ -461,7 +461,7 @@
       "path": "launcher/ui/src/locales/de.json",
       "archive_path": "LiquidLauncher-main/ui/src/locales/de.json",
       "upstream_sha256": "a0960018f6c405f32084803db9bd297e383bd88bf446aff57a2480c639ad28b5",
-      "adapted_sha256": "fdfde39af54d7e511bb2b805edb87fc65c5d57dfeb41e33d109e4bb77962fb5d"
+      "adapted_sha256": "bb2f8d7e077d6980ad4f730497ea6b6740e6e4e2ebf5dd27be56aba6d448460f"
     },
     {
       "path": "launcher/ui/src/locales/en-x-pirate.json",
@@ -473,7 +473,7 @@
       "path": "launcher/ui/src/locales/en.json",
       "archive_path": "LiquidLauncher-main/ui/src/locales/en.json",
       "upstream_sha256": "c1329fc9de203eb1a702e08d552c39058a333ff668a69238ea1bf8e59857fdbb",
-      "adapted_sha256": "fcfe73af8c47770754a14a9baca6326a586ab073cfad8b284522358f8489ff7f"
+      "adapted_sha256": "a33cf4c1e9c1d1d0ab0e21d9e7ab175a3856babcacab77481d3f1149d2de1bb1"
     },
     {
       "path": "launcher/ui/src/locales/ja.json",
@@ -558,5 +558,38 @@
   },
   "historical_original_nova_logo_sha256": "40afe107d92cce0e85ee11f872ffc963cfd015c46e707a1f7adbd3ea41de97bc",
   "selected_nova_logo_sha256": "68b300f899f7c92a67714672b141231a3000a7e65db206af074f0a0193fa8ace",
-  "selected_logo_manifest": "branding/ASSETS.json"
+  "selected_logo_manifest": "branding/ASSETS.json",
+  "runtime_corrections": [
+    {
+      "scope": "Offline/no-distribution empty state; explicit pending/empty/ready rendering, disabled launch, retry, stale-result/error handling and English/German explanation. Original donor composition retained.",
+      "evidence": "launcher/EMPTY-STATE.md",
+      "changed_adaptations": [
+        {
+          "path": "launcher/ui/src/lib/main/Instances.svelte",
+          "previous_adapted_sha256": "2e53cd74de76ecb1c801be9fe4bc617d01c6257a8437f213ed2b80c320bb947b",
+          "adapted_sha256": "3b528870144b3aadfc733689f5299ba2aad6a137582f4ee2544c8cba09465f12"
+        },
+        {
+          "path": "launcher/ui/src/lib/main/LaunchArea.svelte",
+          "previous_adapted_sha256": "3029124e2a47cc6c84cb9efd9e09a59652bc4a0d3d93562be720e5e2a0d4d7df",
+          "adapted_sha256": "d202601b698e617f03fc5b5b9958ef80e95e47c5a47fdab9dd0414709c00ca10"
+        },
+        {
+          "path": "launcher/ui/src/lib/main/MainScreen.svelte",
+          "previous_adapted_sha256": "55de20589993c113164844e2911d960e3fde0296d4e26f22f1ab512bec05e14f",
+          "adapted_sha256": "4f2ad0ddea1f951e4cdfb43258f8a06bfc831e10bdfbf5afb8f07a9f78380e82"
+        },
+        {
+          "path": "launcher/ui/src/locales/de.json",
+          "previous_adapted_sha256": "fdfde39af54d7e511bb2b805edb87fc65c5d57dfeb41e33d109e4bb77962fb5d",
+          "adapted_sha256": "bb2f8d7e077d6980ad4f730497ea6b6740e6e4e2ebf5dd27be56aba6d448460f"
+        },
+        {
+          "path": "launcher/ui/src/locales/en.json",
+          "previous_adapted_sha256": "fcfe73af8c47770754a14a9baca6326a586ab073cfad8b284522358f8489ff7f",
+          "adapted_sha256": "a33cf4c1e9c1d1d0ab0e21d9e7ab175a3856babcacab77481d3f1149d2de1bb1"
+        }
+      ]
+    }
+  ]
 }

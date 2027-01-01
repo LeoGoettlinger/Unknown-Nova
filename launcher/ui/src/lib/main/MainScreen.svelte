@@ -75,41 +75,49 @@
     }
 
     let buildRequest = 0;
+    let buildLoading = true;
 
     async function updateData() {
         const current = ++buildRequest;
-        let build;
+        buildLoading = true;
+        // An older custom-mod request must not repopulate a different/absent build.
+        ++modsRequest;
         try {
-            build = await invoke("request_build", { client, options });
+            const build = await invoke("request_build", { client, options });
+            if (current !== buildRequest) return;
+
+            if (!build) {
+                // An absent offline installation is a completed check, not loading.
+                const changed = options.version.buildId !== -1;
+                options.version.buildId = -1;
+                versionState.currentBuild = null;
+                versionState.recommendedMods = [];
+                versionState.customMods = [];
+                if (changed) await options.store();
+                return;
+            }
+
+            const changelog = await invoke("fetch_changelog", {
+                client,
+                buildId: build.buildId
+            });
+            if (current !== buildRequest) return;
+
+            versionState.currentBuild = {
+                ...build,
+                changelog: changelog.changelog
+            };
+            await updateMods();
         } catch (e) {
-            console.error("Failed to request the build:", e);
+            if (current !== buildRequest) return;
+            console.error("Failed to load the build:", e);
             error = {
                 message: $_("errors.api"),
                 error: e
             };
-            return;
+        } finally {
+            if (current === buildRequest) buildLoading = false;
         }
-        if (current !== buildRequest) return;
-
-        // The chosen build is gone.
-        if (!build) {
-            options.version.buildId = -1;
-            await options.store();
-            versionState.currentBuild = null;
-            return;
-        }
-
-        const changelog = await invoke("fetch_changelog", {
-            client,
-            buildId: build.buildId
-        });
-        if (current !== buildRequest) return;
-
-        versionState.currentBuild = {
-            ...build,
-            changelog: changelog.changelog
-        };
-        await updateMods();
     }
 
     // The Client tab asks Modrinth about the custom mods once they are read from disk.
@@ -159,7 +167,7 @@
     }
 
     async function runClientWithWarning() {
-        if (!versionState.currentBuild) return;
+        if (buildLoading || !versionState.currentBuild || starting) return;
         const isWarning = options.version.buildId !== -1;
 
         if (isWarning) {
@@ -173,12 +181,11 @@
     const WARNING_MEMORY = 4096;
 
     async function runClient() {
+        if (buildLoading || !versionState.currentBuild || starting) return;
         if (options.launcher.firstRun) {
             firstRunWarningShown = true;
             return;
         }
-
-        if (starting) return;
 
         try {
             launching = true;
@@ -391,19 +398,21 @@
 
     <ContentWrapper>
         <LaunchArea
+                loading={buildLoading}
+                unavailable={!buildLoading && !versionState.currentBuild}
                 versionInfo={{
                     bannerUrl: "nova.png",
-                    title: versionState.currentBuild ?
-                        `Unknown Nova v${versionState.currentBuild.lbVersion}` :
-                        $_("common.loading"),
-                    date: versionState.currentBuild ?
-                        (versionState.currentBuild.date ? $date(new Date(versionState.currentBuild.date), { year: "numeric", month: "numeric", day: "numeric" }) : "") :
-                        $_("common.loading"),
-                    description: versionState.currentBuild?.changelog || $_("common.loading")
+                    title: buildLoading ? $_("common.loading") : versionState.currentBuild ?
+                        `Unknown Nova v${versionState.currentBuild.lbVersion}` : $_("main.noClient"),
+                    date: !buildLoading && versionState.currentBuild?.date ?
+                        $date(new Date(versionState.currentBuild.date), { year: "numeric", month: "numeric", day: "numeric" }) : "",
+                    description: buildLoading ? $_("common.loading") : versionState.currentBuild ?
+                        versionState.currentBuild.changelog : $_("main.noClientDescription")
                 }}
-                mcVersion={versionState.currentBuild?.mcVersion || $_("common.loading")}
-                lbVersion={versionState.currentBuild?.lbVersion || $_("common.loading")}
-                canLaunch={!!versionState.currentBuild && !starting}
+                mcVersion={versionState.currentBuild?.mcVersion}
+                lbVersion={versionState.currentBuild?.lbVersion}
+                canLaunch={!buildLoading && !!versionState.currentBuild && !starting}
+                on:refresh={updateData}
                 {instances}
                 bind:instance
                 on:showVersionSelect={() => showSettings("Client")}

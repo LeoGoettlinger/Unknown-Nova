@@ -7,6 +7,7 @@
     export let instance = null;
     export let lbVersion;
     export let mcVersion;
+    export let versionAvailable = true;
 
     const dispatch = createEventDispatcher();
     const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 150;
@@ -40,7 +41,7 @@
                     <span class="title">{$_("launch.newInstance")}</span>
                 {/if}
             </label>
-            {#if isChosen && !choice}
+            {#if isChosen && !choice && versionAvailable}
                 <button class="versions" type="button" on:click={() => dispatch("showVersionSelect")} transition:slide={{duration}}>
                     <img src="img/icon/icon-version-lb.png" alt="Unknown Nova">
                     <span>{lbVersion}</span>
@@ -48,7 +49,7 @@
                     <span>{mcVersion}</span>
                     <img class="chevron" src="img/icon/icon-next.svg" alt="">
                 </button>
-            {:else if isChosen}
+            {:else if isChosen && choice}
                 <div class="versions" transition:slide={{duration}}>
                     <img src="img/icon/icon-version-lb.png" alt="Unknown Nova">
                     <span>{choice.lbVersion}</span>

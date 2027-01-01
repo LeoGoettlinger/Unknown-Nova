@@ -10,6 +10,8 @@
     export let instances = [];
     export let instance = null;
     export let canLaunch = true;
+    export let loading = false;
+    export let unavailable = false;
 
     const dispatch = createEventDispatcher();
 
@@ -23,21 +25,27 @@
     }
 </script>
 
-<div class="launch-area">
+<div class="launch-area" aria-busy={loading}>
     <div class="version-info">
         <div class="banner" style="background-image: linear-gradient(to bottom, transparent, #a478f2c5), url({versionInfo.bannerUrl});">
             <div class="title">{versionInfo.title}</div>
-            <div class="date">{versionInfo.date}</div>
+            {#if versionInfo.date}<div class="date">{versionInfo.date}</div>{/if}
         </div>
     </div>
 
-    <pre class="description">
+    <pre class="description" role="status" aria-live="polite" aria-atomic="true">
         {versionInfo.description}
     </pre>
 
     <div class="instances">
-        <Instances {instances} {lbVersion} {mcVersion} bind:instance on:showVersionSelect />
+        <Instances {instances} {lbVersion} {mcVersion} versionAvailable={!loading && !unavailable} bind:instance on:showVersionSelect />
     </div>
+
+    {#if unavailable}
+        <div class="empty-actions">
+            <ButtonLaunchArea text={$_("common.tryAgain")} active={false} on:click={() => dispatch("refresh")} />
+        </div>
+    {/if}
 
     {#if instance}
         <div class="running-button-wrapper">
