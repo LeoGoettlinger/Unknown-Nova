@@ -67,11 +67,14 @@ def type_descriptor(value, imports, package):
     value = value.replace('[]','').strip()
     if value in PRIMITIVES: base = PRIMITIVES[value]
     else:
-        name = imports.get(value, value)
+        first, dot, rest = value.partition('.')
+        name = imports.get(first, first)+(dot+rest if dot else '')
         if '.' not in name:
             if name in ['String','Object','Integer','Boolean','Float','Double','Long']: name = 'java.lang.'+name
             else: name = package+'.'+name
-        base = 'L'+name.replace('.','/')+';'
+        parts = name.split('.')
+        split = next((i for i,p in enumerate(parts) if p and p[0].isupper()),len(parts)-1)
+        base = 'L'+'/'.join(parts[:split]+['$'.join(parts[split:])])+';'
     return '['*dimensions+base
 
 
@@ -98,9 +101,12 @@ def source_callbacks(text):
         if not methods: skipped.append(name+': unsupported selector'); continue
         selectors = re.findall(r'"([^"]+)"', methods[1])
         before = re.split(r'\bCallbackInfo(?:Returnable)?\b', params, maxsplit=1)
-        if len(before) != 2 or '@' in before[0] or '<' in before[0]:
+        if len(before) != 2 or '@' in before[0]:
             skipped.append(name+': unsupported callback parameters'); continue
-        parts = [p.strip() for p in before[0].strip().rstrip(',').split(',') if p.strip()]
+        captured = re.sub(r'<[^<>]*>', '', before[0])
+        if '<' in captured or '>' in captured:
+            skipped.append(name+': unsupported nested generic parameters'); continue
+        parts = [p.strip() for p in captured.strip().rstrip(',').split(',') if p.strip()]
         args = []
         for part in parts:
             words = part.replace('final ', '').rsplit(None,1)
@@ -124,7 +130,7 @@ def audit(source, classpath):
             hooks, unsupported = source_callbacks(file.read_text())
             skipped += [{'file':file.name,'reason':reason} for reason in unsupported]
             for hook in hooks:
-                owner = hook['owner']; entry = owner.replace('.','/')+'.class'
+                owner = hook['owner']; entry = type_descriptor(owner,{},'')[1:-1]+'.class'
                 if owner not in cache:
                     cache[owner] = None
                     for archive in archives:
@@ -142,7 +148,7 @@ def audit(source, classpath):
                     targets = [(n,d) for n,d in methods if n == name and ('(' not in selector or n+d == selector)]
                     checked += 1
                     if not targets or (hook['args'] and not any(descriptor_args(d) == hook['args'] for _,d in targets)):
-                        issues.append({'file':file.name,'callback':hook['callback'],'selector':selector,'actual_callback_args':hook['args'],'target_descriptors':[d for _,d in targets]})
+                        issues.append({'file':file.name,'callback':hook['callback'],'selector':selector,'actual_callback_args':hook['args'],'target_descriptors':[d for _,d in targets], 'same_name_descriptors':[d for n,d in methods if n==name], 'available_methods':[(n,d) for n,d in methods if n not in ['<init>','<clinit>']] if not any(n==name for n,d in methods) else []})
         return {'scope':'Read-only source/dependency descriptor diagnostics, not full Mixin validation or runtime acceptance',
                 'checked_selectors':checked,'issues':issues,'unsupported':skipped,'runtime_accepted':False}
     finally:

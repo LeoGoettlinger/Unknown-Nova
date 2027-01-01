@@ -70,3 +70,8 @@ class CallbackAuditTests(unittest.TestCase):
             self.assertFalse(report['runtime_accepted']);self.assertEqual(report['unsupported'],[])
             path.write_text(path.read_text().replace('float tick','Delta delta'))
             self.assertEqual(AUDIT.audit(source,[str(jar)])['issues'],[])
+
+    def test_nested_imported_types_use_jvm_dollar_names(self):
+        self.assertEqual(AUDIT.type_descriptor('Outer.Inner',{'Outer':'fixture.Outer'},'fixture.mixin'),'Lfixture/Outer$Inner;')
+        self.assertEqual(AUDIT.type_descriptor('Context',{'Context':'fixture.Provider.Context'},'fixture.mixin'),'Lfixture/Provider$Context;')
+        self.assertEqual(AUDIT.type_descriptor('net.minecraft.client.DeltaTracker.Timer',{},''),'Lnet/minecraft/client/DeltaTracker$Timer;')
