@@ -335,6 +335,22 @@
         "@Mixin(GameRenderer.class)": "@Mixin(ItemActivation.class)",
         "displayItemActivation(Lnet/minecraft/world/item/ItemStack;)V": "activate(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/util/RandomSource;)V",
         "spectre$cancelTotemAnimation(ItemStack stack, CallbackInfo ci)": "spectre$cancelTotemAnimation(ItemStack stack, RandomSource random, CallbackInfo ci)"
+      },
+      "com/example/client/mixin/MixinColorGradingGameRenderer.java": {
+        "import net.minecraft.client.DeltaTracker;\n": "",
+        "@Inject(method = \"render\", at = @At(value = \"INVOKE\", target = \"Lnet/minecraft/client/renderer/fog/FogRenderer;endFrame()V\"))": "@Inject(method = \"render()V\", at = @At(value = \"INVOKE\", target = \"Lnet/minecraft/client/renderer/fog/FogRenderer;endFrame()V\"), require = 1)",
+        "spectre$colorGrading(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci)": "spectre$colorGrading(CallbackInfo ci)",
+        "ColorGradingModule.afterWorld(renderLevel);": "ColorGradingModule.afterWorld(((GameRenderer)(Object)this).gameRenderState().shouldRenderLevel);"
+      },
+      "com/example/client/mixin/MixinMotionBlurGameRenderer.java": {
+        "import net.minecraft.client.DeltaTracker;\n": "",
+        "@Inject(method = \"render\", at = @At(value = \"INVOKE\", target = \"Lnet/minecraft/client/renderer/fog/FogRenderer;endFrame()V\"))": "@Inject(method = \"render()V\", at = @At(value = \"INVOKE\", target = \"Lnet/minecraft/client/renderer/fog/FogRenderer;endFrame()V\"), require = 1)",
+        "spectre$motionBlur(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci)": "spectre$motionBlur(CallbackInfo ci)",
+        "MotionBlurModule.afterWorld(renderLevel);": "MotionBlurModule.afterWorld(((GameRenderer)(Object)this).gameRenderState().shouldRenderLevel);"
+      },
+      "com/example/client/mixin/MixinGameRendererEffects.java": {
+        "method = \"renderItemInHand\"": "method = \"renderItemInHand(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lcom/mojang/renderpearl/api/textures/GpuTextureView;)V\"",
+        "method = \"renderLevel\"": "method = \"renderLevel()V\""
       }
     }
   }

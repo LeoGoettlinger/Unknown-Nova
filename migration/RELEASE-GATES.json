@@ -21,7 +21,7 @@
     "launcher_ui_native_new_icons": "pass-ca3c06f-run52947693046; not package/signature/runtime acceptance",
     "ore_prediction_generation_accuracy_tag_isolation_lifecycle": "not-accepted; synthetic CPU tests and build pass, not actual generation/game acceptance",
     "launcher_distribution_boundary": "pass-6f8829d-run53008083859-both-targets-real-schema2-assembly-core-install-update-repair-offline-probe-process-restart; NOT game-Tauri-account-signature-acceptance",
-    "current_spectre_native_launch_world_restart": "86f7e99/run53021809253:26.2job164177912746PASS real native IPC/managed JVM/Spectre GUI/disposable world/offline new-process restart (software/simulated only);26.3job164177912790FAIL missing GameRenderer.displayItemActivation. EGL graphics context now works. Both fresh distributionsPASS; no complete two-target acceptance.",
+    "current_spectre_native_launch_world_restart": "d55599a/run53061713871:26.2native164309135153PASS again after activation split;26.3native164309135120FAIL old color-grading render args. Exact9f43API proves render()V/frame shouldRenderLevel flag; color+motion callback corrections prepared, fresh native check required. Both distributionsPASS; no complete two-target acceptance.",
     "launcher_microsoft_persistence": "source9389ef6 mandatory transactional login-and-refresh and five synthetic tests PASS in all-three-OS locked native workspace run53011429040; real provider/OS-vault/token-size acceptance pending",
     "uncurated_launcher_tools_suite": "201PASS hosted in26283bf-run53017058598-source164160846792; local202PASS after new packet-report fixture; no skipped/deleted historical contract tests"
   },
@@ -55,7 +55,7 @@
   "launcher_distribution_boundary_evidence": "migration/LAUNCHER-SPECTRE-DISTRIBUTION-BOUNDARY-RESULT.json",
   "managed_distribution_candidate_evidence": "migration/MANAGED-DISTRIBUTION-CANDIDATE-RESULT.json",
   "requested_1_0_release": "migration/RELEASE-1.0-REQUEST.json",
-  "current_spectre_native_attempt": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT7.json",
+  "current_spectre_native_attempt": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT8.json",
   "signing_environment_inventory": {
     "total_count": 0,
     "names": [],

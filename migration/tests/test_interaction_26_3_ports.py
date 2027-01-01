@@ -174,3 +174,28 @@ class Interaction263Contracts(unittest.TestCase):
         mixins=json.loads((ROOT/'unknown-nova/Spectre-26.2/src/main/resources/spectre.mixins.json').read_text())['client']
         self.assertIn('MixinItemActivation',mixins)
         self.assertIn('MixinGameRendererEffects',mixins)
+
+    def test_post_effects_keep_fog_phase_and_extracted_world_gate_with_noarg_render(self):
+        for cls,method,module in [('MixinColorGradingGameRenderer','colorGrading','ColorGradingModule'),('MixinMotionBlurGameRenderer','motionBlur','MotionBlurModule')]:
+            name='com/example/client/mixin/'+cls+'.java'
+            original=(SOURCE/name).read_text();text=self.generated(name)
+            with self.subTest(mixin=cls):
+                self.assertIn('DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci',original)
+                self.assertIn('method = "render()V"',text)
+                self.assertIn('spectre$'+method+'(CallbackInfo ci)',text)
+                self.assertIn('Lnet/minecraft/client/renderer/fog/FogRenderer;endFrame()V',text)
+                self.assertIn('require = 1',text)
+                self.assertIn('if ('+module+'.active != null)',text)
+                self.assertIn(module+'.afterWorld(((GameRenderer)(Object)this).gameRenderState().shouldRenderLevel)',text)
+                self.assertNotIn('DeltaTracker',text)
+                self.assertNotIn('.afterWorld(true)',text)
+                self.assertNotIn('require = 0',text)
+
+    def test_hand_visibility_and_nausea_keep_exact_verified_26_3_callsites(self):
+        text=self.generated('com/example/client/mixin/MixinGameRendererEffects.java')
+        self.assertIn('renderItemInHand(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lcom/mojang/renderpearl/api/textures/GpuTextureView;)V',text)
+        self.assertIn('method = "renderLevel()V"',text)
+        self.assertIn('CameraType;isFirstPerson()Z',text)
+        self.assertIn('Ljava/lang/Math;max(FF)F',text)
+        self.assertIn('freecam != null && freecam.keepHands() || firstPerson',text)
+        self.assertIn('NoRenderModule.hideNauseaPortal() ? 0.0F',text)

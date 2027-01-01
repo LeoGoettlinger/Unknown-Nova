@@ -118,3 +118,7 @@ Full Python tools suite201PASS locally,0failures/errors/skips. Contracts now che
 ### Attempt7:26.2 native create and offline world restartPASS
 
 86f7e99/run53021809253/job164177912746PASS: actual launcher IPC, managed Java25, current unmodified26.2JAR, rendered Spectre GUI, disposable world and new-process offline JVM/world restart. Software Linux/simulated input only; not real accounts/proxy/vault/physical GPU/signing acceptance.26.3creates its SDL OpenGL window with EGL but fails missing GameRenderer.displayItemActivation mixin target. Both distributionsPASS; exact26.3activation API investigation underway. Evidence `migration/CURRENT-SPECTRE-NATIVE-ATTEMPT7.json`. No1.0release/schedule/bump.
+
+### Attempt8:26.2 world/offline restart revalidated after activation split
+
+d55599a/run53061713871/job164309135153PASS full simulated Linux native create/world/GUI/offline restart again.26.3job164309135120FAIL obsolete color-grading render arguments. Exact9f43API proves render()V and GameRenderState.shouldRenderLevel world gate before unchanged FogRenderer.endFrame boundary; color/motion callbacks corrected26.3only with strict selectors/require1.137migration/202tools/29policy fixturesPASS; fresh native verification pending. Evidence `migration/CURRENT-SPECTRE-NATIVE-ATTEMPT8.json`. Still no release/account/proxy/vault/trusted-signature acceptance.

@@ -212,11 +212,13 @@ class SecurityAndPortContracts(unittest.TestCase):
             self.assertIn('::error::',result.stdout);self.assertIn('%25 marker',result.stdout)
 
     def test_interaction_api_notice_survives_large_build_output(self):
-        with tempfile.TemporaryDirectory() as temp:
-            result=subprocess.run([sys.executable,str(ROOT/'unknown-nova/tools/run-build-check.py'),'--log',str(Path(temp)/'fixture.log'),'--',sys.executable,'-c',
-                'print("::notice::NOVA_INTERACTION_HOOK_API=fixture:0:exact descriptor"); print("normal build output\\n" * 2000)'],capture_output=True,text=True)
-            self.assertEqual(result.returncode,0)
-            self.assertIn('::notice::NOVA_INTERACTION_HOOK_API=fixture:0:exact descriptor',result.stdout)
+        for marker in ['NOVA_INTERACTION_HOOK_API','NOVA_RENDER_EFFECTS_HOOK_API','NOVA_POST_EFFECTS_RUNTIME_API']:
+            with self.subTest(marker=marker),tempfile.TemporaryDirectory() as temp:
+                notice='::notice::'+marker+'=fixture:0:exact descriptor'
+                result=subprocess.run([sys.executable,str(ROOT/'unknown-nova/tools/run-build-check.py'),'--log',str(Path(temp)/'fixture.log'),'--',sys.executable,'-c',
+                    'print('+repr(notice)+'); print("normal build output\\n" * 2000)'],capture_output=True,text=True)
+                self.assertEqual(result.returncode,0)
+                self.assertIn(notice,result.stdout)
 
     def test_namespace_port_keeps_every_module_gui_source_and_original_source_bytes(self):
         path=ROOT/'unknown-nova/tools/prepare-port-sources.py'
