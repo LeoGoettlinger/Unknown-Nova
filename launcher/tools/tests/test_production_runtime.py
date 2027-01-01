@@ -24,6 +24,40 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(p['payload']['sha256'],'76335264ebfd47f4d41b5d1128fd8adff9187f805be929d0bcf9b207893a6f7e')
         self.assertEqual(TOOL.RELEASE,506745459);self.assertEqual(TOOL.ASSET,985104438)
 
+    def metadata(self):
+        return {'id':TOOL.RELEASE,'tag_name':'launcher-v'+TOOL.VERSION,'target_commitish':TOOL.SOURCE,
+                'draft':False,'prerelease':True,'assets':[{'id':TOOL.ASSET,'name':TOOL.PACKAGE_NAME,
+                'digest':'sha256:'+TOOL.PACKAGE_SHA,'size':TOOL.record()['size']}]}
+
+    def test_remote_release_metadata_and_public_asset_identity_fail_closed(self):
+        data=self.metadata()
+        def output():return subprocess.CompletedProcess([],0,json.dumps(data).encode(),b'')
+        with patch.object(TOOL,'command',side_effect=lambda *a,**k:output()):
+            TOOL.release_metadata()
+            for key,value in [('id',42),('target_commitish','a'*40),('draft',True),('prerelease',False),('tag_name','launcher-stable')]:
+                old=data[key];data[key]=value
+                with self.subTest(key=key),self.assertRaises(ValueError):TOOL.release_metadata()
+                data[key]=old
+            for key,value in [('id',42),('name','other.deb'),('size',1),('digest','sha256:'+'b'*64)]:
+                old=data['assets'][0][key];data['assets'][0][key]=value
+                with self.subTest(asset=key),self.assertRaises(ValueError):TOOL.release_metadata()
+                data['assets'][0][key]=old
+            data['assets']*=2
+            with self.assertRaises(ValueError):TOOL.release_metadata()
+
+    def test_dead_launcher_and_failed_normal_close_are_not_runtime_success(self):
+        from unittest.mock import Mock
+        with tempfile.TemporaryDirectory() as folder:
+            process=Mock();process.poll.return_value=1;process.returncode=1
+            desktop=TOOL.Desktop(process,Path(folder))
+            with self.assertRaisesRegex(ValueError,'exited before'):desktop.alive()
+            process.poll.return_value=None
+            for code in [1,-11]:
+                process.wait.return_value=code
+                with patch.object(desktop,'click'),self.assertRaisesRegex(ValueError,'normal close failed'):desktop.close()
+            process.wait.side_effect=subprocess.TimeoutExpired('app',20)
+            with patch.object(desktop,'click'),self.assertRaisesRegex(ValueError,'did not exit'):desktop.close()
+
     def test_hosted_branch_and_nonroot_guards(self):
         env={'GITHUB_ACTIONS':'true','RUNNER_ENVIRONMENT':'github-hosted','GITHUB_REF':TOOL.BRANCH}
         with patch.dict(TOOL.os.environ,env,clear=True),patch.object(TOOL.sys,'platform','linux'),patch.object(TOOL.os,'getuid',return_value=1001):
@@ -97,6 +131,24 @@ class RuntimeTests(unittest.TestCase):
         self.assertIsNotNone(TOOL.find_phrase(rows*2,'Offline login',unique=False))
         rows[1]['row']=('2','1','1');self.assertIsNone(TOOL.find_phrase(rows,'Offline login'))
         with self.assertRaises(ValueError):TOOL.words(tsv.replace('\t100\t200\t100','\t2100\t200\t100'),1000,670)
+
+    def test_full_proof_chunks_fit_github_notice_budget_and_reconstruct_exact_bytes(self):
+        import base64
+        import hashlib
+        import io
+        from contextlib import redirect_stdout
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'report.json';raw=json.dumps({'proof':'a'*8000}).encode();path.write_bytes(raw)
+            output=io.StringIO()
+            with redirect_stdout(output):TOOL.emit_proof(path)
+            lines=output.getvalue().splitlines()
+            self.assertLessEqual(len(lines),8);self.assertTrue(all(len(line)<2200 for line in lines))
+            parts=[json.loads(line.split('=',1)[1]) for line in lines]
+            self.assertEqual([p['index'] for p in parts],list(range(1,len(parts)+1)))
+            self.assertTrue(all(p['total']==len(parts) and p['sha256']==hashlib.sha256(raw).hexdigest() for p in parts))
+            self.assertEqual(base64.b64decode(''.join(p['base64'] for p in parts),validate=True),raw)
+            path.write_bytes(b'x'*20000)
+            with self.assertRaisesRegex(ValueError,'budget'):TOOL.emit_proof(path)
 
     def test_workflow_read_only_public_asset_no_rebuild_and_explicit_nonacceptance(self):
         workflow=(TOOL.ROOT/'.github/workflows/launcher-production-runtime.yml').read_text()

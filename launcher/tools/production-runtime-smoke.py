@@ -6,6 +6,8 @@ X11 input and OCR of the real window drive the retained frontend. An isolated ne
 namespace drops privileges before the desktop/app; only CI-owned local profiles are used.
 """
 import argparse
+import base64
+import hashlib
 import csv
 import io
 import json
@@ -362,9 +364,11 @@ def run(package, work):
         actual = INSTALL.installed_binary(BINARY,record(),'linux-x86_64')
         require(PAYLOAD.digest_file(Path('/')/INSTALL.GST_PATH) == INSTALL.GST_SHA256, 'Installed private asset plugin differs')
         command(['sudo','-n','unshare','--net','--','bash',ROOT/'launcher/tools/offline-production-runtime.sh',str(os.getuid()),str(os.getgid()),Path.home(),sys.executable,ROOT,work,os.environ['GITHUB_SHA']],timeout=900)
+    except Exception:
+        diagnostics(work)
+        raise
     finally:
         if attempted: command(['sudo','-n','dpkg','--remove',INSTALL.PACKAGE],timeout=300)
-        diagnostics(work)
     require(not any(p.exists() or p.is_symlink() for p in files), 'Production removal left installed files')
     verify_data(data,set(TARGETS)); INSTALL.package_digest(package,record())
     ui = json.loads((work/'UI-RUNTIME.json').read_text())
@@ -374,18 +378,28 @@ def run(package, work):
               'package_sha256':PACKAGE_SHA,'installed_binary':actual,**ui,'installed_and_removed':True,
               'launcher_executed':True,'game_executed':False,'real_microsoft_account_accepted':False,
               'hardware_accepted':False,'signing_accepted':False,'stable_accepted':False}
-    (work/'PRODUCTION-RUNTIME.json').write_text(json.dumps(result,indent=2)+'\n')
+    (work/'PRODUCTION-RUNTIME.json').write_text(json.dumps(result,sort_keys=True,separators=(',',':'))+'\n')
     clean_data(data,set(TARGETS))
     summary = {key:value for key,value in result.items() if key != 'phases'}
     summary['phases'] = [{key:value for key,value in p.items() if key not in ('screenshots','installed_binary')} for p in ui['phases']]
     summary['full_report_sha256'] = PAYLOAD.digest_file(work/'PRODUCTION-RUNTIME.json')
+    emit_proof(work/'PRODUCTION-RUNTIME.json')
     print('::notice::NOVA_PRODUCTION_RUNTIME='+json.dumps(summary,separators=(',',':')),flush=True)
     return result
 
 
+def emit_proof(report):
+    raw = report.read_bytes(); encoded = base64.b64encode(raw).decode('ascii')
+    chunks = [encoded[i:i+1800] for i in range(0,len(encoded),1800)]
+    require(0 < len(chunks) <= 8, 'Runtime proof exceeds bounded annotation budget')
+    digest = hashlib.sha256(raw).hexdigest()
+    for index,chunk in enumerate(chunks,1):
+        print('::notice::NOVA_PRODUCTION_RUNTIME_CHUNK='+json.dumps({'index':index,'total':len(chunks),'sha256':digest,'base64':chunk},separators=(',',':')),flush=True)
+
+
 def diagnostics(work):
     # CI-owned screen text/process logs only; never dump env or user/provider stores.
-    for path in sorted(work.glob('*/*.txt'))+sorted(work.glob('*/launcher.log')):
+    for path in (sorted(work.glob('*/*.txt'))+sorted(work.glob('*/launcher.log')))[-6:]:
         require(not path.is_symlink() and path.is_file(), 'Redirected diagnostic')
         text = path.read_text(errors='replace')[-1600:]
         safe = (path.parent.name+'/'+path.name+': '+text).replace('%','%25').replace('\r','%0D').replace('\n','%0A')
