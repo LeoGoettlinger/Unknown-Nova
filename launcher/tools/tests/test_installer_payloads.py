@@ -72,6 +72,23 @@ class InstallerPayloadTests(unittest.TestCase):
              patch.object(TOOL, 'dmg_payload', return_value=expected), patch('builtins.print'):
             return TOOL.verify(bundle, raw, target, candidate, report)
 
+    @unittest.skipUnless(shutil.which('dpkg-deb'), 'requires actual dpkg-deb, no simulated extractor fallback')
+    def test_actual_deb_container_extracts_exact_synthetic_payload_without_execution(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); tree = root / 'package'
+            (tree / 'DEBIAN').mkdir(parents=True); (tree / 'usr/bin').mkdir(parents=True)
+            (tree / 'DEBIAN/control').write_text(
+                'Package: nova-payload-fixture\nVersion: 0.0.0\nArchitecture: amd64\n'
+                'Maintainer: Fixture <fixture@example.invalid>\nDescription: non-executed synthetic payload test\n')
+            payload = binary(); executable = tree / 'usr/bin/unknown-nova-launcher'
+            executable.write_bytes(payload); executable.chmod(0o755)
+            package = root / 'fixture.deb'
+            TOOL.command_output(['dpkg-deb', '--build', '--root-owner-group', tree, package])
+            expected = self.digest(payload)
+            self.assertEqual(TOOL.deb_payload(package, expected, 'linux-x86_64'), expected)
+            with self.assertRaisesRegex(ValueError, 'differs'):
+                TOOL.deb_payload(package, dict(expected, sha256='0' * 64), 'linux-x86_64')
+
     def test_all_platform_reports_bind_staged_container_and_exact_binary_without_acceptance(self):
         for target in TOOL.PATHS:
             with self.subTest(target=target), tempfile.TemporaryDirectory() as d:

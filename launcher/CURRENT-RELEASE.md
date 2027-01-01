@@ -10,6 +10,12 @@ Java127tests/zero skipped PASS. Current actual frontend/audit/locked Rust worksp
 
 **Still open:** real Microsoft refresh/persistence, authenticated proxy/native browser, physical GPU/input/full module and generation parity, final installers/remote integrity, trusted platform signing/Smart App Control. Owner-provisioned trusted publisher identity is required; do not post credentials/certificates in chat or bypass OS protections. Existing releases/backups unchanged. Launcher-first priority and deferred26.4.1scope remain.
 
+## Current installer payload inspection — attempt6 in progress
+
+Source7752a3a, [candidate run53154477129](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53154477129): fresh release-mode DEB/AppImage, NSIS and arm64 DMG candidates must pass non-executing payload inspection before artifact upload. Compare full binary bytes/size/architecture to the checked release executable and bind each inspected build installer to its exact staged copy/digest; require source/version provenance and unchanged tracked inputs. No normalization or fallback for altered binaries; unknown layouts fail closed. New `INSTALLER-PAYLOADS.json` explicitly leaves installer execution, signatures and publication unaccepted.
+
+Latest observation: UI164600871993PASS; Linux164601076466 and Windows164601076476 production builds running; macOS164601076505 queued. **No production payload result yet.** Local15payload tests (including actual dpkg-deb synthetic container extraction without execution),156migration/222tools/30policyPASS. These are not real installed-production acceptance. Existing version0.3.0-beta.1 and releases unchanged; no1.0publication/schedule.
+
 ## Historical preparation / attempts (not current blockers or acceptance)
 
 ### Current launcher release request —0.3.0-beta.1 candidate
