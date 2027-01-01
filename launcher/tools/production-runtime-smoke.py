@@ -213,6 +213,7 @@ class Desktop:
         command(['convert',path,'-resize','200%',scaled])
         output = command(['tesseract',scaled,'stdout','--psm','11','tsv'], timeout=30).stdout.decode()
         rows = words(output,1000,670)
+        (self.directory/(label+'.words.json')).write_text(json.dumps(rows))
         (self.directory/(label+'.txt')).write_text(' '.join(r['text'] for r in rows)+'\n')
         return rows
 
@@ -283,8 +284,11 @@ def launch_phase(work, data, target, restart, completed):
             require(Path(f'/proc/{process.pid}/exe').resolve() == BINARY.resolve(), 'Wrong production executable process')
             ui = Desktop(process,directory); ui.attach()
             if not restart:
-                rows = ui.wait(['Username','Offline login'], 'login-visible')
-                ui.click_label(rows,'Username')
+                rows = ui.wait(['Log in','Offline login'], 'login-visible')
+                # Retained input sits immediately above the OCR-identified offline
+                # button (54px input, 15px gap, 59px button). Placeholder is dark.
+                x,y = find_phrase(rows,'Offline login')
+                ui.click((x,y-72))
                 command(['xdotool','type','--clearmodifiers',spec['name']])
                 rows = ui.wait([spec['name'],'Offline login'], 'profile-entered')
                 ui.click_label(rows,'Offline login')
