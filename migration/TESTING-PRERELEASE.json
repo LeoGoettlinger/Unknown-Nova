@@ -14,13 +14,20 @@
     "version": "0.3.0-beta.1",
     "source": "958aab16451d765a2c54c84146ce5c2d627241dd",
     "run": 53169855877,
-    "formats": ["deb", "nsis", "dmg"],
+    "formats": [
+      "deb",
+      "nsis",
+      "dmg"
+    ],
     "withheld": "AppImage: additional bundled system-library corresponding-source/license inventory and actual portable runtime not accepted. No Intel macOS or ARM Windows/Linux payload was built in this run."
   },
   "mods": {
     "source": "9bb96d07f47b328d5e8e4d59f125eef5b08ae29b",
     "run": 53152201458,
-    "targets": ["26.2", "26.3"],
+    "targets": [
+      "26.2",
+      "26.3"
+    ],
     "tag_policy": "client-v plus the exact version from each verified existing descriptor; never retag descriptor URLs"
   },
   "plugin_source": {
@@ -35,5 +42,12 @@
     "Real Microsoft refresh, persistent real account/vault capacity, authenticated proxy and native-browser acceptance remain open.",
     "Full module/visual/world-generation parity is not established. 26.4.1 remains excluded.",
     "No self-update catalog promotion, stable/latest publication, historical release overwrite or relaxed existing candidate/stable policy."
-  ]
+  ],
+  "preparation_attempt": 2,
+  "previous_attempt": {
+    "source": "6edfaa10ca8d2c4fc49f9d437390f8509aed6a19",
+    "run": 53175883881,
+    "result": "Unit-test checkout lacked pinned historical objects; prepare and publish were skipped. No release/draft created.",
+    "correction": "Generic unit test uses current tracked paths; actual pinned source identity remains checked with full history by preparation. Dedicated regression checkout also fetches full history."
+  }
 }
