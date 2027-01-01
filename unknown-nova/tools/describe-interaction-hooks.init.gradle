@@ -18,7 +18,14 @@ allprojects {
                                 'net.minecraft.client.renderer.GameRenderer'
                     }.standardOutput.asText.get()
                     code.split('\n\n').findAll { body -> body.readLines().take(1).any { it.contains(' void render(') } }.each { body ->
-                        report.append('\nBEHAVIOR GameRenderer.render\n').append(body).append('\n')
+                        def lines = body.readLines()
+                        def selected = (0..<Math.min(25,lines.size())) as Set
+                        lines.eachWithIndex { line, index ->
+                            if (line.contains('Method renderLevel:') || line.contains('FogRenderer.endFrame:')) {
+                                for (int i=Math.max(0,index-30); i<Math.min(lines.size(),index+10); i++) selected.add(i)
+                            }
+                        }
+                        report.append('\nBEHAVIOR GameRenderer.render (world/fog instruction windows)\n').append(selected.sort().collect { lines[it] }.join('\n')).append('\n')
                     }
                     def text = report.toString()
                     if (text.length() > 28000) throw new GradleException('Post effects API report exceeds annotation budget')
