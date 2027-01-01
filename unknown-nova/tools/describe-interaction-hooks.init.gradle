@@ -2,6 +2,31 @@
 allprojects {
     afterEvaluate { project ->
         if (project.name.startsWith('Spectre-') && project.configurations.findByName('compileClasspath') != null) {
+            project.tasks.register('describePostEffectsRuntimeApi') {
+                doLast {
+                    def target = project.findProperty('minecraftTarget') ?: '26.2'
+                    def javap = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
+                    def report = new StringBuilder()
+                    ['net.minecraft.client.renderer.state.GameRenderState', 'net.minecraft.client.renderer.feature.FeatureRenderDispatcher'].each { name ->
+                        def output = project.providers.exec {
+                            commandLine javap, '-p', '-s', '-classpath', project.configurations.compileClasspath.asPath, name
+                        }.standardOutput.asText.get()
+                        report.append('\nCLASS ').append(name).append('\n').append(output)
+                    }
+                    def code = project.providers.exec {
+                        commandLine javap, '-p', '-c', '-classpath', project.configurations.compileClasspath.asPath,
+                                'net.minecraft.client.renderer.GameRenderer'
+                    }.standardOutput.asText.get()
+                    code.split('\n\n').findAll { body -> body.readLines().take(1).any { it.contains(' void render(') } }.each { body ->
+                        report.append('\nBEHAVIOR GameRenderer.render\n').append(body).append('\n')
+                    }
+                    def text = report.toString()
+                    if (text.length() > 28000) throw new GradleException('Post effects API report exceeds annotation budget')
+                    for (int offset=0; offset<text.length(); offset+=3000) {
+                        println('::notice::NOVA_POST_EFFECTS_RUNTIME_API='+target+':'+offset+':'+text.substring(offset,Math.min(text.length(),offset+3000)).replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+                    }
+                }
+            }
             project.tasks.register('describeRenderEffectsHooksApi') {
                 doLast {
                     def target = project.findProperty('minecraftTarget') ?: '26.2'
