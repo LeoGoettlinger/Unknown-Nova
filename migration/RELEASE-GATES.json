@@ -15,19 +15,19 @@
     "26.4.1_build": "deferred-not-required; historical failure retained in prior evidence",
     "game_gui_input_mixins": "partial-pass-9bb96d0-run53152201458 actual GUI/world/offline process restart on BOTH26.2/26.3; Linux llvmpipe/simulated input only. Physical input/GPU/full module visual parity not accepted.",
     "real_account_refresh_proxy_browser": "not-accepted",
-    "artifact_integrity_and_packaging": "partial-pass-958aab1-run53169855877: all3OS unsigned production payloads, independent fresh downloads/all4container rehash and all3OS scoped hosted install/removalPASS (AppImage portable placement/re-extraction, macOS private app-copy). Corresponding sources/licenses, final signed/user-machine installed runtime and managed-distribution independent remote assets remain separate.",
+    "artifact_integrity_and_packaging": "Testing publicationPASS: matching full sources/licenses and launcher locked dependency sources retained; all63uploaded assets independently downloaded/hashed as drafts53178865135 and public53179217083, exact public URLs/source/versions/target links, draft/public asset IDs/sizes/hashes identical. Original hosted3OSinstall/removePASS. AppImage withheld; final signed/user-machine installed launcher/game/account runtime remains unaccepted.",
     "current_donut_branding_26.2_build": "pass-6f8829d-run53008083696-full-build-and-actual-Spectre-JAR-static-boundary",
-    "launcher_packages_signatures": "partial-pass-958aab1-run53169855877 all8jobs: actual production candidates/payloads/remote rehash/hosted install-removePASS. Launcher/game not executed by these consumers. Trusted publisher signatures, SmartAppControl and user-machine installed runtime NOT accepted; no release.",
+    "launcher_packages_signatures": "Unsigned testing launcher-v0.3.0-beta.1 actually published506745459: Windowsx86_64NSIS, Linuxx86_64DEB, macOSarm64DMG, source958aab1; all public bytes rehashed53179217083. Trusted signatures/SmartAppControl/installed-production launcher-game runtime NOT accepted; no stable/latest/updater promotion.",
     "launcher_ui_native_new_icons": "pass-ca3c06f-run52947693046; not package/signature/runtime acceptance",
     "ore_prediction_generation_accuracy_tag_isolation_lifecycle": "partial-pass-9bb96d0-run53152201458: both actual deterministic terrain samples;26.3all384heights/10blockstates/30features=115200original RuleTest comparisons per process, compressed applicability and unchanged target RNG/tags. Full decoration/generation parity remains NOT accepted. migration/ORE-TARGETS-26.3-API.json",
     "launcher_distribution_boundary": "pass-9bb96d0-run53152201458 fresh26.2/26.3schema2/core update-repair/offline restart and actual native game/world/restart. Current958aab1/run53169855877 unsigned payload/download/hosted install-removePASS; installed production launcher/game runtime and trusted signing remain separate.",
     "current_spectre_native_launch_world_restart": "pass-9bb96d0-run53152201458 BOTH targets:26.2native164594635891 and26.3native164594635846 actual launcherIPC/managedJava25/SpectreGUI/disposableworld/offline new-process restart. Software rendering/simulated input only; no provider/physical/signature/full-parity acceptance.",
     "launcher_microsoft_persistence": "source9389ef6 mandatory transactional login-and-refresh and five synthetic tests PASS in all-three-OS locked native workspace run53011429040; real provider/OS-vault/token-size acceptance pending",
-    "uncurated_launcher_tools_suite": "241tools+156migration+32policy+93UI=522localPASS, frontend buildPASS/audit0. Java127/zero skipped and both-target/native9bbPASS retained. Current958aab1launcher PR53169863969/vault53169863897/sourceports53169863951PASS. Duplicate push launcher53169855883failed hosted macOS runner acquisition, recorded honestly. Providers/installed runtime/signing/full parity separate.",
+    "uncurated_launcher_tools_suite": "552localPASS=156migration+241tools+62policy+93UI; frontendbuildPASS/audit0. Hosted fresh regressions53178404247PASS and source/tools/policy53178865135PASS; all3drafts/63assets remote byte proofPASS, final public readonly53179217083PASS. Historical failed attempts retained; provider/installed-runtime/signing/full parity not accepted.",
     "launcher_candidate_download_integrity": "pass-958aab1-run53169855877-job164654958138 all3same-run artifacts/four downloaded containers exact source/version/inventory/reports/checksums/size/SHA256. Rechecked by all3installation consumers before any installer. Not publisher authenticity/reproducibility.",
     "launcher_production_install_remove": "pass-scoped-958aab1-run53169855877: WindowsNSIS164655067761 actual install/uninstall, Linux164655067812 actual apt/dpkg+exact pinned plugin/portable AppImage placement-reinspection-removal, macOS164655067760 readonly private app-copy/removal. All exact installed main binaries and fixture settings/26.2+26.3world bytes preserved. NOT installed launcher/game/account/user-machine/signature acceptance. migration/LAUNCHER-PRODUCTION-INSTALL.json"
   },
-  "rule": "Release is requested, not technically accepted. Never publish stale beta artifacts or mark failed source ports supported.",
+  "rule": "Stable1.0 remains technically unaccepted. Later explicit scoped testing publication is complete and independently byte-verified; do not rewrite historical candidate flags or claim stable/provider/physical/signature/full-parity acceptance.",
   "scoped_testing_beta": {
     "target": "26.2",
     "published": true,
@@ -67,5 +67,23 @@
   "startup_input_disconnect_api": "migration/STARTUP-INPUT-DISCONNECT-API.json",
   "launcher_tools_contract_migration": "migration/LAUNCHER-TOOLS-CONTRACT-MIGRATION.json",
   "ore_target_26_3_evidence": "migration/ORE-TARGETS-26.3-API.json",
-  "launcher_workspace_latest": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT14.json"
+  "launcher_workspace_latest": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT14.json",
+  "current_testing_publication": {
+    "request": "migration/TESTING-PRERELEASE.json",
+    "recovery": "migration/TESTING-PRERELEASE-RECOVERY.json",
+    "result": "migration/TESTING-PRERELEASE-RESULT.json",
+    "published": true,
+    "prerelease": true,
+    "latest": false,
+    "stable_accepted": false,
+    "release_ids": [
+      506745459,
+      506752293,
+      506752302
+    ],
+    "all_public_assets_independently_downloaded_rehashed": true,
+    "assets": 63,
+    "public_verification_run": 53179217083,
+    "scope": "Exact tested launcher0.3.0-beta.1 DEB/NSIS/arm64DMG and both26.2/26.3 managed test distributions; no AppImage or stable updater/signature/provider/hardware acceptance."
+  }
 }

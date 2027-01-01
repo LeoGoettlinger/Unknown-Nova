@@ -1,6 +1,9 @@
 # Current launcher / requested 1.0 release status
 
-**Stable1.0 not published or scheduled.** A later explicit testing-only publication is now authorized in [`../migration/TESTING-PRERELEASE.json`](../migration/TESTING-PRERELEASE.json); see [`../TESTING-PRERELEASE.md`](../TESTING-PRERELEASE.md) for source/version scope and publication status. Existing candidate reports and stable acceptance flags are not rewritten. The requested1.0deadline and remaining acceptance gates are documented in [`../RELEASE-1.0.md`](../RELEASE-1.0.md). Historical candidate versions below are not new stable releases.
+> **Current published testing releases:** [Launcher0.3.0-beta.1and exact Minecraft26.2/26.3distributions — downloads, sources and limits](../TESTING-PRERELEASE.md). **All63public assets independently re-downloaded/SHA256-verified PASS** ([read-only CI53179217083](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53179217083)). Windows x86_64NSIS, Linux x86_64DEB, macOS Apple Silicon DMG; AppImage withheld. All prerelease/not-Latest, unsigned/unnotarized, **not stable1.0acceptance**. Earlier no-release/0.2-only/current-development sections below are historical; provider/installed-production-runtime/physical-hardware/signing/full-parity gates remain open.
+
+
+**Stable1.0 not published or scheduled. The explicit testing-only publication is now public and all63public downloads independently rehashed.** The scoped authorization remains in [`../migration/TESTING-PRERELEASE.json`](../migration/TESTING-PRERELEASE.json); see [`../TESTING-PRERELEASE.md`](../TESTING-PRERELEASE.md) for source/version scope and publication status. Existing candidate reports and stable acceptance flags are not rewritten. The requested1.0deadline and remaining acceptance gates are documented in [`../RELEASE-1.0.md`](../RELEASE-1.0.md). Historical candidate versions below are not new stable releases.
 
 ## Latest completed verification
 

@@ -2,7 +2,7 @@
 
 **Published: launcher0.3.0-beta.1and both exact-target mod testing distributions.**
 Independent draft download/rehash of all63assets PASS; session publication and public
-metadata/URL verification PASS. Final independent public-byte rehash is running, not yet claimed.
+metadata/URL verification PASS. **Final independent public-byte rehash PASS**: [read-only run53179217083](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53179217083), source300e229. All63public files have identical asset IDs, names, sizes and SHA256 before/after publication. Full machine evidence: [`migration/TESTING-PRERELEASE-RESULT.json`](migration/TESTING-PRERELEASE-RESULT.json).
 
 - [Launcher — Windows x86_64NSIS, Linux x86_64DEB, macOS Apple Silicon DMG](https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/launcher-v0.3.0-beta.1)
 - [Minecraft26.2testing distribution](https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/client-v0.9.3-nova-dist-candidate.23.mc26.2)
@@ -119,3 +119,14 @@ compares fresh API metadata against that approval and publishes launcher first. 
 contents:read-only workflow downloads and independently hashes every final public asset
 and checks exact public URLs, source commits and prerelease state. No token/credential
 export, broader Actions permission or OS/signature bypass is introduced.
+
+## Final verified result
+
+- Published IDs: launcher506745459(19assets),26.2mod506752293(22assets),26.3mod506752302(22assets). All published, prerelease=true; explicit `--latest=false`. Source commits remain958aab1and9bb96d0, not the later policy/evidence commits.
+- Full byte approval53178865135PASS:6bounded proof chunks, SHA256`aa9327e9f30ae1c6fbe17be48132563b3b23d162e38d2763d6d581e0662292ab`.
+- Authorized session connection published launcher→26.2→26.3after rechecking all63asset metadata/body/source/state against approval, with checks repeated before each publication. No replacement/asset upload during publication.
+- Independent **contents:read** public verification53179217083PASS:6complete proof chunks, SHA256`ea6f4ee2fa6575360f2da7bc5acd6df062295f41391327f55321acf4fe8256ba`. Every final asset independently re-downloaded/hashed; exact public URLs/source/prerelease checked. Draft/public asset inventories are identical.
+- Final local552tests PASS:156migration +241tools +62policy +93actual retained UI; frontend production buildPASS, npm audit0findings. Fixtures testing failure/retry handling deliberately print mock error/warning text; these are not actual failing builds/jobs. Earlier real failed workflow attempts remain recorded as failures, not relabelled.
+- Complete launcher source archive74,686,680bytes plus optional locked dependency source/license companion526,131,382bytes (667Rust dependencies,183original npm archives, pinned Tauri bundler/plugin source). These are **source downloads, not installers**. Main packages are about8–10MB.
+- Mod JAR bytes match the native-tested source exactly; only previously unpublished descriptor sequence/matching build digest were repackaged. Original descriptors/reports remain downloadable. Sequence53176724755exceeds both verified prior public maxima52803497820.
+- Historical releases/backups unchanged. Stable1.0, real provider/account/token-size/native-browser, installed-production launcher/game restart, physical GPU/input/full-generation/module-visual parity and trusted signing/SmartAppControl remain unaccepted. No AppImage or self-updater promotion.
