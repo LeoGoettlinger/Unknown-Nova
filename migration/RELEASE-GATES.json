@@ -9,21 +9,22 @@
   "publish_ready": false,
   "gates": {
     "protected_persistent_storage": "functional-fixtures-pass-63e36ee-run52871493620",
-    "native_vault_windows_macos_linux": "pass-9bb96d0-run53152210101 all3OS native fixture roundtrips; not real Microsoft/provider lifecycle acceptance",
+    "native_vault_windows_macos_linux": "pass-85dc199-run53157935632 all3OS native fixture roundtrips; not real Microsoft/provider lifecycle acceptance",
     "26.2_build": "pass-9bb96d0-run53152201458-job164593691960-fresh-full-source-and-strict-managed-JAR-boundary",
     "26.3_build": "pass-9bb96d0-run53152201458-job164593691811-fresh-full-source-strict-package-boundary-127Java-tests-zero-skipped",
     "26.4.1_build": "deferred-not-required; historical failure retained in prior evidence",
     "game_gui_input_mixins": "partial-pass-9bb96d0-run53152201458 actual GUI/world/offline process restart on BOTH26.2/26.3; Linux llvmpipe/simulated input only. Physical input/GPU/full module visual parity not accepted.",
     "real_account_refresh_proxy_browser": "not-accepted",
-    "artifact_integrity_and_packaging": "partial-pass-6f8829d-run53008083859-real-managed-bundles-hosted-hash-and-core-checks; independent-artifact-rehash-and-final-installers-not-accepted",
+    "artifact_integrity_and_packaging": "partial-pass: managed bundles53008083859 hosted hash/core checks; current unsigned launcher85dc199/run53157927083 all3OS exact predicted payloads and fresh-runner rehash of all4downloaded containersPASS. Managed client/distribution independent remote integrity, corresponding sources/licenses and actual production installation remain separate.",
     "current_donut_branding_26.2_build": "pass-6f8829d-run53008083696-full-build-and-actual-Spectre-JAR-static-boundary",
-    "launcher_packages_signatures": "not-accepted; historical unsigned production candidates e933e37/run52998472847PASS and current locked3OS workspace53152201614PASS. Current native game/restart nowPASS for both targets on Linux. Final installers, trusted signatures and SmartAppControl remain unaccepted; no release.",
+    "launcher_packages_signatures": "partial-pass-85dc199-run53157927083 all3OS production candidate containers/predicted payloads/fresh download rehashPASS. Installer execution, trusted signatures and SmartAppControl remain NOT accepted; no release.",
     "launcher_ui_native_new_icons": "pass-ca3c06f-run52947693046; not package/signature/runtime acceptance",
     "ore_prediction_generation_accuracy_tag_isolation_lifecycle": "partial-pass-9bb96d0-run53152201458: both actual deterministic terrain samples;26.3all384heights/10blockstates/30features=115200original RuleTest comparisons per process, compressed applicability and unchanged target RNG/tags. Full decoration/generation parity remains NOT accepted. migration/ORE-TARGETS-26.3-API.json",
-    "launcher_distribution_boundary": "pass-9bb96d0-run53152201458 fresh26.2/26.3schema2 assembly/core install-update-repair/offline probe restart plus actual native launcher-to-game world/restart. Final installers/independent remote rehash/signatures remain separate.",
+    "launcher_distribution_boundary": "pass-9bb96d0-run53152201458 fresh26.2/26.3schema2 assembly/core install-update-repair/offline probe restart plus actual native launcher-to-game world/restart. Current unsigned launcher package-byte/download checks85dc199/run53157927083PASS, not final installed-production/signature acceptance.",
     "current_spectre_native_launch_world_restart": "pass-9bb96d0-run53152201458 BOTH targets:26.2native164594635891 and26.3native164594635846 actual launcherIPC/managedJava25/SpectreGUI/disposableworld/offline new-process restart. Software rendering/simulated input only; no provider/physical/signature/full-parity acceptance.",
     "launcher_microsoft_persistence": "source9389ef6 mandatory transactional login-and-refresh and five synthetic tests PASS in all-three-OS locked native workspace run53011429040; real provider/OS-vault/token-size acceptance pending",
-    "uncurated_launcher_tools_suite": "207localPASS;156migration/29policyPASS; no skipped tests. Java127/zero skipped, fresh hosted both-target/native PASS. Launcher workspace53152201614 UI/audit/locked Rust testsPASS Windows/macOS/Linux; real providers/signing/full parity remain separate."
+    "uncurated_launcher_tools_suite": "231local tools+156migration+31policy+93UI=511PASS, frontend buildPASS/audit0. Java127/zero skipped and fresh both-target/native9bbPASS retained. Current85dc199launcher53157935595/vault53157935632/sourceports53157935676PASS; real providers/installer execution/signing/full parity separate.",
+    "launcher_candidate_download_integrity": "pass-85dc199-run53157927083-job164624714533: all3same-run artifacts/four containers downloaded on fresh runner, exact source/version/inventory/report/checksum/size/SHA256 agreement. Not publisher authenticity, reproducibility or second payload extraction."
   },
   "rule": "Release is requested, not technically accepted. Never publish stale beta artifacts or mark failed source ports supported.",
   "scoped_testing_beta": {
