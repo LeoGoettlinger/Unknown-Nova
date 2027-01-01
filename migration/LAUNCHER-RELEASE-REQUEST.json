@@ -19,12 +19,21 @@
     "Windows trusted signing plus package/Smart App Control checks without bypass",
     "Explicitly scoped account/proxy/runtime limits and corresponding source/remote hashes"
   ],
-  "signing_visibility": "GitHub windows-signing environment secret/variable metadata returned404; identity availability unknown, not proven absent. No secret values requested.",
+  "signing_visibility": "Repository environment inventory returned zero configured environments, not proof about individual repository secrets. Trusted publisher identity must be provisioned securely by owner; no secret values requested.",
   "known_integration_blockers": [
-    "Published26.2mod beta has no unknown-nova-release.json expected by managed catalog",
-    "Historical distribution build tool imports removed unknown-nova/tools/verify-foundation.py; must migrate to current Spectre package boundary before using it"
+    "Final production installer payload/installation and independent artifact integrity acceptance",
+    "Real Microsoft refresh/persistence, authenticated proxy/native browser and physical GPU/input acceptance",
+    "Full module/generation parity and owner-provisioned trusted platform signing/Smart App Control acceptance"
   ],
   "existing_beta_unchanged": true,
-  "candidate_attempt": 5,
-  "candidate_attempt_reason": "Reproduced npm ci itself rewriting project-root Yarn export for win32/x64 and darwin/arm64 even with scripts disabled; npm11 also reproduces. Preserve exact Yarn export/Bun export config outside active npm frontend, retain Bun/Nix lock, canonical npm lock and strict mutation/version gates. Add fail-closed phase fingerprints to localize any remaining hosted mutation. Fresh packages required; not publication authorization."
+  "candidate_attempt": 6,
+  "candidate_attempt_reason": "Fresh production candidates after both-target managed world/restart PASS. Require non-executing DEB/AppImage/NSIS/DMG payload inspection: exact checked release-binary bytes, architecture, source/version provenance, staged-container digest binding and unchanged tracked inputs before artifact upload. No binary normalization, signing, publication or OS-policy bypass; installer execution remains separate.",
+  "historical_integration_blockers_resolved": {
+    "evidence": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT14.json",
+    "scope": "Fresh schema2managed distributions and native26.2/26.3world/restart now pass; historical mod-only published beta assets are unchanged, not retrofitted into a distribution. Retired verifier was explicitly ported, not restored.",
+    "historical_findings": [
+      "Published26.2mod beta has no unknown-nova-release.json expected by managed catalog",
+      "Historical distribution build tool imports removed unknown-nova/tools/verify-foundation.py; must migrate to current Spectre package boundary before using it"
+    ]
+  }
 }

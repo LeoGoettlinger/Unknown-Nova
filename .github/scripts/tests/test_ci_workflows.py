@@ -163,12 +163,26 @@ class CurrentLauncherCandidateContracts(unittest.TestCase):
 
     def test_mutation_checkpoints_isolate_install_frontend_native_and_packaging(self):
         text=(ROOT/'.github/workflows/launcher-candidate.yml').read_text()
-        for phase in ['checkout','npm-ci','frontend','native','production','failure-observation']:
+        for phase in ['checkout','npm-ci','frontend','native','production','installer-payloads','failure-observation']:
             self.assertIn('check-build-inputs.py --phase '+phase,text)
         install=text.index('check-build-inputs.py --phase npm-ci')
         self.assertLess(install,text.index('cargo test --workspace --locked'))
         self.assertIn('if: failure()',text)
         self.assertNotIn('continue-on-error',text)
+
+    def test_payload_identity_is_mandatory_before_artifact_upload(self):
+        w=workflow('launcher-candidate.yml');steps=w['jobs']['packages']['steps']
+        validation=next(i for i,s in enumerate(steps) if 'verify-installer-payloads.py' in s.get('run',''))
+        upload=next(i for i,s in enumerate(steps) if s.get('uses','').startswith('actions/upload-artifact'))
+        self.assertLess(validation,upload)
+        self.assertNotIn('if',steps[upload])
+        for required in ['CANDIDATE-INFO.json','INSTALLER-PAYLOADS.json','--bundle', '--binary',
+                         '--candidate-report','check-build-inputs.py --phase installer-payloads']:
+            self.assertIn(required,steps[validation]['run'])
+        self.assertIn('squashfs-tools',str(steps))
+        self.assertIn('test_installer_payloads.py',str(w['jobs']['ui']))
+        for forbidden in ['continue-on-error', 'gh release', 'secrets.', '--noverify']:
+            self.assertNotIn(forbidden,str(steps))
 
 class CurrentDistributionCandidateContracts(unittest.TestCase):
     def test_fresh_two_target_builds_and_real_core_probe_are_read_only_and_scoped(self):
