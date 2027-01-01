@@ -25,6 +25,12 @@ PAYLOAD = module('production_payload', 'verify-installer-payloads.py')
 DOWNLOAD = module('production_download', 'verify-candidate-download.py')
 BRANCH = 'refs/heads/arena/3456389a-unknown-nova'
 PACKAGE = 'unknown-nova-launcher'
+# Pinned Tauri CLI2.13.0 / tauri-bundler linux/gst_plugin.rs, commit
+# 9379ff12ec0d87b969bb3e845acc5e34f19f5b31: reviewed per-app plugin, NOT
+# arbitrary /usr/lib writes or a system-wide GStreamer search directory.
+GST_PATH = 'usr/lib/Unknown Nova Launcher/gstreamer-1.0/libgsttauriasset.so'
+GST_DIRS = {'usr/lib', 'usr/lib/Unknown Nova Launcher', 'usr/lib/Unknown Nova Launcher/gstreamer-1.0'}
+GST_SHA256 = '7e94585bd146e20022df4fee574f10967840bae9ded3b5099a13b182cdb0d2f8'
 PLATFORMS = {'linux-x86_64': 'linux', 'windows-x86_64': 'win32', 'macos-aarch64': 'darwin'}
 FIXTURE = {
     'settings.json': b'{"memory_mb":7168,"java_path":"","auto_update":false,"offline_mode":true}',
@@ -117,8 +123,9 @@ def deb_preflight(package, version):
                 if name in seen: raise ValueError('Duplicate DEB install entry')
                 seen.add(name)
                 if not name: continue
-                if not (name in ('usr', 'usr/bin', 'usr/share') or name.startswith(('usr/bin/', 'usr/share/'))):
-                    raise ValueError('DEB would write outside reviewed /usr application paths')
+                if not (name in ('usr', 'usr/bin', 'usr/share') or name.startswith(('usr/bin/', 'usr/share/'))
+                        or name == GST_PATH or (entry.isdir() and name in GST_DIRS)):
+                    raise ValueError('DEB would write outside reviewed /usr application paths: ' + name[:500])
                 path = Path('/') / name
                 # Do not allow a symlinked ancestor to redirect privileged install.
                 if path.resolve() != path or path.is_symlink():
@@ -126,9 +133,21 @@ def deb_preflight(package, version):
                 if entry.isdir(): continue
                 if not entry.isfile() or path.exists():
                     raise ValueError('DEB would overwrite existing file or install a link')
+                if name == GST_PATH:
+                    if not 0 < entry.size <= 32 * 1024**2:
+                        raise ValueError('Unexpected asset GStreamer plugin size')
+                    digest = PAYLOAD.Digest()
+                    with archive.extractfile(entry) as plugin:
+                        while chunk := plugin.read(65536):
+                            if digest.size + len(chunk) > entry.size:
+                                raise ValueError('Asset GStreamer plugin exceeded declared size')
+                            digest.write(chunk)
+                    result = digest.result('linux-x86_64')
+                    if result['size'] != entry.size or result['sha256'] != GST_SHA256:
+                        raise ValueError('Asset GStreamer plugin differs from pinned Tauri x86_64 SHA256')
                 files.append(path)
-    if Path('/usr/bin/unknown-nova-launcher') not in files:
-        raise ValueError('DEB main executable missing')
+    if not {Path('/usr/bin/unknown-nova-launcher'), Path('/') / GST_PATH}.issubset(files):
+        raise ValueError('DEB main executable or pinned asset GStreamer plugin missing')
     return files
 
 
@@ -144,6 +163,8 @@ def linux_install(folder, records, install, data, version):
         if status != ['install ok installed', version, 'amd64'] or not all(p.is_file() and not p.is_symlink() for p in files):
             raise ValueError('DEB installation inventory/status mismatch')
         actual = installed_binary(Path('/usr/bin/unknown-nova-launcher'), record, 'linux-x86_64')
+        if PAYLOAD.digest_file(Path('/') / GST_PATH) != GST_SHA256:
+            raise ValueError('Installed asset GStreamer plugin differs from pinned SHA256')
         preserved(data)
     finally:
         if attempted: command(['sudo', '-n', 'dpkg', '--remove', PACKAGE])

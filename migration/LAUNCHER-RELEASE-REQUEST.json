@@ -26,8 +26,8 @@
     "Full module/generation parity and owner-provisioned trusted platform signing/Smart App Control acceptance"
   ],
   "existing_beta_unchanged": true,
-  "candidate_attempt": 10,
-  "candidate_attempt_reason": "After all3OS payload and fresh-runner four-container download rehash PASS85dc199/run53157927083, execute actual production installation/removal on new matching GitHub-hosted runners. Rehash all downloaded candidates again and require entire prior transport proof agreement before any installation. Linux apt/dpkg plus portable AppImage placement/reinspection; Windows standard silent NSIS install/synchronous uninstall; macOS readonly verified DMG-to-private-app-copy/removal. Verify installed main binary size/hash/architecture and fixture26.2/26.3world/settings preservation in normal user-data location. No launcher execution, debug hooks, real accounts, signing/publication or OS-policy bypass; unknown/pre-existing paths fail closed.",
+  "candidate_attempt": 11,
+  "candidate_attempt_reason": "Attempt10/run53167145195 all3OS production payload/downloadPASS, actual Windows NSIS and macOS app-copy/removalPASS with fixture preservation; Linux refused before privileged install because pinned Tauri2.13.0 also ships private usr/lib/Unknown Nova Launcher/gstreamer-1.0/libgsttauriasset.so. Review exact pinned upstream source: allow ONLY that plugin and necessary dirs, require its pinned x86_64 SHA256+ELF architecture before install and SHA256 after install, still reject all other usr/lib paths/overwrites/links. Full fresh3OS install/removal rerun; no launcher execution/debug hooks/signing/publication/OS bypass.",
   "historical_integration_blockers_resolved": {
     "evidence": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT14.json",
     "scope": "Fresh schema2managed distributions and native26.2/26.3world/restart now pass; historical mod-only published beta assets are unchanged, not retrofitted into a distribution. Retired verifier was explicitly ported, not restored.",

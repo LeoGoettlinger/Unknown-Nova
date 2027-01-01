@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "status": "implemented, hosted execution pending",
+  "status": "attempt10partial (Windows/macOS actual roundtripsPASS, Linux preflight refusal); corrected attempt11requested",
   "version": "0.3.0-beta.1",
-  "candidate_attempt": 10,
+  "candidate_attempt": 11,
   "scope": "Disposable production installation/removal only; NEVER a debug-probe or installed launcher/game/account/runtime/signature acceptance",
   "preconditions": [
     "Exact session branch on matching GitHub-hosted ephemeral runner only",
@@ -16,12 +16,363 @@
     "macos-aarch64": "Default-verified readonly private DMG attachment, exact image/single canonical mount/app identity and cleanup. Copy complete .app into fresh private runner location, compare exact installed executable then remove only owned copy. No launcher launch, xattr/Gatekeeper change or /Applications/customer data deletion."
   },
   "user_fixture": "Fresh CI-created settings plus26.2and26.3world sentinels in normal runner user data location. Require exact inventory/bytes after install/removal; never adopt existing data or recursively delete altered/unknown fixture data after failure.",
-  "local_contract_tests": 9,
+  "local_contract_tests": 10,
   "hosted_result": null,
   "installation_roundtrip_verified": false,
   "launcher_executed": false,
   "installed_game_account_restart_accepted": false,
   "real_user_machine_accepted": false,
   "signing_accepted": false,
-  "publish_ready": false
+  "publish_ready": false,
+  "attempt10": {
+    "source": "1e0d8ce46bf40d2cee18a58d20ea0de8b1e62f50",
+    "run": 53167145195,
+    "conclusion": "failure",
+    "jobs": [
+      {
+        "id": 164640664086,
+        "name": "ui",
+        "conclusion": "success"
+      },
+      {
+        "id": 164640851584,
+        "name": "packages (windows-latest, windows-x86_64, nsis, x86_64-pc-windows-msvc)",
+        "conclusion": "success"
+      },
+      {
+        "id": 164640851610,
+        "name": "packages (ubuntu-24.04, linux-x86_64, deb,appimage, x86_64-unknown-linux-gnu)",
+        "conclusion": "success"
+      },
+      {
+        "id": 164640852683,
+        "name": "packages (macos-latest, macos-aarch64, dmg, aarch64-apple-darwin)",
+        "conclusion": "success"
+      },
+      {
+        "id": 164648001418,
+        "name": "download-integrity",
+        "conclusion": "success"
+      },
+      {
+        "id": 164648146040,
+        "name": "install-roundtrip (macos-latest, macos-aarch64)",
+        "conclusion": "success"
+      },
+      {
+        "id": 164648146073,
+        "name": "install-roundtrip (ubuntu-24.04, linux-x86_64)",
+        "conclusion": "failure"
+      },
+      {
+        "id": 164648146105,
+        "name": "install-roundtrip (windows-latest, windows-x86_64)",
+        "conclusion": "success"
+      }
+    ],
+    "payload_proofs": {
+      "windows-x86_64": {
+        "schema": 1,
+        "source_commit": "1e0d8ce46bf40d2cee18a58d20ea0de8b1e62f50",
+        "version": "0.3.0-beta.1",
+        "target": "windows-x86_64",
+        "scope": "internal-unsigned-installer-payload-inspection-NOT-A-RELEASE",
+        "reference_binary": {
+          "size": 22160384,
+          "sha256": "bc2d0a5f5baea635e0e6cd2950c8af9cb4d065fd66667c48e7ecfa8591dd79b7"
+        },
+        "packages": [
+          {
+            "file": "unknown-nova-launcher-0.3.0-beta.1-windows-x86_64-setup.exe",
+            "build_package": "Unknown Nova Launcher_0.3.0-beta.1_x64-setup.exe",
+            "format": "nsis",
+            "size": 8561645,
+            "sha256": "b90e593a4c67d54d1349c46f4cd2a1c88238a9ebfbad1034a76f2a32a5a88c58",
+            "payload": {
+              "size": 22160384,
+              "sha256": "f7a342a83b283315f633d379f2611ae94dfd96a01120e98b121898e2a6ce6596"
+            },
+            "exact_predicted_binary_match": true,
+            "expected_transformation": {
+              "type": "tauri-cli-2.13.0-first-bundle-marker",
+              "offset": 17791824,
+              "from": "__TAURI_BUNDLE_TYPE_VAR_UNK",
+              "to": "__TAURI_BUNDLE_TYPE_VAR_NSS",
+              "raw_binary": {
+                "size": 22160384,
+                "sha256": "bc2d0a5f5baea635e0e6cd2950c8af9cb4d065fd66667c48e7ecfa8591dd79b7"
+              }
+            }
+          }
+        ],
+        "payload_identity_verified": true,
+        "installer_execution_accepted": false,
+        "signing_accepted": false,
+        "publish_ready": false
+      },
+      "linux-x86_64": {
+        "schema": 1,
+        "source_commit": "1e0d8ce46bf40d2cee18a58d20ea0de8b1e62f50",
+        "version": "0.3.0-beta.1",
+        "target": "linux-x86_64",
+        "scope": "internal-unsigned-installer-payload-inspection-NOT-A-RELEASE",
+        "reference_binary": {
+          "size": 20855712,
+          "sha256": "e9dddf2914a665b5570a4611d2ea4adad93a7969caff87498e5cd77930bd3d22"
+        },
+        "packages": [
+          {
+            "file": "unknown-nova-launcher-0.3.0-beta.1-linux-x86_64.deb",
+            "build_package": "Unknown Nova Launcher_0.3.0-beta.1_amd64.deb",
+            "format": "deb",
+            "size": 9532424,
+            "sha256": "00051c93ad7d24e68c69dc77f87a0e1d3ffb31925209bd208111d3f4adfa6b38",
+            "payload": {
+              "size": 20855712,
+              "sha256": "76335264ebfd47f4d41b5d1128fd8adff9187f805be929d0bcf9b207893a6f7e"
+            },
+            "exact_predicted_binary_match": true,
+            "expected_transformation": {
+              "type": "tauri-cli-2.13.0-first-bundle-marker",
+              "offset": 3681234,
+              "from": "__TAURI_BUNDLE_TYPE_VAR_UNK",
+              "to": "__TAURI_BUNDLE_TYPE_VAR_DEB",
+              "raw_binary": {
+                "size": 20855712,
+                "sha256": "e9dddf2914a665b5570a4611d2ea4adad93a7969caff87498e5cd77930bd3d22"
+              }
+            }
+          },
+          {
+            "file": "unknown-nova-launcher-0.3.0-beta.1-linux-x86_64.AppImage",
+            "build_package": "Unknown Nova Launcher_0.3.0-beta.1_amd64.AppImage",
+            "format": "appimage",
+            "size": 97024504,
+            "sha256": "71a49067ec636ba383d22c62f5420d56d50bd31d485866a2452210e79f2195cf",
+            "payload": {
+              "size": 20887921,
+              "sha256": "dcfc19345c6ee0fbb104e7098f264ebcfb473e45056c202cffbee4f9bbdb8949"
+            },
+            "exact_predicted_binary_match": true,
+            "expected_transformation": {
+              "type": "tauri-cli-2.13.0-first-bundle-marker",
+              "offset": 3681234,
+              "from": "__TAURI_BUNDLE_TYPE_VAR_UNK",
+              "to": "__TAURI_BUNDLE_TYPE_VAR_APP",
+              "raw_binary": {
+                "size": 20855712,
+                "sha256": "e9dddf2914a665b5570a4611d2ea4adad93a7969caff87498e5cd77930bd3d22"
+              },
+              "elf_rpath": {
+                "linuxdeploy_commit": "07333c6e942c7d71782b66be924c5d867f9dfdfc",
+                "value": "$ORIGIN/../lib",
+                "no_redundant_strip": true,
+                "tool_sha256": "35fc95654387035338a74bb8cf62fde3712ec83dd8ca30a768deb714d07f063a",
+                "tool_version": "patchelf 0.18.0"
+              }
+            }
+          }
+        ],
+        "payload_identity_verified": true,
+        "installer_execution_accepted": false,
+        "signing_accepted": false,
+        "publish_ready": false
+      },
+      "macos-aarch64": {
+        "schema": 1,
+        "source_commit": "1e0d8ce46bf40d2cee18a58d20ea0de8b1e62f50",
+        "version": "0.3.0-beta.1",
+        "target": "macos-aarch64",
+        "scope": "internal-unsigned-installer-payload-inspection-NOT-A-RELEASE",
+        "reference_binary": {
+          "size": 15799472,
+          "sha256": "2a3163816d48e2c0f3e26b69349549708aa7fae19326b2e751846f479e4e0106"
+        },
+        "packages": [
+          {
+            "file": "unknown-nova-launcher-0.3.0-beta.1-macos-aarch64.dmg",
+            "build_package": "Unknown Nova Launcher_0.3.0-beta.1_aarch64.dmg",
+            "format": "dmg",
+            "size": 8806829,
+            "sha256": "ec08261a5f8590184119863ac3bedbcb1ee48e4ba0bfd99a6bcb414df22aff91",
+            "payload": {
+              "size": 15799472,
+              "sha256": "2a3163816d48e2c0f3e26b69349549708aa7fae19326b2e751846f479e4e0106"
+            },
+            "exact_predicted_binary_match": true,
+            "expected_transformation": {
+              "type": "none",
+              "raw_binary": {
+                "size": 15799472,
+                "sha256": "2a3163816d48e2c0f3e26b69349549708aa7fae19326b2e751846f479e4e0106"
+              }
+            }
+          }
+        ],
+        "payload_identity_verified": true,
+        "installer_execution_accepted": false,
+        "signing_accepted": false,
+        "publish_ready": false
+      }
+    },
+    "installation_proofs": {
+      "macos-aarch64": {
+        "schema": 1,
+        "source_commit": "1e0d8ce46bf40d2cee18a58d20ea0de8b1e62f50",
+        "version": "0.3.0-beta.1",
+        "target": "macos-aarch64",
+        "scope": "hosted-production-install-remove-roundtrip-NOT-A-RELEASE",
+        "packages": [
+          {
+            "format": "dmg",
+            "installer_process_executed": false,
+            "installed_binary": {
+              "size": 15799472,
+              "sha256": "2a3163816d48e2c0f3e26b69349549708aa7fae19326b2e751846f479e4e0106"
+            },
+            "disposable_app_copy_and_removal": true,
+            "fixture_user_data_preserved": true
+          }
+        ],
+        "installation_roundtrip_verified": true,
+        "launcher_executed": false,
+        "installed_game_account_restart_accepted": false,
+        "real_user_machine_accepted": false,
+        "signing_accepted": false,
+        "publish_ready": false
+      },
+      "windows-x86_64": {
+        "schema": 1,
+        "source_commit": "1e0d8ce46bf40d2cee18a58d20ea0de8b1e62f50",
+        "version": "0.3.0-beta.1",
+        "target": "windows-x86_64",
+        "scope": "hosted-production-install-remove-roundtrip-NOT-A-RELEASE",
+        "packages": [
+          {
+            "format": "nsis",
+            "installer_process_executed": true,
+            "installed_binary": {
+              "size": 22160384,
+              "sha256": "f7a342a83b283315f633d379f2611ae94dfd96a01120e98b121898e2a6ce6596"
+            },
+            "installed_and_removed": true,
+            "fixture_user_data_preserved": true
+          }
+        ],
+        "installation_roundtrip_verified": true,
+        "launcher_executed": false,
+        "installed_game_account_restart_accepted": false,
+        "real_user_machine_accepted": false,
+        "signing_accepted": false,
+        "publish_ready": false
+      }
+    },
+    "errors": [
+      {
+        "job": 164648146073,
+        "message": "Process completed with exit code 1."
+      },
+      {
+        "job": 164648146073,
+        "message": "Production install roundtrip failed: DEB would write outside reviewed /usr application paths"
+      }
+    ],
+    "download_proof": {
+      "schema": 1,
+      "source_commit": "1e0d8ce46bf40d2cee18a58d20ea0de8b1e62f50",
+      "version": "0.3.0-beta.1",
+      "scope": "same-run-artifact-download-rehash-NOT-A-RELEASE",
+      "containers": [
+        {
+          "target": "linux-x86_64",
+          "file": "unknown-nova-launcher-0.3.0-beta.1-linux-x86_64.deb",
+          "size": 9532424,
+          "sha256": "00051c93ad7d24e68c69dc77f87a0e1d3ffb31925209bd208111d3f4adfa6b38"
+        },
+        {
+          "target": "linux-x86_64",
+          "file": "unknown-nova-launcher-0.3.0-beta.1-linux-x86_64.AppImage",
+          "size": 97024504,
+          "sha256": "71a49067ec636ba383d22c62f5420d56d50bd31d485866a2452210e79f2195cf"
+        },
+        {
+          "target": "windows-x86_64",
+          "file": "unknown-nova-launcher-0.3.0-beta.1-windows-x86_64-setup.exe",
+          "size": 8561645,
+          "sha256": "b90e593a4c67d54d1349c46f4cd2a1c88238a9ebfbad1034a76f2a32a5a88c58"
+        },
+        {
+          "target": "macos-aarch64",
+          "file": "unknown-nova-launcher-0.3.0-beta.1-macos-aarch64.dmg",
+          "size": 8806829,
+          "sha256": "ec08261a5f8590184119863ac3bedbcb1ee48e4ba0bfd99a6bcb414df22aff91"
+        }
+      ],
+      "downloaded_container_hashes_match": true,
+      "producer_reports_consistent": true,
+      "payload_reinspected": false,
+      "reproducible_build_accepted": false,
+      "installer_execution_accepted": false,
+      "signing_accepted": false,
+      "publish_ready": false
+    },
+    "retained_ci_artifacts": [
+      {
+        "id": 18414350436,
+        "name": "launcher-current-download-integrity-NOT-A-RELEASE",
+        "size_in_bytes": 752,
+        "digest": "sha256:db07b467d9c71c9cfc849c2afa1a3b34de1d5a0fb97cc3f333d2ad20e58db1d0",
+        "expired": false
+      },
+      {
+        "id": 18413815894,
+        "name": "launcher-current-macos-aarch64-INSTALL-ROUNDTRIP-NOT-A-RELEASE",
+        "size_in_bytes": 617,
+        "digest": "sha256:31a2d99b4250578aad1c0f10996216bc6971b5c38ca8094883b320ef2dff6080",
+        "expired": false
+      },
+      {
+        "id": 18413345851,
+        "name": "launcher-current-linux-x86_64-UNSIGNED-NOT-A-RELEASE",
+        "size_in_bytes": 105881824,
+        "digest": "sha256:548c32d0fde173f8746910ab6b07a76c2d4a6c80bfde48f1e16a3adfe423a862",
+        "expired": false
+      },
+      {
+        "id": 18412913623,
+        "name": "launcher-current-macos-aarch64-UNSIGNED-NOT-A-RELEASE",
+        "size_in_bytes": 8702056,
+        "digest": "sha256:6f7d19dddba1dcba1c86d128a8ebb3b370fec94590d7297bbd6fb1189e31e1ff",
+        "expired": false
+      },
+      {
+        "id": 18412734270,
+        "name": "launcher-current-windows-x86_64-INSTALL-ROUNDTRIP-NOT-A-RELEASE",
+        "size_in_bytes": 609,
+        "digest": "sha256:0bfba9e2a884396738eb42e786c67a1f6aea6b6ab8c0cf63bfce69f648a9a5ba",
+        "expired": false
+      },
+      {
+        "id": 18412564694,
+        "name": "launcher-current-windows-x86_64-UNSIGNED-NOT-A-RELEASE",
+        "size_in_bytes": 8546391,
+        "digest": "sha256:d761384b7b351335ad1ca98aecbc7ff69309ee382bcb054e228f856d91da2f7d",
+        "expired": false
+      }
+    ]
+  },
+  "linux_asset_plugin_review": {
+    "repository": "tauri-apps/tauri",
+    "commit": "9379ff12ec0d87b969bb3e845acc5e34f19f5b31",
+    "cli": "2.13.0",
+    "debian_source_sha256": "08c691a2d81bec9792f8ccbf4965d30f9083af5775d9907188957ad3dd94878b",
+    "gst_plugin_source_sha256": "7c6e76bb237f6e66915b7104c5d5ab3a9fe1ac83b70e48fbbc0d3ec8df5855d6",
+    "source": "https://github.com/tauri-apps/tauri/blob/9379ff12ec0d87b969bb3e845acc5e34f19f5b31/crates/tauri-bundler/src/bundle/linux/gst_plugin.rs",
+    "path": "usr/lib/Unknown Nova Launcher/gstreamer-1.0/libgsttauriasset.so",
+    "x86_64_sha256": "7e94585bd146e20022df4fee574f10967840bae9ded3b5099a13b182cdb0d2f8",
+    "correction": "Allow exact per-app plugin file and necessary directories only, require bounded regular nonlinked x86_64ELF and pinned full SHA256 before privileged installation, require pinned hash again after installation, include file in removal checks. No blanket usr/lib exception or skipped preflight."
+  },
+  "attempt11": {
+    "status": "requested-not-yet-observed"
+  }
 }

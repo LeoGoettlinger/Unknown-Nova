@@ -1,6 +1,7 @@
 """Mocked OS installation contracts; never install candidate software in local tests."""
 from contextlib import contextmanager
 import importlib.util
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -154,7 +155,12 @@ class ProductionInstallTests(unittest.TestCase):
                         return b''
                     if args[0] == 'dpkg-query': return ('install ok installed\n' + CD.VERSION + '\namd64\n').encode()
                     return b''
-                with patch.object(TOOL, 'deb_preflight', return_value=[]), patch.object(TOOL, 'command', side_effect=command), \
+                original_digest = TOOL.PAYLOAD.digest_file
+                def digest(path):
+                    if path == Path('/') / TOOL.GST_PATH: return TOOL.GST_SHA256
+                    return original_digest(path)
+                with patch.object(TOOL.PAYLOAD, 'digest_file', side_effect=digest), \
+                     patch.object(TOOL, 'deb_preflight', return_value=[]), patch.object(TOOL, 'command', side_effect=command), \
                      patch.object(TOOL, 'installed_binary', side_effect=ValueError('synthetic payload mismatch') if bad is True else None, return_value=record['payload']), \
                      patch.object(TOOL.PAYLOAD, 'appimage_payload', return_value=portable_record['payload']):
                     if bad:
@@ -180,3 +186,26 @@ class ProductionInstallTests(unittest.TestCase):
                 with patch.object(TOOL, 'command', side_effect=[TOOL.PACKAGE.encode(), CD.VERSION.encode(), b'amd64', b'other-package']), \
                      patch.object(TOOL.PAYLOAD, 'stream_command', side_effect=stream), self.assertRaises(ValueError):
                     TOOL.deb_preflight(package, CD.VERSION)
+
+    def test_deb_exact_private_gstreamer_plugin_path_hash_architecture_and_presence_required(self):
+        plugin = IP.binary() + b'synthetic plugin, no runtime execution'
+        for bad in [False, 'hash', 'architecture', 'foreign-path', 'missing', 'duplicate', 'link']:
+            with self.subTest(bad=bad), tempfile.TemporaryDirectory() as directory:
+                package = Path(directory) / 'fixture.deb'; package.write_bytes(b'not invoked')
+                entries = [('usr/bin/unknown-nova-launcher', IP.binary(), IP.tarfile.REGTYPE)]
+                entries += [(path, b'', IP.tarfile.DIRTYPE) for path in sorted(TOOL.GST_DIRS)]
+                if bad != 'missing':
+                    data = (IP.binary('windows-x86_64') if bad == 'architecture' else plugin + b'changed' if bad == 'hash' else plugin)
+                    path = 'usr/lib/foreign/libgsttauriasset.so' if bad == 'foreign-path' else TOOL.GST_PATH
+                    entries.append((path, data, IP.tarfile.SYMTYPE if bad == 'link' else IP.tarfile.REGTYPE))
+                    if bad == 'duplicate': entries.append(entries[-1])
+                tar = IP.tar_bytes(entries)
+                def stream(args, sink, limit): sink.write(tar)
+                with patch.object(TOOL, 'command', side_effect=[TOOL.PACKAGE.encode(), CD.VERSION.encode(), b'amd64', b'other-package']), \
+                     patch.object(TOOL, 'GST_SHA256', hashlib.sha256(plugin).hexdigest()), \
+                     patch.object(TOOL.PAYLOAD, 'stream_command', side_effect=stream):
+                    if bad:
+                        with self.assertRaises(ValueError): TOOL.deb_preflight(package, CD.VERSION)
+                    else:
+                        files = TOOL.deb_preflight(package, CD.VERSION)
+                        self.assertEqual(set(files), {Path('/usr/bin/unknown-nova-launcher'), Path('/') / TOOL.GST_PATH})
