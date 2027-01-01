@@ -76,6 +76,20 @@ class TerrainPipeline263(unittest.TestCase):
                       '"minecraft:stone_ore_replaceables", "minecraft:deepslate_ore_replaceables"',
                       'if (!have.equals(want))', 'RuleTest.CODEC.encodeStart', '"minecraft:tag_match"']:
             self.assertIn(token,text)
+    def test_target_specific_tag_equality_remains_strict_without_mutating_live_tags(self):
+        text=self.generated(1)
+        self.assertIn('expect(BlockTags.DEEPSLATE_ORE_REPLACEABLES, Blocks.DEEPSLATE);',text)
+        self.assertNotIn('expect(BlockTags.DEEPSLATE_ORE_REPLACEABLES, Blocks.DEEPSLATE, Blocks.TUFF);',text)
+        for retained in ['expect(BlockTags.BASE_STONE_OVERWORLD, Blocks.STONE, Blocks.GRANITE, Blocks.DIORITE, Blocks.ANDESITE, Blocks.TUFF, Blocks.DEEPSLATE)',
+                         'expect(BlockTags.STONE_ORE_REPLACEABLES, Blocks.STONE, Blocks.GRANITE, Blocks.DIORITE, Blocks.ANDESITE)',
+                         'if (!have.equals(want))', 'throw new IllegalStateException("block tag "']:
+            self.assertIn(retained,text)
+        for forbidden in ['have.containsAll', 'want.containsAll', '.bindTags(', '.resetTags(', 'catch (IllegalStateException']:
+            self.assertNotIn(forbidden,text)
+        inventory=(ROOT/'unknown-nova/tools/describe-interaction-hooks.init.gradle').read_text()
+        for retained in ['deepslate_ore_replaceables', "MessageDigest.getInstance('SHA-256')", "zip.getEntry(path)"]:
+            self.assertIn(retained,inventory)
+
     def test_other_targets_files_and_source_drift_remain_fail_closed(self):
         for n in FILES:
             source=(BASE/n).read_text()

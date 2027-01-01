@@ -305,7 +305,8 @@
         "for (TargetBlockState target :": "for (BlockReplacement target :",
         " target.target)": " target.target())",
         "VBlock.of(target.state)": "VBlock.of(target.state())",
-        "\"writes \" + target.state": "\"writes \" + target.state()"
+        "\"writes \" + target.state": "\"writes \" + target.state()",
+        "expect(BlockTags.DEEPSLATE_ORE_REPLACEABLES, Blocks.DEEPSLATE, Blocks.TUFF);": "expect(BlockTags.DEEPSLATE_ORE_REPLACEABLES, Blocks.DEEPSLATE);"
       },
       "com/example/client/mixin/MixinLivingEntity.java": {
         "method = \"getCurrentSwingDuration\"": "method = \"getModifiedSwingDuration(Lnet/minecraft/world/item/component/SwingAnimation;)I\""

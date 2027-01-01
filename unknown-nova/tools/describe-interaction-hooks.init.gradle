@@ -40,6 +40,21 @@ allprojects {
                     }
                     if (classes.size() > 20) throw new GradleException('Unexpected cloud class inventory')
                     def report = new StringBuilder()
+                    def tagPaths = ['base_stone_overworld', 'stone_ore_replaceables', 'deepslate_ore_replaceables'].collect { 'data/minecraft/tags/block/'+it+'.json' }
+                    project.configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
+                        new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                            tagPaths.each { path ->
+                                def entry = zip.getEntry(path)
+                                if (entry != null) {
+                                    if (entry.size > 8192) throw new GradleException('Unexpected vanilla tag resource size')
+                                    def bytes = zip.getInputStream(entry).withCloseable { it.readAllBytes() }
+                                    def hash = java.security.MessageDigest.getInstance('SHA-256').digest(bytes).encodeHex().toString()
+                                    report.append('\nRESOURCE ').append(path).append(' sha256=').append(hash).append('\n').append(new String(bytes, 'UTF-8')).append('\n')
+                                }
+                            }
+                        }
+                    }
+
                     classes.sort().each { name ->
                         def output = project.providers.exec {
                             commandLine javap, '-p', '-s', '-classpath', project.configurations.compileClasspath.asPath, name
