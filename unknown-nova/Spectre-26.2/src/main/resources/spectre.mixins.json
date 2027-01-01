@@ -73,6 +73,7 @@
     "MixinFriendGuardMultiPlayerGameMode",
     "MixinGameRenderer",
     "MixinGameRendererEffects",
+    "MixinItemActivation",
     "MixinGlDevice",
     "MixinGui",
     "MixinHandAuraItemInHandRenderer",

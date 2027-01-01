@@ -329,6 +329,12 @@
       "com/example/client/mixin/MixinFreecamLevelRenderer.java": {
         "spectre$freecamEntitiesReady(BlockPos pos, CallbackInfoReturnable<Boolean> cir)": "spectre$freecamEntitiesReady(BlockPos pos, long sectionKey, CallbackInfoReturnable<Boolean> cir)",
         "method = \"isSectionCompiledAndVisible\"": "method = \"isSectionCompiledAndVisible(Lnet/minecraft/core/BlockPos;J)Z\""
+      },
+      "com/example/client/mixin/MixinItemActivation.java": {
+        "import net.minecraft.client.renderer.GameRenderer;": "import net.minecraft.client.player.ItemActivation;\nimport net.minecraft.util.RandomSource;",
+        "@Mixin(GameRenderer.class)": "@Mixin(ItemActivation.class)",
+        "displayItemActivation(Lnet/minecraft/world/item/ItemStack;)V": "activate(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/util/RandomSource;)V",
+        "spectre$cancelTotemAnimation(ItemStack stack, CallbackInfo ci)": "spectre$cancelTotemAnimation(ItemStack stack, RandomSource random, CallbackInfo ci)"
       }
     }
   }

@@ -153,3 +153,24 @@ class Interaction263Contracts(unittest.TestCase):
                 self.assertIn('ChestBlock.getConnectedBlockPos',text)
                 for forbidden in ['require = 0','ci.cancel(','.send(','.setReturnValue(']:
                     self.assertNotIn(forbidden,text)
+
+    def test_item_activation_moves_owner_without_losing_conditional_cancellation(self):
+        name='com/example/client/mixin/MixinItemActivation.java'
+        original=(SOURCE/name).read_text();text=self.generated(name)
+        self.assertIn('@Mixin(GameRenderer.class)',original)
+        self.assertIn('displayItemActivation(Lnet/minecraft/world/item/ItemStack;)V',original)
+        self.assertIn('@Mixin(ItemActivation.class)',text)
+        self.assertIn('activate(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/util/RandomSource;)V',text)
+        self.assertIn('ItemStack stack, RandomSource random, CallbackInfo ci',text)
+        for code in [original,text]:
+            self.assertIn('@At("HEAD"), cancellable = true, require = 1',code)
+            self.assertIn('if (NoRenderModule.hideTotemAnimation())',code)
+            self.assertEqual(code.count('ci.cancel();'),1)
+            self.assertNotIn('require = 0',code)
+        self.assertNotIn('displayItemActivation',text)
+        effects=self.generated('com/example/client/mixin/MixinGameRendererEffects.java')
+        self.assertIn('freecam.keepHands()',effects)
+        self.assertIn('NoRenderModule.hideNauseaPortal()',effects)
+        mixins=json.loads((ROOT/'unknown-nova/Spectre-26.2/src/main/resources/spectre.mixins.json').read_text())['client']
+        self.assertIn('MixinItemActivation',mixins)
+        self.assertIn('MixinGameRendererEffects',mixins)

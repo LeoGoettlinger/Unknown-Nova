@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "source": "bcb3fea49d5b25370cddc724ac8f59fc7a21b3d5",
+  "26.2": {
+    "run": 53061073828,
+    "job": 164306157551,
+    "conclusion": "success",
+    "activation_owner": "net.minecraft.client.renderer.GameRenderer",
+    "selector": "displayItemActivation(Lnet/minecraft/world/item/ItemStack;)V",
+    "api_annotation_sha256": "5b5b10386895b6d27a92c90f06f397f490ba77777716debc00cca42a69d32e9b"
+  },
+  "26.3": {
+    "run": 53061073794,
+    "job": 164305961348,
+    "conclusion": "success",
+    "activation_owner": "net.minecraft.client.player.ItemActivation",
+    "selector": "activate(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/util/RandomSource;)V",
+    "api_annotation_sha256": "8ecc32e61dfde33595c434ca8fd5037beb7b103fe2994ee7477c2534e1653a6a"
+  },
+  "correction": "Split activation cancellation from independent GameRenderer freecam-hand and nausea hooks. Preserve baseline semantics and keep both mixins registered; only26.3retargets activation owner and callback with exact RandomSource argument. Strict require1, HEAD conditional NoRender cancellation.",
+  "checks": {
+    "migration": 135,
+    "launcher_tools": 202,
+    "workflow_policy": 29,
+    "generated_java": 683,
+    "excluded_modules": 0
+  },
+  "runtime_accepted": false,
+  "remaining_inspection": "GameRenderer hand visibility and nausea bytecode windows; native runtime still required."
+}

@@ -149,7 +149,8 @@
     "Spectre-26.2/src/main/resources/spectre.mixins.json",
     "build.ps1",
     "settings.gradle",
-    "tools/verify-release.py"
+    "tools/verify-release.py",
+    "Spectre-26.2/src/main/java/com/example/client/mixin/MixinGameRendererEffects.java"
   ],
   "acceptance": {
     "source_import_only": true,
@@ -268,12 +269,13 @@
     "Spectre-26.2/src/main/java/net/spectre/client/util/seedscan/AdvancedScanner.java": "d1243eb4ba3a33b4c8afda5b9c52b5a08ff4ad39bc8d8fc0ffbe94cc1f0fc76d",
     "Spectre-26.2/src/main/java/net/spectre/client/util/spotify/LyricsService.java": "16cc40a15f7bb9755ff378820e1737062fc82f6ed4e0c11a4ee499b1199f5bf6",
     "Spectre-26.2/src/main/resources/fabric.mod.json": "8855199c01041f4d4ae65296e097ae995b731184c24cac7d2d29ddebb2f5f606",
-    "Spectre-26.2/src/main/resources/spectre.mixins.json": "46fe51155caa10efa5b6f39be56ec79bd3b86203c8c28d0d5d8ef7747ff059b3",
+    "Spectre-26.2/src/main/resources/spectre.mixins.json": "2bf32e6e5bda0fc0253cfc7384bcadea9f0221a5a130173274e104a1c2908c85",
     "build.ps1": "f7e03730500e801e94dfdd109f19e740df9392162b179c489cc0080a468a2ba1",
     "settings.gradle": "c03837148374bfbec7c7fd499c706ea5f59a1c4e9cbb27eb4eff85e7d2dfc6d2",
-    "tools/verify-release.py": "5c700add26ff2f516d3a356324225be86795113ba1b872b62001349f171b62b2"
+    "tools/verify-release.py": "5c700add26ff2f516d3a356324225be86795113ba1b872b62001349f171b62b2",
+    "Spectre-26.2/src/main/java/com/example/client/mixin/MixinGameRendererEffects.java": "1ef52207b8a2e866cd149a3cdf721d27509fcfe565dbf5ca34a5134a9e0553a2"
   },
-  "modification_scope": "Branding; no-secret persistence; writable-root isolation; opt-in browser/addons and lyrics-off; bounded exact-endpoint auth; source-built hardened target-specific browser dependency; security CPU checks. Spectre module ownership and GUI layout retained.",
+  "modification_scope": "Branding; no-secret persistence; writable-root isolation; opt-in browser/addons and lyrics-off; bounded exact-endpoint auth; source-built hardened target-specific browser dependency; security CPU checks. Spectre module ownership and GUI layout retained. Item activation cancellation split from renderer effects for exact26.3owner/signature adaptation; conditional NoRender behavior retained, original archive unchanged.",
   "scoped_testing_beta": {
     "target": "26.2",
     "published": true,
