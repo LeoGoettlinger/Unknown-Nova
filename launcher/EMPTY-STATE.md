@@ -54,6 +54,18 @@ Local regressions: **580 PASS** =161 migration +254 launcher tools +62 workflow 
 +103 frontend tests. Frontend production build PASS. These are source/DOM tests with
 mocked IPC, **not** a native desktop or installed-new-package acceptance claim.
 
+## Hosted source CI
+
+Source `737dd001bf8563acb22d86f25da753de2c1e74c6`:
+
+- [Launcher run53200463380](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53200463380) **all five jobs SUCCESS**: real frontend tests/build/audit (`164746240153`) and locked native workspace builds/tests with the new frontend on Linux (`164746343513`), macOS (`164746343519`) and Windows (`164746343536`), plus impact selection. These are not installed-production UI tests.
+- [Foundation run53200463357](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53200463357) **all three jobs SUCCESS**: provenance/source/tooling (`164746230385`), original Spectre baseline (`164746398604`) and impact selection.
+- [Machine evidence](../migration/LAUNCHER-EMPTY-STATE.json) records exact source hashes, jobs, local checks and limitations. npm audit: **0 vulnerabilities**.
+
+The first local provenance run correctly rejected unrecorded adaptations; a new retry CSS
+block also failed the strict upstream-style comparison. The fix records only the exact
+five adapted hashes and reuses the existing donor button, leaving the strict checks intact.
+
 ## Published release distinction
 
 This is a new **source fix**, not a silent edit of `launcher-v0.3.0-beta.1`. The public

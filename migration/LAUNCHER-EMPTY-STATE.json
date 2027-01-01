@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "scope": "source-fix-offline-no-client-empty-state-not-installed-new-package-acceptance",
+  "source_commit": "737dd001bf8563acb22d86f25da753de2c1e74c6",
+  "cause": "request_build correctly returned null for a fresh offline installation, but MainScreen used Loading... for both pending and completed null results.",
+  "correction": {
+    "states": [
+      "pending",
+      "empty",
+      "ready",
+      "error via existing error screen"
+    ],
+    "languages": [
+      "en",
+      "de"
+    ],
+    "retry": "existing bridge availability recheck only; no automatic settings/account/install/game mutation",
+    "stale_results": "old build results/errors cannot replace newer state or clear loading; invalidate old custom-mod reads",
+    "donor_layout_and_css": "Original composition and upstream styles retained; retry reuses ButtonLaunchArea; five explicit adapted component/catalog hashes recorded, original archive hashes unchanged."
+  },
+  "source_files_sha256": {
+    "launcher/ui/src/lib/main/MainScreen.svelte": "4f2ad0ddea1f951e4cdfb43258f8a06bfc831e10bdfbf5afb8f07a9f78380e82",
+    "launcher/ui/src/lib/main/LaunchArea.svelte": "d202601b698e617f03fc5b5b9958ef80e95e47c5a47fdab9dd0414709c00ca10",
+    "launcher/ui/src/lib/main/Instances.svelte": "3b528870144b3aadfc733689f5299ba2aad6a137582f4ee2544c8cba09465f12",
+    "launcher/ui/src/locales/en.json": "a33cf4c1e9c1d1d0ab0e21d9e7ab175a3856babcacab77481d3f1149d2de1bb1",
+    "launcher/ui/src/locales/de.json": "bb2f8d7e077d6980ad4f730497ea6b6740e6e4e2ebf5dd27be56aba6d448460f",
+    "launcher/ui/tests/build-availability.test.js": "d6dcb8981d8a1e2b9571bdc2bff701241f6a37899f21f025224ef2c1e021138b"
+  },
+  "original_upstream_archive_sha256": "9259cf438fe781dbb0a81a2af53bf487b1d5a2534157da6b0a6fc804f6c1abc7",
+  "adaptation_record": "launcher/LIQUIDLAUNCHER-FORK.json",
+  "local_checks": {
+    "migration_tests": 161,
+    "launcher_tools_tests": 254,
+    "workflow_policy_tests": 62,
+    "frontend_tests": 103,
+    "total": 580,
+    "frontend_new_node_tests_including_parent": 10,
+    "frontend_new_rendered_scenarios": 9,
+    "frontend_production_build": "pass",
+    "npm_audit_vulnerabilities": 0,
+    "diff_check": "pass"
+  },
+  "ci": [
+    {
+      "id": 53200463380,
+      "html_url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53200463380",
+      "head_sha": "737dd001bf8563acb22d86f25da753de2c1e74c6",
+      "event": "pull_request",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 164746180717,
+          "name": "impact",
+          "conclusion": "success"
+        },
+        {
+          "id": 164746240153,
+          "name": "ui",
+          "conclusion": "success"
+        },
+        {
+          "id": 164746343513,
+          "name": "native (ubuntu-24.04)",
+          "conclusion": "success"
+        },
+        {
+          "id": 164746343519,
+          "name": "native (macos-latest)",
+          "conclusion": "success"
+        },
+        {
+          "id": 164746343536,
+          "name": "native (windows-latest)",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 53200463357,
+      "html_url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53200463357",
+      "head_sha": "737dd001bf8563acb22d86f25da753de2c1e74c6",
+      "event": "pull_request",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 164746180622,
+          "name": "impact",
+          "conclusion": "success"
+        },
+        {
+          "id": 164746230385,
+          "name": "source",
+          "conclusion": "success"
+        },
+        {
+          "id": 164746398604,
+          "name": "spectre-baseline",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "initial_local_failures": "Original provenance tests rejected five unrecorded adapted hashes. Exact five adapted hashes were recorded with prior hashes; the remaining strict donor CSS failure was resolved by removing new CSS and reusing the original donor button. No test was removed, skipped or weakened.",
+  "evidence_limits": {
+    "rendered_dom_with_mocked_ipc": true,
+    "locked_native_workspace_tests_all_three_os": true,
+    "new_installed_production_package_tested": false,
+    "new_game_or_account_runtime_accepted": false,
+    "physical_hardware_accepted": false,
+    "signing_accepted": false,
+    "stable_accepted": false
+  },
+  "public_release_assets_mutated": false,
+  "published_binary_source_remains": "958aab16451d765a2c54c84146ce5c2d627241dd",
+  "existing_package_contains_fix": false,
+  "prior_production_runtime_evidence_unchanged": "migration/LAUNCHER-PRODUCTION-RUNTIME.json"
+}

@@ -1,5 +1,7 @@
 # Installed public Linux launcher: offline profile/settings restart
 
+> **Later source fix:** The empty offline launch pane described below is now [corrected in source](EMPTY-STATE.md), verified by rendered-DOM/source CI. The published binary used by this runtime proof remains unchanged and does not contain that fix.
+
 This is a **scoped production runtime check**, separate from debug-native game probes,
 three-OS installer roundtrips, public download integrity and stable 1.0 acceptance.
 It does not build or instrument an application. It installs the unchanged **published**
