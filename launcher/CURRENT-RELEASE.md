@@ -114,3 +114,7 @@ Full Python tools suite201PASS locally,0failures/errors/skips. Contracts now che
 ### Attempt6 root cause identified; fresh native verification required
 
 7bc1ccb/run53018147627FAIL:26.2packet report identifies missing sound `interactAt` mixin target during login;26.3fails SDL3 GLX visual/context creation, then unavailable Vulkan surface. d9c098eexact26.2/26.3API CIbothPASS and proves one combined `interact(Player,Entity,EntityHitResult,InteractionHand)`. Hook correction preserves successful local-action tracking once, pins four full descriptors and require1. CItries documented SDL3 EGL OpenGL context plus Mesa EGL libs without bypassing rendering/world/restart checks.134migration/202tools/29policyPASS locally. Evidence `migration/CURRENT-SPECTRE-NATIVE-ATTEMPT6.json`; still not native/world/account/signing/release acceptance.
+
+### Attempt7:26.2 native create and offline world restartPASS
+
+86f7e99/run53021809253/job164177912746PASS: actual launcher IPC, managed Java25, current unmodified26.2JAR, rendered Spectre GUI, disposable world and new-process offline JVM/world restart. Software Linux/simulated input only; not real accounts/proxy/vault/physical GPU/signing acceptance.26.3creates its SDL OpenGL window with EGL but fails missing GameRenderer.displayItemActivation mixin target. Both distributionsPASS; exact26.3activation API investigation underway. Evidence `migration/CURRENT-SPECTRE-NATIVE-ATTEMPT7.json`. No1.0release/schedule/bump.

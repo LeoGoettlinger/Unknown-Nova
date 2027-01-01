@@ -2,6 +2,35 @@
 allprojects {
     afterEvaluate { project ->
         if (project.name.startsWith('Spectre-') && project.configurations.findByName('compileClasspath') != null) {
+            project.tasks.register('describeRenderEffectsHooksApi') {
+                doLast {
+                    def target = project.findProperty('minecraftTarget') ?: '26.2'
+                    def javap = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
+                    def classes = ['net.minecraft.client.renderer.GameRenderer'] as Set
+                    project.configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
+                        new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                            zip.entries().each { entry ->
+                                if (entry.name.startsWith('net/minecraft/client/') && entry.name.endsWith('.class') && entry.name.contains('Activation')) {
+                                    classes.add(entry.name.replace('/', '.').replace('.class', ''))
+                                }
+                            }
+                        }
+                    }
+                    if (classes.size() > 20) throw new GradleException('Unexpected activation class inventory')
+                    def report = new StringBuilder()
+                    classes.sort().each { name ->
+                        def output = project.providers.exec {
+                            commandLine javap, '-p', '-s', '-classpath', project.configurations.compileClasspath.asPath, name
+                        }.standardOutput.asText.get()
+                        report.append('\nCLASS ').append(name).append('\n').append(output)
+                    }
+                    def text = report.toString()
+                    if (text.length() > 28000) throw new GradleException('Render effects API report exceeds annotation budget')
+                    for (int offset=0; offset<text.length(); offset+=3000) {
+                        println('::notice::NOVA_RENDER_EFFECTS_HOOK_API='+target+':'+offset+':'+text.substring(offset,Math.min(text.length(),offset+3000)).replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+                    }
+                }
+            }
             project.tasks.register('describeInteractionHooksApi') {
                 doLast {
                     def target = project.findProperty('minecraftTarget') ?: '26.2'
