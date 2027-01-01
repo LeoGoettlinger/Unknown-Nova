@@ -71,7 +71,7 @@ jobs:
           else
             libs='unknown-nova/ports/Spectre-26.3/build/libs'
           fi
-          python3 launcher/tools/verify-client.py --target "$TARGET" --client-dir "$libs"
+          python3 unknown-nova/tools/run-build-check.py --log distribution-candidate-output/package-boundary.log -- python3 launcher/tools/verify-client.py --target "$TARGET" --client-dir "$libs"
           mapfile -t jars < <(find "$libs" -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar')
           [[ "${#jars[@]}" -eq 1 ]]
           # Unique internal versions/positive sequences. No release tag, catalog or updater is created.

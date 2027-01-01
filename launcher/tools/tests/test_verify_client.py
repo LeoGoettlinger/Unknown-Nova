@@ -82,6 +82,16 @@ class SpectreDistributionBoundary(unittest.TestCase):
             self.reject(lambda e:e.pop(name), '26.3')
         self.reject(lambda e:change_json(e, 'spectre.mixins.json', lambda m:m['client'].remove('MixinSdlEvents')), '26.3')
 
+    def test_display_clock_mixin_is_required_only_for_reviewed_target(self):
+        for target in boundary.TARGETS:
+            with self.subTest(target=target):
+                self.reject(lambda e:change_json(e, 'spectre.mixins.json',
+                    lambda m:m['client'].append('MixinTimeChangerClockInstance')), target,
+                    'Production mixin configuration drift')
+        self.reject(lambda e:change_json(e, 'spectre.mixins.json',
+            lambda m:m['client'].remove('MixinTimeChangerClockInstance')), '26.3',
+            'Production mixin configuration drift')
+
     def test_required_gui_security_modules_licenses_icon_and_access_widener(self):
         for name in boundary.REQUIRED_FILES + boundary.LICENSES + ('assets/unknownnova/icons/icon_128.png', 'spectre.accesswidener'):
             with self.subTest(name=name): self.reject(lambda e:e.pop(name))

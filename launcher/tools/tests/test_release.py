@@ -62,7 +62,7 @@ def client_entries(target, api_requirement=None):
     for config in ('spectre.mixins.json', 'spectre.indigo.mixins.json'):
         mixins = json.loads((boundary.RESOURCES/config).read_text())
         if target == '26.3' and config == 'spectre.mixins.json':
-            mixins['client'].append('MixinSdlEvents')
+            mixins['client'].extend(['MixinSdlEvents', 'MixinTimeChangerClockInstance'])
         entries[config] = json.dumps(mixins)
         for name in mixins['client']:
             entries[(mixins['package']+'.'+name).replace('.', '/')+'.class'] = bytecode

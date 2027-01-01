@@ -98,7 +98,7 @@
   },
   "checks": {
     "migration": 148,
-    "launcher_tools": 202,
+    "launcher_tools": 203,
     "policy": 29,
     "generated_java": 685,
     "excluded_modules": 0
@@ -111,5 +111,17 @@
     "trusted_signing_smart_app_control": false,
     "release": false,
     "scheduled_publication": false
+  },
+  "batch_fix_validation": {
+    "source": "59cfabefc8606742ae5760dd9d0dceaddfc37635",
+    "run": 53144608864,
+    "job": 164569832616,
+    "compiled_full_source": true,
+    "checked_inject_selectors": 161,
+    "descriptor_issues": [],
+    "unsupported": [],
+    "package_boundary": "Rejected new required clock child mixin absent from static verifier allowlist. Exact allowlist/required classes and adversarial tests corrected, not disabled.",
+    "baseline_dependency_failure": "53144608740/job164569991797: Maven429 for kotlin-metadata-jvm2.3.20. Not source acceptance.",
+    "native_world_restart": "Not reached by run53144601821 because26.3package boundary rejected;26.2distributionPASS."
   }
 }

@@ -30,7 +30,9 @@ FORBIDDEN = ('SmokeClient', 'SmokeBrandingCapture', 'SmokeBuilderCamera', 'DemoC
              'ShowcaseCapture', 'FoundationSmoke', '/fixtures/', 'DiscordPresenceModule', '/webhook/', '/discord/',
              'dev/unknownnova/fabric/', 'net/unknownnova/probe/')
 PORT_FILES = ('net/spectre/client/input/LegacyKeys.class', 'net/spectre/client/imgui/SdlPlatform.class',
-              'net/spectre/client/platform/NativeFileDialogs.class')
+              'net/spectre/client/platform/NativeFileDialogs.class',
+              'net/spectre/client/module/impl/render/DisplayedClock.class',
+              'com/example/client/mixin/MixinTimeChangerClockInstance.class')
 
 
 def require(condition, message):
@@ -120,7 +122,7 @@ def _verify(path, target):
         for config in ('spectre.mixins.json', 'spectre.indigo.mixins.json'):
             expected = json_object((RESOURCES / config).read_bytes())
             if target == '26.3' and config == 'spectre.mixins.json':
-                expected['client'].append('MixinSdlEvents')
+                expected['client'].extend(['MixinSdlEvents', 'MixinTimeChangerClockInstance'])
             actual = json_object(read(jar, config, MAX_JSON))
             require(actual == expected, 'Production mixin configuration drift: ' + config)
             for name in actual['client'] + ([actual['plugin']] if 'plugin' in actual else []):
