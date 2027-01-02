@@ -180,7 +180,7 @@ def find_phrase(rows, phrase, unique=True):
             point = (sum(r['x'] for r in group)/len(group), sum(r['y'] for r in group)/len(group))
             # Two raster-only OCR passes may locate the same visible glyphs.
             # Spatially separate labels remain ambiguous and must still fail.
-            inverted = group[0]['row'][0] == 'inverted'
+            inverted = group[0]['row'][0] if len(group[0]['row']) == 4 else 'original'
             if not any(inverted != other_pass and abs(point[0]-old[0]) <= 5 and abs(point[1]-old[1]) <= 5 for old,other_pass in found):
                 found.append((point,inverted))
     require(not unique or len(found) <= 1, 'Ambiguous OCR action label: '+phrase)
@@ -229,6 +229,15 @@ class Desktop:
             secondary = words(output,1000,670)
             for row in secondary: row['row'] = ('inverted',*row['row'])
             rows.extend(secondary)
+            # Retained 1000x670 layout: disabled action at the lower-left. Normalize
+            # only this bounded raster region, so its 0.6-opacity glyphs survive.
+            cropped = self.directory/'ocr-launch-crop.png'
+            command(['convert',path,'-crop','270x70+50+545','+repage','-colorspace','Gray','-normalize','-threshold','60%','-negate','-resize','200%',cropped])
+            output = command(['tesseract',cropped,'stdout','--psm','6','tsv'],timeout=30).stdout.decode()
+            secondary = words(output,270,70)
+            for row in secondary:
+                row['x'] += 50; row['y'] += 545; row['row'] = ('launch-crop',*row['row'])
+            rows.extend(secondary)
         (self.directory/(label+'.words.json')).write_text(json.dumps(rows))
         (self.directory/(label+'.txt')).write_text(' '.join(r['text'] for r in rows)+'\n')
         return rows
@@ -240,7 +249,7 @@ class Desktop:
             if all(find_phrase(rows, text, unique=False) for text in labels):
                 self.images.append({'checkpoint': label, 'labels': labels, 'file': label+'.png',
                                     'sha256': PAYLOAD.digest_file(self.directory/(label+'.png')),
-                                    **({'ocr_modes':['original','grayscale-threshold60-inverted']} if self.contrast else {})})
+                                    **({'ocr_modes':['original','grayscale-threshold60-inverted','lower-left-normalized-threshold60-crop']} if self.contrast else {})})
                 return rows
             time.sleep(1)
         raise ValueError('UI checkpoint '+label+' missing '+str(labels)+'; actual OCR: '+' '.join(r['text'] for r in rows)[:1600])
@@ -430,13 +439,25 @@ def emit_proof(report):
         print('::notice::NOVA_PRODUCTION_RUNTIME_CHUNK='+json.dumps({'index':index,'total':len(chunks),'sha256':digest,'base64':chunk},separators=(',',':')),flush=True)
 
 
-def diagnostics(work):
+def diagnostics(work, image=False):
     # CI-owned screen text/process logs only; never dump env or user/provider stores.
-    for path in (sorted(work.glob('*/*.txt'))+sorted(work.glob('*/launcher.log')))[-6:]:
+    for path in (sorted(work.glob('*/*.txt'))+sorted(work.glob('*/launcher.log')))[-(2 if image else 6):]:
         require(not path.is_symlink() and path.is_file(), 'Redirected diagnostic')
         text = path.read_text(errors='replace')[-1600:]
         safe = (path.parent.name+'/'+path.name+': '+text).replace('%','%25').replace('\r','%0D').replace('\n','%0A')
         print('::notice::NOVA_PRODUCTION_RUNTIME_DIAGNOSTIC='+safe,flush=True)
+    if image:
+        shots = sorted(work.glob('*/empty-visible.png'))
+        if shots:
+            source = shots[-1]; require(not source.is_symlink() and source.is_file(), 'Redirected diagnostic image')
+            target = source.parent/'failure-controls.png'
+            command(['convert',source,'-crop','270x140+50+490','+repage','-resize','75%','-strip','-define','png:color-type=2',target])
+            raw = target.read_bytes()
+            require(len(raw) <= 6000, 'Diagnostic control crop exceeds bound')
+            encoded = base64.b64encode(raw).decode('ascii'); chunks = [encoded[i:i+2000] for i in range(0,len(encoded),2000)]
+            require(len(chunks) <= 4, 'Diagnostic image exceeds annotation budget')
+            for index,chunk in enumerate(chunks,1):
+                print('::notice::NOVA_CANDIDATE_CONTROL_CROP='+json.dumps({'file':target.name,'index':index,'total':len(chunks),'sha256':hashlib.sha256(raw).hexdigest(),'base64':chunk},separators=(',',':')),flush=True)
 
 
 def main():

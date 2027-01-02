@@ -26,8 +26,8 @@
     "Full module/generation parity and owner-provisioned trusted platform signing/Smart App Control acceptance"
   ],
   "existing_beta_unchanged": true,
-  "candidate_attempt": 16,
-  "candidate_attempt_reason": "Threshold-refined raster-only OCR: local real-App Chromium1000x670 screenshot reproduced original and inverted-normalized OCR missing all3purple labels; original plus grayscale threshold60%-inverted raster recognizes exact No client available/Try again/Launch Unknown Nova. Retain native installed package/source/transport binding, exact labels/confidence35/coordinate bounds/same-pass ambiguity rejection and real actions. No UI/layout/styles or historical pins changed. Attempt15 remains separate pending/superseded source evidence, never relabelled pass. Require complete fresh all3OS same-source production set and actual Linux UI acceptance; no releases/provider/game/hardware/signing/stable claims.",
+  "candidate_attempt": 17,
+  "candidate_attempt_reason": "Attempt16/sourcecffa9d4/run53274084749 all3OS production/package hashes/transport/install-remove PASS, actual installed OCR now recognizes No client available and Try again, but not disabled launch text. Retain failure and exact labels. Add bounded lower-left270x70+50+545 crop from same unmodified full screenshot; normalize and threshold its dim 0.6-opacity glyphs, OCR psm6; validate crop-local coordinates and map back to owning window; distinct pass identity deduplicates only co-located cross-pass labels. No text synthesis, blind launch click, app/style/OS bypass, old artifacts or publication. Fresh complete same-source packages and actual four-phase runtime still required.",
   "historical_integration_blockers_resolved": {
     "evidence": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT14.json",
     "scope": "Fresh schema2managed distributions and native26.2/26.3world/restart now pass; historical mod-only published beta assets are unchanged, not retrofitted into a distribution. Retired verifier was explicitly ported, not restored.",

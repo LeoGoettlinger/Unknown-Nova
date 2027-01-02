@@ -101,9 +101,10 @@ class CandidateRuntimeTests(unittest.TestCase):
             with patch.object(TOOL.RUNTIME,'command',side_effect=cmd) as command,patch.object(TOOL.RUNTIME,'words',return_value=[]):
                 ui.capture('fixture')
             converts=[list(c.args[0]) for c in command.call_args_list if c.args[0][0]=='convert']
-            self.assertEqual(len(converts),2)
+            self.assertEqual(len(converts),3)
             self.assertEqual(converts[0][1],root/'fixture.png');self.assertEqual(converts[1][1],root/'fixture.png')
             self.assertIn('-threshold',converts[1]);self.assertIn('60%',converts[1]);self.assertNotIn('-annotate',converts[1])
+            self.assertEqual(converts[2][1],root/'fixture.png');self.assertIn('270x70+50+545',converts[2]);self.assertNotIn('-annotate',converts[2])
 
     def test_raster_ocr_duplicate_glyphs_are_one_action_but_distant_duplicates_remain_ambiguous(self):
         first=self.rows(); other=copy.deepcopy(first)

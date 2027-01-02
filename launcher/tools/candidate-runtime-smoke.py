@@ -87,7 +87,7 @@ def run(download, transport, work):
         require(INSTALL.PAYLOAD.digest_file(Path('/')/INSTALL.GST_PATH) == INSTALL.GST_SHA256, 'Candidate asset plugin differs from pinned Tauri plugin')
         command(['sudo','-n','unshare','--net','--','bash',ROOT/'launcher/tools/offline-production-runtime.sh',str(os.getuid()),str(os.getgid()),Path.home(),sys.executable,ROOT,work,os.environ['GITHUB_SHA'],'candidate'],timeout=900)
     except Exception:
-        RUNTIME.diagnostics(work)
+        RUNTIME.diagnostics(work,image=True)
         raise
     finally:
         if attempted: command(['sudo','-n','dpkg','--remove',INSTALL.PACKAGE],timeout=300)
