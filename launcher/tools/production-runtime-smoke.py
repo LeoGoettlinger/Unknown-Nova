@@ -248,8 +248,7 @@ class Desktop:
             rows = self.capture(label)
             if all(find_phrase(rows, text, unique=False) for text in labels):
                 self.images.append({'checkpoint': label, 'labels': labels, 'file': label+'.png',
-                                    'sha256': PAYLOAD.digest_file(self.directory/(label+'.png')),
-                                    **({'ocr_modes':['original','grayscale-threshold60-inverted','lower-left-normalized-threshold60-crop']} if self.contrast else {})})
+                                    'sha256': PAYLOAD.digest_file(self.directory/(label+'.png'))})
                 return rows
             time.sleep(1)
         raise ValueError('UI checkpoint '+label+' missing '+str(labels)+'; actual OCR: '+' '.join(r['text'] for r in rows)[:1600])

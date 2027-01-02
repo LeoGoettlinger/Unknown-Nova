@@ -97,7 +97,7 @@ def run(download, transport, work):
     result = {'schema':1, 'scope':SCOPE, 'source_commit':context['source_commit'], 'version':context['version'],
               'run_id':int(os.environ['GITHUB_RUN_ID']), 'installed_binary':actual, 'package_sha256':context['package']['sha256'],
               'transport_sha256':context['transport_sha256'], **ui, 'installed_and_removed':True, 'launcher_executed':True,
-              'empty_state_verified':True, 'game_executed':False, 'real_microsoft_account_accepted':False,
+              'empty_state_verified':True, 'ocr_modes':['original','grayscale-threshold60-inverted','lower-left-normalized-threshold60-crop'], 'game_executed':False, 'real_microsoft_account_accepted':False,
               'hardware_accepted':False, 'signing_accepted':False, 'stable_accepted':False, 'publish_ready':False,
               'release_mutated':False}
     report = work/'CANDIDATE-RUNTIME.json'

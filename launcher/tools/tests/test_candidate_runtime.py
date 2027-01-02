@@ -106,6 +106,22 @@ class CandidateRuntimeTests(unittest.TestCase):
             self.assertIn('-threshold',converts[1]);self.assertIn('60%',converts[1]);self.assertNotIn('-annotate',converts[1])
             self.assertEqual(converts[2][1],root/'fixture.png');self.assertIn('270x70+50+545',converts[2]);self.assertNotIn('-annotate',converts[2])
 
+    def test_full_32_checkpoint_candidate_proof_fits_existing_eight_notice_budget(self):
+        import io
+        from contextlib import redirect_stdout
+        ui,_=self.ui()
+        for phase in ui['phases']:
+            names=['main-visible','empty-visible','empty-after-retry','empty-after-blocked-launch','settings-open','before-close']
+            names+=['login-visible','profile-entered','memory-edited'] if phase['phase']=='create' else ['restored-memory']
+            phase['screenshots']=[{'checkpoint':name,'file':name+'.png','labels':['No client available','Try again','Launch Unknown Nova'],'sha256':'a'*64} for name in names]
+        report={'schema':1,'scope':TOOL.SCOPE,'source_commit':'a'*40,'version':'0.3.0-beta.2','run_id':12345678901,'installed_binary':{'size':20855712,'sha256':'b'*64},'package_sha256':'c'*64,'transport_sha256':'d'*64,**ui,'ocr_modes':['original','grayscale-threshold60-inverted','lower-left-normalized-threshold60-crop']}
+        self.assertEqual(sum(len(p['screenshots']) for p in ui['phases']),32)
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'proof.json';path.write_text(json.dumps(report,sort_keys=True,separators=(',',':'))+'\n')
+            output=io.StringIO()
+            with redirect_stdout(output):TOOL.RUNTIME.emit_proof(path)
+            self.assertLessEqual(len(output.getvalue().splitlines()),8)
+
     def test_raster_ocr_duplicate_glyphs_are_one_action_but_distant_duplicates_remain_ambiguous(self):
         first=self.rows(); other=copy.deepcopy(first)
         for row in other: row['row']=('inverted',*row['row']); row['x']+=1

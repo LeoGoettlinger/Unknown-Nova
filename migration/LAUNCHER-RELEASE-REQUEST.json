@@ -26,8 +26,8 @@
     "Full module/generation parity and owner-provisioned trusted platform signing/Smart App Control acceptance"
   ],
   "existing_beta_unchanged": true,
-  "candidate_attempt": 17,
-  "candidate_attempt_reason": "Attempt16/sourcecffa9d4/run53274084749 all3OS production/package hashes/transport/install-remove PASS, actual installed OCR now recognizes No client available and Try again, but not disabled launch text. Retain failure and exact labels. Add bounded lower-left270x70+50+545 crop from same unmodified full screenshot; normalize and threshold its dim 0.6-opacity glyphs, OCR psm6; validate crop-local coordinates and map back to owning window; distinct pass identity deduplicates only co-located cross-pass labels. No text synthesis, blind launch click, app/style/OS bypass, old artifacts or publication. Fresh complete same-source packages and actual four-phase runtime still required.",
+  "candidate_attempt": 18,
+  "candidate_attempt_reason": "Retain attempt17 full screenshot plus bounded dim-action crop OCR and all strict same-source/runtime gates. Before hosted completion, full32checkpoint proof-budget fixture shows redundant OCR-mode metadata per image can exceed existing8*1800 notice budget. Record unchanged global raster modes once at report top level (all original screenshot/checkpoint/label/hashes preserved); add full32checkpoint budget regression, do not increase notice limits or truncate proof. Fresh complete all3OS set and actual four-phase runtime required; no release or stable/provider/game/hardware/signature acceptance.",
   "historical_integration_blockers_resolved": {
     "evidence": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT14.json",
     "scope": "Fresh schema2managed distributions and native26.2/26.3world/restart now pass; historical mod-only published beta assets are unchanged, not retrofitted into a distribution. Retired verifier was explicitly ported, not restored.",
