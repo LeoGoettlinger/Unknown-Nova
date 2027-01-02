@@ -180,9 +180,11 @@ def find_phrase(rows, phrase, unique=True):
             point = (sum(r['x'] for r in group)/len(group), sum(r['y'] for r in group)/len(group))
             # Two raster-only OCR passes may locate the same visible glyphs.
             # Spatially separate labels remain ambiguous and must still fail.
-            if not any(abs(point[0]-old[0]) <= 5 and abs(point[1]-old[1]) <= 5 for old in found): found.append(point)
+            inverted = group[0]['row'][0] == 'inverted'
+            if not any(inverted != other_pass and abs(point[0]-old[0]) <= 5 and abs(point[1]-old[1]) <= 5 for old,other_pass in found):
+                found.append((point,inverted))
     require(not unique or len(found) <= 1, 'Ambiguous OCR action label: '+phrase)
-    return found[0] if found else None
+    return found[0][0] if found else None
 
 
 class Desktop:
