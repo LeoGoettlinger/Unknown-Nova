@@ -1,0 +1,39 @@
+name: Independently rehash published testing assets (read only)
+on:
+  push:
+    branches: ['arena/3456389a-unknown-nova']
+    paths: ['migration/TESTING-PRERELEASE-PUBLIC-VERIFY.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nova-testing-public-readonly-verification
+  cancel-in-progress: false
+jobs:
+  public-integrity:
+    if: github.repository == 'LeoGoettlinger/Unknown-Nova' && github.ref == 'refs/heads/arena/3456389a-unknown-nova'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: source-bound-testing-publication-7cc14d8143b63666370767de4804cec617c22e17
+          run-id: 53176724755
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/testing-output
+      - name: Revalidate original local bytes and independently download every public asset; exact IDs, sources, URLs and prerelease flags
+        run: python3 .github/scripts/testing_prerelease.py verify-public --output "$RUNNER_TEMP/testing-output"
+      - name: Scope
+        if: always()
+        run: echo 'Read-only public asset byte/URL/channel verification. No release writes, tag changes, signing, updater promotion or runtime/provider/hardware acceptance.' >> "$GITHUB_STEP_SUMMARY"

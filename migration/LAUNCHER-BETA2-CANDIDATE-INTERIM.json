@@ -1,0 +1,219 @@
+{
+  "schema": 1,
+  "scope": "interim-failed-candidate-attempts-not-acceptance",
+  "release_mutated": false,
+  "attempts": {
+    "14": {
+      "run": 53273529763,
+      "source": "dbadef32387560ba540b05f4e6d4b1008eded6f1",
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 164979524563,
+          "name": "ui",
+          "conclusion": "failure"
+        },
+        {
+          "id": 164979674993,
+          "name": "packages",
+          "conclusion": "skipped"
+        },
+        {
+          "id": 164979675412,
+          "name": "production-ui-runtime",
+          "conclusion": "skipped"
+        },
+        {
+          "id": 164979675612,
+          "name": "download-integrity",
+          "conclusion": "skipped"
+        },
+        {
+          "id": 164979675895,
+          "name": "install-roundtrip",
+          "conclusion": "skipped"
+        }
+      ],
+      "failures": [
+        "Process completed with exit code 1."
+      ],
+      "runtime_accepted": false
+    },
+    "15": {
+      "run": 53273575558,
+      "source": "f8eb2961a9c4da622c0e8c7eb3f94ac91ea4ba0a",
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 164979675892,
+          "name": "ui",
+          "conclusion": "success"
+        },
+        {
+          "id": 164979847050,
+          "name": "packages (ubuntu-24.04, linux-x86_64, deb,appimage, x86_64-unknown-linux-gnu)",
+          "conclusion": "success"
+        },
+        {
+          "id": 164979847060,
+          "name": "packages (windows-latest, windows-x86_64, nsis, x86_64-pc-windows-msvc)",
+          "conclusion": "success"
+        },
+        {
+          "id": 164979847124,
+          "name": "packages (macos-15, macos-aarch64, dmg, aarch64-apple-darwin)",
+          "conclusion": "success"
+        },
+        {
+          "id": 164984495957,
+          "name": "download-integrity",
+          "conclusion": "success"
+        },
+        {
+          "id": 164984568793,
+          "name": "production-ui-runtime",
+          "conclusion": "failure"
+        },
+        {
+          "id": 164984568855,
+          "name": "install-roundtrip (macos-15, macos-aarch64)",
+          "conclusion": "success"
+        },
+        {
+          "id": 164984568878,
+          "name": "install-roundtrip (windows-latest, windows-x86_64)",
+          "conclusion": "success"
+        },
+        {
+          "id": 164984568882,
+          "name": "install-roundtrip (ubuntu-24.04, linux-x86_64)",
+          "conclusion": "success"
+        }
+      ],
+      "failures": [
+        "Process completed with exit code 1.",
+        "Candidate production runtime failed: l+' missing '+str(labels)+'; actual OCR: '+' '.join(r['text'] for r in rows)[:1600])%0AValueError: UI checkpoint empty-visible missing ['No client available', 'Try again', 'Launch Unknown Nova']; actual OCR: Welcome back, NovaPilotA. NovaPilotA N Offline @ No verified client is available for the selected Minecraft target. Offline play requires a client already installed for that target. Install a published distribution before launching offline. New instance NovaPilotA Welcome back, NovaPilotA. Offline @ No verified client is available for the selected Minecraft target. Offline play requires a client already installed for that target. Install a published distribution before launching offline. New instance \u2014%0A\nTraceback (most recent call last):\n  File \"/home/runner/work/Unknown-Nova/Unknown-Nova/launcher/tools/candidate-runtime-smoke.py\", line 126, in <module>\n    try: main()\n         ^^^^^^\n  File \"/home/runner/work/Unknown-Nova/Unknown-Nova/launcher/tools/candidate-runtime-smoke.py\", line 119, in main\n    if args.inside: inside(args.work)\n                    ^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Unknown-Nova/Unknown-Nova/launcher/tools/candidate-runtime-smoke.py\", line 63, in inside\n    RUNTIME.inside(work, package_record=checked['package'], empty_checks=True)\n  File \"/home/runner/work/Unknown-Nova/Unknown-Nova/launcher/tools/production-runtime-smoke.py\", line 372, in inside\n    phases.append(launch_phase(work,data,target,False,completed,package_record=package_record,empty_checks=empty_checks)); completed.add(target)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Unknown-Nova/Unknown-Nova/launcher/tools/production-runtime-smoke.py\", line 331, in launch_phase\n    if empty_checks: check_empty_state(ui)\n                     ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Unknown-Nova/Unknown-Nova/launcher/tools/production-runtime-smoke.py\", line 302, in check_empty_state\n    rows = ui.wait(labels,'empty-visible'); verify_empty_rows(rows)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Unknown-Nova/Unknown-Nova/launcher/tools/production-runtime-smoke.py\", line 246, in wait\n    raise ValueError('UI checkpoint '+label+' missing '+str(labels)+'; actual OCR: '+' '.join(r['text'] for r in rows)[:1600])\nValueError: UI checkpoint empty-visible missing ['No client available', 'Try again', 'Launch Unknown Nova']; actual OCR: Welcome back, NovaPilotA. NovaPilotA N Offline @ No verified client is available for the selected Minecraft target. Offline play requires a client already installed for that target. Install a published distribution before launching offline. New instance NovaPilotA Welcome back, NovaPilotA. Offline @ No verified client is available for the selected Minecraft target. Offline play requires a client already installed for that target. Install a published distribution before launching offline. New instance \u2014\n stderr: \n",
+        "NOVA_PRODUCTION_RUNTIME_DIAGNOSTIC=26.2-create/launcher.log: \n(unknown-nova-launcher:4851): dbind-WARNING **: 08:56:50.416: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files\n",
+        "NOVA_PRODUCTION_RUNTIME_DIAGNOSTIC=26.2-create/profile-entered.txt: N Log in Unknown Nova Microsoft device-code The client is being rebuilt on the uploaded Spectre foundation. sign-in OR NovaPilotA Offline login Log in Unknown Nova The client is being rebuilt on the uploaded Microsoft device-code Spectre foundation. sign-in OR | NovaPilotA Offline login\n",
+        "NOVA_PRODUCTION_RUNTIME_DIAGNOSTIC=26.2-create/main-visible.txt: Welcome back, NovaPilotA. NovaPilotA N Offline @ No verified client is available for the selected Minecraft target. Offline play requires a client already installed for that target. Install a published distribution before launching offline. New instance NovaPilotA Welcome back, NovaPilotA. Offline @ No verified client is available for the selected Minecraft target. Offline play requires a client already installed for that target. Install a published distribution before launching offline. New instance \u2014\n",
+        "NOVA_PRODUCTION_RUNTIME_DIAGNOSTIC=26.2-create/login-visible.txt: N Log in Unknown Nova Microsoft device-code The client is being rebuilt on the uploaded Spectre foundation. sign-in OR Offline login Log in Unknown Nova The client is being rebuilt on the uploaded Microsoft device-code Spectre foundation. sign-in OR Offline login\n",
+        "NOVA_PRODUCTION_RUNTIME_DIAGNOSTIC=26.2-create/empty-visible.txt: Welcome back, NovaPilotA. NovaPilotA N Offline @ No verified client is available for the selected Minecraft target. Offline play requires a client already installed for that target. Install a published distribution before launching offline. New instance NovaPilotA Welcome back, NovaPilotA. Offline @ No verified client is available for the selected Minecraft target. Offline play requires a client already installed for that target. Install a published distribution before launching offline. New instance \u2014\n"
+      ],
+      "runtime_accepted": false
+    },
+    "16": {
+      "run": 53274084749,
+      "source": "cffa9d49a7616f7011d0c3148d25d201a9011d0a",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 164985102380,
+          "name": "ui",
+          "conclusion": "success"
+        },
+        {
+          "id": 164985245193,
+          "name": "packages (ubuntu-24.04, linux-x86_64, deb,appimage, x86_64-unknown-linux-gnu)",
+          "conclusion": "success"
+        },
+        {
+          "id": 164985245244,
+          "name": "packages (windows-latest, windows-x86_64, nsis, x86_64-pc-windows-msvc)",
+          "conclusion": "success"
+        },
+        {
+          "id": 164985245271,
+          "name": "packages (macos-15, macos-aarch64, dmg, aarch64-apple-darwin)",
+          "conclusion": "success"
+        },
+        {
+          "id": 164989685538,
+          "name": "download-integrity",
+          "conclusion": "success"
+        },
+        {
+          "id": 164989772823,
+          "name": "production-ui-runtime",
+          "conclusion": "failure"
+        },
+        {
+          "id": 164989772882,
+          "name": "install-roundtrip (ubuntu-24.04, linux-x86_64)",
+          "conclusion": "success"
+        },
+        {
+          "id": 164989772890,
+          "name": "install-roundtrip (macos-15, macos-aarch64)",
+          "conclusion": "success"
+        },
+        {
+          "id": 164989772914,
+          "name": "install-roundtrip (windows-latest, windows-x86_64)",
+          "conclusion": "success"
+        }
+      ],
+      "failures": [
+        "Process completed with exit code 1.",
+        "Candidate production runtime failed:    rows = ui.wait(labels,'empty-visible'); verify_empty_rows(rows)%0A           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^%0A  File \"/home/runner/work/Unknown-Nova/Unknown-Nova/launcher/tools/production-runtime-smoke.py\", line 246, in wait%0A    raise ValueError('UI checkpoint '+label+' missing '+str(labels)+'; actual OCR: '+' '.join(r['text'] for r in rows)[:1600])%0AValueError: UI checkpoint empty-visible missing ['No client available', 'Try again', 'Launch Unknown Nova']; actual OCR: Welcome back, NovaPilotA. NovaPilotA N Offline @ No verified client is available for the selected Minecraft target. Offline play requires a client already installed for that target. Install a published distribution before launching offline. New instance NovaPilotA Welcore back, NovaPilota. eH xX No client available New instance Try again%0A\nTraceback (most recent call last):\n  File \"/home/runner/work/Unknown-Nova/Unknown-Nova/launcher/tools/candidate-runtime-smoke.py\", line 126, in <module>\n    try: main()\n         ^^^^^^\n  File \"/home/runner/work/Unknown-Nova/Unknown-Nova/launcher/tools/candidate-runtime-smoke.py\", line 119, in main\n    if args.inside: inside(args.work)\n                    ^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Unknown-Nova/Unknown-Nova/launcher/tools/candidate-runtime-smoke.py\", line 63, in inside\n    RUNTIME.inside(work, package_record=checked['package'], empty_checks=True)\n  File \"/home/runner/work/Unknown-Nova/Unknown-Nova/launcher/tools/production-runtime-smoke.py\", line 372, in inside\n    phases.append(launch_phase(work,data,target,False,completed,package_record=package_record,empty_checks=empty_checks)); completed.add(target)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Unknown-Nova/Unknown-Nova/launcher/tools/production-runtime-smoke.py\", line 331, in launch_phase\n    if empty_checks: check_empty_state(ui)\n                     ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Unknown-Nova/Unknown-Nova/launcher/tools/production-runtime-smoke.py\", line 302, in check_empty_state\n    rows = ui.wait(labels,'empty-visible'); verify_empty_rows(rows)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Unknown-Nova/Unknown-Nova/launcher/tools/production-runtime-smoke.py\", line 246, in wait\n    raise ValueError('UI checkpoint '+label+' missing '+str(labels)+'; actual OCR: '+' '.join(r['text'] for r in rows)[:1600])\nValueError: UI checkpoint empty-visible missing ['No client available', 'Try again', 'Launch Unknown Nova']; actual OCR: Welcome back, NovaPilotA. NovaPilotA N Offline @ No verified client is available for the selected Minecraft target. Offline play requires a client already installed for that target. Install a published distribution before launching offline. New instance NovaPilotA Welcore back, NovaPilota. eH xX No client available New instance Try again\n stderr: xvfb-run: error: problem while cleaning up temporary directory\n\n",
+        "NOVA_PRODUCTION_RUNTIME_DIAGNOSTIC=26.2-create/launcher.log: \n(unknown-nova-launcher:4609): dbind-WARNING **: 09:12:18.266: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files\n",
+        "NOVA_PRODUCTION_RUNTIME_DIAGNOSTIC=26.2-create/profile-entered.txt: N Log in Three requested targets Microsoft device-code Minecraft 26.2, 26.3 and 26.4.1. Newer Spectre source ports are still pending, not certified sign-in compatibility. OR NovaPilotA Offline login Log in Microsoft (device code) Three requested targets Microsoft device-code ! < > 2 NovaPilot\u00e9 Offline login\n",
+        "NOVA_PRODUCTION_RUNTIME_DIAGNOSTIC=26.2-create/main-visible.txt: Welcome back, NovaPilotA. NovaPilotA N Offline @ No verified client is available for the selected Minecraft target. Offline play requires a client already installed for that target. Install a published distribution before launching offline. New instance NovaPilotA Welcore back, NovaPilota. eH xX No client available New instance Try again\n",
+        "NOVA_PRODUCTION_RUNTIME_DIAGNOSTIC=26.2-create/login-visible.txt: N Log in Unknown Nova Microsoft device-code The client is being rebuilt on the uploaded Spectre foundation. sign-in OR Offline login Log in Microsoft (device code) Unknown Nova Microsoft device-code sign-in < > 2 Offline login\n",
+        "NOVA_PRODUCTION_RUNTIME_DIAGNOSTIC=26.2-create/empty-visible.txt: Welcome back, NovaPilotA. NovaPilotA N Offline @ No verified client is available for the selected Minecraft target. Offline play requires a client already installed for that target. Install a published distribution before launching offline. New instance NovaPilotA Welcore back, NovaPilota. eH xX No client available New instance Try again\n"
+      ],
+      "runtime_accepted": false,
+      "diagnosis": "8of9jobsPASS, actual candidate screenshot threshold pass recognizes No client available/Try again, not dim disabled Launch Unknown Nova. No fallback blind click or waived label. Later same-raster bounded crop normalizes dim glyphs, retaining original screenshot and exact action recognition; result still required."
+    },
+    "17": {
+      "run": 53277032437,
+      "source": "a28ff0c067244d6d2b5793f9683835e11fa9daff",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 164990793390,
+          "name": "ui",
+          "conclusion": "success"
+        },
+        {
+          "id": 164990974290,
+          "name": "packages (windows-latest, windows-x86_64, nsis, x86_64-pc-windows-msvc)",
+          "conclusion": "success"
+        },
+        {
+          "id": 164990974293,
+          "name": "packages (ubuntu-24.04, linux-x86_64, deb,appimage, x86_64-unknown-linux-gnu)",
+          "conclusion": "success"
+        },
+        {
+          "id": 164990974301,
+          "name": "packages (macos-15, macos-aarch64, dmg, aarch64-apple-darwin)",
+          "conclusion": "cancelled"
+        },
+        {
+          "id": 164998272109,
+          "name": "download-integrity",
+          "conclusion": "skipped"
+        },
+        {
+          "id": 164998272843,
+          "name": "production-ui-runtime",
+          "conclusion": "skipped"
+        },
+        {
+          "id": 164998273231,
+          "name": "install-roundtrip",
+          "conclusion": "skipped"
+        }
+      ],
+      "failure_annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ],
+      "runtime_accepted": false,
+      "diagnosis": "GitHub never acquired macos-15ARM64 runner; cancelled producer, downstream consumers skipped, not a completed runtime result."
+    }
+  },
+  "analysis": "Attempt14 existing same-pass ambiguity test correctly rejected overly broad OCR deduplication; source8602ef7 restricts it to independent raster passes at same coordinates. Attempt15 retains first normalized/inverted raster experiment, superseded by attempt16 grayscale threshold60%-inverted after actual local fixture OCR reproduced missing purple labels and thresholded raster recognized all three exactly. Neither failed run establishes completed runtime acceptance."
+}

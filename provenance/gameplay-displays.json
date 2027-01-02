@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "implementation_commit": "a44c5b986451249cbdc1e96fc6a577ecb94dbad6",
+  "fixture_followups": [
+    "fb95308739184da701f4f5f3ca60585ccb8f87e3",
+    "21a20a877a92b2aaa2578b73ad7ed151204d6655"
+  ],
+  "origin": "Three original Nova extensions of existing Zoom, Status HUD and TNT Timer. No new donor source/assets/framework, module ID, mixin, HUD renderer, packet action or persistence backend. Existing zoom/telemetry notices and licenses remain unchanged.",
+  "features": [
+    "Opt-in render-sampled monotonic smoothstep zoom entry with immediate release/context reset",
+    "Opt-in read-only five-slot own armor/offhand durability rows and exact-ratio prefix warning",
+    "Optional fuse-first priority within existing bounded TNT sample and independently optional local-tick warning"
+  ],
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_setting_keys": [
+    "setting.zoom.transition-millis",
+    "setting.status-hud.equipment-durability",
+    "setting.status-hud.equipment-warning-percent",
+    "setting.tnt-timer.fuse-first",
+    "setting.tnt-timer.warning-ticks"
+  ],
+  "new_builtin_encoded_defaults": {
+    "setting.zoom.transition-millis": "i:0",
+    "setting.status-hud.equipment-durability": "b:false",
+    "setting.status-hud.equipment-warning-percent": "i:10",
+    "setting.tnt-timer.fuse-first": "b:false",
+    "setting.tnt-timer.warning-ticks": "i:0"
+  },
+  "explicit_known_additive_profile_fields": 27,
+  "profile_header": "unchanged own Nova v1; strict ordinary load/import/compare still requires installed key set; explicit create-only known-field upgrade only",
+  "limits": {
+    "zoom_factor": [
+      1,
+      16
+    ],
+    "zoom_transition_millis": [
+      0,
+      1000
+    ],
+    "equipment_reads_per_tick": 5,
+    "equipment_warning_percent": [
+      0,
+      100
+    ],
+    "tnt_entity_reads_per_tick": 256,
+    "tnt_rows": [
+      1,
+      8
+    ],
+    "tnt_range_blocks": [
+      1,
+      128
+    ],
+    "tnt_warning_ticks": [
+      0,
+      2000
+    ]
+  },
+  "semantics": [
+    "Zoom duration0 preserves exact existing immediate FOV division. Positive duration interpolates factor (not FOV degrees) using injected monotonic clock and bounded smoothstep. Same-time render queries do not advance. Retarget current value on factor/duration changes. Key/context loss returns factor1 and resets immediately; no release animation, options/sensitivity/input mutation. Existing module disable/world cleanup resets transition.",
+    "Equipment rows default false, fixed HEAD/CHEST/LEGS/FEET/OFFHAND order, skip empty/nondamageable stacks; existing mainhand display unchanged. Own received player only, no custom item names or inventory writes. Prefix warning uses exact long remaining*100<=max*threshold, not rounded percentage; threshold0 disables marker. Same shared clipped Status card, F1/privacy gate and cleanup; many rows may clip at short viewport.",
+    "TNT default still distance then ID. Optional fuse-first chooses local ticks then distance then ID from SAME at-most256 visited alive received TNT candidates in configured range. Keep at most1-8 selected entries. Truncation message preserved; not global nearest/soonest guarantee. Warning0 preserves old line form; positive warning prefixes ! BALD at <=threshold. Ticks and nominal seconds only, no server/explosion/wall-clock inference or fuse writes.",
+    "Exactly five optional profile setting keys, no new favorite/module IDs or automatic schema migration. Existing explicit upgrade now allowlists27 known fields, immutable built-in defaults rather than current values, create-only new file, unchanged source/session and no activation/timer interruption. Strict load/import/compare unchanged. All31 nonempty combinations of the five missing fields exercised in executable profile contracts."
+  ],
+  "validation": {
+    "status": "SUCCESS",
+    "source_tests": 103,
+    "ci_policy_tests": 42,
+    "core": {
+      "run": 50609004256,
+      "job": 156160913600,
+      "status": "SUCCESS",
+      "CoreContracts": 10282,
+      "TimerContracts": 45,
+      "CombinedContracts": 3405,
+      "VisualContracts": 31,
+      "InventoryContracts": 22556,
+      "ViewContracts": 38803,
+      "MilestoneContracts": 33211,
+      "ProfileContracts": 580,
+      "SoundContracts": 222595,
+      "EnvironmentContracts": 368104,
+      "note": "All ten executable Java25 suites passed before fixture-only followups. Generated/deterministic checks, not gameplay scenarios."
+    },
+    "initial_joint_run": {
+      "run": 50609004256,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50609004256",
+      "status": "FAILURE",
+      "core_and_both_production_builds": "SUCCESS",
+      "build_26_2": 156161126124,
+      "build_26_3": 156161126164,
+      "failed_runtime_jobs": [
+        156161450029,
+        156161450060
+      ],
+      "failed_launcher_jobs": [
+        156161450127,
+        156161450287
+      ],
+      "failure": "New urgency fixture asserted at least2 server TNTs in fixed Y180..220 box after earlier free-falling samples. Assertion failed before testing new sorting; individual old entity heights were not logged, so no reconstructed trajectory is claimed. Replaced with exactly2 fresh player-relative non-gravity TNTs in disposable world. No production code/budget/guard relaxed."
+    },
+    "fixture_followup": {
+      "run": 50609652104,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50609652104",
+      "status": "FAILURE",
+      "build_26_2": 156162959472,
+      "build_26_3": 156162959521,
+      "failed_runtime_jobs": [
+        156163241605,
+        156163241634
+      ],
+      "failed_launcher_jobs": [
+        156163241609,
+        156163241647
+      ],
+      "failure": "Companion-only compilation failed: tentative PrimedTnt.getTags accessor unavailable. Replaced test identity lookup by deterministic distance/ID ordering of exactly2 isolated fresh server samples, removed tag dependency; kept exact quantity and production selection assertions. No product change."
+    },
+    "final_run": {
+      "run": 50610084990,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50610084990",
+      "status": "SUCCESS",
+      "selected_jobs_passed": 8,
+      "impact": 156164241807,
+      "source": 156164278972,
+      "build_26_2": 156164353059,
+      "build_26_3": 156164353025,
+      "runtime_26_2": {
+        "job": 156164690664,
+        "native_screens": 44,
+        "frames_each": 30,
+        "world_assertions_observed": 838
+      },
+      "runtime_26_3": {
+        "job": 156164690743,
+        "native_screens": 44,
+        "frames_each": 30,
+        "world_assertions_observed": 838
+      },
+      "new_markers": [
+        "UNKNOWN_NOVA_GAMEPLAY_OPTIONS_SCREEN_PASS",
+        "UNKNOWN_NOVA_GAMEPLAY_DISPLAYS_WORLD_PASS",
+        "UNKNOWN_NOVA_SMOOTH_ZOOM_WORLD_PASS"
+      ],
+      "launcher_26_2": {
+        "job": 156164690647,
+        "production_client_world": "SUCCESS",
+        "isolated_offline_restart_world": "SUCCESS"
+      },
+      "launcher_26_3": {
+        "job": 156164690645,
+        "production_client_world": "SUCCESS",
+        "isolated_offline_restart_world": "SUCCESS"
+      },
+      "core": "SKIPPED_UNCHANGED; all ten suites passed initial joint run",
+      "distribution_smoke": "SKIPPED_UNAFFECTED"
+    },
+    "evidence_source": "GitHub run/job conclusions and ci-command annotations: core counts,44screen x30frame/native new-controls markers and838world PASS plus both new gameplay world markers for each target; successful production-client install/world and isolated native restart step conclusions checked for both launcher consumers.",
+    "not_proven": [
+      "Physical keyboard/mouse/OS focus/GPU/DPI/accessibility approval",
+      "External server explosion timing, wall-clock fuse prediction, damage protection or global complete entity scan",
+      "Windows/macOS/account/hardware/signing/distribution/production release",
+      "Complete Donut/Meteor/LiquidBounce combination or completed launcher"
+    ]
+  }
+}

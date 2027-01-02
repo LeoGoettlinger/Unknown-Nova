@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "authorized": true,
+  "authorization": "User explicitly directs publication after feasible preparation; scoped testing prerelease, not stable acceptance. Supersedes the old timing restriction for this testing publication only.",
+  "branch": "arena/3456389a-unknown-nova",
+  "scope": "existing-exact-tested-builds-testing-prerelease",
+  "publish": true,
+  "prerelease": true,
+  "latest": false,
+  "stable_1_0_accepted": false,
+  "overwrite_existing": false,
+  "launcher": {
+    "tag": "launcher-v0.3.0-beta.1",
+    "version": "0.3.0-beta.1",
+    "source": "958aab16451d765a2c54c84146ce5c2d627241dd",
+    "run": 53169855877,
+    "formats": [
+      "deb",
+      "nsis",
+      "dmg"
+    ],
+    "withheld": "AppImage: additional bundled system-library corresponding-source/license inventory and actual portable runtime not accepted. No Intel macOS or ARM Windows/Linux payload was built in this run."
+  },
+  "mods": {
+    "source": "9bb96d07f47b328d5e8e4d59f125eef5b08ae29b",
+    "run": 53152201458,
+    "targets": [
+      "26.2",
+      "26.3"
+    ],
+    "tag_policy": "client-v plus the exact version from each verified existing descriptor; never retag descriptor URLs",
+    "descriptor_repackaging": "Preserve exact version, tag URLs, production files, profiles, Java packages and source. Change only publication sequence to the current publication workflow run ID and the resulting release-build manifest digest; retain original candidate descriptor/report. Verify sequence exceeds independently downloaded prior public descriptors."
+  },
+  "plugin_source": {
+    "repository": "tauri-apps/tauri-gstreamer-plugin",
+    "commit": "17eb91d8402ed0286ed0be6a086acad8e10e6c15",
+    "tag": "gst-plugin-tauri-v0.0.2"
+  },
+  "limitations": [
+    "Unsigned and unnotarized. No trusted signing, Smart App Control or Gatekeeper acceptance; never disable security controls to run a package.",
+    "Hosted production install/remove passed on three OSes, but these installed release binaries have not executed the launcher/game/account restart acceptance.",
+    "Separate Linux native managed-game/world/offline-restart checks use software rendering and disposable fixtures, not physical GPU/input/provider acceptance.",
+    "Real Microsoft refresh, persistent real account/vault capacity, authenticated proxy and native-browser acceptance remain open.",
+    "Full module/visual/world-generation parity is not established. 26.4.1 remains excluded.",
+    "No self-update catalog promotion, stable/latest publication, historical release overwrite or relaxed existing candidate/stable policy."
+  ],
+  "preparation_attempt": 4,
+  "previous_attempts": [
+    {
+      "source": "6edfaa10ca8d2c4fc49f9d437390f8509aed6a19",
+      "run": 53175883881,
+      "result": "Unit-test checkout lacked pinned historical objects; prepare and publish were skipped. No release/draft created.",
+      "correction": "Generic unit test uses current tracked paths; actual pinned source identity remains checked with full history by preparation. Dedicated regression checkout also fetches full history."
+    },
+    {
+      "source": "d665ecf",
+      "run": 53175998145,
+      "result": "Fresh regressions PASS. Exact original artifact downloads PASS on hosted runner. Dependency-source preparation failed before staging/publication; publish skipped, no draft/release created.",
+      "follow_up": "Add bounded phase/failure annotations so a source/license failure can be diagnosed through the API without inaccessible blob log transport."
+    },
+    {
+      "source": "e6822fa",
+      "run": 53176242405,
+      "result": "Fresh regressions and hosted original artifact downloads PASS. Cargo vendor and exact667-crate inventory PASS. Npm archive metadata root assumption failed before staging/publication; publish skipped, no draft/release created.",
+      "correction": "Accept one unambiguous root/package.json (including @types package-name tar roots), never extract npm archives. Additional local audit passes all183 npm tarballs/SRI/package identity/version/license declarations."
+    }
+  ]
+}

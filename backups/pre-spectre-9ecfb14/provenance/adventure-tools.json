@@ -1,0 +1,210 @@
+{
+  "schema": 1,
+  "date": "2026-12-05",
+  "scope": "Six bounded enhancements in existing adventure modules, implemented before combined testing; no new module aliases/automation/mixins/dependencies/publication.",
+  "features": [
+    "Single-pass six-type inventory reserve board with inclusive threshold",
+    "Nominal Vanilla XP target planner from received progress",
+    "Last8 observed weather signal state entries, gap-aware, no forecasting",
+    "Own mount trip meter with vehicle/context rebases and bounded position intervals",
+    "Nominal bow curve draw ticks remaining, no release or projectile claim",
+    "Last8 manually reviewed numeric odometer checkpoints and history-only clearing"
+  ],
+  "module_count": 37,
+  "hud_cards": 24,
+  "known_additive_profile_keys": 127,
+  "new_keys": [
+    "setting.item-counter.all-items",
+    "setting.item-counter.reserve-minimum",
+    "setting.experience-hud.goal-levels",
+    "setting.weather-hud.signal-history",
+    "setting.mount-hud.trip-meter",
+    "setting.bow-charge.draw-guide",
+    "setting.bow-charge.guide-percent"
+  ],
+  "defaults": "All features off/0; draw-guide false and guide-percent100. Checkpoints only after manual confirmation; no runtime data persisted.",
+  "limits": {
+    "inventory": "36 own slots plus optional1 offhand stack read, reused across all six types; no component/container scan",
+    "xp": "Additional levels0..100, bounded target<=10000, long nominal level arithmetic, received float approximation, no custom-server/lifetime XP claim",
+    "weather": "8 state entries, saturated tick/change/gap counters; GUI/focus/pause gaps create a baseline on reacquisition",
+    "mount": "Own current vehicle only; no names/IDs in details; 8-block interval cap,1billion-block totals; continuity broken on GUI/focus/pause/dismount/replacement",
+    "bow": "Target1..100 percent, minimal integer tick within0..20 of nominal Vanilla curve; no automatic inputs",
+    "checkpoints": "8 immutable numeric entries, one-shot meter epoch/revision/total/setting/lifecycle/world/focus/resize/removal review invalidation; no coordinates/time/export/IO"
+  },
+  "local_checks": {
+    "client_source_python": 186,
+    "launcher_source_python": 155,
+    "ci_policy_python": 53,
+    "note": "Policy suite uses pinned PyYAML6.0.3 in temporary directory. No local Java; Java evidence from CI."
+  },
+  "combined_validation": {
+    "run": 51818017131,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51818017131",
+    "commit": "d6587319853ced420692ac973147536637e6b627",
+    "status": "completed",
+    "conclusion": "success",
+    "selected_jobs_passed": 11,
+    "skipped_jobs": 0,
+    "jobs": [
+      {
+        "id": 160198168653,
+        "name": "impact",
+        "conclusion": "success"
+      },
+      {
+        "id": 160198248849,
+        "name": "source-checks",
+        "conclusion": "success"
+      },
+      {
+        "id": 160198319204,
+        "name": "core",
+        "conclusion": "success"
+      },
+      {
+        "id": 160198595781,
+        "name": "fabric (26.2)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160198595858,
+        "name": "fabric (26.3)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160198922812,
+        "name": "launcher-world (26.3)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160198922881,
+        "name": "runtime-smoke (26.3)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160198922882,
+        "name": "runtime-smoke (26.2)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160198922890,
+        "name": "launcher-world (26.2)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160198922904,
+        "name": "distribution-smoke (26.2)",
+        "conclusion": "success"
+      },
+      {
+        "id": 160198922912,
+        "name": "distribution-smoke (26.3)",
+        "conclusion": "success"
+      }
+    ],
+    "jvm": {
+      "CombinedContracts": 190495,
+      "ProfileContracts": 2249,
+      "scope": "Two affected JVM suites, not all ten suites."
+    },
+    "runtime": {
+      "26.2": {
+        "UNKNOWN_NOVA_ADVENTURE_TOOLS_SCREEN_PASS": "six actual settings-to-tool hubs and six frozen detail reviews,320x240 no-world inactive checkpoint controls, thirteen typed options restore defaults, explicit31-field upgrade and bounded fabricated editor samples; no activation/export/physical-input proof",
+        "UNKNOWN_NOVA_ADVENTURE_TOOLS_WORLD_PASS": "six tools executed: six-type single-pass reserves/inclusive threshold and36/37-read cap, actual received XP goal, observed clear/rain journal, own mounted position intervals, nominal bow ticks without release, actual one-shot checkpoint review/resize invalidation/history-only clear and frozen no-export details; default restoration and cleanup, no physical-input/forecast/server-ready/travel-authority proof",
+        "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS": "actual thirty-seven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, ninety themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance",
+        "UNKNOWN_NOVA_WORLD_SMOKE_PASS": "1422 assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation plus actual Nether/return transitions, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance"
+      },
+      "26.3": {
+        "UNKNOWN_NOVA_ADVENTURE_TOOLS_SCREEN_PASS": "six actual settings-to-tool hubs and six frozen detail reviews,320x240 no-world inactive checkpoint controls, thirteen typed options restore defaults, explicit31-field upgrade and bounded fabricated editor samples; no activation/export/physical-input proof",
+        "UNKNOWN_NOVA_ADVENTURE_TOOLS_WORLD_PASS": "six tools executed: six-type single-pass reserves/inclusive threshold and36/37-read cap, actual received XP goal, observed clear/rain journal, own mounted position intervals, nominal bow ticks without release, actual one-shot checkpoint review/resize invalidation/history-only clear and frozen no-export details; default restoration and cleanup, no physical-input/forecast/server-ready/travel-authority proof",
+        "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS": "actual thirty-seven-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, ninety themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance",
+        "UNKNOWN_NOVA_WORLD_SMOKE_PASS": "1422 assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation plus actual Nether/return transitions, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance"
+      }
+    },
+    "native": [
+      {
+        "job_id": 160198922812,
+        "name": "launcher-world (26.3)",
+        "actual_steps": [
+          {
+            "name": "Prepare unpublished descriptor from the exact default client artifact",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update",
+            "conclusion": "success"
+          },
+          {
+            "name": "Actual native restart with updated descriptor and world test, no external network interface",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "job_id": 160198922890,
+        "name": "launcher-world (26.2)",
+        "actual_steps": [
+          {
+            "name": "Prepare unpublished descriptor from the exact default client artifact",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update",
+            "conclusion": "success"
+          },
+          {
+            "name": "Actual native restart with updated descriptor and world test, no external network interface",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "distribution": [
+      {
+        "job_id": 160198922904,
+        "name": "distribution-smoke (26.2)",
+        "actual_steps": [
+          {
+            "name": "Prepare unpublished distribution from this exact build, not an old release",
+            "conclusion": "success"
+          },
+          {
+            "name": "Real installer transactions, semantic launch profiles and actual probe restart offline (NOT game launch)",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "job_id": 160198922912,
+        "name": "distribution-smoke (26.3)",
+        "actual_steps": [
+          {
+            "name": "Prepare unpublished distribution from this exact build, not an old release",
+            "conclusion": "success"
+          },
+          {
+            "name": "Real installer transactions, semantic launch profiles and actual probe restart offline (NOT game launch)",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "first_combined_attempt": "Succeeded; no failed/retried CI attempt for this batch."
+  },
+  "launcher_workflow_scope": {
+    "run": 51818017098,
+    "conclusion": "success",
+    "scope": "Impact-only; UI/native-matrix/target-feasibility jobs intentionally skipped. Actual native production-world proof is in foundation launcher-world jobs above, not this workflow."
+  },
+  "whole_project_completion": {
+    "percentage": null,
+    "reason": "Full remaining donor module/mode/settings/addon and release-acceptance scope has not been fully inventoried or weighted.37 canonical modules include partial implementations; not37 percent.",
+    "report": "PROJECT-PROGRESS.md"
+  },
+  "not_claimed": [
+    "Physical keyboard/mouse, hardware GPU/pixel/DPI/accessibility acceptance",
+    "External-server/anti-cheat/custom-XP/weather/authoritative travel or projectile guarantees",
+    "New full Windows/macOS/account/modpack/platform launcher acceptance",
+    "Signing/publication/release/full-project completion"
+  ]
+}

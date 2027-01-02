@@ -24,7 +24,7 @@
   },
   "errors": {
     "options": "Falha ao carregar as opções do launcher",
-    "api": "Falha ao conectar com a API do LiquidBounce",
+    "api": "Falha ao conectar com a API do Unknown Nova",
     "system": "Parece que há um problema de configuração no seu sistema.\n\n{error}"
   },
   "update": {
@@ -112,8 +112,8 @@
       "noPremium": "Parece que não há Premium associado a esta conta. Vincule-o na página de gerenciamento da conta.",
       "manageAccount": "Gerenciar conta",
       "logout": "Sair",
-      "description": "Ao assinar o Premium, você não só apoia o desenvolvimento contínuo do client, mas também recebe uma capa e pode pular os anúncios do launcher.",
-      "login": "Entrar com a conta LiquidBounce",
+      "description": "No Nova premium-account service is connected. This donor section is unavailable during migration.",
+      "login": "Entrar com a conta Unknown Nova",
       "loginFailed": "Falha ao autenticar a conta do client: {error}",
       "logoutFailed": "Falha ao sair da conta do client: {error}"
     },
@@ -157,7 +157,7 @@
     "downloads": "{count, plural, one {# download} many {# downloads} other {# downloads}}",
     "notFor": "Não disponível para {version}",
     "offline": "Não foi possível acessar o marketplace: {error}",
-    "restart": "Reinicie o LiquidBounce para aplicar {count, plural, one {# alteração} many {# alterações} other {# alterações}}.",
+    "restart": "Reinicie o Unknown Nova para aplicar {count, plural, one {# alteração} many {# alterações} other {# alterações}}.",
     "removeQuestion": "Remover {name}? {names} {count, plural, one {deixa} many {deixam} other {deixam}} de funcionar sem ele.",
     "screenshots": "Capturas de tela",
     "versions": "Versões",
@@ -183,42 +183,42 @@
   },
   "facts": {
     "blatantOrCloset": {
-      "title": "Cheats blatant ou closet - você decide!",
-      "description": "O LiquidBounce vem com muitos cheats blatant e closet integrados, o que o torna o client tudo-em-um perfeito."
+      "title": "Unknown Nova",
+      "description": "The client is being rebuilt on the uploaded Spectre foundation."
     },
     "multiVersion": {
-      "title": "Suporte a várias versões",
-      "description": "Com o seletor de versões integrado, você pode alternar facilmente entre versões do Minecraft sem reiniciar o jogo!"
+      "title": "Three requested targets",
+      "description": "Minecraft 26.2, 26.3 and 26.4.1. Newer Spectre source ports are still pending, not certified compatibility."
     },
     "multiServer": {
-      "title": "Suporte a vários servidores",
-      "description": "O LiquidBounce oferece funções e bypasses para muitos servidores diferentes."
+      "title": "Your Minecraft instance",
+      "description": "Launch only an explicitly selected, verified Nova distribution. No silent fallback to another game directory."
     },
     "autoConfig": {
-      "title": "Sistema de AutoConfig",
-      "description": "O sistema de AutoConfig do LiquidBounce aplica automaticamente a melhor config para você ao entrar em um servidor conhecido."
+      "title": "Spectre profiles",
+      "description": "Keep Spectre’s existing profiles and settings system. Former Nova profiles are not automatically converted."
     },
     "customizable": {
-      "title": "Personalizável",
-      "description": "A interface do LiquidBounce é totalmente personalizável. Você pode trocar a interface inteira do seu jeito."
+      "title": "Spectre interface",
+      "description": "The inherited ingame GUI stays. Launcher layout comes from LiquidLauncher 0.8.0."
     },
     "downloads": {
-      "title": "{count, number} downloads no total",
-      "description": "O LiquidBounce é um dos hacked clients mais populares de todos os tempos."
+      "title": "Development build",
+      "description": "No new release or download-count claim. Existing published artifacts predate this migration."
     },
     "openSource": {
-      "title": "Gratuito e de código aberto",
-      "description": "O código-fonte do LiquidBounce está disponível publicamente."
+      "title": "Open source",
+      "description": "Spectre and adapted GPL components retain their copyright and license notices."
     },
     "scriptApi": {
-      "title": "ScriptAPI",
-      "description": "A Script API do LiquidBounce permite que você escreva seus próprios módulos e comandos."
+      "title": "Deliberate integration",
+      "description": "Combine overlapping donor modules on one foundation, with behavior and target-specific tests."
     }
   },
   "login": {
     "title": "Entrar",
-    "microsoft": "Login Microsoft",
-    "microsoftDevice": "Login Microsoft por dispositivo",
+    "microsoft": "Microsoft (device code)",
+    "microsoftDevice": "Microsoft device-code sign-in",
     "or": "ou",
     "username": "Nome de usuário",
     "offline": "Login offline",
@@ -250,7 +250,7 @@
     },
     "terminate": "Encerrar",
     "log": "Log",
-    "launch": "Iniciar LiquidBounce"
+    "launch": "Iniciar Unknown Nova"
   },
   "errorScreen": {
     "title": "Ocorreu um erro",
@@ -260,20 +260,20 @@
     "contactSupport": "Falar com o suporte"
   },
   "firstRun": {
-    "title": "Bem-vindo ao LiquidBounce!",
-    "description": "Na primeira inicialização ou quando houver uma nova atualização do LiquidBounce, uma janela de download será exibida. É assim que geramos receita de publicidade para o client. Se não quiser ver anúncios, você pode comprar o LiquidBounce Premium. Confira também o guia de início rápido para dicas de como usar o LiquidBounce.",
+    "title": "Bem-vindo ao Unknown Nova!",
+    "description": "Na primeira inicialização ou quando houver uma nova atualização do Unknown Nova, uma janela de download será exibida. É assim que geramos receita de publicidade para o client. Se não quiser ver anúncios, você pode comprar o Unknown Nova Premium. Confira também o guia de início rápido para dicas de como usar o Unknown Nova.",
     "quickStart": "Guia de início rápido"
   },
   "versionWarning": {
     "title": "Você está prestes a iniciar uma versão sem suporte!",
-    "description": "A versão selecionada do LiquidBounce não tem mais suporte oficial. Recomendamos mudar para a versão mais recente, que funciona com todas as versões do Minecraft a partir da 1.7.",
+    "description": "A versão selecionada do Unknown Nova não tem mais suporte oficial. Recomendamos mudar para a versão mais recente, que funciona com todas as versões do Minecraft a partir da 1.7.",
     "switch": "Mudar para a versão mais recente",
     "launchAnyway": "Iniciar mesmo assim",
     "launchAnywayIn": "Iniciar mesmo assim ({seconds})"
   },
   "insecure": {
     "title": "Aviso de segurança",
-    "message": "O LiquidLauncher não conseguiu se conectar ao endpoint seguro (HTTPS) da API, mas conseguiu se conectar a um endpoint não seguro (HTTP).",
+    "message": "O Nova Launcher não conseguiu se conectar ao endpoint seguro (HTTPS) da API, mas conseguiu se conectar a um endpoint não seguro (HTTP).",
     "risks": "Riscos de segurança:",
     "riskUnencrypted": "Sua conexão não é criptografada e pode ser vista por outras pessoas na sua rede",
     "riskIntercepted": "Os dados enviados e recebidos podem ser interceptados ou alterados por agentes mal-intencionados",

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "scope": "One existing Staff HUD status-text expression delegates to the row evidence label. No layout, geometry, input, fonts or draw methods replaced. Legacy row constructor retains original labels; new roster rows explicitly preserve uncertainty.",
+  "source_replacements": {
+    "HudRenderer.java": [
+      {
+        "before": "         String status = row.presence() == StaffListModule.Presence.VANISHED\n            ? \"VANISHED\"\n            : (row.presence() == StaffListModule.Presence.SPECTATOR ? \"SPECTATOR\" : \"\");",
+        "after": "         String status = row.statusLabel();"
+      }
+    ]
+  }
+}

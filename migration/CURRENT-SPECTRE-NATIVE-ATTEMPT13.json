@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "source": "183414eae94595bcecdbfacc5043b7739e29ac50",
+  "run": 53150175815,
+  "run_status_at_capture": "in_progress",
+  "run_conclusion_at_capture": "",
+  "jobs_at_capture": [
+    {
+      "id": 164587362928,
+      "name": "distribution (26.3)",
+      "conclusion": "success"
+    },
+    {
+      "id": 164587363282,
+      "name": "distribution (26.2)",
+      "conclusion": "success"
+    },
+    {
+      "id": 164588379648,
+      "name": "native-world (26.2)",
+      "conclusion": ""
+    },
+    {
+      "id": 164588379652,
+      "name": "native-world (26.3)",
+      "conclusion": "success"
+    }
+  ],
+  "26.3_proofs": [
+    {
+      "phase": "distribution-restart",
+      "minecraft": "26.3",
+      "fabric_loader": "0.20.1",
+      "client_sha256": "a7562dc7141e29d13cc7aa2e23c892ad9ae97888c76f7e774a93b010e8e9788e",
+      "client_path": "/home/runner/work/_temp/nova-current-runtime-26.3/targets/26.3/releases/cad80aeebaed15de67a947ce56225a22a59c01731edb0d9e64cab5082a0223c2/unknown-nova.jar",
+      "manifest_sha256": "cad80aeebaed15de67a947ce56225a22a59c01731edb0d9e64cab5082a0223c2",
+      "java_major": 25,
+      "java_home": "/home/runner/work/_temp/nova-current-runtime-26.3/targets/26.3/minecraft-cache/runtimes/temurin_25_linux_x64/2edef9e4f81ec5ee426d023336d4cfbd7b4644e99884e7a73a6a867b70b17acf/jdk-25.0.5.1+2-jre",
+      "world_pass": true,
+      "display_clock": {
+        "disabled_passthrough": true,
+        "overworld_only": true,
+        "live_server_clock_tested": false,
+        "partial_tick_and_rate_unchanged": true,
+        "identity_preserved": true,
+        "enabled_override": true,
+        "applicable": true,
+        "isolated_client_instances": true,
+        "synchronized_fields_unchanged": true
+      },
+      "spectre_gui_rendered": true,
+      "checks": 98330,
+      "terrain": {
+        "repeated_chunk_deterministic": true,
+        "non_air_blocks": 32250,
+        "real_registry_bootstrap": true,
+        "sample_live_ore_tags_unchanged": true,
+        "ore_specifications": 30,
+        "full_vanilla_generation_parity": false
+      },
+      "scope": "Unmodified Spectre via real native launcher IPC, managed JVM and disposable integrated world; simulated GUI/software rendering, not physical input, full ore parity, Microsoft/proxy/browser/signature acceptance"
+    },
+    {
+      "phase": "distribution-create",
+      "minecraft": "26.3",
+      "fabric_loader": "0.20.1",
+      "client_sha256": "a7562dc7141e29d13cc7aa2e23c892ad9ae97888c76f7e774a93b010e8e9788e",
+      "client_path": "/home/runner/work/_temp/nova-current-runtime-26.3/targets/26.3/releases/2d48037b3682f4b1b280ddf263d3a1399119eab16b44fcc9e5eb18cabe778723/unknown-nova.jar",
+      "manifest_sha256": "2d48037b3682f4b1b280ddf263d3a1399119eab16b44fcc9e5eb18cabe778723",
+      "java_major": 25,
+      "java_home": "/home/runner/work/_temp/nova-current-runtime-26.3/targets/26.3/minecraft-cache/runtimes/temurin_25_linux_x64/2edef9e4f81ec5ee426d023336d4cfbd7b4644e99884e7a73a6a867b70b17acf/jdk-25.0.5.1+2-jre",
+      "world_pass": true,
+      "display_clock": {
+        "identity_preserved": true,
+        "partial_tick_and_rate_unchanged": true,
+        "live_server_clock_tested": false,
+        "overworld_only": true,
+        "disabled_passthrough": true,
+        "synchronized_fields_unchanged": true,
+        "isolated_client_instances": true,
+        "applicable": true,
+        "enabled_override": true
+      },
+      "spectre_gui_rendered": true,
+      "checks": 98330,
+      "terrain": {
+        "real_registry_bootstrap": true,
+        "non_air_blocks": 32250,
+        "repeated_chunk_deterministic": true,
+        "full_vanilla_generation_parity": false,
+        "ore_specifications": 30,
+        "sample_live_ore_tags_unchanged": true
+      },
+      "scope": "Unmodified Spectre via real native launcher IPC, managed JVM and disposable integrated world; simulated GUI/software rendering, not physical input, full ore parity, Microsoft/proxy/browser/signature acceptance"
+    }
+  ],
+  "26.2_scope": "DistributionPASS; native job164588379648 still blocked in apt WebKit/X11 dependency installation at capture, not a game failure or pass. Last complete26.2native proof remains fb14776/run53147830184/job164580942709. Next companion-oracle revision supersedes this run.",
+  "java_behavior_validation": {
+    "job": 164587362928,
+    "tests": 126,
+    "skipped": 0,
+    "new_ore_target_tests": 9,
+    "conclusion": "success"
+  },
+  "source_port": {
+    "run": 53150175749,
+    "job": 164587363081,
+    "conclusion": "success",
+    "inject_selectors": 161,
+    "noninject_target_selectors": 86,
+    "issues": 0,
+    "unsupported": 0
+  },
+  "prepared_companion_extension": "Original vanilla RuleTest oracle over every world Y and10actual block states for every derived ore feature; check output compression and unchanged target RNG. Independent validator rejects omitted/partial/overclaimed oracle evidence. Compiles both targets via reflection only for26.3 API; not yet executed.",
+  "local_checks": {
+    "migration": 156,
+    "launcher_tools": 207,
+    "policy": 29
+  },
+  "accepted": {
+    "26.3_software_simulated_native_world_restart": true,
+    "isolated_client_display_clock": true,
+    "native_original_rule_oracle": false,
+    "full_vanilla_generation_parity": false,
+    "real_microsoft_proxy_browser_physical_io": false,
+    "trusted_windows_signing_smart_app_control": false,
+    "release": false,
+    "scheduled_publication": false
+  },
+  "oracle_first_attempt": {
+    "source": "2842a7070ad35b2a1b8049b07a070810fc613ef6",
+    "run": 53151236167,
+    "26.2_native_job": 164591786818,
+    "26.2_native_conclusion": "success",
+    "26.3_native_job": 164591786880,
+    "26.3_native_conclusion": "failure",
+    "finding": "All direct original RuleTest comparisons completed, then probe-only assertion required a changing compressed Tuff profile. Complementary stone/deepslate target output variants both map to ORE; compressed union can be constant. No completed oracle proof.",
+    "probe_correction": "Require original height-predicate nodes >0; allow changing compressed profiles >=0; enforce compressed_output_kinds scope. Retain all original comparisons, exact counts, unchanged RNG and full parity false. Add complementary-height JUnit regression (now10new tests)."
+  }
+}

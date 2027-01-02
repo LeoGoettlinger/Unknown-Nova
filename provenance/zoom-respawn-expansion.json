@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "all_three_clients_complete": false,
+  "status": "expanded-selected-scope-validated",
+  "modules": [
+    "zoom",
+    "auto-respawn"
+  ],
+  "new_profile_fields": [
+    "setting.zoom.zoom-model",
+    "setting.zoom.meteor-factor",
+    "setting.zoom.target-fov",
+    "setting.zoom.scroll-sensitivity",
+    "setting.zoom.scroll-speed",
+    "setting.zoom.duration-factor",
+    "setting.zoom.smooth",
+    "setting.zoom.scroll",
+    "setting.zoom.cinematic",
+    "setting.zoom.hide-hud",
+    "setting.zoom.show-hands",
+    "setting.zoom.easing",
+    "setting.auto-respawn.instant-screen"
+  ],
+  "additive_keys": 247,
+  "required_mixins": 26,
+  "archive_cap": 361,
+  "reviewed_classfiles": [
+    "dev/unknownnova/core/features/combined/ZoomDynamics.class",
+    "dev/unknownnova/fabric/mixin/ZoomHudMixin.class",
+    "dev/unknownnova/fabric/mixin/RespawnScreenMixin.class"
+  ],
+  "reference_files": [
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/Zoom.java",
+      "sha256": "a85675b9d6d8510636a60927270a78c41e1774eafaf287ad804abf135d3c350f"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/AutoRespawn.java",
+      "sha256": "48ff8b7a06f4b80cc24f0db10bbe97d9e374634b72f70ce4cfbd534cf405bf40"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/WaypointsModule.java",
+      "sha256": "3fb09bcfc86fda34b93a50cd796c3f824d364bbfc2aa954b9b899251fea98ce9"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/mixin/GuiMixin.java",
+      "sha256": "c99f246c0b246bb5291e475893aedb159bf4feaba90f0ae37ad3751048b78866"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/mixin/HudMixin.java",
+      "sha256": "0f37a8d45a32ab244525c9e393f422e4105816b4e1206f05c7f81921ca1e054c"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleZoom.kt",
+      "sha256": "49d9aa13e0767f7d23a3c3c148af9f04ce4b022b9735e3175361e7a84dfc2e75"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleAutoRespawn.kt",
+      "sha256": "d18674a230b157b448c42f9a615d8bc6c8233b712a9b37d2fc41f40d308b73a8"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/utils/math/Easing.kt",
+      "sha256": "496751ca3db10b06e6bf04984c1610a4cecd44cee8b4f706579cbbf668c1c8ca"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/java/net/ccbluex/liquidbounce/injection/mixins/minecraft/client/MixinMouseHandler.java",
+      "sha256": "558cc2b1434762ccf95e92e493f8308bea0e0a2a036874767c9692badf2d7ca4"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/mixin/MouseHandlerMixin.java",
+      "sha256": "1a1d47ab26a9ca3482118ea60fb3ab40aea2bc563dced8d036144c11e17d1e13"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/event/events/WindowEvents.kt",
+      "sha256": "65548cea146b820be6fb4735e7436ed7f1b88587facf46a033ab076512efbfa3"
+    }
+  ],
+  "limits": [
+    "Meteor factor capped1000000, scroll sensitivity capped100",
+    "Meteor Waypoints chat/skull/y+2/max-retention/delete-near-player policies not migrated",
+    "No full-client or universal physical input / GPU / external-server acceptance",
+    "LiquidBounce ModuleNoFov default-FOV integration is not migrated"
+  ],
+  "evidence": {
+    "code_commit": "b81c054dde0aff71aa3e3e0aebec15389f29c0ee",
+    "final_run": {
+      "id": 52381716191,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52381716191",
+      "conclusion": "success",
+      "selected_pass": 8,
+      "jobs": [
+        {
+          "id": 162023678191,
+          "name": "impact",
+          "conclusion": "success"
+        },
+        {
+          "id": 162023774162,
+          "name": "source-checks",
+          "conclusion": "success"
+        },
+        {
+          "id": 162023922979,
+          "name": "fabric (26.2)",
+          "conclusion": "success"
+        },
+        {
+          "id": 162023923008,
+          "name": "fabric (26.3)",
+          "conclusion": "success"
+        },
+        {
+          "id": 162023924623,
+          "name": "core",
+          "conclusion": "skipped"
+        },
+        {
+          "id": 162024654513,
+          "name": "runtime-smoke (26.3)",
+          "conclusion": "success"
+        },
+        {
+          "id": 162024654546,
+          "name": "runtime-smoke (26.2)",
+          "conclusion": "success"
+        },
+        {
+          "id": 162024654632,
+          "name": "launcher-world (26.3)",
+          "conclusion": "success"
+        },
+        {
+          "id": 162024654696,
+          "name": "launcher-world (26.2)",
+          "conclusion": "success"
+        },
+        {
+          "id": 162024658295,
+          "name": "distribution-smoke",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    "final_archive_entries": {
+      "26.2": 360,
+      "26.3": 361
+    },
+    "native_screens_per_target": 140,
+    "software_frames_per_screen": 30,
+    "world_assertions_per_target": 1971,
+    "native_both_targets": "install IPC / actual production client + world / fixture update / network-isolated restart + world steps all success",
+    "core": {
+      "view": {
+        "commit": "9df7099",
+        "run": 52381302186,
+        "job": 162022530465,
+        "assertions": 285525
+      },
+      "profile": {
+        "commit": "7d7289a",
+        "run": 52379878750,
+        "job": 162017580945,
+        "assertions": 2423
+      },
+      "final_core_job": "skipped; not new success evidence",
+      "core_tree_9df7099_and_b81c054": "cf8a043d3e9a090d38c0ff97f329ae0f2ab0152d",
+      "profile_inputs": "ProfileManager and ProfileContracts unchanged from7d7289a; later core diff only ZoomDynamics/ViewContracts"
+    },
+    "distribution": {
+      "final_job": "skipped",
+      "selected_pass_run": 52379878750,
+      "commit": "7d7289a",
+      "jobs": {
+        "26.2": 162018631435,
+        "26.3": 162018631500
+      },
+      "scope": "Standalone boundary/preparation probes; these do not certify final game behavior"
+    },
+    "local": {
+      "source_contracts": 230,
+      "ci_policy_contracts": 60,
+      "affected_launcher_release_contracts": 27,
+      "diff_check": "clean"
+    },
+    "initial_failure": {
+      "commit": "7d7289a",
+      "run": 52379878750,
+      "conclusion": "failure",
+      "cause": "Immediate screen-open path rejected a death announcement before health=0 was observed; tick fallback respawned but did not satisfy hook assertion. Fixed by retaining screen-announced death through pending health/replacement confirmation. All four real-world paths failed that exact assertion before the fix."
+    },
+    "intermediate": {
+      "commit": "9df7099",
+      "run": 52381302186,
+      "conclusion": "success",
+      "selected_pass": 9,
+      "distribution": "skipped"
+    },
+    "limits": "Synthetic software extraction and integrated hosted worlds, not physical input, hardware GPU pixels, external-server or universal module parity evidence"
+  }
+}

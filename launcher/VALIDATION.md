@@ -1,3 +1,54 @@
+> **Current development · 2026-12-05:** [Persistent credentials, Nova mod branding and exact-target port status](../migration/PERSISTENCE-REBRAND.md). Spectre GUI layout is retained; 26.3/26.4.1 remain unaccepted. Historical beta/upstream evidence below is not a new release.
+
+> **Current beta guidance:** [0.2.0-beta.1 release, installation and limits](../BETA-RELEASE.md).
+> Scope/counts and “current” headings below belong to their recorded revisions;
+> they are not proof of current publication, complete donor parity or signing.
+
+# Published beta: 0.2.0-beta.1
+
+**Three public prereleases are available:** exact Minecraft26.2 and26.3 clients,
+plus production launchers for Windows/Linux x86_64 and macOS Intel/ARM64.
+[Downloads, installation and limits](../BETA-RELEASE.md).
+[Release CI52803497820: SUCCESS](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52803497820).
+Immutable release source: `a8e2e30a3300fbe493f9bfacdf60959e1a0e920b`; later docs commits
+are not replacement binaries. Both client build/distribution/runtime/world paths,
+core/source checks, native launcher acceptance on Linux/Windows/Intel macOS, all
+four production package targets and verified publication passed on that source.
+The separate launcher UI-only job was skipped; native launcher jobs ran their
+UI tests/builds. No skipped job is presented as fresh success.
+
+Client scope remains54 canonical IDs/36HUD cards/372additive keys/35required
+mixins/cap378, not54 completed donor ports. Targets:26.2/Loader0.19.3/API0.155.2+26.2
+and26.3/Loader0.20.1/API0.169.0+26.3, Java25 for both. ARM64 production is cross-built
+on Intel and final-DMG verified, not fresh native Apple Silicon runtime acceptance.
+Unsigned/unnotarized; no self-update, physical/GPU/account/remote-multiplayer or
+all-module-parity certification. Stable publishing remains blocked. Source,
+notices and checksums accompany every release. Historical records below do not
+override this verified release result or its limits.
+
+## Unreleased launcher follow-up: Inject removed
+
+The development launcher no longer includes the Inject tab, process-selection
+view or local process scanner. Its `nova_minecraft_processes` IPC command and
+core classifier are removed, along with the launcher's unused direct `sysinfo`
+dependency. Minecraft's memory/architecture dependency stays intact. Regular
+install/play/stop, accounts and offline profiles remain separate and unchanged.
+Native smoke checks now require the removed command to fail as unknown; this is
+not merely a hidden button or an offline-only rejection. UI regression checks
+cover the six remaining pages and the regular launch action.
+
+This change is **not included in the published 0.2.0-beta.1 assets**. No release
+is overwritten or requested by this change. Historical Inject references below
+describe older snapshots, not the current development feature set. Combined local batch: **155 Node UI tests, 165 launcher Python tests and 81
+CI/workflow/beta tests PASS**; production UI build and npm audit (0 vulnerabilities)
+PASS. All64 first-party Markdown files have0 broken relative file destinations.
+No Rust toolchain is installed in the workspace, so no local Rust compilation or
+native execution is claimed. Affected hosted native three-OS, both target
+build/distribution and launcher-world checks remain pending at this update;
+unrelated client core/runtime jobs are not requested as fresh evidence.
+
+## Historical implementation/evidence records
+
 # Launcher: nachgewiesene Ergebnisse und Grenzen
 
 > **Vorrangige Änderung: unabhängiger Clientneustart.** Historische Client-/Spielbelege und Downloadanleitungen unten gelten nicht für die neue Basis. Noch 0 Donor-Module; alte Schema-1-Distributionen werden durch den aktuellen Launcher abgewiesen. Veröffentlichung eingefroren, öffentliche Altpreviews unverändert und keine empfohlene neue Installation. Der LiquidLauncher-basierte Launcher bleibt erhalten, ist aber nicht vollständig abgenommen. Aktueller Stand: [STATUS.md](STATUS.md) und [Clientstatus](../unknown-nova/STATUS.md).
@@ -676,3 +727,7 @@ Zehn neue Rust-Tests (neun portable, ein Unix-FIFO-/Symlinkfall): URL-/Pfadgrenz
 Quell-/Nachweisstand `0588a778395c1f864a67b34ec879c008d5b4fad9`: [native Launcher-Matrix 49627542892](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49627542892) **alle vier Jobs erfolgreich** – Linux `152839389098`, Windows `152839389498`, macOS `152839389326`, Zielprüfung `152839388717`. Zehn neue Rusttests unter Unix/neun portable unter Windows bestanden. Erweiterte tatsächliche native Drei-Prozess-/Debugpaketfixture auf allen drei Systemen erfolgreich: eine erforderliche Ressourcen-ZIP und eine ausdrücklich gewählte optionale Shader-ZIP separat im inaktiven Cache, genau gebundener Typed-Plan, isolierte Kopien, unveränderte Standardinstanz/Cache, Archivierung/Wiederherstellung und Launcher-Neustarterhalt unabhängig per Python geprüft. Lokale synthetische ZIPs, **kein tatsächlicher neuer ZIP-CDN-Transfer oder aktivierter Ressourcen-/Shaderrenderer**. Bestehende Original-Fabric-Differentialtests (23.154 Paare) und übrige Regressionen erhalten.
 
 [Spielmatrix 49627542886](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49627542886) **9/10**: öffentliche Windows-/Linux-Spieltests und bisherige isolierte Linux-/Windows-Packwelt mit Archiv-/Welt-/Launcher-Neustart erfolgreich (`152847233191` / `152847233345`). Kein neuer Ressourcen-/Shader-Spielnachweis aus diesen Weltharnesspfaden abgeleitet. Windows weiterhin ohne OS-Netzwerkisolationsnachweis, Linux loopback-only Namespace. Nur Mac-Intel `152843200180` fehlgeschlagen; aktuelle Annotationen erneut auf GLFW0x10009/Vulkan-Initialisierungs-/VkBuffer-Fehler sowie nativen Grafikprüfhinweis und ursprünglichen Exitstatus 255 geprüft. Keine Behebung/Mac-Spielabnahme. Ergebnisse/Annotationen per aktueller GitHub-GraphQL-Abfrage verifiziert, keine zusätzliche Artefaktarchivinspektion. Lokal 375 Tests/Build/Audit (0)/diff erfolgreich. Gesamtabschluss, Konten-/physische-/Signierungsfreigaben und allgemeine Pack-/Abhängigkeitsabdeckung bleiben offen; kein öffentlicher Release und keine Clientmodule geändert.
+
+## Follow-up test dependency audit (mod-beta publication turn)
+
+Fresh launcher52943826372 failed the combined UI step; local reproduction identified npm audit's high-severity `ws` findings GHSA-8862-65x6-997w / GHSA-25qv-j4h4-x525 affecting versions before8.23.4. Native jobs were skipped, not accepted. Updated only ws from8.23.2 to8.23.4 in npm/yarn/bun locks; retained the rest of each lock and all GUI source. Fresh local npm ci, npm audit (0 findings),89 UI tests (none skipped) and Vite production build pass. This is not native launcher or game acceptance; a hosted follow-up is required. The separately published26.2 mod beta contains no launcher assets.

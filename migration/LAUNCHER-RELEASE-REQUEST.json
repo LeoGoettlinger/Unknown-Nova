@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "authorized": true,
+  "version": "0.3.0-beta.2",
+  "scope": "launcher-testing-prerelease-request",
+  "branch": "arena/3456389a-unknown-nova",
+  "publish_ready": false,
+  "candidate_only_until_accepted": true,
+  "preserve_original_liquidlauncher_ui": true,
+  "platforms": [
+    "linux-x86_64",
+    "windows-x86_64",
+    "macos-aarch64"
+  ],
+  "required_before_publication": [
+    "Fresh actual UI/native tests and production installer package checks",
+    "Current Spectre distribution descriptor, API and Fabric/Minecraft profiles with pinned hashes",
+    "Install/launch/restart acceptance using current client",
+    "Windows trusted signing plus package/Smart App Control checks without bypass",
+    "Explicitly scoped account/proxy/runtime limits and corresponding source/remote hashes"
+  ],
+  "signing_visibility": "Repository environment inventory returned zero configured environments, not proof about individual repository secrets. Trusted publisher identity must be provisioned securely by owner; no secret values requested.",
+  "known_integration_blockers": [
+    "Actual production installation/removal and installed-runtime acceptance, corresponding-source/license completeness and remaining managed-distribution independent remote integrity (unsigned launcher payload/download checks already PASS)",
+    "Real Microsoft refresh/persistence, authenticated proxy/native browser and physical GPU/input acceptance",
+    "Full module/generation parity and owner-provisioned trusted platform signing/Smart App Control acceptance"
+  ],
+  "existing_beta_unchanged": true,
+  "candidate_attempt": 19,
+  "candidate_attempt_reason": "Attempt18/source5bf4329/run53277106487 actual installed candidate UI harness completed:4distinct26.2/26.3create-restart processes/32screenshot checkpoints/empty-retry-blocked-launch/profileRAM/world-preserve/package-remove. Complete8381byte7chunk report SHA8705b485640466517f5bbdf94c3c10e0a7934974a71ead5c7debd3d05714b190 reconstructed and rehashed locally. Job stillFAILexit2 because final check-build-inputs phase candidate-production-runtime missing from fixed parser choices. Add that reviewed phase retaining unchanged fail-closed tracked status/lock checks; test every literal workflow checkpoint against fixed choices. No runtime/app/bytes substitution or relabelled job success. Require complete fresh same-source package/transport/install/runtime pipeline; no publication or game/provider/hardware/signature/stable acceptance.",
+  "historical_integration_blockers_resolved": {
+    "evidence": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT14.json",
+    "scope": "Fresh schema2managed distributions and native26.2/26.3world/restart now pass; historical mod-only published beta assets are unchanged, not retrofitted into a distribution. Retired verifier was explicitly ported, not restored.",
+    "historical_findings": [
+      "Published26.2mod beta has no unknown-nova-release.json expected by managed catalog",
+      "Historical distribution build tool imports removed unknown-nova/tools/verify-foundation.py; must migrate to current Spectre package boundary before using it"
+    ]
+  },
+  "completed_unsigned_candidate_checks": {
+    "source": "85dc19940dd99073f7585aa861d6ec9977436f5a",
+    "run": 53157927083,
+    "scope": "all3OS/four-container exact predicted payload plus fresh-runner downloaded-container rehashPASS; not installer execution or publisher authenticity",
+    "evidence": "migration/LAUNCHER-INSTALLER-PAYLOADS.json"
+  }
+}

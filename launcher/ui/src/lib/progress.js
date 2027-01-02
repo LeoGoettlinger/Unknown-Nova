@@ -1,4 +1,4 @@
-// Reuses LiquidLauncher's retained German progress translations and speed-display
+// Reuses Nova Launcher's retained German progress translations and speed-display
 // concept (CCBlueX and contributors, GPL-3.0-or-later), without its old UI runtime.
 import german from '../locales/de.json' with { type: 'json' };
 

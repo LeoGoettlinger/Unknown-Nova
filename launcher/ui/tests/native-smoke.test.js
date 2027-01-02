@@ -139,13 +139,16 @@ function environment(settings, options = {}) {
       return account;
     }
     if (command === 'nova_logout') { profile.selection = {kind: 'none'}; account = null; return; }
-    if (command === 'nova_minecraft_processes') return [];
+    if (command === 'nova_minecraft_processes') {
+      if (options.processScan === 'available') return [];
+      throw options.processScan === 'offline' ? 'Offline-Modus aktiv' : 'Command nova_minecraft_processes not found';
+    }
     if (command === 'plugin:event|emit') { reports.push(args.payload); return; }
     if (!options.allowNetworkCommand && (options.cli || settings.offline_mode)) throw 'Offline-Modus aktiv';
     return null;
   }}};
   const document = {body: {innerText: options.preview ? 'Design-Vorschau im Browser' : 'DEIN CLIENT. DEINE INSTANZ.'},
-    querySelector: () => ({dataset: {ready: options.ready === false ? 'false' : 'true'}})};
+    querySelector: selector => selector === '[data-page="inject"]' ? (options.injectNavigation ? {} : null) : ({dataset: {ready: options.ready === false ? 'false' : 'true'}})};
   return {window, document, calls, reports};
 }
 
@@ -158,6 +161,7 @@ test('smoke script verifies fresh writes, restart restoration and non-persistent
     assert.equal(env.reports.length, 1);
     assert.equal(env.reports[0].error, undefined);
     assert.equal(env.reports[0].offline_commands_blocked, 12);
+    assert.equal(env.reports[0].removed_process_scan_checked, true);
     assert.equal(env.reports[0].library_checked, true);
     assert.equal(env.reports[0].mrpack_checked, true);
     assert.equal(env.reports[0].invalid_settings_rejected, phase === 'fresh' ? 2 : 0);
@@ -241,5 +245,15 @@ test('native catalog recovery refuses hidden damage, silent fallback and ineffec
   for (const recoveryIssue of ['hidden','silent','reset']) {
     const env=environment({memory_mb:4096,java_path:'',offline_mode:false},{recoveryIssue});
     await exercise(env.window,env.document,'fresh');assert.ok(env.reports[0].error,recoveryIssue);assert.equal(env.reports[0].recovery_checked,undefined);
+  }
+});
+
+
+test('native smoke rejects resurrected Inject navigation and scanner IPC, including an offline-only rejection', async () => {
+  for (const options of [{processScan:'available'}, {processScan:'offline'}, {injectNavigation:true}]) {
+    const env = environment({memory_mb:4096, java_path:'', offline_mode:false}, options);
+    await exercise(env.window, env.document, 'fresh');
+    assert.match(env.reports[0].error, /Removed (?:Inject navigation|process scanner IPC)/);
+    assert.equal(env.reports[0].removed_process_scan_checked, undefined);
   }
 });

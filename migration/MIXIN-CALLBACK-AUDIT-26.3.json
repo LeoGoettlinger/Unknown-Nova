@@ -1,0 +1,285 @@
+{
+  "scope": "Read-only source/dependency descriptor diagnostics, not full Mixin validation or runtime acceptance",
+  "checked_selectors": 159,
+  "issues": [
+    {
+      "file": "MixinAtmosphereSkyRenderer.java",
+      "callback": "spectre$spectralSun",
+      "selector": "renderSun",
+      "actual_callback_args": [
+        "F",
+        "Lcom/mojang/blaze3d/vertex/PoseStack;"
+      ],
+      "target_descriptors": [
+        "(Lcom/mojang/renderpearl/api/commands/RenderPass;FLcom/mojang/blaze3d/vertex/PoseStack;)V"
+      ],
+      "same_name_descriptors": [
+        "(Lcom/mojang/renderpearl/api/commands/RenderPass;FLcom/mojang/blaze3d/vertex/PoseStack;)V"
+      ],
+      "available_methods": []
+    },
+    {
+      "file": "MixinAtmosphereSkyRenderer.java",
+      "callback": "spectre$ghostMoon",
+      "selector": "renderMoon",
+      "actual_callback_args": [
+        "Lnet/minecraft/world/level/MoonPhase;",
+        "F",
+        "Lcom/mojang/blaze3d/vertex/PoseStack;"
+      ],
+      "target_descriptors": [
+        "(Lcom/mojang/renderpearl/api/commands/RenderPass;Lnet/minecraft/world/level/MoonPhase;FLcom/mojang/blaze3d/vertex/PoseStack;)V"
+      ],
+      "same_name_descriptors": [
+        "(Lcom/mojang/renderpearl/api/commands/RenderPass;Lnet/minecraft/world/level/MoonPhase;FLcom/mojang/blaze3d/vertex/PoseStack;)V"
+      ],
+      "available_methods": []
+    },
+    {
+      "file": "MixinAtmosphereSkyRenderer.java",
+      "callback": "spectre$dome",
+      "selector": "renderSkyDisc",
+      "actual_callback_args": [
+        "I"
+      ],
+      "target_descriptors": [
+        "(Lcom/mojang/renderpearl/api/commands/RenderPass;Lorg/joml/Vector3fc;)V"
+      ],
+      "same_name_descriptors": [
+        "(Lcom/mojang/renderpearl/api/commands/RenderPass;Lorg/joml/Vector3fc;)V"
+      ],
+      "available_methods": []
+    },
+    {
+      "file": "MixinAtmosphereSkyRenderer.java",
+      "callback": "spectre$noSunriseFan",
+      "selector": "renderSunriseAndSunset",
+      "actual_callback_args": [
+        "Lcom/mojang/blaze3d/vertex/PoseStack;",
+        "F",
+        "I"
+      ],
+      "target_descriptors": [
+        "(Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/blaze3d/vertex/PoseStack;FLorg/joml/Vector4fc;)V"
+      ],
+      "same_name_descriptors": [
+        "(Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/blaze3d/vertex/PoseStack;FLorg/joml/Vector4fc;)V"
+      ],
+      "available_methods": []
+    },
+    {
+      "file": "MixinAtmosphereSkyRenderer.java",
+      "callback": "spectre$stars",
+      "selector": "renderStars",
+      "actual_callback_args": [
+        "F",
+        "Lcom/mojang/blaze3d/vertex/PoseStack;"
+      ],
+      "target_descriptors": [
+        "(Lcom/mojang/renderpearl/api/commands/RenderPass;FLcom/mojang/blaze3d/vertex/PoseStack;)V"
+      ],
+      "same_name_descriptors": [
+        "(Lcom/mojang/renderpearl/api/commands/RenderPass;FLcom/mojang/blaze3d/vertex/PoseStack;)V"
+      ],
+      "available_methods": []
+    },
+    {
+      "file": "MixinAtmosphereSkyRenderer.java",
+      "callback": "spectre$beforeMoon",
+      "selector": "renderSunMoonAndStars",
+      "actual_callback_args": [
+        "Lcom/mojang/blaze3d/vertex/PoseStack;",
+        "F",
+        "F",
+        "F",
+        "Lnet/minecraft/world/level/MoonPhase;",
+        "F",
+        "F"
+      ],
+      "target_descriptors": [
+        "(Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/blaze3d/vertex/PoseStack;FFFLnet/minecraft/world/level/MoonPhase;FF)V"
+      ],
+      "same_name_descriptors": [
+        "(Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/blaze3d/vertex/PoseStack;FFFLnet/minecraft/world/level/MoonPhase;FF)V"
+      ],
+      "available_methods": []
+    },
+    {
+      "file": "MixinAtmosphereSkyRenderer.java",
+      "callback": "spectre$afterMoon",
+      "selector": "renderSunMoonAndStars",
+      "actual_callback_args": [
+        "Lcom/mojang/blaze3d/vertex/PoseStack;",
+        "F",
+        "F",
+        "F",
+        "Lnet/minecraft/world/level/MoonPhase;",
+        "F",
+        "F"
+      ],
+      "target_descriptors": [
+        "(Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/blaze3d/vertex/PoseStack;FFFLnet/minecraft/world/level/MoonPhase;FF)V"
+      ],
+      "same_name_descriptors": [
+        "(Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/blaze3d/vertex/PoseStack;FFFLnet/minecraft/world/level/MoonPhase;FF)V"
+      ],
+      "available_methods": []
+    },
+    {
+      "file": "MixinAtmosphereSkyRenderer.java",
+      "callback": "spectre$afterCelestials",
+      "selector": "renderSunMoonAndStars",
+      "actual_callback_args": [
+        "Lcom/mojang/blaze3d/vertex/PoseStack;",
+        "F",
+        "F",
+        "F",
+        "Lnet/minecraft/world/level/MoonPhase;",
+        "F",
+        "F"
+      ],
+      "target_descriptors": [
+        "(Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/blaze3d/vertex/PoseStack;FFFLnet/minecraft/world/level/MoonPhase;FF)V"
+      ],
+      "same_name_descriptors": [
+        "(Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/blaze3d/vertex/PoseStack;FFFLnet/minecraft/world/level/MoonPhase;FF)V"
+      ],
+      "available_methods": []
+    },
+    {
+      "file": "MixinFallingBlockRenderer.java",
+      "callback": "spectre$cancelFallingBlock",
+      "selector": "shouldRender(Lnet/minecraft/world/entity/item/FallingBlockEntity;Lnet/minecraft/client/renderer/culling/Frustum;DDD)Z",
+      "actual_callback_args": [
+        "Lnet/minecraft/world/entity/item/FallingBlockEntity;",
+        "Lnet/minecraft/client/renderer/culling/Frustum;",
+        "D",
+        "D",
+        "D"
+      ],
+      "target_descriptors": [],
+      "same_name_descriptors": [
+        "(Lnet/minecraft/world/entity/item/FallingBlockEntity;Lnet/minecraft/client/renderer/culling/Frustum;DDDF)Z",
+        "(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/culling/Frustum;DDDF)Z"
+      ],
+      "available_methods": []
+    },
+    {
+      "file": "MixinNoRenderWeather.java",
+      "callback": "spectre$hideWeather",
+      "selector": "render",
+      "actual_callback_args": [
+        "Lnet/minecraft/world/phys/Vec3;",
+        "Lnet/minecraft/client/renderer/state/level/WeatherRenderState;"
+      ],
+      "target_descriptors": [
+        "(Lnet/minecraft/client/renderer/state/level/WeatherRenderState;Lcom/mojang/renderpearl/api/commands/RenderPass;)V",
+        "(Lnet/minecraft/client/renderer/state/level/WeatherRenderState;Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;)V"
+      ],
+      "same_name_descriptors": [
+        "(Lnet/minecraft/client/renderer/state/level/WeatherRenderState;Lcom/mojang/renderpearl/api/commands/RenderPass;)V",
+        "(Lnet/minecraft/client/renderer/state/level/WeatherRenderState;Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;)V"
+      ],
+      "available_methods": []
+    },
+    {
+      "file": "MixinTimeChangerClientLevel.java",
+      "callback": "spectre$displayTime",
+      "selector": "getTotalTicks",
+      "actual_callback_args": [
+        "Lnet/minecraft/core/Holder;"
+      ],
+      "target_descriptors": [],
+      "same_name_descriptors": [],
+      "available_methods": [
+        [
+          "getInstance",
+          "(Lnet/minecraft/core/Holder;)Lnet/minecraft/client/ClientClockManager$ClientClockInstance;"
+        ],
+        [
+          "tick",
+          "(J)V"
+        ],
+        [
+          "handleUpdates",
+          "(JLjava/util/Map;)V"
+        ],
+        [
+          "getInstance",
+          "(Lnet/minecraft/core/Holder;)Lnet/minecraft/world/clock/ClockInstance;"
+        ],
+        [
+          "lambda$handleUpdates$0",
+          "(Lnet/minecraft/core/Holder;Lnet/minecraft/world/clock/ClockNetworkState;)V"
+        ],
+        [
+          "lambda$getInstance$0",
+          "(Lnet/minecraft/core/Holder;)Lnet/minecraft/client/ClientClockManager$ClientClockInstance;"
+        ]
+      ]
+    },
+    {
+      "file": "MixinVanillaUiGraphics.java",
+      "callback": "spectre$customCanvas",
+      "selector": "innerBlit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIFFFFI)V",
+      "actual_callback_args": [
+        "Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;",
+        "Lnet/minecraft/resources/Identifier;",
+        "I",
+        "I",
+        "I",
+        "I",
+        "F",
+        "F",
+        "F",
+        "F",
+        "I"
+      ],
+      "target_descriptors": [],
+      "same_name_descriptors": [
+        "(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIFFFFI)V",
+        "(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lcom/mojang/renderpearl/api/textures/GpuSampler;IIIIFFFFI)V"
+      ],
+      "available_methods": []
+    },
+    {
+      "file": "MixinVanillaUiGraphics.java",
+      "callback": "spectre$widgets",
+      "selector": "blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V",
+      "actual_callback_args": [
+        "Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;",
+        "Lnet/minecraft/resources/Identifier;",
+        "I",
+        "I",
+        "I",
+        "I",
+        "I"
+      ],
+      "target_descriptors": [],
+      "same_name_descriptors": [
+        "(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
+        "(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIF)V",
+        "(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V",
+        "(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIIIII)V",
+        "(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIIIIII)V",
+        "(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;IIII)V",
+        "(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;IIIII)V",
+        "(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;IIIIIIIII)V"
+      ],
+      "available_methods": []
+    }
+  ],
+  "unsupported": [
+    {
+      "file": "MixinAbstractTerrainRenderContext.java",
+      "reason": "spectre$xrayBufferQuad: unsupported parameter"
+    }
+  ],
+  "runtime_accepted": false,
+  "evidence": {
+    "source": "e57055d0d9074b4cca7c1fa09b9fed59e755cdaf",
+    "run": 53143256695,
+    "job": 164565589422
+  },
+  "prepared_correction_evidence": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT11.json"
+}

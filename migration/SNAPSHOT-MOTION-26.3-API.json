@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "target": "26.3",
+  "evidence": {
+    "source": "7e863e8e5921d9d234bb720688edb83ca4a33c1f",
+    "run": 52995066730,
+    "job": 164087038995,
+    "bytecode_sha256": "e897dc619ac790b2c549c765a48aa1e0dd56bdbdf48d9562b8d5b9e672dabab0",
+    "method": "Heightmap$Types.lambda$static$0(BlockState)",
+    "instructions": "state.is(BlockTags.BLOCKS_MOTION_IN_HEIGHTMAP) || !state.getFluidState().isEmpty()",
+    "counterexample_to_naive_rename": "BlockStateBase.isSolid() simply returns legacySolid; not data-driven heightmap classification."
+  },
+  "implementation": {
+    "file": "net/spectre/client/util/seedscan/ShownChunk.java",
+    "scope": "Exact26.3/path-scoped two-callsite adaptation;26.2unchanged;26.4.1deferred",
+    "classification": "Use the tag-only portion of current vanilla MOTION_BLOCKING predicate for motionTop and unknown-kind terrain gating. Intentionally follow current target data-driven terrain motion classification, not legacy physical isSolid with hardcoded exclusions.",
+    "fluids": "Do not add fluid OR from full MOTION_BLOCKING heightmap: snapshot previously excluded fluids via blocksMotion. Air/known-fluid terrain exclusions unchanged.",
+    "preserved": "Nibble compression, top ordering, ice-top sentinel, section limits and explicit terrain whitelist unchanged.",
+    "limits": "Tag resource/datapack behavior and live-world snapshots need runtime comparison; no assertion of historical per-block parity or worldgen acceptance."
+  },
+  "validation": {
+    "source_contracts": 108,
+    "full_compile": "pending",
+    "live_world_snapshot": false,
+    "generation": false
+  },
+  "followup": {
+    "source": "b6199ae8aa0fde33773fe08f36c63e2b70bf4d34",
+    "run": 52999155702,
+    "job": 164100697875,
+    "conclusion": "failure",
+    "compiler_error_count": 32,
+    "previous_count": 34,
+    "snapshot_absent_from_inventory": true,
+    "runtime_accepted": false
+  }
+}

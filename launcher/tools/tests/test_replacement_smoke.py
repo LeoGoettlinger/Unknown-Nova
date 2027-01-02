@@ -51,11 +51,16 @@ class ReplacementDriverContracts(unittest.TestCase):
                     wrong = copy.deepcopy(value); alter(wrong)
                     with self.assertRaises(ValueError): smoke.validate(wrong, phase, data, artifacts, original)
 
-    def test_driver_checks_use_real_ipc_and_keep_new_test_in_all_three_os_jobs(self):
+    def test_fixture_driver_remains_debug_optin_not_current_native_workflow_evidence(self):
         root = Path(__file__).resolve().parents[3]
         workflow = (root/'.github/workflows/launcher.yml').read_text()
-        self.assertIn('tools/replacement-smoke.py', workflow)
-        self.assertIn('nova-offline-replacement-${{ runner.os }}-FIXTURES-NOT-A-RELEASE', workflow)
+        self.assertNotIn('tools/replacement-smoke.py', workflow)
+        self.assertIn('cargo test --workspace --locked', workflow)
+        self.assertIn('not game/account acceptance', workflow)
+        native = (root/'launcher/crates/launcher/src/nova.rs').read_text()
+        self.assertIn('#[cfg(debug_assertions)]\nmod replacement_smoke;', native)
+        entry = (root/'launcher/crates/launcher/src/nova/native_smoke.rs').read_text()
+        self.assertIn('super::replacement_smoke::setup(app, &phase)', entry)
         source = (root/'launcher/crates/launcher/src/nova/replacement_smoke.rs').read_text()
         self.assertIn('NOVA_REPLACEMENT_SMOKE', source)
         self.assertIn('replacement-smoke-owned.txt', source)

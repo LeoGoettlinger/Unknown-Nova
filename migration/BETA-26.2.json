@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "authorized": true,
+  "request_date": "2026-12-05",
+  "scope": "mod-only-testing-prerelease",
+  "branch": "arena/3456389a-unknown-nova",
+  "target": "26.2",
+  "version": "0.9.1-nova-beta.1+mc26.2",
+  "tag": "client-v0.9.1-nova-beta.1.mc26.2",
+  "prerelease": true,
+  "latest": false,
+  "launcher": false,
+  "newer_targets": false,
+  "stable_release_accepted": false,
+  "native_gameplay_accepted": false,
+  "signing_claim": "Unsigned Java mod JAR; no executable installer, no signature or Smart App Control acceptance claimed. Never disable OS protections.",
+  "required_checks": ["source-policy", "fresh-26.2-build", "security-and-atlas-fixtures", "native-vault-three-os", "exact-target-package-integrity", "complete-corresponding-source", "remote-asset-digests"],
+  "limitations": ["Real GUI/game/mixin and account/provider/proxy/browser behavior is not fully accepted.", "26.3 and 26.4.1 remain failed experimental source ports and are not included.", "This explicit testing-beta request does not authorize stable/launcher publication or change full migration release gates."]
+}

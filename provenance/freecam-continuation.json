@@ -1,0 +1,395 @@
+{
+  "schema": 1,
+  "status": "accepted-selected-six-feature-scope-full-donor-parity-incomplete",
+  "canonical_id": "freecam",
+  "all_three_clients_complete": false,
+  "six_feature_areas": [
+    "Retain only entry-held sneak through the owned input lease; no forced flight descent",
+    "Static movement/use-item FOV modifier and bob without changing saved Options",
+    "Exit after applied own-player position correction, never suppress correction or acknowledgement",
+    "Independent exit on requested finite X/Z body motion before collision; separate from observed displacement",
+    "Optional shortest-arc yaw and bounded pitch interpolation through mandatory detached camera hook",
+    "Bound pick action moves only virtual camera 90% toward bounded received-world outline ray result"
+  ],
+  "new_profile_fields": [
+    "setting.freecam.stay-sneaking",
+    "setting.freecam.static-view",
+    "setting.freecam.exit-teleport",
+    "setting.freecam.exit-requested-move",
+    "setting.freecam.interpolate-rotation",
+    "setting.freecam.middle-click-camera-jump",
+    "setting.freecam.camera-jump-range"
+  ],
+  "additive_keys": 379,
+  "required_mixins": 38,
+  "archive_cap": 381,
+  "archive_growth": "378 to381: exactly FreecamFovMixin, FreecamMoveMixin, FreecamCorrectionMixin classfiles; existing core records/camera/input/bob hooks reused; no new namespace/assets/HUD/module.",
+  "reference_files": [
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/Freecam.java",
+      "sha256": "955251c9b0ecc3afffd14fb1d445405ca743b17bc8166808c9d5fe2f1509c744"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/mixin/ClientPacketListenerMixin.java",
+      "sha256": "94cfc61100a7fb7400a5f7cd83b23a23308acd2f136fa04ea4915d4800a96f66"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleFreeCam.kt",
+      "sha256": "c00f452f6b32db31c14a4e338b49a62e74cc155ae4800384e1eaeff1c3c2306f"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/java/net/ccbluex/liquidbounce/injection/mixins/minecraft/entity/MixinAbstractClientPlayer.java",
+      "sha256": "e422a9702965601ab350a0d6f2271390fbbffdc90eeaa6c9d4fca5973fa4af17"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/java/net/ccbluex/liquidbounce/injection/mixins/minecraft/entity/MixinLocalPlayer.java",
+      "sha256": "5d5f2089e913f5b17e2594d77371046f66788fbc1e83a630c63e490a2442a534"
+    }
+  ],
+  "implementation_files": [
+    {
+      "path": ".github/workflows/build.yml",
+      "sha256": "c6fd3021187fa15f4b2e3f204bafe7a8903689731ba2be9a59b888a3fd6de025"
+    },
+    {
+      "path": "launcher/tools/build-release.py",
+      "sha256": "2d3f5cb8e4e59892c296b40273e8b5af83b0e43fe860712cf50e1abdd28c4252"
+    },
+    {
+      "path": "unknown-nova/NOTICE_clients",
+      "sha256": "5a11f33113d082be165d692c6cd76be7b3f6b9f7fbe76c632b4e9bb51a3d66ce"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/FeatureRules.java",
+      "sha256": "44a1956ffe7ebb9169c6af60ed3846d21be06b4f904bc35558288ac88cffba89"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/FreecamMotion.java",
+      "sha256": "738b452ce3d6ddd2a5a95713ee50346f231f90a78bba171380f35a52ad1d8964"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/InventoryRules.java",
+      "sha256": "245c6633f906f801115bcdbf178635ec9ff6eec1886df370d85232f0b2df4812"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/SprintRules.java",
+      "sha256": "4f1747cc25aaa7f242a3d439b032134e42ddc3d6c1b6760e224ddedc1e4ed9e0"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/ToolInventoryRules.java",
+      "sha256": "724807862ff785201ee558064ae2d98fa4a1bf074e0fda94ddc0c0da85f1395a"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/ViewRules.java",
+      "sha256": "6baa2bade0c15fd77fd8800bf0e94387fded3e60654a8caabe3cf6b83420a45e"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/VisualClock.java",
+      "sha256": "1fb11dad337fc8ae8676a200661a123c7764712ee83512df322998710316dc9a"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/VisualRules.java",
+      "sha256": "e6b4bb70ac2e1fa9748305bd8709e6caee92701e08ebf4ad65d038e948a12185"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java",
+      "sha256": "89d70c3390bd21bc26b5bf8d7e974072890fa77b27cc8fc6b0c377db79ba150f"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/CombinedContracts.java",
+      "sha256": "f08eb9774caf5ccb4f83d11ce351404e165329b540c77a1f98a19930e386a452"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/EnvironmentContracts.java",
+      "sha256": "0811d893f4436304274f42d4db59b063b2105c8456c061b3e109e8fcede10975"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/InventoryContracts.java",
+      "sha256": "f95de7871c26466d9234d48e847d46e7a27ca7582fe19fad30b606332f1781b8"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/ProfileContracts.java",
+      "sha256": "ded253e8edb0ec895382831f7a032a5487a264f97b7fda3bc7d5a42b58221062"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/ViewContracts.java",
+      "sha256": "06c023064fc079a2e0e055df18ce76ea0515d574ab77d39586f51b17cbc981cd"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/VisualContracts.java",
+      "sha256": "b1f0764ea0632265d2de8134e7a35fc48aeff2be685af3aa0e15a5f04ee3f0dc"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/FreecamModule.java",
+      "sha256": "2ba4ab0a5eac89aa77207db0ec7e1c7dc0bdba7f228fbcbb6dbb92e03a2c219a"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/InventoryModules.java",
+      "sha256": "e247f514c986f48bb19a2375b082dccf3239a6f7402b0b1356936e9cc2baa49c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/NovaClient.java",
+      "sha256": "872321ea6e9c7c2aa7b50143430cf2bdde40bc18dcc575e2415c40444b0ea34c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/NovaRendering.java",
+      "sha256": "e3514a9c423d512aaa644f5b2c0dd7a859d27ba1023e4347da5b72de09810734"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/SprintModule.java",
+      "sha256": "f2fc1bcbee666fa8b357094664fee6a05c6d7f40b9c3beb905a73b2e2f943a6c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/TimeChangerModule.java",
+      "sha256": "9fe30a7cf6f14ad1cfdd3c7ae27f80ff192044f365b7553f6754c152bb9ce552"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/ToolBedTracker.java",
+      "sha256": "3ef48733689a7ea2dad1f241747b7bb1f6a4106245d8dd1096183dec7018ab2b"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/ToolInventoryController.java",
+      "sha256": "a3dad00cc0adc1cb50ec921cc9da13ce7c219a761a271c3cf35875af08ce2836"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/UtilityModules.java",
+      "sha256": "d1b25e29d050db7aca113f16513ed038aaf4515fdeaf3c8be8ff1f7df58c15f9"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/ViewModules.java",
+      "sha256": "31d851eebe2b7c0c99f86531c2a692535bcd9f9a4c56f2e90bbd10f3ae079519"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/VisualModules.java",
+      "sha256": "a71eb4f10b9a5ff9abc27c582642b32a6f97bf3457aec598c6adebc66a765f07"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/CameraComfortMixin.java",
+      "sha256": "b51c4c980ad7a2d62f09bd8e156eb49dae60ba2cfe794407b17016184f377c77"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/ComfortEffectFogMixin.java",
+      "sha256": "a279f221eed75279b23ac0fed4ec099f5990f2ff3e895cccfaaa562e782b5ce6"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/ComfortFogMixin.java",
+      "sha256": "265a35f42af929c4d82c06bd911eeacc6b284b3c7667135ffdf2597fe442ac69"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/ComfortWeatherMixin.java",
+      "sha256": "aafb173cfe9eedfb0b698243f4e4d31cb0a1b2543e9f5ed93dc913dda7d44e4d"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/FreecamCameraMixin.java",
+      "sha256": "ea8cc3a862ae9ac233a11932f534290753208844a096f7ec18f04727aaf8f44f"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/FreecamCorrectionMixin.java",
+      "sha256": "df506787fd437962d83bde3b244ceab096ee2bcf2eed747fdd292b1e8f431bc9"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/FreecamFovMixin.java",
+      "sha256": "93eaf0111630ef4b548839978a60b4daa966b3653a950eca66c44f4ba1208624"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/FreecamMouseMixin.java",
+      "sha256": "59d876a822f7869e005a0853bd25c6461041a9fa6e99ae3f5261e93357f59763"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/FreecamMoveMixin.java",
+      "sha256": "8072f3a4c8fab39b1267be68b894bb5bcc189b9d5d7d63795b3613956f5743aa"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/FreecamOverlayMixin.java",
+      "sha256": "cb4ab4c192be7046c53134edcd029453c03cd974944a4e7d937b6fa184d38cf8"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/FullbrightEntityMixin.java",
+      "sha256": "2234da5581740fa436e77a96e0c236ff93610e90522f7dad1012a82cf0747f42"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/PlayerOutlineMixin.java",
+      "sha256": "e36b9e1462fa1fb564fdfe52e86124e857793291bdced8f1bed38c5b85de8093"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintActionMixin.java",
+      "sha256": "93e2bf65f706a20dea1497cc971db30603eec931d836471fe5d5091172e4fa4c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintAttackMixin.java",
+      "sha256": "8490a257b1c119cbdd85381f1617ea7a46387c9f714e33954f6c5cbb5635490d"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintJumpMixin.java",
+      "sha256": "6f3e46f927da53a745313da62bfbef49fcd7b69c593ee16be6caedaacbcfbc16"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintMovementMixin.java",
+      "sha256": "904c32e3f7a6d943c16dc4809982713aefda2e45031b12f046d5314c073b2af7"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/ZoomHudMixin.java",
+      "sha256": "bdce714c26e1f591ecd413cdc463d01689b1d067ef1b01f90f6eb06cade6a3a3"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/resources/nova-client.mixins.json",
+      "sha256": "96af26baf18e41405e2b808727afb13bed15127c11cd8733a270dd1702205a0e"
+    },
+    {
+      "path": "unknown-nova/fabric/src/mc26.2/java/dev/unknownnova/fabric/mixin/ComfortActivationMixin.java",
+      "sha256": "257c24d4ec1ce21ce6bc5dd4642cf0f8475abe0d530ed739b9a1ddfa76ff46a7"
+    },
+    {
+      "path": "unknown-nova/fabric/src/mc26.3/java/dev/unknownnova/fabric/mixin/ComfortActivationMixin.java",
+      "sha256": "9c8441faf0d73ae3e679d846fa1241cd1d449d615f326e12a78f34e0a5d016e9"
+    },
+    {
+      "path": "unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java",
+      "sha256": "fafaab61207e16defb3ea463e87c9bd4e7a97adcf91965a84abbbccdc0221280"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java",
+      "sha256": "bd324bb0665a7742cd690c4f2cd638cb30e99f05dfe32b314737acf2f2890512"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeAmbience.java",
+      "sha256": "9821c4405ea80aadc5989a88874be6c176a9300513f2f33765bc4fa4c71e76a9"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeComfortEffects.java",
+      "sha256": "8ecae62f03d685064aa3976b7ad8c3e89fc6bd889081555c436beb4f5d1679f4"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeComfortOverlays.java",
+      "sha256": "b2ac9a7f1cc25b4613b2116adf52da81c8269275550f9b862076dbec05eb943a"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeEntityEsp.java",
+      "sha256": "eddefb5e2d140acb7ba69430b4dc42e3405c417e6b917b04c87240b7aa65ef4f"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeFreecam.java",
+      "sha256": "16419e8a4cebbde99df409757a120e8a4da2fc49859ae9c290dbaecde1b52323"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeOffhand.java",
+      "sha256": "6151f33144be2f10e0b0685245875612cc8ec0e387c510fb0b7e87a63cc1a86f"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokePrivacyDetails.java",
+      "sha256": "bad65828a270937967bc72eca5b86244e5acc6a3946b2741ac230ca9e93ae7fa"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeReplenish.java",
+      "sha256": "0ea1a38492fcee47af9c535ecb1f1e5d93dfd69539ed7ef1cf1911685a4da6f0"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeSprint.java",
+      "sha256": "ef064616b0f868832e7fee4c48dd94253cc51dd1d1238e4e0854e4af4972a6ea"
+    },
+    {
+      "path": "unknown-nova/tools/verify-foundation.py",
+      "sha256": "c59c7ee6913a78179e10ed0f549ef07899d87939e477251881b426d63f858a00"
+    }
+  ],
+  "previous_scope": "provenance/freecam-expansion.json",
+  "defaults": "All six flags false, range64 bounded1..128. Previous ten controls and defaults unchanged. Seventeen actual controls under same default-off/unbound ID.",
+  "limits": [
+    "No full client/module feature union certification. Remaining donor pathing/navigation, player-rotation coordination, CameraInteract/LookAt, remote-player/gamemode frameworks not implemented.",
+    "Retained sneak is entry key state only, disabled during flight to prevent body descent; it does not freeze physics. Body remains vulnerable.",
+    "Static view only neutralizes the local player movement/use-item FOV modifier plus view bob, not configured base FOV, fluid effects, other modules or hurt tilt. No saved option lease needed.",
+    "Correction observer runs after vanilla application on the current client connection/thread; non-player corrections do not trigger. Requested X/Z is a pre-collision LocalPlayer.move observer, not held camera-key intent. Neither hook cancels or changes packet/motion.",
+    "Camera jump range1..128 versus donor200. Rejects if sampled ray one-block horizontal halo crosses an unreceived chunk; at most516 chunk-presence probes. Outline blocks only, fluids ignored, no interaction/entity targeting or chunk request. Keeps 10% standoff; not a full volume/collision-safe player teleport.",
+    "Input is synthetic and server fixtures integrated; no physical mouse/GPU/external-server acceptance. Dual-target native/world and isolated native restart execution passed only the recorded scenarios."
+  ],
+  "evidence": {
+    "local_core": {
+      "compiler": "ECJ3.46.100 from coc-java1.56.0 on jdk4py25.0.2.1 runtime; Java25 core sources/test classes compiled,72 warnings/no errors; not Gradle/Fabric acceptance",
+      "CombinedContracts": 6403462,
+      "ProfileContracts": 4664
+    },
+    "source": {
+      "tests": 271,
+      "result": "PASS; first run rejected twelve stale exact372 schema-count fixtures, updated exactly to reviewed379; no removed/optional behavioral checks",
+      "release_tool_tests": 28,
+      "release_tool_result": "PASS"
+    },
+    "hosted": "Selected six-area scope accepted at01cb5d9/run52832563552. Skipped jobs, prior hashes, fixture-only failure and exact unchanged core attribution retained separately.",
+    "ci_selection": {
+      "source": true,
+      "core": [
+        "CombinedContracts",
+        "ProfileContracts"
+      ],
+      "targets": [
+        "26.2",
+        "26.3"
+      ],
+      "fabric": true,
+      "runtime": true,
+      "runtime_world": true,
+      "distribution": true,
+      "world": true,
+      "launcher_ui_native": false,
+      "policy": false
+    },
+    "initial_ci": {
+      "run": 52831729636,
+      "commit": "ec481b0201149e315271b5c750fc15b0f1a2e30f",
+      "result": "Not accepted whole run:26.3 standalone/native companion compile rejected removed ServerPlayer.hurtMarked fixture field. Source/core/both production builds/distributions and26.2 runtime/native world passed. Fixed with actual server send of authoritative velocity snapshot, not direct local move-hook invocation. Also preserved previous per-tick action drain via drainActions; cleanup remains drain-only. Later dual-target run is authoritative for final runtime behavior."
+    },
+    "accepted_ci": {
+      "run": 52832563552,
+      "commit": "01cb5d9d018ba2858cf68298c0857194ea21ddd0",
+      "result": "SUCCESS: eight selected jobs. Both production builds, standalone startup/control/world, native install IPC/managed Java/production-client world/update and separate no-network-interface restarts passed. Core and distribution skipped; not fresh passing results.",
+      "source_job": 163545764758,
+      "production_build_jobs": {
+        "26.2": 163545853767,
+        "26.3": 163545853976
+      },
+      "archive_entries": {
+        "26.2": 380,
+        "26.3": 381
+      },
+      "standalone_runtime_jobs": {
+        "26.2": 163546396754,
+        "26.3": 163546396732
+      },
+      "standalone_world_assertions": {
+        "26.2": 2547,
+        "26.3": 2544
+      },
+      "freecam_markers": [
+        "UNKNOWN_NOVA_FREECAM_SCREEN_PASS: all17 actual native controls",
+        "UNKNOWN_NOVA_FREECAM_CONTINUATION_WORLD_PASS"
+      ],
+      "native_install_update_isolated_restart_jobs": {
+        "26.2": 163546396632,
+        "26.3": 163546396703
+      },
+      "production_core_tree": "ad1f9a603553c01b637139907897e00043002745",
+      "production_fabric_main_tree": "9dbd92bf9e649bbdef43873e31cee4ac6f79f703",
+      "target_trees": {
+        "26.2": "9ac12a70010abed83ef6f67329c4434dc5df37b0",
+        "26.3": "ff113be8bc4eaf5483e7f27032211939b80f1637"
+      },
+      "core": {
+        "result": "Skipped final run; exact unchanged core tree passed both affected suites at ec481b0/run52831729636. Not a fresh final-run pass.",
+        "run": 52831729636,
+        "job": 163543117743,
+        "CombinedContracts": 6403462,
+        "ProfileContracts": 4664,
+        "tree": "ad1f9a603553c01b637139907897e00043002745"
+      },
+      "distribution": {
+        "result": "Skipped final run. Prior envelope/metadata/cap probes passed both targets at ec481b0/run52831729636; production Freecam action-drain code subsequently changed, so do not treat those probes as exact final-binary attestation. Both final native installer/world paths independently passed the actual final client. No new release or signed package claim.",
+        "run": 52831729636,
+        "jobs": {
+          "26.2": 163544184646,
+          "26.3": 163544184522
+        }
+      }
+    }
+  },
+  "superseded_by": "provenance/ambience-fog.json"
+}

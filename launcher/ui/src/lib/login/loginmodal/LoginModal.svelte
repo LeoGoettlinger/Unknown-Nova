@@ -1,22 +1,22 @@
 <script>
     import qrcode from "qrcode-generator";
-    import { writeText } from "@tauri-apps/plugin-clipboard-manager";
+    import { writeText } from "@nova/clipboard";
     import { _ } from "svelte-i18n";
 
     import ModalButton from "./ModalButton.svelte";
     import ModalInput from "./ModalInput.svelte";
     import RippleLoader from "../../common/RippleLoader.svelte";
 
-    import {invoke} from "@tauri-apps/api/core";
-    import {listen} from "@tauri-apps/api/event";
-    import {openUrl} from "@tauri-apps/plugin-opener";
+    import {invoke} from "@nova/core";
+    import {listen} from "@nova/event";
+    import {openUrl} from "@nova/opener";
 
     export let options;
 
     // "choose" | "webview" | "code"
     let view = "choose";
 
-    let offlineUsername;
+    let offlineUsername = "";
     let deviceCode = null;
     let codeCopied = false;
 
@@ -52,23 +52,12 @@
     }
 
     function handleMicrosoftWebviewLoginClick() {
-        const attempt = ++loginAttempt;
-        view = "webview";
-
-        invoke("login_microsoft_webview")
-            .then((account) => {
-                if (attempt !== loginAttempt) return;
-                options.start.account = account;
-                options.store();
-            })
-            .catch((err) => {
-                if (attempt !== loginAttempt) return;
-                reportMicrosoftError(err);
-                view = "choose";
-            });
+        // Nova uses one cancellable device-code service for both donor sign-in choices.
+        startDeviceCodeLogin();
     }
 
     function cancelWebviewLogin() {
+        invoke("cancel_login").catch(console.error);
         loginAttempt++;
         view = "choose";
     }
@@ -92,6 +81,7 @@
     }
 
     function cancelDeviceCode() {
+        invoke("cancel_login").catch(console.error);
         loginAttempt++;
         deviceCode = null;
         view = "choose";
@@ -199,7 +189,7 @@
         left: 50%;
         bottom: -20px;
         transform: translateX(-50%);
-        background-color: #4677FF;
+        background-color: #A478F2;
         border-radius: 5px;
     }
 
@@ -236,7 +226,7 @@
         border: none;
         padding: 0;
         margin: 0;
-        color: #4677FF;
+        color: #A478F2;
         font-weight: 600;
         font-size: inherit;
         font-family: inherit;
@@ -271,7 +261,7 @@
         padding: 0 14px;
         border: none;
         border-radius: 6px;
-        background: #4677FF;
+        background: #A478F2;
         color: white;
         font-family: "Inter", sans-serif;
         font-size: 12px;
@@ -282,7 +272,7 @@
     }
 
     .copy-button:hover {
-        background: #3E69E2;
+        background: #8A5BD1;
     }
 
     .qr-row {
@@ -336,7 +326,7 @@
         width: 7px;
         height: 7px;
         border-radius: 50%;
-        background: #4677FF;
+        background: #A478F2;
         animation: pulse 1.4s ease-in-out infinite;
     }
 

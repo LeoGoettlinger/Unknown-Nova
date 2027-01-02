@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "source": "9389ef66bdfffa82ab0de4ddc079e0d52175226e",
+  "run": 53011429040,
+  "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53011429040",
+  "conclusion": "success",
+  "scope": "Locked native Cargo workspace regressions and retained donor UI. Includes five synthetic transactional account persistence tests. Not real provider, OS-vault UI, installer execution or real game acceptance.",
+  "jobs": [
+    {
+      "id": 164141965626,
+      "name": "impact",
+      "conclusion": "success"
+    },
+    {
+      "id": 164142063808,
+      "name": "ui",
+      "conclusion": "success"
+    },
+    {
+      "id": 164142232995,
+      "name": "native (macos-latest)",
+      "conclusion": "success"
+    },
+    {
+      "id": 164142233006,
+      "name": "native (ubuntu-24.04)",
+      "conclusion": "success"
+    },
+    {
+      "id": 164142233011,
+      "name": "native (windows-latest)",
+      "conclusion": "success"
+    }
+  ],
+  "local_checks": {
+    "migration_tests": 127,
+    "ui_tests": 93,
+    "assembly_tests": 29,
+    "distribution_game_harness_tests": 7,
+    "ci_policy_tests": 28,
+    "frontend_build": "pass",
+    "npm_production_dependency_audit_vulnerabilities": 0,
+    "git_diff_check": "pass"
+  },
+  "persistent_accounts": {
+    "session_only_microsoft_login": "rejected before provider request",
+    "save_before_live_activation": true,
+    "refresh_save_failure": "abort game start, retain prior live account",
+    "vault_profile_transaction": "restore prior vault entry on write or profile activation failure; report rollback uncertainty",
+    "real_provider_and_os_vault_acceptance": false
+  },
+  "real_native_world_result": "Separate run53011428996 still in progress at this evidence capture; not implied by this successful native unit-test run.",
+  "release_ready": false
+}

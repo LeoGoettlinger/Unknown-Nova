@@ -1,0 +1,251 @@
+{
+  "schema": 1,
+  "status": "expanded-selected-scope-validated",
+  "canonical_id": "auto-totem",
+  "all_three_clients_complete": false,
+  "new_profile_fields": [
+    "setting.auto-totem.offhand-policy",
+    "setting.auto-totem.smart-health",
+    "setting.auto-totem.smart-elytra",
+    "setting.auto-totem.missing-armor",
+    "setting.auto-totem.preferred-item",
+    "setting.auto-totem.sword-gapple",
+    "setting.auto-totem.restore-offhand",
+    "setting.auto-totem.restore-delay"
+  ],
+  "additive_keys": 302,
+  "required_mixins": 31,
+  "archive_cap": 374,
+  "six_feature_areas": [
+    "Strict and inclusive own health+absorption Smart policy; Legacy default preserved",
+    "actual equipped-and-flying Elytra Smart override",
+    "own four-slot missing-armor Smart override",
+    "four safe preferred offhand types with danger precedence",
+    "sword/axe enchanted-apple override and regular fallback",
+    "exact anchored original offhand return with delay interruption and manual/GUI/settings-ABA/source/target invalidation"
+  ],
+  "reference_files": [
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/AutoTotem.java",
+      "sha256": "501f48218ec4d042bc890f50319e6d6c206a34e266efa072fe9c4087e7a31f7e"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/Offhand.java",
+      "sha256": "74fbd0c217e8b841f7a603f40c719b12da14229e3e91380dc9e39212cb252bb6"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/offhand/ModuleOffhand.kt",
+      "sha256": "b2b505485d227ea00b94f48afef49e959b3eef19977b1b84c3c8f6cb550da7ed"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/offhand/Totem.kt",
+      "sha256": "cbfad1c23c2a546b12f21eab9eb99a34fe8c6d28aaedaeca793fcbbdc2222332"
+    }
+  ],
+  "implementation_files": [
+    {
+      "path": ".github/workflows/build.yml",
+      "sha256": "c6fd3021187fa15f4b2e3f204bafe7a8903689731ba2be9a59b888a3fd6de025"
+    },
+    {
+      "path": "launcher/tools/build-release.py",
+      "sha256": "2d3f5cb8e4e59892c296b40273e8b5af83b0e43fe860712cf50e1abdd28c4252"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/InventoryRules.java",
+      "sha256": "245c6633f906f801115bcdbf178635ec9ff6eec1886df370d85232f0b2df4812"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/SprintRules.java",
+      "sha256": "4f1747cc25aaa7f242a3d439b032134e42ddc3d6c1b6760e224ddedc1e4ed9e0"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/ToolInventoryRules.java",
+      "sha256": "724807862ff785201ee558064ae2d98fa4a1bf074e0fda94ddc0c0da85f1395a"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java",
+      "sha256": "7a00114433ca97ff9e90b3caa40cf8a2c80e0051887db5f496d752b5e8a2faee"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/CombinedContracts.java",
+      "sha256": "e76b0ba8b2bcad690d98dfcbce176ded9b0be52f266ee80a84a7312a26474e59"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/InventoryContracts.java",
+      "sha256": "f95de7871c26466d9234d48e847d46e7a27ca7582fe19fad30b606332f1781b8"
+    },
+    {
+      "path": "unknown-nova/core/src/test/java/dev/unknownnova/core/ProfileContracts.java",
+      "sha256": "557753c53cccc2d8dcb33e316a12f8da710e21852896ebdecb7d576dfb9dad49"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/InventoryModules.java",
+      "sha256": "e247f514c986f48bb19a2375b082dccf3239a6f7402b0b1356936e9cc2baa49c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/NovaClient.java",
+      "sha256": "872321ea6e9c7c2aa7b50143430cf2bdde40bc18dcc575e2415c40444b0ea34c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/SprintModule.java",
+      "sha256": "f2fc1bcbee666fa8b357094664fee6a05c6d7f40b9c3beb905a73b2e2f943a6c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/ToolBedTracker.java",
+      "sha256": "3ef48733689a7ea2dad1f241747b7bb1f6a4106245d8dd1096183dec7018ab2b"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/ToolInventoryController.java",
+      "sha256": "a3dad00cc0adc1cb50ec921cc9da13ce7c219a761a271c3cf35875af08ce2836"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/UtilityModules.java",
+      "sha256": "511d7409d4f02ec5933483f2cdc949948945ad602d82d3b7be95fd486f8d53ca"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintActionMixin.java",
+      "sha256": "93e2bf65f706a20dea1497cc971db30603eec931d836471fe5d5091172e4fa4c"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintAttackMixin.java",
+      "sha256": "8490a257b1c119cbdd85381f1617ea7a46387c9f714e33954f6c5cbb5635490d"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintJumpMixin.java",
+      "sha256": "6f3e46f927da53a745313da62bfbef49fcd7b69c593ee16be6caedaacbcfbc16"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/SprintMovementMixin.java",
+      "sha256": "904c32e3f7a6d943c16dc4809982713aefda2e45031b12f046d5314c073b2af7"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/resources/nova-client.mixins.json",
+      "sha256": "b6213abe7eee1f1be4d6bc9b6ca134c59c53f4b40c0f3ff1b604632a824196ac"
+    },
+    {
+      "path": "unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java",
+      "sha256": "a02123a665a6630da6fccf33a71722672ab35853355aa249738900e53df2a905"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java",
+      "sha256": "3fd954195d7654096347f9051010f3b85a9dcc55c0eed2650c9306260d8b6747"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeOffhand.java",
+      "sha256": "6151f33144be2f10e0b0685245875612cc8ec0e387c510fb0b7e87a63cc1a86f"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeReplenish.java",
+      "sha256": "0ea1a38492fcee47af9c535ecb1f1e5d93dfd69539ed7ef1cf1911685a4da6f0"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmokeSprint.java",
+      "sha256": "ef064616b0f868832e7fee4c48dd94253cc51dd1d1238e4e0854e4af4972a6ea"
+    },
+    {
+      "path": "unknown-nova/tools/verify-foundation.py",
+      "sha256": "5b24d306b24ab60fdcf7365cd082991e2f6417a62cd8b3488b2fc0d1f43c0907"
+    }
+  ],
+  "limits": [
+    "Extended policy applies only to existing conservative SWAP mode; Donut sequences retain precedence and unchanged defaults",
+    "No explosion/fall/mace damage prediction, hole/burrow safety, urgency/entity scans or combat-module integration",
+    "No direct packet bypass/cursor merging/donor inventory scheduler/silent hotbar",
+    "Return only when safe choice is Keep and original source/held Totem/selected slot remain exact; preferred/weapon items supersede original return",
+    "No persisted item templates/lease; lost ownership abandons return instead of repairing inventory",
+    "World health/absorption and flight setup controlled on server, not real attack damage prediction/physical flight or external-server proof",
+    "All donor and all-module completeness remain false",
+    "Existing Replenish conservative enabled-Totem empty-offhand lock is retained, including while Smart is safe"
+  ],
+  "evidence": {
+    "local": "248 source contracts PASS; git diff --check PASS; no local Java toolchain; hosted affected JVM suites and actual game/native execution recorded below",
+    "ci": {
+      "run": 52565082486,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52565082486",
+      "commit": "310e07cd91a51c4a9495cb78438239eaf40ae38f",
+      "conclusion": "SUCCESS, eight affected jobs; core/distribution skipped, not new proof",
+      "impact_job": 162642091752,
+      "source_job": 162642254361,
+      "builds": {
+        "26.2": {
+          "job": 162642370079,
+          "archive_entries": 373,
+          "cap": 374,
+          "result": "PASS"
+        },
+        "26.3": {
+          "job": 162642370063,
+          "archive_entries": 374,
+          "cap": 374,
+          "result": "PASS"
+        }
+      },
+      "runtime": {
+        "26.2": {
+          "job": 162643521700,
+          "world_assertions": 2137,
+          "result": "PASS"
+        },
+        "26.3": {
+          "job": 162643521591,
+          "world_assertions": 2137,
+          "result": "PASS"
+        },
+        "shared": "all19 Totem native controls at320x240, explicit8-field upgrade,140screens\u00d730softwareframes; entire world completed including63 new selected offhand assertions"
+      },
+      "native": {
+        "26.2": {
+          "job": 162643521685,
+          "install_update_world": "PASS",
+          "separate_network_isolated_restart_world": "PASS"
+        },
+        "26.3": {
+          "job": 162643521629,
+          "install_update_world": "PASS",
+          "separate_network_isolated_restart_world": "PASS"
+        }
+      },
+      "core": {
+        "result": "Skipped final fixture-only run; exact unchanged core tree validated at75a15ac/run52561377106/job162629467421",
+        "tree": "2640df54c87039ab3f2cfdf72a6cbe0c1280e397",
+        "CombinedContracts": 6059732,
+        "InventoryContracts": 743807,
+        "ProfileContracts": 2783,
+        "all_three_affected_suites": "PASS, not all10 suites"
+      },
+      "production_fabric_main_tree": "a417ecd36e045491a7bd5a194945311bc64fecee",
+      "production_unchanged_from_implementation": true,
+      "distribution": "Skipped: not fresh distribution-smoke/signed release/native platform/physical input proof"
+    },
+    "initial_ci": {
+      "run": 52561377106,
+      "commit": "75a15acf55ebf4e6c6ba71992760df35776557ac",
+      "status": "world absorption fixture failed; not accepted",
+      "core": {
+        "job": 162629467421,
+        "CombinedContracts": 6059732,
+        "InventoryContracts": 743807,
+        "ProfileContracts": 2783,
+        "result": "PASS"
+      },
+      "builds": {
+        "26.2": 162630362072,
+        "26.3": 162630361984,
+        "result": "both PASS,373/374 and374/374 archive entries"
+      },
+      "native_controls": "runtime no-world all19 controls and explicit8-field upgrade PASS",
+      "world": "health(10,1) never received requested bare absorption. Fixture now establishes Vanilla Absorption effect capacity and asserts server setup before waiting for real client receipt; production unchanged. Also adds manual offhand-target replacement lease rejection."
+    },
+    "absorption_fixture_ci": {
+      "run": 52563570659,
+      "commit": "61ac761265c245db4de4ea65f717619e7d37f091",
+      "status": "not accepted: native worlds reached regular-apple fallback server check then failed",
+      "progress": "received health+absorption/Strict/Legacy, Elytra, armor, safe item/danger and enchanted weapon behavior passed preceding assertions",
+      "diagnosis": "regular fallback alone checked server immediately after predicted client receipt, unlike other cases with settle barrier; add3 real ticks and stronger exact server offhand16/source-shield/cursor assertion; production unchanged"
+    }
+  },
+  "implementation_commit": "75a15acf55ebf4e6c6ba71992760df35776557ac",
+  "accepted_fixture_commit": "310e07cd91a51c4a9495cb78438239eaf40ae38f",
+  "superseded_by": "provenance/ambience-fog.json"
+}

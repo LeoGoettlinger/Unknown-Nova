@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "source": "fb147763f019321e7a54b6f59f76da5586e35fc5",
+  "run": 53147830184,
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "id": 164580002834,
+      "name": "distribution (26.2)",
+      "conclusion": "success"
+    },
+    {
+      "id": 164580003232,
+      "name": "distribution (26.3)",
+      "conclusion": "success"
+    },
+    {
+      "id": 164580942644,
+      "name": "native-world (26.3)",
+      "conclusion": "failure"
+    },
+    {
+      "id": 164580942709,
+      "name": "native-world (26.2)",
+      "conclusion": "success"
+    }
+  ],
+  "26.2_proofs": [
+    {
+      "phase": "distribution-restart",
+      "minecraft": "26.2",
+      "fabric_loader": "0.19.3",
+      "client_sha256": "888061a27d80cbf9e224e6f941f4d72290660d2746d71f60b4a305c798775d5d",
+      "client_path": "/home/runner/work/_temp/nova-current-runtime-26.2/releases/77e4c05c80e913504a444cffc47ecc8d9f186ae317b40829a7b4d88bf0635410/unknown-nova.jar",
+      "manifest_sha256": "77e4c05c80e913504a444cffc47ecc8d9f186ae317b40829a7b4d88bf0635410",
+      "java_major": 25,
+      "java_home": "/home/runner/work/_temp/nova-current-runtime-26.2/minecraft-cache/runtimes/temurin_25_linux_x64/2edef9e4f81ec5ee426d023336d4cfbd7b4644e99884e7a73a6a867b70b17acf/jdk-25.0.5.1+2-jre",
+      "world_pass": true,
+      "display_clock": {
+        "applicable": false
+      },
+      "spectre_gui_rendered": true,
+      "checks": 98320,
+      "terrain": {
+        "full_vanilla_generation_parity": false,
+        "repeated_chunk_deterministic": true,
+        "non_air_blocks": 32250,
+        "real_registry_bootstrap": true,
+        "sample_live_ore_tags_unchanged": true,
+        "ore_specifications": 30
+      },
+      "scope": "Unmodified Spectre via real native launcher IPC, managed JVM and disposable integrated world; simulated GUI/software rendering, not physical input, full ore parity, Microsoft/proxy/browser/signature acceptance"
+    },
+    {
+      "phase": "distribution-create",
+      "minecraft": "26.2",
+      "fabric_loader": "0.19.3",
+      "client_sha256": "888061a27d80cbf9e224e6f941f4d72290660d2746d71f60b4a305c798775d5d",
+      "client_path": "/home/runner/work/_temp/nova-current-runtime-26.2/releases/81b808b1fa8376823753f5bcae7e280a24f1306c756fd25e87723eced7781dc3/unknown-nova.jar",
+      "manifest_sha256": "81b808b1fa8376823753f5bcae7e280a24f1306c756fd25e87723eced7781dc3",
+      "java_major": 25,
+      "java_home": "/home/runner/work/_temp/nova-current-runtime-26.2/minecraft-cache/runtimes/temurin_25_linux_x64/2edef9e4f81ec5ee426d023336d4cfbd7b4644e99884e7a73a6a867b70b17acf/jdk-25.0.5.1+2-jre",
+      "world_pass": true,
+      "display_clock": {
+        "applicable": false
+      },
+      "spectre_gui_rendered": true,
+      "checks": 98320,
+      "terrain": {
+        "real_registry_bootstrap": true,
+        "sample_live_ore_tags_unchanged": true,
+        "ore_specifications": 30,
+        "full_vanilla_generation_parity": false,
+        "repeated_chunk_deterministic": true,
+        "non_air_blocks": 32250
+      },
+      "scope": "Unmodified Spectre via real native launcher IPC, managed JVM and disposable integrated world; simulated GUI/software rendering, not physical input, full ore parity, Microsoft/proxy/browser/signature acceptance"
+    }
+  ],
+  "26.3_finding": {
+    "stage": "OreSpec target validation after startup/title/world GUI and isolated client-clock checks; vanilla registry bootstrap and strict three-tag checks now pass.",
+    "exception": "feature ore_coal_upper is not placed like a vanilla ore: composite target predicate instead of plain tag_match",
+    "full_world_restart_accepted": false,
+    "evidence": "migration/ORE-TARGETS-26.3-API.json",
+    "scope": "Progress inferred from exact companion control flow and crash stack; no completed26.3JVM proof produced."
+  },
+  "correction": {
+    "source": "c445b331adbcb91eb9a2707d761f25fa153deeb4",
+    "implementation": "26.3-only whole declaration replaces incomplete manual RegistrySetBuilder graph with vanilla VanillaRegistries.createWorldLookup(); seed-local noise/biome/ore derivation, full buildTerrain and structure isolation preserved. No live registry/tag mutation or synthetic missing-registry fallback.",
+    "supersedes_failed_factory": "30bd238/run53146688930: createLookup() absent in26.3; compilation failed honestly, not acceptance.",
+    "validation_run": 53147020297,
+    "validation_status": "Both distributionsPASS;26.2nativePASS;26.3fails next composite ore-target predicate, not registry/tag validation.",
+    "vanilla_tag_fix": "fb14776: only26.3 deepslate_ore_replaceables exact expected set becomes DEEPSLATE alone; original dependency JSON/SHA confirms. No supersets or tag writes."
+  },
+  "structural_audit": {
+    "source": "fb147763f019321e7a54b6f59f76da5586e35fc5",
+    "run": 53147829934,
+    "job": 164580001798,
+    "checked_inject_selectors": 161,
+    "checked_noninject_target_selectors": 86,
+    "issues": [],
+    "unsupported": [],
+    "runtime_accepted": false,
+    "scope": "Read-only dependency method/callback descriptor check. Non-Inject counts target method existence only; no INVOKE-site/local/field/handler validation."
+  },
+  "local_checks": {
+    "migration": 151,
+    "launcher_tools": 205,
+    "workflow_policy": 29
+  },
+  "accepted": {
+    "26.2_software_simulated_native_world_restart": true,
+    "26.3_native_world_restart": false,
+    "full_module_visual_parity": false,
+    "full_vanilla_generation_parity": false,
+    "real_microsoft_proxy_browser_physical_io": false,
+    "trusted_windows_signing_smart_app_control": false,
+    "release": false,
+    "scheduled_publication": false
+  },
+  "native_vault_fixtures": {
+    "run": 53147836438,
+    "conclusion": "success",
+    "jobs": {
+      "ubuntu-24.04": 164580020977,
+      "windows-latest": 164580021247,
+      "macos-latest": 164580021256
+    },
+    "scope": "Native OS vault fixture roundtrip, not real Microsoft/provider token lifecycle acceptance."
+  }
+}

@@ -1,0 +1,11 @@
+allprojects {
+    group = 'dev.unknownnova'
+    version = new groovy.json.JsonSlurper().parse(rootProject.file('../beta-release.json')).version
+    // Loom also adds repositories itself. Route its Maven Central declarations,
+    // not Mojang/Fabric repositories, to the public Central mirror as well.
+    repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).configureEach { repository ->
+        if (repository.url.host in ['repo.maven.apache.org', 'repo1.maven.org']) {
+            repository.setUrl('https://maven-central.storage-download.googleapis.com/maven2/')
+        }
+    }
+}

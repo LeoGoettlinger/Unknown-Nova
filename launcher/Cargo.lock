@@ -2672,7 +2672,7 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 
 [[package]]
 name = "liquidbounce"
-version = "0.1.0-preview.1"
+version = "0.3.0-beta.2"
 dependencies = [
  "anyhow",
  "async_zip",
@@ -2683,6 +2683,7 @@ dependencies = [
  "oauth2",
  "regex",
  "reqwest",
+ "semver",
  "serde",
  "serde_json",
  "tempfile",
@@ -2692,18 +2693,21 @@ dependencies = [
 
 [[package]]
 name = "liquidlauncher-gui"
-version = "0.1.0-preview.1"
+version = "0.3.0-beta.2"
 dependencies = [
  "anyhow",
+ "backon",
  "directories",
  "liquidbounce",
  "liquidlauncher-minecraft",
  "minecraft-auth",
  "os_info",
  "rand 0.10.4",
+ "reqwest",
  "serde",
  "serde_json",
  "tauri",
+ "tauri-plugin-opener",
  "tokio",
  "tracing",
  "window-vibrancy 0.9.0",
@@ -2711,7 +2715,7 @@ dependencies = [
 
 [[package]]
 name = "liquidlauncher-minecraft"
-version = "0.1.0-preview.1"
+version = "0.3.0-beta.2"
 dependencies = [
  "anyhow",
  "async-compression",
@@ -5919,7 +5923,7 @@ dependencies = [
 
 [[package]]
 name = "unknown-nova-launcher"
-version = "0.1.0-preview.1"
+version = "0.3.0-beta.2"
 dependencies = [
  "anyhow",
  "backon",
@@ -5931,7 +5935,6 @@ dependencies = [
  "serde",
  "serde_json",
  "sys-locale",
- "sysinfo",
  "tauri",
  "tauri-build",
  "tauri-plugin-opener",
@@ -6391,7 +6394,7 @@ dependencies = [
 [[package]]
 name = "window-vibrancy"
 version = "0.9.0"
-source = "git+https://github.com/1zun4/window-vibrancy?rev=1c64824821ab2bea3b35bdff893ea382b672cf34#1c64824821ab2bea3b35bdff893ea382b672cf34"
+source = "git+https://github.com/1zun4/window-vibrancy?rev=7fc5deb864142207d052643a2ed20d953296b1f4#7fc5deb864142207d052643a2ed20d953296b1f4"
 dependencies = [
  "objc2",
  "objc2-app-kit",

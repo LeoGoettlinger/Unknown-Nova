@@ -1,0 +1,450 @@
+{
+  "schema": 1,
+  "scope": "Current unsigned launcher candidate: all3platform/four-container exact predicted payload and fresh-runner downloaded-byte consistency PASS; NOT installer execution, publisher authenticity, reproducible builds or release acceptance",
+  "attempt6": {
+    "source": "7752a3ad95cd58cc7ac14777b49233ed6861b955",
+    "run": 53154477129,
+    "conclusion": "failure",
+    "jobs": {
+      "ui": {
+        "id": 164600871993,
+        "conclusion": "success"
+      },
+      "linux": {
+        "id": 164601076466,
+        "conclusion": "failure",
+        "error": "Installer payload differs from checked release binary"
+      },
+      "windows": {
+        "id": 164601076476,
+        "conclusion": "failure",
+        "error": "Installer payload differs from checked release binary"
+      },
+      "macos": {
+        "id": 164601076505,
+        "conclusion": "failure",
+        "error": "Invalid file during DMG payload inspection"
+      }
+    }
+  },
+  "upstream": {
+    "repository": "tauri-apps/tauri",
+    "commit": "9379ff12ec0d87b969bb3e845acc5e34f19f5b31",
+    "cli": "2.13.0",
+    "source": "https://github.com/tauri-apps/tauri/blob/9379ff12ec0d87b969bb3e845acc5e34f19f5b31/crates/tauri-bundler/src/bundle.rs",
+    "source_sha256": "8d6e0bdd34ed4e52452a172aea76d59df3365073d4d44bffec01ff19c87a0ebd",
+    "behavior": "patch_binary replaces FIRST __TAURI_BUNDLE_TYPE_VAR_UNK with same-length DEB/APP/NSS marker. bundle_project restores raw unsigned unpatched binary after each package. macOS-native bundles skip marker patching. No --no-binary-patching used."
+  },
+  "correction": {
+    "reference": "Full size/SHA256 of forward predicted bytes from checked raw release binary and exactly pinned first-marker replacement; DMG raw unchanged",
+    "no_payload_normalization": true,
+    "strict_unknown_differences_rejected": true,
+    "marker_missing_rejected": true,
+    "dmg": "Do not guess XML from license prompt. Require successful readonly attach then separate hdiutil info -plist exact image-path and private mount inventory; detach even after failure."
+  },
+  "attempt7": {
+    "source": "6f3f58bc066f26813596d2273e258eedb8aad023",
+    "run": 53156002983,
+    "status": "completed",
+    "acceptance": false,
+    "conclusion": "failure",
+    "jobs": [
+      {
+        "id": 164605630309,
+        "target": "ui",
+        "conclusion": "success"
+      },
+      {
+        "id": 164605776065,
+        "target": "windows-x86_64",
+        "conclusion": "success"
+      },
+      {
+        "id": 164605776106,
+        "target": "linux-x86_64",
+        "conclusion": "failure",
+        "error": "appimage payload inspection: Extractor output exceeded bound"
+      },
+      {
+        "id": 164605776067,
+        "target": "macos-aarch64",
+        "conclusion": "failure",
+        "error": "dmg payload inspection: Unexpected DMG mount inventory"
+      }
+    ],
+    "windows_payload_proof": {
+      "schema": 1,
+      "source_commit": "6f3f58bc066f26813596d2273e258eedb8aad023",
+      "version": "0.3.0-beta.1",
+      "target": "windows-x86_64",
+      "scope": "internal-unsigned-installer-payload-inspection-NOT-A-RELEASE",
+      "reference_binary": {
+        "size": 22160384,
+        "sha256": "410ab93d287007ca3e0c6ec6688fe1be2c1c8a70dc8dc57ab3b5506503f23b17"
+      },
+      "packages": [
+        {
+          "file": "unknown-nova-launcher-0.3.0-beta.1-windows-x86_64-setup.exe",
+          "build_package": "Unknown Nova Launcher_0.3.0-beta.1_x64-setup.exe",
+          "format": "nsis",
+          "size": 8562864,
+          "sha256": "268d6a3dfdb1030ef848c43848ba521d67b0bad57ab3e9d943fd7496c9116e9a",
+          "payload": {
+            "size": 22160384,
+            "sha256": "1770cea4c430aaeb76ec5c5f41a1e03b803b120214d98b7b1ec1078b6bb1a10f"
+          },
+          "exact_predicted_binary_match": true,
+          "expected_transformation": {
+            "type": "tauri-cli-2.13.0-first-bundle-marker",
+            "offset": 17791824,
+            "from": "__TAURI_BUNDLE_TYPE_VAR_UNK",
+            "to": "__TAURI_BUNDLE_TYPE_VAR_NSS",
+            "raw_binary": {
+              "size": 22160384,
+              "sha256": "410ab93d287007ca3e0c6ec6688fe1be2c1c8a70dc8dc57ab3b5506503f23b17"
+            }
+          }
+        }
+      ],
+      "payload_identity_verified": true,
+      "installer_execution_accepted": false,
+      "signing_accepted": false,
+      "publish_ready": false
+    }
+  },
+  "appimage_forward_model": {
+    "upstream": "linuxdeploy/linuxdeploy",
+    "commit": "07333c6e942c7d71782b66be924c5d867f9dfdfc",
+    "selection_source": "Tauri CLI2.13.0 linux/appimage/linuxdeploy.rs LINUXDEPLOY_COMMIT_HASH",
+    "files_sha256": {
+      "src/core/appdir.cpp": "423012147296494d9817ac79c8ca9923d6aa1e1bc06cf2325bd29b44c1252b0a",
+      "src/core/elf_file.cpp": "3e7c79b32b8a3fcc4a850644af3ff62ba1b9d21e9f0674c7091a1ca6bd9e28af"
+    },
+    "behavior": "deployDependenciesForExistingFiles assigns usr/bin executable RPATH=$ORIGIN/../lib; setRPath runs PATCHELF --set-rpath. NO_STRIP clears only redundant strip operations; release Rust profile already strip=true. Set explicit /usr/bin/patchelf and NO_STRIP=1 during packaging; independently apply same tool+RPATH to private forward-predicted reference, record tool version/hash and compare full expected bytes. Never alter/normalize extracted payload or disable format patching.",
+    "local_actual_elf_check": "GCC synthetic ELF compilation + first marker + real patchelf0.19.3 forward prediction/hash/reference-immutability PASS; executable never run; production package acceptance still pending."
+  },
+  "download_integrity": {
+    "scope": "Fresh runner must download all3same-run candidate artifacts; independently rehash all4containers against checksums and producer payload reports, require exact inventory/source/version/target/false acceptance flags/transformation provenance. Not reproducible build, independent publisher authentication, payload re-extraction or installer execution.",
+    "local_tests": 7,
+    "status": "PASS attempt9/run53157927083 fresh-runner job164624714533, all4container sizes/SHA256 agree with producer proofs and checksums; not publisher authenticity or payload re-extraction"
+  },
+  "attempt8": {
+    "source": "dcbf136a1df3b63b088361d2f8dd8fca3a8c59d8",
+    "run": 53156958277,
+    "conclusion": "failure",
+    "jobs": [
+      {
+        "id": 164611238890,
+        "name": "ui",
+        "conclusion": "success"
+      },
+      {
+        "id": 164611393708,
+        "name": "packages (macos-latest, macos-aarch64, dmg, aarch64-apple-darwin)",
+        "conclusion": "failure"
+      },
+      {
+        "id": 164611393738,
+        "name": "packages (windows-latest, windows-x86_64, nsis, x86_64-pc-windows-msvc)",
+        "conclusion": "success"
+      },
+      {
+        "id": 164611393830,
+        "name": "packages (ubuntu-24.04, linux-x86_64, deb,appimage, x86_64-unknown-linux-gnu)",
+        "conclusion": "success"
+      },
+      {
+        "id": 164619162108,
+        "name": "download-integrity",
+        "conclusion": "skipped"
+      }
+    ],
+    "scope": "Linux DEB/AppImage and Windows NSIS exact predicted payload PASS. macOS mount spelling rejected; download-integrity correctly skipped. Supersede cancellation was denied, not successful. Superseded by completed successful attempt9."
+  },
+  "attempt9": {
+    "source": "85dc19940dd99073f7585aa861d6ec9977436f5a",
+    "run": 53157927083,
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 164619163341,
+        "name": "ui",
+        "conclusion": "success"
+      },
+      {
+        "id": 164619372385,
+        "name": "packages (macos-latest, macos-aarch64, dmg, aarch64-apple-darwin)",
+        "conclusion": "success"
+      },
+      {
+        "id": 164619372465,
+        "name": "packages (windows-latest, windows-x86_64, nsis, x86_64-pc-windows-msvc)",
+        "conclusion": "success"
+      },
+      {
+        "id": 164619372467,
+        "name": "packages (ubuntu-24.04, linux-x86_64, deb,appimage, x86_64-unknown-linux-gnu)",
+        "conclusion": "success"
+      },
+      {
+        "id": 164624714533,
+        "name": "download-integrity",
+        "conclusion": "success"
+      }
+    ],
+    "payload_proofs": {
+      "macos-aarch64": {
+        "schema": 1,
+        "source_commit": "85dc19940dd99073f7585aa861d6ec9977436f5a",
+        "version": "0.3.0-beta.1",
+        "target": "macos-aarch64",
+        "scope": "internal-unsigned-installer-payload-inspection-NOT-A-RELEASE",
+        "reference_binary": {
+          "size": 15799472,
+          "sha256": "2a3163816d48e2c0f3e26b69349549708aa7fae19326b2e751846f479e4e0106"
+        },
+        "packages": [
+          {
+            "file": "unknown-nova-launcher-0.3.0-beta.1-macos-aarch64.dmg",
+            "build_package": "Unknown Nova Launcher_0.3.0-beta.1_aarch64.dmg",
+            "format": "dmg",
+            "size": 8806819,
+            "sha256": "ec8ea7df2827c14e91c8aa293b2f15af477ef86b5b5fcbb3d06e394467f5d241",
+            "payload": {
+              "size": 15799472,
+              "sha256": "2a3163816d48e2c0f3e26b69349549708aa7fae19326b2e751846f479e4e0106"
+            },
+            "exact_predicted_binary_match": true,
+            "expected_transformation": {
+              "type": "none",
+              "raw_binary": {
+                "size": 15799472,
+                "sha256": "2a3163816d48e2c0f3e26b69349549708aa7fae19326b2e751846f479e4e0106"
+              }
+            }
+          }
+        ],
+        "payload_identity_verified": true,
+        "installer_execution_accepted": false,
+        "signing_accepted": false,
+        "publish_ready": false
+      },
+      "windows-x86_64": {
+        "schema": 1,
+        "source_commit": "85dc19940dd99073f7585aa861d6ec9977436f5a",
+        "version": "0.3.0-beta.1",
+        "target": "windows-x86_64",
+        "scope": "internal-unsigned-installer-payload-inspection-NOT-A-RELEASE",
+        "reference_binary": {
+          "size": 22160384,
+          "sha256": "2ed4d1321718f00b2ef6fc7c934df60000b19321cf61e03fa67d9f2fad162e9f"
+        },
+        "packages": [
+          {
+            "file": "unknown-nova-launcher-0.3.0-beta.1-windows-x86_64-setup.exe",
+            "build_package": "Unknown Nova Launcher_0.3.0-beta.1_x64-setup.exe",
+            "format": "nsis",
+            "size": 8565844,
+            "sha256": "3187c8f99119f8003a18d2b8eeaee816ae513817ef8398d51c67976770e0c8d3",
+            "payload": {
+              "size": 22160384,
+              "sha256": "8e4fa6374d726524082ba14a20375e9f3692b382b3ace0e5c646ce73abfc217c"
+            },
+            "exact_predicted_binary_match": true,
+            "expected_transformation": {
+              "type": "tauri-cli-2.13.0-first-bundle-marker",
+              "offset": 17791824,
+              "from": "__TAURI_BUNDLE_TYPE_VAR_UNK",
+              "to": "__TAURI_BUNDLE_TYPE_VAR_NSS",
+              "raw_binary": {
+                "size": 22160384,
+                "sha256": "2ed4d1321718f00b2ef6fc7c934df60000b19321cf61e03fa67d9f2fad162e9f"
+              }
+            }
+          }
+        ],
+        "payload_identity_verified": true,
+        "installer_execution_accepted": false,
+        "signing_accepted": false,
+        "publish_ready": false
+      },
+      "linux-x86_64": {
+        "schema": 1,
+        "source_commit": "85dc19940dd99073f7585aa861d6ec9977436f5a",
+        "version": "0.3.0-beta.1",
+        "target": "linux-x86_64",
+        "scope": "internal-unsigned-installer-payload-inspection-NOT-A-RELEASE",
+        "reference_binary": {
+          "size": 20855712,
+          "sha256": "e9dddf2914a665b5570a4611d2ea4adad93a7969caff87498e5cd77930bd3d22"
+        },
+        "packages": [
+          {
+            "file": "unknown-nova-launcher-0.3.0-beta.1-linux-x86_64.deb",
+            "build_package": "Unknown Nova Launcher_0.3.0-beta.1_amd64.deb",
+            "format": "deb",
+            "size": 9532378,
+            "sha256": "064acd6247472f4c854696460366d0e194d5d2afa4684870bf181f045080f043",
+            "payload": {
+              "size": 20855712,
+              "sha256": "76335264ebfd47f4d41b5d1128fd8adff9187f805be929d0bcf9b207893a6f7e"
+            },
+            "exact_predicted_binary_match": true,
+            "expected_transformation": {
+              "type": "tauri-cli-2.13.0-first-bundle-marker",
+              "offset": 3681234,
+              "from": "__TAURI_BUNDLE_TYPE_VAR_UNK",
+              "to": "__TAURI_BUNDLE_TYPE_VAR_DEB",
+              "raw_binary": {
+                "size": 20855712,
+                "sha256": "e9dddf2914a665b5570a4611d2ea4adad93a7969caff87498e5cd77930bd3d22"
+              }
+            }
+          },
+          {
+            "file": "unknown-nova-launcher-0.3.0-beta.1-linux-x86_64.AppImage",
+            "build_package": "Unknown Nova Launcher_0.3.0-beta.1_amd64.AppImage",
+            "format": "appimage",
+            "size": 97024504,
+            "sha256": "bdaacb2e71b11c175660213294be3b7e8acc2ab64e2b2e586e6549f6fdd9ecbc",
+            "payload": {
+              "size": 20887921,
+              "sha256": "dcfc19345c6ee0fbb104e7098f264ebcfb473e45056c202cffbee4f9bbdb8949"
+            },
+            "exact_predicted_binary_match": true,
+            "expected_transformation": {
+              "type": "tauri-cli-2.13.0-first-bundle-marker",
+              "offset": 3681234,
+              "from": "__TAURI_BUNDLE_TYPE_VAR_UNK",
+              "to": "__TAURI_BUNDLE_TYPE_VAR_APP",
+              "raw_binary": {
+                "size": 20855712,
+                "sha256": "e9dddf2914a665b5570a4611d2ea4adad93a7969caff87498e5cd77930bd3d22"
+              },
+              "elf_rpath": {
+                "linuxdeploy_commit": "07333c6e942c7d71782b66be924c5d867f9dfdfc",
+                "value": "$ORIGIN/../lib",
+                "no_redundant_strip": true,
+                "tool_sha256": "35fc95654387035338a74bb8cf62fde3712ec83dd8ca30a768deb714d07f063a",
+                "tool_version": "patchelf 0.18.0"
+              }
+            }
+          }
+        ],
+        "payload_identity_verified": true,
+        "installer_execution_accepted": false,
+        "signing_accepted": false,
+        "publish_ready": false
+      }
+    },
+    "errors": [],
+    "download_proof": {
+      "schema": 1,
+      "source_commit": "85dc19940dd99073f7585aa861d6ec9977436f5a",
+      "version": "0.3.0-beta.1",
+      "scope": "same-run-artifact-download-rehash-NOT-A-RELEASE",
+      "containers": [
+        {
+          "target": "linux-x86_64",
+          "file": "unknown-nova-launcher-0.3.0-beta.1-linux-x86_64.deb",
+          "size": 9532378,
+          "sha256": "064acd6247472f4c854696460366d0e194d5d2afa4684870bf181f045080f043"
+        },
+        {
+          "target": "linux-x86_64",
+          "file": "unknown-nova-launcher-0.3.0-beta.1-linux-x86_64.AppImage",
+          "size": 97024504,
+          "sha256": "bdaacb2e71b11c175660213294be3b7e8acc2ab64e2b2e586e6549f6fdd9ecbc"
+        },
+        {
+          "target": "windows-x86_64",
+          "file": "unknown-nova-launcher-0.3.0-beta.1-windows-x86_64-setup.exe",
+          "size": 8565844,
+          "sha256": "3187c8f99119f8003a18d2b8eeaee816ae513817ef8398d51c67976770e0c8d3"
+        },
+        {
+          "target": "macos-aarch64",
+          "file": "unknown-nova-launcher-0.3.0-beta.1-macos-aarch64.dmg",
+          "size": 8806819,
+          "sha256": "ec8ea7df2827c14e91c8aa293b2f15af477ef86b5b5fcbb3d06e394467f5d241"
+        }
+      ],
+      "downloaded_container_hashes_match": true,
+      "producer_reports_consistent": true,
+      "payload_reinspected": false,
+      "reproducible_build_accepted": false,
+      "installer_execution_accepted": false,
+      "signing_accepted": false,
+      "publish_ready": false
+    },
+    "retained_ci_artifacts": [
+      {
+        "id": 18410522397,
+        "name": "launcher-current-linux-x86_64-UNSIGNED-NOT-A-RELEASE",
+        "size_in_bytes": 105882069,
+        "digest": "sha256:322a1ebf9f55f268abad45c2f4cba76a457ebf14af89a80fba6757ab975e0c5c",
+        "expired": false
+      },
+      {
+        "id": 18410487193,
+        "name": "launcher-current-download-integrity-NOT-A-RELEASE",
+        "size_in_bytes": 753,
+        "digest": "sha256:e5ee604a72812413bc29b773f03a27c25449905ea0f88a408c6b4ec46096c8f7",
+        "expired": false
+      },
+      {
+        "id": 18410018537,
+        "name": "launcher-current-macos-aarch64-UNSIGNED-NOT-A-RELEASE",
+        "size_in_bytes": 8702062,
+        "digest": "sha256:957db43b4528aeaae8f1b5a67af898f71eb55e7ab6d645206c606862d5cb679b",
+        "expired": false
+      },
+      {
+        "id": 18409722827,
+        "name": "launcher-current-windows-x86_64-UNSIGNED-NOT-A-RELEASE",
+        "size_in_bytes": 8550597,
+        "digest": "sha256:0897c279b7917a387fc5ef1d4f5c15566b15c62440d77cfe51ef2d59a314dd89",
+        "expired": false
+      }
+    ],
+    "installer_execution_accepted": false,
+    "signing_accepted": false,
+    "publish_ready": false
+  },
+  "current_source_regressions": {
+    "source": "85dc19940dd99073f7585aa861d6ec9977436f5a",
+    "launcher": {
+      "run": 53157935595,
+      "conclusion": "success",
+      "scope": "actual frontend/audit/locked Rust workspace Windows/macOS/Linux"
+    },
+    "native_vault": {
+      "run": 53157935632,
+      "conclusion": "success",
+      "scope": "native OS fixtures only, not real provider lifecycle"
+    },
+    "source_ports": {
+      "run": 53157935676,
+      "conclusion": "success",
+      "scope": "exact API structural/compilation checks, not additional runtime acceptance"
+    },
+    "local": {
+      "migration_tests": 156,
+      "launcher_tools_tests": 231,
+      "workflow_policy_tests": 31,
+      "ui_tests": 93,
+      "frontend_build": "pass",
+      "npm_audit_findings": 0
+    }
+  },
+  "installer_execution_accepted": false,
+  "signing_accepted": false,
+  "publish_ready": false,
+  "subsequent_production_installation": {
+    "source": "958aab16451d765a2c54c84146ce5c2d627241dd",
+    "run": 53169855877,
+    "conclusion": "success",
+    "scope": "Fresh production payload/download gates rerun successfully, followed by scoped hosted3OSinstallation/removal (AppImage portable placement only); not installed launcher/game/account/publisher acceptance",
+    "evidence": "migration/LAUNCHER-PRODUCTION-INSTALL.json"
+  }
+}

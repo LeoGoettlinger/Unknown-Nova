@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "evidence": {
+    "source": "ed60f055ecb82c9d40021b5edeba84e5670044c9",
+    "run": 53000891356,
+    "job": 164106512155,
+    "conclusion": "failure",
+    "compiler_error_count": 27,
+    "previous_count": 28,
+    "remaining_files": [
+      "SeedWorldgen",
+      "OreSpec"
+    ],
+    "declarations_characters": 34766,
+    "declarations_sha256": "eb5597b6d64545081ef2faffc8d7a80b4ed21543801b68e7f5299c1a2208c214",
+    "selected_bytecode_characters": 16791,
+    "selected_bytecode_sha256": "80c359c258b4be167f623d16e50a57d7fcc4ac1513042e65d8399614cb939d03"
+  },
+  "observations": {
+    "terrain_pipeline": "buildTerrain creates NoiseChunk within async callback, acquires sections, doFill, releases sections, resolves materialRule, buildSurface, generateCarvers, then closes NoiseChunk including failure cleanup. Replacing old three stages is only valid after region/context ownership inspection.",
+    "registry": "Registries.CARVER and FEATURE now hold configured WorldCarver and Feature directly; old CONFIGURED_CARVER/CONFIGURED_FEATURE absent. Noise settings also use Holder<MaterialRule>.",
+    "ore": "PlacedFeature.feature() returns Holder<Feature>; OreFeature extends AbstractOreFeature and takes List<BlockReplacement>, size and discard. Must inspect parent/target record, not discard placement/biome/tag validation.",
+    "carving": "WorldCarver.carve now takes WorldGenerationContext, random, source+target chunk positions and CarverOutput.",
+    "climate": "RandomState.createClimateSampler requires SamplerContext; old shared sampler removed."
+  },
+  "next_readonly_evidence": "Parent ore/replacement/context declarations, material bootstrap names, and buildTerrain internal generateCarvers/createNoiseChunk ownership/region semantics; no missing stages excluded.",
+  "accepted": {
+    "compile": true,
+    "real_generation_parity": false,
+    "runtime": false
+  },
+  "ownership_followup": {
+    "source": "5f2d798745dc922ed50b8a3e6b36a9808abb820c",
+    "run": 53004998212,
+    "job": 164120345465,
+    "conclusion": "failure",
+    "compiler_error_count": 27,
+    "declarations_characters": 46848,
+    "declarations_sha256": "4ff097e76d3d3b9d3d0cb1fda1044b4ad144527ab0a78f1fe565aec2b9928173",
+    "selected_bytecode_characters": 48808,
+    "selected_bytecode_sha256": "3519acc02e86a745f7851dbc7b66d7dab3600e4813b18313e465e5c8b8f77964",
+    "region_null": "generateCarvers bytecodes169\u2013219 branch on WorldGenRegion: nonnull uses neighbor chunk carverBiome cache; null calls getBiomeGenerationSettingsForCarver with actual uncached biome resolver. Both converge before complete carver iteration and mask application. Null does not skip carving.",
+    "carving": "WorldCarver source/target iteration and applyCarvingMask executed with active NoiseChunk; vanilla owns and closes resources.",
+    "materials": "NoiseGeneratorSettings.overworld resolves OverworldMaterialRules.OVERWORLD from MATERIAL_RULE. Actual VanillaMaterialConditions/VanillaMaterialRules bootstrap signatures found.",
+    "ore_accessors": "AbstractOreFeature public targetStates(),size(),discardChanceOnAirExposure(); BlockReplacement.target()/state() record accessors."
+  },
+  "implementation": {
+    "scope": "26.3 exact source-path fail-closed adapters only;26.2 source unchanged and26.4.1deferred",
+    "registry": "Direct FEATURE/CARVER and vanilla MATERIAL_CONDITION/MATERIAL_RULE bootstraps, plus existing noise/biome/placement/processor registries",
+    "terrain": "Fill biomes then await exact target buildTerrain(chunk,Blender.empty(),randomState,noStructures,biomeManager,null,Set.of()). Set TERRAIN only after completion. Exceptions propagate.",
+    "ownership": "Retire old manual carving method/cache/context because full vanilla pipeline includes it, not because unsupported code was skipped. Do not repeat carving or reuse closed NoiseChunk.",
+    "ore": "Typed instanceof OreFeature; inherited public size/discard/targets and BlockReplacement record accessors. Preserve strict placement order, unknown-format rejection, biome carriers, vanilla-tag equality and ore-target validation.",
+    "retained": "Explicit seed, isolated structure-free context, stored biome bounded cache, dimensions, terrain snapshot, original source and provenance."
+  },
+  "validation": {
+    "source_contracts": 122,
+    "generated_java": 682,
+    "excluded_modules_or_gui": 0,
+    "full_compile": "pass-f661eff-run53005938572",
+    "actual_world_generation": false,
+    "live_tag_and_biome_parity": false,
+    "runtime": false,
+    "synthetic_integration_tests": {
+      "passed": 115,
+      "skipped": 0
+    }
+  },
+  "compile_followup": "migration/SOURCE-PORT-26.3-COMPILE-RESULT.json"
+}

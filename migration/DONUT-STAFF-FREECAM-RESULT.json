@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "source_commit": "ef3a04faafed9c31364a2c0174ede4a005b2d773",
+  "development_mod_version": "0.9.2-nova-dev.1+mc26.2",
+  "scope": "Enhance existing Staff List and Freecam; shared typed chunk/light exact26.3 boundary. No duplicate module registrations.",
+  "26.2": {
+    "run": 52958825066,
+    "job": 163966506456,
+    "conclusion": "success",
+    "donor_integration_cpu_tests_passed": 89,
+    "donor_integration_cpu_tests_skipped": 0,
+    "added_tests_this_followup": {
+      "staff_engine_donor": 16,
+      "staff_roster_binding_persistence_privacy": 10,
+      "camera_motion": 10
+    },
+    "cpu_count_evidence": "GitHub check-run annotations: NOVA_DONUT_CPU_TESTS_PASS=89; skipped=0; not game acceptance",
+    "full_build_atlas_security_storage_cpu_checks": "pass",
+    "synthetic_security_counts": {
+      "security": 55,
+      "protected_credentials": 26,
+      "persistence": 37,
+      "metadata": 31
+    },
+    "live_game_mixin_restart_visual_network_accepted": false
+  },
+  "26.3": {
+    "run": 52958824940,
+    "job": 163966352670,
+    "conclusion": "failure",
+    "compiler_error_count": 113,
+    "previous_completed_error_count": 151,
+    "previous_source_commit": "6343323ca31ef6bec2a05954714869a118d82b55",
+    "previous_run": 52955970984,
+    "new_staff_freecam_chunk_boundary_files_in_compiler_error_inventory": false,
+    "chunk_getter_callsites_adapted": 38,
+    "block_entity_visitor_callsites_adapted": 1,
+    "caveat": "Absence from compiler-error file inventory does not establish successful isolated compilation, mixin application or runtime. Full source port remains blocked."
+  },
+  "local_checks": {
+    "migration_source_provenance_gui_tests": 60,
+    "ci_policy_tests": 17,
+    "pure_camera_ecj_compile": "pass, Java release25; not JUnit/game acceptance",
+    "git_diff_check": "pass"
+  },
+  "existing_behavior_preserved": {
+    "staff_default_source": "Donut list; Observed roster explicitly selected",
+    "completion_requests": "off by default; active-mode-only matched /msg suggestion queries, never a definite vanish/proximity/watching claim",
+    "staff_ui": "Original Staff HUD layout; single status-text delegation listed in DONUT-UI.json",
+    "roster_storage": "Private Spectre module setting excluded from ordinary module share; normal local config, no credentials or credential-vault change",
+    "freecam": "Existing body-driving/vertical/smoothing/scroll/chunk/visibility controls preserved; not a claim of donor neutral-input camera-only lifecycle"
+  },
+  "launcher": {
+    "unchanged": true,
+    "retested_this_followup": false,
+    "previous_ui_native_icon_run": 52947693046,
+    "package_signature_runtime_accepted": false
+  },
+  "remaining": [
+    "Complete Donut behavior/settings parity, including seed-prediction Block ESP versus received-block scanning",
+    "Full26.3 source port:113 compiler errors; seed-worldgen, rendering, animation and packet API changes remain",
+    "Minecraft mixin/GUI/config-restart/visual/network acceptance",
+    "Launcher packaging/signature/real-account refresh/proxy/game acceptance"
+  ],
+  "all_module_parity_accepted": false,
+  "six_feature_batch_accepted": false,
+  "release_published": false,
+  "publish_ready": false
+}

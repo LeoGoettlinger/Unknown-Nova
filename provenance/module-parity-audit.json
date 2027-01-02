@@ -1,0 +1,518 @@
+{
+  "schema": 1,
+  "claim": "No registered module is certified as containing every feature from all three source clients. Registered count is not full-port count.",
+  "scope": "Checked-in pinned trees only; tests attest scenarios, not universal functionality.",
+  "modules": [
+    {
+      "id": "progress-timers",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "No complete mode/setting/integration audit against all three clients yet.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "sprint",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "Legacy default plus Meteor Strict/Rage and LiquidBounce Legit/Omni; Rage stationary/water, actual start/continue hunger/blindness/collision overrides, use/sneak gates, Vanilla directional jump impulse, local KeepSprint and ordered ordinary STOP-before-attack/optional START-after. 12 controls/10 new fields. Selected5bfc308/run52523741273 dual-target build/runtime/native-world+separate offline restart PASS;2035 world assertions/target. Exact unchanged core tree has6,059,732 Combined/2,644 Profile checks atadf2782/run52505421141. Omnirotational/RotationManager, rotation-aware Ground/Air StopOn, ScaffoldSprintControl, GUIMove/vehicle integration and LB arbitrary KeepSprint Motion remain missing. See provenance/sprint-expansion.json; not all-three complete.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "auto-tool",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "Legacy/Meteor/Dynamic/Static selection, enchantments/filters/timing/actual mining protection plus opt-in36-slot Dynamic inventory candidates, shared vanilla SWAP budget/fixed anchor/chained original-occupant restoration, millisecond start/click/no-movement/no-rotation/not-breaking constraints and bounded loaded-only near-bed predicate. Selected0eee203/run52410988777 dual-target game/native validation PASS. SilentHotbar, InfinityMiner, remaining donor inventory scheduler/close/miss/travel options and full layer-aware BedBlockTracker remain absent. See provenance/auto-tool-inventory-expansion.json; not all-three complete.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "auto-respawn",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "auto-respawn (focus-aware delayed one local attempt per observed player death, bounded16 RAM attempt history and default-off append-only death waypoint; normalized multiword/outcome/missing-position views, frozen details, reviewed filtered export, captured single-attempt removal and history-only clear preserving independent points/request count; no hardcore/commands/server-success inference) New opt-in screen-open immediate mode shares existing tick/death gate; pending-health signal retained. Full Meteor Waypoints integration remains missing; provenance/zoom-respawn-expansion.json.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "player-esp",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "Selected six-area Entity ESP continuation validated e19c298/run52599696920 SUCCESS8: exact types, LB objects/own-vehicle exclusion, third-person self, distinct RGB category/two-health/distance modes, local friend/LB hurt-invisible priorities and Vanilla crosshair highlight.31controls/25explicit upgrade; both world and native install/update/restart PASS. Same Vanilla transient outline only; no synchronized entity/team writes, discovery/scans/packets. Donor boxes/shaders/2D/true-sight/tracers/fade/alpha/shared friend/scoreboard integration absent; full donor parity false. provenance/entity-esp-expansion.json",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "fullbright",
+      "status": "expanded-selected-scope-validated",
+      "scope": "Expansion35b1c1d/run52334095490 passes selected dual-target game/native checks. Exact included behavior and remaining source gaps in current_expansion; NOT all-three complete.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "hud-privacy",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "Original7 broad groups retained; six selected Meteor NoRender HUD details validated4e1ff6e/run52612912330 SUCCESS8: independent crosshair/effect-icons/vignette/spyglass/title-subtitle/held-item-name, all default false.13native controls/6explicit false defaults; original7surfaces/128masks and dual-target normal-render world/native install-update-isolated restart PASS. Actual received content/Vanilla synthetic scope use; no content/effect/item/scoping/F1/option writes. No NameProtect/Blur/screen/world-name/inventory coverage or anonymity; full NoRender/all-three parity false. provenance/privacy-details.json",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "auto-totem",
+      "status": "expanded-selected-scope-validated",
+      "scope": "Legacy and complete pinned Donut sequences retained. Selected six-area conservative-SWAP offhand union validated310e07c/run52565082486: Strict/health+absorption Smart, actual Elytra, own missing armor, four safe preferred items, sword/axe enchanted/regular apple override, exact named/worn/empty original return with delay/stale/manual/source/target/GUI/settings-ABA invalidation. 19controls/8fields, both targets2137world assertions/native install+offline restart PASS. No damage prediction/urgency/scheduler/direct-send/combat integration; full donor parity false. provenance/offhand-policy-expansion.json",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "auto-replenish",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "Selected six-area SWAP union validated814ced4/run52535125674: observed-empty offhand/Totem ownership, worn unstackable/enchant replacement with exact other components, protected empty-target hotbar fallback without ping-pong, exclusions/ABA, reserve order/threshold0 and stable ticks/ms. 13controls/8fields, dual-target2074world assertions/native install+offline restart PASS. No cursor merging or donor scheduler/cleanup/container/chest integration. provenance/replenish-expansion.json; not full donor parity.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "zoom",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "Legacy defaults retained; Meteor factor/scroll/cubic entry-exit/cinematic/sensitivity/hands/HUD and LiquidBounce absolute FOV/easing/duration/integer hotbar-scroll/scoped-mouse adapters added. Explicit finite bounds and missing NoFov integration: provenance/zoom-respawn-expansion.json. Full three-client completeness remains false.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "world-info",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "No complete mode/setting/integration audit against all three clients yet.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "sound-detector",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "sound-detector (local playback, bounded session routing with captured rule editor/priority and explicit ordered definition clipboard exchange, separate HUD/history/search/copy/directional HUD, definition-only exact-ID preview/full-prefix-shadow analysis and revision-confirmed one-rule removal; normalized multiword ID/block search, captured-origin sorting, frozen event details, separately reviewed filtered export, captured-entry removal and history-only clear preserving HUD/rules)",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "time-changer",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "Selected six-area camera-only ambience expansion accepted at77a03d2/run52571091589 (affected JVM/both builds/native/world PASS;2199/2196 runtime world assertions): exact LB presets/NoChange, bounded signed Meteor absolute ticks, independent sky/cloud/base-fog/skylight RGB and alpha retention through existing camera environment hook. Legacy/default flags and dynamic Overworld-only/fixed dimension delegation retained. No world/server clock/weather/packet/gameplay light/GPU lightmap writes. No weather/dimension palettes/full fog/lightmap parity. provenance/time-ambience-expansion.json Final-fog continuation implemented: independent environmental/render ranges, sky/cloud ends, final fog RGBA and independent background RGBA. Six default-off flags/20new fields/40controls; local Environment1,435,803/Profile4,972 checks pass, dual-target game validation pending. See provenance/ambience-fog.json. Not full ambience/donor parity.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "staff-detector",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "staff-detector (explicit session watchlist with definition-only captured clipboard exchange, composed search/presence views and confirmed owner/revision removal/history clearing; unrelated events retained, received PlayerInfo only, no automatic identity export or rank evidence)",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "amethyst-scanner",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "No complete mode/setting/integration audit against all three clients yet.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "status-hud",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "status-hud (local status/effects/held durability plus default-off own five-slot armor/offhand durability with exact warning threshold; optional own air/local fire ticks and inclusive food warning; same clipped card)",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "tnt-timer",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "tnt-timer (same256 visited entities/range/top1\u20138, optional local-fuse-first order and warning; no server/minigame/wall-clock explosion prediction)",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "break-progress",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "break-progress (local vanilla stage bands only)",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "camera-comfort",
+      "status": "partial-or-unreviewed-donor-parity",
+      "scope": "Existing tilt/bob defaults retained; six selected Meteor NoRender overlays validated c41cae3/run52603122422 SUCCESS11: independent fire/water/in-wall/portal/exact Vanilla pumpkin/powder-snow textures.8actual controls/6explicit false-default fields; dual-target normal-render world markers, native install/update/isolated restart and distribution PASS. Own first-person world camera only, transient call cancellation; no player flag/effect/block/equipment/saved-option writes. Remaining particles/other NoRender absent; full donor parity false. provenance/comfort-overlays.json Accepted six render-effect continuation4f64e19/run52732490295 SUCCESS8selected; dual-target builds, native14controls/profile upgrades, integrated world2533/2530assertions and both native install/update/isolated restarts PASS: nausea HUD+warp, totem-only activation image, precipitation state, independent blindness/darkness fog and Vanilla distance fog. Original defaults retained; own-camera transient render only, no gameplay/option/weather/effect changes.14controls/6fields; four explicit required hook classes,35mixins/cap378. No lightmap/sky/particles/sound/Sodium parity; provenance/comfort-effects.json",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "inventory-summary",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "keystrokes",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "session-timer",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "world-clock",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "fps-hud",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "connection-hud",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "item-counter",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "experience-hud",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "weather-hud",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "mount-hud",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "bow-charge",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "movement-odometer",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "target-hud",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "held-cooldowns",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "fall-monitor",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "glide-hud",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "inventory-delta",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "fishing-hud",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "food-info",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "enchantment-hud",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "container-summary",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "ammo-reserve",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "item-use-hud",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "chunk-position",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "armor-condition",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "air-supply",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "effect-timers",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "heading-hud",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "recovery-position",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "attack-cooldown",
+      "status": "original-nova-feature",
+      "scope": "Original Nova instrument; no source-client module equivalence claim.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "freecam",
+      "status": "expanded-selected-scope-validated",
+      "scope": "Six-area donor expansion accepted603c11a/run52583007631 (both builds/native/world+isolated restarts PASS;2313/2310 runtime world assertions,114 new selected assertions each; exact unchanged core6,369,749Combined/3,070Profile and distribution atf0d4ca3/run52577043376): Donut default retained; Meteor/LB horizontal models, bounded proportional session wheel speed, observed health-loss and X/Z/water/lava exits, optional hands and camera terrain/rebuild policies. Mandatory action/input isolation; no player/packet/ability/options writes. Missing full donor event/rotation/navigation/interactions/sneak/static-view integration; provenance/freecam-expansion.json Follow-up six-area continuation implemented: retained entry sneak, option-preserving static movement FOV/bob, applied correction and independent pre-collision requested-XZ exits, shortest-arc rotation interpolation and bounded loaded-only camera jump. Seven explicit profile fields/17 controls; Selected01cb5d9/run52832563552 dual-target builds/native17controls/world2547/2544 plus native install/update/isolated restarts PASS. Final core skipped; identical tree passed6,403,462Combined/4,664Profile atec481b0/run52831729636. Final distribution skipped; prior metadata probes are not final-binary attestation. See provenance/freecam-continuation.json; no player teleport/block interaction/full donor parity.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "aim-assist",
+      "status": "pinned-donut-scope-validated",
+      "scope": "Pinned Donut checklist only; see per-batch provenance. Absent donor integrations and external/physical acceptance are not certified.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "fly",
+      "status": "pinned-donut-scope-validated",
+      "scope": "Pinned Donut checklist only; see per-batch provenance. Absent donor integrations and external/physical acceptance are not certified.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "anchor-macro",
+      "status": "pinned-donut-scope-validated",
+      "scope": "Pinned Donut checklist only; see per-batch provenance. Absent donor integrations and external/physical acceptance are not certified.",
+      "all_three_clients_complete": false
+    },
+    {
+      "id": "triggerbot",
+      "status": "pinned-donut-scope-validated",
+      "scope": "Pinned Donut checklist only; see per-batch provenance. Absent donor integrations and external/physical acceptance are not certified.",
+      "all_three_clients_complete": false
+    }
+  ],
+  "current_expansion": {
+    "auto-totem": {
+      "donor_settings": [
+        "mode",
+        "hotbar-refill",
+        "hotbar-slot",
+        "reaction-delay",
+        "swap-delay",
+        "close-delay",
+        "switch-back-delay",
+        "jitter"
+      ],
+      "implemented": "Full Donut INVENTORY/HOTBAR_SWAP sequences with conservative existing mode retained by default, common action budget and ownership coordination.",
+      "limits": [
+        "Meteor/LiquidBounce advanced health/item prioritization and other offhand policies not exhaustively ported/audited.",
+        "Absent Donut AutoBuilder integration remains unavailable, not stubbed."
+      ]
+    },
+    "fullbright": {
+      "settings": [
+        "gamma",
+        "mode",
+        "light-type",
+        "minimum-light-level",
+        "brightness"
+      ],
+      "implemented": "Fixed/ramped Gamma;420/1337 local Potion/NightVision with leased cleanup; independent Vanilla block/sky Luminance hooks and rebuild.",
+      "limits": [
+        "Meteor GPU white-lightmap Gamma backend is not the same as Donut gamma override.",
+        "Optional Sodium-specific lighting adapters and shader/render-mod interactions are not ported or validated.",
+        "Night-vision ownership is improved rather than reproducing unconditional donor deletion of real effects."
+      ]
+    }
+  },
+  "reviewed_classfiles": [
+    "dev/unknownnova/fabric/TotemSequence.class",
+    "dev/unknownnova/fabric/TotemSequence$Options.class",
+    "dev/unknownnova/fabric/TotemSequence$Step.class",
+    "dev/unknownnova/fabric/TotemSequence$InventoryAction.class",
+    "dev/unknownnova/fabric/NightVisionLease.class",
+    "dev/unknownnova/fabric/mixin/FullbrightLuminanceMixin.class",
+    "dev/unknownnova/fabric/mixin/FullbrightEntityMixin.class",
+    "dev/unknownnova/fabric/mixin/FullbrightEffectAccessor.class"
+  ],
+  "reference_files": [
+    {
+      "archive": "donut-client-main.zip",
+      "path": "donut-client-main/src/client/java/dev/donut/client/combat/AutoTotemController.java",
+      "sha256": "c264a209fdb13d6a8bb5fc7924b6bdb67a4d017c7b32c366bcd1342caab6c822"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "donut-client-main/src/client/java/dev/donut/client/config/AutoTotemSettings.java",
+      "sha256": "fed1c458aea4c370666584b21c05299a210df8b9a490b9a05e1db944c9b34ee2"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "donut-client-main/src/client/java/dev/donut/client/config/FullbrightSettings.java",
+      "sha256": "cd775177f4760dd7b939e54b7c9584c62551490920259fff52fc20520a790b7f"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "donut-client-main/src/client/java/dev/donut/client/fullbright/FullbrightController.java",
+      "sha256": "ffa8dabec5856f0543c34fa6848e707e591d550fb9d377e9ef32ed6f2860169c"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "donut-client-main/src/gametest/java/dev/donut/client/gametest/AutoTotemGameTest.java",
+      "sha256": "6af841aa00f965a974ed28cd2f951107ce5f95f0b1c1005d160c28ecbe8f6db4"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "donut-client-main/src/gametest/java/dev/donut/client/gametest/AutoTotemGuiGameTest.java",
+      "sha256": "71ad58dd9edd2941674f9c3753102d669c94f465946ef09d4a4df722f32f0f50"
+    },
+    {
+      "archive": "donut-client-main.zip",
+      "path": "donut-client-main/src/gametest/java/dev/donut/client/gametest/FullbrightGameTest.java",
+      "sha256": "ea942f8cd0b52be49441ba2c4c9662c90f37a008e9ae46e2462ad41f909d4e7d"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/Fullbright.java",
+      "sha256": "836a07136df123ed844cccae5e6413ed118e8b93ba2fc793878744055116a416"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/mixin/BrightnessGetterMixin.java",
+      "sha256": "0d7bbd89aae722fb0a5a7b5d24b88b9b9f29b9b6866a0df8a88b06c7ca95f202"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/mixin/EntityRendererMixin.java",
+      "sha256": "56646a08e78638464010d1e4092326ff252fb6877f08b426890a65079727cf14"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleFullBright.kt",
+      "sha256": "bd100b2ec992220e2a66bd6ee08b879202ac47d2f8fdd252096c8bd9164b7553"
+    }
+  ],
+  "validation": {
+    "state": "Scoped implementation and selected dual-target synthetic hosted validation PASS. Still no all-three-client completeness certification.",
+    "attempts": [
+      {
+        "sha": "702e7cbb469d3c8185bc76a205875a309317c53c",
+        "run": 52330540871,
+        "core_job": 161848369543,
+        "core": "Visual4510/Profile2349 PASS (two selected suites, not all10)",
+        "builds": "Both compile and strict inventories PASS:357/358 entries, cap358",
+        "settings": "Both140-screen native rounds including full controls/12-key upgrade PASS",
+        "world": "Both standalone/native world jobs failed fixture assertion immediately after predicted client inventory; waiting for authoritative server packets before unchanged inventory conservation assertions. No gameplay pass claimed.",
+        "distribution": "26.2 PASS161849545193;26.3 preparation FAIL161849545243, cause not established; installer probe skipped."
+      },
+      {
+        "sha": "3647544fcdeb029cc553421f8a2941d50d117355",
+        "run": 52332521226,
+        "result": "SUCCESS all8 selected jobs: both builds,140 native screens and1954world assertions each, both native install/world/update/offline restart. Core/distribution skipped. Superseded only by stronger same-duration effect-replacement ownership check at35b1c1d."
+      }
+    ],
+    "final": {
+      "sha": "35b1c1d9f58e8d3f852efc7623eceb863440ab13",
+      "run": 52334095490,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52334095490",
+      "conclusion": "SUCCESS all8 selected jobs; core and standalone distribution intentionally skipped, not new passes",
+      "source_job": 161860500056,
+      "builds": {
+        "26.2": {
+          "job": 161860609845,
+          "entries": 357
+        },
+        "26.3": {
+          "job": 161860609963,
+          "entries": 358
+        }
+      },
+      "runtime": {
+        "26.2": {
+          "job": 161861144421,
+          "screens": 140,
+          "frames_each": 30,
+          "world_assertions": 1954
+        },
+        "26.3": {
+          "job": 161861144422,
+          "screens": 140,
+          "frames_each": 30,
+          "world_assertions": 1954
+        }
+      },
+      "observed_markers": [
+        "UNKNOWN_NOVA_TOTEM_FULLBRIGHT_SCREEN_PASS",
+        "UNKNOWN_NOVA_TOTEM_PARITY_WORLD_PASS",
+        "UNKNOWN_NOVA_FULLBRIGHT_PARITY_WORLD_PASS",
+        "UNKNOWN_NOVA_WORLD_SMOKE_PASS"
+      ],
+      "native_launcher": {
+        "26.2": 161861144488,
+        "26.3": 161861144520,
+        "scope": "both production install/world, explicit fixture update, network-isolated offline restart/world PASS; job and individual step status evidence"
+      },
+      "selected_core": {
+        "sha": "702e7cbb469d3c8185bc76a205875a309317c53c",
+        "tree": "c53bf3fa3b8c344ca872a3373e8897db99179b95",
+        "run": 52330540871,
+        "job": 161848369543,
+        "VisualContracts": 4510,
+        "ProfileContracts": 2349,
+        "scope": "two affected suites PASS, unchanged core tree through35b1c1d; NOT all10 fresh suites"
+      },
+      "standalone_distribution": "Final skipped.26.2 PASS at702e7cb/run52330540871/job161849545193;26.3 preparation FAILED job161849545243, cause not established. Attempted targeted gh rerun returned job cannot be rerun. Separate native launcher install/world+offline paths passed both targets, but do not relabel the failed standalone probe.",
+      "local_checks": {
+        "source_packaging": 226,
+        "affected_launcher_release": 27
+      },
+      "scope": "Synthetic/disposable hosted game and software rendering; real Vanilla/server-state action checks but NOT physical-input/GPU pixel/natural external-server or universal modpack acceptance."
+    }
+  },
+  "additional_expansions": {
+    "zoom-auto-respawn": "provenance/zoom-respawn-expansion.json",
+    "auto-tool": "provenance/auto-tool-expansion.json",
+    "auto-tool-inventory": "provenance/auto-tool-inventory-expansion.json",
+    "auto-replenish": "provenance/replenish-expansion.json",
+    "auto-totem-offhand": "provenance/offhand-policy-expansion.json",
+    "time-ambience": "provenance/time-ambience-expansion.json",
+    "freecam": "provenance/freecam-expansion.json",
+    "entity-esp": "provenance/entity-esp-expansion.json",
+    "comfort-overlays": "provenance/comfort-overlays.json",
+    "privacy-details": "provenance/privacy-details.json",
+    "comfort-effects": "provenance/comfort-effects.json"
+  }
+}

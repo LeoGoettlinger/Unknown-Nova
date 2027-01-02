@@ -1,3 +1,9 @@
+> **Current development · 2026-12-05:** [Persistent credentials, Nova mod branding and exact-target port status](../../migration/PERSISTENCE-REBRAND.md). Spectre GUI layout is retained; 26.3/26.4.1 remain unaccepted. Historical beta/upstream evidence below is not a new release.
+
+> **Current beta guidance:** [0.2.0-beta.1 release, installation and limits](../../BETA-RELEASE.md).
+> Scope/counts and “current” headings below belong to their recorded revisions;
+> they are not proof of current publication, complete donor parity or signing.
+
 ## Unknown Nova Mod — erste öffentliche Vorabversion
 
 **Minecraft Java 26.2 · Java 25 · Fabric Loader 0.19.3. Nicht für 26.3.**

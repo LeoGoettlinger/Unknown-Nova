@@ -1,0 +1,233 @@
+{
+  "schema": 1,
+  "source_archive": "donut-client-main.zip",
+  "license": "MIT",
+  "copyright": "2026 Donut Client contributors",
+  "target_focus": [
+    "26.2",
+    "26.3"
+  ],
+  "deferred_targets": [
+    "26.4.1"
+  ],
+  "inventory_basis": "All module settings fields in uploaded Donut ClientConfig.java; an overlap is not a claim of behavior/settings parity.",
+  "all_module_parity_accepted": false,
+  "six_feature_batch_accepted": false,
+  "build_acceptance": "c2435e4/run52978253601: full26.2 build SUCCESS;115donor/integrationJUnit tests passed,0skipped.26.3FAIL113/run52978253589. Runtime/generation accuracy/tag isolation/mixin/restart/visual acceptance false.",
+  "runtime_acceptance": false,
+  "modules": [
+    {
+      "donor": "freecam",
+      "nova_ids": [
+        "freecam"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Enhanced existing freecam with sprint boost1\u201310 (default3), optional normalized diagonals (defaulttrue), optional pitch movement (defaultfalse), menu/pause camera guard and finite supported-world bounds. Existing smoothing/vertical/body/scroll/chunk controls and persistEnabledfalse retained. 10 camera arithmetic tests pass within89totalCPU tests/0skipped; full26.2PASS at ef3a04f/run52958825066; original body-driving behavior is NOT a donor camera-only/neutral-input acceptance claim."
+    },
+    {
+      "donor": "autoBuilder",
+      "nova_ids": [
+        "builder"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing full builder; Donut queue/placement parity pending."
+    },
+    {
+      "donor": "chunkFinder",
+      "nova_ids": [
+        "sus-chunk-finder",
+        "chunk-scanner"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Compared: existing sus-chunk-finder already includes Classic/ANBS+/Activity clues, mature growth thresholds, per-object colors/range/inspect panel. Typed chunk/light accessor boundary now shared with scanners for exact26.3 rename. Not counted as a newly added gameplay feature; live scanner behavior/parity unaccepted."
+    },
+    {
+      "donor": "lightDebug",
+      "nova_ids": [
+        "light-debug"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Compared: existing light-debug radius8/minLight5/denoise/color matches donor controls. No duplicate or invented added feature."
+    },
+    {
+      "donor": "soundDetector",
+      "nova_ids": [
+        "sound-detector"
+      ],
+      "decision": "new-module",
+      "status": "Engine and bounded capture/runtime, rule/zone/trusted-UUID editor, per-server profiles, private policy persistence/interchange, client-derived capture with packet dedupe, cards/audio/markers and redacted history export implemented. Fresh full26.2 build and53donorCPU tests pass at6343323; live mixin/GPU/game/config-restart acceptance still pending. 26.3 fullsource FAIL151; no new sound files in compiler-error file inventory, not isolated sound acceptance."
+    },
+    {
+      "donor": "staffDetector",
+      "nova_ids": [
+        "staff-list",
+        "anti-vanish"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Enhanced existing staff-list with opt-in Observed roster source: private per-server name/exact-UUID roster editor and bounded received-profile identity binding; donor evidence engine/packet bridge, spectator/invisible/unlisted/removal signals and default-off correlated /msg completions; existing Staff HUD text adapter preserves uncertainty. Original Donut-list mode retained as default. 16 donor engine and10 roster/privacy tests pass within89totalCPU tests/0skipped; full26.2PASS at ef3a04f/run52958825066.26.3fullsourceFAIL113; new staff files absent from compiler-error file inventory, not isolated/runtime acceptance. Live mixin/restart/visual/network acceptance pending."
+    },
+    {
+      "donor": "blockEsp",
+      "nova_ids": [
+        "block-esp"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing block-esp has opt-in Seed prediction alongside default received-block scanner; MIT Donut FULL vanilla-chunk generator adapted to exact target APIs, private decimal seed, ore/radius/color/opacity/tracer/HUD/rescan controls; bounded single-worker/cache/publication and owned no-follow scratch cleanup. Fresh full26.2PASS c2435e4/run52978253601;115JUnit/0skipped (26new).26.3FAIL113/run52978253589; no new prediction files in error inventory, not isolated/runtime success. Actual generation accuracy/tag isolation/config-restart/lifecycle/GUI parity unaccepted. No duplicate module/current-block proof claim; ORE-PREDICTION-RESULT.json."
+    },
+    {
+      "donor": "playerEsp",
+      "nova_ids": [
+        "esp"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing entity renderer; donor filter controls pending comparison."
+    },
+    {
+      "donor": "timeChanger",
+      "nova_ids": [
+        "time-changer"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing environment-time override; donor modes need comparison."
+    },
+    {
+      "donor": "amethyst",
+      "nova_ids": [
+        "amethyst-bypass"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing equivalent; donor controls pending comparison."
+    },
+    {
+      "donor": "fullbright",
+      "nova_ids": [
+        "fullbright"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing equivalent; donor modes need comparison."
+    },
+    {
+      "donor": "fly",
+      "nova_ids": [
+        "fly"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing equivalent; donor modes need comparison."
+    },
+    {
+      "donor": "crystalAura",
+      "nova_ids": [
+        "crystal-aura"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing equivalent; timing/target controls need comparison."
+    },
+    {
+      "donor": "autoTotem",
+      "nova_ids": [
+        "autoinvtotem"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing refill state machine; donor safety/selection controls need comparison."
+    },
+    {
+      "donor": "anchorMacro",
+      "nova_ids": [
+        "anchor-macro"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing equivalent; donor sequence/controls need comparison."
+    },
+    {
+      "donor": "triggerbot",
+      "nova_ids": [
+        "triggerbot"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing equivalent; donor attack gating needs comparison."
+    },
+    {
+      "donor": "aimAssist",
+      "nova_ids": [
+        "aim-assist"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing equivalent; donor target/smoothing controls need comparison."
+    },
+    {
+      "donor": "progressBar",
+      "nova_ids": [
+        "progress-bar"
+      ],
+      "decision": "new-module",
+      "status": "New three-stage overlay, independent monotonic countdowns, start/pause/reset, persisted checkpoints, bases counter, position and scale. Shiny outline and graphical drag editing not ported."
+    },
+    {
+      "donor": "nameHider",
+      "nova_ids": [
+        "name-protect"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing name aliases already cover sidebar title, width and drawing. Existing DonutNamePrivacy additionally masks self on Donut. Scoreboard-region blur is not ported."
+    },
+    {
+      "donor": "hotbar",
+      "nova_ids": [
+        "no-inv-leak"
+      ],
+      "decision": "enhance-existing-not-duplicate",
+      "status": "Existing item/name/selection privacy retained; new render-only first/third-person held-item hiding. Donut variable hotbar blur is not ported."
+    }
+  ],
+  "adapted_source_sha256": {
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/freecam/CameraMotion.java": "24f26087dfe80dee659b72af7b7c133c6f960e71ebabf343c1bcbf63aac2835c",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/LocalActionTracker.java": "95f0a4ef70d6cd54c4ceac7754c17a80ef1cf5224820a611ab716f3315027bb0",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundCapture.java": "6dd8308bdc360d2af6dff9e23cae1a142adb43a9a0a1ed24bd7b15e98d682def",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundCatalog.java": "7cb9479e8e3b0726b49cc6d9563229138643ae05584deadde29f21d7b67c4dab",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundControls.java": "0039dcf1f8bcc2c2f4ef61e7349456091da4c911683f296dc5c5217638ea2d37",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundDetectorSettings.java": "cb6f8fb830c9d76bf34dbaf4142bdbda96a914d4eb3ea1d3426a6c3d69f32e22",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundEngine.java": "ee570ddd865d441fd43f62ab639e65f301072a65390f03ba83b7bbc3962c8b0d",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundIncident.java": "797783ccf52724240fd01c4cde6f5d88d07070811da03c10dc55b2948fb03036",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundMonitor.java": "bc9c610e0db70dd75f3e7e4b27764808569233af1021b4fc794237b34c68420d",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundObservation.java": "f0a3ff41adee9b99616528f5ea39cf53a7887e3dcbbf0fc1ab1181704ed60678",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundPolicy.java": "bb0ebcb8ae89951a294f1b7e425a79ceab97d94d4b28e463eaaa880c9c390055",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundPolicyEditor.java": "2cc40f81bfd852899ae313e1441c5b1ec4fb0533e3c68009dc5c01a860803434",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/sound/SoundPresentation.java": "e4b920e24fd2186a4f1cc763029197a8fcc006f8a25bb1fd69963d0577f4c18a",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/staff/StaffDetectorEngine.java": "117d940c9df581ef97cea92c8206a6359c448f719cd2381bb40d94dd4ee6377b",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/staff/StaffDetectorSettings.java": "8af60a121294879ba3046a25cc5fcc4575e866b8b0130b68c38a656458cefd35",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/staff/StaffRosterControls.java": "8b506603968b69aea5ac3b08ab5fa9836d42896eb1c3464c83e53a1a147282a2",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/staff/StaffRosterData.java": "13ba2cd51d02657f057211736da1bcd61cf9d14f50313df007d860bd151a5370",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/staff/StaffRosterMonitor.java": "87492906df751cd813cfe924d621bcd39df173ada91c82de708d1c44ecdd1284",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/misc/staff/StaffRosterPresentation.java": "d94fe2c37795bc34ff66cccf0be1eb0a48bcf5e12dd38a94391313b09ca04d9d",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/ChunkPlan.java": "0ff69e482fb0f4c3308f57d04fcb5e776b909ff17296abbfa1c1fc34ae90ae8a",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/OreMarker.java": "22b02e2b03018803fa7a907d0e5c20e746ae9af518a7ca3472c106c1b7f669cc",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/OrePredictionController.java": "cd5e27cb119a3672f454ac9e24d02e04e232924cc0e2fc0f7526d8fd71ff2598",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/OrePredictionControls.java": "a499259a51dce92a8475de0ab9557db758cf97f490db61cd5b4a904344df3879",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/OrePredictionSettings.java": "042a2a6c8d67876888bb28b6b7cca91a705b4c0f6a93a52d8fec1276d6e29d3a",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/OrePredictionView.java": "5b2f1574f964e1362125b0dacff92d1f116b1738db18651a35bca3d4e3e0bb81",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/PredictionQueue.java": "f7850e84b69f21be27af1c04cf47ac21ac35fe0be9619f38e81135891ba76301",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/PredictionScratch.java": "cf79fe53071cf70e78c70abc2f16452b81e6e01f52aa038796c66bb3d75fe4dd",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/ore/VanillaOreGenerator.java": "039516d454ee855d3abe5e58613ef9acb996cc460686f79c093bf090771940df",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/progress/CountdownDuration.java": "225b5b67372e2f54a1b2beb3c5f81ed568c32f30a080c3a12785bfd0e20e682a",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/progress/ProgressBarSettings.java": "f367eb8fd4ea80c1caef7209bdd3157b861af3eac68a059946f4e3c1fb0724ac",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/progress/ProgressTimerSettings.java": "435b4ce1f689259eabe9e9df2f1ae3cf11e0a25c1a9636840d319772ff0db8c8",
+    "unknown-nova/Spectre-26.2/src/main/java/net/spectre/client/module/impl/render/progress/ProgressTimers.java": "4243b860d0731f2eeedce14856569c6c976d10fb91198c5ae2eecbbf8a0054c4",
+    "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/misc/freecam/CameraMotionTest.java": "3a4509fe823c5ece8bd10e9e6ff78e99683cde8db6b00cb6203f44ca609d3f96",
+    "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/misc/sound/SoundDetectorSettingsTest.java": "c8336e959edffcdd8c7c1d979e3894c38b5a80f3347cc950577479264a98e0d3",
+    "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/misc/sound/SoundEngineTest.java": "31b6127fa1929bcffdf689b74fbc0965b298f7c899474d891c88343408e7c060",
+    "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/misc/sound/SoundPolicyTest.java": "3f301eb0f91bae87e2d32065ecc316142ec5913f72de24f40f7f2bcbae928bc4",
+    "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/misc/staff/StaffDetectorEngineTest.java": "06e5162181a1572a3d83d3499c14a20e577ac7aaca53072c6afe85b0e18a5bfb",
+    "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/misc/staff/StaffRosterDataTest.java": "dc76502ca04d3bf0dd7df103967acae904d7bc0d90a9425811b55d391e098bbb",
+    "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/render/ore/OreMarkerTest.java": "286ddfa11beebc73f19ff51c8b13110bca955115b6a41eba0b9a1dc3157206ea",
+    "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/render/ore/OreSettingsAndPlanTest.java": "150a0a59dff365083c7cff9df40f7d2d780fe5a549b6286c290c42dd0657004c",
+    "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/render/ore/PredictionQueueTest.java": "3a78498f32f03aaca623978f9666da4321aa96c164bf5a6bafd091e281cd8c06",
+    "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/render/ore/PredictionScratchTest.java": "560eb8d030f298436a9f1dd1ac4ca1a1ec3b83512e097230bcae2a1b5128299e",
+    "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/render/progress/CountdownDurationTest.java": "d8115b0c2a8eba58776a090c227bb794f9a71e24b2be75e8145684e1820547f6",
+    "unknown-nova/Spectre-26.2/src/test/java/net/spectre/client/module/impl/render/progress/ProgressTimersTest.java": "d50c1af6041cc73f5945be5d83a41485b22466eb23e5e414d803c803f79eee4a"
+  },
+  "26.3_build": "780ced3/run52948566503: FAILURE, 152 errors including new LevelEvent.PARTICLES_AND_SOUND_WAX_ON adaptation gap. Full support not accepted.",
+  "launcher_validation": "ca3c06f/run52947693046: actual UI and native Linux/Windows/macOS jobs SUCCESS with new icons; launcher tree unchanged by subsequent mod-only fixes. Not installer/signature/game acceptance.",
+  "validation_evidence": "migration/DONUT-BATCH-RESULT.json",
+  "current_sound_followup": "6343323: full26.2 build +53donorCPU tests/0skipped PASS run52955971014;26.3FAIL151 run52955970984, no new sound files in compiler-error file inventory (not isolated/mixin/runtime acceptance). See DONUT-SOUND-FOLLOWUP-RESULT.json.",
+  "current_staff_freecam_followup": "ef3a04f: full26.2 build+89CPU tests/0skipped PASS run52958825066;26.3FAIL113 run52958824940 (previous151). New staff/freecam/chunk boundary absent from compiler-error file inventory, not isolated/mixin/runtime success. See DONUT-STAFF-FREECAM-RESULT.json."
+}

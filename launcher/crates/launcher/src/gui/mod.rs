@@ -17,35 +17,22 @@
  * along with LiquidLauncher. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use std::sync::Mutex;
-
 use commands::*;
+use liquidlauncher_gui::commands::marketplace::*;
+use liquidlauncher_gui::commands::*;
 use liquidlauncher_gui::effects::apply_effects;
-use tauri::Manager;
+use liquidlauncher_gui::AppState;
+#[cfg(target_os = "macos")]
+use tauri::RunEvent;
+use tauri::{Manager, WindowEvent};
 
-use liquidbounce::builds::KeptBuild;
-use liquidlauncher_gui::runner::RunnerInstances;
-
-pub struct AppState {
-    pub runner_instances: RunnerInstances,
-    /// The build that launches, as fetched last.
-    pub build: KeptBuild,
-}
-
-impl AppState {
-    pub fn new() -> Self {
-        Self {
-            runner_instances: RunnerInstances::default(),
-            build: Mutex::new(None),
-        }
-    }
-}
-
+mod background;
 mod commands;
 
 /// Runs the GUI and returns when the window is closed.
 pub fn gui_main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| background::show(app)))
         .plugin(tauri_plugin_wayland_nvidia_quirk::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
@@ -61,6 +48,11 @@ pub fn gui_main() {
             apply_effects(&window);
             Ok(())
         })
+        .on_window_event(|window, event| {
+            if let (WindowEvent::CloseRequested { api, .. }, "main") = (event, window.label()) {
+                background::close(window, api);
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             setup_client,
             check_system,
@@ -73,6 +65,7 @@ pub fn gui_main() {
             request_build,
             request_build_page,
             get_java_distributions,
+            get_fabric_versions,
             request_mods,
             run_client,
             list_instances,
@@ -103,6 +96,12 @@ pub fn gui_main() {
             modrinth_search,
             modrinth_install
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while running tauri application")
+        .run(|_app, _event| {
+            #[cfg(target_os = "macos")]
+            if let RunEvent::Reopen { .. } = _event {
+                background::show(_app);
+            }
+        });
 }

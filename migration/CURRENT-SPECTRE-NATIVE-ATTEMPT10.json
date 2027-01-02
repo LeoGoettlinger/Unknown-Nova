@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "source": "4aa7111d558a7832d70f912d514b0803faeb5430",
+  "run": 53137584290,
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "id": 164547833631,
+      "name": "distribution (26.2)",
+      "conclusion": "success"
+    },
+    {
+      "id": 164547834031,
+      "name": "distribution (26.3)",
+      "conclusion": "success"
+    },
+    {
+      "id": 164548748148,
+      "name": "native-world (26.3)",
+      "conclusion": "failure"
+    },
+    {
+      "id": 164548748472,
+      "name": "native-world (26.2)",
+      "conclusion": "success"
+    }
+  ],
+  "26.2_proofs": [
+    {
+      "phase": "distribution-restart",
+      "minecraft": "26.2",
+      "fabric_loader": "0.19.3",
+      "client_sha256": "888061a27d80cbf9e224e6f941f4d72290660d2746d71f60b4a305c798775d5d",
+      "client_path": "/home/runner/work/_temp/nova-current-runtime-26.2/releases/48341fcd7d20753b0cb6fe3e5238ef1a23f47717f042c1f3d3c03d2f4c9da03e/unknown-nova.jar",
+      "manifest_sha256": "48341fcd7d20753b0cb6fe3e5238ef1a23f47717f042c1f3d3c03d2f4c9da03e",
+      "java_major": 25,
+      "java_home": "/home/runner/work/_temp/nova-current-runtime-26.2/minecraft-cache/runtimes/temurin_25_linux_x64/2edef9e4f81ec5ee426d023336d4cfbd7b4644e99884e7a73a6a867b70b17acf/jdk-25.0.5.1+2-jre",
+      "world_pass": true,
+      "spectre_gui_rendered": true,
+      "checks": 98320,
+      "terrain": {
+        "full_vanilla_generation_parity": false,
+        "ore_specifications": 30,
+        "sample_live_ore_tags_unchanged": true,
+        "real_registry_bootstrap": true,
+        "non_air_blocks": 32250,
+        "repeated_chunk_deterministic": true
+      },
+      "scope": "Unmodified Spectre via real native launcher IPC, managed JVM and disposable integrated world; simulated GUI/software rendering, not physical input, full ore parity, Microsoft/proxy/browser/signature acceptance"
+    },
+    {
+      "phase": "distribution-create",
+      "minecraft": "26.2",
+      "fabric_loader": "0.19.3",
+      "client_sha256": "888061a27d80cbf9e224e6f941f4d72290660d2746d71f60b4a305c798775d5d",
+      "client_path": "/home/runner/work/_temp/nova-current-runtime-26.2/releases/b6ec8c6c204d83890573acb8ba25b9fd2051a2e2df449a00a870277517b0d95d/unknown-nova.jar",
+      "manifest_sha256": "b6ec8c6c204d83890573acb8ba25b9fd2051a2e2df449a00a870277517b0d95d",
+      "java_major": 25,
+      "java_home": "/home/runner/work/_temp/nova-current-runtime-26.2/minecraft-cache/runtimes/temurin_25_linux_x64/2edef9e4f81ec5ee426d023336d4cfbd7b4644e99884e7a73a6a867b70b17acf/jdk-25.0.5.1+2-jre",
+      "world_pass": true,
+      "spectre_gui_rendered": true,
+      "checks": 98320,
+      "terrain": {
+        "ore_specifications": 30,
+        "full_vanilla_generation_parity": false,
+        "repeated_chunk_deterministic": true,
+        "non_air_blocks": 32250,
+        "real_registry_bootstrap": true,
+        "sample_live_ore_tags_unchanged": true
+      },
+      "scope": "Unmodified Spectre via real native launcher IPC, managed JVM and disposable integrated world; simulated GUI/software rendering, not physical input, full ore parity, Microsoft/proxy/browser/signature acceptance"
+    }
+  ],
+  "26.3_finding": "Camera callback correction progressed. Atmosphere cloud color ModifyVariable targeting render has0/1sites;26.3color argument moved to CloudRenderer.prepare.",
+  "exact_api": {
+    "source": "f181f607d2e0234bc244d2c0e5d8d9df342dc014",
+    "run": 53138905129,
+    "job": 164551947535,
+    "conclusion": "success",
+    "selector": "prepare(ILnet/minecraft/client/CloudStatus;FILnet/minecraft/world/phys/Vec3;JF)V",
+    "first_int_evidence": "CloudRenderer.prepare bytecode537:iload_1;538:ARGB.vector4fFromARGB32(I);541:Std140Builder.putVec4. First int argument is the color uniform, not cloud distance/quality.",
+    "annotation_sha256": "7c132c0fc861b4b3fd13713a5260a399b2038eaa1a623d09c7f23319e7d245f5"
+  },
+  "correction": "26.3-only full prepare selector at HEAD, argsOnly ordinal0, strict require1. AtmosphereModule.clouds(color) and pass-through when absent retained. No changing quality/distance, disabling draw, dropping mixin, or weakening requirements.",
+  "checks": {
+    "migration": 139,
+    "launcher_tools": 202,
+    "workflow_policy": 29,
+    "generated_java": 683,
+    "excluded_modules": 0
+  },
+  "pull_request": {
+    "number": 3,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/pull/3",
+    "draft": true
+  },
+  "accepted": {
+    "26.2_software_simulated_native_world_offline_restart": true,
+    "26.3_native_world_restart": false,
+    "real_provider_proxy_vault_browser": false,
+    "physical_gpu_input_full_ore_parity": false,
+    "trusted_signing_smart_app_control": false,
+    "release": false,
+    "scheduled_publication": false
+  }
+}

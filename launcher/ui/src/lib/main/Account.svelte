@@ -10,9 +10,7 @@
 </script>
 
 <div class="account">
-    <object data="https://avatar.liquidbounce.net/avatar/{uuid}" type="image/png" class="avatar" aria-label="avatar">
-        <img src="img/steve.png" alt=avatar class="avatar"/>
-    </object>
+    <img src="img/steve.png" alt="avatar" class="avatar"/>
     <div class="details">
         <div class="username">{username}</div>
         <div class="type">{accountType === "Offline" ? $_("account.offline") : accountType === "Premium" ? "Microsoft" : accountType}</div>

@@ -1,0 +1,1684 @@
+{
+  "schema": 1,
+  "scope": "Six original default-off independently toggleable own-item/location HUD modules; no full-project/release acceptance.",
+  "module_ids": [
+    "food-info",
+    "enchantment-hud",
+    "container-summary",
+    "ammo-reserve",
+    "item-use-hud",
+    "chunk-position"
+  ],
+  "canonical_modules": 43,
+  "hud_cards": 30,
+  "additive_profile_keys": 151,
+  "new_explicit_upgrade_keys": 24,
+  "local_checks": {
+    "client_source_tests": 202,
+    "launcher_tool_tests": 155,
+    "ci_policy_tests": 57,
+    "diff_check": "PASS",
+    "limitation": "Python source/policy checks are not Java/game execution."
+  },
+  "implementation_run": {
+    "conclusion": "failure",
+    "headSha": "06170e232c887bc7a571f9fde6e3d15acb40633a",
+    "jobs": [
+      {
+        "id": 161219644858,
+        "name": "impact",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Select affected client paths (manual runs keep full coverage)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Test CI selection and workflow graph only",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161219709791,
+        "name": "source-checks",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Reset provenance and independent source contracts (not game tests)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161219783331,
+        "name": "core",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run affected core contracts ONCE through their Gradle tasks",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161220075310,
+        "name": "fabric (26.2)",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build own Fabric adapter (compilation is NOT game acceptance)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify independent JAR contents",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161220075461,
+        "name": "fabric (26.3)",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build own Fabric adapter (compilation is NOT game acceptance)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify independent JAR contents",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161220545118,
+        "name": "runtime-smoke (26.3)",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Disposable virtual display (NOT physical hardware acceptance)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Real Minecraft startup and native screen/search roundtrip (no world)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Disposable integrated singleplayer inventory roundtrip (NOT external-server acceptance)",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161220545143,
+        "name": "runtime-smoke (26.2)",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Disposable virtual display (NOT physical hardware acceptance)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Real Minecraft startup and native screen/search roundtrip (no world)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Disposable integrated singleplayer inventory roundtrip (NOT external-server acceptance)",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161220545209,
+        "name": "launcher-world (26.3)",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run dtolnay/rust-toolchain@stable",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run Swatinem/rust-cache@v2",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native launcher and disposable software-rendered display prerequisites",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/download-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build separate test companion, never a replacement production client",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Prepare unpublished descriptor from the exact default client artifact",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Build real native DEBUG launcher with distribution probe (not a release)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Actual native restart with updated descriptor and world test, no external network interface",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run Swatinem/rust-cache@v2",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161220545302,
+        "name": "distribution-smoke (26.2)",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run dtolnay/rust-toolchain@stable",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run Swatinem/rust-cache@v2",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/download-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Prepare unpublished distribution from this exact build, not an old release",
+            "conclusion": "success"
+          },
+          {
+            "name": "Real installer transactions, semantic launch profiles and actual probe restart offline (NOT game launch)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run Swatinem/rust-cache@v2",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161220545354,
+        "name": "distribution-smoke (26.3)",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run dtolnay/rust-toolchain@stable",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run Swatinem/rust-cache@v2",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/download-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Prepare unpublished distribution from this exact build, not an old release",
+            "conclusion": "success"
+          },
+          {
+            "name": "Real installer transactions, semantic launch profiles and actual probe restart offline (NOT game launch)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run Swatinem/rust-cache@v2",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161220545386,
+        "name": "launcher-world (26.2)",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run dtolnay/rust-toolchain@stable",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run Swatinem/rust-cache@v2",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native launcher and disposable software-rendered display prerequisites",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/download-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build separate test companion, never a replacement production client",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Prepare unpublished descriptor from the exact default client artifact",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Build real native DEBUG launcher with distribution probe (not a release)",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Actual native restart with updated descriptor and world test, no external network interface",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run Swatinem/rust-cache@v2",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52137866288"
+  },
+  "fixture_correction_run": {
+    "conclusion": "failure",
+    "headSha": "117c0c60cd7ef08f85c65d6bdfb6fb0f526e89f5",
+    "jobs": [
+      {
+        "id": 161222591291,
+        "name": "impact",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Select affected client paths (manual runs keep full coverage)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Test CI selection and workflow graph only",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161222642178,
+        "name": "source-checks",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Reset provenance and independent source contracts (not game tests)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161222756994,
+        "name": "fabric (26.3)",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build own Fabric adapter (compilation is NOT game acceptance)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify independent JAR contents",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161222757028,
+        "name": "fabric (26.2)",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build own Fabric adapter (compilation is NOT game acceptance)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify independent JAR contents",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161222758025,
+        "name": "core",
+        "conclusion": "skipped",
+        "steps": []
+      },
+      {
+        "id": 161223147916,
+        "name": "launcher-world (26.2)",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run dtolnay/rust-toolchain@stable",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run Swatinem/rust-cache@v2",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native launcher and disposable software-rendered display prerequisites",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/download-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build separate test companion, never a replacement production client",
+            "conclusion": "success"
+          },
+          {
+            "name": "Prepare unpublished descriptor from the exact default client artifact",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build real native DEBUG launcher with distribution probe (not a release)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Actual native restart with updated descriptor and world test, no external network interface",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run Swatinem/rust-cache@v2",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161223147957,
+        "name": "runtime-smoke (26.2)",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Disposable virtual display (NOT physical hardware acceptance)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Real Minecraft startup and native screen/search roundtrip (no world)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Disposable integrated singleplayer inventory roundtrip (NOT external-server acceptance)",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161223147979,
+        "name": "launcher-world (26.3)",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run dtolnay/rust-toolchain@stable",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run Swatinem/rust-cache@v2",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native launcher and disposable software-rendered display prerequisites",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/download-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build separate test companion, never a replacement production client",
+            "conclusion": "success"
+          },
+          {
+            "name": "Prepare unpublished descriptor from the exact default client artifact",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build real native DEBUG launcher with distribution probe (not a release)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update",
+            "conclusion": "success"
+          },
+          {
+            "name": "Actual native restart with updated descriptor and world test, no external network interface",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run Swatinem/rust-cache@v2",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161223148014,
+        "name": "runtime-smoke (26.3)",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Disposable virtual display (NOT physical hardware acceptance)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Real Minecraft startup and native screen/search roundtrip (no world)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Disposable integrated singleplayer inventory roundtrip (NOT external-server acceptance)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161223149781,
+        "name": "distribution-smoke",
+        "conclusion": "skipped",
+        "steps": []
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52138796397"
+  },
+  "validated_runtime_run": {
+    "conclusion": "success",
+    "headSha": "18bc32bee4a28d8b5ffb66cb6b39deff27cba8eb",
+    "jobs": [
+      {
+        "id": 161225187976,
+        "name": "impact",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Select affected client paths (manual runs keep full coverage)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Test CI selection and workflow graph only",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161225244255,
+        "name": "source-checks",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Reset provenance and independent source contracts (not game tests)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161225304420,
+        "name": "fabric (26.2)",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build own Fabric adapter (compilation is NOT game acceptance)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify independent JAR contents",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161225304436,
+        "name": "fabric (26.3)",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build own Fabric adapter (compilation is NOT game acceptance)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify independent JAR contents",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161225306539,
+        "name": "core",
+        "conclusion": "skipped",
+        "steps": []
+      },
+      {
+        "id": 161225682982,
+        "name": "launcher-world (26.3)",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run dtolnay/rust-toolchain@stable",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run Swatinem/rust-cache@v2",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native launcher and disposable software-rendered display prerequisites",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/download-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build separate test companion, never a replacement production client",
+            "conclusion": "success"
+          },
+          {
+            "name": "Prepare unpublished descriptor from the exact default client artifact",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build real native DEBUG launcher with distribution probe (not a release)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update",
+            "conclusion": "success"
+          },
+          {
+            "name": "Actual native restart with updated descriptor and world test, no external network interface",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run Swatinem/rust-cache@v2",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161225683017,
+        "name": "runtime-smoke (26.2)",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Disposable virtual display (NOT physical hardware acceptance)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Real Minecraft startup and native screen/search roundtrip (no world)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Disposable integrated singleplayer inventory roundtrip (NOT external-server acceptance)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161225683095,
+        "name": "launcher-world (26.2)",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run dtolnay/rust-toolchain@stable",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run Swatinem/rust-cache@v2",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native launcher and disposable software-rendered display prerequisites",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/download-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build separate test companion, never a replacement production client",
+            "conclusion": "success"
+          },
+          {
+            "name": "Prepare unpublished descriptor from the exact default client artifact",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build real native DEBUG launcher with distribution probe (not a release)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update",
+            "conclusion": "success"
+          },
+          {
+            "name": "Actual native restart with updated descriptor and world test, no external network interface",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run Swatinem/rust-cache@v2",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161225683112,
+        "name": "runtime-smoke (26.3)",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Disposable virtual display (NOT physical hardware acceptance)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Real Minecraft startup and native screen/search roundtrip (no world)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Disposable integrated singleplayer inventory roundtrip (NOT external-server acceptance)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run gradle/actions/setup-gradle@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-java@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161225685058,
+        "name": "distribution-smoke",
+        "conclusion": "skipped",
+        "steps": []
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52139599440"
+  },
+  "evidence_notes": [
+    "06170e232c887bc7a571f9fde6e3d15acb40633a: core CombinedContracts204031/ProfileContracts2265/ViewContracts284716/Milestone274248, both production builds and both distribution-smoke jobs PASS; all four runtime/native world jobs FAIL from unsupported colored-shulker fixture constant, not accepted world evidence.",
+    "117c0c60cd7ef08f85c65d6bdfb6fb0f526e89f5: replaced fixture constant;26.2 exposed nested computeOnClient in final fixture-only click counter.26.3 runtime/native passed. Core/distribution skipped, not new passes.",
+    "18bc32bee4a28d8b5ffb66cb6b39deff27cba8eb: replaced nested fixture counter call with direct client-thread read; impact/source/both builds/both runtimes/both native launcher-world jobs PASS; core and distribution skipped by affected-path policy, not revalidated.",
+    "Both final runtime annotations explicitly record UNKNOWN_NOVA_ITEM_MODULES_SCREEN_PASS,129 screens each30frames, UNKNOWN_NOVA_ITEM_MODULES_WORLD_PASS and1705 world assertions. Both native jobs complete install/start-world plus updated-descriptor restart-world steps.",
+    "Java production feature logic and core rules/profile code unchanged after06170e2; subsequent changes only smoke fixture, diagnostic registry markers and source regression assertions.",
+    "No physical input, hardware GPU, external-server, account, signing, publication or full-project acceptance."
+  ]
+}

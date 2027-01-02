@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "implementation_commit": "519eea02cc9666bbb1877def0f8b2b65346ce217",
+  "origin": "Three original Nova extensions of existing RAM-only WaypointBook/WaypointScreen/WaypointEntryScreen/WaypointTransferScreen. No new donor source/assets/framework, module ID, profile key/header, renderer/mixin, file backend, packet action, chunk request, teleport or server acknowledgement.",
+  "features": [
+    "Immutable filtered creation/name/nearest display order; nearest only within own dimension, foreign last, name/ID ties and origin captured per list rebuild rather than continuous row churn",
+    "Owner/revision-bound immutable edit preview in existing five-field coordinate UI; explicit one-shot apply preserves point ID/list slot/selection/count, works at full64 capacity",
+    "Captured paginated current-dimension removal review through existing transfer UI, separate destructive confirmation, hidden parent-filter rows included, foreign IDs/selection preserved unless selected ID removed"
+  ],
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_setting_keys": [],
+  "explicit_known_additive_profile_fields": 31,
+  "profile_header": "unchanged; existing strict load/import/compare and explicit known-field upgrade behavior unchanged",
+  "limits": {
+    "ram_points": 64,
+    "coordinates": [
+      -30000000,
+      30000000
+    ],
+    "name_length": [
+      1,
+      32
+    ],
+    "dimension_identifier_max_chars": 128,
+    "sort": "CREATED default; NAME uses CASE_INSENSITIVE_ORDER then stable ID; NEAREST uses direct squared XYZ distance to center XZ/foot Y only in origin dimension, foreign positive infinity then name/ID; no dimension scaling",
+    "sort_refresh": "explicit list actions/book revision/dimension changes, not each player movement; invalid/missing local origin falls back to name order; no model revision or selection mutation",
+    "edit": "all fields validated before capture; exact-name duplicate protection within replacement dimension excludes own ID; same ID/order/selection; successful no-op consumes plan via revision too; no new ID allocated",
+    "removal": "all captured current-dimension IDs regardless parent query/page/filter; no implicit inclusion of later points, no Undo, no automatic backup; nonempty immutable plan only",
+    "guards": "client-thread book ownership and exact owner/revision, immutable before/after/removal records; world/PLAY context/focus at UI confirm, field edit/resize/Back/removed cancellation; editor reopening and changed-and-restored revision rejected",
+    "lifecycle": "RAM PLAY-session book retains points across normal dimensions; new edit/transfer contexts bound to actual ClientLevel; disconnect still clears coordinates and selection",
+    "scope": "no persistent ordering, route automation, teleport, world registry lookup or extra module/HUD framework"
+  },
+  "verification": {
+    "local_source_tests": 111,
+    "local_ci_policy_tests": 42,
+    "diff_check": "PASS",
+    "local_java_runtime": "Java25/Minecraft absent locally; executable Java and runtime/build evidence from CI",
+    "local_adjustment": "Existing source token assertion updated from direct book.filter to book.view, which uses the same filter before immutable sorting; initial111-source run reported that obsolete token, corrected111PASS. No product or runtime guard relaxed.",
+    "run": {
+      "run": 50832189268,
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50832189268",
+      "status": "SUCCESS",
+      "selected_jobs_passed": 9,
+      "impact": 156882011149,
+      "source": 156882110271,
+      "core": {
+        "job": 156882237837,
+        "status": "SUCCESS",
+        "ViewContracts": 45583,
+        "note": "Only the affected executable ViewContracts suite selected; all Java test sources compiled, other nine suites not rerun."
+      },
+      "build_26_2": 156882739788,
+      "build_26_3": 156882739818,
+      "runtime_26_2": {
+        "job": 156883559994,
+        "native_screens": 44,
+        "frames_each": 30,
+        "world_assertions_observed": 902
+      },
+      "runtime_26_3": {
+        "job": 156883559867,
+        "native_screens": 44,
+        "frames_each": 30,
+        "world_assertions_observed": 902
+      },
+      "markers_confirmed_both_targets": [
+        "UNKNOWN_NOVA_WAYPOINT_MANAGEMENT_SCREEN_PASS",
+        "UNKNOWN_NOVA_WAYPOINT_MANAGEMENT_WORLD_PASS"
+      ],
+      "launcher_26_2": {
+        "job": 156883559706,
+        "production_client_world": "SUCCESS",
+        "isolated_offline_restart_world": "SUCCESS"
+      },
+      "launcher_26_3": {
+        "job": 156883559702,
+        "production_client_world": "SUCCESS",
+        "isolated_offline_restart_world": "SUCCESS"
+      },
+      "distribution": {
+        "job": 156883563763,
+        "status": "SKIPPED unaffected; not a new pass"
+      },
+      "fixture_followups": []
+    },
+    "fixture_scope": "Normal native UI callbacks and gametest camera/tick framework, not forced module ticks. Runtime sorting visits all viewport pages; actual book/profile/clipboard/player snapshots, stable edit ID/count/order/selected route, ABA field/revision and cleanup resize invalidation, hidden-row dimension deletion with foreign/selected retention/removal. Fixture-only point metadata is restored with same IDs. Actual Nether/ClientLevel transition rejects old management context/editor while PLAY points persist."
+  },
+  "not_proven": [
+    "Physical keyboard/mouse/focus or GPU/pixel/hardware acceptance; Linux software-rendered/native debug launcher tests only",
+    "Windows/macOS, accounts, signing, distribution or release acceptance",
+    "Persistent waypoints, automatic exports/backups/Undo, teleport or path finding",
+    "Cross-dimension distance, continuous live nearest ordering or complete intended donor-client combination",
+    "Full intended client and launcher combination remains unfinished"
+  ]
+}

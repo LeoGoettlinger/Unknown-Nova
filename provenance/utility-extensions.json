@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "implementation_commit": "e729e47b4777bbe145d38530a600d175064be4de",
+  "origin": "Six original behavioral enhancements to the existing six Nova utility HUD modules. Registry remains25; no new donor imports/mixins/dependencies/gameplay actions or network probes. All six implemented before combined testing.",
+  "canonical_module_count": 25,
+  "operations": [
+    "Optional9-hotbar/27-main breakdown from existing36-slot observations",
+    "Optional local sprint/crouch/onGround state separate from mapping holds",
+    "Unpaused-menu and focus-only monotonic session eligibility settings",
+    "Optional zero-based nominal24000-tick cycle/day phase, fixed-dimension refusal",
+    "Optional bounded60 client-tick FPS report min/mean/max, revision/ABA reset",
+    "Own received latency threshold0..5000ms with0disabled, inclusive comparison; unknown/negative never alert"
+  ],
+  "profile": {
+    "previous_known_additive_fields": 52,
+    "explicit_known_additive_profile_fields": 59,
+    "new_fields": [
+      "setting.inventory-summary.slot-breakdown",
+      "setting.keystrokes.movement-state",
+      "setting.session-timer.count-menus",
+      "setting.session-timer.only-focused",
+      "setting.world-clock.cycle-details",
+      "setting.fps-hud.statistics",
+      "setting.connection-hud.warning-ms"
+    ],
+    "defaults": {
+      "inventory-summary.slot-breakdown": false,
+      "keystrokes.movement-state": false,
+      "session-timer.count-menus": true,
+      "session-timer.only-focused": false,
+      "world-clock.cycle-details": false,
+      "fps-hud.statistics": false,
+      "connection-hud.warning-ms": 0
+    },
+    "compatibility": "Exact strict load/import unchanged. Explicit preview/review/new-copy upgrade only, with typed built-in defaults rather than current live values. Earlier25-module snapshots need seven additions; earlier19-module snapshots need25 additions. No activation/source overwrite/automatic migration. All127 nonempty seven-setting omission subsets tested; unknown/older missing favorite rejection retained."
+  },
+  "bounds": {
+    "inventory": "Exactly36 own game-slot reads; hotbar0..8 and main9..35 reuse copied observations. No armor/offhand/container/nested stacks or writes.",
+    "movement": "Actual local-player sprint/crouch/onGround state, separate from GUI/focus/pause-gated Vanilla mappings; no physical input/other-player tracking.",
+    "timer": "Paused clients never count; unpaused menus count by default and focus not required by default. Both sampled interval endpoints eligible, monotonic local enable period; reset at disable/no-world/world boundary.",
+    "clock": "Zero-based nominal cycle via floorDiv24000, tick via floorMod. Nominal day0..11999/dusk12000..12999/night13000..22999/dawn23000..23999. Fixed-dimension runtime branch refuses phase, not sunlight/weather/sleep prediction.",
+    "fps": "Last60 client-tick reports, not frames/seconds/frame durations. Valid>=0 min/mean/max with long sum; negatives age old reports but excluded from stats; all unknown explicit. Option revision including ABA clears ring; disable/world boundary clears; owner-thread-only.",
+    "latency": "0..5000ms threshold,0off, inclusive >= threshold; own received PlayerInfo only; missing/negative unknown and0valid/nonwarning. No active packet/probe/identity/roster export."
+  },
+  "correction": "Previous utility-module disconnect assertions were accidentally located in an early waypoint test. This commit relocates them after actual integrated-world closure and populates split/FPS caches before disconnect. Prior evidence is historical, not retroactively proof of these assertions at the real disconnect boundary.",
+  "verification": {
+    "local_source_tests": 157,
+    "local_ci_policy_tests": 47,
+    "local_launcher_release_source_tests": 6,
+    "diff_check": "PASS",
+    "local_java_runtime": "Java25/Minecraft not installed locally; executable Java/game evidence from CI.",
+    "run": 51583535652,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51583535652",
+    "status": "SUCCESS; all9 selected jobs successful; distribution-smoke skipped by impact selection",
+    "jobs": [
+      {
+        "job": 159431220532,
+        "name": "impact",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159431304866,
+        "name": "source-checks",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159431396095,
+        "name": "core",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159431836596,
+        "name": "fabric (26.3)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159431836638,
+        "name": "fabric (26.2)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159432377400,
+        "name": "runtime-smoke (26.2)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159432377405,
+        "name": "runtime-smoke (26.3)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159432377436,
+        "name": "launcher-world (26.3)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159432377475,
+        "name": "launcher-world (26.2)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159432380940,
+        "name": "distribution-smoke",
+        "status": "SKIPPED"
+      }
+    ],
+    "core": {
+      "CombinedContracts": 56908,
+      "ProfileContracts": 1555,
+      "other_eight_suites": "Not rerun by change selection; not claimed as new passes."
+    },
+    "runtime": {
+      "26.2": {
+        "job": 159432377400,
+        "native_screens": 57,
+        "software_frames_per_screen": 30,
+        "world_assertions": 1195,
+        "markers_read_from_check_annotations": [
+          "UNKNOWN_NOVA_WORLD_SMOKE_PASS: 1195 assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation plus actual Nether/return transitions, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance",
+          "UNKNOWN_NOVA_UTILITY_EXTENSIONS_WORLD_PASS: six enhancements over actual own36 slots/player states/nonpausing menu/received clock/FPS/own latency, seven compatible settings,60-report bound and ABA reset, option-off cleanup; focus uses current window state, threshold truth table and negative/extreme clocks in core, no fabricated ping/physical-input/frametime proof",
+          "UNKNOWN_NOVA_UTILITY_EXTENSIONS_SCREEN_PASS: six actual module enhancements through seven default-preserving native settings,320x240 reveal/pagination, all six booleans toggle/restore, bounded warning edit/invalid rejection; no activation/data sampling or synthetic gameplay claims",
+          "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual twenty-five-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, fifty-seven themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance"
+        ]
+      },
+      "26.3": {
+        "job": 159432377405,
+        "native_screens": 57,
+        "software_frames_per_screen": 30,
+        "world_assertions": 1195,
+        "markers_read_from_check_annotations": [
+          "UNKNOWN_NOVA_WORLD_SMOKE_PASS: 1195 assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation plus actual Nether/return transitions, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance",
+          "UNKNOWN_NOVA_UTILITY_EXTENSIONS_WORLD_PASS: six enhancements over actual own36 slots/player states/nonpausing menu/received clock/FPS/own latency, seven compatible settings,60-report bound and ABA reset, option-off cleanup; focus uses current window state, threshold truth table and negative/extreme clocks in core, no fabricated ping/physical-input/frametime proof",
+          "UNKNOWN_NOVA_UTILITY_EXTENSIONS_SCREEN_PASS: six actual module enhancements through seven default-preserving native settings,320x240 reveal/pagination, all six booleans toggle/restore, bounded warning edit/invalid rejection; no activation/data sampling or synthetic gameplay claims",
+          "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual twenty-five-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, fifty-seven themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance"
+        ]
+      }
+    },
+    "launcher_world": {
+      "launcher-world (26.3)": {
+        "job": 159432377436,
+        "steps": {
+          "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update": "SUCCESS",
+          "Actual native restart with updated descriptor and world test, no external network interface": "SUCCESS"
+        }
+      },
+      "launcher-world (26.2)": {
+        "job": 159432377475,
+        "steps": {
+          "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update": "SUCCESS",
+          "Actual native restart with updated descriptor and world test, no external network interface": "SUCCESS"
+        }
+      }
+    },
+    "inspection": "Exact run head/status/jobs and named launcher production/offline steps read using gh. Both new enhancement native/world marker lines and overall totals read in full from both runtime check annotations. Existing26.3 six-module marker line truncates after normalized clipped HUD; no full log or screenshot visual inspection claimed."
+  },
+  "limitations": [
+    "Disposable Linux software-rendered tests and synthetic UI/key inputs, not physical keyboard/mouse/focus/GPU or cross-OS approval.",
+    "Focus setting runtime check uses current actual window state; all32 eligibility combinations tested in pure core, not physical focus transitions.",
+    "Latency warning compared with actual received own value; no manufactured high-ping world fixture. Inclusive/unknown/threshold boundaries tested in core.",
+    "Nominal phase boundaries/negative/extreme clocks tested in core; fixed-dimension optional phase refusal branch not executed as new world proof.",
+    "All57 screens are native smoke extraction cases, not pixel-level layout acceptance; six new cards remain outside older six-card drag editor and may need manual numeric placement.",
+    "Separate real distribution installer/offline probe skipped for this change; historical51579173677 probe result is not a new pass.",
+    "No full-project/account/signing/release/external-server/Donut-Meteor-LiquidBounce parity acceptance."
+  ]
+}

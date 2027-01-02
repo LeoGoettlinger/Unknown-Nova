@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "mod_source_commit": "780ced3126dccb18b3a1939688e8246373e70886",
+  "development_mod_version": "0.9.2-nova-dev.1+mc26.2",
+  "26.2": {
+    "run": 52948566379,
+    "conclusion": "success",
+    "build_and_cpu_job": 163932398913,
+    "donor_cpu_tests_passed": 38,
+    "donor_cpu_tests_skipped": 0,
+    "cpu_count_evidence": "GitHub check-run annotations: NOVA_DONUT_CPU_TESTS_PASS=38; skipped=0; not game acceptance",
+    "game_runtime_accepted": false
+  },
+  "launcher": {
+    "source_commit": "ca3c06facb31413bd96563ee60bb512559c4e9d0",
+    "run": 52947693046,
+    "conclusion": "success",
+    "jobs": {
+      "ui": 163929356886,
+      "linux": 163929566177,
+      "windows": 163929566079,
+      "macos": 163929566040
+    },
+    "unchanged_since_source": true,
+    "packages_signatures_game_accepted": false
+  },
+  "26.3": {
+    "last_completed_run": 52948566503,
+    "source_commit": "780ced3126dccb18b3a1939688e8246373e70886",
+    "job": 163932208231,
+    "conclusion": "failure",
+    "compiler_error_count": 152,
+    "new_donor_gap": "SoundCapture.java: LevelEvent.PARTICLES_AND_SOUND_WAX_ON unavailable",
+    "runtime_accepted": false
+  },
+  "26.4.1": "deferred; no fresh result claimed",
+  "local_checks": {
+    "migration_source_tests": 50,
+    "ci_policy_tests": 17,
+    "launcher_ui_tests": 89,
+    "launcher_ui_production_build": "pass",
+    "npm_audit_findings": 0,
+    "pure_progress_ecj_compile": "pass (Java 25)"
+  },
+  "release_published": false,
+  "all_donor_settings_parity_accepted": false,
+  "limits": [
+    "Not game/visual/mixin acceptance",
+    "Not real-account restart/refresh acceptance",
+    "Not signed installer or Smart App Control acceptance",
+    "Historical published beta left untouched"
+  ]
+}

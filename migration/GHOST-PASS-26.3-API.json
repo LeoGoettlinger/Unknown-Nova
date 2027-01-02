@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "source": "7e863e8e5921d9d234bb720688edb83ca4a33c1f",
+  "run": 52995066730,
+  "job": 164087038995,
+  "conclusion": "failure",
+  "compiler_error_count": 41,
+  "selected_bytecode_characters": 42740,
+  "selected_bytecode_sha256": "e897dc619ac790b2c549c765a48aa1e0dd56bdbdf48d9562b8d5b9e672dabab0",
+  "observations": {
+    "hand_lifetime": "GameRenderer prepares frame before creating pass; binds default uniforms; closes pass then PreparedFrame. No output override globals.",
+    "emissive_factory": "entityTranslucentEmissive(Identifier) calls BiFunction with Boolean.TRUE. Existing Nova explicitly passes false; not blindly substituted.",
+    "solidity": "BlockStateBase.isSolid returns legacySolid. Not proof of equivalence to removed blocksMotion.",
+    "shading": "MaterialInfo.of forwards nullable Direction into constructor; FaceBakery forwards Direction from its caller. Mapping disabled shade requires caller semantics, not simple null guess."
+  },
+  "implementation": {
+    "scope": "26.3 GhostBlocks explicit pass only;26.2 unchanged;26.4.1 deferred",
+    "preserved": "Existing live atlas, all custom block/chest geometry, depth-test target, no color/depth clear, fog/projection restoration in finally",
+    "lifetime": "Prepare before opening pass; bind default uniforms; draw; close pass; submit encoder before closing frame.",
+    "remaining": "shade and false-valued emissive factory still intentionally unresolved"
+  },
+  "acceptance": {
+    "source_contracts": 100,
+    "gpu": false,
+    "runtime": false,
+    "full_compile_after_this_change": "pending"
+  },
+  "followup": {
+    "source": "bb0e67d1bc93c14d68c85baecea09f6ab08afb89",
+    "run": 52995841124,
+    "job": 164089585538,
+    "conclusion": "failure",
+    "compiler_error_count": 40,
+    "previous_count": 41,
+    "scope": "Old ghost renderAllFeatures(submissions) error removed; shade and emissive(false) still blocked, not successful isolated compile/runtime.",
+    "26.2_run": 52995841070,
+    "26.2_conclusion": "success"
+  }
+}

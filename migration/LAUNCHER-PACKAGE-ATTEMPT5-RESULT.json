@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "version": "0.3.0-beta.1",
+  "source": "e933e375fdf770414daa2e19f006819d682e98f9",
+  "run": 52998472847,
+  "conclusion": "success",
+  "jobs": {
+    "ui": 164098405138,
+    "linux": 164098608340,
+    "windows": 164098608400,
+    "macos": 164098608296
+  },
+  "artifacts": [
+    {
+      "id": 18344870087,
+      "name": "launcher-current-linux-x86_64-UNSIGNED-NOT-A-RELEASE",
+      "size_in_bytes": 105916846,
+      "github_digest": "sha256:26772a8533d06956f75aba7e6ccd40ff4344731da30487188e6d32bda4fce60a",
+      "expired_at_observation": false
+    },
+    {
+      "id": 18344468010,
+      "name": "launcher-current-macos-aarch64-UNSIGNED-NOT-A-RELEASE",
+      "size_in_bytes": 8701082,
+      "github_digest": "sha256:045cc9561c007a873f076691bbeb8cf8af975c6cbd874cc8772c12b9471e947f",
+      "expired_at_observation": false
+    },
+    {
+      "id": 18343219755,
+      "name": "launcher-current-windows-x86_64-UNSIGNED-NOT-A-RELEASE",
+      "size_in_bytes": 8546927,
+      "github_digest": "sha256:819451958f77e5fa7608ba5708fc0c97ff4fe5b0dabbdbd56dcb4d40b9adab1e",
+      "expired_at_observation": false
+    }
+  ],
+  "integrity_scope": "GitHub API artifact envelope metadata only; not locally downloaded/rehashed, installed or executed. Package binary identity/architecture checks ran in hosted jobs.",
+  "accepted": {
+    "frontend_and_native_regressions_inside_package_jobs": true,
+    "production_unsigned_packaging": true,
+    "strict_tracked_input_checks": true,
+    "actual_installer_execution": false,
+    "managed_current_spectre_distribution": false,
+    "real_account_proxy_restart": false,
+    "trusted_signatures": false,
+    "smart_app_control": false,
+    "public_release": false
+  },
+  "preserved": "No prior public assets/tags overwritten. OS-vault persistence and no-plaintext-fallback unchanged. No security-control bypass."
+}

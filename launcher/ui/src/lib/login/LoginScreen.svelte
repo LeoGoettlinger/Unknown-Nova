@@ -15,7 +15,7 @@
         <Logo />
         <ButtonClose />
     </TitleBar>
-    
+
     <div class="main-section-wrapper">
         <Facts />
 

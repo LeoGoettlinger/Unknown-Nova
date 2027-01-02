@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "source_commit": "c2435e4d922b30009b0db845e681d3950412572e",
+  "scope": "Existing block-esp gets opt-in explicit-seed original vanilla Overworld ore prediction; received-block scanner stays default. No duplicate module.",
+  "26.2": {
+    "run": 52978253601,
+    "job": 164030953748,
+    "conclusion": "success",
+    "full_build_atlas_security_storage_cpu_checks": "pass",
+    "donor_integration_junit_passed": 115,
+    "donor_integration_junit_skipped": 0,
+    "added_tests": {
+      "queue_concurrency_revision_cache_recycling_shutdown": 13,
+      "seed_scheduler_world_edges": 7,
+      "scratch_ownership_no_follow_cleanup": 4,
+      "exact_ore_variants_immutable_marker": 2
+    },
+    "evidence": "Check-run annotation NOVA_DONUT_CPU_TESTS_PASS=115; skipped=0; not game acceptance",
+    "synthetic_security_counts": {
+      "security": 55,
+      "protected_credentials": 26,
+      "persistence": 37,
+      "metadata": 31
+    },
+    "live_generation_game_mixin_restart_visual_accepted": false
+  },
+  "26.3": {
+    "run": 52978253589,
+    "job": 164030907179,
+    "conclusion": "failure",
+    "compiler_error_count": 113,
+    "previous_measured_errors": 113,
+    "new_prediction_and_block_esp_files_in_error_inventory": false,
+    "caveat": "No new prediction files in available compiler error-file/detail inventory does not establish isolated compilation, mixin application or runtime. Whole port is unaccepted."
+  },
+  "local_checks": {
+    "migration_source_provenance_gui_tests": 65,
+    "ci_policy_tests": 17,
+    "pure_prediction_helpers_ecj_java25_compile": "pass (not JUnit/generation/game acceptance)",
+    "git_diff_check": "pass"
+  },
+  "known_first_attempts": [
+    {
+      "source": "00880ff279702aa3837d50072269d3f5c8e6bc98",
+      "run": 52977283112,
+      "job": 164027736645,
+      "conclusion": "failure",
+      "cause": "Erroneous AutoCloseable assumption for PackRepository; Java compilation stopped; no JUnit execution."
+    },
+    {
+      "source": "ed6fc8fcdee85b2d0add923fb0cd7ed472fbecce",
+      "run": 52977730211,
+      "job": 164029216673,
+      "conclusion": "failure",
+      "cause": "Attempted method reference also invalid: PackRepository has no close(). Removed; opened packs are owned by resource manager. No JUnit execution."
+    }
+  ],
+  "preserved": {
+    "default_source": "Received blocks",
+    "old_block_scanner_color_style_tracers": "retained",
+    "spectre_gui_layout": "unchanged",
+    "selected_logo": "unchanged",
+    "published_26_2_beta": "untouched",
+    "launcher": "unchanged; not revalidated in this batch"
+  },
+  "implementation_limits": {
+    "worker_threads": 1,
+    "pending_chunks": 1,
+    "cached_chunks": 512,
+    "cached_markers": 250000,
+    "published_markers": 8192,
+    "render_boxes_default_max": [
+      2048,
+      8192
+    ],
+    "render_tracers_default_max": [
+      128,
+      512
+    ],
+    "generator_recycle_chunks": 128,
+    "radius_chunks_min_max": [
+      1,
+      8
+    ],
+    "prediction": "Original exact deepslate emerald/coal positions from explicit decimal seed; not server block verification/custom world parity/seed recovery",
+    "seed_storage": "private module-share setting; normal local Spectre config, not OS-vault credentials",
+    "scratch": "unique generation-* under Nova .cache/ore-prediction; owned no-follow deletion; abrupt process exit can leave scratch",
+    "cpu_tests": "Synthetic queue/files/settings/block registry only; never start generator/server/client"
+  },
+  "remaining": [
+    "Actual generation accuracy and tag isolation on exact targets",
+    "Live lifecycle/world-switch/disconnect/shutdown and resource behavior",
+    "Config restart and GPU/HUD/mixin inspection",
+    "Full26.3 port:113compiler errors",
+    "All remaining Donut behavior/settings parity",
+    "Launcher real-account/proxy/game/package/signature acceptance"
+  ],
+  "all_module_parity_accepted": false,
+  "six_feature_batch_accepted": false,
+  "release_published": false,
+  "publish_ready": false
+}

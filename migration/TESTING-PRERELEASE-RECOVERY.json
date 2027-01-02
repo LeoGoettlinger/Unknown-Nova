@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "authorized": true,
+  "scope": "finish-exact-unpublished-testing-draft-without-replacing-assets",
+  "reason": "The original prepare/regressions succeeded and all launcher assets uploaded, but draft lookup by tag returned404 before remote verification. GitHub drafts can have untagged URLs and no git tag. Resume only this exact draft and immutable staged artifact, verifying all bytes before any publication. No published release may be adopted or changed.",
+  "policy_source": "7cc14d8143b63666370767de4804cec617c22e17",
+  "staged_run": 53176724755,
+  "artifact_id": 18416857084,
+  "artifact_name": "source-bound-testing-publication-7cc14d8143b63666370767de4804cec617c22e17",
+  "artifact_digest": "sha256:5a9587f538ac2668ee83d4de3d6e902ed585b3d6e2a07a489ffd1d754634ae69",
+  "existing_drafts": {
+    "launcher-v0.3.0-beta.1": 506745459
+  },
+  "expected_tags": [
+    "launcher-v0.3.0-beta.1",
+    "client-v0.9.3-nova-dist-candidate.23.mc26.2",
+    "client-v0.9.3-nova-dist-candidate.23.mc26.3"
+  ],
+  "prerelease": true,
+  "latest": false,
+  "stable_accepted": false,
+  "allow_asset_replacement": false,
+  "allow_published_release": false,
+  "recovery_attempt": 3,
+  "empty_drafts": {
+    "client-v0.9.3-nova-dist-candidate.23.mc26.2": 506752293,
+    "client-v0.9.3-nova-dist-candidate.23.mc26.3": 506752302
+  },
+  "workflow_may_publish": false,
+  "publication_via": "explicit-session-github-connection-after-hosted-byte-approval",
+  "previous_attempts": [
+    {
+      "run": 53177609512,
+      "result": "Fresh regressions PASS; original source/artifact/request and all local stages accepted; adopted launcher draft downloaded/rehash-verified. Creation of the first missing mod draft failed; no mod draft, tag or public release was created.",
+      "follow_up": "Capture bounded gh release stderr in failure annotations rather than only generic CalledProcessError."
+    },
+    {
+      "run": 53177872736,
+      "result": "Fresh regressions, pinned source/request/stage validation and full launcher draft byte download/rehash PASS. Actions token receives403 Resource not accessible by integration for creation of mod drafts. Nothing published.",
+      "resolution": "Existing session GitHub connection successfully created exact empty drafts506752293 and506752302 without assets. CI may upload once only into those exact empty drafts, rehash every asset on all3drafts and emit approval. It may NOT publish. Session connection publishes only after approval; separate read-only CI rehashes all public assets."
+    }
+  ]
+}

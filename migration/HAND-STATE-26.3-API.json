@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "target": "26.3",
+  "source": "54e43d764ecc5e08eaf92d81bc313d42932507c9",
+  "run": 52983276111,
+  "job": 164047418674,
+  "declaration_steps": "both success",
+  "report_bytes": 43287,
+  "report_sha256": "1a9e93073acc88177b05f01479ec14b5f297229a21352ff44c788023aae00a16",
+  "main_compile": "FAIL",
+  "compiler_errors": 74,
+  "accepted": false,
+  "runtime_mixin_accepted": false,
+  "api_evidence": {
+    "DirectStateAccess": "com.mojang.renderpearl.backend.opengl.DirectStateAccess is public; GlDevice is package-private, field USE_GL_ARB_direct_state_access remains protected static boolean",
+    "hands": "private submitArmWithItem(PlayerRenderState, FirstPersonHandsAndItemsRenderState, float, float, InteractionHand, float, ItemStack, float, PoseStack, SubmitNodeCollector, int); private swingArm(float, PoseStack, int, HumanoidArm)",
+    "character": "ArmedEntityRenderState currentSwing:LivingEntity.SwingDescription and swingAnimation:float; SwingDescription.hand()/animation()/durationTicks(); SwingAnimation.type() confirmed in prior interaction report",
+    "invulnerability": "Entity.invulnerableTime private; public int getInvulnerableTime()",
+    "worldgen": "ConfiguredFeature/ConfiguredWorldCarver/CarvingContext not found by exact simple-name scan; RandomState.create(HolderGetter<NormalNoise>, long, NoiseGeneratorSettings), ChunkStatus.TERRAIN; legacy generator needs semantic redesign, not exclusions",
+    "feature_rendering": "FeatureRenderDispatcher.prepareFrame(SubmitNodeStorage); static renderAllFeatures(RenderPass, PreparedFrame); explicit pass required"
+  },
+  "changes_pending_fresh_build": [
+    "five exact-target/path scoped GL, hands, swing, character and crystal-damage adapters",
+    "skin-hand mixin, offscreen render passes, worldgen and shading remain blocked"
+  ],
+  "notes": [
+    "Declarations and source contracts are not runtime or mixin application acceptance.",
+    "PlayerRenderState.avatarRenderState is corroborated by updated LiquidBounce usage; next declaration scan includes PlayerRenderState.",
+    "26.2 production Java/resources and optional26.4.1 adapters unchanged.",
+    "No new public launcher release."
+  ]
+}

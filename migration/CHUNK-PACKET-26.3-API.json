@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "target": "26.3",
+  "source_commit": "0d3872ac7df29ca69eaae0ed0327e6d87894e246",
+  "run": 52953876898,
+  "job": 163949887234,
+  "inspection": "describeGameplayPortApi / javap -public -constants on exact-target compile classpath",
+  "typed_accessor_migrations": [
+    {
+      "type": "ClientboundLevelChunkWithLightPacket",
+      "old": "getX",
+      "new": "x",
+      "return": "int"
+    },
+    {
+      "type": "ClientboundLevelChunkWithLightPacket",
+      "old": "getZ",
+      "new": "z",
+      "return": "int"
+    },
+    {
+      "type": "ClientboundLevelChunkWithLightPacket",
+      "old": "getLightData",
+      "new": "lightData",
+      "return": "ClientboundLightUpdatePacketData"
+    },
+    {
+      "type": "ClientboundLightUpdatePacket",
+      "old": "getX",
+      "new": "x",
+      "return": "int"
+    },
+    {
+      "type": "ClientboundLightUpdatePacket",
+      "old": "getZ",
+      "new": "z",
+      "return": "int"
+    },
+    {
+      "type": "ClientboundLightUpdatePacket",
+      "old": "getLightData",
+      "new": "lightData",
+      "return": "ClientboundLightUpdatePacketData"
+    },
+    {
+      "type": "ClientboundLevelChunkWithLightPacket",
+      "old": "getChunkData",
+      "new": "chunkData",
+      "return": "ClientboundLevelChunkPacketData"
+    },
+    {
+      "type": "ClientboundLightUpdatePacketData",
+      "old": "getSkyYMask",
+      "new": "skyYMask",
+      "return": "BitSet"
+    },
+    {
+      "type": "ClientboundLightUpdatePacketData",
+      "old": "getBlockYMask",
+      "new": "blockYMask",
+      "return": "BitSet"
+    },
+    {
+      "type": "ClientboundLightUpdatePacketData",
+      "old": "getEmptySkyYMask",
+      "new": "emptySkyYMask",
+      "return": "BitSet"
+    },
+    {
+      "type": "ClientboundLightUpdatePacketData",
+      "old": "getEmptyBlockYMask",
+      "new": "emptyBlockYMask",
+      "return": "BitSet"
+    },
+    {
+      "type": "ClientboundLightUpdatePacketData",
+      "old": "getSkyUpdates",
+      "new": "skyUpdates",
+      "return": "List<byte[]>"
+    },
+    {
+      "type": "ClientboundLightUpdatePacketData",
+      "old": "getBlockUpdates",
+      "new": "blockUpdates",
+      "return": "List<byte[]>"
+    }
+  ],
+  "main_26_2": "Original getters delegated without copying/changing packet payloads. Only exact typed method declarations change in generated26.3; no new26.4.1 claim.",
+  "callsite_count": 38,
+  "consumer_files": [
+    "net/spectre/client/module/impl/misc/AmethystBypassModule.java",
+    "net/spectre/client/module/impl/misc/QuantumModule.java",
+    "net/spectre/client/module/impl/render/ChunkScannerModule.java",
+    "net/spectre/client/module/impl/render/PrimeChunkFinderModule.java",
+    "net/spectre/client/module/impl/render/SusChunkFinderModule.java",
+    "net/spectre/client/util/BlockEntityLeakTracker.java",
+    "net/spectre/client/util/netherite/NetheriteChunkTracker.java",
+    "net/spectre/client/util/playerbypass/LightDataClassifier.java",
+    "net/spectre/client/util/playerbypass/PlayerBypassLightTracker.java"
+  ],
+  "acceptance": "Exact API/source wiring; full26.2 build passes ef3a04f/run52958825066; full26.3 still fails113 errors run52958824940, no ChunkPackets/converted consumer files in error inventory. Not isolated or runtime acceptance.",
+  "block_entity_visitor": {
+    "class": "net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData",
+    "declaration": "public void forEachBlockEntityTag(int, int, net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData$BlockEntityTagOutput);",
+    "old": "getBlockEntitiesTagsConsumer(x,z).accept(output)",
+    "new": "forEachBlockEntityTag(x,z,output)",
+    "scope": "Visitor invocation becomes directly applied in26.3; same BlockEntityTagOutput callback receives position/type/tag. No payload filtering or copying."
+  }
+}

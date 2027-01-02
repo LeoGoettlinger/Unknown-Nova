@@ -1,0 +1,726 @@
+{
+  "schema": 1,
+  "implemented_canonical_ids": [
+    "progress-timers",
+    "sprint",
+    "auto-tool",
+    "auto-respawn",
+    "player-esp",
+    "fullbright",
+    "hud-privacy",
+    "auto-totem",
+    "auto-replenish",
+    "zoom",
+    "world-info",
+    "sound-detector",
+    "time-changer",
+    "staff-detector",
+    "amethyst-scanner",
+    "status-hud",
+    "tnt-timer",
+    "break-progress",
+    "camera-comfort",
+    "inventory-summary",
+    "keystrokes",
+    "session-timer",
+    "world-clock",
+    "fps-hud",
+    "connection-hud",
+    "item-counter",
+    "experience-hud",
+    "weather-hud",
+    "mount-hud",
+    "bow-charge",
+    "movement-odometer",
+    "target-hud",
+    "held-cooldowns",
+    "fall-monitor",
+    "glide-hud",
+    "inventory-delta",
+    "fishing-hud",
+    "food-info",
+    "enchantment-hud",
+    "container-summary",
+    "ammo-reserve",
+    "item-use-hud",
+    "chunk-position",
+    "armor-condition",
+    "air-supply",
+    "effect-timers",
+    "heading-hud",
+    "recovery-position",
+    "attack-cooldown",
+    "freecam",
+    "aim-assist",
+    "fly",
+    "anchor-macro",
+    "triggerbot"
+  ],
+  "partial_modules": [
+    "freecam (Donut default retained; selected six-area Meteor/LB continuation accepted603c11a/run52583007631: horizontal models, bounded session wheel speed/ABA, observed health and XZ/water/lava exits, optional hands and loaded-terrain/culling policies;10controls/8fields, dual-target2313/2310world/native install+isolated restart PASS. No retained sneak/rotation/static view/pathing/navigation/camera interaction/precise packet or requested-motion triggers; full donor parity false; provenance/freecam-expansion.json)",
+    "sprint (Legacy default; selected Strict/Rage/Legit/Omni policies, real condition gates/jump/local attack keep/stop hooks,12 controls/10 added fields. Selected5bfc308/run52523741273 dual-target gameplay/native+offline-restart PASS;2035 world assertions/target; Omnirotational/RotationManager/Ground+Air StopOn/Scaffold/GUIMove/vehicle/LB arbitrary Motion remain missing; provenance/sprint-expansion.json)",
+    "auto-tool (four selection models, enchantments/filters/timing/protection; opt-in36-slot Dynamic anchored inventory SWAP, source-guarded original-occupant return, start/click and movement/rotation/breaking constraints, bounded loaded-only near-bed gating. SilentHotbar, InfinityMiner and full inventory scheduler/global bed-layer tracking remain missing; provenance/auto-tool-inventory-expansion.json)",
+    "auto-respawn (focus-aware delayed one local attempt per observed player death, bounded16 RAM attempt history and default-off append-only death waypoint; normalized multiword/outcome/missing-position views, frozen details, reviewed filtered export, captured single-attempt removal and history-only clear preserving independent points/request count; no hardcore/commands/server-success inference)",
+    "progress-bar (three countdowns with bounded remaining correction, confirmed paused-target duration copy and16-entry RAM expiration history; manual milestones/counter, deferred percentage editor and shared six-card grid/magnetic placement, bounded50..200% scale/three accent palettes/panel-only opacity)",
+    "fullbright (fixed/ramped Gamma,420/1337 local Potion/NightVision with owned cleanup, Vanilla block/sky/entity Luminance; Meteor GPU-white backend and optional Sodium adapters remain missing)",
+    "name-hider / hotbar-privacy (seven-selectable vanilla/Nova HUD render gates only; no world names/hands/inventory/text redaction)",
+    "auto-totem (Legacy and complete pinned Donut sequences retained; selected six-area conservative-SWAP offhand union validated310e07c/run52565082486: Strict/inclusive health+absorption Smart, actual Elytra, own missing armor, four safe preferences, weapon apples, exact named/worn/empty original return with delay/stale/manual/source/target/GUI/ABA invalidation. 19controls/8fields, dual-target2137world/native install+offline restart PASS. No damage prediction/urgency/scheduler/direct-send/combat integration; full donor parity false)",
+    "auto-replenish (selected six-area SWAP union validated814ced4/run52535125674 dual-target2074world assertions/native install+offline restart: observed-empty offhand/Totem ownership, worn unstackable/enchant matching with exact other components, protected empty-target hotbar fallback, exclusions/ABA, reserve order/threshold0 and stable ticks/ms; no cursor merging/container scheduler/cleanup/chests; not full donor parity)",
+    "zoom (held camera FOV division plus optional0\u20131000ms factor entry transition; immediate release/context reset, no sensitivity/options changes)",
+    "sound-detector (local playback, bounded session routing with captured rule editor/priority and explicit ordered definition clipboard exchange, separate HUD/history/search/copy/directional HUD, definition-only exact-ID preview/full-prefix-shadow analysis and revision-confirmed one-rule removal; normalized multiword ID/block search, captured-origin sorting, frozen event details, separately reviewed filtered export, captured-entry removal and history-only clear preserving HUD/rules)",
+    "time-changer (selected six-area camera-only expansion accepted77a03d2/run52571091589: exact LB presets/NoChange, bounded signed absolute time, independent sky/cloud/base-fog/skylight RGB. Legacy/defaults and fixed dimensions delegate; weather/dimension palettes/full fog/lightmap remain missing; provenance/time-ambience-expansion.json)",
+    "light-debug (bounded loaded light histogram and optional deterministic sampled block-light extrema positions; guarded Vanilla target block ID/position also merged into world-info)",
+    "staff-detector (explicit session watchlist with definition-only captured clipboard exchange, composed search/presence views and confirmed owner/revision removal/history clearing; unrelated events retained, received PlayerInfo only, no automatic identity export or rank evidence)",
+    "block-esp / amethyst-scanner (single original ID, shared128-read cube/radius1\u201316/nearest32; fourteen received kinds from Amethyst plus default-off storage/selected ores/spawner; depth-tested markers only, no through-wall/hidden data guarantee)",
+    "player-esp expanded as Entity ESP (same ID/hook; optional mobs/drops/TNT)",
+    "status-hud (local status/effects/held durability plus default-off own five-slot armor/offhand durability with exact warning threshold; optional own air/local fire ticks and inclusive food warning; same clipped card)",
+    "tnt-timer (same256 visited entities/range/top1\u20138, optional local-fuse-first order and warning; no server/minigame/wall-clock explosion prediction)",
+    "break-progress (local vanilla stage bands only)",
+    "camera-comfort (render-only damage/death tilt and walking/hand bob suppression)",
+    "inventory-summary (original passive local utility HUD; independently default-off, bounded reads, common clipped renderer and editable position; no gameplay/network writes)",
+    "keystrokes (original passive local utility HUD; independently default-off, bounded reads, common clipped renderer and editable position; no gameplay/network writes)",
+    "session-timer (original passive local utility HUD; independently default-off, bounded reads, common clipped renderer and editable position; no gameplay/network writes)",
+    "world-clock (original passive local utility HUD; independently default-off, bounded reads, common clipped renderer and editable position; no gameplay/network writes)",
+    "fps-hud (original passive local utility HUD; independently default-off, bounded reads, common clipped renderer and editable position; no gameplay/network writes)",
+    "connection-hud (original passive local utility HUD; independently default-off, bounded reads, common clipped renderer and editable position; no gameplay/network writes)",
+    "item-counter (original passive independently default-off instrument, bounded local observations, common clipped HUD/privacy and explicit profile compatibility; not a donor port or automated action)",
+    "experience-hud (original passive independently default-off instrument, bounded local observations, common clipped HUD/privacy and explicit profile compatibility; not a donor port or automated action)",
+    "weather-hud (original passive independently default-off instrument, bounded local observations, common clipped HUD/privacy and explicit profile compatibility; not a donor port or automated action)",
+    "mount-hud (original passive independently default-off instrument, bounded local observations, common clipped HUD/privacy and explicit profile compatibility; not a donor port or automated action)",
+    "bow-charge (original passive independently default-off instrument, bounded local observations, common clipped HUD/privacy and explicit profile compatibility; not a donor port or automated action)",
+    "movement-odometer (original passive independently default-off instrument, bounded local observations, common clipped HUD/privacy and explicit profile compatibility; not a donor port or automated action)",
+    "target-hud (original independently default-off passive field instrument, bounded own/Vanilla-target observations, shared HUD/privacy and explicit profile upgrade; no gameplay actions or donor equivalence claim)",
+    "held-cooldowns (original independently default-off passive field instrument, bounded own/Vanilla-target observations, shared HUD/privacy and explicit profile upgrade; no gameplay actions or donor equivalence claim)",
+    "fall-monitor (original independently default-off passive field instrument, bounded own/Vanilla-target observations, shared HUD/privacy and explicit profile upgrade; no gameplay actions or donor equivalence claim)",
+    "glide-hud (original independently default-off passive field instrument, bounded own/Vanilla-target observations, shared HUD/privacy and explicit profile upgrade; no gameplay actions or donor equivalence claim)",
+    "inventory-delta (original independently default-off passive field instrument, bounded own/Vanilla-target observations, shared HUD/privacy and explicit profile upgrade; no gameplay actions or donor equivalence claim)",
+    "fishing-hud (original independently default-off passive field instrument, bounded own/Vanilla-target observations, shared HUD/privacy and explicit profile upgrade; no gameplay actions or donor equivalence claim)"
+  ],
+  "donut_pending": [
+    "crystal-aura",
+    "base-finder",
+    "light-debug advanced source/geometry/denoise scanner",
+    "block-esp advanced arbitrary block lists/tracers/through-wall/region/chunk modes (bounded loaded-family subset merged into amethyst-scanner)",
+    "sound-detector logical muted-event routes, source attribution, zones/trust lists/chime/persistent logs",
+    "auto-builder",
+    "progress-bar arbitrary custom artwork/milestone names/icons/animations and third-party composer (bounded scale/three palettes/panel opacity and shared grid/other-HUD snapping already implemented)",
+    "name-hider",
+    "hotbar-privacy",
+    "profiles advanced metadata/donor migration/direct file import/keybinds",
+    "staff-detector persistent server rosters/advanced evidence; no Vanish claims",
+    "amethyst-scanner advanced chunk/palette/light/tracer modes"
+  ],
+  "meteor_liquidbounce_remaining": "Other modules/modes/addons remain unported; reference-tree existence is not integration.",
+  "non_module_features_this_batch": [
+    "minus-key workspace binding",
+    "donut-inspired native panels/cards",
+    "workspace favorites; persisted only by explicit local profiles",
+    "shared boolean/number settings and explicit fault reset",
+    "non-destructive Fabric HUD layer visibility delegation",
+    "shared inventory action budget and consecutive-eligibility delays",
+    "world-info coordinates / dimension scaling / raw local light HUD",
+    "manual progress editor / disabled-module HUD preview / normalized HUD positioning",
+    "explicit local Nova profiles for settings/favorites/durations; no activation state or auto-load",
+    "shared settings pagination for short viewports",
+    "direct progress-HUD preview drag, bounded normalized position, unfinished-gesture rollback; explicit existing profile persistence",
+    "progress preview arrow nudges and optional Shift edge/center snapping; unchanged normalized profile fields",
+    "shared passive-observation list/history/results screen with pagination and explicit local coordinate clipboard; no auto-chat/save",
+    "explicit bounded Nova-only clipboard profile export/import and create-only saved-profile copies; captured validated preview, no activation/overwrites",
+    "complete workspace parent for timer command and unified Back/Escape return",
+    "shared clipped percentage-positioned passive telemetry cards; unified existing entity-glow hook instead of duplicate ESP engines",
+    "clipped positionable World Info card with heading, local horizontal velocity and loaded biome ID",
+    "stable shortest-duration-first status effects and optional ambient filter",
+    "four-card HUD layout editor using existing percentage settings; deferred gesture commit, nudge/snap, center and bounded conflict-aware undo; same clipped live/sample card renderer",
+    "64-point PLAY-session waypoint book, explicit current-position mark/rename/filter/clipboard/revision-confirmed delete and selected-target World Info navigation; no new module/settings/persistence",
+    "bounded first-match session sound routing, exact/trailing-prefix patterns, per-rule monotonic cooldowns, independent HUD/history paths, bounded history search/stable explicit coordinate copy and normalized clipped directional sound HUD",
+    "shared passive observation list snapshot actions, bounded Amethyst kind/coordinate search and view filter; immutable generation-guarded depth-tested marker extraction/submit, no parallel donor renderer",
+    "explicit additive own-profile compatibility for twelve allowlisted existing fields; immutable built-in-default preview, captured bytes and separate create-only saving without apply/activation/timer interruption; strict ordinary load unchanged",
+    "four-card HUD editor: local optional 8/16/32 GUI-pixel grid, other-card magnetic edge/center anchors, transient guides and frozen-target cancellation; pending release commit/exact undo, no new profile fields or activation",
+    "shared six-card HUD Layout includes existing Progress and Sound positions; fixed pure Progress/Sound samples, common grid/card anchors and exact undo; legacy Progress drag now pending-only and external-edit safe, no new profile fields",
+    "expanded HUD Privacy: independent chat/boss/title+actionbar and six-Nova-HUD extraction gates, no state/data/timer/listener changes; explicit16-known-field profile compatibility and paged seven-selector settings",
+    "session waypoints: five-field absolute manual coordinate entry, immutable book/revision-bound append plan and strict32KiB/64point Unicode Nova clipboard exchange with explicit capture/preview/confirmation; no overwrite/auto-route/teleport/profile or file persistence",
+    "captured Amethyst result and positioned Sound history row \u2192 shared five-field waypoint entry; explicit check/confirm and append-only, floored block coordinates, owner/PLAY/world-bound capture, source-stale widget rejection and exact filtered parent return; no clipboard/profile IO, new scanner, actor attribution or route activation",
+    "unified Block ESP / Amethyst result taxonomy with seven kind filters and existing stable copy/captured waypoint actions; nine paged scanner controls, three default-off family settings and explicit19-known-field profile compatibility, same scanner/registry/renderer/budget",
+    "existing inventory coordinator gains two default-off replenishment modes, strict transient9-slot template lifecycle and manual drop/hand-swap guards for both inventory modules; native paged options/warning and explicit21-known-field built-in-false compatibility, no item data persistence",
+    "existing Auto Respawn gains bounded16 client-thread RAM local-attempt history and default-off frozen received-death-position waypoint; original gate and19 IDs, collision-free capacity-bounded append without route change, native history/copy/explicit captured waypoint review,22-known-field profile compatibility; no server acknowledgement or fatal-hit attribution",
+    "three-feature session management bundle: stable-ID/revision-confirmed sound pattern/route/cooldown/priority editor; strict ordered16-rule sound and32-input watch clipboard exchange with captured paginated review/atomic append/8KiB formats, unchanged19 IDs/profile schema/activation, actual world/connection cleanup and no imported status claims",
+    "default-unbound Vanilla module toggle mappings with exact conflict/repeat/gameplay/world guards, composable workspace status filters and deterministic sorting, captured owner/revision-bound profile load diff; unchanged19 IDs/22 additive keys and key mappings outside profiles (workspace-tools.json)",
+    "per-module immutable built-in default review/one-shot typed reset, read-only captured strict two-saved-profile comparison, captured source/destination-revision save/delete review under existing advisory secure directory writer lock; shared full-width wrapping/pagination, no activation/timer changes or new profile fields (value-tools.json)",
+    "three optional diagnostic extensions: current loaded Vanilla target block ID/position with normal context/reach gates, own air/local fire ticks and inclusive food warning, deterministic sampled block-light extrema within original27-read/tick survey; same19 modules/cards/privacy,31 explicitly additive profile fields (diagnostic-displays.json)",
+    "three original session-waypoint management extensions: immutable creation/name/same-dimension-nearest filtered order with stable per-rebuild origin; captured revision/owner/world-bound stable-ID full-field edit in existing coordinate screen; paginated current-dimension removal review with explicit destructive confirmation and foreign ID/selection retention, unchanged19 modules/64 RAM points/31 additive profile fields (waypoint-management.json)",
+    "three original sound-rule diagnostics/safety extensions in same existing16-rule screen/model: definition-only exact-ID first-match preview with no clock/cooldown side effects, immutable full-single-earlier-prefix coverage analysis, captured owner/revision/world-bound one-shot removal with separate confirm; revision-driven UI callback rebuild after ABA, unchanged19 modules/31 additive profile fields (sound-diagnostics.json)",
+    "three original timer tools in existing CountdownTimers/TimerScreen: bounded remaining correction without duration/autostart, captured owner/revision configured-duration copy to both paused targets with separate widget-bound confirmation, immutable16-entry locally observed expiration history with paginated view and confirmed clearing; world boundary pauses then clears, unchanged19 modules/31 additive profile fields (timer-tools.json)",
+    "three original binding tools in existing ModuleBindings/ModuleBindingsScreen/common ValueReviewScreen: immutable exact typed-key Vanilla/Nova peer diagnostics with full wrapped read-only details; composed normalized metadata search and all/conflicts/bound/unbound paging; captured owner/thread/observed-revision one-shot single-module unbind with separate confirmation, normal Vanilla options save, queue/gate draining and unchanged peers/module states/profile bytes; no new profile keys (binding-tools.json)",
+    "three original watch-management extensions in existing Watch/ObservationScreen/common ValueReviewScreen: composed explicit input/stored name/UUID query and all/received/sampled-absent/unknown views; captured owner/thread/definition-sample-history revision one-entry removal preserving unrelated UUID events; captured history-only confirmed clear preserving definitions/current samples; unchanged19 modules/31 additive profile fields (watch-management.json)",
+    "three original progress appearance extensions: bounded50..200% complete-card scale, three stage/bar accent palettes and0..100% relative background opacity; one live/dedicated/shared-sample renderer and scaled placement, revision/ABA-cancelled gestures and snap anchors, explicit3-key profile upgrade31\u219234; defaults/counters/timers/activation preserved (progress-appearance.json)",
+    "three original waypoint coordinate tools in existing64-point RAM book/common value review: explicit-name exact duplicate, bounded signed XYZ-offset copy, nominal Vanilla Overworld-Nether8:1 XZ copy with negative floor/Y unchanged; one-shot source/result review, append-only fresh ID, source/selection retention and owner/thread/revision/ABA/generation/world-context guards; unchanged19 IDs/34 additive profile fields (waypoint-tools.json)",
+    "three original shared settings tools: normalized bounded ID/title search, current-vs-built-in changed-only view, separately confirmed target-only default reset preserving unrelated edits; metadata rows reveal existing editor page/focus, revision/generation/ABA and existing disabled/thread/lifecycle/common world review guards, unchanged19 IDs/34 additive fields (settings-browser.json)",
+    "six original sound-history tools on existing32-group RAM model/listener: normalized multiword ID/floored coordinate query, newest/ID/captured-origin nearest sort, complete frozen event details, reviewed one-shot filtered export, captured identity removal and whole-history clear preserving HUD/rules; owner/thread/revision/lifetime-ABA/generation/world/focus/resize/back guards, unchanged19 IDs/34 additive profile fields (sound-history-tools.json)",
+    "six original respawn-attempt history tools on existing16-entry RAM log: normalized ID/name/dimension/coordinate query, query-composed waypoint-outcome and unavailable-position views, complete frozen attempt details, reviewed filtered one-shot export, captured identity removal and whole-history clear; owner/thread/revision/action/generation/world/focus/resize/back guards, no new respawn requests or point/selection/profile changes, unchanged19 IDs/34 additive fields (respawn-history-tools.json)"
+  ],
+  "duplicate_rule": "Manual behavioral review before merging, not automatic name similarity. One implementation and registry identity; no parallel donor event buses.",
+  "additional_donor": {
+    "archive": "raven-bS-master.zip",
+    "audit": "raven-audit.json",
+    "basis": "Reference only, no license grant established; independent own implementations, not a fourth embedded framework",
+    "pending": "Raven full-port scope retired at user request; unmapped entries in historical audit are NOT an active Raven backlog.",
+    "features": "raven-features.json",
+    "retirement": "raven-retirement.json"
+  },
+  "gameplay_display_extensions": {
+    "proof": "gameplay-displays.json",
+    "new_profile_fields": [
+      "setting.zoom.transition-millis",
+      "setting.status-hud.equipment-durability",
+      "setting.status-hud.equipment-warning-percent",
+      "setting.tnt-timer.fuse-first",
+      "setting.tnt-timer.warning-ticks"
+    ],
+    "known_additive_fields": 27,
+    "defaults": {
+      "setting.zoom.transition-millis": "i:0",
+      "setting.status-hud.equipment-durability": "b:false",
+      "setting.status-hud.equipment-warning-percent": "i:10",
+      "setting.tnt-timer.fuse-first": "b:false",
+      "setting.tnt-timer.warning-ticks": "i:0"
+    }
+  },
+  "diagnostic_display_extensions": {
+    "proof": "diagnostic-displays.json",
+    "new_profile_fields": [
+      "setting.world-info.target-block",
+      "setting.world-info.light-extrema",
+      "setting.status-hud.survival-status",
+      "setting.status-hud.low-food-warning"
+    ],
+    "known_additive_fields": 31,
+    "defaults": {
+      "setting.world-info.target-block": "b:false",
+      "setting.world-info.light-extrema": "b:false",
+      "setting.status-hud.survival-status": "b:false",
+      "setting.status-hud.low-food-warning": "i:0"
+    },
+    "bounded_light_positions_per_tick": 27,
+    "note": "Original extensions of existing World Info and Status HUD only; no new module/renderer, loaded-source/air/fire/server prediction, chunk load or automatic profile migration."
+  },
+  "waypoint_management": {
+    "proof": "waypoint-management.json",
+    "canonical_module_count": 19,
+    "ram_points": 64,
+    "new_profile_fields": [],
+    "known_additive_fields": 31,
+    "operations": [
+      "display-only creation/name/nearest sorting, foreign dimensions last",
+      "captured same-ID/list-slot/selection full-field edit with explicit confirmation",
+      "captured all-current-dimension removal list, parent filter ignored, separate destructive confirmation"
+    ],
+    "guards": "immutable owner/revision plans, stale and revision-ABA rejected, client thread; world/PLAY context and focus gates; field/resize/Back/removed cancellation; no teleport, auto-backup, Undo or persistent ordering"
+  },
+  "sound_diagnostics": {
+    "proof": "sound-diagnostics.json",
+    "canonical_module_count": 19,
+    "ram_rules": 16,
+    "new_profile_fields": [],
+    "known_additive_fields": 31,
+    "max_full_analysis_pattern_pairs": 120,
+    "operations": [
+      "exact Sound-ID definition-only preview shares live first-match finder without time/emitted access",
+      "full single-earlier-pattern coverage markers, no partial-overlap or sound existence claim",
+      "captured stable-ID removal with separate confirmation; only removed rule cooldown discarded"
+    ],
+    "guards": "owner/revision/thread-bound core plan; exact world/focus UI guards, field/resize/Back/removed cancellation; ABA invalidates old approval and revision-driven list rebuild permits fresh capture; no audio change, persistence, auto-reorder/removal or Undo"
+  },
+  "timer_tools": {
+    "proof": "timer-tools.json",
+    "canonical_module_count": 19,
+    "timers": 3,
+    "ram_completions": 16,
+    "new_profile_fields": [],
+    "known_additive_fields": 31,
+    "operations": [
+      "plus/minus60 seconds remaining clamped to0..duration, no auto-start or duration change",
+      "separately confirmed source-duration copy to the two already paused targets, preserve source progress/running",
+      "locally clock-observed expiration history, newest-first pagination, separately revision-confirmed clear"
+    ],
+    "guards": "client-thread owner/revision plans and one-shot application including identical copy; native pending identity/widget/view generation/current screen/focus/world/connection/module revision; selection/correction/page/resize/Back/removed cancel; manual zero/reset not completion, world boundary pauses then clears; no persistence/notification/auto-save/Undo or server timing guarantee"
+  },
+  "binding_tools": {
+    "proof": "binding-tools.json",
+    "canonical_module_count": 19,
+    "new_profile_fields": [],
+    "known_additive_fields": 31,
+    "max_platform_binding_metadata": 4096,
+    "search_chars": 128,
+    "operations": [
+      "captured exact typed-key conflict peer names/IDs/tokens in wrapped paginated read-only details",
+      "normalized all-word module metadata search composed with all/conflicts/bound/unbound view",
+      "separately confirmed one-shot clear of captured Nova module mapping, preserve peers/module states and save ordinary Vanilla options"
+    ],
+    "guards": "owner/thread/observed catalog revision and one-shot token; resample before apply; native row generation/world/connection/current screen/focus and common captured review module revision/resize/Back/removed cancellation; drain Nova module key queues/reset toggle gates; no unobserved external event history, auto-reassignment, profile file, backup/Undo or OS persistence guarantee"
+  },
+  "watch_management": {
+    "proof": "watch-management.json",
+    "canonical_module_count": 19,
+    "ram_definitions": 32,
+    "ram_events": 64,
+    "new_profile_fields": [],
+    "known_additive_fields": 31,
+    "search_chars": 64,
+    "operations": [
+      "composed case-insensitive all-word input/name/bound-UUID search and distinct received/not-received/unknown views",
+      "captured separate-confirm one-entry removal with targeted same-UUID event cleanup, preserve unrelated history",
+      "immutable captured full event review with separately confirmed history-only clear"
+    ],
+    "guards": "owner/thread/definition-sample-history revision and one-shot plans; revision-driven rows/generation/world/connection/current screen/focus; shared full wrapped/paginated review with resize/Back/removed cancellation; stable identical samples valid, observed ABA invalid; existing disable/world cleanup, no rank/online/vanish inference, persistence or automatic identity export"
+  },
+  "progress_appearance": {
+    "proof": "progress-appearance.json",
+    "canonical_module_count": 19,
+    "timers": 3,
+    "new_profile_fields": [
+      "setting.progress-timers.hud-scale",
+      "setting.progress-timers.hud-palette",
+      "setting.progress-timers.hud-opacity"
+    ],
+    "known_additive_fields": 34,
+    "defaults": [
+      100,
+      0,
+      100
+    ],
+    "scale_percent": [
+      50,
+      200
+    ],
+    "palettes": 3,
+    "opacity_percent": [
+      0,
+      100
+    ],
+    "guards": "existing thread-owned settings; scale revisions cancel deferred dedicated/shared gestures including ABA and active snap-anchor scale changes; shared clipped pose renderer/geometry; strict profile loading unchanged, explicit built-in-default captured create-only upgrade, no activation/countdown/counter changes"
+  },
+  "waypoint_tools": {
+    "proof": "waypoint-tools.json",
+    "canonical_module_count": 19,
+    "ram_points": 64,
+    "new_profile_fields": [],
+    "known_additive_fields": 34,
+    "operations": [
+      "explicit-name coordinate duplicate",
+      "explicit-name bounded XYZ-offset copy",
+      "explicit-name nominal Overworld/Nether8:1 XZ copy, negative floor, Y unchanged"
+    ],
+    "guards": "existing immutable book-bound import/current revision and owner thread; one-shot opaque plan; fixed source form/session/level/revision, view-generation/focus checks and shared full separate review resize/removal/world/connection rejection; no source edit, selected route change, file/clipboard IO, portal/world query or safe-arrival guarantee"
+  },
+  "settings_browser": {
+    "proof": "settings-browser.json",
+    "canonical_module_count": 19,
+    "new_profile_fields": [],
+    "known_additive_fields": 34,
+    "query_chars": 128,
+    "settings_per_module": 64,
+    "operations": [
+      "metadata-only all-word normalized setting search",
+      "query-composed changed-from-built-in view",
+      "captured target-only default reset through existing SettingsReset/common review"
+    ],
+    "guards": "stable ID/setting identity, revision-driven browser row generation, existing editor reveal not duplicate editing, selected-setting/lifecycle/thread one-shot plan, preserve peer edits, disabled/fault-free requirement and common native context/resize/removal guard; whole-module reset unchanged"
+  },
+  "sound_history_tools": {
+    "proof": "sound-history-tools.json",
+    "canonical_module_count": 19,
+    "new_profile_fields": [],
+    "known_additive_fields": 34,
+    "history_groups": 32,
+    "query_chars": 64,
+    "export_chars": 8192,
+    "operations": [
+      "Bounded normalized all-word ID/floored block-coordinate search",
+      "Stable newest/ID/nearest view with explicitly captured and refreshed own-player distance origin",
+      "Read-only fully wrapped frozen ID/dimension/exact+block position/count/age/group semantics",
+      "Separately reviewed captured filtered-order one-shot clipboard export",
+      "Separately confirmed revision/identity-bound captured single-entry removal",
+      "Separately confirmed whole-history clear including filter-hidden records, preserving separate HUD history and rules"
+    ],
+    "guards": "Owner-thread/history-revision/exact identity/action-bound immutable review. One-shot consume; any history add/group/prune/clear invalidates. Native review also checks lifetime setting revision (ABA), level/connection/focus/resize/back/removal. Export/removal/clear require current player/world. Existing lifecycle clearHistory still clears both histories; reviewed clear intentionally uses only historyModel.clear(plan)."
+  },
+  "respawn_history_tools": {
+    "proof": "respawn-history-tools.json",
+    "canonical_module_count": 19,
+    "new_profile_fields": [],
+    "known_additive_fields": 34,
+    "history_entries": 16,
+    "query_chars": 64,
+    "export_chars": 8192,
+    "operations": [
+      "Bounded normalized all-word ID/name/dimension/position/waypoint-outcome search in newest-first order",
+      "Query-composed all/off/created/unavailable-waypoint and missing-position views, never respawn-success classification",
+      "Full frozen read-only attempt ID/outcome/name/dimension/block position or explicit unavailable position",
+      "Separately reviewed filtered-snapshot one-shot clipboard export with no-server-acknowledgement header",
+      "Separately confirmed exact captured-attempt identity removal preserving independent death waypoints",
+      "Separately confirmed whole-history clear including filter-hidden attempts, preserving points/selection/module/request count/profile"
+    ],
+    "guards": "Immutable owner-thread/full-history-revision/action/exact-identity plans; wrong/foreign/duplicate identities rejected before serialization; one-shot consume. New record/eviction/removal/clear invalidates; export does not mutate history or invalidate unrelated plans. IDs never reused after clear. Full history revision and widget/view generations refresh/reject row callbacks; exact screen/focus/level/connection guards. Shared review discards pending mutation/export on focus loss/world/connection/resize/Back/removal. Current player/world required for export/removal/clear. Per-entry copy and separately confirmed waypoint handoff retain dimension/position readiness guard."
+  },
+  "utility_modules": {
+    "proof": "utility-modules.json",
+    "new_module_ids": [
+      "inventory-summary",
+      "keystrokes",
+      "session-timer",
+      "world-clock",
+      "fps-hud",
+      "connection-hud"
+    ],
+    "canonical_module_count": 25,
+    "previous_canonical_module_count": 19,
+    "known_additive_fields": 52,
+    "new_profile_fields": [
+      "favorite.inventory-summary",
+      "setting.inventory-summary.hud-x",
+      "setting.inventory-summary.hud-y",
+      "favorite.keystrokes",
+      "setting.keystrokes.hud-x",
+      "setting.keystrokes.hud-y",
+      "favorite.session-timer",
+      "setting.session-timer.hud-x",
+      "setting.session-timer.hud-y",
+      "favorite.world-clock",
+      "setting.world-clock.hud-x",
+      "setting.world-clock.hud-y",
+      "favorite.fps-hud",
+      "setting.fps-hud.hud-x",
+      "setting.fps-hud.hud-y",
+      "favorite.connection-hud",
+      "setting.connection-hud.hud-x",
+      "setting.connection-hud.hud-y"
+    ],
+    "new_settings": 12,
+    "new_favorites": 6,
+    "operations": [
+      "Exactly36 own main/hotbar slots per active tick; occupied/free and long item total; no armor/offhand/containers/nested stack contents or inventory writes.",
+      "Seven current Vanilla movement key-mapping states; GUI/focus loss/pause suppresses active display. Includes automated holds, no raw physical input/mouse/text events or recording, never sets/releases keys.",
+      "Monotonic sampled intervals eligible at both endpoints while world/player exists and not paused; unpaused menus count. Reset at enable/disable/no-world/world change. No persistence/account/server history or clock adjustment.",
+      "Received getDefaultClockTime modulo24000 rendered HH:MM with tick0=06:00; independent from camera-only Time Changer. Fixed-time dimension explicitly labeled, no civil time/sleep/sunlight prediction.",
+      "Vanilla-reported client FPS;0 is valid, negative unavailable. No GPU/frametime benchmark or server TPS.",
+      "Received own PlayerInfo latency only; null/negative unknown and0 valid. No identity/roster export, active ping/server query, address storage or TPS inference."
+    ],
+    "guards": "All start disabled and toggle bindings unbound; lifecycle through existing registry. No-world/disable clears lines, panel, inventory/key/session samples; shared actual level/connection boundary disables them. Existing F1 and Nova privacy wrappers gate rendering. Positions/settings retained only through existing explicit profiles. No new render hook, action budget consumer or packet path."
+  },
+  "utility_extensions": {
+    "canonical_module_count": 25,
+    "known_additive_fields": 59,
+    "new_profile_fields": [
+      "setting.inventory-summary.slot-breakdown",
+      "setting.keystrokes.movement-state",
+      "setting.session-timer.count-menus",
+      "setting.session-timer.only-focused",
+      "setting.world-clock.cycle-details",
+      "setting.fps-hud.statistics",
+      "setting.connection-hud.warning-ms"
+    ],
+    "operations": [
+      "Optional9-hotbar/27-main breakdown from existing36-slot observations",
+      "Optional local sprint/crouch/onGround state separate from mapping holds",
+      "Unpaused-menu and focus-only monotonic session eligibility settings",
+      "Optional zero-based nominal24000-tick cycle/day phase, fixed-dimension refusal",
+      "Optional bounded60 client-tick FPS report min/mean/max, revision/ABA reset",
+      "Own received latency threshold0..5000ms with0disabled, inclusive comparison; unknown/negative never alert"
+    ],
+    "guards": "Seven settings preserve previous defaults; default-off/unbound modules unchanged. Exact allowlisted explicit new-copy profile upgrade only, built-in defaults, no activation. All samples reset at disable/world boundary; no gameplay writes/network requests/physical-input or frametime claims.",
+    "validation": "Exact implementation e729e47b4777bbe145d38530a600d175064be4de/run51583535652SUCCESS, all9selected;56908Combined/1555Profile, each57native x30frames/1195world, both launcher production/offline paths; distribution skipped.157source/47CIpolicy/6release-source local.",
+    "proof": "utility-extensions.json"
+  },
+  "utility_layout": {
+    "added_card_ids": [
+      "inventory-summary",
+      "keystrokes",
+      "session-timer",
+      "world-clock",
+      "fps-hud",
+      "connection-hud"
+    ],
+    "previous_editor_card_count": 6,
+    "editor_card_count": 12,
+    "canonical_module_count": 25,
+    "known_additive_fields": 59,
+    "new_profile_fields": [],
+    "operations": [
+      "Inventory Summary layout with optional9/27 sample breakdown",
+      "Keystrokes layout with optional separate sample player-state row",
+      "Session Timer layout with sample menu/focus policy disclosure",
+      "World Clock layout with optional nominal cycle/phase sample rows",
+      "FPS HUD layout with optional60-report statistics sample rows",
+      "Connection HUD layout with inclusive150ms sample warning based on configured threshold"
+    ],
+    "guards": "Same existing numeric position settings, shared clipped wide renderer, local pending drag/nudge/grid/card snapping/undo. Selected presentation revision and selected X/Y revisions reject intervening/ABA changes; snapping freezes all12 target position/presentation revisions. No live telemetry/activation/auto-save/new schema. Representative MUSTER bounds are not exact live widths or collision avoidance.",
+    "validation": "c324640 implementation; fixture-only9a61dba, final51594187753SUCCESS all8selected, each57native x30frames/1251world, both launcher production/offline paths. Unchanged core from first run51592821392 job159462429405:60553View/274248Milestone/1555Profile PASS; first run overall failed26.3 inventory observation timing and not counted green.161source/48policy/6release-source local. Separate distribution skipped.",
+    "proof": "utility-layout.json"
+  },
+  "hud_workflow_tools": {
+    "canonical_module_count": 25,
+    "known_additive_fields": 59,
+    "new_profile_fields": [],
+    "operations": [
+      "Bounded normalized all-word card/source search with direct selection and stale-row guarded paging",
+      "Editor-only selected-card focus view: hidden samples are neither drawn, hit nor snapped",
+      "Direct X/Y navigation into existing typed numeric editor without activation or new settings",
+      "Captured source/target X/Y/XY percentage copy with separate one-shot review",
+      "Captured selected-card built-in X/Y-only reset with separate review",
+      "Bounded64-entry owner-thread undo/redo journal with coordinate-revision/ABA conflict pruning preserving unrelated card history"
+    ],
+    "guards": "Existing positions/profile schema only; default view remains all12. Copy/reset validate both coordinates before writes, capture both source/target position revisions, reject source/target ABA/foreign/consumed plans; common UI review adds lifecycle/focus/world/resize/Back one-shot boundaries. Journal records drag/nudge/center/review commits; external numeric/profile position edits prune affected card history and are not retroactively journalled. No module activation, file/clipboard/telemetry or collision/physical-input guarantee.",
+    "validation": "b5af6fb implementation;9477102 finite320-entry packaging budget;2917cc4 fixture confirmation/run51613536852SUCCESS all8selected, each60native x30frames/1265world, both launcher production/offline paths. Same core first job159521368096/run51610459969 passed88740View/274248Milestone/1555Profile; separate51611139835 both distribution probes PASS.166source/49policy/6release-source local; all failed/partial run scopes and180s smoke budget documented.",
+    "proof": "hud-workflow-tools.json"
+  },
+  "passive_display_options": {
+    "canonical_module_count": 25,
+    "editor_card_count": 12,
+    "known_additive_fields": 65,
+    "new_profile_fields": [
+      "setting.status-hud.health-warning-percent",
+      "setting.status-hud.effect-category",
+      "setting.status-hud.attack-cooldown",
+      "setting.tnt-timer.proximity-warning",
+      "setting.break-progress.target-details",
+      "setting.world-info.chunk-details"
+    ],
+    "operations": [
+      "Own received health/max-health percentage warning, absorption excluded;0off",
+      "Beneficial/harmful/neutral effect filtering before existing ambient/sort/row bounds, active filter labeled",
+      "Own local attack-strength percentage, no attacks or target/server readiness promise",
+      "Inclusive local TNT proximity warning on existing bounded sorted samples;0off",
+      "Optional loaded in-reach crosshair ID/coordinates during local Vanilla breaking; explicitly not confirmed mining target",
+      "Floor-divided chunk/vertical section and nonnegative local block coordinates; no chunk access"
+    ],
+    "guards": "Existing default-off/unbound modules and12 layout samples. All six settings default0/false, no new module, mixin, packet, scan, automation, save or auto-migration. Explicit allowlisted upgrade creates a new profile with built-in defaults; strict load remains strict. Existing privacy/F1/lifecycle cleanup reused. Layout samples remain illustrative, not the expanded live rows.",
+    "validation": "d985d390 implementation:219677View/274248Milestone/2048Profile PASS, core subtree unchanged. Stronger fixture924a8d754/run51681422859: both builds and each60native x30softwareframes/1273world PASS, all six executed-path marker read both. Overall FAILURE: both launcher descriptors blocked before game by Adoptium metadata HTTP403; no new launcher/offline/distribution acceptance, no guard weakening.170source/50CIpolicy/6release-source localPASS. Details and prior partial run explicitly separated.",
+    "proof": "passive-display-options.json"
+  },
+  "adventure_instruments": {
+    "canonical_ids": [
+      "item-counter",
+      "experience-hud",
+      "weather-hud",
+      "mount-hud",
+      "bow-charge",
+      "movement-odometer"
+    ],
+    "new_profile_fields": 24,
+    "additive_allowlist_total": 89,
+    "validation": "Run51766858101 SUCCESS on582d939: all8 selected jobs, both default builds/JAR verifiers, standalone66-screen/1338-world-assertion jobs and native launcher production-world/network-isolated offline restarts. Four selected core suites passed at documented revisions; final core/distribution skipped. See provenance/adventure-instruments.json."
+  },
+  "field_instruments": {
+    "canonical_ids": [
+      "target-hud",
+      "held-cooldowns",
+      "fall-monitor",
+      "glide-hud",
+      "inventory-delta",
+      "fishing-hud"
+    ],
+    "new_profile_fields": 25,
+    "additive_allowlist_total": 114,
+    "validation": "Run51776422464 SUCCESS, exact5b7b480: all11 selected jobs, no skipped jobs. Both target builds/JAR guard320,72-screen/1399-world runtimes, distribution probes and Linux native production-world/network-isolated offline restarts. Four selected JVM suites PASS; not all ten. See provenance/field-instruments.json. Presentation-only final fixture959e6d4/run51777939126 also SUCCESS, all8 selected jobs, unchanged production main trees; core/distribution intentionally skipped there."
+  },
+  "field_sessions": {
+    "enhanced_ids": [
+      "target-hud",
+      "held-cooldowns",
+      "fall-monitor",
+      "glide-hud",
+      "inventory-delta",
+      "fishing-hud"
+    ],
+    "new_profile_fields": [
+      "setting.target-hud.session-summary",
+      "setting.held-cooldowns.session-summary",
+      "setting.fall-monitor.session-summary",
+      "setting.glide-hud.session-summary",
+      "setting.inventory-delta.session-summary",
+      "setting.fishing-hud.session-summary"
+    ],
+    "known_additive_fields": 120,
+    "default": "Six independent session-summary false; no new canonical IDs, automation, IO, scans, dependencies or mixins.",
+    "validation": "Completed962773e /51786900804SUCCESS: nine selected jobs, standalone distribution intentionally skipped; Combined160235, both78screens x30frames /1411world assertions, both native world and offline paths. Profile2228 in first attempt on unchanged profile sources. Local182/155/53PASS. Exact prior failures and scope in provenance/field-sessions.json."
+  },
+  "adventure_tools": {
+    "enhanced_ids": [
+      "item-counter",
+      "experience-hud",
+      "weather-hud",
+      "mount-hud",
+      "bow-charge",
+      "movement-odometer"
+    ],
+    "new_profile_fields": [
+      "setting.item-counter.all-items",
+      "setting.item-counter.reserve-minimum",
+      "setting.experience-hud.goal-levels",
+      "setting.weather-hud.signal-history",
+      "setting.mount-hud.trip-meter",
+      "setting.bow-charge.draw-guide",
+      "setting.bow-charge.guide-percent"
+    ],
+    "known_additive_fields": 127,
+    "validation": "Completedd658731 /51818017131SUCCESS, all11 selected jobs/no skips: Combined190495/Profile2249, both target builds/JAR bounds, each90screens x30frames/1422world assertions, both standalone distribution and native production-world/network-isolated offline paths. Local186/155/53PASS. See provenance/adventure-tools.json.",
+    "whole_project_percentage": "Not measured: full remaining feature/mode and release-acceptance denominator not inventoried;37 modules are often partial, not37 percent."
+  },
+  "waypoint_geometry": {
+    "tools": [
+      "measure",
+      "midpoint",
+      "radial",
+      "grid",
+      "box",
+      "projection"
+    ],
+    "new_profile_setting_keys": [],
+    "ram_points": 64,
+    "canonical_module_count": 37,
+    "hud_cards": 24,
+    "known_additive_fields": 127,
+    "validation": "Completed26e8f20 /51836049502SUCCESS, all11 selected jobs/no skips: ViewContracts265623 (one affected JVM suite), both target builds/JAR bounds, each103screens x30frames/1481world assertions, standalone distribution and native production-world/offline paths. Local190/155/54PASS. See provenance/waypoint-geometry.json.",
+    "scope": "Manual bounded coordinate arithmetic only; same-dimension explicit references; frozen read-only or one-shot reviewed append, never source/target/gameplay changes or terrain scans."
+  },
+  "waypoint_set_analysis": {
+    "tools": [
+      "dimension-census",
+      "enclosing-bounds",
+      "centroid-spread",
+      "closest-pair",
+      "farthest-pair",
+      "stored-order-polyline"
+    ],
+    "new_profile_setting_keys": [],
+    "ram_points": 64,
+    "maximum_pair_comparisons": 2016,
+    "canonical_module_count": 37,
+    "hud_cards": 24,
+    "known_additive_fields": 127,
+    "validation": "Exactbfe0c6f /51952977657: overallFAILURE,10/11 selected jobsPASS/no skipped jobs. ViewContracts284716; both builds/JAR bounds,110screens x30frames/1555world assertions and distributionPASS. Native26.2PASS; native26.3 descriptor metadataHTTP403 rate limit, install/world/offline skipped. Rerun/dispatch denied; native26.3 gate remains. Local194/155/55PASS. See provenance/waypoint-sets.json.",
+    "scope": "Frozen read-only coordinate analyses only; explicit source dimension excludes foreign geometry; no source/order/target changes, route optimization, scans or export."
+  },
+  "utility_sessions": {
+    "tools": [
+      "inventory-stack-distribution",
+      "eligible-mapping-totals",
+      "reviewed-elapsed-laps",
+      "nominal-clock-milestones",
+      "fps-report-percentiles",
+      "received-latency-summary"
+    ],
+    "new_profile_setting_keys": [],
+    "canonical_module_count": 37,
+    "hud_cards": 24,
+    "known_additive_fields": 127,
+    "bounds": {
+      "own_inventory_slots": 36,
+      "mapping_counters": 7,
+      "fps_reports": 60,
+      "latency_reports": 60,
+      "manual_laps": 8,
+      "nominal_clock_markers": 6
+    },
+    "validation": "Exact2f52c42 /51958854514 overallFAILURE,9/11 selected jobsPASS/no skipped jobs. Combined203905; both builds/JAR bounds,123screens x30frames/1627world assertions including dedicated utility markers; native26.3 and distribution26.2PASS. Native26.2 metadataHTTP403; distribution26.3 preparation failure(cause unknown), subsequent steps skipped. Rerun refused. Local198/155/56PASS. See provenance/utility-sessions.json.",
+    "scope": "Existing activation windows only, no extra game reads, input/network actions, scans, export, persistence or default HUD change. Timer laps require separate captured review; details read-only."
+  },
+  "item_modules": {
+    "module_ids": [
+      "food-info",
+      "enchantment-hud",
+      "container-summary",
+      "ammo-reserve",
+      "item-use-hud",
+      "chunk-position"
+    ],
+    "canonical_module_count": 43,
+    "hud_cards": 30,
+    "known_additive_fields": 151,
+    "new_profile_fields": [
+      "favorite.food-info",
+      "setting.food-info.saturation",
+      "setting.food-info.hud-x",
+      "setting.food-info.hud-y",
+      "favorite.enchantment-hud",
+      "setting.enchantment-hud.rows",
+      "setting.enchantment-hud.hud-x",
+      "setting.enchantment-hud.hud-y",
+      "favorite.container-summary",
+      "setting.container-summary.show-types",
+      "setting.container-summary.hud-x",
+      "setting.container-summary.hud-y",
+      "favorite.ammo-reserve",
+      "setting.ammo-reserve.offhand",
+      "setting.ammo-reserve.hud-x",
+      "setting.ammo-reserve.hud-y",
+      "favorite.item-use-hud",
+      "setting.item-use-hud.remaining",
+      "setting.item-use-hud.hud-x",
+      "setting.item-use-hud.hud-y",
+      "favorite.chunk-position",
+      "setting.chunk-position.region",
+      "setting.chunk-position.hud-x",
+      "setting.chunk-position.hud-y"
+    ],
+    "validation": "All six modules implemented before combined testing.18bc32b/run52139599440: both target builds/runtime129screens*30frames/1705world assertions/native install-world+update-restart PASS;8selectedPASS,core/distribution skipped. Core204031combined and both distribution jobs PASS at06170e2/run52137866288. Exact-SHA scope in provenance/item-modules.json and unknown-nova/ITEM-MODULES.md.",
+    "scope": "Original default-off own-item/position HUD modules, not full donor-port equivalence. Bounded FOOD/enchantment/first27 container-slot/36-or37 ammo/active-use/coordinate reads, no world scans or gameplay actions."
+  },
+  "survival_modules": {
+    "ids": [
+      "armor-condition",
+      "air-supply",
+      "effect-timers",
+      "heading-hud",
+      "recovery-position",
+      "attack-cooldown"
+    ],
+    "canonical_modules": 49,
+    "hud_cards": 36,
+    "additive_keys": 175,
+    "new_explicit_profile_keys": 24,
+    "scope": "Original own-player HUD modules, independently positioned detailed views; some aggregate Status/World Info data overlaps, no donor completeness or new scanner-engine claims. Default-off, no gameplay actions.",
+    "validation": "All six implemented before combined tests. a2150f1/run52167851226 core204143/both production builds/distribution/native-world+restart PASS; screen snap fixture failed.65b80bb/run52168682978 SUCCESS: both135screens*30frames PASS, core/distribution/native-world and separate world steps skipped, not new passes. See provenance/survival-modules.json and unknown-nova/SURVIVAL-MODULES.md."
+  },
+  "feature_parity_policy": "Registration, tests and shared UI are not a claim of full three-client parity. See module-parity-audit.json for explicit per-ID status and remaining scope.",
+  "aim_fly": {
+    "ids": [
+      "aim-assist",
+      "fly"
+    ],
+    "canonical_modules": 52,
+    "hud_cards": 36,
+    "additive_keys": 191,
+    "new_explicit_profile_keys": 13,
+    "scope": "Actual Donut dcbb34b behavior ports; aim has11settings, flight has no donor speed settings. No HUD substitute. Missing builders/Triggerbot integrations remain conditional; no remote flight authority claim.",
+    "validation": "3ae5e98/run52305306384 SUCCESS8/8selected: both builds/required336-entry cap,138screens*30frames and1893world assertions per target, both native install-world/update-restart PASS. Core/distribution skipped; unchanged core tree e02dd589 all10suites PASS at07b8cde/run52303152810. Local216source/59policy/27affected launcher tests PASS. Full evidence and missing integrations in provenance/aim-fly.json."
+  },
+  "combat_modules": {
+    "ids": [
+      "anchor-macro",
+      "triggerbot"
+    ],
+    "canonical_modules": 54,
+    "hud_cards": 36,
+    "additive_keys": 222,
+    "new_explicit_profile_keys": 31,
+    "scope": "Full pinned Triggerbot and Anchor Macro controller branches/settings plus shared named friends. Required prediction/packet/manual input hooks and inventory/combat coordination. Absent builders/CrystalAura automation remain conditional integrations.",
+    "validation": "d3aa852/run52319411614 SUCCESS8/8selected: both builds349/350entries,140native screens\u00d730frames and1934world assertions per target; both native install-world/update/offline restart PASS. Final core/distribution skipped; unchanged core9cc92443 all10suites PASS a286784/run52315413472; both distribution probes PASS64b1ea3/run52316929084 (overall fixture compile failure). Local221source/27affected launcher/59policy PASS. Exact scope, prior failures and remaining integrations in provenance/combat-modules.json."
+  },
+  "totem_fullbright_expansion": {
+    "settings_added": 12,
+    "additive_keys_total": 234,
+    "validation": "35b1c1d/run52334095490 SUCCESS8/8selected: both357/358entry builds,140native screens\u00d730frames and1954world assertions per target; both native install/world/update/offline restart PASS. Final core/distribution skipped. Unchanged core c53bf3fa: Visual4510/Profile2349 (two selected suites) PASS702e7cb/run52330540871. Standalone26.2 passed there,26.3 preparation failed and remains a separate recorded failure. Local226source/27affected launcher PASS. Still not all-three complete; see module-parity-audit.json."
+  },
+  "source_module_catalogue": "provenance/source-module-catalogue.json",
+  "zoom_respawn_expansion": "provenance/zoom-respawn-expansion.json",
+  "auto_tool_inventory_expansion": "provenance/auto-tool-inventory-expansion.json",
+  "replenish_expansion": "provenance/replenish-expansion.json",
+  "offhand_policy_expansion": "provenance/offhand-policy-expansion.json",
+  "time_ambience_expansion": "provenance/time-ambience-expansion.json",
+  "freecam_expansion": "provenance/freecam-expansion.json",
+  "entity_esp_expansion": "provenance/entity-esp-expansion.json",
+  "comfort_overlays": "provenance/comfort-overlays.json",
+  "privacy_details": "provenance/privacy-details.json",
+  "comfort_effects": "provenance/comfort-effects.json"
+}

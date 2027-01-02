@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "implementation_commit": "b5af6fba7c78ec45482cafd0dc703cf4e72652f7",
+  "packaging_commit": "94771029f121a83f3c56e0ea1d40b229645cd507",
+  "final_confirmation_commit": "2917cc4a499b343c59d24349baa30c45e85f51ee",
+  "origin": "Six original HUD layout workflow tools over existing12 editor cards/25 Nova modules/59 allowlisted additive profile fields. All six implemented before combined testing. No new donor import, dependency, mixin, profile field, module activation, telemetry sampling, gameplay or clipboard/file action.",
+  "canonical_module_count": 25,
+  "editor_card_count": 12,
+  "explicit_known_additive_profile_fields": 59,
+  "new_profile_fields": [],
+  "operations": [
+    "Bounded normalized all-word card/source search with direct selection and stale-row guarded paging",
+    "Editor-only selected-card focus view: hidden samples are neither drawn, hit nor snapped",
+    "Direct X/Y navigation into existing typed numeric editor without activation or new settings",
+    "Captured source/target X/Y/XY percentage copy with separate one-shot review",
+    "Captured selected-card built-in X/Y-only reset with separate review",
+    "Bounded64-entry owner-thread undo/redo journal with coordinate-revision/ABA conflict pruning preserving unrelated card history"
+  ],
+  "bounds": {
+    "query_chars": 64,
+    "journal_entries": 64,
+    "maximum_registered_layout_points": 16,
+    "default_preview": "All12 representative samples; selected-only is local UI state, not module visibility. Hidden cards are not drawn/hit/snapped; hidden position/presentation changes may still conservatively cancel snap gestures.",
+    "position_copy": "X/Y/XY percentages, not pixel or edge alignment. Both source and target coordinate revisions captured even for single-axis operations; source/target ABA invalidates; unrelated positions/presentation changes do not invalidate the core pure-position plan.",
+    "reset": "Only selected built-in typed X/Y defaults. Existing setting values, module state, timers, bindings/favorites and profiles otherwise unchanged.",
+    "journal": "Owner-thread64 changes, both coordinates validated before writes; drag/nudge/center/review edits recorded. New actual change clears redo; no-op preserves it. External coordinate revisions including ABA remove only affected card undo/redo entries without overwriting it. Numeric editor/profile changes are external, not retrospectively recorded. Screen-instance RAM only.",
+    "review": "Owner/identity/revision/one-shot plans; foreign owners rejected. Common UI review freezes registry lifecycle and cancels on focus/world/connection/resize/Back/removal. Generation-bound card/source chooser rows and tool controls prevent stale navigation/actions."
+  },
+  "packaging_policy": {
+    "previous_entry_limit": 256,
+    "reviewed_entry_limit": 320,
+    "uncompressed_size_limit_bytes": 16777216,
+    "required_new_classes": [
+      "dev/unknownnova/core/features/combined/HudLayoutTools.class",
+      "dev/unknownnova/core/features/combined/UtilityHudPreview.class",
+      "dev/unknownnova/fabric/HudLayoutToolsScreen.class",
+      "dev/unknownnova/fabric/HudCardPickerScreen.class"
+    ],
+    "tests": "Both targets accept319/320 own-namespace entries, reject321, duplicates and missing workflow classes; existing unsafe paths/foreign classes/assets/default test code/metadata/exact-target/seven-mixin/16MiB rejection retained.",
+    "note": "Entry budget is consciously increased, not claimed unchanged or unlimited. Exact built entry count not read from CI logs; both verifier steps passed under320."
+  },
+  "verification": {
+    "local_source_tests": 166,
+    "local_ci_policy_tests": 49,
+    "local_launcher_release_source_tests": 6,
+    "diff_check": "PASS",
+    "local_java_runtime": "Java25/Minecraft absent locally; executable Java/game results are CI evidence.",
+    "final_run": 51613536852,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51613536852",
+    "status": "SUCCESS; all8 selected jobs successful, unchanged core and separate distribution probes skipped in this run.",
+    "jobs": [
+      {
+        "job": 159531477422,
+        "name": "impact",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159531573674,
+        "name": "source-checks",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159531671953,
+        "name": "fabric (26.3)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159531672045,
+        "name": "fabric (26.2)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159531674229,
+        "name": "core",
+        "status": "SKIPPED"
+      },
+      {
+        "job": 159532229374,
+        "name": "launcher-world (26.3)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159532229398,
+        "name": "runtime-smoke (26.3)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159532229443,
+        "name": "launcher-world (26.2)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159532230973,
+        "name": "runtime-smoke (26.2)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159532232114,
+        "name": "distribution-smoke",
+        "status": "SKIPPED"
+      }
+    ],
+    "runtime": {
+      "26.2": {
+        "job": 159532230973,
+        "native_screens": 60,
+        "software_frames_per_screen": 30,
+        "world_assertions": 1265,
+        "native_tick_budget": 3600,
+        "native_tick_budget_nominal_seconds": 180,
+        "markers_read_from_check_annotations": [
+          "UNKNOWN_NOVA_WORLD_SMOKE_PASS: 1265 assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation plus actual Nether/return transitions, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance",
+          "UNKNOWN_NOVA_HUD_WORKFLOW_WORLD_PASS: actual searchable active-card selection, editor-only focus view, selected X editor, reviewed X-only copy preserving Y, built-in position-only reset/undo/redo and live FPS placement; all module states/clipboard/request isolation, no pixel/physical-input proof",
+          "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual twenty-five-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, sixty themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance",
+          "UNKNOWN_NOVA_HUD_WORKFLOW_SCREEN_PASS: six tools via actual card/source choosers/stale row, selected-only view, both numeric axis editors, frozen one-shot XY copy/source ABA/resize rejection, position-only built-in reset and undo/redo/external ABA;320x240 controls, no activation/clipboard/sample or physical-input claim"
+        ]
+      },
+      "26.3": {
+        "job": 159532229398,
+        "native_screens": 60,
+        "software_frames_per_screen": 30,
+        "world_assertions": 1265,
+        "native_tick_budget": 3600,
+        "native_tick_budget_nominal_seconds": 180,
+        "markers_read_from_check_annotations": [
+          "UNKNOWN_NOVA_WORLD_SMOKE_PASS: 1265 assertions; disposable integrated singleplayer, real vanilla SWAP client/server states, main/hotbar totem, occupied/selected protection, component-safe refill and item conservation, GUI/use gates, shared per-tick budget, synthetic minus events, camera zoom hook/held key/options isolation, world-info coordinates/light/F1 delegation and bounded loaded light histogram/settings paging, camera-only visual time and client/server clock isolation plus actual Nether/return transitions, manual progress editor/preview/HUD/F1, explicit local profile save/load/delete confirmations and zero activation, real vanilla sound playback/history/range/category/expiry/F1/listener cleanup, disconnect cleanup; NOT totem-pop/damage/external-server/physical-input/GPU/release acceptance",
+          "UNKNOWN_NOVA_HUD_WORKFLOW_WORLD_PASS: actual searchable active-card selection, editor-only focus view, selected X editor, reviewed X-only copy preserving Y, built-in position-only reset/undo/redo and live FPS placement; all module states/clipboard/request isolation, no pixel/physical-input proof",
+          "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: actual twenty-five-feature bootstrap, synthetic minus KeyMapping open, all canonical searches, sixty themed screens each 30 frames and no-world enable/disable, required lightmap hook load, visual gamma bridge and HUD wrapper delegation, no-world inventory action suppression and empty-stack guards only; NOT physical input/world/gameplay/render acceptance",
+          "UNKNOWN_NOVA_HUD_WORKFLOW_SCREEN_PASS: six tools via actual card/source choosers/stale row, selected-only view, both numeric axis editors, frozen one-shot XY copy/source ABA/resize rejection, position-only built-in reset and undo/redo/external ABA;320x240 controls, no activation/clipboard/sample or physical-input claim"
+        ]
+      }
+    },
+    "core": {
+      "run": 51610459969,
+      "job": 159521368096,
+      "commit": "b5af6fba7c78ec45482cafd0dc703cf4e72652f7",
+      "status": "Selected core job SUCCESS; overall first run failed packaging and is not a green overall run.",
+      "identical_core_subtree_at_final_commit": "0c46542ec967204b9d2291072a1f6509f3add689",
+      "ViewContracts": 88740,
+      "MilestoneContracts": 274248,
+      "ProfileContracts": 1555,
+      "scope": "Three suites passed on same core main/test/build subtree; not rerun/counted again in final run. Other seven core suites not newly executed. Includes10000 deterministic model-reference operations plus captured copy/reset/history/thread/atomicity checks."
+    },
+    "launcher_world": {
+      "launcher-world (26.3)": {
+        "job": 159532229374,
+        "steps": {
+          "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update": "SUCCESS",
+          "Actual native restart with updated descriptor and world test, no external network interface": "SUCCESS"
+        }
+      },
+      "launcher-world (26.2)": {
+        "job": 159532229443,
+        "steps": {
+          "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update": "SUCCESS",
+          "Actual native restart with updated descriptor and world test, no external network interface": "SUCCESS"
+        }
+      }
+    },
+    "distribution": {
+      "run": 51611139835,
+      "commit": "94771029f121a83f3c56e0ea1d40b229645cd507",
+      "status": "SUCCESS; selected packaging/distribution run, NOT new native/world proof.",
+      "identical_default_fabric_main_subtree_at_final_commit": "485fea44a375a9173f3a2631bda43773cc150d23",
+      "jobs": {
+        "distribution-smoke (26.2)": {
+          "job": 159524304681,
+          "steps": {
+            "Real installer transactions, semantic launch profiles and actual probe restart offline (NOT game launch)": "SUCCESS"
+          }
+        },
+        "distribution-smoke (26.3)": {
+          "job": 159524304764,
+          "steps": {
+            "Real installer transactions, semantic launch profiles and actual probe restart offline (NOT game launch)": "SUCCESS"
+          }
+        }
+      },
+      "scope": "Both real installer transactions/semantic launch profile/offline PROBE restart steps pass, not game launches. Same core/default Fabric main source at final fixture commit; verifier unchanged since this run."
+    },
+    "inspection": "Exact heads/status/jobs and named launcher production/offline and distribution probe steps read via gh. Both new workflow native/world marker lines and overall60x30/1265 totals read fully in both runtime check annotations. Core generated-check lines read in first core annotation. No full-log, exact built archive-entry count or screenshot pixel inspection claimed.",
+    "corrections": [
+      {
+        "run": 51610459969,
+        "status": "FAILURE",
+        "reason": "Both Java builds compiled, but old combined duplicate/excessive verifier stopped at256-entry namespace budget. Updated finite320 budget and exact boundary/mandatory class rejection tests; no blanket removal of size/path/package/mixin/test-code guards."
+      },
+      {
+        "run": 51611753900,
+        "status": "FAILURE",
+        "reason": "Native fixture used ordinary active-only press helper on deliberately consumed/disabled confirm. Corrected to captured native callback invocation, retaining production one-shot guard. Both launcher-world jobs passed here, but this overall run is not counted green."
+      },
+      {
+        "run": 51612553067,
+        "status": "FAILURE",
+        "reason": "26.3 native cases passed;26.2 reached2401-tick deadline near phase53 after new workflow marker passed.60-screen fixture now has a finite3600-tick nominal180s budget instead of2400/120s; each screen still requires30 actual extracted frames. World fixture additionally exercises source-picker, consumed callback and source-coordinate ABA before final full game confirmation."
+      }
+    ],
+    "ci_selection": "HudLayoutTools also supplies shared placement nudge positions, so its future isolated edits select View/Milestone/Profile contracts and dual-target consumers. Manual dispatch was forbidden by integration permissions; normal authorized branch-push CI used. No credentials requested."
+  },
+  "limitations": [
+    "Disposable Linux software-rendered screenshots/extraction and synthetic UI/key callbacks, not physical keyboard/mouse/focus/GPU/cross-OS or pixel approval.",
+    "Only existing positions are edited. No automatic layout redistribution, collision avoidance, live telemetry preview, group movement, scale controls or automatic profile write.",
+    "Journal/focus/source/search are local to screen instances, not persistent profiles. Direct numeric/profile coordinate edits conservatively prune relevant history and are not independently undoable there.",
+    "Final core/distribution jobs skipped by impact; separate exact runs are explicitly identified above, not counted as fresh final-run passes. Other seven core suites not rerun.",
+    "No full-client/launcher parity, external-server/account/signing/release or whole-project acceptance."
+  ]
+}

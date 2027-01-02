@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "user_requested_release": true,
+  "request_date": "2026-12-05",
+  "required_targets": [
+    "26.2",
+    "26.3"
+  ],
+  "publish_ready": false,
+  "gates": {
+    "protected_persistent_storage": "functional-fixtures-pass-63e36ee-run52871493620",
+    "native_vault_windows_macos_linux": "pass-958aab1-run53169863897 all3OS native fixture roundtrips; not real Microsoft/provider lifecycle acceptance",
+    "26.2_build": "pass-9bb96d0-run53152201458-job164593691960-fresh-full-source-and-strict-managed-JAR-boundary",
+    "26.3_build": "pass-9bb96d0-run53152201458-job164593691811-fresh-full-source-strict-package-boundary-127Java-tests-zero-skipped",
+    "26.4.1_build": "deferred-not-required; historical failure retained in prior evidence",
+    "game_gui_input_mixins": "partial-pass-9bb96d0-run53152201458 actual GUI/world/offline process restart on BOTH26.2/26.3; Linux llvmpipe/simulated input only. Physical input/GPU/full module visual parity not accepted.",
+    "real_account_refresh_proxy_browser": "not-accepted",
+    "artifact_integrity_and_packaging": "Testing publicationPASS: matching full sources/licenses and launcher locked dependency sources retained; all63uploaded assets independently downloaded/hashed as drafts53178865135 and public53179217083, exact public URLs/source/versions/target links, draft/public asset IDs/sizes/hashes identical. Original hosted3OSinstall/removePASS. AppImage withheld; final signed/user-machine installed launcher/game/account runtime remains unaccepted.",
+    "current_donut_branding_26.2_build": "pass-6f8829d-run53008083696-full-build-and-actual-Spectre-JAR-static-boundary",
+    "launcher_packages_signatures": "Unsigned testing launcher-v0.3.0-beta.1 actually published506745459: Windowsx86_64NSIS, Linuxx86_64DEB, macOSarm64DMG, source958aab1; all public bytes rehashed53179217083. Trusted signatures/SmartAppControl/installed-production launcher-game runtime NOT accepted; no stable/latest/updater promotion.",
+    "launcher_ui_native_new_icons": "pass-ca3c06f-run52947693046; not package/signature/runtime acceptance",
+    "ore_prediction_generation_accuracy_tag_isolation_lifecycle": "partial-pass-9bb96d0-run53152201458: both actual deterministic terrain samples;26.3all384heights/10blockstates/30features=115200original RuleTest comparisons per process, compressed applicability and unchanged target RNG/tags. Full decoration/generation parity remains NOT accepted. migration/ORE-TARGETS-26.3-API.json",
+    "launcher_distribution_boundary": "pass-9bb96d0-run53152201458 fresh26.2/26.3schema2/core update-repair/offline restart and actual native game/world/restart. Current958aab1/run53169855877 unsigned payload/download/hosted install-removePASS; installed production launcher/game runtime and trusted signing remain separate.",
+    "current_spectre_native_launch_world_restart": "pass-9bb96d0-run53152201458 BOTH targets:26.2native164594635891 and26.3native164594635846 actual launcherIPC/managedJava25/SpectreGUI/disposableworld/offline new-process restart. Software rendering/simulated input only; no provider/physical/signature/full-parity acceptance.",
+    "launcher_microsoft_persistence": "source9389ef6 mandatory transactional login-and-refresh and five synthetic tests PASS in all-three-OS locked native workspace run53011429040; real provider/OS-vault/token-size acceptance pending",
+    "uncurated_launcher_tools_suite": "552localPASS=156migration+241tools+62policy+93UI; frontendbuildPASS/audit0. Hosted fresh regressions53178404247PASS and source/tools/policy53178865135PASS; all3drafts/63assets remote byte proofPASS, final public readonly53179217083PASS. Historical failed attempts retained; provider/installed-runtime/signing/full parity not accepted.",
+    "launcher_candidate_download_integrity": "pass-958aab1-run53169855877-job164654958138 all3same-run artifacts/four downloaded containers exact source/version/inventory/reports/checksums/size/SHA256. Rechecked by all3installation consumers before any installer. Not publisher authenticity/reproducibility.",
+    "launcher_production_install_remove": "pass-scoped-958aab1-run53169855877: WindowsNSIS164655067761 actual install/uninstall, Linux164655067812 actual apt/dpkg+exact pinned plugin/portable AppImage placement-reinspection-removal, macOS164655067760 readonly private app-copy/removal. All exact installed main binaries and fixture settings/26.2+26.3world bytes preserved. NOT installed launcher/game/account/user-machine/signature acceptance. migration/LAUNCHER-PRODUCTION-INSTALL.json",
+    "launcher_production_linux_offline_ui_restart": "pass-scoped-published958aab1-harness9548d03-run53193172676-job164723008947: unchanged public DEB/installed binary, nonroot loopback-only desktop, real X11/OCR UI profile+RAM writes, four normal-exit processes26.2/26.3, new-process restore, both world fixtures intact and install/removePASS. Full digest-bound20screenshot report migration/LAUNCHER-PRODUCTION-RUNTIME.json. NOT game/real-provider/Windows/macOS runtime/physical/signatures/stable acceptance; empty offline distribution UX still open.",
+    "launcher_empty_state_source": "pass-scoped-737dd00: explicit pending/empty/ready and existing error-screen states, en/de explanation, safe retry, launch disabled for pending/absent build; donor composition/styles retained. 580local regressions, frontend build/audit0 and source CI53200463380 all3OSnative workspace +53200463357foundation PASS. SOURCE ONLY: existing public958aab1 packages unchanged; no new installed-production/game/provider/physical/signing/stable acceptance. migration/LAUNCHER-EMPTY-STATE.json",
+    "launcher_beta2_installed_empty_state_offline_restart": "pass-scoped-internal0.3.0-beta.2-source18cafd1-run53282498330-all9jobsSUCCESS. Fresh3OS actual production packages/exact payload identity, independent4container download hashes,3OS install-remove and separate installedLinux real X11/OCR empty/retry/blocked-launch/profileRAM4process26.2/26.3restart/worldpreservation/removePASS. Full32checkpoint8381byte7chunk proof locally reconstructed/SHAverified d2f0de91ade3b33da99389826f20ed9cc552e23f82bfb63171fe114d9c16240d.594localtests/build/audit0. InternalunsignedNOTpublic; oldpublicbeta.1andhistoricalproofunchanged. No installedgame/realprovider/WindowsmacOSruntime/physical/signature/stableacceptance. migration/LAUNCHER-BETA2-CANDIDATE.json"
+  },
+  "rule": "Stable1.0 remains technically unaccepted. Later explicit scoped testing publication is complete and independently byte-verified; do not rewrite historical candidate flags or claim stable/provider/physical/signature/full-parity acceptance.",
+  "scoped_testing_beta": {
+    "target": "26.2",
+    "published": true,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/client-v0.9.1-nova-beta.1.mc26.2",
+    "evidence": "migration/BETA-26.2-RESULT.json",
+    "scope": "Explicit later user request: mod-only testing prerelease; not full migration, stable, launcher or newer-target acceptance."
+  },
+  "deferred_targets": [
+    "26.4.1"
+  ],
+  "user_requested_launcher_release": true,
+  "current_testing_release_request": {
+    "version": "0.9.2-nova-beta.1+mc26.2",
+    "request": "migration/BETA-26.2-0.9.2.json",
+    "scope": "User explicitly requested a release now, then26.3priority. New mod-only testing prerelease; no stable/launcher/26.3 support claim. Fresh source/build/native/package/remote-digest gates still required.",
+    "published": true,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/client-v0.9.2-nova-beta.1.mc26.2",
+    "evidence": "migration/BETA-0.9.2-MC26.2-RESULT.json",
+    "run": 52980261144
+  },
+  "launcher_release_request": "migration/LAUNCHER-RELEASE-REQUEST.json",
+  "hand_state_26_3_evidence": "migration/HAND-STATE-26.3-RESULT.json",
+  "explicit_render_26_3_evidence": "migration/EXPLICIT-RENDER-26.3-RESULT.json",
+  "render_semantics_26_3_evidence": "migration/RENDER-SEMANTICS-26.3-RESULT.json",
+  "source_port_26_3_compile_evidence": "migration/SOURCE-PORT-26.3-COMPILE-RESULT.json",
+  "terrain_pipeline_26_3_evidence": "migration/TERRAIN-PIPELINE-26.3-API.json",
+  "launcher_distribution_boundary_evidence": "migration/LAUNCHER-SPECTRE-DISTRIBUTION-BOUNDARY-RESULT.json",
+  "managed_distribution_candidate_evidence": "migration/MANAGED-DISTRIBUTION-CANDIDATE-RESULT.json",
+  "requested_1_0_release": "migration/RELEASE-1.0-REQUEST.json",
+  "current_spectre_native_attempt": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT14.json",
+  "signing_environment_inventory": {
+    "total_count": 0,
+    "names": [],
+    "scope": "GitHub repository environment inventory only, no secret values retrieved; trusted publisher identity still must be provisioned securely by owner"
+  },
+  "launcher_persistence_regressions": "migration/LAUNCHER-PERSISTENCE-REGRESSION-RESULT.json",
+  "startup_input_disconnect_api": "migration/STARTUP-INPUT-DISCONNECT-API.json",
+  "launcher_tools_contract_migration": "migration/LAUNCHER-TOOLS-CONTRACT-MIGRATION.json",
+  "ore_target_26_3_evidence": "migration/ORE-TARGETS-26.3-API.json",
+  "launcher_workspace_latest": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT14.json",
+  "current_testing_publication": {
+    "request": "migration/TESTING-PRERELEASE.json",
+    "recovery": "migration/TESTING-PRERELEASE-RECOVERY.json",
+    "result": "migration/TESTING-PRERELEASE-RESULT.json",
+    "published": true,
+    "prerelease": true,
+    "latest": false,
+    "stable_accepted": false,
+    "release_ids": [
+      506745459,
+      506752293,
+      506752302
+    ],
+    "all_public_assets_independently_downloaded_rehashed": true,
+    "assets": 63,
+    "public_verification_run": 53179217083,
+    "scope": "Exact tested launcher0.3.0-beta.1 DEB/NSIS/arm64DMG and both26.2/26.3 managed test distributions; no AppImage or stable updater/signature/provider/hardware acceptance."
+  },
+  "launcher_production_runtime_evidence": "migration/LAUNCHER-PRODUCTION-RUNTIME.json",
+  "launcher_empty_state_evidence": "migration/LAUNCHER-EMPTY-STATE.json",
+  "launcher_beta2_candidate_evidence": "migration/LAUNCHER-BETA2-CANDIDATE.json"
+}

@@ -1,0 +1,251 @@
+{
+  "schema": 1,
+  "status": "expanded-selected-scope-validated",
+  "all_three_clients_complete": false,
+  "module": "auto-tool",
+  "new_profile_fields": [
+    "setting.auto-tool.selection-mode",
+    "setting.auto-tool.static-slot",
+    "setting.auto-tool.enchant-preference",
+    "setting.auto-tool.silk-touch-ender-chest",
+    "setting.auto-tool.fortune-ores-crops",
+    "setting.auto-tool.anti-break",
+    "setting.auto-tool.ignore-durability",
+    "setting.auto-tool.anti-break-percent",
+    "setting.auto-tool.switch-delay",
+    "setting.auto-tool.switch-back-delay",
+    "setting.auto-tool.item-list-mode",
+    "setting.auto-tool.block-list-mode",
+    "setting.auto-tool.item-list",
+    "setting.auto-tool.block-list",
+    "setting.auto-tool.silk-handler",
+    "setting.auto-tool.silk-list-mode",
+    "setting.auto-tool.silk-blocks",
+    "setting.auto-tool.require-sneaking",
+    "setting.auto-tool.not-during-combat"
+  ],
+  "additive_keys": 266,
+  "required_mixins": 27,
+  "archive_cap": 364,
+  "reference_files": [
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/AutoTool.java",
+      "sha256": "01bf55785d51d6e5c340c53531753a58c8eeabad8abddbb1ffcf49de0888894d"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/utils/Utils.java",
+      "sha256": "809713f6ee8be303034d13de842dbfffc36016dd7e27bead22ef74de6ef10438"
+    },
+    {
+      "path": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/Xray.java",
+      "sha256": "fe5785178000858f2c9b81b72d5667ded6d3bc638cf0f6d32849f4b95735bd0f"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleAutoTool.kt",
+      "sha256": "3230916a0a9ca5011decc2c90ae7372cdf6195acaf97f5d4cd0fb90be171879a"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/utils/inventory/InventoryUtils.kt",
+      "sha256": "8d3c1b080da365b9ff9c0dac3eac1a419f26afbf4bc2288243aeb436a6a9bc73"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/utils/inventory/ItemSlot.kt",
+      "sha256": "b4bf08c7317326a319ec0f96173a5c37e131419eba67a01059444264299b65c6"
+    },
+    {
+      "path": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/utils/item/ItemExtensions.kt",
+      "sha256": "457ab150c7a9dc86ede026ca4b910ea75ae655cc4182dbb8266b8edb21a0420d"
+    }
+  ],
+  "reviewed_classfiles": [
+    "dev/unknownnova/core/features/combined/ToolRules.class",
+    "dev/unknownnova/core/features/combined/ToolTiming.class",
+    "dev/unknownnova/fabric/mixin/ToolMiningMixin.class"
+  ],
+  "limits": [
+    "LiquidBounce inventory consideration/AnchoredHotbarSwapController and InventoryConstraints not migrated",
+    "SilentHotbar server-only selection not implemented: visible vanilla hotbar selection remains explicit",
+    "RequireNearBed / BedBlockTracker and Meteor InfinityMiner integration not migrated",
+    "Registry-ID filters bounded24 entries/640 chars, delays bounded100 ticks; only loaded reachable targets",
+    "Combat pause uses40 observed local ticks after outgoing entity attack or received hurt, not full donor CombatManager",
+    "Enchantment/ore policies filter candidates; unavailable mandatory enchantment does not promise mining cancellation. Only explicit anti-break cancels actions."
+  ],
+  "evidence": {
+    "local": {
+      "source_contracts": 234,
+      "ci_policy_contracts": 61,
+      "affected_launcher_release_contracts": 27,
+      "diff_check": "clean"
+    },
+    "core": {
+      "combined": {
+        "commit": "b31c1f8",
+        "run": 52389801250,
+        "assertions": 282583,
+        "scope": "CombinedContracts passed; ToolRules and ToolTiming blobs unchanged through implementation_commit. Overall run failed ProfileContracts, not this suite.",
+        "job": 162051365429
+      },
+      "profile": {
+        "commit": "33717fd",
+        "run": 52390116735,
+        "job": 162052416252,
+        "assertions": 2535,
+        "scope": "ProfileContracts passed after strict scoped r: resource-ID codec fix; identical final core tree 675014c5761e57547ed40dfb9ff6301de6e3ec09"
+      },
+      "final_core_job": "skipped; not new success evidence"
+    },
+    "production_validation": {
+      "commit": "c0cf8e7",
+      "run": 52390598133,
+      "conclusion": "success",
+      "selected_pass": 6,
+      "builds": {
+        "26.2": 162054040784,
+        "26.3": 162054040766
+      },
+      "runtime": {
+        "26.2": 162054712013,
+        "26.3": 162054712016
+      },
+      "world_assertions_per_target": 1984,
+      "native_screens_per_target": 140,
+      "software_frames_per_screen": 30,
+      "launcher_world": "skipped; not native acceptance evidence"
+    },
+    "expanded_world_validation": {
+      "commit": "cd1c506",
+      "run": 52392022749,
+      "conclusion": "success",
+      "scope": "Additional actual item blacklist, block whitelist allow/deny and Ancient Debris Fortune exclusion cases; production sources unchanged from c0cf8e7.",
+      "selected_pass": 8,
+      "jobs": [
+        {
+          "id": 162058725664,
+          "name": "impact",
+          "conclusion": "success"
+        },
+        {
+          "id": 162058787801,
+          "name": "source-checks",
+          "conclusion": "success"
+        },
+        {
+          "id": 162058880706,
+          "name": "fabric (26.3)",
+          "conclusion": "success"
+        },
+        {
+          "id": 162058880710,
+          "name": "fabric (26.2)",
+          "conclusion": "success"
+        },
+        {
+          "id": 162058882678,
+          "name": "core",
+          "conclusion": "skipped"
+        },
+        {
+          "id": 162059543898,
+          "name": "launcher-world (26.2)",
+          "conclusion": "success"
+        },
+        {
+          "id": 162059543907,
+          "name": "runtime-smoke (26.3)",
+          "conclusion": "success"
+        },
+        {
+          "id": 162059543922,
+          "name": "runtime-smoke (26.2)",
+          "conclusion": "success"
+        },
+        {
+          "id": 162059544025,
+          "name": "launcher-world (26.3)",
+          "conclusion": "success"
+        },
+        {
+          "id": 162059546667,
+          "name": "distribution-smoke",
+          "conclusion": "skipped"
+        }
+      ],
+      "final_archive_entries": {
+        "26.2": 363,
+        "26.3": 364
+      },
+      "world_assertions_per_target": 1985,
+      "native_screens_per_target": 140,
+      "software_frames_per_screen": 30,
+      "native_both_targets": "Actual native install IPC / managed Java25 / production client + disposable world / explicit fixture update and network-isolated restart + world steps all success",
+      "screen_marker": "UNKNOWN_NOVA_AUTOTOOL_SCREEN_PASS observed in both runtime check-run annotations",
+      "world_evidence": "UNKNOWN_NOVA_WORLD_SMOKE_PASS:1985 observed both targets; testAutoToolUnion is unconditionally called in the successful world body at this commit. Dedicated union marker is outside retained24KB annotation tails, not independently retrieved.",
+      "final_core_job": "skipped; not new success evidence",
+      "final_distribution_job": "skipped; not new standalone distribution evidence"
+    },
+    "initial_failures": [
+      {
+        "commit": "b31c1f8",
+        "run": 52389801250,
+        "cause": "Friend-only string encoding rejected new resource-ID lists. Fixed33717fd with exact-key-scoped r: encoding and canonical roundtrip validation; n: friend semantics retained."
+      },
+      {
+        "commit": "33717fd",
+        "run": 52390116735,
+        "cause": "Both Fabric targets lacked five ore BlockTags constants. Fixedc0cf8e7 with explicit18 pinned Meteor ore blocks excluding Ancient Debris."
+      }
+    ],
+    "distribution": "Final selected run skips standalone distribution-smoke; no new standalone distribution acceptance claim.",
+    "limits": "Hosted synthetic controls/software rendering and disposable integrated worlds, not physical input, hardware GPU, external-server, signing/publication or universal module parity evidence."
+  },
+  "implementation_commit": "cd1c50620b7e0e9382e44f28b28ffe77491af5ce",
+  "fingerprints": {
+    "core_tree": "675014c5761e57547ed40dfb9ff6301de6e3ec09",
+    "production_fabric_tree": "90c6de065178237473d064c752340c0782db00f0",
+    "combined_scoring_blob": "ef591a73b53db4d29e829b4839e392877cd19e7d",
+    "timing_blob": "106d1820b2a1c421d0b9b950ecc4ce4ba69bb546"
+  },
+  "implementation_files": [
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/ToolRules.java",
+      "sha256": "fdcf3f6a793aa1abf5fe3f75ee5f657c387d3a9edd46ab8585dce67f4fcef9aa"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/features/combined/ToolTiming.java",
+      "sha256": "1a8b4b10223c4fd40488f670294776ac0dc33a99fc0fb3f115af381c5cdad0ca"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileCodec.java",
+      "sha256": "fc8e13c17096c5f7243957aea84a29c7b4339664a54c5e69fdeaa160bebdc2cd"
+    },
+    {
+      "path": "unknown-nova/core/src/main/java/dev/unknownnova/core/profiles/ProfileManager.java",
+      "sha256": "8c4481bd2f8155b9c83d7bbd6dfa1b4856e3271cb59fb6f54f5eb1219520455a"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/UtilityModules.java",
+      "sha256": "cb1e5d1e9e33c7da990cbe117482c966266ededf9dbe41d1c357cc67bfd0e512"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/mixin/ToolMiningMixin.java",
+      "sha256": "8c8665e179f7b81b7667601aec2f3133481b551ee8653c546a6964705fbbca7b"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/NovaRendering.java",
+      "sha256": "b27ad8a49ee1f5b246a5287761381900c6bf48c3bdd7fe77ab75a070733f981a"
+    },
+    {
+      "path": "unknown-nova/fabric/src/main/java/dev/unknownnova/fabric/ModuleSettingsScreen.java",
+      "sha256": "ab11ede090ca4da308c7df43104647ad4c08ef9409241fe498229c38d93b2076"
+    },
+    {
+      "path": "unknown-nova/fabric/src/smoke/java/dev/unknownnova/fabric/FoundationSmoke.java",
+      "sha256": "91d413e5e6ef334cbac14e7b71d332fea01214c0afa2d64dae13d62d6ff153c2"
+    },
+    {
+      "path": "unknown-nova/fabric/src/worldSmoke/java/dev/unknownnova/fabric/WorldInventorySmoke.java",
+      "sha256": "4cf535583a937d3ee044f41814664a85b9b766b3cf3239913c292505838a43cd"
+    }
+  ],
+  "superseded_by": "provenance/auto-tool-inventory-expansion.json"
+}

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "authorized_readonly_verification": true,
+  "completed_draft_preparation_run": 53178404247,
+  "completed_draft_preparation_source": "af33ea40c111d858b985d02472d57d32cc7c701a",
+  "result": "SUCCESS: all3drafts and all63assets independently downloaded/hashed; no release published. The single completion annotation was truncated by GitHub at4096characters, so a new verification emits bounded chunks plus a completion digest for machine-readable session approval.",
+  "release_ids": [506745459, 506752293, 506752302],
+  "staging_run": 53176724755,
+  "mutations_allowed": false,
+  "publication_allowed_by_this_workflow": false,
+  "publication_after_complete_byte_approval": "Explicit session GitHub connection, prerelease/not-latest only, launcher first; revalidate fresh ID/source/state/asset metadata against full approval before each publication."
+}

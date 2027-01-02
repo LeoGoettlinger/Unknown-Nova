@@ -1,0 +1,306 @@
+{
+  "schema": 1,
+  "reference": "donut-client-main.zip / dcbb34b; exact behavior baseline, not a union of all clients or future versions",
+  "module": "freecam",
+  "license": "MIT (Donut Client contributors); original Nova framework retained",
+  "reference_files": [
+    {
+      "path": "src/client/java/dev/donut/client/config/FreecamSettings.java",
+      "sha256": "2a273b49e846022eb2f53b617c36789497915b6c9ccf39e0007b1329af860877"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/freecam/FreecamController.java",
+      "sha256": "656c0c4922b46ece83fb44ae3c52a94975a861308b69af121df7c97317a465ba"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/CameraMixin.java",
+      "sha256": "c059c45f950125d762565e9aa000a97be7c807cd6513197cc09d520a38ef3159"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/EntityRenderDispatcherMixin.java",
+      "sha256": "0746ff85a79b21218da1c927103b7600a1edd197cd2eb5909730ac5fbc3ce3bb"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/GameRendererMixin.java",
+      "sha256": "2e23fdc2f54513bc19980f7db47b7547b44f86355f4760569eeec974be7ba6aa"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/LevelRendererMixin.java",
+      "sha256": "e46d79b677120bf92bb91d968722f2d92c8649d4dd80cc47ea6cc11089a45c5e"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/MinecraftMixin.java",
+      "sha256": "0d0432a156ac51ff60d2e7ac66eb74183d5f121eaec4b0f95390e57c3e019738"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/MouseHandlerMixin.java",
+      "sha256": "38ecd95933046670e73f554fb1c4311b206a7767f2656aa08375294d2eaf617d"
+    },
+    {
+      "path": "src/client/java/dev/donut/client/mixin/ScreenEffectRendererMixin.java",
+      "sha256": "144c183cab1720aa5158353f0df3b5d8230d7438964326afb86677f7c67ed7d7"
+    }
+  ],
+  "feature_checklist": [
+    {
+      "feature": "speed0.1..5/default1",
+      "implementation": "implemented; see scoped executable evidence below (not physical-input/pixel acceptance)"
+    },
+    {
+      "feature": "boost1..10/default3/sprint",
+      "implementation": "implemented; see scoped executable evidence below (not physical-input/pixel acceptance)"
+    },
+    {
+      "feature": "pitched-forward/right/world-up controls",
+      "implementation": "implemented; see scoped executable evidence below (not physical-input/pixel acceptance)"
+    },
+    {
+      "feature": "normalized diagonal movement",
+      "implementation": "implemented; see scoped executable evidence below (not physical-input/pixel acceptance)"
+    },
+    {
+      "feature": "camera rotation yaw wrapping/pitch clamping",
+      "implementation": "implemented; see scoped executable evidence below (not physical-input/pixel acceptance)"
+    },
+    {
+      "feature": "tick interpolation",
+      "implementation": "implemented; see scoped executable evidence below (not physical-input/pixel acceptance)"
+    },
+    {
+      "feature": "finite supported-world position bounds",
+      "implementation": "implemented; see scoped executable evidence below (not physical-input/pixel acceptance)"
+    },
+    {
+      "feature": "neutral player input and auto-jump suppression",
+      "implementation": "implemented; see scoped executable evidence below (not physical-input/pixel acceptance)"
+    },
+    {
+      "feature": "held/queued attack-use-pick-drop-offhand-hotbar draining",
+      "implementation": "implemented; see scoped executable evidence below (not physical-input/pixel acceptance)"
+    },
+    {
+      "feature": "actual Vanilla action cancellation and both target surfaces cleared",
+      "implementation": "implemented; see scoped executable evidence below (not physical-input/pixel acceptance)"
+    },
+    {
+      "feature": "hotbar scroll cancellation outside GUI",
+      "implementation": "implemented; see scoped executable evidence below (not physical-input/pixel acceptance)"
+    },
+    {
+      "feature": "hand and first-person body-overlay suppression",
+      "implementation": "implemented; see scoped executable evidence below (not physical-input/pixel acceptance)"
+    },
+    {
+      "feature": "body hidden only near interpolated camera",
+      "implementation": "implemented; see scoped executable evidence below (not physical-input/pixel acceptance)"
+    },
+    {
+      "feature": "detached camera and spectator terrain extraction",
+      "implementation": "implemented; see scoped executable evidence below (not physical-input/pixel acceptance)"
+    },
+    {
+      "feature": "GUI/pause/focus motion gating",
+      "implementation": "implemented; see scoped executable evidence below (not physical-input/pixel acceptance)"
+    },
+    {
+      "feature": "item-use activation refusal",
+      "implementation": "implemented; see scoped executable evidence below (not physical-input/pixel acceptance)"
+    },
+    {
+      "feature": "death/removal/camera/player/world/input-owner invalidation",
+      "implementation": "implemented; see scoped executable evidence below (not physical-input/pixel acceptance)"
+    },
+    {
+      "feature": "exact owned-input restoration/disable/disconnect/shutdown",
+      "implementation": "implemented; see scoped executable evidence below (not physical-input/pixel acceptance)"
+    },
+    {
+      "feature": "default off/unbound and explicit profile compatibility",
+      "implementation": "implemented; see scoped executable evidence below (not physical-input/pixel acceptance)"
+    }
+  ],
+  "version_adaptations": [
+    "Camera.alignWithEntity instead of old setup",
+    "Camera.extractRenderState spectator signal instead of old LevelRenderer.cullTerrain",
+    "Minecraft.pick and pickBlockOrEntity instead of GameRenderer.pick/pickBlock",
+    "ScreenEffectRenderer.submit instead of old renderScreenEffect (mapped javap inspected for both targets)",
+    "Per-target EntityRenderer.shouldRender signatures:26.2 no partial argument,26.3 float partial argument"
+  ],
+  "cross_module_notes": [
+    "Nova auto-builder is not implemented: no nonexistent builder is claimed paused. Existing Sprint/AutoTool/AutoTotem/AutoReplenish are explicitly gated while Freecam owns input. A future builder must participate in the same ownership gate.",
+    "No new freecam HUD card. Module count50, HUD36, additive keys178. Three new profile fields only.",
+    "Full six+behavior batch implemented before combined tests. Runtime/pixel/server claims pending."
+  ],
+  "status": "IMPLEMENTED AND DUAL-TARGET GAME-VALIDATED for the pinned standalone Freecam feature set; not whole-client parity. Native launcher26.3 gate remains blocked by official metadataHTTP403.",
+  "archive_review": {
+    "previous_built_entries": 316,
+    "new_required_classfiles": 11,
+    "built_entries_observed_both_targets": 327,
+    "exact_entry_cap": 327,
+    "note": "Initial cap320 correctly blocked327 entries. Expanded only by reviewed Freecam output to327; all11 new classfiles explicitly required, namespace/size/mixin/test-exclusion guards unchanged. Boundary tests require327 accepted/328 rejected."
+  },
+  "validation_scopes": {
+    "math": "CombinedContracts272952 at final SHA; includes generated Freecam yaw/pitch/axes/normalization/boost/interpolation/clamp/invalid cases.",
+    "native_controls": "Both target136screens*30frames; Freecam speed/boost row-specific controls, bounds, no-world refusal and explicit3-key profile review.",
+    "world": "Both targets1824 total shared world assertions, explicit Freecam world PASS markers. Own local/server body/rotation isolation, real camera/terrain hook counters, neutral input, direct Vanilla private-action entrypoints, queued/held drains, actual manual shield-use refusal, GUI hold, owned-input restoration/replacement and disconnect.",
+    "direct_bridge_not_pixel": "Near/far body predicate plus hand/overlay gate probes are direct bridge checks, not screenshots proving pixel appearance.",
+    "scroll": "Required MouseHandler hook loads on both targets; code/source contract covers world-only cancellation. No physical scroll/hardware proof.",
+    "lifecycle": "Disable/input-owner loss/disconnect exercised; other identity/liveness guards checked in source. No claim of exhaustive death/camera-mod interoperability testing.",
+    "limitations": "No physical mouse/keyboard, hardware GPU, external server, account, signing, publication or full-project completeness."
+  },
+  "local_checks": {
+    "client_source_tests": 210,
+    "launcher_tool_tests": 155,
+    "ci_policy_tests": 59,
+    "diff_check": "PASS"
+  },
+  "validated_run": {
+    "conclusion": "failure",
+    "headSha": "93d2673262ce728bb87f86614abad0b414102acc",
+    "status": "completed",
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52296060838",
+    "jobs": [
+      {
+        "id": 161731047498,
+        "name": "impact",
+        "conclusion": "success",
+        "relevant_steps": []
+      },
+      {
+        "id": 161731118529,
+        "name": "source-checks",
+        "conclusion": "success",
+        "relevant_steps": []
+      },
+      {
+        "id": 161731209566,
+        "name": "core",
+        "conclusion": "success",
+        "relevant_steps": []
+      },
+      {
+        "id": 161731629207,
+        "name": "fabric (26.2)",
+        "conclusion": "success",
+        "relevant_steps": []
+      },
+      {
+        "id": 161731629218,
+        "name": "fabric (26.3)",
+        "conclusion": "success",
+        "relevant_steps": []
+      },
+      {
+        "id": 161732230127,
+        "name": "distribution-smoke (26.2)",
+        "conclusion": "success",
+        "relevant_steps": []
+      },
+      {
+        "id": 161732230186,
+        "name": "distribution-smoke (26.3)",
+        "conclusion": "success",
+        "relevant_steps": []
+      },
+      {
+        "id": 161732230192,
+        "name": "runtime-smoke (26.3)",
+        "conclusion": "success",
+        "relevant_steps": [
+          {
+            "name": "Real Minecraft startup and native screen/search roundtrip (no world)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Disposable integrated singleplayer inventory roundtrip (NOT external-server acceptance)",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161732230259,
+        "name": "runtime-smoke (26.2)",
+        "conclusion": "success",
+        "relevant_steps": [
+          {
+            "name": "Real Minecraft startup and native screen/search roundtrip (no world)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Disposable integrated singleplayer inventory roundtrip (NOT external-server acceptance)",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 161732230290,
+        "name": "launcher-world (26.3)",
+        "conclusion": "failure",
+        "relevant_steps": [
+          {
+            "name": "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Actual native restart with updated descriptor and world test, no external network interface",
+            "conclusion": "skipped"
+          }
+        ]
+      },
+      {
+        "id": 161732230345,
+        "name": "launcher-world (26.2)",
+        "conclusion": "success",
+        "relevant_steps": [
+          {
+            "name": "Native install IPC, managed Java 25, actual production client and singleplayer world, then explicit fixture update",
+            "conclusion": "success"
+          },
+          {
+            "name": "Actual native restart with updated descriptor and world test, no external network interface",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "summary": "FAILURE10/11 jobs PASS, no skipped jobs. Both builds/JAR327-bound, both distribution, both136-screen/1824-world runtimes, core and native launcher26.2 PASS. Native launcher26.3 fails official Temurin metadata HTTP403 before game; no unchanged rerun requested."
+  },
+  "java_contract_counts": {
+    "CombinedContracts": 272952,
+    "CoreContracts": 73861,
+    "EnvironmentContracts": 374626,
+    "InventoryContracts": 22556,
+    "MilestoneContracts": 274248,
+    "ProfileContracts": 2285,
+    "SoundContracts": 233399,
+    "TimerContracts": 794,
+    "ViewContracts": 284716,
+    "VisualContracts": 31
+  },
+  "prior_attempts": [
+    {
+      "run": 52293858181,
+      "sha": "0910b3c44236ba1c7f3ec0e31a5dbc9bc13da3b5",
+      "result": "Core PASS; both production compiles failed removed LocalPlayer.displayClientMessage API; fixed with current HUD overlay."
+    },
+    {
+      "run": 52294332331,
+      "sha": "5b2dfb2f75461a6724a42f9b3d67ff636c24d695",
+      "result": "Compilation PASS; strict JAR cap320 correctly rejected327 entries. Reviewed11 new classfiles against previous316 entries; exact cap327 and all new classes required;327/328 boundary tests retained."
+    },
+    {
+      "run": 52294706882,
+      "sha": "b954b2567e3e9073700bbe08115bbf44e597a111",
+      "result": "Both builds/distribution PASS.26.2 required body hook rejected extra partial argument;26.3 native scalar fixture targeted first row instead of selected option. Native26.3 world fixture incorrectly assumed requested flight flag survived Vanilla grounded handling; native26.2 metadata403."
+    },
+    {
+      "run": 52295568567,
+      "sha": "17786709caf8a25375cb74f6746893b0418ef88f",
+      "result": "Diagnostic iteration: mapped javap confirmed ScreenEffectRenderer.submit root on both versions and distinct argument lists. Diagnostic Gradle output removed afterwards; known previous hook/fixture failures not claimed accepted."
+    }
+  ],
+  "corrections": "93d2673262ce728bb87f86614abad0b414102acc: per-version required body hook, actual ScreenEffectRenderer.submit gate (not unrelated HUD overlay), row-specific native scalar fixture, compare observed settled ability baseline rather than assumed flags. All game feature code at this exact validated SHA.",
+  "additional_expansions": [
+    "provenance/freecam-expansion.json"
+  ]
+}

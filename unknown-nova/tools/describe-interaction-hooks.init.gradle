@@ -1,0 +1,190 @@
+// Read-only API inventory for strict local-action mixins. No game/user data is opened.
+allprojects {
+    afterEvaluate { project ->
+        if (project.name.startsWith('Spectre-') && project.configurations.findByName('compileClasspath') != null) {
+            project.tasks.register('auditMixinCallbackDescriptors') {
+                if (project.tasks.findByName('prepareSourcePort') != null) dependsOn 'prepareSourcePort'
+                doLast {
+                    def target = project.findProperty('minecraftTarget') ?: '26.2'
+                    def script = project.rootProject.file('tools/audit-mixin-callbacks.py')
+                    if (!script.isFile()) script = project.rootProject.file('../tools/audit-mixin-callbacks.py')
+                    def source = project.sourceSets.main.java.srcDirs.find { it.isDirectory() }
+                    if (source == null || !script.isFile()) throw new GradleException('Missing callback audit inputs')
+                    def directory = project.layout.buildDirectory.dir('reports/mixin-callback-audit').get().asFile
+                    directory.mkdirs()
+                    def classpath = new File(directory, 'classpath.json')
+                    classpath.text = groovy.json.JsonOutput.toJson(project.configurations.compileClasspath.files.collect { it.absolutePath })
+                    def result = project.providers.exec {
+                        commandLine 'python3', script.absolutePath, '--source', source.absolutePath,
+                                '--classpath-json', classpath.absolutePath, '--out', new File(directory, 'report.json').absolutePath,
+                                '--target', target
+                    }.standardOutput.asText.get()
+                    println(result)
+                }
+            }
+            project.tasks.register('describeAtmosphereHooksApi') {
+                doLast {
+                    def target = project.findProperty('minecraftTarget') ?: '26.2'
+                    def javap = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
+                    def classes = ['net.minecraft.client.renderer.CloudRenderer', 'net.minecraft.client.ClientClockManager', 'net.minecraft.client.gui.Hud', 'net.minecraft.client.gui.GuiGraphicsExtractor', 'net.minecraft.data.registries.VanillaRegistries'] as Set
+                    project.configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
+                        new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                            zip.entries().each { entry ->
+                                if ((entry.name.startsWith('net/minecraft/client/renderer/') && entry.name.endsWith('.class') && entry.name.contains('Cloud')) ||
+                                        (entry.name.startsWith('net/minecraft/client/ClientClockManager$') && entry.name.endsWith('.class')) ||
+                                        entry.name in ['net/minecraft/world/clock/ClockInstance.class', 'net/minecraft/world/clock/ClockManager.class']) {
+                                    classes.add(entry.name.replace('/', '.').replace('.class', ''))
+                                }
+                            }
+                        }
+                    }
+                    if (classes.size() > 20) throw new GradleException('Unexpected cloud class inventory')
+                    def report = new StringBuilder()
+                    def tagPaths = ['base_stone_overworld', 'stone_ore_replaceables', 'deepslate_ore_replaceables', 'height_specific_ore_replaceables'].collect { 'data/minecraft/tags/block/'+it+'.json' }
+                    project.configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
+                        new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                            tagPaths.each { path ->
+                                def entry = zip.getEntry(path)
+                                if (entry != null) {
+                                    if (entry.size > 8192) throw new GradleException('Unexpected vanilla tag resource size')
+                                    def bytes = zip.getInputStream(entry).withCloseable { it.readAllBytes() }
+                                    def hash = java.security.MessageDigest.getInstance('SHA-256').digest(bytes).encodeHex().toString()
+                                    report.append('\nRESOURCE ').append(path).append(' sha256=').append(hash).append('\n').append(new String(bytes, 'UTF-8')).append('\n')
+                                }
+                            }
+                        }
+                    }
+
+                    classes.sort().each { name ->
+                        def output = project.providers.exec {
+                            commandLine javap, '-p', '-s', '-classpath', project.configurations.compileClasspath.asPath, name
+                        }.standardOutput.asText.get()
+                        if (name in ['net.minecraft.client.gui.Hud', 'net.minecraft.client.gui.GuiGraphicsExtractor']) {
+                            output = output.readLines().findAll { it =~ /(?i)extract.*Hotbar|extractSlot|blitSprite|innerBlit/ }.join('\n')
+                        }
+                        report.append('\nCLASS ').append(name).append('\n').append(output)
+                    }
+                    def code = project.providers.exec {
+                        commandLine javap, '-p', '-c', '-classpath', project.configurations.compileClasspath.asPath,
+                                'net.minecraft.client.renderer.CloudRenderer'
+                    }.standardOutput.asText.get()
+                    code.split('\n\n').each { body ->
+                        def lines = body.readLines()
+                        def selected = [0] as Set
+                        lines.eachWithIndex { line, index ->
+                            if (line =~ /(?i)color|colour|ARGB|putVec|putFloat/) {
+                                for (int i=Math.max(0,index-5); i<Math.min(lines.size(),index+6); i++) selected.add(i)
+                            }
+                        }
+                        if (selected.size() > 1) report.append('\nBEHAVIOR CloudRenderer color instruction windows\n').append(selected.sort().collect { lines[it] }.join('\n')).append('\n')
+                    }
+                    def text = report.toString()
+                    if (text.length() > 28000) throw new GradleException('Cloud API report exceeds annotation budget')
+                    for (int offset=0; offset<text.length(); offset+=3000) {
+                        println('::notice::NOVA_ATMOSPHERE_HOOK_API='+target+':'+offset+':'+text.substring(offset,Math.min(text.length(),offset+3000)).replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+                    }
+                }
+            }
+            project.tasks.register('describePostEffectsRuntimeApi') {
+                doLast {
+                    def target = project.findProperty('minecraftTarget') ?: '26.2'
+                    def javap = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
+                    def report = new StringBuilder()
+                    ['net.minecraft.client.renderer.state.GameRenderState', 'net.minecraft.client.renderer.feature.FeatureRenderDispatcher'].each { name ->
+                        def output = project.providers.exec {
+                            commandLine javap, '-p', '-s', '-classpath', project.configurations.compileClasspath.asPath, name
+                        }.standardOutput.asText.get()
+                        report.append('\nCLASS ').append(name).append('\n').append(output)
+                    }
+                    def code = project.providers.exec {
+                        commandLine javap, '-p', '-c', '-classpath', project.configurations.compileClasspath.asPath,
+                                'net.minecraft.client.renderer.GameRenderer'
+                    }.standardOutput.asText.get()
+                    code.split('\n\n').findAll { body -> body.readLines().take(1).any { it.contains(' void render(') } }.each { body ->
+                        def lines = body.readLines()
+                        def selected = (0..<Math.min(25,lines.size())) as Set
+                        lines.eachWithIndex { line, index ->
+                            if (line.contains('Method renderLevel:') || line.contains('FogRenderer.endFrame:')) {
+                                for (int i=Math.max(0,index-30); i<Math.min(lines.size(),index+10); i++) selected.add(i)
+                            }
+                        }
+                        report.append('\nBEHAVIOR GameRenderer.render (world/fog instruction windows)\n').append(selected.sort().collect { lines[it] }.join('\n')).append('\n')
+                    }
+                    def text = report.toString()
+                    if (text.length() > 28000) throw new GradleException('Post effects API report exceeds annotation budget')
+                    for (int offset=0; offset<text.length(); offset+=3000) {
+                        println('::notice::NOVA_POST_EFFECTS_RUNTIME_API='+target+':'+offset+':'+text.substring(offset,Math.min(text.length(),offset+3000)).replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+                    }
+                }
+            }
+            project.tasks.register('describeRenderEffectsHooksApi') {
+                doLast {
+                    def target = project.findProperty('minecraftTarget') ?: '26.2'
+                    def javap = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
+                    def classes = ['net.minecraft.client.renderer.GameRenderer'] as Set
+                    project.configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
+                        new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                            zip.entries().each { entry ->
+                                if (entry.name.startsWith('net/minecraft/client/') && entry.name.endsWith('.class') && entry.name.contains('Activation')) {
+                                    classes.add(entry.name.replace('/', '.').replace('.class', ''))
+                                }
+                            }
+                        }
+                    }
+                    if (classes.size() > 20) throw new GradleException('Unexpected activation class inventory')
+                    def report = new StringBuilder()
+                    classes.sort().each { name ->
+                        def output = project.providers.exec {
+                            commandLine javap, '-p', '-s', '-classpath', project.configurations.compileClasspath.asPath, name
+                        }.standardOutput.asText.get()
+                        report.append('\nCLASS ').append(name).append('\n').append(output)
+                    }
+                    def bytecode = project.providers.exec {
+                        commandLine javap, '-p', '-c', '-classpath', project.configurations.compileClasspath.asPath,
+                                'net.minecraft.client.renderer.GameRenderer'
+                    }.standardOutput.asText.get()
+                    bytecode.split('\n\n').each { body ->
+                        def lines = body.readLines()
+                        def selected = [0] as Set
+                        lines.eachWithIndex { line, index ->
+                            if (line =~ /(?i)isFirstPerson|firstPerson|nausea|portal|Math.max:\(FF\)F/) {
+                                for (int i=Math.max(0,index-3); i<Math.min(lines.size(),index+5); i++) selected.add(i)
+                            }
+                        }
+                        if (selected.size() > 1) report.append('\nBEHAVIOR GameRenderer\n').append(selected.sort().collect { lines[it] }.join('\n')).append('\n')
+                    }
+                    def text = report.toString()
+                    if (text.length() > 28000) throw new GradleException('Render effects API report exceeds annotation budget')
+                    for (int offset=0; offset<text.length(); offset+=3000) {
+                        println('::notice::NOVA_RENDER_EFFECTS_HOOK_API='+target+':'+offset+':'+text.substring(offset,Math.min(text.length(),offset+3000)).replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+                    }
+                }
+            }
+            project.tasks.register('describeInteractionHooksApi') {
+                doLast {
+                    def target = project.findProperty('minecraftTarget') ?: '26.2'
+                    def javap = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
+                    def output = project.providers.exec {
+                        commandLine javap, '-p', '-s', '-classpath', project.configurations.compileClasspath.asPath,
+                                'net.minecraft.client.multiplayer.MultiPlayerGameMode'
+                    }.standardOutput.asText.get()
+                    def report = new StringBuilder('CLASS net.minecraft.client.multiplayer.MultiPlayerGameMode\n')
+                    def lines = output.readLines()
+                    lines.eachWithIndex { line, index ->
+                        if (['interact', 'useItemOn(', 'startDestroyBlock(', 'continueDestroyBlock('].any { line.contains(it) }) {
+                            report.append(line).append('\n')
+                            if (index+1 < lines.size() && lines[index+1].trim().startsWith('descriptor:')) {
+                                report.append(lines[index+1]).append('\n')
+                            }
+                        }
+                    }
+                    def text = report.toString()
+                    if (text.length() > 12000) throw new GradleException('Interaction API report exceeds annotation budget')
+                    for (int offset=0; offset<text.length(); offset+=3000) {
+                        println('::notice::NOVA_INTERACTION_HOOK_API='+target+':'+offset+':'+text.substring(offset,Math.min(text.length(),offset+3000)).replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+                    }
+                }
+            }
+        }
+    }
+}

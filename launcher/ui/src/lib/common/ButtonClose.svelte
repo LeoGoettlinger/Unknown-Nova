@@ -1,8 +1,8 @@
 <script>
-    import {exit} from "@tauri-apps/plugin-process";
+    import {getCurrentWindow} from "@nova/window";
 
     async function handleClick() {
-        await exit(0);
+        await getCurrentWindow().close();
     }
 </script>
 
@@ -23,7 +23,7 @@
         justify-content: center;
         cursor: pointer;
     }
-    
+
     .button-close:hover {
         background-color: rgba(255, 255, 255, .1);
     }

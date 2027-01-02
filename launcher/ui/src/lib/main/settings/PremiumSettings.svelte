@@ -4,8 +4,8 @@
     import LiquidBounceAccount from "../../settings/LiquidBounceAccount.svelte";
     import Description from "../../settings/Description.svelte";
     import ButtonSetting from "../../settings/ButtonSetting.svelte";
-    import {invoke} from "@tauri-apps/api/core";
-    import {openUrl} from "@tauri-apps/plugin-opener";
+    import {invoke} from "@nova/core";
+    import {openUrl} from "@nova/opener";
     import {_} from "svelte-i18n";
 
     export let client;
@@ -54,8 +54,8 @@
 
     <ButtonSetting
             text={$_("settings.premium.manageAccount")}
-            on:click={() => openUrl("https://user.liquidbounce.net")}
-            color="#4677FF"
+            on:click={() => openUrl("https://github.com/LeoGoettlinger/Unknown-Nova")}
+            color="#A478F2"
     />
     <ButtonSetting
             text={$_("settings.premium.logout")}
@@ -68,8 +68,8 @@
     />
 
     <ButtonSetting
-            text={$_("settings.premium.login")}
+            disabled={true} text={$_("settings.premium.login")}
             on:click={login}
-            color="#4677FF"
+            color="#A478F2"
     />
 {/if}

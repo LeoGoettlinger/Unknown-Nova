@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "source": "baad358e26fd0dce8e4fd78eb6109d60bf6d13ee",
+  "run": 53014078043,
+  "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53014078043",
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "id": 164150786338,
+      "name": "distribution (26.3)",
+      "conclusion": "success"
+    },
+    {
+      "id": 164150786786,
+      "name": "distribution (26.2)",
+      "conclusion": "success"
+    },
+    {
+      "id": 164151894103,
+      "name": "native-world (26.3)",
+      "conclusion": "failure"
+    },
+    {
+      "id": 164151894132,
+      "name": "native-world (26.2)",
+      "conclusion": "failure"
+    }
+  ],
+  "findings": {
+    "26.2": "World creation still ends at DisconnectedScreen then gametest Timeout loading world. Critical ERROR contexts now visible include offline identity properties401, narrator flite initialization and an anisotropic option warning; none is established as cause of disconnect. Need exact disconnect reason, not speculative production changes.",
+    "26.3": "Passed prior cached-swing transformation, now fails LocalPlayer transformation: MixinSneakLocalPlayer packetSneak field read hook matched0of required3 sites. Keep requirements, inspect actual exact-target bytecode before port.",
+    "next_inspection": "Manual read-only startup-api-diagnostics workflow inspects LocalPlayer keyPresses instruction windows, ClientInput and disconnect APIs on both actual targets; no game execution or acceptance claim."
+  },
+  "additional_local_suite": {
+    "command": "python3 -m unittest discover -s launcher/tools/tests",
+    "tests": 200,
+    "failures": 5,
+    "errors": 1,
+    "conclusion": "failure",
+    "scope": "Uncurated suite includes historical workflow/version/fork contracts. Targeted current suites still pass; do not call the entire tools suite green.",
+    "failing_contracts": [
+      "test_liquidlauncher_fork old kept_original_nova_logo_sha256 key absent in schema2record",
+      "test_live_replacement_smoke expects old three-OS driver workflow wiring",
+      "test_preview_release expects historical beta0.2.0instead of candidate0.3.0",
+      "test_replacement_smoke expects old driver workflow wiring",
+      "test_target_routing expects retired distribution-smoke job in build.yml",
+      "test_world_workflow expects pre-Spectre independent core/matrix"
+    ]
+  },
+  "accepted": {
+    "fresh_distribution_and_core_probe": true,
+    "complete_native_world_restart": false,
+    "real_accounts_proxies_vault": false,
+    "trusted_signatures_smart_app_control": false,
+    "release": false
+  }
+}

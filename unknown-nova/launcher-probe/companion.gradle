@@ -1,0 +1,36 @@
+// Test companion only. Never alter sourceSets.main, production resources or client entrypoints.
+def exactTarget = project.hasProperty('minecraftTarget') ? minecraftTarget : '26.2'
+sourceSets {
+    launcherProbe {
+        java.srcDirs = [new File(novaProbeDirectory, 'src/main/java')]
+        resources.srcDirs = [new File(novaProbeDirectory, 'src/main/resources')]
+        compileClasspath = sourceSets.main.output + sourceSets.main.compileClasspath
+    }
+}
+def testModules = providers.provider {
+    configurations.compileClasspath.resolvedConfiguration.resolvedArtifacts.findAll {
+        it.moduleVersion.id.group == 'net.fabricmc.fabric-api' &&
+            it.name in ['fabric-client-gametest-api-v1', 'fabric-gametest-api-v1']
+    }.collect { it.file }
+}
+tasks.named('processLauncherProbeResources') {
+    inputs.property('exactTarget', exactTarget)
+    inputs.files(testModules)
+    filesMatching('fabric.mod.json') { expand(target: exactTarget) }
+    doLast {
+        def modules = testModules.get()
+        if (modules.size() != 2) throw new GradleException('Exactly two exact-target test-only Fabric gametest modules required')
+        def metadata = destinationDir.toPath().resolve('fabric.mod.json').toFile()
+        def json = new groovy.json.JsonSlurper().parse(metadata)
+        json.jars = modules.collect { [file: 'META-INF/jars/' + it.name] }
+        metadata.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json))
+    }
+}
+tasks.register('launcherProbeJar', Jar) {
+    dependsOn tasks.named('launcherProbeClasses')
+    archiveFileName = 'nova-launcher-probe.jar'
+    destinationDirectory = layout.buildDirectory.dir('launcher-probe')
+    from sourceSets.launcherProbe.output
+    from(testModules) { into 'META-INF/jars' }
+    from(new File(novaProbeDirectory, '../../LICENSE'))
+}

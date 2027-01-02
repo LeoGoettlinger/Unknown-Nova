@@ -7,6 +7,7 @@
     export let instance = null;
     export let lbVersion;
     export let mcVersion;
+    export let versionAvailable = true;
 
     const dispatch = createEventDispatcher();
     const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 150;
@@ -40,17 +41,17 @@
                     <span class="title">{$_("launch.newInstance")}</span>
                 {/if}
             </label>
-            {#if isChosen && !choice}
+            {#if isChosen && !choice && versionAvailable}
                 <button class="versions" type="button" on:click={() => dispatch("showVersionSelect")} transition:slide={{duration}}>
-                    <img src="img/icon/icon-version-lb.png" alt="LiquidBounce">
+                    <img src="img/icon/icon-version-lb.png" alt="Unknown Nova">
                     <span>{lbVersion}</span>
                     <img src="img/icon/icon-version-mc.png" alt="Minecraft">
-                    <span>1.7 - {mcVersion}</span>
+                    <span>{mcVersion}</span>
                     <img class="chevron" src="img/icon/icon-next.svg" alt="">
                 </button>
-            {:else if isChosen}
+            {:else if isChosen && choice}
                 <div class="versions" transition:slide={{duration}}>
-                    <img src="img/icon/icon-version-lb.png" alt="LiquidBounce">
+                    <img src="img/icon/icon-version-lb.png" alt="Unknown Nova">
                     <span>{choice.lbVersion}</span>
                 </div>
             {/if}
@@ -85,12 +86,12 @@
     }
 
     .card:hover {
-        border-color: rgba(70, 119, 255, .5);
+        border-color: rgba(164, 120, 242, .5);
     }
 
     .card.chosen {
-        border-color: #4677FF;
-        background-color: rgba(70, 119, 255, .16);
+        border-color: #A478F2;
+        background-color: rgba(164, 120, 242, .16);
     }
 
     .card:has(:focus-visible) {

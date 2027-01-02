@@ -1,0 +1,29 @@
+// Compile the real production storage classes without Minecraft, for cross-OS native vault fixtures.
+plugins { id 'java' }
+repositories { mavenCentral() }
+dependencies {
+    implementation('com.microsoft:credential-secure-storage:1.0.0') { transitive = false }
+    implementation('net.java.dev.jna:jna-platform:5.17.0') { transitive = false }
+    implementation 'net.java.dev.jna:jna:5.17.0'
+    implementation 'com.google.code.gson:gson:2.13.2'
+    runtimeOnly 'org.slf4j:slf4j-simple:2.0.17'
+    implementation 'org.slf4j:slf4j-api:2.0.17'
+}
+java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
+sourceSets.main.java {
+    srcDirs = ['../Spectre-26.2/src/main/java', '../Spectre-26.2/src/securityTest/java']
+    include 'net/spectre/client/security/LocalFiles.java'
+    include 'net/spectre/client/security/ProtectedCredentialFiles.java'
+    include 'net/spectre/client/security/OsCredentialKeys.java'
+    include 'net/spectre/client/security/ProtectedCredentialChecks.java'
+}
+tasks.register('protectedChecks', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'net.spectre.client.security.ProtectedCredentialChecks'
+}
+tasks.register('nativeVaultChecks', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'net.spectre.client.security.ProtectedCredentialChecks'
+    args '--native'
+}
+tasks.named('check') { dependsOn 'protectedChecks' }

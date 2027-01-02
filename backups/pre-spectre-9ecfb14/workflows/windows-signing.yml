@@ -1,0 +1,67 @@
+name: Build Authenticode-verified Windows launcher
+run-name: Authenticode Windows package (${{ github.ref_name }})
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nova-windows-signing-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  signed-windows:
+    runs-on: windows-latest
+    environment: windows-signing
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.95.0'
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: launcher
+      - name: Test UI before accessing signing identity
+        run: |
+          npm ci --prefix launcher/ui --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm audit --prefix launcher/ui --audit-level=moderate
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm test --prefix launcher/ui
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Validate trusted publisher identity (no unsigned fallback)
+        env:
+          NOVA_WINDOWS_PFX_BASE64: ${{ secrets.NOVA_WINDOWS_PFX_BASE64 }}
+          NOVA_WINDOWS_PFX_PASSWORD: ${{ secrets.NOVA_WINDOWS_PFX_PASSWORD }}
+          NOVA_WINDOWS_SIGNING_THUMBPRINT: ${{ vars.NOVA_WINDOWS_SIGNING_THUMBPRINT }}
+        run: |
+          $tool = Get-ChildItem 'C:/Program Files (x86)/Windows Kits/10/bin/*/x64/signtool.exe' | Sort-Object FullName -Descending | Select-Object -First 1
+          if ($null -eq $tool) { throw 'Windows SDK signtool is required' }
+          $tool.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          ./launcher/tools/windows-signing.ps1 Prepare -StateDirectory "$env:RUNNER_TEMP/nova-windows-signing"
+      - name: Locked production build with embedded EXE and installer signing
+        working-directory: launcher/crates/launcher
+        run: |
+          node ../../ui/node_modules/@tauri-apps/cli/tauri.js build --ci --bundles nsis --config "$env:RUNNER_TEMP/nova-windows-signing/tauri-signing.json" -- --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify both signatures and trusted timestamps
+        run: |
+          ./launcher/tools/windows-signing.ps1 Verify -StateDirectory "$env:RUNNER_TEMP/nova-windows-signing"
+          New-Item -ItemType Directory signed-windows | Out-Null
+          Copy-Item launcher/target/release/unknown-nova-launcher.exe signed-windows/
+          Copy-Item launcher/target/release/bundle/nsis/*-setup.exe signed-windows/
+          Copy-Item "$env:RUNNER_TEMP/nova-windows-signing/authenticode-report.json" signed-windows/
+          $env:GITHUB_SHA | Set-Content signed-windows/SOURCE-COMMIT.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nova-windows-AUTHENTICODE-VERIFIED-NOT-A-RELEASE
+          path: signed-windows/*
+          if-no-files-found: error
+      - name: Remove imported certificate and private key
+        if: always()
+        run: ./launcher/tools/windows-signing.ps1 Cleanup -StateDirectory "$env:RUNNER_TEMP/nova-windows-signing"

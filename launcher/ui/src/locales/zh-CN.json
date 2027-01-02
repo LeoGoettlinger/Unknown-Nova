@@ -24,7 +24,7 @@
   },
   "errors": {
     "options": "无法加载启动器设置",
-    "api": "无法连接到 LiquidBounce API",
+    "api": "无法连接到 Unknown Nova API",
     "system": "你的系统配置似乎有问题。\n\n{error}"
   },
   "update": {
@@ -112,8 +112,8 @@
       "noPremium": "此账号似乎未关联 Premium。请在账号管理页面进行关联。",
       "manageAccount": "管理账号",
       "logout": "退出登录",
-      "description": "升级 Premium 不仅能支持客户端的持续开发，还能获得披风，并可跳过启动器中的广告。",
-      "login": "使用 LiquidBounce 账号登录",
+      "description": "No Nova premium-account service is connected. This donor section is unavailable during migration.",
+      "login": "使用 Unknown Nova 账号登录",
       "loginFailed": "客户端账号验证失败：{error}",
       "logoutFailed": "退出客户端账号失败：{error}"
     },
@@ -157,7 +157,7 @@
     "downloads": "{count, plural, other {# 次下载}}",
     "notFor": "不适用于 {version}",
     "offline": "无法检查市场：{error}",
-    "restart": "重启 LiquidBounce 以应用 {count, plural, other {# 项更改}}。",
+    "restart": "重启 Unknown Nova 以应用 {count, plural, other {# 项更改}}。",
     "removeQuestion": "要移除 {name} 吗？没有它，{names} 将无法正常工作。",
     "screenshots": "截图",
     "versions": "版本",
@@ -183,42 +183,42 @@
   },
   "facts": {
     "blatantOrCloset": {
-      "title": "Blatant 还是 Closet，由你决定！",
-      "description": "LiquidBounce 内置大量 Blatant 和 Closet 作弊功能，是完美的一站式客户端。"
+      "title": "Unknown Nova",
+      "description": "The client is being rebuilt on the uploaded Spectre foundation."
     },
     "multiVersion": {
-      "title": "多版本支持",
-      "description": "借助内置的版本切换器，你无需重启游戏即可轻松切换不同的 Minecraft 版本！"
+      "title": "Three requested targets",
+      "description": "Minecraft 26.2, 26.3 and 26.4.1. Newer Spectre source ports are still pending, not certified compatibility."
     },
     "multiServer": {
-      "title": "多服务器支持",
-      "description": "LiquidBounce 为众多服务器提供功能和绕过方案。"
+      "title": "Your Minecraft instance",
+      "description": "Launch only an explicitly selected, verified Nova distribution. No silent fallback to another game directory."
     },
     "autoConfig": {
-      "title": "自动配置系统",
-      "description": "加入知名服务器时，LiquidBounce 的自动配置系统会自动为你应用最佳设置。"
+      "title": "Spectre profiles",
+      "description": "Keep Spectre’s existing profiles and settings system. Former Nova profiles are not automatically converted."
     },
     "customizable": {
-      "title": "高度可定制",
-      "description": "LiquidBounce 的界面完全可定制，你可以按自己的喜好更换整个界面。"
+      "title": "Spectre interface",
+      "description": "The inherited ingame GUI stays. Launcher layout comes from LiquidLauncher 0.8.0."
     },
     "downloads": {
-      "title": "累计 {count, number} 次下载",
-      "description": "LiquidBounce 是有史以来最受欢迎的作弊客户端之一。"
+      "title": "Development build",
+      "description": "No new release or download-count claim. Existing published artifacts predate this migration."
     },
     "openSource": {
-      "title": "免费且开源",
-      "description": "LiquidBounce 的源代码公开可用。"
+      "title": "Open source",
+      "description": "Spectre and adapted GPL components retain their copyright and license notices."
     },
     "scriptApi": {
-      "title": "ScriptAPI",
-      "description": "LiquidBounce 的 Script API 让用户可以编写自己的模块和命令。"
+      "title": "Deliberate integration",
+      "description": "Combine overlapping donor modules on one foundation, with behavior and target-specific tests."
     }
   },
   "login": {
     "title": "登录",
-    "microsoft": "Microsoft 登录",
-    "microsoftDevice": "Microsoft 设备登录",
+    "microsoft": "Microsoft (device code)",
+    "microsoftDevice": "Microsoft device-code sign-in",
     "or": "或",
     "username": "用户名",
     "offline": "离线登录",
@@ -250,7 +250,7 @@
     },
     "terminate": "终止",
     "log": "日志",
-    "launch": "启动 LiquidBounce"
+    "launch": "启动 Unknown Nova"
   },
   "errorScreen": {
     "title": "发生错误",
@@ -260,20 +260,20 @@
     "contactSupport": "联系支持"
   },
   "firstRun": {
-    "title": "欢迎使用 LiquidBounce！",
-    "description": "首次启动或 LiquidBounce 有新版本时，会弹出一个下载窗口。这是我们为客户端获取广告收入的方式。如果你不想看到广告，可以购买 LiquidBounce Premium。你也可以查看快速入门指南，了解 LiquidBounce 的使用技巧。",
+    "title": "欢迎使用 Unknown Nova！",
+    "description": "首次启动或 Unknown Nova 有新版本时，会弹出一个下载窗口。这是我们为客户端获取广告收入的方式。如果你不想看到广告，可以购买 Unknown Nova Premium。你也可以查看快速入门指南，了解 Unknown Nova 的使用技巧。",
     "quickStart": "快速入门指南"
   },
   "versionWarning": {
     "title": "你即将启动一个不受支持的版本！",
-    "description": "所选的 LiquidBounce 版本已不再获得官方支持。我们建议切换到最新版本，它支持 1.7 及以上的所有 Minecraft 版本。",
+    "description": "所选的 Unknown Nova 版本已不再获得官方支持。我们建议切换到最新版本，它支持 1.7 及以上的所有 Minecraft 版本。",
     "switch": "切换到最新版本",
     "launchAnyway": "仍然启动",
     "launchAnywayIn": "仍然启动（{seconds}）"
   },
   "insecure": {
     "title": "安全警告",
-    "message": "LiquidLauncher 无法连接到安全的（HTTPS）API 端点，但可以连接到不安全的（HTTP）端点。",
+    "message": "Nova Launcher 无法连接到安全的（HTTPS）API 端点，但可以连接到不安全的（HTTP）端点。",
     "risks": "安全风险：",
     "riskUnencrypted": "你的连接未加密，网络中的其他人可能看到其内容",
     "riskIntercepted": "收发的数据可能被恶意人员截获或篡改",

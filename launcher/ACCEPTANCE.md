@@ -1,6 +1,12 @@
+> **Current development · 2026-12-05:** [Persistent credentials, Nova mod branding and exact-target port status](../migration/PERSISTENCE-REBRAND.md). Spectre GUI layout is retained; 26.3/26.4.1 remain unaccepted. Historical beta/upstream evidence below is not a new release.
+
+> **Current beta guidance:** [0.2.0-beta.1 release, installation and limits](../BETA-RELEASE.md).
+> Scope/counts and “current” headings below belong to their recorded revisions;
+> they are not proof of current publication, complete donor parity or signing.
+
 # Verbleibende interaktive Launcher-Abnahme
 
-> **Vorrangige Änderung: unabhängiger Clientneustart.** Historische Client-/Spielbelege und Downloadanleitungen unten gelten nicht für die neue Basis. Noch 0 Donor-Module; alte Schema-1-Distributionen werden durch den aktuellen Launcher abgewiesen. Veröffentlichung eingefroren, öffentliche Altpreviews unverändert und keine empfohlene neue Installation. Der LiquidLauncher-basierte Launcher bleibt erhalten, ist aber nicht vollständig abgenommen. Aktueller Stand: [STATUS.md](STATUS.md) und [Clientstatus](../unknown-nova/STATUS.md).
+> **Vorrangige Änderung: unabhängiger Clientneustart.** Historische Client-/Spielbelege und Downloadanleitungen unten gelten nicht für die neue Basis. Der neue Client steht inzwischen bei 13 kanonischen, überwiegend begrenzten Feature-Implementierungen (0.2.0-port.9), nicht bei einem vollständigen Drei-Client-Port. Ein durchgehender Linux-Launcher→Welt-Test für beide Ziele samt explizitem Testupdate und netzwerkisoliertem Offline-Neustart ist inzwischen grün (CI 49869170470); unveröffentlichte lokale Distribution und separate Testbegleitmod, keine Gesamt-/Windows-/macOS-Spiel-/Releaseabnahme. Alte Schema-1-Distributionen werden durch den aktuellen Launcher abgewiesen. Veröffentlichung eingefroren, öffentliche Altpreviews unverändert und keine empfohlene neue Installation. Der LiquidLauncher-basierte Launcher bleibt erhalten, ist aber nicht vollständig abgenommen. Aktueller Stand: [STATUS.md](STATUS.md) und [Clientstatus](../unknown-nova/STATUS.md).
 
 Diese Liste ergänzt die automatisierten Nachweise in [VALIDATION.md](VALIDATION.md). Ein angekreuztes Feld ist ein **tatsächlich beobachtetes Ergebnis**, kein Implementierungsstatus. Keine Passwörter, Device-Codes, Tokens, privaten Schlüssel oder vollständigen Prozessargumente in Berichte/Screenshots kopieren. Nur eigene Wegwerf-Testinstanzen und gesicherte Welten verwenden.
 

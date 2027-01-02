@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "scope": "mod-only-testing-prerelease",
+  "release_id": 505187371,
+  "tag": "client-v0.9.1-nova-beta.1.mc26.2",
+  "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/client-v0.9.1-nova-beta.1.mc26.2",
+  "version": "0.9.1-nova-beta.1+mc26.2",
+  "target": "26.2",
+  "source_commit": "2ff2345215ec28dbe93517bb0d91becaf94d3807",
+  "draft": false,
+  "prerelease": true,
+  "latest": false,
+  "source_and_resources_tree": "cbd8806ee8d7d126777afacdde711ac2371cfcbb",
+  "unchanged_from_measured_baseline": "59b54a1d3946b3bdd57502a3b368f941729d460d",
+  "original_run": 52943826532,
+  "original_run_conclusion": "failure at draft tag API lookup; build, source-policy, package checks and all native vault jobs succeeded",
+  "successful_jobs": {
+    "source_policy": 163916382893,
+    "build_and_package": 163916515854,
+    "native_linux_vault": 163916383575,
+    "native_windows_vault": 163916383752,
+    "native_macos_vault": 163916383858
+  },
+  "verification_run": 52944410174,
+  "verification_source": "2992ee0ed29ae3b7c2eadfd52901a5b8259681f4",
+  "verification_conclusion": "success; original successful jobs and unchanged build inputs verified, all seven remote assets downloaded and hashed before and after publication",
+  "native_gameplay_accepted": false,
+  "stable_or_launcher_release_accepted": false,
+  "assets": [
+    {
+      "name": "BETA-NOTES.md",
+      "size": 2813,
+      "sha256": "7719c6f36e22c52c3e53916ac783e0aac808a4388fb2a2d3f41babbebe43fee6",
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/download/client-v0.9.1-nova-beta.1.mc26.2/BETA-NOTES.md"
+    },
+    {
+      "name": "BETA-REQUEST.json",
+      "size": 1148,
+      "sha256": "2814afac32a2cde45cdde75974931b8a41698d50476c7ec43728013f83e8c6bc",
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/download/client-v0.9.1-nova-beta.1.mc26.2/BETA-REQUEST.json"
+    },
+    {
+      "name": "BUILD-INFO.json",
+      "size": 992,
+      "sha256": "70587e9189aa5d9be12915de980a606b179aacc885354b32bedf3b86f9064c6a",
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/download/client-v0.9.1-nova-beta.1.mc26.2/BUILD-INFO.json"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "size": 597,
+      "sha256": "80502e3e2d21672334127994af101027537e5870595672f2f71459041e2db4f9",
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/download/client-v0.9.1-nova-beta.1.mc26.2/SHA256SUMS.txt"
+    },
+    {
+      "name": "unknown-nova-0.9.1-nova-beta.1+mc26.2-complete-source.tar.gz",
+      "size": 18039125,
+      "sha256": "7ab8f72846e30cf907716d541d6eeef83610ac4089f0cb676bb5e5c4accb8ac7",
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/download/client-v0.9.1-nova-beta.1.mc26.2/unknown-nova-0.9.1-nova-beta.1%2Bmc26.2-complete-source.tar.gz"
+    },
+    {
+      "name": "unknown-nova-0.9.1-nova-beta.1+mc26.2-sources.jar",
+      "size": 17044070,
+      "sha256": "ab8fbecf5298b7e9b1342bbf4ccf0f16681fbf4c809867b0ca329e1ef59c38cf",
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/download/client-v0.9.1-nova-beta.1.mc26.2/unknown-nova-0.9.1-nova-beta.1%2Bmc26.2-sources.jar"
+    },
+    {
+      "name": "unknown-nova-0.9.1-nova-beta.1+mc26.2.jar",
+      "size": 27862881,
+      "sha256": "3b4754dbf3b4cd78aab6cd3b16477293077097ba804bdb131873fc96769857c2",
+      "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/download/client-v0.9.1-nova-beta.1.mc26.2/unknown-nova-0.9.1-nova-beta.1%2Bmc26.2.jar"
+    }
+  ]
+}

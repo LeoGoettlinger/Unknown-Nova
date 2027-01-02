@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "implementation_commit": "e7e29ed5e0fc9b26afd800f88dd8589282eb7190",
+  "origin": "Three original Nova extensions of existing SoundRoutes and ObservationRules.Watch. No new donor source/assets/framework, audio or packet hook, network lookup, persistence backend, module ID or profile setting. Historical source notices/licenses and hashes remain in sound-detector.json/passive-observations.json.",
+  "features": [
+    "Captured revision-guarded stable-ID sound rule edit and priority management",
+    "Strict definition-only ordered sound rule clipboard exchange",
+    "Strict explicit-input-only watchlist clipboard exchange"
+  ],
+  "canonical_ids": [
+    "sound-detector",
+    "staff-detector"
+  ],
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_setting_keys": [],
+  "explicit_known_additive_profile_fields_unchanged": 22,
+  "limits": {
+    "sound_rules": 16,
+    "watch_definitions": 32,
+    "wire_ascii_bytes_each": 8192,
+    "sound_pattern_characters": 160,
+    "cooldown_millis": [
+      0,
+      30000
+    ],
+    "watch_name_characters": [
+      1,
+      16
+    ],
+    "uuid_characters": 36
+  },
+  "semantics": [
+    "Sound edit captures owner/revision/ID and final priority. Draft pattern, route, integer cooldown and priority never affect routing until separate check/confirm. Duplicate patterns rejected. Apply retains rule ID and all other rule definitions. Pure priority reorder preserves all cooldown state; definition change resets only that rule cooldown. No-op does not increment revision. Existing first-match/no-fallthrough and Vanilla playback unchanged.",
+    "Sound import preserves source order and appends at end so existing rules retain priority. Entire batch is validated before any ID allocation or mutation; duplicate patterns and full capacity reject all. Export contains only pattern, route enum, cooldown milliseconds, no IDs/timing/history. Plans immutable, owner/revision bound; rule add/remove/edit/clear invalidates old plans, normal playback does not.",
+    "Watch export uses only explicit original input definitions, never observed/bound IDs, updated names, sampled/present/spectator flags or status history. New definitions are unsampled; later existing PlayerInfo sampling alone may bind them. Known aliases and case-insensitive duplicate names are rejected. Full batch is revalidated immediately before append to atomically reject newly known name/UUID aliases after preview. Unknown aliases cannot be inferred and may later collapse during normal sampling.",
+    "Own separate exact-header ASCII/LF-v1 formats, terminal newline required, bounded8KiB/16or32lines, no blank/comment/foreign lines/extra fields/CRLF/noncanonical integers or abbreviated UUIDs. Watch UUID wire is canonical lowercase, names preserve input case. Not JSON/donor profiles, no network or file IO.",
+    "Shared native paginated review reads clipboard only on Import pruefen, captures exact validated rows/text and never rereads on confirmation. Export writes clipboard only on separate Bestaetigen. Changes to structural revision, ClientLevel/connection, focus, resize or screen removal discard pending state. Existing sampling without input changes can leave definition-only watch export current; alias validation repeats at commit. No activation/settings/profile/timer writes. Long pattern suffixes are wrapped using actual font width into paginated review rows, not hidden by truncation.",
+    "Existing lifecycles remain: manual disable retains user definitions but clears observations/cooldowns as before; world/dimension/disconnect/client shutdown clears RAM definitions. User-requested clipboard copies outlive RAM session and must be managed by user. Names/UUIDs/coordinate screens are not concealed by HUD Privacy; no confidentiality/staff/rank/vanish/base/offline claim."
+  ],
+  "validation": {
+    "run": 50461700741,
+    "status": "SUCCESS",
+    "source_tests": 95,
+    "ci_policy_tests": 42,
+    "scope": "All three features implemented before shared validation. Added pure codec/model/owner/revision/capacity/atomic-alias/priority/cooldown contracts; native38screen no-world integration; shared real integrated world tests of deferred sound edit + actual chest playback, captured sound/watch imports/exports, stale/duplicate/resize/removal guards, no activation/exact profile bytes and later received-profile sampling. Actual dimension and disconnect reject captured transfers. Both final target builds/JAR boundaries, native/world and dependent launcher production-world/offline restart consumers passed. Latest followup additionally roundtrips every pattern length through160characters and tests six long patterns in actual320px native preview pagination, with resize cancellation and no live mutation.",
+    "not_proven": [
+      "complete Donut/Meteor/LiquidBounce combination or complete launcher",
+      "physical keyboard/focus/audio/OS clipboard/GPU/pixel acceptance",
+      "Windows/macOS/account/hardware/signing/distribution/production release",
+      "network identity lookup or true staff/vanish/base attribution"
+    ],
+    "core": {
+      "run": 50460214641,
+      "job": 155697926928,
+      "status": "SUCCESS",
+      "ProfileContracts": 316,
+      "SoundContracts": 222445,
+      "EnvironmentContracts": 368104,
+      "note": "Pure generated/deterministic assertions, not gameplay scenarios. Model logic unchanged after initial batch; final fixture followup skips unchanged core. See sound_contract_followup for added maximum-length cases."
+    },
+    "first_run": {
+      "run": 50460214641,
+      "core_and_both_builds": "SUCCESS",
+      "native_26_3": {
+        "job": 155698346580,
+        "screens": 38,
+        "frames_each": 30,
+        "status": "SUCCESS"
+      },
+      "known_failure": "26.3 shared integrated world fixture at adversarial stale edit confirm. mouseClicked alone did not reliably dispatch native press callback (release-triggered button); unchanged-routing assertion combined with immediate disabled-button expectation failed. Fixed fixture helper to invoke real Button.onPress explicitly, even for inactive captured widgets, so guards are exercised rather than bypassed; no production guard weakened or product change. Both26.3 world consumers failed the same fixture assertion; both26.2 standalone and launcher-world/offline consumers passed. This run is not final combined acceptance.",
+      "status": "FAILURE",
+      "failed_jobs": [
+        155698346580,
+        155698346573
+      ],
+      "passed_26_2_runtime": 155698346556,
+      "passed_26_2_launcher_world_and_offline": 155698346596
+    },
+    "callback_fixture_followup": {
+      "run": 50460721170,
+      "status": "SUCCESS",
+      "selected_jobs_passed": 8,
+      "runtime_26_2": 155699751428,
+      "runtime_26_3": 155699751456,
+      "native_screens": 38,
+      "frames_each": 30,
+      "world_assertions_each": 781,
+      "launcher_26_2": 155699751416,
+      "launcher_26_3": 155699751452,
+      "note": "Both target builds, native/world and launcher production-world/offline consumers passed after direct callback test correction; core unchanged skipped. Before final full-pattern wrapping enhancement."
+    },
+    "sound_contract_followup": {
+      "run": 50460861917,
+      "job": 155699986563,
+      "status": "SUCCESS",
+      "SoundContracts": 222595,
+      "note": "Adds roundtrip coverage for every sound pattern length through160characters; no core product change."
+    },
+    "full_pattern_followup": {
+      "run": 50460861917,
+      "status": "FAILURE",
+      "core": "SUCCESS",
+      "runtime_26_2": {
+        "job": 155700428196,
+        "status": "SUCCESS",
+        "native_screens": 38,
+        "world_assertions": 785
+      },
+      "runtime_26_3": {
+        "job": 155700428195,
+        "status": "SUCCESS",
+        "native_screens": 38,
+        "world_assertions": 785
+      },
+      "launcher_26_2": {
+        "job": 155700428184,
+        "status": "SUCCESS"
+      },
+      "launcher_26_3": {
+        "job": 155700428215,
+        "status": "FAILURE",
+        "stage": "amethyst-growth-filters-extraction-and-stable-copy",
+        "detail": "Existing fixed amethyst classification fixture timed out waiting for exact matches3 after family toggles, before new features execute. Live budding block still allowed random natural bud creation during slower UI/launcher screenshots. Freeze random block ticks before fixture placement; do not relax exact five-kind/three-bud assertions, budgets or product scanner logic. No actual changed-block trace was captured, so natural growth is a fixture nondeterminism addressed, not a proven reconstructed event."
+      }
+    },
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50461700741",
+    "selected_jobs_passed": 8,
+    "impact_job": 155702533429,
+    "source_job": 155702572542,
+    "targets": {
+      "26.2": {
+        "build": 155702617548,
+        "runtime": 155702858218,
+        "native_screens": 38,
+        "frames_each": 30,
+        "world_assertions": 785,
+        "status": "SUCCESS"
+      },
+      "26.3": {
+        "build": 155702617519,
+        "runtime": 155702858192,
+        "native_screens": 38,
+        "frames_each": 30,
+        "world_assertions": 785,
+        "status": "SUCCESS"
+      }
+    },
+    "markers": [
+      "UNKNOWN_NOVA_SESSION_TOOLS_SCREEN_PASS",
+      "UNKNOWN_NOVA_SOUND_MANAGEMENT_WORLD_PASS",
+      "UNKNOWN_NOVA_WATCH_EXCHANGE_WORLD_PASS",
+      "UNKNOWN_NOVA_SESSION_EXCHANGE_BOUNDARY_PASS",
+      "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS: thirty-eight themed screens each30frames",
+      "UNKNOWN_NOVA_WORLD_SMOKE_PASS:785assertions"
+    ],
+    "launcher_world": {
+      "26.2": {
+        "job": 155702858203,
+        "production_client_world": "SUCCESS",
+        "network_isolated_offline_restart": "SUCCESS"
+      },
+      "26.3": {
+        "job": 155702858240,
+        "production_client_world": "SUCCESS",
+        "network_isolated_offline_restart": "SUCCESS"
+      }
+    },
+    "skipped": "Unchanged core in final fixture followup; original model Profile/Environment validation and strengthened SoundContracts remain separately linked above. Unimpacted distribution-smoke skipped, no skips counted as passes. Separate launcher workflow50460214588 ran only its impact selection; unrelated launcher/UI/availability jobs skipped.",
+    "classifier_fixture_command_verified": {
+      "26.2": {
+        "job": 155702858218,
+        "server_log": "Gamerule random_tick_speed is now set to: 0"
+      },
+      "26.3": {
+        "job": 155702858192,
+        "server_log": "Game rule random_tick_speed is now set to 0"
+      },
+      "note": "Disposable world only; exact five-kind/three-bud and budget assertions unchanged, no production gamerule mutation."
+    }
+  },
+  "fixture_fix_commit": "668686f92ae54b9508a20e1e1859f06c53f4fd1c",
+  "preview_wrap_commit": "303d17d4e4117a667a2cbbb37c4a59d43351de68",
+  "fixed_classifier_fixture_commit": "f6f95dfa1e9596e2ba33b0e4f4ed845dcf3e0f17"
+}

@@ -3,11 +3,12 @@
     import FileSelectorSetting from "../../settings/FileSelectorSetting.svelte";
     import DirectorySelectorSetting from "../../settings/DirectorySelectorSetting.svelte";
     import RangeSetting from "../../settings/RangeSetting.svelte";
+    import TextSetting from "../../settings/TextSetting.svelte";
     import ToggleSetting from "../../settings/ToggleSetting.svelte";
     import ButtonSetting from "../../settings/ButtonSetting.svelte";
     import LauncherVersion from "../../settings/LauncherVersion.svelte";
     import {onMount} from "svelte";
-    import {invoke} from "@tauri-apps/api/core";
+    import {invoke} from "@nova/core";
     import {_} from "svelte-i18n";
     import {languages} from "../../../i18n.js";
 
@@ -18,6 +19,74 @@
     let defaultDataFolder = "";
     let systemMemory = options.start.memory;
     let vendors = [];
+    let jvmArgsText = formatJvmArgs(options.start.jvmArgs);
+
+    function formatJvmArgs(args) {
+        if (!Array.isArray(args) || args.length === 0) {
+            return "";
+        }
+        return args.map(arg => {
+            if (arg.length === 0 || /[\s"']/.test(arg)) {
+                if (!arg.includes('"')) {
+                    return `"${arg}"`;
+                }
+                if (!arg.includes("'")) {
+                    return `'${arg}'`;
+                }
+                return `"${arg.replace(/([\\"])/g, "\\$1")}"`;
+            }
+            return arg;
+        }).join(" ");
+    }
+
+    function parseJvmArgs(input) {
+        const args = [];
+        let current = "";
+        let quote = null;
+        let hasToken = false;
+
+        for (let i = 0; i < input.length; i++) {
+            const ch = input[i];
+
+            if (quote) {
+                if (
+                    quote === '"' &&
+                    ch === "\\" &&
+                    i + 1 < input.length &&
+                    (input[i + 1] === '"' || input[i + 1] === "\\")
+                ) {
+                    current += input[++i];
+                } else if (ch === quote) {
+                    quote = null;
+                } else {
+                    current += ch;
+                }
+            } else if (ch === '"' || ch === "'") {
+                quote = ch;
+                hasToken = true;
+            } else if (/\s/.test(ch)) {
+                if (hasToken) {
+                    args.push(current);
+                    current = "";
+                    hasToken = false;
+                }
+            } else {
+                current += ch;
+                hasToken = true;
+            }
+        }
+
+        if (hasToken) {
+            args.push(current);
+        }
+
+        return args.length > 0 ? args : null;
+    }
+
+    function handleJvmArgsInput(event) {
+        jvmArgsText = event.target.value;
+        options.start.jvmArgs = parseJvmArgs(jvmArgsText);
+    }
 
     const isListed = id => vendors.some(v => v.vendor === id);
 
@@ -111,6 +180,13 @@
     />
 {/if}
 
+<TextSetting
+    title={$_("settings.general.jvmArgs")}
+    placeholder={$_("settings.general.jvmArgsPlaceholder")}
+    bind:value={jvmArgsText}
+    on:input={handleJvmArgsInput}
+/>
+
 <DirectorySelectorSetting
     title={$_("settings.general.dataLocation")}
     placeholder={defaultDataFolder}
@@ -145,7 +221,7 @@
 <ButtonSetting
     text={$_("settings.general.signOut")}
     on:click={logout}
-    color="#4677FF"
+    color="#A478F2"
 />
 
 <ButtonSetting text={$_("settings.general.clearData")} on:click={clearData} color="#B83529" />

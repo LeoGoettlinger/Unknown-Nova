@@ -1,0 +1,237 @@
+Unknown Nova consolidated feature subsets
+
+Own Nova project license: AGPL-3.0-only, as supplied in the unchanged project LICENSE.
+Donor portions retain their respective MIT/GPL notices and license texts below.
+The metadata's bundled-license list does not relicense donor work or offer a
+choice to distribute the whole package under MIT/GPL alone. Earlier metadata
+omitting AGPL and the earlier README's whole-package GPL-only wording were
+inconsistent with the supplied LICENSE and are corrected in 0.2.0-port.9.
+
+Meteor Client (https://github.com/MeteorDevelopment/meteor-client)
+Copyright (c) Meteor Development. GPLv3, see LICENSE_meteor.
+Source references: Sprint, AutoTool, AutoRespawn and ESP.
+
+LiquidBounce (https://github.com/CCBlueX/LiquidBounce)
+Copyright (c) 2015 - 2026 CCBlueX. GPLv3-or-later, see LICENSE_liquidbounce.
+Source references: ModuleSprint, ModuleAutoTool, ModuleAutoRespawn, ModuleESP.
+
+Donut Client contributors (MIT), see LICENSE_donut.
+CountdownDuration / ProgressTimers behavior adapted in the earlier timer port.
+Player ESP feature comparison and visual style reference, not a copied workspace/renderer.
+
+Nova modifications: one canonical registry entry per combined feature; own Java adapters,
+settings UI, default-off policy, world-change cleanup and platform-specific input adapter.
+Only documented subsets are implemented. This is not a distribution of three complete clients.
+No donor shader/font/mascot/account-service/framework is embedded. Exact source paths and
+SHA-256 fingerprints are recorded in provenance/combined-features.json in the source repository.
+
+Visual subset batch (0.2.0-port.3):
+- Fullbright: Donut lightmap-only policy, Meteor Fullbright/Lightmap and LiquidBounce
+  FullBright/lightmap-extractor comparisons. Own current-version gamma adapter, no GPU
+  clearing or potion/luminance modes. Original saved gamma is never changed.
+- HUD Privacy: own Fabric layer wrappers, inspired by Donut Hotbar/NameHider and Meteor
+  NoRender sidebar suppression. Whole selected HUD sections hidden, no donor blur,
+  sanitizer or account mappings copied. This is NOT comprehensive name/privacy protection.
+Exact source references/hashes and limitations: provenance/visual-features.json.
+
+Inventory subset batch (0.2.0-port.4):
+- Auto Totem: reviewed Donut AutoTotemController/Settings, Meteor AutoTotem and
+  LiquidBounce Offhand Totem. Own conservative vanilla SWAP adapter; no damage prediction,
+  explicit packet mode, random timing, arm/refill state machine or donor inventory framework.
+- Auto Replenish: Meteor AutoReplenish and LiquidBounce Replenish behavior comparison/
+  selective adaptation. Swap larger component-identical reserves into nonempty low hotbar
+  stacks only. No empty-slot memory, offhand refill, pickup chains or donor inventory manager.
+Shared own guard, delay and action budget, sources/hashes/limits:
+provenance/inventory-features.json. This is not the full donor functionality or a bypass guarantee.
+
+View subset batch (0.2.0-port.5):
+- Zoom: behavior reviewed against Meteor Zoom/CameraMixin and LiquidBounce ModuleZoom.
+  Single own camera FOV return adapter and hold binding; no donor event bus, cinematic
+  camera, scroll interception, smoothing, or saved FOV/mouse/HUD-option edits.
+- World Info: own Nova coordinate/dimension-scaling/local-light display, not a port of
+  Donut's Spectre-derived LightDebugScanner or a spawn-safety/structure scanner.
+References/hashes/scope: provenance/view-features.json. GPL notices remain required.
+
+Progress extension (0.2.0-port.6, same canonical progress-timers identity):
+- Donut ProgressBarSettings manual completedStages (0..3), basesFound (0..999999)
+  and normalized screen-travel positioning behavior selectively adapted, MIT.
+- Own Nova progress model, editor, preview and rounded/text HUD; existing three
+  instance-owned countdowns reused. No donor ProgressBarHud, shader, texture,
+  drag/input framework, automatic base detection, profile state or disk writes.
+Exact source fingerprint and limitations: provenance/progress-milestones.json.
+
+Local profile extension (0.2.0-port.7, no new module identity):
+- Behavior comparison: Donut ConfigProfileStore (MIT), Meteor Config and LiquidBounce
+  local-config command (GPL notices already retained). Own bounded Nova-only codec,
+  snapshot planner, secure-directory store and UI; no donor config serializers/frameworks.
+- Explicit local settings/favorites/duration snapshots only. No activation state,
+  running/remaining timers, keybinds, accounts, remote configs, marketplace or auto-load.
+Source hashes, filesystem constraints and incomplete scope: provenance/local-profiles.json.
+
+Sound observation subset (0.2.0-port.8):
+- Reviewed Donut SoundDetectorSettings/SoundObservation (MIT reference), including bounded
+  transient observations and the rule that unknown actors/global positions are not guessed.
+  Own vanilla SoundEventListener adapter, bounded history/range policy and native HUD/history.
+- Not the donor logical packet/event capture, evidence/incident engine, self attribution,
+  configurable rule/catalog/zone system, chime, world markers or SoundBlocker cancellation.
+  No additional mixin, packet hooks, source identification, scanning or profile history.
+References/hashes and precise evidence limits: provenance/sound-detector.json.
+
+Visual time / light diagnostics (0.2.0-port.9):
+- TimeChangerModule and VisualEnvironmentAccessor/VisualTimelineMixin/VisualTimeProbeMixin
+  adapt Donut TimeChanger and its three narrow environment hooks (MIT).
+  Copyright (c) 2026 Donut Client contributors. Original permission notice retained
+  in LICENSE_donut, included in both binary and source JARs. Modified for Nova's
+  own registry/settings/lifecycle, strict client-thread gate and bounded clock arithmetic.
+  The TimeChanger game test informed our independent camera/server clock checks.
+- LightSurvey and the World Info diagnostic histogram are own implementations;
+  Donut's LightDebugSettings/Scanner were reviewed for scope only. The scanner's
+  Spectre-derived geometry/worker/denoise/source-finding code is NOT included.
+  At most 27 local positions per tick, no chunk loads or source/base/spawn inference.
+- Exact source hashes, licenses, changes and acceptance limits:
+  provenance/environment-features.json. The own Nova framework remains the basis.
+
+Passive observations (two limited canonical entries):
+- Reviewed Donut StaffDetectorSettings/StaffDetectorEngine (MIT): explicit received-profile
+  identity, bounded lists and uncertainty. Own Watch/adapter/UI, no donor engine imported.
+- Reviewed AmethystSettings (MIT) and Spectre-derived AmethystScanner (GPL-3.0-only)
+  solely to distinguish unsupported donor modes. That scanner, packet/palette/light
+  logic and render code are NOT integrated. Own fixed-budget loaded-block cube only.
+- Exact reviewed hashes, scope and test status: provenance/passive-observations.json.
+
+Freecam source-parity work:
+Donut Client contributors (MIT): FreecamController/FreecamSettings and related
+camera, mouse, interaction, body/hand/overlay/terrain behavior adapted to Nova
+module scope/input ownership and Minecraft26.2/26.3 hooks. Exact source files and
+fingerprints: provenance/freecam.json. No donor framework or builder copied.
+
+Aim Assist and Fly (Donut dcbb34b, MIT) behavior ports:
+AimAssistController/AimAssistSettings and FlyController/FlySettings plus required
+frame/abilities/save hooks, adapted to the Nova registry, shared named settings and
+strict profiles. See provenance/aim-fly.json and AIM-FLY-PARITY.md for source hashes,
+feature checklist, validation state and absent donor-dependent integrations.
+
+Triggerbot / Anchor Macro (Donut dcbb34b, MIT): complete controller behavior,
+AnchorGuard sampling geometry, friend-name cleaning and required input/prediction/
+applied-server-confirmation bridges adapted to Nova lifecycle/settings/profiles.
+See provenance/combat-modules.json and COMBAT-PARITY.md for source hashes,
+full feature inventories, validation state and remaining conditional integrations.
+
+Fullbright/AutoTotem parity expansion: Donut dcbb34b MIT AutoTotem controller,
+all eight donor settings and manual arming/GUI/hotbar ownership adapted alongside
+Nova's conservative mode; shared per-tick budget retained. Meteor GPL Fullbright
+Potion/Luminance and render-coordinate/entity hooks, and LiquidBounce GPL gamma
+ramp/NightVision policy adapted. Cleanup uses owned local-effect leases rather than
+unconditionally removing authoritative effects. Exact hashes, limits and per-module
+parity classification: provenance/module-parity-audit.json. Optional Sodium adapters
+and Meteor's GPU-white Gamma backend are NOT claimed ported by this expansion.
+
+Zoom / Respawn union expansion (2026-12-05):
+Meteor Zoom.java, AutoRespawn.java, GuiMixin.java, HudMixin.java and WaypointsModule
+behavior reviewed; LiquidBounce ModuleZoom.kt, ModuleAutoRespawn.kt,
+MixinMouseHandler.java and Easing.kt behavior reviewed/adapted. Copyright Meteor
+Development / 2015–2026 CCBlueX; respective GPL notices above remain applicable.
+Nova ZoomDynamics preserves source easing and scroll formulas in a platform-free
+Java adapter, sharing existing camera/mouse/hand hooks. Two new required HUD and
+screen-open adapters are own current-version glue. No saved option mutation or
+donor module framework. Exact source fingerprints and remaining limits are in
+provenance/zoom-respawn-expansion.json and ZOOM-RESPAWN-PARITY.md. Earlier subset
+paragraphs describe their historical batch, not the subsequently expanded scope.
+
+Auto Tool selection expansion (2026-12-05):
+Meteor Development AutoTool.java / Utils.java / Xray ore families (GPLv3) and
+CCBlueX ModuleAutoTool.kt / InventoryUtils.kt / ItemSlot.kt / ItemExtensions.kt
+(GPLv3-or-later) behavior adapted into own Java ToolRules/ToolTiming and the
+existing canonical UtilityModules.AutoTool. Source copyrights/licenses above
+remain applicable. Enchantment preference, bounded lists, timing and anti-break
+use own current-version glue; no donor inventory/rotation/framework is embedded.
+Required ToolMiningMixin gates actual first/continued mining, not synthetic keys.
+Exact fingerprints, deliberate differences and remaining integrations:
+provenance/auto-tool-expansion.json and AUTO-TOOL-PARITY.md.
+
+Auto Tool inventory continuation: ToolInventoryRules / ToolInventoryController
+adapt LiquidBounce's main-inventory candidate selection, anchored hotbar swap
+and start/click/no-movement/no-rotation/not-breaking constraint concepts.
+ToolBedTracker independently implements the source near-bed predicate with a
+bounded loaded-only scan, not a copied global ChunkScanner/BedBlockTracker.
+See provenance/auto-tool-inventory-expansion.json for pinned sources and limits.
+
+Sprint continuation: SprintRules / SprintModule and the required Sprint movement,
+jump, local knockback and actual attack-action mixins adapt pinned Meteor Sprint
+Strict/Rage/Keep/Unsprint and LiquidBounce Legit/Omnidirectional/Ignore/StopOn
+subsets. No donor event bus/rotation manager/GUI movement framework is embedded.
+Exact source hashes and deliberate missing integrations: provenance/sprint-expansion.json.
+
+Freecam donor continuation (2026-12-05):
+Meteor Development Freecam.java (GPLv3) and CCBlueX ModuleFreeCam.kt
+(GPLv3-or-later) horizontal movement, proportional wheel speed, selected observed
+cancel guards, hands and loaded-terrain rebuild policies adapted into existing
+FreecamMotion/FreecamModule and required MouseHandler hook. Donut MIT defaults
+and mandatory input/action isolation retained. No donor event bus, pathfinder,
+rotation framework, camera-interaction or player/packet mutation is copied.
+Precise differences, fingerprints and evidence: provenance/freecam-expansion.json
+and FREECAM-EXPANSION.md. Full three-donor parity remains incomplete.
+
+Entity ESP donor continuation (2026-12-05):
+Meteor Development ESP.java / EntityUtils / PlayerUtils (GPLv3) and CCBlueX
+ModuleESP.kt / RenderConfigurables.kt / EntityExtensions (GPLv3-or-later)
+entity-type selection, object families, third-person self policy, selected RGB
+palettes/health/distance math, friend/hurt/invisibility priorities and crosshair
+highlight concepts adapted into existing FeatureRules/VisualRules/UtilityModules.
+Existing required entity renderer hook writes only transient outline color;
+no donor renderer/shader/pathfinder/rotation/friend/scoreboard framework copied.
+Source fingerprints, differences and evidence: provenance/entity-esp-expansion.json
+and ENTITY-ESP-PARITY.md. Full donor functionality remains incomplete.
+
+Camera Comfort overlay continuation (2026-12-05):
+Meteor Development NoRender.java and ScreenEffectRendererMixin/HudMixin (GPLv3)
+six independent fire/liquid/in-wall/portal/pumpkin/powder-snow overlay concepts
+adapted into the existing Camera Comfort identity and required render mixins.
+Donor defaults false retained; world/player/camera eligibility is Nova-specific.
+Exact known vanilla texture matching replaces donor ordinal-only equipment alpha
+editing. No underlying blocks, effects, flags, equipment or saved options changed;
+no donor event/settings framework. See provenance/comfort-overlays.json and
+CAMERA-COMFORT-OVERLAYS.md. Not full NoRender/three-client parity.
+
+HUD Privacy detail continuation (2026-12-05):
+Meteor Development NoRender.java / HudMixin.java (GPLv3): crosshair, potion icons,
+vignette, spyglass overlay, title/subtitle and held-item-name suppression concepts
+adapted through the existing HUD Privacy identity and required Hud mixin. Donor
+false defaults retained, original seven broad group defaults unchanged. No donor
+settings/event/renderer framework, effects/item use/content/options deletion or
+identity protection. See provenance/privacy-details.json and HUD-PRIVACY-DETAILS.md.
+
+Camera Comfort render-effect continuation (2026-12-05):
+Meteor Development NoRender and Hud/GameRenderer/LocalPlayer/LevelExtractor/
+MobEffectFogEnvironment/FogRenderer mixins (GPLv3) concepts adapted into six
+independent default-off camera-comfort controls. Nausea overlay+warp, totem-only
+activation image, precipitation intensity, blindness/darkness fog applicability,
+and Vanilla fog-buffer choice. Three required renderer hooks added explicitly;
+no donor event/framework, no effect/weather/gameplay mutation by production.
+No Sodium shader, lightmap/sky-blocking, particles/sounds or immunity parity.
+Exact pinned sources and later evidence: provenance/comfort-effects.json,
+CAMERA-COMFORT-EFFECTS.md. Full donor/all-module migration remains incomplete.
+
+Freecam camera/input continuation (2026-12-05):
+Meteor Development Freecam.java (GPLv3): retained entry sneak and static camera
+FOV/bob concepts. CCBlueX ModuleFreeCam.kt and AbstractClientPlayer/LocalPlayer
+mixins (GPLv3-or-later): correction/requested-motion exits, rotation interpolation
+and middle-click camera-position interpolation concepts. Implemented through
+Nova-owned input/camera state and three mandatory observers. No saved option,
+player transform/velocity/abilities or outgoing packet mutation. Jump is bounded
+to received chunks, 90% toward an outline ray result, bound pick action only;
+no camera block interaction, player teleport, pathfinder or rotation framework.
+Pinned references and exact differences: provenance/freecam-continuation.json,
+FREECAM-CONTINUATION.md. Full donor parity remains incomplete.
+
+Ambience final-fog continuation (2026-12-05):
+CCBlueX CustomAmbience FogValueGroup and FogRenderer/LevelRenderer mixins
+(GPLv3-or-later): environmental/render-distance range, sky/cloud ends and
+independent background RGBA concepts. Meteor Development Ambience/FogRenderer
+(GPLv3): final fog-buffer RGBA override. Existing Time Changer identity and
+camera-clock/RGB behavior retained. Six independent default-off controls,
+render-only AmbienceFogMixin/AmbienceBackgroundMixin local-world adapters and
+ordered finite fog range math. No copied
+GPU renderer, shader framework, global option/effect/weather/world mutations.
+Fingerprints, differences and validation: provenance/ambience-fog.json and
+AMBIENCE-FOG.md. Full ambience/all-client feature parity remains incomplete.

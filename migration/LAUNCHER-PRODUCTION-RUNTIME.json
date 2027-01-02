@@ -1,0 +1,345 @@
+{
+  "schema": 1,
+  "scope": "hosted-linux-installed-published-production-ui-offline-profile-settings-restart",
+  "binary_source_commit": "958aab16451d765a2c54c84146ce5c2d627241dd",
+  "harness_source_commit": "9548d0390c22f33e8a48f89da031820d77bb4b84",
+  "run": {
+    "id": 53193172676,
+    "html_url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53193172676",
+    "head_sha": "9548d0390c22f33e8a48f89da031820d77bb4b84",
+    "conclusion": "success",
+    "event": "push"
+  },
+  "job": {
+    "id": 164723008947,
+    "name": "linux-production-ui",
+    "conclusion": "success",
+    "html_url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53193172676/job/164723008947"
+  },
+  "full_report_transport": {
+    "method": "read-only GitHub check annotations; indexed base64 chunks; local reconstruction and SHA256 verification",
+    "chunks": 5,
+    "sha256": "769a1490ec9ac28924eb39852733fa42b99c250b86162757ac6515f899a387de",
+    "size": 5416,
+    "encoding": "UTF-8 json.dumps(report, sort_keys=True, separators=(comma, colon)) plus LF",
+    "roundtrip_verified": true
+  },
+  "report": {
+    "asset": 985104438,
+    "game_executed": false,
+    "hardware_accepted": false,
+    "installed_and_removed": true,
+    "installed_binary": {
+      "sha256": "76335264ebfd47f4d41b5d1128fd8adff9187f805be929d0bcf9b207893a6f7e",
+      "size": 20855712
+    },
+    "launcher_executed": true,
+    "network_namespace_isolated": true,
+    "package_sha256": "393804df12d47c4885d26b43b986054db5ec03d573332aabd0524fc053668966",
+    "phases": [
+      {
+        "exit_code": 0,
+        "installed_binary": {
+          "sha256": "76335264ebfd47f4d41b5d1128fd8adff9187f805be929d0bcf9b207893a6f7e",
+          "size": 20855712
+        },
+        "memory_mb": 4352,
+        "native_profile_settings_persisted": true,
+        "offline_profile": "NovaPilotA",
+        "phase": "create",
+        "pid": 4603,
+        "production_gui_input": true,
+        "screenshots": [
+          {
+            "checkpoint": "login-visible",
+            "file": "login-visible.png",
+            "labels": [
+              "Log in",
+              "Offline login"
+            ],
+            "sha256": "6ec3befbfcf9cc2d0228ef236ac76c63a345ec7acf33523c4989947397b74b5b"
+          },
+          {
+            "checkpoint": "profile-entered",
+            "file": "profile-entered.png",
+            "labels": [
+              "NovaPilotA",
+              "Offline login"
+            ],
+            "sha256": "12378ab4c070fd6a826e4d217e860723d5c0d1a2026317bcccb4ad61a5ed9e75"
+          },
+          {
+            "checkpoint": "main-visible",
+            "file": "main-visible.png",
+            "labels": [
+              "NovaPilotA",
+              "Welcome back"
+            ],
+            "sha256": "d07de9a9b5367d9db8057e6ccf3f1b7521c6e178426497d94da540dc6e7b0553"
+          },
+          {
+            "checkpoint": "settings-open",
+            "file": "settings-open.png",
+            "labels": [
+              "Settings",
+              "General"
+            ],
+            "sha256": "0966e0fc280f9df87f7219f4c8775caa691d6eb966d5d1151ce77ca93cba69ba"
+          },
+          {
+            "checkpoint": "memory-edited",
+            "file": "memory-edited.png",
+            "labels": [
+              "4352"
+            ],
+            "sha256": "7561c0cb841168ea45418d836dd265a99f267557dc7dd7ede54deeab7747ea88"
+          },
+          {
+            "checkpoint": "before-close",
+            "file": "before-close.png",
+            "labels": [
+              "NovaPilotA",
+              "Welcome back"
+            ],
+            "sha256": "71634cde645ed38845a48c4f6f35d7a8a16cbedd1d8c9c79dd0d459432c14a2e"
+          }
+        ],
+        "target": "26.2",
+        "world_fixtures_preserved": true
+      },
+      {
+        "exit_code": 0,
+        "installed_binary": {
+          "sha256": "76335264ebfd47f4d41b5d1128fd8adff9187f805be929d0bcf9b207893a6f7e",
+          "size": 20855712
+        },
+        "memory_mb": 4352,
+        "native_profile_settings_persisted": true,
+        "offline_profile": "NovaPilotA",
+        "phase": "restart",
+        "pid": 4828,
+        "production_gui_input": true,
+        "screenshots": [
+          {
+            "checkpoint": "main-visible",
+            "file": "main-visible.png",
+            "labels": [
+              "NovaPilotA",
+              "Welcome back"
+            ],
+            "sha256": "d07de9a9b5367d9db8057e6ccf3f1b7521c6e178426497d94da540dc6e7b0553"
+          },
+          {
+            "checkpoint": "settings-open",
+            "file": "settings-open.png",
+            "labels": [
+              "Settings",
+              "General"
+            ],
+            "sha256": "38f5a97b7818b1576f4d9dc6cb90900b27ca9415d079a6ed93a8b46c19645b64"
+          },
+          {
+            "checkpoint": "restored-memory",
+            "file": "restored-memory.png",
+            "labels": [
+              "4352"
+            ],
+            "sha256": "b7bfd5c51ef5b3d11e08fc5fc7afcb546f36ed109cb9e51887d03820f50b3007"
+          },
+          {
+            "checkpoint": "before-close",
+            "file": "before-close.png",
+            "labels": [
+              "NovaPilotA",
+              "Welcome back"
+            ],
+            "sha256": "070a70d57b51e8b667958c277cb960373b1b0c66fcfea361e2977cca99eec419"
+          }
+        ],
+        "target": "26.2",
+        "world_fixtures_preserved": true
+      },
+      {
+        "exit_code": 0,
+        "installed_binary": {
+          "sha256": "76335264ebfd47f4d41b5d1128fd8adff9187f805be929d0bcf9b207893a6f7e",
+          "size": 20855712
+        },
+        "memory_mb": 5376,
+        "native_profile_settings_persisted": true,
+        "offline_profile": "NovaPilotB",
+        "phase": "create",
+        "pid": 4942,
+        "production_gui_input": true,
+        "screenshots": [
+          {
+            "checkpoint": "login-visible",
+            "file": "login-visible.png",
+            "labels": [
+              "Log in",
+              "Offline login"
+            ],
+            "sha256": "6ec3befbfcf9cc2d0228ef236ac76c63a345ec7acf33523c4989947397b74b5b"
+          },
+          {
+            "checkpoint": "profile-entered",
+            "file": "profile-entered.png",
+            "labels": [
+              "NovaPilotB",
+              "Offline login"
+            ],
+            "sha256": "ca105f49eca5b7c85db628bc702be8a2a2e7897f549dce0bd84ff35026394df5"
+          },
+          {
+            "checkpoint": "main-visible",
+            "file": "main-visible.png",
+            "labels": [
+              "NovaPilotB",
+              "Welcome back"
+            ],
+            "sha256": "3638df7170f64ee043b0f96b61760333a789954a1a71b4ca0fade13b3d98d054"
+          },
+          {
+            "checkpoint": "settings-open",
+            "file": "settings-open.png",
+            "labels": [
+              "Settings",
+              "General"
+            ],
+            "sha256": "42e034e7ba959197f6e79da9587dcfc51df29142e8d04b864896924230d7b7e1"
+          },
+          {
+            "checkpoint": "memory-edited",
+            "file": "memory-edited.png",
+            "labels": [
+              "5376"
+            ],
+            "sha256": "f391594fd07873219e8a74afe87eb7074ef22f1f62ed9d77fd2c6e839b56d986"
+          },
+          {
+            "checkpoint": "before-close",
+            "file": "before-close.png",
+            "labels": [
+              "NovaPilotB",
+              "Welcome back"
+            ],
+            "sha256": "eac72f296700bffce23ddcbaa6dda35dab7a8926fb318cfcf3784e35c49850a3"
+          }
+        ],
+        "target": "26.3",
+        "world_fixtures_preserved": true
+      },
+      {
+        "exit_code": 0,
+        "installed_binary": {
+          "sha256": "76335264ebfd47f4d41b5d1128fd8adff9187f805be929d0bcf9b207893a6f7e",
+          "size": 20855712
+        },
+        "memory_mb": 5376,
+        "native_profile_settings_persisted": true,
+        "offline_profile": "NovaPilotB",
+        "phase": "restart",
+        "pid": 5158,
+        "production_gui_input": true,
+        "screenshots": [
+          {
+            "checkpoint": "main-visible",
+            "file": "main-visible.png",
+            "labels": [
+              "NovaPilotB",
+              "Welcome back"
+            ],
+            "sha256": "3638df7170f64ee043b0f96b61760333a789954a1a71b4ca0fade13b3d98d054"
+          },
+          {
+            "checkpoint": "settings-open",
+            "file": "settings-open.png",
+            "labels": [
+              "Settings",
+              "General"
+            ],
+            "sha256": "79c0cc8e0ea2a42ceec375007d379653340325936c2901b32ddfc466d35c3093"
+          },
+          {
+            "checkpoint": "restored-memory",
+            "file": "restored-memory.png",
+            "labels": [
+              "5376"
+            ],
+            "sha256": "07367b4320aefe630a4180efa2ca4d300cff0ec207b4b537024d9c4c9233998b"
+          },
+          {
+            "checkpoint": "before-close",
+            "file": "before-close.png",
+            "labels": [
+              "NovaPilotB",
+              "Welcome back"
+            ],
+            "sha256": "59182fa76745d5ccdda92dc5ccb5aaed58d4611312e76cc0a99ef766b791123b"
+          }
+        ],
+        "target": "26.3",
+        "world_fixtures_preserved": true
+      }
+    ],
+    "real_microsoft_account_accepted": false,
+    "release": 506745459,
+    "schema": 1,
+    "scope": "hosted-linux-installed-published-production-ui-offline-profile-settings-restart",
+    "signing_accepted": false,
+    "source_commit": "958aab16451d765a2c54c84146ce5c2d627241dd",
+    "stable_accepted": false,
+    "unprivileged_uid": 1001,
+    "workflow_source": "9548d0390c22f33e8a48f89da031820d77bb4b84"
+  },
+  "artifact": {
+    "id": 18422827520,
+    "name": "published-linux-production-ui-runtime-NOT-STABLE-ACCEPTANCE",
+    "size_in_bytes": 2163985,
+    "digest": "sha256:346c8466674e900e28170175b32ee758aeeed6910d9decee6c649883aaa9154a",
+    "expired": false
+  },
+  "artifact_downloaded_locally": false,
+  "artifact_note": "Screenshots, OCR text/coordinates, process logs and full JSON retained by hosted CI. Sandbox outbound policy blocks direct blob-host downloads; screenshot hashes come from reconstructed report, not an independent local image rehash.",
+  "prior_attempts": [
+    {
+      "id": 53192354492,
+      "html_url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53192354492",
+      "head_sha": "a127ddd440aa5acba0d4d0d6f66cc2e613ef32eb",
+      "conclusion": "failure",
+      "note": "First harness attempt failed. Bounded child/UI diagnostics were not yet surfaced. Retained artifact 18422313064; not runtime acceptance."
+    },
+    {
+      "id": 53192641016,
+      "html_url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53192641016",
+      "head_sha": "da3c488f1b4c397abdc28d9ccde6104e0a52312f",
+      "conclusion": "failure",
+      "note": "Actual release rendered its login UI; OCR could not read the dark Username placeholder. No profile/restart acceptance. Correction anchors the input to the visible offline action and still requires rendered typed profile and native persistence."
+    },
+    {
+      "id": 53192899480,
+      "html_url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53192899480",
+      "head_sha": "9cd4829c5e5be339ac9ab704a3ff4f3e661e45be",
+      "conclusion": "success",
+      "note": "Full four-process runtime job succeeded. Excess diagnostic notices consumed GitHub notice budget, so use the final run for reconstructed complete digest-bound report, not this run as a complete report proof."
+    }
+  ],
+  "limitations": [
+    "Linux software-rendered X11 desktop with simulated input only; not physical-user-machine acceptance.",
+    "No managed distribution/game started by the installed production release; fresh offline launch pane may still show Loading... (empty-state UX remains open).",
+    "No real Microsoft/provider/refresh/keyring-capacity/browser/proxy acceptance.",
+    "Windows/macOS installed runtime, portable AppImage execution, full module/generation/visual parity, publisher signing and stable 1.0 remain unaccepted."
+  ],
+  "release_mutation_performed": false,
+  "local_regressions": {
+    "migration": 161,
+    "launcher_tools": 254,
+    "workflow_policy": 62,
+    "frontend": 93,
+    "total": 570,
+    "failures": 0,
+    "frontend_build": "pass",
+    "npm_audit_vulnerabilities": 0,
+    "harness_contracts_are_runtime_evidence": false
+  }
+}

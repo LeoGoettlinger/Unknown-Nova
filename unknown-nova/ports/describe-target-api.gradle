@@ -1,0 +1,233 @@
+// Diagnostics inspect ONLY exact-target compile dependencies, not user config, credentials or runtime state.
+tasks.register('describeTargetApi') {
+    doLast {
+        def wanted = ['GlStateManager','GlTexture','GlDevice','RenderPipeline','RenderPipelines','BlendFunction',
+            'ProfileResult','YggdrasilAuthenticationService','OreConfiguration','ConfiguredFeature','PlacedFeature',
+            'CarvingContext','ConfiguredWorldCarver','RedStoneWireBlock','RedstoneWireBlock','WorldGenerationContext',
+            'Window','InputConstants','SDLEventHandler','KeyEvent','GpuTexture','MinecraftServicesDiscoveryService','DirectStateAccess'] as Set
+        def found = [] as Set
+        configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
+            new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                zip.entries().each { entry ->
+                    if (entry.name.endsWith('.class') && !entry.name.contains('$')) {
+                        def simple = entry.name.tokenize('/').last().replace('.class','')
+                        if (wanted.contains(simple) && (entry.name.startsWith('com/mojang/') || entry.name.startsWith('net/minecraft/'))) {
+                            found.add(entry.name.replace('/','.').replace('.class',''))
+                        }
+                    }
+                }
+            }
+        }
+        println('::notice::NOVA_TARGET_CLASSES=' + minecraftTarget + ':' + found.sort().join(','))
+        def classpath = configurations.compileClasspath.asPath
+        def javap = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
+        def report = new StringBuilder()
+        found.sort().each { name ->
+            def output = providers.exec {
+                commandLine javap, '-public', '-classpath', classpath, name
+                ignoreExitValue = true
+            }.standardOutput.asText.get().take(14000)
+            // Avoid burning GitHub's ten-annotation-per-step budget on pages of constant fields.
+            def lines = output.readLines().findAll { !it.contains(' static final ') }
+            if (name.endsWith('.GlStateManager')) lines = lines.findAll { it.contains('class ') || it.contains('_viewport') }
+            report.append('\nCLASS ').append(name).append('\n').append(lines.join('\n').take(3500)).append('\n')
+        }
+        def text = report.toString().take(28000)
+        for (int offset = 0; offset < text.length(); offset += 3500) {
+            def chunk = text.substring(offset, Math.min(text.length(), offset + 3500))
+            println('::notice::NOVA_TARGET_API_BLOCK=' + minecraftTarget + ':' + chunk.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+        }
+    }
+}
+
+// Dedicated bytecode evidence: keep each annotation below GitHub's 4096-character cap.
+tasks.register('describeInputApi') {
+    doLast {
+        def javap = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
+        def report = new StringBuilder()
+        [
+            ['com.mojang.blaze3d.platform.InputConstants', ['isKeyDown','KEY_RSHIFT','MOUSE_BUTTON','MOD_']],
+            ['com.mojang.blaze3d.platform.SDLEventHandler', ['pollEvents','handleKeyEvent','handleMouseButtonEvent']],
+            ['com.mojang.blaze3d.platform.Window', ['applyFullscreen','applyWindowed','setMode','applyBorderlessFullscreenWindow','useBorderlessFullscreenWindow']]
+        ].each { item ->
+            def text = providers.exec {
+                commandLine javap, '-p', '-c', '-constants', '-classpath', configurations.compileClasspath.asPath, item[0]
+                ignoreExitValue = true
+            }.standardOutput.asText.get()
+            def members = text.split('\n\n').findAll { block -> item[1].any { wanted ->
+                block.readLines().take(2).join(' ').contains(wanted)
+            } }
+            report.append('\nCLASS ').append(item[0]).append('\n').append(members.join('\n\n')).append('\n')
+        }
+        def windowApi = providers.exec {
+            commandLine javap, '-p', '-classpath', configurations.compileClasspath.asPath, 'com.mojang.blaze3d.platform.Window'
+            ignoreExitValue = true
+        }.standardOutput.asText.get()
+        report.append('\nWINDOW DECLARATIONS\n').append(windowApi)
+        def text = report.toString()
+        def part = Integer.parseInt(providers.gradleProperty('novaInputPart').getOrElse('0'))
+        if (part < 0 || part > 1) throw new GradleException('Invalid input API report part')
+        int start = part * 28000
+        for (int offset = start; offset < Math.min(text.length(), start + 28000); offset += 3500) {
+            println('::notice::NOVA_INPUT_API_BLOCK=' + minecraftTarget + ':' + offset + ':' + text.substring(offset, Math.min(text.length(), offset+3500)).replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+        }
+        if (text.length() > 56000) throw new GradleException('Input API report exceeds its two-step annotation budget')
+    }
+}
+
+// Public contracts for the next renderer integration, resolved from each exact game's own jars.
+tasks.register('describeRenderIntegrationApi') {
+    doLast {
+        def wanted = ['PoseStack','CommandEncoder','GpuDevice','RenderPass','CompiledRenderPipeline',
+            'GpuSurface','RenderTarget','TextureTarget','GpuTexture','TextureResources','TextureHandle',
+            'BindGroupLayout','BindGroup','ColorTargetState','Blaze3D','SwingAnimation','SwingSource'] as Set
+        def found = [] as Set
+        configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
+            new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                zip.entries().each { entry ->
+                    def simple = entry.name.tokenize('/').last().replace('.class','')
+                    if (entry.name.endsWith('.class') &&
+                        (wanted.contains(simple) || simple.contains('ItemInHandRenderer')) &&
+                        (entry.name.startsWith('com/mojang/') || entry.name.startsWith('net/minecraft/'))) {
+                        found.add(entry.name.replace('/','.').replace('.class',''))
+                    }
+                }
+            }
+        }
+        def javap = new File(System.getProperty('java.home'), 'bin/javap').absolutePath
+        def report = new StringBuilder('CLASSES '+found.sort().join(',')+'\n')
+        found.sort().each { name ->
+            def text = providers.exec {
+                commandLine javap, '-public', '-classpath', configurations.compileClasspath.asPath, name
+                ignoreExitValue = true
+            }.standardOutput.asText.get()
+            report.append('\nCLASS ').append(name).append('\n').append(text).append('\n')
+        }
+        def text = report.toString()
+        int part = Integer.parseInt(providers.gradleProperty('novaRenderPart').getOrElse('0'))
+        if (part < 0 || part > 1) throw new GradleException('Invalid renderer API report part')
+        int start = part * 28000
+        for (int offset = start; offset < Math.min(text.length(),start+28000); offset += 3500) {
+            println('::notice::NOVA_RENDER_API_BLOCK='+minecraftTarget+':'+offset+':'+text.substring(offset,Math.min(text.length(),offset+3500)).replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+        }
+        if (text.length() > 56000) throw new GradleException('Renderer API report exceeds annotation budget')
+    }
+}
+
+// Pipeline construction/compilation differs structurally between 26.3 and 26.4.1.
+// Inventory concrete nested contracts too, without replacing modules by donor guesses.
+tasks.register('describePipelinePortApi') {
+    doLast {
+        def wanted = ['RenderPipeline','RenderPipeline$Builder','CompiledRenderPipeline$Pending',
+            'CompiledRenderPipeline$CreateInfo','ShaderSource','ShaderSource$CachedIncludeSource',
+            'PipelineBuilder','PipelineCache','PipelineCache$Key','ShaderManager','ShaderType',
+            'RenderPassLayout','RenderPassLayout$Subpass','RenderPassLayouts','RenderPassDescriptor',
+            'RenderSystem','BindGroupLayouts','DepthStencilState','CompareOp','RenderPipeline$Snippet',
+            'ColorTargetState','GpuFormat','RenderPipeline$Builder','PipelineBuilder$Pending'] as Set
+        def found = [] as Set
+        configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
+            new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                zip.entries().each { entry ->
+                    def simple = entry.name.tokenize('/').last().replace('.class','')
+                    if (entry.name.endsWith('.class') && wanted.contains(simple) &&
+                        (entry.name.startsWith('com/mojang/') || entry.name.startsWith('net/minecraft/'))) {
+                        found.add(entry.name.replace('/','.').replace('.class',''))
+                    }
+                }
+            }
+        }
+        def report = new StringBuilder('CLASSES '+found.sort().join(',')+'\n')
+        def javap = new File(System.getProperty('java.home'),'bin/javap').absolutePath
+        found.sort().each { name ->
+            def text = providers.exec {
+                commandLine javap, '-public', '-classpath', configurations.compileClasspath.asPath, name
+                ignoreExitValue = true
+            }.standardOutput.asText.get()
+            report.append('\nCLASS ').append(name).append('\n').append(text).append('\n')
+        }
+        def text = report.toString()
+        int part = Integer.parseInt(providers.gradleProperty('novaPipelinePart').getOrElse('0'))
+        if (part < 0 || part > 3) throw new GradleException('Invalid pipeline API report part')
+        int start = part * 28000
+        for (int offset = start; offset < Math.min(text.length(),start+28000); offset += 3500) {
+            println('::notice::NOVA_PIPELINE_API_BLOCK='+minecraftTarget+':'+offset+':'+text.substring(offset,Math.min(text.length(),offset+3500)).replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+        }
+        if (text.length()>112000) throw new GradleException('Pipeline API report exceeds annotation budget')
+    }
+}
+
+// Gameplay boundary inventory; packet records and hand animation APIs are not interchangeable.
+tasks.register('describeGameplayPortApi') {
+    doLast {
+        def wanted = ['ServerboundPunchPacket','ServerboundSwingPacket','ServerboundUseItemOnPacket',
+            'ClientboundLevelParticlesPacket','ClientboundLevelChunkWithLightPacket','ClientboundLightUpdatePacket',
+            'ClientboundLightUpdatePacketData','ClientboundLevelChunkPacketData','ServerboundMoveVehiclePacket',
+            'LivingEntity','LocalPlayer','MultiPlayerGameMode','ItemStack','SwingAnimation','SwingSource',
+            'GameRenderer','MaterialInfo','RenderTypes','ItemInHandRenderer','ItemInHandLayerRenderer',
+            'PositionAndRotation','FirstPersonHandsAndItemsRenderer',
+            'LevelEvent','ClientLevel'] as Set
+        def found = [] as Set
+        configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
+            new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                zip.entries().each { entry ->
+                    def simple = entry.name.tokenize('/').last().replace('.class','')
+                    if (entry.name.endsWith('.class') &&
+                        (wanted.contains(simple) || simple.endsWith('$SwingSource') || simple.contains('ItemInHand')) &&
+                        (entry.name.startsWith('com/mojang/') || entry.name.startsWith('net/minecraft/'))) {
+                        found.add(entry.name.replace('/','.').replace('.class',''))
+                    }
+                }
+            }
+        }
+        def report = new StringBuilder('CLASSES '+found.sort().join(',')+'\n')
+        def javap = new File(System.getProperty('java.home'),'bin/javap').absolutePath
+        found.sort().each { name ->
+            def text = providers.exec {
+                commandLine javap, '-public', '-constants', '-classpath', configurations.compileClasspath.asPath, name
+                ignoreExitValue = true
+            }.standardOutput.asText.get()
+            if (name.endsWith('.LivingEntity') || name.endsWith('.LocalPlayer'))
+                text = text.readLines().findAll { it.contains('swing') || it.contains('AttackAnimation') || it.contains('itemUsed') || it.contains('class ') }.join('\n')
+            if (name.endsWith('.ItemStack'))
+                text = text.readLines().findAll { it.contains('Animation') || it.contains('class ') }.join('\n')
+            if (name.endsWith('.GameRenderer'))
+                text = text.readLines().findAll { it.toLowerCase().contains('hand') || it.contains('class ') }.join('\n')
+            if (name.endsWith('.ClientLevel'))
+                text = text.readLines().findAll { it.contains('Sound') || it.contains('class ') }.join('\n')
+            if (name.endsWith('.RenderTypes'))
+                text = text.readLines().findAll { it.contains('entityTranslucent') || it.contains('class ') }.join('\n')
+            report.append('\nCLASS ').append(name).append('\n').append(text).append('\n')
+        }
+        // Behavior evidence for the26.3 hand-animation split; no gameplay or networking is executed.
+        [
+            ['net.minecraft.client.Minecraft', ['startAttack(', 'continueAttack(', 'startUseItem(']],
+            ['net.minecraft.client.multiplayer.MultiPlayerGameMode', ['attack(', 'piercingAttack(']],
+            ['net.minecraft.world.entity.LivingEntity', ['swing(', 'swingAndResetAttackStrength(']]
+        ].each { item ->
+            def bytecode = providers.exec {
+                commandLine javap, '-p', '-c', '-classpath', configurations.compileClasspath.asPath, item[0]
+                ignoreExitValue = true
+            }.standardOutput.asText.get()
+            bytecode.split('\n\n').findAll { block -> item[1].any { block.readLines().take(2).join(' ').contains(it) } }.each { block ->
+                def lines = block.readLines()
+                def selected = new TreeSet<Integer>()
+                (0..<Math.min(3,lines.size())).each { selected.add(it) }
+                lines.eachWithIndex { line, index ->
+                    if (line.contains('swing') || line.contains('Swing') || line.contains('Animation') || line.contains('piercingAttack') || line.contains('Packet') || line.contains('send(') || line.contains('itemUsed')) {
+                        (Math.max(0,index-9)..<Math.min(lines.size(),index+5)).each { selected.add(it) }
+                    }
+                }
+                report.append('\nBEHAVIOR ').append(item[0]).append(' (selected instruction windows)\n')
+                report.append(selected.collect { lines[it] }.join('\n')).append('\n')
+            }
+        }
+        def text = report.toString()
+        int part = Integer.parseInt(providers.gradleProperty('novaGameplayPart').getOrElse('0'))
+        if (part < 0 || part > 1) throw new GradleException('Invalid gameplay API report part')
+        int start = part * 28000
+        for (int offset = start; offset < Math.min(text.length(),start+28000); offset += 3500) {
+            println('::notice::NOVA_GAMEPLAY_API_BLOCK='+minecraftTarget+':'+offset+':'+text.substring(offset,Math.min(text.length(),offset+3500)).replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+        }
+        if (text.length()>56000) throw new GradleException('Gameplay API report exceeds annotation budget')
+    }
+}

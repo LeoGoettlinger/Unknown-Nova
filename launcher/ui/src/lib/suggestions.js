@@ -1,4 +1,4 @@
-// Optional project suggestions adapted from LiquidLauncher's recommended mods.
+// Optional project suggestions adapted from Nova Launcher's recommended mods.
 // No version pins, URLs, remote icons, auto-selection or compatibility promise.
 export const projectSuggestions = Object.freeze([
   Object.freeze({project_id:'AANobbMI',title:'Sodium',purpose:'Rendering-Optimierung',note:'Die tatsächliche Wirkung hängt von System, Treibern und übrigen Mods ab.'}),

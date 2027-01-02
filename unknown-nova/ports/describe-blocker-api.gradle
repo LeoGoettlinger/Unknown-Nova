@@ -1,0 +1,169 @@
+// Read exact-target declarations for the remaining26.3 blockers. Never execute game code.
+tasks.register('describeBlockerApi') {
+    doLast {
+        def wanted = ['DirectStateAccess','GlDevice','MaterialInfo','Entity','AvatarRenderState',
+            'LivingEntityRenderState','ArmedEntityRenderState','SwingState','SwingAnimationState','SwingDescription',
+            'FirstPersonHandsAndItemsRenderer','FirstPersonHandsAndItemsRenderState','PlayerRenderState',
+            'NoiseBasedChunkGenerator','NoiseGeneratorSettings','NoiseChunk','RandomState',
+            'BiomeGenerationSettings','ConfiguredFeature','ConfiguredWorldCarver','CarvingContext',
+            'WorldGenerationContext','ChunkStatus','PlacedFeature','Feature','RuleTest',
+            'RenderSystem','FeatureRenderDispatcher','PreparedFrame','BlockStateBase','CommandEncoder','RenderArea'] as Set
+        def apiPhase = providers.gradleProperty('novaBlockerApiPhase').getOrElse('legacy')
+        if (!(apiPhase in ['legacy','terrain'])) throw new GradleException('Unknown blocker declaration phase')
+        if (apiPhase == 'terrain') wanted = ['NoiseBasedChunkGenerator','NoiseGeneratorSettings','NoiseChunk',
+            'RandomState','BiomeGenerationSettings','WorldCarver','CaveWorldCarver','NetherWorldCarver',
+            'OreFeature','TargetBlockState','Feature','PlacedFeature','Registries','Carvers','FeatureUtils',
+            'CarvingMask','ProtoChunk','Beardifier','SurfaceSystem','WorldGenerationContext','TerrainContext',
+            'DensityVolume','DensitySamplerSet','OrderedSubmitNodeCollector','UvMapping','TextureAtlasSprite',
+            'AbstractOreFeature','BlockReplacement','SamplerContext','CarverOutput','MaterialRules','MaterialConditions'] as Set
+        def found = [] as Set
+        configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
+            new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                zip.entries().each { entry ->
+                    def simple = entry.name.tokenize('/').last().replace('.class','').tokenize('$').last()
+                    if (entry.name.endsWith('.class') && (wanted.contains(simple) || (apiPhase == 'terrain' && entry.name.startsWith('net/minecraft/data/worldgen/') && simple.contains('Material'))) &&
+                        (entry.name.startsWith('com/mojang/') || entry.name.startsWith('net/minecraft/'))) {
+                        found.add(entry.name.replace('/','.').replace('.class',''))
+                    }
+                }
+            }
+        }
+        def report = new StringBuilder('CLASSES '+found.sort().join(',')+'\n')
+        def javap = new File(System.getProperty('java.home'),'bin/javap').absolutePath
+        found.sort().each { name ->
+            def declaration = providers.exec {
+                commandLine javap, '-p', '-classpath', configurations.compileClasspath.asPath, name
+                ignoreExitValue = true
+            }.standardOutput.asText.get()
+            if (name.endsWith('.Registries'))
+                declaration = declaration.readLines().findAll { it.contains('class ') || ['FEATURE','CARVER','MATERIAL','DENSITY','NOISE','BIOME','PROCESSOR'].any { word -> it.contains(word) } }.join('\n')
+            if (name.endsWith('.ProtoChunk'))
+                declaration = declaration.readLines().findAll { it.contains('class ') || ['ProtoChunk(', 'Noise', 'Terrain', 'Carv', 'Status', 'Biome', 'setBlockState'].any { word -> it.contains(word) } }.join('\n')
+            if (apiPhase == 'terrain' && name.startsWith('net.minecraft.data.worldgen.') && name.contains('Material'))
+                declaration = declaration.readLines().findAll { it.contains('class ') || it.contains('interface ') || it.contains('bootstrap(') }.join('\n')
+            if (name.endsWith('.FeatureUtils'))
+                declaration = declaration.readLines().findAll { it.contains('class ') || it.contains('bootstrap(') }.join('\n')
+            if (name.endsWith('.Entity'))
+                declaration = declaration.readLines().findAll { it.toLowerCase().contains('invulner') || it.contains('class ') }.join('\n')
+            if (name.endsWith('.RenderSystem'))
+                declaration = declaration.readLines().findAll { it.toLowerCase().contains('pass') || it.toLowerCase().contains('target') || it.toLowerCase().contains('output') || it.contains('class ') }.join('\n')
+            if (name.endsWith('$BlockStateBase'))
+                declaration = declaration.readLines().findAll { it.toLowerCase().contains('solid') || it.toLowerCase().contains('motion') || it.toLowerCase().contains('collision') || it.contains('class ') }.join('\n')
+            // Private compiler-generated helpers and bulk feature constants are not APIs used by the port.
+            // Keep private hand-renderer injection targets and Entity invulnerability visibility evidence.
+            declaration = declaration.readLines().findAll { line ->
+                if (line.contains('lambda$') || line.trim().startsWith('private static final ')) return false
+                if (line.trim().startsWith('private ') && !name.endsWith('.FirstPersonHandsAndItemsRenderer') && !name.endsWith('.Entity')) return false
+                if (name.endsWith('.Feature') && line.contains('public static final ') && !line.contains('ORE')) return false
+                return true
+            }.join('\n')
+            report.append('\nCLASS ').append(name).append('\n').append(declaration).append('\n')
+        }
+        def text = report.toString()
+        int part = Integer.parseInt(providers.gradleProperty('novaBlockerPart').getOrElse('0'))
+        if (part < 0 || part > 1) throw new GradleException('Invalid blocker API part')
+        for (int offset=part*28000; offset<Math.min(text.length(),(part+1)*28000); offset+=3500) {
+            println('::notice::NOVA_BLOCKER_API_BLOCK='+minecraftTarget+':'+offset+':'+text.substring(offset,Math.min(text.length(),offset+3500)).replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+        }
+        if (text.length()>56000) throw new GradleException('Blocker API report exceeds two-step annotation budget: '+text.length())
+    }
+}
+
+// Selected instruction windows for semantic ports; never load/execute game classes.
+tasks.register('describeRenderBlockerCode') {
+    doLast {
+        def phase = providers.gradleProperty('novaRenderBlockerPhase').getOrElse('geometry')
+        if (!(phase in ['geometry','legacy-hands','materials','terrain'])) throw new GradleException('Unknown selected renderer phase')
+        def wanted = phase == 'legacy-hands' ? [
+            'net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer': ['renderPlayerHand','renderMapHand'],
+            'net.minecraft.client.gui.render.GuiItemAtlas': ['drawToSlot'],
+            'com.mojang.renderpearl.backend.opengl.GlCommandEncoder': ['clearColorAndDepthTextures']
+        ] : [
+            'net.minecraft.client.renderer.GameRenderer': ['renderItemInHand'],
+            'net.minecraft.client.resources.model.geometry.BakedQuad$MaterialInfo': ['of','flags'],
+            'net.minecraft.client.renderer.rendertype.RenderTypes': ['entityTranslucentEmissive','entityTranslucentCull'],
+            'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase': ['isSolid'],
+            'net.minecraft.world.level.levelgen.Heightmap$Types': ['static {}','lambda$']
+        ]
+        if (phase == 'terrain') wanted = [
+            'net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator': ['buildTerrain','lambda$buildTerrain$','generateCarvers','createNoiseChunk'],
+            'net.minecraft.world.level.levelgen.RandomState': ['create'],
+            'net.minecraft.world.level.levelgen.NoiseGeneratorSettings': ['bootstrap','overworld']
+        ]
+        if (phase == 'geometry') {
+            // Discover the actual baker namespace instead of guessing a moved package.
+            configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
+                new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                    zip.entries().each { entry ->
+                        if (entry.name.startsWith('net/minecraft/') && entry.name.endsWith('/FaceBakery.class'))
+                            wanted[entry.name.replace('/','.').replace('.class','')] = ['bake']
+                    }
+                }
+            }
+            if (!wanted.keySet().any { it.endsWith('.FaceBakery') }) throw new GradleException('Actual geometry baker class not found')
+        }
+        if (phase == 'materials') {
+            wanted = [:]
+            // Discover consumers by constant-pool symbols, not guessed model package names.
+            configurations.compileClasspath.files.findAll { it.name.endsWith('.jar') }.each { jar ->
+                new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                    zip.entries().each { entry ->
+                        if (entry.name.startsWith('net/minecraft/client/') && entry.name.endsWith('.class')) {
+                            def symbols = zip.getInputStream(entry).withCloseable { stream ->
+                                new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.ISO_8859_1)
+                            }
+                            if (symbols.contains('shadeDirectionOverride') || symbols.contains('/FaceBakery') || entry.name.endsWith('/rendertype/RenderTypes.class'))
+                                wanted[entry.name.replace('/','.').replace('.class','')] = []
+                        }
+                    }
+                }
+            }
+            if (wanted.isEmpty() || wanted.size() > 24) throw new GradleException('Material consumer discovery outside bounded class budget: '+wanted.size())
+        }
+        def report = new StringBuilder('PHASE '+phase+'\n')
+        def javap = new File(System.getProperty('java.home'),'bin/javap').absolutePath
+        wanted.each { name, methods ->
+            def output = providers.exec {
+                commandLine javap, '-p', '-c', '-classpath', configurations.compileClasspath.asPath, name
+            }.standardOutput.asText.get()
+            if (phase == 'materials') {
+                def blocks = []
+                def block = new StringBuilder()
+                output.readLines().each { line ->
+                    if (line ==~ /^  \S.*\(.*\).*$/ || line.trim() == 'static {};') {
+                        if (block.length()) blocks.add(block.toString())
+                        block = new StringBuilder()
+                    }
+                    block.append(line).append('\n')
+                }
+                if (block.length()) blocks.add(block.toString())
+                def selectedBlocks = blocks.findAll { body ->
+                    !body.startsWith('  static {};') &&
+                    ['shadeDirectionOverride:', '/FaceBakery.bakeQuad:', 'ENTITY_TRANSLUCENT_EMISSIVE', 'RenderPipelines.ENTITY_TRANSLUCENT_CULL'].any { body.contains(it) }
+                }
+                if (!selectedBlocks.isEmpty()) report.append('\nCLASS ').append(name).append('\n').append(selectedBlocks.join('\n'))
+                return
+            }
+            def selected = false
+            def count = 0
+            report.append('\nCLASS ').append(name).append('\n')
+            output.readLines().each { line ->
+                if (line ==~ /^  \S.*\(.*\).*$/ || line.trim() == 'static {};') {
+                    selected = methods.any { method -> method == 'static {}' ? line.trim() == 'static {};' : line.contains(' '+method+'(') || ((method == 'bake' || method.endsWith('$')) && line.contains(method)) }
+                    if (selected) count++
+                }
+                if (selected) report.append(line).append('\n')
+            }
+            if (count == 0) throw new GradleException('No reviewed renderer method found: '+name)
+        }
+        def text = report.toString()
+        if (phase == 'materials' && !text.contains('/FaceBakery.bakeQuad:')) throw new GradleException('Material baking caller semantics missing')
+        if (phase == 'materials' && !text.contains('shadeDirectionOverride:')) throw new GradleException('Material shading consumer semantics missing')
+        int part = Integer.parseInt(providers.gradleProperty('novaRenderBlockerPart').getOrElse('0'))
+        if (part < 0 || part > 1) throw new GradleException('Invalid renderer bytecode part')
+        for (int offset=part*28000; offset<Math.min(text.length(),(part+1)*28000); offset+=3500) {
+            println('::notice::NOVA_RENDER_BLOCKER_CODE='+minecraftTarget+':'+offset+':'+text.substring(offset,Math.min(text.length(),offset+3500)).replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+        }
+        if (text.length()>56000) throw new GradleException('Renderer bytecode exceeds bounded report: '+text.length())
+    }
+}

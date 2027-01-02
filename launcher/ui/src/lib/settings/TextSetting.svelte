@@ -8,7 +8,7 @@
     {#if title}
         <div class="title">{title}</div>
     {/if}
-    <input class="input" type="text" {placeholder} aria-label={title ? undefined : placeholder} bind:value={value} on:keydown />
+    <input class="input" type="text" {placeholder} aria-label={title ? undefined : placeholder} bind:value={value} on:input on:change on:keydown />
 </div>
 
 <style>
@@ -21,7 +21,7 @@
         width: 100%;
         background-color: rgba(0, 0, 0, .26);
         border: none;
-        border-bottom: solid 1px #4677FF;
+        border-bottom: solid 1px #A478F2;
         color: white;
         font-family: "Inter", sans-serif;
         padding: 5px;

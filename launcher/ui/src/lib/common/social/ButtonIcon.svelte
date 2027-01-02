@@ -1,6 +1,6 @@
 <script>
     import ToolTip from "../ToolTip.svelte";
-    import {openUrl} from "@tauri-apps/plugin-opener";
+    import {openUrl} from "@nova/opener";
 
     export let text;
     export let icon;
@@ -14,7 +14,7 @@
 <button class="button" type="button" on:click={handleClick}>
     <ToolTip {text} />
 
-    <img class="icon" src="img/icon/social/icon-{icon}.svg" alt="icon"> 
+    <img class="icon" src="img/icon/social/icon-{icon}.svg" alt="icon">
 </button>
 
 <style>

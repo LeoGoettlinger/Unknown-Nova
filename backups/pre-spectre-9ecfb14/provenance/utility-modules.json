@@ -1,0 +1,206 @@
+{
+  "schema": 1,
+  "implementation_commit": "c136bd19f87e41636f53d70f06dbb75f9b88d5dd",
+  "origin": "Six new original Nova modules, independently registered/default-off/unbound, using existing settings, bindings, profiles and shared clipped HUD renderer/privacy wrapper. No new donor imports/assets, mixins, dependencies, gameplay writes, commands, IO store, server probes or listener/input interception.",
+  "new_module_ids": [
+    "inventory-summary",
+    "keystrokes",
+    "session-timer",
+    "world-clock",
+    "fps-hud",
+    "connection-hud"
+  ],
+  "canonical_module_count": 25,
+  "previous_canonical_module_count": 19,
+  "modules": [
+    {
+      "id": "inventory-summary",
+      "behavior": "Exactly36 own main/hotbar slots per active tick; occupied/free and long item total; no armor/offhand/containers/nested stack contents or inventory writes."
+    },
+    {
+      "id": "keystrokes",
+      "behavior": "Seven current Vanilla movement key-mapping states; GUI/focus loss/pause suppresses active display. Includes automated holds, no raw physical input/mouse/text events or recording, never sets/releases keys."
+    },
+    {
+      "id": "session-timer",
+      "behavior": "Monotonic sampled intervals eligible at both endpoints while world/player exists and not paused; unpaused menus count. Reset at enable/disable/no-world/world change. No persistence/account/server history or clock adjustment."
+    },
+    {
+      "id": "world-clock",
+      "behavior": "Received getDefaultClockTime modulo24000 rendered HH:MM with tick0=06:00; independent from camera-only Time Changer. Fixed-time dimension explicitly labeled, no civil time/sleep/sunlight prediction."
+    },
+    {
+      "id": "fps-hud",
+      "behavior": "Vanilla-reported client FPS;0 is valid, negative unavailable. No GPU/frametime benchmark or server TPS."
+    },
+    {
+      "id": "connection-hud",
+      "behavior": "Received own PlayerInfo latency only; null/negative unknown and0 valid. No identity/roster export, active ping/server query, address storage or TPS inference."
+    }
+  ],
+  "profile": {
+    "previous_known_additive_fields": 34,
+    "explicit_known_additive_profile_fields": 52,
+    "new_fields": [
+      "favorite.inventory-summary",
+      "setting.inventory-summary.hud-x",
+      "setting.inventory-summary.hud-y",
+      "favorite.keystrokes",
+      "setting.keystrokes.hud-x",
+      "setting.keystrokes.hud-y",
+      "favorite.session-timer",
+      "setting.session-timer.hud-x",
+      "setting.session-timer.hud-y",
+      "favorite.world-clock",
+      "setting.world-clock.hud-x",
+      "setting.world-clock.hud-y",
+      "favorite.fps-hud",
+      "setting.fps-hud.hud-x",
+      "setting.fps-hud.hud-y",
+      "favorite.connection-hud",
+      "setting.connection-hud.hud-x",
+      "setting.connection-hud.hud-y"
+    ],
+    "new_setting_fields": 12,
+    "new_favorite_fields": 6,
+    "compatibility": "Existing strict import/load remains exact-key-only. Explicit captured create-only Nova upgrade allows exactly installed new HUD positions at typed initial values and six specifically allowlisted new favorites at false. Never current values/favorites; unknown/old missing favorites remain rejected. No activation, source overwrite or automatic apply/migration.",
+    "positions": "Two0..100 HUD position fields per module in existing numeric editor. These cards are NOT integrated into the older six-card drag editor in this batch; multiple enabled cards may need manual positioning on small viewports."
+  },
+  "lifecycle": "All start disabled and toggle bindings unbound; lifecycle through existing registry. No-world/disable clears lines, panel, inventory/key/session samples; shared actual level/connection boundary disables them. Existing F1 and Nova privacy wrappers gate rendering. Positions/settings retained only through existing explicit profiles. No new render hook, action budget consumer or packet path.",
+  "verification": {
+    "local_source_tests": 154,
+    "local_ci_policy_tests": 47,
+    "local_launcher_release_source_tests": 6,
+    "diff_check": "PASS",
+    "local_java_runtime": "Java25/Minecraft absent locally; executable evidence from CI, not local game execution.",
+    "run": 51579173677,
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51579173677",
+    "status": "SUCCESS; all11 selected jobs successful, including both distribution probes",
+    "jobs": [
+      {
+        "job": 159416636239,
+        "name": "impact",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159416733013,
+        "name": "source-checks",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159416801972,
+        "name": "core",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159417207462,
+        "name": "fabric (26.3)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159417207549,
+        "name": "fabric (26.2)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159417861459,
+        "name": "launcher-world (26.2)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159417861467,
+        "name": "launcher-world (26.3)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159417861477,
+        "name": "distribution-smoke (26.2)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159417861495,
+        "name": "runtime-smoke (26.3)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159417861502,
+        "name": "runtime-smoke (26.2)",
+        "status": "SUCCESS"
+      },
+      {
+        "job": 159417861703,
+        "name": "distribution-smoke (26.3)",
+        "status": "SUCCESS"
+      }
+    ],
+    "core": {
+      "job": 159416801972,
+      "status": "SUCCESS",
+      "assertions": {
+        "CombinedContracts": 7338,
+        "ProfileContracts": 840
+      },
+      "scope": "Generated combinations, not independent gameplay scenarios. All128 input masks, occupied0..36/integer count extremes/long sums, negative/large/wrapped clocks, unknown versus0 telemetry, duration, elapsed pause/reset/backward/nanoTime wrap/thread; exact18-field profile upgrade plus individual omissions, built-in positions/false favorites not live state, strict old import rejection, unknown/older missing favorites rejected. Other8 core suites not rerun."
+    },
+    "runtime": {
+      "26.2": {
+        "job": 159417861502,
+        "status": "SUCCESS",
+        "native_screens": 57,
+        "frames_each": 30,
+        "world_assertions": 1182
+      },
+      "26.3": {
+        "job": 159417861495,
+        "status": "SUCCESS",
+        "native_screens": 57,
+        "frames_each": 30,
+        "world_assertions": 1182
+      }
+    },
+    "markers_read_from_each_runtime_annotation": [
+      "UNKNOWN_NOVA_UTILITY_MODULES_SCREEN_PASS",
+      "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS",
+      "UNKNOWN_NOVA_SIX_UTILITY_MODULES_WORLD_PASS",
+      "UNKNOWN_NOVA_WORLD_SMOKE_PASS"
+    ],
+    "native_scope": "Actual25-ID canonical search/default-off/unbound inventory and six additional existing per-module settings screens, no-world module tick/disable data suppression and nonmutating explicit18-field compatibility preview. Full fixture57screens×30 software extraction frames, bounded/nonoverlapping native controls. Not physical input/pixels/hardware acceptance.",
+    "world_scope": "Actual own inventory/server-given stacks with36 reads, independent live card output, current Vanilla FPS and own received latency, synthetic held Sprint mapping/GUI suppression without module input writes, actual monotonic session restart, received default clock vs camera override, normalized clipped card bounds, F1/Nova privacy, disable cache clearing, restored exact profile/clipboard/request count. All six also enabled immediately before actual PLAY disconnect, then checked disabled/empty with cleared snapshots/elapsed timer.",
+    "annotation_scope": "New native/world module markers and complete57-screen/1182 totals directly read from both runtime annotations.26.3 new world-marker line is truncated after normalized clipped; its marker/start and full overall1182 total were read, not its full text. No full-log or screenshot visual-inspection claim.",
+    "launcher": {
+      "26.2": {
+        "job": 159417861459,
+        "status": "SUCCESS",
+        "production_client_world": "SUCCESS",
+        "isolated_offline_restart_world": "SUCCESS"
+      },
+      "26.3": {
+        "job": 159417861467,
+        "status": "SUCCESS",
+        "production_client_world": "SUCCESS",
+        "isolated_offline_restart_world": "SUCCESS"
+      }
+    },
+    "distribution": {
+      "26.2": {
+        "job": 159417861477,
+        "status": "SUCCESS",
+        "scope": "Named real installer transactions/semantic launch profiles/actual probe offline restart step successful; this step is NOT a game launch."
+      },
+      "26.3": {
+        "job": 159417861703,
+        "status": "SUCCESS",
+        "scope": "Named real installer transactions/semantic launch profiles/actual probe offline restart step successful; this step is NOT a game launch."
+      }
+    },
+    "launcher_scope": "Both named actual native production-world and isolated offline restart-world steps successful on exact implementation SHA. No separately read per-launcher module markers/assertion totals/screenshot claim. Separate Unknown Nova Launcher workflow51579173728 ran impact only; other native/UI/feasibility jobs skipped, NOT new cross-OS passes."
+  },
+  "not_proven": [
+    "Physical keyboard/mouse/focus/DPI/screenreader, pixel/GPU/hardware acceptance",
+    "External servers, Windows/macOS, accounts, signing/publication or complete project/release acceptance",
+    "Server TPS/latency accuracy/real civil time/physical keystrokes or GPU benchmark",
+    "Auto movement/combat/world actions, new donor module parity or arbitrary packet modes",
+    "Automatic nonoverlap for every card combination on tiny viewports or integration of these cards into old six-card drag editor",
+    "Other8 core suites in this batch; separately read full26.3 world marker or full launcher logs"
+  ]
+}

@@ -4,12 +4,12 @@
 </script>
 
 <div class="social-bar">
-    <ButtonIcon icon="nodebb" text="Forum" url="https://forum.liquidbounce.net/"/>
-    <ButtonIcon icon="github" text="GitHub" url="https://github.com/CCBlueX/"/>
-    <ButtonIcon icon="discord" text="Discord" url="https://liquidbounce.net/discord" />
-    <ButtonIcon icon="twitter" text="Twitter" url="https://twitter.com/ccbluex"/>
-    <ButtonIcon icon="youtube" text="YouTube" url="https://www.youtube.com/ccbluex" />
-    <ButtonIconText icon="url" text="liquidbounce.net" url="https://liquidbounce.net" />
+
+
+
+
+
+
 </div>
 
 <style>

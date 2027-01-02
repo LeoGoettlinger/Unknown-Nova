@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "nova-launcher-probe",
+  "version": "1.0.0-rc.1",
+  "name": "Nova current Spectre disposable launcher probe — NOT A RELEASE",
+  "environment": "client",
+  "license": "AGPL-3.0-only",
+  "entrypoints": {"fabric-client-gametest": ["net.unknownnova.probe.LauncherDistributionProbe"]},
+  "depends": {"spectre": "*", "fabric-api": "*", "minecraft": "=${target}", "java": ">=25"},
+  "custom": {"novaLauncherProbe": true}
+}

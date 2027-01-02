@@ -1,0 +1,1014 @@
+{
+  "schema": 1,
+  "candidate_attempt": 18,
+  "source_commit": "5bf432997893744bcbb6b8996f629a48240db3a4",
+  "run_id": 53277106487,
+  "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53277106487",
+  "runtime_job": 165006123019,
+  "runtime_job_conclusion": "failure",
+  "pipeline_accepted": false,
+  "precise_scope": "Actual installed same-run Linux candidate harness completed all four empty/retry/blocked-launch/offline-restart phases and removed package; enclosing job FAILED at subsequent final tracked-input phase parser. Not a successful job/workflow/release.",
+  "jobs_at_collection": [
+    {
+      "id": 164998273359,
+      "name": "ui",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 164998439604,
+      "name": "packages (macos-15, macos-aarch64, dmg, aarch64-apple-darwin)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 164998439622,
+      "name": "packages (ubuntu-24.04, linux-x86_64, deb,appimage, x86_64-unknown-linux-gnu)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 164998439651,
+      "name": "packages (windows-latest, windows-x86_64, nsis, x86_64-pc-windows-msvc)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 165005954323,
+      "name": "download-integrity",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 165006122946,
+      "name": "install-roundtrip (macos-15, macos-aarch64)",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 165006122971,
+      "name": "install-roundtrip (windows-latest, windows-x86_64)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 165006122972,
+      "name": "install-roundtrip (ubuntu-24.04, linux-x86_64)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 165006123019,
+      "name": "production-ui-runtime",
+      "status": "completed",
+      "conclusion": "failure"
+    }
+  ],
+  "proof_notices": {
+    "packages (macos-15, macos-aarch64, dmg, aarch64-apple-darwin)": [
+      {
+        "schema": 1,
+        "source_commit": "5bf432997893744bcbb6b8996f629a48240db3a4",
+        "version": "0.3.0-beta.2",
+        "target": "macos-aarch64",
+        "scope": "internal-unsigned-installer-payload-inspection-NOT-A-RELEASE",
+        "reference_binary": {
+          "size": 15816096,
+          "sha256": "983c2f4b8cd1d5ddd4478101f287f5510a04e0fdf2d2d02f1b427aa5483d427d"
+        },
+        "packages": [
+          {
+            "file": "unknown-nova-launcher-0.3.0-beta.2-macos-aarch64.dmg",
+            "build_package": "Unknown Nova Launcher_0.3.0-beta.2_aarch64.dmg",
+            "format": "dmg",
+            "size": 8785309,
+            "sha256": "d73d03711de8243790d1be7974cde7e2a13faba707f9a4dcce7ea990e5c3db3b",
+            "payload": {
+              "size": 15816096,
+              "sha256": "983c2f4b8cd1d5ddd4478101f287f5510a04e0fdf2d2d02f1b427aa5483d427d"
+            },
+            "exact_predicted_binary_match": true,
+            "expected_transformation": {
+              "type": "none",
+              "raw_binary": {
+                "size": 15816096,
+                "sha256": "983c2f4b8cd1d5ddd4478101f287f5510a04e0fdf2d2d02f1b427aa5483d427d"
+              }
+            }
+          }
+        ],
+        "payload_identity_verified": true,
+        "installer_execution_accepted": false,
+        "signing_accepted": false,
+        "publish_ready": false
+      }
+    ],
+    "packages (ubuntu-24.04, linux-x86_64, deb,appimage, x86_64-unknown-linux-gnu)": [
+      {
+        "schema": 1,
+        "source_commit": "5bf432997893744bcbb6b8996f629a48240db3a4",
+        "version": "0.3.0-beta.2",
+        "target": "linux-x86_64",
+        "scope": "internal-unsigned-installer-payload-inspection-NOT-A-RELEASE",
+        "reference_binary": {
+          "size": 20855712,
+          "sha256": "34ea4a3a3c73fa4d2a8208b2213f5de4be5d91aad2be2f3c211daf1d30845363"
+        },
+        "packages": [
+          {
+            "file": "unknown-nova-launcher-0.3.0-beta.2-linux-x86_64.deb",
+            "build_package": "Unknown Nova Launcher_0.3.0-beta.2_amd64.deb",
+            "format": "deb",
+            "size": 9528602,
+            "sha256": "7f248a622a761c733c329b1d185a2fee986659416ff75b243a6ca83611d49bbb",
+            "payload": {
+              "size": 20855712,
+              "sha256": "0fe4e260db9bd73ab98d4579a542e95946418929099cdd558b5af8ae6ad54ae9"
+            },
+            "exact_predicted_binary_match": true,
+            "expected_transformation": {
+              "type": "tauri-cli-2.13.0-first-bundle-marker",
+              "offset": 3681682,
+              "from": "__TAURI_BUNDLE_TYPE_VAR_UNK",
+              "to": "__TAURI_BUNDLE_TYPE_VAR_DEB",
+              "raw_binary": {
+                "size": 20855712,
+                "sha256": "34ea4a3a3c73fa4d2a8208b2213f5de4be5d91aad2be2f3c211daf1d30845363"
+              }
+            }
+          },
+          {
+            "file": "unknown-nova-launcher-0.3.0-beta.2-linux-x86_64.AppImage",
+            "build_package": "Unknown Nova Launcher_0.3.0-beta.2_amd64.AppImage",
+            "format": "appimage",
+            "size": 97016312,
+            "sha256": "13197b42fc6c1c5eab68fba5666f6c79e8285f69a5aa51c4b24d2707b0bad692",
+            "payload": {
+              "size": 20887921,
+              "sha256": "6c2960a8f8fe76caa345c5a432af10c8d6db56eb171829fa0f1fa93b0960b3f3"
+            },
+            "exact_predicted_binary_match": true,
+            "expected_transformation": {
+              "type": "tauri-cli-2.13.0-first-bundle-marker",
+              "offset": 3681682,
+              "from": "__TAURI_BUNDLE_TYPE_VAR_UNK",
+              "to": "__TAURI_BUNDLE_TYPE_VAR_APP",
+              "raw_binary": {
+                "size": 20855712,
+                "sha256": "34ea4a3a3c73fa4d2a8208b2213f5de4be5d91aad2be2f3c211daf1d30845363"
+              },
+              "elf_rpath": {
+                "linuxdeploy_commit": "07333c6e942c7d71782b66be924c5d867f9dfdfc",
+                "value": "$ORIGIN/../lib",
+                "no_redundant_strip": true,
+                "tool_sha256": "35fc95654387035338a74bb8cf62fde3712ec83dd8ca30a768deb714d07f063a",
+                "tool_version": "patchelf 0.18.0"
+              }
+            }
+          }
+        ],
+        "payload_identity_verified": true,
+        "installer_execution_accepted": false,
+        "signing_accepted": false,
+        "publish_ready": false
+      }
+    ],
+    "packages (windows-latest, windows-x86_64, nsis, x86_64-pc-windows-msvc)": [
+      {
+        "schema": 1,
+        "source_commit": "5bf432997893744bcbb6b8996f629a48240db3a4",
+        "version": "0.3.0-beta.2",
+        "target": "windows-x86_64",
+        "scope": "internal-unsigned-installer-payload-inspection-NOT-A-RELEASE",
+        "reference_binary": {
+          "size": 22160384,
+          "sha256": "a559bf69b25cf6d134d4529044ec1bb89fb64aa954bf6fb97270d07d752df909"
+        },
+        "packages": [
+          {
+            "file": "unknown-nova-launcher-0.3.0-beta.2-windows-x86_64-setup.exe",
+            "build_package": "Unknown Nova Launcher_0.3.0-beta.2_x64-setup.exe",
+            "format": "nsis",
+            "size": 8566557,
+            "sha256": "c095339f9a3007eb19c493bfb9c0522b96efb49d548684e707b16debdb6be291",
+            "payload": {
+              "size": 22160384,
+              "sha256": "27c3f4399c16c7ff209c516a0257a29793b11abe2ec92ee352004917d6f5dda4"
+            },
+            "exact_predicted_binary_match": true,
+            "expected_transformation": {
+              "type": "tauri-cli-2.13.0-first-bundle-marker",
+              "offset": 17792272,
+              "from": "__TAURI_BUNDLE_TYPE_VAR_UNK",
+              "to": "__TAURI_BUNDLE_TYPE_VAR_NSS",
+              "raw_binary": {
+                "size": 22160384,
+                "sha256": "a559bf69b25cf6d134d4529044ec1bb89fb64aa954bf6fb97270d07d752df909"
+              }
+            }
+          }
+        ],
+        "payload_identity_verified": true,
+        "installer_execution_accepted": false,
+        "signing_accepted": false,
+        "publish_ready": false
+      }
+    ],
+    "download-integrity": [
+      {
+        "schema": 1,
+        "source_commit": "5bf432997893744bcbb6b8996f629a48240db3a4",
+        "version": "0.3.0-beta.2",
+        "scope": "same-run-artifact-download-rehash-NOT-A-RELEASE",
+        "containers": [
+          {
+            "target": "linux-x86_64",
+            "file": "unknown-nova-launcher-0.3.0-beta.2-linux-x86_64.deb",
+            "size": 9528602,
+            "sha256": "7f248a622a761c733c329b1d185a2fee986659416ff75b243a6ca83611d49bbb"
+          },
+          {
+            "target": "linux-x86_64",
+            "file": "unknown-nova-launcher-0.3.0-beta.2-linux-x86_64.AppImage",
+            "size": 97016312,
+            "sha256": "13197b42fc6c1c5eab68fba5666f6c79e8285f69a5aa51c4b24d2707b0bad692"
+          },
+          {
+            "target": "windows-x86_64",
+            "file": "unknown-nova-launcher-0.3.0-beta.2-windows-x86_64-setup.exe",
+            "size": 8566557,
+            "sha256": "c095339f9a3007eb19c493bfb9c0522b96efb49d548684e707b16debdb6be291"
+          },
+          {
+            "target": "macos-aarch64",
+            "file": "unknown-nova-launcher-0.3.0-beta.2-macos-aarch64.dmg",
+            "size": 8785309,
+            "sha256": "d73d03711de8243790d1be7974cde7e2a13faba707f9a4dcce7ea990e5c3db3b"
+          }
+        ],
+        "downloaded_container_hashes_match": true,
+        "producer_reports_consistent": true,
+        "payload_reinspected": false,
+        "reproducible_build_accepted": false,
+        "installer_execution_accepted": false,
+        "signing_accepted": false,
+        "publish_ready": false
+      }
+    ],
+    "install-roundtrip (windows-latest, windows-x86_64)": [
+      {
+        "schema": 1,
+        "source_commit": "5bf432997893744bcbb6b8996f629a48240db3a4",
+        "version": "0.3.0-beta.2",
+        "target": "windows-x86_64",
+        "scope": "hosted-production-install-remove-roundtrip-NOT-A-RELEASE",
+        "packages": [
+          {
+            "format": "nsis",
+            "installer_process_executed": true,
+            "installed_binary": {
+              "size": 22160384,
+              "sha256": "27c3f4399c16c7ff209c516a0257a29793b11abe2ec92ee352004917d6f5dda4"
+            },
+            "installed_and_removed": true,
+            "fixture_user_data_preserved": true
+          }
+        ],
+        "installation_roundtrip_verified": true,
+        "launcher_executed": false,
+        "installed_game_account_restart_accepted": false,
+        "real_user_machine_accepted": false,
+        "signing_accepted": false,
+        "publish_ready": false
+      },
+      {
+        "schema": 1,
+        "source_commit": "5bf432997893744bcbb6b8996f629a48240db3a4",
+        "version": "0.3.0-beta.2",
+        "scope": "same-run-artifact-download-rehash-NOT-A-RELEASE",
+        "containers": [
+          {
+            "target": "linux-x86_64",
+            "file": "unknown-nova-launcher-0.3.0-beta.2-linux-x86_64.deb",
+            "size": 9528602,
+            "sha256": "7f248a622a761c733c329b1d185a2fee986659416ff75b243a6ca83611d49bbb"
+          },
+          {
+            "target": "linux-x86_64",
+            "file": "unknown-nova-launcher-0.3.0-beta.2-linux-x86_64.AppImage",
+            "size": 97016312,
+            "sha256": "13197b42fc6c1c5eab68fba5666f6c79e8285f69a5aa51c4b24d2707b0bad692"
+          },
+          {
+            "target": "windows-x86_64",
+            "file": "unknown-nova-launcher-0.3.0-beta.2-windows-x86_64-setup.exe",
+            "size": 8566557,
+            "sha256": "c095339f9a3007eb19c493bfb9c0522b96efb49d548684e707b16debdb6be291"
+          },
+          {
+            "target": "macos-aarch64",
+            "file": "unknown-nova-launcher-0.3.0-beta.2-macos-aarch64.dmg",
+            "size": 8785309,
+            "sha256": "d73d03711de8243790d1be7974cde7e2a13faba707f9a4dcce7ea990e5c3db3b"
+          }
+        ],
+        "downloaded_container_hashes_match": true,
+        "producer_reports_consistent": true,
+        "payload_reinspected": false,
+        "reproducible_build_accepted": false,
+        "installer_execution_accepted": false,
+        "signing_accepted": false,
+        "publish_ready": false
+      }
+    ],
+    "install-roundtrip (ubuntu-24.04, linux-x86_64)": [
+      {
+        "schema": 1,
+        "source_commit": "5bf432997893744bcbb6b8996f629a48240db3a4",
+        "version": "0.3.0-beta.2",
+        "target": "linux-x86_64",
+        "scope": "hosted-production-install-remove-roundtrip-NOT-A-RELEASE",
+        "packages": [
+          {
+            "format": "deb",
+            "installer_process_executed": true,
+            "installed_binary": {
+              "size": 20855712,
+              "sha256": "0fe4e260db9bd73ab98d4579a542e95946418929099cdd558b5af8ae6ad54ae9"
+            },
+            "installed_and_removed": true,
+            "fixture_user_data_preserved": true
+          },
+          {
+            "format": "appimage",
+            "installer_process_executed": false,
+            "portable_placement_and_removal": true,
+            "installed_binary": {
+              "size": 20887921,
+              "sha256": "6c2960a8f8fe76caa345c5a432af10c8d6db56eb171829fa0f1fa93b0960b3f3"
+            },
+            "fixture_user_data_preserved": true,
+            "appimage_executed": false
+          }
+        ],
+        "installation_roundtrip_verified": true,
+        "launcher_executed": false,
+        "installed_game_account_restart_accepted": false,
+        "real_user_machine_accepted": false,
+        "signing_accepted": false,
+        "publish_ready": false
+      },
+      {
+        "schema": 1,
+        "source_commit": "5bf432997893744bcbb6b8996f629a48240db3a4",
+        "version": "0.3.0-beta.2",
+        "scope": "same-run-artifact-download-rehash-NOT-A-RELEASE",
+        "containers": [
+          {
+            "target": "linux-x86_64",
+            "file": "unknown-nova-launcher-0.3.0-beta.2-linux-x86_64.deb",
+            "size": 9528602,
+            "sha256": "7f248a622a761c733c329b1d185a2fee986659416ff75b243a6ca83611d49bbb"
+          },
+          {
+            "target": "linux-x86_64",
+            "file": "unknown-nova-launcher-0.3.0-beta.2-linux-x86_64.AppImage",
+            "size": 97016312,
+            "sha256": "13197b42fc6c1c5eab68fba5666f6c79e8285f69a5aa51c4b24d2707b0bad692"
+          },
+          {
+            "target": "windows-x86_64",
+            "file": "unknown-nova-launcher-0.3.0-beta.2-windows-x86_64-setup.exe",
+            "size": 8566557,
+            "sha256": "c095339f9a3007eb19c493bfb9c0522b96efb49d548684e707b16debdb6be291"
+          },
+          {
+            "target": "macos-aarch64",
+            "file": "unknown-nova-launcher-0.3.0-beta.2-macos-aarch64.dmg",
+            "size": 8785309,
+            "sha256": "d73d03711de8243790d1be7974cde7e2a13faba707f9a4dcce7ea990e5c3db3b"
+          }
+        ],
+        "downloaded_container_hashes_match": true,
+        "producer_reports_consistent": true,
+        "payload_reinspected": false,
+        "reproducible_build_accepted": false,
+        "installer_execution_accepted": false,
+        "signing_accepted": false,
+        "publish_ready": false
+      }
+    ]
+  },
+  "runtime_report": {
+    "empty_state_verified": true,
+    "game_executed": false,
+    "hardware_accepted": false,
+    "installed_and_removed": true,
+    "installed_binary": {
+      "sha256": "0fe4e260db9bd73ab98d4579a542e95946418929099cdd558b5af8ae6ad54ae9",
+      "size": 20855712
+    },
+    "launcher_executed": true,
+    "network_namespace_isolated": true,
+    "ocr_modes": [
+      "original",
+      "grayscale-threshold60-inverted",
+      "lower-left-normalized-threshold60-crop"
+    ],
+    "package_sha256": "7f248a622a761c733c329b1d185a2fee986659416ff75b243a6ca83611d49bbb",
+    "phases": [
+      {
+        "empty_state_retry_blocked_launch_verified": true,
+        "exit_code": 0,
+        "installed_binary": {
+          "sha256": "0fe4e260db9bd73ab98d4579a542e95946418929099cdd558b5af8ae6ad54ae9",
+          "size": 20855712
+        },
+        "memory_mb": 4352,
+        "native_profile_settings_persisted": true,
+        "offline_profile": "NovaPilotA",
+        "phase": "create",
+        "pid": 4636,
+        "production_gui_input": true,
+        "screenshots": [
+          {
+            "checkpoint": "login-visible",
+            "file": "login-visible.png",
+            "labels": [
+              "Log in",
+              "Offline login"
+            ],
+            "sha256": "6ec3befbfcf9cc2d0228ef236ac76c63a345ec7acf33523c4989947397b74b5b"
+          },
+          {
+            "checkpoint": "profile-entered",
+            "file": "profile-entered.png",
+            "labels": [
+              "NovaPilotA",
+              "Offline login"
+            ],
+            "sha256": "7fccecd76c12579a67dec3095878a625ed0d61a868dbbc19e238ba2e65fb43e4"
+          },
+          {
+            "checkpoint": "main-visible",
+            "file": "main-visible.png",
+            "labels": [
+              "NovaPilotA",
+              "Welcome back"
+            ],
+            "sha256": "8d3ef9277b9dabcc3155f175ad252ef8549df71adec417f60f96a7d25525a471"
+          },
+          {
+            "checkpoint": "empty-visible",
+            "file": "empty-visible.png",
+            "labels": [
+              "No client available",
+              "Try again",
+              "Launch Unknown Nova"
+            ],
+            "sha256": "8d3ef9277b9dabcc3155f175ad252ef8549df71adec417f60f96a7d25525a471"
+          },
+          {
+            "checkpoint": "empty-after-retry",
+            "file": "empty-after-retry.png",
+            "labels": [
+              "No client available",
+              "Try again",
+              "Launch Unknown Nova"
+            ],
+            "sha256": "bd9fd6956b372db2db168ae916bba294c9dc8840f1314ab0c5a6cc6a29e29874"
+          },
+          {
+            "checkpoint": "empty-after-blocked-launch",
+            "file": "empty-after-blocked-launch.png",
+            "labels": [
+              "No client available",
+              "Try again",
+              "Launch Unknown Nova"
+            ],
+            "sha256": "d34b704fdb9f702544891ea5a02d86ff39fc24f4da2b34980561be803a7eb701"
+          },
+          {
+            "checkpoint": "settings-open",
+            "file": "settings-open.png",
+            "labels": [
+              "Settings",
+              "General"
+            ],
+            "sha256": "83281e1cfaec8211c5967abec0872f04b2c036de9df4453d0cf41795e84a197b"
+          },
+          {
+            "checkpoint": "memory-edited",
+            "file": "memory-edited.png",
+            "labels": [
+              "4352"
+            ],
+            "sha256": "2311abc24d525eed9a11e445f10b1cf44c749d248d9950c3bf665a5b394d598d"
+          },
+          {
+            "checkpoint": "before-close",
+            "file": "before-close.png",
+            "labels": [
+              "NovaPilotA",
+              "Welcome back"
+            ],
+            "sha256": "2e23fc92add105a8d12e2b79cd45326beb7a6be001fe6c79562aa98b4cc74367"
+          }
+        ],
+        "target": "26.2",
+        "world_fixtures_preserved": true
+      },
+      {
+        "empty_state_retry_blocked_launch_verified": true,
+        "exit_code": 0,
+        "installed_binary": {
+          "sha256": "0fe4e260db9bd73ab98d4579a542e95946418929099cdd558b5af8ae6ad54ae9",
+          "size": 20855712
+        },
+        "memory_mb": 4352,
+        "native_profile_settings_persisted": true,
+        "offline_profile": "NovaPilotA",
+        "phase": "restart",
+        "pid": 5066,
+        "production_gui_input": true,
+        "screenshots": [
+          {
+            "checkpoint": "main-visible",
+            "file": "main-visible.png",
+            "labels": [
+              "NovaPilotA",
+              "Welcome back"
+            ],
+            "sha256": "72ca0c0a83e3036cbeb4fd6276f1cb123bec57cb313e5149d37ccef70a7ae5f8"
+          },
+          {
+            "checkpoint": "empty-visible",
+            "file": "empty-visible.png",
+            "labels": [
+              "No client available",
+              "Try again",
+              "Launch Unknown Nova"
+            ],
+            "sha256": "72ca0c0a83e3036cbeb4fd6276f1cb123bec57cb313e5149d37ccef70a7ae5f8"
+          },
+          {
+            "checkpoint": "empty-after-retry",
+            "file": "empty-after-retry.png",
+            "labels": [
+              "No client available",
+              "Try again",
+              "Launch Unknown Nova"
+            ],
+            "sha256": "bd9fd6956b372db2db168ae916bba294c9dc8840f1314ab0c5a6cc6a29e29874"
+          },
+          {
+            "checkpoint": "empty-after-blocked-launch",
+            "file": "empty-after-blocked-launch.png",
+            "labels": [
+              "No client available",
+              "Try again",
+              "Launch Unknown Nova"
+            ],
+            "sha256": "d34b704fdb9f702544891ea5a02d86ff39fc24f4da2b34980561be803a7eb701"
+          },
+          {
+            "checkpoint": "settings-open",
+            "file": "settings-open.png",
+            "labels": [
+              "Settings",
+              "General"
+            ],
+            "sha256": "682a3c6f5bf85a3f1031f3d117219640fd8b0fd6b6a28d08a0ae44c8a9090759"
+          },
+          {
+            "checkpoint": "restored-memory",
+            "file": "restored-memory.png",
+            "labels": [
+              "4352"
+            ],
+            "sha256": "af23f1db70136d20eca2561bdc5350db9eba37763e58b725dceae35abb3f66cf"
+          },
+          {
+            "checkpoint": "before-close",
+            "file": "before-close.png",
+            "labels": [
+              "NovaPilotA",
+              "Welcome back"
+            ],
+            "sha256": "0ef01896e53279fa2ebb970a5f7173f559720cb19200067ef9dba34b968ddec5"
+          }
+        ],
+        "target": "26.2",
+        "world_fixtures_preserved": true
+      },
+      {
+        "empty_state_retry_blocked_launch_verified": true,
+        "exit_code": 0,
+        "installed_binary": {
+          "sha256": "0fe4e260db9bd73ab98d4579a542e95946418929099cdd558b5af8ae6ad54ae9",
+          "size": 20855712
+        },
+        "memory_mb": 5376,
+        "native_profile_settings_persisted": true,
+        "offline_profile": "NovaPilotB",
+        "phase": "create",
+        "pid": 5348,
+        "production_gui_input": true,
+        "screenshots": [
+          {
+            "checkpoint": "login-visible",
+            "file": "login-visible.png",
+            "labels": [
+              "Log in",
+              "Offline login"
+            ],
+            "sha256": "6ec3befbfcf9cc2d0228ef236ac76c63a345ec7acf33523c4989947397b74b5b"
+          },
+          {
+            "checkpoint": "profile-entered",
+            "file": "profile-entered.png",
+            "labels": [
+              "NovaPilotB",
+              "Offline login"
+            ],
+            "sha256": "d046e8b81e2a285b084ea6d42ae7be22bad8cc89ad62acf4cccb1bebbbc73b29"
+          },
+          {
+            "checkpoint": "main-visible",
+            "file": "main-visible.png",
+            "labels": [
+              "NovaPilotB",
+              "Welcome back"
+            ],
+            "sha256": "464e46117586011a8bf735c36f85b54df0485450c8fec551a2357560a0ba5fc2"
+          },
+          {
+            "checkpoint": "empty-visible",
+            "file": "empty-visible.png",
+            "labels": [
+              "No client available",
+              "Try again",
+              "Launch Unknown Nova"
+            ],
+            "sha256": "464e46117586011a8bf735c36f85b54df0485450c8fec551a2357560a0ba5fc2"
+          },
+          {
+            "checkpoint": "empty-after-retry",
+            "file": "empty-after-retry.png",
+            "labels": [
+              "No client available",
+              "Try again",
+              "Launch Unknown Nova"
+            ],
+            "sha256": "180069af5da2d30e9d3839dc934484f5309f3f4fbb7500cf9f772e2de7159f14"
+          },
+          {
+            "checkpoint": "empty-after-blocked-launch",
+            "file": "empty-after-blocked-launch.png",
+            "labels": [
+              "No client available",
+              "Try again",
+              "Launch Unknown Nova"
+            ],
+            "sha256": "fc3bce3a08e2173055a2df771b7caab12b5f179a50362b6f582b4a337e45ed83"
+          },
+          {
+            "checkpoint": "settings-open",
+            "file": "settings-open.png",
+            "labels": [
+              "Settings",
+              "General"
+            ],
+            "sha256": "6b7f763dd60df9221e83144409bc5677ba1c21f7adf05604b133300e2edea3c7"
+          },
+          {
+            "checkpoint": "memory-edited",
+            "file": "memory-edited.png",
+            "labels": [
+              "5376"
+            ],
+            "sha256": "4e50135ddc0f09a94332c139464674e9c970f11c75646e66fb8c6d9f3773470d"
+          },
+          {
+            "checkpoint": "before-close",
+            "file": "before-close.png",
+            "labels": [
+              "NovaPilotB",
+              "Welcome back"
+            ],
+            "sha256": "9d26ea565031f03b27f01a08e8e383f82decdc0e7c7962f354b333dd8a2baf02"
+          }
+        ],
+        "target": "26.3",
+        "world_fixtures_preserved": true
+      },
+      {
+        "empty_state_retry_blocked_launch_verified": true,
+        "exit_code": 0,
+        "installed_binary": {
+          "sha256": "0fe4e260db9bd73ab98d4579a542e95946418929099cdd558b5af8ae6ad54ae9",
+          "size": 20855712
+        },
+        "memory_mb": 5376,
+        "native_profile_settings_persisted": true,
+        "offline_profile": "NovaPilotB",
+        "phase": "restart",
+        "pid": 5755,
+        "production_gui_input": true,
+        "screenshots": [
+          {
+            "checkpoint": "main-visible",
+            "file": "main-visible.png",
+            "labels": [
+              "NovaPilotB",
+              "Welcome back"
+            ],
+            "sha256": "33a031c9b991e2b0cc28e297cc4ea3a004a6f6f37b2fabfc1f52efd60df626ff"
+          },
+          {
+            "checkpoint": "empty-visible",
+            "file": "empty-visible.png",
+            "labels": [
+              "No client available",
+              "Try again",
+              "Launch Unknown Nova"
+            ],
+            "sha256": "33a031c9b991e2b0cc28e297cc4ea3a004a6f6f37b2fabfc1f52efd60df626ff"
+          },
+          {
+            "checkpoint": "empty-after-retry",
+            "file": "empty-after-retry.png",
+            "labels": [
+              "No client available",
+              "Try again",
+              "Launch Unknown Nova"
+            ],
+            "sha256": "180069af5da2d30e9d3839dc934484f5309f3f4fbb7500cf9f772e2de7159f14"
+          },
+          {
+            "checkpoint": "empty-after-blocked-launch",
+            "file": "empty-after-blocked-launch.png",
+            "labels": [
+              "No client available",
+              "Try again",
+              "Launch Unknown Nova"
+            ],
+            "sha256": "fc3bce3a08e2173055a2df771b7caab12b5f179a50362b6f582b4a337e45ed83"
+          },
+          {
+            "checkpoint": "settings-open",
+            "file": "settings-open.png",
+            "labels": [
+              "Settings",
+              "General"
+            ],
+            "sha256": "0a8a319f712505931e8a98ee11663cc57889063015774b5e69115f1718c9662f"
+          },
+          {
+            "checkpoint": "restored-memory",
+            "file": "restored-memory.png",
+            "labels": [
+              "5376"
+            ],
+            "sha256": "2282fef34a4baf11823749079243365a392f2555a32dfa0ebf44da770058ae6b"
+          },
+          {
+            "checkpoint": "before-close",
+            "file": "before-close.png",
+            "labels": [
+              "NovaPilotB",
+              "Welcome back"
+            ],
+            "sha256": "9d26ea565031f03b27f01a08e8e383f82decdc0e7c7962f354b333dd8a2baf02"
+          }
+        ],
+        "target": "26.3",
+        "world_fixtures_preserved": true
+      }
+    ],
+    "publish_ready": false,
+    "real_microsoft_account_accepted": false,
+    "release_mutated": false,
+    "run_id": 53277106487,
+    "schema": 1,
+    "scope": "hosted-linux-installed-same-run-production-candidate-empty-state-offline-restart-NOT-A-RELEASE",
+    "signing_accepted": false,
+    "source_commit": "5bf432997893744bcbb6b8996f629a48240db3a4",
+    "stable_accepted": false,
+    "transport_sha256": "0ff3b7fea42884f10abbc8c4ed336bac888a55cd1191475a18079cc60382e362",
+    "unprivileged_uid": 1001,
+    "version": "0.3.0-beta.2"
+  },
+  "report_transport": {
+    "size": 8381,
+    "sha256": "8705b485640466517f5bbdf94c3c10e0a7934974a71ead5c7debd3d05714b190",
+    "chunks": 7,
+    "local_reconstruction_and_digest_verified": true
+  },
+  "artifacts": [
+    {
+      "id": 18459590952,
+      "node_id": "MDg6QXJ0aWZhY3QxODQ1OTU5MDk1Mg==",
+      "name": "launcher-current-linux-x86_64-INSTALL-ROUNDTRIP-NOT-A-RELEASE",
+      "size_in_bytes": 692,
+      "url": "https://api.github.com/repos/LeoGoettlinger/Unknown-Nova/actions/artifacts/18459590952",
+      "archive_download_url": "https://api.github.com/repos/LeoGoettlinger/Unknown-Nova/actions/artifacts/18459590952/zip",
+      "expired": false,
+      "digest": "sha256:1482c20aa2d96b1f8a1dee5e75527da91532047b3562a90d38416c6a56ab9c66",
+      "created_at": "2027-01-02T10:01:49Z",
+      "updated_at": "2027-01-02T10:01:49Z",
+      "expires_at": "2027-01-09T10:01:49Z",
+      "workflow_run": {
+        "id": 53277106487,
+        "repository_id": 1484535551,
+        "head_repository_id": 1484535551,
+        "head_branch": "arena/3456389a-unknown-nova",
+        "head_sha": "5bf432997893744bcbb6b8996f629a48240db3a4"
+      }
+    },
+    {
+      "id": 18459466284,
+      "node_id": "MDg6QXJ0aWZhY3QxODQ1OTQ2NjI4NA==",
+      "name": "launcher-current-download-integrity-NOT-A-RELEASE",
+      "size_in_bytes": 756,
+      "url": "https://api.github.com/repos/LeoGoettlinger/Unknown-Nova/actions/artifacts/18459466284",
+      "archive_download_url": "https://api.github.com/repos/LeoGoettlinger/Unknown-Nova/actions/artifacts/18459466284/zip",
+      "expired": false,
+      "digest": "sha256:56b9fa881db394056247a182069438bf719a647e0dd3a571ec559587d9a0e7cb",
+      "created_at": "2027-01-02T10:01:20Z",
+      "updated_at": "2027-01-02T10:01:20Z",
+      "expires_at": "2027-01-09T10:01:19Z",
+      "workflow_run": {
+        "id": 53277106487,
+        "repository_id": 1484535551,
+        "head_repository_id": 1484535551,
+        "head_branch": "arena/3456389a-unknown-nova",
+        "head_sha": "5bf432997893744bcbb6b8996f629a48240db3a4"
+      }
+    },
+    {
+      "id": 18459321726,
+      "node_id": "MDg6QXJ0aWZhY3QxODQ1OTMyMTcyNg==",
+      "name": "launcher-current-macos-aarch64-UNSIGNED-NOT-A-RELEASE",
+      "size_in_bytes": 8709061,
+      "url": "https://api.github.com/repos/LeoGoettlinger/Unknown-Nova/actions/artifacts/18459321726",
+      "archive_download_url": "https://api.github.com/repos/LeoGoettlinger/Unknown-Nova/actions/artifacts/18459321726/zip",
+      "expired": false,
+      "digest": "sha256:839754749d2393daa05900ebfbd5b0f2ec777035d78f79b174fde3be67123449",
+      "created_at": "2027-01-02T10:00:49Z",
+      "updated_at": "2027-01-02T10:00:49Z",
+      "expires_at": "2027-01-09T10:00:46Z",
+      "workflow_run": {
+        "id": 53277106487,
+        "repository_id": 1484535551,
+        "head_repository_id": 1484535551,
+        "head_branch": "arena/3456389a-unknown-nova",
+        "head_sha": "5bf432997893744bcbb6b8996f629a48240db3a4"
+      }
+    },
+    {
+      "id": 18458508854,
+      "node_id": "MDg6QXJ0aWZhY3QxODQ1ODUwODg1NA==",
+      "name": "launcher-current-windows-x86_64-INSTALL-ROUNDTRIP-NOT-A-RELEASE",
+      "size_in_bytes": 610,
+      "url": "https://api.github.com/repos/LeoGoettlinger/Unknown-Nova/actions/artifacts/18458508854",
+      "archive_download_url": "https://api.github.com/repos/LeoGoettlinger/Unknown-Nova/actions/artifacts/18458508854/zip",
+      "expired": false,
+      "digest": "sha256:beb81d9ac71fece3e445c3638e680e2359166378e37bd9d3ff82a8bd563cc188",
+      "created_at": "2027-01-02T10:01:43Z",
+      "updated_at": "2027-01-02T10:01:43Z",
+      "expires_at": "2027-01-09T10:01:42Z",
+      "workflow_run": {
+        "id": 53277106487,
+        "repository_id": 1484535551,
+        "head_repository_id": 1484535551,
+        "head_branch": "arena/3456389a-unknown-nova",
+        "head_sha": "5bf432997893744bcbb6b8996f629a48240db3a4"
+      }
+    },
+    {
+      "id": 18458321975,
+      "node_id": "MDg6QXJ0aWZhY3QxODQ1ODMyMTk3NQ==",
+      "name": "launcher-current-linux-x86_64-UNSIGNED-NOT-A-RELEASE",
+      "size_in_bytes": 105870124,
+      "url": "https://api.github.com/repos/LeoGoettlinger/Unknown-Nova/actions/artifacts/18458321975",
+      "archive_download_url": "https://api.github.com/repos/LeoGoettlinger/Unknown-Nova/actions/artifacts/18458321975/zip",
+      "expired": false,
+      "digest": "sha256:96ccf13b060800513bd9844136510d3b569a60a5fffd8e2b49b26a5acc340059",
+      "created_at": "2027-01-02T09:44:56Z",
+      "updated_at": "2027-01-02T09:44:56Z",
+      "expires_at": "2027-01-09T09:44:52Z",
+      "workflow_run": {
+        "id": 53277106487,
+        "repository_id": 1484535551,
+        "head_repository_id": 1484535551,
+        "head_branch": "arena/3456389a-unknown-nova",
+        "head_sha": "5bf432997893744bcbb6b8996f629a48240db3a4"
+      }
+    },
+    {
+      "id": 18458258764,
+      "node_id": "MDg6QXJ0aWZhY3QxODQ1ODI1ODc2NA==",
+      "name": "launcher-current-windows-x86_64-UNSIGNED-NOT-A-RELEASE",
+      "size_in_bytes": 8551309,
+      "url": "https://api.github.com/repos/LeoGoettlinger/Unknown-Nova/actions/artifacts/18458258764",
+      "archive_download_url": "https://api.github.com/repos/LeoGoettlinger/Unknown-Nova/actions/artifacts/18458258764/zip",
+      "expired": false,
+      "digest": "sha256:2bb11190677a1258350cff7a924cd8871f3128349ed0793b2f96d12d3c7ce164",
+      "created_at": "2027-01-02T09:45:10Z",
+      "updated_at": "2027-01-02T09:45:10Z",
+      "expires_at": "2027-01-09T09:45:08Z",
+      "workflow_run": {
+        "id": 53277106487,
+        "repository_id": 1484535551,
+        "head_repository_id": 1484535551,
+        "head_branch": "arena/3456389a-unknown-nova",
+        "head_sha": "5bf432997893744bcbb6b8996f629a48240db3a4"
+      }
+    },
+    {
+      "id": 18458234762,
+      "node_id": "MDg6QXJ0aWZhY3QxODQ1ODIzNDc2Mg==",
+      "name": "launcher-current-linux-production-ui-runtime-NOT-A-RELEASE",
+      "size_in_bytes": 3017505,
+      "url": "https://api.github.com/repos/LeoGoettlinger/Unknown-Nova/actions/artifacts/18458234762",
+      "archive_download_url": "https://api.github.com/repos/LeoGoettlinger/Unknown-Nova/actions/artifacts/18458234762/zip",
+      "expired": false,
+      "digest": "sha256:1554d2f0cb74c292c6636d9fbbe41d279bd1445b255a37edffff61de8ab7ffbf",
+      "created_at": "2027-01-02T10:02:59Z",
+      "updated_at": "2027-01-02T10:02:59Z",
+      "expires_at": "2027-01-16T10:02:58Z",
+      "workflow_run": {
+        "id": 53277106487,
+        "repository_id": 1484535551,
+        "head_repository_id": 1484535551,
+        "head_branch": "arena/3456389a-unknown-nova",
+        "head_sha": "5bf432997893744bcbb6b8996f629a48240db3a4"
+      }
+    }
+  ],
+  "screenshots_downloaded_and_rehashed_locally": false,
+  "limit": "Full JSON reconstructed from digest-bound GitHub check notices. Actual screenshot bytes remain hosted; no local visual/rehash claim. No game/provider/physical/signature/stable/latest/publication acceptance.",
+  "postcheck_failure": "Workflow final check-build-inputs.py --phase candidate-production-runtime is outside fixed PHASES, so argparse exits2 after successful harness emitted complete proof. Added reviewed fixed phase plus all-workflow-literal choices regression; no skip/relabelling/reset or changing tracked input gate.",
+  "final_workflow_conclusion": "failure",
+  "final_jobs": [
+    {
+      "id": 164998273359,
+      "name": "ui",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 164998439604,
+      "name": "packages (macos-15, macos-aarch64, dmg, aarch64-apple-darwin)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 164998439622,
+      "name": "packages (ubuntu-24.04, linux-x86_64, deb,appimage, x86_64-unknown-linux-gnu)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 164998439651,
+      "name": "packages (windows-latest, windows-x86_64, nsis, x86_64-pc-windows-msvc)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 165005954323,
+      "name": "download-integrity",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 165006122946,
+      "name": "install-roundtrip (macos-15, macos-aarch64)",
+      "status": "completed",
+      "conclusion": "cancelled"
+    },
+    {
+      "id": 165006122971,
+      "name": "install-roundtrip (windows-latest, windows-x86_64)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 165006122972,
+      "name": "install-roundtrip (ubuntu-24.04, linux-x86_64)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 165006123019,
+      "name": "production-ui-runtime",
+      "status": "completed",
+      "conclusion": "failure"
+    }
+  ],
+  "additional_macos_install_runner_cancellation": [
+    "The job was not acquired by Runner of type hosted even after multiple attempts",
+    "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+  ]
+}

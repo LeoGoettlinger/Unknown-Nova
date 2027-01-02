@@ -1,0 +1,2391 @@
+> **Current beta guidance:** [0.2.0-beta.1 release, installation and limits](../BETA-RELEASE.md).
+> Scope/counts and “current” headings below belong to their recorded revisions;
+> they are not proof of current publication, complete donor parity or signing.
+
+# Published beta: 0.2.0-beta.1
+
+**Three public prereleases are available:** exact Minecraft26.2 and26.3 clients,
+plus production launchers for Windows/Linux x86_64 and macOS Intel/ARM64.
+[Downloads, installation and limits](../BETA-RELEASE.md).
+[Release CI52803497820: SUCCESS](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52803497820).
+Immutable release source: `a8e2e30a3300fbe493f9bfacdf60959e1a0e920b`; later docs commits
+are not replacement binaries. Both client build/distribution/runtime/world paths,
+core/source checks, native launcher acceptance on Linux/Windows/Intel macOS, all
+four production package targets and verified publication passed on that source.
+The separate launcher UI-only job was skipped; native launcher jobs ran their
+UI tests/builds. No skipped job is presented as fresh success.
+
+Client scope remains54 canonical IDs/36HUD cards/372additive keys/35required
+mixins/cap378, not54 completed donor ports. Targets:26.2/Loader0.19.3/API0.155.2+26.2
+and26.3/Loader0.20.1/API0.169.0+26.3, Java25 for both. ARM64 production is cross-built
+on Intel and final-DMG verified, not fresh native Apple Silicon runtime acceptance.
+Unsigned/unnotarized; no self-update, physical/GPU/account/remote-multiplayer or
+all-module-parity certification. Stable publishing remains blocked. Source,
+notices and checksums accompany every release. Historical records below do not
+override this verified release result or its limits.
+
+## Historical implementation/evidence records
+
+# Current scope: honest parity audit + Auto Totem / Fullbright expansion
+
+**Not every registered module is a full three-client port.** All54 IDs now have an
+explicit per-module status:30 original Nova instruments,17 partial/unreviewed donor
+adaptations,5 validated pinned-Donut checklists and2 scoped, tested expansions.
+No module is certified as containing every feature from all three clients.
+
+This batch implements Donut's complete two-mode Auto Totem controller alongside
+conservative mode, and Fullbright fixed/ramped Gamma,420/1337 Potion and Vanilla
+block/sky/entity Luminance.12 added settings/profile keys (234 total), no new
+module IDs or HUD substitutes. Optional Sodium/Meteor GPU-white backend and broader
+Meteor/LiquidBounce totem policies remain explicitly unported, not silently complete.
+Code35b1c1d /[run52334095490](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52334095490) SUCCESS8/8selected:
+both builds357/358entries,140native screens×30frames,1954world assertions per target,
+both native install/world/update/offline restart paths PASS.226source/27affected
+launcher checks PASS. Two affected core suites pass at unchanged702e7cb core;
+final core/distribution skipped. Earlier standalone26.3 distribution preparation
+failure remains recorded, not silently turned into a pass.
+[Per-module audit, exact features and limits](MODULE-PARITY-AUDIT.md). Historical evidence below
+belongs to its documented revisions, not to this new batch.
+
+# Active batch: complete Triggerbot + Anchor Macro
+
+Actual pinned Donut controller/settings/support-hook ports, not HUD counters.
+54 modules /36 HUD cards /222 explicit additive keys. All14 settings per module,
+shared named friends, required Vanilla input/prediction/confirmation hooks and
+inventory/combat coordination implemented before combined checking. Local221
+source/packaging checks PASS. Code d3aa852 /[run52319411614](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52319411614)
+SUCCESS: both production builds,140 native screens ×30 frames,1934 world assertions
+per target and both native install/world/update/offline restart paths PASS. Final
+core/distribution skipped; all10 core suites and separate distribution probes passed
+at documented unchanged/prior revisions. Synthetic hosted evidence, not physical input
+or external-server acceptance.
+[Feature inventory and honest validation scope](COMBAT-PARITY.md). The previous Aim/Fly
+results below do not validate this new batch.
+
+# Current reference-parity batch: Aim Assist + Fly
+
+Actual Donut dcbb34b behavior ports, not more HUD counters: all eleven Aim Assist
+settings, targeting/visibility/weapon/smoothing behavior; Fly's client/hosted-server
+permissions, save hook and restoration lifecycle. **52 modules /36 HUD cards /191
+explicit additive keys**. Neither module starts enabled or bound.
+
+**Validated code `3ae5e98`, [run52305306384](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52305306384): SUCCESS, all8 selected jobs PASS.**
+Both26.2/26.3 builds,138screens×30frames and1893world assertions each, plus both
+native launcher install/world and update/restart paths PASS. Core/distribution
+jobs were skipped, not new passes. The identical core tree passed all10 suites
+at07b8cde/run52303152810; that earlier run failed on the now-fixed SDL/GLFW import.
+Local216 source/59 CI-policy/27 affected launcher release tests PASS.
+
+[Feature checklist, prior failures and exact evidence](AIM-FLY-PARITY.md). Missing donor
+builders/Triggerbot call sites remain conditional/unexercised. Remote Fly cannot
+grant server permissions. Physical input/pixels/GPU, external-server combat and
+saved-world reload acceptance are not claimed. Other partial modules and full
+reference-client parity remain unfinished.
+
+## Previous reference batch: Freecam
+
+The pinned standalone camera port was validated at93d2673/run52296060838:
+both builds/distribution and136screens/1824world assertions per target, native26.2
+PASS; that historical run remained FAILURE10/11 because native26.3 hit official
+Java metadataHTTP403 before game. No unchanged retry or guard weakening.
+The later Aim/Fly run above now passes both native targets. [Historical scope](FREECAM-PARITY.md).
+
+# Previous batch: six own-player survival/orientation modules (2026-12-05)
+
+Added independent default-off Armor Condition, Air Supply, Effect Timers, Heading
+HUD, Recovery Position and Attack Cooldown: **49 modules /36 HUD cards /175
+explicit additive profile keys**. Own bounded data only, no scans/gameplay actions
+or automatic persistence;24 new explicitly reviewed upgrade keys. All six
+implemented before combined testing. Local206/155/58PASS. At a2150f1:core204143
+combined checks, both builds/distribution/native install-world+update-restart PASS.
+Screen-fixture correction65b80bb/run52168682978:both135screens×30frames PASS;
+core/distribution/native-world and separate world steps correctly skipped there. [Behavior/limits](SURVIVAL-MODULES.md).
+
+# Previous batch: six NEW item/location modules (2026-12-05)
+
+Added Food Info, Enchantment HUD, Held Container Summary, Ammo Reserve, Item Use
+HUD and Chunk Position as independent default-off/unbound canonical modules.
+**43 modules /30 HUD cards /151 additive profile keys** (24 new explicit-only
+upgrade keys). Bounded own received items/position, shared HUD placement/privacy,
+no world scans, inputs, inventory actions or automatic persistence. All six
+implemented before combined checks. Local202/155/57 tests PASS. Exact18bc32b
+CI52139599440: both builds/runtimes/native launcher-world PASS (129 screens×30
+frames,1705 world assertions per runtime). Core/distribution skipped on that
+fixture-only correction; their implementation-commit06170e2 jobs PASS. [Behavior/limits](ITEM-MODULES.md).
+
+# Previous batch: six bounded utility session tools (2026-12-05)
+
+Implemented copied-slot stack distributions, aggregate eligible mapping ticks,
+separately reviewed timer laps, nominal received-clock milestones, FPS-report
+percentiles and own received-latency summaries. Existing six utility modules,
+activation windows/default HUDs,37modules /24HUD cards /127profile keys unchanged.
+No extra world reads, input generation, pings, export or persistence. All six
+implemented before combined testing. Exact `2f52c42` / run51958854514:
+Combined203905; both builds/JAR checks,123screens ×30frames /1627world assertions,
+native26.3 and distribution26.2 PASS. Local198/155/56PASS. **Run FAILURE:9/11 jobs**;
+native26.2 metadataHTTP403 and distribution26.3 preparation failure (cause unconfirmed),
+with downstream steps skipped. Rerun refused. See `provenance/utility-sessions.json`. [Behavior/limits](UTILITY-SESSIONS.md).
+
+# Previous batch: six frozen waypoint-set analyses (2026-12-05)
+
+Implemented dimension census, inclusive enclosing bounds/exact volume,
+centroid/RMS spread, exact closest and farthest XYZ pairs, and open stored-order
+polyline totals. One frozen64-point snapshot; explicit source-dimension scope,
+stable-ID pair ties, no target/order changes, route planning or world reads.
+**37 modules /24 HUD cards /127 additive profile keys** unchanged. All six
+implemented before combined checks. Exact `bfe0c6f` / run51952977657: both target
+builds,110screens ×30frames /1555world assertions and distribution checks PASS;
+ViewContracts284716, local194/155/55PASS. **10/11 jobs passed; run FAILURE**:
+native26.3 descriptor preparation hit GitHub metadata HTTP403 rate limit; its
+install/world/offline steps did not run. Native26.2 passed. Rerun/dispatch denied.
+Evidence and remaining gate: `provenance/waypoint-sets.json`. [Behavior/limits](WAYPOINT-SETS.md).
+
+# Previous batch: six manual waypoint geometry tools (2026-12-05)
+
+Implemented two-point measurement, negative-safe midpoint copies, Vanilla-bearing
+offsets, nearest global XZ grid copies, inclusive cuboid dimensions/exact volume
+and captured own-position line-segment projection. Explicit paged reference
+selection preserves the active target; creation requires separate one-shot review.
+**37 modules /24 HUD cards /127 additive profile keys** remain unchanged; no new
+settings, scans, gameplay actions, export or persistence. All six implemented
+before combined checks. Exact `26e8f20` / run51836049502: **11/11 selected jobs PASS,
+no skips**, ViewContracts265623, both103screens ×30frames /1481world assertions,
+distribution and native production-world/offline paths. Local190/155/54PASS.
+Evidence: `provenance/waypoint-geometry.json`. [Behavior/limits](WAYPOINT-GEOMETRY.md).
+
+# Previous batch: six practical adventure tools (2026-12-05)
+
+Implemented single-pass six-type item reserves, nominal XP goals, bounded weather
+signal journal, own mount trip meter, bow draw guide and reviewed manual odometer
+checkpoints. **37 modules /24 HUD cards /127 additive profile keys**. Existing
+defaults preserved, numeric details frozen and session-only, no automation/export.
+All six implemented before combined checks. Validated exactd658731 via run51818017131:
+**all11 selected jobs PASS/no skips**, Combined190495/Profile2249, both90screens
+×30frames /1422world assertions, distribution and native world/offline paths.
+Local186/155/53 checks pass; exact scope in `provenance/adventure-tools.json`.
+[Behavior/limits](ADVENTURE-TOOLS.md). [Whole-project progress](../PROJECT-PROGRESS.md): no defensible overall
+percentage until the full remaining scope and acceptance gates are inventoried.
+
+# Previous batch: six opt-in field session tools (2026-12-05)
+
+Implemented target observation windows/distances, per-hand cooldown activity,
+fall episodes, bounded glide travel, inventory type gain/loss totals and own-hook
+observation summaries in the existing six field modules. **37 canonical modules,
+24 HUD cards,120 explicitly additive profile keys**. Six new options default off;
+frozen read-only details, no automation/IO/new mixin or alias modules. All six
+preceded combined checks. Validation completed at962773e: run51786900804
+SUCCESS, nine selected jobs (standalone distribution intentionally skipped),
+Combined160235, both78 screens ×30frames /1411world assertions and both native
+world/offline paths. Profile2228 passed the first attempt on unchanged profile
+sources; local182/155/53 checks pass. Prior failed attempt and exact boundaries
+remain documented in `provenance/field-sessions.json`.
+[Behavior and limits](FIELD-SESSIONS.md). Historical proof below keeps its original scope.
+
+# Previous batch: six passive field modules (2026-12-05)
+
+Target HUD, Held Cooldowns, Fall Monitor, Glide HUD, Inventory Delta and Fishing
+HUD are implemented independently, default-off/unbound: **37 canonical modules,
+24 HUD cards, 114 additive profile keys**. All six preceded combined testing.
+**Run 51776422464 SUCCESS, all 11 selected jobs** at `5b7b480`: both exact-target
+builds/JAR verifiers, 72 screens × 30 frames and 1,399 world assertions per target,
+both distribution probes and Linux native
+production-world/network-isolated offline restarts. Four selected JVM suites
+also passed (not all ten). Presentation-only fixture follow-up 51777939126 also
+SUCCESS, all 8 selected jobs, unchanged production code; core/distribution skipped
+there. No automation, new mixin/dependency or release claim.
+[Behavior and test boundaries](FIELD-INSTRUMENTS.md). Historical results below keep their exact scope.
+
+> Previous implementation batch: six independently default-off/unbound passive
+> [adventure instruments](ADVENTURE-INSTRUMENTS.md): Item Counter, XP HUD,
+> Weather HUD, Mount HUD, Bow Charge and Movement Odometer. Current registry31,
+> layout18, additive profile keys89. Both26.2/26.3 standalone builds/runtime
+> PASS (66 screens/1338 world assertions each); native launcher-world and offline restarts
+> also PASS, run51766858101 SUCCESS, all8 selected jobs; not release acceptance.
+> Older evidence below retains its original scope.
+
+# Aktueller Sechserblock: verlässlicher Java25-Katalog für den Launcher
+
+Der Release-Builder verwendet den offiziellen GitHub-Releasekatalog desselben
+bereits erzwungenen Temurin25-Repositories statt des mit HTTP403 blockierten
+Adoptium-API-Endpunkts. Sechs zusammen implementierte Funktionen: ein stabiler
+Release-Snapshot/optionaler Tag, exakte fünf JRE-Plattformen, validierte
+Digest-/offizielle Sidecar-Pins, expliziter replaybarer Java-Lock plus Bytebericht,
+begrenzter HTTPS-/Retry-Pfad und stagingbasierte No-Clobber-Bundle-Erstellung.
+Schema2/vier verwaltete Dateien, Runtime-Prüfungen,25 Clientmodule/65 additive
+Profilfelder bleiben unverändert. Keine Veröffentlichung oder Fremddatenlöschung.
+
+**Java-Metadatenblocker in echten Pfaden behoben:**
+[51760024041](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51760024041)
+auf `b06e73cf380eb596d9f909f38888f3df95d2a999` **SUCCESS, alle acht ausgewählten
+Jobs**: beide26.2/26.3-Standardbuilds/JAR-Grenzen, beide echten Distributions-
+Installer-/Offline-Probes sowie beide Linux-Launcher→Produktionswelt-/netzwerk-
+isolierten Offline-Neustartpfade PASS. Vier neue Katalogmarker gelesen:
+ein offizieller Release und identischer Lockhash. Core/separate Standalone-
+Runtime absichtlich SKIP, keine neuen60-Screen-/1.273-Welt-Zahlen daraus.
+
+Lokale **155 Launcher-Python (davon27 Builder),170 Client-Quell-/53 CI-Auswahl-
+und153 Node-Tests**, UI-Build und Audit mit0 Findings PASS. CI deckte einen
+Python-Recursion-Unterschied auf: jetzt explizite64er-Nestinggrenze vor Parsing.
+Zusätzliche Auditkorrektur: Dev-jsdom27.0.1/parse58.1.1, Gate nicht abgesenkt.
+**Separate Drei-OS-Matrix ebenfalls SUCCESS:**
+[51760798007](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51760798007)
+auf `5d01849cdc938a2c99bd732f1ed54b4d15c0a187`: alle vier ausgewählten Jobs,
+inklusive Windows/macOS/Linux-Audit-/Test-/Native-/Debug-Paketpfaden PASS.
+Builder-/Client-/Weltfixture-Quellbytes gegenüber dem Weltlauf unverändert; getrennte
+Commits/Scopes dokumentiert. Frühe Fehl-/Abbruch-/Skip-Läufe bleiben solche. [Bedienung/Grenzen](../launcher/JAVA-CATALOG.md) ·
+[Exakte Teilbelege](../provenance/launcher-java-catalog.json). Gesamt-/Konto-/physische-/Signierungs-/Releaseabnahme
+bleibt offen.
+
+---
+
+# Aktueller Sechserblock: passive In-World-Anzeigeoptionen
+
+Zusammen implementiert: eigene Lebens-Prozentwarnung, Effektklassenfilter,
+lokale Angriffsladung, TNT-Abstandswarnung, optionale Blickblockdetails beim
+Vanilla-Abbau und Chunk-/Abschnitts-/Chunk-intern-Koordinaten. Bestehende Defaults
+bleiben erhalten: neue Werte0/false, weiter25 Module und12 Layoutkarten, jetzt
+**65 explizit additive Profilfelder**. Keine Aktion, kein zusätzlicher Scan,
+Mixin, automatisches Laden/Speichern oder Aktivieren. Blickziel ist ausdrücklich
+kein bestätigtes Abbauziel; Nähe keine Explosions-/Schadensprognose.
+
+**Standalone bestanden, Gesamtlauf nicht grün:**
+[51681422859](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51681422859)
+auf `924a8d7541977b5fd6a4bb578af39153b8a508ca`: beide26.2/26.3-Builds und
+je **60 native Screens ×30 Softwareframes /1.273 Weltassertions** PASS,
+einschließlich ausgeführtem neuen Sechs-Optionen-/Profilkopie-Marker beider Targets.
+Sechs ausgewählte Jobs PASS, beide Launcher-Jobs FAIL: **Adoptium-Java-Metadaten
+HTTP403** beim Descriptorbau, vor Installation/Spiel/Offline-Neustart. Kein neuer
+Launcher-/Offline-/Distributionnachweis, keine Download-/Prüfschutzabsenkung.
+Core im finalen Fixturelauf SKIP; identischer Core-Teilbaum im ersten Lauf
+51680012714 / Job159753076186: **219.677 View-/274.248 Milestone-/2.048
+Profilchecks** PASS, nicht sieben weitere Suiten. Lokal **170 Quell-/50
+CI-Auswahl-/6 Release-Quelltests** PASS. Keine physische/GPU-/Pixel-/Cross-OS-
+oder Releaseabnahme. Historische Belege unten gelten nur für ihre alten Stände.
+[Bedienung und Grenzen](PASSIVE-DISPLAY-OPTIONS.md) · [Exakte Teilbelege/Blocker](../provenance/passive-display-options.json).
+Gesamtprojekt weiterhin unvollständig.
+
+---
+
+# Neuer Sechserblock: HUD-Layout-Workflow
+
+`-` → **HUD Layout** → **Werkzeuge** ergänzt sechs zusammen implementierte Tools:
+
+1. **Karte suchen:** normalisierte ID-/Titel-Mehrwortsuche mit direkter Auswahl,
+   Paging und Schutz vor alten Such-/Seiten-/Screen-Callbacks.
+2. **Fokusansicht:** nur ausgewählte Musterkarte zeichnen/treffen/snappen;
+   keine Live-HUD-Sichtbarkeit oder Aktivierung, Standard bleibt alle12 Muster.
+3. **X/Y bearbeiten:** vorhandenen begrenzten numerischen Editor direkt auf dem
+   passenden Positionsfeld öffnen, keine zusätzlichen Positionswerte.
+4. **Positionskopie prüfen:** andere Karte als Quelle, X/Y/XY-Prozente einfrieren,
+   vor/nach separat prüfen und einmalig übernehmen, keine Zwischenablage.
+5. **Positionsstandard prüfen:** nur eingebaute X/Y-Standards der Auswahl, keine
+   anderen Optionen, Timer, Modulzustände, Tasten oder Profile zurücksetzen.
+6. **Revisionsgebundenes Undo/Redo:** maximal64 eigene Positionsänderungen,
+   Drags/Pfeile/Zentrieren/geprüfte Kopie/Reset verkettet rückgängig/wiederholen.
+   Externe Positionsänderung inklusive ABA verwirft nur die Historie dieser Karte;
+   neue echte Änderung verwirft Redo, gleicher Wert nicht. Kein externes Überschreiben.
+
+Weiter **25 Module /12 Layoutkarten /59 explizit additive Profilfelder**, keine
+neuen Keys oder automatisches Speichern/Aktivieren. Ansicht/Journal nur am
+Layout-Screen-Objekt, kein Profilinhalt. Prozentkopie ist keine Pixelangleichung;
+Muster sind keine Live-Kartengrößen/Kollisionsvermeidung. Prüfungen sind eingefroren,
+thread-/owner-/quell-/zielrevisionsgebunden und einmalig; gemeinsame UI-Prüfung
+verwirft Lifecycle/Fokus/Welt/Resize/Back. Beide Koordinaten vor erstem Write validiert.
+Numerische Fremdedits werden nicht nachträglich ins Journal aufgenommen.
+
+**Gemeinsam SUCCESS:** [51613536852](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51613536852),
+exakt `2917cc4a499b343c59d24349baa30c45e85f51ee`, alle **acht ausgewählten Jobs**:
+beide26.2/26.3-Builds, je **60 native Screens ×30 Softwareframes /1.265
+Weltassertions**, beide Linux-Launcher-Produktionswelt-/Offline-Neustartpfade.
+Gelesene neue Native-/Weltmarker und Gesamtsummen beider Targets vollständig;
+keine zusätzliche Volltext-/Screenshot-Pixelinspektion.
+
+Core auf identischem Teilbaum bereits im ersten Core-Job159521368096 /
+Lauf51610459969 bestanden: **88.740 View-/274.248 Milestone-/1.555 Profilchecks**.
+Dortiger Gesamtlauf scheiterte am alten256-Eintragsbudget; bewusst endliche320
+inklusive exakter319/320/321-/Duplikat-/Pflichtklassenchecks, weiter16MiB/exakte
+Namespaces/Pfade/Metadaten/Mixins/kein Default-Testcode. Separater grüner
+Lauf51611139835: beide echte Distribution-Installer-/Offline-Probes (kein Spiel).
+Core und Distribution im finalen Fixturelauf nicht erneut gezählt, sieben andere
+Core-Suiten nicht neu ausgeführt. Native Testkorrekturen: konsumierten Callback
+direkt statt active-only Helper aufrufen;60-Screen-Budget120→180s, weiterhin30
+Frames je Screen. Fehl-/Teilläufe ausdrücklich in Provenance, nicht als grün gezählt.
+Lokal **166 Quell-/49 CI-Auswahl-/6 Release-Quelltests** bestanden.
+Kein lokales Java25/Minecraft, keine physische/GPU-/Cross-OS-/Releaseabnahme;
+Gesamtprojekt bleibt unvollständig. [Bedienung](HUD-WORKFLOW.md) ·
+[Exakte Belege](../provenance/hud-workflow-tools.json).
+
+---
+
+# Neuer Sechserblock: alle sechs Utility-Karten im HUD-Layout
+
+Die bestehende gemeinsame Layoutansicht umfasst jetzt **12 statt6 Karten**:
+
+1. **Inventory Summary:** Drag/Nudge/Snap/Undo mit optionalen Hotbar-/Hauptteil-
+   Musterzeilen, aus denselben existierenden Positionssettings.
+2. **Keystrokes:** platzierbare Musterkarte mit optionalem getrenntem lokalen
+   Bewegungszustand; keine Tasten-/Spielerdaten für die Vorschau.
+3. **Session Timer:** platzierbare Musterzeit mit Menü-/Fokusregel-Kennzeichnung,
+   keine Abfrage oder Veränderung der laufenden lokalen Zeiterfassung.
+4. **World Clock:** optionale nominale Zyklus-/Phasenmuster im gemeinsamen Editor,
+   keine zusätzliche Weltuhr-/Dimensionserfassung.
+5. **FPS HUD:** optionale Statistik-Musterzeilen, keine FPS-Messung/Report-Sammlung
+   durch die Vorschau.
+6. **Connection HUD:** Musterlatenz150ms mit inklusiver Anzeige der konfigurierten
+   Warnschwelle; ausdrücklich kein echter Ping oder Netzwerkzugriff.
+
+`-` → **HUD Layout**, **Anzeige:** durchschalten. Alle sechs nutzen vorhandene
+X/Y-Felder, gemeinsamen geklippten Renderer und vorhandene Maus-/Pfeil-/Raster-/
+Karten-Snap-/Undo-Funktionen. **MUSTER** bleibt sichtbar; variable Livekartengrößen
+sind nicht identisch mit repräsentativen Mustergrößen, kein Kollisionsversprechen.
+Weiter **25 Module /59 explizit additive Profilfelder**, keine neuen Keys,
+Aktivierung oder automatische Profilspeicherung. Alle sechs vor gemeinsamen Tests.
+
+Ausstehende Drags verwerfen ausgewählte Darstellungsänderungen und Änderungen
+an X/Y jetzt auch bei zwischenzeitlichem Zurücksetzen (**ABA**). Karten-Snapping
+friert Positions-/Darstellungsrevisionen aller12 Karten ein; auch geänderte und
+zurückgesetzte Ziele verwerfen die Bewegung. Bestehendes Undo behält seinen
+Wertkonfliktschutz; **kein** neuer revisionsgebundener Undo-Anspruch. Back/Resize/
+Fokusverlust/Auswahl-/Moduswechsel brechen weiterhin ausstehende Bewegungen ab.
+
+**Gemeinsam SUCCESS:** [51594187753](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51594187753),
+exakt `9a61dbad91475bcfa3fbd3e6b17fcf78d8e4ecab`, alle **acht ausgewählten Jobs**:
+beide26.2/26.3-Builds, je **57 native Screens ×30 Softwareframes /1.251
+Weltassertions**, beide Linux-Launcher-Produktionswelt-/Offline-Neustartpfade.
+Core unverändert im finalen Fixturelauf übersprungen: erster Lauf51592821392,
+Core-Job159462429405 bestand **60.553 View-/274.248 Milestone-/1.555 Profilchecks**
+auf identischem Core-Teilbaum. Andere sieben Core-Suiten und separate Distribution
+nicht neu ausgeführt. Erster Lauf scheiterte insgesamt an einer26.3-Inventar-
+Fixture: aktuelle empfangene Slots wurden mit dem vorherigen HUD-Tick verglichen;
+jetzt gleicher Callback nach exakt passender Beobachtung und gegebenen Stacks,
+unveränderte36-Lesegrenze/Runtime. Keine Behauptung, der erste Lauf sei grün.
+Beide neuen Layout-Native-/Weltmarker und Gesamtsummen beider Targets vollständig
+in Check-Annotationen gelesen, keine Volltext-/Screenshot-Pixelinspektion.
+Lokal **161 Quell-/48 CI-Auswahl-/6 Launcher-Release-Quelltests** bestanden.
+Kein lokales Java25/Minecraft; keine physische/GPU-/Cross-OS-/Releaseabnahme.
+Gesamtprojekt bleibt unvollständig. [Bedienung](UTILITY-MODULES.md) ·
+[Exakte Belege](../provenance/utility-layout.json).
+
+---
+
+# Neuer Sechserblock: Utility-Module gezielt erweitert
+
+Weiter **25 Module**, alle neuen Utility-Module standardmäßig aus / Hotkey unbelegt.
+Dieser Block ergänzt **sechs Verhaltensfunktionen**, keine sechs weiteren IDs:
+
+1. **Inventory Summary:** optionale getrennte Hotbar-/Hauptteil-Summen aus
+   denselben36 eigenen Slotbeobachtungen, keine zusätzlichen Inventarzugriffe.
+2. **Keystrokes:** optionaler echter lokaler Sprint-/Duck-/Bodenzustand getrennt
+   von aktuellen Vanilla-Tastenmappings; keine Eingabesynthese/-aufzeichnung.
+3. **Session Timer:** unpausierte Menüs optional ausschließen und/oder Fokus
+   verlangen; bisherige Zählregeln bleiben Standard, keine Aktivitätsüberwachung.
+4. **World Clock:** optionaler nullbasierter nominaler Zyklus/Tick/Tag-Nachtphase;
+   feste Dimensionen verweigern die Phase, keine Licht-/Schlafprognose.
+5. **FPS HUD:** optionale Min/Mittel/Max-Auswertung der letzten maximal60
+   Client-Tickreports; keine60-Frame-/Sekunden-/Frametime- oder1%-Low-Messung.
+   Ungültige Reports altern alte Werte aus; Option/Revision/Disable/Weltgrenze
+   löscht den Ring, einschließlich Aus/Ein-ABA.
+6. **Connection HUD:** optionale inklusive Latenzschwelle0–5000ms,0=aus;
+   unbekannt/negativ bleibt unbekannt, nur eigener empfangener Wert, kein Ping.
+
+**Sieben neue Settings**, alle bisherigen Defaults erhalten. Explizit additive
+Profilfelder **52→59**; alte25-Modul-Profile nur bewusst über geprüfte neue Kopie
+um sieben eingebaute Defaults ergänzen (alte19-Modul-Profile:25 Felder), keine
+Auto-Migration/Aktivierung. Gemeinsame Tests erst nach allen sechs Funktionen.
+Disconnect-Assertions wurden aus einer zu frühen Wegpunktprüfung hinter das
+wirkliche Schließen der Welt verschoben und prüfen nun befüllte Split-/FPS-Caches;
+die frühere Utility-Disconnect-Behauptung ist dadurch für diesen Block präzisiert,
+nicht rückwirkend neu bewiesen. Kein neuer Mixin/Donorimport oder Gameplaypfad.
+
+**Gemeinsam SUCCESS:** [51583535652](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51583535652),
+exakt `e729e47b4777bbe145d38530a600d175064be4de`, alle **neun ausgewählten Jobs**.
+Beide26.2/26.3-Builds, **56.908 Combined-/1.555 Profil-Core-Checks**, je **57 native
+Screens ×30 Softwareframes /1.195 Weltassertions**, beide Linux-Launcher-
+Produktionswelt-/Offline-Neustartpfade. Andere acht Core-Suiten und separate
+Distribution-Probes nicht neu ausgeführt. Beide neuen nativen/Weltmarker und
+Gesamtsummen beider Targets vollständig in Check-Annotationen gelesen; keine
+Volltextlog-/Screenshot-Pixelinspektion. Lokal **157 Quell-/47 CI-Auswahl-/6
+Launcher-Release-Quelltests** bestanden. Kein lokales Java25/Minecraft,
+keine physische/GPU-/Cross-OS-/Releaseabnahme; Gesamtprojekt bleibt unvollständig.
+[Bedienung](UTILITY-MODULES.md) · [Exakte Belege](../provenance/utility-extensions.json).
+
+---
+
+# Neuer Modul-Sechserblock: sechs eigenständige Utility-Module
+
+Auf ausdrücklichen Nutzerwunsch jetzt **echte separat registrierte Module**, nicht
+weitere Historienwerkzeuge. Alle starten **ausgeschaltet / Hotkey unbelegt**:
+
+1. **Inventory Summary:** eigene36 Hauptinventar-/Hotbar-Slots, belegt/frei und
+   Itemsumme; keine Container-/Shulker-/Rüstungsinhalte oder Itemaktionen.
+2. **Keystrokes:** sieben aktuelle Vanilla-Bewegungstasten; auch automatisierte
+   Holds, keine physischen Tasten-/Maus-/Textaufzeichnungen oder Eingabesynthese.
+3. **Session Timer:** monotone lokale Aktivzeit dieser Modulperiode in geladener,
+   nicht pausierter Welt; Disable/Weltwechsel setzt zurück, keine Persistenz.
+4. **World Clock:** empfangene Weltuhr als Minecraft-HH:MM; getrennt vom visuellen
+   Time Changer, feste Dimensionen ausdrücklich gekennzeichnet.
+5. **FPS HUD:** Vanilla-Client-FPS, kein GPU-Benchmark oder Server-TPS.
+6. **Connection HUD:** nur eigene empfangene PlayerInfo-Latenz; unbekannt bleibt
+   unbekannt, keine Pings, Adressen, Serverliste oder TPS-Schätzung.
+
+Jetzt **25 kanonische Module** statt19; zwei vorhandene numerische HUD-Positions-
+Settings je neuem Modul. **52 ausdrücklich additive Profilfelder** statt34:
+12 neue Positionswerte +6 Favoriten. Alte Profile nur über bewusste geprüfte neue
+Kopie ergänzen, Defaults/Favorit=false statt aktueller Werte, keine Auto-Migration/
+Aktivierung. Neuer Code eigenständig, kein zusätzlicher Mixin/Donorimport.
+Die sechs Karten nutzen F1/Nova-Privacy/Clipping, sind aber noch **nicht** im alten
+Sechs-Karten-Drag-Editor; kleine Viewports können manuelle Positionierung erfordern.
+
+**Gemeinsam SUCCESS:** [51579173677](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51579173677),
+alle **elf ausgewählten Jobs**: beide Builds, **7.338 Combined-/840 Profil-Core-
+Assertions**, je **57 native Screens ×30 Frames /1.182 Weltassertions**, beide
+Linux-Launcher-Produktionswelt-/Offline-Neustartpfade und beide Distribution-
+Installer-/Offline-Probes. Andere acht Core-Suiten nicht neu ausgeführt. Neue
+Native-/Weltmarker und Gesamtsummen beider Targets gelesen;26.3-Weltmarkerzeile
+im Annotationstail abgeschnitten, keine zusätzliche Volltext-/Pixelinspektion.
+Lokal **154 Quell-/47 CI-Auswahl-/6 Launcher-Release-Quelltests** bestanden.
+Java25/Minecraft lokal nicht vorhanden. Keine physische/OS-/Releaseabnahme;
+Gesamtclient/Launcher bleiben unvollständig.
+[Bedienung und Profilhinweise](UTILITY-MODULES.md), [exakte Belege](../provenance/utility-modules.json).
+
+---
+
+# Vorheriger Sechserblock: lokale Respawn-Versuche sicher verwalten
+
+1. **Mehrwortsuche:** normalisierte Suche in ID, gespeichertem Namen, Dimension,
+   Blockkoordinaten und Todpunkt-Ergebnis; maximal64 Zeichen, neueste zuerst.
+2. **Ergebnisansichten:** alle / Todpunkt aus / angelegt / nicht angelegt /
+   Position fehlt; mit Suche kombinierbar, **keine Respawn-Erfolgsklassifikation**.
+3. **Volle Details:** eingefrorene ID, Todpunkt-Ergebnis, Name, Dimension und
+   Blockposition oder ausdrücklich unbekannt; lesbar auch nach Historienlöschung.
+4. **Gefilterter Export:** gesamte Trefferliste separat prüfen und einmalig
+   kopieren; ausdrücklicher Kein-Server-Acknowledgement-Header, kein Importformat.
+5. **Ein Versuch entfernen:** exakte erfasste Identität separat bestätigen;
+   unabhängig gespeicherte Tod-/Wegpunkte und Zielwahl bleiben bestehen.
+6. **Verlauf leeren:** vollständige Prüfung auch filterverdeckter Versuche,
+   separates Bestätigen; keine Punktlöschung, neue Anfrage oder Modulumschaltung.
+
+Weiter **19 Module /34 additive Profilfelder**, maximal16 RAM-Einträge/8KiB Export.
+Keine neuen Settings, Listener, Dateien, Uhren, Scans oder automatischen Anfragen.
+Owner-/Client-thread-/Identitäts-/Revisions-/Einmaligkeitsgrenzen sowie native
+Fokus-/Welt-/Verbindungs-/Resize-/Back-Grenzen schützen Bestätigungen. Fehlende
+Positionen bleiben unbekannt, nicht0/0/0. „Todpunkt angelegt“ bezeichnet den
+aufgezeichneten Append, nicht den heutigen Bestand oder eine Serverbestätigung.
+
+**Gemeinsam SUCCESS:** [51572810990](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51572810990),
+alle **neun ausgewählten Jobs**: betroffene Core-Suite **6.853 generierte Combined-
+Assertions**, beide Builds, je **51 native Screens ×30 Frames /1.124 Weltassertions**,
+beide Linux-Launcher-Produktionswelt- und isolierten Offline-Neustartpfade.
+Andere neun Core-Suiten nicht neu ausgeführt; Distribution unbetroffen übersprungen.
+Neue Tools-/Gesamtmarker direkt aus beiden Runtime-Annotationen gelesen; keine
+zusätzliche Volltext-/Screenshot-/Pixelabnahme behauptet. Native Records isoliert
+synthetisch; Weltwerkzeuge nutzen drei vorhandene echte gegatete Versuche ohne
+neue Testtode/erfundene Beobachtungen. Todpunkte/Book-Revision/Zielwahl, Profilbytes,
+Anfragezähler und Modulstatus unverändert. Lokal **150 Quell-/46 CI-Auswahl-/6
+Launcher-Release-Quelltests** bestanden. Java25/Minecraft lokal nicht vorhanden.
+Keine physische/OS-/Releaseabnahme; Gesamtclient/Launcher bleiben unvollständig.
+[Bedienung](RESPAWN-HISTORY-TOOLS.md), [exakte Belege](../provenance/respawn-history-tools.json).
+
+---
+
+# Vorheriger Sechserblock: sichere lokale Sound-Historie
+
+1. **Mehrwortsuche:** normalisierte ID-/Blockkoordinaten-Suche, negative Werte
+   korrekt abrunden, maximal64 Zeichen.
+2. **Sortierung:** neueste / ID / Distanz zu einem ausdrücklich erfassten eigenen
+   Standort; `Standort neu` erneuert ihn, kein stilles Mitwandern oder Teleport.
+3. **Ereignisdetails:** vollständige eingefrorene ID, Dimension, exakte/Block-
+   Position, Gruppenzahl und Alter beim Öffnen; volle Leseansicht mit Seiten.
+4. **Ansicht exportieren:** komplette gefilterte Reihenfolge separat prüfen und
+   einmalig bestätigen; kein automatisches Kopieren oder Importversprechen.
+5. **Eintrag entfernen:** genau die erfasste Historienidentität separat bestätigen.
+6. **Historie leeren:** auch filterverdeckte Einträge prüfen; separates Bestätigen
+   leert nur die Historie, **nicht HUD-Beobachtungen oder Regeln**.
+
+Weiter **19 Module /34 additive Profilfelder**, maximal32 RAM-Gruppen/8KiB Export,
+keine zusätzlichen Listener/Settings/Dateien/Scans oder Akteurs-/Basiserkennung.
+Neue/gruppierte/abgelaufene Ereignisse, Lebensdauer-ABA, Fokus-/Weltwechsel,
+Resize und Entfernen verwerfen ausstehende Schreib-/Löschfreigaben.
+
+**Gemeinsam SUCCESS:** [51459914782](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51459914782),
+alle **acht ausgewählten Jobs**: beide Builds, je **49 native Screens ×30 Frames /
+1.089 Weltassertions**, beide Linux-Launcher-Produktionswelt- und isolierten
+Offline-Neustartpfade. Neue Sound- und Gesamtmarker aus beiden Runtime-
+Annotationen gelesen. **233.399 generierte Sound-Core-Assertions** im vorherigen
+Core-Job erfolgreich; dessen Gesamtlauf scheiterte am alten Sofortlöschen-Test.
+Nur dieser Weltfixture-Pfad wurde auf die neue separate Bestätigung korrigiert;
+Core/Produktionscode unverändert, Core im grünen Folgelauf korrekt übersprungen,
+Distribution ebenfalls unbetroffen. Keine zusätzliche Volltext-/Pixelinspektion.
+Lokal **146 Quell-/45 CI-Auswahl-/6 Launcher-Release-Quelltests** bestanden.
+Java25/Minecraft lokal nicht vorhanden; keine physische/OS-/Releaseabnahme.
+Gesamtclient/Launcher bleiben unvollständig. Workflow ab jetzt: **sechs vollwertige
+Funktionen implementieren, dann gemeinsam prüfen**, statt Dreierblöcken.
+[Bedienung](SOUND-HISTORY-TOOLS.md), [exakte Belege](../provenance/sound-history-tools.json).
+
+---
+
+# Vorheriger Einstellungs-Dreierblock: Suche, geänderte Werte und Einzelreset
+
+1. **Einstellungen finden:** begrenzte normalisierte Mehrwortsuche nur in
+   Setting-ID/-Titel; Treffer öffnen direkt die richtige Seite des vorhandenen
+   gemeinsamen Editors. Keine aktuelle Werte-/Profil-/Weltindexierung.
+2. **Ansicht geändert:** mit Suche kombinierbare Abweichungen vom eingebauten
+   Standard, stabile Reihenfolge und revisionsbasierter Listenaufbau; kein
+   Unterschied zu einer gespeicherten Profildatei.
+3. **Ein Wert zurücksetzen:** vollständige separate Prüfung von Modul/Setting/
+   aktuellem → eingebautem Wert. Einmaliges Anwenden nur bei ausgeschaltetem,
+   fehlerfreiem Modul; Target-ABA/Registry-Lifecycle verwerfen Freigaben.
+   Andere Settingänderungen bleiben erhalten. Gesamtmodulreset bleibt separat.
+
+Weiter **19 Module /34 additive Profilfelder**, keine neuen Settings, Dateien,
+Hooks oder zweite Werteeditoren. Treffer-Generationen, Client-thread und die
+vorhandenen gemeinsamen Fokus-/Welt-/Resize-/Entfernen-Grenzen bleiben wirksam.
+
+**Gemeinsam SUCCESS:** [51437661547](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51437661547),
+alle **neun ausgewählten Jobs**: alle zehn Core-Suiten, beide Builds, je **47 native
+Screens ×30 Frames /1.048 Weltassertions**, beide Linux-Launcher-Produktionswelt-
+und isolierten Offline-Neustartpfade. Native und Gesamt-Weltmarker gelesen;
+der frühere einzelne Browser-Weltmarker liegt außerhalb der Annotationstails,
+keine zusätzliche Volltext-/Screenshotinspektion behauptet. Unbetroffene
+Distribution übersprungen, nicht neu gezählt. Lokal **142 Quell-/44 CI-Auswahl-/6
+Launcher-Release-Quelltests** bestanden. Java25/Minecraft lokal nicht vorhanden.
+Keine physische/OS-/Releaseabnahme; Gesamtclient/Launcher bleiben unvollständig.
+[Bedienung](SETTINGS-BROWSER.md), [exakte Belege](../provenance/settings-browser.json).
+
+---
+
+# Vorheriger Wegpunkt-Dreierblock: Kopieren, Versatz und Dimensionskoordinaten
+
+1. **Koordinatenkopie:** gewählten Punkt mit ausdrücklich neuem Namen als neue
+   stabile ID duplizieren. Original und bisheriges Navigationsziel bleiben.
+2. **Versetzte Kopie:** ganzzahlige X/Y/Z-Deltas zu gespeicherten Koordinaten
+   addieren, alle Eingaben/Ergebnisse begrenzen; kein Verschieben des Originals.
+3. **Nominale Dimensionskopie:** nur exakte Vanilla-Overworld-/Nether-IDs,
+   X/Z8:1, negative Division abrunden, Y unverändert. Keine Portal-/Gelände-/
+   Sicherheitsvorhersage, kein Teleport oder automatischer Zielwechsel.
+
+Jedes Ergebnis geht durch eine **separate vollständige Quellen-/Ergebnisprüfung**
+und einmaliges bewusstes Anhängen. Quellen-/Ziel-/Listenrevision einschließlich
+ABA, Besitzer/Client-thread, Widgetgeneration, Fokus und Welt-/Verbindungskontext
+schützen den vorhandenen64-Punkte-RAM-Pfad. Weiter **19 Module /34 additive
+Profilfelder**, keine neuen Settings, Dateien, Netzwerkaktionen oder Renderer.
+
+**Gemeinsam SUCCESS:** [51424322274](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51424322274),
+alle **neun ausgewählten Jobs**: beide Builds, je **46 native Screens ×30 Frames /
+1.024 Weltassertions**, beide Linux-Launcher-Produktionsweltpfade und isolierte
+Offline-Neustarts. Betroffene Core-Suite: **50.547 View-Verträge**; andere neun
+nicht erneut ausgeführt. Unbetroffene Distribution übersprungen, nicht neu gezählt.
+Lokal **137 Quell-/44 CI-Auswahl-/6 Launcher-Release-Quelltests** bestanden.
+Java25/Minecraft lokal nicht vorhanden. Keine physische/OS-/Releaseabnahme;
+Gesamtclient und Launcher bleiben unvollständig.
+[Bedienung und Grenzen](WAYPOINT-TOOLS.md), [genaue Belege](../provenance/waypoint-tools.json).
+
+---
+
+# Vorheriger Progress-HUD-Dreierblock: Größe, Akzente und Paneldeckkraft
+
+1. **Größe 50–200 %:** komplette Karte einschließlich Text skalieren; Live-HUD,
+   separate Progress-Vorschau und gemeinsamer HUD-Editor verwenden dieselben
+   begrenzten Abmessungen. Hitbox, Pfeile und Snapping folgen der Größe.
+2. **Drei Paletten:** Nova/Ozean/Abend färben abgeschlossene Stufen und gefüllte
+   Timerbalken; Text und unvollständige Flächen behalten ihre Farben.
+3. **Paneldeckkraft 0–100 %:** nur den bisherigen Hintergrund ausblenden, nicht
+   Text oder Balken. Standards bleiben **100 % / Nova /100 %**.
+
+Weiter **19 Module /drei Countdown-Timer**, jetzt **34 ausdrücklich additive
+Profilfelder** statt31. Alte Profile bleiben streng abgelehnt, bis die drei
+neuen Werte über die vorhandene erfasste Ergänzungsprüfung bewusst in ein neues
+Profil geschrieben werden. Keine stillschweigende Migration oder Live-Übernahme.
+Größenrevisionen einschließlich Änderung-und-zurück verwerfen unfertige Gesten
+in beiden Editoren; Darstellungsänderungen schalten nichts und ändern weder
+Timerdauer/-Restzeit noch manuelle Fortschritts-/Zählerwerte.
+
+**Gemeinsam SUCCESS:** [51420499372](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51420499372),
+alle **neun ausgewählten Jobs**: beide Builds, je **45 native Screens ×30 Frames /
+987 Weltassertions**, beide Linux-Launcher-Produktionsweltpfade und isolierte
+Offline-Neustarts. Betroffene Core-Suiten: **794 Timer-/274.248 Milestone-/775
+Profilverträge**. Andere sieben Suiten nicht erneut ausgeführt; unbetroffene
+Distribution übersprungen, nicht neu gezählt. Lokal **132 Quell-/43 CI-Auswahl-/6
+Launcher-Release-Quelltests** bestanden. Java25/Minecraft lokal nicht vorhanden.
+Keine physische/OS-/Releaseabnahme; Gesamtclient und Launcher bleiben unvollständig.
+[Bedienung und Grenzen](PROGRESS-APPEARANCE.md), [genaue Belege](../provenance/progress-appearance.json).
+
+---
+
+# Vorheriger Watch-Dreierblock: Zustandsansichten, Einzeleintrag und Verlauf
+
+1. **Suchansichten:** explizite Eingabe, gespeicherten Namen und gebundene UUID
+   mit Mehrwortsuche filtern. Alle/Empfangen/Nicht empfangen/Ungeprüft bleiben
+   getrennt; nicht empfangen ist kein Offline-/Vanish-/Staff-Beweis.
+2. **Eintrag entfernen:** Originaleingabe/Name/UUID und zugeordnete Ereigniszahl
+   separat prüfen/bestätigen. Nur diese Definition und ihre UUID-Ereignisse
+   entfernen, anderen Verlauf erhalten; keine Löschung über bewegte Zeilenindizes.
+3. **Profilverlauf leeren:** sämtliche erfassten RAM-Ereignisse prüfen und erst
+   separat bestätigen. Neue Ereignisse verwerfen alte Freigaben; Definitionen,
+   aktuelle Samples, Scanner und Modulaktivierung bleiben unverändert.
+
+Weiter **19 Module /32 RAM-Definitionen /64 Ereignisse /31 additive Profilfelder**.
+Keine neuen Settings, Dateien, Netzwerkabfragen, Renderer oder Module. Besitzer-,
+Thread-, Definitions-/Sample-/Verlaufsrevision und vorhandene native Kontext-/
+Resize-/Back-/Entfernen-Grenzen. Identische Samples bleiben gültig; beobachtete
+Änderung-und-zurück-Änderung invalidiert. Welt-/Disable-Cleanup bleibt bestehen.
+
+**Gemeinsam SUCCESS:** [51405739601](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51405739601),
+alle **neun ausgewählten Jobs**: beide Builds, je **44 native Screens ×30 Frames /
+971 Weltassertions**, beide Linux-Launcher-Produktionsweltpfade und isolierte
+Offline-Neustarts. Betroffene Core-Suiten: **374.626 Environment-/673 Profilverträge**.
+Andere acht Suiten nicht erneut ausgeführt, unbetroffene Distribution übersprungen,
+nicht neu gezählt. Lokal **127 Quell-/42 CI-Auswahl-/6 Launcher-Release-Quelltests**.
+Keine physische Eingabe-/Fokus-/GPU-/Windows/macOS-/Account-/Releaseabnahme;
+Gesamtclient und Launcher bleiben unvollständig.
+[Bedienung und Grenzen](WATCH-MANAGEMENT.md), [exakte Nachweise](../provenance/watch-management.json).
+
+---
+
+# Neuer Tasten-Dreierblock: Konfliktpartner, Suchansichten und bestätigtes Lösen
+
+1. **Konfliktpartner:** vollständige umgebrochene/paginierte Namen und Tokens
+   anderer Vanilla-/Nova-Belegungen mit derselben exakten Plattformtaste.
+   Erfasste schreibgeschützte Liste, keine automatische Konfliktbehebung.
+2. **Suchansichten:** normalisierte Mehrwortsuche mit Alle/Konflikte/Belegt/
+   Unbelegt kombinieren. Stabile Reihenfolge, Pagination und frische Zeilen-
+   Callbacks nach beobachteten Änderungen; keine neuen Profileinstellungen.
+3. **Eine Belegung lösen:** genaue Nova-Modul-Taste → Unbelegt separat prüfen
+   und bestätigen, Peer-Tasten/Modulstatus/Profilbytes erhalten. Vanilla speichert
+   danach seine aktuellen Optionen; Nova-Eingabequeues/-Freigaben werden verworfen.
+
+Weiter **19 Module / standardmäßig unbelegte Modul-Tasten /31 additive
+Profilfelder**. Normales Zuweisen bleibt in Vanilla-Steuerung; kein eigener
+Dateischreiber, keine neue Eingabehook-/Mixin- oder Auto-Zuweisungslogik.
+Revisionsschutz gilt für **beobachtete** Plattformänderungen, nicht für fremdes
+vollständig zwischen zwei Beobachtungen verstecktes Umbelegen-und-zurück.
+
+**Gemeinsam SUCCESS:** [51366629172](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51366629172),
+alle **neun ausgewählten Jobs**: beide Builds, je **44 native Screens ×30 Frames /
+959 Weltassertions**, beide Linux-Launcher-Produktionsweltpfade und isolierte
+Offline-Neustarts. **Alle zehn Core-Suiten** bestanden, darunter71.762 CoreContracts
+mit neuer BindingCatalog-Logik. Unbetroffene Distribution übersprungen, nicht neu
+gezählt. Lokal **123 Quell-/42 CI-Auswahl-/6 Launcher-Release-Quelltests**.
+Keine physische Eingabe-/Fokus-/GPU-/Windows/macOS-/Account-/Releaseabnahme;
+Gesamtclient und Launcher bleiben unvollständig.
+[Bedienung und Grenzen](BINDING-TOOLS.md), [exakte Nachweise](../provenance/binding-tools.json).
+
+---
+
+# Neuer Timer-Dreierblock: Restzeit, Vorgabenkopie und Ablaufverlauf
+
+1. **Restzeit korrigieren:** ±60 Sekunden im vorhandenen Timer-Werkzeugtab,
+   begrenzt auf null bis Vorgabe. Dauer bleibt gleich, pausiert bleibt pausiert;
+   manuelles null erzeugt kein Ablaufereignis und startet nichts automatisch.
+2. **Vorgabe kopieren:** Quelle wählen, beide bereits pausierten Ziele mit
+   Vorher-/Nachher-Dauer prüfen, separat bestätigen. Nur Ziele zurücksetzen;
+   Quellfortschritt und laufende Quelle bleiben unangetastet. Besitzer-/Revision-
+   und native Widget-/Kontextgrenzen verhindern alte oder doppelte Freigaben.
+3. **Ablaufverlauf:** maximal16 lokal beobachtete Abläufe im RAM, neueste zuerst,
+   paginiert und separat bestätigt leerbar. Tatsächlicher Weltwechsel pausiert
+   alle Timer und leert den Verlauf; keine Persistenz oder Serverzeitaussage.
+
+Weiter **19 Module / drei Timer / 31 bekannte additive Profilfelder**, keine
+neuen Settings/Profilkeys/Renderer. Bestehende Dauerfelder bleiben erhalten,
+Korrektur/Kopie/Verlauf aktivieren weder Modul noch Timer automatisch.
+
+**Gemeinsam SUCCESS:** [51362408896](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51362408896),
+alle **neun ausgewählten Jobs**: beide Builds, je **44 native Screens ×30 Frames /
+950 Weltassertions**, beide Linux-Launcher-Produktionsweltpfade samt isoliertem
+Offline-Neustart. Betroffene Core-Suiten: **794 Timer /33.211 Fortschritt /
+673 Profilverträge**. Andere sieben Suiten nicht erneut ausgeführt; unbetroffene
+Distribution übersprungen, nicht neu gezählt.
+Lokal **119 Quell-/42 CI-Auswahl-/6 Launcher-Release-Quelltests** bestanden.
+Keine physische Eingabe-/Fokus-/GPU-/Windows/macOS-/Account-/Releaseabnahme;
+Gesamtclient und Launcher bleiben unvollständig.
+[Bedienung und Grenzen](TIMER-TOOLS.md), [genaue Nachweise](../provenance/timer-tools.json).
+
+---
+
+# Neuer Sound-Regel-Dreierblock: Definition testen, Überdeckung und sichere Entfernung
+
+1. **Sound prüfen:** konkrete ID im bestehenden Regelfeld testen; dieselbe erste
+   passende Regel wie live, aber nur konfigurierte Route/Priorität/Abstand.
+   Kein Audio, keine Uhr-/Cooldown-/Verlauf-/HUD-Mutation oder Modulaktivierung.
+2. **Überdeckung:** vollständig durch ein einzelnes früheres Muster abgedeckte
+   Regeln mit stabiler Verursacher-ID markieren; maximal120 Musterpaare, keine
+   Teilüberschneidungs-, Soundexistenz- oder Quellenbehauptung.
+3. **Entfernen:** genaue Regel/Revision erfassen, vollständiges Muster im vorhandenen
+   Eingabefeld inspizieren, separat einmalig bestätigen. Nur dieser ID-Cooldown
+   entfällt; fremde Regeln/Abstände bleiben erhalten. Kein Undo/Auto-Backup.
+
+Weiter **19 Module / 16 RAM-Regeln / 31 bekannte additive Profilfelder**, keine
+neuen Settings/Renderer/Listener. Feld-, Fokus-, Welt-, Resize-, Back- und
+Revisionsgrenzen bleiben strikt. Die Liste baut nach geändert-und-zurückgeändert
+auch bei gleichen Werten anhand der Revision neue gültige Zeilen-Callbacks auf.
+
+**Gemeinsam SUCCESS:** [50997052745](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50997052745),
+8 ausgewählte Jobs: beide Builds, je **44 native Screens ×30 Frames /934 Welt-
+Assertions**, beide Linux-Launcher-Weltpfade samt isoliertem Offline-Neustart.
+**228.232 SoundContracts** im Erstlauf bestanden; dieser scheiterte danach am
+ABA-Zeilen-Neuaufbau. Produkt-UI korrigiert, neue Fresh-Capture-Assertion ergänzt,
+keine Sicherheitsprüfung gelockert. Unveränderte Core-Suite und unbetroffene
+Distribution im Folgelauf übersprungen, nicht neu gezählt; andere neun Core-Suiten
+in diesem Block nicht wieder ausgeführt. Lokal **115 Quell-/42 CI-Auswahltests**.
+Keine physische Audio-/Eingabe-/Fokus-/GPU-/Windows/macOS-/Account-/Releaseabnahme;
+Gesamtclient und Launcher bleiben unvollständig.
+[Bedienung und Grenzen](SOUND-DIAGNOSTICS.md), [genaue CI-/Fehlernachweise](../provenance/sound-diagnostics.json).
+
+---
+
+# Neuer Wegpunkt-Dreierblock: Sortieren, Bearbeiten und Dimension aufräumen
+
+1. **Listenansicht:** Erstellung/Name/Entfernung, bestehende Suche und Pagination;
+   Entfernung nur innerhalb derselben Dimension, fremde zuletzt, Name/ID als
+   Gleichstand. Reihenfolge bleibt zwischen Listenaktionen stabil.
+2. **Ziel bearbeiten:** bestehende fünf Felder mit erfasstem Vorher-/Nachher-
+   Stand, separater Bestätigung und Besitzer-/Revision-/Weltgrenzen; ID,
+   Listenplatz und Zielwahl bleiben erhalten, auch bei voller64-Punkte-Liste.
+3. **Dimension leeren:** paginierte erfasste Löschliste in der vorhandenen
+   Transfervorschau, separater destruktiver Button; umfasst auch durch Suche
+   ausgeblendete Punkte dieser Dimension, fremde Punkte bleiben unverändert.
+
+Weiter **19 Module**, **64 RAM-Punkte**, **31 bekannte additive Profilfelder**;
+keine neuen Settings/Persistenzdateien/Renderer, kein Teleport oder Auto-Export.
+Revision-ABA, Feldänderung, Resize, Back, Welt-/PLAY-Wechsel verwerfen alte Aufträge.
+Die Bestätigung verbraucht einen Plan einmalig; kein Undo/automatisches Backup.
+
+**Gemeinsam SUCCESS:** [50832189268](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50832189268),
+alle **9 ausgewählten Jobs**: beide Builds, je **44 native Screens × 30 Frames /
+902 Welt-Assertions**, beide Linux-Launcher-Weltpfade samt isoliertem Offline-
+Neustart. **45.583 View-/Wegpunktverträge** ausgeführt; andere neun Core-Suiten
+nicht erneut ausgeführt, unbetroffene Distribution übersprungen, nicht neu gezählt.
+Lokal **111 Quell-/42 CI-Auswahltests**. Keine physische Eingabe-/Fokus-/GPU- oder
+Windows/macOS-/Account-/Signatur-/Releaseabnahme; Gesamtclient/Launcher weiter offen.
+[Bedienung und Grenzen](WAYPOINT-MANAGEMENT.md), [genaue Job-Nachweise](../provenance/waypoint-management.json).
+
+---
+
+# Neuer Diagnose-Dreierblock: Zielblock, Überlebenswerte und Lichtextrema
+
+1. **World Info:** optional Registry-ID/Position des vorhandenen Vanilla-
+   Blocktreffers; Fokus-/Screen-/Pause-/Lebens-/Zuschauer-/Reichweiten-Guards,
+   Bauhöhe und geladener Chunk vor Zugriff. Keine eigene Suche/Strahlverfolgung.
+2. **Status HUD:** optionale eigene Luft-/lokale Feuerticks und separate
+   inklusive Hungerwarnschwelle (0 = aus). Keine Statusänderung/Serverprognose.
+3. **Lichtraster:** optionale Positionen des kleinsten/größten gemessenen
+   Blocklichts, deterministische Gleichstände, **derselbe 27-Positionen/Tick-Scan**;
+   keine zweite Suche, Lichtquellen- oder Spawnprognose.
+
+Weiter **19 kanonische Teileinträge** und dieselben Karten/Privacy-/F1-Pfade.
+Vier neue Settings standardmäßig aus; ausdrücklich ergänzbare Profilfelder nun
+**31**. Striktes Laden/Importieren/Vergleichen, Quelle und Sitzung bleiben geschützt.
+
+**Gemeinsam grün:** [50662666436](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50662666436),
+8 ausgewählte Jobs: beide Builds, je **44 native Screens × 30 Frames / 884 Welt-
+Assertions**, beide Linux-Launcher-Weltpfade samt isoliertem Offline-Neustart.
+Vier betroffene Core-Suiten im Erstlauf grün: **39.856 View / 33.211 Milestone /
+673 Profil / 369.134 Environment**. Erstlauf scheiterte danach am exakten
+Lichtvergleich nach neuer Block-Fixture; nur Testreihenfolge korrigiert, keine
+Produktprüfung gelockert. Unveränderte Core-Suiten und unbetroffene Distribution
+im Folgelauf übersprungen, nicht neu gezählt. Lokal **107 Quell-/42 CI-Auswahltests**.
+Keine physische Eingabe-/Fokus-/GPU-/Windows/macOS-/Account-/Releaseabnahme;
+Gesamtclient und Launcher weiter unvollständig.
+[Bedienung und Grenzen](DIAGNOSTIC-DISPLAYS.md), [genauer Nachweis](../provenance/diagnostic-displays.json).
+
+---
+
+# Neuer Gameplay-Dreierblock: Zoom, Ausrüstung und TNT-Priorität
+
+1. **Zoom:** optionale 0–1000-ms-Einfahrt im bestehenden FOV-Hook; Loslassen,
+   Screen/Fokus/Pause und Disable geben sofort Vanilla zurück. Standard 0 bleibt sofort.
+2. **Status HUD:** optionale eigene Rüstungs-/Nebenhand-Haltbarkeit, exakte
+   Warnschwelle mit vorderem `!`; kein Itemname, kein Inventarzugriff auf andere Spieler.
+3. **TNT Timer:** optional Restzündzeit zuerst und Warnmarkierung, weiterhin
+   höchstens 256 besuchte Entities/Tick und 1–8 Zeilen; keine Serverzeitprognose.
+
+Weiter **19 kanonische Teileinträge**. Fünf neue Settings mit konservativen Defaults;
+explizite eigene Profilergänzung jetzt **27 bekannte additive Felder**. Kein neuer
+Formatheader, kein automatisches Upgrade/Laden oder Aktivieren. Alle 31 nichtleeren
+Kombinationen der fünf Ergänzungen geprüft; Quelle und Sitzung bleiben unverändert.
+
+**Gemeinsam grün:** [50610084990](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50610084990),
+8 ausgewählte Jobs: beide Builds, je **44 native Screens × 30 Frames / 838 Welt-
+Assertions**, beide Linux-Launcher-Weltpfade und isolierte Offline-Neustarts.
+Alle zehn Core-Suiten bereits im Erstlauf grün (**38.803 View-/580 Profilverträge**).
+Zwei neue TNT-Fixtureprobleme korrigiert, keine Produktprüfung gelockert; Core im
+finalen Lauf unverändert und Distribution unbetroffen übersprungen, nicht neu gezählt.
+Lokal **103 Quell-/42 CI-Auswahltests** grün. Keine physische Eingabe-/Fokus-/GPU-
+oder Windows/macOS-/Account-/Releaseabnahme; Gesamtclient/Launcher weiterhin unvollständig.
+[Bedienung und Grenzen](GAMEPLAY-DISPLAYS.md), [vollständiger Nachweis](../provenance/gameplay-displays.json).
+
+---
+
+# Neuer Dreierblock: Standardwerte, Profilvergleich und sichere Dateiaufgaben
+
+1. **Modul-Standardwerte:** erfasste Vorschau der Abweichungen, separate einmalige
+   Bestätigung nur bei ausgeschaltetem/fehlerfreiem Modul; keine Aktivierung.
+2. **Gespeicherte Profile vergleichen:** zwei streng validierte eingefrorene
+   Dateisnapshots mit paginierten Differenzen – ohne Laden oder Schreibbutton.
+3. **Speichern/Löschen:** eigene Bestätigung mit Dateiaufgabe/Bytegrößen und
+   erfasster Dateirevision; Änderung/Ersetzung blockiert den Auftrag. Bestehende
+   sichere Directory-/NOFOLLOW-/Kapazitätsgrenzen und advisory Schreibsperre bleiben.
+
+**Verifiziert:** [50538258659](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50538258659),
+8 ausgewählte Jobs grün; beide Builds und je **44 native Screens × 30 Frames /
+822 Welt-Assertions**, beide Linux-Launcher-Weltpfade und isolierte Offline-
+Neustarts. **10.282 Framework-/387 Profilverträge** und alle übrigen Core-Suiten
+bereits im Erstlauf grün; dieser scheiterte am fehlenden checked-IO-`throws`
+des neuen Test-Helfers. Nur Testdeklaration korrigiert; unveränderte Core-Suiten
+im finalen Lauf und Distribution übersprungen, nicht als neue Passes gezählt.
+Lokal **100 Quell-/42 CI-Auswahltests** bestanden. Keine neuen Module/Profilfelder,
+weiter 19 kanonische Teileinträge/22 bekannte additive Felder. Kein OS-atomarer
+Compare-and-Swap gegen fremde Prozesse; keine Hardware-/Account-/Releasefreigabe.
+Gesamtzusammenführung/Launcher bleiben unvollständig.
+[Bedienung und Grenzen](PROFILE-REVIEWS.md), [genaue Nachweise](../provenance/value-tools.json).
+
+---
+
+# Neuer gemeinsamer Dreierblock: Modul-Tasten, Workspace und Profil-Ladeprüfung
+
+1. **Modul-Tasten:** 19 standardmäßig unbelegte Vanilla-Umschaltbelegungen,
+   native Steuerungsseite, Konflikt-/Repeat-/Gameplay-Guards; nicht in Nova-Profilen.
+2. **Workspace:** kombinierbarer Statusfilter und stabile Listen-/Namens-/
+   Favoritensortierung zusätzlich zu Suche, Kategorie und Favoritenansicht.
+3. **Profilprüfung:** eigene paginierte Differenzansicht, eingefrorene Dateibytes,
+   separate einmalige Bestätigung; Revisionen verwerfen auch zurückgeänderte
+   Werte. Kein automatisches Deaktivieren/Pausieren/Aktivieren oder Schemawechsel.
+
+**Gemeinsam grün:** [50494838492](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50494838492)
+mit 9 ausgewählten Jobs, beiden Builds, je **40 nativen Screens × 30 Frames /
+796 Welt-Assertions** sowie beiden Linux-Launcher-Weltpfaden und isolierten
+Offline-Neustarts. Reiner Test-Folgelauf
+[50495360794](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50495360794)
+mit 7 ausgewählten Jobs: **10.264 Framework-/344 Profilverträge**, beide Builds
+und je 40 × 30 native Frames. Unveränderte Welt-/Launcherprüfungen im Folgelauf
+und Distribution in beiden Läufen übersprungen, nicht als neue Passes gezählt.
+Lokal **97 Quell-/42 CI-Auswahltests** bestanden. Weiter 19 kanonische Teileinträge,
+22 bekannte additive Profilfelder; Gesamtclient/Launcher bleiben unvollständig.
+Keine physische Tastatur-/Fokus-/GPU-Abnahme oder Windows/macOS-/Account-/Releasefreigabe.
+[Bedienung und Grenzen](WORKSPACE-TOOLS.md), [genaue Herkunft/Nachweise](../provenance/workspace-tools.json).
+
+---
+
+# Gemeinsamer Dreierblock: Sound-Regeln und Beobachtungslisten
+
+Drei vollständige Erweiterungen vor der gemeinsamen Testserie:
+
+1. **Sound-Regeln bearbeiten/priorisieren:** Muster, Route, Abstand 0–30000 ms
+   und Priorität ändern; stabile Regel-ID, Entwurf → Prüfen → Bestätigen.
+2. **Sound-Regeln importieren/exportieren:** eigenes geordnetes Nova-v1-Format,
+   maximal 16 Regeln / 8 KiB, eingefrorene Vorschau und nur atomar anhängen.
+3. **Staff-Beobachtungsliste importieren/exportieren:** maximal 32 ursprüngliche
+   Namen/UUIDs / 8 KiB; keine kopierten Profil-/Anwesenheits-/Staff-Behauptungen.
+
+Kein neues Modul, weiter **19 kanonische Teileinträge**, **keine neuen
+Profileinstellungen** und kein automatisches Speichern, Laden oder Aktivieren.
+Bestätigungen sind an Liste/Welt/Verbindung gebunden; Entwurfsänderung,
+Fokusverlust, Resize und Verlassen verwerfen sie. Gleiche RAM-Lebensdauer wie
+bisher; bewusst kopierte Clipboardtexte müssen selbst verwaltet werden.
+
+**Verifiziert:** [CI 50461700741](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50461700741)
+**alle 8 ausgewählten Jobs grün**: beide Zielbuilds/JAR-Grenzen, je **38 native
+Screens × 30 Frames / 785 Welt-Assertions** sowie beide Linux-Launcher→
+Produktionsclient-Weltpfade und netzwerkisolierte Offline-Neustarts. Echte
+Wiedergabe vor/nach Prioritätsänderung, volle 160-Zeichen-Muster im paginierten
+320px-Review, eingefrorene Importe/Exporte, veraltete Callback-/Listen-/Welt-/
+Disconnect-Guards und unveränderte Profilbytes geprüft.
+**Reine Core-Verträge:** 222.595 Soundprüfungen im dokumentierten Wrap-Folgelauf;
+368.104 Environment-/316 Profilprüfungen bereits im Erstlauf grün. Unveränderte
+Core-Suiten im letzten Fixturelauf und unbetroffene Distribution übersprungen,
+nicht als neue Passes gezählt. Lokal **95 Client-Quell-/42 CI-Auswahltests** grün.
+Die anfängliche 26.3-Button-Testansteuerung wurde auf echte native Callbacks
+korrigiert; zufällige Blockticks nur im alten festen Amethyst-Testaufbau
+abgestellt. Keine Produktschutzprüfungen oder exakten Scannererwartungen gelockert;
+fehlgeschlagene und korrigierte Läufe sind im Nachweis erhalten.
+[Bedienung, Formate und Grenzen](SESSION-TOOLS.md),
+[Herkunft und Nachweise](../provenance/session-tools.json).
+Gesamtzusammenführung/Launcher bleiben unvollständig, keine Produktionsfreigabe.
+
+---
+
+# Auto Respawn: lokaler Versuchsverlauf und optionaler Tod-Wegpunkt
+
+**`-` → Auto Respawn → Details → Respawn-Verlauf**. Weiterhin **19 kanonische
+Teileinträge**; kein zweites Respawn-/Wegpunktframework. Die bestehende Wartezeit
+(0–200 Ticks, Standard 20), DeathScreen-/Hardcore-/Spectator- und Fokus-Guards
+bleiben erhalten. **Nur ein lokaler automatischer Versuch pro beobachtetem Tod**,
+keine Chatbefehle und kein Wiederholungsversprechen bei Serverablehnung.
+
+- **RAM-Verlauf mit höchstens 16 Einträgen**, neueste zuerst und paginiert:
+  lokale Anforderung, eingefrorene erste empfangene Totposition und Ergebnis der
+  optionalen Wegpunktanlage. **Kein Servererfolgsnachweis**, keine Todesursache,
+  kein Killernachweis und nicht zwingend die exakte Position des tödlichen Treffers.
+  Manuelles Respawnen vor Ablauf legt weder Verlaufseintrag noch Tod-Wegpunkt an.
+- **Tod-Wegpunkt vor Auto-Respawn** ist **standardmäßig false**. Nur bei einem
+  tatsächlich anstehenden automatischen Versuch: eingefrorene Blockkoordinaten
+  (auch negative Werte abgerundet), eigene Namen `Tod <ID>` mit kollisionsfreiem
+  Suffix, normale 64er-Buchgrenze. Kein Überschreiben und **keine Zielwahl**.
+  Volles Buch/fehlende Position überspringt nur den Punkt, nicht das Respawnen.
+- **Kopieren** und **Wegpunkt …** sind ausdrückliche Aktionen auf dem erfassten
+  Eintrag, keine wandernden Zeilenindizes. Die zweite Aktion öffnet die vorhandene
+  Fünf-Feld-Eingabe: **Prüfen → Bestätigen**, nur anhängen, kein Teleport oder
+  Navigationswechsel. Ein vorher gelöschter/verdrängter Eintrag darf nichts mehr
+  kopieren/vorbereiten; nach Erfassung gilt die bestehende Welt-/Sitzungsbindung.
+- Modul-Aus erhält den Verlauf; **Verlauf leeren**, Welt-/Dimensionswechsel,
+  Disconnect und Clientende verwerfen ihn. Leeren entfernt **keine** bereits
+  unabhängig angelegten Wegpunkte. Diese bleiben nach den bestehenden Regeln bis
+  zum Verbindungsende im RAM. **Koordinaten auf diesen Screens sichtbar** –
+  HUD Privacy verdeckt sie nicht. Keine automatische Datei-/Clipboard-/Chat-Ausgabe.
+- Nur `setting.auto-respawn.death-waypoint` wird ausdrücklich im Profil gespeichert,
+  nie Verlauf oder Koordinaten. Normales Laden/Import bleibt strikt. Ältere eigene
+  Profile über den bestehenden **Kopie prüfen**-Upgradeweg prüfen und unter neuem
+  Namen speichern: jetzt **22 bekannte optionale Ergänzungen**, neuer Wert immer
+  eingebautes `false`, selbst wenn live `true`. Kein Auto-Upgrade/Aktivieren.
+
+**Verifiziert:** [CI 50396525086](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50396525086)
+**alle 9 ausgewählten Jobs grün**: 3.405 reine Combined-/316 Profilverträge,
+beide Zielbuilds/JAR-Grenzen, je **35 native Screens × 30 Frames / 746
+Welt-Assertions** sowie beide Linux-Launcher→Produktionsclient-Weltpfade und
+netzwerkisolierte Offline-Neustarts. Fünf echte Tode im gemeinsamen Fixture:
+manueller Abbruch ohne Eintrag, default-off und eingeschalteter Todpunkt,
+Namenskollision/volles Buch, explizites Kopieren/bestätigte Wegpunktübernahme,
+alte Widgets nach Leeren gesperrt und tatsächlicher Disconnect-Cleanup.
+RAM-Limit/Eviction/Threadbindung werden separat in reinen Verträgen geprüft;
+Server-Lebendigbestätigung ist eine unabhängige Testassertion, **kein Logstatus**.
+Lokal **91 Client-Quell-/41 CI-Auswahltests** grün. Unbetroffene Distribution und
+andere Core-Suiten nicht erneut gestartet; Skips nicht als bestanden gezählt.
+[Herkunft, genaue Semantik und Nachweisstatus](../provenance/respawn-history.json).
+Die Gesamtzusammenführung und der Launcher sind **weiter unfertig**; keine
+Produktionsfreigabe, kein Windows-/macOS-/Konto-/Hardware-/Anti-Cheat-Versprechen.
+
+---
+
+# Auto Replenish: Offhand-Stapel und ausdrücklich gewählte Hotbar-Vorlagen
+
+**`-` → Auto Replenish → Details** (bei kleinen Fenstern `<` / `>`).
+Zwei neue, unabhängig wählbare Optionen im **bestehenden** Modul, beide
+**standardmäßig false**; weiterhin **19 kanonische Teileinträge**, kein zweiter
+Inventar-/SWAP-Manager und keine automatischen Tastendrücke oder eigene Pakete.
+
+## Vorhandene Offhand-Stapel
+
+**Vorhandene Offhand-Stapel** tauscht einen noch vorhandenen kleinen,
+stapelbaren Offhand-Stapel gegen eine größere exakt passende Reserve aus dem
+Hauptinventar **9–35**. Dieselbe Restmengen-Schwelle **1–63** (Standard 8),
+Reserve muss zusätzlich über dieser Schwelle liegen. Items **und sämtliche
+Datenkomponenten** müssen übereinstimmen, nicht nur Item-ID/Anzeigename.
+Der kleine Stapel verbleibt im Quellslot; keine Merge-/Cursor-Klickfolge.
+**Keine leere Offhand auffüllen/merken**, keine Schilde/Totems/Werkzeuge als
+Stapel behandeln und keine Hotbar als Reserve nehmen. Bestehende geeignete
+Hotbar-Ziele gehen vor, **Auto Totem behält erste Budgetpriorität**. Ein durch
+Totem ersetztes Offhand-Ziel darf keinen alten Stack-Nachfüllklick auslösen.
+
+## Leere Hotbar aus RAM-Vorlage
+
+Diese Option merkt nur **während des aktivierten Moduls tatsächlich beobachtete
+nichtleere stapelbare Hotbar-Items**, höchstens **9 private Kopien mit Count 1**,
+einschließlich ihrer Komponenten. Wird ein solcher Slot später leer, darf eine
+exakt passende größere Hauptinventarreserve dort per normalem SWAP hinein.
+Auch hier muss die Reserve über der Restmengenschwelle liegen; unbekannte leere
+Slots werden **nie** aus Reserveinhalten erraten. Keine Werkzeug-/Rüstungs-
+Vorlagen; beobachteter nichtstapelbarer Ersatz verwirft den alten Slottyp.
+Beobachteter anderer stapelbarer Ersatz ersetzt die Vorlage bewusst.
+
+- **Aktiven Hotbar-Slot auslassen** bleibt standardmäßig true und gilt auch für
+  leere Slots. Nach letztem Verbrauch im aktiven Slot zunächst selbst einen
+  anderen Slot wählen oder diese vorhandene Schutzoption bewusst ausschalten;
+  Nova wechselt niemals automatisch den ausgewählten Slot.
+- **GUI öffnen** (auch nicht pausierendes Nova-UI), fremdes Menü, belegter Cursor,
+  Fokusverlust, Pause, Tod/Spectator/fehlender Spielkontext, Spielerwechsel,
+  Modul-Aus/Fault/Weltwechsel verwerfen alle Vorlagen. Nach GUI-Schließen nur
+  die dann vorhandenen Stapel neu lernen, keine vormals manuell geleerten Slots
+  wiederherstellen. Ausschalten der Option leert den Cache beim nächsten Tick.
+- Halten von **Drop/Q** oder **Handtausch/F** verwirft Vorlagen und blockiert
+  **beide** gemeinsamen Inventarautomatiken. Die konfigurierte Vanilla-Belegung
+  wird gelesen, keine festen Tasten simuliert. Das ist kein Beweis, dass jeder
+  kurze physische Tastendruck oder jede fremde Mod-Inventaraktion erkannt wird.
+- Normale Use-/Attack-/Platzierungseingabe darf Vorlagen erhalten, blockiert aber
+  weiterhin **jede automatische Aktion**. Erst nach Freigabe und frischer
+  ununterbrochener Wartezeit darf nachgefüllt werden. Kein Hintergrund-Countdown
+  über Kontextunterbrechungen hinweg.
+
+**Keine Ursachenerkennung:** Ein leerer Slot kann durch Verbrauch, serverseitige
+Änderung oder eine außerhalb der erkannten GUI-/Tasten-Guards ausgeführte Aktion
+entstehen. Bei eingeschalteter Option zählt der beobachtete Slotzustand, kein
+angeblich belegter Verbrauchsvorgang. Wer dies nicht möchte, lässt sie aus.
+Keine Vorlagen-/Item-/Komponentendaten in Profilen, Dateien oder Clipboard,
+keine Wiederherstellung nach Disconnect. Nur die zwei booleschen Optionen sind
+über den bestehenden ausdrücklichen Profilweg speicherbar.
+
+## Gemeinsame Grenzen und Profilkompatibilität
+
+Weiter **höchstens ein versuchter Vanilla-SWAP pro Clienttick insgesamt**, reserviert
+vor dem Klick. Eigene normale Inventarmenü-ID 0, leerer Cursor, lebender Nicht-
+Spectator, kein Screen/Use/Attack/Use-Key, Fokus und unpausiertes Spiel; Quelle und
+Ziel mit exakten Counts/Komponenten in Inventar **und** Menü unmittelbar erneut
+prüfen. Verzögerung **1–100 aufeinanderfolgende erlaubte Ticks**, Standard 10.
+Gesperrtes Budget erhält bereite Kandidaten, nächste Ticks planen erneut; kein
+Bypass-/Transaktions-/Serverakzeptanzversprechen und kein Totem-Pop-Modus.
+
+Neue Keys `setting.auto-replenish.empty-hotbar` und
+`setting.auto-replenish.offhand-stacks`. Normales Laden/Importieren alter Layouts
+bleibt exakt/abweisend ohne Teilanwendung. Über **Profile → Transfer → Nova ergänzen
+→ Vorschau → Neu speichern** können bekannte fehlende Felder mit eingebautem
+**false** ausdrücklich unter neuem Namen ergänzt werden, unabhängig von aktuell
+true gewählten Optionen. Enge Positivliste jetzt **21 bekannte optionale Felder**,
+keine beliebigen neuen Modul-/Favoriten-/Donorkeys, kein Auto-Load oder Aktivieren.
+
+**Nachgewiesen:** **88 Client-Quellprüfungen** grün. Unveränderte Core-
+Verträge aus [Lauf 50384525542](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50384525542)
+bei `5ab0730`: **22.556 Inventar-Regelprüfungen und 312 Profilverträge** bestanden
+(generierte Planer-/Guardfälle sind nicht entsprechend viele Gameplay-Szenarien).
+[Weltlauf 50385767962](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50385767962)
+für Fixturekorrektur `c08f8d5`: **alle 8 ausgewählten Jobs erfolgreich**, beide
+Fabric-/JAR-Builds, je **34 native Screens à 30 Frames und 731 Weltassertionen**,
+beide **Launcher-Welt-/Offline-Neustartpfade**. Neue PASS-Marker pro Ziel bestätigen
+native Moduswahl/21-Feld-Upgrade-UI und echte akzeptierte Offhand-/Leerslot-SWAPs,
+Komponenten-/Count-/Erhaltungsschutz, keine unbekannten Vorlagen, aktive Slot-
+Sperre, GUI-Verwerfen, Use-Retention ohne Aktion bis Freigabe, Drop-Eingabe,
+nichtstapelbaren Ersatz, Profilisolierung, Totem-Priorität und Dimensions-Cleanup.
+
+Der erste Lauf scheiterte nach bestandenem Core/Build/No-World-UI in allen
+Weltverbrauchern am GUI-Test: Die serverseitige Slot-Leerung war beim vorzeitigen
+GUI-Schließen noch nicht am Client angekommen, daher wurde der noch sichtbare
+alte Stapel neu gelernt. Die Fixture wartet jetzt bei weiterhin geöffnetem GUI
+auf den empfangenen leeren Slot und prüft dort erneut Null-Vorlagen, bevor sie
+schließt; die anschließende Nicht-Nachfüllprüfung bleibt unverändert. Keine
+Prüfung entfernt/abgeschwächt und keine Produktionslogik geändert. Unveränderte
+Core-Verträge wurden für diese Synchronisationskorrektur bewusst nicht erneut
+ausgeführt. Distribution und unbetroffene Launcher-Frontend-/Drei-OS-/CDN-Pfade
+wurden nicht neu abgenommen; ausgelassene Jobs sind kein Erfolgsnachweis.
+[Herkunft/Nachweise/Grenzen](../provenance/replenish-modes.json).
+Die neuen Leerslot-Welttests entfernen Items gezielt als Fixture auf dem echten
+integrierten Server; **kein Nachweis natürlichen Essens/Blockplatzierens/Totem-Pops,
+externer Server oder physischer Eingabe**. Windows/macOS/Konten/Signierung/GPU-
+Pixel-/Gesamtproduktfreigabe und übriger Donor-/Launcherumfang bleiben offen.
+
+---
+
+# Block ESP und Amethyst: ein gemeinsamer begrenzter Scanner
+
+**`-` → Suche „Block ESP“ oder „Amethyst“ → Details.** Der bisherige Eintrag
+heißt jetzt **Block ESP / Amethyst**, behält aber seine kanonische ID
+`amethyst-scanner`, Favoriten und vorhandenen Einstellungen. Kein paralleles
+Block-ESP-Modul: **weiterhin 19 kanonische Teileinträge**, genau ein Scanner,
+ein Lesebudget, eine gemeinsame nächste-32-Liste und der vorhandene Renderer.
+Das gesamte Modul startet weiter aus; die drei neuen Familien sind zusätzlich
+**standardmäßig aus** und über die paginierten Details einzeln wählbar.
+
+## Gemeinsam verfügbare Blockgruppen
+
+- **Amethyst unverändert:** knospender Amethyst, volle Cluster, optional kleine,
+  mittlere und große Knospen. Erstere zwei weiterhin vorausgewählt, Knospen aus.
+- **Lagerblöcke:** normale/gefangene Truhen (gemeinsame Fundart), Endertruhen,
+  Fässer, ungefärbte und alle gefärbten Shulkerkisten (gemeinsame Fundart), Trichter.
+  **Keine Inhalte**, Füllstände, Besitzer oder gespeicherte Itemdaten lesen.
+- **Ausgewählte Erze:** Diamant- und Smaragderz jeweils einschließlich Tiefenschiefer-
+  Variante sowie Antiker Schrott. Kein beliebiger Block-ID-/Tag-/Donorlistenimport.
+- **Spawner:** nur der empfangene normale Spawnerblock. Keine Trial-Spawner,
+  Mobtypen, Timer, Loot-/Spawn-NBT oder Serveridentität ableiten.
+
+Zusammen **14 Fundarten** mit Farben im vorhandenen Einheitswürfel-Konturpfad.
+Ein Block hat genau eine Fundart; Varianten werden bewusst zusammengefasst.
+Konturen benutzen weiterhin Vanilla-Tiefentest: **keine Zusage, verdeckte Blöcke
+sichtbar zu machen**, keine eigenen Durch-Wand-Shader oder Tracer. Form-/Inventar-
+Modelle werden nicht rekonstruiert; Doppeltruhen bleiben zwei Blockwürfel.
+
+## Ein Scan, eine Liste, ein bewusster Wegpunktpfad
+
+Radius **1–16** (Standard 4), höchstens **128 Positionen pro Clienttick insgesamt**,
+einschließlich nicht verfügbarer Positionen; nicht je aktivierter Familie.
+Bauhöhen- und `hasChunkAt`-Guard vor Blockzustandszugriff. Keine Chunkanfragen,
+Palette-/Region-/Serverabfragen, Worker oder Netzwerk-Probes. Der abgeschlossene
+zeitversetzte Würfelscan hält gemeinsam nur die **nächsten 32** Funde aller
+gewählten Familien; deshalb können häufige Lagerfunde fernere Erze verdrängen.
+Anzeige-Filter ändern weder Quellliste noch Scanauswahl oder Priorität.
+
+**Beobachtungen → Block-Funde** ersetzt den bisherigen Tab „Amethyst-Funde“.
+Suche nach Fundart/Koordinaten und sieben **Art**-Ansichten: alle, knospend,
+Cluster, Knospen, Lager, Erze, Spawner. Der Knospenfilter enthält weiter nur die
+**drei Amethyst-Wachstumsstufen**, keine neuen Blockarten. Kopieren und
+**Wegpunkt … → Prüfen → Bestätigen** bleiben erfasste, gegen Scanersetzung
+geprüfte Einzelaktionen. Nicht-Amethyst-Funde bekommen als editierbaren
+Wegpunktvorschlag ihre Fundart, etwa „Antiker Schrott“; keine automatische
+Zielwahl, Profil-/Clipboardänderung beim Öffnen oder Blockaktion.
+
+Familienwechsel startet den gemeinsamen Scan neu und verwirft alte Ergebnis-/
+Markergenerationen. Alle sechs Familien aus → keine weiteren Positionen lesen,
+Liste/Konturen leeren. Bewegung/Radiuswechsel, F1, Disable und Welt-/Disconnect-
+Cleanup bleiben im vorhandenen Pfad. Empfangene Serverdaten können fehlen,
+veraltet oder durch Anti-Xray ersetzt sein. Ein Fund ist **kein Basis-, Eigentums-,
+Geoden- oder Echtheitsnachweis**. Koordinaten in geöffneten Screens sind privat
+und werden von HUD Privacy nicht redigiert.
+
+## Bestehende Profile bewusst ergänzen
+
+Drei neue boolesche Profilfelder unter `setting.amethyst-scanner`:
+`storage`, `ores`, `spawners`, jeweils eingebauter Standard **false**.
+Das normale exakte Laden/Importieren alter unvollständiger Layouts bleibt strikt
+abweisend, ohne Teilanwendung oder Dateiumschreiben. **Profile → Transfer →
+Nova ergänzen → Vorschau → Neu speichern** darf diese bekannten fehlenden
+Felder ausdrücklich unter neuem Namen ergänzen – selbst wenn die aktuellen
+selektierten Familien true sind, bleiben Ergänzungsdefaults false.
+Die bestehende enge Kompatibilitäts-Positivliste enthält jetzt **19 bekannte
+optionale Felder**, keine beliebigen unbekannten/mangelnden Keys. Keine neuen
+Modul-/Favoritenkeys, Quellpositionen, Inhalte oder aktiven Modulzustände speichern.
+
+**Nachgewiesen:** lokal **85 Client-Quellprüfungen** grün. [Gemeinsamer Lauf
+50361510914](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50361510914)
+für `3d7eb20`: **alle 9 ausgewählten Jobs erfolgreich**, **295 Profilverträge**
+und **367.822 Umwelt-/Scanner-Regelassertionen** (überwiegend generierte
+synthetische Samples, nicht so viele Gameplayfälle), beide Fabric-/JAR-Builds,
+je **34 native UI-Screens à 30 Frames und 616 Weltassertionen**, beide
+**Launcher-Welt-/Offline-Neustartpfade**. Neue PASS-Marker pro Ziel bestätigen
+native paginierte Default-off-Familienwahl/19-Feld-Profilergänzung und tatsächliche
+14 Fundarten aus 18 platzierten Blöcken, Varianten, ein Budget/einen Submit,
+sieben paginierte Listenfilter, Nicht-Amethyst-Kopieren und bestätigten Wegpunkt,
+Null-Lesen bei allen Familien aus sowie unveränderte Server-Erz-/Truhenblöcke.
+Gezielt Environment-/Profilverträge und abhängige Verbraucher gewählt; keine
+Wiederholung unbetroffener Inventar-/Sound-Coreverträge. Distribution und
+unveränderte Launcher-Frontend-/Drei-OS-/CDN-Pfade sind kein neuer Abnahmebeleg.
+[Herkunft/Nachweise/Grenzen](../provenance/block-esp.json).
+Keine physische Eingabe-/Pixel-/GPU-/Windows/macOS-/Konto-/Releasefreigabe und
+kein vollständiger Donut-/Meteor-/LiquidBounce-Port.
+
+---
+
+# Fundlisten → Wegpunkte: Amethyst und Sound ohne Abschreiben
+
+In **`-` → Beobachtungen → Amethyst-Funde** und **Sound-Verlauf** hat jede
+passende Ergebniszeile jetzt **Wegpunkt …** neben dem bisherigen Kopieren.
+Such-/Artfilter bleiben erhalten, Seiten werden weiter begrenzt paginiert; der Rückweg führt zur konkreten
+Fundliste, nicht zu einem neu erzeugten Workspace.
+
+- Der Klick erfasst **genau den angezeigten Fund** (nicht Listenindex oder
+  Spielerposition) und öffnet die vorhandene **Koordinaten**-Maske mit fünf
+  vorausgefüllten, weiterhin editierbaren Feldern. Vorschlagsnamen sind
+  `Amethyst` bzw. `Sound`; bei mehrfachen gleichnamigen Funden bewusst umbenennen.
+- Sound übernimmt ausschließlich die bereits empfangene **positionierte lokale
+  Wiedergabe**. Relative/unpositionierte Sounds gelangen weiterhin nicht in den
+  bestehenden Sound-Verlauf; es wird keine Position ergänzt/geraten. Fließwerte
+  werden **abgerundet wie Blockpositionen**, auch bei negativen Zahlen
+  (`-0,1 → -1`, nicht `0`). Kein Verursacher-/Spieler-/Basisnachweis.
+- Amethyst übernimmt vorhandene geladene Scannerfunde, ohne weiteren Scan oder
+  Block-/Chunkzugriff. Ein zeitversetzter Fund beweist nicht, dass der Block
+  noch vorhanden ist. Keine neue Such-/Röntgen-/Geodenfunktion.
+- **Noch kein Punkt beim Öffnen.** Name/Dimension/XYZ prüfen bzw. bearbeiten,
+  anschließend **Prüfen → Bestätigen**. Erst dann ausschließlich anhängen mit
+  frischer ID; bestehendes Navigationsziel, Module und Spielerposition bleiben
+  unverändert. Abbrechen/Zurück legt nichts an. Kein Clipboardlesen/-schreiben,
+  Serverbefehl, Profil-/Dateispeichern oder automatische World-Info-Aktivierung.
+- Die Ergebnis-Buttons prüfen vor dem Öffnen ihre **erfasste Quelle**: gelöschter,
+  abgelaufener, gruppierter/ersetzter Sound oder neuer/gelöschter Scan darf keinen
+  anderen Eintrag unter derselben Zeile auswählen. Eine **nach dem Klick**
+  aktualisierte/geleerte Quellliste verwirft die bewusst erfassten Koordinaten
+  dagegen nicht: Diese Momentaufnahme bleibt in derselben Welt bearbeitbar.
+- Erfasste Fundvorschläge sind an **Service, PLAY-Sitzung und konkrete Clientwelt**
+  gebunden. Dimension-/Welt-/Verbindungswechsel macht sie unbrauchbar, auch wenn
+  das Sitzung-Wegpunktbuch bei Dimensionwechsel bestehen bleibt. Nicht still in
+  die neue Dimension umetikettieren: Fundliste dort erneut öffnen. Die bisherigen
+  Edit-/Resize-/Screen-/Fokus-/Buchrevisions-Guards für eine vorbereitete
+  Bestätigung gelten unverändert. ±30 Mio. pro Achse, Duplikat-/64-Punkte-Grenzen
+  bleiben strikt; weder Abschneiden noch Überschreiben.
+
+**Privat:** Fundmasken zeigen Koordinaten. HUD Privacy redigiert diese geöffneten
+Screens nicht. Keine dauerhaften Quell-IDs, Soundereignisse oder Blockdaten in
+Profilen; weiterhin **19 kanonische Teileinträge und keine neuen Profilkeys**.
+Unveränderte Session-Wegpunkte werden beim Disconnect vollständig geleert.
+
+**Nachgewiesen:** lokal **82 Client-Quell- und 40 CI-Auswahlprüfungen** grün.
+[Welt-/UI-Lauf 50329994051](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50329994051)
+für Fixturekorrektur `77259f3`: **alle 8 ausgewählten Jobs erfolgreich**,
+beide Fabric-/JAR-Builds, je **34 native Screens à 30 Frames und 581 Weltassertionen**,
+beide **Launcher-Welt-/Offline-Neustartpfade**. Per-Ziel-PASS-Marker bestätigen
+beide tatsächlichen gefilterten Fundzeilen-Übergaben, fünf Feldwerte, keine Anlage
+beim Öffnen, erfasste Daten trotz später gelöschter Quelle, getrennte Bestätigung,
+Duplikat-/Stale-Widget-Ablehnung und unveränderte Route/Position/Profile/Clipboard.
+Die Weltprüfungen umfassen außerdem echte Dimensions-/Disconnect-Invalidierung.
+Unveränderte Core-Verträge aus Lauf `50328463934` bei `bbb9de2`: **23.370 View-
+Regelassertionen** bestanden (generierte Regel-/Geometriefälle, nicht Gameplayzahl).
+Dieser erste Lauf erreichte beide neuen Fundübergaben, scheiterte anschließend
+jedoch in allen Weltverbrauchern beim sofortigen Kopierklick nach absichtlich
+geleertem Verlauf und neuem Playback. Die Fixture wartet jetzt auf den tatsächlich
+wieder sichtbaren aktiven Zeilenbutton, nicht nur den unabhängigen Vanilla-
+Playbacklistener. Keine Prüfung entfernt oder abgeschwächt; Core wurde für diese
+reine Fixturesynchronisation korrekt nicht erneut ausgeführt. Distribution und
+unveränderte Launcher-Frontend-/Drei-OS-/CDN-Pfade wurden nicht neu abgenommen.
+[Nachweise/Grenzen](../provenance/observed-waypoints.json).
+Keine physische Eingabe-/Fokus-/GPU-/Clipboard-/Pixel- oder Gesamtproduktfreigabe.
+
+---
+
+# Wegpunkte: absolute Koordinaten und bestätigter Sitzungstransfer
+
+**`-` → Wegpunkte** oder **`/nova waypoints`**. Neben **Hier markieren** (aktueller
+Block mit bewusster Zielwahl) gibt es jetzt **Koordinaten** und **Transfer**.
+Weiterhin **nur RAM pro PLAY-Verbindung**: Dimensionwechsel erhält die Liste,
+Disconnect/Spielende löscht sie. Kein Dateispeichern, Backend oder Servermod.
+
+## Koordinaten
+
+Name, explizite Dimension-ID und **absolute ganzzahlige Block-X/Y/Z** eingeben.
+Die aktuelle Dimension wird beim Öffnen vorgeschlagen, sonst Overworld; keine
+Welt-/Chunk-/Blockprüfung, Netherumrechnung oder Teleportfunktion. Werte müssen
+in **±30.000.000** liegen; Y ist eine gespeicherte Koordinate, **keine Zusicherung
+von Bauhöhe/Erreichbarkeit**. Keine relativen `~`-/`^`-Werte, Kommazahlen,
+Leerzeichen, Pluszeichen oder führenden Nullen. Namen wie bisher 1–32 erlaubte
+Buchstaben/Zahlen/Leerzeichen/`_ . -`, ohne Steuerzeichen; außen getrimmt.
+
+**Prüfen → Bestätigen**: Ein neuer Punkt wird angehängt, vorhandenes Navigationsziel
+bleibt unverändert. Bearbeiten eines Felds verwirft die Freigabe. Ein Name darf
+in derselben Dimension nicht bereits existieren (ohne Beachtung Groß/Klein);
+dieselben Namen in unterschiedlichen Dimensionen sind weiterhin erlaubt.
+
+## Transfer
+
+- **Export prüfen** erfasst **alle** Sitzungspunkte, einschließlich anderer
+  Dimensionen, als Nova-Wegpunkttext. Noch kein Clipboardschreiben. Die paginierte
+  Vorschau zeigt Namen, Dimensionen und Koordinaten. Erst **Bestätigen** ersetzt
+  den lokalen Clipboardinhalt ausdrücklich. Keine Chat-/Cloudübertragung.
+- **Import prüfen** liest Clipboard einmalig auf diesen Klick. Nur eigenes Format
+  `unknown-nova-waypoints` Version 1, UTF-8-kompatibler Text mit LF-Zeilenenden,
+  **1–64 Punkte und maximal 32 KiB**. Pro Zeile Dimension, X, Y, Z und Name durch
+  Tab getrennt; strikte Typ-/Wert-/Strukturprüfung, keine JSON-/Donor-/Dateiimporte.
+  Unicode-Namen bleiben erhalten, kaputte Unicode-Sequenzen werden abgewiesen.
+- Separate **Bestätigung** übernimmt nur die erfassten Daten, nicht später
+  geändertes Clipboard. **Nur anhängen**, nie vorhandene Punkte/Koordinaten
+  ersetzen, kein Import vorhandener IDs, keine automatische Zielwahl und keine
+  Aktivierung von World Info. Neue monoton vergebene IDs, bisheriges Ziel bleibt.
+- Doppelte Namen in gleicher Dimension (auch innerhalb des Imports), nicht
+  passende Werte oder Überschreiten von **64 Punkten insgesamt** lehnen die
+  gesamte Übernahme ab. Keine Teilanwendung, Zahlenkorrektur oder stilles Kürzen.
+- Größen-/Screen-/Fokusänderung, Zurück/Esc, Sessionwechsel und jede Änderung der
+  Buchrevision (auch Zielwahl) verwerfen die Vorschau. Anfügepläne sind zudem an
+  die konkrete Buchinstanz gebunden und können nur einmal erfolgreich gelten.
+  Vor Bestätigung werden Session/Fokus/Revision erneut geprüft. Keine automatische
+  Wiederholung und kein Autotransfer beim Öffnen, Rendern, Tick oder Beenden.
+
+**Koordinaten sind private Daten.** HUD Privacy redigiert keine geöffneten
+Wegpunkt-/Transfer-/Clipboard-Screens oder Texte; Clipboard kann anderen Anwendungen
+zugänglich sein. Nicht als sichere Speicherung/Ende-zu-Ende-Austausch oder
+vollständigen Datenschutzmodus behandeln. Der bestehende Einzelpunkt-Button
+**Ziel kopieren** bleibt unverändert ein direkt bestätigter lokaler Kopierklick.
+
+Keine neuen Modul-/Profilfelder, weiterhin **19 kanonische Teileinträge**.
+Wegpunkte, Zielwahl und Transfer-Vorschauen werden nie in Einstellungsprofilen
+serialisiert. Persistente serverbezogene Bücher, Dateipicker, Teleport, Auto-Walk,
+geteilte Servernavigation und fremde Formate bleiben nicht implementiert.
+
+**Nachgewiesen:** lokal **79 Client-Quell- und 40 CI-Auswahlprüfungen** grün.
+[Gemeinsamer Lauf 50241176778](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50241176778)
+für `aa3d49f`: **alle 9 ausgewählten Jobs erfolgreich**, **23.327 View-Regelassertionen**,
+beide Fabric-/JAR-Builds, je **34 native UI-Screens à 30 Frames und 551 Weltassertionen**,
+beide abhängigen **Launcher-Welt-/Offline-Neustartpfade**. Neue Prüfungen umfassen
+Core-Format-/Kapazitäts-/Stale-/Thread-/Duplikat-/ID-/Unicode-/Atomizitätsverträge,
+native fünf Felder und No-world-Guards, tatsächliche absolute Cross-Dimension-
+Eingabe/Bestätigung, erfassten Clipboard-Export/-Import mit Unicode, spätere
+Clipboardänderung, Duplikat-/Fremdformatablehnung, Resize-/Revisionsabbruch sowie
+unverändertes bestehendes Ziel, Spielerposition, Profile und aktiven World-Info-HUD.
+View-Zahl enthält generierte Policyfälle, nicht so viele Gameplayfälle. Der separate
+Launcher-Workflow `50241176828` prüfte nur die gemeinsame CI-Auswahl; übersprungene
+Frontend-/Drei-OS-/Zielverfügbarkeitsjobs sind kein neuer Produktbeleg.
+Keine physische Clipboard-/Fokus-/Eingabe-/GPU-/Pixelprüfung und keine
+Windows/macOS-/Konto-/Signierungs-/Gesamtfreigabe.
+[Nachweise/Grenzen](../provenance/waypoint-exchange.json).
+
+---
+
+# HUD Privacy: selektive Vanilla- und Nova-Darstellung
+
+**`-` → HUD Privacy → Einstellungen**. Das bestehende Modul erhält vier weitere
+Schalter, insgesamt sieben: **Hotbar + Itemname**, **Scoreboard**, **Spielerliste**,
+**Chat-HUD**, **Bossleisten**, **Titel/Untertitel + Aktionsleiste**, **alle sechs
+Nova-HUDs**. Das Modul bleibt standardmäßig **aus**; seine sieben ausgewählten
+Bereiche sind standardmäßig **an** (werden erst bei aktiviertem Modul verborgen).
+Alle Schalter sind über den vorhandenen paginierten Einstellungsdialog erreichbar.
+
+- Vanilla-Bereiche werden über bestehende Fabric-HUD-Layer gewrappt, nicht
+  entfernt. Unselektiert oder Modul aus delegiert an die originale Extraktion;
+  Layer-IDs, Reihenfolge und übergeordnete Vanilla-/F1-Sichtbarkeit bleiben erhalten.
+  Chat kann verborgen bleiben, während Nova-Anzeigen ausdrücklich wieder sichtbar
+  sind – die Nova-Gates hängen nicht vom Inhalt der Chat-Extraktion ab.
+- Der gemeinsame Nova-Schalter unterdrückt ausschließlich die tatsächlichen
+  HUD-Callbacks für **Progress Timers, World Info, Status HUD, TNT Timer,
+  Break Progress und Sound Detector**. Keine Aktivierung/Deaktivierung dieser
+  Module, kein Timerstart/-pause/-reset, keine Änderung von Koordinaten, manuellen
+  Fortschrittswerten, Sound-Routen oder vorhandenen Daten. Normale Ticks und
+  Ablaufzeiten laufen weiter; versteckte Sound-Anzeigen sammeln weiterhin lokale
+  Wiedergaben, solange ihr eigenes Modul aktiv ist. Wiedergabe selbst bleibt hörbar.
+- **Kein Löschen/Redigieren:** Chatverlauf, Chatempfang, Server-Bossereignisse,
+  Titelzustände oder lokale Soundhistorie werden nicht bereinigt. Wiederanzeigen
+  zeigt noch nicht normal abgelaufene Inhalte. Kein Maskieren von Strings,
+  Namensersatz, Blur, fremde HUD-Mods oder Schutz gespeicherter Logs/Screenshots.
+- **Kein Vollschutz/NameProtect:** Welt-Namensschilder, Amethyst-Weltkonturen,
+  Hände, sichtbare Entities, Inventare/Tooltips, geöffnete Screens (auch Workspace,
+  Layout-/Progress-Vorschauen und Verlauf-/Koordinatenlisten), Chat-Eingabe sowie
+  sonstige nicht ausgewählte Vanilla-Bereiche können weiterhin Daten zeigen.
+  Beispiel: Der Layouteditor bleibt absichtlich als Editor benutzbar. Nicht als
+  vollständigen Streamer-/Anonymitäts-/Screenshot-Sicherheitsmodus verwenden.
+- Welt-/Verbindungswechsel deaktiviert Privacy wie bisher; danach kehrt normale
+  Darstellung zurück. Kein gespeicherter Privacy-Aktivierungszustand, kein
+  Schutzversprechen über Reconnect/Spielstart hinweg. Vollständiger F1-Modus
+  bleibt eine unabhängige Vanilla-Entscheidung, nicht durch Privacy überschrieben.
+
+Neue normale boolesche Profilfelder: `setting.hud-privacy.chat`, `.boss-bars`,
+`.messages`, `.nova-hud`. Speichern nur ausdrücklich im vorhandenen Profilpfad.
+Normales Laden bleibt streng: Vorherige Layouts mit fehlenden Feldern werden nicht
+still geladen. **Profile → Transfer / Kopie → Nova ergänzen: AN** kann nun auch
+fehlende Teilmengen dieser vier bekannten Felder mit eingebauten `true`-Defaults
+vorschlagen (insgesamt **16** erlaubte additive Nova-Felder). Eigene paginierte
+Vorschau, separate Create-only-Bestätigung, keine Quelle überschreiben/anwenden
+oder Module aktivieren. Alle übrigen Format-/Schlüssel-/Wertprüfungen unverändert.
+
+Weiterhin **19 kanonische Module**, kein neuer Mixin, Backend oder Servermod.
+NameProtect, Hand-/Inventar-/Welt-Redaktion, Blur und fremde Renderflächen bleiben
+nicht implementiert. Profil-Sicherheitszugriff bleibt plattformabhängig/fail-closed.
+
+**Nachgewiesen:** lokal **76 Client-Quell- und 39 CI-Auswahlprüfungen** grün.
+[Gemeinsamer Lauf 50239453374](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50239453374)
+für `9afb60b`: **alle 9 ausgewählten Jobs erfolgreich**, **262 Profil-/Dateisystem-
+verträge**, beide Fabric-/JAR-Builds, je **32 native UI-Screens à 30 Frames und
+537 Weltassertionen**, beide abhängigen **Launcher-Welt-/Offline-Neustartpfade**.
+Sieben native paginierte Schalter in **128 booleschen Masken × sieben Flächen**
+geprüft (synthetische Callbackfälle, nicht 896 Gameplayfälle); 16-Feld-Ergänzung
+mit unveränderten strikten Pfaden. Im Spiel tatsächliche Vanilla-Extraktionsgates
+für Chat/Bossleisten/Titel-Aktionsgruppe, selektive Delegation, Nova-HUD-Stop/
+Wiederaufnahme unabhängig von Chat, weiterlaufender echter Timer/Soundempfang,
+Status-/WorldInfo-Snapshots und unveränderter eigener Chat-Historyeintrag.
+TNT/Break hängen am selben vorgezogenen Telemetrie-Gate; keine zusätzliche
+aktive TNT-/Mining-Privacyfixture behauptet. Kein Pixel-/Leak-/Anonymitätsaudit,
+physischer Eingabe-/Audio-/GPU-Nachweis oder Windows/macOS-/Konto-/Signierungs-/
+Gesamtproduktpass. [Nachweise/Grenzen](../provenance/privacy-expansion.json).
+
+---
+
+# Gemeinsames HUD Layout: jetzt sechs vorhandene Anzeigen
+
+**`-` → HUD Layout** oder **`/nova hud`** enthält nun zusätzlich **Progress Timers**
+und **Sound Detector**. Über **Anzeige: …** durch alle sechs Karten wechseln:
+World Info → Status HUD → TNT Timer → Break Progress → Progress Timers → Sound
+Detector. Bestehende Einzel-Editoren und Timer-/Soundfunktionen bleiben erhalten.
+
+- Alle sechs Karten verwenden dieselbe transaktionale Positionsbearbeitung mit
+  lokalem **8/16/32-Raster**, magnetischen Kartenankern/Hilfslinien, Pfeilen,
+  Zentrieren, exaktem Rückgängig und unveränderter Shift-Rand-/Mittelausrichtung.
+  Raster und Kartenmodus bleiben standardmäßig aus und ohne Profilpersistenz.
+- Progress verwendet ausschließlich bestehende `setting.progress-timers.hud-x/y`,
+  Sound ausschließlich `setting.sound-detector.x-percent/y-percent` – **kein neues
+  Feld, Format oder Modul**, weiterhin **19 kanonische Teileinträge**.
+- Progress-Muster hat dieselbe **216 × 124 GUI-Pixel**-Geometrie und denselben
+  geklippten Renderer wie der Live-HUD; seine Daten sind klar gekennzeichnete
+  feste Musterwerte (Stufe 1, Funde 7, 45/30/15 Minuten), keine laufenden Timer.
+  Der Editor liest oder startet keine echten Timer, Fortschritts-/Funddaten.
+- Sound-Muster ist wie der Live-HUD **320 GUI-Pixel breit**, an kleinen Viewports
+  begrenzt, mit ausdrücklich beispielhaftem lokalen Chest-Ereignis. Es registriert
+  keinen Listener und erzeugt keine Geräusche oder Verlaufseinträge. Die Livehöhe
+  hängt weiterhin von tatsächlichen Ereignissen/Zeilen ab. Auch andere variable
+  Karten bleiben repräsentativ, keine pixelgenaue Live-/Kollisionsvorschau.
+- Änderungen werden weiterhin erst beim Loslassen in Positionsprozente übernommen;
+  kein Datei-Autosave, Aktivieren/Deaktivieren, Timerstart/-pause/-reset oder Ändern
+  von Sound-Routen. Normale Spielticks/Expiry/GUI-Gates laufen unverändert weiter.
+  Bereits aktive HUDs verwenden ihre echten aktuellen Daten und neuen Positionen.
+
+**Ältere Progress-Einzelvorschau ebenfalls korrigiert:** `Fortschritt → Vorschau`
+verwendet jetzt dieselbe `HudPlacement`-Transaktion statt während des Ziehens
+live Settings zu verändern und beim Abbruch alte Werte zurückzuschreiben. Eigene
+Vorschaugeometrie bis zum Loslassen, unveränderte exakte Klick-/Shift-/Pfeilsemantik,
+Abbruch bei Resize/Entfernen/Back/Fokusverlust. Andere zwischenzeitliche Positions-
+änderungen gewinnen: weder Cancel noch späteres Release überschreibt sie. Die
+Vorschau prüft Fokus auch direkt in Maus-/Tastenhandlers. Dadurch kann ein während
+einer angefangenen Bewegung gespeichertes Profil keine pending Position erfassen.
+
+Die Konfiguration bleibt explizit lokal; nur vorhandene fertige Positionswerte
+können später bewusst über Profile gespeichert werden. Keine automatische
+Welt-/Basiserkennung, freie HUD-Skalierung, Schrift-/Farbkonfiguration,
+Kollisionsvermeidung oder weiteren fremden HUDs in diesem Block.
+
+**Nachgewiesen:** lokal **73 Client-Quell- und 39 CI-Auswahlprüfungen** grün.
+Ein erster Core-Lauf `50134811925` fing einen echten vorhandenen gemeinsamen
+Drag-Randfall ab: Bei nur einem Bewegungspixel konnte ein angeklemmter Randpunkt
+den alten gerundeten Prozentwert behalten. Fix `b438b12` unterscheidet rohe
+stationäre Achse von angeklemmter/gesnappter Bewegung; zusätzliche Tiny-Viewport-
+Regressionen, keine Abschwächung bestehender Tests. [Core-Lauf 50135332547](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50135332547):
+**23.266 View-Assertions, 33.211 Milestone-/Layoutassertionen und 246 Profilverträge**,
+beide damaligen UI-/Weltläufe ebenfalls erfolgreich. Unveränderte Countdownregeln:
+45 individuelle Timerverträge im ersten, insgesamt fehlgeschlagenen Lauf.
+
+[Finaler gemeinsamer Lauf 50136155216](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50136155216)
+für `ec04587`: **alle 8 ausgewählten Jobs erfolgreich** – beide Fabric-/JAR-Builds,
+je **32 native UI-Screens à 30 Frames und 525 Weltassertionen**, beide abhängigen
+**Launcher-Welt-/Offline-Neustartpfade**. Tatsächliche sechs Kartenauswahlen,
+Progress-/Sound-Dragvorschau und Release/Undo, echte Rendererpositionen, kein
+pending Profilschreiben, weiterlaufender Timer und echter Sound-Listener/-Verlauf;
+zusätzlich alte Einzelvorschau mit laufendem Timer und externer Positionsänderung.
+Core ist seit dem genannten bestandenen Lauf unverändert, nicht aus einem
+übersprungenen Job abgeleitet. Assertionzahlen enthalten generierte Policyfälle,
+nicht so viele Gameplayfälle. Der separate Launcher-Workflow prüfte nur die
+betroffene CI-Auswahl, keine unveränderte Frontend-/Drei-OS-Matrix.
+Kein physischer Eingabe-/Fokus-/GPU-/Pixelpass und keine Windows/macOS-/Konto-/
+Signierungs-/Gesamtproduktfreigabe. [Nachweise/Grenzen](../provenance/unified-hud.json).
+
+---
+
+# HUD Layout: Raster, Kartenausrichtung und Hilfslinien
+
+**`-` → HUD Layout** oder **`/nova hud`**. Der bestehende Editor für **World Info,
+Status HUD, TNT Timer und Break Progress** erhält zusätzliche, ausdrücklich lokale
+Ausrichthilfen. Weiterhin **19 Module**, keine neuen Profil-/Settingfelder.
+
+- **Raster: AUS / 8 / 16 / 32** zyklisch umschalten: Die linke obere Musterecke
+  wird beim Ziehen auf GUI-Pixelraster gelegt. AUS ist Standard. Grenzfälle bleiben
+  innerhalb der vorhandenen Bildschirmränder; ein nicht erreichbarer Rasterpunkt
+  wird nicht erzwungen. Pfeiltasten bleiben bewusst präzise: 1 GUI-Pixel, Shift 10.
+- **Karten: AUS / AN**, ebenfalls standardmäßig AUS: Bei Bewegung maximal sechs
+  GUI-Pixel magnetisch an Ränder/Mitten der drei anderen Musterkarten ausrichten.
+  Eigene linke/Mitte/rechte bzw. obere/Mitte/untere Anker werden mit deren Ankern
+  verglichen. Nächster erreichbarer Kandidat gewinnt; Gleichstand folgt stabiler
+  Karten-/Ankerreihenfolge. X und Y werden unabhängig gewählt. Überlappung bleibt
+  zulässig – keine Kollisionsvermeidung, Stapelautomatik oder automatische Abstände.
+- **Shift-Ziehen** behält ausschließlich die bisherige Bildschirm-Rand-/Mittehilfe
+  und übersteuert Raster **und** Karten. Ohne Shift haben passende Kartenanker
+  Vorrang vor Raster, sonst Raster oder freie Bewegung. Kleine Bewegungsbereiche
+  reduzieren die Magnetdistanz; angeklemmte Karten bleiben erreichbar.
+- Raster wird im Vorschauhintergrund angezeigt, passende Kartenanker als goldene
+  Hilfslinien während des Ziehens. Höchstens 256 Rasterlinien je Achse; auf extrem
+  großen logischen Bildschirmen nur eine ausgedünnte Rasterdarstellung. Das tatsächliche
+  Positionierungsraster bleibt unverändert. Marker sind keine Pixel-/Farbfreigabe.
+- **Bis Loslassen keine Settingänderung**; bloßes Anklicken quantisiert auch mit
+  aktiven Hilfen nichts. Rückgängig stellt die exakten vorherigen Prozentwerte
+  wieder her. Abbrechen, Resize, Fokusverlust, Kartenauswahl und Moduswechsel
+  verwerfen unvollständige Bewegungen ohne Rückschreibzugriff. Ändert sich eine
+  als Anker erfasste andere Mustergeometrie, wird die angefangene Kartengeste
+  ebenfalls verworfen, statt fremde Änderungen zu überschreiben.
+- Raster-/Kartenmodus gelten nur für diese Editorinstanz, werden nicht gespeichert
+  oder auf andere Screens/Profiles übertragen. Ausschließlich die bestehenden
+  Positionsprozente einer abgeschlossenen Bearbeitung können später ausdrücklich
+  im normalen Profil gespeichert werden. Kein Auto-Save oder Modul-Toggle.
+
+Die **Mustergrößen sind keine exakte Live-Inhaltsvorschau**: variable Effektzeilen,
+Koordinaten oder TNT-Daten können später eine andere Panelgröße ergeben. Der echte
+HUD-Renderer verwendet dieselben Prozentpositionen mit seiner eigenen aktuellen
+Größe. Progress-Timer und Sound-HUD bleiben in ihren bisherigen Editoren; deren
+Raster/Karten-Snapping, gemeinsame Skalierung, Schrift/Farben und Voll-HUD-Composer
+sind mit diesem Block **nicht** implementiert.
+
+**Nachgewiesen:** lokal **70 Quelltests und 39 CI-Auswahltests** grün.
+Gemeinsamer [Lauf 50128900756](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50128900756)
+für `a674624`: **alle 9 ausgewählten Jobs erfolgreich**, **23.218 View-Regelassertionen
+und 245 Profilverträge**, beide Fabric-/JAR-Builds, jeweils **32 native UI-Screens à
+30 Frames und 506 Weltassertionen**, beide abhängigen **Launcher-Welt-/Offline-
+Neustartpfade**. Die neuen Prüfungen umfassen native Raster-/Kartenmodusbuttons,
+Rastervorschau/-Release/-Undo, Klickpräzision, magnetische Hilfslinien,
+Ankeränderungs-/Moduswechsel-Abbruch, keine pending Profiländerung, echten
+Live-HUD-Verbrauch der übernommenen Prozente und exakte Rücknahme im Spiel.
+Generierte View-Assertions sind keine 23.218 Gameplayfälle. Der separate Launcher-
+Workflow `50128900953` prüfte nur die betroffene CI-Auswahl; übersprungene Frontend-/
+Plattformjobs sind kein neuer Produktnachweis. Kein physischer Eingabe-/Fokus-/
+GPU-/Pixelpass, keine Windows/macOS-/Konto-/Signierungs- oder Gesamtfreigabe.
+[Nachweise/Grenzen](../provenance/hud-alignment.json).
+
+---
+
+# Eigene ältere Nova-Profile ausdrücklich ergänzen
+
+**`-` → Profile → Transfer / Kopie → Nova ergänzen: AN**. Bestehende exakte
+Import-/Kopie-/Export-/Ladepfade bleiben unverändert streng. Der neue Modus ist
+**kein automatischer Versionsmigrator und kein Donor-Konverter**: Er kann nur
+fehlende bekannte Felder in ansonsten vollständig passenden eigenen Nova-Text-
+profilen ergänzen, mit Vorschau und Speicherung unter einem neuen Namen.
+
+- Quelle als gespeicherten Profilnamen wählen und **Kopie prüfen** oder nach
+  ausdrücklichem Clipboard-Import **Import prüfen**. Name des **neuen Zielprofils**
+  ist Pflicht. Kein Dateipicker, beliebiger Dateipfad, Netzwerk- oder Cloudimport.
+- Ergänzbar sind ausschließlich diese **zwölf vorhandenen Setting-Schlüssel**:
+  Sound Detector `hud`, `x-percent`, `y-percent`, `hud-rows`, `direction`,
+  `coordinates`; Amethyst Scanner `budding`, `clusters`, `buds`, `outlines`;
+  Auto Tool `creative`; Auto Respawn `only-focused`.
+  Beliebige Teilmengen davon sind zulässig; das ist keine Herkunfts-/Signatur-
+  oder historische Versionsbestätigung. Ohne fehlende Felder exakt prüfen.
+- Fehlende andere Settings, Favoriten/Modulidentitäten oder Timerdauern,
+  unbekannte/entfernte Schlüssel (auch Aktivierungen/Konten/Befehle), ungültige
+  Typen/Werte und fremde Formate bleiben **vollständig abgelehnt**. Keine stillen
+  Entfernungen, Umbenennungen, Zahlenkorrekturen oder Teilanwendung.
+- Fehlende Felder erhalten die **eingebauten Anfangswerte der installierten
+  Settings**, ausdrücklich nicht aktuelle Sitzungswerte. Alle vorhandenen Werte
+  bleiben erhalten und werden vor der Vorschau noch einmal vollständig validiert.
+  Das Lesen von Standardwerten setzt keine lebende Einstellung zurück.
+- Eine eigene **UNKNOWN NOVA / PROFIL ERGÄNZEN**-Vorschau zeigt jeden ergänzten
+  Schlüssel und seinen typisierten Standardwert, mit Seiten und festgehaltenem
+  Zielnamen. Noch kein Schreibzugriff. Clipboard-/Quelldateiänderungen nach dem
+  Prüfen ersetzen nicht die bereits erfassten Bytes.
+- **Neu speichern** ist eine separate, einmalige Bestätigung: ausschließlich
+  **neue** Zieldatei, niemals Überschreiben. Kein Anwenden der Profilwerte,
+  Aktivieren/Deaktivieren von Modulen oder Anhalten/Zurücksetzen von Timern;
+  normale Spielticks und GUI-Gates laufen weiter. Das neue Profil
+  kann später separat über den normalen, strikt bewachten Ladepfad geladen werden.
+- Zurück/Esc, Screenwechsel/Entfernen, Resize oder erkannter Fokusverlust
+  verwirft die Schreibfreigabe; Wiederöffnen belebt sie nicht wieder. Auch beim
+  Klick wird Fokus erneut geprüft. Existiert das Ziel inzwischen oder schlägt IO
+  fehl, keine automatische Wiederholung; zurück, prüfen und bewusst bestätigen.
+- Normale Prüfung ist weiterhin der Standard (**Nova ergänzen: AUS**). Auch
+  Export bleibt exakt; für eine alte gespeicherte Quelle den neuen Kopie-Prüfpfad
+  benutzen. Keine automatische Dateisuche/-änderung beim Start oder Ende.
+
+Format v1 und bestehende Grenzen bleiben: **64 KiB, 1.024 Werte, 32 lokale
+Profile**, sichere ordnerrelative NOFOLLOW-/Create-only-Zugriffe und bestehende
+Plattform-Fail-closed-Politik. Kein neues Setting-/Profilfeld, kein neues Modul;
+weiterhin **19 kanonische Teileinträge**. Alte anders strukturierte Nova-Stände,
+Donorprofile, Metadaten, Direktdateiimport und Keybindprofile bleiben offen.
+
+**Nachgewiesen:** lokal **68 Client-Quell- und 38 CI-Auswahlprüfungen** grün.
+Core in `50120715141`: **44 Framework-Verträge und 245 Profil-/Dateisystemverträge**.
+Der erste Lauf `50120470314` fand eine falsch zugeordnete Exception in der neuen
+Immutabilitäts-Testassertion (Liste korrekt unveränderlich); danach fehlte im
+Welt-Testhelfer die checked-IO-Deklaration. Beide Testkorrekturen sind dokumentiert,
+kein Erfolg aus fehlgeschlagenen oder übersprungenen Weltjobs abgeleitet.
+
+[Korrigierter gemeinsamer Lauf 50121992657](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50121992657)
+für `584d88b`: **alle 8 ausgewählten Jobs erfolgreich**, beide Fabric-/JAR-Builds,
+jeweils **32 native UI-Screens à 30 Frames und 499 Weltassertionen**, beide
+abhängigen **Launcher-Welt-/Offline-Neustartpfade**. Neue Nachweise: zwölf konkrete
+Ergänzungen, Vorschauseiten, Standard- statt Sitzungswerte, erfasste statt später
+geänderte Clipboarddaten, Create-only-/Quellschutz, Resize-/Screen-/Wiederöffnungs-
+abbruch und unveränderte Settings/alle 19 Modulzustände bei weiterlaufendem HUD
+und Timer. Unveränderte Core-Verträge stammen aus dem genannten vorigen Lauf.
+Kein physischer Clipboard-/Fokus-/Eingabe-/GPU-/Fremdservernachweis;
+Windows/macOS/Konto/Signierung und Gesamtproduktfreigabe bleiben offen.
+[Nachweise und Grenzen](../provenance/profile-upgrade.json).
+
+---
+
+# Auto Tool + Auto Respawn: sichere Zustände und echte Spielprüfungen
+
+Bestehende konsolidierte Meteor-/LiquidBounce-Module erweitert, **weiterhin 19
+kanonische Einträge**, keine neue Framework-/Paketebene. Über **`-` → Auto Tool**
+beziehungsweise **Auto Respawn** bewusst einschalten; Einstellungen separat öffnen.
+
+## Auto Tool
+
+- Nur bei tatsächlichem **Blocktreffer** (`BLOCK`, nicht bloß BlockHitResult/MISS),
+  lebendem Nicht-Spectator-Spieler, aktivem Fenster, ungepaustem Spiel, ohne Screen,
+  aktive Itembenutzung oder Fahrzeug und bei gehaltener Angriffstaste neu wählen.
+  **Kreativmodus standardmäßig aus**, über **Auch im Kreativmodus** explizit wählbar.
+- Ziel muss bereits geladen, innerhalb Bauhöhe/normaler Blockinteraktionsreichweite
+  und mit positiver endlicher Abbauhärte sein. Kein Chunk-Nachladen, kein Wechsel
+  für Luft, unzerstörbare oder sofort abbaubare Blöcke.
+- Höchstens neun Hotbarslots nach **Basis-Abbautempo** vergleichen. Erforderliche
+  Werkzeugstufe und Mindesthaltbarkeit bleiben bindend; unplausible, aufgebrauchte
+  oder zu stark abgenutzte Werkzeuge ausgeschlossen. Gleichstand behält die
+  aktuelle Auswahl; sonst erste passende höhere Bewertung. Keine Vorhersage von
+  Effizienzverzauberungen, Effekten, Wasser-/Luft-Abbautempo oder tatsächlicher Restzeit.
+- Eine Auswahl-Lease merkt den ursprünglichen Slot. Loslassen, ungültiger Kontext,
+  GUI oder Disable kann ausschließlich die noch eigene Auswahl zurücknehmen;
+  **Nach Abbau zurückwechseln** bleibt optional. Manuelles Umwählen hat Vorrang
+  und sperrt erneute Auswahl **bis zum Loslassen der Angriffstaste**, auch über
+  vorübergehende Fehlziele hinweg. Kein Zurückwechseln über einen manuell gewählten
+  anderen Slot. Identische Slotwechsel zwischen zwei Ticks sind nicht erkennbar.
+- Nur ausgewählten Hotbarslot setzen; Vanilla synchronisiert ihn normal. Kein
+  Inventartransport, eigenes Mining, Angriff-/Abbaupaket oder Anti-Break-Input-
+  Abfangen. Bereits in der Hand gehaltene schwache Werkzeuge werden nicht vor
+  Vanilla-Schaden geschützt; kein allgemeines Unzerstörbarkeitsversprechen.
+
+## Auto Respawn
+
+- **0–200 konfigurierte Verzögerungsticks**, wie bisher gerundet, Standard 20.
+  Erst nach zusammenhängend erfülltem Tod-/DeathScreen-/Weltkontext anfordern.
+  **Nur bei aktivem Spielfenster** standardmäßig an; Fokusverlust oder anderer
+  Screen setzt den noch nicht gesendeten Countdown zurück.
+- Ein automatischer Vanilla-Respawnversuch pro beobachtetem Tod desselben
+  lokalen Playerobjekts, nicht mehr pro neu erzeugtem DeathScreen. Screen-/Fokus-
+  wechsel nach dem Senden geben keinen weiteren Versuch frei. Bestätigtes Leben,
+  neues Playerobjekt oder bewusstes Disable setzt den Gate zurück. Kein Timeout-
+  Retry, wenn der Server nicht antwortet; bewusstes Aus-/Einschalten ist ein neuer Versuch.
+- Manueller Respawn vor Ablauf verwirft die ungesendete Anforderung. Kein Respawn
+  in Hardcore oder Spectator; keine Tod-Wegpunkte, Chat-/Serverbefehle oder Eingabe-
+  simulation. Nur der normale `LocalPlayer.respawn()`-Pfad, kein eigener Backenddienst.
+
+Zwei neue normale Profilfelder: `setting.auto-tool.creative` und
+`setting.auto-respawn.only-focused`. Nur über bestehende explizite Profile speichern;
+keine Aktivierung, Lease-/Todesidentität oder Countdownstände im Profil. Ältere
+abweichende Setting-Layouts werden weiterhin strikt abgewiesen, nicht still migriert.
+Weltwechsel/Disconnect deaktiviert die Module und verwirft ihre Laufzustände.
+
+**Nachgewiesen:** lokal **65 Client-Quell- und 38 CI-Auswahlprüfungen** grün.
+Core im [ersten Lauf 50090532820](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50090532820):
+**3.394 Combined-Policyassertionen und 170 Profilverträge**, nicht so viele
+Gameplayfälle. Der erste Weltlauf scheiterte an einer zu kurzen synthetischen
+Loslassen-/Neu-Drücken-Sequenz: zwei Eingaben innerhalb desselben Spielticks
+waren für die tickbasierte Lease keine beobachtete Freigabe. Fixturekorrektur
+`32260f1` wartet zwei echte Clientticks; keine Lockerung der Produktionssperre.
+
+[Korrigierter gemeinsamer Lauf 50091968040](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50091968040):
+**alle 8 ausgewählten Jobs erfolgreich**. Beide Fabric-/JAR-Builds, jeweils
+**31 native UI-Screens à 30 Frames und 472 Weltassertionen**, beide abhängigen
+**Launcher-Welt-/Offline-Neustartpfade** grün. Neue Gameplayprüfungen: gehaltener
+Angriff, tatsächliche Werkzeugwahl und Vanilla-Serversynchronisierung,
+Rückwechsel/kein Rückwechsel, manuelle Priorität auch über Fehlziele, GUI-/Disable-
+Bereinigung, zwei echte Tode, manuell vorzeitig abgebrochener und anschließend
+verzögerter einzelner automatischer Respawn mit unabhängiger Server-Lebensprüfung.
+Unveränderte Core-Tests stammen aus dem ersten Lauf, kein Beweis aus übersprungenen
+Jobs. Kein tatsächlicher Hardcore-Welt-/physischer OS-Fokus-/Eingabe-/Fremdserver-
+nachweis; Windows/macOS/Konto/Signierung und Gesamtproduktfreigabe bleiben offen.
+[Nachweise/Grenzen](../provenance/utility-safety.json).
+
+---
+
+# Amethyst Scanner: Wachstumsstufen, stabile Ergebnisliste und Weltkonturen
+
+Vorhandenes Modul erweitert, weiterhin **19 kanonische Einträge**, kein neuer
+Donor-Renderer. **`-` → Amethyst Scanner → Einstellungen → Beobachtungen →
+Amethyst-Funde** oder **`/nova observe` → Amethyst-Funde**.
+
+- Drei ausdrückliche Scan-Auswahlen: **Knospender Amethyst**, **volle Cluster**
+  (beide wie bisher standardmäßig an) und **kleine/mittlere/große Knospen**
+  (standardmäßig aus). Veränderte Auswahl startet eine frische Stichprobe.
+  Sind alle drei aus, werden **keine weiteren Blockpositionen gelesen**;
+  Ergebnis und Konturen werden entfernt, ohne andere Module anzufassen.
+- **Würfelradius 1–16**, Standard weiterhin 4. Maximal **128 Positionen pro
+  Clienttick**, einschließlich unbekannter/nicht geladener Positionen, maximal
+  **32 nächste Funde** mit stabiler Distanz-/Koordinatensortierung. Bei Radius 16
+  sind es 35.937 Positionen, mindestens **281 aktive Scanticks** (nominal ca. 14 s
+  bei 20 TPS), danach konfigurierbare Pause. Pause im pausierten Einzelspieler.
+  Bewegung in einen anderen Block oder Radius-/Auswahlwechsel verwirft unfertige
+  Arbeit; große Radien können bei ständiger Bewegung deshalb nie fertig werden.
+- Keine Chunk-Anfrage/Generierung: außerhalb Bauhöhe oder nicht empfangener
+  Chunk bleibt **unbekannt**, niemals stillschweigend „Luft/kein Fund“.
+  Abgeschlossene Ergebnisse sind **zeitversetzte Stichproben**, keine atomaren
+  Weltzustände. Später veränderte/entladene Blöcke können bis zur nächsten
+  Stichprobe noch in Liste/Konturen stehen. Kein permanenter Block-Tracker.
+- Ergebnisliste mit **Suche nach Fundart/Koordinaten** (64 Zeichen), Seiten und
+  **Art: alle / knospend / Cluster / Knospen**. Der Listenfilter ändert nicht die
+  Scan-Auswahl oder die Weltkonturen. Nur Klick auf **Kopieren** übernimmt die
+  erfassten Koordinaten lokal; ein zwischenzeitlich ersetztes/gelöschtes Ergebnis
+  wird abgewiesen statt einen anderen Listenindex zu kopieren. Auch Entfernen
+  aus der Spielerbeobachtungsliste ist nun an den erfassten Eintrag gebunden.
+- **Farbige Weltkonturen** separat schaltbar, bei aktiviertem Modul standardmäßig
+  an: knospend lila, Cluster türkis, kleine Knospen amber, mittlere rosa, große
+  violett. Je Fund **zwölf Kanten eines ganzen Blockwürfels**, bewusst keine
+  tatsächliche Voxel-/Knospenform. Höchstens **384 Linien / 768 Vertices**.
+  Vanilla-Linienpipeline mit Tiefentest: **kein Durch-Wände-/X-Ray-Modus**.
+  F1 blendet die Konturen aus; Ausschalten der Konturen lässt die Liste bestehen.
+- Render-Extraktion überträgt nur unveränderliche Linienprimitive in Fabric-
+  Renderzustände. Der Zeichencallback liest **keine Welt/Spieler/Registry**.
+  Kameraabzug in Double vor Floatkonvertierung; keine globalen GL-/Shader- oder
+  Vanilla-Blockoutline-Ersatzhooks. Generationen verwerfen bereits extrahierte
+  Daten nach Neustart/Abbruch/Disable/Weltwechsel/Clientende.
+
+Welt-/Dimensionswechsel und Disconnect deaktivieren wie bisher die passiven
+Beobachtungsmodule und leeren Ergebnisse, Koordinaten und Geometrie. Keine
+Netzwerk-/Backend-, Chat-, Bewegungs- oder automatische Wegpunktaktion. Vier
+zusätzliche gewöhnliche Einstellungen (`budding`, `clusters`, `buds`, `outlines`)
+können nur über explizite bestehende Nova-Profile gespeichert werden; Ergebnisse,
+Filter und Koordinaten nie. Abweichende alte Profil-Schlüsselsätze werden wie
+bisher strikt abgelehnt, nicht stillschweigend migriert.
+
+**Nachgewiesen:** lokal **62 Client-Quell- und 38 CI-Auswahlprüfungen** grün.
+Core im ersten Lauf: **367.489 Environment-/Raster-/Geometrieassertionen und 165
+Profilverträge**, überwiegend erzeugte Kombinationen, nicht so viele Gameplayfälle.
+Der erste Lauf `50000671028` scheiterte am veralteten `Options.hideGui`-Zugriff;
+Korrektur `19767d1` nutzt das für beide Ziele geprüfte **`gui.hud.isHidden()`**.
+
+[Korrigierter gemeinsamer Lauf 50001139426](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50001139426):
+**alle 8 ausgewählten Jobs erfolgreich**, beide Fabric-/JAR-Builds, jeweils
+**30 native UI-Screens à 30 Frames und 458 echte Weltassertionen**, beide
+abhängigen **Launcher-Welt-/Offline-Neustartpfade**. Neue Fälle: fünf tatsächliche
+Blockarten, Auswahlwechsel/Null-Lesebudget bei leerer Auswahl, Suche/Artfilter,
+stabile und veraltete Clipboardziele, tatsächlicher Linien-/Vertex-Callback,
+separates Abschalten der Konturen/F1, Disable-/Dimensions-/Disconnect-Bereinigung.
+Unveränderte Core-Verträge stammen aus dem ersten Lauf; keine Beweise aus
+übersprungenen Jobs ableiten. Keine Pixel-/physische GPU-/Eingabe-/Fremdserver-
+abnahme; Windows/macOS/Konto/Signierung und Gesamtproduktfreigabe bleiben offen.
+[Nachweise/Grenzen](../provenance/amethyst-expansion.json). Chunk-/Palette-/Licht-
+verfahren, Tracer, allgemeines Block ESP und Geoden-/Basiserkennung bleiben offen.
+
+---
+
+# Sound Detector: lokale Regeln, getrennte Routen und HUD-Ausbau
+
+Bestehendes Modul erweitert, **weiterhin 19 kanonische Einträge**, kein neues
+Donor-Framework. **`-` → Sound Detector → Einstellungen → Sound-Verlauf →
+Sound-Regeln**. Die Regeln ändern ausschließlich Novas Beobachtungen; sie schalten
+kein Modul ein und beeinflussen nicht Lautstärke, Abspielen oder Serverpakete.
+
+- Maximal **16 Regeln**: exakte Sound-ID oder ein Präfix mit genau einem
+  abschließenden `*`, z. B. `minecraft:block.chest.*`. Kein Regex, kein `*` mitten
+  im Muster und kein globales `*`. Muster maximal 160 Zeichen; Duplikate abgelehnt.
+- **Erste passende Regel gewinnt**, in sichtbarer Reihenfolge. Neue Regeln kommen
+  ans Ende; zum Ändern alte Regel entfernen und bewusst neu hinzufügen. Routen:
+  **HUD + Verlauf**, **Nur Verlauf**, **Nur HUD**, **Ignorieren**. Nicht passend:
+  weiterhin beide Routen. Regeln umgehen niemals vorhandene Reichweiten-,
+  Kategorie-, Welt-/Thread-, räumliche oder Audible-Range-Prüfungen.
+- Optionaler Mindestabstand pro Regel: **0 / 250 / 1.000 / 5.000 / 30.000 ms**.
+  Alle Sound-IDs und Positionen derselben Regel teilen ihn. Unterdrückte Ereignisse
+  fallen nicht zur nächsten Regel durch und verlängern die Sperre nicht.
+  Gruppierung nach Sound-ID/Blockposition innerhalb 250 ms bleibt separat bestehen.
+- Zwei unabhängig begrenzte RAM-Listen, **je maximal 32 Ereignisse**, gleicher
+  bestehender Ablauf 1–30 s. Nur-Verlauf-Ereignisse erscheinen nicht im HUD und
+  umgekehrt. Regeländerungen wirken auf **zukünftige** Wiedergabe; alte Einträge
+  laufen aus oder können über **Verlauf leeren** in beiden Routen gelöscht werden.
+- Verlaufsuche nach ID oder Blockkoordinaten, maximal 64 Suchzeichen. **Kopieren**
+  kopiert nur auf Klick die erfasste Sound-ID und abgerundete Wiedergabeposition;
+  veraltete/gelöschte Zeilen kopieren nicht plötzlich einen anderen Listeneintrag.
+  Kein automatischer Chat, Wegpunkt oder Datentransfer.
+- HUD in den normalen Moduleinstellungen separat ausblendbar, X/Y in Prozent,
+  1–6 Ereignisse, Blickrichtung links/rechts/vorne und optional sichtbare
+  Koordinaten. Gemeinsame geclippte `HudCards`-/`HudRules.panel`-Darstellung;
+  auch kleine Viewports bleiben begrenzt. F1 weiterhin von Vanilla delegiert.
+  Der vorhandene Vier-Karten-Drag-Editor wird hier **nicht** um eine fünfte Karte
+  erweitert; Sound-Positionierung erfolgt über seine eigenen X/Y-Felder.
+
+**Lebensdauer:** manuelles Ausschalten leert beide Verläufe und entfernt den
+Listener; Regeln bleiben innerhalb derselben Welt erhalten. Wiedereinschalten
+setzt Regelabstände zurück. **Jeder ClientLevel-/Weltwechsel (auch Nether),
+Disconnect und Neustart** leert Regeln und Verläufe. Anders als die Wegpunkte
+sind Soundregeln bewusst weltbezogen, nicht verbindungsübergreifend.
+Kein Dateispeicher, Backend oder automatisches Aktivieren.
+
+**Profile:** sechs zusätzliche normale Sound-Einstellungen (`hud`, `x-percent`,
+`y-percent`, `hud-rows`, `direction`, `coordinates`) können nur über bestehende
+explizite Nova-Profile gespeichert werden. Sound-IDs, Regeln, Koordinaten,
+Sperrzeiten, Suchtext und Verläufe werden nie ins Profil aufgenommen.
+Ältere Profile mit anderem Setting-Schlüsselsatz bleiben strikt abgelehnt;
+keine stille Teilmigration/Überschreibung. Kein Vollport des Donut-Detektors:
+kein Verursacher-/Spieler-/Basisnachweis, keine Soundunterdrückung,
+logischen stummen Ereignisse, Zonen/Vertrauenslisten/Chimes oder dauerhaften Logs.
+
+**Nachgewiesen:** lokal **59 Client-Quell- und 37 CI-Auswahlprüfungen** grün.
+Gemeinsamer [Lauf 49997045877](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49997045877)
+für `3fdb1cc`: **alle 9 ausgewählten Jobs erfolgreich**. Core: **217.132 Sound-
+Policy-/Rechenassertionen und 165 Profilverträge** (nicht so viele Gameplayfälle).
+Beide Fabric-/JAR-Builds, jeweils **30 native UI-Screens à 30 Frames und 438 echte
+Weltassertionen** grün. Die neuen Weltprüfungen verwenden echte Vanilla-Wiedergabe
+und einen unabhängigen Listener: Regel-UI, Nur-Verlauf/Nur-HUD/Ignorieren,
+Cooldown, Suche, ausdrücklich kopierte/stale abgewiesene Clipboardziele,
+Profilisolation, separate HUD-Abschaltung und Listener-/Weltwechselbereinigung.
+Beide abhängigen **Launcher-Welt- und Offline-Neustartpfade** ebenfalls erfolgreich;
+kein Ergebnis aus übersprungenen Jobs abgeleitet. Kein physischer Audiogeräte-/
+Eingabe-/Clipboard-/GPU-/Fremdservernachweis. Windows/macOS/Konto/Signierung und
+Gesamtproduktfreigabe bleiben offen.
+[Nachweise und Grenzen](../provenance/sound-routing.json).
+
+---
+
+# Eigene Sitzungs-Wegpunkte und World-Info-Navigation
+
+Über **`-` → Wegpunkte** oder **`/nova waypoints`**. Größerer eigener
+Nicht-Modulblock, kein weiteres Donor-Framework: weiterhin **19 kanonische
+Teileinträge**, keine neuen Profil-/Setting-Schlüssel.
+
+- Namen eingeben und **Hier markieren**: den eigenen aktuell empfangenen
+  **Blockstandort mit Dimension** ausdrücklich festhalten und als Ziel wählen.
+  Maximal **64 Punkte pro Spielverbindung**, Namen mit 1–32 Buchstaben/Zahlen,
+  Leerzeichen, `_ . -`; Namen innerhalb derselben Dimension eindeutig.
+- Über die Liste Ziele auswählen, **Umbenennen** oder **Ziel aus**. Ziel aus
+  beendet nur die Navigationsanzeige, löscht aber keinen Punkt. Stabile IDs statt
+  wechselnder Listenindizes; entfernte IDs werden auch nach Sitzungsreset nicht
+  wiederverwendet.
+- Suche nach Name, Dimensions-ID oder Koordinaten (max. 64 Filterzeichen),
+  Seiten und **Dimension: alle / hier**. Filter beeinflussen nur die Liste;
+  ein verborgenes gewähltes Ziel bleibt gewählt, bis es ausdrücklich abgewählt wird.
+- **Ziel kopieren** kopiert Dimension, Blockkoordinaten und Namen ausschließlich
+  auf ausdrücklichen Klick lokal in die Zwischenablage. Kein Chat-, Teleport-
+  oder anderer Serverbefehl. Clipboardtext kann von anderen lokalen Apps gelesen werden.
+- **Ziel löschen … → Bestätigen**: separate, an Ziel-ID und Listenrevision gebundene
+  Bestätigung. Eingabe-/Filter-/Auswahländerung, Resize, Screenwechsel/Entfernen,
+  Zurück/Esc oder erkannter Fokus-/Verbindungsverlust verwirft sie. Zwischenzeitliche
+  Änderungen führen nie zum Löschen eines anderen Listenplatzes.
+
+**Navigation im vorhandenen World Info:** das Modul separat bewusst einschalten.
+Markieren/Auswählen schaltet weder World Info noch andere Module ein. Für Ziele
+in derselben Dimension zwei zusätzliche geclippte Zeilen: Name, horizontale
+XZ-Luftlinie, direkte 3D-Luftlinie, Höhenunterschied und notwendige Drehung
+links/rechts/geradeaus. Horizontales Ziel ist die Blockmitte, Y der Fuß-/Blockwert.
+„XZ erreicht“ bedeutet nicht dieselbe Höhe oder sichere Erreichbarkeit.
+Kein Wegfinder, keine Hindernis-/Gefahrenprüfung, keine Bewegung oder Kameradrehung.
+**Andere Dimension** wird ausdrücklich benannt; keine erfundene Entfernung und
+keine automatische 8:1-Nether-Umrechnung des Ziels.
+
+**Sitzungsgrenze:** Fabric-PLAY-Verbindung, nicht einzelne ClientLevel-Objekte.
+Punkte bleiben beim Nether-/Overworld-Wechsel derselben Verbindung erhalten.
+Ein tatsächlicher Disconnect, neuer JOIN oder Clientende leert Liste und Ziel.
+Kein Serveradress-/Kontospeicher, kein Backend, keine Dateien, kein automatisches
+Speichern/Laden/Exportieren. In einer Verbindung unsichtbar umgeschaltete Proxy-
+Unterserver sind technisch **keine erkennbare neue Sitzung**; vor solchen Wechseln
+Ziel abwählen oder Verbindung trennen. Kein Schutzversprechen gegen alle Proxy-
+Weltenwechsel. Persistente serverbezogene Wegpunkte, Todes-/Fund-Automatik,
+Weltmarker/Tracer und Karten bleiben offen.
+
+**Profilkompatibilität:** bestehendes Layout unverändert. Namen, Dimensionen,
+Koordinaten, Zielwahl und Listenfilter werden nicht in Nova-Profilen gespeichert.
+
+**Nachgewiesen:** lokal 56 Client-Quell- und 36 CI-Auswahlprüfungen bestanden.
+Core im ersten Lauf: **15.372 View-Policy-/Rechenassertionen und 163 Profilverträge**;
+keine entsprechende Zahl Gameplayfälle. Der erste Lauf `49992493768` deckte einen
+Disconnect-Aufräumfehler auf und ist insgesamt **fehlgeschlagen**. Korrektur `991144e`
+beobachtet zusätzlich den tatsächlich getrennten Transport am Tickende, ohne bei
+ClientLevel-/Spielerwechseln während Dimensionsreisen zu löschen.
+
+[Gemeinsamer korrigierter Lauf 49993574795](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49993574795)
+für `b0ab154`: **alle 8 ausgewählten Jobs erfolgreich**, beide Fabric-/JAR-Builds,
+je **29 native Screens à 30 Frames und 418 echte Weltassertionen**, einschließlich
+Markieren/Umbenennen/Filter/Clipboard/Bestätigung, World-Info-Route, unveränderte
+Profilbytes, zwei echte Dimensionswechsel und vollständiger Disconnect-Löschung.
+Beide abhängigen **Launcher-Welt-/Offline-Neustartjobs** ebenfalls grün.
+Unveränderte Core-Verträge stammen aus dem genannten ersten Lauf, kein Grün aus
+übersprungenen Jobs ableiten. Kein Fremdserver-/physischer Eingabe-/GPU-Nachweis;
+Windows/macOS/Konto/Signierung und Gesamtproduktfreigabe bleiben offen.
+[Nachweise und Grenzen](../provenance/waypoints.json).
+
+---
+
+# Gemeinsamer HUD-Layouteditor für vier vorhandene Anzeigen
+
+Über **`-` → HUD Layout** oder **`/nova hud`**: **World Info**, **Status HUD**,
+**TNT Timer** und **Break Progress** gemeinsam positionieren. Kein neues Modul;
+weiterhin **19 kanonische Teileinträge**, kein fremdes HUD-Framework.
+
+- Karte anklicken oder mit **Anzeige: …** durch alle vier Karten wechseln. Die
+  gewählte Karte wird zuletzt gezeichnet und farbig umrandet; die Schaltflächen
+  haben bei Überschneidungen Vorrang. Verdeckt liegende Karten bleiben über den
+  Auswahlknopf erreichbar. **MUSTER** kennzeichnet die repräsentativen Beispieldaten.
+- Mit links ziehen, Griffpunkt bleibt erhalten. Loslassen übernimmt ausschließlich
+  die X/Y-Position für diese Sitzung. **Während des Zuges keine Settings-/Profil-
+  Änderungen.** Klicken ohne Bewegung erhält selbst nicht-runde Prozentwerte exakt.
+- **Pfeile:** ein logischer GUI-Pixel, **Shift+Pfeile:** zehn. Kein Tastatur-Mauseingriff
+  während eines laufenden Zuges. **Shift+Ziehen** rastet an Bildschirmrand/-mitte
+  ein (höchstens sechs GUI-Pixel, bei kurzem Bewegungsraum weniger).
+- **Zentrieren** verschiebt nur die ausgewählte Karte. **Rückgängig** nimmt die
+  letzte abgeschlossene Änderung dieser Editorinstanz zurück (maximal 64 Einträge,
+  auch über Kartenauswahlwechsel). Zwischenzeitlich extern veränderte Werte werden
+  dabei nicht überschrieben. Kein automatisches Zurücksetzen anderer HUDs.
+- **Zurück/Esc**, Screenwechsel/Entfernen, Resize, erkannter Fokusverlust oder
+  Kartenauswahlwechsel verwerfen nur den unfertigen Zug. Abgeschlossene Änderungen
+  bleiben in der Sitzung. Verlust des Fokus wird auch vor Drag-/Release-Ereignissen
+  geprüft; keine Behauptung einer physischen OS-Fokusabnahme.
+
+Vorschau und die vier echten Anzeigen teilen **denselben Kartenzeichner**, dieselben
+Rand-/Clip-/Zeilenhöhenregeln. Live-Inhalte können die Kartengröße verändern: Der
+Editor zeigt repräsentative Muster, keine exakte Vorschau jeder wechselnden TNT-/
+Effekt-/Lichtzeilenzahl. Nur Positionen, keine Skalierung, kein Kollisionsschutz oder
+Einrasten an anderen HUDs. Fortschritts-Timer behalten ihren bestehenden eigenen
+Editor; Sound- und andere HUDs sind noch nicht Teil dieser Mehrkartenansicht.
+
+Kein automatisches Einschalten, Timerstart, Weltlesen, Speichern oder Laden durch
+den Editor. Bereits aktive Anzeigen bleiben aktiv. Bestehende **hud-x/hud-y**-
+Settingfelder werden verwendet: **kein neues Profilschema, keine neuen Schlüssel**
+gegenüber dem unmittelbar vorherigen Kamera-/HUD-Stand. Zum dauerhaften Übernehmen
+unter **Profile** ausdrücklich speichern. Keine neue Migration älterer Layouts.
+
+**Gemeinsam bestanden:** [CI 49988765946](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49988765946),
+UI-/Produktstand `a043d60`: **alle 6 ausgewählten Jobs erfolgreich**, beide Builds/
+JAR-Grenzen, 19 Suchen/28 native Screens, je **391 Assertions der gemeinsamen
+Standalone-Weltsuite**. Eigene HUD-Layout-Screen-/World-PASS-Marker und Foundation-/
+World-Abschlussmarker für beide Ziele separat gelesen. Darunter echte native
+Maus-/Button-/Pfeilhandler, keine Settings-/Profiländerung während eines Zuges,
+Undo/Resize/Zurück/Auswahlwechsel, sowie tatsächliches Zentrieren/Undo am aktiven
+World-Info-Zeichner ohne andere HUDs einzuschalten.
+
+Die seit dem ersten Implementierungsstand unveränderten Platzierungs-/Profilregeln
+bestehen bereits in `49988574710` **12.449 View-/Layout- und 160 Profilprüfungen**.
+Beide Linux-Launcher→Welt-Jobs für denselben gemeinsamen Zeichner/Welt-Teststand
+`a88d2ba` einschließlich Install-/Start-/Testupdate- und netzwerkisoliertem Offline-
+Neustartschritt erfolgreich geprüft; die nachfolgenden Sidebar-/Fokus-UI-Korrekturen
+wurden durch die neueren nativen/Standalone-Checks geprüft, nicht als erneuter
+Launcher-Komplettlauf ausgegeben. Keine Distributionstests gewählt, da keine neue
+Metadaten-/JAR-Grenzdefinition oder Installeränderung. Keine unbetroffene Drei-OS-/
+Frontend-/CDN-Matrix wiederholt.
+
+Ein erster 26.2-No-World-Start erreichte vor dem letzten Screen das alte 60s-
+Ticklimit (kein Gesamt-PASS für diesen Lauf). Für 28 Screens bleibt jeder Screen
+bei **30 echten Renderframes**, das begrenzte Tickbudget wächst auf 120s zusätzlich
+zur unveränderten CI-Wallclockgrenze. [Nur betroffene Startpfade 49989597281](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49989597281)
+für `c2de216`: **alle 6 ausgewählten Jobs erfolgreich**, 28 Screens und neuer
+HUD-Layout-/Foundation-PASS jeweils für 26.2/26.3 separat gelesen. Die integrierten
+Weltschritte wurden nachweislich übersprungen; bereits grüne Welt-/Core-/
+Launcherpfade nicht wiederholt und nicht als neue Tests ausgegeben.
+
+Lokal **53 Client-Quell- und 35 CI-Auswahlprüfungen** bestanden. Nur virtuelle
+Linux-Anzeige/Software-Rendering und synthetische Eingaben/Einzelspielerwelten;
+keine physische Maus-/Fokus-/GPU-/Windows-/macOS-/Konto-/Multiplayer-/Release- oder
+Gesamtfreigabe. [Details](../provenance/hud-layout.json).
+
+---
+
+# Raven-Referenz abgeschlossen; eigener Kamera-/HUD-Block
+
+Auf Nutzerwunsch ist **`raven-bS-master.zip` aus dem aktuellen Projektbaum entfernt**.
+Keine automatische Wiederherstellung, kein weiterer vollständiger Raven-Port als
+Projektziel. Die nützlichen, bereits eigenständig umgesetzten Konzepte bleiben:
+ein gemeinsamer ESP-Hook mit Kategorien und kleine begrenzte Status-/Zündtick-/
+Abbaustufenanzeigen. Keine Raven-Quelltexte, Assets oder Dienste eingebettet.
+Die historischen Hash-/Herkunftsnachweise bleiben erhalten; die Git-Historie ist
+nicht umgeschrieben. [Abschluss der Referenz](../provenance/raven-retirement.json).
+Ältere Abschnitte darunter beschreiben historische Stände und ihre damalige Planung.
+
+## Fortsetzung auf eigener Nova-Basis: 19 kanonische Teileinträge
+
+- **Camera Comfort** unter `-` → Suche → Details: Schadens-/Todestaumeln und
+  Geh-/Handwackeln getrennt ausblenden. Ein Modul statt mehrerer gleichartiger
+  NoHurtCam-/NoBob-Schaltermodule. Nur die beiden Rendertransformationen werden
+  bei ausdrücklicher Aktivierung übersprungen, einschließlich der First-Person-
+  Hände. Keine Kamera-/Spielerposition, gespeicherten Optionen, Gesundheit oder
+  Pakete ändern; insbesondere **kein Schadensschutz**. Kein Nausea-/Portal-/FOV-
+  Effektfilter oder physischer Motion-Sickness-Wirksamkeitsnachweis.
+- **World Info** erweitert statt neuer HUD-Duplikate: acht Himmelsrichtungen mit
+  normalisiertem Blickwinkel; optional lokale horizontale Bewegung in Blöcken
+  pro Tick und nominalen Blöcken/Sekunde sowie Biom-ID aus dem bereits geladenen
+  Spielerchunk. Kein TPS-/Ping-/Servergeschwindigkeitsversprechen, keine Chunk-
+  Anforderung. Eigene X/Y-Prozentposition, begrenzte Kartenbreite und Scissor-
+  Clipping auch für kleine Viewports/lange Dimensions-/Biomnamen.
+- **Status HUD:** Effekte nach kürzester lokaler Restdauer sortieren, unendliche
+  zuletzt, danach Name/Stufe zur stabilen Reihenfolge. Umgebungseffekte optional
+  aus der Anzeige ausfiltern, nicht aus dem Spieler entfernen. Bestehende maximale
+  Zeilenzahl, lokale Tickdauer und begrenzte/geclippte Nova-Karte bleiben erhalten.
+
+Alles standardmäßig ausgeschaltet; Weltobjektwechsel/Disconnect deaktiviert
+Camera Comfort wie die vorhandenen View-Module. F1-/HUD-Sichtbarkeit bleibt an
+Vanilla delegiert. Keine Backend-/Servermod-Abhängigkeit.
+
+**Profile:** neue exakte Settings-/Favoritenschlüssel. Ältere Layouts werden atomar
+abgelehnt; unter neuem Namen ausdrücklich neue Profile speichern. Kein Auto-
+Laden/-Aktivieren/-Migrieren; keine Bewegungs-/Biom-/Effektbeobachtungen speichern.
+
+**Gemeinsam geprüft:** [CI 49911544693](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49911544693),
+Teststand `7c0b69c`, **alle 8 ausgewählten Jobs erfolgreich**: beide Builds/JAR-
+Grenzen, 19 Suchen/27 native Screens und je **385 Standalone-Welt-Assertions**.
+Das sind Assertions der gemeinsamen Suite einschließlich UI-Seitengrenzen, nicht
+385 neue Spielmodi. Neue Comfort-Screen-/World-PASS-Marker und Foundation-/World-
+Abschlussmarker in beiden Zielchecks separat gelesen. Beide Linux-Launcher→Welt-
+Jobs samt Install-/Start-/Testupdate- und netzwerkisoliertem Offline-Neustartschritt
+einzeln erfolgreich geprüft. Keine erfundenen Launcher-Assertionzahlen oder dort
+nicht ausgelesenen PASS-Annotationen.
+
+Für die seit `10742f1` unveränderte Produktimplementierung bereits im Erstlauf
+`49910220073` bestanden: **11.889 View-/Layout-/Richtungsregeln, 150 Profilprüfungen
+und beide Distributionstests**. Diese nach reinen Testkorrekturen nicht wiederholt.
+Das native Testgerüst an die tatsächliche gruppierte Modulreihenfolge angepasst,
+neue World-Info-Optionen/-Seiten berücksichtigt und den Vanilla-Schadensbefehl
+auf einen erlaubten Einzelzielselektor korrigiert. Frühere fehlgeschlagene Läufe
+sind keine Gesamt-/Gameplayfreigabe. Zusätzlicher lokaler Quellvertrag schützt
+jetzt die erwartete View-Modulgruppe und den Einzelziel-Schadensbefehl.
+
+Lokal **50 Client-Quell-, 6 Release-Builder- und 34 CI-Auswahlprüfungen** bestanden.
+Nur virtuelle Linux-Anzeige/Software-Rendering, synthetische Eingaben und neue
+Einzelspielerwelten. Keine neue Drei-OS-/CDN-/physische Motion-/Eingabe-/GPU-/Konto-/
+Multiplayer-/Signierungs-/Release- oder vollständige Donor-Abnahme.
+[Details](../provenance/camera-comfort.json).
+
+---
+
+# Größerer Raven-Vergleichsblock auf eigener Nova-Basis
+
+Die in **diesen Arbeitsbranch** hochgeladene `raven-bS-master.zip` ist jetzt
+berücksichtigt: 493 ZIP-Einträge, 120 Java-Dateien im Modulverzeichnis, ursprüngliches
+Ziel Forge 1.8.9/Java 8. **Keine Lizenzdatei gefunden, keine Übernahmerechte belegt**;
+deshalb kein Raven-Code, keine Assets, Skripte, Abhängigkeiten oder Dienste übernommen.
+[Reproduzierbares Offline-Inventar](../provenance/raven-audit.json) mit SHA-256 je
+Moduldatei; nicht zugeordnete Einträge bleiben ausdrücklich offen.
+
+## Gemeinsam implementiert: 18 begrenzte kanonische Einträge
+
+Über **`-` → Suche → Details** konfigurieren und bewusst aktivieren; standardmäßig aus:
+
+- **Entity ESP** erweitert **denselben** bisherigen `player-esp`-Eintrag, statt vier
+  ESP-Engines einzubauen. Spieler bleiben vorausgewählt; **Mobs**, **gedroppte Items**
+  und **gezündetes TNT** sind einzeln zuschaltbar. Ein vorhandener Vanilla-Glow-Hook,
+  keine veränderten Entity-/Serverflags. Keine Rüstungsständer, Boxen, Shader oder
+  nicht empfangenen Serverentities; Selbst-/Lebens-/Spectator-/Unsichtbarkeits-
+  und Distanzschutz bleibt. Vanilla-/Fremdmod-Glow wird nicht unterdrückt.
+- **Status HUD:** eigene Leben/Maximum/Absorption, Hunger/**Nahrungssättigung**,
+  Rüstung, optionale Haupthand-Haltbarkeit und bis zu acht aktive Effekte mit Stufe
+  und lokaler Restdauer. Nahrungssättigung ist **nicht** Ravens gleichnamiger
+  Farbshader; jener ist weiterhin offen. Keine fremden Gesundheitswerte.
+- **TNT Timer:** lokale Zündticks und nominale Sekunden für nahe geladene gezündete
+  TNTs. Höchstens **256 Entities pro Tick**, maximal acht nächste Funde innerhalb
+  der geprüften Teilmenge, Reichweite 1–128 Blöcke. Bei größerer Entitymenge steht
+  sichtbar **„Suchlimit 256 · Liste unvollständig“**. Keine Server-/Lag-/BedWars-
+  oder genaue reale Explosionszeitprognose.
+- **Break Progress:** echte lokale Vanilla-Abbaustufe als **10%-Band**, nicht als
+  erfundene exakte Fertigstellung oder Restzeit. Nur beim eigenen manuellen Abbau,
+  kein FastMine, kein Creative-/Spectatorwert, keine Servererfolgsbestätigung.
+
+Drei neue HUD-Karten im eigenen dunklen/violetten Nova-Stil; unabhängige X/Y-
+Prozentpositionen über Details, an den Bildschirm begrenzt und geclippt. **F1**
+blendet sie über die vorhandene Vanilla-HUD-Bedingung aus. Weltwechsel/Disconnect
+schaltet die drei neuen Module aus und leert ihre Beobachtungen. Kein eigener
+Server oder Backend. Freies Mehr-HUD-Drag-/Skalierungs-/Layoutwerkzeug noch offen.
+
+**Profilgrenze:** neue Modul-/Favoriten-/Setting-Schlüssel ändern das exakte Layout.
+Ältere Profile werden vor jeder Änderung vollständig abgelehnt, nicht automatisch
+migriert. Unter neuem Namen ausdrücklich speichern. Kein automatisches Laden oder
+Aktivieren; Entity-, Effekt-, TNT- und Abbaubeobachtungen bleiben nur im RAM.
+
+**Gemeinsam geprüft:** [CI 49906075810](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49906075810),
+Quellstand `387bcce`: **alle 8 ausgewählten Jobs erfolgreich**. Beide 26.2/26.3-
+Builds/JAR-Grenzen, 18 Suchen/26 native Screens und je **307 Standalone-Welt-
+Assertions**; neue eigene Screen-/World-PASS-Marker sowie Foundation-/World-
+Abschlussmarker in beiden Checks separat gelesen. Beide Linux-Launcher→Welt-
+Jobs samt nativem Install-/Start-/Testupdate- und netzwerkisoliertem Offline-
+Neustartschritt einzeln erfolgreich geprüft. Die unveränderte Produktimplementierung
+bestand bereits im Erstlauf `49904260677` die gezielten Core-Verträge
+(217 ESP-/Funktions-, 11.697 Anzeige-/Layout-, 146 Profilprüfungen) und beide
+Distributionstests; diese nicht noch einmal gestartet. Lokal **47 Client-Quell-,
+6 Release-Builder- und 33 CI-Auswahlprüfungen** bestanden.
+
+Anfangs zu nahen Test-Drop gegen Aufsammeln gesichert. Der dazwischenliegende Lauf
+`49905636668` ließ ausgewählte Weltjobs wegen eines transitiv übersprungenen
+Core-Jobs aus: ausdrücklich **kein Weltnachweis**. Diese CI-Lücke ist behoben und
+für alle nachgelagerten Verbraucher mit Graphverträgen abgesichert; erst der
+obige Endlauf belegt die tatsächlich gelaufenen Weltpfade.
+
+Nur virtuelle Linux-Anzeige/Software-Rendering, synthetische Eingaben und frische
+Einzelspielerwelten. Keine neue Drei-OS-/CDN-/physische Hardware-/Konto-/Multiplayer-/
+Anti-Cheat-/gespeicherte-Welt-Migrations-/Signierungs- oder Releaseabnahme. [Genaue Grenzen/Nachweise](../provenance/raven-features.json).
+Kein vollständiger Vier-Client-Port, kein Produktionsrelease, keine Gesamtfreigabe.
+
+---
+
+# Lokale Profile: Clipboard-Transfer und Kopien
+
+Über **`-` → Profile → Transfer / Kopie**:
+
+- **Export kopieren:** vorhandenen Profilnamen in **Quelle** eintragen. Kopiert
+  das geprüfte **gespeicherte** Nova-Profil als Text in die lokale Zwischenablage,
+  nicht die ungespeicherten aktuellen Einstellungen. Andere lokale Anwendungen
+  können Clipboardtext lesen; kein automatischer Export/Cloud-/Chatversand.
+- **Import prüfen:** **Neues Ziel** angeben und gültigen Nova-Profiltext in die
+  Zwischenablage kopieren. Der Klick liest den Text genau einmal, prüft Schema,
+  Typen und Grenzen und merkt eine unveränderliche Kopie vor. Erst **Bestätigen**
+  legt eine neue Datei an. Spätere Clipboardänderungen verändern sie nicht.
+- **Kopie prüfen:** gespeichertes Quellprofil und neuen Zielnamen angeben, dann
+  separat bestätigen. Auch hier bleibt der vorgemerkte Inhalt eingefroren.
+
+**Kein Überschreiben:** vorhandene, inzwischen angelegte oder unsichere Ziele
+werden abgelehnt. Bei Feldänderung, Resize, Screenwechsel/Schließen oder erkanntem
+Fokusverlust verfällt die Vorschau; eine Bestätigung wird nur einmal verwendet.
+Die Profileliste wird beim Zurückkehren neu gelesen. Auch der Rückweg aus
+`/nova timers` erhält jetzt die vollständige Nova-Oberfläche, über Zurück und Esc.
+
+Transfer speichert **nur eine Datei**: keine Einstellungsänderung, Aktivierung oder
+Timerunterbrechung. Deshalb auch mit aktiven Modulen möglich; **Laden bleibt
+separat** und verlangt ausgeschaltete/fehlerfreie Module sowie pausierte Timer.
+Weiterhin maximal 32 Profile und 64 KiB ASCII im exakten aktuellen Nova-Format;
+keine Donor-/JSON-/Legacy-/Dateipfad-Imports, Accounts, Keybinds, Beobachtungslisten
+oder automatische Migration. Keine neuen Settings-/Profilfelder/Module.
+
+**Gemeinsam geprüft:** [CI 49897926663](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49897926663),
+Quellstand `fd00683664e91ec04a651cedf037db5ff858bf8f`: **7 ausgewählte Jobs grün**.
+Nur 132 Profil-Core-Prüfungen, beide Builds/JAR-Grenzen, 22 native Screens und je
+274 bestehende Welt-Assertions für **26.2/26.3**. Eigener Transfer-PASS-Marker sowie
+Foundation-/World-PASS jeweils aus beiden Check-Annotationen separat gelesen.
+Lokal 43 Client-Quellprüfungen bestanden. Virtuelles Display/synthetische native
+Buttonaktionen und Clipboard-Roundtrip, keine physische Eingabe-/Clipboard-/
+Fokusverlust-/DPI-/GPU-/Windows-/macOS-/Konto-/Release- oder Gesamtfreigabe.
+Unbetroffene Core-/Installer-/Distributions-/Launcher-/CDN-Matrizen nicht erneut gestartet.
+Details: [local-profiles.json](../provenance/local-profiles.json), Abschnitt `own_transfer_extension`.
+
+---
+
+# Neuer Modulblock: passive Beobachtungen
+
+**15 begrenzte kanonische Einträge** auf eigener Nova-Basis; kein vollständiger
+Donut-/Meteor-/LiquidBounce-Port. Zwei neue Module, standardmäßig aus:
+
+- **Staff Detector:** unter `-` → **Staff Detector → Details → Beobachtungen**
+  Namen oder vollständige UUIDs ausdrücklich hinzufügen. Ein Name wird erst durch
+  ein tatsächlich empfangenes eindeutiges Spielerprofil an dessen UUID gebunden.
+  Die Anzeige unterscheidet unbekannt, Profil empfangen, gemeldeten Spectator-Modus
+  und nicht mehr im empfangenen Profilbestand. **Kein Rang-/Staffbeweis und keine
+  Offline-/Vanish-Erkennung**, keine externen Namensabfragen oder aktiven Probes.
+- **Amethyst Scanner:** unter **Details → Beobachtungen → Amethyst-Funde**.
+  Geladener Würfel mit Radius 1–8 (Standard 4), höchstens 128 Positionen pro Tick.
+  Nur knospender Amethyst und volle Cluster; Gesamtzahl sowie nächste 32 Funde
+  als Koordinatenliste, ausdrücklich lokal kopierbar. Keine ESP-Boxen, Palette-/
+  Licht-/Bypass-/ANBS+- oder Geoden-/Basiserkennung. Keine Chunk-Ladeanforderung.
+- **Gemeinsame Ansicht:** Liste, Profiländerungsverlauf und Funde mit Blättern,
+  Entfernen/Verlauf leeren. In einer Welt auch `/nova observe`. Öffnen schaltet
+  keine Module ein und sendet nichts in den Chat. Namen/Koordinaten sind in der
+  Ansicht sichtbar; HUD Privacy anonymisiert diese Ansicht nicht.
+
+Staff-Liste maximal 32 Mitglieder, Verlauf maximal 64 Änderungen, empfangener
+Profilbestand maximal 1.024. Profile werden standardmäßig alle 20 Ticks gelesen.
+Beim Ausschalten verschwinden Beobachtungen und Scanergebnisse; die ausdrücklich
+eingegebene Liste bleibt bis zum **Weltobjektwechsel/Disconnect/Beenden** im RAM.
+Dann wird auch sie gelöscht, also derzeit keine serverübergreifende/persistente Liste.
+
+Zum vollständigen Scan kurz stehen bleiben: am maximalen Radius bis zu 39 Ticks.
+Bewegung in einen anderen Block oder Radiuswechsel verwirft die bisherige Messung;
+sonst neue Messung nach standardmäßig 40 Ticks Pause. Ein Ergebnis ist eine
+zeitversetzte Stichprobe, keine atomare oder dauernd aktuelle Weltaufnahme.
+
+Nur drei Integer-Einstellungen und zwei Favoritenschlüssel kommen zum vorhandenen
+expliziten Profilformat hinzu – **keine Namen, UUIDs, Koordinaten oder Verläufe**.
+Alte Profile mit anderem exaktem Settinglayout werden vor Änderungen vollständig
+abgelehnt; neue Profile ausdrücklich speichern. Kein Auto-Load/-Save/-Enable.
+
+**Gemeinsam geprüft:** [CI 49882564782](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49882564782),
+Quellstand `3df7e044a0725bf36288fbc75fb9c300d9fef34a`: **11/11 ausgewählte Jobs grün**.
+Nur Profil-/Umgebungsverträge (97/58.673 Assertions, überwiegend generierte
+Geometrie, nicht entsprechend viele Spielszenarien), beide Builds/JAR-Grenzen,
+15 Suchen/21 native Screens und je **274 Welt-Assertions** für 26.2/26.3.
+Beide neuen Beobachtungs-PASS-Marker aus beiden Standalone-Checks separat gelesen.
+Beide Distributionspfade und echte Linux-Launcher→Welt-/netzwerkisolierte Offline-
+Neustartschritte erfolgreich; deren Schrittstatus geprüft, native Rohlogs/Artefakte
+hier nicht heruntergeladen. Lokal 40 Client-Quell-, 6 Release-Builder- und 31 CI-
+Auswahlprüfungen bestanden. Unbetroffene Drei-OS-Launcher-/CDN-Matrix ausgelassen.
+Synthetische Eingaben/Software-Rendering; keine physische Eingabe-/Clipboard-/
+DPI-/GPU-/Windows-/macOS-Spiel-/Konto-/Release- oder Gesamtfreigabe.
+Quellen, Grenzen und genaue Evidenz: [passive-observations.json](../provenance/passive-observations.json).
+Der Spectre-abgeleitete Donut-Amethystscanner wurde nur zum Abgrenzen offener
+Modi geprüft, **nicht integriert**; die feste geladene Blocksuche ist eigener Code.
+
+---
+
+# Fortschritts-HUD: präzise verschieben und optional einrasten
+
+**Bedienung:** `-` → **Progress Timers → Details → Fortschritt → Vorschau**.
+- **Linke Maustaste ziehen:** frei positionieren; der Griffpunkt bleibt erhalten.
+- **Pfeiltasten:** 1 logischer GUI-Pixel; **Shift+Pfeiltasten:** 10.
+- **Shift beim Ziehen halten:** an Rand oder Mitte des verfügbaren
+  Bildschirmbereichs einrasten. Magnetband maximal 6 GUI-Pixel, in kleinen
+  Bereichen kleiner. Ohne Shift kein Einrasten; Shift-Klick allein ändert nichts.
+
+Loslassen übernimmt den Zug für die Sitzung. Esc/Schließen, Screenwechsel,
+Resize und Fokusverlust verwerfen nur den unfertigen Zug. Während des Ziehens
+ändern Pfeiltasten nichts. X/Y-Prozentfelder bleiben als Alternative erhalten.
+Dauerhaft über die vorhandenen Profile **ausdrücklich speichern**; kein neues
+Profilformat, keine automatische Speicherung, Modulaktivierung oder Timerstarts.
+Skalierung, Raster-/Mehr-HUD-Einrasten und freie Gestaltung bleiben offen.
+
+[Gezielte CI 49879372789](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49879372789),
+Quellstand `3cc10a12dd1d670d161330c1bf6ae55550a96dd8`: **7 ausgewählte Jobs erfolgreich**.
+Nur Timer-, Milestone- und Profilverträge (45/33.204/89 Assertions, vorwiegend
+Geometriekombinationen, keine entsprechenden Gameplay-Szenarien), beide
+Builds/JAR-Grenzen und native No-World-Vorschauprüfungen für **26.2 und 26.3**.
+Precision- und Drag-PASS-Marker aus beiden Check-Annotationen separat gelesen.
+Lokal 7 gezielte Progress-/Profil-Quellprüfungen bestanden. Profilverträge prüfen
+auch explizites Speichern/Neuladen nach Einrasten und Tastaturverschiebung.
+Synthetische Aufrufe der echten Screen-Eingabehandler, **keine physische
+Tastatur-/Maus-/DPI-/GPU-/Fokusverlust-Abnahme**. Nicht betroffene Inventar-/Server-
+Welten, Installer und Launcher-Spieltests bewusst übersprungen.
+Kein vollständiger Donorport oder Produktionsrelease daraus abgeleitet.
+
+---
+
+# Neuer Launcher-Nachweis für beide Zielversionen
+
+[CI 49869170470](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49869170470),
+Quellstand `cbbbb0ab4068352c8dbad22edb3ae35cf3ce81cc`: **10/10 Jobs erfolgreich**.
+Linux: echte native Installations-/Start-IPC → verwaltetes Java 25 → unverändertes
+normales Nova-JAR → integrierte Einzelspieler-Welttests. Anschließend explizites
+unveröffentlichtes Testupdate (höhere Sequenz, dieselben Clientbytes) und neuer
+Launcherprozess mit erneutem Welttest ohne externe Netzwerkschnittstelle.
+Client-Codequelle/Hash, Spiel-/Loaderversion, tatsächliche JVM und fremde
+Weltsentinels geprüft; Profil/Einstellungen/Updatepointer bleiben erhalten.
+
+Separate gehashte Testbegleitmod statt Testcode im normalen Client. Sie enthält
+auch die beiden dev-only Fabric-Test-API-Module; diese fehlen absichtlich im
+normalen Fabric-API-JAR. Seitenprüfung des Welttests jetzt unabhängig von der
+Loom-/Launcher-Fenstergröße; vorhandene separate Weltpfade je 254 Assertions grün.
+**Kein erneutes Laden derselben gespeicherten Welt**, kein Versions-/Feature-
+Migrationsnachweis, kein neuer Windows-/macOS-Spielnachweis, keine physische
+Hardware oder Microsoft-/Releaseabnahme. Lokaler Transport der unveröffentlichten
+Distribution statt GitHub-Download. Module bleiben die bisherigen 13 begrenzten
+Einträge, kein zusätzlicher Donorport. Details: [Launcherstatus](../launcher/STATUS.md).
+
+---
+
+# Unknown Nova · kombinierter Modulblock
+
+Version **0.2.0-port.9**, Minecraft **26.2** und **26.3** als getrennte Builds.
+
+**Das eigene Nova-Framework bleibt die Basis.** Der vom Nutzer erneut auf `main` hochgeladene Donut-Quellstand ist Referenz, keine Gradle-Abhängigkeit und kein vollständig eingebundener Quellbaum. Begrenzte abgeleitete Donor-Bestandteile sind laut aktueller Nutzerpräzisierung erlaubt, nicht aber die alte Clientbasis als Unterbau. Herkunft/Lizenzen werden nicht durch Löschen anderer Kopien gegenstandslos.
+
+# Darstellung 0.2.0-port.9 · dreizehn kanonische Einträge
+
+- **Time Changer:** `-` → „Time Changer“ → Details → visuelle Phase **0–23999**, Standard 6000; standardmäßig aus. Separate aus den vorhandenen Welt-Layern gebaute Umgebung, nur zehn freigegebene Kameraattribute (Sonne/Mond/Sterne/Himmel/Nebel/Wolken/Lichtfarben). Kein Überschreiben von Client-/Serverzeit, Gameplay-Umgebung, Rohlicht, Wetter oder Optionen; keine Paketunterdrückung. Feste Zeit/Nicht-Overworld-Himmel unverändert. Cache bei Phasen-/Tickänderung aktualisieren, bei Abschalten/Weltwechsel/Clientende freigeben.
+- Donuts eng begrenzte MIT-Kameralösung adaptiert, Clock-API auf **getrennte eigene 26.2-/26.3-Adapter** portiert. Meteor-/LiquidBounce-Zeitvarianten auf einen Eintrag konsolidiert; deren globale Clock-/Paket-/Wettereingriffe nicht übernommen. Drei zusätzliche Pflicht-Hooks (insgesamt sechs exakt allowlist-geprüfte Mixins), kein weiterer Framework-Unterbau. Originalhinweise/Quellhashes/Vergleichsentscheidungen: [environment-features.json](../provenance/environment-features.json).
+- **Lichtdiagnosen bewusst in World Info zusammengeführt**, kein zweites Licht-HUD-Modul: Details → „Lichtraster“ einschalten. Radius **1–4**, Y ±1, **27–243 Positionen**, maximal **27 Positionen/Tick**. Nur Bauhöhen-/geladenen Chunk-Guard passierende Positionen lesen; keine Chunk-Anfragen/Worker. Unveränderliche abgeschlossene Block-/Himmelslicht-Histogramme, HUD zeigt Blocklicht bis inklusive wählbarem Schwellwert 0–15 und nicht verfügbare Positionen. Nach 20 Warteticks neue Messung; bei Spielerblock-/Radiuswechsel neu beginnen, bei Aus/Weltwechsel leeren.
+- **Kein Lichtquellen-/Spawn-/Basisnachweis**, keine Donor-Geometrie, Denoise oder großräumiger Chunk-Scanner. Mehrtick-Messung statt atomarem Weltsnapshot; schnelle Bewegung kann Abschlüsse verhindern. Rohlicht/HUD werden durch Time Changer nicht verändert. Koordinaten/Diagnosen können in Aufnahmen sichtbar bleiben.
+- **Gemeinsame native Einstellungsseiten** statt überlappender langer Listen: `<` / `>` blättert; gesetzte Werte bleiben erhalten, numerische Eingaben erst mit **Setzen** übernehmen. Nicht gesetzter Eingabetext kann beim Blättern verworfen werden. Native Widget-Bounds/Überlappungen im normalen CI-Viewport und zweite World-Info-Seite geprüft, keine vollständige Kleinstfenster-/DPI-/Narrationsabnahme.
+- **[CI 49837657019](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49837657019), Quellstand `c6f2852efa52a42bb3d01ea2b09c8a4011794759`: 6/6 Jobs erfolgreich**, beide 26.2-/26.3-Builds/JAR-Grenzen, dreizehn Suchen, sechzehn native Screens je mindestens 30 Frames und je **215 Welt-Assertions** einschließlich bisheriger Regressionen. Beide PASS-Marker separat aus den Check-Annotationen gelesen. Kameraattribute bei Mittag/Mitternacht/live Setting, Client-/Serveruhren und weiterlaufende Simulation, Serverzeit-Update, Disable/Re-enable und echte Nether-/Rückkehr-/Disconnect-Übergänge geprüft. Vektorfarben als unveränderliche Testwerte erfassen; Nether-Vergleich im gleichen Clienttask, nicht über natürlich veränderliche Vanilla-Biom-/Nebelticks hinweg.
+- Lichtraster im echten geladenen Einzelspieler unabhängig nachgerechnet, Radiuswechsel/243er-Grenze/27er-Tickbudget, Toggle-/Disconnect-Cleanup und native Seitenaktion geprüft. **32.365 neue reine Core-Clock-/Lichtraster-Assertions**, überwiegend generierte synthetische Positionen/Lichtkombinationen, keine 32.365 Gameplay-Szenarien. Direkt und verpflichtend über Gradle check. Lokal **34 Client-Python + 124 Launcher-Python** grün; Java-/Spieltests unter CI-JDK25, kein lokales Java. Diagnose-Screenshots nicht bildlich geprüft; kein Pixel-/GPU-/physischer Eingabenachweis.
+- **Profilkompatibilität:** Neue Time-/Lichtraster-Settings erweitern das exakte Layout. Profile aus port.8 und früher werden ohne Teilanwendung abgelehnt, nicht migriert. Vorhandene Dateien beim fehlgeschlagenen Laden unverändert; neues Profil unter neuem Namen speichern. Neue Einstellungen/Favoriten werden Teil des bestehenden Settings-/Timerdauer-Snapshots; keine aktiven Module, Welt-/Visualclock-Caches oder Messdaten speichern.
+- **Lizenzkonsistenz korrigiert:** Die bestehende Root-/Mod-`LICENSE` ist AGPLv3 und bleibt unverändert. Neue eigene Hinweise/Metadaten und zuvor falsche Gesamtpaket-GPL-Aussage daran angeglichen; MIT-/GPL-Donorhinweise und Lizenztexte bleiben erhalten, kein pauschales Umlizenzieren von Donorcode. Enthaltene Lizenzen auch an der JAR-Grenze prüfen.
+- Weiter offen: erweiterter Donut-Light-Debug-Scanner/Appearance-/Keybind-Modi und übrige Module; kundenspezifische Dimensionen/Datapacks/Fremdmods, alle GUI-Skalierungen, physische Eingabe/Bild/Hardware, externe Server/Anti-Cheat, Plattform-/Gesamt-/Releaseabnahme. **Kein vollständiger Donorport oder Produktionsrelease.**
+
+Alle nachfolgenden Abschnitte sind historische Nachweise ihres jeweiligen Quellstandes.
+
+---
+
+# Sound Detector 0.2.0-port.8 · zwölf kanonische Einträge
+
+- **`-` → Suche „Sound Detector“ → Details → Sound-Verlauf**. Standardmäßig aus. Eigener Vanilla-Soundlistener, kein neuer Mixin/Packet-Hook oder Donorframework. Blockgeräusche und optional Entitykategorien, Reichweite 1–128 (Standard 64), zusätzlich durch Vanilla-Melderadius begrenzt.
+- Eigene Nova-HUD-Karte mit maximal vier Zeilen; nativer paginierter Verlauf, maximal 32 RAM-Einträge. Gleiches Sound-ID/Blockfeld innerhalb 250 ms gruppieren (Zähler maximal 999), Ablauf 1–30 Sekunden (Standard 8). Verlauf leeren ohne Playback abzubrechen. F1 blendet HUD aus; Deaktivieren/Weltwechsel entfernt Listener und leert Beobachtungen.
+- **Lokale räumliche Soundmeldungen sind kein Spieler-/Basisnachweis.** Eigene Geräusche möglich. Keine Actor-Identität, Weltabfrage, Regeln/Zonen/Evidence-Engine, Marker, Chime, Soundblockierung oder persistierter Verlauf. Kein vollständiger Donut-Sound-Detector. Stumme/unterdrückte logische Ereignisse werden nicht garantiert erfasst; kein Nachweis physisch hörbarer Lautsprecherausgabe.
+- **[CI 49831778642](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49831778642), Quellstand `58c1f839386007ee7e221c70abde3de304fbb7b1`: 6/6 Jobs erfolgreich**, beide Builds/JAR-Prüfungen und Laufzeittests für 26.2/26.3. Zwölf Modulsuchen, fünfzehn native Screens je mindestens 30 Frames, je **182 Welt-Assertions** einschließlich bestehender Regressionen. Beide Foundation-/World-PASS-Marker aus Check-Annotationen separat gelesen.
+- Neue reale `/playsound`-Tests im entbehrlichen Einzelspieler: unabhängiger zweiter Vanilla-Listener bestätigt auch verworfene Ereignisse; aktiviert/deaktiviert, Position, Reichweite, Kategorie, Verlauf-UI/leeren, tatsächlicher monotoner Ablauf, HUD/F1, erneute Registrierung ohne Duplikat und Disconnect. Keine manuell ausgelösten Modulcallbacks als Playback-Nachweis.
+- **215.655 neue reine Core-Assertions**, vorwiegend generierte Distanzkombinationen, außerdem Gruppierung/Cap/Expiry/Clock-/Thread-/Snapshot-Grenzen; direkt und verpflichtend über Gradle check. Keine 215.655 Gameplay-Szenarien. Lokal **30 Client-Python + 124 Launcher-Python** grün. Java-/Spieltests unter CI-JDK25, kein lokales Java. Screenshots als Diagnosen, hier nicht bildlich geprüft.
+- **Profilkompatibilität:** Das exakte Settings-/Favoritenlayout ist um Sound ergänzt. Alte port.7-Profile werden sicher abgelehnt, nicht teilweise geladen oder automatisch migriert. Alte Dateien bleiben beim fehlgeschlagenen Laden unverändert; für diesen Stand ein neues Profil unter neuem Namen speichern. Formatnummer 1 allein garantiert keine Layoutkompatibilität. Sound-Settings/Favorit sind speicherbar, Beobachtungen niemals.
+- Herkunft/Quellhashes/Teilumfang: [sound-detector.json](../provenance/sound-detector.json). Physische Eingabe/Audio-/GPU-/Bild-/Fremdmod-/externer Server-/Anti-Cheat-/Plattform-/Releaseabnahme weiterhin offen; übrige Donor-Funktionen nicht als erledigt erklärt.
+
+Die folgenden Abschnitte dokumentieren ältere Quellstände; ihre Modulzahlen und Testergebnisse sind historisch.
+
+---
+
+## Lokale Profile (0.2.0-port.7)
+
+**`-` → Profile**, alternativ `/nova profiles`. Kein neues Modul: dieselben elf kanonischen Einträge nutzen einen gemeinsamen eigenen Nova-Snapshot.
+
+- Namen: `a-z`, `0-9`, `_`, `-`, maximal 32 Zeichen, kein Pfad. Bis zu 32 Profile im Spielinstanzordner **`config/unknown-nova/profiles`**, eigenes `.nova-profile`-Format (64-KiB-Grenze). Kein JSON-/Donor-/beliebiger Pfadimport.
+- **Speichern zweimal bestätigen**; ein bestehendes gleichnamiges Profil wird damit ersetzt. Gesichert werden aktuelle Modul-Settings, Favoriten und konfigurierte Timerdauern. Manuelle Stufen/Funde/HUD-Position sind normale Settings und können so ausdrücklich persistiert werden.
+- Vor **Laden** alle Module bewusst ausschalten, Fehler gegebenenfalls in Details explizit zurücksetzen und Timer pausieren. **Alle aus** ist eine eigene zweimal zu bestätigende Aktion, kein versteckter Teil des Ladens.
+- **Laden zweimal bestätigen. Timer werden auf die volle gespeicherte Dauer zurückgesetzt und bleiben pausiert.** Keine gespeicherte Rest-/Laufzeit, Modulaktivierung, Fehlerlöschung oder Hotkeyänderung. Ungültige/unpassende Dateien vor Settingsänderungen ablehnen.
+- **Löschen zweimal bestätigen** entfernt nur das benannte Profil. Kein automatisches Startladen/Beenden-Speichern oder fremde Konfigurationen übernehmen. Ohne ausdrückliches Speichern bleiben Änderungen weiterhin nur in der Sitzung.
+
+**Dateisystemgrenze:** Unterstützt werden zunächst Dateisystemanbieter mit sicheren Java-Verzeichnishandles (`SecureDirectoryStream`). Nicht verfügbarer Support führt zu einer Meldung, nicht zu einem unsicheren Fallback. Windows/macOS/native Provider sind nicht freigegeben. Lokale Klartext-Settings, kein verschlüsselter Secret Store, kein Remote-Konfig-/Backenddienst und kein Power-Loss-/feindlicher Same-User-Prozess-Schutzversprechen.
+
+**Frischer Nachweis:** [CI 49827400171](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49827400171), Quellstand `8e27428b6f5d728ad29acfd28bd9d9e21b7f209d`, **6/6 grün** für 26.2/26.3. Dreizehn native Screens je 30 Frames und **167 Assertions je Welt-Test** einschließlich Datei-/UI-Roundtrip, Bestätigungen, aktiver Modul-Ladeverweigerung und bisherigen Inventar-/Zoom-/HUD-Regressionen. **81 neue Core-Dateisystem-/Snapshotprüfungen** auf echten temporären Linux-Dateien; frische Fixture-Instanz statt behauptetem OS-/Spielneustart. Lokal 28 Client-Python + 124 Launcher-Python erfolgreich. Kein physischer Eingabe-/Bildvergleichs-/Hardware-/Releasebeleg. [Quellen, Format und Grenzen](../provenance/local-profiles.json).
+
+Die folgenden älteren Abschnitte gelten für ihren historischen Stand; „keine Persistenz“ ist mit dieser Version um explizite lokale Profile erweitert, nicht um Autosave.
+
+## Fortschrittsstufen, Fundzähler und HUD-Position (0.2.0-port.6)
+
+**Kein zwölftes Modul:** Der vorhandene **Progress Timers**-Eintrag nutzt weiterhin dieselben drei Countdowns und erhält zusätzliche manuelle Fortschrittsfunktionen.
+
+1. Mit **`-`** Nova öffnen → Progress Timers → Details, alternativ **`/nova timers`**.
+2. **Fortschritt** öffnet den eigenen Editor: 0–3 Stufen (Overworld/Nether/End), **manueller** Fundzähler 0–999999.
+3. X/Y jeweils 0–100 % setzen: relative Position innerhalb des verfügbaren Bildschirmwegs. Position zurücksetzen verändert weder Stufen noch Funde/Timer.
+4. **Vorschau** zeigt die eigene Nova-Karte auch bei ausgeschaltetem Modul; Esc zurück. Weder Editor noch Vorschau aktivieren das Modul oder starten Timer.
+5. Für die tatsächliche Spielanzeige das Modul bewusst aktivieren. F1 blendet die Karte aus. Countdown-Start/Pause bleibt separat wie bisher.
+
+Nur aktuelle Sitzung: keine Datei-/Profilpersistenz oder automatische Basiserkennung/Dimensionsprogression. Modul-Aus und Weltobjektwechsel pausieren Timer; manuelle Werte bleiben bis Sitzungsende erhalten. Kein Donor-Shader/-Texturen/-Workspace-Import, kein Drag-/Scale-/Farb-/Namenseditor. HUD-Geometrie ist an den Viewport gebunden und Inhalte werden begrenzt; das ist noch keine visuelle Freigabe aller GUI-Skalierungen.
+
+**Frischer Nachweis:** [CI 49818290460](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49818290460), Quellstand `7daa1553424b91a81a7b7361af6ab0bd0820e187`, **6/6 erfolgreich**, beide Zielversionen. **32.720 neue reine Core-Assertions** (hauptsächlich generierte HUD-Layoutkombinationen), zwölf native Screen-Smokes und **146 Welt-Assertions je Ziel** einschließlich bisheriger Inventar-/Zoom-/World-Info-Regressionen. Editor-Buttonaktionen mit programmatisch gesetztem Eingabefeld, ungültige Werte, Vorschau ohne Aktivierung, Positionsreset, tatsächliche HUD-Frames/F1/Abschalten und Disconnect getestet. Lokal 26 Client-Python + 124 Launcher-Python grün. Kein physischer Maus-/Tipp-/Bildvergleichs-/Hardware-/Releasebeleg. Quellen/Hash/Teilumfang: [progress-milestones.json](../provenance/progress-milestones.json).
+
+Die folgenden Blöcke dokumentieren ihre früheren Stände; ältere Aussagen „nur Timer, keine Milestones“ gelten nicht mehr für diese Erweiterung.
+
+## Zoom und World Info (0.2.0-port.5)
+
+Jetzt **elf kanonische Teilmodule**. **`-` öffnet weiterhin das Nova-Modul-/HUD-Fenster.**
+
+| Modul | Bedienung / begrenzter Umfang |
+| --- | --- |
+| Zoom | Bewusst einschalten, dann standardmäßig **C halten**; Tastenzuordnung in Vanilla-Steuerung änderbar. Faktor 1–16 (Standard 4). „Nur bei gehaltener C-Taste“ aus: Zoom solange Modul aktiv und Spiel geeignet. Keine gespeicherten FOV-/Mausoptionen ändern; keine Glättung, Scroll-/Cinematic-/Mouse-Scaling-Modi. |
+| World Info | Bewusst einschalten. Eigene Karte unten links: Blockkoordinaten, optionale XZ-Umrechnung Overworld/Nether und rohe lokale Lichtwerte. F1 blendet aus. Kein Chunk-/Light-Debug-Scanner oder Spawn-Sicherheitsnachweis. **Koordinaten sichtbar in Aufnahmen, auch bei HUD Privacy!** |
+
+GUI/Pause/Fokusverlust unterbrechen den Zoom; Loslassen schaltet sofort zur ursprünglichen FOV-Berechnung zurück. Weltobjektwechsel deaktiviert beide Module; Info-Snapshot wird verworfen. Einstellungen bleiben sitzungsbezogen. Die unten beschriebenen älteren Blöcke behalten ihren historischen Umfang.
+
+**Frischer Nachweis:** [CI 49799811838](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49799811838), Quellstand `6da0cc7b61b7dd9329d16836d9e1930b1fbb7f3c`: beide Builds/JAR-Grenzen, elf Suchen, zehn native Screens je 30 Frames, **136 Assertions pro Ziel in echter entbehrlicher Einzelspielerwelt**. Tatsächlicher Kamerahook bei synthetisch gehaltenem C, Options-Isolation, HUD-Frames/Koordinaten/Lichtwerte/optionale Zeilen, synthetisches F1 aus/an und Disconnect. Bestehende Inventar-/Serverzustandsprüfungen ebenfalls grün; **6/6 Jobs erfolgreich**. **8.873 zusätzliche reine View-Assertions**, keine einzelnen Gameplay-Szenarien. Lokal 24 Client-Python + 124 Launcher-Python grün.
+
+Quellen/Hashes/Testgrenzen: [view-features.json](../provenance/view-features.json). Keine physische Tastatur-/Bildvergleichs-/GPU-/Fremdmod-/Nether-Übergangs-/Releaseabnahme. Screenshots nur als Diagnoseartefakte, hier nicht visuell geprüft. Übrige Donut-/Meteor-/LiquidBounce-Module und vollständige Donor-Zoommodi fehlen weiterhin.
+
+## Neuer Inventarblock (0.2.0-port.4)
+
+Zwei weitere kanonische Teilmodule, insgesamt **neun**:
+
+- **Auto Totem:** normales Vanilla-Offhand-SWAP. Belegte Offhand wird standardmäßig **nicht** ersetzt; Ersetzen ist ausdrücklich einschaltbar. Totems zuerst im Hauptinventar suchen, optional in anderen Hotbar-Slots. Der aktuell ausgewählte Haupt-Hand-Slot bleibt immer unangetastet. Kann initial ausrüsten, nicht nur nach einem früheren Totem auffüllen. Kein Smart-/Schadensprognose-/Paketmodus, keine garantierte Reaktion im Kampf.
+- **Auto Replenish:** vorhandene kleine stapelbare Hotbar-Stapel mit einem größeren Reserve-Stapel desselben Items **und derselben Datenkomponenten** tauschen. Standardgrenze 8, größter passender Hauptinventar-Stapel muss darüber liegen. Der kleine Stapel landet im Reserve-Slot, nichts wird weggeworfen. Aktiver Hotbar-Slot standardmäßig ausgelassen. Keine leeren Slots, Unstackables, Offhand, Chest-Quellen, Teil-Merges oder gespeicherte Slot-Templates.
+
+Beide verwenden **einen eigenen gemeinsamen SWAP-Koordinator**: höchstens ein versuchter normaler Inventarklick pro Clienttick, Totem hat Priorität. Nur normales eigenes Spielermenü mit ID 0, kein Fenster, Cursor leer, lebendig/nicht Zuschauer, Fenster aktiv und nicht pausiert. Während Itembenutzung sowie gehaltener Angriffs-/Benutzen-Taste pausiert die Automatik. Vor einem Klick werden Quell-/Zielmengen und Komponenten in Inventar und Menü erneut geprüft. Keine direkte Paketlogik, Hotbar-Auswahländerung, Bildschirmöffnung oder PICKUP/THROW-Klickfolge. Serverentscheidungen bleiben maßgeblich.
+
+Standardwartezeit 10 **durchgehend geeignete** Ticks (einstellbar als ganze Zahl 1–100); Unterbrechung oder Quell-/Zielwechsel startet die Wartezeit neu. Aktivieren startet nichts ohne geeignete Spielsituation. Weltobjektwechsel deaktiviert beide und verwirft die Wartezeit. Quellen/Hashes/Grenzen: [inventory-features.json](../provenance/inventory-features.json).
+
+**Aktuelle Nachweise:** [CI 49743898567](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49743898567), Quellstand `977c6471e3291d730809bc27e950407b687c30eb`: **6/6 erfolgreich**, beide Builds/JAR-Grenzen, bisherige No-World-Starts (neun Module/acht Screens) und je **116 Assertions in einer frischen Einzelspielerwelt**. Echte normale Totem-/Replenish-SWAPs mit separater Prüfung des integrierten Servers, getesteter Komponentenvergleich einschließlich Custom-Name-Ablehnung und Itemerhalt, GUI-/Benutzen-Sperre, gemeinsames Ein-Versuch-Tickbudget und Totem-Priorität. Synthetisches Minus öffnet im Titel und Spiel; tatsächlicher Disconnect deaktiviert Inventarmodule/Fullbright und pausiert einen laufenden Timer. 9.878 Inventar-Planer-/Guard-/Budget-Assertions plus bisherige 175 Core-Assertions ebenfalls grün. Lokal 22 Client-Python- und 124 Launcher-Tests erfolgreich.
+
+**Grenzen:** Der separate No-World-Smoke bleibt auf Leerstapel/Null-Aktionen begrenzt; nichtleere Komponenten werden nur in der verbundenen Testwelt geprüft, keine Registry-Bindung vorgetäuscht. Noch kein Totem-Pop-/Schadens-/Kampfnachweis, externe Server/Lag/Abweisungen, offene Container/nichtleerer Cursor/Fokus-/Dimensionswechsel oder beliebige Komponentenvarianten. Synthetische Eingabe und Diagnose-Screenshots sind kein physischer Tastatur-/GPU-/Bildvergleich. Kein vollständiger Donor-Port, kein Schutzversprechen vor Tod/Itemverlust und keine Releasefreigabe. Exakter Umfang in [inventory-features.json](../provenance/inventory-features.json).
+
+### Isolierten Welt-Test ausführen
+
+Mit JDK 25, Gradle und eingerichteter Grafik separat je Ziel, aus `unknown-nova`:
+
+```sh
+gradle --no-daemon -PnovaTarget=26.2 -PworldSmoke=true :fabric:runClient
+gradle --no-daemon -PnovaTarget=26.3 -PworldSmoke=true :fabric:runClient
+```
+
+Erwartet `UNKNOWN_NOVA_WORLD_SMOKE_PASS:` und keinen FAIL-Marker. Nicht mit `foundationSmoke` kombinieren. Eigener Pfad `fabric/run/world-smoke/<Ziel>` und Testarchiv `NOT-A-RELEASE`; niemals einen vorhandenen Spielstand verwenden oder diese Test-JAR verteilen. Die CI richtet Xvfb/Mesa ein, bewahrt Logs/Screenshots auf und verlangt Exitcode plus PASS ohne FAIL. Keine eigenen Serverdienste nötig; Test verwendet den normalen integrierten Einzelspielerserver. Die ältere Fabric-26.2-API hat keine explizite Paket-Barriere: drei echte Client-/Serverticks abwarten, anschließend getrennt den Serverzustand prüfen.
+
+## Vorheriger visueller Block (0.2.0-port.3)
+
+Zwei weitere kanonische Teilmodule, insgesamt **sieben**:
+
+- **Fullbright:** Gamma nur beim Auslesen für die Lightmap ändern, Stärke 1–1000 (Standard 16). Die gespeicherte Minecraft-Helligkeit bleibt unverändert; keine Night-Vision-/Trankeffekte, Luminance-/Xray-Modi oder Shader importiert. Pflicht-Mixin exakt auf den Gamma-Konvertierungsaufruf im Lightmap-Extractor begrenzt. Beim Deaktivieren gilt sofort wieder die ursprüngliche Gamma-Rückgabe; Weltobjektwechsel deaktiviert.
+- **HUD Privacy:** wahlweise Hotbar samt Itemname/Spectator-Menü, vollständiges Scoreboard und Spielerliste unterdrücken. Originale Fabric-HUD-Layer bleiben mit ihren IDs/Reihenfolge/F1-Bedingungen erhalten; ausgeschaltet wird an die zuvor registrierte Zeichenfunktion delegiert, nichts am Inventar/Scoreboard geändert. Kein Blur oder echter NameProtect-Port. **Chat, Hände/Modelle, Inventarfenster, Tooltips außerhalb dieser HUD-Layer, Screenshots anderer Clients und Netzwerkdaten bleiben ungeschützt. Keine Anonymitätsgarantie.** Warnung auch im Einstellungsfenster.
+
+Beide starten aus. Quellen/Hashes/Teilumfang: [visual-features.json](../provenance/visual-features.json). Frühere Nachweise unten gelten nur für ihren bezeichneten Quellstand. **Frischer vollständiger Nachweis:** [CI 49736044719](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49736044719), Quellstand `3ef0e16a6940b495b717aaec9467cd0fdf9745e9`, **6/6 Jobs erfolgreich**. Beide Builds/JAR-Prüfungen, 42 Framework-, 45 Timer-, 57 kombinierte und 31 visuelle Regelprüfungen. Beide echten Minecraft-Starts prüfen alle sieben Einträge/default-off/Suchen, sechs native Screens je mindestens 30 Extraktionsframes, Pflicht-Mixin-Anwendung beim Laden des Lightmap-Extractors, Gamma-Bridge samt Setting-Publikation/Erhalt der gespeicherten Helligkeit sowie selektive HUD-Delegation an gezählte Test-Zeichenfunktionen und simuliertes Cleanup. Lokal 16 Client-Python- und 124 Launcher-Tests erfolgreich.
+
+**Grenzen:** keine tatsächliche In-World-Lichtmap-/HUD-/Privacy-/F1-Bildprüfung, keine echten Weltübergänge, physische Tastatur, Fremdmod-Kompatibilität oder vollständige visuelle/fokusbezogene Abnahme. Linux/Xvfb/Mesa statt Hardware-/Windows-/macOS-Spielnachweis. Ein vorheriger 26.3-Lauf scheiterte vor Minecraft beim APT-Anzeigesetup; Paketdownload-Retries und begrenzte Fehlerdiagnostik wurden ergänzt. Die vollständige frische CI oben ist grün. Keine Welt-/Releasefreigabe.
+
+## Minus-Taste, Oberfläche und kombinierte Module
+
+**`-` öffnet das Modul-/HUD-Fenster**, solange im Spiel kein anderes Fenster offen ist; auch im Titelbildschirm vorgesehen. In der Vanilla-Steuerung unter „Verschiedenes“ änderbar. Separate GLFW-/SDL-Adapter für 26.2/26.3. Alternativ weiterhin `/nova` und `/nova timers`.
+
+Eigene Donut-inspirierte dunkle/violette Panels und gerundete Karten, Kategorien/Metadatensuche, Session-Favoriten und gemeinsame Einstellungen. Keine fremden Fonts, Shader, Maskottchen oder Clientframeworks eingebettet. Einstellungen/Favoriten werden noch nicht auf Platte gespeichert.
+
+| Kanonisches Modul | Implementierter Teilumfang |
+| --- | --- |
+| Sprint | Vorwärts-/optionale omnidirektionale Sprintsteuerung, kein KeepSprint-/Paketmodus |
+| Auto Tool | Geeignetes schnelles Hotbar-Werkzeug, Haltbarkeitsgrenze, bedingtes Zurückwechseln; manuelle Auswahl hat Vorrang |
+| Auto Respawn | Verzögerte einmalige Respawn-Anfrage je Todesscreen, Hardcore ausgeschlossen |
+| Player ESP | Lokaler Vanilla-Player-Outline mit Reichweite/optional Unsichtbaren, keine Box-/Shader-/Farbmodi |
+| Progress Timers | Drei Countdowns wie unten beschrieben |
+| Fullbright | Render-Gamma ohne gespeicherte Optionen/Trankeffekte |
+| HUD Privacy | Ausgewählte vollständige HUD-Layer unterdrücken, kein umfassender Namensschutz |
+| Auto Totem | Vorsichtiger Vanilla-Offhand-SWAP, belegte Offhand standardmäßig erhalten |
+| Auto Replenish | Vorhandene kleine Hotbar-Stapel gegen größere identische Reserven tauschen |
+
+Neue Module starten aus und werden beim Weltobjektwechsel deaktiviert. Der eine ausdrücklich freigegebene Outline-Mixin verändert lokale Renderabfragen, keine Entity-/Serverflags. Das ist **nicht der vollständige Port aller Donut-/Meteor-/LiquidBounce-Module oder Modi**. Quellen/Hashes/Grenzen: [combined-features.json](../provenance/combined-features.json); offener Rest: [module-worklist.json](../provenance/module-worklist.json). GPL-Lizenzen und Urheberhinweise werden mitgepackt.
+
+**Historische Nachweise des vorherigen Fünf-Modul-Blocks (0.2.0-port.2):** [CI 49732211602](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49732211602), Quellstand `477d35064e06fd8f3856184e16ec72fab7bd5833`: **6/6 erfolgreich**. 42 Framework-, 45 Timer- und 57 kombinierte Modulregel-Prüfungen; beide Builds und strenge JAR-Prüfungen. Beide echten Minecraft-Starttests verwenden den tatsächlichen Nova-Bootstrap und prüfen fünf Registrierungen/default-off, synthetisches Minus-Keymapping-Öffnen, alle fünf Suchergebnisse und Workspace/Timer/Boolean-/Zahleneinstellungen über je 30 Extraktionsframes sowie Aktivieren/Ticken/Deaktivieren ohne Welt. Lokal zusätzlich 12 Client-Python- und 124 Launcher-Tests erfolgreich.
+
+Zwei während der Prüfung gefundene Fehler wurden korrigiert: genaue Lokalisierungsverzeichnisse in der JAR-Allowlist und Verarbeitung von Keymapping-Klicks beim Vanilla-Titelbildschirm-Fallback ohne Welt. **Nicht nachgewiesen:** echte physische Minus-Taste/Titel-Keyboardevent, Welt-/Inventar-/Tod-/Hardcore-Verhalten, Outline/HUD/F1, reale GPU und vollständige visuelle/fokusbezogene Abnahme auf allen GUI-Skalierungen. Keine Releasefreigabe oder Bypass-Garantie. Vollständiger Testumfang: [combined-features.json](../provenance/combined-features.json).
+
+## Progress Timers
+
+- Drei unabhängige monotone Echtzeit-Countdowns, jeweils Start/Pause/Reset.
+- Strikte Dauer `HH:MM:SS`, von `00:00:01` bis `99:59:59`; ungültige Eingaben verändern die Dauer nicht.
+- Eigene native Timer-Detailansicht und eigenes HUD; kein Donor-Workspace, keine fremden Widgets/Fonts/Grafiken übernommen.
+- Standardmäßig deaktiviert und pausiert. Aktivieren des Moduls startet keine Uhr. Deaktivieren und Wechsel des Weltobjekts pausieren alle Uhren; Wiederaktivieren setzt sie nicht automatisch fort.
+- Keine Profile, automatische Migration, Datei-/Token-/Serverzugriffe oder Änderungen an der Serverzeit.
+- Noch **kein vollständiger Donut-Progress-Bar-Port**: Milestones, gespeicherte Profile, Timer-Namen/Farben, importierte Konfigurationen und Original-Workspace-UI fehlen. Die übrigen offenen Donut-Module stehen in der Worklist.
+
+### Bedienung
+
+`/nova` → **Progress Timers** bewusst aktivieren → **Details**, alternativ `/nova timers` im Spiel. Im Timerfenster kann das Modul ebenfalls ein-/ausgeschaltet werden.
+
+**Setzen** übernimmt eine gültige Dauer und pausiert/resettet nur diese Uhr. **Start/Pause** steuert die gewählte Uhr, **Reset** setzt sie zurück und pausiert sie. Schließen des Fensters pausiert laufende Uhren nicht; Ausschalten des Moduls schon. Kein automatisches Speichern über einen Neustart hinweg.
+
+## Architektur
+
+- `core`: Java 25 ohne Minecraft/Fabric. Lifecycle, stabile kanonische Modul-IDs, typisierte Settings, begrenzte Eventverteilung, client-thread-gebundene Ressourcen und Metadatensuche. `features/timers` enthält die isolierte Timer-Adaption.
+- `fabric`: native Such-/Kategorie-/Einstellungsoberfläche, Timer-HUD, Utility-Adapter sowie zwei gezielt begrenzte Render-Hooks (Player-Outline, Lightmap-Gamma) und nichtdestruktive Privacy-HUD-Wrapper. Der HUD-Layer erbt die Vanilla-Hidden-Bedingung (F1). Tatsächlicher In-World-Nachweis steht noch aus.
+- Registry verhindert doppelte IDs; Fehler führen zu Deaktivierung/LIFO-Cleanup, nicht zu stillen Wiederholungen. Keine Sandbox für fremden bösartigen Code.
+- Countdown-Parsing und monotones Timerverhalten aus Donut unter MIT adaptiert. Dessen globaler Konfigurationsbaum/WeakHashMap-Singleton und GUI/HUD nicht übernommen. Hinweise in **LICENSE_donut**, Eigener Nova-Code gemäß vorhandener `LICENSE` unter AGPL-3.0-only; Donor-Teile behalten ihre jeweiligen MIT-/GPL-Hinweise. Die Metadaten listen enthaltene Lizenzen, kein freies Umlizenzieren des Gesamtpakets.
+- Konkrete Datei-/Hash-/Lizenzentscheidungen: [donut-ports.json](../provenance/donut-ports.json). Das ursprüngliche `donut-audit.json` bleibt ein historischer Ausschlussstand, keine heutige globale Importfreigabe.
+
+## Bauen und prüfen
+
+JDK **25**, Gradle **9.8.0**. Kein lokaler Compiler im Agent-Workspace; tatsächliche Java-/Spielprüfungen liefen in CI.
+
+```sh
+cd unknown-nova
+gradle --no-daemon -PcoreOnly=true :core:check
+gradle --no-daemon -PnovaTarget=26.2 :fabric:build
+python3 tools/verify-foundation.py --target 26.2
+gradle --no-daemon -PnovaTarget=26.3 :fabric:build
+python3 tools/verify-foundation.py --target 26.3
+python3 -m unittest discover -s tools/tests -v
+```
+
+Ausgaben: `fabric/build/{26.2,26.3}/libs/unknown-nova-0.2.0-port.4+mc{target}.jar`. Kein Universal-JAR. Exakte Minecraft-/API-Metadaten; Loader/API für 26.2: 0.19.3 / 0.155.2+26.2, für 26.3: 0.20.1 / 0.169.0+26.3.
+
+## Historische Timer-Nachweise und allgemeine Grenzen
+
+[CI 49727816538](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/49727816538), Quellstand `5a282daf9856bcffa63057a73c55e9d86cf53883`: **6/6 erfolgreich**, einschließlich 42 Framework- und 45 Timer-Vertragsprüfungen, beide Builds/JAR-Prüfungen und beide echten Start-/UI-Smokes. Je Ziel Modulsuche und Timer-Detailfenster über mindestens 30 Extraktionsframes sowie isoliertes Timer-Start/Pause/Deaktivieren geprüft.
+
+Die Starttests verwenden Linux/Xvfb/Mesa-Softwaregrafik und eine isolierte Timer-Modulinstanz, keine Welt. Sie testen weder den tatsächlichen `/nova`-Chatbefehl noch In-World-HUD, F1, Welt-/Dimensions-/Disconnectwechsel, physische Tastatur/GPU, Windows/macOS-Spiel, Profile oder Signierung. **Keine Releasefreigabe/Bypass-Garantie**. Veröffentlichungsworkflows bleiben gesperrt. Weitere Details: [STATUS.md](STATUS.md).
+
+Opt-in-Smoke, nur in einer wegwerfbaren Spielinstanz und mit geeigneter Grafik ausführen:
+
+```sh
+gradle --no-daemon -PnovaTarget=26.2 -PfoundationSmoke=true :fabric:runClient
+```
+
+Eigene Smoke-Quellen, Testmetadaten sowie getrennte Build-/Runpfade; nicht im Default-JAR enthalten. Der Test beendet seine Spielinstanz selbst. Nicht als regulären Client verteilen.

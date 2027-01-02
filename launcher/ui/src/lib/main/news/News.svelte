@@ -1,5 +1,5 @@
 <script>
-    import {openUrl} from "@tauri-apps/plugin-opener";
+    import {openUrl} from "@nova/opener";
     import {_, date as formatDate} from "svelte-i18n";
 
     export let postUid;
@@ -17,7 +17,7 @@
 <div class="news">
     <div class="banner">
         <div class="banner-text">{bannerText}</div>
-        <div class="background" style="background-image: linear-gradient(to bottom, transparent, #4677ffc5), url({bannerImageUrl});"></div>
+        <div class="background" style="background-image: linear-gradient(to bottom, transparent, #a478f2c5), url({bannerImageUrl});"></div>
     </div>
     <div class="content">
         <div class="title-date">
@@ -99,7 +99,7 @@
 
     .content .button-show-news {
         border: none;
-        background-color: #4677FF;
+        background-color: #A478F2;
         color: white;
         font-size: 12px;
         border-radius: 4px;
@@ -111,7 +111,7 @@
     }
 
     .content .button-show-news:hover {
-        background-color: #3E69E2;
+        background-color: #8A5BD1;
     }
 
     .content .title-date {

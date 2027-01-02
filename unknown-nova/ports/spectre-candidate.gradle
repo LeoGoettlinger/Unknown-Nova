@@ -1,0 +1,159 @@
+// Experimental compile of the REAL shared foundation against exact-target dependencies.
+// Does not assert binary compatibility; renderer, input and mixin ports require validation.
+version = "0.9.1-nova-port-candidate+mc${minecraftTarget}"
+group = 'net.spectre'
+base { archivesName = "nova-UNACCEPTED-${minecraftTarget}" }
+repositories { mavenCentral() }
+dependencies {
+    implementation(include('com.microsoft:credential-secure-storage:1.0.0')) { transitive = false }
+    implementation(include('net.java.dev.jna:jna-platform:5.17.0')) { transitive = false }
+    minecraft "com.mojang:minecraft:${minecraftTarget}"
+    implementation 'net.fabricmc:fabric-loader:0.20.1'
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabricApiTarget}"
+    for (artifact in ['imgui-java-binding', 'imgui-java-lwjgl3', 'imgui-java-natives-windows', 'imgui-java-natives-linux', 'imgui-java-natives-macos']) {
+        implementation include("io.github.spair:${artifact}:1.90.0")
+    }
+    implementation include('io.netty:netty-codec-socks:4.2.16.Final')
+    implementation include('io.netty:netty-handler-proxy:4.2.16.Final')
+    implementation include(project(":MCEF-${minecraftTarget}"))
+    implementation 'me.friwi:jcef-api:jcef-d3de827+cef-146.0.10+g8219561+chromium-146.0.7680.179'
+    implementation 'me.friwi:jcefmaven:146.0.10'
+}
+sourceSets {
+    main {
+        java.srcDirs = [layout.buildDirectory.dir('generated/nova-source-port')]
+        resources.srcDirs = [file('../../Spectre-26.2/src/main/resources')]
+    }
+}
+loom { accessWidenerPath = file('../../Spectre-26.2/src/main/resources/spectre.accesswidener') }
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '1000']
+}
+java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
+processResources {
+    inputs.property('minecraftTarget', minecraftTarget)
+    inputs.property('fabricApiTarget', fabricApiTarget)
+    inputs.property('candidateVersion', project.version.toString())
+    doLast {
+        def metadata = destinationDir.toPath().resolve('fabric.mod.json').toFile()
+        def json = new groovy.json.JsonSlurper().parse(metadata)
+        json.version = project.version.toString()
+        json.depends.minecraft = "=${minecraftTarget}"
+        json.depends['fabric-api'] = ">=${fabricApiTarget}"
+        json.depends.fabricloader = '>=0.20.1'
+        def mixinsFile = destinationDir.toPath().resolve('spectre.mixins.json').toFile()
+        def mixins = new groovy.json.JsonSlurper().parse(mixinsFile)
+        mixins.client.add('MixinSdlEvents')
+        //26.4.1 remains deferred; do not register an unreviewed clock port there.
+        if (minecraftTarget == '26.3') mixins.client.add('MixinTimeChangerClockInstance')
+        mixinsFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(mixins))
+        json.custom['unknownnova:unacceptedSourcePort'] = true
+        json.custom['unknownnova:target'] = minecraftTarget
+        metadata.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json))
+    }
+}
+
+// Explicit mechanical namespace migration only. No GUI/module exclusion and no fake backend implementation.
+tasks.register('prepareSourcePort', Exec) {
+    inputs.dir('../../Spectre-26.2/src/main/java')
+    inputs.file('../namespace-migrations.json')
+    inputs.dir('../shared/src/main/java')
+    inputs.file('../../tools/prepare-port-sources.py')
+    outputs.dir(layout.buildDirectory.dir('generated/nova-source-port'))
+    commandLine 'python3', file('../../tools/prepare-port-sources.py'), '--target', minecraftTarget
+}
+tasks.named('compileJava') { dependsOn 'prepareSourcePort' }
+tasks.named('sourcesJar') { dependsOn 'prepareSourcePort' }
+tasks.register('diagnoseNativeStack') {
+    doLast {
+        def entries = configurations.compileClasspath.resolvedConfiguration.resolvedArtifacts.findAll {
+            it.moduleVersion.id.group == 'org.lwjgl'
+        }.collect { it.moduleVersion.id.toString() }.unique().sort()
+        println('::notice::NOVA_NATIVE_STACK=' + entries.join(','))
+    }
+}
+tasks.named('compileJava') { dependsOn 'diagnoseNativeStack' }
+
+apply from: '../describe-target-api.gradle'
+
+// Independently type-check the real SDL platform backend against the exact game/ImGui dependencies.
+// No stubs, excluded production modules, or claim that this replaces the full source build.
+tasks.register('compileSdlPlatform', JavaCompile) {
+    dependsOn 'prepareSourcePort'
+    source = fileTree(layout.buildDirectory.dir('generated/nova-source-port')) {
+        include 'net/spectre/client/input/LegacyKeys.java'
+        include 'net/spectre/client/input/SdlInput.java'
+        include 'net/spectre/client/imgui/SdlPlatform.java'
+    }
+    classpath = configurations.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('checks/sdl-platform')
+    options.release = 25
+    options.encoding = 'UTF-8'
+}
+
+for (taskName in ['jar', 'sourcesJar']) {
+    tasks.named(taskName) {
+        from('../IMGUI-JAVA-LICENSE.txt') { into 'META-INF/licenses/nova-sdl-input' }
+    }
+}
+
+// Real new integration code, type-checked independently without hiding the full build's failures.
+tasks.register('compileMediaIntegration', JavaCompile) {
+    dependsOn 'prepareSourcePort'
+    source = fileTree(layout.buildDirectory.dir('generated/nova-source-port')) {
+        include 'net/spectre/client/platform/*.java'
+        include 'net/spectre/client/media/MediaPixels.java'
+        include 'net/spectre/client/media/VideoBrowser.java'
+        include 'net/spectre/client/gui/FileDialogs.java'
+    }
+    classpath = configurations.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('checks/media-integration')
+    options.release = 25
+    options.encoding = 'UTF-8'
+}
+
+// Three complete post-effect paths checked against the real renderer, without stubs.
+// Hand/outline capture, GUI and other modules remain in the mandatory full build below.
+tasks.register('compilePostEffects', JavaCompile) {
+    dependsOn 'prepareSourcePort'
+    source = fileTree(layout.buildDirectory.dir('generated/nova-source-port')) {
+        include 'net/spectre/client/module/impl/render/AuraBlur.java'
+        include 'net/spectre/client/module/impl/render/ColorGradingPass.java'
+        include 'net/spectre/client/module/impl/render/MotionBlurPass.java'
+    }
+    classpath = configurations.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('checks/post-effects')
+    options.release = 25
+    options.encoding = 'UTF-8'
+}
+
+apply from: '../describe-prediction-api.gradle'
+
+// Run the same synthetic integration regressions on the focused target once the full source compiles.
+// A failed main compilation remains a failure, never an excuse to replace the source with test stubs.
+if (minecraftTarget == '26.3') {
+    sourceSets.test.java.srcDir file('../../Spectre-26.2/src/test/java')
+    sourceSets.test.java.srcDir file('../tests/junit')
+    dependencies {
+        testImplementation platform('org.junit:junit-bom:5.12.2')
+        testImplementation 'org.junit.jupiter:junit-jupiter'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+    tasks.named('test') {
+        useJUnitPlatform()
+        afterSuite { descriptor, result ->
+            if (!descriptor.parent && result.failedTestCount == 0 && result.testCount > 0) {
+                println "::notice::NOVA_26_3_INTEGRATION_TESTS_PASS=${result.testCount}; skipped=${result.skippedTestCount}; not game acceptance"
+            }
+        }
+    }
+}
+
+// Exact declarations for remaining worldgen/render/hand-state blockers, not runtime acceptance.
+apply from: '../describe-blocker-api.gradle'
+
+// The same separate companion is compiled against each actual target's APIs.
+ext.novaProbeDirectory = file('../../launcher-probe')
+apply from: new File(novaProbeDirectory, 'companion.gradle')

@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "implementation_commit": "10742f16b9c245cfe1a2053d4949745edeba2d5f",
+  "source": "Original independent Nova implementation, no additional donor source/assets copied. Raven archive retirement is a scope decision, not removal of own existing features.",
+  "canonical_count": 19,
+  "new_id": "camera-comfort",
+  "expanded_ids": [
+    "world-info",
+    "status-hud"
+  ],
+  "retirement": "raven-retirement.json",
+  "camera": {
+    "hooks": [
+      "GameRenderer.bobHurt HEAD cancellable require=1",
+      "GameRenderer.bobView HEAD cancellable require=1"
+    ],
+    "targets": "Both signatures inspected in Minecraft 26.2 and 26.3; one shared required Mixin, no optional fail-open hook.",
+    "scope": "Explicit active+selected+world+player guard. Both world camera and first-person hands use these helpers. Damage/death tilt and walking bob selected independently; death tilt suppression intentionally included.",
+    "no_mutation": "No saved bob/damage tilt/FOV/sensitivity, camera/player position, effects, health, packets or server state writes. No damage protection.",
+    "lifecycle": "Default off. Existing ViewModules world-change/disconnect disable and shutdown owner release."
+  },
+  "world_info": {
+    "reads": "Received local yaw, deltaMovement x/z and loaded player chunk biome registry ID. Chunk availability checked before biome lookup. Direction 8 sectors; velocity explicitly local B/tick and nominal 20TPS B/s.",
+    "layout": "Existing card reused, X/Y percentage settings, max 320px width/viewport bounds, text truncation+scissor finally restore. Existing F1 delegation and bounded light-survey retained.",
+    "limits": "Velocity is the received current motion vector, not independently measured traveled distance/TPS/server telemetry; no biome search/remote lookup/chunk requests."
+  },
+  "effects": {
+    "order": "Finite duration ascending, infinite last, then localized effect name and amplifier; optional ambient row filter. No effect removal/mutation.",
+    "limits": "Existing local-tick estimates and 1–8 rows; no Raven shader/icons/framework."
+  },
+  "profiles": "Existing strict explicit serializer; new settings/favorite keys atomically reject older layouts, no silent migration or activation. Observation snapshots not serialized.",
+  "validation": {
+    "local_source_tests": 50,
+    "release_builder_tests": 6,
+    "policy_tests": 34,
+    "core_run": 49910220073,
+    "ViewContracts": 11889,
+    "ProfileContracts": 150,
+    "runtime_run": 49911544693,
+    "status": "success; all 8 selected final jobs passed; unchanged core and distribution already passed in initial run, intentionally not repeated",
+    "limits": "No unrelated native three-OS/CDN/frontend rerun; not Windows/macOS/physical-input/GPU/account/external-server/signing/release/full donor acceptance.",
+    "core_check": 153821441916,
+    "test_commit": "7c0b69c7ee6c672606bef92ce7884d83bd41a199",
+    "native_screens_per_target": 27,
+    "canonical_searches_per_target": 19,
+    "standalone_world_assertions_per_target": 385,
+    "assertion_scope": "Shared regression suite includes native settings page widget bounds; not 385 new independent gameplay scenarios.",
+    "markers_read_separately_for_both_targets": [
+      "UNKNOWN_NOVA_COMFORT_SCREEN_PASS",
+      "UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS",
+      "UNKNOWN_NOVA_COMFORT_WORLD_PASS",
+      "UNKNOWN_NOVA_WORLD_SMOKE_PASS"
+    ],
+    "standalone_check_ids": {
+      "26.2": 153826877072,
+      "26.3": 153826876997
+    },
+    "launcher_world_check_ids": {
+      "26.2": 153826876990,
+      "26.3": 153826877018
+    },
+    "launcher_evidence": "Both completed jobs and individual native install/production-client+separate-companion/world/test-update and network-isolated offline-restart steps verified success; no absent markers or assertion counts fabricated.",
+    "initial_distribution_checks": {
+      "26.2": 153822982799,
+      "26.3": 153822982766
+    },
+    "test_corrections": [
+      "Expected native registry order now matches actual view-group registration, rather than assuming every new module is appended last. Regression source test added.",
+      "Optional World Info selectors all disabled in minimal-card test; four numeric settings traversed over bounded pages at actual viewport, not old two-field assumption.",
+      "Vanilla damage command requires single-target selector; @a rejected even with one player. Use @p and require actual received health reduction. No health writes/fake damage acknowledgements."
+    ]
+  }
+}

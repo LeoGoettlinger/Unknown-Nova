@@ -1,7 +1,7 @@
 {
   "name": "unknown-nova-launcher",
   "private": true,
-  "version": "0.1.0-preview.1",
+  "version": "0.3.0-beta.2",
   "type": "module",
   "license": "GPL-3.0",
   "scripts": {
@@ -9,16 +9,26 @@
     "build": "vite build",
     "preview": "vite preview",
     "launcher": "cd ../crates/launcher && tauri",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test --test-timeout=30000 tests/*.test.js"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tauri-apps/cli": "^2.13.0",
-    "jsdom": "^26.1.0",
+    "jsdom": "27.0.1",
     "svelte": "^5.60.2",
     "vite": "^8.4.1"
   },
   "dependencies": {
-    "@tauri-apps/api": "~2.12.5"
+    "@tauri-apps/api": "~2.12.5",
+    "svelte-i18n": "^4.0.1",
+    "svelte-loading-spinners": "^0.3.6",
+    "nouislider": "^15.8.1",
+    "qrcode-generator": "^2.0.4"
+  },
+  "overrides": {
+    "esbuild": "^0.25.12"
+  },
+  "resolutions": {
+    "esbuild": "^0.25.12"
   }
 }

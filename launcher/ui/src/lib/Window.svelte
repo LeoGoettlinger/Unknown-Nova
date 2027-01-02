@@ -1,8 +1,10 @@
 <script>
-    import {invoke} from "@tauri-apps/api/core";
-    import {listen} from "@tauri-apps/api/event";
-    import {message} from "@tauri-apps/plugin-dialog";
-    import {exit} from "@tauri-apps/plugin-process";
+    import {invoke} from "@nova/core";
+    import {listen} from "@nova/event";
+    import {message} from "@nova/dialog";
+    import {exit} from "@nova/process";
+    import {bridge} from "../nova/core.js";
+    import {onDestroy} from "svelte";
     import {onMount} from "svelte";
     import {_} from "svelte-i18n";
     import {bundled, languages, useLanguage} from "../i18n.js";
@@ -11,7 +13,9 @@
     import LoadingScreen from "./main/LoadingScreen.svelte";
     import ErrorScreen from "./main/ErrorScreen.svelte";
     import NonSecureConnectionScreen from "./main/NonSecureConnectionScreen.svelte";
+    import WindowFrame from "./common/WindowFrame.svelte";
 
+    onDestroy(()=>bridge.dispose());
     let loading = true;
     let error = null;
     let options = null;
@@ -107,7 +111,7 @@
         try {
             await invoke("check_system");
         } catch (e) {
-            // We want to continue allowing the user to use the launcher even 
+            // We want to continue allowing the user to use the launcher even
             // if the system check fails
             alert($_("errors.system", { values: { error: `${e}` } }));
         }
@@ -120,6 +124,10 @@
         await useLanguage(options.launcher.language ?? systemLocale);
     }
 
+    listen("launcher-shown", () => {
+        if (error) location.reload();
+    });
+
     onMount(async () => {
         await setupOptions();
         await Promise.all([handleUpdate(), setupClient(), checkSystem(), setupLanguages()]);
@@ -127,14 +135,11 @@
     });
 </script>
 
-<!-- Windows 11 rounds the window itself -->
-<div class="window" class:rounded={!navigator.platform.startsWith("Win")}>
-    <div class="drag-area" data-tauri-drag-region></div>
-
-    {#if error}
-        <ErrorScreen {error} />
-    {:else if loading || !client}
+<WindowFrame>
+    {#if updateProgress || (!error && (loading || !client))}
         <LoadingScreen progressState={updateProgress} />
+    {:else if error}
+        <ErrorScreen {error} />
     {:else if client && !client.is_secure && !allowNonSecure}
         <NonSecureConnectionScreen
             on:allowNonSecure={() => {
@@ -151,46 +156,4 @@
             <LoginScreen bind:options />
         {/if}
     {/if}
-</div>
-
-<style>
-    .window {
-        background-color: rgba(0, 0, 0, 0.6);
-        width: 100vw;
-        height: 100vh;
-        padding: 32px;
-        overflow: hidden;
-    }
-
-    /* Same radius as CORNER_RADIUS in backdrop.rs. Paint containment clips the fixed overlays too. */
-    .window.rounded {
-        border-radius: 8px;
-        contain: paint;
-    }
-
-    /* Windows 11's window border, drawn above the overlays. */
-    .window.rounded::after {
-        content: "";
-        position: fixed;
-        inset: 0;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: inherit;
-        pointer-events: none;
-        z-index: 1001;
-    }
-
-    .drag-area {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: calc(100vw - 150px);
-        height: 100px;
-        z-index: 100;
-    }
-
-    @media (prefers-color-scheme: light) {
-        .window {
-            background-color: rgba(0, 0, 0, 0.8);
-        }
-    }
-</style>
+</WindowFrame>

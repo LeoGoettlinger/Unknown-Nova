@@ -1,7 +1,7 @@
 <script>
     import { createEventDispatcher } from "svelte";
-    import { invoke } from "@tauri-apps/api/core";
-    import { confirm } from "@tauri-apps/plugin-dialog";
+    import { invoke } from "@nova/core";
+    import { confirm } from "@nova/dialog";
     import { _, locale } from "svelte-i18n";
     import { shortDate } from "../../../../../i18n.js";
     import SettingWrapper from "../../../../settings/SettingWrapper.svelte";

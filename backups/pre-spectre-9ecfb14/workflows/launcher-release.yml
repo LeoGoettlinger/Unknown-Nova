@@ -1,0 +1,13 @@
+name: Publication blocked during independent client reset
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reset-publication-block:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Refuse stale client or launcher publication
+        run: |
+          echo '::error::Independent client reset: new two-version game, provenance, account, hardware and signing gates are not accepted. No publication permitted.'
+          exit 1

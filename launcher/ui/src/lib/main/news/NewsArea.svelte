@@ -1,7 +1,7 @@
 <script>
     import SocialBar from "../../common/social/SocialBar.svelte";
     import News from "./News.svelte";
-    import {invoke} from "@tauri-apps/api/core";
+    import {invoke} from "@nova/core";
 
     export let client;
 

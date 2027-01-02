@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "inspection_source": "e92f243e0544b3d718d938ac3decb4efd3ea5cec",
+  "scope": "Read-only javap declarations/instruction windows of actual exact-target dependencies; not runtime acceptance.",
+  "targets": {
+    "26.2": {
+      "run": 53015834791,
+      "job": 164156864582,
+      "conclusion": "success",
+      "input_packet_method": "LocalPlayer.tick():void",
+      "keyPresses_reads_in_input_packet_method": 3,
+      "inspected_report_sha256": "fc94150e7f49c98cbecfe321efdf54e4dce62656ec6bdf0888c123c666609f25"
+    },
+    "26.3": {
+      "run": 53015834773,
+      "job": 164156680898,
+      "conclusion": "success",
+      "input_packet_method": "LocalPlayer.sendChanges():void",
+      "keyPresses_reads_in_input_packet_method": 3,
+      "inspected_report_sha256": "8f5ed86a5f4d673c6b6d339c3cb7b02125717c39f7034c4e848110c6f64482f7"
+    }
+  },
+  "shared_evidence": {
+    "field": "ClientInput.keyPresses:net.minecraft.world.entity.player.Input",
+    "input_packet_sequence": [
+      "compare against lastSentInput",
+      "construct ServerboundPlayerInputPacket",
+      "assign lastSentInput"
+    ],
+    "disconnect_screen": "DisconnectedScreen.getNarrationMessage():Component is public on both targets; private details field has DisconnectionDetails type",
+    "connection": "Connection.getDisconnectionDetails():DisconnectionDetails",
+    "disconnect_details": "DisconnectionDetails.reason():Component"
+  },
+  "prepared_corrections": {
+    "26.3": "Retarget only MixinSneakLocalPlayer tick -> sendChanges; retain require3/allow3, field descriptor, all Input component preservation and existing doPacket guard.",
+    "26.2_diagnostics": "Separate test-only companion logs first actual DisconnectedScreen narration through a tick listener. Bounded failure context retains this message even among unrelated errors; does not dismiss disconnect or extend timeout."
+  },
+  "local_checks": {
+    "migration_tests": 130,
+    "runtime_harness_tests": 11,
+    "generated_source_files": 682,
+    "excluded_modules_or_gui": 0,
+    "diff_check": "pass"
+  },
+  "runtime_accepted": false,
+  "real_account_proxy_vault_accepted": false,
+  "signing_accepted": false,
+  "release_ready": false
+}

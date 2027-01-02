@@ -1,0 +1,737 @@
+{
+  "schema": 1,
+  "archive": "raven-bS-master.zip",
+  "archive_sha256": "a8ef9482672d9faf56f0ae83a3c1e1159434621fc954e647606f9a3d8fa5c92e",
+  "entries": 493,
+  "expanded_bytes": 3409390,
+  "declared_target": "Minecraft 1.8.9 / Forge / Java8 (README and build.gradle.kts)",
+  "license_files": [],
+  "license_status": "No license grant established; reference only. No code/assets/dependencies/build scripts copied or run.",
+  "modules": [
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/client/ChatCommands.java",
+      "sha256": "5f9dd7452d84dadf1023f053dbfcfdbc2dd42acb556cbc2c759da0f2e8811b9f",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/client/CommandLine.java",
+      "sha256": "aa77678ff832e73beaf66f14e7c19a1004d190e5888337dbb72c9cb6c72e2555",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/client/Gui.java",
+      "sha256": "db3fea9f90eb0ac344453acc615ab0b78e538be1800148f98a7e39050438139e",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/client/Relationships.java",
+      "sha256": "be6a96e98d1cababbfb272f864414f893d48b04bf6276bc4b98fb9500eeffb25",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/client/Settings.java",
+      "sha256": "532dfba1d9ebcce75786be3c2ddeab2db72be290c0b05011278d195931b75401",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/combat/AimAssist.java",
+      "sha256": "f09aa37958f8f043a4e64d8158fc043e9aae5c830dbe7d1352c962ec9b16faa6",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/combat/AntiKnockback.java",
+      "sha256": "d7aebd0c384a82d5d3d738e1bd258fb55bfe931758e7ebfe638735d712e8a7f0",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/combat/AutoClicker.java",
+      "sha256": "c1358a082b5b11d388ef92382785cf4b4889230b8bf144fe7bd183716d41943e",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/combat/Autoblock.java",
+      "sha256": "0237b0e68e3bfa480c1f00368e19ee82ca3b51a56ab6fdad06ea67ad548e091c",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/combat/ClickAssist.java",
+      "sha256": "9df6c4e3780a902bbb4ebfbf1e82bb9e3cc7d615463c9e417248bacc3704b556",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/combat/Displace.java",
+      "sha256": "a675f7f9bf8716efc57dc120d387d152247d7c5889479d4a4decdf62d204a3c2",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/combat/HitBox.java",
+      "sha256": "b33e324928b337ec9daa482c7a07f242687451367be6e8ab8ee13f52274827d7",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/combat/HitSelect.java",
+      "sha256": "b2b4ae484065988c5325fc86885b63e52d75192949613760e490477f8d2acd81",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/combat/JumpReset.java",
+      "sha256": "52337d4eaeda6feeadf7f1ea91c278b942180230e35e8527f59fa51bf63aa38a",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/combat/KillAura.java",
+      "sha256": "f4d883e1400581a963828a1df6b03d157fdd55b75dbf32e70eaa0abc4384a459",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/combat/KnockbackDelay.java",
+      "sha256": "49d6c3486356c0eb4af0350185b774cd54ef2dc38be783c13eeae5d85969383c",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/combat/LagRange.java",
+      "sha256": "e959382fc2634876582de4f6a1fd12ae29b10b48934d9c54063b61d4e4158b08",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/combat/Piercing.java",
+      "sha256": "51bb5a7190863e07b8191aba1fb14384d5b9efe77860b44086261707cbf92b17",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/combat/RawInput.java",
+      "sha256": "9c0f2d179b6689acab6954d82750a0047c0cfe0bf7eec1d8478b25e273020788",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/combat/Reach.java",
+      "sha256": "f8cd1367b1141e6e9a19f6feedb3fc0b464563c9b911ea46a088e2b3e263b21e",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/combat/Reduce.java",
+      "sha256": "e2866ee769dc828f25cbdf8288d44ca743ec7e8711ae7f7d8ef958eccb22fb39",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/combat/RodAimbot.java",
+      "sha256": "fa67e2ff4af75a5161c654ff890432fafc54c4521cfaf6277be15196b75fcff7",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/combat/TPAura.java",
+      "sha256": "ccd053a1e1f73497195b643f2f1c126b6cccbef42aaa694c8f72aac0f7780f0f",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/combat/Velocity.java",
+      "sha256": "08e5df66d8846ca2ffb43b7c4ca2defe31b337edc2b5ecc1273a86b3f16b6c5d",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/combat/WTap.java",
+      "sha256": "16ae2c77bb92ae867bfd96ce9392522a9182738e9b6af7430e0a67f926eb3233",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/fun/ExtraBobbing.java",
+      "sha256": "0e8433e53ec965aea7aafb1a0013314825ebe4bbaf1af31ef0c7b622722873b5",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/fun/FlameTrail.java",
+      "sha256": "92a60a76f12366904b619a71adb5f0fb49fe5506c33022c14ec2d89561766467",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/fun/SlyPort.java",
+      "sha256": "b79e57599482151b72cc0f0721d7a60d50554937844cb75789737dcd6e88c42d",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/fun/Spin.java",
+      "sha256": "d599a15f6aa3b5418144f172561a8eb82eb553423e4578dc9514682e28e2090c",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/minigames/AutoRequeue.java",
+      "sha256": "1e188ba3ae5336ee4031952629a4bda04a6929ab318a73f47c698f0f2f8df6fb",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/minigames/AutoWho.java",
+      "sha256": "274b8b91bd49784be9e7c8a37e33c63173f560e8d93ef24c8a23aac08ed67f83",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/minigames/BedWars.java",
+      "sha256": "6eeff2956714b89bb7bce67fe6ae189bf6588be50b2a23adb4ac91a7077ad5cf",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/minigames/BridgeInfo.java",
+      "sha256": "36f8e9ae40dae43e40a2e004348b5a8bf68a05100ca1b930e6ccc11020e5dc5d",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/minigames/DuelsStats.java",
+      "sha256": "b3c243cb7e8865a81641526c8fc1288847311d8522aaad6503c598342f8bb5d5",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/minigames/MurderMystery.java",
+      "sha256": "f89b118678b6e1c92e189e3efe8e6f50095beb7e168efd38919122ab66685e9c",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/minigames/SkyWars.java",
+      "sha256": "710b458652a42eb5cd350829b5cee95742db6862e6a32aef9b155a4f1cdfe1be",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/minigames/SpeedBuilders.java",
+      "sha256": "229f1c7ddad12aa93778108f7ca28ac81bba8a8e111826e7f6fa8c82a3f9e643",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/minigames/SumoFences.java",
+      "sha256": "43d03754cbcfb89590c04f6b317164dc0f336ab04a9bb984b8ebf74c923158df",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/minigames/WoolWars.java",
+      "sha256": "d073fe86f94a9e2d2817e5ecea024ea044d261b44ec5043b6a58df185e59f562",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/movement/BHop.java",
+      "sha256": "5160c541875b6c68ccb1bb85ffe8ed262a903dc589e5b1494772ec6e23dceb95",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/movement/Boost.java",
+      "sha256": "73b3be3d5cef5e2b13a5819db13c8c21c363adee93259e7e5ff29da8238bad41",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/movement/Dolphin.java",
+      "sha256": "6e102f895b08a1eb6faa882f1b16f9ddd9b422b2413f27090c7fd05979ed977a",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/movement/Fly.java",
+      "sha256": "082ad6523f35c40262efe5aa0f224ee096fb3b4fe685b07c36c888bb50eb9634",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/movement/InstantStop.java",
+      "sha256": "fec44210468ed70acd91b4aab1d3d42b796899fd20bfd6f63fe60f8987405f91",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/movement/InvMove.java",
+      "sha256": "3f1b349956d7d1e5c3cda7a8cf6ffa5c248f65cacf5d8dbff97ea218c160c96a",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/movement/KeepSprint.java",
+      "sha256": "a03849bf7e0011c174e28089bcab486d7a9918c39725dbf80ba05df23c5a30aa",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/movement/LongJump.java",
+      "sha256": "0f0aaafcae14f3f4517e5aad9d44564d4683fb1aa4ebc634e124c59efa79b777",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/movement/MovementFix.java",
+      "sha256": "b6b885961af865b46245a8b67678490d787e5e734db7dee2f3edc217b99293cc",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/movement/NoSlow.java",
+      "sha256": "1d6062010d5c88b9606ad1ec429faaa788f39f57f62bd3af2ebb3bf15d199c2a",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/movement/NullMove.java",
+      "sha256": "6fa01f8bb2482a5c3cde37fbefacff96ce30cae72082a8f37795a5412cc9deac",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/movement/Speed.java",
+      "sha256": "ea045d89c5f456ee576950b63ad9765cffa6bc2ac40f937662ca2e43130af602",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/movement/Sprint.java",
+      "sha256": "fd6dd54dc9524ecc245d984509587793553e6a5938b77dea3349ee8c62c13426",
+      "nova_id": "sprint",
+      "status": "limited independent behavior implementation; no source copied"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/movement/Stasis.java",
+      "sha256": "d8005611172a4861d030e379c25235c1dbbe5270b74b1af5fde9b8ddd1584518",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/movement/StopMotion.java",
+      "sha256": "a7f236aa4c41b20bddd35564b9c97d407cc29bf301ac39d614fe60b2befb38e2",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/movement/Teleport.java",
+      "sha256": "eb77da3b4616f54497bf13e0939a0346b162a50f203bbea8e4447095b2b1503d",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/movement/Timer.java",
+      "sha256": "7df51be927f446ff7492f995f49a36ae7ba3db23023f78b4412f63759580ea9c",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/movement/VClip.java",
+      "sha256": "0190207ffa5e3abb451d476a8be652a9fae3cfa500f35bb1a5a3e3ff281b1298",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/other/Anticheat.java",
+      "sha256": "dfe47e23c4d45105f66cd1f9566f2300ee31a3f7c5a817f20d3662daa504cb0f",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/other/ChatBypass.java",
+      "sha256": "e89a567e485c485e17fba52198415eb12d90e7048c8173e7f362dba332aa0f2e",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/other/FakeChat.java",
+      "sha256": "25ff167cf2ab5e31d44dd44efa04d17354e64aa5caf41439c37e9bff6767c295",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/other/LatencyAlerts.java",
+      "sha256": "5f451023933ed4321dd4d418a784535e5a7de989551d48008d43e26e08b36457",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/other/NameHider.java",
+      "sha256": "bb8bcc209baa0c4e6dcbc6dca71c24f5b67845410410ee9c7fca0d29b86dfdb2",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/other/ViewPackets.java",
+      "sha256": "7928de98a0930759f635dd0d0894e5386d5d20c01f2d3873971c7d20b73d9c65",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/player/AntiAFK.java",
+      "sha256": "e615521ce312d90decb54d1449c18bd61468374170d9cfe4feb8f9abe64d5fa9",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/player/AntiFireball.java",
+      "sha256": "dbb36b7d0939ae27c0862a13de1fda81ac5a51f834815b68b60729788a040479",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/player/AutoJump.java",
+      "sha256": "327c33f6bda5c683af118d76ffed1a11ed4334227ba6467f2f7a2205843d298d",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/player/AutoSwap.java",
+      "sha256": "c9c82f89efb36f7066b1cead228c31abf027dff14f5eba5de1b90544d2c8099e",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/player/AutoTool.java",
+      "sha256": "6eeed0f01672cbd9d1bd7eab6b747e38dafc7533f8e3b19a0bbc30b406648218",
+      "nova_id": "auto-tool",
+      "status": "limited independent behavior implementation; no source copied"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/player/BedAura.java",
+      "sha256": "83c408a801038c91ce2b8c9d9b19dd29889f5adfc9f0ecc5a07564ceea1b8331",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/player/Blink.java",
+      "sha256": "9a9770e295515d12237b8c3fddfde83147c266f99eebe1e8861c65a68a8a6080",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/player/BlockIn.java",
+      "sha256": "c1a5b4062d0ebbc0be5ca614c215e43bfa2b4cd86b076c4265df5103dd652dc4",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/player/BridgeAssist.java",
+      "sha256": "1596874fc484f4bd77c4575c37bb55404de863b51eb7a072e75707675cb2fef0",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/player/Clutch.java",
+      "sha256": "3fb01dcc487693ac32daf0097e0248c78a821c522511ab37e323cf53903d3000",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/player/DelayRemover.java",
+      "sha256": "6bcdb388a9ac07c97a5fcc64597d2c64601152df5c35a28f24b9d2e4ec187cd9",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/player/FakeLag.java",
+      "sha256": "2ae5c40e99b758631412422d48f4adebc3b7dc3e99c017641a590ff7b69b5553",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/player/FastMine.java",
+      "sha256": "fc5f96ee171ccbd1e085515a8829806823001aa766147aee6e349e0607a709b6",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/player/FastPlace.java",
+      "sha256": "35fb5fc20f759dd917802627d4a5c5900f5fae27f9326010be44006fbd980dc8",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/player/Freecam.java",
+      "sha256": "516c4a180d465f973131a655ed8d7386d164484ba37aaa95d3b6f36fb72f0128",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/player/GhostHand.java",
+      "sha256": "35fdf3f8d4069fae3cbda19b69cb816a162f2cc63e0b508e64f1754e717f54f9",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/player/HideWindow.java",
+      "sha256": "29b2b7ae448667703184109b894a29d518eb174ab33e2120bd1abee3fdcb1107",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/player/InvManager.java",
+      "sha256": "3404e79b2814108d43538e132093ced6da5bc68f29db993ea5ebbb3d770f6373",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/player/NoFall.java",
+      "sha256": "4f52df3a7dc156ff3e8d7c80c14a78824b9121f36914678dcdf834ad092aae8d",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/player/NoRotate.java",
+      "sha256": "f3ccc33e6f2fca70bf30456a8f63cad1f679400920b5bb4aafb74f1ab097c84a",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/player/SafeWalk.java",
+      "sha256": "60e3e61996c8a6533b675e5c2437da4f004c603e6cf8c497e91a91f3cd66ad51",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/player/WaterBucket.java",
+      "sha256": "b307eab18f0786ace9523c9f5ebc840854a683df07cb7df4dd8a2521c3c54be7",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/AntiDebuff.java",
+      "sha256": "d5c9a84baf483b654942362ee0ea2752c113cf4fce8c1847b72e0e3a18954b01",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/AntiShuffle.java",
+      "sha256": "3bc191552026026df6ad5d693a501bc12bfed79ba7133e86931732bdd21d0c09",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/Arrows.java",
+      "sha256": "0441a81105f40541b5952e1e044526532a52106d25d96ff449516f0bfa72e82f",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/BedESP.java",
+      "sha256": "bd9819bdf71f23b0950cadad29bd2e6c2d21a0de9bf3030c98d90ad90a0234c6",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/BlockESP.java",
+      "sha256": "358773a01cdc00185bd4d832b99f78128b166bbd24195fcc908c6f0299605faf",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/BlockOverlay.java",
+      "sha256": "5370a871f17478aa68418b32f60a31caeeca921f56252534fe12973997349cd8",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/BreakProgress.java",
+      "sha256": "9b107d1d5efdcb91341fee66c486ca13c5c0539fa96786f83de07756aee4d59b",
+      "nova_id": "break-progress",
+      "status": "limited independent behavior implementation; no source copied"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/Chams.java",
+      "sha256": "bbbacf94366ca10d45f6ba17f4a46a43fe77bf1aec7266717abd2b193fc59ee2",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/ChestESP.java",
+      "sha256": "32b743b2406b020c15e312aa307bfcfd0a904cd0c2426b67bc9b4580e72aa96d",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/DamageTags.java",
+      "sha256": "26f2fddb9ee5cb29a163d920ea0934666eca2ceef70dfa56098c91d45c677ec1",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/DamageTint.java",
+      "sha256": "8672bd2b35e15b7f44a8db43aa167b70d31313c21bc8eba1145eb88b32ac3a8e",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/ExtendCamera.java",
+      "sha256": "b381868b7cbd16248b138400d0a3710d44721ca81bb864dcf1f4ff632082b67c",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/FallView.java",
+      "sha256": "630193d5cab634ee416fc772af50a4e5829ff0c81fe390fefebce0a9eb426bf6",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/Freelook.java",
+      "sha256": "7e27a0f88a34acca0fec4fb20d45a81843822465b3e85538a4ab7a08f9458039",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/HUD.java",
+      "sha256": "9b0113ca6f7c039e11b8211d6fa71da1e7e389462245ecd0d76c6f1694b00e52",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/HitParticles.java",
+      "sha256": "e23339927b5a8297f84b4144ab4640c58f18d966f4b524f4fa442636219adb49",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/Holdlook.java",
+      "sha256": "6f3a3debaf057e476eb75f72881edc86ceb4766cd01978d4de7fc42e27ca8e3e",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/Indicators.java",
+      "sha256": "b93356309a5ca63ad7c70204d27a500d75e32ba5edc898884e956709bed91afb",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/ItemESP.java",
+      "sha256": "e0114c6712550f95f6db9afe2ff499aaf42e7dcca432b824335fc660fa31a682",
+      "nova_id": "player-esp",
+      "status": "limited independent behavior implementation; no source copied"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/ItemPhysics.java",
+      "sha256": "391d5ba72cd02c0ce7e90d25f98fab78957df9a817640dd3b52fb467830af260",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/MobESP.java",
+      "sha256": "5479bcd204d1e565e0ac189e0f9ba72c18e876924dc8e7e8c8285e89a4a271ee",
+      "nova_id": "player-esp",
+      "status": "limited independent behavior implementation; no source copied"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/Nametags.java",
+      "sha256": "38aa953da069a4564c521254e22d8d714fa87436d70227aa8524fe07cf9802c4",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/NoCameraClip.java",
+      "sha256": "aab2743f3afeb4e38b8666592bd7fd61fea511d94a2508a0f027a5602b3ed7b0",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/NoHurtCam.java",
+      "sha256": "99432ae49c1f41df2ac25c7b6a56b3de3642d8e291ca5be3e3010d50e1d86425",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/PlayerESP.java",
+      "sha256": "f0a3a364f65868175a2ab285291c059c8a4c52e24aaf5c22f2c518cff408d472",
+      "nova_id": "player-esp",
+      "status": "limited independent behavior implementation; no source copied"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/PotionHUD.java",
+      "sha256": "d2ae537792207c9741e9685823325fc2a9d39eb3c6c62cba6136949c8c9a7ffa",
+      "nova_id": "status-hud",
+      "status": "limited independent behavior implementation; no source copied"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/Radar.java",
+      "sha256": "af4709e132e08034cfcac67b891959f7dff22e2cdfb3dbeee2607a99ae0e7739",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/Saturation.java",
+      "sha256": "0f17fab5e0b9cce2162ec7b72a3719c600d5137905c59a38c3db19146746bc33",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/TNTTimer.java",
+      "sha256": "3244e9b04630cf3666761fdc21e29b52b3111cc3c4b6ea205bc8351e6e8ab15b",
+      "nova_id": "tnt-timer",
+      "status": "limited independent behavior implementation; no source copied"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/TargetHUD.java",
+      "sha256": "e241223013c0cd21c395ad3c15512f7aad6f183fd90d66f5e0b47dc331a55934",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/Tracers.java",
+      "sha256": "8f94a02ecbe1b493314639ba9409040e8e9c520e12e8515a16eb5eb03565c91a",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/Trajectories.java",
+      "sha256": "595a79be8a3151d2e9006710837ccfe2e8f73844e367e0bd8e29a64ad9d88211",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/render/Xray.java",
+      "sha256": "4d50f837e57f2e8860ed6a9de6ba9b13fdb39c19acb6776261f63bf956a2d1a6",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/world/AntiBot.java",
+      "sha256": "b9d435e3574e60b172085dd4754ad78401672c94b22a558eca5f2d732fbe43f8",
+      "nova_id": null,
+      "status": "pending; not ported"
+    },
+    {
+      "path": "raven-bs/src/main/java/keystrokesmod/module/impl/world/Weather.java",
+      "sha256": "7f7f80378ea59716439caccaeffb0ff91043a8d2c4c3f11cd7ea0f782b275ef0",
+      "nova_id": null,
+      "status": "pending; not ported"
+    }
+  ],
+  "limits": [
+    "Archive readme privacy statements are not security evidence. No upstream links or endpoints fetched.",
+    "No Raven Forge/event/mixin framework, Java scripting API, websocket/network services, shader/fonts/textures or dependencies embedded.",
+    "Mapped entries are explicitly limited original Nova implementations/comparisons, not proof of full donor parity. Raven Saturation is a color shader and is NOT represented by food saturation in Status HUD."
+  ]
+}

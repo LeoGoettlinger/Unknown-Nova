@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "foundation": "Spectre 0.9.1",
+  "gui": "preserve-upstream",
+  "targets": {
+    "26.2": {
+      "project": "Spectre-26.2",
+      "state": "imported-unvalidated",
+      "loader": "0.19.3",
+      "fabric_api": "0.155.2+26.2",
+      "java": 25,
+      "testing_beta": {
+        "version": "0.9.1-nova-beta.1+mc26.2",
+        "url": "https://github.com/LeoGoettlinger/Unknown-Nova/releases/tag/client-v0.9.1-nova-beta.1.mc26.2",
+        "source_commit": "2ff2345215ec28dbe93517bb0d91becaf94d3807",
+        "runtime_accepted": false
+      }
+    },
+    "26.3": {
+      "project": "Spectre-26.3",
+      "state": "port-in-progress",
+      "blocker": "Full exact-target build and 115 synthetic integration tests pass at f661eff/run53005938572. Actual generation, RenderPearl/SDL, mixins, GUI and runtime remain unaccepted.",
+      "build_root": "ports",
+      "loader": "0.20.1",
+      "fabric_api": "0.170.0+26.3",
+      "java": 25
+    },
+    "26.4.1": {
+      "project": "Spectre-26.4.1",
+      "state": "port-in-progress",
+      "blocker": "Experimental exact-target compile only; RenderPearl/SDL, mixins and runtime port not accepted",
+      "build_root": "ports",
+      "loader": "0.20.1",
+      "fabric_api": "0.170.1+26.4.1",
+      "java": 25
+    }
+  },
+  "release_accepted": false
+}

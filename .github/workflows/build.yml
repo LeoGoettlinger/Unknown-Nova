@@ -1,109 +1,110 @@
-name: Independent Unknown Nova foundation
+name: Nova Spectre foundation migration
 on:
   push:
+    paths: ['unknown-nova/**', '*.zip', '.github/scripts/**', '.github/workflows/**', 'migration/**', 'backups/**', 'launcher/LIQUIDLAUNCHER-FORK.json', 'launcher/ui/**', 'launcher/tools/**']
   pull_request:
+    paths: ['unknown-nova/**', '*.zip', '.github/scripts/**', '.github/workflows/**', 'migration/**', 'backups/**', 'launcher/LIQUIDLAUNCHER-FORK.json', 'launcher/ui/**', 'launcher/tools/**']
   workflow_dispatch:
   workflow_call:
+    inputs:
+      full:
+        type: boolean
+        default: true
 permissions:
   contents: read
+concurrency:
+  group: nova-spectre-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  source-checks:
+  impact:
+    runs-on: ubuntu-24.04
+    outputs:
+      source: ${{ steps.scope.outputs.source }}
+      mod: ${{ steps.scope.outputs.mod }}
+      ui: ${{ steps.scope.outputs.ui }}
+      native: ${{ steps.scope.outputs.native }}
+      policy: ${{ steps.scope.outputs.policy }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: scope
+        env:
+          NOVA_CI_FULL: ${{ inputs.full }}
+        run: python3 .github/scripts/ci_impact.py
+  source:
+    needs: impact
+    if: needs.impact.outputs.source == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Reset provenance and independent source contracts (not game tests)
-        run: python3 -m unittest discover -s unknown-nova/tools/tests -v
-  core:
-    needs: source-checks
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '25'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.8.0'
-          cache-read-only: false
-      - name: Compile and execute independent Java contracts without game dependencies
-        working-directory: unknown-nova
+      - name: Verify source provenance, complete backup and preserved Spectre GUI layout and privacy exceptions (not runtime acceptance)
+        run: python3 -m unittest discover -s migration/tests -v
+      - name: Affected CI policy and publication-lock contracts
+        if: needs.impact.outputs.policy == 'true'
         run: |
-          python3 tools/ci-command.py javac --release 25 -encoding UTF-8 -d "$RUNNER_TEMP/nova-core" $(find core/src/main/java core/src/test/java -name '*.java')
-          python3 tools/ci-command.py java -ea -cp "$RUNNER_TEMP/nova-core" dev.unknownnova.core.CoreContracts
-      - name: Independent core Gradle check
-        working-directory: unknown-nova
-        run: python3 tools/ci-command.py gradle --no-daemon -PcoreOnly=true :core:check
-  fabric:
-    needs: [source-checks, core]
-    strategy:
-      fail-fast: false
-      matrix:
-        target: ['26.2', '26.3']
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '25'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.8.0'
-          cache-read-only: false
-      - name: Build own Fabric adapter (compilation is NOT game acceptance)
-        working-directory: unknown-nova
-        run: python3 tools/ci-command.py gradle --no-daemon -PnovaTarget=${{ matrix.target }} :fabric:build
-      - name: Verify independent JAR contents
-        run: python3 unknown-nova/tools/verify-foundation.py --target ${{ matrix.target }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: nova-independent-foundation-${{ matrix.target }}-NOT-A-RELEASE
-          path: unknown-nova/fabric/build/${{ matrix.target }}/libs/*.jar
-          if-no-files-found: error
-  runtime-smoke:
-    needs: fabric
-    strategy:
-      fail-fast: false
-      matrix:
-        target: ['26.2', '26.3']
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '25'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.8.0'
-          cache-read-only: false
-      - name: Disposable virtual display (NOT physical hardware acceptance)
-        run: sudo apt-get update && sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libasound2t64
-      - name: Real Minecraft startup and native screen/search roundtrip (no world)
-        working-directory: unknown-nova
+          python3 -m pip install 'PyYAML==6.0.3'
+          python3 -m unittest discover -s .github/scripts/tests -v
+      - name: Current Spectre distribution boundary and schema2 assembly fixtures (not game acceptance)
         run: |
-          set -o pipefail
-          # Real software rendering on a disposable display, never physical GPU acceptance.
-          export LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_DRIVER=x11 SDL_VIDEODRIVER=x11 ALSOFT_DRIVERS=null
-          icd="$(find /usr/share/vulkan/icd.d -name '*lvp*.json' -print -quit)"
-          test -n "$icd" && test -f "$icd"
-          export VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd"
-          timeout --signal=TERM --kill-after=15s 600s xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX +render -noreset' python3 tools/ci-command.py gradle --no-daemon -PnovaTarget=${{ matrix.target }} -PfoundationSmoke=true :fabric:runClient | tee "$RUNNER_TEMP/nova-foundation-smoke.log"
-          grep -q 'UNKNOWN_NOVA_FOUNDATION_SMOKE_PASS:' "$RUNNER_TEMP/nova-foundation-smoke.log"
-          if grep -q 'UNKNOWN_NOVA_FOUNDATION_SMOKE_FAIL:' "$RUNNER_TEMP/nova-foundation-smoke.log"; then exit 1; fi
-      - uses: actions/upload-artifact@v4
-        if: always()
+          python3 -m unittest discover -s launcher/tools/tests -p test_release.py -v
+          python3 -m unittest discover -s launcher/tools/tests -p test_verify_client.py -v
+      - name: Complete launcher tooling and current pipeline source regressions (not runtime acceptance)
+        run: python3 -m unittest discover -s launcher/tools/tests -v
+      - name: Report requested target status without claiming pending ports passed
+        run: |
+          cat unknown-nova/nova-targets.json
+          echo '26.3 and 26.4.1 remain unaccepted experimental source ports; their separate compile workflow is not runtime acceptance.' >> "$GITHUB_STEP_SUMMARY"
+  spectre-baseline:
+    needs: [impact, source]
+    if: needs.impact.outputs.mod == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
         with:
-          name: nova-foundation-runtime-${{ matrix.target }}-NO-WORLD-NOT-A-RELEASE
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.5.1'
+      - name: Inspect exact 26.2 startup input and disconnect APIs
+        working-directory: unknown-nova
+        run: python3 tools/run-build-check.py --log startup-api.log -- gradle --no-daemon -I tools/describe-interaction-hooks.init.gradle :Spectre-26.2:describeStartupRuntimeApi :Spectre-26.2:describeInteractionHooksApi
+      - name: Audit resolvable mixin callback descriptors together (diagnostics, not runtime acceptance)
+        working-directory: unknown-nova
+        run: gradle --no-daemon -I tools/describe-interaction-hooks.init.gradle :Spectre-26.2:auditMixinCallbackDescriptors
+      - name: Inspect exact cloud color owner and render-state flow
+        working-directory: unknown-nova
+        run: python3 tools/run-build-check.py --log atmosphere-api.log -- gradle --no-daemon -I tools/describe-interaction-hooks.init.gradle :Spectre-26.2:describeAtmosphereHooksApi
+      - name: Inspect exact post-effects render phase and world-render state
+        working-directory: unknown-nova
+        run: python3 tools/run-build-check.py --log post-effects-api.log -- gradle --no-daemon -I tools/describe-interaction-hooks.init.gradle :Spectre-26.2:describePostEffectsRuntimeApi
+      - name: Inspect exact renderer effects and activation hooks separately from startup annotation budget
+        working-directory: unknown-nova
+        run: python3 tools/run-build-check.py --log render-effects-api.log -- gradle --no-daemon -I tools/describe-interaction-hooks.init.gradle :Spectre-26.2:describeRenderEffectsHooksApi
+      - name: Inspect exact 26.2 prediction server and registry API declarations part 1
+        working-directory: unknown-nova
+        run: gradle --no-daemon :Spectre-26.2:describePredictionApi -PnovaPredictionPart=0
+      - name: Inspect exact 26.2 prediction API declarations part 2
+        working-directory: unknown-nova
+        run: gradle --no-daemon :Spectre-26.2:describePredictionApi -PnovaPredictionPart=1
+      - name: Compile the actual uploaded 26.2 foundation, no relabeled newer target
+        run: python3 unknown-nova/tools/run-build-check.py --log unknown-nova/build-26.2.log -- python3 unknown-nova/tools/build-target.py --target 26.2
+      - name: Validate actual 26.2 JAR at the managed-distribution boundary (static only)
+        run: python3 launcher/tools/verify-client.py --target 26.2 --client-dir unknown-nova/Spectre-26.2/build/libs
+      - name: Upstream atlas CPU contracts (not native GUI/game acceptance)
+        working-directory: unknown-nova
+        run: python3 tools/run-build-check.py --log security-and-atlas.log -- gradle --no-daemon :Spectre-26.2:atlasChecks :Spectre-26.2:securityChecks :Spectre-26.2:credentialMetadataChecks :Spectre-26.2:credentialPersistenceChecks :Spectre-26.2:protectedCredentialChecks
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: spectre-migration-build-diagnostics-NOT-A-RELEASE
           path: |
-            ${{ runner.temp }}/nova-foundation-smoke.log
-            unknown-nova/ci-command.log
-            unknown-nova/fabric/run/smoke/${{ matrix.target }}/logs/latest.log
-            unknown-nova/fabric/run/smoke/${{ matrix.target }}/crash-reports/*.txt
+            unknown-nova/**/build/reports/**
+            unknown-nova/*.log
           if-no-files-found: warn

@@ -1,6 +1,6 @@
 import { addMessages, date, dictionary, init, locale } from "svelte-i18n";
 import { derived, get, writable } from "svelte/store";
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "@nova/core";
 import metadata from "./locales/languages.json";
 
 const catalogs = import.meta.glob(["./locales/*.json", "!./locales/languages.json"], { eager: true, import: "default" });

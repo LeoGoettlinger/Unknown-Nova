@@ -1,4 +1,5 @@
 <script>
+    import {onDestroy} from "svelte";
     import {fly} from "svelte/transition";
     import {_} from "svelte-i18n";
 
@@ -22,9 +23,10 @@
         }
     }
 
-    setInterval(() => {
+    const interval = setInterval(() => {
         handleNextClick();
     }, 5000);
+    onDestroy(()=>clearInterval(interval));
 </script>
 
 <div class="wrapper">

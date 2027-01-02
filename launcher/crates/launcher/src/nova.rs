@@ -11,6 +11,7 @@ use core::profiles::Selection;
 
 #[cfg(test)]
 mod local_files_tests;
+mod persistent_account;
 
 #[cfg(debug_assertions)]
 mod live_replacement_smoke;
@@ -23,21 +24,43 @@ mod cdn_smoke;
 #[cfg(debug_assertions)]
 mod native_smoke;
 #[cfg(debug_assertions)]
+mod target_smoke;
+#[cfg(debug_assertions)]
+mod distribution_game_smoke;
+#[cfg(debug_assertions)]
 mod launch_smoke;
 
 fn preview_channel() -> bool { option_env!("NOVA_RELEASE_CHANNEL") == Some("preview") }
 async fn latest_client(client: &reqwest::Client) -> Result<core::Manifest> {
     #[cfg(debug_assertions)]
+    if distribution_game_smoke::active() { return distribution_game_smoke::manifest(); }
+    #[cfg(debug_assertions)]
     if let Some(authorization) = launch_smoke::catalog_authorization() {
-        return core::latest_in_channel_for_ci(client, preview_channel(), authorization).await;
+        return core::latest_for_target_for_ci(client, preview_channel(), selected_target()?, authorization).await;
     }
-    core::latest_in_channel(client, preview_channel()).await
+    core::latest_for_target(client, preview_channel(), selected_target()?).await
 }
 const CREDENTIAL_SERVICE: &str = "net.unknownnova.launcher";
+fn credential_service()->Result<&'static str>{Ok(match selected_target()?{core::targets::Target::Mc26_2=>CREDENTIAL_SERVICE,core::targets::Target::Mc26_3=>"net.unknownnova.launcher.26.3"})}
+fn selected_target()->Result<core::targets::Target>{core::targets::Target::from_arguments(std::env::args().skip(1))}
 fn root() -> Result<PathBuf> {
+    let target=selected_target()?;
     #[cfg(debug_assertions)]
-    if let Some(path) = std::env::var_os("NOVA_NATIVE_SMOKE_DIR") { return Ok(PathBuf::from(path)); }
-    Ok(dirs::data_local_dir().context("Kein Benutzerdatenverzeichnis")?.join("UnknownNovaLauncher"))
+    if let Some(path)=std::env::var_os("NOVA_NATIVE_SMOKE_DIR"){return Ok(target.workspace(&PathBuf::from(path)));}
+    Ok(target.workspace(&dirs::data_local_dir().context("Kein Benutzerdatenverzeichnis")?.join("UnknownNovaLauncher")))
+}
+fn require_pack_target()->Result<(),String>{
+    if selected_target().map_err(error)?!=core::targets::Target::Mc26_2{return Err("Zusatzmods/Modpacks derzeit nur im getrennten 26.2-Launcherpfad; kein 26.2-Pack in 26.3 installieren".into());}Ok(())
+}
+fn checked_installed(path:&std::path::Path)->Result<Option<core::Installed>>{
+    let installed=core::read_installed(path)?;
+    if let Some(value)=&installed{ensure!(value.manifest.target()?==selected_target()?,"Installierte Distribution gehört zu einem anderen Minecraft-Ziel; kein Fallback");}Ok(installed)
+}
+fn game_content(path:&std::path::Path)->Result<(PathBuf,Vec<PathBuf>)>{
+    match selected_target()?{
+        core::targets::Target::Mc26_2=>core::modpacks::instances::launch(path),
+        core::targets::Target::Mc26_3=>Ok((core::targets::standalone_game(path)?,Vec::new())),
+    }
 }
 struct NovaState { busy: AtomicBool, account: Mutex<Option<MinecraftAccount>>, remember: AtomicBool, cancel_login: Mutex<Option<oneshot::Sender<()>>>, cancel_work: Mutex<Option<oneshot::Sender<()>>>, stop: Mutex<Option<oneshot::Sender<()>>> }
 impl Default for NovaState { fn default() -> Self { Self { busy: AtomicBool::new(false), account: Mutex::new(None), remember: AtomicBool::new(false), cancel_login: Mutex::new(None), cancel_work: Mutex::new(None), stop: Mutex::new(None) } } }
@@ -78,6 +101,7 @@ async fn check_extra_mods(paths: &[PathBuf]) -> Result<()> {
 }
 #[tauri::command]
 async fn nova_modpack_status(state: State<'_, NovaState>) -> Result<core::modpacks::Catalog, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?;
     let path = root().map_err(error)?;
     tokio::task::spawn_blocking(move || -> Result<_> {
@@ -132,55 +156,66 @@ async fn diagnose_dependencies(path:PathBuf,selected:bool,expected:Option<String
 }
 #[tauri::command]
 async fn nova_modpack_dependencies(state:State<'_,NovaState>)->Result<core::modpacks::dependencies::Report,String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;
     diagnose_dependencies(root().map_err(error)?,false,None).await.map(|(report,_)|report).map_err(error)
 }
 #[tauri::command]
 async fn nova_instance_dependencies(state:State<'_,NovaState>,expected_instance_id:Option<String>)->Result<core::modpacks::dependencies::ContextReport,String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;
     let (report,id)=diagnose_dependencies(root().map_err(error)?,true,expected_instance_id).await.map_err(error)?;
     core::modpacks::dependencies::contextualize(report,id).map_err(error)
 }
 #[tauri::command]
 async fn nova_modrinth_collection_list(state:State<'_,NovaState>)->Result<Vec<core::modrinth::collections::Entry>,String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;let path=root().map_err(error)?;
     tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modrinth::collections::list(&path)}).await.map_err(|_|"Sammlungsbibliothek nicht lesbar".to_owned())?.map_err(error)
 }
 #[tauri::command]
 async fn nova_modrinth_collection_save(state:State<'_,NovaState>,name:String,selections:Vec<core::modrinth::selection::Choice>,confirmed:bool)->Result<String,String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;let path=root().map_err(error)?;
     tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modrinth::collections::save(&path,name,selections,confirmed)}).await.map_err(|_|"Sammlung nicht gespeichert".to_owned())?.map_err(error)
 }
 #[tauri::command]
 async fn nova_modrinth_collection_load(state:State<'_,NovaState>,id:String)->Result<core::modrinth::collections::Saved,String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;let path=root().map_err(error)?;
     tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modrinth::collections::read(&path,&id)}).await.map_err(|_|"Sammlung nicht geladen".to_owned())?.map_err(error)
 }
 #[tauri::command]
 async fn nova_modrinth_collection_remove(state:State<'_,NovaState>,id:String,confirmed:bool)->Result<(),String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;let path=root().map_err(error)?;
     tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modrinth::collections::remove(&path,&id,confirmed)}).await.map_err(|_|"Sammlung nicht entfernt".to_owned())?.map_err(error)
 }
 #[tauri::command]
 async fn nova_modrinth_collection_import_preview(state:State<'_,NovaState>,text:String)->Result<core::modrinth::collections::ImportPreview,String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;
     core::modrinth::collections::preview_import(&text).map_err(error)
 }
 #[tauri::command]
 async fn nova_modrinth_collection_import(state:State<'_,NovaState>,text:String,expected_id:String,confirmed:bool)->Result<String,String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;let path=root().map_err(error)?;
     tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modrinth::collections::import(&path,&text,&expected_id,confirmed)}).await.map_err(|_|"Sammlung nicht importiert".to_owned())?.map_err(error)
 }
 #[tauri::command]
 async fn nova_modrinth_search(state: State<'_, NovaState>, query: String, consent: bool) -> Result<Vec<core::modrinth::Hit>, String> {
+    require_pack_target()?;
     modrinth_action(&state, consent, core::modrinth::search(&query)).await
 }
 #[tauri::command]
 async fn nova_modrinth_versions(state: State<'_, NovaState>, project_id: Option<String>, version_id: Option<String>, consent: bool) -> Result<core::modrinth::Versions, String> {
+    require_pack_target()?;
     modrinth_action(&state, consent, core::modrinth::version_choices(project_id.as_deref(), version_id.as_deref())).await
 }
 #[tauri::command]
 async fn nova_modrinth_local(state: State<'_, NovaState>) -> Result<Vec<core::modrinth::updates::Local>, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?; let path = root().map_err(error)?;
     tokio::task::spawn_blocking(move || -> Result<_> {
         let _lock = core::acquire(&path)?; core::modrinth::updates::local(&path)
@@ -188,6 +223,7 @@ async fn nova_modrinth_local(state: State<'_, NovaState>) -> Result<Vec<core::mo
 }
 #[tauri::command]
 async fn nova_modrinth_updates(state: State<'_, NovaState>, files: Vec<String>, consent: bool) -> Result<Vec<core::modrinth::updates::Update>, String> {
+    require_pack_target()?;
     modrinth_action(&state, consent, async {
         let path = root()?;
         let (lock, receipts) = tokio::task::spawn_blocking(move || -> Result<_> {
@@ -218,6 +254,7 @@ async fn inspect_replacement(path: PathBuf, old_file: String, new_file: String) 
 }
 #[tauri::command]
 async fn nova_modrinth_replacement_preview(state: State<'_, NovaState>, old_file: String, new_file: String) -> Result<core::modrinth::replacement::Preview, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?;
     let (_lock, preview) = inspect_replacement(root().map_err(error)?, old_file, new_file).await.map_err(error)?;
     Ok(preview)
@@ -226,6 +263,7 @@ async fn nova_modrinth_replacement_preview(state: State<'_, NovaState>, old_file
 struct ReplacedMod { backup_id: String, catalog: core::modpacks::Catalog }
 #[tauri::command]
 async fn nova_modrinth_replacement_apply(state: State<'_, NovaState>, old_file: String, new_file: String, source_sha256: String, confirmed: bool) -> Result<ReplacedMod, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?;
     if !confirmed { return Err("Versionswechsel ausdrücklich bestätigen".into()); }
     let path = root().map_err(error)?;
@@ -240,6 +278,7 @@ async fn nova_modrinth_replacement_apply(state: State<'_, NovaState>, old_file: 
 struct PreparedModrinth { archive_path: String, preview: core::modpacks::mrpack::Preview, managed_dependencies: Vec<String> }
 #[tauri::command]
 async fn nova_modrinth_prepare(state: State<'_, NovaState>, project_id: String, version_id: String, source_sha256: String, acknowledge_dependencies: bool, consent: bool) -> Result<PreparedModrinth, String> {
+    require_pack_target()?;
     modrinth_action(&state, consent, async {
         let version = core::modrinth::selected(&project_id, &version_id, &source_sha256).await?;
         let bytes = core::modrinth::index(&version, acknowledge_dependencies)?.into_bytes();
@@ -248,6 +287,7 @@ async fn nova_modrinth_prepare(state: State<'_, NovaState>, project_id: String, 
 }
 #[tauri::command]
 async fn nova_modrinth_prepare_set(state: State<'_, NovaState>, selections: Vec<core::modrinth::selection::Choice>, consent: bool) -> Result<PreparedModrinth, String> {
+    require_pack_target()?;
     modrinth_action(&state, consent, async {
         let draft = core::modrinth::selection::prepare(selections).await?;
         prepare_modrinth_archive(draft.bytes, format!("selection-{}.mrpack", draft.source_sha256), draft.managed_dependencies).await
@@ -306,6 +346,7 @@ async fn mrpack_input(path: PathBuf, archive_path: String) -> Result<(fs::File, 
 }
 #[tauri::command]
 async fn nova_mrpack_preview(state: State<'_, NovaState>, archive_path: String) -> Result<core::modpacks::mrpack::Preview, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?;
     let path = root().map_err(error)?;
     async {
@@ -326,6 +367,7 @@ async fn override_input(path: PathBuf, archive: String) -> Result<(fs::File, Vec
 }
 #[tauri::command]
 async fn nova_mrpack_overrides_preview(state: State<'_, NovaState>, archive_path: String) -> Result<core::modpacks::mrpack::overrides::Preview, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?; let path = root().map_err(error)?;
     async {
         let (lock,index,payloads) = override_input(path.clone(),archive_path).await?;
@@ -334,6 +376,7 @@ async fn nova_mrpack_overrides_preview(state: State<'_, NovaState>, archive_path
 }
 #[tauri::command]
 async fn nova_mrpack_overrides_prepare(state: State<'_, NovaState>, archive_path: String, source_sha256: String, confirmed: bool) -> Result<core::modpacks::mrpack::overrides::Prepared, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?;
     if !confirmed {return Err("Isolierte Override-Vorbereitung ausdrücklich bestätigen".into());}
     let path = root().map_err(error)?;
@@ -346,28 +389,33 @@ async fn nova_mrpack_overrides_prepare(state: State<'_, NovaState>, archive_path
 // commands share Busy/root lease with launch and do not imply network permission.
 #[tauri::command]
 async fn nova_pack_instances(state: State<'_, NovaState>) -> Result<core::modpacks::instances::Catalog, String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;
     let path=root().map_err(error)?;
     tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modpacks::instances::catalog(&path)}).await.map_err(|_| "Instanzliste fehlgeschlagen".to_owned())?.map_err(error)
 }
 #[tauri::command]
 async fn nova_pack_instance_select(state: State<'_, NovaState>, id: Option<String>) -> Result<(), String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;
     let path=root().map_err(error)?;
     tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modpacks::instances::select(&path,id.as_deref())}).await.map_err(|_| "Instanzauswahl fehlgeschlagen".to_owned())?.map_err(error)
 }
 #[tauri::command]
 async fn nova_pack_instance_archive(state: State<'_, NovaState>, id: String, confirmed: bool) -> Result<core::modpacks::instances::Entry, String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;let path=root().map_err(error)?;
     tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modpacks::instances::archive(&path,&id,confirmed)}).await.map_err(|_| "Archivierung fehlgeschlagen".to_owned())?.map_err(error)
 }
 #[tauri::command]
 async fn nova_pack_instance_restore(state: State<'_, NovaState>, id: String, confirmed: bool) -> Result<core::modpacks::instances::Entry, String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;let path=root().map_err(error)?;
     tokio::task::spawn_blocking(move || {let _lock=core::acquire(&path)?;core::modpacks::instances::restore(&path,&id,confirmed)}).await.map_err(|_| "Wiederherstellung fehlgeschlagen".to_owned())?.map_err(error)
 }
 #[tauri::command]
 async fn nova_pack_instance_sources(state: State<'_, NovaState>, archive_path: String) -> Result<core::modpacks::instances::Sources, String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;
     let path=root().map_err(error)?;
     async {
@@ -377,6 +425,7 @@ async fn nova_pack_instance_sources(state: State<'_, NovaState>, archive_path: S
 }
 #[tauri::command]
 async fn nova_pack_instance_download(window: Window, state: State<'_, NovaState>, archive_path: String, source_sha256: String, files: Vec<String>, consent: bool) -> Result<core::modpacks::instances::Sources, String> {
+    require_pack_target()?;
     require_network().map_err(error)?;
     let _busy=Busy::enter(&state).map_err(error)?;
     if !consent {return Err("Download benötigt ausdrückliche Zustimmung zur Modrinth-Datenverbindung".into());}
@@ -412,6 +461,7 @@ async fn nova_pack_instance_download(window: Window, state: State<'_, NovaState>
 }
 #[tauri::command]
 async fn nova_pack_instance_options_preview(state: State<'_, NovaState>, archive_path: String, optional_files: Vec<String>) -> Result<core::modpacks::instances::Choice, String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;
     let path=root().map_err(error)?;
     async {
@@ -421,6 +471,7 @@ async fn nova_pack_instance_options_preview(state: State<'_, NovaState>, archive
 }
 #[tauri::command]
 async fn nova_pack_instance_options_install(state: State<'_, NovaState>, archive_path: String, source_sha256: String, plan_sha256: String, optional_files: Vec<String>, confirmed: bool) -> Result<core::modpacks::instances::Entry, String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;
     if !confirmed {return Err("Isolierte Packinstallation ausdrücklich bestätigen".into());}
     let path=root().map_err(error)?;
@@ -439,6 +490,7 @@ async fn nova_pack_instance_options_install(state: State<'_, NovaState>, archive
 }
 #[tauri::command]
 async fn nova_pack_instance_preview(state: State<'_, NovaState>, archive_path: String) -> Result<core::modpacks::instances::Plan, String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;
     let path=root().map_err(error)?;
     async {
@@ -448,6 +500,7 @@ async fn nova_pack_instance_preview(state: State<'_, NovaState>, archive_path: S
 }
 #[tauri::command]
 async fn nova_pack_instance_install(state: State<'_, NovaState>, archive_path: String, source_sha256: String, confirmed: bool) -> Result<core::modpacks::instances::Entry, String> {
+    require_pack_target()?;
     let _busy=Busy::enter(&state).map_err(error)?;
     let path=root().map_err(error)?;
     async {
@@ -464,6 +517,7 @@ async fn nova_pack_instance_install(state: State<'_, NovaState>, archive_path: S
 }
 #[tauri::command]
 async fn nova_mrpack_download(window: Window, state: State<'_, NovaState>, archive_path: String, source_sha256: String, files: Vec<String>, consent: bool) -> Result<core::modpacks::mrpack::Preview, String> {
+    require_pack_target()?;
     require_network().map_err(error)?;
     let _busy = Busy::enter(&state).map_err(error)?;
     if !consent { return Err("Download benötigt ausdrückliche Zustimmung zur Modrinth-Datenverbindung".into()); }
@@ -518,16 +572,19 @@ async fn activate_modpack(path: PathBuf, input: ModpackInput) -> Result<core::mo
 }
 #[tauri::command]
 async fn nova_modpack_apply(state: State<'_, NovaState>, manifest: String) -> Result<core::modpacks::Catalog, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?;
     activate_modpack(root().map_err(error)?, ModpackInput::Json(manifest)).await.map_err(error)
 }
 #[tauri::command]
 async fn nova_modpack_library_load(state: State<'_, NovaState>, id: String) -> Result<core::modpacks::Catalog, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?;
     activate_modpack(root().map_err(error)?, ModpackInput::Saved(id)).await.map_err(error)
 }
 #[tauri::command]
 async fn nova_modpack_library_save(state: State<'_, NovaState>) -> Result<core::modpacks::Catalog, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?;
     let path = root().map_err(error)?;
     tokio::task::spawn_blocking(move || -> Result<_> {
@@ -538,6 +595,7 @@ async fn nova_modpack_library_save(state: State<'_, NovaState>) -> Result<core::
 }
 #[tauri::command]
 async fn nova_modpack_library_export(state: State<'_, NovaState>, id: String) -> Result<String, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?;
     let path = root().map_err(error)?;
     tokio::task::spawn_blocking(move || -> Result<_> {
@@ -547,6 +605,7 @@ async fn nova_modpack_library_export(state: State<'_, NovaState>, id: String) ->
 }
 #[tauri::command]
 async fn nova_modpack_library_remove(state: State<'_, NovaState>, id: String, confirmed: bool) -> Result<core::modpacks::Catalog, String> {
+    require_pack_target()?;
     let _busy = Busy::enter(&state).map_err(error)?;
     if !confirmed { return Err("Entfernen des Bibliothekseintrags muss ausdrücklich bestätigt werden".into()); }
     let path = root().map_err(error)?;
@@ -558,11 +617,21 @@ async fn nova_modpack_library_remove(state: State<'_, NovaState>, id: String, co
 }
 #[tauri::command]
 fn nova_modpack_folder(state: State<NovaState>) -> Result<(), String> {
+    require_pack_target()?;
     (|| -> Result<()> {
         let _busy = Busy::enter(&state)?; let path = root()?; let _lock = core::acquire(&path)?;
         let dir = core::modpacks::directory(&path); core::regular_path(&dir)?; fs::create_dir_all(&dir)?;
         tauri_plugin_opener::open_path(dir.display().to_string(), None::<&str>)?; Ok(())
     })().map_err(error)
+}
+
+#[tauri::command]
+fn nova_system_memory() -> Result<u64, String> {
+    liquidlauncher_minecraft::utils::sys_memory().map(|bytes| (bytes/(1024*1024)).min(32768)).map_err(error)
+}
+#[tauri::command]
+fn nova_open_project() -> Result<(), String> {
+    tauri_plugin_opener::open_url("https://github.com/LeoGoettlinger/Unknown-Nova", None::<&str>).map_err(|_| "Project page could not be opened".to_owned())
 }
 
 #[derive(Serialize)]
@@ -571,14 +640,14 @@ fn summary(account: &MinecraftAccount) -> Summary {
     Summary { name: account.get_username().to_owned(), microsoft: matches!(account, MinecraftAccount::MsaAccount { .. }) }
 }
 #[derive(Serialize)]
-struct Status { launcher_version: String, data_path: String, installed: Option<core::Installed>, account: Option<Summary>, settings: Settings, self_update_configured: bool, preview_channel: bool }
+struct Status { minecraft:String, fabric_loader:String, modpacks_supported:bool, launcher_version: String, data_path: String, installed: Option<core::Installed>, account: Option<Summary>, settings: Settings, self_update_configured: bool, preview_channel: bool }
 #[tauri::command]
 fn nova_status(state: State<NovaState>) -> Result<Status, String> {
     (|| -> Result<_> {
         let path = root()?;
         let mut current_settings = settings()?;
         current_settings.offline_mode = offline_mode()?;
-        Ok(Status { preview_channel: preview_channel(), launcher_version: crate::LAUNCHER_VERSION.into(), data_path: path.display().to_string(), installed: core::read_installed(&path)?, account: state.account.lock().unwrap().as_ref().map(summary), settings: current_settings, self_update_configured: option_env!("NOVA_UPDATER_PUBLIC_KEY").is_some_and(|s| !s.is_empty()) })
+        Ok(Status { minecraft:selected_target()?.minecraft().into(),fabric_loader:selected_target()?.loader().into(),modpacks_supported:selected_target()?==core::targets::Target::Mc26_2,preview_channel: preview_channel(), launcher_version: crate::LAUNCHER_VERSION.into(), data_path: path.display().to_string(), installed: checked_installed(&path)?, account: state.account.lock().unwrap().as_ref().map(summary), settings: current_settings, self_update_configured: option_env!("NOVA_UPDATER_PUBLIC_KEY").is_some_and(|s| !s.is_empty()) })
     })().map_err(error)
 }
 #[tauri::command]
@@ -597,11 +666,14 @@ fn nova_settings(value: Settings, state: State<NovaState>) -> Result<(), String>
 async fn nova_restore_account(state: State<'_, NovaState>) -> Result<Option<Summary>, String> {
     let _busy = Busy::enter(&state).map_err(error)?;
     let selection = core::profiles::read(&root().map_err(error)?).map_err(error)?;
-    *state.account.lock().unwrap() = None; state.remember.store(false, Ordering::SeqCst);
+    let required = matches!(&selection, Some(Selection::Microsoft));
     match selection {
-        Some(Selection::None) => return Ok(None),
+        Some(Selection::None) => {
+            *state.account.lock().unwrap() = None; state.remember.store(false, Ordering::SeqCst);
+            return Ok(None);
+        },
         Some(Selection::Offline { name }) => {
-            let account = MinecraftAccount::auth_offline(name).await;
+            let account = MinecraftAccount::auth_offline(name);
             let value = summary(&account);
             *state.account.lock().unwrap() = Some(account);
             state.remember.store(false, Ordering::SeqCst);
@@ -612,14 +684,16 @@ async fn nova_restore_account(state: State<'_, NovaState>) -> Result<Option<Summ
     #[cfg(debug_assertions)]
     if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some() { return Ok(None); }
     let value = tokio::task::spawn_blocking(|| -> Result<Option<String>> {
-        match keyring::Entry::new(CREDENTIAL_SERVICE, "minecraft")?.get_password() {
+        match keyring::Entry::new(credential_service()?, "minecraft")?.get_password() {
             Ok(value) => Ok(Some(value)), Err(keyring::Error::NoEntry) => Ok(None), Err(e) => Err(e.into()),
         }
-    }).await.map_err(|_| "Kontospeicher nicht erreichbar".to_owned())?.map_err(|_| "OS-Kontospeicher nicht verfügbar. Anmeldung funktioniert für diese Sitzung; nichts wird unverschlüsselt gespeichert.".to_owned())?;
+    }).await.map_err(|_| "Kontospeicher nicht erreichbar".to_owned())?.map_err(|_| "OS-Kontospeicher nicht verfügbar. Vorhandenes Konto und Auswahl bleiben unverändert; kein Sitzungs-Fallback.".to_owned())?;
     if let Some(value) = value {
         let account: MinecraftAccount = serde_json::from_str(&value).map_err(|_| "Gespeichertes Konto ungültig; bitte erneut anmelden".to_owned())?;
         let result = summary(&account); *state.account.lock().unwrap() = Some(account); state.remember.store(true, Ordering::SeqCst); return Ok(Some(result));
     }
+    if required { return Err("Das ausgewählte Microsoft-Konto fehlt im OS-Kontospeicher; vorhandene Daten unverändert. Bitte Speicher entsperren oder ausdrücklich neu anmelden.".into()); }
+    *state.account.lock().unwrap() = None; state.remember.store(false, Ordering::SeqCst);
     Ok(None)
 }
 #[tauri::command]
@@ -631,19 +705,37 @@ async fn nova_offline_profile(state: State<'_, NovaState>, name: String, remembe
     // after a deliberately ephemeral local profile. It contains no name or tokens.
     let selection = if remember { Selection::Offline { name: name.clone() } } else { Selection::None };
     core::profiles::select(&path, selection).map_err(error)?;
-    let account = MinecraftAccount::auth_offline(name).await;
+    let account = MinecraftAccount::auth_offline(name);
     let value = summary(&account); *state.account.lock().unwrap() = Some(account);
     state.remember.store(false, Ordering::SeqCst);
     Ok(value)
 }
-async fn save_account(account: &MinecraftAccount) -> Result<()> {
+struct AccountVault(keyring::Entry);
+impl persistent_account::Vault for AccountVault {
+    fn read(&self) -> Result<Option<String>> {
+        match self.0.get_password() { Ok(value) => Ok(Some(value)), Err(keyring::Error::NoEntry) => Ok(None), Err(e) => Err(e.into()) }
+    }
+    fn write(&self, value: &str) -> Result<()> { self.0.set_password(value)?; Ok(()) }
+    fn remove(&self) -> Result<()> {
+        match self.0.delete_credential() { Ok(()) | Err(keyring::Error::NoEntry) => Ok(()), Err(e) => Err(e.into()) }
+    }
+}
+async fn persist_account(account: &MinecraftAccount, selection_root: Option<PathBuf>) -> Result<()> {
     let value = serde_json::to_string(account)?;
-    tokio::task::spawn_blocking(move || -> Result<()> { keyring::Entry::new(CREDENTIAL_SERVICE, "minecraft")?.set_password(&value)?; Ok(()) }).await??;
+    tokio::task::spawn_blocking(move || -> Result<()> {
+        let vault = AccountVault(keyring::Entry::new(credential_service()?, "minecraft")?);
+        persistent_account::commit(&vault, &value, || {
+            if let Some(path) = selection_root { core::profiles::select(&path, Selection::Microsoft)?; }
+            Ok(())
+        })
+    }).await.map_err(|_| anyhow::anyhow!("OS-Kontospeicher nicht erreichbar; kein neues Konto aktiviert"))??;
     Ok(())
 }
+async fn save_account(account: &MinecraftAccount) -> Result<()> { persist_account(account, None).await }
 #[tauri::command]
 async fn nova_login(window: Window, state: State<'_, NovaState>, remember: bool) -> Result<Summary, String> {
     require_network().map_err(error)?;
+    if !remember { return Err("Microsoft-Konten müssen im OS-Kontospeicher bleiben; Anmeldung nur für eine Sitzung wird nicht unterstützt.".into()); }
     let _busy = Busy::enter(&state).map_err(error)?;
     let (cancel, cancelled) = oneshot::channel(); *state.cancel_login.lock().unwrap() = Some(cancel);
     let login = MinecraftAccount::auth_msa_device_code(move |code| {
@@ -653,19 +745,11 @@ async fn nova_login(window: Window, state: State<'_, NovaState>, remember: bool)
     *state.cancel_login.lock().unwrap() = None;
     let account = result?;
     let path = root().map_err(error)?; let _lock = core::acquire(&path).map_err(error)?;
-    core::profiles::select(&path, Selection::None).map_err(error)?;
+    // Persist first; a vault/profile failure must preserve the previous live account and selection.
+    persist_account(&account, Some(path)).await.map_err(error)?;
     let result = summary(&account);
-    let saved = if remember { save_account(&account).await.is_ok() } else { true };
     *state.account.lock().unwrap() = Some(account);
-    state.remember.store(remember && saved, Ordering::SeqCst);
-    if !remember {
-        let cleared = tokio::task::spawn_blocking(|| -> Result<()> {
-            match keyring::Entry::new(CREDENTIAL_SERVICE, "minecraft")?.delete_credential() { Ok(()) | Err(keyring::Error::NoEntry) => Ok(()), Err(e) => Err(e.into()) }
-        }).await;
-        if !matches!(cleared, Ok(Ok(()))) { return Err("Angemeldet nur für diese Sitzung. Ein früherer Eintrag im OS-Kontospeicher konnte nicht gelöscht werden; bitte dort entfernen. Die automatische Wiederherstellung ist deaktiviert.".into()); }
-    }
-    if remember && saved { core::profiles::select(&path, Selection::Microsoft).map_err(error)?; }
-    if !saved { return Err("Angemeldet, aber OS-Kontospeicher konnte nicht schreiben. Das Konto gilt nur für diese Sitzung; ein früherer gespeicherter Eintrag kann noch vorhanden sein.".into()); }
+    state.remember.store(true, Ordering::SeqCst);
     Ok(result)
 }
 #[tauri::command]
@@ -680,7 +764,7 @@ async fn nova_logout(state: State<'_, NovaState>) -> Result<(), String> {
     #[cfg(debug_assertions)]
     if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some() { return Ok(()); }
     tokio::task::spawn_blocking(|| -> Result<()> {
-        match keyring::Entry::new(CREDENTIAL_SERVICE, "minecraft")?.delete_credential() { Ok(()) | Err(keyring::Error::NoEntry) => Ok(()), Err(e) => Err(e.into()) }
+        match keyring::Entry::new(credential_service()?, "minecraft")?.delete_credential() { Ok(()) | Err(keyring::Error::NoEntry) => Ok(()), Err(e) => Err(e.into()) }
     }).await.map_err(|_| "OS-Kontospeicherfehler".to_owned())?.map_err(|_| "Sitzung beendet. OS-Kontospeicher konnte nicht bereinigt werden; bitte dort den Minecraft-Eintrag entfernen.".to_owned())
 }
 #[tauri::command]
@@ -706,8 +790,10 @@ async fn install_client(window: Window, state: State<'_, NovaState>, repair: boo
     let (sender, cancelled) = oneshot::channel(); *state.cancel_work.lock().unwrap() = Some(sender);
     let result = tokio::select! {
         result = async {
+            #[cfg(debug_assertions)]
+            if distribution_game_smoke::active() { return distribution_game_smoke::install(&path,repair).await; }
             let manifest = if repair {
-                core::read_installed(&path)?.context("Noch keine installierte Version für Reparatur")?.manifest
+                checked_installed(&path)?.context("Noch keine installierte Version für Reparatur")?.manifest
             } else { latest_client(&http).await? };
             core::install(&path, manifest, &http, |s| { let _ = window.emit("nova-log", s); }).await
         } => result.map_err(error),
@@ -724,9 +810,9 @@ async fn nova_verify_files(state: State<'_, NovaState>) -> Result<FileVerificati
     let path = root().map_err(error)?;
     let (_lock, count, extras) = tokio::task::spawn_blocking(move || -> Result<_> {
         let lock = core::acquire(&path)?;
-        let installed = core::read_installed(&path)?.context("Noch keine Version installiert")?;
+        let installed = checked_installed(&path)?.context("Noch keine Version installiert")?;
         core::verify(&path, &installed)?;
-        let (_, extras) = core::modpacks::instances::launch(&path)?;
+        let (_, extras) = game_content(&path)?;
         Ok((lock, installed.manifest.files.len(), extras))
     }).await.map_err(|_| "Dateiprüfung fehlgeschlagen".to_owned())?.map_err(error)?;
     check_extra_mods(&extras).await.map_err(error)?;
@@ -740,7 +826,7 @@ impl Output {
         let line: String = value.chars().take(8192).collect();
         #[cfg(debug_assertions)]
         if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some()
-            && std::env::var("NOVA_NATIVE_SMOKE_PHASE").is_ok_and(|p| p.starts_with("game-")) {
+            && std::env::var("NOVA_NATIVE_SMOKE_PHASE").is_ok_and(|p| (p.starts_with("game-") || p.starts_with("distribution-"))) {
             // Headless CI has no person reading the WebView log; preserve the already
             // redacted output in the isolated test driver's captured stderr as well.
             eprintln!("[game] {line}");
@@ -756,18 +842,19 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
     let installed = if !offline && preferences.auto_update {
         let latest = latest_client(&http).await.context("Updateprüfung fehlgeschlagen. Für die installierte Version ausdrücklich Offline-Start wählen.")?;
         core::install(&path, latest, &http, |s| { let _ = window.emit("nova-log", s); }).await?
-    } else { core::read_installed(&path)?.context("Noch keine Version installiert")? };
+    } else { checked_installed(&path)?.context("Noch keine Version installiert")? };
     core::verify(&path, &installed)?;
     let release = core::release_dir(&path, &installed)?;
     let pack_root = path.clone();
     let (game, extra_mods) = tokio::task::spawn_blocking(move || {
-        core::modpacks::instances::launch(&pack_root)
+        game_content(&pack_root)
     }).await??;
     check_extra_mods(&extra_mods).await?;
-    let mut profile: VersionProfile = serde_json::from_slice(&fs::read(release.join("fabric-profile.json"))?)?;
-    ensure!(profile.inherits_from.as_deref() == Some("26.2") && profile.main_class.as_deref() == Some("net.fabricmc.loader.impl.launch.knot.KnotClient"), "Ungültiges Fabric-Startprofil");
-    let parent: VersionProfile = serde_json::from_slice(&fs::read(release.join("minecraft-profile.json"))?)?;
-    ensure!(parent.id == "26.2", "Ungültiges Minecraft-Startprofil"); profile.merge(parent)?;
+    let fabric_bytes=fs::read(release.join("fabric-profile.json"))?;
+    let parent_bytes=fs::read(release.join("minecraft-profile.json"))?;
+    core::targets::validate_profiles(&installed.manifest,&serde_json::from_slice(&fabric_bytes)?,&serde_json::from_slice(&parent_bytes)?)?;
+    let mut profile:VersionProfile=serde_json::from_slice(&fabric_bytes)?;
+    profile.merge(serde_json::from_slice(&parent_bytes)?)?;
     let account: MinecraftAccount = {
         let guard = state.account.lock().unwrap();
         serde_json::from_value(serde_json::to_value(guard.as_ref().context("Bitte ein Microsoft-Konto oder lokales Offline-Profil auswählen")?)?)?
@@ -775,14 +862,14 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
     let user_type = if matches!(&account, MinecraftAccount::OfflineAccount { .. }) { "legacy" } else { "msa" };
     let (name, uuid, access_token) = match account {
         MinecraftAccount::MsaAccount { state: auth_state, name, id } => {
+            ensure!(state.remember.load(Ordering::SeqCst), "Microsoft-Konto ist nicht dauerhaft gesichert; bitte OS-Kontospeicher entsperren und neu anmelden");
             if offline { (name, id.to_string(), "-".to_owned()) }
             else {
                 let manager = JavaAuthManager::from_json(HTTP_CLIENT.clone(), &auth_state).map_err(|_| anyhow::anyhow!("Kontositzung ungültig; bitte neu anmelden"))?;
                 let token = manager.minecraft_token().await.map_err(|_| anyhow::anyhow!("Minecraft-Sitzung konnte nicht erneuert werden; bitte neu anmelden"))?;
                 let updated = MinecraftAccount::MsaAccount { state: manager.to_json().await?, name: name.clone(), id };
-                if state.remember.load(Ordering::SeqCst) && save_account(&updated).await.is_err() {
-                    let _ = window.emit("nova-log", "Erneuerte Sitzung nur im Arbeitsspeicher: OS-Kontospeicher konnte nicht aktualisiert werden.");
-                }
+                // Never launch on a refreshed token that failed durable storage.
+                save_account(&updated).await.context("Erneuerte Sitzung konnte nicht dauerhaft gespeichert werden; Start abgebrochen, vorheriges Konto unverändert")?;
                 *state.account.lock().unwrap() = Some(updated);
                 (name, id.to_string(), token.access_token)
             }
@@ -814,6 +901,10 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
     #[cfg(debug_assertions)]
     let jvm_args = {
         let mut args = jvm_args;
+        if distribution_game_smoke::active() {
+            let (probe,more)=distribution_game_smoke::launch_arguments(&path,&installed)?;
+            args[0].push_str(separator);args[0].push_str(&probe.to_string_lossy());args.extend(more);
+        }
         if std::env::var_os("NOVA_NATIVE_SMOKE_DIR").is_some()
             && std::env::var("NOVA_NATIVE_SMOKE_PHASE").is_ok_and(|p| p == "game-create" || p == "game-restore") {
             ensure!(path.join("launcher-smoke-owned.txt").is_file(), "Missing disposable smoke ownership marker");
@@ -832,7 +923,8 @@ async fn play(window: Window, state: &NovaState, offline: bool) -> Result<()> {
         }
         args
     };
-    let parameters = StartParameter { launcher_name: "UnknownNovaLauncher", launcher_version: crate::LAUNCHER_VERSION, java_distribution, jvm_args, memory: preferences.memory_mb, auth_player_name: name, auth_uuid: uuid, auth_access_token: access_token, auth_xuid: String::new(), clientid: JAVA_TITLE_ID.to_string(), user_type: user_type.into(), keep_launcher_open: true, concurrent_downloads: 8, vanilla_integration: MinecraftInstallationOptions::default(), language: "de_de".into() };
+    let parameters = StartParameter {
+            window_size: None, launcher_name: "UnknownNovaLauncher", launcher_version: crate::LAUNCHER_VERSION, java_distribution, jvm_args, memory: preferences.memory_mb, auth_player_name: name, auth_uuid: uuid, auth_access_token: access_token, auth_xuid: String::new(), clientid: JAVA_TITLE_ID.to_string(), user_type: user_type.into(), keep_launcher_open: true, concurrent_downloads: 8, vanilla_integration: MinecraftInstallationOptions::default(), language: "de_de".into() };
     let data = LauncherData { on_stdout: |o: &Output, bytes| { o.signals.lock().unwrap().observe(core::launch_failure::Stream::Stdout, bytes); o.log(&String::from_utf8_lossy(bytes)); Ok(()) }, on_stderr: |o: &Output, bytes| { o.signals.lock().unwrap().observe(core::launch_failure::Stream::Stderr, bytes); o.log(&String::from_utf8_lossy(bytes)); Ok(()) }, on_log: |o: &Output, text| { o.log(text); Ok(()) }, on_progress: |o: &Output, update| { let _ = o.window.emit("nova-progress", update); Ok(()) }, on_start: |o: &Output, pid| { o.signals.lock().unwrap().started(); let _ = o.window.emit("nova-running", pid); }, hide_window: |_| {}, data: Box::new(output), terminator: receiver };
     core::regular_path(&game)?;
     // Retain LiquidLauncher's byte counter/sampler for the active Nova UI too.
@@ -860,23 +952,6 @@ async fn nova_play(window: Window, state: State<'_, NovaState>, offline: bool) -
 fn nova_cancel_work(state: State<NovaState>) { if let Some(cancel) = state.cancel_work.lock().unwrap().take() { let _ = cancel.send(()); } }
 #[tauri::command]
 fn nova_stop(state: State<NovaState>) { if let Some(stop) = state.stop.lock().unwrap().take() { let _ = stop.send(()); } }
-#[tauri::command]
-async fn nova_minecraft_processes() -> Result<Vec<core::injection::Candidate>, String> {
-    tokio::task::spawn_blocking(|| -> Result<Vec<core::injection::Candidate>> {
-        use sysinfo::{System, ProcessesToUpdate, ProcessRefreshKind, UpdateKind};
-        let mut system = System::new()?;
-        system.refresh_processes_specifics(ProcessesToUpdate::All, true,
-            ProcessRefreshKind::nothing().with_cmd(UpdateKind::Always).with_exe(UpdateKind::OnlyIfNotSet));
-        let mut result = Vec::new();
-        for (pid, process) in system.processes() {
-            let executable = process.exe().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| process.name().to_string_lossy().to_string());
-            let args = process.cmd().iter().map(|a| a.to_string_lossy().to_string()).collect::<Vec<_>>();
-            // Never return/log command lines, paths, usernames, access tokens or environment.
-            if let Some(candidate) = core::injection::classify(pid.as_u32(), &executable, &args) { result.push(candidate); }
-        }
-        result.sort_by_key(|p| p.pid); result.truncate(32); Ok(result)
-    }).await.map_err(|_| "Lokale Prozessabfrage fehlgeschlagen".to_owned())?.map_err(error)
-}
 #[tauri::command]
 fn nova_open_microsoft(url: String) -> Result<(), String> {
     let parsed = reqwest::Url::parse(&url).map_err(|_| "Ungültige Microsoft-URL".to_owned())?;
@@ -907,5 +982,5 @@ pub fn run() {
         if let tauri::WindowEvent::CloseRequested { api, .. } = event {
             if window.state::<NovaState>().busy.load(Ordering::SeqCst) { api.prevent_close(); let _ = window.emit("nova-log", "Bitte den laufenden Vorgang abschließen bzw. das Spiel beenden, bevor der Launcher geschlossen wird."); }
         }
-    }).invoke_handler(tauri::generate_handler![nova_instance_dependencies, nova_modpack_dependencies, nova_modrinth_collection_import_preview, nova_modrinth_collection_import, nova_modrinth_collection_list, nova_modrinth_collection_save, nova_modrinth_collection_load, nova_modrinth_collection_remove, nova_pack_instance_archive, nova_pack_instance_restore, nova_pack_instance_options_preview, nova_pack_instance_options_install, nova_pack_instance_sources, nova_pack_instance_download, nova_pack_instances, nova_pack_instance_select, nova_pack_instance_preview, nova_pack_instance_install, nova_mrpack_overrides_preview, nova_mrpack_overrides_prepare, nova_modrinth_replacement_preview, nova_modrinth_replacement_apply, nova_modrinth_local, nova_modrinth_updates, nova_modrinth_prepare_set, nova_modrinth_search, nova_modrinth_versions, nova_modrinth_prepare, nova_mrpack_download, nova_mrpack_preview, nova_modpack_library_load, nova_modpack_library_save, nova_modpack_library_export, nova_modpack_library_remove, nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_minecraft_processes, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
+    }).invoke_handler(tauri::generate_handler![nova_system_memory, nova_open_project, nova_instance_dependencies, nova_modpack_dependencies, nova_modrinth_collection_import_preview, nova_modrinth_collection_import, nova_modrinth_collection_list, nova_modrinth_collection_save, nova_modrinth_collection_load, nova_modrinth_collection_remove, nova_pack_instance_archive, nova_pack_instance_restore, nova_pack_instance_options_preview, nova_pack_instance_options_install, nova_pack_instance_sources, nova_pack_instance_download, nova_pack_instances, nova_pack_instance_select, nova_pack_instance_preview, nova_pack_instance_install, nova_mrpack_overrides_preview, nova_mrpack_overrides_prepare, nova_modrinth_replacement_preview, nova_modrinth_replacement_apply, nova_modrinth_local, nova_modrinth_updates, nova_modrinth_prepare_set, nova_modrinth_search, nova_modrinth_versions, nova_modrinth_prepare, nova_mrpack_download, nova_mrpack_preview, nova_modpack_library_load, nova_modpack_library_save, nova_modpack_library_export, nova_modpack_library_remove, nova_repair, nova_verify_files, nova_modpack_status, nova_modpack_apply, nova_modpack_folder, nova_status, nova_settings, nova_restore_account, nova_login, nova_offline_profile, nova_cancel_login, nova_logout, nova_latest, nova_install, nova_play, nova_cancel_work, nova_stop, nova_open_microsoft, nova_update_launcher]).run(tauri::generate_context!()).expect("Unknown Nova launcher failed");
 }

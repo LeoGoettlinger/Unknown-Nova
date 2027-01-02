@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "archive": "raven-bS-master.zip",
+  "archive_sha256": "a8ef9482672d9faf56f0ae83a3c1e1159434621fc954e647606f9a3d8fa5c92e",
+  "status": "removed from current tree; historical audit only",
+  "decision": "User requested retaining a few independently implemented concepts, removing the archive and continuing Nova. Full Raven parity is no longer a project goal.",
+  "retained": "Unified entity categories, passive status/effect/fuse/stage concepts; original own implementations only. Existing sprint/tool behavior not duplicated.",
+  "history": "ZIP removed from current checkout, not rewritten out of Git history. Historical hashes/mappings and truthful implementation provenance retained.",
+  "audit_tool": "Optional read-only audit accepts an explicitly supplied external path. No fetch/restore/extract/build step. Tests do not require the ZIP."
+}

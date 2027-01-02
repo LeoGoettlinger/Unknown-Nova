@@ -24,7 +24,7 @@
   },
   "errors": {
     "options": "ランチャーの設定を読み込めませんでした",
-    "api": "LiquidBounce API に接続できませんでした",
+    "api": "Unknown Nova API に接続できませんでした",
     "system": "システムの構成に問題があるようです。\n\n{error}"
   },
   "update": {
@@ -112,8 +112,8 @@
       "noPremium": "このアカウントには Premium が紐付けられていないようです。アカウント管理ページでリンクしてください。",
       "manageAccount": "アカウント管理",
       "logout": "ログアウト",
-      "description": "Premium に加入すると、クライアントの継続的な開発を支援できるだけでなく、マントが手に入り、ランチャーの広告をスキップできるようになります。",
-      "login": "LiquidBounce アカウントでログイン",
+      "description": "No Nova premium-account service is connected. This donor section is unavailable during migration.",
+      "login": "Unknown Nova アカウントでログイン",
       "loginFailed": "クライアントアカウントの認証に失敗しました: {error}",
       "logoutFailed": "クライアントアカウントからのログアウトに失敗しました: {error}"
     },
@@ -157,7 +157,7 @@
     "downloads": "{count, plural, other {# ダウンロード}}",
     "notFor": "{version} には非対応",
     "offline": "マーケットプレイスを確認できません: {error}",
-    "restart": "{count, plural, other {# 件の変更}}を適用するには LiquidBounce を再起動してください。",
+    "restart": "{count, plural, other {# 件の変更}}を適用するには Unknown Nova を再起動してください。",
     "removeQuestion": "{name} を削除しますか？{names} はこれがないと動作しなくなります。",
     "screenshots": "スクリーンショット",
     "versions": "バージョン",
@@ -183,42 +183,42 @@
   },
   "facts": {
     "blatantOrCloset": {
-      "title": "Blatant か Closet か、選ぶのはあなた！",
-      "description": "LiquidBounce には Blatant 向けと Closet 向けのチートが多数搭載されており、これ一つで何でもこなせるクライアントです。"
+      "title": "Unknown Nova",
+      "description": "The client is being rebuilt on the uploaded Spectre foundation."
     },
     "multiVersion": {
-      "title": "マルチバージョン対応",
-      "description": "内蔵のバージョンチェンジャーで、ゲームを再起動せずに Minecraft のバージョンを簡単に切り替えられます！"
+      "title": "Three requested targets",
+      "description": "Minecraft 26.2, 26.3 and 26.4.1. Newer Spectre source ports are still pending, not certified compatibility."
     },
     "multiServer": {
-      "title": "マルチサーバー対応",
-      "description": "LiquidBounce は多くのサーバー向けの機能とバイパスを備えています。"
+      "title": "Your Minecraft instance",
+      "description": "Launch only an explicitly selected, verified Nova distribution. No silent fallback to another game directory."
     },
     "autoConfig": {
-      "title": "AutoConfig システム",
-      "description": "LiquidBounce の AutoConfig システムは、有名なサーバーに参加したときに最適な設定を自動的に適用します。"
+      "title": "Spectre profiles",
+      "description": "Keep Spectre’s existing profiles and settings system. Former Nova profiles are not automatically converted."
     },
     "customizable": {
-      "title": "カスタマイズ可能",
-      "description": "LiquidBounce の UI は自由にカスタマイズできます。UI 全体を好みに合わせて変更できます。"
+      "title": "Spectre interface",
+      "description": "The inherited ingame GUI stays. Launcher layout comes from LiquidLauncher 0.8.0."
     },
     "downloads": {
-      "title": "累計 {count, number} ダウンロード",
-      "description": "LiquidBounce は史上最も人気のあるハッククライアントの一つです。"
+      "title": "Development build",
+      "description": "No new release or download-count claim. Existing published artifacts predate this migration."
     },
     "openSource": {
-      "title": "無料でオープンソース",
-      "description": "LiquidBounce のソースコードは公開されています。"
+      "title": "Open source",
+      "description": "Spectre and adapted GPL components retain their copyright and license notices."
     },
     "scriptApi": {
-      "title": "ScriptAPI",
-      "description": "LiquidBounce の Script API を使えば、独自のモジュールやコマンドを作成できます。"
+      "title": "Deliberate integration",
+      "description": "Combine overlapping donor modules on one foundation, with behavior and target-specific tests."
     }
   },
   "login": {
     "title": "ログイン",
-    "microsoft": "Microsoft でログイン",
-    "microsoftDevice": "Microsoft デバイスログイン",
+    "microsoft": "Microsoft (device code)",
+    "microsoftDevice": "Microsoft device-code sign-in",
     "or": "または",
     "username": "ユーザー名",
     "offline": "オフラインでログイン",
@@ -250,7 +250,7 @@
     },
     "terminate": "終了",
     "log": "ログ",
-    "launch": "LiquidBounce を起動"
+    "launch": "Unknown Nova を起動"
   },
   "errorScreen": {
     "title": "エラーが発生しました",
@@ -260,20 +260,20 @@
     "contactSupport": "サポートに問い合わせる"
   },
   "firstRun": {
-    "title": "LiquidBounce へようこそ！",
-    "description": "初回起動時や LiquidBounce の新しいアップデートがあるときは、ダウンロードウィンドウが表示されます。これはクライアントの広告収入を得るための仕組みです。広告を表示したくない場合は、LiquidBounce Premium を購入できます。LiquidBounce の使い方のヒントは、クイックスタートガイドもご覧ください。",
+    "title": "Unknown Nova へようこそ！",
+    "description": "初回起動時や Unknown Nova の新しいアップデートがあるときは、ダウンロードウィンドウが表示されます。これはクライアントの広告収入を得るための仕組みです。広告を表示したくない場合は、Unknown Nova Premium を購入できます。Unknown Nova の使い方のヒントは、クイックスタートガイドもご覧ください。",
     "quickStart": "クイックスタートガイド"
   },
   "versionWarning": {
     "title": "サポート対象外のバージョンを起動しようとしています！",
-    "description": "選択した LiquidBounce のバージョンは公式サポートが終了しています。1.7 以降のすべての Minecraft バージョンで動作する最新バージョンへの切り替えをおすすめします。",
+    "description": "選択した Unknown Nova のバージョンは公式サポートが終了しています。1.7 以降のすべての Minecraft バージョンで動作する最新バージョンへの切り替えをおすすめします。",
     "switch": "最新バージョンに切り替える",
     "launchAnyway": "このまま起動",
     "launchAnywayIn": "このまま起動（{seconds}）"
   },
   "insecure": {
     "title": "セキュリティ警告",
-    "message": "LiquidLauncher は安全な（HTTPS）API エンドポイントに接続できませんでしたが、安全でない（HTTP）エンドポイントには接続できました。",
+    "message": "Nova Launcher は安全な（HTTPS）API エンドポイントに接続できませんでしたが、安全でない（HTTP）エンドポイントには接続できました。",
     "risks": "セキュリティ上のリスク:",
     "riskUnencrypted": "通信が暗号化されておらず、同じネットワーク上の他者に見られる可能性があります",
     "riskIntercepted": "送受信するデータが悪意のある第三者に傍受・改ざんされる可能性があります",

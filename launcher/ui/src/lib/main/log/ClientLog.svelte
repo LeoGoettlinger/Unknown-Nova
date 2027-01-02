@@ -2,7 +2,7 @@
     import { fly } from "svelte/transition";
     import VirtualList from "./VirtualList.svelte";
     import { createEventDispatcher } from "svelte";
-    import { confirm } from "@tauri-apps/plugin-dialog";
+    import { confirm } from "@nova/dialog";
     import ToggleSetting from "../../settings/ToggleSetting.svelte";
     import TextSetting from "../../settings/TextSetting.svelte";
     import ButtonSetting from "../../settings/ButtonSetting.svelte"
@@ -53,27 +53,7 @@
 
     const dispatch = createEventDispatcher();
 
-    async function handleUploadSetting(e) {
-        const log = messages.map(line => line.text).join("\n");
-
-        if (await confirm($_("log.uploadConfirm")) !== true) {
-            return;
-        }
-
-        const response = await fetch("https://logs.liquidbounce.net/api/1/log", {
-            body: new URLSearchParams({ content: log }),
-            method: "POST"
-        });
-
-        const responseData = await response.json().catch(() => ({ success: false, error: `HTTP ${response.status}` }));
-
-        if (!response.ok || !responseData.success) {
-            alert($_("log.uploadFailed", { values: { error: `${responseData.error}` } }));
-            return;
-        }
-
-        prompt($_("log.uploaded"), responseData.url);
-    }
+    // Nova has no external log-upload service. Keep the donor control disabled.
 </script>
 
 <div class="log" transition:fly={{ y: -10, duration: 200 }}>
@@ -106,7 +86,7 @@
 
     <div class="settings">
         <ToggleSetting title={$_("log.autoScroll")} disabled={false} bind:value={autoScroll} />
-        <ButtonSetting text={$_("log.upload")} color="#4677FF" small on:click={handleUploadSetting}></ButtonSetting>
+        <ButtonSetting disabled={true} text={$_("log.upload")} color="#A478F2" small ></ButtonSetting>
     </div>
 </div>
 
@@ -192,7 +172,7 @@
     }
 
     .filter input:focus-visible + span {
-        outline: solid 1px #4677FF;
+        outline: solid 1px #A478F2;
     }
 
     .button-hide {

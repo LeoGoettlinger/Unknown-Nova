@@ -1,0 +1,405 @@
+{
+  "schema": 1,
+  "scope": "Exact-target type/method and explicit legacy-input boundary adaptations. SDL/ImGui source overrides are experimental; no runtime/backend acceptance.",
+  "targets": [
+    "26.3",
+    "26.4.1"
+  ],
+  "replacements": {
+    "com.mojang.blaze3d.buffers.GpuBufferSlice": "com.mojang.renderpearl.api.buffers.GpuBufferSlice",
+    "com.mojang.blaze3d.buffers.GpuBuffer": "com.mojang.renderpearl.api.buffers.GpuBuffer",
+    "com.mojang.blaze3d.buffers.GpuFence": "com.mojang.renderpearl.api.commands.GpuFence",
+    "com.mojang.blaze3d.systems.CommandEncoder": "com.mojang.renderpearl.api.commands.CommandEncoder",
+    "com.mojang.blaze3d.systems.GpuDevice": "com.mojang.renderpearl.api.device.GpuDevice",
+    "com.mojang.blaze3d.systems.RenderPass": "com.mojang.renderpearl.api.commands.RenderPass",
+    "com.mojang.blaze3d.pipeline.RenderPipeline": "com.mojang.renderpearl.api.pipeline.RenderPipeline",
+    "com.mojang.blaze3d.pipeline.BlendFunction": "com.mojang.renderpearl.api.pipeline.BlendFunction",
+    "com.mojang.blaze3d.textures.": "com.mojang.renderpearl.api.textures.",
+    "com.mojang.blaze3d.GpuFormat": "com.mojang.renderpearl.api.GpuFormat",
+    "com.mojang.blaze3d.PrimitiveTopology": "com.mojang.renderpearl.api.pipeline.PrimitiveTopology",
+    "com.mojang.blaze3d.shaders.UniformType": "com.mojang.renderpearl.api.pipeline.UniformType",
+    "com.mojang.authlib.yggdrasil.ProfileResult": "com.mojang.authlib.services.ProfileResult",
+    "net.minecraft.world.level.block.RedStoneWireBlock": "net.minecraft.world.level.block.RedstoneWireBlock",
+    "InputConstants.isKeyDown(mc.getWindow(), ": "InputConstants.isKeyDown(",
+    "InputConstants.isKeyDown(client.getWindow(), ": "InputConstants.isKeyDown(",
+    "event.scancode()": "event.keycode()",
+    "org.lwjgl.glfw.GLFW;": "net.spectre.client.input.SdlInput;",
+    "GLFW.GLFW_KEY_": "SdlInput.KEY_",
+    "GLFW.GLFW_PRESS": "SdlInput.PRESS",
+    "InputConstants.isKeyDown(mc.getWindow(), key)": "net.spectre.client.input.SdlInput.keyDown(key)",
+    "InputConstants.isKeyDown(client.getWindow(), key)": "net.spectre.client.input.SdlInput.keyDown(key)",
+    "GLFW.glfwGetKey(handle, key) == 1": "SdlInput.keyDown(key)",
+    "GLFW.glfwGetKeyName(key, -1)": "SdlInput.keyName(key)",
+    "org.lwjgl.glfw.GLFW.glfwGetKey(Minecraft.getInstance().getWindow().handle(),256)==1": "net.spectre.client.input.SdlInput.keyDown(256)",
+    "Type.KEYSYM": "Type.KEYBOARD",
+    "case KEYSYM ->": "case KEYBOARD ->",
+    "new KeyEvent(event.key, event.scancode, event.mods)": "new KeyEvent(net.spectre.client.input.LegacyKeys.scancode(event.key), event.scancode, net.spectre.client.input.LegacyKeys.nativeModifiers(event.mods))",
+    "Type.KEYSYM, 344, KEY_CATEGORY": "Type.KEYBOARD, InputConstants.KEY_RSHIFT, KEY_CATEGORY",
+    "GLFW.glfwGetMouseButton(client.getWindow().handle(), key - 1000) == 1": "SdlInput.mouseDown(client.getWindow().handle(), key - 1000)",
+    "GLFW.glfwGetMouseButton(handle, button) == 1": "SdlInput.mouseDown(handle, button)",
+    "GLFW.glfwGetMouseButton(mc.getWindow().handle(), key - 1000) == 1": "SdlInput.mouseDown(mc.getWindow().handle(), key - 1000)",
+    "GLFW.glfwGetMouseButton(mc.getWindow().handle(), 1) == 1": "SdlInput.mouseDown(mc.getWindow().handle(), 1)",
+    "GLFW.glfwGetMouseButton(mc.getWindow().handle(), value) == 1": "SdlInput.nativeMouseDown(mc.getWindow().handle(), value)",
+    "GLFW.glfwGetMouseButton(mc.getWindow().handle(), key.getValue()) == 1": "SdlInput.nativeMouseDown(mc.getWindow().handle(), key.getValue())",
+    "KeyInputEvent.dispatch(event.key(), event.scancode(), action, event.modifiers())": "KeyInputEvent.dispatch(net.spectre.client.input.LegacyKeys.legacy(event.key()), event.keycode(), action, net.spectre.client.input.LegacyKeys.modifiers(event.modifiers()))",
+    "event.key() == 256": "net.spectre.client.input.LegacyKeys.legacy(event.key()) == 256",
+    "this.menu.keyPressed(event.key())": "this.menu.keyPressed(net.spectre.client.input.LegacyKeys.legacy(event.key()))",
+    "this.spectre$overlay.keyPressed(event.key())": "this.spectre$overlay.keyPressed(net.spectre.client.input.LegacyKeys.legacy(event.key()))",
+    "MouseInputEvent.dispatch(window, buttonInfo.button(), action, buttonInfo.modifiers())": "MouseInputEvent.dispatch(window, net.spectre.client.input.LegacyKeys.legacyMouseButton(buttonInfo.button()), action, net.spectre.client.input.LegacyKeys.modifiers(buttonInfo.modifiers()))",
+    "new MouseButtonInfo(event.button, event.mods)": "new MouseButtonInfo(net.spectre.client.input.LegacyKeys.mouseButton(event.button), net.spectre.client.input.LegacyKeys.nativeModifiers(event.mods))",
+    "RedStoneWireBlock": "RedstoneWireBlock",
+    "Util.getPlatform().openPath(": "net.spectre.client.platform.DesktopLinks.openPath(",
+    "Util.getPlatform().openUri(": "net.spectre.client.platform.DesktopLinks.openUri(",
+    ".mulPose(Axis.": ".rotate(Axis.",
+    ".mulPose(com.mojang.math.Axis.": ".rotate(com.mojang.math.Axis.",
+    ".mulPose(ROTATION.": ".rotate(ROTATION.",
+    "new OptionsScreen(this.screen, mc.options, false)": "new OptionsScreen(this.screen, mc.options)",
+    "com.mojang.blaze3d.pipeline.BindGroupLayout": "com.mojang.renderpearl.api.pipeline.BindGroupLayout",
+    "com.mojang.blaze3d.pipeline.ColorTargetState": "com.mojang.renderpearl.api.pipeline.ColorTargetState",
+    "com.mojang.blaze3d.pipeline.DepthStencilState": "com.mojang.renderpearl.api.pipeline.DepthStencilState",
+    "com.mojang.blaze3d.platform.CompareOp": "com.mojang.renderpearl.api.pipeline.CompareOp",
+    "pass.bindTexture(": "pass.setUniform(",
+    ", width, height, false, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM)": ", width, height, com.mojang.renderpearl.api.GpuFormat.RGBA8_UNORM, null)",
+    ", width, height, true, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM)": ", width, height, com.mojang.renderpearl.api.GpuFormat.RGBA8_UNORM, com.mojang.renderpearl.api.GpuFormat.D32_FLOAT)",
+    "pass.draw(0, 3, 0, 1)": "pass.draw(3, 1, 0, 0)",
+    "device.precompilePipeline(PIPELINE).isValid()": "(RenderSystem.getCompiledPipelineNullable(PIPELINE) != null)",
+    "pass.setPipeline(PIPELINE)": "pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE))",
+    "pass.setPipeline(this.pipeline)": "pass.setPipeline(RenderSystem.getCompiledPipeline(this.pipeline))",
+    "PIPELINE.getFragmentShader()": "PIPELINE.getLocation()",
+    ".withColorTargetState(": ".withColorTargetState(0, ",
+    "net.minecraft.client.renderer.BindGroupLayouts.MATRICES_PROJECTION": "net.minecraft.client.renderer.BindGroupLayouts.DYNAMIC_TRANSFORMS).withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.PROJECTION",
+    "BindGroupLayouts.MATRICES_PROJECTION": "BindGroupLayouts.DYNAMIC_TRANSFORMS).withBindGroupLayout(BindGroupLayouts.PROJECTION",
+    ".withSampler(\"InSampler\")": ".withUniform(\"InSampler\", com.mojang.renderpearl.api.pipeline.UniformType.COMBINED_IMAGE_SAMPLER)",
+    ".withSampler(\"CaptureSampler\")": ".withUniform(\"CaptureSampler\", com.mojang.renderpearl.api.pipeline.UniformType.COMBINED_IMAGE_SAMPLER)",
+    ".withSampler(\"HaloSampler\")": ".withUniform(\"HaloSampler\", com.mojang.renderpearl.api.pipeline.UniformType.COMBINED_IMAGE_SAMPLER)",
+    ".withSampler(\"Sampler0\")": ".withUniform(\"Sampler0\", com.mojang.renderpearl.api.pipeline.UniformType.COMBINED_IMAGE_SAMPLER)",
+    ".withSampler(\"SilhouetteSampler\")": ".withUniform(\"SilhouetteSampler\", com.mojang.renderpearl.api.pipeline.UniformType.COMBINED_IMAGE_SAMPLER)"
+  },
+  "target_replacements": {
+    "26.4.1": {
+      "com.mojang.blaze3d.pipeline.RenderPipeline": "com.mojang.blaze3d.pipeline.RenderPipeline",
+      "net.minecraft.client.renderer.RenderPipelines": "net.minecraft.client.renderer.pipeline.RenderPipelines",
+      "new KeyEvent(event.key, event.scancode, event.mods)": "new KeyEvent(net.spectre.client.input.LegacyKeys.scancode(event.key), event.scancode, net.spectre.client.input.LegacyKeys.nativeModifiers(event.mods), event.action == com.mojang.blaze3d.platform.InputConstants.REPEAT)",
+      "device.precompilePipeline(PIPELINE).isValid()": "(RenderSystem.getCompiledPipelineNullable(PIPELINE, net.minecraft.client.renderer.RenderPassLayouts.COLOR_ONLY.subpass(0)) != null)",
+      "pass.setPipeline(PIPELINE)": "pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE, pass.activeSubpass()))",
+      "pass.setPipeline(this.pipeline)": "pass.setPipeline(RenderSystem.getCompiledPipeline(this.pipeline, pass.activeSubpass()))",
+      ", com.mojang.blaze3d.GpuFormat.RGBA8_UNORM, 7)": ", 7)",
+      "encoder.createRenderPass(PASS_LABEL, ": "encoder.createRenderPass(PASS_LABEL, net.minecraft.client.renderer.RenderPassLayouts.COLOR_ONLY, ",
+      "encoder.createRenderPass(this.passLabel, ": "encoder.createRenderPass(this.passLabel, net.minecraft.client.renderer.RenderPassLayouts.COLOR_ONLY, ",
+      "encoder.createRenderPass(() -> this.label, ": "encoder.createRenderPass(() -> this.label, net.minecraft.client.renderer.RenderPassLayouts.COLOR_DEPTH, "
+    },
+    "26.3": {
+      "MinecraftServicesDiscoveryService.create(mc.getProxy(), net.minecraft.SharedConstants.getCurrentVersion().id())": "MinecraftServicesDiscoveryService.create(mc.getProxy())",
+      "com.mojang.blaze3d.opengl.GlStateManager": "com.mojang.renderpearl.backend.opengl.GlStateManager",
+      "com.mojang.blaze3d.opengl.GlTexture": "com.mojang.renderpearl.backend.opengl.GlTexture",
+      "LevelEvent.PARTICLES_AND_SOUND_WAX_ON": "LevelEvent.PARTICLES_WAX_ON",
+      "SoundCapture.forgetChunk(p.getX(),p.getZ())": "SoundCapture.forgetChunk(p.x(),p.z())",
+      "public static int x(ClientboundLevelChunkWithLightPacket packet) { return packet.getX(); }": "public static int x(ClientboundLevelChunkWithLightPacket packet) { return packet.x(); }",
+      "public static int z(ClientboundLevelChunkWithLightPacket packet) { return packet.getZ(); }": "public static int z(ClientboundLevelChunkWithLightPacket packet) { return packet.z(); }",
+      "public static ClientboundLightUpdatePacketData lightData(ClientboundLevelChunkWithLightPacket packet) { return packet.getLightData(); }": "public static ClientboundLightUpdatePacketData lightData(ClientboundLevelChunkWithLightPacket packet) { return packet.lightData(); }",
+      "public static int x(ClientboundLightUpdatePacket packet) { return packet.getX(); }": "public static int x(ClientboundLightUpdatePacket packet) { return packet.x(); }",
+      "public static int z(ClientboundLightUpdatePacket packet) { return packet.getZ(); }": "public static int z(ClientboundLightUpdatePacket packet) { return packet.z(); }",
+      "public static ClientboundLightUpdatePacketData lightData(ClientboundLightUpdatePacket packet) { return packet.getLightData(); }": "public static ClientboundLightUpdatePacketData lightData(ClientboundLightUpdatePacket packet) { return packet.lightData(); }",
+      "public static ClientboundLevelChunkPacketData chunkData(ClientboundLevelChunkWithLightPacket packet) { return packet.getChunkData(); }": "public static ClientboundLevelChunkPacketData chunkData(ClientboundLevelChunkWithLightPacket packet) { return packet.chunkData(); }",
+      "public static BitSet skyYMask(ClientboundLightUpdatePacketData packet) { return packet.getSkyYMask(); }": "public static BitSet skyYMask(ClientboundLightUpdatePacketData packet) { return packet.skyYMask(); }",
+      "public static BitSet blockYMask(ClientboundLightUpdatePacketData packet) { return packet.getBlockYMask(); }": "public static BitSet blockYMask(ClientboundLightUpdatePacketData packet) { return packet.blockYMask(); }",
+      "public static BitSet emptySkyYMask(ClientboundLightUpdatePacketData packet) { return packet.getEmptySkyYMask(); }": "public static BitSet emptySkyYMask(ClientboundLightUpdatePacketData packet) { return packet.emptySkyYMask(); }",
+      "public static BitSet emptyBlockYMask(ClientboundLightUpdatePacketData packet) { return packet.getEmptyBlockYMask(); }": "public static BitSet emptyBlockYMask(ClientboundLightUpdatePacketData packet) { return packet.emptyBlockYMask(); }",
+      "public static List<byte[]> skyUpdates(ClientboundLightUpdatePacketData packet) { return packet.getSkyUpdates(); }": "public static List<byte[]> skyUpdates(ClientboundLightUpdatePacketData packet) { return packet.skyUpdates(); }",
+      "public static List<byte[]> blockUpdates(ClientboundLightUpdatePacketData packet) { return packet.getBlockUpdates(); }": "public static List<byte[]> blockUpdates(ClientboundLightUpdatePacketData packet) { return packet.blockUpdates(); }",
+      "public static void visitBlockEntities(ClientboundLevelChunkPacketData data, int x, int z, ClientboundLevelChunkPacketData.BlockEntityTagOutput output) { data.getBlockEntitiesTagsConsumer(x,z).accept(output); }": "public static void visitBlockEntities(ClientboundLevelChunkPacketData data, int x, int z, ClientboundLevelChunkPacketData.BlockEntityTagOutput output) { data.forEachBlockEntityTag(x,z,output); }",
+      "RegistryLayer.WORLDGEN": "RegistryLayer.WORLD",
+      "RegistryDataLoader.WORLDGEN_REGISTRIES": "RegistryDataLoader.WORLD_REGISTRIES",
+      "Services.create(new com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService(Proxy.NO_PROXY), scratch.toFile())": "Services.create(com.mojang.authlib.services.MinecraftServicesDiscoveryService.create(Proxy.NO_PROXY), scratch.toFile())"
+    }
+  },
+  "additional_sources": [
+    "net/spectre/client/input/LegacyKeys.java",
+    "net/spectre/client/input/SdlInput.java",
+    "net/spectre/client/imgui/SdlPlatform.java",
+    "com/example/client/mixin/MixinSdlEvents.java",
+    "net/spectre/client/platform/NativeFileDialogs.java",
+    "net/spectre/client/platform/DesktopLinks.java",
+    "net/spectre/client/media/MediaPixels.java",
+    "net/spectre/client/module/impl/render/DisplayedClock.java",
+    "com/example/client/mixin/MixinTimeChangerClockInstance.java",
+    "net/spectre/client/util/seedscan/OreTargetRules.java"
+  ],
+  "target_file_replacements": {
+    "26.3": {
+      "net/spectre/client/module/impl/misc/AntiVanishModule.java": {
+        "ServerboundSwingPacket": "ServerboundPunchPacket",
+        "useOn.getHitResult()": "useOn.hitResult()",
+        "useOn.getHand()": "useOn.hand()",
+        "particles.getParticle()": "particles.particle()",
+        "particles.getX()": "particles.x()",
+        "particles.getY()": "particles.y()",
+        "particles.getZ()": "particles.z()"
+      },
+      "net/spectre/client/module/impl/combat/melee/MeleeAttacks.java": {
+        "player.swing(InteractionHand.MAIN_HAND);": "player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getAttackAnimation(), false); player.connection.send(net.minecraft.network.protocol.game.ServerboundPunchPacket.INSTANCE);"
+      },
+      "net/spectre/client/module/impl/combat/KillAuraModule.java": {
+        "player.swing(InteractionHand.MAIN_HAND);": "player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getAttackAnimation(), false); player.connection.send(net.minecraft.network.protocol.game.ServerboundPunchPacket.INSTANCE);"
+      },
+      "net/spectre/client/builder/CreativeBuilder.java": {
+        "mc.player.swing(InteractionHand.MAIN_HAND);": "mc.player.swing(InteractionHand.MAIN_HAND, mc.player.getMainHandItem().getInteractAnimation(), false);"
+      },
+      "net/spectre/client/builder/ScaffoldAccess.java": {
+        "mc.player.swing(InteractionHand.MAIN_HAND);next(7);": "mc.player.swing(InteractionHand.MAIN_HAND, mc.player.getMainHandItem().getAttackAnimation(), false); mc.player.connection.send(net.minecraft.network.protocol.game.ServerboundPunchPacket.INSTANCE);next(7);",
+        "mc.player.swing(InteractionHand.MAIN_HAND);": "mc.player.swing(InteractionHand.MAIN_HAND, mc.player.getMainHandItem().getInteractAnimation(), false);"
+      },
+      "net/spectre/client/module/impl/movement/elytrafly/ElytraFlightMode.java": {
+        "player.swing(InteractionHand.MAIN_HAND);": "player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getInteractAnimation(), false);",
+        "player.swing(InteractionHand.OFF_HAND);": "player.swing(InteractionHand.OFF_HAND, player.getOffhandItem().getInteractAnimation(), false);"
+      },
+      "net/spectre/client/module/impl/combat/SingleAnchorMacroModule.java": {
+        "player.swing(InteractionHand.MAIN_HAND);": "player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getInteractAnimation(), false);",
+        "SwingSource.CLIENT": "SwingSource.PREDICTED",
+        "mc.gameRenderer.itemInHandRenderer.itemUsed(": "player.itemUsed("
+      },
+      "net/spectre/client/module/impl/combat/crystal/Crystals.java": {
+        "player.swing(InteractionHand.MAIN_HAND);": "player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getAttackAnimation(), false); player.connection.send(net.minecraft.network.protocol.game.ServerboundPunchPacket.INSTANCE);",
+        "player.swing(hand);": "player.swing(hand, player.getItemInHand(hand).getInteractAnimation(), false);",
+        "SwingSource.CLIENT": "SwingSource.PREDICTED",
+        "mc.gameRenderer.itemInHandRenderer.itemUsed(": "player.itemUsed("
+      },
+      "net/spectre/client/module/impl/misc/SpawnerProtectModule.java": {
+        "gameMode.continueDestroyBlock(this.targetBlock, Direction.UP);\r\n                  player.swing(InteractionHand.MAIN_HAND);": "gameMode.continueDestroyBlock(this.targetBlock, Direction.UP);\r\n                  player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getAttackAnimation(), false); player.connection.send(net.minecraft.network.protocol.game.ServerboundPunchPacket.INSTANCE);",
+        "player.swing(InteractionHand.MAIN_HAND);": "player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getInteractAnimation(), false);"
+      },
+      "net/spectre/client/module/impl/combat/SpearLungeModule.java": {
+        "mc.gameMode.piercingAttack(weapon);\n               player.swing(InteractionHand.MAIN_HAND);": "mc.gameMode.piercingAttack(spear.getAttackAnimation(), weapon);"
+      },
+      "net/spectre/client/module/impl/movement/entitycontrol/VehicleAntiKick.java": {
+        "current.position()": "current.movingTo().position()",
+        "new ServerboundMoveVehiclePacket(new Vec3(pos.x, this.lastPacketY, pos.z), current.yRot(), current.xRot(), current.onGround())": "new ServerboundMoveVehiclePacket(net.minecraft.core.PositionAndRotation.of(new Vec3(pos.x, this.lastPacketY, pos.z), current.movingTo().yRot(), current.movingTo().xRot()), current.onGround())",
+        "packet.position()": "packet.movingTo().position()",
+        "               ((AccessorBoatFlyServerboundMoveVehiclePacket)(Object)packet).spectre$setPosition(new Vec3(pos.x, this.lastPacketY - 0.0313, pos.z));": "               var accessor = (AccessorBoatFlyServerboundMoveVehiclePacket)(Object)packet;\n               var movingTo = accessor.spectre$getMovingTo();\n               accessor.spectre$setMovingTo(net.minecraft.core.PositionAndRotation.of(\n                  new Vec3(pos.x, this.lastPacketY - 0.0313, pos.z), movingTo.yRot(), movingTo.xRot()));"
+      },
+      "com/example/client/mixin/AccessorBoatFlyServerboundMoveVehiclePacket.java": {
+        "   @Mutable\n   @Accessor(\"position\")\n   void spectre$setPosition(Vec3 var1);": "   @Accessor(\"movingTo\")\n   net.minecraft.core.PositionAndRotation spectre$getMovingTo();\n\n   @Mutable\n   @Accessor(\"movingTo\")\n   void spectre$setMovingTo(net.minecraft.core.PositionAndRotation value);"
+      },
+      "com/example/client/mixin/MixinGlDevice.java": {
+        "com.mojang.blaze3d.opengl.DirectStateAccess": "com.mojang.renderpearl.backend.opengl.DirectStateAccess",
+        "Lcom/mojang/blaze3d/opengl/GlDevice;USE_GL_ARB_direct_state_access:Z": "Lcom/mojang/renderpearl/backend/opengl/GlDevice;USE_GL_ARB_direct_state_access:Z"
+      },
+      "com/example/client/mixin/MixinSwingAnimationItemInHandRenderer.java": {
+        "net.minecraft.client.renderer.ItemInHandRenderer": "net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer",
+        "@Mixin(ItemInHandRenderer.class)": "@Mixin(FirstPersonHandsAndItemsRenderer.class)",
+        "ItemInHandRenderer renderer,": "FirstPersonHandsAndItemsRenderer renderer,",
+        "Lnet/minecraft/client/renderer/ItemInHandRenderer;swingArm": "Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;swingArm"
+      },
+      "com/example/client/mixin/MixinHandsItemInHandRenderer.java": {
+        "import net.minecraft.client.player.AbstractClientPlayer;": "import net.minecraft.client.renderer.state.level.PlayerRenderState;\nimport net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;",
+        "import net.minecraft.client.renderer.ItemInHandRenderer;": "import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;",
+        "@Mixin(ItemInHandRenderer.class)": "@Mixin(FirstPersonHandsAndItemsRenderer.class)",
+        "      AbstractClientPlayer player,": "      PlayerRenderState playerState,\n      FirstPersonHandsAndItemsRenderState state,",
+        "player.getMainArm()": "playerState.avatarRenderState.mainArm"
+      },
+      "net/spectre/client/module/impl/render/character/CharacterJoints.java": {
+        "import net.minecraft.world.entity.HumanoidArm;": "import net.minecraft.world.entity.HumanoidArm;\nimport net.minecraft.world.InteractionHand;",
+        "state.attackTime > 0.0F && state.attackArm == arm && state.swingAnimationType == SwingAnimationType.WHACK": "state.currentSwing != null && state.swingAnimation > 0.0F\n               && (state.currentSwing.hand() == InteractionHand.MAIN_HAND ? state.mainArm : state.mainArm.getOpposite()) == arm\n               && state.currentSwing.animation().type() == SwingAnimationType.WHACK",
+        "Mth.sin(state.attackTime * (float) Math.PI)": "Mth.sin(state.swingAnimation * (float) Math.PI)"
+      },
+      "net/spectre/client/module/impl/combat/crystal/CrystalDamage.java": {
+        "entity.invulnerableTime <= 10": "entity.getInvulnerableTime() <= 10"
+      },
+      "net/spectre/client/util/RenderBridge.java": {
+        "    public static void flushIcons(){\n        try{Minecraft.getInstance().gameRenderer.featureRenderDispatcher().renderAllFeatures(icons);}\n        finally{clearIcons();}\n    }": "    public static void flushIcons(com.mojang.renderpearl.api.textures.GpuTextureView color,\n                                  com.mojang.renderpearl.api.textures.GpuTextureView depth, int x, int y, int cell){\n        try{renderFeatures(icons, color, depth, new com.mojang.renderpearl.api.commands.RenderPass.RenderArea(x, y, cell, cell));}\n        finally{clearIcons();}\n    }\n    /** Own only this submission frame/pass; never drain the game's main queue or redirect global outputs. */\n    public static void renderFeatures(SubmitNodeStorage storage,\n                                      com.mojang.renderpearl.api.textures.GpuTextureView color,\n                                      com.mojang.renderpearl.api.textures.GpuTextureView depth){\n        renderFeatures(storage, color, depth, null);\n    }\n    private static void renderFeatures(SubmitNodeStorage storage,\n                                       com.mojang.renderpearl.api.textures.GpuTextureView color,\n                                       com.mojang.renderpearl.api.textures.GpuTextureView depth,\n                                       com.mojang.renderpearl.api.commands.RenderPass.RenderArea area){\n        var dispatcher=Minecraft.getInstance().gameRenderer.featureRenderDispatcher();\n        var encoder=com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder();\n        try(var frame=dispatcher.prepareFrame(storage)){\n            try(var pass=area!=null\n                ? encoder.createRenderPass(() -> \"Unknown Nova isolated icon cell\", color, java.util.Optional.empty(), depth, java.util.OptionalDouble.empty(), area)\n                : depth==null\n                ? encoder.createRenderPass(() -> \"Unknown Nova isolated features\", color, java.util.Optional.empty())\n                : encoder.createRenderPass(() -> \"Unknown Nova isolated features\", color, java.util.Optional.empty(), depth, java.util.OptionalDouble.empty())){\n                com.mojang.blaze3d.systems.RenderSystem.bindDefaultUniforms(pass);\n                net.minecraft.client.renderer.feature.FeatureRenderDispatcher.renderAllFeatures(pass, frame);\n            }\n            encoder.submit();\n        }\n    }"
+      },
+      "net/spectre/client/gui/ItemIcons.java": {
+        "      GpuTextureView colorBefore = RenderSystem.outputColorTextureOverride;\n      GpuTextureView depthBefore = RenderSystem.outputDepthTextureOverride;\n": "",
+        "         RenderSystem.outputColorTextureOverride = targetView;\n         RenderSystem.outputDepthTextureOverride = targetDepthView;\n": "",
+        "         RenderSystem.outputColorTextureOverride = colorBefore;\n         RenderSystem.outputDepthTextureOverride = depthBefore;\n": "",
+        "net.spectre.client.util.RenderBridge.flushIcons();": "net.spectre.client.util.RenderBridge.flushIcons(targetView, targetDepthView, x, glY, cell);",
+        "      RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target, new org.joml.Vector4f(), targetDepth, 0.0, x, glY, cell, cell);": "      var clear = RenderSystem.getDevice().createCommandEncoder();\n      clear.clearColorAndDepthTextures(target, new org.joml.Vector4f(), targetDepth, 0.0, x, glY, cell, cell, 0);\n      clear.submit();"
+      },
+      "net/spectre/client/util/ShaderOverlay.java": {
+        "mc.gameRenderer.featureRenderDispatcher().renderAllFeatures(submissions);": "net.spectre.client.util.RenderBridge.renderFeatures(submissions, mc.gameRenderer.mainRenderTarget().getColorTextureView(), mc.gameRenderer.mainRenderTarget().getDepthTextureView());",
+        "                  RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(mc.gameRenderer.mainRenderTarget().getDepthTexture(), 0.0);": "                  var clear = RenderSystem.getDevice().createCommandEncoder();\n                  clear.clearDepthTexture(mc.gameRenderer.mainRenderTarget().getDepthTexture(), 0.0);\n                  clear.submit();"
+      },
+      "net/spectre/client/module/impl/render/ShaderEspPass.java": {
+        "      GpuTextureView previousColor = RenderSystem.outputColorTextureOverride;\n      GpuTextureView previousDepth = RenderSystem.outputDepthTextureOverride;\n": "",
+        "      RenderSystem.outputColorTextureOverride = mask.getColorTextureView();\n      RenderSystem.outputDepthTextureOverride = null;\n": "",
+        "         try (var frame = rig.features.prepareFrame(rig.storage)) { frame.executeOutline(); }": "         var encoder = RenderSystem.getDevice().createCommandEncoder();\n         try (var frame = rig.features.prepareFrame(rig.storage)) {\n            try (RenderPass pass = encoder.createRenderPass(() -> \"Unknown Nova outline capture\", mask.getColorTextureView(), java.util.Optional.empty())) {\n               RenderSystem.bindDefaultUniforms(pass);\n               frame.executeOutline(pass);\n            }\n            encoder.submit();\n         }",
+        "         RenderSystem.outputColorTextureOverride = previousColor;\n         RenderSystem.outputDepthTextureOverride = previousDepth;\n": ""
+      },
+      "com/example/client/mixin/MixinSkinChangeItemInHandRenderer.java": {
+        "import com.llamalad7.mixinextras.injector.wrapoperation.Operation;": "import com.llamalad7.mixinextras.injector.wrapoperation.Operation;\nimport com.llamalad7.mixinextras.sugar.Local;",
+        "import net.minecraft.client.renderer.ItemInHandRenderer;": "import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;\nimport net.minecraft.client.renderer.state.level.PlayerRenderState;",
+        "@Mixin(ItemInHandRenderer.class)": "@Mixin(FirstPersonHandsAndItemsRenderer.class)",
+        "   @Shadow\n   @Final\n   private Minecraft minecraft;\n   @Shadow\n   @Final\n   private EntityRenderDispatcher entityRenderDispatcher;\n\n": "",
+        "method = {\"renderPlayerArm\", \"renderMapHand\"}": "method = \"renderPlayerHand\"",
+        "Identifier texture, boolean sleeve, Operation<Void> original": "Identifier texture, boolean sleeve, Operation<Void> original,\n      @Local(argsOnly = true) PlayerRenderState state",
+        "      SkinChangeModule mod = ModuleRegistry.get(SkinChangeModule.class);\n      LocalPlayer player = this.minecraft.player;\n      if (mod != null && mod.isEnabled() && player != null) {\n         PlayerSkin own = player.getSkin();\n         PlayerSkin skin = mod.skinFor(player.getId(), own);\n         if (skin != own) {\n            texture = skin.body().texturePath();\n            AvatarRenderer<AbstractClientPlayer> byModel = ((AccessorSkinChangeEntityRenderDispatcher)this.entityRenderDispatcher)\n               .spectre$skinChangePlayerRenderers()\n               .get(skin.model());\n            if (byModel != null) {\n               renderer = byModel;\n            }\n         }\n      }\n\n": "      SkinChangeModule mod = ModuleRegistry.get(SkinChangeModule.class);\n      var avatar = state.avatarRenderState;\n      if (mod != null && mod.isEnabled() && avatar != null) {\n         PlayerSkin own = avatar.skin;\n         PlayerSkin skin = mod.skinFor(avatar.id, own);\n         if (skin != own) {\n            texture = skin.body().texturePath();\n            // Vanilla selects both model and texture from this snapshot, including map hands.\n            // Restore it even if public renderer lookup throws; never shadow a removed dispatcher field.\n            avatar.skin = skin;\n            try {\n               var byModel = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(avatar);\n               if (byModel != null) renderer = byModel;\n            } finally {\n               avatar.skin = own;\n            }\n         }\n      }\n\n",
+        "import net.minecraft.client.player.AbstractClientPlayer;\n": "",
+        "import net.minecraft.client.player.LocalPlayer;\n": "",
+        "import net.minecraft.client.renderer.entity.EntityRenderDispatcher;\n": "",
+        "import org.spongepowered.asm.mixin.Final;\n": "",
+        "import org.spongepowered.asm.mixin.Shadow;\n": ""
+      },
+      "net/spectre/client/module/impl/misc/noinvleak/StreamOverlay.java": {
+        "win.isMinimized()": "win.isIconified()"
+      },
+      "net/spectre/client/util/seedscan/SeedWorldgen.java": {
+        "RandomState.create(this.settings, lookup.lookupOrThrow(Registries.NOISE), seed)": "RandomState.create(lookup.lookupOrThrow(Registries.NOISE), seed, this.settings)",
+        "      this.generator.fillFromNoise(Blender.empty(), this.randomState, this.noStructures, chunk).join();\n      chunk.setPersistedStatus(ChunkStatus.NOISE);\n      this.generator\n         .buildSurface(chunk, new WorldGenerationContext(this.generator, chunk), this.randomState, this.noStructures, this.biomeManager, null, java.util.Set.of());\n      chunk.setPersistedStatus(ChunkStatus.SURFACE);\n      this.carve(chunk);\n      chunk.setPersistedStatus(ChunkStatus.CARVERS);\n": "      // 26.3 owns fill, material surface and regionless carvers in one scoped NoiseChunk.\n      this.generator.buildTerrain(chunk, Blender.empty(), this.randomState, this.noStructures,\n         this.biomeManager, null, Set.of()).join();\n      chunk.setPersistedStatus(ChunkStatus.TERRAIN);\n",
+        "   void carve(ProtoChunk chunk) {\n      if (this.carverBiomes.size() > 65536) {\n         this.carverBiomes.clear();\n      }\n\n      BiomeManager carverBiomeManager = new BiomeManager((x, y, z) -> this.biomeSource.getNoiseBiome(x, y, z, this.randomState.sampler()), this.zoomSeed);\n      WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(RandomSupport.generateUniqueSeed()));\n      ChunkPos pos = chunk.getPos();\n      NoiseChunk noise = chunk.getOrCreateNoiseChunk(c -> {\n         throw new IllegalStateException(\"carving before the noise fill\");\n      });\n      Aquifer aquifer = noise.aquifer();\n      CarvingContext context = new CarvingContext(\n         this.generator, CARVER_REGISTRIES, chunk.getHeightAccessorForGeneration(), noise, this.randomState, this.settings.surfaceRule()\n      );\n      CarvingMask mask = chunk.getOrCreateCarvingMask();\n\n      for (int dx = -8; dx <= 8; dx++) {\n         for (int dz = -8; dz <= 8; dz++) {\n            ChunkPos from = new ChunkPos(pos.x() + dx, pos.z() + dz);\n            BiomeGenerationSettings biome = this.carverBiomes\n               .computeIfAbsent(\n                  from.pack(),\n                  k -> this.generator\n                     .getBiomeGenerationSettings(\n                        this.biomeSource\n                           .getNoiseBiome(QuartPos.fromBlock(from.getMinBlockX()), 0, QuartPos.fromBlock(from.getMinBlockZ()), this.randomState.sampler())\n                     )\n               );\n            int index = 0;\n\n            for (Holder<ConfiguredWorldCarver<?>> holder : biome.getCarvers()) {\n               random.setLargeFeatureSeed(this.seed + index, from.x(), from.z());\n               if (holder.value().isStartChunk(random)) {\n                  holder.value().carve(context, chunk, carverBiomeManager::getBiome, random, aquifer, from, mask);\n               }\n\n               index++;\n            }\n         }\n      }\n   }\n\n": "   // Carving is performed by the exact-target buildTerrain pipeline above, not skipped or repeated.\n\n",
+        "   private final Map<Long, BiomeGenerationSettings> carverBiomes = new ConcurrentHashMap<>();\n": "",
+        "   private static final int MAX_CARVER_BIOMES = 65536;\n": "",
+        "   private static final RegistryAccess CARVER_REGISTRIES = new ImmutableRegistryAccess(\n      List.of(new MappedRegistry<>(Registries.BIOME, Lifecycle.stable()).freeze())\n   );\n": "",
+        "import com.mojang.serialization.Lifecycle;\n": "",
+        "import net.minecraft.core.MappedRegistry;\n": "",
+        "import net.minecraft.core.RegistryAccess.ImmutableRegistryAccess;\n": "",
+        "import net.minecraft.world.level.biome.BiomeGenerationSettings;\n": "",
+        "import net.minecraft.world.level.chunk.CarvingMask;\n": "",
+        "import net.minecraft.world.level.levelgen.Aquifer;\n": "",
+        "import net.minecraft.world.level.levelgen.LegacyRandomSource;\n": "",
+        "import net.minecraft.world.level.levelgen.NoiseChunk;\n": "",
+        "import net.minecraft.world.level.levelgen.RandomSupport;\n": "",
+        "import net.minecraft.world.level.levelgen.WorldGenerationContext;\n": "",
+        "import net.minecraft.world.level.levelgen.WorldgenRandom;\n": "",
+        "import net.minecraft.world.level.levelgen.carver.CarvingContext;\n": "",
+        "import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;\n": "",
+        "      Provider lookup = new RegistrySetBuilder()\n         .add(Registries.CONFIGURED_CARVER, Carvers::bootstrap)\n         .add(Registries.PROCESSOR_LIST, ProcessorLists::bootstrap)\n         .add(Registries.CONFIGURED_FEATURE, FeatureUtils::bootstrap)\n         .add(Registries.PLACED_FEATURE, PlacementUtils::bootstrap)\n         .add(Registries.BIOME, BiomeData::bootstrap)\n         .add(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST, MultiNoiseBiomeSourceParameterLists::bootstrap)\n         .add(Registries.NOISE, NoiseData::bootstrap)\n         .add(Registries.DENSITY_FUNCTION, NoiseRouterData::bootstrap)\n         .add(Registries.NOISE_SETTINGS, NoiseGeneratorSettings::bootstrap)\n         .build(RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));": "      //26.3 features depend on additional data registries (including block-state\n      // providers). Use vanilla's complete bootstrap graph, never empty stand-ins\n      // or mutations of the live world's registry/tag state.\n      Provider lookup = net.minecraft.data.registries.VanillaRegistries.createWorldLookup();"
+      },
+      "net/spectre/client/builder/GhostBlocks.java": {
+        "try{mc.gameRenderer.featureRenderDispatcher().renderAllFeatures(submissions);renderedFaces=batches.values().stream().mapToInt(List::size).sum()+chests.size()*18;}": "try{\n            try(var frame=mc.gameRenderer.featureRenderDispatcher().prepareFrame(submissions)){\n                var encoder=RenderSystem.getDevice().createCommandEncoder();\n                var target=mc.gameRenderer.mainRenderTarget();\n                try(var pass=encoder.createRenderPass(()->\"Unknown Nova ghost blocks\",target.getColorTextureView(),Optional.empty(),target.getDepthTextureView(),OptionalDouble.empty())){\n                    RenderSystem.bindDefaultUniforms(pass);\n                    net.minecraft.client.renderer.feature.FeatureRenderDispatcher.renderAllFeatures(pass,frame);\n                }\n                encoder.submit();\n            }\n            renderedFaces=batches.values().stream().mapToInt(List::size).sum()+chests.size()*18;\n        }",
+        "float shade=q.materialInfo().shade()?switch(q.direction()){case UP->1;case DOWN->.55F;case EAST,WEST->.8F;default->.9F;}:1;": "float shade=switch(q.materialInfo().shadeDirectionOverride()!=null?q.materialInfo().shadeDirectionOverride():q.direction()){case UP->1;case DOWN->.55F;case EAST,WEST->.8F;default->.9F;};",
+        "RenderTypes.entityTranslucentEmissive(batch.getKey(),false)": "RenderTypes.breezeEyes(batch.getKey())",
+        "RenderTypes.entityTranslucentEmissive(sprite.atlasLocation(),false)": "RenderTypes.breezeEyes(sprite.atlasLocation())",
+        "OverlayTexture.NO_OVERLAY,chest.conflict?0x88FF9999:0x88EBFFFF,sprite,0,null);": "OverlayTexture.NO_OVERLAY,chest.conflict?0x88FF9999:0x88EBFFFF,sprite,0);"
+      },
+      "com/example/client/mixin/MixinHandAuraItemInHandRenderer.java": {
+        "package com.example.client.mixin;\n\nimport com.llamalad7.mixinextras.injector.wrapoperation.Operation;\nimport com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;\nimport net.spectre.client.module.impl.render.HandAuraModule;\nimport net.fabricmc.api.EnvType;\nimport net.fabricmc.api.Environment;\nimport net.minecraft.client.Minecraft;\nimport net.minecraft.client.renderer.GameRenderer;\nimport net.minecraft.client.renderer.feature.FeatureRenderDispatcher;\nimport org.spongepowered.asm.mixin.Mixin;\nimport org.spongepowered.asm.mixin.injection.At;\n\n@Environment(EnvType.CLIENT)\n@Mixin(GameRenderer.class)\npublic abstract class MixinHandAuraItemInHandRenderer {\n   @WrapOperation(method = \"renderItemInHand\", at = @At(value = \"INVOKE\", target = \"Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher;renderAllFeatures(Lnet/minecraft/client/renderer/SubmitNodeStorage;)V\"))\n   private void spectre$handAura(FeatureRenderDispatcher features, net.minecraft.client.renderer.SubmitNodeStorage storage, Operation<Void> original) {\n      if (HandAuraModule.active != null && HandAuraModule.beginCapture()) {\n         boolean drawn = false;\n\n         try {\n            original.call(new Object[]{features, storage});\n            drawn = true;\n         } finally {\n            HandAuraModule.endCapture(drawn);\n         }\n      } else {\n         original.call(new Object[]{features, storage});\n      }\n   }\n}\n": "package com.example.client.mixin;\n\nimport com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;\nimport com.llamalad7.mixinextras.injector.wrapoperation.Operation;\nimport com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;\nimport com.mojang.blaze3d.systems.CommandEncoder;\nimport com.mojang.blaze3d.systems.RenderPass;\nimport com.mojang.blaze3d.textures.GpuTextureView;\nimport java.util.Optional;\nimport java.util.OptionalDouble;\nimport java.util.function.Supplier;\nimport net.spectre.client.module.impl.render.HandAuraModule;\nimport net.fabricmc.api.EnvType;\nimport net.fabricmc.api.Environment;\nimport net.minecraft.client.renderer.GameRenderer;\nimport net.minecraft.client.renderer.state.level.CameraRenderState;\nimport net.minecraft.client.renderer.state.level.PlayerRenderState;\nimport org.joml.Vector4fc;\nimport org.spongepowered.asm.mixin.Mixin;\nimport org.spongepowered.asm.mixin.Unique;\nimport org.spongepowered.asm.mixin.injection.At;\n\n@Environment(EnvType.CLIENT)\n@Mixin(GameRenderer.class)\npublic abstract class MixinHandAuraItemInHandRenderer {\n   @Unique private CommandEncoder spectre$handAuraEncoder;\n   @Unique private boolean spectre$handAuraSubmitted;\n\n   // Vanilla owns the PreparedFrame and RenderPass. Change only their attachments,\n   // so the body-containing aura shader replaces, rather than duplicates, the hand.\n   @WrapOperation(method = \"renderItemInHand\", at = @At(value = \"INVOKE\", target = \"Lcom/mojang/renderpearl/api/commands/CommandEncoder;createRenderPass(Ljava/util/function/Supplier;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Ljava/util/Optional;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Ljava/util/OptionalDouble;)Lcom/mojang/renderpearl/api/commands/RenderPass;\"))\n   private RenderPass spectre$captureHandPass(CommandEncoder encoder, Supplier<String> label,\n         GpuTextureView color, Optional<Vector4fc> clearColor, GpuTextureView depth,\n         OptionalDouble clearDepth, Operation<RenderPass> original) {\n      if (spectre$handAuraEncoder == null && HandAuraModule.beginCapture()) {\n         // Record before opening the pass so even createRenderPass failures clean up.\n         spectre$handAuraEncoder = encoder;\n         spectre$handAuraSubmitted = false;\n         return original.call(encoder, label, HandAuraModule.captureColor(), clearColor,\n               HandAuraModule.captureDepth(), clearDepth);\n      }\n      return original.call(encoder, label, color, clearColor, depth, clearDepth);\n   }\n\n   // Submit after the vanilla pass closes, before its PreparedFrame is disposed.\n   @WrapOperation(method = \"renderItemInHand\", at = @At(value = \"INVOKE\", target = \"Lcom/mojang/renderpearl/api/commands/RenderPass;close()V\"))\n   private void spectre$submitHandPass(RenderPass pass, Operation<Void> original) {\n      original.call(pass);\n      CommandEncoder encoder = spectre$handAuraEncoder;\n      if (encoder != null && !spectre$handAuraSubmitted) {\n         encoder.submit();\n         spectre$handAuraSubmitted = true;\n      }\n   }\n\n   @WrapMethod(method = \"renderItemInHand\")\n   private void spectre$finishHandAura(CameraRenderState camera, PlayerRenderState player,\n         GpuTextureView depth, Operation<Void> original) {\n      // Preserve an outer invocation's ownership if another mixin re-enters this method.\n      CommandEncoder outer = spectre$handAuraEncoder;\n      if (outer != null) {\n         original.call(camera, player, depth);\n         return;\n      }\n      boolean drawn = false;\n      try {\n         original.call(camera, player, depth);\n         drawn = true;\n      } finally {\n         CommandEncoder encoder = spectre$handAuraEncoder;\n         spectre$handAuraEncoder = null;\n         boolean submitted = spectre$handAuraSubmitted;\n         spectre$handAuraSubmitted = false;\n         if (encoder != null) {\n            // Compose only after vanilla has closed its pass/frame and restored matrices.\n            HandAuraModule.endCapture(drawn && submitted);\n         }\n      }\n   }\n}\n"
+      },
+      "net/spectre/client/module/impl/render/HandAuraPass.java": {
+        "if (!capturing && RenderSystem.outputColorTextureOverride == null && RenderSystem.outputDepthTextureOverride == null) {": "if (!capturing) {",
+        "               RenderSystem.outputColorTextureOverride = hand.getColorTextureView();\n               RenderSystem.outputDepthTextureOverride = hand.getDepthTextureView();\n": "",
+        "         RenderSystem.outputColorTextureOverride = null;\n         RenderSystem.outputDepthTextureOverride = null;\n": "",
+        "   static boolean end() {": "   static GpuTextureView captureColor() {\n      if (!capturing || hand == null) throw new IllegalStateException(\"Hand capture is not active\");\n      return hand.getColorTextureView();\n   }\n\n   static GpuTextureView captureDepth() {\n      if (!capturing || hand == null) throw new IllegalStateException(\"Hand capture is not active\");\n      return hand.getDepthTextureView();\n   }\n\n   static boolean end() {"
+      },
+      "net/spectre/client/module/impl/render/HandAuraModule.java": {
+        "   public static void endCapture(boolean drawn) {": "   public static com.mojang.blaze3d.textures.GpuTextureView captureColor() {\n      return HandAuraPass.captureColor();\n   }\n\n   public static com.mojang.blaze3d.textures.GpuTextureView captureDepth() {\n      return HandAuraPass.captureDepth();\n   }\n\n   public static void endCapture(boolean drawn) {"
+      },
+      "net/spectre/client/util/seedscan/ShownChunk.java": {
+        "kind != 0 && state.blocksMotion() && top > shown.motionTop[column]": "kind != 0 && state.is(net.minecraft.tags.BlockTags.BLOCKS_MOTION_IN_HEIGHTMAP) && top > shown.motionTop[column]",
+        "} else if (!state.blocksMotion()) {": "} else if (!state.is(net.minecraft.tags.BlockTags.BLOCKS_MOTION_IN_HEIGHTMAP)) {"
+      },
+      "net/spectre/client/map/AtlasModels.java": {
+        "float shade=switch(q.direction())": "float shade=switch(q.materialInfo().shadeDirectionOverride()!=null?q.materialInfo().shadeDirectionOverride():q.direction())",
+        "q.materialInfo().shade()?shade:1": "shade"
+      },
+      "net/spectre/client/module/impl/render/character/WornCharacter.java": {
+        "RenderTypes.entityTranslucentCullItemTarget(texture)": "RenderTypes.entityTranslucentCull(texture)"
+      },
+      "net/spectre/client/util/seedscan/OreSpec.java": {
+        "import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;\n": "",
+        "import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;": "import net.minecraft.world.level.levelgen.feature.OreFeature;",
+        "import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration.TargetBlockState;": "import net.minecraft.world.level.levelgen.feature.BlockReplacement;",
+        "               ConfiguredFeature<?, ?> configured = placed.feature().value();\n               if (configured.feature() == Feature.ORE) {\n                  OreConfiguration config = (OreConfiguration)configured.config();": "               Feature configured = placed.feature().value();\n               if (configured instanceof OreFeature config) {",
+        "OreConfiguration config": "OreFeature config",
+        "config.discardChanceOnAirExposure": "config.discardChanceOnAirExposure()",
+        "config.size": "config.size()",
+        "expect(BlockTags.DEEPSLATE_ORE_REPLACEABLES, Blocks.DEEPSLATE, Blocks.TUFF);": "expect(BlockTags.DEEPSLATE_ORE_REPLACEABLES, Blocks.DEEPSLATE);\n      expect(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,\n         net.minecraft.resources.Identifier.withDefaultNamespace(\"height_specific_ore_replaceables\")), Blocks.TUFF);",
+        "   private static byte kindOf(String id, OreConfiguration config) {\n      Set<String> tags = new HashSet<>();\n      byte kind = -1;\n\n      for (TargetBlockState target : config.targetStates) {\n         JsonObject test = ((JsonElement)RuleTest.CODEC.encodeStart(JsonOps.INSTANCE, target.target).getOrThrow()).getAsJsonObject();\n         if (!test.get(\"predicate_type\").getAsString().equals(\"minecraft:tag_match\")) {\n            throw unsupported(id, \"target \" + test);\n         }\n\n         tags.add(test.get(\"tag\").getAsString());\n         byte written = VBlock.of(target.state);\n         if (written == 12 || written == 0 || kind != -1 && kind != written) {\n            throw unsupported(id, \"writes \" + target.state);\n         }\n\n         kind = written;\n      }\n\n      boolean covered = tags.equals(Set.of(\"minecraft:base_stone_overworld\"))\n         || tags.equals(Set.of(\"minecraft:stone_ore_replaceables\", \"minecraft:deepslate_ore_replaceables\"));\n      if (covered && kind != -1) {\n         return kind;\n      } else {\n         throw unsupported(id, \"targets \" + tags);\n      }\n   }\n\n": "   private record TargetDescriptor(byte kind, OreTargetRules rules) {}\n\n   private static TargetDescriptor targetOf(String id, OreFeature config) {\n      List<JsonObject> predicates = new ArrayList<>();\n      byte kind = -1;\n      for (BlockReplacement target : config.targetStates()) {\n         JsonObject test = ((JsonElement)RuleTest.CODEC.encodeStart(JsonOps.INSTANCE, target.target()).getOrThrow()).getAsJsonObject();\n         byte written = VBlock.of(target.state());\n         if (written == VBlock.OTHER || written == VBlock.AIR || kind != -1 && kind != written) {\n            throw unsupported(id, \"writes \" + target.state());\n         }\n         predicates.add(test);\n         kind = written;\n      }\n      if (kind == -1) throw unsupported(id, \"empty targets\");\n      // Compile the entire boolean/height predicate, never a flattened tag list.\n      return new TargetDescriptor(kind, OreTargetRules.compile(predicates));\n   }\n\n",
+        "   Set<Holder<Biome>> biomes\n) {": "   OreTargetRules targets,\n   Set<Holder<Biome>> biomes\n) {",
+        "               return new OreSpec(": "               TargetDescriptor target = targetOf(id, config);\n               return new OreSpec(",
+        "                  kindOf(id, config),": "                  target.kind(),\n                  target.rules(),"
+      },
+      "com/example/client/mixin/MixinLivingEntity.java": {
+        "method = \"getCurrentSwingDuration\"": "method = \"getModifiedSwingDuration(Lnet/minecraft/world/item/component/SwingAnimation;)I\""
+      },
+      "com/example/client/mixin/MixinGameRenderer.java": {
+        "Lcom/mojang/blaze3d/systems/GpuSurface;present()V": "Lcom/mojang/renderpearl/api/device/GpuSurface;present()V"
+      },
+      "com/example/client/mixin/MixinSwingAnimationLivingEntity.java": {
+        "import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;": "import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;\nimport net.minecraft.world.item.component.SwingAnimation;",
+        "@ModifyExpressionValue(method = {\"updateSwingTime\", \"swing\"}, at = @At(value = \"INVOKE\", target = \"Lnet/minecraft/world/entity/LivingEntity;getCurrentSwingDuration()I\"))": "@ModifyExpressionValue(method = \"swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z\", at = @At(value = \"INVOKE\", target = \"Lnet/minecraft/world/entity/LivingEntity;getModifiedSwingDuration(Lnet/minecraft/world/item/component/SwingAnimation;)I\"))",
+        "@Inject(method = \"swing(Lnet/minecraft/world/InteractionHand;Z)V\", at = @At(value = \"FIELD\", target = \"Lnet/minecraft/world/entity/LivingEntity;swinging:Z\", opcode = 181))\n   private void spectre$latchSwing(InteractionHand hand, boolean broadcast, CallbackInfo ci) {\n      SwingAnimationModule module = SwingAnimationModule.active;\n      if (module != null && (Object)this == Minecraft.getInstance().player) {": "// 26.3 caches duration in SwingState and returns whether startIfAble accepted.\n   // A rejected swing must not relatch; tempo still modifies the duration before caching.\n   @Inject(method = \"swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z\", at = @At(\"RETURN\"))\n   private void spectre$latchSwing(InteractionHand hand, SwingAnimation animation, boolean broadcast, CallbackInfoReturnable<Boolean> cir) {\n      SwingAnimationModule module = SwingAnimationModule.active;\n      if (Boolean.TRUE.equals(cir.getReturnValue()) && module != null && (Object)this == Minecraft.getInstance().player) {"
+      },
+      "com/example/client/mixin/MixinSneakLocalPlayer.java": {
+        "method = \"tick\"": "method = \"sendChanges\""
+      },
+      "com/example/client/mixin/MixinWindow.java": {
+        "net.minecraft.server.packs.PackResources": "net.minecraft.server.packs.PackMetadataResources",
+        "spectre$setIcon(PackResources resources, IconSet iconSet, CallbackInfo ci)": "spectre$setIcon(PackMetadataResources resources, IconSet iconSet, CallbackInfo ci)",
+        "method = \"setIcon\"": "method = \"setIcon(Lnet/minecraft/server/packs/PackMetadataResources;Lcom/mojang/blaze3d/platform/IconSet;)V\""
+      },
+      "com/example/client/mixin/MixinFreecamLevelRenderer.java": {
+        "spectre$freecamEntitiesReady(BlockPos pos, CallbackInfoReturnable<Boolean> cir)": "spectre$freecamEntitiesReady(BlockPos pos, long sectionKey, CallbackInfoReturnable<Boolean> cir)",
+        "method = \"isSectionCompiledAndVisible\"": "method = \"isSectionCompiledAndVisible(Lnet/minecraft/core/BlockPos;J)Z\""
+      },
+      "com/example/client/mixin/MixinItemActivation.java": {
+        "import net.minecraft.client.renderer.GameRenderer;": "import net.minecraft.client.player.ItemActivation;\nimport net.minecraft.util.RandomSource;",
+        "@Mixin(GameRenderer.class)": "@Mixin(ItemActivation.class)",
+        "displayItemActivation(Lnet/minecraft/world/item/ItemStack;)V": "activate(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/util/RandomSource;)V",
+        "spectre$cancelTotemAnimation(ItemStack stack, CallbackInfo ci)": "spectre$cancelTotemAnimation(ItemStack stack, RandomSource random, CallbackInfo ci)"
+      },
+      "com/example/client/mixin/MixinColorGradingGameRenderer.java": {
+        "import net.minecraft.client.DeltaTracker;\n": "",
+        "@Inject(method = \"render\", at = @At(value = \"INVOKE\", target = \"Lnet/minecraft/client/renderer/fog/FogRenderer;endFrame()V\"))": "@Inject(method = \"render()V\", at = @At(value = \"INVOKE\", target = \"Lnet/minecraft/client/renderer/fog/FogRenderer;endFrame()V\"), require = 1)",
+        "spectre$colorGrading(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci)": "spectre$colorGrading(CallbackInfo ci)",
+        "ColorGradingModule.afterWorld(renderLevel);": "ColorGradingModule.afterWorld(((GameRenderer)(Object)this).gameRenderState().shouldRenderLevel);"
+      },
+      "com/example/client/mixin/MixinMotionBlurGameRenderer.java": {
+        "import net.minecraft.client.DeltaTracker;\n": "",
+        "@Inject(method = \"render\", at = @At(value = \"INVOKE\", target = \"Lnet/minecraft/client/renderer/fog/FogRenderer;endFrame()V\"))": "@Inject(method = \"render()V\", at = @At(value = \"INVOKE\", target = \"Lnet/minecraft/client/renderer/fog/FogRenderer;endFrame()V\"), require = 1)",
+        "spectre$motionBlur(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci)": "spectre$motionBlur(CallbackInfo ci)",
+        "MotionBlurModule.afterWorld(renderLevel);": "MotionBlurModule.afterWorld(((GameRenderer)(Object)this).gameRenderState().shouldRenderLevel);"
+      },
+      "com/example/client/mixin/MixinGameRendererEffects.java": {
+        "method = \"renderItemInHand\"": "method = \"renderItemInHand(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lcom/mojang/renderpearl/api/textures/GpuTextureView;)V\"",
+        "method = \"renderLevel\"": "method = \"renderLevel()V\""
+      },
+      "com/example/client/mixin/MixinCamera.java": {
+        "@Inject(method=\"extractRenderState\",at=@At(\"TAIL\"))": "@Inject(method=\"extractRenderState(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lnet/minecraft/client/DeltaTracker;)V\",at=@At(\"TAIL\"),require=1)",
+        "CameraRenderState state,float tick,CallbackInfo ci": "CameraRenderState state,net.minecraft.client.DeltaTracker deltaTracker,CallbackInfo ci"
+      },
+      "com/example/client/mixin/MixinAtmosphereCloudRenderer.java": {
+        "@ModifyVariable(method = \"render\", at = @At(\"HEAD\"), argsOnly = true, ordinal = 0)": "@ModifyVariable(method = \"prepare(ILnet/minecraft/client/CloudStatus;FILnet/minecraft/world/phys/Vec3;JF)V\", at = @At(\"HEAD\"), argsOnly = true, ordinal = 0, require = 1)"
+      },
+      "com/example/client/mixin/MixinNoRenderWeather.java": {
+        "@Inject(method = \"render\", at = @At(\"HEAD\"), cancellable = true)": "@Inject(method = \"render(Lnet/minecraft/client/renderer/state/level/WeatherRenderState;Lcom/mojang/renderpearl/api/commands/RenderPass;)V\", at = @At(\"HEAD\"), cancellable = true, require = 1)",
+        "spectre$hideWeather(Vec3 camera, WeatherRenderState state, CallbackInfo ci)": "spectre$hideWeather(WeatherRenderState state, com.mojang.renderpearl.api.commands.RenderPass pass, CallbackInfo ci)"
+      },
+      "com/example/client/mixin/MixinAtmosphereSkyRenderer.java": {
+        "spectre$spectralSun(float visibility,PoseStack pose,CallbackInfo ci)": "spectre$spectralSun(com.mojang.renderpearl.api.commands.RenderPass pass,float visibility,PoseStack pose,CallbackInfo ci)",
+        "spectre$ghostMoon(MoonPhase phase,float visibility,PoseStack pose,CallbackInfo ci)": "spectre$ghostMoon(com.mojang.renderpearl.api.commands.RenderPass pass,MoonPhase phase,float visibility,PoseStack pose,CallbackInfo ci)",
+        "spectre$dome(int color, CallbackInfo ci)": "spectre$dome(com.mojang.renderpearl.api.commands.RenderPass pass, org.joml.Vector3fc color, CallbackInfo ci)",
+        "spectre$noSunriseFan(PoseStack pose, float sunAngle, int color, CallbackInfo ci)": "spectre$noSunriseFan(com.mojang.renderpearl.api.commands.RenderPass pass, PoseStack pose, float sunAngle, org.joml.Vector4fc color, CallbackInfo ci)",
+        "spectre$stars(float starBrightness, PoseStack pose, CallbackInfo ci)": "spectre$stars(com.mojang.renderpearl.api.commands.RenderPass pass, float starBrightness, PoseStack pose, CallbackInfo ci)",
+        "      PoseStack pose, float sunAngle, float moonAngle, float starAngle, MoonPhase moonPhase, float rainBrightness, float starBrightness, CallbackInfo ci": "      com.mojang.renderpearl.api.commands.RenderPass pass, PoseStack pose, float sunAngle, float moonAngle, float starAngle, MoonPhase moonPhase, float rainBrightness, float starBrightness, CallbackInfo ci",
+        "Lnet/minecraft/client/renderer/SkyRenderer;renderMoon(Lnet/minecraft/world/level/MoonPhase;FLcom/mojang/blaze3d/vertex/PoseStack;)V": "Lnet/minecraft/client/renderer/SkyRenderer;renderMoon(Lcom/mojang/renderpearl/api/commands/RenderPass;Lnet/minecraft/world/level/MoonPhase;FLcom/mojang/blaze3d/vertex/PoseStack;)V",
+        "method=\"renderSun\"": "method=\"renderSun(Lcom/mojang/renderpearl/api/commands/RenderPass;FLcom/mojang/blaze3d/vertex/PoseStack;)V\"",
+        "method=\"renderMoon\"": "method=\"renderMoon(Lcom/mojang/renderpearl/api/commands/RenderPass;Lnet/minecraft/world/level/MoonPhase;FLcom/mojang/blaze3d/vertex/PoseStack;)V\"",
+        "method = \"renderSkyDisc\"": "method = \"renderSkyDisc(Lcom/mojang/renderpearl/api/commands/RenderPass;Lorg/joml/Vector3fc;)V\"",
+        "method = \"renderSunriseAndSunset\"": "method = \"renderSunriseAndSunset(Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/blaze3d/vertex/PoseStack;FLorg/joml/Vector4fc;)V\"",
+        "method = \"renderStars\"": "method = \"renderStars(Lcom/mojang/renderpearl/api/commands/RenderPass;FLcom/mojang/blaze3d/vertex/PoseStack;)V\"",
+        "method = \"renderSunMoonAndStars\"": "method = \"renderSunMoonAndStars(Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/blaze3d/vertex/PoseStack;FFFLnet/minecraft/world/level/MoonPhase;FF)V\""
+      },
+      "com/example/client/mixin/MixinFallingBlockRenderer.java": {
+        "shouldRender(Lnet/minecraft/world/entity/item/FallingBlockEntity;Lnet/minecraft/client/renderer/culling/Frustum;DDD)Z": "shouldRender(Lnet/minecraft/world/entity/item/FallingBlockEntity;Lnet/minecraft/client/renderer/culling/Frustum;DDDF)Z",
+        "double x, double y, double z, CallbackInfoReturnable<Boolean> cir": "double x, double y, double z, float partialTick, CallbackInfoReturnable<Boolean> cir"
+      },
+      "com/example/client/mixin/MixinVanillaUiGraphics.java": {
+        "Lcom/mojang/blaze3d/pipeline/RenderPipeline;": "Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;"
+      },
+      "com/example/client/mixin/MixinTimeChangerClientLevel.java": {
+        "package com.example.client.mixin;\nimport net.minecraft.client.ClientClockManager;\nimport net.minecraft.core.Holder;\nimport net.minecraft.world.clock.WorldClock;\nimport net.minecraft.world.clock.WorldClocks;\nimport net.spectre.client.module.impl.render.TimeChangerModule;\nimport org.spongepowered.asm.mixin.Mixin;\nimport org.spongepowered.asm.mixin.injection.At;\nimport org.spongepowered.asm.mixin.injection.Inject;\nimport org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;\n/** Override the displayed clock without altering server synchronization or tick rate. */\n@Mixin(ClientClockManager.class)\npublic abstract class MixinTimeChangerClientLevel {\n    @Inject(method=\"getTotalTicks\",at=@At(\"RETURN\"),cancellable=true)\n    private void spectre$displayTime(Holder<WorldClock> clock,CallbackInfoReturnable<Long> cir){\n        var module=TimeChangerModule.active;\n        if(module!=null&&clock.is(WorldClocks.OVERWORLD))cir.setReturnValue(module.forcedDayTime());\n    }\n}\n": "package com.example.client.mixin;\n\nimport net.minecraft.client.ClientClockManager;\nimport net.minecraft.core.Holder;\nimport net.minecraft.world.clock.WorldClock;\nimport net.minecraft.world.clock.WorldClocks;\nimport net.spectre.client.module.impl.render.DisplayedClock;\nimport org.spongepowered.asm.mixin.Mixin;\nimport org.spongepowered.asm.mixin.injection.At;\nimport org.spongepowered.asm.mixin.injection.Inject;\nimport org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;\n\n/** Bind the overworld display identity without replacing instances or changing synchronization. */\n@Mixin(ClientClockManager.class)\npublic abstract class MixinTimeChangerClientLevel {\n    @Inject(method=\"getInstance(Lnet/minecraft/core/Holder;)Lnet/minecraft/client/ClientClockManager$ClientClockInstance;\",at=@At(\"RETURN\"),require=1)\n    private void nova$markDisplayedClock(Holder<WorldClock> clock,CallbackInfoReturnable<ClientClockManager.ClientClockInstance> cir){\n        if(clock.is(WorldClocks.OVERWORLD)) {\n            ((DisplayedClock)(Object)cir.getReturnValue()).nova$markOverworldDisplay();\n        }\n    }\n}\n"
+      },
+      "com/example/client/mixin/MixinNoInvLeakGui.java": {
+        "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V": "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"
+      },
+      "net/spectre/client/util/seedscan/OrePredictor.java": {
+        "      @Override\n      public byte base(int x, int y, int z) {\n         byte base;\n         if (this.spec.drawsOnTerrain()) {\n            base = (byte)(this.answers(x, y, z) & 3);\n            if (base == 1 && this.ownFogCovers(x, y, z)) {\n               base = 2;\n            }\n         } else if (this.spec.discard() > 0.0F) {\n            base = (byte)(this.answers(x, y, z) >> 2 & 3);\n         } else {\n            base = (byte)(VBlock.isBase(this.terrain(x, z).kind(x, y, z)) ? 1 : 0);\n         }\n\n": "      @Override\n      public byte base(int x, int y, int z) {\n         OreTargetRules rules = this.spec.targets();\n         if (!rules.restrictedAt(y)) return this.baseWithoutHeightTargets(x, y, z);\n         byte base;\n         if (this.spec.drawsOnTerrain()) {\n            base = (byte)(this.answers(x, y, z) & 3);\n            if (base == 1 && this.ownFogCovers(x, y, z)) {\n               base = 2;\n            }\n         } else if (this.spec.discard() > 0.0F) {\n            base = (byte)(this.answers(x, y, z) >> 2 & 3);\n         } else {\n            base = (byte)(VBlock.isBase(this.terrain(x, z).kind(x, y, z)) ? 1 : 0);\n         }\n\n         base = rules.initial(base, this.terrain(x, z).kind(x, y, z),\n            this.inputs.shown(x, y, z), this.inputs.othersMayWrite(x, y, z), y);\n         ShortArrayList own = this.builder.at(BlockPos.asLong(x, y, z));\n         if (own != null) {\n            for (int n = 0; n < own.size(); n++) {\n               short write = own.getShort(n);\n               base = rules.afterWrite(base, ChunkDecoration.kind(write), ChunkDecoration.possible(write), y);\n            }\n         }\n         // Fog records lost precise writes; a restricted target cannot treat them as certain.\n         for (ChunkDecoration.Fog fog : this.builder.fogList()) {\n            if (fog.contains(x, y, z)) return 2;\n         }\n         return base;\n      }\n\n      private byte baseWithoutHeightTargets(int x, int y, int z) {\n         byte base;\n         if (this.spec.drawsOnTerrain()) {\n            base = (byte)(this.answers(x, y, z) & 3);\n            if (base == 1 && this.ownFogCovers(x, y, z)) {\n               base = 2;\n            }\n         } else if (this.spec.discard() > 0.0F) {\n            base = (byte)(this.answers(x, y, z) >> 2 & 3);\n         } else {\n            base = (byte)(VBlock.isBase(this.terrain(x, z).kind(x, y, z)) ? 1 : 0);\n         }\n\n"
+      },
+      "net/spectre/client/util/seedscan/OreSim.java": {
+        "      boolean baseKind = VBlock.isBase(spec.kind());\n": "",
+        "baseNow(world, written, baseKind, ae, ag, ai, key)": "baseNow(world, written, spec, ae, ag, ai, key)",
+        "   private static byte baseNow(OreSim.World world, Long2ByteOpenHashMap written, boolean baseKind, int x, int y, int z, long key) {\n      byte before = written.get(key);\n      if (before != 0 && !baseKind) {\n         return (byte)(before == 1 ? 0 : 2);\n      } else {\n         return world.base(x, y, z);\n      }\n   }\n\n": "   private static byte baseNow(OreSim.World world, Long2ByteOpenHashMap written, OreSpec spec, int x, int y, int z, long key) {\n      byte before = written.get(key);\n      if (spec.targets().restrictedAt(y)) {\n         byte original = world.base(x, y, z);\n         return before == 0 ? original : spec.targets().afterWrite(original, spec.kind(), before == 2, y);\n      }\n      // Original flat-target behavior, including its uncertainty and RNG ownership.\n      if (before != 0 && !VBlock.isBase(spec.kind())) {\n         return (byte)(before == 1 ? 0 : 2);\n      } else {\n         return world.base(x, y, z);\n      }\n   }\n\n"
+      }
+    }
+  }
+}

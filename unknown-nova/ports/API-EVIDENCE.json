@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "revision": "cb5aa70c4c474a9498443c88609d5f9ff79c9962",
+  "run": 52872629249,
+  "method": "javap -public on actual resolved exact-target compile classpath; not donor imports or runtime acceptance",
+  "26.3": {
+    "RenderPipeline": "com.mojang.renderpearl.api.pipeline.RenderPipeline",
+    "RenderPipelines": "net.minecraft.client.renderer.RenderPipelines",
+    "GlTexture": "public com.mojang.renderpearl.backend.opengl.GlTexture; public int glId()",
+    "GlStateManager": "public com.mojang.renderpearl.backend.opengl.GlStateManager; public static void _viewport(int,int,int,int)",
+    "MinecraftServicesDiscoveryService": "create(java.net.Proxy), no client-version argument",
+    "KeyEvent": "(int key, int keycode, int modifiers)",
+    "isKeyDown": "com.mojang.blaze3d.platform.InputConstants.isKeyDown(int)",
+    "compiler_errors": 347,
+    "accepted": false
+  },
+  "26.4.1": {
+    "RenderPipeline": "com.mojang.blaze3d.pipeline.RenderPipeline",
+    "RenderPipelines": "net.minecraft.client.renderer.pipeline.RenderPipelines",
+    "GlTexture": "package-private com.mojang.renderpearl.backend.opengl.GlTexture; direct external import is NOT valid",
+    "GlStateManager": "no public _viewport(int,int,int,int) in inspected target API",
+    "MinecraftServicesDiscoveryService": "create(java.net.Proxy,java.lang.String clientVersion)",
+    "KeyEvent": "(int key, int keycode, int modifiers, boolean repeat)",
+    "isKeyDown": "com.mojang.blaze3d.platform.InputConstants.isKeyDown(int)",
+    "compiler_errors": 507,
+    "accepted": false
+  },
+  "input_boundary_evidence": {
+    "revision": "a2b2c306836927a0065bee00cca37fcd8daa0b0c",
+    "run": 52876804670,
+    "method": "Actual exact-target javap -p -c -constants; some original 5500-character annotations truncated at4096; follow-up output is3500-character indexed chunks",
+    "InputConstants": "KEY_RSHIFT=229; mouse left/middle/right=1/2/3; MOD_SHIFT=3, CONTROL=192, ALT=768, SUPER=3072, CAPS=8192, NUM=4096 on both targets",
+    "SDLEventHandler": "MouseButtonInfo receives raw SDL_MouseButtonEvent.button and SDL_GetModState, not zero-based legacy IDs. Type.KEYBOARD key values are SDL scancodes; InputConstants.isKeyDown indexes SDL_GetKeyboardState.",
+    "Window": "fullscreenRequested/fullscreen replace old fullscreen/actuallyFullscreen; setMode delegates applyFullscreen/applyWindowed. Borderless mixin still requires adaptation.",
+    "compiler_errors": {
+      "26.3": 267,
+      "26.4.1": 443
+    },
+    "native_runtime_accepted": false
+  },
+  "input_platform_typecheck": {
+    "revision": "0f12a7dbecdb930a1373840d775a31ec2c11967c",
+    "run": 52877409902,
+    "26.3": "PASS real classpath compileSdlPlatform",
+    "26.4.1": "PASS real classpath compileSdlPlatform",
+    "full_build_compiler_errors": {
+      "26.3": 266,
+      "26.4.1": 442
+    },
+    "runtime_accepted": false,
+    "Window_mixin_contract": "Both targets have private boolean fullscreenRequested/borderlessFullscreen; setMode()V, useBorderlessFullscreenWindow()Z, applyFullscreen()Z and applyWindowed()Z. applyFullscreen delegates existing borderless-window transitions. Follow-up MixinBorderlessWindow uses those hooks, not removed actuallyFullscreen/GLFW geometry."
+  },
+  "latest_measured": {
+    "revision": "59b54a1d3946b3bdd57502a3b368f941729d460d",
+    "ports_run": 52887943300,
+    "baseline_run": 52887943363,
+    "full_build_compiler_errors": {
+      "26.3": 151,
+      "26.4.1": 321
+    },
+    "sdl_platform_actual_classpath_typecheck": "PASS both targets",
+    "media_dialog_actual_classpath_typecheck": "PASS both targets",
+    "post_effect_actual_classpath_typecheck": "PASS both targets: AuraBlur, ColorGradingPass, MotionBlurPass",
+    "input_cpu_assertions": 253,
+    "mapped_keys": 118,
+    "media_cpu_assertions": 2074,
+    "all_baseline_java_paths_preserved": 636,
+    "additional_declared_port_helpers": 7,
+    "no_errors_attributed_to": [
+      "AuraBlur",
+      "ColorGradingPass",
+      "MotionBlurPass",
+      "SkyMesh"
+    ],
+    "native_dialog_gpu_browser_game_runtime_accepted": false,
+    "caveat": "Complete newer builds fail; real-classpath Java compilation does not compile shaders or prove GPU/native/visual/game/mixin acceptance. No release."
+  },
+  "previous_sdl_window_measured": {
+    "revision": "543a33b547eb76556fab6e065f25002dbfdfdb63",
+    "ports_run": 52877969037,
+    "baseline_run": 52877969007,
+    "full_build_compiler_errors": {
+      "26.3": 256,
+      "26.4.1": 432
+    },
+    "sdl_platform_actual_classpath_typecheck": "PASS both targets",
+    "input_cpu_assertions": 253,
+    "mapped_keys": 118,
+    "all_baseline_java_paths_preserved": 636,
+    "additional_declared_port_helpers": 4,
+    "no_errors_attributed_to": [
+      "SdlPlatform",
+      "SdlInput",
+      "LegacyKeys",
+      "ImGuiManager",
+      "MixinSdlEvents",
+      "MixinBorderlessWindow",
+      "BorderlessFullscreen"
+    ],
+    "caveat": "No compiler errors for those sources is not native input/mixin/renderer/game acceptance. Full newer builds fail. No release."
+  },
+  "render_integration_api": {
+    "revision": "2408764ff6bb65a685fb0d6c0f819c806c13b43e",
+    "run": 52881960815,
+    "method": "javap -public from exact-target compile classpaths, two bounded parts per target",
+    "both_targets": {
+      "PoseStack": "rotate(Quaternionfc); rotate(Axis,float); rotateDegrees(Axis,float); mulPose retained for Matrix4fc and Transformation",
+      "CommandEncoder": "writeToTexture(GpuTexture,ByteBuffer,int,int,int,int,int,int); submit()",
+      "RenderTarget": "constructor(String,GpuFormat,GpuFormat); no boolean useDepth parameter",
+      "RenderPass": "setPipeline(CompiledRenderPipeline); setUniform(String,GpuTextureView,GpuSampler), not bindTexture",
+      "Blaze3D": "public static openUri(URI) and openPath(Path)"
+    },
+    "GpuDevice_by_target": {
+      "26.3": "compilePipeline(RenderPipeline,ShaderSource,Executor) -> CompletableFuture<CompiledRenderPipeline.Pending>",
+      "26.4.1": "compilePipeline(CompiledRenderPipeline.CreateInfo) -> CompiledRenderPipeline.Pending"
+    },
+    "caveat": "Signatures are API evidence, not completed renderer port or GPU/runtime tests."
+  },
+  "previous_media_dialog_measured": {
+    "revision": "2408764ff6bb65a685fb0d6c0f819c806c13b43e",
+    "ports_run": 52881960815,
+    "baseline_run": 52881960817,
+    "full_build_compiler_errors": {
+      "26.3": 203,
+      "26.4.1": 379
+    },
+    "sdl_platform_actual_classpath_typecheck": "PASS both targets",
+    "media_dialog_actual_classpath_typecheck": "PASS both targets",
+    "input_cpu_assertions": 253,
+    "mapped_keys": 118,
+    "media_cpu_assertions": 2074,
+    "all_baseline_java_paths_preserved": 636,
+    "additional_declared_port_helpers": 7,
+    "native_dialog_gpu_browser_game_runtime_accepted": false,
+    "caveat": "Both complete newer builds fail. Isolated real-classpath compilation and pure CPU checks are not native/GPU/game acceptance. No release."
+  },
+  "pipeline_port_api": {
+    "inventory_revision": "6d581b62ca71f2b1204fa29669d3bbb5aba39ccb",
+    "inventory_run": 52886501646,
+    "method": "Actual exact-target javap -public including nested builder, cache and pending types; routine compiler reports keep old target/input inventories manual-dispatch to avoid aggregate annotation loss.",
+    "26.3": {
+      "compiled_lookup": "RenderSystem.getCompiledPipeline(RenderPipeline)",
+      "nullable_lookup": "RenderSystem.getCompiledPipelineNullable(RenderPipeline)",
+      "ColorTargetState": "Optional<BlendFunction>, GpuFormat, int writeMask"
+    },
+    "26.4.1": {
+      "compiled_lookup": "RenderSystem.getCompiledPipeline(RenderPipeline,RenderPassLayout.Subpass)",
+      "nullable_lookup": "RenderSystem.getCompiledPipelineNullable(RenderPipeline,RenderPassLayout.Subpass)",
+      "ColorTargetState": "Optional<BlendFunction>, int writeMask",
+      "createRenderPass": "explicit RenderPassLayout before texture attachments"
+    },
+    "both_targets": {
+      "color_attachment_slot": "withColorTargetState(0,state)",
+      "TextureTarget": "String,int,int,GpuFormat color,GpuFormat depth (null for color-only)",
+      "CompareOp": "com.mojang.renderpearl.api.pipeline.CompareOp",
+      "depth_format": "GpuFormat.D32_FLOAT",
+      "transform_layouts": "BindGroupLayouts.DYNAMIC_TRANSFORMS and PROJECTION, not MATRICES_PROJECTION"
+    },
+    "accepted": false
+  }
+}

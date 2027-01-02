@@ -1,8 +1,8 @@
 <!-- lib/main/MainScreen.svelte -->
 <script>
-    import {invoke} from "@tauri-apps/api/core";
-    import {listen} from "@tauri-apps/api/event";
-    import {confirm} from "@tauri-apps/plugin-dialog";
+    import {invoke} from "@nova/core";
+    import {listen} from "@nova/event";
+    import {confirm} from "@nova/dialog";
     import VerticalFlexWrapper from "../common/VerticalFlexWrapper.svelte";
     import MainHeader from "./MainHeader.svelte";
     import ContentWrapper from "./ContentWrapper.svelte";
@@ -75,40 +75,49 @@
     }
 
     let buildRequest = 0;
+    let buildLoading = true;
 
     async function updateData() {
         const current = ++buildRequest;
-        let build;
+        buildLoading = true;
+        // An older custom-mod request must not repopulate a different/absent build.
+        ++modsRequest;
         try {
-            build = await invoke("request_build", { client, options });
+            const build = await invoke("request_build", { client, options });
+            if (current !== buildRequest) return;
+
+            if (!build) {
+                // An absent offline installation is a completed check, not loading.
+                const changed = options.version.buildId !== -1;
+                options.version.buildId = -1;
+                versionState.currentBuild = null;
+                versionState.recommendedMods = [];
+                versionState.customMods = [];
+                if (changed) await options.store();
+                return;
+            }
+
+            const changelog = await invoke("fetch_changelog", {
+                client,
+                buildId: build.buildId
+            });
+            if (current !== buildRequest) return;
+
+            versionState.currentBuild = {
+                ...build,
+                changelog: changelog.changelog
+            };
+            await updateMods();
         } catch (e) {
-            console.error("Failed to request the build:", e);
+            if (current !== buildRequest) return;
+            console.error("Failed to load the build:", e);
             error = {
                 message: $_("errors.api"),
                 error: e
             };
-            return;
+        } finally {
+            if (current === buildRequest) buildLoading = false;
         }
-        if (current !== buildRequest) return;
-
-        // The chosen build is gone.
-        if (!build) {
-            options.version.buildId = -1;
-            await options.store();
-            return updateData();
-        }
-
-        const changelog = await invoke("fetch_changelog", {
-            client,
-            buildId: build.buildId
-        });
-        if (current !== buildRequest) return;
-
-        versionState.currentBuild = {
-            ...build,
-            changelog: changelog.changelog
-        };
-        await updateMods();
     }
 
     // The Client tab asks Modrinth about the custom mods once they are read from disk.
@@ -158,7 +167,7 @@
     }
 
     async function runClientWithWarning() {
-        if (!versionState.currentBuild) return;
+        if (buildLoading || !versionState.currentBuild || starting) return;
         const isWarning = options.version.buildId !== -1;
 
         if (isWarning) {
@@ -172,12 +181,11 @@
     const WARNING_MEMORY = 4096;
 
     async function runClient() {
+        if (buildLoading || !versionState.currentBuild || starting) return;
         if (options.launcher.firstRun) {
             firstRunWarningShown = true;
             return;
         }
-
-        if (starting) return;
 
         try {
             launching = true;
@@ -272,7 +280,7 @@
             await options.store();
         }
     }
-    
+
     async function switchToLatest() {
         launchVersionWarningShown = false;
         options.version.buildId = -1;
@@ -281,9 +289,21 @@
         await runClient();
     }
 
+    let logFlushScheduled = false;
+    function scheduleLogFlush() {
+        if (logFlushScheduled) return;
+        logFlushScheduled = true;
+        requestAnimationFrame(() => {
+            logFlushScheduled = false;
+            logs = logs;
+        });
+    }
+
     listen("process-output", (event) => {
         const { id, line } = event.payload;
-        logs[id] = [...(logs[id] ?? []), line];
+        (logs[id] ??= []).push(line);
+        if (logs[id].length > 500) logs[id].splice(0,logs[id].length - 500);
+        scheduleLogFlush();
     });
 
     listen("progress-update", (event) => {
@@ -378,23 +398,25 @@
 
     <ContentWrapper>
         <LaunchArea
+                loading={buildLoading}
+                unavailable={!buildLoading && !versionState.currentBuild}
                 versionInfo={{
-                    bannerUrl: "img/banner.png",
-                    title: versionState.currentBuild ?
-                        `LiquidBounce v${versionState.currentBuild.lbVersion}` :
-                        $_("common.loading"),
-                    date: versionState.currentBuild ?
-                        $date(new Date(versionState.currentBuild.date), { year: "numeric", month: "numeric", day: "numeric" }) :
-                        $_("common.loading"),
-                    description: versionState.currentBuild?.changelog || $_("common.loading")
+                    bannerUrl: "nova.png",
+                    title: buildLoading ? $_("common.loading") : versionState.currentBuild ?
+                        `Unknown Nova v${versionState.currentBuild.lbVersion}` : $_("main.noClient"),
+                    date: !buildLoading && versionState.currentBuild?.date ?
+                        $date(new Date(versionState.currentBuild.date), { year: "numeric", month: "numeric", day: "numeric" }) : "",
+                    description: buildLoading ? $_("common.loading") : versionState.currentBuild ?
+                        versionState.currentBuild.changelog : $_("main.noClientDescription")
                 }}
-                mcVersion={versionState.currentBuild?.mcVersion || $_("common.loading")}
-                lbVersion={versionState.currentBuild?.lbVersion || $_("common.loading")}
-                canLaunch={!!versionState.currentBuild && !starting}
+                mcVersion={versionState.currentBuild?.mcVersion}
+                lbVersion={versionState.currentBuild?.lbVersion}
+                canLaunch={!buildLoading && !!versionState.currentBuild && !starting}
+                on:refresh={updateData}
                 {instances}
                 bind:instance
                 on:showVersionSelect={() => showSettings("Client")}
-                on:showClientLog={() => logShown = instance.id}
+                on:showClientLog={() => logShown = instance?.id ?? 0}
                 on:launch={runClientWithWarning}
                 on:terminate={terminateClient}
         />

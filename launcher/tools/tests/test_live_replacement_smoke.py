@@ -91,12 +91,18 @@ class LiveReplacementDriverContracts(unittest.TestCase):
                 if phase != smoke.PHASES[0]:
                     with self.assertRaises(ValueError): smoke.validate(dict(value, downloads=downloads), phase, data, other, artifacts)
 
-    def test_native_hook_is_dedicated_optin_and_all_three_os_workflow_is_wired(self):
+    def test_legacy_native_driver_is_optin_and_not_claimed_as_current_runtime_acceptance(self):
         root = Path(__file__).resolve().parents[3]
         code = (root/'launcher/crates/launcher/src/nova/live_replacement_smoke.rs').read_text()
         for text in ['NOVA_MODRINTH_REPLACEMENT_SMOKE', 'live-replacement-forward', 'live-replacement-owned.txt', 'regular_path']:
             self.assertIn(text, code)
         self.assertIn('fn ordinary_smoke_process_cannot_enable_live_replacement_implicitly', code)
         ci = (root/'.github/workflows/launcher.yml').read_text()
-        self.assertEqual(ci.count('python3 tools/live-replacement-smoke.py'), 2)
-        self.assertIn('nova-live-replacement-${{ runner.os }}-NOT-A-RELEASE', ci)
+        self.assertNotIn('tools/live-replacement-smoke.py', ci)
+        self.assertIn('cargo test --workspace --locked', ci)
+        self.assertIn('not game/account acceptance', ci)
+        # Keep the opt-in bridge compiled/tested, but do not run its retired UI driver.
+        native = (root/'launcher/crates/launcher/src/nova.rs').read_text()
+        self.assertIn('#[cfg(debug_assertions)]\nmod live_replacement_smoke;', native)
+        entry = (root/'launcher/crates/launcher/src/nova/native_smoke.rs').read_text()
+        self.assertIn('super::live_replacement_smoke::setup(app, &phase)', entry)

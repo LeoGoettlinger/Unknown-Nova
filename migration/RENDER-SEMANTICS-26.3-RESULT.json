@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "source_commit": "97f039d54034d07bb77e937090a44ff2c766b032",
+  "scope": "semantic icon mip0 region, state-driven skin hands, minimized privacy and RandomState argument reorder",
+  "26.2": {
+    "run": 52992285099,
+    "job": 164077794545,
+    "conclusion": "success",
+    "integration_junit_passed": 115,
+    "integration_junit_skipped": 0,
+    "full_build_atlas_security_storage": "pass"
+  },
+  "26.3": {
+    "run": 52992285128,
+    "job": 164077623911,
+    "conclusion": "failure",
+    "compiler_error_count": null,
+    "reason_count_unknown": "Check-run output.annotations_count=50; returned annotations contain selected API/code and bounded compiler errors but no authoritative count or complete inventory. Full log download not available locally. Do not infer41 or any lower total from changed call sites.",
+    "junit_execution": "not reached: main compilation fails",
+    "last_authoritative_count": 46,
+    "last_authoritative_count_source": "5012d956f1dfd0b1c142261c8d23699203d533ca",
+    "last_authoritative_count_run": 52989480519
+  },
+  "diagnostic_followup": "Default push keeps current blocker declarations and selected renderer bytecode, but bulk historical gameplay/prediction reports become explicit workflow_dispatch diagnostics to leave annotation budget for compiler count/inventory. Full source compilation/JUnit prerequisites are unchanged. Diagnostics skipped by default are not counted as new API acceptance.",
+  "local_current_checks": {
+    "source_contracts": 97,
+    "ci_policy_contracts": 21,
+    "candidate_checker_contracts": 5,
+    "production_wrapper_contracts": 5,
+    "actual_ui_tests": 89,
+    "actual_ui_skipped": 0,
+    "ui_production_build": "pass",
+    "npm_audit_vulnerabilities": 0,
+    "source_files": 682,
+    "excluded_modules_or_gui": 0
+  },
+  "launcher_current_request": {
+    "attempt": 4,
+    "run": 52993244247,
+    "source": "36d9fb8e3a699562d97b34df823021f7bd67e3ed",
+    "ui_job": 164081152452,
+    "ui": "success",
+    "windows_job": 164081339289,
+    "linux_job": 164081339294,
+    "macos_job": 164081339324,
+    "packages": "in progress/queued, no acceptance inferred",
+    "fix": "Select actual npm user-agent for direct Tauri invocation, retaining mismatch/mutation gates",
+    "attempt3_macos": "cancelled by platform: runner not acquired, not an accepted package or successful user-requested cancellation"
+  },
+  "runtime_mixin_gpu_generation_accepted": false,
+  "new_public_release": false,
+  "followup_after_annotation_budget_fix": {
+    "source": "dc9f7a62d52a0091bc5e2f20e17feed3253a7b66",
+    "26.3_run": 52993566796,
+    "26.3_job": 164081955981,
+    "26.3_conclusion": "failure",
+    "compiler_error_count": 41,
+    "previous_authoritative_count": 46,
+    "reduction": 5,
+    "compact_error_report_characters": 4878,
+    "compact_error_report_sha256": "d74a9647d782e262954de890ea6abcdf572dafda1fcc58443d81edb7bc345a4a",
+    "26.2_run": 52993566841,
+    "26.2_job": 164082266871,
+    "26.2_conclusion": "success",
+    "junit_passed": 115,
+    "junit_skipped": 0,
+    "render_semantics_files_in_error_inventory": false,
+    "caveat": "Absence from javac file inventory is not successful isolated compile, mixin/GPU/window or real generation acceptance. Main26.3failure still preventsJUnit."
+  }
+}

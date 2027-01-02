@@ -10,6 +10,8 @@
     export let instances = [];
     export let instance = null;
     export let canLaunch = true;
+    export let loading = false;
+    export let unavailable = false;
 
     const dispatch = createEventDispatcher();
 
@@ -23,26 +25,32 @@
     }
 </script>
 
-<div class="launch-area">
+<div class="launch-area" aria-busy={loading}>
     <div class="version-info">
-        <div class="banner" style="background-image: linear-gradient(to bottom, transparent, #4677ffc5), url({versionInfo.bannerUrl});">
+        <div class="banner" style="background-image: linear-gradient(to bottom, transparent, #a478f2c5), url({versionInfo.bannerUrl});">
             <div class="title">{versionInfo.title}</div>
-            <div class="date">{versionInfo.date}</div>
+            {#if versionInfo.date}<div class="date">{versionInfo.date}</div>{/if}
         </div>
     </div>
 
-    <pre class="description">
-        {@html parseChangelog(versionInfo.description)}
+    <pre class="description" role="status" aria-live="polite" aria-atomic="true">
+        {versionInfo.description}
     </pre>
 
     <div class="instances">
-        <Instances {instances} {lbVersion} {mcVersion} bind:instance on:showVersionSelect />
+        <Instances {instances} {lbVersion} {mcVersion} versionAvailable={!loading && !unavailable} bind:instance on:showVersionSelect />
     </div>
+
+    {#if unavailable}
+        <div class="empty-actions">
+            <ButtonLaunchArea text={$_("common.tryAgain")} active={false} on:click={() => dispatch("refresh")} />
+        </div>
+    {/if}
 
     {#if instance}
         <div class="running-button-wrapper">
-            <ButtonLaunchArea text={$_("launch.terminate")} active={true} on:click={() => dispatch("terminate")} /> 
-            <ButtonLaunchArea text={$_("launch.log")} active={false} on:click={() => dispatch("showClientLog")} />  
+            <ButtonLaunchArea text={$_("launch.terminate")} active={true} on:click={() => dispatch("terminate")} />
+            <ButtonLaunchArea text={$_("launch.log")} active={false} on:click={() => dispatch("showClientLog")} />
         </div>
     {:else}
         <ButtonLaunchArea
@@ -107,8 +115,15 @@
     .instances {
         max-height: 45vh;
         overflow-y: auto;
-        padding-inline-end: 8px;
-        scrollbar-gutter: stable;
+    }
+
+    .instances::-webkit-scrollbar {
+        width: 11px;
+    }
+
+    .instances::-webkit-scrollbar-thumb {
+        border-left: solid 8px transparent;
+        background-clip: padding-box;
     }
 
     .running-button-wrapper {

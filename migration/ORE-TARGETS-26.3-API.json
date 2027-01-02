@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "vanilla_world_lookup": "net.minecraft.data.registries.VanillaRegistries.createWorldLookup() verified by exact-classpath declarations and fresh compilation/runtime bootstrap",
+  "vanilla_tag_resources": {
+    "data/minecraft/tags/block/base_stone_overworld.json": {
+      "sha256_from_dependency_bytes": "dbc51469f7d53ba1abd680a073c2cc25ba98985f0028404f1119e141dad0218f",
+      "json": {
+        "values": [
+          "minecraft:stone",
+          "minecraft:granite",
+          "minecraft:diorite",
+          "minecraft:andesite",
+          "minecraft:tuff",
+          "minecraft:deepslate"
+        ]
+      }
+    },
+    "data/minecraft/tags/block/stone_ore_replaceables.json": {
+      "sha256_from_dependency_bytes": "73e4e80760bec9744d8f16343b21c396ce656e21593512264034b71f39164b27",
+      "json": {
+        "values": [
+          "minecraft:stone",
+          "minecraft:granite",
+          "minecraft:diorite",
+          "minecraft:andesite"
+        ]
+      }
+    },
+    "data/minecraft/tags/block/deepslate_ore_replaceables.json": {
+      "sha256_from_dependency_bytes": "358db693d329fa6830f0db25a6287812f04ca16bc76007bd02b27a9a783a09b0",
+      "json": {
+        "values": [
+          "minecraft:deepslate"
+        ]
+      }
+    },
+    "data/minecraft/tags/block/height_specific_ore_replaceables.json": {
+      "sha256_from_dependency_bytes": "4b5787e3d7aec6d70ce5f9a7919df0aab705e2e368695065e6abcd21005f1681",
+      "json": {
+        "values": [
+          "minecraft:tuff"
+        ]
+      },
+      "source": "f91e80c0d94d404e9a524d71a31b59505b62b8bc",
+      "run": 53148628822,
+      "job": 164582517248
+    }
+  },
+  "failing_ore": "ore_coal_upper",
+  "encoded_target_rule": {
+    "rules": [
+      {
+        "rules": [
+          {
+            "tag": "minecraft:height_specific_ore_replaceables",
+            "predicate_type": "minecraft:tag_match"
+          },
+          {
+            "min_inclusive": 0,
+            "max_inclusive": 2031,
+            "predicate_type": "minecraft:height_match"
+          }
+        ],
+        "predicate_type": "minecraft:all_of"
+      },
+      {
+        "rules": [
+          {
+            "rule": {
+              "tag": "minecraft:height_specific_ore_replaceables",
+              "predicate_type": "minecraft:tag_match"
+            },
+            "predicate_type": "minecraft:not"
+          },
+          {
+            "tag": "minecraft:stone_ore_replaceables",
+            "predicate_type": "minecraft:tag_match"
+          }
+        ],
+        "predicate_type": "minecraft:all_of"
+      }
+    ],
+    "predicate_type": "minecraft:any_of"
+  },
+  "interpretation": "Vanilla26.3 boolean/height predicates are now compiled without flattening. Original RuleTest comparisons verify all world heights and compressed output applicability; complementary ore variants can produce a constant compressed mask.",
+  "accepted": {
+    "exact_target_source_compilation": true,
+    "vanilla_tag_equality_for_three_checked_tags": true,
+    "composite_ore_target_parser": true,
+    "full_vanilla_prediction_parity": false,
+    "26.3_native_world_restart": true,
+    "release": false
+  },
+  "initial_failure_evidence": {
+    "source": "fb147763f019321e7a54b6f59f76da5586e35fc5",
+    "source_port_run": 53147829934,
+    "source_port_job": 164580001798,
+    "source_port_conclusion": "success",
+    "native_run": 53147830184,
+    "native_job": 164580942644,
+    "native_conclusion": "failure",
+    "inventory_sha256": "d3e38db677e619c9e56130d12a1302ed7309d9a752efdec6dc3163d039dee7d2"
+  },
+  "evidence": {
+    "source": "9bb96d07f47b328d5e8e4d59f125eef5b08ae29b",
+    "run": 53152201458,
+    "native_job": 164594635846,
+    "conclusion": "success",
+    "proofs": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT14.json",
+    "scope": "Compressed target applicability and software-rendered native world/restart; not full generation parity."
+  },
+  "original_required_work": [
+    "Inspect exact height_specific_ore_replaceables dependency resource (inventory extended, pending).",
+    "Implement and validate target/block/height applicability, including negation and height boundaries, while preserving exact placement/RNG/biome/write-order behavior.",
+    "Review compressed VBlock categories (STONE and DEEPSLATE currently share one category) before claiming mask/target correctness.",
+    "Do not mutate live tags, accept unknown predicate types, skip an ore, remove checkTags, catch the failure or substitute trivial terrain.",
+    "Rerun exact-target native world and offline restart; retain separate full prediction parity gate."
+  ],
+  "remaining_required_work": [
+    "Full decoration/generation parity across additional seeds, biomes, chunk boundaries, target states and write-order/uncertainty cases remains a separate acceptance gate.",
+    "Retain exact tag validation, unknown-format/compression rejection, all terrain stages and no production test instrumentation."
+  ],
+  "implementation": {
+    "scope": "26.3-only exact file-scoped OreSpec/OrePredictor/OreSim adapters;26.2unchanged,26.4.1deferred",
+    "predicate_compiler": "OreTargetRules: deterministic any_of/all_of/not/tag_match/height_match; exact fields, known tags, inclusive integer heights, bounded complexity; union of identically compressed writes",
+    "compression_gate": "For every world Y, reject non-base acceptance, unequal STONE/DEEPSLATE applicability, and any profile except full base or base excluding TUFF. No permissive compression fallback.",
+    "consumers": "Retain per-spec immutable mask profile; only restricted heights use explicit three-valued eligibility and ordered previous-write replay. External/unknown/fog states remain uncertain. Original flat eligibility body and geometry/RNG loops preserved.",
+    "strict_tag_gate": "All four vanilla tag sets must match exactly before predicates compile; no live registry writes or ignored ores.",
+    "local_contracts": 156,
+    "launcher_tools": 207,
+    "policy_tests": 29,
+    "java_behavior_tests_added": 10,
+    "java_tests_executed": true,
+    "native_runtime_accepted": true,
+    "java_test_run": 53152201458,
+    "java_test_job": 164593691811,
+    "java_total_tests": 127,
+    "native_evidence": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT14.json"
+  },
+  "native_oracle_validation": {
+    "original_vanilla_rule_tests": true,
+    "compressed_output_scope": true,
+    "features": 30,
+    "world_heights": 384,
+    "block_states": 10,
+    "comparisons_per_game_process": 115200,
+    "actual_height_predicate_nodes": 40,
+    "changing_compressed_tuff_profiles": 0,
+    "complementary_height_rules": "Stone/deepslate ore variants can differ by Y while both compress to ORE; compare union applicability to original rules, not an assumed changing compressed profile.",
+    "target_rng_unchanged": true,
+    "full_generation_parity": false
+  }
+}

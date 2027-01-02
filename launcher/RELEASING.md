@@ -1,3 +1,37 @@
+> **New scoped production runtime PASS:** [Published Linux DEB: real offline-profile/settings UI, normal close and new-process restart for26.2/26.3](PRODUCTION-RUNTIME.md), [run53193172676](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53193172676). Four actual release processes,20screenshot checkpoints, unchanged installed payload and preserved world fixtures. No game/real-provider/Windows/macOS-runtime/physical/signature/stable acceptance; release assets unchanged.
+
+> **Current published testing releases:** [Launcher0.3.0-beta.1and exact Minecraft26.2/26.3distributions — downloads, sources and limits](../TESTING-PRERELEASE.md). **All63public assets independently re-downloaded/SHA256-verified PASS** ([read-only CI53179217083](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53179217083)). Windows x86_64NSIS, Linux x86_64DEB, macOS Apple Silicon DMG; AppImage withheld. All prerelease/not-Latest, unsigned/unnotarized, **not stable1.0acceptance**. Earlier no-release/0.2-only/current-development sections below are historical; provider/installed-production-runtime/physical-hardware/signing/full-parity gates remain open.
+
+> **Current development · 2026-12-05:** [Persistent credentials, Nova mod branding and exact-target port status](../migration/PERSISTENCE-REBRAND.md). Spectre GUI layout is retained; 26.3/26.4.1 remain unaccepted. Historical beta/upstream evidence below is not a new release.
+
+> **Current beta guidance:** [0.2.0-beta.1 release, installation and limits](../BETA-RELEASE.md).
+> Scope/counts and “current” headings below belong to their recorded revisions;
+> they are not proof of current publication, complete donor parity or signing.
+
+# Published beta: 0.2.0-beta.1
+
+**Three public prereleases are available:** exact Minecraft26.2 and26.3 clients,
+plus production launchers for Windows/Linux x86_64 and macOS Intel/ARM64.
+[Downloads, installation and limits](../BETA-RELEASE.md).
+[Release CI52803497820: SUCCESS](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52803497820).
+Immutable release source: `a8e2e30a3300fbe493f9bfacdf60959e1a0e920b`; later docs commits
+are not replacement binaries. Both client build/distribution/runtime/world paths,
+core/source checks, native launcher acceptance on Linux/Windows/Intel macOS, all
+four production package targets and verified publication passed on that source.
+The separate launcher UI-only job was skipped; native launcher jobs ran their
+UI tests/builds. No skipped job is presented as fresh success.
+
+Client scope remains54 canonical IDs/36HUD cards/372additive keys/35required
+mixins/cap378, not54 completed donor ports. Targets:26.2/Loader0.19.3/API0.155.2+26.2
+and26.3/Loader0.20.1/API0.169.0+26.3, Java25 for both. ARM64 production is cross-built
+on Intel and final-DMG verified, not fresh native Apple Silicon runtime acceptance.
+Unsigned/unnotarized; no self-update, physical/GPU/account/remote-multiplayer or
+all-module-parity certification. Stable publishing remains blocked. Source,
+notices and checksums accompany every release. Historical records below do not
+override this verified release result or its limits.
+
+## Historical implementation/evidence records
+
 # Unknown Nova: Release- und Abnahmeweg
 
 **Öffentlich veröffentlicht: `0.1.0-preview.1` – ausdrücklich Vorabversion, keine vollständige Launcher-/Client-Abnahme.**

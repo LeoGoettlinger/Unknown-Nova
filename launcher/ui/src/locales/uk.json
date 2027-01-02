@@ -24,7 +24,7 @@
   },
   "errors": {
     "options": "Не вдалося завантажити налаштування лаунчера",
-    "api": "Не вдалося підключитися до API LiquidBounce",
+    "api": "Не вдалося підключитися до API Unknown Nova",
     "system": "Схоже, у Вашій системі є проблема з конфігурацією.\n\n{error}"
   },
   "update": {
@@ -112,8 +112,8 @@
       "noPremium": "До цього акаунта не прив'язано Premium. Прив'яжіть його на сторінці керування акаунтом.",
       "manageAccount": "Керування акаунтом",
       "logout": "Вийти",
-      "description": "Оформивши Premium, Ви не лише підтримуєте розвиток клієнта, а й отримуєте плащ і можливість пропускати рекламу в лаунчері.",
-      "login": "Увійти через акаунт LiquidBounce",
+      "description": "No Nova premium-account service is connected. This donor section is unavailable during migration.",
+      "login": "Увійти через акаунт Unknown Nova",
       "loginFailed": "Не вдалося увійти в акаунт клієнта: {error}",
       "logoutFailed": "Не вдалося вийти з акаунта клієнта: {error}"
     },
@@ -157,7 +157,7 @@
     "downloads": "{count, plural, one {# завантаження} few {# завантаження} many {# завантажень} other {# завантаження}}",
     "notFor": "Не для {version}",
     "offline": "Не вдалося перевірити маркетплейс: {error}",
-    "restart": "Перезапустіть LiquidBounce, щоб застосувати {count, plural, one {# зміну} few {# зміни} many {# змін} other {# зміни}}.",
+    "restart": "Перезапустіть Unknown Nova, щоб застосувати {count, plural, one {# зміну} few {# зміни} many {# змін} other {# зміни}}.",
     "removeQuestion": "Видалити {name}? Без нього {count, plural, one {перестане} few {перестануть} many {перестануть} other {перестануть}} працювати: {names}.",
     "screenshots": "Скриншоти",
     "versions": "Версії",
@@ -183,42 +183,42 @@
   },
   "facts": {
     "blatantOrCloset": {
-      "title": "Blatant чи Closet — вирішувати Вам!",
-      "description": "У LiquidBounce вбудовано безліч blatant- і closet-читів, що робить його ідеальним клієнтом «все в одному»."
+      "title": "Unknown Nova",
+      "description": "The client is being rebuilt on the uploaded Spectre foundation."
     },
     "multiVersion": {
-      "title": "Підтримка різних версій",
-      "description": "Вбудований перемикач версій дозволяє легко змінювати версію Minecraft без перезапуску гри!"
+      "title": "Three requested targets",
+      "description": "Minecraft 26.2, 26.3 and 26.4.1. Newer Spectre source ports are still pending, not certified compatibility."
     },
     "multiServer": {
-      "title": "Підтримка різних серверів",
-      "description": "LiquidBounce пропонує функції та обходи для багатьох серверів."
+      "title": "Your Minecraft instance",
+      "description": "Launch only an explicitly selected, verified Nova distribution. No silent fallback to another game directory."
     },
     "autoConfig": {
-      "title": "Система автоконфігів",
-      "description": "Система автоконфігів LiquidBounce сама застосує найкращі налаштування під час входу на відомий сервер."
+      "title": "Spectre profiles",
+      "description": "Keep Spectre’s existing profiles and settings system. Former Nova profiles are not automatically converted."
     },
     "customizable": {
-      "title": "Гнучке налаштування",
-      "description": "Інтерфейс LiquidBounce повністю налаштовується. Можна замінити весь інтерфейс на свій смак."
+      "title": "Spectre interface",
+      "description": "The inherited ingame GUI stays. Launcher layout comes from LiquidLauncher 0.8.0."
     },
     "downloads": {
-      "title": "{count, number} завантажень",
-      "description": "LiquidBounce — один із найпопулярніших чит-клієнтів усіх часів."
+      "title": "Development build",
+      "description": "No new release or download-count claim. Existing published artifacts predate this migration."
     },
     "openSource": {
-      "title": "Безкоштовний і з відкритим кодом",
-      "description": "Вихідний код LiquidBounce у відкритому доступі."
+      "title": "Open source",
+      "description": "Spectre and adapted GPL components retain their copyright and license notices."
     },
     "scriptApi": {
-      "title": "ScriptAPI",
-      "description": "Script API в LiquidBounce дозволяє писати власні модулі та команди."
+      "title": "Deliberate integration",
+      "description": "Combine overlapping donor modules on one foundation, with behavior and target-specific tests."
     }
   },
   "login": {
     "title": "Вхід",
-    "microsoft": "Вхід через Microsoft",
-    "microsoftDevice": "Вхід через Microsoft на пристрої",
+    "microsoft": "Microsoft (device code)",
+    "microsoftDevice": "Microsoft device-code sign-in",
     "or": "або",
     "username": "Ім'я користувача",
     "offline": "Офлайн-вхід",
@@ -250,7 +250,7 @@
     },
     "terminate": "Завершити",
     "log": "Лог",
-    "launch": "Запустити LiquidBounce"
+    "launch": "Запустити Unknown Nova"
   },
   "errorScreen": {
     "title": "Сталася помилка",
@@ -260,20 +260,20 @@
     "contactSupport": "Зв'язатися з підтримкою"
   },
   "firstRun": {
-    "title": "Ласкаво просимо до LiquidBounce!",
-    "description": "Під час першого запуску або виходу нового оновлення LiquidBounce з'явиться вікно завантаження. Так ми отримуємо дохід від реклами для клієнта. Якщо Ви не хочете бачити рекламу, можна придбати LiquidBounce Premium. Також загляньте в посібник зі швидкого старту — там є поради щодо використання LiquidBounce.",
+    "title": "Ласкаво просимо до Unknown Nova!",
+    "description": "Під час першого запуску або виходу нового оновлення Unknown Nova з'явиться вікно завантаження. Так ми отримуємо дохід від реклами для клієнта. Якщо Ви не хочете бачити рекламу, можна придбати Unknown Nova Premium. Також загляньте в посібник зі швидкого старту — там є поради щодо використання Unknown Nova.",
     "quickStart": "Швидкий старт"
   },
   "versionWarning": {
     "title": "Ви збираєтеся запустити непідтримувану версію!",
-    "description": "Вибрана версія LiquidBounce більше офіційно не підтримується. Радимо перейти на найновішу версію, яка працює з усіма версіями Minecraft починаючи з 1.7.",
+    "description": "Вибрана версія Unknown Nova більше офіційно не підтримується. Радимо перейти на найновішу версію, яка працює з усіма версіями Minecraft починаючи з 1.7.",
     "switch": "Перейти на найновішу версію",
     "launchAnyway": "Все одно запустити",
     "launchAnywayIn": "Все одно запустити ({seconds})"
   },
   "insecure": {
     "title": "Попередження безпеки",
-    "message": "LiquidLauncher не може підключитися до захищеного (HTTPS) API, але зміг підключитися до незахищеного (HTTP).",
+    "message": "Nova Launcher не може підключитися до захищеного (HTTPS) API, але зміг підключитися до незахищеного (HTTP).",
     "risks": "Ризики:",
     "riskUnencrypted": "Ваше з'єднання не зашифроване і може бути видиме іншим у Вашій мережі",
     "riskIntercepted": "Надіслані та отримані дані можуть бути перехоплені або змінені зловмисниками",

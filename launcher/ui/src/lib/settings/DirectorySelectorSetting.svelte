@@ -1,6 +1,6 @@
 <script>
-    import {open as dialogOpen} from "@tauri-apps/plugin-dialog";
-    import {revealItemInDir} from "@tauri-apps/plugin-opener";
+    import {open as dialogOpen} from "@nova/dialog";
+    import {revealItemInDir} from "@nova/opener";
     import {_} from "svelte-i18n";
 
     export let title;
@@ -49,7 +49,7 @@
         width: 100%;
         background-color: rgba(0, 0, 0, .26);
         border: none;
-        border-bottom: solid 1px #4677FF;
+        border-bottom: solid 1px #A478F2;
         color: white;
         font-family: "Inter", sans-serif;
         padding: 5px;

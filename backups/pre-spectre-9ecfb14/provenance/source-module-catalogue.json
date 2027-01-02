@@ -1,0 +1,4323 @@
+{
+  "schema": 1,
+  "scope": "Pinned concrete module declarations plus Donut keybind registry; excludes nested modes, settings, HUD elements and infrastructure. Proposed IDs require semantic review. No feature-union completeness claim.",
+  "counts": {
+    "donut": 20,
+    "meteor": 170,
+    "liquidbounce": 239
+  },
+  "total": 429,
+  "existing_id_candidates": 38,
+  "modules": [
+    {
+      "donor": "donut",
+      "name": "aimAssist",
+      "category": "keybind-registry",
+      "source": "donut-client-main/src/client/java/dev/donut/client/input/ModuleKeybinds.java",
+      "sha256": "cf83ef2926e95b9610f10894b5fcc07ffdc71500c4b70bc32cd74463601cee5f",
+      "proposed_nova_id": "aim-assist",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false,
+      "archive": "donut-client-main.zip"
+    },
+    {
+      "donor": "donut",
+      "name": "amethyst",
+      "category": "keybind-registry",
+      "source": "donut-client-main/src/client/java/dev/donut/client/input/ModuleKeybinds.java",
+      "sha256": "cf83ef2926e95b9610f10894b5fcc07ffdc71500c4b70bc32cd74463601cee5f",
+      "proposed_nova_id": "amethyst-scanner",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false,
+      "archive": "donut-client-main.zip"
+    },
+    {
+      "donor": "donut",
+      "name": "anchorMacro",
+      "category": "keybind-registry",
+      "source": "donut-client-main/src/client/java/dev/donut/client/input/ModuleKeybinds.java",
+      "sha256": "cf83ef2926e95b9610f10894b5fcc07ffdc71500c4b70bc32cd74463601cee5f",
+      "proposed_nova_id": "anchor-macro",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false,
+      "archive": "donut-client-main.zip"
+    },
+    {
+      "donor": "donut",
+      "name": "autoBuilder",
+      "category": "keybind-registry",
+      "source": "donut-client-main/src/client/java/dev/donut/client/input/ModuleKeybinds.java",
+      "sha256": "cf83ef2926e95b9610f10894b5fcc07ffdc71500c4b70bc32cd74463601cee5f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false,
+      "archive": "donut-client-main.zip"
+    },
+    {
+      "donor": "donut",
+      "name": "autoTotem",
+      "category": "keybind-registry",
+      "source": "donut-client-main/src/client/java/dev/donut/client/input/ModuleKeybinds.java",
+      "sha256": "cf83ef2926e95b9610f10894b5fcc07ffdc71500c4b70bc32cd74463601cee5f",
+      "proposed_nova_id": "auto-totem",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false,
+      "archive": "donut-client-main.zip"
+    },
+    {
+      "donor": "donut",
+      "name": "blockEsp",
+      "category": "keybind-registry",
+      "source": "donut-client-main/src/client/java/dev/donut/client/input/ModuleKeybinds.java",
+      "sha256": "cf83ef2926e95b9610f10894b5fcc07ffdc71500c4b70bc32cd74463601cee5f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false,
+      "archive": "donut-client-main.zip"
+    },
+    {
+      "donor": "donut",
+      "name": "chunkFinder",
+      "category": "keybind-registry",
+      "source": "donut-client-main/src/client/java/dev/donut/client/input/ModuleKeybinds.java",
+      "sha256": "cf83ef2926e95b9610f10894b5fcc07ffdc71500c4b70bc32cd74463601cee5f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false,
+      "archive": "donut-client-main.zip"
+    },
+    {
+      "donor": "donut",
+      "name": "crystalAura",
+      "category": "keybind-registry",
+      "source": "donut-client-main/src/client/java/dev/donut/client/input/ModuleKeybinds.java",
+      "sha256": "cf83ef2926e95b9610f10894b5fcc07ffdc71500c4b70bc32cd74463601cee5f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false,
+      "archive": "donut-client-main.zip"
+    },
+    {
+      "donor": "donut",
+      "name": "fly",
+      "category": "keybind-registry",
+      "source": "donut-client-main/src/client/java/dev/donut/client/input/ModuleKeybinds.java",
+      "sha256": "cf83ef2926e95b9610f10894b5fcc07ffdc71500c4b70bc32cd74463601cee5f",
+      "proposed_nova_id": "fly",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false,
+      "archive": "donut-client-main.zip"
+    },
+    {
+      "donor": "donut",
+      "name": "freecam",
+      "category": "keybind-registry",
+      "source": "donut-client-main/src/client/java/dev/donut/client/input/ModuleKeybinds.java",
+      "sha256": "cf83ef2926e95b9610f10894b5fcc07ffdc71500c4b70bc32cd74463601cee5f",
+      "proposed_nova_id": "freecam",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false,
+      "archive": "donut-client-main.zip"
+    },
+    {
+      "donor": "donut",
+      "name": "fullbright",
+      "category": "keybind-registry",
+      "source": "donut-client-main/src/client/java/dev/donut/client/input/ModuleKeybinds.java",
+      "sha256": "cf83ef2926e95b9610f10894b5fcc07ffdc71500c4b70bc32cd74463601cee5f",
+      "proposed_nova_id": "fullbright",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false,
+      "archive": "donut-client-main.zip"
+    },
+    {
+      "donor": "donut",
+      "name": "hotbar",
+      "category": "keybind-registry",
+      "source": "donut-client-main/src/client/java/dev/donut/client/input/ModuleKeybinds.java",
+      "sha256": "cf83ef2926e95b9610f10894b5fcc07ffdc71500c4b70bc32cd74463601cee5f",
+      "proposed_nova_id": "hud-privacy",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false,
+      "archive": "donut-client-main.zip"
+    },
+    {
+      "donor": "donut",
+      "name": "lightDebug",
+      "category": "keybind-registry",
+      "source": "donut-client-main/src/client/java/dev/donut/client/input/ModuleKeybinds.java",
+      "sha256": "cf83ef2926e95b9610f10894b5fcc07ffdc71500c4b70bc32cd74463601cee5f",
+      "proposed_nova_id": "world-info",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false,
+      "archive": "donut-client-main.zip"
+    },
+    {
+      "donor": "donut",
+      "name": "nameHider",
+      "category": "keybind-registry",
+      "source": "donut-client-main/src/client/java/dev/donut/client/input/ModuleKeybinds.java",
+      "sha256": "cf83ef2926e95b9610f10894b5fcc07ffdc71500c4b70bc32cd74463601cee5f",
+      "proposed_nova_id": "hud-privacy",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false,
+      "archive": "donut-client-main.zip"
+    },
+    {
+      "donor": "donut",
+      "name": "playerEsp",
+      "category": "keybind-registry",
+      "source": "donut-client-main/src/client/java/dev/donut/client/input/ModuleKeybinds.java",
+      "sha256": "cf83ef2926e95b9610f10894b5fcc07ffdc71500c4b70bc32cd74463601cee5f",
+      "proposed_nova_id": "player-esp",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false,
+      "archive": "donut-client-main.zip"
+    },
+    {
+      "donor": "donut",
+      "name": "progressBar",
+      "category": "keybind-registry",
+      "source": "donut-client-main/src/client/java/dev/donut/client/input/ModuleKeybinds.java",
+      "sha256": "cf83ef2926e95b9610f10894b5fcc07ffdc71500c4b70bc32cd74463601cee5f",
+      "proposed_nova_id": "progress-timers",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false,
+      "archive": "donut-client-main.zip"
+    },
+    {
+      "donor": "donut",
+      "name": "soundDetector",
+      "category": "keybind-registry",
+      "source": "donut-client-main/src/client/java/dev/donut/client/input/ModuleKeybinds.java",
+      "sha256": "cf83ef2926e95b9610f10894b5fcc07ffdc71500c4b70bc32cd74463601cee5f",
+      "proposed_nova_id": "sound-detector",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false,
+      "archive": "donut-client-main.zip"
+    },
+    {
+      "donor": "donut",
+      "name": "staffDetector",
+      "category": "keybind-registry",
+      "source": "donut-client-main/src/client/java/dev/donut/client/input/ModuleKeybinds.java",
+      "sha256": "cf83ef2926e95b9610f10894b5fcc07ffdc71500c4b70bc32cd74463601cee5f",
+      "proposed_nova_id": "staff-detector",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false,
+      "archive": "donut-client-main.zip"
+    },
+    {
+      "donor": "donut",
+      "name": "timeChanger",
+      "category": "keybind-registry",
+      "source": "donut-client-main/src/client/java/dev/donut/client/input/ModuleKeybinds.java",
+      "sha256": "cf83ef2926e95b9610f10894b5fcc07ffdc71500c4b70bc32cd74463601cee5f",
+      "proposed_nova_id": "time-changer",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false,
+      "archive": "donut-client-main.zip"
+    },
+    {
+      "donor": "donut",
+      "name": "triggerbot",
+      "category": "keybind-registry",
+      "source": "donut-client-main/src/client/java/dev/donut/client/input/ModuleKeybinds.java",
+      "sha256": "cf83ef2926e95b9610f10894b5fcc07ffdc71500c4b70bc32cd74463601cee5f",
+      "proposed_nova_id": "triggerbot",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false,
+      "archive": "donut-client-main.zip"
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AbortBreaking",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/ModuleAbortBreaking.kt",
+      "sha256": "e4f2c3fa29a718f6db8143c91517fb839a8ecba5187d040db5828b1b56ef0e18",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Aimbot",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/ModuleAimbot.kt",
+      "sha256": "9daca746f462744f12db731e0720e1f3aa913eb3ebe981ff9467c6392ca7ca8a",
+      "proposed_nova_id": "aim-assist",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AirJump",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleAirJump.kt",
+      "sha256": "5cfe284158736ef20632d3af1ae6a0517d35c9a0183b8710fadc27f1db4507fd",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AirPlace",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleAirPlace.kt",
+      "sha256": "fd92f922febaa6bca2fbd5049889996288dec9f6bcd07e4331585533cd2ae6c2",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Anchor",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleAnchor.kt",
+      "sha256": "9472c89e488172fef04ae70da9bf178e80e193befb13744bfe26a8d16b87d8a8",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AntiAFK",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleAntiAFK.kt",
+      "sha256": "91ac53a7b3cc2f3c2731242f6e6d6d214fcf794ed1118f1084ed87e651d4b418",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AntiBlind",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleAntiBlind.kt",
+      "sha256": "26f1bec01a8f1cfa2d7323809039fa3e24fff15d6a04a5e71b77cbd04cd38010",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AntiBot",
+      "category": "MISC",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/antibot/ModuleAntiBot.kt",
+      "sha256": "f4504fd6d0dc51e2a59597e807cdef71002176fdc92283c70eca34f1d16c58d1",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AntiBounce",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleAntiBounce.kt",
+      "sha256": "f7e72e1091dcf9a000c774773ec19867207e17b9cfcf4779b377a7e09c89fe3e",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AntiCheatDetect",
+      "category": "MISC",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModuleAntiCheatDetect.kt",
+      "sha256": "1b94330bb0fb6c62d2ddc403917be6cff0b9338a385537b3c2dc28f543a838ea",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AntiExploit",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleAntiExploit.kt",
+      "sha256": "c54bf7c741657778c156460a1f94203ca5e94a19c56f3c33a212f0cd267928aa",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AntiHunger",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/ModuleAntiHunger.kt",
+      "sha256": "1417f9ded686c3b79251228b16c36977a28b83757631c0f5106b5ad2ec78fd00",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AntiLevitation",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleAntiLevitation.kt",
+      "sha256": "1491b812dac33d3bfead252d9acda645c3821595ac954bbf4c22088ee632921c",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AntiReducedDebugInfo",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/ModuleAntiReducedDebugInfo.kt",
+      "sha256": "60c215929e8f3f1b9cdfc42cbae2eab3adfe66411b28c081df6bde8739f5b4d5",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AntiStaff",
+      "category": "MISC",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModuleAntiStaff.kt",
+      "sha256": "c075549d91d53c52cf7132dd7459f45b8188f1deccef1ec015e69909d76277f7",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AntiVoid",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/antivoid/ModuleAntiVoid.kt",
+      "sha256": "0ab96e11004b50f62c7625427b7fe40c9033c85d7cf4044b197ad2d1cc700a02",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Aspect",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleAspect.kt",
+      "sha256": "f6889d50ccfef376022c6d9061590bb5517aaf8d5445c8863428c72d80230174",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoAccount",
+      "category": "MISC",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModuleAutoAccount.kt",
+      "sha256": "8a0d20c8a1897ae796c5cc80330c3fa90038aaf67f708d6ace985f1c18250fe6",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoArmor",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/autoarmor/ModuleAutoArmor.kt",
+      "sha256": "06839b9f73f557004754c13827418e7fe7775e962414718d8b70d6f6a1cd27fd",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoBow",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/aimbot/ModuleAutoBow.kt",
+      "sha256": "db65e92531ff8314752801e4b3bbe42bb52299d379c0ab255f0db338aad2e5a8",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoBreak",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleAutoBreak.kt",
+      "sha256": "94aaa31f21210ac102f22bc04dd7c8f884613fcf25f4c74fa125c1c9fbf61005",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoBuff",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/autobuff/ModuleAutoBuff.kt",
+      "sha256": "ab7be6f93a5460bec16589fa9f78b12e8674912927b03f03e64072620c8fbd8b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoBuild",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/autobuild/ModuleAutoBuild.kt",
+      "sha256": "7bcc6472a45b7a4b78ebba3d362e63dad632ac58f4e9c82c49001f877c99fe4b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoChatGame",
+      "category": "MISC",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModuleAutoChatGame.kt",
+      "sha256": "54bfb7c3baa894f3eb3424ab983f0e5ff962e1784e039a1030ac3a949fd8bad9",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoClicker",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/autoclicker/ModuleAutoClicker.kt",
+      "sha256": "a7b8eed22bb18dd2af622733efb712e94016a9140032ba9724299cf5c38f5295",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoConfig",
+      "category": "MISC",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModuleAutoConfig.kt",
+      "sha256": "04f6670b624bbce51d156c2efd19bcc5f30e3e5cf4912d42e29fd87f84f3ecd8",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoCrafter",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleAutoCrafter.kt",
+      "sha256": "9f1f42c0f239e12c6e5a15306fc96b96666d1f310033a78e28e3ed2813530aac",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoDeposit",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/autodeposit/ModuleAutoDeposit.kt",
+      "sha256": "c2391ff4c2adff57f1e7f9d38a9e76a3df1c3e9c63cd9db8473bf6f269172ada",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoDisable",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleAutoDisable.kt",
+      "sha256": "d16d2ac62e012bcf8af5554c3c71eedfcd993176153926c4792802d8987c0127",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoDodge",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/autododge/ModuleAutoDodge.kt",
+      "sha256": "91db1f1d2ca849d2154a9f9a16d6ba91c701f5d268cab6c00d4596b3dc7f7898",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoF5",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleAutoF5.kt",
+      "sha256": "127bc494bc68fd11df332cc24d24376c20496bbf8498473d315ec1422a4e4703",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoFarm",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/autofarm/ModuleAutoFarm.kt",
+      "sha256": "07ea1495fc922e7eac477043f83a472aa7e3582f635c70bbef7dea265f629221",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoFish",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleAutoFish.kt",
+      "sha256": "3be96ed3f4fb5a6bb4fb56deac38528b72a2bc1771bff76acce84dbbf180a60d",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoLeave",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/ModuleAutoLeave.kt",
+      "sha256": "7c256e7eca5c0da157ed7b8399cb0b5238faa5f42ced8777046bc4fd48e2e59e",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoMobHeal",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/automobheal/AutoMobHeal.kt",
+      "sha256": "b07550f1405fe4357479df2030aec97d810139f207428e06d58ce44ecddf135f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoPearl",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModuleAutoPearl.kt",
+      "sha256": "e0e8f5e23739c524bcf8d9e057d117b6ddc17beb0022c12b008fad6fa55b6c00",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoQueue",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/autoqueue/ModuleAutoQueue.kt",
+      "sha256": "ccee0f2077f5d0bedcc7b6476a835a3a9acfe7c769ee0c8c0aec40d8c6759568",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoRespawn",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleAutoRespawn.kt",
+      "sha256": "d18674a230b157b448c42f9a615d8bc6c8233b712a9b37d2fc41f40d308b73a8",
+      "proposed_nova_id": "auto-respawn",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoRod",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/ModuleAutoRod.kt",
+      "sha256": "0941769d4544bad674bd4ff280d37c40b71c84f412d6d8b6f6f2fcb0be32013f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoShoot",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/ModuleAutoShoot.kt",
+      "sha256": "5b0a2e4c2b1a4c6ed987b46a2c26d91e326ec5c9cd9f64a0603def52294d241f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoShop",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/autoshop/ModuleAutoShop.kt",
+      "sha256": "35f98fc508d2c68544dfc0ecf90ab84594b5c154beecdd4a0b39db73f7d8ae25",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoTool",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleAutoTool.kt",
+      "sha256": "3230916a0a9ca5011decc2c90ae7372cdf6195acaf97f5d4cd0fb90be171879a",
+      "proposed_nova_id": "auto-tool",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoTrap",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/traps/ModuleAutoTrap.kt",
+      "sha256": "d6e196d8e7b551ac88bc97be220841797bdb886017069b5eabda1901fafd417f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoWalk",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleAutoWalk.kt",
+      "sha256": "7b9a6e87d1c0b182805724e26659c525ed43c6ceadcf52d0f458c6ee63bb22e9",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoWeapon",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/ModuleAutoWeapon.kt",
+      "sha256": "0ca14f66a4ee5571490e4093bf85b003ea6f846c6c922e3802545083925ed2fb",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AutoWindCharge",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleAutoWindCharge.kt",
+      "sha256": "b2d0833c900f6b9d78528fe3590036c302d8f37c0761996501da55909a38a234",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "AvoidHazards",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleAvoidHazards.kt",
+      "sha256": "57e9bd02765e8d0f2c1df38f86cce8abb8ae53dfcbba38932aae028ef02c1079",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Backtrack",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/backtrack/ModuleBacktrack.kt",
+      "sha256": "38c369f3c86d57871fd93272a6ec57bc4ae04394f04827800328189cd3abfef2",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "BedDefender",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleBedDefender.kt",
+      "sha256": "0ae749055eb8eb7bc6b4dd3ccef6b7b3130f6a13a131e117f9e53c709fa5b7fb",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "BedPlates",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleBedPlates.kt",
+      "sha256": "d6fb1ac0bbfb97464bcbe165e8077834d6408dd4ae74353fff48a691651a9f5e",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "BetterChat",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/betterchat/ModuleBetterChat.kt",
+      "sha256": "0cef2fb062fc316cbe3b3d5eb99b0cbf59da6897de0d9ce00da8c708a544b9fd",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "BetterInventory",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleBetterInventory.kt",
+      "sha256": "5a8db1402ff2a1d08ace68f767630cf68b4ea9a2b7ccdfe50b294c84c8b6cfeb",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "BetterTab",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModuleBetterTab.kt",
+      "sha256": "9dff7960db5a6a07f0350c626ac765d93576f62601cf57912b92d6bf54878fda",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "BetterTitle",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModuleBetterTitle.kt",
+      "sha256": "9037cde73b3050b5e2070f8a8e0a265b1eb1958d6086b4ef62d6554900e6a63b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Blink",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleBlink.kt",
+      "sha256": "b0e48132eafe6c072986df16ee4bf08211862f93a5099adf4df897fd18ffe97f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "BlockBounce",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleBlockBounce.kt",
+      "sha256": "bc93b1092ddf7ddc1961174471f1cef38d129bafcabf6a88b06ab6f52d468766",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "BlockESP",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleBlockESP.kt",
+      "sha256": "90076d3e9fbf787b0f4ba53bc898b7380bfb93dfe30ecb044d65ef566d6dd01a",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "BlockIn",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleBlockIn.kt",
+      "sha256": "61c07e14257c43f6385d48942dbffb4f5689d0ea6f95e692fd8436a26eebf5c7",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "BlockOutline",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleBlockOutline.kt",
+      "sha256": "2e373e64f03a39e83cbc6bcc64c8fd8e2d556b117bea6aa03919f343b848bd89",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "BlockTrap",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleBlockTrap.kt",
+      "sha256": "3c36f47280461a55831046e37aba129926167024d051149f47bddb3cfa4e96c1",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "BlockWalk",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleBlockWalk.kt",
+      "sha256": "193c92fe9c1bac494256dad0064be10108c060f65f08bd8362789e80233b77c9",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "BookBot",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModuleBookBot.kt",
+      "sha256": "4ea9793b0ee56193379f8a9236fc974e8c5c50368e7e063ba25556c30adb0679",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Breadcrumbs",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleBreadcrumbs.kt",
+      "sha256": "82d40f8f5088f9eef02bd4d2d347bbe69cd5913dcb1c6f4ac4fcb916024626a0",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "CameraClip",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/cameraclip/ModuleCameraClip.kt",
+      "sha256": "ad445ed936ca94dd8fbb764262d71a424553a8a2e34a5c69b2c761cbd2641155",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Chams",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleChams.kt",
+      "sha256": "f311e85a01fb1fa677991e5f8079806c225ffbc616575e10c83c45fc0b9baca1",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "ChestCleaner",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleChestCleaner.kt",
+      "sha256": "ea124cb68f628da1ae57a61bfb97527fb24053ba7d60659e8b35a8c58b686116",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "ChestStealer",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/cheststealer/ModuleChestStealer.kt",
+      "sha256": "82663534d8a1c85a9524e2288f463939ee669ae02ac942a45f7bda3551497d16",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "ClickGUI",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleClickGui.kt",
+      "sha256": "9c6a3f04a19b41e2ed54300dd9e2100261f57e5371ef74c136108f8d867bd984",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Clip",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/ModuleClip.kt",
+      "sha256": "36f74d26c67505ce6849870c0a66201cee208fa1634eda8a87b1b2146d768402",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Clutch",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleClutch.kt",
+      "sha256": "ffba99a9c220ca0aaf71e123a973af4802dec8da0198218f81c340188bd65fea",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "CombineMobs",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleCombineMobs.kt",
+      "sha256": "6abb245b75bac82720020c2618a846f5512a3448c279ce072793e825ff3a3415",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Criticals",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/criticals/ModuleCriticals.kt",
+      "sha256": "c1b9e8fa2e0cb8e2309ad8fb201f730ba8e482498745b9334ab04adddfbabba9",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Crosshair",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/crosshair/ModuleCrosshair.kt",
+      "sha256": "b3bdbca4e5741cde0cef44371b11efa02fdcfdbf10fbdddd83a0cd19593b2723",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "CrystalAura",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/crystalaura/ModuleCrystalAura.kt",
+      "sha256": "1516278070750f24fa411ec5565b969c598da8c7e88b7b33b41cabe81a31599a",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "CrystalView",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleCrystalView.kt",
+      "sha256": "597fe044c4c9807ed02fdca6c2e17ab9e9ae0eecf6a4702b7756a8efedaa206c",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "CustomAmbience",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/customambience/ModuleCustomAmbience.kt",
+      "sha256": "e4d0adc150c0b30e38ea334de6bec12e2f663f96fef288ab89a676eeb0469f63",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Damage",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/ModuleDamage.kt",
+      "sha256": "81e66b972cf977b9e275baa78a22aa53657896147cb8eaf139e37fb948069c6e",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "DamageParticles",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleDamageParticles.kt",
+      "sha256": "3ce69f7989b623762427969d0440d17fc1954c9fa73c2496f7b0c114c0c264a9",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "DankBobbing",
+      "category": "FUN",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/fun/ModuleDankBobbing.kt",
+      "sha256": "c54510be1def34e9e9d692533c02f786093de47978138d3b7f7e3154d6081d97",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Debug",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/debug/ModuleDebug.kt",
+      "sha256": "facc628d5f3320f17810305330d9928f381ed82ed89fb771274bccf78a64dfc8",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "DebugRecorder",
+      "category": "MISC",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/debugrecorder/ModuleDebugRecorder.kt",
+      "sha256": "d77c4e515bfd73aeb7a547c1823fe01511a5a2185dd0318843ddf781ff284a52",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Derp",
+      "category": "FUN",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/fun/ModuleDerp.kt",
+      "sha256": "592d0b9dd2dcb0db1266bb5bee7e37c9b3143426158c699ea6f7515654097f58",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Disabler",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/disabler/ModuleDisabler.kt",
+      "sha256": "9d20c5815ea2f5c1b96f90f4b2a67e37bf6657a83d3c503acf744c2044d64997",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "DroneControl",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/aimbot/ModuleDroneControl.kt",
+      "sha256": "18fac062273afd8adb953e49d7469140fc2a7765f37569f675150cb43c739132",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Dupe",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/dupe/ModuleDupe.kt",
+      "sha256": "d6713e47496278bd58026b3eef374792193e1d5180bf8a5489cbe034ea11c3f8",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Eagle",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleEagle.kt",
+      "sha256": "c74a4c3819dbec26f3f558f436f3add954f1f18bb69359a5b3db2ab0ccdb5186",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "EasyPearl",
+      "category": "MISC",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModuleEasyPearl.kt",
+      "sha256": "f3329a25af7ae71f800333fa733756202acbcc56ac30c74a37e4966e1d58b46a",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "ElytraFly",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/elytrafly/ModuleElytraFly.kt",
+      "sha256": "e78cc40d4fb6c418676b4c0788610f412bb1c5d194f95d466c4c7751f4c4ab11",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "ElytraRecast",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleElytraRecast.kt",
+      "sha256": "4f48d4ec52aea5947737107595a0b9c43e65e6e7eb67715ef812395a84c5a852",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "ElytraSwap",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModuleElytraSwap.kt",
+      "sha256": "b27a1fcc93de50e8def3570201fa5de0ed1a21f08a89a5f8226638e22ef587db",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "ElytraTarget",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/elytratarget/ModuleElytraTarget.kt",
+      "sha256": "83f764f807a875aff639853620f7b2f8ad2811e7421cb00d43a0d0c056fe08ef",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "EntityControl",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleEntityControl.kt",
+      "sha256": "4c708525c5a20831501e3c9b4c8dec3a4b0290d52f11cd8fde7da44a4a3f12ed",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "ESP",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/esp/ModuleESP.kt",
+      "sha256": "3129a21c8d3df1c91078b910edc616a0f42b3c7165874d516c75f6846d4c604a",
+      "proposed_nova_id": "player-esp",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "ExtendedFirework",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/ModuleExtendedFirework.kt",
+      "sha256": "29a2b23983fe8196000f68aac1b8c3b3fe54815bea290e4c1b3f46ab2c47539b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Extinguish",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleExtinguish.kt",
+      "sha256": "4186902c04fa9b34e64fdc1b0c28caa40306872913e6b9e9984e8b60135982bc",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "FakeLag",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/ModuleFakeLag.kt",
+      "sha256": "b68e2fc96e7ca7f0d991b12246f8f5b0d7dc42ee7e10b96b04e978647e7bb70a",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "FastBreak",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleFastBreak.kt",
+      "sha256": "a255e6b732e186539272583362b4a4b04d857d0bc2fc0f439b21423ac473b19f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "FastExp",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleFastExp.kt",
+      "sha256": "48aabce9bd06bfa81ab54488cf15c27eaa1c3e1a488c49b475776b3f10655f13",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "FastPlace",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleFastPlace.kt",
+      "sha256": "b38fdcf1b0b78cb43bdd569389ef4097b50d8a3ec1ca492c0a2b27e11f9b27b6",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "FastUse",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleFastUse.kt",
+      "sha256": "27ef1a8a966354c0f97ebe377f9109a16ce00867e340e0eef19de9c4cbed2fe0",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "FlagCheck",
+      "category": "MISC",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModuleFlagCheck.kt",
+      "sha256": "387b6948fbf48ef084454de73770fcc321c027f00fc34f9576944c1429f7c961",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Fly",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/fly/ModuleFly.kt",
+      "sha256": "1122d88b30cb708878dd19cfc9ff16e4eeeb9035a80967b8495a3ae5e319ac86",
+      "proposed_nova_id": "fly",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "FreeCam",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleFreeCam.kt",
+      "sha256": "c00f452f6b32db31c14a4e338b49a62e74cc155ae4800384e1eaeff1c3c2306f",
+      "proposed_nova_id": "freecam",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "FreeLook",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleFreeLook.kt",
+      "sha256": "8d81f3a33057887d30ac5cbde002c0f1ba9d11690cd5555467d94e8109b596bf",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Freeze",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleFreeze.kt",
+      "sha256": "8c1ccb2b12d5bdeed2f94914327a22512f575c1ae8ccd0c83957b535359f9888",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Fucker",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/fucker/ModuleFucker.kt",
+      "sha256": "d68849bfe543e8308504458200eb571bf114cfa1fab75408b3fb84c8675c49aa",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "FullBright",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleFullBright.kt",
+      "sha256": "bd100b2ec992220e2a66bd6ee08b879202ac47d2f8fdd252096c8bd9164b7553",
+      "proposed_nova_id": "fullbright",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "GhostHand",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/ModuleGhostHand.kt",
+      "sha256": "be221d321e540cfd46ac75758e3be4c388e8e11ff5b13c83ecbe95d468606921",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "GUICloser",
+      "category": "MISC",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModuleGUICloser.kt",
+      "sha256": "c9404d59a52d41ce0426de813532dbe28c1a171cfa1fa0cc7c1ea888c491ebde",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "HandDerp",
+      "category": "FUN",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/fun/ModuleHandDerp.kt",
+      "sha256": "c25f647261161e6ee8ad69ad029297c71bd44827cb8f7ef8b07d6f099a1db3ab",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Hats",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/hats/ModuleHats.kt",
+      "sha256": "25eebbfad9bfad9a8951d230208ba6b4376ace0e858e63e6e8c791c0368b43b4",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "HighJump",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/highjump/ModuleHighJump.kt",
+      "sha256": "1c1b430aaab7a724a786ab9e1de1e9f82ae2d60ee0a096b5653f3e31b2385680",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Hitbox",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/ModuleHitbox.kt",
+      "sha256": "139ae31739d437bd9aca41990bd989c0bb0e8a974073d8a94e86a9ed0400a2a0",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "HitFX",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/hitfx/ModuleHitFX.kt",
+      "sha256": "0f6100c978a3cc17c82eec30622917d6c86827d902adce56603bcf289dd239d4",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "HoleESP",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleHoleESP.kt",
+      "sha256": "a336001db54c93bd876042856dd3dee8eaf1d02d5b127808a4de6cb2ea784710",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "HoleFiller",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleHoleFiller.kt",
+      "sha256": "029ad42d5dcf7a36412c264a776a91bec53bed2fe9fd2bf487f6fd9d59d0fc3f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "HUD",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleHud.kt",
+      "sha256": "0e4f3ee60e405999e792bbb68f9adedf373b5281222b890c450c9e70d7f51064",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "InventoryCleaner",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/invcleaner/ModuleInventoryCleaner.kt",
+      "sha256": "512ba68e89ba3ff49e6d6a850bfdefe5e58515729f796e6c6176cb5273d58bf7",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "InventoryMove",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/inventorymove/ModuleInventoryMove.kt",
+      "sha256": "a023f5c2650e8b8d6754721026c5db70d38e4b93f9d1789c588b580afaa385fa",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "InventoryTracker",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModuleInventoryTracker.kt",
+      "sha256": "59bff192b672757b993090d62a688a53f444f868563d284a0b8210f8f225ebec",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "ItemChams",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleItemChams.kt",
+      "sha256": "3bdb47d42572024e60bdcc452bb26dcc6fb11b688a6e59ea1b8811eabb5712fd",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "ItemESP",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleItemESP.kt",
+      "sha256": "dcadc3f06aa04728cc4e2985a28fcd2e08fdfeb3baaf63c4f321535ae29a619e",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "ItemScroller",
+      "category": "MISC",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModuleItemScroller.kt",
+      "sha256": "59bfd377e3ec5ba1e6938b6613aa5bab4d1698b0d70bd7a88916bfd90446cc0a",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "ItemTags",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleItemTags.kt",
+      "sha256": "df43a5c69349c63d9a0e039324b30872ade88aae240df15d80328d313b7f0cd6",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "JumpEffect",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/jumpeffect/ModuleJumpEffect.kt",
+      "sha256": "676cb6d09aed4f116677ac0bf7fc8141dc12ed2b691f6f0101c9e7a8f145e152",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "KeepSprint",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/ModuleKeepSprint.kt",
+      "sha256": "b888eae07c59b07503fac3fa7a1b3a868f905dac0df3cbad7b2637f045a9852a",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Kick",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/ModuleKick.kt",
+      "sha256": "5fcbc4ab4828cd30c62b938126082dac69b548f195cdc8c8cd4c80509767db34",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "KillAura",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/killaura/ModuleKillAura.kt",
+      "sha256": "c055eb4d4d4e68a74cec5e150c6671643dedbcb9b8feaec3cae96a68af184b3c",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "LiquidFiller",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleLiquidFiller.kt",
+      "sha256": "95e187ee00205723243a9dc57e86334849be5f7d5ffb30a433481fbcfed410b1",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "LiquidPlace",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleLiquidPlace.kt",
+      "sha256": "4a166ecea083ef7628f901fbcac07e5edbc13369ee70e9446e3ba7fdd9baa23d",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "LiquidWalk",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/liquidwalk/ModuleLiquidWalk.kt",
+      "sha256": "500ce8acc8ae26398b51b1f962291653479dd3655634f21f7b12c1777f284cb2",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "LogoffSpot",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleLogoffSpot.kt",
+      "sha256": "9cfa9344733c37d93c315a4199561ee0b39806475e8be77fb6e365e37b053f83",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "LongJump",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/longjump/ModuleLongJump.kt",
+      "sha256": "e1e7078db8631bdd3c3d327b7619443c7bce123ef70f99c753ad9a2d48e907ef",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "MaceKill",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/ModuleMaceKill.kt",
+      "sha256": "4d66f718b4a8757913aba643d60766d72d5a2e366fdacd228b13856c2c939fba",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Macros",
+      "category": "MISC",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModuleMacros.kt",
+      "sha256": "38ca12f4fc446e5f35e17d48484cdd211b87ad3ed5e442bcbf1ebd10a44a5258",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "MiddleClickAction",
+      "category": "MISC",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModuleMiddleClickAction.kt",
+      "sha256": "6a800a23b4847100ef52aa4020b47eb84ccc485038b9cef95fffabc837ccd322",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "MobOwners",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleMobOwners.kt",
+      "sha256": "ad47fb0956fd5545a58a157a9a4736d52b443dc70b1ef4bcfb4ce6c9aa5c784f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "MoreCarry",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/ModuleMoreCarry.kt",
+      "sha256": "01c866e62eb9fca87599045bd59df103661265482b0dc55f810b1df54af37d18",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "MultiActions",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/ModuleMultiActions.kt",
+      "sha256": "8c0783851681659b658c2d9d724b030bb769d0af703ffac00f0e3da1d04d576c",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "MurderMystery",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/murdermystery/ModuleMurderMystery.kt",
+      "sha256": "feb1dc4bca292537e32b71e8fa6cf2fb0e0c29e513b42e2d3305dfc557236327",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "NameCollector",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/ModuleNameCollector.kt",
+      "sha256": "538d2e279b5af010757af7407246ffc50a4443709448b79c276fd26c05825657",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "NameProtect",
+      "category": "MISC",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/nameprotect/ModuleNameProtect.kt",
+      "sha256": "6850d27779980d4533b040da419e2eaeb002e5d4469b7f8c85d71fc14644c303",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Nametags",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/nametags/ModuleNametags.kt",
+      "sha256": "912acb29e9ffca918859f06897f11cdbef9557e7166c56b32d12ff5985c1956e",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "NewChunks",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleNewChunks.kt",
+      "sha256": "cdbe7b15af403a7c6862f801c42a6ed6e826238f70aa3e76e6cf0a5b80890fb1",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "NoBlockInteract",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleNoBlockInteract.kt",
+      "sha256": "673de105c52adf55ba49286c87a38804f101d678887950dcc3e3a72d146dac5e",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "NoBob",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleNoBob.kt",
+      "sha256": "fe424147be3c2b1cd419db508a60d5b80a49ed8a214babeb4723e2c90027fafa",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "NoClip",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleNoClip.kt",
+      "sha256": "26a922bee60735141decbeb6aba87e16a8ad8011be31255e494f02c8b042686b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "NoEntityInteract",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleNoEntityInteract.kt",
+      "sha256": "d9f94fe36505493ed81cffc95de96dace1a592fc23f5defe203927984e661e47",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "NoFall",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/nofall/ModuleNoFall.kt",
+      "sha256": "e4a3cc404dda8ff20bb04022673c2e48c3ef4acead52c559717d0b0453127dec",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "NoFOV",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleNoFov.kt",
+      "sha256": "2778511fbbadb5728a504c6d4facbb8d00cbbb30ef91df553493d43039985f0a",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "NoHurtCam",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleNoHurtCam.kt",
+      "sha256": "27599ca36ff1cd03dbd884b0d261b610e25dfc3fc2a626ea2504a448a6be55ae",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "NoInterpolation",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleNoInterpolation.kt",
+      "sha256": "0df78efc29b63d94562260e3ce1024c4c158389a2e20bc8da19b7d2ee222b173",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "NoJumpDelay",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleNoJumpDelay.kt",
+      "sha256": "4e3c4c7d7f6d5c73a90cd870d5e00570a309d6bb78dffe50a78a27f4bcc7b65e",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "NoMissCooldown",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/ModuleNoMissCooldown.kt",
+      "sha256": "01d5580efc4b879d9a722a1ef539206aaf7607f104e28bfb189ace21f88797b5",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "NoPitchLimit",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/ModuleNoPitchLimit.kt",
+      "sha256": "c9d7fa4ad6e5b869eff66830b0de78c151b85d8ead5e58bb059d459571ba990f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "NoPose",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleNoPose.kt",
+      "sha256": "3ff4edd38d4b0c02fea1ee465009d82d940dc2d2cac0794b1aad39ac601fd807",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "NoPush",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleNoPush.kt",
+      "sha256": "abad910959a978ceb18b38426a46b078fe0de03f392ccd5ac5411a9dbbfa506e",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "NoRotateSet",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleNoRotateSet.kt",
+      "sha256": "fa49c6dc55565753e60f10cfa5da7fa00e69fdce73eaafb48cf668a68c622f89",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "NoSlotSet",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleNoSlotSet.kt",
+      "sha256": "d58ef0fb03110884b625292f9c2f61bb5490825c0cc0939d6b5eae7e9c651881",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "NoSlow",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/noslow/ModuleNoSlow.kt",
+      "sha256": "779ffdd316e686637cc703f1558d9cb9e2026431fc96b25cfa8b337a0e1d9f10",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "NoSlowBreak",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleNoSlowBreak.kt",
+      "sha256": "4308065ee286e29c13c6f59f111657a451bee48aca3fd477000652c2fe035b4b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "NoSwing",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleNoSwing.kt",
+      "sha256": "56779a07e15ea4137dda428a67f4d1d9e6e53287c987c47e72639d59dc9c6f99",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Notebot",
+      "category": "FUN",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/fun/notebot/ModuleNotebot.kt",
+      "sha256": "7ece223c4ecbfbcf179f218ff8764e0f2b6545a2004a93fc8da0887f2d9dd398",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Notifier",
+      "category": "MISC",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModuleNotifier.kt",
+      "sha256": "d1710dac2263545861ecd79129a19655aac40068d9d8ab48082f3928614fb75b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "NoWeb",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/noweb/ModuleNoWeb.kt",
+      "sha256": "3b8df9aba7922cb12ecd01450121c55b2898da533b05b6fadea2514f87c4bfdf",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Nuker",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/nuker/ModuleNuker.kt",
+      "sha256": "ff769c86f9d73953ae1a425a9d84563b9f404c286abffecc0fbc968c752647af",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Offhand",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/offhand/ModuleOffhand.kt",
+      "sha256": "b2b505485d227ea00b94f48afef49e959b3eef19977b1b84c3c8f6cb550da7ed",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "OldRegen",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/ModuleOldRegen.kt",
+      "sha256": "f26d136521d6494ee055f4d9046729cfe317e1d390410fdb2ceba3e7cc3f8aa1",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "PacketLogger",
+      "category": "MISC",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModulePacketLogger.kt",
+      "sha256": "037c0c4e8fc04620131fede449ab26b4b0879b04102bfb22b8fc0a198115a097",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "PacketMine",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/packetmine/ModulePacketMine.kt",
+      "sha256": "34ccc0dd0664b4052f9885b200bc65c5f2c1627d398879fb4a571ff4b6ce46e2",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Parkour",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleParkour.kt",
+      "sha256": "7122c2edadf4cb06e172367a94fd904d706977ca5e07c178831df0570c5d07e5",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Particles",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleParticles.kt",
+      "sha256": "7d9dea10c594e82185090004d813b5c74c3cc2b5a7d15391ec2d2b46e1fdeb6d",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Phase",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/phase/ModulePhase.kt",
+      "sha256": "d7d572ea6837d46f65ff94dec90d51dda23817a38f4940a3291f1b299bdd016a",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "PingSpoof",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/ModulePingSpoof.kt",
+      "sha256": "10b5a022c70b3a9218edf77e448621c066a883c0cc53c0357c0060466d364aaa",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Plugins",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/ModulePlugins.kt",
+      "sha256": "eecfec5ea3681768e72802da54e9d6c8f186d5db2c5de9ab526fbd9d592fc1c2",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "PortalMenu",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/ModulePortalMenu.kt",
+      "sha256": "eb193398788ba00fbc9e29deeabea1cde0cc3c61d2dcaa8e45689447d45fb027",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "PotionFX",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/potionfx/ModulePotionFX.kt",
+      "sha256": "71dc31be2acc63594c89ecdb2284abd8013ef70849f5e4ae84f299072a66ff8c",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "PotionSpoof",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModulePotionSpoof.kt",
+      "sha256": "0b3b503ca6285eeff556279fd72db825901474cc624b6195820869b7d612e212",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "ProjectileAimbot",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/aimbot/ModuleProjectileAimbot.kt",
+      "sha256": "b6cb848b0e39ef9e23560298edb5b27fcabb6221242bf7946b0077748af3becb",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "ProjectilePuncher",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleProjectilePuncher.kt",
+      "sha256": "9e4911bd44ab93fc32ced8857e8be1d54cc85a55bd9732645de9e8bac7fba056",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "ProphuntESP",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleProphuntESP.kt",
+      "sha256": "636d5a251c8c2de82f50452802b86a19f07cbd8350ba0b2b1742e02e2bb4bc77",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "ProtectionZones",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleProtectionZones.kt",
+      "sha256": "0d18b723a5ee338f5b2da8b33695f5681ec5c2c61491202cdf66a4ef2a01e122",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "QuickPerspectiveSwap",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleQuickPerspectiveSwap.kt",
+      "sha256": "43cb72fc2fe1b979581b47a2167a8f1f61d100dc521485ba47000ac1c620480c",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Radar",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleRadar.kt",
+      "sha256": "7af66b899f7254f3aeef700f80228b2ee4d7128b3de0322662c37a0d88b9f97a",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Reach",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleReach.kt",
+      "sha256": "23acd71b9fbbbae4f082b2000d2b47ec3ed519344b0ebfec10c5e7de76812b7d",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Replenish",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleReplenish.kt",
+      "sha256": "793379e27595c0fe828d35a7c1f2ff1cb5c0979a37bfd9271f14fb85226b95a0",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "ReportHelper",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/reporthelper/ModuleReportHelper.kt",
+      "sha256": "ad0a9d3e0bb5c976311128a1e4d7bccebe74a3badfda87513e8bc20ffc1679e3",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "ResetVL",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/ModuleResetVL.kt",
+      "sha256": "a5cd577973c8dcadb36a6a0a9eeaee9c700625462cc2358205df01ecc2e0a740",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "ReverseStep",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/step/ModuleReverseStep.kt",
+      "sha256": "2cdedcc0e64452541b063f6b81b8ff0fd26fca8a9df229fb75fa6c8567ac7e0a",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "SafeWalk",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleSafeWalk.kt",
+      "sha256": "4163040ac1e7165702aa930246bfe717c6877c8b2c3e9956c559ae1ddb46c29b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Scaffold",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/scaffold/ModuleScaffold.kt",
+      "sha256": "a0cc6eb38d7c49a80e648491f2c4c4cd8fb0017d8281601a8630bdae0ba0c0c7",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "ServerCrasher",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/servercrasher/ModuleServerCrasher.kt",
+      "sha256": "0594f2b1e547a72564e9e2041a6a2da7b3c13ec63800c5636c63dfa0ff552132",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "SilentHotbar",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleSilentHotbar.kt",
+      "sha256": "cabc28a4cd0a017fa112e906fa2ca05ff800514550ff4a9b083d5013ef92a81b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "SkinChanger",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleSkinChanger.kt",
+      "sha256": "14e64d9d0afcd78441b9f1d917507ec8c05bb495dd8dc4d4abc947172dde35ac",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "SkinDerp",
+      "category": "FUN",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/fun/ModuleSkinDerp.kt",
+      "sha256": "bab74641e58c2ba18b4a601e38decc2da0ab6fd5f8995ebad89f5c0d7606c3bb",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "SleepWalker",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/ModuleSleepWalker.kt",
+      "sha256": "abe07c561720596878b79a29efbe4597a7d05e079305f14396438dc8e97ef3d6",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "SmartEat",
+      "category": "PLAYER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/player/ModuleSmartEat.kt",
+      "sha256": "9ea3d13bf2bf0e7632c4c14a933a1dc0df652176f6e5565f9666be322acbf90d",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "SmoothCamera",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleSmoothCamera.kt",
+      "sha256": "a948e9739e841a2352e221af2732309f31d56c7cd79103006ceae91690bec78c",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "SnapTap",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleSnapTap.kt",
+      "sha256": "b3f769dcc64f1f4b203b94c60ac8bf5f5b0999598724ff7592134120acdcee51",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Sneak",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleSneak.kt",
+      "sha256": "5062348b258f0bccbb6d42230c6d25d48966d7715d28a4d5e3b0fe285caa461e",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Spammer",
+      "category": "MISC",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModuleSpammer.kt",
+      "sha256": "7962a748c82c1cf253e8f588781fa4d584024369afd1939c65ec8d6b0a1d746c",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "SpearKill",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/spearkill/ModuleSpearKill.kt",
+      "sha256": "27d0af15ef4b0377536724e9f5addf96abaf449b019b8ec9c493b7858915a85b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Speed",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/speed/ModuleSpeed.kt",
+      "sha256": "757472a4274c837b7eac0fe73f1a86a3a4d6d18559f43f6cc861eaa9dbf28d27",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Spider",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/spider/ModuleSpider.kt",
+      "sha256": "a738e29988fe91d2ab94448f68e943aed4cb4cea4b5f5e5c69a90ae6e6b3283b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Sprint",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleSprint.kt",
+      "sha256": "76dc260a5af0fb09abc21bd28924adca5127c1cc912ae406105607f0abaf3196",
+      "proposed_nova_id": "sprint",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Step",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/step/ModuleStep.kt",
+      "sha256": "e1cf7c45d0441fd6629406e39759423c14b9c56764586d690013bff6fe87fb9b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "StorageESP",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleStorageESP.kt",
+      "sha256": "b15e2feb876b851b28512acb2918ac6063232355af8d1e8a52a5a769c5c18340",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Strafe",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleStrafe.kt",
+      "sha256": "519578b5bbc2451a8f3f0450ad884e956f5f730728b3279a257da65f4ab4e9ab",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "StrongholdFinder",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleStrongholdFinder.kt",
+      "sha256": "84169c2412e9ddf7380e3e80fe9551d2589d8f90f2e636991f3cc451252655c4",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "SuperKnockback",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/ModuleSuperKnockback.kt",
+      "sha256": "2c16592d56970f0ce1a014542864b7265332fcb650cdba1f66efd1bda71c3e6d",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Surround",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleSurround.kt",
+      "sha256": "f3b37b35a1d734776449593a6c8b042b6793844781c7be255ecc03fde4f3a3df",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "SwordBlock",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/ModuleSwordBlock.kt",
+      "sha256": "38204b576e113326f5ecbe8ede3a01d6e2821ccc04bbe166edd32f35c37ac3e3",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "TargetLock",
+      "category": "MISC",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModuleTargetLock.kt",
+      "sha256": "d62aa5c75890fd82ad107fba35d1173a42baa3530d8834d3a2fea204b8f99d98",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "TargetStrafe",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleTargetStrafe.kt",
+      "sha256": "b2b18dfa2a9c10771597e69bd34fd51e7c6462ab4d3989fa6003c7930e595d7f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Teams",
+      "category": "MISC",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModuleTeams.kt",
+      "sha256": "48f817c00a849c3626d32b5be0e85c8a4305ca544551642c9b6e9500647862b6",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "TeleportReach",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/ModuleTeleportReach.kt",
+      "sha256": "46fd71ed125b58e92df9304a7bdf91bd659f58b65742fc1f37e8e2e42b3e6a2c",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "TerrainSpeed",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/terrainspeed/ModuleTerrainSpeed.kt",
+      "sha256": "dc8fc53ca6aedfc76ce4d1ea44cb563b77128a2d632717211cc5a1c0d29cadd6",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "TextFieldProtect",
+      "category": "MISC",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/misc/ModuleTextFieldProtect.kt",
+      "sha256": "c2e0a250e1ccc66a22dea0284ac76a3ca4a9518cdbc761a5f002bec2de217e2b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "TickBase",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/ModuleTickBase.kt",
+      "sha256": "d901f14711caab5acaae882c0abab14217f04137c25f3bed52c40b61a07e5b46",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Timer",
+      "category": "WORLD",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/world/ModuleTimer.kt",
+      "sha256": "58cd1265b81d8b63c1e53334089c705d32982317e61dce880300afa70da4f78f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "TNTTimer",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleTNTTimer.kt",
+      "sha256": "7791da8d688d4657e58013af8da9236c10710a7ff0e623a554ab9515b4723b3a",
+      "proposed_nova_id": "tnt-timer",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "TotemEffect",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/totemeffect/ModuleTotemEffect.kt",
+      "sha256": "a92677ab6883d44d64e4647d3c7d069121b9ee99c584a455ae72aab7adffd45d",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "TpAura",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/tpaura/ModuleTpAura.kt",
+      "sha256": "88a840ae5e8f7f3faa4636a9c5db850ebfa85e07d0fb3308c3ca63f51576bc97",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Tracers",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleTracers.kt",
+      "sha256": "c20459138e8bbdce7c3c3ffe86291575797003565b2fc174d18bed7e5e9005c8",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Trajectories",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/trajectories/ModuleTrajectories.kt",
+      "sha256": "c4b40a09cd1c42da831194b78a9b9f9fde19a8007e7829c524e8e6d868d37ec1",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "TridentBoost",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleTridentBoost.kt",
+      "sha256": "e79d2b5d500c94f4affbcd13702d3e5f34ae4f0e3e213394a3e8d23d2b158c58",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "TriggerBot",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/autoclicker/ModuleTriggerBot.kt",
+      "sha256": "575ad7ee4f8f9aef23e16114f592150a37667a7a2867aefc949ea9657b8c08ca",
+      "proposed_nova_id": "triggerbot",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "TrueSight",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleTrueSight.kt",
+      "sha256": "f57aa5feaa003a179da84fa103710e1155ee8194795643960a51ed771b7b19a0",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Twerk",
+      "category": "FUN",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/fun/ModuleTwerk.kt",
+      "sha256": "08bb29ef3e60418925e2b24a2e1cbda767f22cdc11fd285c9febf18d01be6f9b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "VehicleBoost",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleVehicleBoost.kt",
+      "sha256": "2ea5960961e6dc913d9d7f1f87de9fa0b7b8294823687afde7f5e6f3d0cddf11",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "VehicleControl",
+      "category": "MOVEMENT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/movement/ModuleVehicleControl.kt",
+      "sha256": "7300fd114e3c66d64fb89b9c4d4baf4f325a95976c2cd89464bd33325239e70d",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "VehicleOneHit",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/ModuleVehicleOneHit.kt",
+      "sha256": "6c4a5b0e1c94a6ce727d0d5f3d01e33b88bfce61bd0c855b85416d4538085a81",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Velocity",
+      "category": "COMBAT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/velocity/ModuleVelocity.kt",
+      "sha256": "71eaf33d15124503bca17b52bf7ae70e8205ac6936b3bf492c3f5433d5a98503",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "VoidESP",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleVoidESP.kt",
+      "sha256": "2ea839cdfa14b9622a9e9c615f9bcd0206d1c5e081d018eff3bd49a3750584e8",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Vomit",
+      "category": "FUN",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/fun/ModuleVomit.kt",
+      "sha256": "72db17a571b30aaa4324a3862e8f338e9c488d5eb90ecf195b7bf597cbb60960",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Wings",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/wings/ModuleWings.kt",
+      "sha256": "a7d24183e2aa0a2a8844d67603574bb83a7fa0f0d76730bbe49e843d1c516410",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "XRay",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleXRay.kt",
+      "sha256": "06f53b8b3553d04ca54fc3ab43742a3470cb625e6a57fee1f0a5d86e2b9c512a",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "YggdrasilSignatureFix",
+      "category": "EXPLOIT",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/exploit/ModuleYggdrasilSignatureFix.kt",
+      "sha256": "45e2b5b2d4e39b8371b73b1c6770ad2a16ba237ff3224245f140f5e184c4bf33",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "liquidbounce",
+      "name": "Zoom",
+      "category": "RENDER",
+      "source": "upstream/LiquidBounce-7be2a92c2c79b4ce33b9d1dc87e9049940bdf335/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/render/ModuleZoom.kt",
+      "sha256": "49d9aa13e0767f7d23a3c3c148af9f04ce4b022b9735e3175361e7a84dfc2e75",
+      "proposed_nova_id": "zoom",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "air-jump",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/AirJump.java",
+      "sha256": "16459b00d67dd918fe89685614ddf10f5626d69609d4a79352ac7e0ffcea05fd",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "air-place",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/AirPlace.java",
+      "sha256": "1f174d482e31d4e28b2e26c3c5136338ad36b5e4b91986865f24fbc69318087b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "ambience",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/Ambience.java",
+      "sha256": "077629422590623ee29edbfc25e136a5f3dc420eaf4f87ea4cc7bc26cd5cd7f7",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "anchor",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/Anchor.java",
+      "sha256": "e73cb55b76bd1f2a5fc8f26a03b77049acea4e8bce8a6da68161b39ea9b3383e",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "anchor-aura",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/AnchorAura.java",
+      "sha256": "ecc774a02edd4e5951b9893300a0bdf3c06daa83d0dfe131934d489f88582ab7",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "anti-afk",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/AntiAFK.java",
+      "sha256": "2abdba18b7af3a5ed30ca592e4f392fc7556c5530fd75290b2275d3d49ea61d4",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "anti-anchor",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/AntiAnchor.java",
+      "sha256": "418f01f462a2acdf37b1b61c1ad65f7203e30d33708ced1c60702317778d202c",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "anti-anvil",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/AntiAnvil.java",
+      "sha256": "c7bf7bd6939b9646c55ce1bc39a5c55730a542af433cba3e7c18e974c316b873",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "anti-bed",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/AntiBed.java",
+      "sha256": "9fb5b432c209ac77fc377754f3ca9b99423c0ff3da831d1ca2fe3c231985e413",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "anti-hunger",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/AntiHunger.java",
+      "sha256": "b9f671342e9993486590a77e16b7334d5f245635db29789654a4539c69c36d46",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "anti-packet-kick",
+      "category": "Misc",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/misc/AntiPacketKick.java",
+      "sha256": "c8ec91fcb70db8508ac446b10b0e9e435bb1445ae8d901d59999ff23f3cdd60a",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "anti-void",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/AntiVoid.java",
+      "sha256": "353d381e7aab9d9cb7b8be2eecc9a6d7a77afa1d7aff5b18f2b3e5c6f3cef335",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "arrow-dodge",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/ArrowDodge.java",
+      "sha256": "0615291cf0a4e1d3f20ea11147dec0460b375246c02c52c273f35b57a7d42c26",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "attribute-swap",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/AttributeSwap.java",
+      "sha256": "c0a31d07b087800d83efd8580587858a53deb926bb24154ef678788cbeff6f22",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-anvil",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/AutoAnvil.java",
+      "sha256": "b5678254075135a7d0e58c937955c55f3b307cb25dbe9654298732b236c20fb9",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-armor",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/AutoArmor.java",
+      "sha256": "de6768ef20df5fec6ac9622757a229126c47b9407b2154c0f2590ca68b533952",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-breed",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/AutoBreed.java",
+      "sha256": "eaa05382aa850f427083a00145f649e9c2c7898be074adde80214276645e56b6",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-brewer",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/AutoBrewer.java",
+      "sha256": "6a5907306bbb5ff702f9f7f2296131f9eddd2c60133f767b2cbf2f7f062b0423",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-city",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/AutoCity.java",
+      "sha256": "81d7edf9d262a3649fbdd6e2287fc01713e93cfb078b1c10449692b5c6d26c98",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-clicker",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/AutoClicker.java",
+      "sha256": "8686fbe223f729185b37483da2c2b13c442d2efcd6df56d7b985247894010ec0",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-eat",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/AutoEat.java",
+      "sha256": "2623e5351509b54f8b03810eb862e6ef7693b9b2c1bd72a975f654c22638bf01",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-exp",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/AutoEXP.java",
+      "sha256": "acf730fde50b6e5bacc6289d664f07d94a6cb9ea5eb88ca929d455297f10f4d6",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-fish",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/AutoFish.java",
+      "sha256": "1277fc5345cf9e347af2bc91dbbf8323b0d7a3411f8b9f98b8aa0139b5a6d976",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-gap",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/AutoGap.java",
+      "sha256": "d76c9a507ecfc8097bc879cab3b7e0b2f44275c6d0b750f5b15339b06436ac95",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-jump",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/AutoJump.java",
+      "sha256": "970e630dc2c38cec99c47f499770fe68313fe296be6e4decea292d942c1a9625",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-log",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/AutoLog.java",
+      "sha256": "56b5a849ee2574611081f3a09d8877709aea6e0438178fc8f2a2e2476ca95678",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-mend",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/AutoMend.java",
+      "sha256": "8210923cef6279e064e55049cd548d56044348907d35b14103ae4019dd161a6d",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-mount",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/AutoMount.java",
+      "sha256": "a9397cc78e7d1cf8fb18614b97915688b9f830bbba84cea615ce376041bddbb6",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-nametag",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/AutoNametag.java",
+      "sha256": "161f4f94f7e600bf6b6b3f5a71fe921c066bb7107a35a70ef2e90698707c2cc9",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-reconnect",
+      "category": "Misc",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/misc/AutoReconnect.java",
+      "sha256": "c0618b22c7993e2ce0a6010e74ab628b7214224dd10b81522e9872be3706fde4",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-replenish",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/AutoReplenish.java",
+      "sha256": "068e45d7191b2c443b71f7bb25ebf5859280e8adb75e145c28f5f33129049388",
+      "proposed_nova_id": "auto-replenish",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-respawn",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/AutoRespawn.java",
+      "sha256": "48ff8b7a06f4b80cc24f0db10bbe97d9e374634b72f70ce4cfbd534cf405bf40",
+      "proposed_nova_id": "auto-respawn",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-shearer",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/AutoShearer.java",
+      "sha256": "a897d9a840113d995d0356355c07e239d88e3580217b7e41f93c04f20d8cf86c",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-sign",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/AutoSign.java",
+      "sha256": "8ed650097257949db10b5494566b51c3a0a82c9e1936a4db995cbc6981b60ca8",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-smelter",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/AutoSmelter.java",
+      "sha256": "8af060de561d0f07377fcfaf0e224bad66ff67920e543c6c60507d9d9811f6e6",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-tool",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/AutoTool.java",
+      "sha256": "01bf55785d51d6e5c340c53531753a58c8eeabad8abddbb1ffcf49de0888894d",
+      "proposed_nova_id": "auto-tool",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-totem",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/AutoTotem.java",
+      "sha256": "501f48218ec4d042bc890f50319e6d6c206a34e266efa072fe9c4087e7a31f7e",
+      "proposed_nova_id": "auto-totem",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-trap",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/AutoTrap.java",
+      "sha256": "0fd83c101b5febd7a62c7407952aa992f9cdb971b69a89eb39c7986512ac6f14",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-walk",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/AutoWalk.java",
+      "sha256": "36f73cc4b1a1e7e8c0ef7ebd5421fccd74a76fe9444cc8eb81f6c108cda2f416",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-wasp",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/AutoWasp.java",
+      "sha256": "8fa314f4e083bd92eb679791725c1d925d1a88fc5be76639cd655e390b18e360",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-weapon",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/AutoWeapon.java",
+      "sha256": "0e5f6efd649c0ccc62b55425dc80a7cd0a4dc2ac347964de454382374ddd88dd",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "auto-web",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/AutoWeb.java",
+      "sha256": "8c7f84630e12bf735293797c015d62fa0f7dbe4527afb3e2a672f71dbd7169ed",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "bed-aura",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/BedAura.java",
+      "sha256": "c299aea856558dc8b8e006ad765bb23956ef7d09425061ba0908aa54cd7c00d3",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "better-beacons",
+      "category": "Misc",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/misc/BetterBeacons.java",
+      "sha256": "56a7e515c052ede929421c70e07af77f2169b2550835e18e16ff70d6b0bd65e8",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "better-chat",
+      "category": "Misc",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/misc/BetterChat.java",
+      "sha256": "acff335e5f717b65129bc9613ac7e49583956fefb745d9d564d84e5c47d4e3cc",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "better-tab",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/BetterTab.java",
+      "sha256": "32e5242da56a6b5f61692e5cc4b6f3a81613a038bc48f240ccd13c82fb5de9a0",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "better-tooltips",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/BetterTooltips.java",
+      "sha256": "e887ce3271cc13e726f4ec474a183a287a4cf47e6c6d9fddde082992736bd1f1",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "blink",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/Blink.java",
+      "sha256": "63664a7e76c7be35e0b7c6da477cc132a0183112b3a4c176036136eed4c88b90",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "block-esp",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/blockesp/BlockESP.java",
+      "sha256": "6d5b583a8d6f733cbf5239c03522db8ced95e4be3d898c60ca643d9248fbb6a2",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "block-selection",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/BlockSelection.java",
+      "sha256": "7336dba3b9c3858b8fa72571af11f8dd02d42f5a4dc53470911f798ce3b01a7b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "blur",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/Blur.java",
+      "sha256": "f21c7668e1641d813548ce0235d50949b09ddd548553f44b0516579b52d4ac87",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "book-bot",
+      "category": "Misc",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/misc/BookBot.java",
+      "sha256": "90705b4e406f20b308d4d6cf41149262141898e0f6c68a4230ab131586ea09f2",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "boss-stack",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/BossStack.java",
+      "sha256": "bc5e23c9be30588dee625269c17f06ae01a1ec6f8c75b598bc7c4965b67b461a",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "bow-aimbot",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/BowAimbot.java",
+      "sha256": "40738deb57bceadd6076651e0e6f594ef0a918277ea772bb05e65ea2766b55fb",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "bow-spam",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/BowSpam.java",
+      "sha256": "c5373006f3aa4831cf36b3a70a7d421825153af1bccecbd64ce28cf3dc5ae5fa",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "breadcrumbs",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/Breadcrumbs.java",
+      "sha256": "25e3ceb04d503d74edfcd9aa1c66e07aa6d327b56a37b5df627f860ce97c92e8",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "break-delay",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/BreakDelay.java",
+      "sha256": "b290155fd6c9c20f010e32341a5977619bbc3d8f97ec3ecb9dacb9d609247785",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "break-indicators",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/BreakIndicators.java",
+      "sha256": "34f5a7391d70ed745ad21a567f14d57c3f667a7c2f7507abe5fa793b5ee682ca",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "build-height",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/BuildHeight.java",
+      "sha256": "76269da560fecfef377085f8e580bd82391ad673698a05239b62ee442d2e9127",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "burrow",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/Burrow.java",
+      "sha256": "eabee83b804e65036e42e1d0430462353fe6910401b2749c3e359115c346fbc3",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "camera-tweaks",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/CameraTweaks.java",
+      "sha256": "a524c97a1de36d04093332b0df4df213323298fead743fbace206f79379a919e",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "chams",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/Chams.java",
+      "sha256": "0293c5cdb0ff05c07b46a7b146630b3e267cad4d2d66ce7d31f390f8f0195b89",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "chest-swap",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/ChestSwap.java",
+      "sha256": "12999189f02d5e82b2cae3f5fbbc3270dee8d045a831e93925a234ae1fc97048",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "city-esp",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/CityESP.java",
+      "sha256": "8c605823db0beec0ac88ba6915949c0880e432f6f818953cbebd319f08a69715",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "click-tp",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/ClickTP.java",
+      "sha256": "6f1af591c5008d70cf29ad202d78cffcc51bf3664e099194e7cd9f99cf197b91",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "collisions",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/Collisions.java",
+      "sha256": "3862a026e48a60708fb588268cfaab1aed03593787cdca8c2a9451b2af8a3439",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "criticals",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/Criticals.java",
+      "sha256": "ab82400fed6795bca8b49bd778f747d4080de850e59827fb5e8102e06885ac1f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "crystal-aura",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/CrystalAura.java",
+      "sha256": "db1ffeaeb3f3ea638cae95413a8bf9095a0a23d576abf913a1ec27eeb2470bea",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "discord-presence",
+      "category": "Misc",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/misc/DiscordPresence.java",
+      "sha256": "0f7080bc12bf21bfd3d4df8478dcf4fddcbe5a5a1b04a6e21b513e9b42b4bbb2",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "echest-farmer",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/EChestFarmer.java",
+      "sha256": "d90aac826cbe3ae0891470053cb06dbf77fdcd69358d9d6f23187e1cbc96717f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "elytra-boost",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/ElytraBoost.java",
+      "sha256": "aff27ea1d7cbd60194d6d4ddec5f8398f661c39b539a609c62bd50d0c5c672cd",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "elytra-fly",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/elytrafly/ElytraFly.java",
+      "sha256": "b58204751584b3d1268290585453358ad9139a9547d2e776e31dac6e5238e87d",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "enderman-look",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/EndermanLook.java",
+      "sha256": "8a7928e1a7e1ff33dd27fb252093b3c6a90c1ab9cd299008158194a1e742b0a2",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "entity-control",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/EntityControl.java",
+      "sha256": "30d892aefeff1a5c89d591a2e1d3f77136fec0f447d43cfb24769f15ba4052ac",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "entity-owner",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/EntityOwner.java",
+      "sha256": "c7c8f64dbc7b405ab28232bfdff54116f855e6abc3626e5332a2475b14adef9d",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "esp",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/ESP.java",
+      "sha256": "954473c3619b75c2cfd26a75706b91431b601d5fcdfce2813017d4fdef2798cf",
+      "proposed_nova_id": "player-esp",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "excavator",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/Excavator.java",
+      "sha256": "367f33247087acb5fd86fe5288315c5b5dbbdcdad79b5aa03c815be47ed98f7d",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "exp-thrower",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/EXPThrower.java",
+      "sha256": "6c173af1e89368caf00edfd397c45632da3c752a585b27aed65a80629d0a6997",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "fake-player",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/FakePlayer.java",
+      "sha256": "a7082d648fdf6733604ab9f7a370912ba74a512831b7ac0c551297ed1a62075c",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "fast-climb",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/FastClimb.java",
+      "sha256": "c47cf9b31aab273253b1229b1cbab12e1c4e16c605cbf51f9bca50926ad08486",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "fast-use",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/FastUse.java",
+      "sha256": "a45ced58292272fc72fd3434eff9bd5ad76c3ab7f0a5c83cdd6e7f51a0199337",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "flamethrower",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/Flamethrower.java",
+      "sha256": "d8a1f7406e8bc94b767dd688261d8622abd0d6a4ebc22c40827e9f6a575cec0f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "flight",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/Flight.java",
+      "sha256": "92ebb57b6c7c4334d0d0344489b29d94de6779903a1f90f53436a1f7e7ab5993",
+      "proposed_nova_id": "fly",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "free-look",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/FreeLook.java",
+      "sha256": "57343f6063094e019f18065764f9c8090f11e2822d9931b2a04d0fe89a6f6c16",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "freecam",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/Freecam.java",
+      "sha256": "955251c9b0ecc3afffd14fb1d445405ca743b17bc8166808c9d5fe2f1509c744",
+      "proposed_nova_id": "freecam",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "fullbright",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/Fullbright.java",
+      "sha256": "836a07136df123ed844cccae5e6413ed118e8b93ba2fc793878744055116a416",
+      "proposed_nova_id": "fullbright",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "ghost-hand",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/GhostHand.java",
+      "sha256": "422f4c45fa061595102ce0874193eb8e96f6046e7ff209aad65e57af69ba34bd",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "gui-move",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/GUIMove.java",
+      "sha256": "45105826444c6a8f163af41289d1440110e81aa09da709e9bf8447145be8d158",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "hand-view",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/HandView.java",
+      "sha256": "c82bbdd23a5a9adb9e18964d2c204b6252a6f0847c809b245e299e7a03cbfaa5",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "high-jump",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/HighJump.java",
+      "sha256": "6f1753d247dbdfca1ae54ebd3e85b2e9e4dcffd753cb9afd6450cc33528efd44",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "highway-builder",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/HighwayBuilder.java",
+      "sha256": "1bc93a21b8843c5770adb36b6ef8c1b457dfe328fc24a01b8d17d1a092aa21e2",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "hitboxes",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/Hitboxes.java",
+      "sha256": "6773fae71ba50e64dd314b48ebcb5a7026f2268a9e6bbe35871bbb6463251af6",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "hole-esp",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/HoleESP.java",
+      "sha256": "e89864cca9b98021c8709cdbca543c747508f2c06a60a9b2e220f80b1d256afe",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "hole-filler",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/HoleFiller.java",
+      "sha256": "746147a8d6b321f8a97616d797b07e219b216ff39d1bda7f30acbfeec313ecad",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "infinity-miner",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/InfinityMiner.java",
+      "sha256": "a7b1e42eb84f0c711d09ad8adb635fd986582ca4d4e0a6ae394e3810dc1791a2",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "instant-rebreak",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/InstantRebreak.java",
+      "sha256": "b461ff20c5d4ba05fd05771044014b7f45035d11915010098de249941b89c3b9",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "inventory-tweaks",
+      "category": "Misc",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/misc/InventoryTweaks.java",
+      "sha256": "494ef48fda79e34633efa492213422e6ab57e44070e53c94a31f81625c626c8b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "item-highlight",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/ItemHighlight.java",
+      "sha256": "a5de0c51f8a627c7371912e12f83cff8879ee86e98b82434d6e0dc559f1debe2",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "item-physics",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/ItemPhysics.java",
+      "sha256": "6591a98d9cc931cdb3aecb1eb9d4ea8ee7307f07503ff68a745d884504c48dbb",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "jesus",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/Jesus.java",
+      "sha256": "ab3d33d38036387ebf23ccaa108f600e5f634c579fc696e379dbea7738d0b74b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "kill-aura",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/KillAura.java",
+      "sha256": "a8eae63f176f993ab76c382546ee77f512eaaedfa3fcedfcc4d4bf86a61fbc82",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "light-overlay",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/LightOverlay.java",
+      "sha256": "eeff6fc62e283d22b22ccb0e4a928731c171b1e885d835f9443a2879f7b388c2",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "liquid-filler",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/LiquidFiller.java",
+      "sha256": "b54d83dc72ae913f9f44ce0b347defa45f1ba8f014cb39b2f4d364d4a0374035",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "liquid-interact",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/LiquidInteract.java",
+      "sha256": "6ea394de07c4aa9eef89844f89206eb2d10ca1ad09c58661ae89861b08303831",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "logout-spots",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/LogoutSpots.java",
+      "sha256": "fd064f799696650dfddf4be0d05a341c92c90d1d00a3d5bad21910ea4bf043da",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "long-jump",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/LongJump.java",
+      "sha256": "72185abe08d5bc43348a6f0e74dc3f93f0971de971bacbf27e4a59fd80dc2a1b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "marker",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/marker/Marker.java",
+      "sha256": "4eebbdcbda4886a1ebaa751be8913edf55aed0f27438b7acbd7f06e63a5979d1",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "message-aura",
+      "category": "Misc",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/misc/MessageAura.java",
+      "sha256": "cea583d6cac2e2f31638f338ecb2f00bf5365510dfce30497d31319749f2c7dc",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "middle-click-extra",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/MiddleClickExtra.java",
+      "sha256": "015409987a1f01c93ce029e1970b75dcc2fbd02cc13600b8254857b2189c31d7",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "multitask",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/Multitask.java",
+      "sha256": "5a1c31c356b2d48dd6104859fd0c1f00221d047b9bf651f6ff3d89a9c887dbd8",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "name-protect",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/NameProtect.java",
+      "sha256": "c30927ddde7bd3e928ae9d85fb1ceae7e1acd10df7290e428d8ccce5ac9d614f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "nametags",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/Nametags.java",
+      "sha256": "bf7785fe1119076b0b6a32b837c3b87fe061e3e11d02d9b11ed65f0d44c6f7dc",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "no-fall",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/NoFall.java",
+      "sha256": "7f83e24ca198d5c4cd7dae71e33e57ee1ceac30fbde3e798ce74b2b17e1bc169",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "no-ghost-blocks",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/NoGhostBlocks.java",
+      "sha256": "38f786a09ac40a0c0437594a3d8f6f77bf6d9990a16fc6060da003f7bfeee116",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "no-interact",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/NoInteract.java",
+      "sha256": "31ccbe9ec5995d5ed724b476e7c87689b7488c72fd41755a204ae4901bd59ac0",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "no-mining-trace",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/NoMiningTrace.java",
+      "sha256": "79b2e00082b52134c2396480503b396c6f88f6432c269e44feab7f1b36bb5005",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "no-render",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/NoRender.java",
+      "sha256": "7144f3f81ee6190a97e898ca226d5121031fa0aa1ca997902e8022e095e8113a",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "no-rotate",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/NoRotate.java",
+      "sha256": "5dffc3ee61034f3028db813b1b5bb5dc017072f609b79a7418fac5aeb2028cda",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "no-slow",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/NoSlow.java",
+      "sha256": "e33240e7bd81483100b2b1bf993fd90bd6722a0ecac1808679bb4f4423266507",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "no-status-effects",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/NoStatusEffects.java",
+      "sha256": "e55fddd6299962faa3d4fa5de8918630b09a8a647d1ccaf1876eaeb7f6c63006",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "notebot",
+      "category": "Misc",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/misc/Notebot.java",
+      "sha256": "2dadcf28ded7c230a8db003994140439a4272d54b9f0cbefcee5ab4102ed60cb",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "notifier",
+      "category": "Misc",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/misc/Notifier.java",
+      "sha256": "45ced5232b1bf94cad5358f59ef86b1549becf4e7f5356568e63100a9694d744",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "nuker",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/Nuker.java",
+      "sha256": "26486d7b8985f74596e9bed5506f1804f7d0633928708bcbc1485ef8d1ddac36",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "offhand",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/Offhand.java",
+      "sha256": "74fbd0c217e8b841f7a603f40c719b12da14229e3e91380dc9e39212cb252bb6",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "packet-canceller",
+      "category": "Misc",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/misc/PacketCanceller.java",
+      "sha256": "210a265b54f96c7d30063b49895283c540ddf3fd02ab0a9ce40ba6636aaca1f9",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "packet-logger",
+      "category": "Misc",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/misc/PacketLogger.java",
+      "sha256": "8e92976add9c434fabd4574933f92bfbb604603d83c959bb7730e6f173dfeea8",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "packet-mine",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/PacketMine.java",
+      "sha256": "a6e9ef4905523e16b025d3ee38653bc3b16688e85dde2fa1c49ed37ee65d640b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "parkour",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/Parkour.java",
+      "sha256": "27c632cc5421b087878673685719a35b85c4232dafa1f8401661abe6d41cfc9e",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "pop-chams",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/PopChams.java",
+      "sha256": "214e0b7551010f46144c0abe839756b5d896db8a69f0fb77de68eddf52c3d18f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "portals",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/Portals.java",
+      "sha256": "72596500fbf375acba99e2992ef06b53e790615fee20685964eb0e4854873ba2",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "potion-saver",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/PotionSaver.java",
+      "sha256": "6800d74eeda5c8ed82df678c3902f7bfa336f5cb2dfa16052806196ab46fd0e5",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "quiver",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/Quiver.java",
+      "sha256": "95c695a14e7d6922f6341695c1824fad80aeaab10032664ed1d6167eda005c62",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "reach",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/Reach.java",
+      "sha256": "31b961d89def08d22fb6a8e42f7f62e59c079cd916831167fefefb6f6ce53c28",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "reverse-step",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/ReverseStep.java",
+      "sha256": "44bc7f1d3dbbd61f0f362d022ce2e930f929ca1c85d5bc4ffe7a86abb0a4b551",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "rotation",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/Rotation.java",
+      "sha256": "8941e83c881705e99ea98707b6c2e9a7593b95cd0ea789066d8c7e5ddcfeeacc",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "safe-walk",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/SafeWalk.java",
+      "sha256": "704a04eca64cb0b5136c128d68f802911a415e8fa453f0c96159147cd6e0635d",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "scaffold",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/Scaffold.java",
+      "sha256": "e4c428bab94ce895a27e23221c6b98e49f4cd4517126f7df18da390ac8c7dcb5",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "self-anvil",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/SelfAnvil.java",
+      "sha256": "1760df4a853c5f42e60fdede5e451b4291813e13d7bed8d9c847ef72647be83b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "self-trap",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/SelfTrap.java",
+      "sha256": "d35bbcfc5ef19a2b8a70d3e8c77c4320e1a1865b815c0ac081b5b8301867535b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "self-web",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/SelfWeb.java",
+      "sha256": "6d32f30b933b65475991800d16e4f7816f9b5be42bd6b9340f98ed0c50e8de58",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "server-spoof",
+      "category": "Misc",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/misc/ServerSpoof.java",
+      "sha256": "25d7bbb9dc0d67c9db5166204c4fe927c771a1c233962a03f1d64a7d1b200f2c",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "slippy",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/Slippy.java",
+      "sha256": "4c21fd950cb64a77b396bb0c31010b16db4325e7830f13e292ee3edf2fde82fb",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "sneak",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/Sneak.java",
+      "sha256": "02d950b551bf72a54385b95f02feebf3d61363c255f0d1ec999766545aa9bb0a",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "sound-blocker",
+      "category": "Misc",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/misc/SoundBlocker.java",
+      "sha256": "60716a35e79a2f6d0318622941f1d5849e73330cb276b8a7eee89c4111b2c4c7",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "spam",
+      "category": "Misc",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/misc/Spam.java",
+      "sha256": "d1f17e258773d81fde6cf34d3cf2ea8b319823efdb01e890433071da2783a1a4",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "spawn-proofer",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/SpawnProofer.java",
+      "sha256": "dd67cff3fcb0afe654473c52468eb5a926f3db4e8d713a9da8d0b7b3fbb3465f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "speed",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/speed/Speed.java",
+      "sha256": "4ac7c6fd17957268fc0ff5f557a02a4b35d41a1752388b26d4ebfd0b14ecf755",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "speed-mine",
+      "category": "Player",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/player/SpeedMine.java",
+      "sha256": "8d04e3ea7acc2c6e302314988b47199ce648894e4bb0f43d3171af360c7c6282",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "spider",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/Spider.java",
+      "sha256": "d8b4496150031cbe5f24f245011bb5c98019829a44e9a742a96cf4213f3b76fc",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "sprint",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/Sprint.java",
+      "sha256": "8f7c24db4c64ebe14f5455e21007cc419eb4d01903de0e0fe5960c11b5e4b21e",
+      "proposed_nova_id": "sprint",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "stash-finder",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/StashFinder.java",
+      "sha256": "eed881daea665b4badbfa1ba46931a741d8e18825e9ee556744c9788ea18ed7a",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "step",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/Step.java",
+      "sha256": "9aa700c56aea2f35f3d96739f9b9174618c2826771e1274f8bdde95d9221d649",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "storage-esp",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/StorageESP.java",
+      "sha256": "974b5329758cf547c50c59c264cb45d3cf42084afde131311ac79fce9823f662",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "surround",
+      "category": "Combat",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/combat/Surround.java",
+      "sha256": "7bd5af374e5a46f829fbf3ad9682077dc6df6eebe17657d2b0ba5116fb4264d3",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "swarm",
+      "category": "Misc",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/misc/swarm/Swarm.java",
+      "sha256": "f9edea7ba693516c5c969f079ab20c7d6618759e0a49b48524235359bfa26125",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "time-changer",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/TimeChanger.java",
+      "sha256": "f1a878ddeca13b1d5e5fdffec391ff31dae53cea1e71cc69821c2d883d620c4e",
+      "proposed_nova_id": "time-changer",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "timer",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/Timer.java",
+      "sha256": "2a8c203da347ff3e8d30922a8fdc8e1479783f4788f1a51ec04140173e33ec29",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "tracers",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/Tracers.java",
+      "sha256": "0ca85db338524cf096f793c1f9d7ea4eced9a5f9fc8ec1cd28f78370b135531e",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "trail",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/Trail.java",
+      "sha256": "cb70b6306f727becb14c1872f9520e6c04eb26a99aa24ee7d1f130863ccf4aeb",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "trajectories",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/Trajectories.java",
+      "sha256": "4b1918e77a24fdcb24b9a26bd436ab857379164a188279546343d846c0b08eb6",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "trident-boost",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/TridentBoost.java",
+      "sha256": "fc8c8a26efe0bb1dc2056f5bbe4bd5b50de0b54388d7d0b8b74c249834dc5856",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "tunnel-esp",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/TunnelESP.java",
+      "sha256": "0057c50561ddd36af66c3b56f862ac056031a402b4abcd852798afbffbf7fe0b",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "vein-miner",
+      "category": "World",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/world/VeinMiner.java",
+      "sha256": "acb22a5e9c5bce0e33a5b2591266efc99e1cc83d93ae4c54ec06ff8957140f3e",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "velocity",
+      "category": "Movement",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/movement/Velocity.java",
+      "sha256": "f0f2312e443325bad19c6cae617df372b7cbc3a90c80537a89d479443243198f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "void-esp",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/VoidESP.java",
+      "sha256": "226b999f433660e430f085bfc02163ac7fa6b99d59ba59f99ea5c4a6f1adcb6a",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "wall-hack",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/WallHack.java",
+      "sha256": "ba373ff7b3f728ed8720c640dc62a645cd258c2fe4e22226ad0cb490bf1875bf",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "waypoints",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/WaypointsModule.java",
+      "sha256": "3fb09bcfc86fda34b93a50cd796c3f824d364bbfc2aa954b9b899251fea98ce9",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "weather-changer",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/WeatherChanger.java",
+      "sha256": "17817d880c20996fff4536c6d4b5bcc55168178939225c02b89d11fd73b175a9",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "xray",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/Xray.java",
+      "sha256": "fe5785178000858f2c9b81b72d5667ded6d3bc638cf0f6d32849f4b95735bd0f",
+      "proposed_nova_id": null,
+      "status": "unported-or-unmapped",
+      "all_features_migrated": false
+    },
+    {
+      "donor": "meteor",
+      "name": "zoom",
+      "category": "Render",
+      "source": "upstream/meteor-client-master/src/main/java/meteordevelopment/meteorclient/systems/modules/render/Zoom.java",
+      "sha256": "a85675b9d6d8510636a60927270a78c41e1774eafaf287ad804abf135d3c350f",
+      "proposed_nova_id": "zoom",
+      "status": "existing-id-feature-audit-required",
+      "all_features_migrated": false
+    }
+  ]
+}

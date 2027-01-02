@@ -1,0 +1,12 @@
+name: Historical compatibility probe retired
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  retired-probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          echo '::error::Old compatibility probe removed with the old client. Use independent foundation matrix; no old runtime results apply.'
+          exit 1

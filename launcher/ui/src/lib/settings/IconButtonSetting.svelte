@@ -8,7 +8,7 @@
 </script>
 
 <button class="button" type="button" on:click={() => dispatch("click")}>
-    <img class="icon" src="img/icon/{icon}.svg" alt={icon}>    
+    <img class="icon" src="img/icon/{icon}.svg" alt={icon}>
     <span>{text}</span>
 </button>
 

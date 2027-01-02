@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "authorized_readonly_verification": true,
+  "published": true,
+  "publication_via": "Existing authorized session GitHub connection; gh release edit --draft=false --prerelease --latest=false, launcher first, then26.2, then26.3",
+  "draft_approval_run": 53178865135,
+  "draft_approval_proof_sha256": "aa9327e9f30ae1c6fbe17be48132563b3b23d162e38d2763d6d581e0662292ab",
+  "draft_approval_source": "fd7db44c5584c2e6f09e393b7e96565a0954a420",
+  "release_ids": [
+    506745459,
+    506752293,
+    506752302
+  ],
+  "assets": 63,
+  "prepublication_checks": "All3full hosted byte approvals reassembled and digest-checked. Fresh complete ID/source/draft/prerelease/asset-ID/name/size/SHA256/body/absent-tag metadata comparison passed for all3before first publication, repeated before each edit. Public metadata and exact public asset URLs match after each publication.",
+  "mutations_allowed": false,
+  "prerelease": true,
+  "latest": false,
+  "stable_accepted": false,
+  "independent_public_byte_verification": "Requested by this read-only workflow; not yet claimed until its complete chunked proof and successful conclusion are collected."
+}

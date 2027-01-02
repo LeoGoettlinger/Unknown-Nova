@@ -1,6 +1,91 @@
+> **New scoped production runtime PASS:** [Published Linux DEB: real offline-profile/settings UI, normal close and new-process restart for26.2/26.3](PRODUCTION-RUNTIME.md), [run53193172676](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53193172676). Four actual release processes,20screenshot checkpoints, unchanged installed payload and preserved world fixtures. No game/real-provider/Windows/macOS-runtime/physical/signature/stable acceptance; release assets unchanged.
+
+> **Current published testing releases:** [Launcher0.3.0-beta.1and exact Minecraft26.2/26.3distributions — downloads, sources and limits](../TESTING-PRERELEASE.md). **All63public assets independently re-downloaded/SHA256-verified PASS** ([read-only CI53179217083](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53179217083)). Windows x86_64NSIS, Linux x86_64DEB, macOS Apple Silicon DMG; AppImage withheld. All prerelease/not-Latest, unsigned/unnotarized, **not stable1.0acceptance**. Earlier no-release/0.2-only/current-development sections below are historical; provider/installed-production-runtime/physical-hardware/signing/full-parity gates remain open.
+
+> **Current development · 2026-12-05:** [Persistent credentials, Nova mod branding and exact-target port status](../migration/PERSISTENCE-REBRAND.md). Spectre GUI layout is retained; 26.3/26.4.1 remain unaccepted. Historical beta/upstream evidence below is not a new release.
+
+> **Current beta guidance:** [0.2.0-beta.1 release, installation and limits](../BETA-RELEASE.md).
+> Scope/counts and “current” headings below belong to their recorded revisions;
+> they are not proof of current publication, complete donor parity or signing.
+
+# Published beta: 0.2.0-beta.1
+
+**Three public prereleases are available:** exact Minecraft26.2 and26.3 clients,
+plus production launchers for Windows/Linux x86_64 and macOS Intel/ARM64.
+[Downloads, installation and limits](../BETA-RELEASE.md).
+[Release CI52803497820: SUCCESS](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/52803497820).
+Immutable release source: `a8e2e30a3300fbe493f9bfacdf60959e1a0e920b`; later docs commits
+are not replacement binaries. Both client build/distribution/runtime/world paths,
+core/source checks, native launcher acceptance on Linux/Windows/Intel macOS, all
+four production package targets and verified publication passed on that source.
+The separate launcher UI-only job was skipped; native launcher jobs ran their
+UI tests/builds. No skipped job is presented as fresh success.
+
+Client scope remains54 canonical IDs/36HUD cards/372additive keys/35required
+mixins/cap378, not54 completed donor ports. Targets:26.2/Loader0.19.3/API0.155.2+26.2
+and26.3/Loader0.20.1/API0.169.0+26.3, Java25 for both. ARM64 production is cross-built
+on Intel and final-DMG verified, not fresh native Apple Silicon runtime acceptance.
+Unsigned/unnotarized; no self-update, physical/GPU/account/remote-multiplayer or
+all-module-parity certification. Stable publishing remains blocked. Source,
+notices and checksums accompany every release. Historical records below do not
+override this verified release result or its limits.
+
+## Unreleased launcher follow-up: Inject removed
+
+The development launcher no longer includes the Inject tab, process-selection
+view or local process scanner. Its `nova_minecraft_processes` IPC command and
+core classifier are removed, along with the launcher's unused direct `sysinfo`
+dependency. Minecraft's memory/architecture dependency stays intact. Regular
+install/play/stop, accounts and offline profiles remain separate and unchanged.
+Native smoke checks now require the removed command to fail as unknown; this is
+not merely a hidden button or an offline-only rejection. UI regression checks
+cover the six remaining pages and the regular launch action.
+
+This change is **not included in the published 0.2.0-beta.1 assets**. No release
+is overwritten or requested by this change. Historical Inject references below
+describe older snapshots, not the current development feature set. Local results and hosted-validation limits for this follow-up are recorded in
+[VALIDATION.md](VALIDATION.md).
+
+## Historical implementation/evidence records
+
+# Aktueller Sechserblock: verlässlicher Java25-Katalog für den Launcher
+
+Der Release-Builder verwendet den offiziellen GitHub-Releasekatalog desselben
+bereits erzwungenen Temurin25-Repositories statt des mit HTTP403 blockierten
+Adoptium-API-Endpunkts. Sechs zusammen implementierte Funktionen: ein stabiler
+Release-Snapshot/optionaler Tag, exakte fünf JRE-Plattformen, validierte
+Digest-/offizielle Sidecar-Pins, expliziter replaybarer Java-Lock plus Bytebericht,
+begrenzter HTTPS-/Retry-Pfad und stagingbasierte No-Clobber-Bundle-Erstellung.
+Schema2/vier verwaltete Dateien, Runtime-Prüfungen,25 Clientmodule/65 additive
+Profilfelder bleiben unverändert. Keine Veröffentlichung oder Fremddatenlöschung.
+
+**Java-Metadatenblocker in echten Pfaden behoben:**
+[51760024041](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51760024041)
+auf `b06e73cf380eb596d9f909f38888f3df95d2a999` **SUCCESS, alle acht ausgewählten
+Jobs**: beide26.2/26.3-Standardbuilds/JAR-Grenzen, beide echten Distributions-
+Installer-/Offline-Probes sowie beide Linux-Launcher→Produktionswelt-/netzwerk-
+isolierten Offline-Neustartpfade PASS. Vier neue Katalogmarker gelesen:
+ein offizieller Release und identischer Lockhash. Core/separate Standalone-
+Runtime absichtlich SKIP, keine neuen60-Screen-/1.273-Welt-Zahlen daraus.
+
+Lokale **155 Launcher-Python (davon27 Builder),170 Client-Quell-/53 CI-Auswahl-
+und153 Node-Tests**, UI-Build und Audit mit0 Findings PASS. CI deckte einen
+Python-Recursion-Unterschied auf: jetzt explizite64er-Nestinggrenze vor Parsing.
+Zusätzliche Auditkorrektur: Dev-jsdom27.0.1/parse58.1.1, Gate nicht abgesenkt.
+**Separate Drei-OS-Matrix ebenfalls SUCCESS:**
+[51760798007](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/51760798007)
+auf `5d01849cdc938a2c99bd732f1ed54b4d15c0a187`: alle vier ausgewählten Jobs,
+inklusive Windows/macOS/Linux-Audit-/Test-/Native-/Debug-Paketpfaden PASS.
+Builder-/Client-/Weltfixture-Quellbytes gegenüber dem Weltlauf unverändert; getrennte
+Commits/Scopes dokumentiert. Frühe Fehl-/Abbruch-/Skip-Läufe bleiben solche. [Bedienung/Grenzen](JAVA-CATALOG.md) ·
+[Exakte Teilbelege](../provenance/launcher-java-catalog.json). Gesamt-/Konto-/physische-/Signierungs-/Releaseabnahme
+bleibt offen.
+
+---
+
 # Unknown Nova Launcher
 
-> **Vorrangige Änderung: unabhängiger Clientneustart.** Historische Client-/Spielbelege und Downloadanleitungen unten gelten nicht für die neue Basis. Noch 0 Donor-Module; alte Schema-1-Distributionen werden durch den aktuellen Launcher abgewiesen. Veröffentlichung eingefroren, öffentliche Altpreviews unverändert und keine empfohlene neue Installation. Der LiquidLauncher-basierte Launcher bleibt erhalten, ist aber nicht vollständig abgenommen. Aktueller Stand: [STATUS.md](STATUS.md) und [Clientstatus](../unknown-nova/STATUS.md).
+> **Vorrangige Änderung: unabhängiger Clientneustart.** Historische Client-/Spielbelege und Downloadanleitungen unten gelten nicht für die neue Basis. Der neue Client steht inzwischen bei 13 kanonischen, überwiegend begrenzten Feature-Implementierungen (0.2.0-port.9), nicht bei einem vollständigen Drei-Client-Port. Ein durchgehender Linux-Launcher→Welt-Test für beide Ziele samt explizitem Testupdate und netzwerkisoliertem Offline-Neustart ist inzwischen grün (CI 49869170470); unveröffentlichte lokale Distribution und separate Testbegleitmod, keine Gesamt-/Windows-/macOS-Spiel-/Releaseabnahme. Alte Schema-1-Distributionen werden durch den aktuellen Launcher abgewiesen. Veröffentlichung eingefroren, öffentliche Altpreviews unverändert und keine empfohlene neue Installation. Der LiquidLauncher-basierte Launcher bleibt erhalten, ist aber nicht vollständig abgenommen. Aktueller Stand: [STATUS.md](STATUS.md) und [Clientstatus](../unknown-nova/STATUS.md).
 
 [Aktueller Launcher-Abschlussstand](STATUS.md) – kompakte Übersicht über vorhandenen Umfang, belastbare Nachweise und verbleibende Blocker. Historische Einzelstände weiter unten sind keine aktuelle Gesamtfreigabe.
 
@@ -14,6 +99,22 @@
 - Launcher-Selbstupdate nur bei eingebautem eigenem `NOVA_UPDATER_PUBLIC_KEY`, niemals mit dem LiquidLauncher-Schlüssel. Öffentliche Releases/Signierung/Live-Anmeldung/Plattformabnahmen noch offen.
 
 **Neuer Entwicklungsnachweis:** Der zustimmungspflichtige Modrinth-CDN-Download wurde mit einer echten öffentlichen, vorab gepinnten JAR über native IPC und anschließendem deaktiviertem Offline-Neustart auf Windows, Linux und macOS geprüft ([CI 48369521972](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/48369521972)). Keine Modausführung oder allgemeine Pack-/Proxy-/Bedienungsfreigabe daraus ableiten. Öffentliche Previewinstaller bleiben unverändert.
+
+## Minecraft-Ziel beim Start wählen
+
+```text
+unknown-nova-launcher --minecraft-target=26.2
+unknown-nova-launcher --minecraft-target=26.3
+```
+
+Ohne Argument bleibt 26.2 aktiv. Zielauswahl gilt für den gesamten Prozess, nicht
+als Live-Umschalter. 26.3 verwendet `UnknownNovaLauncher/targets/26.3` mit eigener
+Installation, eigenen Profilen/Einstellungen/Welten und eigenem OS-Kontospeicherdienst.
+Keine automatische Übernahme von 26.2-Welten oder Modpacks. Der neue 26.3-Pfad ist
+**experimentell** und startet ausschließlich verwaltete Nova-/Fabric-API-Dateien;
+Zusatzmods und Packwerkzeuge bleiben dort ausdrücklich gesperrt. Das Vorhandensein
+dieses Quellpfads oder seiner CI-Proben bedeutet keinen veröffentlichten oder
+vollständig abgenommenen Release. Siehe [aktuellen Nachweisstand](STATUS.md).
 
 ## LiquidLauncher-Funktionsübernahme: Mods, Modpacks und Reparatur
 
@@ -37,7 +138,7 @@ Dies ist Entwicklungsstand nach der veröffentlichten Preview; deren bestehende 
 
 ## Entwicklung
 
-Node 22.12+, Rust 1.95+, Tauri-2-Systemabhängigkeiten. `cd ui && npm ci && npm run launcher -- dev`. UI separat: `npm run dev -- --host 0.0.0.0`; Browseransicht ist ausdrücklich nur Vorschau, keine simulierte Installation/Anmeldung.
+Node 22.12+, Rust 1.98+, Tauri-2-Systemabhängigkeiten. `cd ui && npm ci && npm run launcher -- dev`. UI separat: `npm run dev -- --host 0.0.0.0`; Browseransicht ist ausdrücklich nur Vorschau, keine simulierte Installation/Anmeldung.
 
 Aktive UI: Svelte 5 / Vite 8; npm-, Bun- und Yarn-Lockdateien erneuert. Nicht verwendete Abhängigkeiten der alten GUI sind nicht mehr Bestandteil des aktiven Frontend-Builds. `npm audit` meldet für diesen Lockstand keine bekannten Advisories; dies ersetzt keine Sicherheitsprüfung.
 

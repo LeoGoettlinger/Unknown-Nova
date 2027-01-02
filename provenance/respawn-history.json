@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "implementation_commit": "c84f4734b87c595607ef6566ec52876d65d449b6",
+  "origin": "Original Nova extension of existing consolidated Meteor/LiquidBounce Auto Respawn subset and own WaypointBook/WaypointService. No new donor source, runtime framework, server, packet, mixin or renderer. Existing license and source notices retained; historical donor hashes remain in combined-features.json.",
+  "canonical_id": "auto-respawn",
+  "canonical_module_count": 19,
+  "new_module_ids": [],
+  "new_profile_setting_keys": [
+    "setting.auto-respawn.death-waypoint"
+  ],
+  "new_setting_defaults": {
+    "death-waypoint": false
+  },
+  "explicit_known_additive_profile_fields": 22,
+  "limits": {
+    "ram_attempts": 16,
+    "waypoints_in_existing_book": 64,
+    "history_rows_per_page_maximum": 6
+  },
+  "semantics": [
+    "Only the existing eligible one-shot RespawnGate path records, immediately before the single vanilla local respawn invocation. Configured delay, focus preference, DeathScreen, nonspectator and nonhardcore guards remain; no automatic commands or new request loop. Unsent/manual respawns do not create entries.",
+    "Attempt entries are NOT server acknowledgements. The log does not infer server success, killer/fatal-hit attribution, death time, dropped items, safe/reachable blocks or exact fatal-hit position. Location is first received local dead-player position while enabled, floored with existing WaypointBook.observed rules, frozen across countdown; unavailable/invalid context produces no invented point.",
+    "Newest-first16 immutable row values, identity-checked captured actions and monotonic IDs; oldest eviction invalidates its actions, clear never reuses IDs. Client-thread owner enforced. No IO/account/server identity/clock/position refresh. Disable retains the log; explicit clear, ClientLevel replacement (including dimension changes/disconnect) and client stop discard entries.",
+    "Optional default-off pre-request waypoint appends to existing book with collision-free case-insensitive per-dimension Tod ID/_suffix name. Uses existing bounds/64point cap and revision-checked append. OFF/CREATED/UNAVAILABLE describe only optional point creation, never respawn success. Full book/invalid position skips point but not normal respawn request. Existing points and navigation selection remain unchanged.",
+    "Existing module details opens bounded paged native history without enabling it. Explicit copy writes frozen position/name text, not command. Explicit waypoint action uses same-world current identity and existing owner/PLAY/ClientLevel-bound five-field review with separate Pruefen then Bestaetigen and create-only append; opening never auto-selects a route. History clear does not delete independent book points. Coordinate screens are not concealed by HUD Privacy.",
+    "Only the new boolean joins explicit profiles; history/locations/caches do not serialize. Ordinary imports/load stay exact/strict. Explicit captured create-only compatibility review grows21 to22 known additive keys and uses built-in false even when live setting true, without activation or current-setting mutation. No auto-migration or donor profile reader."
+  ],
+  "validation": {
+    "status": "SUCCESS",
+    "run": 50396525086,
+    "source_tests": 91,
+    "ci_policy_tests": 41,
+    "scope": "Added pure CombinedContracts ownership/bounds/identity/eviction/clear/collision/capacity/selection cases and strict/default-false ProfileContracts. Native35screen fixture adds actual default-off toggle/restore and passive no-world history. Shared disposable integrated-world fixture adds real manual cancellation and automatic deaths, independent server living assertion, default-off/opt-in/collision/full-book handling, frozen position/selection/profile comparisons, actual history copy and confirmed waypoint handoff, stale widget rejection and real disconnect cleanup. Both target builds, standalone native/world and launcher production-world/offline-restart consumers passed. Gameplay and server living checks are independent fixture assertions, not inferred from the local attempt history.",
+    "not_proven": [
+      "hardcore world gameplay",
+      "rejected or delayed external-server respawn",
+      "physical keyboard/focus/OS clipboard",
+      "Windows/macOS/hardware/GPU/pixel acceptance",
+      "accounts/signing/distribution or production release",
+      "complete Donut/Meteor/LiquidBounce combination or complete launcher"
+    ],
+    "selected_jobs_passed": 9,
+    "source_job": 155487914152,
+    "impact_job": 155487830027,
+    "core": {
+      "job": 155488011279,
+      "status": "SUCCESS",
+      "CombinedContracts": 3405,
+      "ProfileContracts": 316,
+      "note": "Pure generated/deterministic contracts, not gameplay counts; other core suites unchanged and not selected."
+    },
+    "targets": {
+      "26.2": {
+        "build": 155488622101,
+        "runtime": 155489264421,
+        "native_screens": 35,
+        "frames_each": 30,
+        "world_assertions": 746,
+        "status": "SUCCESS",
+        "markers": [
+          "UNKNOWN_NOVA_RESPAWN_HISTORY_SCREEN_PASS",
+          "UNKNOWN_NOVA_PROFILE_UPGRADE_SCREEN_PASS: explicit 22-field",
+          "UNKNOWN_NOVA_RESPAWN_HISTORY_WORLD_PASS",
+          "UNKNOWN_NOVA_RESPAWN_WORLD_PASS",
+          "UNKNOWN_NOVA_WORLD_SMOKE_PASS"
+        ]
+      },
+      "26.3": {
+        "build": 155488622047,
+        "runtime": 155489264533,
+        "native_screens": 35,
+        "frames_each": 30,
+        "world_assertions": 746,
+        "status": "SUCCESS",
+        "markers": [
+          "UNKNOWN_NOVA_RESPAWN_HISTORY_SCREEN_PASS",
+          "UNKNOWN_NOVA_PROFILE_UPGRADE_SCREEN_PASS: explicit 22-field",
+          "UNKNOWN_NOVA_RESPAWN_HISTORY_WORLD_PASS",
+          "UNKNOWN_NOVA_RESPAWN_WORLD_PASS",
+          "UNKNOWN_NOVA_WORLD_SMOKE_PASS"
+        ]
+      }
+    },
+    "launcher_world": {
+      "26.2": {
+        "job": 155489264394,
+        "production_client_world": "SUCCESS",
+        "network_isolated_offline_restart": "SUCCESS"
+      },
+      "26.3": {
+        "job": 155489264544,
+        "production_client_world": "SUCCESS",
+        "network_isolated_offline_restart": "SUCCESS"
+      }
+    },
+    "skipped": "Unimpacted distribution-smoke; separate launcher workflow50396525113 only impact ran, its unrelated launcher/UI/target jobs skipped. Those skips are not counted as passes.",
+    "url": "https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/50396525086"
+  }
+}

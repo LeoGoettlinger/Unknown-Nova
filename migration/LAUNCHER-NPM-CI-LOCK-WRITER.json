@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "observation_date": "2026-12-05",
+  "scope": "Local isolated npm ci reproduction on Linux with explicit target os/cpu; not native Windows/macOS execution",
+  "hosted_attempt4": {
+    "run": 52993244247,
+    "windows_job": 164081339289,
+    "macos_job": 164081339324,
+    "both": "failure: tracked launcher/ui/yarn.lock changed despite npm/10.9.9 selection",
+    "linux_job": 164081339294,
+    "linux": "success"
+  },
+  "reproduction": {
+    "inputs": "Exact current package.json, package-lock.json, yarn.lock, bun.lock and bunfig.toml copied into fresh temporary directories; no original files changed",
+    "command": "npm exec --yes --package=npm@10.9.9 -- npm ci --ignore-scripts --no-audit --no-fund --os=<win32|darwin> --cpu=<x64|arm64>",
+    "npm_10_9_9": {
+      "win32_x64": {
+        "exit": 0,
+        "yarn_sha256": "5f2fbdc89cbe0935934af525030d8dedc5b22551685e35695322582c4ac0703e"
+      },
+      "darwin_arm64": {
+        "exit": 0,
+        "yarn_sha256": "b1c410f429db5bad45e0259d9f3d07947276104fd72eb27ffbbbcad625edb048"
+      }
+    },
+    "npm_11_21_3": "Both target overrides exited0 and also changed yarn.lock; upgrading npm alone is not a fix",
+    "npm_10_9_8_host_linux": "exit0/yarn unchanged",
+    "change": "Linux optional native dependency entries replaced with target-platform entries; not line-ending-only; no lifecycle scripts needed"
+  },
+  "npm_source_evidence": {
+    "version": "10.9.9",
+    "arborist": "8.0.5",
+    "registry_package": "npm@10.9.9",
+    "sha256": {
+      "lib/commands/ci.js": "76cacc0ed9bbee8a7c1e5d5656201403a4dd688d31ee141b531c9e85a7e75e9e",
+      "node_modules/@npmcli/arborist/lib/arborist/reify.js": "f3a2443071941e92d1dd176dc77dbc7ba669850c5d1f50bb7df8ef08b4cfb310",
+      "node_modules/@npmcli/arborist/lib/shrinkwrap.js": "97d50500314b6345cee444a04fa7f93ff154599639f47a79bb16d28ba6988746"
+    },
+    "path": "ci.js supplies save:false; reify.js later sets idealTree.meta.hiddenLockfile=true and calls actualTree.meta.save(); shrinkwrap.js save() also writes its already-loaded yarnLock to this.path + /yarn.lock, regardless of hiddenLockfile."
+  },
+  "resolution": {
+    "canonical_frontend_lock": "launcher/ui/package-lock.json",
+    "archive": "Move exact Yarn export and Bun export configuration outside active npm project; no deleting backup, resetting generated changes or alternate graph re-resolution",
+    "nix": "ui/bun.lock retained unchanged; imported Nix pipeline not accepted",
+    "phase_checkpoints": [
+      "checkout",
+      "npm-ci",
+      "frontend",
+      "native",
+      "production",
+      "failure-observation"
+    ],
+    "hosted_acceptance": {
+      "source": "e933e375fdf770414daa2e19f006819d682e98f9",
+      "attempt": 5,
+      "run": 52998472847,
+      "ui_job": 164098405138,
+      "ui": "success",
+      "linux_job": 164098608340,
+      "linux": "success",
+      "windows_job": 164098608400,
+      "windows": "success",
+      "windows_annotations": "LAUNCHER_CANDIDATE_PACKAGE=windows-x86_64; architecture and tracked-input checks PASS; NOT A RELEASE",
+      "windows_clean_phases": [
+        "checkout",
+        "npm-ci",
+        "frontend",
+        "native",
+        "production"
+      ],
+      "macos_job": 164098608296,
+      "macos_at_observation": "completed success",
+      "accepted_scope": "Internal unsigned production package/architecture/input checks only; not installation/game/restart/signature/Smart App Control acceptance",
+      "macos": "success",
+      "macos_clean_phases": [
+        "checkout",
+        "npm-ci",
+        "frontend",
+        "native",
+        "production"
+      ],
+      "macos_annotations": "LAUNCHER_CANDIDATE_PACKAGE=macos-aarch64; architecture and tracked-input checks PASS; NOT A RELEASE",
+      "overall_run_conclusion": "success",
+      "separate_native_migration_run": {
+        "run": 52998472881,
+        "conclusion": "failure",
+        "macos_job": 164098619751,
+        "macos_conclusion": "cancelled",
+        "caveat": "Do not relabel cancelled separate native job as success. Candidate macOS job independently executed native workspace regressions and production packaging successfully."
+      }
+    },
+    "security": "Existing strict candidate gate, Tauri versions, npm audit, locked Rust build and signing/publication blockers retained",
+    "local_npm_10_9_9_post_archive_checks": [
+      {
+        "os_override": "linux",
+        "cpu_override": "x64",
+        "exit": 0,
+        "all_fixture_input_bytes_unchanged": true,
+        "unexpected_root_yarn_created": false
+      },
+      {
+        "os_override": "win32",
+        "cpu_override": "x64",
+        "exit": 0,
+        "all_fixture_input_bytes_unchanged": true,
+        "unexpected_root_yarn_created": false
+      },
+      {
+        "os_override": "darwin",
+        "cpu_override": "arm64",
+        "exit": 0,
+        "all_fixture_input_bytes_unchanged": true,
+        "unexpected_root_yarn_created": false
+      }
+    ]
+  },
+  "archived_inputs": {
+    "launcher/packaging/legacy-locks/yarn.lock": {
+      "bytes": 37383,
+      "sha256": "8c3612b0b19a5710e75ddacef23f501b5212f92802d3724e139ea6ff611f376e"
+    },
+    "launcher/packaging/legacy-locks/bunfig.toml": {
+      "bytes": 111,
+      "sha256": "b4be27b3afd22410fe81309b9f244b12fab61dbb84045d7b3c25cac90ff7a1f1"
+    }
+  }
+}

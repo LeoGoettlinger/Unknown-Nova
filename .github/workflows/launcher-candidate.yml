@@ -1,0 +1,267 @@
+name: Current LiquidLauncher production package candidates (NOT A RELEASE)
+on:
+  push:
+    branches: ['arena/3456389a-unknown-nova']
+    paths: ['migration/LAUNCHER-RELEASE-REQUEST.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nova-current-launcher-candidate-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  ui:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Real donor UI, audit and candidate policy (not installation acceptance)
+        run: |
+          npm ci --prefix launcher/ui --ignore-scripts --no-audit --no-fund
+          npm audit --prefix launcher/ui --audit-level=moderate
+          npm test --prefix launcher/ui
+          npm run build --prefix launcher/ui
+          python3 -m unittest discover -s migration/tests -v
+          python3 -m unittest discover -s launcher/tools/tests -p test_candidate_package.py -v
+          python3 -m unittest discover -s launcher/tools/tests -p test_installer_payloads.py -v
+          python3 -m unittest discover -s launcher/tools/tests -p test_candidate_download.py -v
+          python3 -m unittest discover -s launcher/tools/tests -p test_production_install.py -v
+          python3 -m unittest discover -s launcher/tools/tests -p test_production_runtime.py -v
+          python3 -m unittest discover -s launcher/tools/tests -p test_candidate_runtime.py -v
+          python3 -m unittest discover -s launcher/tools/tests -p test_build_inputs.py -v
+          python3 -m unittest discover -s launcher/tools/tests -p test_release.py -v
+          python3 -m unittest discover -s launcher/tools/tests -p test_verify_client.py -v
+  packages:
+    needs: ui
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: linux-x86_64
+            bundles: deb,appimage
+            build_target: x86_64-unknown-linux-gnu
+          - os: windows-latest
+            target: windows-x86_64
+            bundles: nsis
+            build_target: x86_64-pc-windows-msvc
+          - os: macos-15
+            target: macos-aarch64
+            bundles: dmg
+            build_target: aarch64-apple-darwin
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      NOVA_RELEASE_CHANNEL: preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.98.0'
+          targets: ${{ matrix.build_target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: launcher
+      - name: Linux production prerequisites
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev patchelf libdbus-1-dev libfuse2t64 squashfs-tools
+      - name: Explicit AppImage transformation tools (same-tool forward prediction)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -x /usr/bin/patchelf
+          echo 'PATCHELF=/usr/bin/patchelf' >> "$GITHUB_ENV"
+          echo 'NO_STRIP=1' >> "$GITHUB_ENV"
+          /usr/bin/patchelf --version
+      - name: Exact frontend and native workspace regressions before packaging
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 launcher/tools/check-build-inputs.py --phase checkout
+          npm ci --prefix launcher/ui --ignore-scripts --no-audit --no-fund
+          python3 launcher/tools/check-build-inputs.py --phase npm-ci
+          npm run build --prefix launcher/ui
+          python3 launcher/tools/check-build-inputs.py --phase frontend
+          cd launcher
+          cargo test --workspace --locked
+          cd ..
+          python3 launcher/tools/check-build-inputs.py --phase native
+      - name: Build actual production installers for internal inspection only
+        working-directory: launcher/crates/launcher
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Match the npm ci dependency graph. Without an npm lifecycle environment,
+          # Tauri selects the first legacy lock found by OS-dependent read_dir order.
+          npm_version="$(npm --version)"
+          export npm_config_user_agent="npm/$npm_version"
+          echo "::notice::NOVA_FRONTEND_PACKAGE_MANAGER=npm/$npm_version; Tauri version checks retained"
+          python3 ../../tools/ci-production.py node ../../ui/node_modules/@tauri-apps/cli/tauri.js build --ci --no-sign --target '${{ matrix.build_target }}' --bundles '${{ matrix.bundles }}' --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked
+          python3 ../../tools/check-build-inputs.py --phase production
+      - name: Verify binary identity and architecture; stage uniquely named unsigned candidates
+        shell: bash
+        env:
+          CANDIDATE_TARGET: ${{ matrix.target }}
+          BUILD_TARGET: ${{ matrix.build_target }}
+        run: |
+          set -euo pipefail
+          directory="launcher/target/$BUILD_TARGET/release"
+          binary="$directory/unknown-nova-launcher"
+          if [ "$CANDIDATE_TARGET" = windows-x86_64 ]; then binary="$binary.exe"; fi
+          version=$(python3 -c 'import json;print(json.load(open("migration/LAUNCHER-RELEASE-REQUEST.json"))["version"])')
+          python3 launcher/tools/stage-preview.py --bundle "$directory/bundle" --target "$CANDIDATE_TARGET" --version "$version" --out "$RUNNER_TEMP/launcher-candidate"
+          python3 launcher/tools/check-candidate-package.py --binary "$binary" --target "$CANDIDATE_TARGET" --report "$RUNNER_TEMP/launcher-candidate/CANDIDATE-INFO.json"
+          python3 launcher/tools/verify-installer-payloads.py --bundle "$directory/bundle" --binary "$binary" --target "$CANDIDATE_TARGET" --candidate-report "$RUNNER_TEMP/launcher-candidate/CANDIDATE-INFO.json" --report "$RUNNER_TEMP/launcher-candidate/INSTALLER-PAYLOADS.json"
+          python3 launcher/tools/check-build-inputs.py --phase installer-payloads
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-current-${{ matrix.target }}-UNSIGNED-NOT-A-RELEASE
+          path: ${{ runner.temp }}/launcher-candidate/*
+          if-no-files-found: error
+          retention-days: 7
+      - name: Preserve failed build phase metadata without modifying inputs
+        if: failure()
+        shell: bash
+        run: python3 launcher/tools/check-build-inputs.py --phase failure-observation
+      - name: Publication boundary
+        shell: bash
+        run: echo 'Internal unsigned production package candidate only. Payload inspection does not execute an installer or establish trusted signatures. Scoped managed-game/world/restart evidence remains separate from final installed-production acceptance. No publication credentials or security-policy bypass.' >> "$GITHUB_STEP_SUMMARY"
+
+  download-integrity:
+    needs: packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download all three same-run platform artifacts on a fresh runner
+        uses: actions/download-artifact@v4
+        with:
+          pattern: launcher-current-*-UNSIGNED-NOT-A-RELEASE
+          path: ${{ runner.temp }}/downloaded-launcher-candidates
+          merge-multiple: false
+      - name: Independently rehash downloaded containers and require source/report agreement
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(python3 -c 'import json;print(json.load(open("migration/LAUNCHER-RELEASE-REQUEST.json"))["version"])')
+          python3 launcher/tools/verify-candidate-download.py --download "$RUNNER_TEMP/downloaded-launcher-candidates" --source "$GITHUB_SHA" --version "$version" --report "$RUNNER_TEMP/REMOTE-INTEGRITY.json"
+          echo 'Same-run downloaded container hashes/report consistency only. Not publisher authenticity, reproducible build, payload re-extraction, installer execution, signatures or publication acceptance.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-current-download-integrity-NOT-A-RELEASE
+          path: ${{ runner.temp }}/REMOTE-INTEGRITY.json
+          if-no-files-found: error
+          retention-days: 7
+
+  install-roundtrip:
+    needs: download-integrity
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: linux-x86_64
+          - os: windows-latest
+            target: windows-x86_64
+          - os: macos-15
+            target: macos-aarch64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download exact same-run platform artifacts before production installation
+        uses: actions/download-artifact@v4
+        with:
+          pattern: launcher-current-*-UNSIGNED-NOT-A-RELEASE
+          path: ${{ runner.temp }}/install-candidates
+          merge-multiple: false
+      - name: Download the successful independent transport-consistency report
+        uses: actions/download-artifact@v4
+        with:
+          name: launcher-current-download-integrity-NOT-A-RELEASE
+          path: ${{ runner.temp }}/install-transport
+      - name: Standard Linux package repositories and portable inspection tool
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y squashfs-tools
+      - name: Install and remove actual production candidate; preserve fixture user data
+        shell: bash
+        env:
+          INSTALL_TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          python3 launcher/tools/check-build-inputs.py --phase checkout
+          python3 launcher/tools/production-install-smoke.py --download "$RUNNER_TEMP/install-candidates" --transport-report "$RUNNER_TEMP/install-transport/REMOTE-INTEGRITY.json" --target "$INSTALL_TARGET" --install "$RUNNER_TEMP/nova-production-install" --report "$RUNNER_TEMP/INSTALL-ROUNDTRIP-$INSTALL_TARGET.json"
+          python3 launcher/tools/check-build-inputs.py --phase production-install
+          echo 'Disposable hosted production installation/removal only, downloaded bytes rechecked. Launcher/game/login never executed. Not user-machine/Gatekeeper/SmartAppControl/signature/release acceptance.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-current-${{ matrix.target }}-INSTALL-ROUNDTRIP-NOT-A-RELEASE
+          path: ${{ runner.temp }}/INSTALL-ROUNDTRIP-${{ matrix.target }}.json
+          if-no-files-found: error
+          retention-days: 7
+
+
+  production-ui-runtime:
+    needs: download-integrity
+    if: github.ref == 'refs/heads/arena/3456389a-unknown-nova'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fresh same-run producer artifacts, not historical release bytes
+        uses: actions/download-artifact@v4
+        with:
+          pattern: launcher-current-*-UNSIGNED-NOT-A-RELEASE
+          path: ${{ runner.temp }}/runtime-candidates
+          merge-multiple: false
+      - name: Independent same-run downloaded-container report
+        uses: actions/download-artifact@v4
+        with:
+          name: launcher-current-download-integrity-NOT-A-RELEASE
+          path: ${{ runner.temp }}/runtime-transport
+      - name: Disposable real desktop and OCR tools; retain WebKit sandbox
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-0 libayatana-appindicator3-1 libxdo3 dbus-x11 xvfb xauth openbox xdotool imagemagick tesseract-ocr tesseract-ocr-eng iproute2 util-linux libgl1-mesa-dri libegl1 libegl-mesa0 libglx-mesa0
+      - name: Exact installed production candidate UI empty-state retry, offline profile/settings and new-process restart for both targets
+        run: |
+          set -euo pipefail
+          python3 launcher/tools/check-build-inputs.py --phase checkout
+          python3 launcher/tools/candidate-runtime-smoke.py --download "$RUNNER_TEMP/runtime-candidates" --transport "$RUNNER_TEMP/runtime-transport/REMOTE-INTEGRITY.json" --work "$RUNNER_TEMP/nova-production-runtime"
+          python3 launcher/tools/check-build-inputs.py --phase candidate-production-runtime
+      - name: Retain real screenshots, OCR, process logs, input hashes and full digest-bound proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: launcher-current-linux-production-ui-runtime-NOT-A-RELEASE
+          path: ${{ runner.temp }}/nova-production-runtime
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Explicit production-runtime acceptance boundary
+        if: success()
+        run: |
+          echo '### Same-run installed production Linux candidate UI PASS' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Actual installed DEB/release executable, nonroot loopback-only desktop, real X11 input and OCR: completed empty state, retry and blocked-launch click, offline profile/RAM save and new-process restoration on26.2/26.3; exact installed payload hashes, existing world fixture preservation and removal. No debug hook or sandbox/OS-policy bypass.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'No publication. Existing public packages unchanged. Not installed game, real account/provider, Windows/macOS production runtime, physical GPU/input, signing or stable1.0 acceptance.' >> "$GITHUB_STEP_SUMMARY"

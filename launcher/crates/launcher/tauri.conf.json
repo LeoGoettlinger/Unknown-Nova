@@ -1,6 +1,6 @@
 {
   "productName": "Unknown Nova Launcher",
-  "version": "0.1.0-preview.1",
+  "version": "0.3.0-beta.2",
   "identifier": "net.unknownnova.launcher",
   "build": {
     "beforeBuildCommand": {
@@ -22,14 +22,14 @@
       {
         "title": "Unknown Nova Launcher",
         "label": "main",
-        "width": 1180,
-        "minWidth": 760,
-        "height": 820,
+        "width": 1000,
+        "minWidth": 1000,
+        "height": 670,
         "minHeight": 670,
         "resizable": true,
         "fullscreen": false,
-        "transparent": false,
-        "decorations": true,
+        "transparent": true,
+        "decorations": false,
         "center": true,
         "shadow": true
       }
