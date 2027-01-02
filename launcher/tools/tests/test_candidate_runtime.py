@@ -90,6 +90,13 @@ class CandidateRuntimeTests(unittest.TestCase):
         with patch.object(TOOL.RUNTIME.time,'sleep'),self.assertRaises(ValueError):TOOL.RUNTIME.check_empty_state(ui)
         ui.click_label.assert_not_called()
 
+    def test_raster_ocr_duplicate_glyphs_are_one_action_but_distant_duplicates_remain_ambiguous(self):
+        first=self.rows(); other=copy.deepcopy(first)
+        for row in other: row['row']=('inverted',*row['row']); row['x']+=1
+        self.assertEqual(TOOL.RUNTIME.find_phrase(first+other,'Try again'),TOOL.RUNTIME.find_phrase(first,'Try again'))
+        for row in other: row['y']+=30
+        with self.assertRaisesRegex(ValueError,'Ambiguous'):TOOL.RUNTIME.find_phrase(first+other,'Try again')
+
     def test_nonhosted_candidate_never_runs_commands_or_creates_work(self):
         with tempfile.TemporaryDirectory() as folder,patch.dict(os.environ,{},clear=True),patch.object(TOOL,'command') as command:
             root=Path(folder)

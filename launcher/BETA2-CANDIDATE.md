@@ -84,3 +84,23 @@ retaining the aarch64-apple-darwin output and every gate. This documented ARM64 
 listed by [GitHub runner-images](https://github.com/actions/runner-images#available-images),
 not an Intel substitute or self-hosted machine. A new source must build a fresh complete
 artifact set; previous-source Windows/Linux successes are not adopted into it.
+
+## Actual installed UI attempt13: strict checkpoint failed
+
+[53271353002](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53271353002), source857fe9f: **8/9jobs passed** including all three package producers, independent transport rehash and three install/remove consumers. macOS15 ARM64 was acquired and completed successfully. The separate actual installed Linux UI consumer failed at its first empty-state checkpoint: OCR read the full explanation and New instance, but did not detect No client available/Try again/Launch Unknown Nova. [Exact proof/error inventory](../migration/LAUNCHER-BETA2-CANDIDATE-ATTEMPT13.json). No completed runtime acceptance report.
+
+The runtime screenshots remain in artifact18456070478, but direct local blob download
+returned EOF; they have not been visually inspected or locally rehashed. A temporary
+local Chromium rendering of the real compiled App with explicit IPC fixtures at1000x670
+placed all three missing labels in bounds. That is a diagnostic fixture only, not proof
+of the native WebKit window or an accepted installed result. The precise cause remains
+unconfirmed. Do not infer invisible controls solely from a missing OCR word.
+
+Candidate-only OCR now additionally reads a grayscale/inverted/normalized copy of the
+**same screenshot** to handle white glyphs over the donor purple backgrounds. Original
+screenshot hashes, exact labels, confidence threshold35, owning-window coordinate
+bounds, real input and full empty-state/retry/blocked-launch checks are retained.
+Co-located duplicate glyph detections are one action; spatially distinct duplicate
+labels remain ambiguous and fail. Original published test defaults stay single-pass;
+no application styles/layout, production instrumentation or historical pins changed.
+A new complete same-source package set and actual runtime result are required.

@@ -26,8 +26,8 @@
     "Full module/generation parity and owner-provisioned trusted platform signing/Smart App Control acceptance"
   ],
   "existing_beta_unchanged": true,
-  "candidate_attempt": 13,
-  "candidate_attempt_reason": "Attempt12/sourcefafa400/run53268610019 built and verified fresh beta.2 Windows/Linux packages, but GitHub never acquired macos-latest ARM64 runner and cancelled that job; downstream download/install/runtime skipped. Preserve failure evidence and all gates. Pin both macOS production builder and app-copy/removal consumer to documented macos-15 ARM64, retaining aarch64-apple-darwin target. Build a complete new source-bound set, never adopt/mix previous-source packages. Includes installed Linux empty-state/retry/blocked-launch and profile/RAM new-process restart checks. No publication, credentials, OS bypass or stable/provider/game/signing acceptance.",
+  "candidate_attempt": 14,
+  "candidate_attempt_reason": "Attempt13/run53271353002/source857fe9f passed all three OS packages, independent four-container transport and three OS install-remove, but installed UI OCR missed purple-background title/actions while reading explanation. Preserve failure; candidate-only second grayscale/inverted/normalized raster OCR pass on the same unmodified screenshot, exact labels/confidence/coordinate bounds/ambiguous-action rejection retained. No app styles/layout or historical public pins changed. New same-source complete production set and all actual runtime gates required; no old artifacts, release, provider/game/hardware/signing/stable acceptance.",
   "historical_integration_blockers_resolved": {
     "evidence": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT14.json",
     "scope": "Fresh schema2managed distributions and native26.2/26.3world/restart now pass; historical mod-only published beta assets are unchanged, not retrofitted into a distribution. Retired verifier was explicitly ported, not restored.",
