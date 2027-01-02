@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
-PHASES = ('checkout', 'npm-ci', 'frontend', 'native', 'production', 'installer-payloads', 'production-install', 'failure-observation')
+PHASES = ('checkout', 'npm-ci', 'frontend', 'native', 'production', 'installer-payloads', 'production-install', 'candidate-production-runtime', 'failure-observation')
 LOCKS = ('launcher/ui/package-lock.json', 'launcher/packaging/legacy-locks/yarn.lock', 'launcher/ui/bun.lock', 'launcher/Cargo.lock')
 
 

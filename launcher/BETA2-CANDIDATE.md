@@ -112,3 +112,52 @@ that exact fixture screenshot recognized all three labels exactly, including dis
 launch. This local Tesseract-WASM diagnostic is not native/WebKit/package acceptance.
 The candidate uses that thresholded second raster pass (not invented text, substitution
 or lower confidence). Its hosted installed result is still required.
+
+## Subsequent OCR experiments (not accepted runtime)
+
+The [interim record](../migration/LAUNCHER-BETA2-CANDIDATE-INTERIM.json) retains
+attempt14/53273529763 (same-pass ambiguity regression correctly failed),
+attempt15/53273575558 (normalized inversion still missed purple labels), and
+attempt16/53274084749 (all8 package/transport/install jobs passed; thresholded native
+raster detected empty title/retry, but not the dim disabled launch label). None of those
+runs is counted as completed runtime acceptance. The same-pass ambiguity regression is
+retained; only independent OCR passes of co-located glyphs can deduplicate.
+
+The current candidate additionally OCRs a bounded **270x70+50+545** lower-left crop of
+the same captured 1000x670 window, normalizing the disabled action's 0.6-opacity glyphs,
+then thresholding60%, inverting and reading with Tesseract page-segmentation6. Crop-local
+coordinates are validated and offset back into the owning window. Exact action labels
+and normal X11 input remain required; there is no blind launch click or text synthesis.
+Original full screenshots/checkpoints/hashes are retained. On failure only, a bounded
+CI-owned control-region thumbnail may be emitted in indexed/digest-bound notices for
+visual diagnosis when blob downloads are unavailable; no environment/provider store is
+included. This does not change application behavior or OS controls.
+
+A full32checkpoint fixture caught that repeating global OCR-mode strings per screenshot
+could overflow the existing eight-notice proof budget. The final candidate reports
+those modes **once** at report level; every screenshot hash and checkpoint stays intact.
+The original eight1800-character chunk limit is unchanged and tested with32checkpoints.
+Local validation: **593PASS=267tools+161migration+62policy+103frontend**, frontend
+production buildPASS/npm audit0 (frontend unchanged since its earlier validation).
+Local Cargo/native execution is unavailable; hosted native/package checks are separate.
+
+- Attempt17/a28ff0c [53277032437](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53277032437): bounded crop, before removal of repeated OCR-mode metadata. Windows/Linux package checks passed; GitHub never acquired the macos-15ARM64 runner, cancelled it, and skipped dependent consumers. No runtime acceptance.
+- **Attempt18/5bf4329 [53277106487](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53277106487)**: complete proof-budget correction; pending hosted production/runtime outcome. No same-source runtime acceptance yet.
+
+## Attempt18: actual four-phase harness completed, enclosing job failed postcheck
+
+Source5bf4329/[53277106487](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53277106487),
+job165006123019: the actual installed same-run production DEB **completed** all four
+26.2/26.3 create/restart phases,32screenshot checkpoints, visible empty/retry/blocked-launch,
+profile/RAM persistence, exact binary checks, world preservation and package removal.
+The complete7chunk8381byte report was reconstructed and SHA256-verified locally:
+`8705b485640466517f5bbdf94c3c10e0a7934974a71ead5c7debd3d05714b190`.
+[Full bound report, producer/transport proof and failure boundary](../migration/LAUNCHER-BETA2-CANDIDATE-ATTEMPT18.json).
+Actual screenshot bytes were not downloaded or locally visually inspected/rehashed.
+
+**The enclosing job is still FAILED, not accepted**: after the harness completed, its
+final tracked-input checkpoint used `candidate-production-runtime`, which had not been
+added to the checker's fixed reviewed PHASES. argparse exited2. The fix adds precisely
+that reviewed phase without skipping/weakening tracked-status/lock checks, plus a
+regression asserting all literal workflow checkpoint names are in the fixed choices.
+A fresh full pipeline is required; prior failure is not relabelled successful.

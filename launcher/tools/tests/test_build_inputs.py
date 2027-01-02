@@ -64,3 +64,11 @@ class BuildInputTests(unittest.TestCase):
         self.assertIn('launcher/packaging/legacy-locks/** -text',(ROOT/'.gitattributes').read_text())
         self.assertTrue((ROOT/'launcher/ui/bun.lock').is_file())
         self.assertTrue((ROOT/'launcher/ui/package-lock.json').is_file())
+
+    def test_all_literal_workflow_checkpoints_are_reviewed_including_candidate_runtime(self):
+        import re
+        phases=set()
+        for path in (ROOT/'.github/workflows').glob('*.yml'):
+            phases.update(re.findall(r'check-build-inputs\.py --phase ([a-z-]+)',path.read_text()))
+        self.assertIn('candidate-production-runtime',phases)
+        self.assertLessEqual(phases,set(CHECK.PHASES))
