@@ -51,7 +51,7 @@ jobs:
             target: windows-x86_64
             bundles: nsis
             build_target: x86_64-pc-windows-msvc
-          - os: macos-latest
+          - os: macos-15
             target: macos-aarch64
             bundles: dmg
             build_target: aarch64-apple-darwin
@@ -179,7 +179,7 @@ jobs:
             target: linux-x86_64
           - os: windows-latest
             target: windows-x86_64
-          - os: macos-latest
+          - os: macos-15
             target: macos-aarch64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20

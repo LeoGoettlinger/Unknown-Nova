@@ -105,6 +105,69 @@ class CandidateRuntimeTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'context source differs'):TOOL.inside(root)
                 session.assert_not_called()
 
+    def run_fixture(self,root,mode=None):
+        import hashlib
+        import subprocess
+        import test_installer_payloads as IP
+        source=CD.SOURCE;version='0.3.0-beta.2';work=root/'nova-production-runtime';data=root/'userdata'
+        download=root/'download';transport=root/'transport/REMOTE-INTEGRITY.json'
+        binary=root/'installed';plugin=root/'plugin';plugin.write_bytes(b'fixture plugin')
+        package=root/'fixture.deb';package.write_bytes(b'fixture package')
+        payload=IP.binary('linux-x86_64');digest={'size':len(payload),'sha256':hashlib.sha256(payload).hexdigest()}
+        context={'source_commit':source,'version':version,'package':{'sha256':hashlib.sha256(package.read_bytes()).hexdigest(),'size':package.stat().st_size,'payload':digest},'transport_sha256':'b'*64}
+        calls=[]
+        def command(args,**kwargs):
+            args=list(map(str,args));calls.append(args)
+            if args[:2]==['git','rev-parse']:return subprocess.CompletedProcess(args,0,(source+'\n').encode(),b'')
+            if args[:3]==['sudo','-n','apt-get']:
+                binary.write_bytes(payload)
+                if mode=='install-error':raise ValueError('fixture install failed')
+                return subprocess.CompletedProcess(args,0,b'',b'')
+            if args[0]=='dpkg-query':return subprocess.CompletedProcess(args,0,('install ok installed\n'+version+'\namd64\n').encode(),b'')
+            if args[:3]==['sudo','-n','unshare']:
+                self.assertEqual(args[-1],'candidate')
+                if mode=='runtime-error':
+                    (data/'foreign.txt').write_text('preserve on failure');raise ValueError('fixture runtime failed')
+                ui,expected=self.ui()
+                for phase in ui['phases']:phase['installed_binary']=digest
+                if mode=='bad-proof':ui['phases'][0]['empty_state_retry_blocked_launch_verified']=False
+                for target,spec in TOOL.RUNTIME.TARGETS.items():
+                    folder=TOOL.RUNTIME.target_root(data,target)
+                    (folder/'settings.json').write_text(json.dumps(dict(TOOL.RUNTIME.initial_settings(target),memory_mb=spec['saved'])))
+                    (folder/'profile-selection.json').write_text(json.dumps({'schema':1,'profile':{'kind':'offline','name':spec['name']}}))
+                (work/'UI-RUNTIME.json').write_text(json.dumps(ui))
+                return subprocess.CompletedProcess(args,0,b'',b'')
+            if args[:3]==['sudo','-n','dpkg']:
+                if binary.exists():binary.unlink()
+                if mode=='remove-error':raise ValueError('fixture remove failed')
+                return subprocess.CompletedProcess(args,0,b'',b'')
+            self.fail('Unexpected command '+str(args))
+        env={'GITHUB_SHA':source,'GITHUB_RUN_ID':'42','RUNNER_TEMP':str(root)}
+        with patch.dict(os.environ,env,clear=True),patch.object(TOOL.RUNTIME,'hosted'), \
+             patch.object(TOOL,'candidate_input',return_value=(context,package)),patch.object(TOOL,'command',side_effect=command), \
+             patch.object(TOOL.INSTALL,'user_directory',return_value=data),patch.object(TOOL.INSTALL,'deb_preflight',return_value=[binary]), \
+             patch.object(TOOL.RUNTIME,'BINARY',binary),patch.object(TOOL.INSTALL,'GST_PATH',str(plugin)), \
+             patch.object(TOOL.INSTALL,'GST_SHA256',hashlib.sha256(plugin.read_bytes()).hexdigest()),patch('builtins.print'):
+            if mode:
+                with self.assertRaises(ValueError):TOOL.run(download,transport,work)
+                self.assertFalse((work/'CANDIDATE-RUNTIME.json').exists())
+                self.assertTrue(data.exists(),'failure must preserve the owned fixture rather than erase unknown state')
+                if mode=='runtime-error':self.assertEqual((data/'foreign.txt').read_text(),'preserve on failure')
+            else:
+                result=TOOL.run(download,transport,work)
+                self.assertEqual(result['version'],version);self.assertEqual(result['source_commit'],source)
+                self.assertTrue(result['empty_state_verified']);self.assertFalse(result['publish_ready']);self.assertFalse(result['release_mutated'])
+                self.assertFalse(data.exists());self.assertTrue((work/'CANDIDATE-RUNTIME.json').exists())
+            self.assertFalse(binary.exists())
+        self.assertTrue(any(c[:4]==['sudo','-n','dpkg','--remove'] for c in calls))
+
+    def test_mocked_candidate_install_ui_remove_contract_and_exact_owned_cleanup(self):
+        with tempfile.TemporaryDirectory() as folder:self.run_fixture(Path(folder))
+
+    def test_mocked_failure_always_attempts_removal_but_never_writes_acceptance_or_erases_unknown_data(self):
+        for mode in ['install-error','runtime-error','bad-proof','remove-error']:
+            with self.subTest(mode=mode),tempfile.TemporaryDirectory() as folder:self.run_fixture(Path(folder),mode)
+
     def test_candidate_workflow_is_separate_readonly_same_run_consumer_not_publication(self):
         workflow=(TOOL.ROOT/'.github/workflows/launcher-candidate.yml').read_text().split('  production-ui-runtime:',1)[1]
         self.assertIn('needs: download-integrity',workflow)
