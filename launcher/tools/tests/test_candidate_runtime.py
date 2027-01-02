@@ -90,6 +90,21 @@ class CandidateRuntimeTests(unittest.TestCase):
         with patch.object(TOOL.RUNTIME.time,'sleep'),self.assertRaises(ValueError):TOOL.RUNTIME.check_empty_state(ui)
         ui.click_label.assert_not_called()
 
+    def test_candidate_raster_pass_keeps_original_and_thresholds_the_same_image_not_text(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);process=Mock();process.poll.return_value=None
+            ui=TOOL.RUNTIME.Desktop(process,root,contrast=True);ui.window='123'
+            def cmd(args,**kwargs):
+                output=b'1000 670' if args[0]=='identify' else b''
+                return subprocess.CompletedProcess(args,0,stdout=output,stderr=b'')
+            with patch.object(TOOL.RUNTIME,'command',side_effect=cmd) as command,patch.object(TOOL.RUNTIME,'words',return_value=[]):
+                ui.capture('fixture')
+            converts=[list(c.args[0]) for c in command.call_args_list if c.args[0][0]=='convert']
+            self.assertEqual(len(converts),2)
+            self.assertEqual(converts[0][1],root/'fixture.png');self.assertEqual(converts[1][1],root/'fixture.png')
+            self.assertIn('-threshold',converts[1]);self.assertIn('60%',converts[1]);self.assertNotIn('-annotate',converts[1])
+
     def test_raster_ocr_duplicate_glyphs_are_one_action_but_distant_duplicates_remain_ambiguous(self):
         first=self.rows(); other=copy.deepcopy(first)
         for row in other: row['row']=('inverted',*row['row']); row['x']+=1

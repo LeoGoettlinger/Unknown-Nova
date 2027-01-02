@@ -224,7 +224,7 @@ class Desktop:
             # Tesseract sparse-text misses white glyphs over donor purple buttons.
             # Reprocess the exact same raster, never replace labels or lower confidence.
             inverted = self.directory/'ocr-inverted.png'
-            command(['convert',path,'-colorspace','Gray','-negate','-normalize','-resize','200%',inverted])
+            command(['convert',path,'-colorspace','Gray','-threshold','60%','-negate','-resize','200%',inverted])
             output = command(['tesseract',inverted,'stdout','--psm','11','tsv'],timeout=30).stdout.decode()
             secondary = words(output,1000,670)
             for row in secondary: row['row'] = ('inverted',*row['row'])
@@ -240,7 +240,7 @@ class Desktop:
             if all(find_phrase(rows, text, unique=False) for text in labels):
                 self.images.append({'checkpoint': label, 'labels': labels, 'file': label+'.png',
                                     'sha256': PAYLOAD.digest_file(self.directory/(label+'.png')),
-                                    **({'ocr_modes':['original','grayscale-inverted-normalized']} if self.contrast else {})})
+                                    **({'ocr_modes':['original','grayscale-threshold60-inverted']} if self.contrast else {})})
                 return rows
             time.sleep(1)
         raise ValueError('UI checkpoint '+label+' missing '+str(labels)+'; actual OCR: '+' '.join(r['text'] for r in rows)[:1600])

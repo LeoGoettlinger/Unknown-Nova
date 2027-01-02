@@ -96,7 +96,7 @@ placed all three missing labels in bounds. That is a diagnostic fixture only, no
 of the native WebKit window or an accepted installed result. The precise cause remains
 unconfirmed. Do not infer invisible controls solely from a missing OCR word.
 
-Candidate-only OCR now additionally reads a grayscale/inverted/normalized copy of the
+Candidate-only OCR now additionally reads a grayscale/60%-threshold/inverted copy of the
 **same screenshot** to handle white glyphs over the donor purple backgrounds. Original
 screenshot hashes, exact labels, confidence threshold35, owning-window coordinate
 bounds, real input and full empty-state/retry/blocked-launch checks are retained.
@@ -104,3 +104,11 @@ Co-located duplicate glyph detections are one action; spatially distinct duplica
 labels remain ambiguous and fail. Original published test defaults stay single-pass;
 no application styles/layout, production instrumentation or historical pins changed.
 A new complete same-source package set and actual runtime result are required.
+
+A further temporary local Chromium1000x670/real-App fixture reproduced the OCR failure
+on both the original raster and a merely normalized inverted raster, despite all
+controls being visibly present. Reading a grayscale **60%-threshold/inverted** copy of
+that exact fixture screenshot recognized all three labels exactly, including disabled
+launch. This local Tesseract-WASM diagnostic is not native/WebKit/package acceptance.
+The candidate uses that thresholded second raster pass (not invented text, substitution
+or lower confidence). Its hosted installed result is still required.
