@@ -1,5 +1,7 @@
 # Current launcher / requested 1.0 release status
 
+> **Internal beta.2 validation complete:** [Fresh production candidates and installed Linux empty-state/retry/offline restart](BETA2-CANDIDATE.md) — [run53282498330](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53282498330) **9/9jobsPASS**:3OS packages, independent container hashes,3OS install/remove and actual installed Linux UI with4processes/32checkpoints for26.2/26.3. Full source-bound proof reconstructed/hashed;594local testsPASS/build/audit0. Internal unsigned candidate only: existing public beta.1 unchanged; no game/real-provider/other-OS-runtime/physical/signature/stable acceptance.
+
 > **Unreleased source fix:** [Fresh offline/no-client empty state](EMPTY-STATE.md) now explains the missing client instead of endless Loading..., with English/German text, safe retry and disabled launch.580local tests and source CI53200463380/53200463357PASS, including3OSnative workspace tests. Existing public0.3.0-beta.1packages are unchanged and do not contain this fix.
 
 > **New scoped production runtime PASS:** [Published Linux DEB: real offline-profile/settings UI, normal close and new-process restart for26.2/26.3](PRODUCTION-RUNTIME.md), [run53193172676](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53193172676). Four actual release processes,20screenshot checkpoints, unchanged installed payload and preserved world fixtures. No game/real-provider/Windows/macOS-runtime/physical/signature/stable acceptance; release assets unchanged.

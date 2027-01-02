@@ -1,5 +1,47 @@
 # 0.3.0-beta.2 production candidates: installed empty-state UI
 
+## Completed internal candidate validation — attempt19
+
+**[Run53282498330](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53282498330): 9/9jobsSUCCESS**, exact producer/harness source
+`18cafd11f6496f9e09a1bac8f8fda73701ccc3d1`, internal version0.3.0-beta.2.
+[Complete machine evidence](../migration/LAUNCHER-BETA2-CANDIDATE.json) binds every
+producer/container/installation and the actual installed Linux runtime to that source.
+Later docs-only commits do not replace the package source.
+
+- Actual release-mode LinuxDEB/AppImage, WindowsNSIS and AppleSiliconDMG built after
+  frontend/native regressions; exact predicted executable payload checks passed.
+- Fresh independent same-run download/hash check passed for all4containers. All3OS
+  production install/remove consumers passed (their original install-only scope).
+- Installed Linux DEB runtime **job165016366176SUCCESS**, including the final reviewed
+  tracked-input gate. Four distinct normal-exit processes,32full screenshot checkpoints,
+  completed empty explanation/retry/blocked launch, native profile/RAM persistence and
+  new-process restoration for both26.2/26.3, world preservation and package removal.
+
+| Target | CreatePID | RestartPID | Offline profile | Restored RAM |
+|---|---:|---:|---|---:|
+|26.2|4654|5090|NovaPilotA|4352MiB|
+|26.3|5370|5780|NovaPilotB|5376MiB|
+
+The complete **8381byte/7chunk** runtime report was reconstructed and SHA256-checked locally:
+`d2f0de91ade3b33da99389826f20ed9cc552e23f82bfb63171fe114d9c16240d`.
+DEB SHA256: `b02103765574efc5291c0246e9a13a98f75b5d085c22729bc48e13c990bdea30`.
+Installed executable20855712bytes SHA256:
+`0fe4e260db9bd73ab98d4579a542e95946418929099cdd558b5af8ae6ad54ae9`.
+Runtime artifact **18460264206**, `launcher-current-linux-production-ui-runtime-NOT-A-RELEASE`,
+retains actual screenshots/OCR/process logs/full proof. Actual screenshot bytes were not
+locally downloaded/viewed/rehashed; their hashes are in the reconstructed hosted report.
+The final clean-input notice exceeded the step's retained annotation budget, but the
+unconditional final checker completed successfully in the set-euo-pipefail step; this is
+recorded as job/step completion evidence, not a reconstructed final notice.
+
+Fresh local **594PASS=268tools+161migration+62policy+103UI**, frontend buildPASS/audit0.
+Cargo is not installed locally; native compilation/regressions were hosted.
+Earlier failed experiments/capacity cancellations below stay failed, including attempt18's
+completed harness followed by postcheck failure. No public release/tag/asset mutation,
+latest/updater promotion or stable/game/provider/physical/signature acceptance.
+
+---
+
 This is an **internal unsigned candidate**, not a new GitHub release or stable1.0.
 The old public `launcher-v0.3.0-beta.1` binaries/tags/source companions remain unchanged.
 The candidate includes the [offline empty-state source fix](EMPTY-STATE.md).
@@ -142,7 +184,7 @@ production buildPASS/npm audit0 (frontend unchanged since its earlier validation
 Local Cargo/native execution is unavailable; hosted native/package checks are separate.
 
 - Attempt17/a28ff0c [53277032437](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53277032437): bounded crop, before removal of repeated OCR-mode metadata. Windows/Linux package checks passed; GitHub never acquired the macos-15ARM64 runner, cancelled it, and skipped dependent consumers. No runtime acceptance.
-- **Attempt18/5bf4329 [53277106487](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53277106487)**: complete proof-budget correction; pending hosted production/runtime outcome. No same-source runtime acceptance yet.
+- **Attempt18/5bf4329 [53277106487](https://github.com/LeoGoettlinger/Unknown-Nova/actions/runs/53277106487)**: complete proof-budget correction; historical pending state, superseded by the completed attempt19 above. The attempt18 enclosing job ultimately failed as documented below.
 
 ## Attempt18: actual four-phase harness completed, enclosing job failed postcheck
 

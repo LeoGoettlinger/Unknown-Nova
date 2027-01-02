@@ -949,5 +949,66 @@
   ],
   "screenshots_downloaded_and_rehashed_locally": false,
   "limit": "Full JSON reconstructed from digest-bound GitHub check notices. Actual screenshot bytes remain hosted; no local visual/rehash claim. No game/provider/physical/signature/stable/latest/publication acceptance.",
-  "postcheck_failure": "Workflow final check-build-inputs.py --phase candidate-production-runtime is outside fixed PHASES, so argparse exits2 after successful harness emitted complete proof. Added reviewed fixed phase plus all-workflow-literal choices regression; no skip/relabelling/reset or changing tracked input gate."
+  "postcheck_failure": "Workflow final check-build-inputs.py --phase candidate-production-runtime is outside fixed PHASES, so argparse exits2 after successful harness emitted complete proof. Added reviewed fixed phase plus all-workflow-literal choices regression; no skip/relabelling/reset or changing tracked input gate.",
+  "final_workflow_conclusion": "failure",
+  "final_jobs": [
+    {
+      "id": 164998273359,
+      "name": "ui",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 164998439604,
+      "name": "packages (macos-15, macos-aarch64, dmg, aarch64-apple-darwin)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 164998439622,
+      "name": "packages (ubuntu-24.04, linux-x86_64, deb,appimage, x86_64-unknown-linux-gnu)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 164998439651,
+      "name": "packages (windows-latest, windows-x86_64, nsis, x86_64-pc-windows-msvc)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 165005954323,
+      "name": "download-integrity",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 165006122946,
+      "name": "install-roundtrip (macos-15, macos-aarch64)",
+      "status": "completed",
+      "conclusion": "cancelled"
+    },
+    {
+      "id": 165006122971,
+      "name": "install-roundtrip (windows-latest, windows-x86_64)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 165006122972,
+      "name": "install-roundtrip (ubuntu-24.04, linux-x86_64)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 165006123019,
+      "name": "production-ui-runtime",
+      "status": "completed",
+      "conclusion": "failure"
+    }
+  ],
+  "additional_macos_install_runner_cancellation": [
+    "The job was not acquired by Runner of type hosted even after multiple attempts",
+    "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+  ]
 }

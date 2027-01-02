@@ -1,5 +1,7 @@
 # Launcher: completed offline/no-client check is not loading
 
+> **Subsequent installed candidate validation:** [Internal0.3.0-beta.2](BETA2-CANDIDATE.md), source18cafd1/run53282498330 **all9jobsPASS**, now verifies this empty-state/retry/blocked-launch fix in the actual installed Linux release executable with four normal26.2/26.3create/restart processes and32screenshot checkpoints. This later proof is separate from the source-only checks below and does not change public beta.1 packages or establish game/provider/physical/signature/stable acceptance.
+
 ## Corrected source behavior
 
 A fresh offline profile can have **no managed client installed** for its selected
