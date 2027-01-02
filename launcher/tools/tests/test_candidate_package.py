@@ -35,7 +35,7 @@ class CandidatePackageTests(unittest.TestCase):
             target=root/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/name,target)
 
     def test_versions_agree_in_actual_candidate_inputs(self):
-        self.assertEqual(CANDIDATE.versions(),'0.3.0-beta.1')
+        self.assertEqual(CANDIDATE.versions(),'0.3.0-beta.2')
 
     def test_disagreement_or_false_publication_readiness_fails(self):
         for name,field,value in [('launcher/ui/package.json','version','0.2.0-beta.1'),('migration/LAUNCHER-RELEASE-REQUEST.json','publish_ready',True),('migration/LAUNCHER-RELEASE-REQUEST.json','candidate_only_until_accepted',False)]:

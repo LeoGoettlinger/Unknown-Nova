@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "authorized": true,
-  "version": "0.3.0-beta.1",
+  "version": "0.3.0-beta.2",
   "scope": "launcher-testing-prerelease-request",
   "branch": "arena/3456389a-unknown-nova",
   "publish_ready": false,
@@ -26,8 +26,8 @@
     "Full module/generation parity and owner-provisioned trusted platform signing/Smart App Control acceptance"
   ],
   "existing_beta_unchanged": true,
-  "candidate_attempt": 11,
-  "candidate_attempt_reason": "Attempt10/run53167145195 all3OS production payload/downloadPASS, actual Windows NSIS and macOS app-copy/removalPASS with fixture preservation; Linux refused before privileged install because pinned Tauri2.13.0 also ships private usr/lib/Unknown Nova Launcher/gstreamer-1.0/libgsttauriasset.so. Review exact pinned upstream source: allow ONLY that plugin and necessary dirs, require its pinned x86_64 SHA256+ELF architecture before install and SHA256 after install, still reject all other usr/lib paths/overwrites/links. Full fresh3OS install/removal rerun; no launcher execution/debug hooks/signing/publication/OS bypass.",
+  "candidate_attempt": 12,
+  "candidate_attempt_reason": "Fresh beta.2 production candidates include source737dd00 offline/no-client empty-state correction. Rebuild all3OS, rehash same-run downloads, repeat3OSinstall/remove, then a separate nonroot loopback-only Linux consumer runs the installed DEB UI on26.2/26.3: rendered completed empty state and retry/blocked-launch click, ordinary offline-profile/settings save and new-process restart. No debug hooks, release asset mutation, credentials, OS-policy bypass or stable/signature/game/provider acceptance.",
   "historical_integration_blockers_resolved": {
     "evidence": "migration/CURRENT-SPECTRE-NATIVE-ATTEMPT14.json",
     "scope": "Fresh schema2managed distributions and native26.2/26.3world/restart now pass; historical mod-only published beta assets are unchanged, not retrofitted into a distribution. Retired verifier was explicitly ported, not restored.",

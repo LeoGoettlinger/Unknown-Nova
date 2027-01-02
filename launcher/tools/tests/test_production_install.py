@@ -27,6 +27,7 @@ class ProductionInstallTests(unittest.TestCase):
     def run_fixture(self, fixture, handler=None):
         *args, env = fixture; data = args[2].parent / 'userdata'
         with patch.dict(TOOL.os.environ, env, clear=True), patch.object(TOOL.sys, 'platform', TOOL.PLATFORMS[args[3]]), \
+             patch.object(TOOL.PAYLOAD.CANDIDATE, 'versions', return_value=CD.VERSION), \
              patch.object(TOOL, 'user_directory', return_value=data), patch.object(TOOL, 'command', return_value=CD.SOURCE.encode()), \
              patch.object(TOOL, 'linux_install', side_effect=handler or (lambda *a: [])), \
              patch.object(TOOL, 'windows_install', side_effect=handler or (lambda *a: [])), \

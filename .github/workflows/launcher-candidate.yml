@@ -31,6 +31,8 @@ jobs:
           python3 -m unittest discover -s launcher/tools/tests -p test_installer_payloads.py -v
           python3 -m unittest discover -s launcher/tools/tests -p test_candidate_download.py -v
           python3 -m unittest discover -s launcher/tools/tests -p test_production_install.py -v
+          python3 -m unittest discover -s launcher/tools/tests -p test_production_runtime.py -v
+          python3 -m unittest discover -s launcher/tools/tests -p test_candidate_runtime.py -v
           python3 -m unittest discover -s launcher/tools/tests -p test_build_inputs.py -v
           python3 -m unittest discover -s launcher/tools/tests -p test_release.py -v
           python3 -m unittest discover -s launcher/tools/tests -p test_verify_client.py -v
@@ -216,3 +218,50 @@ jobs:
           path: ${{ runner.temp }}/INSTALL-ROUNDTRIP-${{ matrix.target }}.json
           if-no-files-found: error
           retention-days: 7
+
+
+  production-ui-runtime:
+    needs: download-integrity
+    if: github.ref == 'refs/heads/arena/3456389a-unknown-nova'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fresh same-run producer artifacts, not historical release bytes
+        uses: actions/download-artifact@v4
+        with:
+          pattern: launcher-current-*-UNSIGNED-NOT-A-RELEASE
+          path: ${{ runner.temp }}/runtime-candidates
+          merge-multiple: false
+      - name: Independent same-run downloaded-container report
+        uses: actions/download-artifact@v4
+        with:
+          name: launcher-current-download-integrity-NOT-A-RELEASE
+          path: ${{ runner.temp }}/runtime-transport
+      - name: Disposable real desktop and OCR tools; retain WebKit sandbox
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-0 libayatana-appindicator3-1 libxdo3 dbus-x11 xvfb xauth openbox xdotool imagemagick tesseract-ocr tesseract-ocr-eng iproute2 util-linux libgl1-mesa-dri libegl1 libegl-mesa0 libglx-mesa0
+      - name: Exact installed production candidate UI empty-state retry, offline profile/settings and new-process restart for both targets
+        run: |
+          set -euo pipefail
+          python3 launcher/tools/check-build-inputs.py --phase checkout
+          python3 launcher/tools/candidate-runtime-smoke.py --download "$RUNNER_TEMP/runtime-candidates" --transport "$RUNNER_TEMP/runtime-transport/REMOTE-INTEGRITY.json" --work "$RUNNER_TEMP/nova-production-runtime"
+          python3 launcher/tools/check-build-inputs.py --phase candidate-production-runtime
+      - name: Retain real screenshots, OCR, process logs, input hashes and full digest-bound proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: launcher-current-linux-production-ui-runtime-NOT-A-RELEASE
+          path: ${{ runner.temp }}/nova-production-runtime
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Explicit production-runtime acceptance boundary
+        if: success()
+        run: |
+          echo '### Same-run installed production Linux candidate UI PASS' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Actual installed DEB/release executable, nonroot loopback-only desktop, real X11 input and OCR: completed empty state, retry and blocked-launch click, offline profile/RAM save and new-process restoration on26.2/26.3; exact installed payload hashes, existing world fixture preservation and removal. No debug hook or sandbox/OS-policy bypass.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'No publication. Existing public packages unchanged. Not installed game, real account/provider, Windows/macOS production runtime, physical GPU/input, signing or stable1.0 acceptance.' >> "$GITHUB_STEP_SUMMARY"

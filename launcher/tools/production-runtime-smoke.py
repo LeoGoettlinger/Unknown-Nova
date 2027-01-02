@@ -275,10 +275,27 @@ def edit_memory(ui, target):
     ui.click((713,88))
 
 
-def launch_phase(work, data, target, restart, completed):
+def verify_empty_rows(rows):
+    text = ' '.join(row['text'] for row in rows).casefold()
+    require(find_phrase(rows,'No client available') and find_phrase(rows,'Try again'), 'Missing completed empty state or retry action')
+    require('offline play requires' in text, 'Missing offline installation explanation')
+    require(not any(word in text for word in ['loading', 'undefined', 'welcome to unknown nova']), 'Empty state still loading or a launch dialog opened')
+
+
+def check_empty_state(ui):
+    labels = ['No client available','Try again','Launch Unknown Nova']
+    rows = ui.wait(labels,'empty-visible'); verify_empty_rows(rows)
+    ui.click_label(rows,'Try again'); time.sleep(.4)
+    rows = ui.wait(labels,'empty-after-retry'); verify_empty_rows(rows)
+    ui.click_label(rows,'Launch Unknown Nova'); time.sleep(.4)
+    rows = ui.wait(labels,'empty-after-blocked-launch'); verify_empty_rows(rows)
+
+
+def launch_phase(work, data, target, restart, completed, *, package_record=None, empty_checks=False):
+    expected = record() if package_record is None else package_record
     spec = TARGETS[target]; root = target_root(data,target)
     directory = work/(target+('-restart' if restart else '-create')); directory.mkdir()
-    binary = INSTALL.installed_binary(BINARY,record(),'linux-x86_64')
+    binary = INSTALL.installed_binary(BINARY,expected,'linux-x86_64')
     print('::notice::NOVA_PRODUCTION_RUNTIME_PHASE='+target+('/restart' if restart else '/create'),flush=True)
     with (directory/'launcher.log').open('wb') as log:
         process = subprocess.Popen([str(BINARY),'--offline','--minecraft-target='+target], env=app_environment(work), stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
@@ -296,6 +313,7 @@ def launch_phase(work, data, target, restart, completed):
                 ui.click_label(rows,'Offline login')
                 wait_file(lambda: json.loads((root/'profile-selection.json').read_text()) == {'schema':1,'profile':{'kind':'offline','name':spec['name']}}, 'Offline UI profile was not saved by production IPC')
             ui.wait([spec['name'],'Welcome back'], 'main-visible')
+            if empty_checks: check_empty_state(ui)
             if not restart:
                 edit_memory(ui,target)
                 wait_file(lambda: json.loads((root/'settings.json').read_text())['memory_mb'] == spec['saved'], 'UI RAM change was not saved by production IPC')
@@ -312,11 +330,11 @@ def launch_phase(work, data, target, restart, completed):
             ui.wait([spec['name'],'Welcome back'], 'before-close')
             ui.close()
             verify_data(data,completed|{target})
-            INSTALL.installed_binary(BINARY,record(),'linux-x86_64')
+            INSTALL.installed_binary(BINARY,expected,'linux-x86_64')
             return {'target':target,'phase':'restart' if restart else 'create','pid':process.pid,'exit_code':0,
                     'installed_binary':binary,'offline_profile':spec['name'],'memory_mb':spec['saved'],
                     'production_gui_input':True,'native_profile_settings_persisted':True,'world_fixtures_preserved':True,
-                    'screenshots':ui.images}
+                    'screenshots':ui.images, **({'empty_state_retry_blocked_launch_verified':True} if empty_checks else {})}
         finally:
             if process.poll() is None:
                 os.killpg(process.pid,signal.SIGTERM)
@@ -324,7 +342,7 @@ def launch_phase(work, data, target, restart, completed):
                 except subprocess.TimeoutExpired: os.killpg(process.pid,signal.SIGKILL); process.wait(timeout=10)
 
 
-def inside(work):
+def inside(work, *, package_record=None, empty_checks=False):
     hosted(); no_links(work)
     state = json.loads((work/'STATE.json').read_text())
     require(state['workflow_source'] == os.environ['GITHUB_SHA'] and state['uid'] == os.getuid(), 'Runtime session ownership/source mismatch')
@@ -336,8 +354,8 @@ def inside(work):
     try:
         time.sleep(1); require(manager.poll() is None, 'CI window manager failed')
         for target in TARGETS:
-            phases.append(launch_phase(work,data,target,False,completed)); completed.add(target)
-            phases.append(launch_phase(work,data,target,True,completed))
+            phases.append(launch_phase(work,data,target,False,completed,package_record=package_record,empty_checks=empty_checks)); completed.add(target)
+            phases.append(launch_phase(work,data,target,True,completed,package_record=package_record,empty_checks=empty_checks))
         require(len({p['pid'] for p in phases}) == 4, 'Restart reused a production launcher process')
         verify_data(data,completed)
         (work/'UI-RUNTIME.json').write_text(json.dumps({'network_namespace_isolated':True,'unprivileged_uid':os.getuid(),'phases':phases},indent=2)+'\n')

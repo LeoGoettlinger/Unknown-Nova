@@ -1,0 +1,121 @@
+"""Synthetic candidate-runtime contracts only; never execute apt, a launcher or a desktop."""
+import copy
+import importlib.util
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+import test_candidate_download as CD
+
+SPEC = importlib.util.spec_from_file_location('candidate_runtime', Path(__file__).resolve().parents[1]/'candidate-runtime-smoke.py')
+TOOL = importlib.util.module_from_spec(SPEC); SPEC.loader.exec_module(TOOL)
+
+
+class CandidateRuntimeTests(unittest.TestCase):
+    def fixture(self, root):
+        helper=CD.CandidateDownloadTests();download,transport=helper.fixture(root);self.addCleanup(helper.doCleanups)
+        with patch('builtins.print'): CD.TOOL.verify(download,CD.SOURCE,CD.VERSION,transport)
+        return download,transport
+
+    def checked(self,download,transport,report):
+        with patch.dict(os.environ,{'GITHUB_SHA':CD.SOURCE}),patch.object(TOOL.INSTALL.PAYLOAD.CANDIDATE,'versions',return_value=CD.VERSION),patch('builtins.print'):
+            return TOOL.candidate_input(download,transport,report)
+
+    def test_same_run_all_platform_rehash_and_independent_report_bind_the_selected_deb(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);download,transport=self.fixture(root)
+            context,package=self.checked(download,transport,root/'REHASH.json')
+            self.assertEqual(context['source_commit'],CD.SOURCE)
+            self.assertEqual(context['version'],CD.VERSION)
+            self.assertEqual(context['package']['format'],'deb')
+            self.assertEqual(TOOL.INSTALL.PAYLOAD.digest_file(package),context['package']['sha256'])
+            self.assertEqual(TOOL.INSTALL.PAYLOAD.digest_file(transport),context['transport_sha256'])
+            self.assertEqual(json.loads((root/'REHASH.json').read_text()),json.loads(transport.read_text()))
+
+    def test_transport_source_payload_file_inventory_and_symlink_drift_fail_closed(self):
+        for mode in ['transport','source','bytes','extra','symlink']:
+            with self.subTest(mode=mode),tempfile.TemporaryDirectory() as folder:
+                root=Path(folder);download,transport=self.fixture(root)
+                if mode=='transport':
+                    data=json.loads(transport.read_text());data['signing_accepted']=True;transport.write_text(json.dumps(data))
+                elif mode=='source':
+                    path=next(download.rglob('INSTALLER-PAYLOADS.json'));data=json.loads(path.read_text());data['source_commit']='b'*40;path.write_text(json.dumps(data))
+                elif mode=='bytes':next(download.rglob('*.deb')).write_bytes(b'changed')
+                elif mode=='extra':(download/'foreign-platform').mkdir()
+                else:
+                    linked=root/'linked';linked.symlink_to(download,target_is_directory=True);download=linked
+                with self.assertRaises(ValueError):self.checked(download,transport,root/'REHASH.json')
+
+    def ui(self):
+        payload={'size':123,'sha256':'a'*64};phases=[]
+        for index,(target,phase) in enumerate([('26.2','create'),('26.2','restart'),('26.3','create'),('26.3','restart')]):
+            spec=TOOL.RUNTIME.TARGETS[target]
+            phases.append({'target':target,'phase':phase,'pid':100+index,'exit_code':0,'installed_binary':payload,
+                           'offline_profile':spec['name'],'memory_mb':spec['saved'],'production_gui_input':True,
+                           'native_profile_settings_persisted':True,'world_fixtures_preserved':True,
+                           'empty_state_retry_blocked_launch_verified':True,'screenshots':[]})
+        return {'network_namespace_isolated':True,'unprivileged_uid':1001,'phases':phases},{'payload':payload}
+
+    def test_candidate_proof_requires_four_actual_empty_state_and_normal_restart_phases(self):
+        ui,expected=self.ui();self.assertEqual(len(TOOL.verified_ui(ui,expected)),4)
+        for key in ['production_gui_input','native_profile_settings_persisted','world_fixtures_preserved','empty_state_retry_blocked_launch_verified']:
+            changed=copy.deepcopy(ui);changed['phases'][0][key]=False
+            with self.subTest(key=key),self.assertRaises(ValueError):TOOL.verified_ui(changed,expected)
+        for mutate in [lambda u:u['phases'].pop(),lambda u:u['phases'][1].update(pid=100),lambda u:u['phases'][1].update(exit_code=1),
+                       lambda u:u['phases'][1].update(memory_mb=9999),lambda u:u['phases'][2].update(offline_profile='wrong'),
+                       lambda u:u['phases'][0].update(installed_binary={'size':123,'sha256':'b'*64}),
+                       lambda u:u.update(network_namespace_isolated=False),lambda u:u.update(unprivileged_uid=0)]:
+            changed=copy.deepcopy(ui);mutate(changed)
+            with self.assertRaises(ValueError):TOOL.verified_ui(changed,expected)
+
+    def rows(self,extra=''):
+        text='No client available Offline play requires a client already installed Try again Launch Unknown Nova '+extra
+        return [{'text':word,'row':('1','1','1'),'x':10+i*3,'y':40} for i,word in enumerate(text.split())]
+
+    def test_empty_ui_requires_explanation_no_loading_no_launch_dialog_and_real_action_labels(self):
+        TOOL.RUNTIME.verify_empty_rows(self.rows())
+        for extra in ['Loading...','undefined','Welcome to Unknown Nova']:
+            with self.assertRaises(ValueError):TOOL.RUNTIME.verify_empty_rows(self.rows(extra))
+        with self.assertRaises(ValueError):TOOL.RUNTIME.verify_empty_rows([])
+        with self.assertRaises(ValueError):TOOL.RUNTIME.verify_empty_rows([r for r in self.rows() if r['text']!='Offline'])
+
+    def test_empty_runtime_check_clicks_retry_and_launch_then_requires_the_settled_empty_state(self):
+        ui=Mock();ui.wait.return_value=self.rows()
+        with patch.object(TOOL.RUNTIME.time,'sleep'):TOOL.RUNTIME.check_empty_state(ui)
+        self.assertEqual([c.args[1] for c in ui.click_label.call_args_list],['Try again','Launch Unknown Nova'])
+        self.assertEqual([c.args[1] for c in ui.wait.call_args_list],['empty-visible','empty-after-retry','empty-after-blocked-launch'])
+        ui.reset_mock();ui.wait.return_value=self.rows('Loading')
+        with patch.object(TOOL.RUNTIME.time,'sleep'),self.assertRaises(ValueError):TOOL.RUNTIME.check_empty_state(ui)
+        ui.click_label.assert_not_called()
+
+    def test_nonhosted_candidate_never_runs_commands_or_creates_work(self):
+        with tempfile.TemporaryDirectory() as folder,patch.dict(os.environ,{},clear=True),patch.object(TOOL,'command') as command:
+            root=Path(folder)
+            with self.assertRaises(ValueError):TOOL.run(root/'download',root/'transport.json',root/'work')
+            command.assert_not_called();self.assertFalse((root/'work').exists())
+
+    def test_published_default_stays_pinned_while_candidate_entrypoint_cannot_accept_a_foreign_context(self):
+        self.assertEqual(TOOL.RUNTIME.VERSION,'0.3.0-beta.1')
+        self.assertEqual(TOOL.RUNTIME.record()['sha256'],TOOL.RUNTIME.PACKAGE_SHA)
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);(root/'CANDIDATE-CONTEXT.json').write_text(json.dumps({'source_commit':'b'*40}))
+            with patch.object(TOOL.RUNTIME,'hosted'),patch.dict(os.environ,{'GITHUB_SHA':'a'*40}),patch.object(TOOL.RUNTIME,'inside') as session:
+                with self.assertRaisesRegex(ValueError,'context source differs'):TOOL.inside(root)
+                session.assert_not_called()
+
+    def test_candidate_workflow_is_separate_readonly_same_run_consumer_not_publication(self):
+        workflow=(TOOL.ROOT/'.github/workflows/launcher-candidate.yml').read_text().split('  production-ui-runtime:',1)[1]
+        self.assertIn('needs: download-integrity',workflow)
+        self.assertIn('actions/download-artifact@v4',workflow)
+        self.assertIn('candidate-runtime-smoke.py',workflow)
+        self.assertIn('if: always()',workflow)
+        self.assertNotIn('gh release',workflow);self.assertNotIn('releases/assets/',workflow)
+        shell=(TOOL.ROOT/'launcher/tools/offline-production-runtime.sh').read_text()
+        self.assertIn('candidate) script=candidate-runtime-smoke.py',shell)
+        self.assertIn('published) script=production-runtime-smoke.py',shell)
+        self.assertIn('exec setpriv --reuid=',shell);self.assertNotIn('DISABLE_SANDBOX',shell)
+
+
+if __name__=='__main__':unittest.main()
